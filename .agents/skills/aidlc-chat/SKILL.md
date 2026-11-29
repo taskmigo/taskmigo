@@ -14,6 +14,14 @@ This is Taskmigo's conversational adaptation of AI-DLC, not an AWS harness. Read
 - Choose an upstream profile using the shared guide. Small well-understood work can skip a separate design artifact; security, material product behavior, architecture boundaries, mandatory engineering policy, or scope changes require explicit approval. Research-only requests end at the investigation deliverable. Apply the [knowledge maintenance guide](../../../docs/engineering/knowledge-maintenance.md) at discovery and before handoff.
 - Keep visible updates concise: state the current stage, decision or blocker, and next action. A routine check or CI repair within approved scope does not require repeated approval.
 
+## Skill transparency
+
+- At the start or resume of each task, announce the names of repository skills after reading them and before applying their guidance to task work. Reuse guidance already read in the conversation when still applicable; do not claim a fresh read. If a required skill is unavailable, disclose the blocker instead of claiming it is active.
+- Use a concise user-visible update, for example: `Skills: aidlc-chat, taskmigo-delivery`. Include the profile and stage separately when known. Reading a skill to assess applicability does not by itself mean it was applied.
+- Before applying a newly selected skill, announce its name. At a stage transition, report the stage and next action; repeat the active skill list only when it changes. Do not emit a skill update for each tool call.
+- At task handoff, summarize the repository skills actually applied during the task, or state that none were applied. Identify relevant standards and runbooks separately when useful. Disclose verification limitations and that native AI-DLC hooks and gates were not executed.
+- Report actual use, not the available skill catalog, planned but unused skills, or inferred native stages. This is agent self-reporting in Chat, not host-level execution telemetry. Do not add checkpoint fields, simulate native skill invocations, or create a separate reporting workflow.
+
 ## Stages
 
 - **inception:** establish acceptance criteria, inspect source/specification, compare designs and record the proposed scope in a dedicated issue comment if approval is required.
