@@ -36,18 +36,18 @@ public class EavInstanceServiceImpl implements EavInstanceService {
     public EavInstanceView create(UUID definitionId, UUID versionId, Map<String, ? extends @Nullable Object> values) {
         Objects.requireNonNull(definitionId);
         Objects.requireNonNull(versionId);
-        Map<String, @Nullable Object> supplied = new LinkedHashMap<>(Objects.requireNonNull(values));
+        Objects.requireNonNull(values);
         EavSchemaVersionInfo version = this.schemas.version(definitionId, versionId);
         if (version.status() != EavSchemaStatus.PUBLISHED) {
             throw new IllegalStateException("New EAV instances require a published schema version");
         }
         Map<String, EavFieldSpec> fields = fieldsByKey(version);
-        rejectUnknownKeys(supplied, fields);
+        rejectUnknownKeys(values, fields);
 
         Map<UUID, EavValue> normalized = new LinkedHashMap<>();
         for (EavFieldSpec field : version.fields()) {
             this.validator
-                .validate(toDefinition(field), supplied.get(field.key()))
+                .validate(toDefinition(field), values.get(field.key()))
                 .ifPresent(value -> normalized.put(field.fieldId(), value));
         }
 
