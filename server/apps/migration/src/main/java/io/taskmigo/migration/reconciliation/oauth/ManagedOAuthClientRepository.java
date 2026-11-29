@@ -1,4 +1,4 @@
-package io.taskmigo.migration.oauth;
+package io.taskmigo.migration.reconciliation.oauth;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -15,11 +15,11 @@ import org.springframework.stereotype.Component;
 
 /// Stores migration-managed OAuth clients in Spring Authorization Server JDBC storage.
 @Component
-public final class ManagedClientRepository {
+public final class ManagedOAuthClientRepository {
 
     private final JdbcRegisteredClientRepository clients;
 
-    public ManagedClientRepository(JdbcRegisteredClientRepository clients) {
+    public ManagedOAuthClientRepository(JdbcRegisteredClientRepository clients) {
         this.clients = clients;
     }
 
@@ -29,11 +29,11 @@ public final class ManagedClientRepository {
             return Optional.empty();
         }
         return Optional.of(
-            new ExistingClient(client.getId(), client.getClientSecret(), InternalClientMetadata.isManaged(client))
+            new ExistingClient(client.getId(), client.getClientSecret(), OAuthClientOwnershipMetadata.isManaged(client))
         );
     }
 
-    public boolean matches(ManagedOAuthClient desired) {
+    public boolean matches(DesiredOAuthClient desired) {
         RegisteredClient current = this.clients.findByClientId(desired.clientId());
         if (current == null) {
             return false;
@@ -42,12 +42,12 @@ public final class ManagedClientRepository {
         return sameManagedData(current, requested);
     }
 
-    public void save(ManagedOAuthClient desired) {
+    public void save(DesiredOAuthClient desired) {
         RegisteredClient current = this.clients.findByClientId(desired.clientId());
         this.clients.save(registeredClient(desired, current));
     }
 
-    private static RegisteredClient registeredClient(ManagedOAuthClient client, @Nullable RegisteredClient existing) {
+    private static RegisteredClient registeredClient(DesiredOAuthClient client, @Nullable RegisteredClient existing) {
         RegisteredClient.Builder builder =
             existing == null
                 ? RegisteredClient.withId(client.id()).clientId(client.clientId())
@@ -88,12 +88,12 @@ public final class ManagedClientRepository {
                 scopes.clear();
                 scopes.addAll(client.scopes());
             })
-            .clientSettings(InternalClientMetadata.settings(client))
+            .clientSettings(OAuthClientOwnershipMetadata.settings(client))
             .tokenSettings(tokenSettings(client))
             .build();
     }
 
-    private static TokenSettings tokenSettings(ManagedOAuthClient client) {
+    private static TokenSettings tokenSettings(DesiredOAuthClient client) {
         return TokenSettings.builder()
             .authorizationCodeTimeToLive(client.authorizationCodeTimeToLive())
             .accessTokenTimeToLive(client.accessTokenTimeToLive())

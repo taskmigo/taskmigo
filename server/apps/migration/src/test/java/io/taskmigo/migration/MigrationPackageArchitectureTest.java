@@ -33,7 +33,8 @@ class MigrationPackageArchitectureTest {
                 "io.taskmigo.migration.infrastructure..",
                 "io.taskmigo.migration.bootstrap..",
                 "io.taskmigo.migration.installation..",
-                "io.taskmigo.migration.state.."
+                "io.taskmigo.migration.state..",
+                "io.taskmigo.migration.oauth.."
             );
 
         // Act + Assert
@@ -55,7 +56,7 @@ class MigrationPackageArchitectureTest {
             .importPackages("io.taskmigo.migration");
         ArchRule rule = noClasses()
             .that()
-            .resideInAPackage("io.taskmigo.migration.reconciliation")
+            .resideInAPackage("io.taskmigo.migration.reconciliation.identityaccess..")
             .should()
             .dependOnClassesThat()
             .resideInAnyPackage(
@@ -68,6 +69,30 @@ class MigrationPackageArchitectureTest {
                 "io.taskmigo.authorization.request..",
                 "io.taskmigo.authorization.object..",
                 "io.taskmigo.authorization..adapter.."
+            );
+
+        // Act + Assert
+        rule.check(classes);
+    }
+
+    /// The lifecycle pipeline must not depend on any business-specific resource or definition.
+    @Test
+    @DisplayName("keeps the migration pipeline independent of domain implementations")
+    void shouldKeepPipelineIndependentOfDomainImplementations() {
+        // Arrange
+        JavaClasses classes = new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages("io.taskmigo.migration");
+        ArchRule rule = noClasses()
+            .that()
+            .haveSimpleName("MigrationPipeline")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(
+                "io.taskmigo.migration.install.ticket..",
+                "io.taskmigo.migration.reconciliation.identityaccess..",
+                "io.taskmigo.migration.reconciliation.oauth..",
+                "io.taskmigo.migration.resource.."
             );
 
         // Act + Assert

@@ -1,8 +1,10 @@
 package io.taskmigo.migration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
 
 import io.taskmigo.PostgresTestConfiguration;
+import io.taskmigo.migration.install.ticket.TicketSeedLoader;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import org.junit.jupiter.api.DisplayName;
@@ -11,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestConstructor;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 @SpringBootTest(
     properties = {
@@ -20,24 +23,25 @@ import org.springframework.test.context.TestConstructor;
     }
 )
 @Import(PostgresTestConfiguration.class)
+@MockitoSpyBean(types = TicketSeedLoader.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class FirstTicketDisabledIntegrationTest {
 
     private final MigrationPipeline migration;
-    private final MigrationResourceLoader resources;
+    private final TicketSeedLoader seeds;
     private final JdbcTemplate jdbc;
     private final TicketFieldService fields;
     private final TicketTypeService types;
 
     FirstTicketDisabledIntegrationTest(
         MigrationPipeline migration,
-        MigrationResourceLoader resources,
+        TicketSeedLoader seeds,
         JdbcTemplate jdbc,
         TicketFieldService fields,
         TicketTypeService types
     ) {
         this.migration = migration;
-        this.resources = resources;
+        this.seeds = seeds;
         this.jdbc = jdbc;
         this.fields = fields;
         this.types = types;
@@ -71,7 +75,8 @@ class FirstTicketDisabledIntegrationTest {
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
 
         // Act
-        this.migration.migrate(this.resources.load(), true);
+        doReturn(true).when(this.seeds).examplesEnabled();
+        this.migration.migrate();
 
         // Assert
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();

@@ -1,8 +1,6 @@
 package io.taskmigo.migration.upgrade;
 
-import io.taskmigo.migration.MigrationPlan;
-
-import io.taskmigo.migration.history.MigrationHistory;
+import io.taskmigo.migration.history.MigrationHistoryStore;
 import java.util.List;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
@@ -16,9 +14,9 @@ public final class UpgradeExecutor {
     private static final Pattern ID = Pattern.compile("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-[0-9]{3}");
 
     private final List<RegisteredStep> steps;
-    private final MigrationHistory history;
+    private final MigrationHistoryStore history;
 
-    UpgradeExecutor(List<UpgradeStep> steps, MigrationHistory history) {
+    UpgradeExecutor(List<UpgradeStep> steps, MigrationHistoryStore history) {
         this.history = history;
         TreeMap<MigrationVersion, RegisteredStep> ordered = new TreeMap<>();
         for (UpgradeStep step : steps) {
@@ -34,10 +32,10 @@ public final class UpgradeExecutor {
         this.steps = List.copyOf(ordered.values());
     }
 
-    public void executePending(MigrationPlan plan) {
+    public void executePending() {
         for (RegisteredStep step : this.steps) {
             if (!this.history.contains(step.id())) {
-                step.implementation().execute(plan);
+                step.implementation().execute();
                 this.history.recordApplied(step.id());
             }
         }

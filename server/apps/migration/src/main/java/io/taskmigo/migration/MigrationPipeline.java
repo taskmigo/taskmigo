@@ -4,10 +4,10 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
-import io.taskmigo.migration.history.MigrationHistory;
-import io.taskmigo.migration.install.InstallationContext;
-import io.taskmigo.migration.install.InstallationStep;
-import io.taskmigo.migration.reconciliation.Reconciler;
+import io.taskmigo.migration.history.MigrationHistoryStore;
+import io.taskmigo.migration.install.InstallContext;
+import io.taskmigo.migration.install.InstallStep;
+import io.taskmigo.migration.reconciliation.ReconciliationExecutor;
 import io.taskmigo.migration.upgrade.UpgradeExecutor;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -23,20 +23,20 @@ public final class MigrationPipeline {
 
     private static final int MAX_MIGRATION_ATTEMPTS = 3;
 
-    private final Reconciler reconciler;
-    private final List<InstallationStep> installationSteps;
+    private final ReconciliationExecutor reconciliation;
+    private final List<InstallStep> installationSteps;
     private final UpgradeExecutor upgrades;
-    private final MigrationHistory history;
+    private final MigrationHistoryStore history;
     private final TransactionTemplate transactions;
 
     MigrationPipeline(
-        Reconciler reconciler,
-        List<InstallationStep> installationSteps,
+        ReconciliationExecutor reconciliation,
+        List<InstallStep> installationSteps,
         UpgradeExecutor upgrades,
-        MigrationHistory history,
+        MigrationHistoryStore history,
         PlatformTransactionManager transactionManager
     ) {
-        this.reconciler = reconciler;
+        this.reconciliation = reconciliation;
         this.installationSteps = List.copyOf(installationSteps);
         this.upgrades = upgrades;
         this.history = history;
@@ -44,22 +44,21 @@ public final class MigrationPipeline {
         this.transactions.setIsolationLevel(TransactionDefinition.ISOLATION_SERIALIZABLE);
     }
 
-    public void migrate(MigrationPlan plan, boolean initFirstTicket) {
-        this.reconciler.validate(plan);
+    public void migrate() {
         AuditContexts.run(
             AuditContext.system(
                 "taskmigo-migration",
                 AuditExecutor.migration("migration"),
                 AuditCause.installation("startup")
             ),
-            () -> this.migrateWithRetry(plan, initFirstTicket)
+            () -> this.migrateWithRetry()
         );
     }
 
-    private void migrateWithRetry(MigrationPlan plan, boolean initFirstTicket) {
+    private void migrateWithRetry() {
         for (int attempt = 1; ; attempt++) {
             try {
-                this.transactions.executeWithoutResult(status -> this.executePipeline(plan, initFirstTicket));
+                this.transactions.executeWithoutResult(status -> this.executePipeline());
                 return;
             } catch (TransientDataAccessException | DataIntegrityViolationException exception) {
                 if (attempt == MAX_MIGRATION_ATTEMPTS) {
@@ -70,15 +69,15 @@ public final class MigrationPipeline {
     }
 
     /// The complete data migration flow. Flyway has already applied the schema.
-    private void executePipeline(MigrationPlan plan, boolean initFirstTicket) {
+    private void executePipeline() {
         boolean installed = this.history.isInstalled();
-        var createdSystemUser = this.reconciler.reconcile(plan);
+        var createdSystemUser = this.reconciliation.reconcile();
         if (!installed && createdSystemUser.isPresent()) {
-            var context = new InstallationContext(plan, createdSystemUser.orElseThrow(), initFirstTicket);
+            var context = new InstallContext(createdSystemUser.orElseThrow());
             this.installationSteps.forEach(step -> step.execute(context));
             this.upgrades.baseline();
         } else {
-            this.upgrades.executePending(plan);
+            this.upgrades.executePending();
         }
         if (!installed) {
             this.history.recordInstallation();
