@@ -33,8 +33,7 @@ class ExampleControllerIntegrationTest {
 
     @Container
     @ServiceConnection
-    static PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>(DockerImageName.parse("postgres:16-alpine"));
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgres:16-alpine"));
 
     @Autowired
     private WebTestClient webTestClient;
@@ -54,20 +53,24 @@ class ExampleControllerIntegrationTest {
     void shouldReturn201AndPersistExampleWhenPostReceivesValidPayload() {
         // Arrange
         var payload = """
-                { "name": "integration-test-example" }
-                """;
+        { "name": "integration-test-example" }
+        """;
 
         // Act
-        var response = webTestClient.post()
-                .uri("/examples")
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(payload)
-                .exchange();
+        var response = webTestClient
+            .post()
+            .uri("/examples")
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue(payload)
+            .exchange();
 
         // Assert
-        response.expectStatus().isEqualTo(HttpStatus.CREATED)
-                .expectBody()
-                .jsonPath("$.name").isEqualTo("integration-test-example");
+        response
+            .expectStatus()
+            .isEqualTo(HttpStatus.CREATED)
+            .expectBody()
+            .jsonPath("$.name")
+            .isEqualTo("integration-test-example");
     }
 
     /**
@@ -86,9 +89,7 @@ class ExampleControllerIntegrationTest {
         long nonExistentId = 999_999L;
 
         // Act
-        var response = webTestClient.get()
-                .uri("/examples/{id}", nonExistentId)
-                .exchange();
+        var response = webTestClient.get().uri("/examples/{id}", nonExistentId).exchange();
 
         // Assert
         response.expectStatus().isNotFound();

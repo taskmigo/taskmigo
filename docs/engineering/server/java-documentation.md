@@ -1,16 +1,11 @@
----
-name: java-javadoc
-description: Write and review Javadoc for Java code, using Markdown documentation comments (JEP 467, JDK 23+) instead of the legacy HTML/`@tag` style. Use whenever the user asks to add, write, or fix Javadoc, document a class/method/field, or review Javadoc in a pull request. Also trigger when generating new public Java classes, interfaces, or services that should ship with documentation comments.
----
-
 # Java Javadoc (Markdown style, JEP 467)
 
 Guidance for writing concise, accurate Javadoc using Markdown documentation comments — the `///` style introduced by JEP 467 (JDK 23+) — instead of the legacy `/** ... */` HTML style.
 
 ## Baseline assumption
 
-- Target JDK 23 or later. All doc comments in this skill use `///` (Markdown), not `/** */`.
-- If the project is confirmed to be on JDK < 23 (can't use `///`), fall back to traditional `/** */` Javadoc but keep every other rule in this skill (what to document, tag usage, what not to write).
+- Target JDK 23 or later. All doc comments in this standard use `///` (Markdown), not `/** */`.
+- If the project is confirmed to be on JDK < 23 (can't use `///`), fall back to traditional `/** */` Javadoc but keep every other rule in this standard (what to document, tag usage, what not to write).
 
 ## General principles
 
@@ -27,9 +22,9 @@ Guidance for writing concise, accurate Javadoc using Markdown documentation comm
 - Use `///` on every line of the comment, immediately above the declaration — not `/**` / `*/`.
 - Content is CommonMark Markdown. Use `_emphasis_` or `**bold**`, backtick `` `code spans` ``, and fenced ` ```java ` blocks instead of `<em>`, `{@code}`, and `<pre>`.
 - Link to another type or member with Markdown reference syntax instead of `{@link}`:
-  - `` [TypeName] `` — link to a type
-  - `` [TypeName#method(ArgType)] `` — link to a member
-  - `` [text][TypeName#method] `` — custom link text
+  - `[TypeName]` — link to a type
+  - `[TypeName#method(ArgType)]` — link to a member
+  - `[text][TypeName#method]` — custom link text
 - `@param`, `@return`, `@throws`, `@since`, `@see`, etc. are still supported — write them as plain Markdown lines at the end of the comment block, each still starting with `///`.
 - A blank line inside the comment must still start with `///` (otherwise the comment ends there).
 
@@ -75,7 +70,7 @@ public static final int OTP_TTL_SECONDS = 300;
 
 - **REST controllers (Spring MVC, JAX-RS, etc.):** document business meaning and notable edge cases (idempotency, rate limits); don't restate the HTTP method/path already declared by the routing annotation.
 - **Entities / persistence classes:** document business invariants (e.g. "email is stored blind-indexed, never in plaintext") rather than persistence mechanics already visible in annotations.
-- **Null-safety annotations (e.g. JSpecify `@NullMarked`/`@Nullable`, or similar):** if a type or package already declares its nullability contract via annotations, don't restate it in prose ("may be null") — the annotation is the source of truth. Only add a doc comment note if there's a non-obvious *reason* something can be null.
+- **Null-safety annotations (e.g. JSpecify `@NullMarked`/`@Nullable`, or similar):** if a type or package already declares its nullability contract via annotations, don't restate it in prose ("may be null") — the annotation is the source of truth. Only add a doc comment note if there's a non-obvious _reason_ something can be null.
 - **`package-info.java`:** can also be Markdown-based and should describe the package's responsibility in one or two sentences.
 
 ## Things to avoid

@@ -1,15 +1,13 @@
 # Server agent instructions
 
-These instructions apply to `server/` and all of its descendants. Repository-wide instructions in the root `AGENTS.md` and `CONTRIBUTING.md` also apply.
+These instructions apply to `server/` and all of its descendants. Repository-wide instructions in the root [AGENTS.md](../AGENTS.md) and [CONTRIBUTING.md](../CONTRIBUTING.md) also apply.
 
 ## Start here
 
 Before changing server code:
 
-- Read the repository-level `AGENTS.md` and `CONTRIBUTING.md`, then check for more specific instructions from the repository root to the file being changed.
-- Inspect `.agents/skills/` and use the skill that matches the task. Read the complete `SKILL.md` before applying it.
-- Use `spring-boot-testing` when writing or reviewing Spring Boot tests.
-- Use `java-javadoc` when adding or changing Javadoc, package documentation, or public Java APIs.
+- Read the repository-level instructions and check for more specific instructions from the repository root to the file being changed.
+- Use the repository AI-DLC lifecycle and delivery policy. Native AI-DLC owns generic testing strategy and execution; apply the [server testing standards](../docs/engineering/server/testing.md) when writing or reviewing Spring Boot tests and the [Java documentation standards](../docs/engineering/server/java-documentation.md) for Javadoc, package documentation and public Java APIs. These conventions remain required even if a profile omits a testing or review stage.
 
 ## Specification first
 
@@ -32,25 +30,7 @@ Put reusable feature behavior in its owning module and HTTP-specific behavior in
 
 ## Quick verification
 
-Install repository tooling once from the repository root:
-
-```bash
-npm ci
-```
-
-Run formatting from the repository root:
-
-```bash
-npm run format:check
-```
-
-Run the server build from `server/`:
-
-```bash
-./gradlew --no-daemon build
-```
-
-Spring integration tests use Testcontainers and require Docker. When running the application locally, start the PostgreSQL service from the repository root with `docker compose up -d postgres`. Run test and verification commands sequentially rather than starting them in parallel.
+Follow [CONTRIBUTING.md](../CONTRIBUTING.md) for root tooling, formatting, and server build commands. Spring integration tests use Testcontainers and require Docker. When running the application locally, start the PostgreSQL service from the repository root with `docker compose up -d postgres`. Run verification sequentially.
 
 ## HTTP module ownership
 
@@ -61,7 +41,7 @@ Spring integration tests use Testcontainers and require Docker. When running the
 - Adding `implementation(project(":modules:<feature>"))` to `apps/web` must be sufficient to make the feature available;
   do not add feature-specific `@Import`, controller registration, or component-scan wiring.
 
-## Persistence queriesre
+## Persistence queries
 
 - Do not use `org.springframework.data.jpa.repository.Query` by default. Prefer Spring Data derived queries, specifications, the persistence API supplied by the owning library, or another repository abstraction when those alternatives keep the solution readable, maintainable, and ergonomic.
 - Do not optimize for avoiding `@Query` at the expense of developer experience. If the alternative introduces excessive boilerplate, awkward repository APIs, harder-to-understand code, or disproportionate implementation complexity, treat that DX regression as a legitimate reason to consider `@Query`.

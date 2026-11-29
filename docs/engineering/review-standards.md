@@ -1,17 +1,12 @@
----
-name: adversarial-self-review
-description: "Use adversarial self-review to find the strongest solution with the least necessary implementation surface and catch mistakes before finalizing work. Trigger whenever reviewing code or a pull request, reviewing your own implementation or output, comparing non-trivial design or implementation alternatives, or deciding whether a proposed fix is actually the best fit for the stated constraints. Uses one bounded pre-implementation challenge and one bounded post-implementation review, requires semantic-boundary proof before implementation, freezes scope after synthesis, resets only when material evidence contradicts a premise, actively searches for counterexamples, false positives, and behavior-equivalent smaller implementations, and reports only the synthesized rationale rather than hidden chain-of-thought."
----
+# Review standards
 
-# Adversarial Self-Review
-
-Use a bounded internal debate to challenge the first plausible answer before treating it as the final answer.
+Apply these repository-specific review requirements inside the native AI-DLC review stages, or directly in connector-only Chat. Use a bounded challenge to cover requirements not established by existing native review evidence; do not repeat a completed equivalent native review.
 
 The goal is not to produce more argument. The goal is to find the strongest solution supported by the available evidence and the actual constraints.
 
 ## When to use
 
-Use this skill for:
+Apply these standards for:
 
 - Every code review and pull-request review.
 - Every meaningful self-review before declaring implementation work complete.
@@ -24,7 +19,7 @@ Do not force a debate around trivial mechanical work that has no meaningful alte
 
 ## Native AI-DLC integration
 
-When a running native AI-DLC directive schedules a reviewer, use the upstream reviewer protocol for its independent artifact or unit review. Do not dispatch a second reviewer for the same scope or recreate the engine's review records. Reuse the review's concrete findings and validation evidence where relevant to this skill. The bounded pre-implementation challenge, semantic-boundary proof, scope freeze, direct-consumer scan and post-implementation self-review remain Taskmigo obligations; cover gaps rather than repeating checks already established by current evidence. An upstream READY verdict does not waive a repository blocker. In Chat or when native review is not scheduled, apply this skill directly without simulating engine-owned review records.
+When a running native AI-DLC directive schedules a reviewer, use the upstream reviewer protocol for its independent artifact or unit review. Do not dispatch a second reviewer for the same scope or recreate the engine's review records. Reuse the review's concrete findings and validation evidence where relevant to these standards. The bounded pre-implementation challenge, semantic-boundary proof, scope freeze, direct-consumer scan and post-implementation self-review remain Taskmigo obligations; cover gaps rather than repeating checks already established by current evidence. An upstream READY verdict does not waive a repository blocker. In Chat or when native review is not scheduled, apply these standards directly without simulating engine-owned review records.
 
 ## Core principles
 
@@ -42,7 +37,7 @@ When a running native AI-DLC directive schedules a reviewer, use the upstream re
 12. **Review at checkpoints, not continuously.** Do not restart a full adversarial review after every edit, formatter change, test refactor, PR-body update, or CI status change. Review once before implementation and once after the coherent implementation is complete.
 13. **Prefer seamless repairs over patches.** Functional correctness is necessary but not sufficient. A good fix should fit the surrounding architecture, naming, abstractions, dependency direction, and local idioms so naturally that the repaired code looks intentionally designed rather than visibly patched. If the smallest local change would leave duplicated branches, awkward exceptions, special-case plumbing, misplaced ownership, or a one-off abstraction that makes the codebase visibly uglier, reconsider the repair boundary before accepting it.
 
-## Debate roles
+## Review responsibilities (Chat or uncovered native checks)
 
 Use three internal passes. They are reasoning responsibilities, not personas to role-play in the final response.
 
