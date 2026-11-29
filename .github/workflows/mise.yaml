@@ -1,0 +1,92 @@
+---
+name: Mise toolchain
+
+on:
+  pull_request:
+    paths:
+      - mise.toml
+      - mise.lock
+      - client/mise.toml
+      - client/mise.lock
+      - client/package.json
+      - e2e/package.json
+      - .github/workflows/mise.yaml
+  push:
+    branches: [next]
+    paths:
+      - mise.toml
+      - mise.lock
+      - client/mise.toml
+      - client/mise.lock
+      - client/package.json
+      - e2e/package.json
+      - .github/workflows/mise.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lock:
+    name: Verify toolchain locks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5.4.0
+        with:
+          version: 2026.11.9
+          install: false
+          cache: false
+
+      - name: Verify or generate toolchain locks
+        id: locks
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for directory in . client; do
+            (
+              cd "$directory"
+              mise trust
+              mise lock
+            )
+          done
+          if ! git ls-files --error-unmatch mise.lock client/mise.lock >/dev/null ||
+            ! git diff --quiet -- mise.lock client/mise.lock; then
+            echo "::error::Mise locks missing or stale; synchronize the generated lock artifact."
+            exit 1
+          fi
+
+      - name: Upload generated toolchain locks
+        if: ${{ failure() && steps.locks.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: generated-mise-locks-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            mise.lock
+            client/mise.lock
+          if-no-files-found: error
+
+      - name: Verify package engine alignment
+        run: |
+          set -euo pipefail
+          root_node=$(mise ls --current --json | jq -er '.node[0].version')
+          for directory in client e2e; do
+            (
+              cd "$directory"
+              test "$(jq -r .engines.node package.json)" = "$root_node"
+              mise ls --current --json | jq -e --arg version "$root_node" \
+                '.node[0].version == $version'
+              if [[ "$directory" == client ]]; then
+                mise ls --current --json | jq -e --arg version "$(jq -r .engines.pnpm package.json)" \
+                  '.pnpm[0].version == $version'
+                test "$(jq -r .packageManager package.json)" = "pnpm@$(jq -r .engines.pnpm package.json)"
+              fi
+            )
+          done

@@ -11,3 +11,5 @@ e2e/test-results/
 .env
 **/.idea/
 **/bin/
+mise.local.toml
+mise.local.lock

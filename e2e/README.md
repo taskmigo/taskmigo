@@ -56,6 +56,8 @@ GitHub Actions deploys the Kubernetes environment first, resolves the Minikube G
 
 ## Run
 
+Review and trust the root mise configuration, then install Node with `mise install --locked node` from the repository root. Enter `e2e/`, which inherits the same Node version. Activate mise in your shell before running the following commands, or use `mise exec node --` before each command.
+
 Against an already deployed and reachable environment:
 
 ```bash
