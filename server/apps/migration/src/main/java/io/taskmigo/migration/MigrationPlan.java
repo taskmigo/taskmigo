@@ -1,4 +1,4 @@
-package io.taskmigo.migration.installation;
+package io.taskmigo.migration;
 
 import io.taskmigo.ticket.field.application.api.TicketFieldType;
 import java.time.Duration;
@@ -8,7 +8,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /// Describes one complete desired installation state independently from transport and persistence frameworks.
-public record InstallationPlan(
+public record MigrationPlan(
     List<User> users,
     List<Role> roles,
     List<Statement> statements,
@@ -18,7 +18,7 @@ public record InstallationPlan(
     List<TicketType> ticketTypes,
     List<Ticket> tickets
 ) {
-    public InstallationPlan {
+    public MigrationPlan {
         users = List.copyOf(users);
         roles = List.copyOf(roles);
         statements = List.copyOf(statements);
@@ -33,7 +33,7 @@ public record InstallationPlan(
     }
 
     /// Describes a managed-only plan without first-install Ticket data.
-    public InstallationPlan(
+    public MigrationPlan(
         List<User> users,
         List<Role> roles,
         List<Statement> statements,

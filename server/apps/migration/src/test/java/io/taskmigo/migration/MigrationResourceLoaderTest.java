@@ -2,8 +2,6 @@ package io.taskmigo.migration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.taskmigo.migration.bootstrap.MigrationResourceLoader;
-import io.taskmigo.migration.installation.InstallationPlan;
 import io.taskmigo.ticket.field.application.api.TicketFieldType;
 import java.util.List;
 import java.util.Map;
@@ -32,12 +30,12 @@ class MigrationResourceLoaderTest {
 
         // Act
         var resources = loader.load();
-        InstallationPlan.OAuthClient browser = Objects.requireNonNull(resources.clients().get("browser"));
+        MigrationPlan.OAuthClient browser = Objects.requireNonNull(resources.clients().get("browser"));
 
         // Assert
         assertThat(resources.users())
             .filteredOn(user -> user.username().equals("system"))
-            .extracting(InstallationPlan.User::password)
+            .extracting(MigrationPlan.User::password)
             .containsExactly("raw:#\"system-password");
         assertThat(browser.rawSecret()).isEqualTo("raw:#\"browser-secret");
         assertThat(browser.redirectUris()).containsExactly("http://localhost/api/auth/callback");
@@ -68,7 +66,7 @@ class MigrationResourceLoaderTest {
         assertThat(resources.groups()).allSatisfy(group -> assertThat(group.absent()).isFalse());
         assertThat(resources.statements()).allSatisfy(statement -> assertThat(statement.absent()).isFalse());
         assertThat(resources.clients()).isEmpty();
-        assertThat(resources.users()).extracting(InstallationPlan.User::username).contains("system");
+        assertThat(resources.users()).extracting(MigrationPlan.User::username).contains("system");
     }
 
     /**
@@ -92,13 +90,13 @@ class MigrationResourceLoaderTest {
 
         // Assert
         assertThat(resources.ticketFields()).containsExactly(
-            new InstallationPlan.TicketField("description", "Description", TicketFieldType.STRING)
+            new MigrationPlan.TicketField("description", "Description", TicketFieldType.STRING)
         );
         assertThat(resources.ticketTypes()).containsExactly(
-            new InstallationPlan.TicketType(
+            new MigrationPlan.TicketType(
                 "task",
                 "Task",
-                List.of(new InstallationPlan.TicketFieldReference("description", null, false, Map.of()))
+                List.of(new MigrationPlan.TicketFieldReference("description", null, false, Map.of()))
             )
         );
         assertThat(resources.tickets())
@@ -122,7 +120,7 @@ class MigrationResourceLoaderTest {
     @DisplayName("defaults omitted field constraints to an empty map")
     void shouldDefaultConstraintsWhenInputIsNull() {
         // Arrange
-        var reference = new InstallationPlan.TicketFieldReference("description", null, false, null);
+        var reference = new MigrationPlan.TicketFieldReference("description", null, false, null);
 
         // Act
         var constraints = reference.constraints();

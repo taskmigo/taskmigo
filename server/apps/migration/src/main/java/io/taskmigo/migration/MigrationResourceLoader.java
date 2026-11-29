@@ -1,6 +1,5 @@
-package io.taskmigo.migration.bootstrap;
+package io.taskmigo.migration;
 
-import io.taskmigo.migration.installation.InstallationPlan;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,16 +37,16 @@ public final class MigrationResourceLoader {
         this.environment = environment;
     }
 
-    public InstallationPlan load() {
+    public MigrationPlan load() {
         try {
-            List<InstallationPlan.User> users = this.readList(
+            List<MigrationPlan.User> users = this.readList(
                 "users.yaml",
-                new TypeReference<List<InstallationPlan.User>>() {}
+                new TypeReference<List<MigrationPlan.User>>() {}
             )
                 .stream()
                 .map(this::resolveUser)
                 .toList();
-            return new InstallationPlan(
+            return new MigrationPlan(
                 users,
                 this.readList("roles.yaml", new TypeReference<>() {}),
                 this.readList("statements.yaml", new TypeReference<>() {}),
@@ -66,10 +65,10 @@ public final class MigrationResourceLoader {
         return List.copyOf(this.yaml.readValue(this.read(filename), type));
     }
 
-    private InstallationPlan.User resolveUser(InstallationPlan.User user) {
+    private MigrationPlan.User resolveUser(MigrationPlan.User user) {
         String password =
             user.password() == null ? null : this.environment.resolveRequiredPlaceholders(user.password());
-        return new InstallationPlan.User(
+        return new MigrationPlan.User(
             user.username(),
             password,
             user.emails(),
@@ -81,7 +80,7 @@ public final class MigrationResourceLoader {
         );
     }
 
-    private Map<String, InstallationPlan.OAuthClient> readClients() throws IOException {
+    private Map<String, MigrationPlan.OAuthClient> readClients() throws IOException {
         if (!this.environment.getProperty("TM_BROWSER_AUTHENTICATION_ENABLED", Boolean.class, true)) {
             return Map.of();
         }
@@ -107,13 +106,13 @@ public final class MigrationResourceLoader {
         return oauthClients(clients);
     }
 
-    public static Map<String, InstallationPlan.OAuthClient> oauthClients(Map<String, Client> clients) {
-        Map<String, InstallationPlan.OAuthClient> result = new LinkedHashMap<>();
+    public static Map<String, MigrationPlan.OAuthClient> oauthClients(Map<String, Client> clients) {
+        Map<String, MigrationPlan.OAuthClient> result = new LinkedHashMap<>();
         clients.forEach((registrationId, client) -> result.put(registrationId, oauthClient(client)));
         return Map.copyOf(result);
     }
 
-    private static InstallationPlan.OAuthClient oauthClient(Client client) {
+    private static MigrationPlan.OAuthClient oauthClient(Client client) {
         var registration = client.getRegistration();
         var token = client.getToken();
         String clientId = Objects.requireNonNull(registration.getClientId(), "Client id is required");
@@ -123,7 +122,7 @@ public final class MigrationResourceLoader {
         if (registration.getAuthorizationGrantTypes().isEmpty()) {
             throw new IllegalStateException("Authorization grant types are required: " + clientId);
         }
-        return new InstallationPlan.OAuthClient(
+        return new MigrationPlan.OAuthClient(
             clientId,
             Objects.requireNonNull(registration.getClientSecret(), "Client secret is required"),
             registration.getClientName() == null ? clientId : registration.getClientName(),

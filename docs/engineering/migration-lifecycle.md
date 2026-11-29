@@ -1,22 +1,20 @@
 # Migration lifecycle
 
-The dedicated Migration application runs Flyway, then coordinates a shared managed reconciliation transaction and selects Install or Upgrade. Web and Worker do not independently migrate the database.
+Start with [MigrationPipeline.java](../../server/apps/migration/src/main/java/io/taskmigo/migration/MigrationPipeline.java). Its `executePipeline` method shows the entire data migration order. The dedicated Migration application runs Flyway before the startup adapter invokes the pipeline. Web and Worker do not independently migrate the database.
 
-| Intent                                     | Mechanism                                      |
-| ------------------------------------------ | ---------------------------------------------- |
-| Maintain system-owned resources            | Declarative resources and `ReconciliationStep` |
-| Initialize ordinary data on fresh installs | Spring `InstallationStep`                      |
-| Transform existing historical data         | Spring `UpgradeStep`                           |
-| Change the database schema                 | Immutable Flyway versioned SQL                 |
+| Intent                                     | Mechanism                       |
+| ------------------------------------------ | ------------------------------- |
+| Maintain system-owned resources            | Declarative YAML and Reconciler |
+| Initialize ordinary data on fresh installs | Spring InstallationStep         |
+| Transform existing historical data         | Spring UpgradeStep              |
+| Change the database schema                 | Immutable Flyway SQL            |
 
-Reconciliation discovers ordered Spring beans and validates every step before writes. Keep the dependent Statement, Role, Group and User operations together; run OAuth reconciliation afterward. The coordinator creates a new reconciliation context for each transaction attempt, then selects exactly one lifecycle branch. No separate reconciliation workflow or transaction is started.
+The pipeline validates the plan before writes, opens a SERIALIZABLE transaction, reads the installation marker, reconciles managed resources, and selects exactly one branch: fresh Install plus upgrade baseline, or existing pending Upgrade. It records completion in the same transaction. Audit attribution and bounded retries remain shared.
 
-Install discovers ordered Spring beans and baselines the registered historical upgrade steps. Upgrade discovers Spring beans, validates unique numeric version/sequence IDs and applies only pending steps. Keep IDs and published step semantics immutable; never use Spring order as upgrade history.
+Reconciler declares the dependency order directly: Statements, Roles, Groups and Users are reconciled by the managed-resource owner, followed by OAuth clients. Explicit removal is performed in reverse dependency order. No ordering through reconciliation DI or mutable reconciliation context is needed.
 
-Upgrade steps run after reconciliation; a future step requiring earlier execution must introduce an explicit phase dependency before publication.
+Install discovers ordered Spring InstallationStep beans. UpgradeExecutor discovers UpgradeStep beans, validates unique numeric version/sequence IDs and executes only pending steps. Keep published IDs and step semantics immutable; never use Spring order as upgrade history. Upgrade steps run after reconciliation; introduce an explicit earlier phase only when a concrete upgrade dependency requires it.
 
-Both paths share the SERIALIZABLE transaction, audit attribution and bounded retry. Completion history commits with domain changes. Use provider-owned APIs and avoid external side effects inside retryable transactions.
+Use provider-owned APIs and avoid nontransactional side effects inside retryable transactions. Once recorded, the installation marker is authoritative. During transition from the exact prior V1 schema, protected System User creation distinguishes first install from legacy reconciliation. Existing ordinary data is not seeded again. Other historical V1 checksums are not supported; never bypass Flyway validation with checksum repair.
 
-The installation marker is authoritative once recorded. During transition from the exact prior V1 schema, the protected System User creation contract distinguishes first install from legacy reconciliation. Existing ordinary data is not seeded again. Legacy databases with other V1 checksums are not supported by this transition: do not repair or disable Flyway validation to bypass that restriction.
-
-The additive V1.1 history migration preserves V1 byte-for-byte under the maintainer-approved immutable migration direction in [issue #359](https://github.com/taskmigo/taskmigo/issues/359). The root single-file-per-major policy needs to be reconciled before merge. Periodic baselines are not needed yet.
+The additive V1.1 history migration preserves V1 byte-for-byte under the immutable migration direction in [issue #359](https://github.com/taskmigo/taskmigo/issues/359). The root single-file-per-major policy requires alignment before merge. Periodic baselines are not needed yet.

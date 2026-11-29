@@ -1,4 +1,4 @@
-package io.taskmigo.migration.state;
+package io.taskmigo.migration.history;
 
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;

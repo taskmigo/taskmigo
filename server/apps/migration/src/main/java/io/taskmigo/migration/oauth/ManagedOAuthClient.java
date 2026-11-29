@@ -1,6 +1,6 @@
 package io.taskmigo.migration.oauth;
 
-import io.taskmigo.migration.installation.InstallationPlan;
+import io.taskmigo.migration.MigrationPlan;
 import java.time.Duration;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
@@ -42,7 +42,7 @@ public record ManagedOAuthClient(
     /// @param encodedSecret encoded client secret
     /// @param definition desired installation definition
     /// @return desired persisted OAuth client state
-    public static ManagedOAuthClient from(String id, String encodedSecret, InstallationPlan.OAuthClient definition) {
+    public static ManagedOAuthClient from(String id, String encodedSecret, MigrationPlan.OAuthClient definition) {
         return new ManagedOAuthClient(
             id,
             definition.clientId(),

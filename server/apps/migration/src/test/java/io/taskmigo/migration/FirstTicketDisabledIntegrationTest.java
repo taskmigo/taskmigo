@@ -3,8 +3,6 @@ package io.taskmigo.migration;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.taskmigo.PostgresTestConfiguration;
-import io.taskmigo.migration.bootstrap.MigrationCoordinator;
-import io.taskmigo.migration.bootstrap.MigrationResourceLoader;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import org.junit.jupiter.api.DisplayName;
@@ -25,14 +23,14 @@ import org.springframework.test.context.TestConstructor;
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class FirstTicketDisabledIntegrationTest {
 
-    private final MigrationCoordinator migration;
+    private final MigrationPipeline migration;
     private final MigrationResourceLoader resources;
     private final JdbcTemplate jdbc;
     private final TicketFieldService fields;
     private final TicketTypeService types;
 
     FirstTicketDisabledIntegrationTest(
-        MigrationCoordinator migration,
+        MigrationPipeline migration,
         MigrationResourceLoader resources,
         JdbcTemplate jdbc,
         TicketFieldService fields,

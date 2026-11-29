@@ -1,4 +1,4 @@
-package io.taskmigo.migration.state;
+package io.taskmigo.migration.history;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
