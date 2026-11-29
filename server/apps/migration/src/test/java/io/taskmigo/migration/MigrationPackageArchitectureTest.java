@@ -49,7 +49,7 @@ class MigrationPackageArchitectureTest {
             .importPackages("io.taskmigo.migration");
         ArchRule rule = noClasses()
             .that()
-            .resideInAPackage("io.taskmigo.migration.installation")
+            .resideInAPackage("io.taskmigo.migration.reconciliation")
             .should()
             .dependOnClassesThat()
             .resideInAnyPackage(

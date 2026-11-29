@@ -26,6 +26,7 @@ dependencies {
     runtimeOnly(libs.jspecify)
     implementation(libs.spring.boot.core.starter)
     implementation(libs.spring.boot.starter.jdbc)
+    implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.flyway)
     implementation(libs.flyway.postgresql)
     implementation(libs.spring.boot.starter.validation)

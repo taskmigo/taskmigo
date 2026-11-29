@@ -17,11 +17,7 @@ public final class UserRetentionPurgeJob {
     private final UserRetentionService retention;
     private final Clock clock;
 
-    public UserRetentionPurgeJob(UserRetentionService retention) {
-        this(retention, Clock.systemUTC());
-    }
-
-    UserRetentionPurgeJob(UserRetentionService retention, Clock clock) {
+    public UserRetentionPurgeJob(UserRetentionService retention, Clock clock) {
         this.retention = retention;
         this.clock = clock;
     }

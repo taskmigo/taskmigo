@@ -1,4 +1,4 @@
-package io.taskmigo.migration.installation;
+package io.taskmigo.migration.reconciliation;
 
 import io.taskmigo.authorization.provisioning.AuthorizationProvisioningException;
 import io.taskmigo.authorization.provisioning.application.api.AuthorizationProvisioningService;
@@ -7,6 +7,7 @@ import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.identity.provisioning.IdentityProvisioningResult;
 import io.taskmigo.identity.provisioning.application.api.GroupProvisioningService;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
+import io.taskmigo.migration.installation.InstallationPlan;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,12 +17,14 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /// Reconciles declarative Identity and Access Control resources through their provider-owned provisioning APIs.
 @Component
-final class ManagedResourceReconciler {
+@Order(0)
+final class ManagedResourceReconciler implements ReconciliationStep {
 
     private final AuthorizationProvisioningService authorization;
     private final IdentityProvisioningService identity;
@@ -40,7 +43,8 @@ final class ManagedResourceReconciler {
         this.passwords = passwords;
     }
 
-    void validate(InstallationPlan data) {
+    @Override
+    public void validate(InstallationPlan data) {
         Map<String, InstallationPlan.Statement> statements = unique(
             data.statements(),
             InstallationPlan.Statement::code,
@@ -71,14 +75,15 @@ final class ManagedResourceReconciler {
         }
     }
 
-    /// Returns the reserved system User only when it was created in this transaction.
-    Optional<UUID> reconcile(InstallationPlan data) {
+    @Override
+    public void reconcile(ReconciliationContext context) {
+        var data = context.plan();
         this.deleteAbsent(data);
 
         Map<String, UUID> statementIds = this.reconcileStatements(data.statements());
         Map<String, UUID> roleIds = this.reconcileRoles(data.roles(), statementIds);
         Map<String, UUID> groupIds = this.reconcileGroups(data.groups(), roleIds);
-        return this.reconcileUsers(data.users(), roleIds, groupIds);
+        this.reconcileUsers(data.users(), roleIds, groupIds).ifPresent(context::recordCreatedSystemUser);
     }
 
     private void deleteAbsent(InstallationPlan data) {

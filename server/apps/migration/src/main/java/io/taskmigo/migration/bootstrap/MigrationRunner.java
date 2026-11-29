@@ -1,6 +1,5 @@
 package io.taskmigo.migration.bootstrap;
 
-import io.taskmigo.migration.installation.MigrationInstaller;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -11,13 +10,13 @@ import org.springframework.stereotype.Component;
 final class MigrationRunner implements ApplicationRunner {
 
     private final MigrationResourceLoader resources;
-    private final MigrationInstaller migration;
+    private final MigrationCoordinator migration;
 
     private final boolean initFirstTicket;
 
     MigrationRunner(
         MigrationResourceLoader resources,
-        MigrationInstaller migration,
+        MigrationCoordinator migration,
         @Value("${taskmigo.migration.init-first-ticket}") boolean initFirstTicket
     ) {
         this.resources = resources;
@@ -27,6 +26,6 @@ final class MigrationRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments arguments) {
-        this.migration.install(this.resources.load(), this.initFirstTicket);
+        this.migration.migrate(this.resources.load(), this.initFirstTicket);
     }
 }

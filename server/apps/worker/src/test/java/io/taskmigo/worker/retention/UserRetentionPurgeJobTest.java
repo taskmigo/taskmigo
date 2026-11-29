@@ -15,6 +15,7 @@ import java.time.ZoneOffset;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.scheduling.annotation.Scheduled;
 
 class UserRetentionPurgeJobTest {
@@ -45,6 +46,28 @@ class UserRetentionPurgeJobTest {
         // Assert
         verify(retention).purgeExpiredUsers(now);
         assertThat(AuditContexts.isBound()).isFalse();
+    }
+
+    /**
+     * Verifies that Spring selects the production constructor when creating the job.
+     *
+     * Given: an application context with the User retention service, Clock configuration, and job component.
+     * Expect: the job bean initializes without requiring a default constructor.
+     */
+    @Test
+    @DisplayName("creates the retention job using Spring constructor injection")
+    void shouldCreateJobWhenSpringStarts() {
+        // Arrange
+        try (var context = new AnnotationConfigApplicationContext()) {
+            context.registerBean(UserRetentionService.class, () -> mock(UserRetentionService.class));
+            context.register(RetentionConfiguration.class, UserRetentionPurgeJob.class);
+
+            // Act
+            context.refresh();
+
+            // Assert
+            assertThat(context.getBean(UserRetentionPurgeJob.class)).isNotNull();
+        }
     }
 
     /**
