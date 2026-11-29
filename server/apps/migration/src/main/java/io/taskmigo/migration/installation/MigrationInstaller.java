@@ -1,20 +1,12 @@
 package io.taskmigo.migration.installation;
 
-import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
-import io.taskmigo.authorization.provisioning.application.api.AuthorizationProvisioningService;
-import io.taskmigo.identity.provisioning.application.api.GroupProvisioningService;
-import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
-import io.taskmigo.migration.oauth.ManagedClientRepository;
-import io.taskmigo.ticket.application.api.TicketService;
-import io.taskmigo.ticket.field.application.api.TicketFieldService;
-import io.taskmigo.ticket.type.application.api.TicketTypeService;
+import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.TransientDataAccessException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -29,23 +21,17 @@ public final class MigrationInstaller {
     private final ManagedResourceReconciler resources;
     private final InternalClientReconciler clients;
     private final TransactionTemplate transactions;
-    private final TicketDataInitializer ticketData;
+    private final List<InstallationInitializer> initializers;
 
-    public MigrationInstaller(
-        AuthorizationProvisioningService authorization,
-        IdentityProvisioningService identity,
-        GroupProvisioningService groups,
-        ManagedClientRepository clients,
-        PasswordEncoder passwords,
+    MigrationInstaller(
+        ManagedResourceReconciler resources,
+        InternalClientReconciler clients,
         PlatformTransactionManager transactionManager,
-        AuditRecorder audits,
-        TicketFieldService fields,
-        TicketTypeService types,
-        TicketService tickets
+        List<InstallationInitializer> initializers
     ) {
-        this.resources = new ManagedResourceReconciler(authorization, identity, groups, passwords);
-        this.clients = new InternalClientReconciler(clients, passwords, audits);
-        this.ticketData = new TicketDataInitializer(fields, types, tickets);
+        this.resources = resources;
+        this.clients = clients;
+        this.initializers = List.copyOf(initializers);
         this.transactions = new TransactionTemplate(transactionManager);
         this.transactions.setIsolationLevel(TransactionDefinition.ISOLATION_SERIALIZABLE);
     }
@@ -69,7 +55,10 @@ public final class MigrationInstaller {
                 this.transactions.executeWithoutResult(status -> {
                     var createdSystemUser = this.resources.reconcile(plan);
                     this.clients.reconcile(plan.clients());
-                    createdSystemUser.ifPresent(userId -> this.ticketData.initialize(plan, userId, initFirstTicket));
+                    createdSystemUser.ifPresent(userId -> {
+                        var context = new InstallationContext(plan, userId, initFirstTicket);
+                        this.initializers.forEach(initializer -> initializer.initialize(context));
+                    });
                 });
                 return;
             } catch (TransientDataAccessException | DataIntegrityViolationException exception) {

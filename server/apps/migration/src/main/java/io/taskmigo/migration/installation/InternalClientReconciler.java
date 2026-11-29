@@ -11,8 +11,10 @@ import java.util.Map;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
 
 /// Reconciles desired OAuth client state against Spring Authorization Server persistence.
+@Component
 final class InternalClientReconciler {
 
     private final ManagedClientRepository clients;

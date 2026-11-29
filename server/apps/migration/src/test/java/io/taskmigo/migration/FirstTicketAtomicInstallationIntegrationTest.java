@@ -2,6 +2,7 @@ package io.taskmigo.migration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verify;
 
 import io.taskmigo.PostgresTestConfiguration;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorization;
@@ -9,6 +10,8 @@ import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.migration.bootstrap.MigrationResourceLoader;
+import io.taskmigo.migration.installation.InstallationContext;
+import io.taskmigo.migration.installation.InstallationInitializer;
 import io.taskmigo.migration.installation.InstallationPlan;
 import io.taskmigo.migration.installation.MigrationInstaller;
 import io.taskmigo.query.QuerySchemaView;
@@ -27,6 +30,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -45,6 +49,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 )
 @Import(PostgresTestConfiguration.class)
 @MockitoBean(name = "migrationRunner", types = ApplicationRunner.class)
+@MockitoBean(name = "additionalInitializer", types = InstallationInitializer.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class FirstTicketAtomicInstallationIntegrationTest {
@@ -58,6 +63,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
     private final ObjectAuthorization objectAuthorization;
     private final List<QuerySchemaView> schemas;
     private final JdbcTemplate jdbc;
+    private final InstallationInitializer additionalInitializer;
 
     FirstTicketAtomicInstallationIntegrationTest(
         MigrationInstaller migration,
@@ -68,7 +74,8 @@ class FirstTicketAtomicInstallationIntegrationTest {
         RequestAuthorization requestAuthorization,
         ObjectAuthorization objectAuthorization,
         List<QuerySchemaView> schemas,
-        JdbcTemplate jdbc
+        JdbcTemplate jdbc,
+        @Qualifier("additionalInitializer") InstallationInitializer additionalInitializer
     ) {
         this.migration = migration;
         this.resources = resources;
@@ -79,6 +86,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
         this.objectAuthorization = objectAuthorization;
         this.schemas = schemas;
         this.jdbc = jdbc;
+        this.additionalInitializer = additionalInitializer;
     }
 
     /// Verifies a failed seed rolls back both mandatory provisioning and earlier optional writes.
@@ -183,6 +191,29 @@ class FirstTicketAtomicInstallationIntegrationTest {
                     .satisfies(field -> assertThat(field.fieldId()).isEqualTo(fieldId))
             );
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
+    }
+
+    /**
+     * Verifies that a separately registered initializer runs once without modifying the installer.
+     *
+     * Given: a fresh database and a second initializer registered as a Spring bean.
+     * Expect: the initializer receives the installation context only on the first successful installation.
+     */
+    @Test
+    @DisplayName("invokes an additional initializer only on first installation")
+    void shouldInvokeAdditionalInitializerOnceWhenInstallationRunsAgain() {
+        // Arrange
+        var plan = this.resources.load();
+
+        // Act
+        this.migration.install(plan, true);
+        this.migration.install(plan, true);
+
+        // Assert
+        UUID systemUserId = Objects.requireNonNull(
+            this.jdbc.queryForObject("select id from users where username = 'system'", UUID.class)
+        );
+        verify(this.additionalInitializer).initialize(new InstallationContext(plan, systemUserId, true));
     }
 
     private void assertCanUpdateSeed(String username, UUID ticketId) {
