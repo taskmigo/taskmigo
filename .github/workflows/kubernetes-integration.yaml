@@ -4,6 +4,8 @@ name: Kubernetes Integration
 on:
   pull_request:
     paths:
+      - mise.toml
+      - mise.lock
       - Taskfile.yml
       - deploy/minikube/**
       - "!deploy/minikube/**/*.md"
@@ -22,6 +24,8 @@ on:
   push:
     branches: [next]
     paths:
+      - mise.toml
+      - mise.lock
       - Taskfile.yml
       - deploy/minikube/**
       - "!deploy/minikube/**/*.md"
@@ -60,19 +64,18 @@ jobs:
   integration:
     name: Deploy and test
     runs-on: ubuntu-latest
+    env:
+      MISE_ENABLE_TOOLS: node,task,helm,minikube
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Set up Helm
-        uses: azure/setup-helm@v5.1.0
+      - name: Set up mise
+        uses: jdx/mise-action@v5.4.0
+        id: mise
         with:
-          version: v4.2.4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
-        with:
-          node-version: 26.7.0
+          version: 2026.11.9
+          cache_key_prefix: mise-node-task-helm-minikube
 
       - name: Cache Minikube assets
         uses: actions/cache@v6.1.0
@@ -81,20 +84,15 @@ jobs:
             ~/.minikube/cache/iso
             ~/.minikube/cache/kic
             ~/.minikube/cache/preloaded-tarball
-          key: minikube-1.38.1-v1.35.0-docker-${{ runner.arch }}
+          key: minikube-${{ steps.mise.outputs.minikube }}-${{ env.MINIKUBE_KUBERNETES_VERSION }}-${{ env.MINIKUBE_DRIVER }}-${{ runner.arch }}
 
-      - name: Set up and start Minikube
-        uses: medyagh/setup-minikube@v0.0.21
-        with:
-          start: true
-          wait: false
-          cache: false
-          minikube-version: 1.38.1
-          driver: ${{ env.MINIKUBE_DRIVER }}
-          container-runtime: ${{ env.MINIKUBE_CONTAINER_RUNTIME }}
-          kubernetes-version: ${{ env.MINIKUBE_KUBERNETES_VERSION }}
-          cpus: ${{ env.MINIKUBE_CPUS }}
-          memory: ${{ env.MINIKUBE_MEMORY }}
+      - name: Start Minikube
+        run: |
+          minikube start -p "$PROFILE" --wait=false \
+            --driver="$MINIKUBE_DRIVER" \
+            --container-runtime="$MINIKUBE_CONTAINER_RUNTIME" \
+            --kubernetes-version="$MINIKUBE_KUBERNETES_VERSION" \
+            --cpus="$MINIKUBE_CPUS" --memory="$MINIKUBE_MEMORY"
 
       - name: Install and validate E2E
         working-directory: e2e
@@ -102,11 +100,6 @@ jobs:
           npm install --no-audit --no-fund --package-lock=false
           npm run typecheck
           npx playwright install --with-deps chromium
-
-      - name: Set up Task
-        uses: go-task/setup-task@v2.2.0
-        with:
-          version: 3.53.1
 
       - name: Deploy to Minikube
         run: task kubernetes:deploy

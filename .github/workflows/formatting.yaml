@@ -17,15 +17,25 @@ jobs:
   check:
     name: Check
     runs-on: ubuntu-latest
+    env:
+      MISE_ENABLE_TOOLS: node
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+      - name: Set up mise
+        uses: jdx/mise-action@v5.4.0
         with:
-          node-version: "24"
-          cache: npm
+          version: 2026.11.9
+          cache_key_prefix: mise-node
+
+      - name: Cache npm downloads
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Install dependencies
         run: npm ci
