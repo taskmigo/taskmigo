@@ -16,11 +16,7 @@ npm ci
 
 ## AI-driven development
 
-For non-trivial AI-assisted engineering work, follow the [AI-DLC guide](docs/engineering/ai-dlc.md) and the shared
-[`taskmigo-delivery`](.agents/skills/taskmigo-delivery/SKILL.md) skill. Use the pinned upstream engine in a supported
-native harness. ChatGPT Chat and connector-only agents must automatically use the
-[`aidlc-chat`](.agents/skills/aidlc-chat/SKILL.md) skill instead. Existing repository instructions, specifications,
-human approval requirements, and verification rules remain authoritative in both modes.
+For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md), the [AI-DLC guide](docs/engineering/ai-dlc.md) and the shared [delivery policy](.agents/skills/taskmigo-delivery/SKILL.md). Native AI-DLC owns the generic lifecycle; connector-only agents automatically use the [Chat adapter](.agents/skills/aidlc-chat/SKILL.md). Scoped repository rules, specifications, maintainer approval and required verification remain binding.
 
 ## Engineering knowledge
 
@@ -51,7 +47,7 @@ Repository formatting:
 npm run format:check
 ```
 
-When the `Formatting` CI workflow reports differences, download the `formatting-patch` artifact from that failed run. It contains `formatting.patch`, generated from the exact Prettier output after `npm run format:fix`. Apply the patch as a whole (`git apply --check formatting.patch` followed by `git apply formatting.patch`) instead of manually fixing formatter output file by file. The `Formatting patch for AI agents` section in the job log is a fallback only when the artifact is unavailable. Push the repaired change and use the next `Formatting` CI run as verification.
+For CI failures, follow the [CI runbook](docs/engineering/ci-runbook.md), including exact-head canonical artifacts. Run affected local verification sequentially; do not enable Gradle or JUnit parallel execution or start concurrent verification processes.
 
 Server:
 

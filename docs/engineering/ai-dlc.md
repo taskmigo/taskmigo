@@ -7,7 +7,7 @@ a Taskmigo application dependency.
 
 ## ChatGPT Chat (no CLI required)
 
-Chat is a first-class Taskmigo workflow, not an official AWS native harness. Repository skill discovery activates
+Chat is a first-class Taskmigo workflow, not an official AWS native harness. The root repository instructions activate
 [`aidlc-chat`](../../.agents/skills/aidlc-chat/SKILL.md) for non-trivial connector-only work. Start with a normal
 request such as `Implement issue #123` or `Continue issue #123`. No slash command, native hooks, or Work mode is
 required. A GitHub connection with access to the repository is required for durable state and implementation.
@@ -112,19 +112,19 @@ In Codex, use `$aidlc` instead. Replace the example issue number with the actual
 ## Delivery and evidence
 
 Inception establishes intent, acceptance criteria, design and approval. Construction implements the approved scope,
-tests changed invariants and applies the existing adversarial review and CI skills. The delivery gate requires
+tests changed invariants and applies the repository review standards and CI runbook. The delivery gate requires
 current-head GitHub evidence and an accurate PR. Deployment and merge remain separately authorized maintainer actions.
 
-| Artifact                           | Owner                                                               |
-| ---------------------------------- | ------------------------------------------------------------------- |
-| Intent and acceptance criteria     | GitHub issue                                                        |
-| Product behavior                   | [Taskmigo specification](https://github.com/taskmigo/specification) |
-| Design and human approval          | AI-DLC intent and linked issue or decision record                   |
-| Source and regression tests        | Implementation branch                                               |
-| Review and implementation evidence | Pull request                                                        |
-| Required verification              | GitHub Actions for the current head SHA                             |
-| Resume state and audit trail       | Upstream AI-DLC intent or linked GitHub issue checkpoints           |
-| Durable engineering rules          | Repository instructions, skills and deterministic checks            |
+| Artifact                           | Owner                                                                 |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| Intent and acceptance criteria     | GitHub issue                                                          |
+| Product behavior                   | [Taskmigo specification](https://github.com/taskmigo/specification)   |
+| Design and human approval          | AI-DLC intent and linked issue or decision record                     |
+| Source and regression tests        | Implementation branch                                                 |
+| Review and implementation evidence | Pull request                                                          |
+| Required verification              | GitHub Actions for the current head SHA                               |
+| Resume state and audit trail       | Upstream AI-DLC intent or linked GitHub issue checkpoints             |
+| Durable engineering rules          | Repository instructions, standards, runbooks and deterministic checks |
 
 Resume an existing intent instead of recreating it. Re-read the approved scope, current branch, PR head, and relevant
 verification evidence. A changed head invalidates the old verification result. Treat material design changes as
@@ -137,28 +137,24 @@ Never commit credentials, personal data, unrestricted logs, local cursors or mac
 existing issue, specification and CI evidence rather than duplicating it. Chat agents disclose that native hooks
 and gates were not executed.
 
-## Built-in capabilities and repository skills
+## Lifecycle and repository policy ownership
 
-Use the pinned AI-DLC release as the generic lifecycle implementation. Its native stages and protocols own planning,
-approval, independent review, test strategy and execution, and learning when scheduled. Taskmigo skills provide
-repository-specific constraints and connector-only execution, not a second native engine.
+Native AI-DLC (pinned to [v2.11.5](https://github.com/awslabs/aidlc-workflows/tree/v2.11.5)) owns generic lifecycle execution: profiles, planning, human approval, independent review, testing strategy, construction, build/test and learning when scheduled. Chat uses the explicit checkpoint adapter rather than emulating native hooks. Both modes follow the same repository policy through the two retained adapters: [taskmigo-delivery](../../.agents/skills/taskmigo-delivery/SKILL.md) and [aidlc-chat](../../.agents/skills/aidlc-chat/SKILL.md).
 
-The following assessment is based on the [v2.11.5 source](https://github.com/awslabs/aidlc-workflows/tree/v2.11.5).
-Revisit it when upgrading the pin; a similarly named capability is not evidence of equivalent behavior.
+| Responsibility                                                                            | Owner                                                                                                  |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Generic native lifecycle                                                                  | Pinned upstream AI-DLC stages and protocols                                                            |
+| Connector-only lifecycle and checkpoint                                                   | Chat adapter                                                                                           |
+| Repository-specific delivery obligations                                                  | Shared delivery policy                                                                                 |
+| Semantic-boundary proof, scope freeze, minimization and direct-consumer preflight         | [Review standards](review-standards.md)                                                                |
+| Current-head PR/CI evidence, commit ownership, metadata and canonical artifact procedures | [CI runbook](ci-runbook.md)                                                                            |
+| Bulk Git tree writes, expected-head leases and mutation budgets                           | [Connector runbook](connector-runbook.md)                                                              |
+| Spring test conventions and templates; JEP 467 Java documentation                         | [Server testing](server/testing.md) and [Java documentation](server/java-documentation.md)             |
+| Human-readable reusable discoveries and mistakes                                          | [Knowledge maintenance](knowledge-maintenance.md); native Learnings for human corrections when enabled |
 
-- **Adversarial review:** the [architecture reviewer](https://github.com/awslabs/aidlc-workflows/blob/v2.11.5/core/knowledge/aidlc-architecture-reviewer-agent/reviewing.md) and [unit review protocol](https://github.com/awslabs/aidlc-workflows/blob/v2.11.5/core/aidlc-common/protocols/stage-protocol-reviewer-unit.md) own native independent reviews. Retain `adversarial-self-review` for semantic-boundary proof, solution minimization, scope freeze and direct-consumer preflight. Reuse matching findings; do not dispatch duplicate independent reviews.
-- **Testing:** [Code Generation](https://github.com/awslabs/aidlc-workflows/blob/v2.11.5/core/aidlc-common/stages/construction/code-generation.md) and [Build and Test](https://github.com/awslabs/aidlc-workflows/blob/v2.11.5/core/aidlc-common/stages/construction/build-and-test.md) own generic test strategy and execution. Retain `spring-boot-testing` for concrete Spring Boot, JUnit, AssertJ and Testcontainers conventions and templates. Generic test ratios or counts do not replace risk-based repository coverage.
-- **PR and CI:** the upstream pipeline methodology supplies generic pipeline planning. Retain `github-pr-ci-workflow` for current-head checks, PR template and issue links, GitHub mutation discipline and recovery from actual CI failures.
-- **CI artifacts:** retain the four `github-actions-*-artifact` skills. Upstream generic verification does not define Taskmigo's canonical formatting patch, generated OpenAPI snapshot, Gradle log or Qodana results artifact contract.
-- **Connector refactors:** retain `github-connector-large-refactors`. Native worktree and delivery orchestration do not implement connector-only atomic Git tree writes, expected-head leases or mutation budgets.
-- **Java documentation:** retain `java-javadoc` for Taskmigo's JEP 467 Markdown Javadoc conventions.
-- **Knowledge:** use the native [Learnings protocol](https://github.com/awslabs/aidlc-workflows/blob/v2.11.5/core/aidlc-common/protocols/stage-protocol-learnings.md) for human corrections when enabled. Retain `engineering-knowledge` for verified, human-readable engineering guides and useful discoveries from successful work. The built-in [aidlc-knowledge skill](https://github.com/awslabs/aidlc-workflows/blob/v2.11.5/core/skills/aidlc-knowledge/SKILL.md) indexes existing documents; it does not curate these guides and onboarding repository files creates managed copies.
-- **Delivery:** retain `taskmigo-delivery` and `aidlc-chat` as the shared repository-policy bridge and connector-only lifecycle. Chat cannot execute native hooks or engine-owned protocols.
+The root AGENTS.md is the bootstrap. Applicable AGENTS.md and CONTRIBUTING.md define repository constraints; delivery policy routes the standards and runbooks when relevant. Native stages reuse matching evidence rather than triggering parallel ceremonies or repeating generic review/testing. An upstream READY result does not prove repository checks passed. Chat applies the same repository-specific checks directly. Historical design plans remain evidence, not active workflow instructions.
 
-No legacy skill has a complete upstream replacement at this pin. Delegate generic operations to the native stage
-when scheduled, reuse matching evidence, and perform the remaining Taskmigo obligations once. In Chat, invoke
-repository procedures directly. Do not replace a specific repository rule with a weaker generic recommendation,
-skip required checks, or maintain another native state machine.
+Re-evaluate upstream capabilities when upgrading the pin; never infer equivalence from a similarly named capability. The repository does not implement a second native workflow engine or vendored runtime.
 
 ## Generated artifact impact check
 
@@ -176,14 +172,14 @@ current OpenAPI procedure. No new native engine stage, hook or automatic enforce
 
 ## Continuous knowledge development
 
-Both Chat and native harnesses use the same [engineering knowledge base](../README.md). During discovery, read the relevant guides. Before the final implementation push or investigation handoff, review what the task established: useful architecture and implementation knowledge, proven techniques, operational insights, and lessons from mistakes. Use the [knowledge maintenance guide](knowledge-maintenance.md) and the [engineering-knowledge skill](../../.agents/skills/engineering-knowledge/SKILL.md) to update the owning document or record a focused follow-up when evidence or scope is incomplete.
+Both Chat and native harnesses use the same [engineering knowledge base](../README.md). During discovery, read the relevant guides. Before the final implementation push or investigation handoff, review what the task established: useful architecture and implementation knowledge, proven techniques, operational insights, and lessons from mistakes. Use the [knowledge maintenance guide](knowledge-maintenance.md) to update the owning document or record a focused follow-up when evidence or scope is incomplete.
 
 Knowledge review is part of Taskmigo delivery policy, not a new upstream engine stage or a separate AI memory system. New documents are conditional on usefulness. The PR checklist records whether relevant knowledge was updated or why it did not need to change; a checked box cannot certify technical accuracy.
 
 ## Verification and upgrades
 
 The AI-DLC CI workflow verifies release provenance, projects each supported harness into a separate disposable
-checkout, and checks that repository-owned instructions, skills and CI files are preserved. It does not call a model,
+checkout, and checks that repository-owned instructions, adapters, standards, runbooks and CI files are preserved. It does not call a model,
 grant hook trust, or run an interactive lifecycle.
 
 Before treating this rollout as complete, run an interactive pilot in Chat and both native harnesses: start a focused

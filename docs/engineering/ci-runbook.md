@@ -1,9 +1,4 @@
----
-name: github-pr-ci-workflow
-description: "Drive GitHub bug fixes, pull requests, and CI to completion efficiently. Use whenever an agent fixes a reported defect, creates or updates a PR, checks GitHub Actions/pipeline status, investigates failed checks, pushes CI fixes, or is asked to continue until CI is healthy. Enforces latest-base bug reproduction, problem-scoped reviewable commit history, one coherent implementation before the final CI cycle, SHA-anchored fail-fast CI triage, hard anti-stall and mutation budgets, bounded GitHub connector batches, batched fixes, non-blocking status checks, and preservation of machine-actionable PR metadata during body rewrites. Avoids cross-problem squash commits, repeated self-review pushes, redundant fixes, stale workflow runs, repeated polling, oversized tool batches, repeated full-PR/log fetches, busy waiting, unnecessary reruns, retrying unavailable local Git/network paths, and accidentally dropping issue-closing directives."
----
-
-# GitHub PR and CI Workflow
+# GitHub pull requests and CI runbook
 
 Use this workflow for PR implementation, CI triage, and final verification.
 
@@ -11,7 +6,7 @@ The goal is not to "watch CI." The goal is to extract the earliest actionable fa
 
 ## Native AI-DLC integration
 
-When a native AI-DLC workflow is running, let its scheduled Build and Test and CI Pipeline stages own generic build/test planning and pipeline orchestration. Reuse current, matching execution evidence without producing duplicate stage artifacts or running a second generic lifecycle. This skill owns Taskmigo's GitHub PR metadata, connector mutation discipline, actual current-head CI triage and canonical artifact recovery; native stage completion does not certify GitHub checks or permit merging. For Chat and connector-only work, execute this skill directly. Never assume a native capability ran merely because the active profile can schedule it.
+When a native AI-DLC workflow is running, let its scheduled Build and Test and CI Pipeline stages own generic build/test planning and pipeline orchestration. Reuse current, matching execution evidence without producing duplicate stage artifacts or running a second generic lifecycle. This runbook owns Taskmigo's GitHub PR metadata, connector mutation discipline, actual current-head CI triage and canonical artifact recovery; native stage completion does not certify GitHub checks or permit merging. For Chat and connector-only work, follow this runbook directly. Never assume a native capability ran merely because the active profile can schedule it.
 
 ## Bug-fix reproduction gate
 
@@ -153,7 +148,7 @@ Before opening a PR or starting the final implementation CI cycle when no local 
 3. Inspect compile-sensitive call sites changed by the refactor, especially method references, generic functional interfaces, Spring Data derived-query names, constructor injection, and moved package imports.
 4. Confirm that new application/domain packages do not violate the repository architecture rules already visible in tests or `AGENTS.md`.
 5. Run the bounded post-implementation self-review now. Resolve blockers and required integration gaps in one batch; defer adjacent improvements.
-6. Apply the mandatory Generated Artifact Impact Check in `taskmigo-delivery`; generate applicable outputs before the final CI cycle when execution is available, or record the pending canonical CI generation explicitly before an evidence-collection push. Apply deterministic formatter output when available before the push rather than using CI as the formatter.
+6. Apply the mandatory Generated Artifact Impact Check in the [delivery policy](../../.agents/skills/taskmigo-delivery/SKILL.md); generate applicable outputs before the final CI cycle when execution is available, or record the pending canonical CI generation explicitly before an evidence-collection push. Apply deterministic formatter output when available before the push rather than using CI as the formatter.
 7. For multi-file connector edits, verify the final branch tree/ref points to the intended commit before creating or updating the PR.
 8. Finalize or substantially rewrite the PR body only after the implementation and cited fixed SHA have stabilized.
 9. Do not claim local validation when only static inspection was possible; CI remains the execution evidence.
@@ -213,9 +208,7 @@ When several workflows fail, gather the root cause from all of them before chang
 
 #### Formatting
 
-- Treat the formatter-emitted diff as source of truth.
-- Apply the emitted formatting rather than manually approximating it.
-- Do not spend time reasoning about stylistic preferences when the formatter already provides the canonical result.
+Follow the [formatting patch procedure](#formatting-patch-artifact) below. Use canonical exact-head evidence before any manual repair.
 
 #### Markdown / YAML
 
@@ -224,6 +217,8 @@ When several workflows fail, gather the root cause from all of them before chang
 - Avoid fetching unrelated workflow logs.
 
 #### Server / Java
+
+Follow the [Gradle log procedure](#gradle-log-artifact) for failed Gradle builds and the [OpenAPI snapshot procedure](#openapi-snapshot-artifact) for stale generated contracts.
 
 Triage the failing step category before opening large logs:
 
@@ -234,53 +229,15 @@ Triage the failing step category before opening large logs:
 - Architecture test.
 - Build/package failure.
 
-Fix the concrete compiler/static-analysis diagnostic first. Do not infer a broader failure until the reported diagnostic is resolved.
+Fix the concrete compiler/static-analysis diagnostic first. Do not infer a broader failure until it is resolved.
 
 #### Qodana
 
-Treat the Qodana summary/SARIF output as the primary diagnostic channel. The workflow log is usually only useful for determining whether Qodana itself executed successfully.
+Follow the [Qodana results procedure](#qodana-results-artifact). Failed-run results JSON is the primary file-based evidence; do not expect a job-summary payload from the current workflow. Classify bootstrap, project import, classpath, cache and report-generation failures separately from source findings. Group findings by rule and shared cause before editing. Fix systemic tooling or dependency problems at the owning boundary rather than suppressing findings. Do not weaken profiles, thresholds, exclusions or suppressions to pass CI. Code scanning is secondary; a successful SARIF upload is not proof of zero findings. Do not infer exact source locations from aggregate counts.
 
-Use this evidence order:
+If the user supplies an Actions run URL, inspect that run first and distinguish historical evidence from current-head evidence. An empty results array means no source findings were reported; missing results may indicate a tool/bootstrap failure. When the artifact is unavailable, use the exact-run job/step diagnostics and uploaded code-scanning SARIF as secondary evidence. If only aggregate inspection counts are accessible, inspect matching patterns in the current diff and fix only when inspection semantics and counts strongly support the diagnosis; otherwise report the missing locations. Do not add diagnostic uploads, enable upload-result, connect Qodana Cloud or rerun expensive tools merely to recover already-available evidence.
 
-1. Re-anchor to the current PR head SHA and identify the failed Qodana run for that SHA.
-2. Read the PR conversation/check metadata before downloading the job log.
-   - Qodana Action commonly posts a bot summary on the PR with the inspection name, severity, and number of new problems.
-   - A repository workflow may also publish SARIF results into `$GITHUB_STEP_SUMMARY`. When the available GitHub tooling exposes that summary, read it before any raw log.
-   - If the user gives a specific Actions run URL, fetch that exact run first rather than searching for a different run.
-3. When detailed SARIF findings are available, extract only the actionable fields:
-   - inspection/rule id;
-   - message;
-   - source file;
-   - start/end line or region;
-   - severity;
-   - count of findings.
-   Group findings by inspection and file, then fix all findings supported by the same root cause in one batch.
-4. Fetch the failed job log only when:
-   - Qodana failed to initialize/import/analyze;
-   - the summary is missing;
-   - or execution/configuration diagnostics are required.
-   Do not expect the raw log to contain contents written to `$GITHUB_STEP_SUMMARY`; those are separate output channels.
-5. Treat GitHub Code Scanning as a secondary signal, not a substitute for the Qodana result.
-   - A successful Code Scanning upload/check or "no new alerts" message does **not** prove the Qodana Action had zero findings.
-   - PR mapping, fingerprints, upload behavior, and Qodana's own `failThreshold` can make those two signals differ.
-6. If only an aggregate inspection/count is accessible and exact file/line locations are not:
-   - do **not** invent locations;
-   - inspect only the current PR diff for patterns that match the named inspection;
-   - state internally which part is direct evidence versus correlation;
-   - apply a fix only when the inspection semantics and finding count strongly support it;
-   - otherwise report that detailed locations are unavailable rather than mutating CI to expose them.
-7. Never modify Qodana workflow/configuration merely to obtain diagnostics.
-   - Do not add artifact-upload steps, enable `upload-result`, connect Qodana Cloud, change `failThreshold`, alter the profile/excludes, or add suppressions just to make findings visible.
-   - Such workflow/config changes are allowed only when the user explicitly asks to improve the CI/Qodana workflow itself, and should normally be made in a separate focused PR.
-8. For `Nullability problems`, inspect nullness contracts before changing behavior:
-   - enclosing/package `@NullMarked` scope;
-   - `@Nullable` annotations;
-   - method overrides and generic return contracts;
-   - anonymous/test helper implementations;
-   - moved/renamed packages that may cause an existing smell to be reported as "new".
-   Prefer restoring the intended nullness contract over adding suppressions or defensive behavior changes unrelated to the finding.
-
-Address all supported new Qodana problems in the same batch. Do not weaken static-analysis policy to make the pipeline green.
+For nullability findings, inspect enclosing/package `@NullMarked`, `@Nullable`, method overrides and generic contracts, anonymous/test helpers, and package moves before changing behavior. Restore the intended contract rather than adding suppressions or unrelated defensive behavior. Address all supported new findings in the same batch.
 
 #### Kubernetes / E2E
 
@@ -434,3 +391,119 @@ scope frozen + coherent implementation pushed
 ```
 
 Optimize for **time to first actionable diagnosis**, not time spent observing the pipeline.
+
+## Formatting patch artifact
+
+Use the Formatting workflow's generated patch artifact as the canonical repair source for Prettier failures.
+
+### Formatting required repair order
+
+1. Anchor the repair to the current PR head SHA.
+2. Identify the failed `Formatting` workflow run for that exact SHA.
+3. List artifacts for that run and locate `formatting-patch`.
+4. Download the artifact and extract `formatting.patch`.
+5. **Apply the whole patch instead of manually fixing files.**
+   - With a local workspace, run `git apply --check formatting.patch` and then `git apply formatting.patch`.
+   - With connector-only repository access, treat the artifact patch as the exact change set and apply it in one focused tree-level mutation rather than reconstructing formatter output file by file.
+6. Verify the resulting diff contains only the formatter changes represented by the artifact, then push the owning problem commit and use the next `Formatting` run as verification.
+7. Use the `Formatting patch for AI agents` log section only when the artifact is missing, failed to upload, or cannot be read.
+
+This artifact-first ordering is mandatory.
+
+### Formatting run identity rules
+
+- The patch artifact must come from the failed Formatting run for the current PR head SHA.
+- If the PR head changes, discard the old artifact and fetch the artifact produced for the new head.
+- If `git apply --check` fails, first verify that the patch and workspace belong to the same head SHA. Do not resolve patch rejects by manually approximating Prettier output.
+
+### Formatting anti-patterns
+
+Do not manually reformat one file at a time while a current-head `formatting-patch` artifact exists. Do not infer Prettier layout from style preferences. Do not install or rerun formatting tooling solely to recreate output already captured in the artifact. Do not use a patch artifact from an older SHA as current-state repair input.
+
+## Gradle log artifact
+
+Use the generated Gradle log artifact as the primary diagnostic source for Taskmigo Server workflow failures.
+
+### Gradle required evidence order
+
+1. Anchor the investigation to the current PR head SHA.
+2. Identify the failed `Server` workflow run, its run id, run attempt, failed job, and failed step.
+3. If the failure is the Gradle build, list artifacts for that exact run and locate `server-build-log-<run_id>-<run_attempt>`.
+4. Download the artifact and read `server-build.log` as a file. Search the file for targeted markers such as `FAILURE:`, `What went wrong`, `Execution failed for task`, `FAILED`, `error:`, `Caused by:`, `There were failing tests`, and `Checkstyle rule violations`.
+5. Retain only the small error-focused windows needed for diagnosis. Do not load the whole file into agent context when targeted search is sufficient.
+6. Fetch the raw GitHub Actions job log only when the artifact is missing, failed to upload, or the failure occurred before the Gradle log file was produced.
+
+This ordering is mandatory for Taskmigo Server/Gradle failures.
+
+### Gradle run identity rules
+
+- The artifact must belong to the same workflow run and run attempt being diagnosed.
+- Confirm that run belongs to the current PR head SHA before treating its contents as current-state evidence.
+- Never substitute an artifact from another run merely because the job name is the same.
+- Artifacts from older SHAs are historical evidence only after the PR head changes.
+
+### Gradle anti-patterns
+
+Do not repeatedly request a large raw Gradle job log after it is truncated or retrieval fails. Do not infer a Gradle failure from the PR diff when the artifact is available. Do not use the short console tail or `Agent failure summary` as a replacement for `server-build.log` when the artifact can be downloaded.
+
+## OpenAPI snapshot artifact
+
+Use the generated OpenAPI artifact as the canonical repair source when the Server workflow reports a stale OpenAPI snapshot.
+
+### OpenAPI required repair order
+
+1. Anchor the repair to the current PR head SHA.
+2. Identify the failed `Server` workflow run for that exact SHA, including run id and run attempt, and confirm `Verify OpenAPI snapshot` failed because the generated snapshot differs.
+3. List artifacts for that exact run and locate `generated-openapi-<run_id>-<run_attempt>`.
+4. Download the artifact and extract `openapi.yaml`.
+5. Replace `server/apps/web/src/main/resources/static/api/docs/openapi.yaml` with the artifact file exactly.
+   - With a local workspace, copy the extracted file over the checked-in snapshot.
+   - With connector-only access, use the extracted artifact content as one complete file replacement.
+6. Verify the replacement did not introduce unrelated edits, then update the owning problem commit and use the next `Server` run as verification.
+7. Use the job-log diff or regenerate locally only when the current-head artifact is missing, failed to upload, or cannot be read.
+
+### OpenAPI run identity rules
+
+- The artifact must come from the failed Server run and run attempt for the current PR head SHA.
+- If the PR head changes, discard artifacts from older SHAs.
+- If OpenAPI generation itself fails before a snapshot mismatch is established, diagnose that failure from the current job log instead of treating an older or unchanged snapshot as canonical.
+
+### OpenAPI anti-patterns
+
+Do not reconstruct a large generated OpenAPI file from console diff output while a current-head artifact exists. Do not hand-edit generated sections. Do not use an artifact from another run, attempt, or SHA merely because its filename looks similar.
+
+## Qodana results artifact
+
+Use the generated Qodana results artifact as the primary file-based diagnostic source for failed Taskmigo Qodana runs.
+
+### Qodana required evidence order
+
+1. Anchor the investigation to the current PR head SHA.
+2. Identify the failed Qodana workflow run for that SHA and record its run id and run attempt.
+3. List artifacts for that exact failed run and locate `qodana-results-<run_id>-<run_attempt>`.
+4. Download the artifact and read `qodana-results.json` as a file. It contains only the Qodana result objects needed for source-finding triage, without the rest of the SARIF document.
+5. Search or query only the fields needed for diagnosis, especially `ruleId`, `message`, `level`, and `locations`. Group actionable findings by rule and source file before changing code.
+6. Keep only small finding-focused windows in agent context rather than loading the complete results file when targeted search is sufficient.
+7. Fetch the raw `Analyze` job log only when the results artifact is missing, the artifact failed to upload, Qodana failed before producing SARIF/results, or execution/import/configuration diagnostics are required.
+
+Successful Qodana runs intentionally produce neither a diagnostic artifact nor a Qodana job-summary payload. Absence of `qodana-results-<run_id>-<run_attempt>` on a successful run is expected.
+
+This ordering is mandatory when the exact-run results artifact is available.
+
+### Qodana run identity rules
+
+- The artifact must belong to the same failed Qodana workflow run and run attempt being diagnosed.
+- Confirm that run belongs to the current PR head SHA before treating its contents as current-state evidence.
+- Never substitute a results artifact from another run merely because the workflow or job name is the same.
+- Artifacts from older SHAs are historical evidence only after the PR head changes.
+
+### Qodana interpretation rules
+
+- `qodana-results.json` intentionally contains only `.runs[].results[]` from Qodana SARIF. Tool metadata, rule catalogs, invocation metadata, and other SARIF sections are not duplicated into the artifact.
+- GitHub Code Scanning remains a secondary signal because upload/mapping behavior can differ from Qodana's own finding set.
+- Distinguish source findings from Qodana bootstrap, project import, classpath, cache, or execution failures. When Qodana never produced results, diagnose those failures from step metadata or the raw job log instead of inventing source locations.
+- Do not weaken Qodana profiles, thresholds, excludes, or suppressions merely to make CI green.
+
+### Qodana anti-patterns
+
+Do not repeatedly request the large raw Qodana job log when `qodana-results.json` is available as an artifact. Do not download the full SARIF merely to recover findings already present in the results artifact. Do not infer file/line locations from the PR diff when the result objects contain them. Do not treat a missing results artifact on a successful run as a failure.

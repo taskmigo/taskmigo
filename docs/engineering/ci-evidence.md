@@ -10,11 +10,11 @@ Identify the PR head SHA, base branch, workflow run and attempt. Inspect failed 
 
 - [Formatting](../../.github/workflows/formatting.yaml) runs the repository formatter and produces the canonical `formatting-patch` artifact if tracked files change. Apply the complete patch to its matching revision; review it before pushing.
 - [Server](../../.github/workflows/server.yaml) builds and tests the Gradle project. For a build failure, inspect the failed task and `server-build-log-<run_id>-<run_attempt>` artifact. The OpenAPI snapshot verification step is separate: a stale snapshot produces `generated-openapi-<run_id>-<run_attempt>`, containing the generated contract rather than an error log.
-- [Qodana](../../.github/workflows/qodana.yaml) analyzes server source. Distinguish startup, import and report-generation failures from actual source findings. Inspect the diagnostics provided by the current workflow and follow the applicable repository rules; do not add suppressions or change analysis policy to hide a defect.
+- [Qodana](../../.github/workflows/qodana.yaml) analyzes server source. Distinguish startup, import and report-generation failures from actual source findings. Use the failed-run `qodana-results-<run_id>-<run_attempt>` artifact (`qodana-results.json`) when available; successful runs intentionally have no diagnostic artifact or job-summary payload. Follow the applicable repository rules; do not add suppressions or change analysis policy to hide a defect.
 - [Authorization performance](../../.github/workflows/authorization-performance.yaml) runs JMH benchmarks and uploads machine-readable results, human-readable output, logs and profiling recordings. A successful compilation does not establish performance; compare actual benchmark evidence under comparable conditions.
 - [Kubernetes integration](../../.github/workflows/kubernetes-integration.yaml) verifies deployment-level behavior. Identify whether the failure occurred during deployment, readiness, test execution or reporting before changing application code.
 
-For exact artifact retrieval and agent-side triage, discover the relevant [repository skills](../../.agents/skills/). Use the workflow at the failing revision to confirm what evidence actually exists; names and report delivery can change over time.
+For exact artifact retrieval and agent-side triage, follow the [CI runbook](ci-runbook.md). Use the workflow at the failing revision to confirm what evidence actually exists; names and report delivery can change over time.
 
 ## Prevent stale generated artifacts
 
@@ -42,7 +42,7 @@ When no local runner is available, record the generation as pending and identify
 evidence-collection push. The Server workflow currently runs generation after a successful Gradle build; earlier
 build failures can therefore prevent the artifact from existing. Resolve those blockers first. When snapshot
 verification reports drift, use the exact-head `generated-openapi-<run_id>-<run_attempt>` artifact and follow the
-[OpenAPI artifact skill](../../.agents/skills/github-actions-openapi-snapshot-artifact/SKILL.md). Replace the tracked
+[OpenAPI snapshot procedure](ci-runbook.md#openapi-snapshot-artifact). Replace the tracked
 snapshot exactly, verify the resulting diff and blob bytes, and re-run required verification on the synchronized head.
 Do not fabricate output, reuse an older run's artifact, or skip verification. A connector-only session may still need
 a second CI cycle; the improvement is that the dependency is planned and handled at the earliest actionable point.

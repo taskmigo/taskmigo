@@ -7,6 +7,8 @@ Start here when developing, reviewing, operating, or investigating Taskmigo. Thi
 - [Repository navigation](engineering/repository-navigation.md): locate ownership, implementation, contracts, and tests.
 - [Contribution guide](../CONTRIBUTING.md): development setup, required checks, and PR conventions.
 - [AI-driven development](engineering/ai-dlc.md): Chat and native workflows, approval, checkpoints, and delivery.
+- [Review standards](engineering/review-standards.md): semantic boundaries, scoped reviews and direct-consumer checks.
+- [Server testing](engineering/server/testing.md) and [Java documentation](engineering/server/java-documentation.md): repository conventions and templates.
 - [Knowledge maintenance](engineering/knowledge-maintenance.md): how to contribute and keep these articles useful.
 
 ## Implementation and architecture
@@ -17,6 +19,8 @@ Start here when developing, reviewing, operating, or investigating Taskmigo. Thi
 ## Operations and troubleshooting
 
 - [HTTP sessions](operations/http-sessions.md): deployment, persistence, and session lifecycle.
+- [CI runbook](engineering/ci-runbook.md): PR delivery, current-head diagnostics, canonical CI artifacts and commit ownership.
+- [Connector runbook](engineering/connector-runbook.md): atomic remote refactors, mutation budgets and leases.
 - [Reading CI evidence](engineering/ci-evidence.md): distinguish source errors from tooling failures, locate useful artifacts, and verify the right revision.
 - [Helm deployment reference](../helm/taskmigo/README.md): chart usage and configuration.
 

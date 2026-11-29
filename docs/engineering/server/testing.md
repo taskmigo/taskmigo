@@ -1,28 +1,23 @@
----
-name: spring-boot-testing
-description: "Write unit and integration tests for Spring Boot 4 (Java) code using JUnit 5, Mockito, AssertJ, and Testcontainers. Use this skill whenever the user asks to write, scaffold, or review a test for a Spring Boot class — service, controller, repository, or component — whether they say 'unit test', 'integration test', 'test this class/method', 'viet test', 'viet unit test', or 'viet integration test'. Enforces required conventions — every test method has @DisplayName, every test has a comment block explaining exactly what behavior it verifies and why, Arrange-Act-Assert structure, and shouldExpectedBehaviorWhenCondition naming. Also use this skill to decide whether a given piece of logic needs a unit test, an integration test, or both."
----
-
 # Spring Boot 4 Testing (Unit + Integration)
 
-A skill for writing consistent, high-quality tests for Spring Boot 4 (Java) code — both isolated unit tests and full-stack integration tests — following one fixed convention so tests across the codebase look and read the same way.
+Standards for writing consistent, high-quality tests for Spring Boot 4 (Java) code — both isolated unit tests and full-stack integration tests — following one fixed convention so tests across the codebase look and read the same way.
 
 Stack assumed: JUnit 5, Mockito, AssertJ, Testcontainers, Spring Boot Test.
 
 ## Native AI-DLC integration
 
-Use the native Testing Contract, selected test strategy, Code Generation and Build and Test stages for general test planning and execution when the engine schedules them. Do not produce a second test plan or rerun a test solely because this skill also applies; reuse fresh evidence for the same revision and command. The conventions and templates below remain required for Taskmigo tests, and additional real-boundary regression coverage must not be skipped because of an upstream profile or generic test-count guideline. In connector-only sessions, use this skill directly and obtain actual CI evidence when local execution is unavailable.
+Use the native Testing Contract, selected test strategy, Code Generation and Build and Test stages for general test planning and execution when the engine schedules them. Do not produce a second test plan or rerun a test solely because these standards also apply; reuse fresh evidence for the same revision and command. The conventions and templates below remain required for Taskmigo tests, and additional real-boundary regression coverage must not be skipped because of an upstream profile or generic test-count guideline. In connector-only sessions, apply these standards directly and obtain actual CI evidence when local execution is unavailable.
 
 ## Step 0: Decide unit vs integration test
 
 Ask this before writing anything: **does this test need real collaborators (DB, HTTP layer, Spring context) to be meaningful, or can it verify behavior with the real object under test and everything else mocked?**
 
-| Use a **unit test** when... | Use an **integration test** when... |
-| --- | --- |
-| Testing business/validation logic inside a single class | Testing DB constraints, triggers, or Flyway-managed schema behavior |
-| The class's collaborators can be faithfully mocked (repository, client, etc.) | Testing wiring across layers (controller → service → repository → DB) |
-| You want fast, no-context feedback (milliseconds) | Testing actual HTTP request/response handling, serialization, status codes |
-| Testing a `@Service`, mapper, validator, or util in isolation | Testing Spring Security / OIDC filter chains, `@ConfigurationProperties` binding, or anything context-dependent |
+| Use a **unit test** when...                                                   | Use an **integration test** when...                                                                             |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Testing business/validation logic inside a single class                       | Testing DB constraints, triggers, or Flyway-managed schema behavior                                             |
+| The class's collaborators can be faithfully mocked (repository, client, etc.) | Testing wiring across layers (controller → service → repository → DB)                                           |
+| You want fast, no-context feedback (milliseconds)                             | Testing actual HTTP request/response handling, serialization, status codes                                      |
+| Testing a `@Service`, mapper, validator, or util in isolation                 | Testing Spring Security / OIDC filter chains, `@ConfigurationProperties` binding, or anything context-dependent |
 
 If both apply — e.g. a service with real logic AND a controller endpoint exposing it — write both: a unit test for the logic, an integration test for the wiring. Don't use `@SpringBootTest` to unit-test pure logic; it's slow and tests the wrong thing.
 
@@ -62,8 +57,9 @@ Every test method MUST have:
    ```
 
    Write this before writing the test body — if you can't fill in Given/Expect with concrete values, the test isn't specific enough yet.
+
 3. **Method name in `shouldExpectedBehaviorWhenCondition` format** — e.g. `shouldSaveAndReturnExampleWhenInputIsValid`, `shouldReturn404WhenExampleNotFound`. Always starts with `should`, always includes `when`.
-4. **Arrange / Act / Assert structure**, marked with `// Arrange`, `// Act`, `// Assert` comments (or `// Act + Assert` when they're one fluent call, e.g. `assertThatThrownBy`). These stay short — the *why* now lives in the Javadoc above; these just mark the three phases.
+4. **Arrange / Act / Assert structure**, marked with `// Arrange`, `// Act`, `// Assert` comments (or `// Act + Assert` when they're one fluent call, e.g. `assertThatThrownBy`). These stay short — the _why_ now lives in the Javadoc above; these just mark the three phases.
 5. **AssertJ assertions** (`assertThat(...)`), not raw JUnit `assertEquals`/`assertTrue`. Use fluent chains: `assertThat(result.name()).isEqualTo(...)`.
 
 Class naming: `XxxTest` for unit tests, `XxxIntegrationTest` for integration tests, both in `src/test/java` mirroring the main package structure (test for `com.workastra.example.ExampleService` lives at `com.workastra.example.ExampleServiceTest`).
@@ -72,7 +68,7 @@ Class naming: `XxxTest` for unit tests, `XxxIntegrationTest` for integration tes
 
 **Unit tests (Mockito):**
 
-- Mock only *direct* collaborators of the class under test — don't mock things two layers deep.
+- Mock only _direct_ collaborators of the class under test — don't mock things two layers deep.
 - One behavior per test. If a test needs "and" in its description to explain what it checks, split it.
 - Use `@Nested` classes to group tests by the method under test (see template) once a test class covers more than ~2 methods.
 - Prefer `verify(mock).method(...)` only when the interaction itself is the thing being tested (e.g. "was the repository called") — don't verify things already covered by the returned value.
@@ -97,7 +93,7 @@ Class naming: `XxxTest` for unit tests, `XxxIntegrationTest` for integration tes
 After writing the test, check:
 
 - [ ] Every test method has `@DisplayName` and a `should...When...` name
-- [ ] Every test has an Arrange comment explaining *why*, not just *what*
+- [ ] Every test has an Arrange comment explaining _why_, not just _what_
 - [ ] Unit test has no Spring context (`@ExtendWith(MockitoExtension.class)` only); integration test boots one on purpose
 - [ ] Assertions use AssertJ
 - [ ] The test actually fails if you break the behavior it claims to verify (mentally trace this, or run it against a deliberately broken version if unsure)

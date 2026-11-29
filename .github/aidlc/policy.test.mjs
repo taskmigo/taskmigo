@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const read = (path) => readFileSync(resolve(root, path), "utf8");
+const files = execFileSync("git", ["ls-files", "-z"], {
+  cwd: root,
+  encoding: "utf8",
+})
+  .split("\0")
+  .filter(Boolean);
+
+const delivery = ".agents/skills/taskmigo-delivery/SKILL.md";
+const chat = ".agents/skills/aidlc-chat/SKILL.md";
+const required = [
+  "AGENTS.md",
+  "CONTRIBUTING.md",
+  "server/AGENTS.md",
+  delivery,
+  chat,
+  "docs/README.md",
+  "docs/engineering/ai-dlc.md",
+  "docs/engineering/review-standards.md",
+  "docs/engineering/ci-runbook.md",
+  "docs/engineering/ci-evidence.md",
+  "docs/engineering/connector-runbook.md",
+  "docs/engineering/knowledge-maintenance.md",
+  "docs/engineering/server/testing.md",
+  "docs/engineering/server/java-documentation.md",
+  "docs/engineering/server/assets/UnitTestTemplate.java",
+  "docs/engineering/server/assets/IntegrationTestTemplate.java",
+];
+
+test("only the repository delivery bridge and Chat adapter are tracked skills", () => {
+  assert.deepEqual(
+    files.filter((path) => /^\.agents\/skills\/.*\/SKILL\.md$/.test(path)).sort(),
+    [chat, delivery].sort(),
+  );
+  for (const path of required) {
+    assert.ok(files.includes(path), "Missing policy owner: " + path);
+  }
+  assert.match(read("AGENTS.md"), /AI-DLC/);
+  assert.ok(read("AGENTS.md").includes(delivery));
+  assert.ok(read("AGENTS.md").includes(chat));
+});
+
+test("active instructions and workflows do not route to retired skills", () => {
+  const retired = [
+    "adversarial-self-review",
+    "engineering-knowledge",
+    "github-pr-ci-workflow",
+    "github-connector-large-refactors",
+    "github-actions-formatting-patch-artifact",
+    "github-actions-gradle-log-artifact",
+    "github-actions-openapi-snapshot-artifact",
+    "github-actions-qodana-results-artifact",
+    "spring-boot-testing",
+    "java-javadoc",
+  ];
+  const tick = String.fromCharCode(96);
+  const active = files.filter(
+    (path) =>
+      path !== ".github/aidlc/policy.test.mjs" &&
+      !path.startsWith("docs/superpowers/") &&
+      /(?:\.md|\.ya?ml|\.mjs)$/.test(path),
+  );
+  for (const path of active) {
+    const content = read(path);
+    for (const name of retired) {
+      assert.ok(!content.includes(".agents/skills/" + name + "/"), path + " links to retired skill " + name);
+      assert.ok(!content.includes(tick + name + tick), path + " invokes retired skill " + name);
+    }
+  }
+});
+
+test("relative policy links resolve to existing files or directories", () => {
+  for (const path of required.filter((name) => name.endsWith(".md"))) {
+    const content = read(path);
+    for (const match of content.matchAll(/\]\(([^)\s]+)\)/g)) {
+      const target = match[1];
+      if (/^(?:https?:|mailto:|#)/.test(target)) continue;
+      const localPath = target.split("#")[0];
+      assert.ok(existsSync(resolve(root, dirname(path), localPath)), path + " has broken link: " + target);
+    }
+  }
+});
+
+test("CI runbook identifies the artifacts emitted by the actual workflows", () => {
+  const runbook = read("docs/engineering/ci-runbook.md");
+  for (const [workflow, artifact] of [
+    ["formatting", "formatting-patch"],
+    ["server", "server-build-log-"],
+    ["server", "generated-openapi-"],
+    ["qodana", "qodana-results-"],
+  ]) {
+    assert.ok(read(".github/workflows/" + workflow + ".yaml").includes(artifact));
+    assert.ok(runbook.includes(artifact));
+  }
+  assert.match(runbook, /qodana-results\.json/);
+  assert.match(runbook, /primary file-based evidence/);
+  assert.ok(read(".github/workflows/server.yaml").includes("docs/engineering/ci-runbook.md#openapi-snapshot-artifact"));
+});

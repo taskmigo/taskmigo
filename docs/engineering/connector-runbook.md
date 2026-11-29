@@ -1,11 +1,6 @@
----
-name: github-connector-large-refactors
-description: Use when moving, renaming, or modifying many repository files through GitHub connector/API without a writable local Git push path, especially package-tree refactors, large mechanical moves, or edits expected to require many repository reads or mutations.
----
+# GitHub connector runbook
 
-# GitHub Connector Large Refactors
-
-Use this with **github-pr-ci-workflow** when the change is connector-driven and broad.
+Use this with the [CI runbook](ci-runbook.md) when the change is connector-driven and broad.
 
 ## Core invariant
 
@@ -52,10 +47,10 @@ Before moving the branch ref:
 
 ## Rationalizations to reject
 
-| Rationalization | Reality |
-| --- | --- |
-| “The intermediate tree means I am almost done.” | It is unreachable temporary state, not a deliverable. |
-| “I already spent many calls, so finishing this way is cheaper.” | Sunk cost is not evidence that the strategy remains efficient. |
-| “Atomic commit means I must stage every file manually.” | Atomic history does not require unbounded manual connector work. |
-| “Connector-only means per-file editing.” | Git trees, exact blobs, batching, and local scratch transforms are available strategies. |
-| “One more tree should finish it.” | Crossing the tree budget is the signal to change strategy. |
+| Rationalization                                                 | Reality                                                                                  |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| “The intermediate tree means I am almost done.”                 | It is unreachable temporary state, not a deliverable.                                    |
+| “I already spent many calls, so finishing this way is cheaper.” | Sunk cost is not evidence that the strategy remains efficient.                           |
+| “Atomic commit means I must stage every file manually.”         | Atomic history does not require unbounded manual connector work.                         |
+| “Connector-only means per-file editing.”                        | Git trees, exact blobs, batching, and local scratch transforms are available strategies. |
+| “One more tree should finish it.”                               | Crossing the tree budget is the signal to change strategy.                               |

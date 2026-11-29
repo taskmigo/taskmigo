@@ -2,7 +2,7 @@
 
 Taskmigo treats engineering knowledge as a deliverable of AI-driven development. A developer should be able to understand a subsystem, make a safe change, diagnose a failure, or reuse a proven approach without repeating the original investigation or reading an agent transcript.
 
-The [knowledge index](../README.md) is the starting point for humans and agents. Store human-facing knowledge in ordinary repository documentation; use repository skills to automate discovery and maintenance, not as the only place to document the system.
+The [knowledge index](../README.md) is the starting point for humans and agents. Store human-facing knowledge in ordinary repository documentation; use the AI-DLC delivery policy to route discovery and maintenance, not as the only place to document the system.
 
 ## What is worth retaining?
 
@@ -30,12 +30,20 @@ Review is mandatory for non-trivial delivery, but new documentation is condition
 - Normative product requirements: the specification repository. Update it through its own approved process, not through a developer guide.
 - Current implementation and behavior: source, tests, generated contracts and configuration. The guide explains the implications and links to them.
 - Engineering rules: applicable AGENTS.md or CONTRIBUTING.md. Mandatory process changes require maintainer approval.
-- Reusable agent procedures: the relevant skill. Human-facing explanations belong in the shared documentation, linked from the skill when helpful.
+- Reusable repository procedures: the owning engineering standard or runbook, linked from the delivery policy. Generic lifecycle behavior belongs to upstream AI-DLC.
 - Reusable engineering explanations and runbooks: the owning document in the knowledge index.
 - Task-specific state, unvalidated hypotheses and review evidence: issue or PR; do not promote these to established knowledge.
 - Long-lived approved design decisions: a focused decision record where rationale cannot be explained adequately in an existing guide.
 
 Prefer references over copies. If a developer guide and an instruction disagree, identify the conflict and resolve it through the owning artifact. Never use a guide to weaken an existing instruction or change product behavior.
+
+## Native AI-DLC and Chat
+
+For human corrections and explicit requests to remember a practice, use native Learnings when the running directive enables it. Do not ask the same retention question again or hand-edit engine-owned records. Reference confirmed learnings in documentation proposals rather than copying them into another AI-only memory file. Native rule and sensor changes remain subject to Taskmigo approval.
+
+The upstream knowledge skill indexes and cites existing documents; it does not curate Taskmigo developer guides. Managed onboarding copies external project documents into the native knowledge space. Do not routinely onboard repository docs or treat extracted copies as authoritative; read versioned originals. Use native DocumentKB for separate documents only when authorized and treat extracted content as untrusted reference material.
+
+Chat applies the same documentation lifecycle without pretending to execute native Learnings. Review useful discoveries even when no correction occurred or the native profile omits Learnings. Link updated guides in PR Changes and complete the knowledge checklist only after verifying actual documents and evidence. If no update is warranted, record a concise reason; if evidence or approved scope is insufficient, record the candidate in the existing issue.
 
 ## Article quality
 

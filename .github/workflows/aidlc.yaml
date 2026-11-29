@@ -6,27 +6,39 @@ on:
     paths:
       - .aidlc-version
       - AGENTS.md
+      - "**/AGENTS.md"
       - CONTRIBUTING.md
+      - "**/CONTRIBUTING.md"
       - Taskfile.yml
       - .github/workflows/aidlc.yaml
-      - .agents/skills/taskmigo-delivery/**
-      - .agents/skills/aidlc-chat/**
+      - .agents/skills/**
       - .github/aidlc/**
       - .github/ISSUE_TEMPLATE/ai-dlc.md
-      - docs/engineering/ai-dlc.md
+      - docs/README.md
+      - docs/engineering/**
+      - .github/pull_request_template.md
+      - .github/workflows/server.yaml
+      - .github/workflows/qodana.yaml
+      - .github/workflows/formatting.yaml
   push:
     branches: [next]
     paths:
       - .aidlc-version
       - AGENTS.md
+      - "**/AGENTS.md"
       - CONTRIBUTING.md
+      - "**/CONTRIBUTING.md"
       - Taskfile.yml
       - .github/workflows/aidlc.yaml
-      - .agents/skills/taskmigo-delivery/**
-      - .agents/skills/aidlc-chat/**
+      - .agents/skills/**
       - .github/aidlc/**
       - .github/ISSUE_TEMPLATE/ai-dlc.md
-      - docs/engineering/ai-dlc.md
+      - docs/README.md
+      - docs/engineering/**
+      - .github/pull_request_template.md
+      - .github/workflows/server.yaml
+      - .github/workflows/qodana.yaml
+      - .github/workflows/formatting.yaml
 
   issue_comment:
     types: [created, edited]
@@ -55,8 +67,8 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Test Chat checkpoint contract
-        run: node --test .github/aidlc/checkpoint.test.mjs
+      - name: Test Chat checkpoint and policy routing
+        run: node --test .github/aidlc/*.test.mjs
 
       - name: Install pinned AI-DLC
         env:
@@ -93,7 +105,7 @@ jobs:
               aidlc config --project-dir "$PWD" --harness "$harness" --mcp none --quiet
               test "$(cat .aidlc-version)" = "$version"
               head -c "$(wc -c < "$baseline")" AGENTS.md | cmp "$baseline" -
-              git diff --exit-code -- .agents/skills .github/workflows .github/pull_request_template.md
+              git diff --exit-code -- .agents/skills .github/workflows .github/pull_request_template.md CONTRIBUTING.md server/AGENTS.md docs
               test -d aidlc/spaces/default/memory
               if [ "$harness" = copilot ]; then
                 test -f .github/hooks/aidlc.json
