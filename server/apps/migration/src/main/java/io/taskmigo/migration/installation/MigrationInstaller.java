@@ -29,7 +29,7 @@ public final class MigrationInstaller {
     private final ManagedResourceReconciler resources;
     private final InternalClientReconciler clients;
     private final TransactionTemplate transactions;
-    private final FirstTicketInitializer firstTicket;
+    private final TicketDataInitializer ticketData;
 
     public MigrationInstaller(
         AuthorizationProvisioningService authorization,
@@ -45,7 +45,7 @@ public final class MigrationInstaller {
     ) {
         this.resources = new ManagedResourceReconciler(authorization, identity, groups, passwords);
         this.clients = new InternalClientReconciler(clients, passwords, audits);
-        this.firstTicket = new FirstTicketInitializer(fields, types, tickets);
+        this.ticketData = new TicketDataInitializer(fields, types, tickets);
         this.transactions = new TransactionTemplate(transactionManager);
         this.transactions.setIsolationLevel(TransactionDefinition.ISOLATION_SERIALIZABLE);
     }
@@ -69,9 +69,7 @@ public final class MigrationInstaller {
                 this.transactions.executeWithoutResult(status -> {
                     var createdSystemUser = this.resources.reconcile(plan);
                     this.clients.reconcile(plan.clients());
-                    if (initFirstTicket) {
-                        createdSystemUser.ifPresent(this.firstTicket::initialize);
-                    }
+                    createdSystemUser.ifPresent(userId -> this.ticketData.initialize(plan, userId, initFirstTicket));
                 });
                 return;
             } catch (TransientDataAccessException | DataIntegrityViolationException exception) {
