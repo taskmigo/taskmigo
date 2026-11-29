@@ -3,13 +3,17 @@ package io.taskmigo.identity.provisioning.configuration;
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
+import io.taskmigo.identity.group.application.GroupCommandRepository;
 import io.taskmigo.identity.group.application.GroupHierarchyRepository;
 import io.taskmigo.identity.group.application.internal.GroupCommandService;
 import io.taskmigo.identity.membership.application.api.MembershipService;
 import io.taskmigo.identity.provisioning.application.DefaultGroupProvisioningService;
+import io.taskmigo.identity.provisioning.application.DefaultIdentityProvisioningEvidence;
 import io.taskmigo.identity.provisioning.application.DefaultIdentityProvisioningService;
 import io.taskmigo.identity.provisioning.application.api.GroupProvisioningService;
+import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningEvidence;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
+import io.taskmigo.identity.user.application.UserCommandRepository;
 import io.taskmigo.identity.user.application.internal.UserCommandService;
 import io.taskmigo.identity.user.application.internal.UserDeletionLifecycleService;
 import java.time.Clock;
@@ -18,6 +22,14 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
 class ProvisioningApplicationConfiguration {
+
+    @Bean
+    IdentityProvisioningEvidence identityProvisioningEvidence(
+        UserCommandRepository users,
+        GroupCommandRepository groups
+    ) {
+        return new DefaultIdentityProvisioningEvidence(users, groups);
+    }
 
     @Bean
     GroupProvisioningService defaultGroupProvisioningService(

@@ -4,6 +4,7 @@
     allowedDependencies = {
         "foundation",
         "audit :: context",
+        "audit :: query",
         "authorization :: object",
         "authorization :: object-target-resolution",
         "authorization :: provisioning",
@@ -13,6 +14,7 @@
         "identity :: provisioning",
         "identity :: provisioning-use-cases",
         "identity :: user",
+        "identity :: user-use-cases",
         "identity :: group",
         "ticket :: ticket-use-cases",
         "ticket :: ticket-type-use-cases",

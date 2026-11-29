@@ -19,6 +19,11 @@ public class JpaGroupCommandRepository implements GroupCommandRepository {
     }
 
     @Override
+    public boolean hasAny() {
+        return this.groups.count() > 0;
+    }
+
+    @Override
     public Optional<Group> findByCode(GroupCode code) {
         return this.groups.findByCode(code.value()).map(GroupEntity::toDomain);
     }

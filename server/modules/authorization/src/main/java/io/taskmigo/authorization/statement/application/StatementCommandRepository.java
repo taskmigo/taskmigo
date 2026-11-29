@@ -7,6 +7,9 @@ import java.util.UUID;
 
 /// Persists canonical Statement aggregate state for command use cases.
 public interface StatementCommandRepository {
+    /// Reports whether any persisted rows exist.
+    boolean hasAny();
+
     Optional<Statement> findById(UUID id);
 
     Optional<Statement> findByCode(StatementCode code);
