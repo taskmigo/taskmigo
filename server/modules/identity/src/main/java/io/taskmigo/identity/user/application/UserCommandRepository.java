@@ -10,9 +10,6 @@ import org.jspecify.annotations.Nullable;
 
 /// Persists canonical User aggregate state for application use cases.
 public interface UserCommandRepository {
-    /// Reports whether any persisted rows exist, including non-active records.
-    boolean hasAny();
-
     boolean lock(UUID id);
 
     Optional<User> findByIdForUpdate(UUID id);

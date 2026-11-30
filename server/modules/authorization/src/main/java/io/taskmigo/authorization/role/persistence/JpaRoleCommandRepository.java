@@ -20,11 +20,6 @@ public class JpaRoleCommandRepository implements RoleCommandRepository {
     }
 
     @Override
-    public boolean hasAny() {
-        return this.roles.count() > 0;
-    }
-
-    @Override
     public Optional<Role> find(UUID id) {
         return this.roles.findDistinctById(id).map(RoleEntity::toDomain);
     }

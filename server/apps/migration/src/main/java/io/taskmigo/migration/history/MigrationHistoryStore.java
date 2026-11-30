@@ -21,14 +21,8 @@ public class MigrationHistoryStore {
         return this.contains(INSTALLATION_ID);
     }
 
-    public void recordInstallationIfNeeded() {
-        if (!this.isInstalled()) {
-            this.record(INSTALLATION_ID, "INSTALLED");
-        }
-    }
-
-    boolean hasHistory() {
-        return this.entries.count() > 0;
+    public void recordInstallation() {
+        this.record(INSTALLATION_ID, "INSTALLED");
     }
 
     public boolean contains(String id) {

@@ -9,13 +9,9 @@ import static org.mockito.Mockito.verify;
 
 import io.taskmigo.PostgresTestConfiguration;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorization;
-import io.taskmigo.authorization.provisioning.application.api.AuthorizationProvisioningService;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
-import io.taskmigo.identity.user.SystemUser;
-import io.taskmigo.identity.user.application.api.UserService;
-import io.taskmigo.migration.history.InstallationStateResolver;
 import io.taskmigo.migration.install.InstallStep;
 import io.taskmigo.migration.install.ticket.TicketSeedDefinition;
 import io.taskmigo.migration.install.ticket.TicketSeedLoader;
@@ -31,12 +27,10 @@ import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -62,9 +56,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 @Import({ PostgresTestConfiguration.class, FirstTicketAtomicInstallationIntegrationTest.UpgradeConfiguration.class })
 @MockitoBean(name = "migrationStartupRunner", types = ApplicationRunner.class)
 @MockitoBean(name = "additionalInitializer", types = InstallStep.class)
-@MockitoSpyBean(
-    types = { InstallationStateResolver.class, ReconciliationExecutor.class, TicketSeedLoader.class, UserService.class }
-)
+@MockitoSpyBean(types = { ReconciliationExecutor.class, TicketSeedLoader.class })
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class FirstTicketAtomicInstallationIntegrationTest {
@@ -80,10 +72,6 @@ class FirstTicketAtomicInstallationIntegrationTest {
     private final JdbcTemplate jdbc;
     private final InstallStep additionalInitializer;
     private final ReconciliationExecutor reconciler;
-    private final InstallationStateResolver installationState;
-    private final UserService users;
-    private final AuthorizationProvisioningService authorizationProvisioning;
-    private final Flyway flyway;
     private final TestUpgradeStep upgradeStep;
 
     FirstTicketAtomicInstallationIntegrationTest(
@@ -98,10 +86,6 @@ class FirstTicketAtomicInstallationIntegrationTest {
         JdbcTemplate jdbc,
         @Qualifier("additionalInitializer") InstallStep additionalInitializer,
         ReconciliationExecutor reconciler,
-        InstallationStateResolver installationState,
-        UserService users,
-        AuthorizationProvisioningService authorizationProvisioning,
-        Flyway flyway,
         TestUpgradeStep upgradeStep
     ) {
         this.migration = migration;
@@ -115,10 +99,6 @@ class FirstTicketAtomicInstallationIntegrationTest {
         this.jdbc = jdbc;
         this.additionalInitializer = additionalInitializer;
         this.reconciler = reconciler;
-        this.installationState = installationState;
-        this.users = users;
-        this.authorizationProvisioning = authorizationProvisioning;
-        this.flyway = flyway;
         this.upgradeStep = upgradeStep;
     }
 
@@ -225,7 +205,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
      * Verifies that a separately registered initializer runs once without modifying the installer.
      *
      * Given: a fresh database and a second initializer registered as a Spring bean.
-     * Expect: the initializer receives the installation context only on the first successful installation.
+     * Expect: the initializer executes only on the first successful installation.
      */
     @Test
     @DisplayName("invokes an additional initializer only on first installation")
@@ -237,57 +217,12 @@ class FirstTicketAtomicInstallationIntegrationTest {
         this.migration.migrate();
 
         // Assert
-        var order = inOrder(this.installationState, this.reconciler, this.additionalInitializer);
-        order.verify(this.installationState).resolve();
+        var order = inOrder(this.reconciler, this.additionalInitializer);
         order.verify(this.reconciler).reconcile();
         order.verify(this.additionalInitializer).execute();
-        order.verify(this.installationState).resolve();
         order.verify(this.reconciler).reconcile();
         order.verifyNoMoreInteractions();
         verify(this.seeds, times(1)).load();
-    }
-
-    /**
-     * Verifies that missing legacy state cannot cause installation steps to replay.
-     *
-     * Given: prior provisioning evidence, no marker, and a missing protected account.
-     * Expect: state resolution fails before reconciliation or additional seed writes.
-     */
-    @Test
-    @DisplayName("rejects ambiguous legacy state before reconciliation")
-    void shouldRejectLegacyStateWithoutSystemUser() {
-        // Arrange
-        this.migration.migrate();
-        this.jdbc.update("delete from migration_history");
-        doReturn(Optional.empty()).when(this.users).findForAuthentication(SystemUser.USERNAME);
-
-        // Act + Assert
-        assertThatThrownBy(() -> this.migration.migrate())
-            .isInstanceOf(IllegalStateException.class)
-            .hasMessageContaining("prior provisioning without a System User");
-        verify(this.reconciler, times(1)).reconcile();
-        verify(this.additionalInitializer, times(1)).execute();
-        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isZero();
-    }
-
-    /**
-     * Verifies that Access Control rows alone are evidence of prior provisioning.
-     *
-     * Given: a markerless database containing a Role but no User or User audit records.
-     * Expect: migration refuses to classify the database as fresh.
-     */
-    @Test
-    @DisplayName("rejects markerless databases containing only Access Control state")
-    void shouldRejectExistingAccessControlWithoutSystemUser() {
-        // Arrange
-        this.authorizationProvisioning.reconcileRole("legacy-role", "Legacy Role", null, List.of());
-
-        // Act + Assert
-        assertThatThrownBy(() -> this.migration.migrate())
-            .isInstanceOf(IllegalStateException.class)
-            .hasMessageContaining("prior provisioning without a System User");
-        verify(this.reconciler, times(0)).reconcile();
-        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isZero();
     }
 
     /**
@@ -307,6 +242,12 @@ class FirstTicketAtomicInstallationIntegrationTest {
 
         // Assert
         assertThat(this.outcome()).isEqualTo("BASELINED");
+        assertThat(
+            this.jdbc.queryForObject(
+                "select outcome from migration_history where migration_id = 'installation'",
+                String.class
+            )
+        ).isEqualTo("INSTALLED");
         assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isEqualTo(2L);
         assertThat(this.jdbc.queryForObject("select title from tickets", String.class)).startsWith("Hello World");
     }
@@ -334,35 +275,6 @@ class FirstTicketAtomicInstallationIntegrationTest {
         assertThat(this.jdbc.queryForObject("select title from tickets", String.class)).isEqualTo(
             originalTitle + " [upgraded]"
         );
-    }
-
-    /**
-     * Verifies that the additive schema migration preserves an existing installation.
-     *
-     * Given: an installed database with its V1 schema and original business data.
-     * Expect: Flyway applies V1.1, then Upgrade records completion without running Install again.
-     */
-    @Test
-    @DisplayName("upgrades the previous V1 schema without replaying installation steps")
-    void shouldPreserveBusinessDataWhenUpgradingV1() {
-        // Arrange
-        this.migration.migrate();
-        UUID ticketId = Objects.requireNonNull(this.jdbc.queryForObject("select id from tickets", UUID.class));
-        this.jdbc.update("update tickets set title = 'Legacy title' where id = ?", ticketId);
-        this.jdbc.execute("drop table migration_history");
-        this.jdbc.update("delete from flyway_schema_history where version = '1.1'");
-
-        // Act
-        this.flyway.migrate();
-        this.migration.migrate();
-
-        // Assert
-        assertThat(this.outcome()).isEqualTo("APPLIED");
-        assertThat(
-            this.jdbc.queryForObject("select title from tickets where id = ?", String.class, ticketId)
-        ).isEqualTo("Legacy title [upgraded]");
-        assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isEqualTo(1L);
-        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isEqualTo(2L);
     }
 
     /**
