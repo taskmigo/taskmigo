@@ -4,11 +4,14 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
-import io.taskmigo.migration.history.MigrationHistoryStore;
+import io.taskmigo.migration.history.InstallationStateStore;
+import io.taskmigo.migration.history.ProductVersion;
 import io.taskmigo.migration.install.InstallStep;
 import io.taskmigo.migration.reconciliation.ReconciliationExecutor;
 import io.taskmigo.migration.upgrade.UpgradeExecutor;
 import java.util.List;
+import java.util.Objects;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.TransientDataAccessException;
 import org.springframework.stereotype.Component;
@@ -25,20 +28,23 @@ public final class MigrationPipeline {
     private final ReconciliationExecutor reconciliation;
     private final List<InstallStep> installationSteps;
     private final UpgradeExecutor upgrades;
-    private final MigrationHistoryStore history;
+    private final InstallationStateStore installation;
+    private final ProductVersion buildVersion;
     private final TransactionTemplate transactions;
 
     MigrationPipeline(
         ReconciliationExecutor reconciliation,
         List<InstallStep> installationSteps,
         UpgradeExecutor upgrades,
-        MigrationHistoryStore history,
+        InstallationStateStore installation,
+        BuildProperties build,
         PlatformTransactionManager transactionManager
     ) {
         this.reconciliation = reconciliation;
         this.installationSteps = List.copyOf(installationSteps);
         this.upgrades = upgrades;
-        this.history = history;
+        this.installation = installation;
+        this.buildVersion = ProductVersion.parse(Objects.requireNonNull(build.getVersion()));
         this.transactions = new TransactionTemplate(transactionManager);
         this.transactions.setIsolationLevel(TransactionDefinition.ISOLATION_SERIALIZABLE);
     }
@@ -69,16 +75,19 @@ public final class MigrationPipeline {
 
     /// The complete data migration flow. Flyway has already applied the schema.
     private void executePipeline() {
-        boolean installed = this.history.isInstalled();
+        var installed = this.installation.installedVersion();
+        if (installed.isPresent() && installed.orElseThrow().compareTo(this.buildVersion) > 0) {
+            throw new IllegalStateException("Cannot migrate to an older Taskmigo version");
+        }
 
         this.reconciliation.reconcile();
 
-        if (installed) {
+        if (installed.isPresent()) {
             this.upgrades.executePending();
         } else {
             this.installationSteps.forEach(InstallStep::execute);
             this.upgrades.baseline();
-            this.history.recordInstallation();
         }
+        this.installation.record(this.buildVersion);
     }
 }

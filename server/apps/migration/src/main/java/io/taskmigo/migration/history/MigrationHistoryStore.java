@@ -3,11 +3,9 @@ package io.taskmigo.migration.history;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
-/// Records installation and data migration completion within the caller's transaction.
+/// Records data migration completion within the caller's transaction.
 @Repository
 public class MigrationHistoryStore {
-
-    private static final String INSTALLATION_ID = "installation";
 
     private final EntityManager entities;
     private final MigrationHistoryRepository entries;
@@ -15,14 +13,6 @@ public class MigrationHistoryStore {
     MigrationHistoryStore(EntityManager entities, MigrationHistoryRepository entries) {
         this.entities = entities;
         this.entries = entries;
-    }
-
-    public boolean isInstalled() {
-        return this.contains(INSTALLATION_ID);
-    }
-
-    public void recordInstallation() {
-        this.record(INSTALLATION_ID, "INSTALLED");
     }
 
     public boolean contains(String id) {

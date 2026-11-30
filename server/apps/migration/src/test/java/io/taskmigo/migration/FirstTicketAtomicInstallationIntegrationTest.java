@@ -35,6 +35,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -73,6 +74,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
     private final InstallStep additionalInitializer;
     private final ReconciliationExecutor reconciler;
     private final TestUpgradeStep upgradeStep;
+    private final BuildProperties build;
 
     FirstTicketAtomicInstallationIntegrationTest(
         MigrationPipeline migration,
@@ -86,7 +88,8 @@ class FirstTicketAtomicInstallationIntegrationTest {
         JdbcTemplate jdbc,
         @Qualifier("additionalInitializer") InstallStep additionalInitializer,
         ReconciliationExecutor reconciler,
-        TestUpgradeStep upgradeStep
+        TestUpgradeStep upgradeStep,
+        BuildProperties build
     ) {
         this.migration = migration;
         this.seeds = seeds;
@@ -100,6 +103,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
         this.additionalInitializer = additionalInitializer;
         this.reconciler = reconciler;
         this.upgradeStep = upgradeStep;
+        this.build = build;
     }
 
     /// Verifies a failed seed rolls back both mandatory provisioning and earlier optional writes.
@@ -118,6 +122,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
         assertThat(this.types.list()).containsExactly(existing);
         assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from installation_state", Long.class)).isZero();
     }
 
     /// Verifies concurrent fresh installs converge and both privileged principals can edit the actual seed.
@@ -242,13 +247,8 @@ class FirstTicketAtomicInstallationIntegrationTest {
 
         // Assert
         assertThat(this.outcome()).isEqualTo("BASELINED");
-        assertThat(
-            this.jdbc.queryForObject(
-                "select outcome from migration_history where migration_id = 'installation'",
-                String.class
-            )
-        ).isEqualTo("INSTALLED");
-        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isEqualTo(2L);
+        assertThat(this.installedVersion()).isEqualTo(this.build.getVersion());
+        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isEqualTo(1L);
         assertThat(this.jdbc.queryForObject("select title from tickets", String.class)).startsWith("Hello World");
     }
 
@@ -290,18 +290,70 @@ class FirstTicketAtomicInstallationIntegrationTest {
         this.migration.migrate();
         var originalTitle = this.jdbc.queryForObject("select title from tickets", String.class);
         this.jdbc.update("delete from migration_history where migration_id = '1.2.0-001'");
+        this.jdbc.update("update installation_state set installed_version = '0.0.0'");
         this.upgradeStep.fail = true;
 
         // Act + Assert
         assertThatThrownBy(() -> this.migration.migrate()).isInstanceOf(IllegalStateException.class);
         assertThat(this.jdbc.queryForObject("select title from tickets", String.class)).isEqualTo(originalTitle);
-        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isEqualTo(1L);
+        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isZero();
+        assertThat(this.installedVersion()).isEqualTo("0.0.0");
 
         this.upgradeStep.fail = false;
         this.migration.migrate();
+        assertThat(this.installedVersion()).isEqualTo(this.build.getVersion());
         assertThat(this.outcome()).isEqualTo("APPLIED");
         assertThat(this.jdbc.queryForObject("select title from tickets", String.class)).isEqualTo(
             originalTitle + " [upgraded]"
+        );
+    }
+
+    /**
+     * Verifies the data migration pipeline rejects a newer installed version before reconciliation.
+     *
+     * Given: a database installed by a newer build.
+     * Expect: no additional reconciliation and the stored version remains unchanged.
+     */
+    @Test
+    @DisplayName("rejects a downgrade before reconciliation")
+    void shouldRejectDowngrade() {
+        // Arrange
+        this.migration.migrate();
+        this.jdbc.update("update installation_state set installed_version = '999.0.0'");
+
+        // Act + Assert
+        assertThatThrownBy(() -> this.migration.migrate())
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("older Taskmigo version");
+        verify(this.reconciler, times(1)).reconcile();
+        assertThat(this.installedVersion()).isEqualTo("999.0.0");
+    }
+
+    /**
+     * Verifies that a version-only upgrade advances installation state without replaying data steps.
+     *
+     * Given: an older installed version and no pending upgrade steps.
+     * Expect: the recorded version advances even though no historical transformations run.
+     */
+    @Test
+    @DisplayName("records successful version-only upgrades")
+    void shouldRecordVersionOnlyUpgrade() {
+        // Arrange
+        this.migration.migrate();
+        this.jdbc.update("update installation_state set installed_version = '0.0.0'");
+
+        // Act
+        this.migration.migrate();
+
+        // Assert
+        assertThat(this.installedVersion()).isEqualTo(this.build.getVersion());
+        assertThat(this.outcome()).isEqualTo("BASELINED");
+        verify(this.additionalInitializer, times(1)).execute();
+    }
+
+    private String installedVersion() {
+        return Objects.requireNonNull(
+            this.jdbc.queryForObject("select installed_version from installation_state", String.class)
         );
     }
 
