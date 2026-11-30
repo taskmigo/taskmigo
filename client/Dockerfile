@@ -2,6 +2,9 @@ FROM node:26.7.0-alpine3.24@sha256:aadf416b2cdce311a8811ba3f0608a61b77dbf997500e
 
 WORKDIR /app
 
+ARG TASKMIGO_BUILD_REVISION=unknown
+ENV TASKMIGO_BUILD_REVISION=${TASKMIGO_BUILD_REVISION}
+
 RUN npm install --global pnpm@11.24.0
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

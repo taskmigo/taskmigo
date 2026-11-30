@@ -12,6 +12,19 @@ Briefly explain the core problem and high-level strategy (1–3 sentences).
 
 -->
 
+## Version bump
+
+<!--
+Mandatory for every PR. Increment root VERSION relative to the actual base branch.
+Select exactly one bump: major, minor, or patch. Explain the concrete compatibility
+impact or new functionality that justifies the bump. No placeholder or skipped bump.
+Use the following two fields; replace the placeholders.
+-->
+
+Bump: choose major, minor or patch
+
+Reason: explain why this bump is appropriate
+
 ## Specification
 
 <!--

@@ -19,9 +19,14 @@ plugins {
     alias(libs.plugins.spotless) apply false
 }
 
+extra["taskmigoRevision"] = providers.environmentVariable("TASKMIGO_BUILD_REVISION")
+    .orElse(providers.environmentVariable("GITHUB_SHA"))
+    .orElse("unknown")
+    .get()
+
 allprojects {
     group = "io.taskmigo"
-    version = "0.0.1-SNAPSHOT"
+    version = "0.1.0-SNAPSHOT"
 }
 
 subprojects {
