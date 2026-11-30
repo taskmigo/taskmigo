@@ -5,6 +5,16 @@ plugins {
     alias(libs.plugins.spring.boot)
 }
 
+springBoot {
+    buildInfo {
+        properties {
+            name.set("taskmigo-web")
+            additional.set(mapOf("revision" to rootProject.extra["taskmigoRevision"].toString()))
+            excludes.set(setOf("time"))
+        }
+    }
+}
+
 tasks.bootJar {
     archiveFileName = "web.jar"
 }

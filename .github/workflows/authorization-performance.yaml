@@ -4,6 +4,7 @@ name: Authorization performance
 on:
   pull_request:
     paths:
+      - VERSION
       - mise.toml
       - mise.lock
       - server/**
@@ -12,6 +13,7 @@ on:
   push:
     branches: [next]
     paths:
+      - VERSION
       - mise.toml
       - mise.lock
       - server/**

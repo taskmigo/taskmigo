@@ -1,3 +1,11 @@
+variable "TASKMIGO_BUILD_VERSION" {
+  default = ""
+}
+
+variable "TASKMIGO_BUILD_REVISION" {
+  default = "unknown"
+}
+
 group "integration" {
   targets = ["migration", "web", "worker", "client"]
 }
@@ -5,6 +13,13 @@ group "integration" {
 target "_server" {
   context    = "server"
   dockerfile = "Dockerfile"
+  args = {
+    TASKMIGO_BUILD_REVISION = TASKMIGO_BUILD_REVISION
+  }
+  labels = {
+    "org.opencontainers.image.version"  = TASKMIGO_BUILD_VERSION
+    "org.opencontainers.image.revision" = TASKMIGO_BUILD_REVISION
+  }
 }
 
 target "migration" {
@@ -28,5 +43,12 @@ target "worker" {
 target "client" {
   context    = "client"
   dockerfile = "Dockerfile"
+  args = {
+    TASKMIGO_BUILD_REVISION = TASKMIGO_BUILD_REVISION
+  }
+  labels = {
+    "org.opencontainers.image.version"  = TASKMIGO_BUILD_VERSION
+    "org.opencontainers.image.revision" = TASKMIGO_BUILD_REVISION
+  }
   tags       = ["taskmigo-client:integration"]
 }
