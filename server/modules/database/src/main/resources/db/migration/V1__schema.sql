@@ -382,3 +382,9 @@ CREATE TABLE tickets (
 CREATE INDEX ix_tickets_ticket_type_id ON tickets(ticket_type_id);
 CREATE INDEX ix_tickets_status_id ON tickets(status, id);
 CREATE INDEX ix_tickets_created_at_id ON tickets(created_at, id);
+
+CREATE TABLE migration_history (
+    migration_id VARCHAR(100) PRIMARY KEY,
+    outcome VARCHAR(16) NOT NULL CHECK (outcome IN ('INSTALLED', 'APPLIED', 'BASELINED')),
+    recorded_at TIMESTAMPTZ NOT NULL
+);

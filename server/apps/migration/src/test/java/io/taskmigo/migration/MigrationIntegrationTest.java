@@ -117,15 +117,14 @@ class MigrationIntegrationTest {
     /**
      * Verifies: migration applies the canonical schema and managed clients.
      * Given: a fresh Testcontainers database and flat YAML resources.
-     * Expect: versions 1 and 1.1, the encoded system password, and the browser client exists.
+     * Expect: version 1, the encoded system password, and the browser client exists.
      */
     @Test
     @DisplayName("installs the schema, system user, and managed OAuth clients")
     void shouldInstallRequiredStateWhenMigrationRuns() {
         var migrations = this.flyway.info().applied();
-        assertThat(migrations).hasSize(2);
+        assertThat(migrations).hasSize(1);
         assertThat(migrations[0].getVersion().getVersion()).isEqualTo("1");
-        assertThat(migrations[1].getVersion().getVersion()).isEqualTo("1.1");
 
         var system = this.users.findForAuthentication(SystemUser.USERNAME).orElseThrow();
         assertThat(
