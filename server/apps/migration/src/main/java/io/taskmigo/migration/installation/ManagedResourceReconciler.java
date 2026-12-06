@@ -17,8 +17,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
 
 /// Reconciles declarative Identity and Access Control resources through their provider-owned provisioning APIs.
+@Component
 final class ManagedResourceReconciler {
 
     private final AuthorizationProvisioningService authorization;

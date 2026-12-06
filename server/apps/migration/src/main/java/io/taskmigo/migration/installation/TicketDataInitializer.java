@@ -9,9 +9,11 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.stereotype.Component;
 
 /// Creates ordinary Ticket configuration and optional example data only on first installation.
-final class TicketDataInitializer {
+@Component
+final class TicketDataInitializer implements InstallationInitializer {
 
     private final TicketFieldService fields;
     private final TicketTypeService types;
@@ -23,7 +25,9 @@ final class TicketDataInitializer {
         this.tickets = tickets;
     }
 
-    void initialize(InstallationPlan plan, UUID systemUserId, boolean initFirstTicket) {
+    @Override
+    public void initialize(InstallationContext context) {
+        var plan = context.plan();
         Map<String, UUID> fieldIds = new HashMap<>();
         for (var field : plan.ticketFields()) {
             fieldIds.put(field.key(), this.fields.create(field.key(), field.label(), field.type()).id());
@@ -46,7 +50,7 @@ final class TicketDataInitializer {
             createdTypes.put(type.key(), this.types.create(type.key(), type.name(), templateFields));
         }
 
-        if (!initFirstTicket) {
+        if (!context.initFirstTicket()) {
             return;
         }
         for (var ticket : plan.tickets()) {
@@ -59,7 +63,7 @@ final class TicketDataInitializer {
                 ticket.title(),
                 ticket.status(),
                 ticket.customFields(),
-                systemUserId,
+                context.systemUserId(),
                 type.currentTemplate().id()
             );
         }
