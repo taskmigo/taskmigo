@@ -21,7 +21,7 @@ plugins {
 
 allprojects {
     group = "io.taskmigo"
-    version = "0.0.1-SNAPSHOT"
+    version = "0.1.0-SNAPSHOT"
 }
 
 subprojects {
