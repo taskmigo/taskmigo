@@ -1,13 +1,13 @@
-package io.taskmigo.migration.configuration;
+package io.taskmigo.migration.reconciliation.oauth;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.security.oauth2.server.authorization.client.JdbcRegisteredClientRepository;
 
-/// Defines the framework components used directly by the migration executable.
+/// Supplies the Authorization Server JDBC repository used by managed OAuth client provisioning.
 @Configuration(proxyBeanMethods = false)
-class MigrationConfiguration {
+class OAuthClientPersistenceConfiguration {
 
     @Bean
     JdbcRegisteredClientRepository registeredClients(JdbcOperations jdbc) {

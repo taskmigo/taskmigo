@@ -1,4 +1,4 @@
-package io.taskmigo.migration.reconciliation;
+package io.taskmigo.migration.reconciliation.identityaccess;
 
 import io.taskmigo.authorization.provisioning.AuthorizationProvisioningException;
 import io.taskmigo.authorization.provisioning.application.api.AuthorizationProvisioningService;
@@ -7,7 +7,6 @@ import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.identity.provisioning.IdentityProvisioningResult;
 import io.taskmigo.identity.provisioning.application.api.GroupProvisioningService;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
-import io.taskmigo.migration.MigrationPlan;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,14 +21,14 @@ import org.springframework.stereotype.Component;
 
 /// Reconciles declarative Identity and Access Control resources through their provider-owned provisioning APIs.
 @Component
-final class ManagedResourceReconciler {
+public final class IdentityAccessReconciler {
 
     private final AuthorizationProvisioningService authorization;
     private final IdentityProvisioningService identity;
     private final GroupProvisioningService groups;
     private final PasswordEncoder passwords;
 
-    ManagedResourceReconciler(
+    IdentityAccessReconciler(
         AuthorizationProvisioningService authorization,
         IdentityProvisioningService identity,
         GroupProvisioningService groups,
@@ -41,38 +40,51 @@ final class ManagedResourceReconciler {
         this.passwords = passwords;
     }
 
-    void validate(MigrationPlan data) {
-        Map<String, MigrationPlan.Statement> statements = unique(
+    public void validate(IdentityAccessDefinition data) {
+        Map<String, IdentityAccessDefinition.Statement> statements = unique(
             data.statements(),
-            MigrationPlan.Statement::code,
+            IdentityAccessDefinition.Statement::code,
             "Statement"
         );
-        Map<String, MigrationPlan.Role> roles = unique(data.roles(), MigrationPlan.Role::code, "Role");
-        Map<String, MigrationPlan.Group> groups = unique(data.groups(), MigrationPlan.Group::code, "Group");
-        unique(data.users(), MigrationPlan.User::username, "User");
+        Map<String, IdentityAccessDefinition.Role> roles = unique(
+            data.roles(),
+            IdentityAccessDefinition.Role::code,
+            "Role"
+        );
+        Map<String, IdentityAccessDefinition.Group> groups = unique(
+            data.groups(),
+            IdentityAccessDefinition.Group::code,
+            "Group"
+        );
+        unique(data.users(), IdentityAccessDefinition.User::username, "User");
 
-        for (MigrationPlan.Role role : data.roles()) {
+        for (IdentityAccessDefinition.Role role : data.roles()) {
             if (role.absent()) {
                 continue;
             }
-            requireActiveReferences(role.statements(), statements, MigrationPlan.Statement::absent, "statement");
+            requireActiveReferences(
+                role.statements(),
+                statements,
+                IdentityAccessDefinition.Statement::absent,
+                "statement"
+            );
         }
-        for (MigrationPlan.Group group : data.groups()) {
+        for (IdentityAccessDefinition.Group group : data.groups()) {
             if (group.absent()) {
                 continue;
             }
-            requireActiveReferences(group.roles(), roles, MigrationPlan.Role::absent, "role");
+            requireActiveReferences(group.roles(), roles, IdentityAccessDefinition.Role::absent, "role");
         }
-        for (MigrationPlan.User user : data.users()) {
+        for (IdentityAccessDefinition.User user : data.users()) {
             if (user.absent()) {
                 continue;
             }
-            requireActiveReferences(user.roles(), roles, MigrationPlan.Role::absent, "role");
-            requireActiveReferences(user.groups(), groups, MigrationPlan.Group::absent, "group");
+            requireActiveReferences(user.roles(), roles, IdentityAccessDefinition.Role::absent, "role");
+            requireActiveReferences(user.groups(), groups, IdentityAccessDefinition.Group::absent, "group");
         }
     }
 
-    Optional<UUID> reconcile(MigrationPlan data) {
+    public Optional<UUID> reconcile(IdentityAccessDefinition data) {
         this.deleteAbsent(data);
 
         Map<String, UUID> statementIds = this.reconcileStatements(data.statements());
@@ -81,28 +93,28 @@ final class ManagedResourceReconciler {
         return this.reconcileUsers(data.users(), roleIds, groupIds);
     }
 
-    private void deleteAbsent(MigrationPlan data) {
+    private void deleteAbsent(IdentityAccessDefinition data) {
         data.users()
             .stream()
-            .filter(MigrationPlan.User::absent)
+            .filter(IdentityAccessDefinition.User::absent)
             .forEach(user -> this.identity.deleteUser(user.username()));
         data.groups()
             .stream()
-            .filter(MigrationPlan.Group::absent)
+            .filter(IdentityAccessDefinition.Group::absent)
             .forEach(group -> this.groups.deleteGroup(group.code()));
         data.roles()
             .stream()
-            .filter(MigrationPlan.Role::absent)
+            .filter(IdentityAccessDefinition.Role::absent)
             .forEach(role -> this.authorization.deleteRole(role.code()));
         data.statements()
             .stream()
-            .filter(MigrationPlan.Statement::absent)
+            .filter(IdentityAccessDefinition.Statement::absent)
             .forEach(statement -> this.authorization.deleteStatement(statement.code()));
     }
 
-    private Map<String, UUID> reconcileStatements(List<MigrationPlan.Statement> definitions) {
+    private Map<String, UUID> reconcileStatements(List<IdentityAccessDefinition.Statement> definitions) {
         Map<String, UUID> result = new LinkedHashMap<>();
-        for (MigrationPlan.Statement definition : definitions) {
+        for (IdentityAccessDefinition.Statement definition : definitions) {
             if (definition.absent()) {
                 continue;
             }
@@ -122,9 +134,12 @@ final class ManagedResourceReconciler {
         return result;
     }
 
-    private Map<String, UUID> reconcileRoles(List<MigrationPlan.Role> definitions, Map<String, UUID> statementIds) {
+    private Map<String, UUID> reconcileRoles(
+        List<IdentityAccessDefinition.Role> definitions,
+        Map<String, UUID> statementIds
+    ) {
         Map<String, UUID> result = new LinkedHashMap<>();
-        for (MigrationPlan.Role definition : definitions) {
+        for (IdentityAccessDefinition.Role definition : definitions) {
             if (definition.absent()) {
                 continue;
             }
@@ -137,9 +152,12 @@ final class ManagedResourceReconciler {
         return result;
     }
 
-    private Map<String, UUID> reconcileGroups(List<MigrationPlan.Group> definitions, Map<String, UUID> roleIds) {
+    private Map<String, UUID> reconcileGroups(
+        List<IdentityAccessDefinition.Group> definitions,
+        Map<String, UUID> roleIds
+    ) {
         Map<String, UUID> result = new LinkedHashMap<>();
-        for (MigrationPlan.Group definition : definitions) {
+        for (IdentityAccessDefinition.Group definition : definitions) {
             if (definition.absent()) {
                 continue;
             }
@@ -153,12 +171,12 @@ final class ManagedResourceReconciler {
     }
 
     private Optional<UUID> reconcileUsers(
-        List<MigrationPlan.User> definitions,
+        List<IdentityAccessDefinition.User> definitions,
         Map<String, UUID> roleIds,
         Map<String, UUID> groupIds
     ) {
         Optional<UUID> createdSystemUser = Optional.empty();
-        for (MigrationPlan.User user : definitions) {
+        for (IdentityAccessDefinition.User user : definitions) {
             if (user.absent()) {
                 continue;
             }

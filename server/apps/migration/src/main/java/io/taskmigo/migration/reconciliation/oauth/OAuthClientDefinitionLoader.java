@@ -1,5 +1,6 @@
-package io.taskmigo.migration;
+package io.taskmigo.migration.reconciliation.oauth;
 
+import io.taskmigo.migration.resource.MigrationYamlReader;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,81 +18,39 @@ import org.springframework.boot.security.oauth2.server.authorization.autoconfigu
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.PropertySource;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.dataformat.yaml.YAMLMapper;
 
-/// Loads the declarative resources consumed by the one-shot migration application.
+/// Loads native Authorization Server client definitions and resolves their configuration.
 @Component
-public final class MigrationResourceLoader {
+public final class OAuthClientDefinitionLoader {
 
-    private static final String RESOURCE_PREFIX = "migration/";
-
+    private final MigrationYamlReader yaml;
     private final Environment environment;
-    private final YAMLMapper yaml = YAMLMapper.builder().build();
     private final YamlPropertySourceLoader propertySourceLoader = new YamlPropertySourceLoader();
 
-    public MigrationResourceLoader(Environment environment) {
+    public OAuthClientDefinitionLoader(MigrationYamlReader yaml, Environment environment) {
+        this.yaml = yaml;
         this.environment = environment;
     }
 
-    public MigrationPlan load() {
-        try {
-            List<MigrationPlan.User> users = this.readList(
-                "users.yaml",
-                new TypeReference<List<MigrationPlan.User>>() {}
-            )
-                .stream()
-                .map(this::resolveUser)
-                .toList();
-            return new MigrationPlan(
-                users,
-                this.readList("roles.yaml", new TypeReference<>() {}),
-                this.readList("statements.yaml", new TypeReference<>() {}),
-                this.readList("groups.yaml", new TypeReference<>() {}),
-                this.readClients(),
-                this.readList("ticket-fields.yaml", new TypeReference<>() {}),
-                this.readList("ticket-types.yaml", new TypeReference<>() {}),
-                this.readList("tickets.yaml", new TypeReference<>() {})
-            );
-        } catch (IOException exception) {
-            throw new IllegalStateException("Unable to load migration resources", exception);
-        }
-    }
-
-    private <T> List<T> readList(String filename, TypeReference<List<T>> type) throws IOException {
-        return List.copyOf(this.yaml.readValue(this.read(filename), type));
-    }
-
-    private MigrationPlan.User resolveUser(MigrationPlan.User user) {
-        String password =
-            user.password() == null ? null : this.environment.resolveRequiredPlaceholders(user.password());
-        return new MigrationPlan.User(
-            user.username(),
-            password,
-            user.emails(),
-            user.firstName(),
-            user.lastName(),
-            user.roles(),
-            user.groups(),
-            user.absent()
-        );
-    }
-
-    private Map<String, MigrationPlan.OAuthClient> readClients() throws IOException {
+    public Map<String, OAuthClientDefinition> load() {
         if (!this.environment.getProperty("TM_BROWSER_AUTHENTICATION_ENABLED", Boolean.class, true)) {
             return Map.of();
         }
-        byte[] source = this.read("security.yaml");
-        Map<String, Object> root = this.yaml.readValue(source, new TypeReference<>() {});
+        byte[] source = this.yaml.read("reconciliation/oauth/clients.yaml");
+        Map<String, Object> root = this.yaml.readMap(source);
         if (!root.keySet().equals(Set.of("clients"))) {
-            throw new IllegalStateException("security.yaml must contain only the clients root property");
+            throw new IllegalStateException("clients.yaml must contain only the clients root property");
         }
 
-        Resource resource = new ByteArrayResource(source, "security.yaml");
-        List<PropertySource<?>> sources = this.propertySourceLoader.load("migration-security", resource);
+        Resource resource = new ByteArrayResource(source, "clients.yaml");
+        List<PropertySource<?>> sources;
+        try {
+            sources = this.propertySourceLoader.load("migration-oauth", resource);
+        } catch (IOException exception) {
+            throw new IllegalStateException("Unable to bind OAuth client definitions", exception);
+        }
         Binder binder = new Binder(
             ConfigurationPropertySources.from(sources),
             new PropertySourcesPlaceholdersResolver(this.environment)
@@ -106,13 +65,13 @@ public final class MigrationResourceLoader {
         return oauthClients(clients);
     }
 
-    public static Map<String, MigrationPlan.OAuthClient> oauthClients(Map<String, Client> clients) {
-        Map<String, MigrationPlan.OAuthClient> result = new LinkedHashMap<>();
+    public static Map<String, OAuthClientDefinition> oauthClients(Map<String, Client> clients) {
+        Map<String, OAuthClientDefinition> result = new LinkedHashMap<>();
         clients.forEach((registrationId, client) -> result.put(registrationId, oauthClient(client)));
         return Map.copyOf(result);
     }
 
-    private static MigrationPlan.OAuthClient oauthClient(Client client) {
+    private static OAuthClientDefinition oauthClient(Client client) {
         var registration = client.getRegistration();
         var token = client.getToken();
         String clientId = Objects.requireNonNull(registration.getClientId(), "Client id is required");
@@ -122,7 +81,7 @@ public final class MigrationResourceLoader {
         if (registration.getAuthorizationGrantTypes().isEmpty()) {
             throw new IllegalStateException("Authorization grant types are required: " + clientId);
         }
-        return new MigrationPlan.OAuthClient(
+        return new OAuthClientDefinition(
             clientId,
             Objects.requireNonNull(registration.getClientSecret(), "Client secret is required"),
             registration.getClientName() == null ? clientId : registration.getClientName(),
@@ -143,12 +102,5 @@ public final class MigrationResourceLoader {
             Objects.requireNonNull(token.getRefreshTokenTimeToLive()),
             Objects.requireNonNull(token.getIdTokenSignatureAlgorithm(), "ID token signature algorithm is required")
         );
-    }
-
-    private byte[] read(String filename) throws IOException {
-        ClassPathResource resource = new ClassPathResource(RESOURCE_PREFIX + filename);
-        try (var input = resource.getInputStream()) {
-            return input.readAllBytes();
-        }
     }
 }

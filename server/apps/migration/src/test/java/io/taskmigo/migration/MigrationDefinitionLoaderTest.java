@@ -2,6 +2,13 @@ package io.taskmigo.migration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.taskmigo.migration.install.ticket.TicketSeedDefinition;
+import io.taskmigo.migration.install.ticket.TicketSeedLoader;
+import io.taskmigo.migration.reconciliation.identityaccess.IdentityAccessDefinition;
+import io.taskmigo.migration.reconciliation.identityaccess.IdentityAccessDefinitionLoader;
+import io.taskmigo.migration.reconciliation.oauth.OAuthClientDefinition;
+import io.taskmigo.migration.reconciliation.oauth.OAuthClientDefinitionLoader;
+import io.taskmigo.migration.resource.MigrationYamlReader;
 import io.taskmigo.ticket.field.application.api.TicketFieldType;
 import java.util.List;
 import java.util.Map;
@@ -10,7 +17,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
 
-class MigrationResourceLoaderTest {
+class MigrationDefinitionLoaderTest {
 
     /**
      * Verifies that migration resources preserve raw credentials for application-side hashing.
@@ -26,16 +33,18 @@ class MigrationResourceLoaderTest {
             .withProperty("TM_SYSTEM_PASSWORD", "raw:#\"system-password")
             .withProperty("TM_BROWSER_CLIENT_SECRET", "raw:#\"browser-secret")
             .withProperty("TM_BROWSER_HOST_NAME", "http://localhost");
-        var loader = new MigrationResourceLoader(environment);
+        var yaml = new MigrationYamlReader();
+        var identity = new IdentityAccessDefinitionLoader(yaml, environment);
+        var oauth = new OAuthClientDefinitionLoader(yaml, environment);
 
         // Act
-        var resources = loader.load();
-        MigrationPlan.OAuthClient browser = Objects.requireNonNull(resources.clients().get("browser"));
+        var resources = identity.load();
+        OAuthClientDefinition browser = Objects.requireNonNull(oauth.load().get("browser"));
 
         // Assert
         assertThat(resources.users())
             .filteredOn(user -> user.username().equals("system"))
-            .extracting(MigrationPlan.User::password)
+            .extracting(IdentityAccessDefinition.User::password)
             .containsExactly("raw:#\"system-password");
         assertThat(browser.rawSecret()).isEqualTo("raw:#\"browser-secret");
         assertThat(browser.redirectUris()).containsExactly("http://localhost/api/auth/callback");
@@ -55,18 +64,20 @@ class MigrationResourceLoaderTest {
         var environment = new MockEnvironment()
             .withProperty("TM_SYSTEM_PASSWORD", "raw-system-password")
             .withProperty("TM_BROWSER_AUTHENTICATION_ENABLED", "false");
-        var loader = new MigrationResourceLoader(environment);
+        var yaml = new MigrationYamlReader();
+        var identity = new IdentityAccessDefinitionLoader(yaml, environment);
+        var oauth = new OAuthClientDefinitionLoader(yaml, environment);
 
         // Act
-        var resources = loader.load();
+        var resources = identity.load();
 
         // Assert
         assertThat(resources.users()).allSatisfy(user -> assertThat(user.absent()).isFalse());
         assertThat(resources.roles()).allSatisfy(role -> assertThat(role.absent()).isFalse());
         assertThat(resources.groups()).allSatisfy(group -> assertThat(group.absent()).isFalse());
         assertThat(resources.statements()).allSatisfy(statement -> assertThat(statement.absent()).isFalse());
-        assertThat(resources.clients()).isEmpty();
-        assertThat(resources.users()).extracting(MigrationPlan.User::username).contains("system");
+        assertThat(oauth.load()).isEmpty();
+        assertThat(resources.users()).extracting(IdentityAccessDefinition.User::username).contains("system");
     }
 
     /**
@@ -79,24 +90,20 @@ class MigrationResourceLoaderTest {
     @DisplayName("loads declarative Ticket fields, Types and example values")
     void shouldLoadTicketSeedWhenResourcesArePresent() {
         // Arrange
-        var loader = new MigrationResourceLoader(
-            new MockEnvironment()
-                .withProperty("TM_SYSTEM_PASSWORD", "raw-system-password")
-                .withProperty("TM_BROWSER_AUTHENTICATION_ENABLED", "false")
-        );
+        var loader = new TicketSeedLoader(new MigrationYamlReader(), true);
 
         // Act
         var resources = loader.load();
 
         // Assert
         assertThat(resources.ticketFields()).containsExactly(
-            new MigrationPlan.TicketField("description", "Description", TicketFieldType.STRING)
+            new TicketSeedDefinition.TicketField("description", "Description", TicketFieldType.STRING)
         );
         assertThat(resources.ticketTypes()).containsExactly(
-            new MigrationPlan.TicketType(
+            new TicketSeedDefinition.TicketType(
                 "task",
                 "Task",
-                List.of(new MigrationPlan.TicketFieldReference("description", null, false, Map.of()))
+                List.of(new TicketSeedDefinition.TicketFieldReference("description", null, false, Map.of()))
             )
         );
         assertThat(resources.tickets())
@@ -120,7 +127,7 @@ class MigrationResourceLoaderTest {
     @DisplayName("defaults omitted field constraints to an empty map")
     void shouldDefaultConstraintsWhenInputIsNull() {
         // Arrange
-        var reference = new MigrationPlan.TicketFieldReference("description", null, false, null);
+        var reference = new TicketSeedDefinition.TicketFieldReference("description", null, false, null);
 
         // Act
         var constraints = reference.constraints();

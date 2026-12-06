@@ -1,4 +1,4 @@
-package io.taskmigo.migration.oauth;
+package io.taskmigo.migration.reconciliation.oauth;
 
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
@@ -7,14 +7,14 @@ import org.springframework.security.oauth2.server.authorization.client.Registere
 import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
 
 /// Maps Taskmigo ownership metadata to Spring Authorization Server client settings.
-final class InternalClientMetadata {
+final class OAuthClientOwnershipMetadata {
 
     private static final String MANAGED = "taskmigo.internal-client.managed";
     private static final String OWNERSHIP = "taskmigo.oauth-client.ownership";
 
-    private InternalClientMetadata() {}
+    private OAuthClientOwnershipMetadata() {}
 
-    static ClientSettings settings(ManagedOAuthClient client) {
+    static ClientSettings settings(DesiredOAuthClient client) {
         ClientSettings.Builder settings = ClientSettings.builder()
             .requireProofKey(client.requireProofKey())
             .requireAuthorizationConsent(client.requireAuthorizationConsent())

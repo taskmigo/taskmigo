@@ -1,12 +1,11 @@
-package io.taskmigo.migration.oauth;
+package io.taskmigo.migration.reconciliation.oauth;
 
-import io.taskmigo.migration.MigrationPlan;
 import java.time.Duration;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /// Represents the complete desired persisted state of one migration-managed OAuth client.
-public record ManagedOAuthClient(
+public record DesiredOAuthClient(
     String id,
     String clientId,
     String encodedSecret,
@@ -28,7 +27,7 @@ public record ManagedOAuthClient(
     Duration refreshTokenTimeToLive,
     String idTokenSignatureAlgorithm
 ) {
-    public ManagedOAuthClient {
+    public DesiredOAuthClient {
         clientAuthenticationMethods = Set.copyOf(clientAuthenticationMethods);
         authorizationGrantTypes = Set.copyOf(authorizationGrantTypes);
         redirectUris = Set.copyOf(redirectUris);
@@ -42,8 +41,8 @@ public record ManagedOAuthClient(
     /// @param encodedSecret encoded client secret
     /// @param definition desired installation definition
     /// @return desired persisted OAuth client state
-    public static ManagedOAuthClient from(String id, String encodedSecret, MigrationPlan.OAuthClient definition) {
-        return new ManagedOAuthClient(
+    public static DesiredOAuthClient from(String id, String encodedSecret, OAuthClientDefinition definition) {
+        return new DesiredOAuthClient(
             id,
             definition.clientId(),
             encodedSecret,

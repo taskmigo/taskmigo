@@ -5,14 +5,14 @@ import org.springframework.stereotype.Repository;
 
 /// Records installation and data migration completion within the caller's transaction.
 @Repository
-public class MigrationHistory {
+public class MigrationHistoryStore {
 
     private static final String INSTALLATION_ID = "installation";
 
     private final EntityManager entities;
     private final MigrationHistoryRepository entries;
 
-    MigrationHistory(EntityManager entities, MigrationHistoryRepository entries) {
+    MigrationHistoryStore(EntityManager entities, MigrationHistoryRepository entries) {
         this.entities = entities;
         this.entries = entries;
     }
