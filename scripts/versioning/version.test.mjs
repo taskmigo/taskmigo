@@ -201,7 +201,7 @@ test("release aggregates original commits across merges and verifies the exact r
     fragment(f, "fixed", "fix", "Correct a useful feature.");
     f.commit("fix: correct useful feature");
     f.git("checkout", "--detach", featureMerge);
-    f.git("merge", "--no-ff", "fix", "-m", "chore(merge): integrate the correction branch");
+    f.git("merge", "--no-ff", "fix", "-m", "Integrate correction PR");
     const base = f.git("rev-parse", "HEAD");
     assert.equal(verifyMirrors(f.root, base), "0.1.0-SNAPSHOT");
     const plan = await prepareRelease(f.root, base);
@@ -213,12 +213,15 @@ test("release aggregates original commits across merges and verifies the exact r
     assert.equal((await verifyReleasePR(f.root, base, head, branch)).version, plan.version);
     await assert.rejects(verifyReleasePR(f.root, base, head, "feature/not-release"), /branch does not match/);
     f.git("checkout", "--detach", base);
-    f.git("merge", "--no-ff", head, "-m", "chore(merge): integrate the release proposal");
+    f.git("merge", "--no-ff", head, "-m", "Merge Release PR");
     const merged = f.git("rev-parse", "HEAD");
     assert.equal((await verifyMergedRelease(f.root, base, head, merged, branch)).version, plan.version);
-    f.git("commit", "--amend", "-m", "Merge Release PR");
-    const invalidMerge = f.git("rev-parse", "HEAD");
-    await assert.rejects(verifyMergedRelease(f.root, base, head, invalidMerge, branch), /Commitlint rejected/);
+    assert.equal(lintCommitRange(f.root, head, merged), 0);
+    f.write("unreviewed.txt", "Unexpected merge content");
+    f.git("add", ".");
+    f.git("commit", "--amend", "--no-edit");
+    const differentTree = f.git("rev-parse", "HEAD");
+    await assert.rejects(verifyMergedRelease(f.root, base, head, differentTree, branch), /Merge tree differs/);
     f.git("checkout", "--detach", merged);
     await assert.rejects(verifyMergedRelease(f.root, base, head, head, branch), /two-parent merge/);
     await assert.rejects(planRelease(f.root, merged), /Publish or recover/);
@@ -258,7 +261,7 @@ test("release PR rejects extra product edits, stale bases and modified notes", a
   }
 });
 
-test("all-commit validation rejects invalid merge metadata but release severity ignores valid merge subjects", async () => {
+test("merge messages are exempt from lint and severity but internal PR merges are rejected", async () => {
   const f = fixture();
   try {
     f.git("checkout", "-b", "feature");
@@ -266,18 +269,19 @@ test("all-commit validation rejects invalid merge metadata but release severity 
     f.commit("fix: correct a useful behavior");
     f.git("checkout", "--detach", f.base);
     f.git("merge", "--no-ff", "feature", "-m", "Integrate feature PR");
-    const invalid = f.git("rev-parse", "HEAD");
-    assert.throws(() => lintCommitRange(f.root, f.base, invalid), /Commitlint rejected/);
-    await assert.rejects(planVersion(f.root, f.base, invalid, "next"), /Commitlint rejected/);
-    await assert.rejects(planRelease(f.root, invalid), /Commitlint rejected/);
+    const merged = f.git("rev-parse", "HEAD");
+    assert.equal(lintCommitRange(f.root, f.base, merged), 1);
+    await assert.rejects(planVersion(f.root, f.base, merged, "next"), /PR history must be linear/);
+    assert.equal((await planRelease(f.root, merged)).version, "0.1.1-SNAPSHOT");
 
     f.git("commit", "--amend", "-m", "chore(merge): update code");
     const vague = f.git("rev-parse", "HEAD");
-    await assert.rejects(planVersion(f.root, f.base, vague, "feature/parent"), /Commitlint rejected/);
+    assert.equal(lintCommitRange(f.root, f.base, vague), 1);
+    await assert.rejects(planVersion(f.root, f.base, vague, "feature/parent"), /PR history must be linear/);
 
     f.git("commit", "--amend", "-m", "feat(integration)!: integrate the correction branch");
     const valid = f.git("rev-parse", "HEAD");
-    assert.equal(lintCommitRange(f.root, f.base, valid), 2);
+    assert.equal(lintCommitRange(f.root, f.base, valid), 1);
     for (const baseRef of ["next", "feature/parent"]) {
       await assert.rejects(planVersion(f.root, f.base, valid, baseRef), /PR history must be linear/);
     }
@@ -288,6 +292,35 @@ test("all-commit validation rejects invalid merge metadata but release severity 
     f.git("checkout", "--detach", valid);
     const followUp = f.commit("fix: correct another behavior");
     assert.equal((await planVersion(f.root, valid, followUp, "next")).version, "0.1.0-SNAPSHOT");
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test("invalid non-merge commits cannot escape lint through integration merges", async () => {
+  const f = fixture();
+  try {
+    f.git("checkout", "-b", "feature");
+    fragment(f, "fixed", "invalid-message", "Correct a useful behavior.");
+    const invalid = f.commit("Merge feature PR");
+    f.git("checkout", "--detach", f.base);
+    f.git("merge", "--no-ff", "feature", "-m", "Integrate feature PR");
+    const merged = f.git("rev-parse", "HEAD");
+    assert.throws(
+      () => lintCommitRange(f.root, f.base, merged),
+      new RegExp("Commit " + invalid + ": Commitlint rejected"),
+    );
+    await assert.rejects(planRelease(f.root, merged), /Commitlint rejected/);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test("an empty ordinary PR range remains invalid", async () => {
+  const f = fixture();
+  try {
+    assert.equal(lintCommitRange(f.root, f.base, f.base), 0);
+    await assert.rejects(planVersion(f.root, f.base, f.base, "next"), /Expected a nonempty commit range/);
   } finally {
     rmSync(f.root, { recursive: true, force: true });
   }

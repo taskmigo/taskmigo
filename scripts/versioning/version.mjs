@@ -97,9 +97,9 @@ export function lintCommitRange(root, base, head) {
   } catch {
     throw new Error("Base is not an ancestor of the PR head; update the PR");
   }
-  const commits = git(root, "log", "--format=%H%x00%B", "-z", base + ".." + head).split("\0");
+  const commits = git(root, "log", "--no-merges", "--format=%H%x00%B", "-z", base + ".." + head).split("\0");
   if (commits.at(-1) === "") commits.pop();
-  if (!commits.length || commits.length % 2 !== 0) throw new Error("Expected a nonempty commit range");
+  if (commits.length % 2 !== 0) throw new Error("Invalid commit range output");
   for (let index = 0; index < commits.length; index += 2) {
     try {
       lintMessage(commits[index + 1]);
@@ -127,10 +127,11 @@ export async function recommendVersion(messages) {
 
 export async function planVersion(root, base, head, baseRef) {
   if (!baseRef) throw new Error("Expected the actual PR base branch");
-  lintCommitRange(root, base, head);
+  const commitCount = lintCommitRange(root, base, head);
   if (git(root, "rev-list", "--merges", base + ".." + head).trim()) {
     throw new Error("PR history must be linear; rebase the source branch before integration");
   }
+  if (commitCount === 0) throw new Error("Expected a nonempty commit range");
   const baseVersion = readBlob(root, base, "VERSION", true);
   if (baseVersion === null && baseRef !== "next") {
     throw new Error("Stacked PR base has no VERSION; initialize versioning on next first");

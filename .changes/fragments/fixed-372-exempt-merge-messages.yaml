@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Allow GitHub integration merge messages without relaxing Conventional Commit checks for original changes, linear PR history, or exact release merge verification.
+time: 2026-12-06T08:35:00Z
