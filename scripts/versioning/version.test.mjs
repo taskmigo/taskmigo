@@ -21,6 +21,10 @@ test("one maximum increment from conventional commits", async () => {
   assert.equal(await recommendVersion(["feat!: replace endpoint", "fix: correct bug"]), "major");
   assert.equal(await recommendVersion(["fix: change API\n\nBREAKING CHANGE: old API removed"]), "major");
   await assert.rejects(recommendVersion(["unstructured message"]), /Commitlint rejected/);
+  for (const message of ["fix: fix pipeline", "chore: update code", "fix: address feedback", "chore: wip"]) {
+    await assert.rejects(recommendVersion([message]), /Commitlint rejected/);
+  }
+  assert.equal(await recommendVersion(["ci(version): verify committed version mirrors"]), "patch");
   await assert.rejects(recommendVersion(["fix: valid change", ""]), /Commitlint rejected/);
   await assert.rejects(recommendVersion([]), /No commits/);
 });

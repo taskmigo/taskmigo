@@ -79,6 +79,17 @@ Keep the pull request title and description current throughout the change. Updat
 
 Use Conventional Commits for every problem-scoped commit; the PR title remains plain sentence case. Commitlint and the [versioning workflow](docs/engineering/versioning.md) validate each PR against its exact base and synchronize application version mirrors. Only PRs targeting `next` increment the version; stacked PRs inherit their immediate base version. Do not manually choose a bump in the PR description. For every PR, including stacked PRs, run `mise exec -- npm run repo -- changelog new` and commit at least one categorized changelog fragment describing the actual change and its impact. Review the fragment as user-facing content; do not derive it from commit messages or modify fragments already present in the base. Keep all compatibility risks explicit. GitHub Release publication is restricted to verified merges into `next`; do not create or move release tags manually.
 
+### Commit responsibility and audit trail
+
+Use GitHub's merge-commit method to preserve the original commits and their identities. Each non-merge commit must own exactly one independently reviewable problem or task, including its tests, documentation and generated outputs. A pull request may contain multiple such commits. Do not mix unrelated work, or leave intermediate repair commits for the same problem: amend or locally squash those repairs into their owning commit before merge. Never squash an entire multi-problem PR. Merge commits are integration metadata, not a substitute for problem-scoped work.
+
+Use a Conventional Commit subject that describes the concrete action and affected component or behavior. Prefer a meaningful domain scope; explain why and include relevant issue references in the body when useful. Generic subjects such as `fix: fix pipeline`, `chore: update code` and `fix: address feedback` are rejected. For example:
+
+- `fix(migration): reject installed versions newer than the build`
+- `ci(version): verify application mirrors on ordinary pull requests`
+
+Commitlint enforces the message format and rejects known vague subjects. Reviewers must inspect each commit diff and confirm its single responsibility and truthful message; CI cannot prove semantic cohesion from text alone.
+
 ### Title
 
 Use a short, plain-language title that describes the main change. Do not use a Conventional Commit prefix such as `feat:` or `ci:`.

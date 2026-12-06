@@ -141,5 +141,6 @@ Explicitly highlight any potential side effects or breaking contracts.
 - [ ] A new Changie fragment describes the actual change and its impact; inherited fragments remain unchanged.
 - [ ] Generated Artifact Impact Check is complete: affected outputs are synchronized and verified with canonical evidence, or non-applicability is justified. Record pending generation in the linked issue/intent; do not check this box while generation or verification is pending.
 - [ ] Engineering knowledge impact is reviewed; relevant guides are linked in Changes, or a concise no-change reason is recorded.
+- [ ] Each non-merge commit owns one independently reviewable problem, includes its related verification/artifacts, and has a specific, accurate Conventional Commit message. Temporary repairs are folded into the owning commit.
 - [ ] The change follows the contribution guidelines.
 - [ ] All required pipeline checks pass.

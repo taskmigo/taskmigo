@@ -108,7 +108,7 @@ export async function planVersion(root, base, head, baseRef) {
   } catch {
     throw new Error("Base is not an ancestor of the PR head; update the PR");
   }
-  const messages = git(root, "log", "--format=%B", "-z", base + ".." + head).split("\0");
+  const messages = git(root, "log", "--no-merges", "--format=%B", "-z", base + ".." + head).split("\0");
   if (messages.at(-1) === "") messages.pop();
   const recommended = await recommendVersion(messages);
   const baseVersion = readBlob(root, base, "VERSION", true);
