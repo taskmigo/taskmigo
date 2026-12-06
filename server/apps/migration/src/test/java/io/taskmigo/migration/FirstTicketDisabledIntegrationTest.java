@@ -5,8 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.taskmigo.PostgresTestConfiguration;
 import io.taskmigo.migration.bootstrap.MigrationResourceLoader;
 import io.taskmigo.migration.installation.MigrationInstaller;
-import io.taskmigo.ticket.field.application.api.TicketFieldService;
-import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,56 +26,39 @@ class FirstTicketDisabledIntegrationTest {
     private final MigrationInstaller migration;
     private final MigrationResourceLoader resources;
     private final JdbcTemplate jdbc;
-    private final TicketFieldService fields;
-    private final TicketTypeService types;
 
     FirstTicketDisabledIntegrationTest(
         MigrationInstaller migration,
         MigrationResourceLoader resources,
-        JdbcTemplate jdbc,
-        TicketFieldService fields,
-        TicketTypeService types
+        JdbcTemplate jdbc
     ) {
         this.migration = migration;
         this.resources = resources;
         this.jdbc = jdbc;
-        this.fields = fields;
-        this.types = types;
     }
 
     /**
      * Verifies opting out is an installation-time decision, not a deferred reconciliation.
      *
      * Given: a fresh database installed with the first Ticket disabled.
-     * Expect: the shared field and Task template exist, but the example Ticket is absent even after enabling the option.
+     * Expect: mandatory identities exist but example data is absent, even after enabling the option.
      */
     @Test
-    @DisplayName("installs Ticket configuration without the optional example and never backfills the example")
-    void shouldSkipFirstTicketWhenDisabled() {
-        // Arrange
+    @DisplayName("skips all optional seed data and never backfills it")
+    void shouldSkipFirstTicketPermanently() {
         assertThat(
             this.jdbc.queryForObject("select count(*) from users where username = 'system'", Long.class)
         ).isEqualTo(1L);
-        var field = this.fields.list().getFirst();
-        var type = this.types.list().getFirst();
-        assertThat(this.fields.list()).containsExactly(field);
-        assertThat(this.types.list()).containsExactly(type);
-        assertThat(field.key()).isEqualTo("description");
-        assertThat(type.key()).isEqualTo("task");
-        assertThat(type.currentTemplate().fields())
-            .singleElement()
-            .satisfies(reference -> {
-                assertThat(reference.fieldId()).isEqualTo(field.id());
-                assertThat(reference.required()).isFalse();
-            });
-        assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
+        assertNoExampleData();
 
-        // Act
         this.migration.install(this.resources.load(), true);
 
-        // Assert
+        assertNoExampleData();
+    }
+
+    private void assertNoExampleData() {
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
-        assertThat(this.fields.list()).containsExactly(field);
-        assertThat(this.types.list()).containsExactly(type);
+        assertThat(this.jdbc.queryForObject("select count(*) from ticket_types", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from ticket_field_registry", Long.class)).isZero();
     }
 }

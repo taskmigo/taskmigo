@@ -4,9 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.taskmigo.migration.bootstrap.MigrationResourceLoader;
 import io.taskmigo.migration.installation.InstallationPlan;
-import io.taskmigo.ticket.field.application.api.TicketFieldType;
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -69,65 +66,5 @@ class MigrationResourceLoaderTest {
         assertThat(resources.statements()).allSatisfy(statement -> assertThat(statement.absent()).isFalse());
         assertThat(resources.clients()).isEmpty();
         assertThat(resources.users()).extracting(InstallationPlan.User::username).contains("system");
-    }
-
-    /**
-     * Verifies that the default Ticket resources express their relationships using stable keys.
-     *
-     * Given: the bundled field, Type and Ticket YAML files.
-     * Expect: Task references description, and the example uses Task with a populated description.
-     */
-    @Test
-    @DisplayName("loads declarative Ticket fields, Types and example values")
-    void shouldLoadTicketSeedWhenResourcesArePresent() {
-        // Arrange
-        var loader = new MigrationResourceLoader(
-            new MockEnvironment()
-                .withProperty("TM_SYSTEM_PASSWORD", "raw-system-password")
-                .withProperty("TM_BROWSER_AUTHENTICATION_ENABLED", "false")
-        );
-
-        // Act
-        var resources = loader.load();
-
-        // Assert
-        assertThat(resources.ticketFields()).containsExactly(
-            new InstallationPlan.TicketField("description", "Description", TicketFieldType.STRING)
-        );
-        assertThat(resources.ticketTypes()).containsExactly(
-            new InstallationPlan.TicketType(
-                "task",
-                "Task",
-                List.of(new InstallationPlan.TicketFieldReference("description", null, false, Map.of()))
-            )
-        );
-        assertThat(resources.tickets())
-            .singleElement()
-            .satisfies(ticket -> {
-                assertThat(ticket.type()).isEqualTo("task");
-                assertThat(ticket.title()).isEqualTo("Hello World! 👋");
-                assertThat(ticket.status()).isEqualTo("OPEN");
-                assertThat(ticket.customFields()).containsOnlyKeys("description");
-                assertThat(Objects.toString(ticket.customFields().get("description"))).contains("Welcome to Taskmigo!");
-            });
-    }
-
-    /**
-     * Verifies that optional input constraints are normalized without making the stored map nullable.
-     *
-     * Given: a field reference constructed without constraints.
-     * Expect: its constraints accessor returns an empty map.
-     */
-    @Test
-    @DisplayName("defaults omitted field constraints to an empty map")
-    void shouldDefaultConstraintsWhenInputIsNull() {
-        // Arrange
-        var reference = new InstallationPlan.TicketFieldReference("description", null, false, null);
-
-        // Act
-        var constraints = reference.constraints();
-
-        // Assert
-        assertThat(constraints).isEmpty();
     }
 }

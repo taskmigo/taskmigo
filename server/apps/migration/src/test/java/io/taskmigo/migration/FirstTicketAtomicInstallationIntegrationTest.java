@@ -9,7 +9,6 @@ import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.migration.bootstrap.MigrationResourceLoader;
-import io.taskmigo.migration.installation.InstallationPlan;
 import io.taskmigo.migration.installation.MigrationInstaller;
 import io.taskmigo.query.QuerySchemaView;
 import io.taskmigo.ticket.application.api.TicketInfo;
@@ -143,46 +142,6 @@ class FirstTicketAtomicInstallationIntegrationTest {
             this.jdbc.queryForObject("select title from tickets where id = ?", String.class, ticketId)
         ).isEqualTo("Edited by admin");
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isEqualTo(1L);
-    }
-
-    /**
-     * Verifies that different Types reuse the same registered field rather than duplicating it.
-     *
-     * Given: a first-install plan with Task and Bug referencing description and the example disabled.
-     * Expect: one field, two active templates referencing that field, and no Tickets.
-     */
-    @Test
-    @DisplayName("shares a registered field across seeded Types even when the example is disabled")
-    void shouldReuseRegisteredFieldWhenMultipleTypesReferenceIt() {
-        // Arrange
-        var defaults = this.resources.load();
-        var task = defaults.ticketTypes().getFirst();
-        var plan = new InstallationPlan(
-            defaults.users(),
-            defaults.roles(),
-            defaults.statements(),
-            defaults.groups(),
-            defaults.clients(),
-            defaults.ticketFields(),
-            List.of(task, new InstallationPlan.TicketType("bug", "Bug", task.fields())),
-            defaults.tickets()
-        );
-
-        // Act
-        this.migration.install(plan, false);
-
-        // Assert
-        UUID fieldId = Objects.requireNonNull(
-            this.jdbc.queryForObject("select id from ticket_field_registry", UUID.class)
-        );
-        assertThat(this.types.list())
-            .hasSize(2)
-            .allSatisfy(type ->
-                assertThat(type.currentTemplate().fields())
-                    .singleElement()
-                    .satisfies(field -> assertThat(field.fieldId()).isEqualTo(fieldId))
-            );
-        assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
     }
 
     private void assertCanUpdateSeed(String username, UUID ticketId) {

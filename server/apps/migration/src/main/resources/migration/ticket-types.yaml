@@ -1,6 +1,0 @@
----
-- key: task
-  name: Task
-  fields:
-    - key: description
-      required: false
