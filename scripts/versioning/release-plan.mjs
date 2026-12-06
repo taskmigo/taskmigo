@@ -116,6 +116,5 @@ export async function verifyMergedRelease(root, base, head, merged, headRef) {
   if (git(root, "rev-parse", head + "^{tree}") !== git(root, "rev-parse", merged + "^{tree}")) {
     throw new Error("Merge tree differs from the verified Release PR head");
   }
-  lintCommitRange(root, head, merged);
   return verifyReleasePR(root, base, head, headRef);
 }

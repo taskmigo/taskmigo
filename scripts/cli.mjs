@@ -82,8 +82,8 @@ const cli = yargs(hideBin(process.argv))
         applyVersionPlan(rootOf(args), plan);
         summarize(plan);
       })
-      .command("lint", "Validate all commit messages including merge commits", range, (args) => {
-        console.log("Validated " + lintCommitRange(rootOf(args), args.base, args.head) + " commit messages");
+      .command("lint", "Validate non-merge commit messages", range, (args) => {
+        console.log("Validated " + lintCommitRange(rootOf(args), args.base, args.head) + " non-merge commit messages");
       })
       .command(
         "mirrors",
