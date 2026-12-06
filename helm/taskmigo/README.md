@@ -63,10 +63,10 @@ A failed migration hook fails the Helm release before runtime workloads are chan
 ## Optional first Ticket
 
 The first successful installation registers the shared STRING description field and creates the Task Type
-with its initial active template. These are declared in `migration/ticket-fields.yaml` and
-`migration/ticket-types.yaml` inside the migration application. Types reference shared fields by key.
+with its initial active template. These are declared in `migration/install/ticket/fields.yaml` and
+`migration/install/ticket/types.yaml` inside the migration application. Types reference shared fields by key.
 
-By default, migration also creates one ordinary `Hello World! 👋` Ticket declared in `migration/tickets.yaml`,
+By default, migration also creates one ordinary `Hello World! 👋` Ticket declared in `migration/install/ticket/examples.yaml`,
 using the reserved system User as creator and the normal Ticket services. None of this data is continuously
 managed: subsequent migration runs never restore or overwrite it.
 

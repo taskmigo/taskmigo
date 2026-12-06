@@ -1,0 +1,4 @@
+---
+kind: added
+body: Fresh installations create the shared Description field and Task type from declarative definitions, even when the optional Hello World example is disabled. Later startups do not recreate or overwrite this initial Ticket configuration.
+time: 2026-12-06T06:43:00Z

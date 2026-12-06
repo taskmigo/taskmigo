@@ -1,0 +1,5 @@
+# Changelog fragments
+
+Run `mise exec -- npm run repo -- changelog new` from the repository root and commit the generated YAML fragment with the corresponding change. Describe the behavior or engineering improvement and why it matters to the reader; include migration guidance for breaking changes. Agents may use the CLI with `--interactive=false --kind <kind> --body <description>`. Review the content in the PR.
+
+Fragments are append-only after integration into a base branch. The release pipeline renders only fragments introduced by the verified merged revision, so previous releases and stacked ancestors are not included again. Do not run a repository-wide batch or merge, remove historical fragments, or change VERSION through Changie. See the [versioning guide](../docs/engineering/versioning.md).

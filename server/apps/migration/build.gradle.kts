@@ -3,6 +3,16 @@ plugins {
     alias(libs.plugins.spring.boot)
 }
 
+springBoot {
+    buildInfo {
+        properties {
+            name.set("taskmigo-migration")
+            additional.set(mapOf("revision" to rootProject.extra["taskmigoRevision"].toString()))
+            excludes.set(setOf("time"))
+        }
+    }
+}
+
 tasks.bootJar {
     archiveFileName = "migration.jar"
 }
@@ -26,6 +36,7 @@ dependencies {
     runtimeOnly(libs.jspecify)
     implementation(libs.spring.boot.core.starter)
     implementation(libs.spring.boot.starter.jdbc)
+    implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.flyway)
     implementation(libs.flyway.postgresql)
     implementation(libs.spring.boot.starter.validation)

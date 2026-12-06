@@ -2,6 +2,7 @@ package io.taskmigo.migration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doReturn;
 
 import io.taskmigo.PostgresTestConfiguration;
 import io.taskmigo.audit.context.AuditCause;
@@ -22,9 +23,10 @@ import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningSer
 import io.taskmigo.identity.user.SystemUser;
 import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.application.api.UserService;
-import io.taskmigo.migration.bootstrap.MigrationResourceLoader;
-import io.taskmigo.migration.installation.InstallationPlan;
-import io.taskmigo.migration.installation.MigrationInstaller;
+import io.taskmigo.migration.reconciliation.identityaccess.IdentityAccessDefinition;
+import io.taskmigo.migration.reconciliation.identityaccess.IdentityAccessDefinitionLoader;
+import io.taskmigo.migration.reconciliation.oauth.OAuthClientDefinition;
+import io.taskmigo.migration.reconciliation.oauth.OAuthClientDefinitionLoader;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +49,7 @@ import org.springframework.security.oauth2.core.oidc.OidcScopes;
 import org.springframework.security.oauth2.server.authorization.client.JdbcRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.test.context.TestConstructor;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 @SpringBootTest(
     properties = {
@@ -57,13 +60,15 @@ import org.springframework.test.context.TestConstructor;
     }
 )
 @Import(PostgresTestConfiguration.class)
+@MockitoSpyBean(types = { IdentityAccessDefinitionLoader.class, OAuthClientDefinitionLoader.class })
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class MigrationIntegrationTest {
 
     private final Flyway flyway;
     private final JdbcRegisteredClientRepository clients;
-    private final MigrationInstaller migration;
-    private final MigrationResourceLoader resources;
+    private final MigrationPipeline migration;
+    private final IdentityAccessDefinitionLoader identityDefinitions;
+    private final OAuthClientDefinitionLoader oauthDefinitions;
     private final PasswordEncoder passwordEncoder;
     private final UserService users;
     private final RoleService roles;
@@ -78,8 +83,9 @@ class MigrationIntegrationTest {
     MigrationIntegrationTest(
         Flyway flyway,
         JdbcRegisteredClientRepository clients,
-        MigrationInstaller migration,
-        MigrationResourceLoader resources,
+        MigrationPipeline migration,
+        IdentityAccessDefinitionLoader identityDefinitions,
+        OAuthClientDefinitionLoader oauthDefinitions,
         PasswordEncoder passwordEncoder,
         UserService users,
         RoleService roles,
@@ -94,7 +100,8 @@ class MigrationIntegrationTest {
         this.flyway = flyway;
         this.clients = clients;
         this.migration = migration;
-        this.resources = resources;
+        this.identityDefinitions = identityDefinitions;
+        this.oauthDefinitions = oauthDefinitions;
         this.passwordEncoder = passwordEncoder;
         this.users = users;
         this.roles = roles;
@@ -194,7 +201,7 @@ class MigrationIntegrationTest {
                 assertThat(Objects.toString(row.get("string_value"))).contains("Welcome to Taskmigo!", "Happy tasking!")
             );
 
-        this.migration.install(this.resources.load(), true);
+        this.migration.migrate();
 
         assertThat(
             this.jdbc.queryForList(
@@ -252,7 +259,7 @@ class MigrationIntegrationTest {
         );
 
         // Act
-        this.migration.install(this.resources.load(), true);
+        this.migration.migrate();
 
         // Assert
         Integer after = this.jdbc.queryForObject(
@@ -270,7 +277,7 @@ class MigrationIntegrationTest {
     @Test
     @DisplayName("maps flat security YAML to the migration OAuth client model")
     void shouldBindNativeClientPropertiesWhenSecurityYamlIsLoaded() {
-        InstallationPlan.OAuthClient browser = Objects.requireNonNull(this.resources.load().clients().get("browser"));
+        OAuthClientDefinition browser = Objects.requireNonNull(this.oauthDefinitions.load().get("browser"));
 
         assertThat(browser.clientId()).isEqualTo("browser");
         assertThat(browser.rawSecret()).isEqualTo("browser-integration-secret");
@@ -291,7 +298,7 @@ class MigrationIntegrationTest {
         );
         String clientSecretHash = Objects.requireNonNull(this.storedClient("browser").getClientSecret());
 
-        this.migration.install(this.resources.load(), true);
+        this.migration.migrate();
 
         assertThat(this.storedClient("browser").getId()).isEqualTo(browserId);
         assertThat(this.users.findForAuthentication(SystemUser.USERNAME).orElseThrow().passwordHash()).isEqualTo(
@@ -389,7 +396,7 @@ class MigrationIntegrationTest {
     @DisplayName("keeps every managed statement target compatible with bounded matching")
     void shouldCompileEveryManagedStatementTargetWhenMigrationResourcesLoad() {
         // Arrange
-        List<InstallationPlan.Statement> managedStatements = this.resources.load().statements();
+        List<IdentityAccessDefinition.Statement> managedStatements = this.identityDefinitions.load().statements();
 
         // Act + Assert
         assertThat(managedStatements)
@@ -465,7 +472,7 @@ class MigrationIntegrationTest {
         // Arrange
         String username = "audit-migration-" + UUID.randomUUID();
         String updatedEmail = username + "@example.com";
-        var initial = new InstallationPlan.User(
+        var initial = new IdentityAccessDefinition.User(
             username,
             null,
             List.of(),
@@ -475,7 +482,7 @@ class MigrationIntegrationTest {
             List.of(),
             false
         );
-        this.migration.install(new InstallationPlan(List.of(initial), List.of(), List.of(), List.of(), Map.of()), true);
+        this.migrateIdentity(new IdentityAccessDefinition(List.of(initial), List.of(), List.of(), List.of()));
         UUID userId = this.users.findForAuthentication(username).orElseThrow().id();
         assertThat(this.auditRows(userId))
             .singleElement()
@@ -485,7 +492,7 @@ class MigrationIntegrationTest {
                 assertThat(row.get("operation")).isEqualTo("CREATE");
             });
 
-        var updated = new InstallationPlan.User(
+        var updated = new IdentityAccessDefinition.User(
             username,
             null,
             List.of(updatedEmail),
@@ -497,7 +504,7 @@ class MigrationIntegrationTest {
         );
 
         // Act
-        this.migration.install(new InstallationPlan(List.of(updated), List.of(), List.of(), List.of(), Map.of()), true);
+        this.migrateIdentity(new IdentityAccessDefinition(List.of(updated), List.of(), List.of(), List.of()));
 
         // Assert
         assertThat(this.auditRows(userId))
@@ -531,18 +538,18 @@ class MigrationIntegrationTest {
         String roleCode = "phase1-role-" + suffix;
         String groupCode = "phase1-group-" + suffix;
         String username = "phase1-user-" + suffix;
-        var statement = new InstallationPlan.Statement(
+        var statement = new IdentityAccessDefinition.Statement(
             statementCode,
             null,
             "allow",
             "request",
-            new InstallationPlan.Target(new InstallationPlan.Api("GET", "/api/v0/users")),
+            new IdentityAccessDefinition.Target(new IdentityAccessDefinition.Api("GET", "/api/v0/users")),
             "return true;",
             false
         );
-        var role = new InstallationPlan.Role(roleCode, "Phase 1 Role", null, List.of(statementCode), false);
-        var group = new InstallationPlan.Group(groupCode, "Phase 1 Group", null, List.of(roleCode), false);
-        var user = new InstallationPlan.User(
+        var role = new IdentityAccessDefinition.Role(roleCode, "Phase 1 Role", null, List.of(statementCode), false);
+        var group = new IdentityAccessDefinition.Group(groupCode, "Phase 1 Group", null, List.of(roleCode), false);
+        var user = new IdentityAccessDefinition.User(
             username,
             null,
             List.of(),
@@ -552,22 +559,21 @@ class MigrationIntegrationTest {
             List.of(groupCode),
             false
         );
-        this.migration.install(
-            new InstallationPlan(List.of(user), List.of(role), List.of(statement), List.of(group), Map.of()),
-            true
+        this.migrateIdentity(
+            new IdentityAccessDefinition(List.of(user), List.of(role), List.of(statement), List.of(group))
         );
-        var absentStatement = new InstallationPlan.Statement(
+        var absentStatement = new IdentityAccessDefinition.Statement(
             statementCode,
             null,
             "allow",
             "request",
-            new InstallationPlan.Target(new InstallationPlan.Api("GET", "/api/v0/users")),
+            new IdentityAccessDefinition.Target(new IdentityAccessDefinition.Api("GET", "/api/v0/users")),
             "return true;",
             true
         );
-        var absentRole = new InstallationPlan.Role(roleCode, "Phase 1 Role", null, List.of(), true);
-        var absentGroup = new InstallationPlan.Group(groupCode, "Phase 1 Group", null, List.of(), true);
-        var absentUser = new InstallationPlan.User(
+        var absentRole = new IdentityAccessDefinition.Role(roleCode, "Phase 1 Role", null, List.of(), true);
+        var absentGroup = new IdentityAccessDefinition.Group(groupCode, "Phase 1 Group", null, List.of(), true);
+        var absentUser = new IdentityAccessDefinition.User(
             username,
             null,
             List.of(),
@@ -578,17 +584,16 @@ class MigrationIntegrationTest {
             true
         );
 
-        var absentPlan = new InstallationPlan(
+        var absentDefinition = new IdentityAccessDefinition(
             List.of(absentUser),
             List.of(absentRole),
             List.of(absentStatement),
-            List.of(absentGroup),
-            Map.of()
+            List.of(absentGroup)
         );
 
         // Act
-        this.migration.install(absentPlan, true);
-        this.migration.install(absentPlan, true);
+        this.migrateIdentity(absentDefinition);
+        this.migrateIdentity(absentDefinition);
 
         // Assert
         assertThat(this.users.findForAuthentication(username)).hasValueSatisfying(authentication ->
@@ -687,11 +692,11 @@ class MigrationIntegrationTest {
     void shouldRotateManagedClientSecretWhenConfiguredSecretChanges() {
         // Arrange
         String clientId = "rotation-" + UUID.randomUUID();
-        this.migration.install(resources(Map.of("rotation", client(clientId, "initial-secret"))), true);
+        this.migrateOAuth(Map.of("rotation", client(clientId, "initial-secret")));
         String initialHash = Objects.requireNonNull(this.storedClient(clientId).getClientSecret());
 
         // Act
-        this.migration.install(resources(Map.of("rotation", client(clientId, "rotated-secret"))), true);
+        this.migrateOAuth(Map.of("rotation", client(clientId, "rotated-secret")));
         String rotatedHash = Objects.requireNonNull(this.storedClient(clientId).getClientSecret());
 
         // Assert
@@ -712,7 +717,7 @@ class MigrationIntegrationTest {
                 .contains("clientSecret", "\"sensitive\":true")
                 .doesNotContain("initial-secret", "rotated-secret", initialHash, rotatedHash);
         });
-        this.migration.install(resources(Map.of("rotation", client(clientId, "rotated-secret"))), true);
+        this.migrateOAuth(Map.of("rotation", client(clientId, "rotated-secret")));
         assertThat(
             this.jdbc.queryForObject(
                 "select count(*) from audit_logs where entity_type = 'oauth-client' and entity_id = ?",
@@ -734,8 +739,9 @@ class MigrationIntegrationTest {
         var configuredClients = Map.of("concurrent", client(clientId, "concurrent-secret"));
 
         try (var executor = Executors.newFixedThreadPool(2)) {
-            var first = executor.submit(() -> this.migration.install(resources(configuredClients), true));
-            var second = executor.submit(() -> this.migration.install(resources(configuredClients), true));
+            doReturn(OAuthClientDefinitionLoader.oauthClients(configuredClients)).when(this.oauthDefinitions).load();
+            var first = executor.submit(this.migration::migrate);
+            var second = executor.submit(this.migration::migrate);
             first.get();
             second.get();
         }
@@ -768,7 +774,7 @@ class MigrationIntegrationTest {
         );
 
         assertThatThrownBy(() ->
-            this.migration.install(resources(Map.of("unmanaged", client(clientId, "secret"))), true)
+            this.migrateOAuth(Map.of("unmanaged", client(clientId, "secret")))
         ).hasMessageContaining("Refusing to adopt unmanaged OAuth client");
     }
 
@@ -794,14 +800,14 @@ class MigrationIntegrationTest {
         );
     }
 
-    private static InstallationPlan resources(Map<String, Client> clients) {
-        return new InstallationPlan(
-            List.of(),
-            List.of(),
-            List.of(),
-            List.of(),
-            MigrationResourceLoader.oauthClients(clients)
-        );
+    private void migrateIdentity(IdentityAccessDefinition definition) {
+        doReturn(definition).when(this.identityDefinitions).load();
+        this.migration.migrate();
+    }
+
+    private void migrateOAuth(Map<String, Client> clients) {
+        doReturn(OAuthClientDefinitionLoader.oauthClients(clients)).when(this.oauthDefinitions).load();
+        this.migration.migrate();
     }
 
     private List<Map<String, @Nullable Object>> auditRows(UUID userId) {

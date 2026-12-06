@@ -1,0 +1,4 @@
+---
+kind: added
+body: Report a consistent product version and build revision across application artifacts, and record the last successfully installed product version independently of database schema history.
+time: 2026-12-06T06:10:01Z
