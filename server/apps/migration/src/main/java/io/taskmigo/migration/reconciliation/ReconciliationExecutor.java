@@ -4,8 +4,6 @@ import io.taskmigo.migration.reconciliation.identityaccess.IdentityAccessDefinit
 import io.taskmigo.migration.reconciliation.identityaccess.IdentityAccessReconciler;
 import io.taskmigo.migration.reconciliation.oauth.OAuthClientDefinitionLoader;
 import io.taskmigo.migration.reconciliation.oauth.OAuthClientReconciler;
-import java.util.Optional;
-import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /// Declares the managed resource dependency order and validates all definitions before mutation.
@@ -29,15 +27,13 @@ public final class ReconciliationExecutor {
         this.oauth = oauth;
     }
 
-    /// Returns the System User ID only when created during this transaction attempt.
-    public Optional<UUID> reconcile() {
+    public void reconcile() {
         var identityDefinition = this.identityAccessDefinitions.load();
         var oauthDefinition = this.oauthDefinitions.load();
         this.identityAccess.validate(identityDefinition);
         this.oauth.validate(oauthDefinition);
 
-        var createdSystemUser = this.identityAccess.reconcile(identityDefinition);
+        this.identityAccess.reconcile(identityDefinition);
         this.oauth.reconcile(oauthDefinition);
-        return createdSystemUser;
     }
 }

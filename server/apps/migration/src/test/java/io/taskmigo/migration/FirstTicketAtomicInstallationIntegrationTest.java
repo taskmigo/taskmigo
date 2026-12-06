@@ -9,10 +9,13 @@ import static org.mockito.Mockito.verify;
 
 import io.taskmigo.PostgresTestConfiguration;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorization;
+import io.taskmigo.authorization.provisioning.application.api.AuthorizationProvisioningService;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
-import io.taskmigo.migration.install.InstallContext;
+import io.taskmigo.identity.user.SystemUser;
+import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.migration.history.InstallationStateResolver;
 import io.taskmigo.migration.install.InstallStep;
 import io.taskmigo.migration.install.ticket.TicketSeedDefinition;
 import io.taskmigo.migration.install.ticket.TicketSeedLoader;
@@ -28,6 +31,7 @@ import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -58,7 +62,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 @Import({ PostgresTestConfiguration.class, FirstTicketAtomicInstallationIntegrationTest.UpgradeConfiguration.class })
 @MockitoBean(name = "migrationStartupRunner", types = ApplicationRunner.class)
 @MockitoBean(name = "additionalInitializer", types = InstallStep.class)
-@MockitoSpyBean(types = { ReconciliationExecutor.class, TicketSeedLoader.class })
+@MockitoSpyBean(
+    types = { InstallationStateResolver.class, ReconciliationExecutor.class, TicketSeedLoader.class, UserService.class }
+)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class FirstTicketAtomicInstallationIntegrationTest {
@@ -74,6 +80,9 @@ class FirstTicketAtomicInstallationIntegrationTest {
     private final JdbcTemplate jdbc;
     private final InstallStep additionalInitializer;
     private final ReconciliationExecutor reconciler;
+    private final InstallationStateResolver installationState;
+    private final UserService users;
+    private final AuthorizationProvisioningService authorizationProvisioning;
     private final Flyway flyway;
     private final TestUpgradeStep upgradeStep;
 
@@ -89,6 +98,9 @@ class FirstTicketAtomicInstallationIntegrationTest {
         JdbcTemplate jdbc,
         @Qualifier("additionalInitializer") InstallStep additionalInitializer,
         ReconciliationExecutor reconciler,
+        InstallationStateResolver installationState,
+        UserService users,
+        AuthorizationProvisioningService authorizationProvisioning,
         Flyway flyway,
         TestUpgradeStep upgradeStep
     ) {
@@ -103,6 +115,9 @@ class FirstTicketAtomicInstallationIntegrationTest {
         this.jdbc = jdbc;
         this.additionalInitializer = additionalInitializer;
         this.reconciler = reconciler;
+        this.installationState = installationState;
+        this.users = users;
+        this.authorizationProvisioning = authorizationProvisioning;
         this.flyway = flyway;
         this.upgradeStep = upgradeStep;
     }
@@ -222,15 +237,57 @@ class FirstTicketAtomicInstallationIntegrationTest {
         this.migration.migrate();
 
         // Assert
-        UUID systemUserId = Objects.requireNonNull(
-            this.jdbc.queryForObject("select id from users where username = 'system'", UUID.class)
-        );
-        var order = inOrder(this.reconciler, this.additionalInitializer);
+        var order = inOrder(this.installationState, this.reconciler, this.additionalInitializer);
+        order.verify(this.installationState).resolve();
         order.verify(this.reconciler).reconcile();
-        order.verify(this.additionalInitializer).execute(new InstallContext(systemUserId));
+        order.verify(this.additionalInitializer).execute();
+        order.verify(this.installationState).resolve();
         order.verify(this.reconciler).reconcile();
         order.verifyNoMoreInteractions();
         verify(this.seeds, times(1)).load();
+    }
+
+    /**
+     * Verifies that missing legacy state cannot cause installation steps to replay.
+     *
+     * Given: prior provisioning evidence, no marker, and a missing protected account.
+     * Expect: state resolution fails before reconciliation or additional seed writes.
+     */
+    @Test
+    @DisplayName("rejects ambiguous legacy state before reconciliation")
+    void shouldRejectLegacyStateWithoutSystemUser() {
+        // Arrange
+        this.migration.migrate();
+        this.jdbc.update("delete from migration_history");
+        doReturn(Optional.empty()).when(this.users).findForAuthentication(SystemUser.USERNAME);
+
+        // Act + Assert
+        assertThatThrownBy(() -> this.migration.migrate())
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("prior provisioning without a System User");
+        verify(this.reconciler, times(1)).reconcile();
+        verify(this.additionalInitializer, times(1)).execute();
+        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isZero();
+    }
+
+    /**
+     * Verifies that Access Control rows alone are evidence of prior provisioning.
+     *
+     * Given: a markerless database containing a Role but no User or User audit records.
+     * Expect: migration refuses to classify the database as fresh.
+     */
+    @Test
+    @DisplayName("rejects markerless databases containing only Access Control state")
+    void shouldRejectExistingAccessControlWithoutSystemUser() {
+        // Arrange
+        this.authorizationProvisioning.reconcileRole("legacy-role", "Legacy Role", null, List.of());
+
+        // Act + Assert
+        assertThatThrownBy(() -> this.migration.migrate())
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("prior provisioning without a System User");
+        verify(this.reconciler, times(0)).reconcile();
+        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isZero();
     }
 
     /**

@@ -4,8 +4,8 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.migration.history.InstallationStateResolver;
 import io.taskmigo.migration.history.MigrationHistoryStore;
-import io.taskmigo.migration.install.InstallContext;
 import io.taskmigo.migration.install.InstallStep;
 import io.taskmigo.migration.reconciliation.ReconciliationExecutor;
 import io.taskmigo.migration.upgrade.UpgradeExecutor;
@@ -23,6 +23,7 @@ public final class MigrationPipeline {
 
     private static final int MAX_MIGRATION_ATTEMPTS = 3;
 
+    private final InstallationStateResolver installationState;
     private final ReconciliationExecutor reconciliation;
     private final List<InstallStep> installationSteps;
     private final UpgradeExecutor upgrades;
@@ -30,12 +31,14 @@ public final class MigrationPipeline {
     private final TransactionTemplate transactions;
 
     MigrationPipeline(
+        InstallationStateResolver installationState,
         ReconciliationExecutor reconciliation,
         List<InstallStep> installationSteps,
         UpgradeExecutor upgrades,
         MigrationHistoryStore history,
         PlatformTransactionManager transactionManager
     ) {
+        this.installationState = installationState;
         this.reconciliation = reconciliation;
         this.installationSteps = List.copyOf(installationSteps);
         this.upgrades = upgrades;
@@ -70,17 +73,18 @@ public final class MigrationPipeline {
 
     /// The complete data migration flow. Flyway has already applied the schema.
     private void executePipeline() {
-        boolean installed = this.history.isInstalled();
-        var createdSystemUser = this.reconciliation.reconcile();
-        if (!installed && createdSystemUser.isPresent()) {
-            var context = new InstallContext(createdSystemUser.orElseThrow());
-            this.installationSteps.forEach(step -> step.execute(context));
-            this.upgrades.baseline();
-        } else {
-            this.upgrades.executePending();
+        var state = this.installationState.resolve();
+
+        this.reconciliation.reconcile();
+
+        switch (state) {
+            case FRESH -> {
+                this.installationSteps.forEach(InstallStep::execute);
+                this.upgrades.baseline();
+            }
+            case EXISTING -> this.upgrades.executePending();
         }
-        if (!installed) {
-            this.history.recordInstallation();
-        }
+
+        this.history.recordInstallationIfNeeded();
     }
 }

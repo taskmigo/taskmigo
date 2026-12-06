@@ -20,6 +20,11 @@ public class JpaStatementCommandRepository implements StatementCommandRepository
     }
 
     @Override
+    public boolean hasAny() {
+        return this.statements.count() > 0;
+    }
+
+    @Override
     public Optional<Statement> findById(UUID id) {
         return this.statements.findById(id).map(StatementEntity::toDomain);
     }

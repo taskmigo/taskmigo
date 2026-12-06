@@ -92,7 +92,9 @@ class MigrationPackageArchitectureTest {
                 "io.taskmigo.migration.install.ticket..",
                 "io.taskmigo.migration.reconciliation.identityaccess..",
                 "io.taskmigo.migration.reconciliation.oauth..",
-                "io.taskmigo.migration.resource.."
+                "io.taskmigo.migration.resource..",
+                "io.taskmigo.identity..",
+                "io.taskmigo.ticket.."
             );
 
         // Act + Assert

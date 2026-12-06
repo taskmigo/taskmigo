@@ -4,13 +4,11 @@ import io.taskmigo.authorization.provisioning.AuthorizationProvisioningException
 import io.taskmigo.authorization.provisioning.application.api.AuthorizationProvisioningService;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
-import io.taskmigo.identity.provisioning.IdentityProvisioningResult;
 import io.taskmigo.identity.provisioning.application.api.GroupProvisioningService;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -84,13 +82,13 @@ public final class IdentityAccessReconciler {
         }
     }
 
-    public Optional<UUID> reconcile(IdentityAccessDefinition data) {
+    public void reconcile(IdentityAccessDefinition data) {
         this.deleteAbsent(data);
 
         Map<String, UUID> statementIds = this.reconcileStatements(data.statements());
         Map<String, UUID> roleIds = this.reconcileRoles(data.roles(), statementIds);
         Map<String, UUID> groupIds = this.reconcileGroups(data.groups(), roleIds);
-        return this.reconcileUsers(data.users(), roleIds, groupIds);
+        this.reconcileUsers(data.users(), roleIds, groupIds);
     }
 
     private void deleteAbsent(IdentityAccessDefinition data) {
@@ -170,19 +168,18 @@ public final class IdentityAccessReconciler {
         return result;
     }
 
-    private Optional<UUID> reconcileUsers(
+    private void reconcileUsers(
         List<IdentityAccessDefinition.User> definitions,
         Map<String, UUID> roleIds,
         Map<String, UUID> groupIds
     ) {
-        Optional<UUID> createdSystemUser = Optional.empty();
         for (IdentityAccessDefinition.User user : definitions) {
             if (user.absent()) {
                 continue;
             }
             Set<UUID> roles = user.roles().stream().map(roleIds::get).collect(Collectors.toSet());
             Set<UUID> groups = user.groups().stream().map(groupIds::get).collect(Collectors.toSet());
-            var result = this.identity.reconcileUser(
+            this.identity.reconcileUser(
                 user.username(),
                 this.initialPasswordHash(user.password()),
                 user.emails(),
@@ -191,11 +188,7 @@ public final class IdentityAccessReconciler {
                 roles,
                 groups
             );
-            if ("system".equals(user.username()) && result.change() == IdentityProvisioningResult.Change.CREATED) {
-                createdSystemUser = Optional.of(result.id());
-            }
         }
-        return createdSystemUser;
     }
 
     private @Nullable String initialPasswordHash(@Nullable String rawPassword) {

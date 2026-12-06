@@ -7,6 +7,9 @@ import java.util.UUID;
 
 /// Persists canonical Role aggregate state for command use cases.
 public interface RoleCommandRepository {
+    /// Reports whether any persisted rows exist.
+    boolean hasAny();
+
     Optional<Role> find(UUID id);
 
     Optional<Role> findByCode(RoleCode code);

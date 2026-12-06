@@ -37,6 +37,11 @@ public class JpaUserCommandRepository implements UserCommandRepository {
     }
 
     @Override
+    public boolean hasAny() {
+        return this.users.count() > 0;
+    }
+
+    @Override
     public boolean lock(UUID id) {
         return this.users.findFirstById(id).isPresent();
     }
