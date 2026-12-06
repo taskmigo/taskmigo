@@ -8,7 +8,7 @@ Start with [MigrationPipeline.java](../../server/apps/migration/src/main/java/io
 | Maintain internal OAuth clients           | OAuthClientReconciler and YAML    |
 | Initialize ordinary Ticket data once      | TicketBootstrapStep and YAML      |
 | Transform existing historical data        | UpgradeStep                       |
-| Change the database schema                | Major-version Flyway SQL          |
+| Change the database schema                | Versioned Flyway SQL              |
 
 ReconciliationExecutor loads and validates both domain definitions before mutation, then explicitly reconciles Identity/Access Control followed by OAuth. Identity/Access Control applies Statements, Roles, Groups and Users in dependency order; explicit removal uses the reverse order.
 
@@ -18,4 +18,22 @@ Ticket definitions are read only when first-install steps execute. The existing 
 
 UpgradeExecutor validates stable, unique numeric version/sequence IDs and runs only pending steps. Historical steps are baselined on fresh installation. Introduce an earlier upgrade phase only for a concrete dependency. Use provider-owned APIs and avoid nontransactional effects inside retryable transactions.
 
-The installation marker is the sole source of lifecycle state. No marker means first installation of the current schema; an existing marker means pending Upgrade only. The marker is persisted atomically with successful installation. During v1, breaking schema changes are permitted: maintain exactly one `V1__schema.sql` with the current schema, including `migration_history`. Databases created with earlier V1 checksums are intentionally unsupported; use a fresh database or plan an explicit data migration separately. Never disable Flyway validation, repair checksums automatically, or automatically delete existing data.
+The installation marker is the sole source of lifecycle state. No marker means first installation of the supported schema; an existing marker means pending Upgrade only. The marker is persisted atomically with successful installation.
+
+## Release compatibility policy
+
+### Before the first public release
+
+Breaking changes are allowed because Taskmigo has not been released, not because its major version is 1. Maintain the current single `V1__schema.sql`, including `migration_history`, while the schema is still pre-release. Earlier development database checksums are intentionally unsupported; use a fresh development database or plan an explicit data migration separately.
+
+### After the first public release
+
+Published SQL migrations and executed UpgradeStep IDs and semantics are immutable. Follow Semantic Versioning: patch and minor releases must preserve their promised compatibility and provide a forward migration for supported existing installations when schema or data changes require it. A major release may introduce explicitly documented breaking changes, but must still define its supported upgrade path and data-preservation requirements.
+
+For example, after releasing 1.0.0 with `V1__schema.sql`, a schema change in 1.0.1 can use a new versioned Flyway migration such as `V1_0_1__add_ticket_priority.sql`, followed by `V1_1_0__add_organizations.sql` for a schema change in 1.1.0. These names are illustrative; a release without a schema change needs no new SQL file.
+
+Use versioned UpgradeStep implementations for historical data transformations requiring application/domain behavior. Fresh installation must reach the intended current state without replaying historical data transformations; existing installations must retain user data and execute only pending steps. Review schema and data dependencies before selecting the execution phase. Verify fresh installation, upgrade from supported released versions, migration history, repeated execution, failure recovery, and preservation of existing data. Document operational backup and recovery requirements where applicable.
+
+Before the first public release, align the repository's current one-schema-file-per-major rule and CI verification with immutable incremental Flyway migrations for future patch and minor releases. This is a release gate, not permission to mutate a published migration or defer compatibility after release.
+
+Never disable Flyway validation, repair checksums automatically, or automatically delete existing data.
