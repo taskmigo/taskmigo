@@ -1,4 +1,4 @@
-package io.taskmigo.migration.installation;
+package io.taskmigo.migration.install;
 
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 /// Creates ordinary Ticket configuration and optional example data only on first installation.
 @Component
-final class TicketDataInitializer implements InstallationInitializer {
+final class TicketDataInitializer implements InstallationStep {
 
     private final TicketFieldService fields;
     private final TicketTypeService types;
@@ -26,7 +26,7 @@ final class TicketDataInitializer implements InstallationInitializer {
     }
 
     @Override
-    public void initialize(InstallationContext context) {
+    public void execute(InstallationContext context) {
         var plan = context.plan();
         Map<String, UUID> fieldIds = new HashMap<>();
         for (var field : plan.ticketFields()) {

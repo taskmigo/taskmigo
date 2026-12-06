@@ -2,6 +2,8 @@ package io.taskmigo.migration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import io.taskmigo.PostgresTestConfiguration;
@@ -9,11 +11,15 @@ import io.taskmigo.authorization.object.application.api.ObjectAuthorization;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
+import io.taskmigo.migration.bootstrap.MigrationCoordinator;
 import io.taskmigo.migration.bootstrap.MigrationResourceLoader;
-import io.taskmigo.migration.installation.InstallationContext;
-import io.taskmigo.migration.installation.InstallationInitializer;
+import io.taskmigo.migration.install.InstallationContext;
+import io.taskmigo.migration.install.InstallationStep;
 import io.taskmigo.migration.installation.InstallationPlan;
-import io.taskmigo.migration.installation.MigrationInstaller;
+import io.taskmigo.migration.reconciliation.ReconciliationContext;
+import io.taskmigo.migration.reconciliation.ReconciliationStep;
+import io.taskmigo.migration.upgrade.UpgradeContext;
+import io.taskmigo.migration.upgrade.UpgradeStep;
 import io.taskmigo.query.QuerySchemaView;
 import io.taskmigo.ticket.application.api.TicketInfo;
 import io.taskmigo.ticket.application.api.TicketPatch;
@@ -28,11 +34,15 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import org.flywaydb.core.Flyway;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
@@ -47,14 +57,15 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         "TM_BROWSER_AUTHENTICATION_ENABLED=true",
     }
 )
-@Import(PostgresTestConfiguration.class)
+@Import({ PostgresTestConfiguration.class, FirstTicketAtomicInstallationIntegrationTest.UpgradeConfiguration.class })
 @MockitoBean(name = "migrationRunner", types = ApplicationRunner.class)
-@MockitoBean(name = "additionalInitializer", types = InstallationInitializer.class)
+@MockitoBean(name = "additionalInitializer", types = InstallationStep.class)
+@MockitoBean(name = "additionalReconciler", types = ReconciliationStep.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class FirstTicketAtomicInstallationIntegrationTest {
 
-    private final MigrationInstaller migration;
+    private final MigrationCoordinator migration;
     private final MigrationResourceLoader resources;
     private final TicketTypeService types;
     private final TicketService tickets;
@@ -63,10 +74,13 @@ class FirstTicketAtomicInstallationIntegrationTest {
     private final ObjectAuthorization objectAuthorization;
     private final List<QuerySchemaView> schemas;
     private final JdbcTemplate jdbc;
-    private final InstallationInitializer additionalInitializer;
+    private final InstallationStep additionalInitializer;
+    private final ReconciliationStep additionalReconciler;
+    private final Flyway flyway;
+    private final TestUpgradeStep upgradeStep;
 
     FirstTicketAtomicInstallationIntegrationTest(
-        MigrationInstaller migration,
+        MigrationCoordinator migration,
         MigrationResourceLoader resources,
         TicketTypeService types,
         TicketService tickets,
@@ -75,7 +89,10 @@ class FirstTicketAtomicInstallationIntegrationTest {
         ObjectAuthorization objectAuthorization,
         List<QuerySchemaView> schemas,
         JdbcTemplate jdbc,
-        @Qualifier("additionalInitializer") InstallationInitializer additionalInitializer
+        @Qualifier("additionalInitializer") InstallationStep additionalInitializer,
+        @Qualifier("additionalReconciler") ReconciliationStep additionalReconciler,
+        Flyway flyway,
+        TestUpgradeStep upgradeStep
     ) {
         this.migration = migration;
         this.resources = resources;
@@ -87,6 +104,9 @@ class FirstTicketAtomicInstallationIntegrationTest {
         this.schemas = schemas;
         this.jdbc = jdbc;
         this.additionalInitializer = additionalInitializer;
+        this.additionalReconciler = additionalReconciler;
+        this.flyway = flyway;
+        this.upgradeStep = upgradeStep;
     }
 
     /// Verifies a failed seed rolls back both mandatory provisioning and earlier optional writes.
@@ -94,7 +114,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
     @DisplayName("rolls back the entire first installation when the seed Type conflicts")
     void shouldRollbackFailedSeed() {
         var existing = this.types.create("task", "Existing Type", List.of());
-        assertThatThrownBy(() -> this.migration.install(this.resources.load(), true)).isInstanceOf(
+        assertThatThrownBy(() -> this.migration.migrate(this.resources.load(), true)).isInstanceOf(
             TicketTypeException.class
         );
 
@@ -106,6 +126,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
         assertThat(this.jdbc.queryForObject("select count(*) from ticket_field_registry", Long.class)).isZero();
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
         assertThat(this.types.list()).containsExactly(existing);
+        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isZero();
     }
 
     /// Verifies concurrent fresh installs converge and both privileged principals can edit the actual seed.
@@ -119,13 +140,13 @@ class FirstTicketAtomicInstallationIntegrationTest {
             var first = executor.submit(() -> {
                 ready.countDown();
                 start.await();
-                this.migration.install(plan, true);
+                this.migration.migrate(plan, true);
                 return true;
             });
             var second = executor.submit(() -> {
                 ready.countDown();
                 start.await();
-                this.migration.install(plan, true);
+                this.migration.migrate(plan, true);
                 return true;
             });
             try {
@@ -146,7 +167,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
             assertCanUpdateSeed(username, ticketId);
         }
 
-        this.migration.install(plan, true);
+        this.migration.migrate(plan, true);
         assertThat(
             this.jdbc.queryForObject("select title from tickets where id = ?", String.class, ticketId)
         ).isEqualTo("Edited by admin");
@@ -177,7 +198,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
         );
 
         // Act
-        this.migration.install(plan, false);
+        this.migration.migrate(plan, false);
 
         // Assert
         UUID fieldId = Objects.requireNonNull(
@@ -206,14 +227,164 @@ class FirstTicketAtomicInstallationIntegrationTest {
         var plan = this.resources.load();
 
         // Act
-        this.migration.install(plan, true);
-        this.migration.install(plan, true);
+        this.migration.migrate(plan, true);
+        this.migration.migrate(plan, true);
 
         // Assert
         UUID systemUserId = Objects.requireNonNull(
             this.jdbc.queryForObject("select id from users where username = 'system'", UUID.class)
         );
-        verify(this.additionalInitializer).initialize(new InstallationContext(plan, systemUserId, true));
+        verify(this.additionalInitializer).execute(new InstallationContext(plan, systemUserId, true));
+        verify(this.additionalReconciler, times(2)).validate(plan);
+        verify(this.additionalReconciler, times(2)).reconcile(any(ReconciliationContext.class));
+    }
+
+    /**
+     * Verifies that fresh installations record history without running historical transformations.
+     *
+     * Given: a registered historical upgrade step and a fresh database.
+     * Expect: the step is baselined, not executed, even after reconciliation runs again.
+     */
+    @Test
+    @DisplayName("baselines historical upgrades on fresh installation")
+    void shouldBaselineHistoricalStepsWhenInstallingFresh() {
+        // Arrange
+        var plan = this.resources.load();
+
+        // Act
+        this.migration.migrate(plan, true);
+        this.migration.migrate(plan, true);
+
+        // Assert
+        assertThat(this.outcome()).isEqualTo("BASELINED");
+        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isEqualTo(2L);
+        assertThat(this.jdbc.queryForObject("select title from tickets", String.class)).startsWith("Hello World");
+    }
+
+    /**
+     * Verifies a pending upgrade executes on an existing installation and is not replayed.
+     *
+     * Given: an installed database with the test step absent from history.
+     * Expect: the historical change is applied once and recorded as applied.
+     */
+    @Test
+    @DisplayName("executes only pending upgrade steps on an existing installation")
+    void shouldApplyPendingUpgradeWhenHistoryIsMissing() {
+        // Arrange
+        var plan = this.resources.load();
+        this.migration.migrate(plan, true);
+        var originalTitle = this.jdbc.queryForObject("select title from tickets", String.class);
+        this.jdbc.update("delete from migration_history where migration_id = '1.2.0-001'");
+
+        // Act
+        this.migration.migrate(plan, true);
+        this.migration.migrate(plan, true);
+
+        // Assert
+        assertThat(this.outcome()).isEqualTo("APPLIED");
+        assertThat(this.jdbc.queryForObject("select title from tickets", String.class)).isEqualTo(
+            originalTitle + " [upgraded]"
+        );
+    }
+
+    /**
+     * Verifies that the additive schema migration preserves an existing installation.
+     *
+     * Given: an installed database with its V1 schema and original business data.
+     * Expect: Flyway applies V1.1, then Upgrade records completion without running Install again.
+     */
+    @Test
+    @DisplayName("upgrades the previous V1 schema without replaying installation steps")
+    void shouldPreserveBusinessDataWhenUpgradingV1() {
+        // Arrange
+        var plan = this.resources.load();
+        this.migration.migrate(plan, true);
+        UUID ticketId = Objects.requireNonNull(this.jdbc.queryForObject("select id from tickets", UUID.class));
+        this.jdbc.update("update tickets set title = 'Legacy title' where id = ?", ticketId);
+        this.jdbc.execute("drop table migration_history");
+        this.jdbc.update("delete from flyway_schema_history where version = '1.1'");
+
+        // Act
+        this.flyway.migrate();
+        this.migration.migrate(plan, true);
+
+        // Assert
+        assertThat(this.outcome()).isEqualTo("APPLIED");
+        assertThat(
+            this.jdbc.queryForObject("select title from tickets where id = ?", String.class, ticketId)
+        ).isEqualTo("Legacy title [upgraded]");
+        assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isEqualTo(1L);
+        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isEqualTo(2L);
+    }
+
+    /**
+     * Verifies that upgrade data and completion history roll back together.
+     *
+     * Given: an installed database with a pending step that fails after mutating a Ticket.
+     * Expect: neither mutation nor completion survives, and a later successful run applies the step once.
+     */
+    @Test
+    @DisplayName("rolls back a failed upgrade before recording completion")
+    void shouldRollbackUpgradeWhenStepFails() {
+        // Arrange
+        var plan = this.resources.load();
+        this.migration.migrate(plan, true);
+        var originalTitle = this.jdbc.queryForObject("select title from tickets", String.class);
+        this.jdbc.update("delete from migration_history where migration_id = '1.2.0-001'");
+        this.upgradeStep.fail = true;
+
+        // Act + Assert
+        assertThatThrownBy(() -> this.migration.migrate(plan, true)).isInstanceOf(IllegalStateException.class);
+        assertThat(this.jdbc.queryForObject("select title from tickets", String.class)).isEqualTo(originalTitle);
+        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isEqualTo(1L);
+
+        this.upgradeStep.fail = false;
+        this.migration.migrate(plan, true);
+        assertThat(this.outcome()).isEqualTo("APPLIED");
+        assertThat(this.jdbc.queryForObject("select title from tickets", String.class)).isEqualTo(
+            originalTitle + " [upgraded]"
+        );
+    }
+
+    private String outcome() {
+        return Objects.requireNonNull(
+            this.jdbc.queryForObject(
+                "select outcome from migration_history where migration_id = '1.2.0-001'",
+                String.class
+            )
+        );
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class UpgradeConfiguration {
+
+        @Bean
+        TestUpgradeStep upgradeStep(JdbcTemplate jdbc) {
+            return new TestUpgradeStep(jdbc);
+        }
+    }
+
+    static final class TestUpgradeStep implements UpgradeStep {
+
+        private final JdbcTemplate jdbc;
+        private boolean fail;
+
+        TestUpgradeStep(JdbcTemplate jdbc) {
+            this.jdbc = jdbc;
+        }
+
+        @Override
+        public String id() {
+            return "1.2.0-001";
+        }
+
+        @Override
+        public void execute(@NonNull UpgradeContext context) {
+            this.jdbc.update("update tickets set title = title || ' [upgraded]'");
+            if (this.fail) {
+                throw new IllegalStateException("test upgrade failure");
+            }
+        }
     }
 
     private void assertCanUpdateSeed(String username, UUID ticketId) {

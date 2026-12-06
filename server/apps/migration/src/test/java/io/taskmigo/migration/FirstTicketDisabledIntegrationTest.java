@@ -3,8 +3,8 @@ package io.taskmigo.migration;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.taskmigo.PostgresTestConfiguration;
+import io.taskmigo.migration.bootstrap.MigrationCoordinator;
 import io.taskmigo.migration.bootstrap.MigrationResourceLoader;
-import io.taskmigo.migration.installation.MigrationInstaller;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import org.junit.jupiter.api.DisplayName;
@@ -25,14 +25,14 @@ import org.springframework.test.context.TestConstructor;
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class FirstTicketDisabledIntegrationTest {
 
-    private final MigrationInstaller migration;
+    private final MigrationCoordinator migration;
     private final MigrationResourceLoader resources;
     private final JdbcTemplate jdbc;
     private final TicketFieldService fields;
     private final TicketTypeService types;
 
     FirstTicketDisabledIntegrationTest(
-        MigrationInstaller migration,
+        MigrationCoordinator migration,
         MigrationResourceLoader resources,
         JdbcTemplate jdbc,
         TicketFieldService fields,
@@ -73,7 +73,7 @@ class FirstTicketDisabledIntegrationTest {
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
 
         // Act
-        this.migration.install(this.resources.load(), true);
+        this.migration.migrate(this.resources.load(), true);
 
         // Assert
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();

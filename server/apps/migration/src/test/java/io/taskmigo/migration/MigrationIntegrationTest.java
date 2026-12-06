@@ -22,9 +22,9 @@ import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningSer
 import io.taskmigo.identity.user.SystemUser;
 import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.migration.bootstrap.MigrationCoordinator;
 import io.taskmigo.migration.bootstrap.MigrationResourceLoader;
 import io.taskmigo.migration.installation.InstallationPlan;
-import io.taskmigo.migration.installation.MigrationInstaller;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -62,7 +62,7 @@ class MigrationIntegrationTest {
 
     private final Flyway flyway;
     private final JdbcRegisteredClientRepository clients;
-    private final MigrationInstaller migration;
+    private final MigrationCoordinator migration;
     private final MigrationResourceLoader resources;
     private final PasswordEncoder passwordEncoder;
     private final UserService users;
@@ -78,7 +78,7 @@ class MigrationIntegrationTest {
     MigrationIntegrationTest(
         Flyway flyway,
         JdbcRegisteredClientRepository clients,
-        MigrationInstaller migration,
+        MigrationCoordinator migration,
         MigrationResourceLoader resources,
         PasswordEncoder passwordEncoder,
         UserService users,
@@ -110,14 +110,15 @@ class MigrationIntegrationTest {
     /**
      * Verifies: migration applies the canonical schema and managed clients.
      * Given: a fresh Testcontainers database and flat YAML resources.
-     * Expect: version 1, the encoded system password, and the browser client exists.
+     * Expect: versions 1 and 1.1, the encoded system password, and the browser client exists.
      */
     @Test
     @DisplayName("installs the schema, system user, and managed OAuth clients")
     void shouldInstallRequiredStateWhenMigrationRuns() {
         var migrations = this.flyway.info().applied();
-        assertThat(migrations).hasSize(1);
+        assertThat(migrations).hasSize(2);
         assertThat(migrations[0].getVersion().getVersion()).isEqualTo("1");
+        assertThat(migrations[1].getVersion().getVersion()).isEqualTo("1.1");
 
         var system = this.users.findForAuthentication(SystemUser.USERNAME).orElseThrow();
         assertThat(
@@ -194,7 +195,7 @@ class MigrationIntegrationTest {
                 assertThat(Objects.toString(row.get("string_value"))).contains("Welcome to Taskmigo!", "Happy tasking!")
             );
 
-        this.migration.install(this.resources.load(), true);
+        this.migration.migrate(this.resources.load(), true);
 
         assertThat(
             this.jdbc.queryForList(
@@ -252,7 +253,7 @@ class MigrationIntegrationTest {
         );
 
         // Act
-        this.migration.install(this.resources.load(), true);
+        this.migration.migrate(this.resources.load(), true);
 
         // Assert
         Integer after = this.jdbc.queryForObject(
@@ -291,7 +292,7 @@ class MigrationIntegrationTest {
         );
         String clientSecretHash = Objects.requireNonNull(this.storedClient("browser").getClientSecret());
 
-        this.migration.install(this.resources.load(), true);
+        this.migration.migrate(this.resources.load(), true);
 
         assertThat(this.storedClient("browser").getId()).isEqualTo(browserId);
         assertThat(this.users.findForAuthentication(SystemUser.USERNAME).orElseThrow().passwordHash()).isEqualTo(
@@ -475,7 +476,7 @@ class MigrationIntegrationTest {
             List.of(),
             false
         );
-        this.migration.install(new InstallationPlan(List.of(initial), List.of(), List.of(), List.of(), Map.of()), true);
+        this.migration.migrate(new InstallationPlan(List.of(initial), List.of(), List.of(), List.of(), Map.of()), true);
         UUID userId = this.users.findForAuthentication(username).orElseThrow().id();
         assertThat(this.auditRows(userId))
             .singleElement()
@@ -497,7 +498,7 @@ class MigrationIntegrationTest {
         );
 
         // Act
-        this.migration.install(new InstallationPlan(List.of(updated), List.of(), List.of(), List.of(), Map.of()), true);
+        this.migration.migrate(new InstallationPlan(List.of(updated), List.of(), List.of(), List.of(), Map.of()), true);
 
         // Assert
         assertThat(this.auditRows(userId))
@@ -552,7 +553,7 @@ class MigrationIntegrationTest {
             List.of(groupCode),
             false
         );
-        this.migration.install(
+        this.migration.migrate(
             new InstallationPlan(List.of(user), List.of(role), List.of(statement), List.of(group), Map.of()),
             true
         );
@@ -587,8 +588,8 @@ class MigrationIntegrationTest {
         );
 
         // Act
-        this.migration.install(absentPlan, true);
-        this.migration.install(absentPlan, true);
+        this.migration.migrate(absentPlan, true);
+        this.migration.migrate(absentPlan, true);
 
         // Assert
         assertThat(this.users.findForAuthentication(username)).hasValueSatisfying(authentication ->
@@ -687,11 +688,11 @@ class MigrationIntegrationTest {
     void shouldRotateManagedClientSecretWhenConfiguredSecretChanges() {
         // Arrange
         String clientId = "rotation-" + UUID.randomUUID();
-        this.migration.install(resources(Map.of("rotation", client(clientId, "initial-secret"))), true);
+        this.migration.migrate(resources(Map.of("rotation", client(clientId, "initial-secret"))), true);
         String initialHash = Objects.requireNonNull(this.storedClient(clientId).getClientSecret());
 
         // Act
-        this.migration.install(resources(Map.of("rotation", client(clientId, "rotated-secret"))), true);
+        this.migration.migrate(resources(Map.of("rotation", client(clientId, "rotated-secret"))), true);
         String rotatedHash = Objects.requireNonNull(this.storedClient(clientId).getClientSecret());
 
         // Assert
@@ -712,7 +713,7 @@ class MigrationIntegrationTest {
                 .contains("clientSecret", "\"sensitive\":true")
                 .doesNotContain("initial-secret", "rotated-secret", initialHash, rotatedHash);
         });
-        this.migration.install(resources(Map.of("rotation", client(clientId, "rotated-secret"))), true);
+        this.migration.migrate(resources(Map.of("rotation", client(clientId, "rotated-secret"))), true);
         assertThat(
             this.jdbc.queryForObject(
                 "select count(*) from audit_logs where entity_type = 'oauth-client' and entity_id = ?",
@@ -734,8 +735,8 @@ class MigrationIntegrationTest {
         var configuredClients = Map.of("concurrent", client(clientId, "concurrent-secret"));
 
         try (var executor = Executors.newFixedThreadPool(2)) {
-            var first = executor.submit(() -> this.migration.install(resources(configuredClients), true));
-            var second = executor.submit(() -> this.migration.install(resources(configuredClients), true));
+            var first = executor.submit(() -> this.migration.migrate(resources(configuredClients), true));
+            var second = executor.submit(() -> this.migration.migrate(resources(configuredClients), true));
             first.get();
             second.get();
         }
@@ -768,7 +769,7 @@ class MigrationIntegrationTest {
         );
 
         assertThatThrownBy(() ->
-            this.migration.install(resources(Map.of("unmanaged", client(clientId, "secret"))), true)
+            this.migration.migrate(resources(Map.of("unmanaged", client(clientId, "secret"))), true)
         ).hasMessageContaining("Refusing to adopt unmanaged OAuth client");
     }
 

@@ -1,8 +1,9 @@
-package io.taskmigo.migration.installation;
+package io.taskmigo.migration.reconciliation;
 
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.model.AuditChange;
 import io.taskmigo.audit.model.AuditOperation;
+import io.taskmigo.migration.installation.InstallationPlan;
 import io.taskmigo.migration.oauth.ManagedClientRepository;
 import io.taskmigo.migration.oauth.ManagedOAuthClient;
 import java.util.HashSet;
@@ -10,12 +11,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /// Reconciles desired OAuth client state against Spring Authorization Server persistence.
 @Component
-final class InternalClientReconciler {
+@Order(100)
+final class InternalClientReconciler implements ReconciliationStep {
 
     private final ManagedClientRepository clients;
     private final PasswordEncoder passwords;
@@ -27,7 +30,9 @@ final class InternalClientReconciler {
         this.audits = audits;
     }
 
-    void validate(Map<String, InstallationPlan.OAuthClient> configuredClients) {
+    @Override
+    public void validate(InstallationPlan plan) {
+        var configuredClients = plan.clients();
         Set<String> clientIds = new HashSet<>();
         configuredClients.values().forEach(client -> {
             if (!clientIds.add(client.clientId())) {
@@ -36,8 +41,9 @@ final class InternalClientReconciler {
         });
     }
 
-    void reconcile(Map<String, InstallationPlan.OAuthClient> configuredClients) {
-        configuredClients.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(this::reconcile);
+    @Override
+    public void reconcile(ReconciliationContext context) {
+        context.plan().clients().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(this::reconcile);
     }
 
     private void reconcile(Map.Entry<String, InstallationPlan.OAuthClient> configuredClient) {

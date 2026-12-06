@@ -1,4 +1,4 @@
-/// Owns one-shot installation planning, validation, reconciliation, and specialized retry/transaction orchestration.
+/// Defines the desired migration plan shared by all lifecycle phases.
 @NullMarked
 package io.taskmigo.migration.installation;
 
