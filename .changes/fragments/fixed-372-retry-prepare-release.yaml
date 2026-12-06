@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Retry Prepare Release safely after partial failure through the shared CLI, explain missing pull-request permissions, and enforce one changelog fragment per ordinary PR.
+time: 2026-12-06T13:50:00Z

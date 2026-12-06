@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import test from "node:test";
+
+const workflows = new URL("../../.github/workflows/", import.meta.url);
+
+test("Prepare Release invokes the repository CLI for remote preparation", () => {
+  const workflow = readFileSync(new URL("prepare-release.yaml", workflows), "utf8");
+  assert.match(workflow, /npm run repo -- version prepare-pr\b/);
+});
+
+test("workflows do not invoke versioning implementation modules directly with Node", () => {
+  for (const file of readdirSync(workflows).filter((name) => /\.ya?ml$/.test(name))) {
+    const workflow = readFileSync(new URL(file, workflows), "utf8");
+    assert.doesNotMatch(
+      workflow,
+      /\bnode\s+["']?(?:\.\/)?scripts\/versioning\//,
+      file + " must use the repository CLI rather than a versioning implementation module",
+    );
+  }
+});

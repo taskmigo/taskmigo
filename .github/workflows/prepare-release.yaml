@@ -65,7 +65,6 @@ jobs:
             helm/taskmigo/Chart.yaml ".changes/releases/v$VERSION.md"
           git commit -m "chore(release): prepare $VERSION"
           gh auth setup-git
-          git push --force-with-lease="refs/heads/$branch:" origin "HEAD:refs/heads/$branch"
           {
             printf '## Summary\n\nPrepare application release %s.\n\n' "$VERSION"
             printf '## Specification\n\nN/A — release metadata only.\n\n'
@@ -76,5 +75,5 @@ jobs:
             printf '## Breaking Changes & Risk Assessment\n\nSee cumulative release notes above.\n\n'
             printf '## Checklist\n\n- [ ] Review cumulative notes and version.\n- [ ] Confirm required checks pass.\n'
           } > "$RUNNER_TEMP/release-pr.md"
-          gh pr create --base next --head "$branch" --title "Release $VERSION" \
-            --body-file "$RUNNER_TEMP/release-pr.md"
+          npm run repo -- version prepare-pr --base "$GITHUB_SHA" --head-ref "$branch" \
+            --repository "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/release-pr.md"

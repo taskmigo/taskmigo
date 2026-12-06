@@ -1,12 +1,20 @@
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import yargs from "yargs/yargs";
 import { hideBin } from "yargs/helpers";
-import { applyVersionPlan, lintCommitRange, planVersion, verifyMirrors, verifyPlan } from "./versioning/version.mjs";
-import { renderChangelog } from "./versioning/changelog.mjs";
+import {
+  applyVersionPlan,
+  git,
+  lintCommitRange,
+  planVersion,
+  verifyMirrors,
+  verifyPlan,
+} from "./versioning/version.mjs";
+import { renderChangelog, renderPRChangelog } from "./versioning/changelog.mjs";
 import { prepareRelease, verifyMergedRelease, verifyReleasePR } from "./versioning/release-plan.mjs";
+import { ensureReleasePR } from "./versioning/prepare-remote.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const sha = { type: "string", demandOption: true, describe: "Full immutable Git commit SHA" };
@@ -77,6 +85,26 @@ const cli = yargs(hideBin(process.argv))
           console.log(plan.version);
         },
       )
+      .command(
+        "prepare-pr",
+        "Create or reuse a verified release branch and pull request",
+        (cmd) =>
+          cmd
+            .option("base", sha)
+            .option("head-ref", headRef)
+            .option("repository", { type: "string", demandOption: true, describe: "GitHub owner/repository" })
+            .option("body-file", { type: "string", demandOption: true, describe: "Release PR description file" }),
+        async (args) => {
+          const root = rootOf(args);
+          const bodyFile = resolve(args.bodyFile);
+          readFileSync(bodyFile);
+          const head = git(root, "rev-parse", "HEAD").trim();
+          await verifyReleasePR(root, args.base, head, args.headRef);
+          console.log(
+            ensureReleasePR({ root, base: args.base, branch: args.headRef, bodyFile, repository: args.repository }),
+          );
+        },
+      )
       .command("sync", "Synchronize version files in the working tree", versionRange, async (args) => {
         const plan = await calculate(args);
         applyVersionPlan(rootOf(args), plan);
@@ -123,6 +151,12 @@ const cli = yargs(hideBin(process.argv))
           if (args.editor) options.push("--editor");
           execFileSync("changie", options, { cwd: rootOf(args), stdio: "inherit" });
         },
+      )
+      .command(
+        "preview-pr",
+        "Validate and render exactly one new fragment for an ordinary PR",
+        (cmd) => range(cmd).option("output", output),
+        (args) => emit(renderPRChangelog(rootOf(args), args.base, args.head), args.output),
       )
       .command(
         "preview",

@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { configPath, renderChangelog } from "./changelog.mjs";
+import { configPath, renderChangelog, renderPRChangelog } from "./changelog.mjs";
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), "taskmigo-changelog-"));
@@ -80,6 +80,36 @@ test("missing, malformed, empty and modified inherited changelog fragments fail 
     rmSync(path);
     const deleted = f.commit("Delete inherited fragment");
     assert.throws(() => renderChangelog(f.root, valid, deleted), /immutable/);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test("ordinary PRs require one new fragment while cumulative ranges retain all entries", () => {
+  const f = fixture();
+  try {
+    const empty = f.commit("No fragment");
+    assert.throws(() => renderPRChangelog(f.root, f.base, empty), /exactly one.*found 0/);
+    f.add("added", "Parent capability.");
+    const parent = f.commit("Parent change");
+    f.add("fixed", "Child correction.");
+    const child = f.commit("Child change");
+    assert.match(renderPRChangelog(f.root, f.base, parent), /Parent capability/);
+    const childNotes = renderPRChangelog(f.root, parent, child);
+    assert.match(childNotes, /Child correction/);
+    assert.doesNotMatch(childNotes, /Parent capability/);
+    assert.throws(() => renderPRChangelog(f.root, f.base, child), /exactly one.*found 2/);
+    const cumulative = renderChangelog(f.root, f.base, child, "0.3.0-SNAPSHOT");
+    assert.match(cumulative, /Parent capability/);
+    assert.match(cumulative, /Child correction/);
+    assert.match(cumulative, /v0\.3\.0-SNAPSHOT/);
+    f.git("checkout", "--detach", parent);
+    f.git("merge", "--no-ff", child, "-m", "Merge reviewed child");
+    assert.match(renderPRChangelog(f.root, parent, f.git("rev-parse", "HEAD")), /Child correction/);
+    const inherited = f.git("ls-tree", "-r", "--name-only", parent, "--", ".changes/fragments");
+    rmSync(join(f.root, inherited));
+    const deleted = f.commit("Delete inherited fragment");
+    assert.throws(() => renderPRChangelog(f.root, parent, deleted), /immutable/);
   } finally {
     rmSync(f.root, { recursive: true, force: true });
   }

@@ -9,6 +9,14 @@ const fragmentDir = ".changes/fragments";
 export const configPath = fileURLToPath(new URL("../../.changie.yaml", import.meta.url));
 
 export function renderChangelog(root, base, head, releaseVersion) {
+  return renderRange(root, base, head, { releaseVersion });
+}
+
+export function renderPRChangelog(root, base, head) {
+  return renderRange(root, base, head, { singlePR: true });
+}
+
+function renderRange(root, base, head, { releaseVersion, singlePR = false }) {
   for (const sha of [base, head]) {
     if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error("Expected immutable base and head commit SHAs");
   }
@@ -21,7 +29,10 @@ export function renderChangelog(root, base, head, releaseVersion) {
   const version = parseVersion(releaseVersion ?? git("show", head + ":VERSION"));
   const fields = git("diff", "--name-status", "--no-renames", "-z", base, head, "--", fragmentDir).split("\0");
   if (fields.at(-1) === "") fields.pop();
-  if (!fields.length) throw new Error("Add at least one changelog fragment using changie new");
+  if (!fields.length) {
+    if (singlePR) throw new Error("Ordinary PR must add exactly one changelog fragment; found 0");
+    throw new Error("Add at least one changelog fragment using changie new");
+  }
   if (fields.length % 2 !== 0) throw new Error("Invalid changelog fragment diff");
 
   const scratch = mkdtempSync(join(tmpdir(), "taskmigo-changie-"));
@@ -38,6 +49,10 @@ export function renderChangelog(root, base, head, releaseVersion) {
       const entry = git("ls-tree", head, "--", path).trimEnd();
       if (!/^100644 blob [0-9a-f]{40}\t/.test(entry)) throw new Error("Expected a regular changelog fragment: " + path);
       writeFileSync(join(target, basename(path)), git("show", head + ":" + path));
+    }
+
+    if (singlePR && fields.length !== 2) {
+      throw new Error("Ordinary PR must add exactly one changelog fragment; found " + fields.length / 2);
     }
 
     // Changie owns parsing, validation, sorting, and Markdown rendering.
