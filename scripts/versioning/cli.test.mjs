@@ -67,22 +67,54 @@ test("CLI plan JSON, synchronization, verification and changelog preview use the
     const options = ["--root", root, "--base", base, "--head", head, "--base-ref", "next"];
     const plan = run("version", "plan", ...options);
     assert.equal(plan.status, 0, plan.stderr);
-    assert.equal(JSON.parse(plan.stdout).version, "0.2.0-SNAPSHOT");
+    assert.equal(JSON.parse(plan.stdout).version, "0.1.0-SNAPSHOT");
     const planFile = join(root, "plan.json");
     const filePlan = run("version", "plan", ...options, "--output", planFile);
     assert.equal(filePlan.status, 0, filePlan.stderr);
-    assert.equal(JSON.parse(readFileSync(planFile, "utf8")).version, "0.2.0-SNAPSHOT");
+    assert.equal(JSON.parse(readFileSync(planFile, "utf8")).version, "0.1.0-SNAPSHOT");
     rmSync(planFile);
-    assert.notEqual(run("version", "verify", ...options).status, 0);
+    assert.equal(run("version", "verify", ...options, "--head-ref", "feature/example").status, 0);
     const sync = run("version", "sync", ...options);
     assert.equal(sync.status, 0, sync.stderr);
     const synced = commit("chore(version): synchronize application version");
-    const verified = run("version", "verify", "--root", root, "--base", base, "--head", synced, "--base-ref", "next");
+    const verified = run(
+      "version",
+      "verify",
+      "--root",
+      root,
+      "--base",
+      base,
+      "--head",
+      synced,
+      "--base-ref",
+      "next",
+      "--head-ref",
+      "feature/example",
+    );
     assert.equal(verified.status, 0, verified.stderr);
     const notes = run("changelog", "preview", "--root", root, "--base", base, "--head", synced);
     assert.equal(notes.status, 0, notes.stderr);
     assert.match(notes.stdout, /A useful new feature/);
-    assert.match(notes.stdout, /v0\.2\.0-SNAPSHOT/);
+    assert.match(notes.stdout, /v0\.1\.0-SNAPSHOT/);
+    const prepared = run("version", "prepare", "--root", root, "--base", synced);
+    assert.equal(prepared.status, 0, prepared.stderr);
+    assert.equal(prepared.stdout.trim(), "0.2.0-SNAPSHOT");
+    const release = commit("chore(release): prepare 0.2.0-SNAPSHOT");
+    const releaseCheck = run(
+      "version",
+      "verify",
+      "--root",
+      root,
+      "--base",
+      synced,
+      "--head",
+      release,
+      "--base-ref",
+      "next",
+      "--head-ref",
+      "release/v0.2.0-SNAPSHOT",
+    );
+    assert.equal(releaseCheck.status, 0, releaseCheck.stderr);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

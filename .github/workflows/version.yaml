@@ -22,6 +22,8 @@ jobs:
       MISE_ENABLE_TOOLS: node,changie
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
       BASE_REF: ${{ github.event.pull_request.base.ref }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Checkout
@@ -69,7 +71,11 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             actual_base="$(git ls-remote --exit-code origin "refs/heads/$BASE_REF" | cut -f1)"
             test "$actual_base" = "$BASE_SHA"
-            npm run repo -- version verify --base "$BASE_SHA" --head "$HEAD_SHA" --base-ref "$BASE_REF"
+            if [[ "$HEAD_REF" == release/* ]]; then
+              test "$HEAD_REPOSITORY" = "$GITHUB_REPOSITORY"
+            fi
+            npm run repo -- version verify --base "$BASE_SHA" --head "$HEAD_SHA" --base-ref "$BASE_REF" \
+              --head-ref "$HEAD_REF"
           else
             npm run repo -- version mirrors --head "$HEAD_SHA"
           fi
@@ -79,5 +85,11 @@ jobs:
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
             export BASE_SHA="$(git rev-parse "$HEAD_SHA^")"
+            if git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- .changes/fragments; then
+              exit 0
+            fi
+          elif [[ "$HEAD_REF" == release/* ]]; then
+            git show "$HEAD_SHA:.changes/releases/v$(git show "$HEAD_SHA:VERSION").md" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
           npm run --silent repo -- changelog preview --base "$BASE_SHA" --head "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"

@@ -103,6 +103,13 @@ export async function qualifyRelease({ github, context, core }, sha) {
   }
   const merged = (await github.rest.pulls.get({ ...context.repo, pull_number: associated.number })).data;
   if (!isMergedPullRequest(merged, sha, context.payload.repository.full_name)) throw new Error("Merged PR changed");
+  if (!/^release\/v\d+\.\d+\.\d+(-SNAPSHOT)?$/.test(merged.head?.ref ?? "")) {
+    core.info("Ordinary integration; no release requested");
+    return;
+  }
+  if (merged.head.repo?.full_name !== context.payload.repository.full_name) {
+    throw new Error("Release PR must originate in this repository");
+  }
   const comparison = (
     await github.rest.repos.compareCommitsWithBasehead({
       ...context.repo,
@@ -134,15 +141,21 @@ export async function qualifyRelease({ github, context, core }, sha) {
   }
   const version = await versionAt(sha);
   const commit = (await github.rest.repos.getCommit({ ...context.repo, ref: sha })).data;
-  const previous = commit.parents.length ? await versionAt(commit.parents[0].sha) : null;
+  if (commit.parents.length !== 2 || commit.parents[1].sha !== merged.head.sha) {
+    throw new Error("Expected the exact two-parent Release PR merge");
+  }
+  const previous = await versionAt(commit.parents[0].sha);
   const { tag, prerelease } = releaseTag(version, previous);
-  if (commit.parents.length !== 1) throw new Error("Expected a squash merge with one parent");
+  if (version === previous || merged.head.ref !== "release/" + tag) {
+    throw new Error("Release PR must introduce its declared version");
+  }
   if (!/^[0-9a-f]{40}$/.test(merged.head?.sha ?? "")) throw new Error("Expected the original immutable PR head");
   core.setOutput("sha", sha);
   core.setOutput("tag", tag);
   core.setOutput("prerelease", String(prerelease));
   core.setOutput("base", commit.parents[0].sha);
   core.setOutput("pr_head", merged.head.sha);
+  core.setOutput("head_ref", merged.head.ref);
 }
 
 export function publishReleaseNotes(env = process.env) {

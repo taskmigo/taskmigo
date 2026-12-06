@@ -81,26 +81,28 @@ jobs:
         if: steps.check.outputs.tag != ''
         run: npm ci --ignore-scripts
 
-      - name: Independently verify the original PR version and squash tree
+      - name: Independently verify the original Release PR and exact merge tree
         if: steps.check.outputs.tag != ''
         env:
           RELEASE_BASE: ${{ steps.check.outputs.base }}
           RELEASE_SHA: ${{ steps.check.outputs.sha }}
           PR_HEAD: ${{ steps.check.outputs.pr_head }}
+          HEAD_REF: ${{ steps.check.outputs.head_ref }}
         run: |
           set -euo pipefail
           git cat-file -e "$PR_HEAD^{commit}" || git fetch --no-tags origin "$PR_HEAD"
-          npm run repo -- version verify-merge --base "$RELEASE_BASE" --head "$PR_HEAD" --merge "$RELEASE_SHA"
+          npm run repo -- version verify-merge --base "$RELEASE_BASE" --head "$PR_HEAD" --merge "$RELEASE_SHA" \
+            --head-ref "$HEAD_REF"
 
-      - name: Generate changelog from merged revision fragments
+      - name: Read verified cumulative release notes
         if: steps.check.outputs.tag != ''
         id: changelog
         env:
-          RELEASE_BASE: ${{ steps.check.outputs.base }}
           RELEASE_SHA: ${{ steps.check.outputs.sha }}
+          RELEASE_TAG: ${{ steps.check.outputs.tag }}
         run: |
           set -euo pipefail
-          npm run repo -- changelog preview --base "$RELEASE_BASE" --head "$RELEASE_SHA" --output "$RUNNER_TEMP/CHANGELOG.md"
+          git show "$RELEASE_SHA:.changes/releases/$RELEASE_TAG.md" > "$RUNNER_TEMP/CHANGELOG.md"
           encoded="$(base64 -w0 "$RUNNER_TEMP/CHANGELOG.md")"
           test "${#encoded}" -le 60000
           printf 'notes=%s\n' "$encoded" >> "$GITHUB_OUTPUT"

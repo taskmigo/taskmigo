@@ -4,18 +4,14 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import yargs from "yargs/yargs";
 import { hideBin } from "yargs/helpers";
-import {
-  applyVersionPlan,
-  planVersion,
-  verifyMergedVersion,
-  verifyMirrors,
-  verifyPlan,
-} from "./versioning/version.mjs";
+import { applyVersionPlan, planVersion, verifyMirrors, verifyPlan } from "./versioning/version.mjs";
 import { renderChangelog } from "./versioning/changelog.mjs";
+import { prepareRelease, verifyMergedRelease, verifyReleasePR } from "./versioning/release-plan.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const sha = { type: "string", demandOption: true, describe: "Full immutable Git commit SHA" };
 const output = { type: "string", describe: "Write output to a file instead of stdout" };
+const headRef = { type: "string", demandOption: true, describe: "Actual PR source branch" };
 
 function range(args) {
   return args.option("base", sha).option("head", sha);
@@ -56,11 +52,31 @@ const cli = yargs(hideBin(process.argv))
           emit(JSON.stringify(await calculate(args), null, 2) + "\n", args.output);
         },
       )
-      .command("verify", "Verify the committed PR version policy", versionRange, async (args) => {
-        const plan = await calculate(args);
-        verifyPlan(plan);
-        summarize(plan);
-      })
+      .command(
+        "verify",
+        "Verify the committed PR version policy",
+        (cmd) => versionRange(cmd).option("head-ref", headRef),
+        async (args) => {
+          if (args.headRef.startsWith("release/")) {
+            if (args.baseRef !== "next") throw new Error("Release PR must target next");
+            const plan = await verifyReleasePR(rootOf(args), args.base, args.head, args.headRef);
+            console.log("Verified Release PR " + plan.version);
+          } else {
+            const plan = await calculate(args);
+            verifyPlan(plan);
+            summarize(plan);
+          }
+        },
+      )
+      .command(
+        "prepare",
+        "Prepare version mirrors and complete release notes on a clean checkout",
+        (cmd) => cmd.option("base", sha),
+        async (args) => {
+          const plan = await prepareRelease(rootOf(args), args.base);
+          console.log(plan.version);
+        },
+      )
       .command("sync", "Synchronize version files in the working tree", versionRange, async (args) => {
         const plan = await calculate(args);
         applyVersionPlan(rootOf(args), plan);
@@ -76,12 +92,11 @@ const cli = yargs(hideBin(process.argv))
       )
       .command(
         "verify-merge",
-        "Verify the original PR and exact squash revision before release",
-        (cmd) => range(cmd).option("merge", sha),
+        "Verify the original Release PR and exact two-parent merge",
+        (cmd) => range(cmd).option("merge", sha).option("head-ref", headRef),
         async (args) => {
-          console.log(
-            "Verified merged version " + (await verifyMergedVersion(rootOf(args), args.base, args.head, args.merge)),
-          );
+          const plan = await verifyMergedRelease(rootOf(args), args.base, args.head, args.merge, args.headRef);
+          console.log("Verified merged version " + plan.version);
         },
       )
       .demandCommand(1)

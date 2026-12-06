@@ -16,15 +16,15 @@ const manifests = [
 ];
 export const versionPaths = ["VERSION", "server/build.gradle.kts", ...manifests, "helm/taskmigo/Chart.yaml"];
 
-function git(root, ...args) {
+export function git(root, ...args) {
   return execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
 }
 
-function assertSha(sha) {
+export function assertSha(sha) {
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error("Expected an immutable commit SHA");
 }
 
-function readBlob(root, sha, path, optional = false) {
+export function readBlob(root, sha, path, optional = false) {
   assertSha(sha);
   const entry = git(root, "ls-tree", sha, "--", path).trimEnd();
   if (optional && !entry) return null;
@@ -110,13 +110,16 @@ export async function planVersion(root, base, head, baseRef) {
   }
   const messages = git(root, "log", "--no-merges", "--format=%B", "-z", base + ".." + head).split("\0");
   if (messages.at(-1) === "") messages.pop();
-  const recommended = await recommendVersion(messages);
+  await recommendVersion(messages);
   const baseVersion = readBlob(root, base, "VERSION", true);
-  const bump = baseRef === "next" ? recommended : null;
-  if (bump === null && baseVersion === null) {
+  if (baseVersion === null && baseRef !== "next") {
     throw new Error("Stacked PR base has no VERSION; initialize versioning on next first");
   }
-  const version = bump === null ? parseVersion(baseVersion) : nextVersion(baseVersion, bump);
+  if (git(root, "diff", "--name-only", base, head, "--", ".changes/releases").trim()) {
+    throw new Error("Only a dedicated Release PR can change release notes");
+  }
+  const version = baseVersion === null ? nextVersion(null, "patch") : parseVersion(baseVersion);
+  const bump = null;
   const changes = [];
   for (const path of versionPaths) {
     const original = readBlob(root, head, path, path === "VERSION");
@@ -173,18 +176,4 @@ export function applyVersionPlan(root, plan) {
     }
   }
   for (const { path, content } of plan.changes) writeFileSync(join(root, path), content);
-}
-
-export async function verifyMergedVersion(root, base, head, merged) {
-  for (const sha of [base, head, merged]) assertSha(sha);
-  if (git(root, "show", "-s", "--format=%P", merged).trim() !== base) {
-    throw new Error("Expected the exact squash merge parent");
-  }
-  if (git(root, "rev-parse", head + "^{tree}") !== git(root, "rev-parse", merged + "^{tree}")) {
-    throw new Error("Squash merge tree differs from the verified PR head");
-  }
-  const plan = await planVersion(root, base, head, "next");
-  verifyPlan(plan);
-  if (verifyMirrors(root, merged) !== plan.version) throw new Error("Merged version differs from expected version");
-  return plan.version;
 }

@@ -1,72 +1,31 @@
 # Application versioning
 
-The repository root [VERSION](../../VERSION) is the source of truth for all Taskmigo product applications: Web, Worker, Migration and Client. The initial pre-release version is 0.1.0-SNAPSHOT. The first public 1.0.0 release is a future major bump, not a change of suffix alone. Database schema versions, REST API versions and Helm chart versions are separate.
+The root [VERSION](../../VERSION) identifies a product release, not an integration. Git revision identifies each build. Web, Worker, Migration, Client and Helm appVersion mirror VERSION. Database schema, REST API and Helm chart versions remain independent.
 
-## Every pull request
+## Development integration
 
-Use Conventional Commits for each problem-scoped commit. Commitlint validates all commits between the actual PR base and head; PR titles remain plain sentence case. Only a PR targeting `next` increments the application version. Conventional Recommended Bump and SemVer select the highest increment once for that integration:
+The initial pre-release VERSION is 0.1.0-SNAPSHOT. Its one-time initialization is allowed only on a PR targeting next. After initialization, every ordinary PR, including stacked PRs, inherits its actual base VERSION. The read-only Version gate rejects version drift; no bot bumps ordinary PRs. Merge commits preserve the original problem-scoped Conventional Commits. Commitlint validates those commits, not the integration merge metadata. Before merge, update a stale branch against its actual base. Keep the root tooling in the private root npm package.
 
-| Commit                                                 | Bump  |
-| ------------------------------------------------------ | ----- |
-| Any breaking change (`!` or `BREAKING CHANGE:`)        | Major |
-| `feat`                                                 | Minor |
-| `fix`, `perf`, and all other allowed maintenance types | Patch |
-
-The optional SNAPSHOT suffix denotes an unreleased build and is preserved by automation. An unversioned base is bootstrapped to 0.1.0-SNAPSHOT only for a PR targeting `next`; an unversioned stacked base fails closed. The first public stable release requires a separately approved procedure and release gates.
-
-The version planner calculates from the base SHA, not from the current head version. It updates only root VERSION, the literal Gradle version, four client manifests, and Helm appVersion. Workspace links in the pnpm lockfile are version-independent; CI verifies the frozen lockfile. The Version gate is read-only, independently recomputes the expected version, rejects stale bases and validates every mirror. A synchronization commit uses `chore(version): synchronize application version`, which cannot increase the highest bump beyond the patch floor. An already synchronized head generates no commit.
-
-### Repository tooling
-
-The existing root private npm package owns all repository-wide JavaScript development tools and their single root package-lock.json. Versioning source and tests live together in scripts/versioning; commitlint.config.mjs lives at the repository root. The client and E2E packages retain their existing independent package boundaries. Install dependencies with `npm ci --ignore-scripts` at the root and run `mise exec -- npm run repo -- test` to execute all versioning and Changie regression tests. The root CLI uses yargs for named commands, strict options and generated help. Run `npm run repo -- --help` or `npm run repo -- version plan --help`. Version plan produces JSON; changelog preview produces Markdown; both accept `--output` to write a file. Use `npm run --silent repo -- ...` when piping stdout to another process. The default checkout is the repository root; pass `--root` to operate on another checkout. GitHub workflows orchestrate the same CLI and use thin github-script adapters for privileged API calls. Publication remains gated by the trusted release workflow.
-
-### Changelog entries
-
-Every PR, including stacked PRs and maintenance-only changes, must add at least one Changie fragment. Use the pinned CLI from the repository root:
+Every ordinary PR adds at least one independently authored Changie fragment:
 
 ```sh
 mise install --locked changie
 mise exec -- npm run repo -- changelog new
 ```
 
-Choose a category and describe the actual impact in reader-oriented language. Commit the generated YAML in .changes/fragments with the implementation. Agents can invoke the same CLI noninteractively (for example, `mise exec -- npm run repo -- changelog new --interactive=false --kind fixed --body "Correct ticket sorting when multiple tickets share a priority."`). Describe what changed and why it matters, and include upgrade instructions for breaking changes. Do not copy commit messages as a substitute for reviewing the actual change.
+Commit the YAML fragment with its owning change. For noninteractive authoring, use `--interactive=false --kind fixed --body "Correct ticket sorting when priorities match."`. Inherited fragments are immutable. Version CI validates and previews only newly added fragments. Run `mise exec -- npm run repo -- test` for CLI and policy tests and `npm run repo -- --help` for available commands.
 
-Commitlint and Conventional Recommended Bump still determine the semantic increment; Changie does not select or modify versions. The Version check validates and previews the PR's new fragments relative to its actual base in the job summary. Fragments already in the base are immutable. If a stacked child integrates into a feature branch, its fragment becomes part of that parent's eventual release; after a parent merges into next, retargeted children include only their own new fragments.
+## Explicit release
 
-### Stacked pull requests
+Dispatch **Prepare Release** on next. It computes the highest Conventional Recommended Bump from all original non-merge commits after the previous release tag, or after the unversioned first-parent boundary for the initial development cycle. Breaking changes select major, features select minor, and other allowed work selects patch. Merge commit subjects are not used to infer severity. SNAPSHOT suffix is preserved; first stable publication still requires separate approval and migration gates.
 
-A PR targeting a feature branch inherits that branch's exact VERSION, even if its own commits are features or breaking changes. Commitlint still validates the PR's own commits. The planner corrects drift to the inherited version without incrementing. For example, a feature PR targeting next may use 0.2.0-SNAPSHOT; its stacked fix PR and stacked breaking-change PR both retain 0.2.0-SNAPSHOT. Once the parent is merged and a child is retargeted to next, calculate the child's own increment from the new base.
+The workflow creates a single `release/v<VERSION>` commit and PR containing only the seven literal version mirrors and `.changes/releases/v<VERSION>.md`. The cumulative release notes are rendered with pinned Changie from the complete unpublished fragment range; older notes and fragments remain immutable. Release PRs need no redundant fragment. Version CI independently recomputes the plan and checks exact content, the source branch, the single commit on the current next base and the absence of unrelated changes. If next advances, recreate the release proposal from the new base instead of merging additional development work into it.
 
-Taskmigo uses squash merges: the merged parent has a different commit identity. Rebase the child onto the new base using the original parent head as the commit-range boundary (for example, `git rebase --onto next <old-parent-head> <child-branch>`). Then retarget to next and verify the resulting diff contains only the intended child changes. Never replay the parent's entire commit history. The planner refuses a base that is not an ancestor of the head. It does not automatically rewrite branches, resolve source conflicts, or cascade rebases. Update a child branch when its parent advances.
+The workflow requires the repository setting allowing GitHub Actions to create pull requests and uses only GITHUB_TOKEN. If GitHub requests approval for bot-triggered workflows, approve them before reviewing. Branch creation uses a create-only lease; an existing release branch is never overwritten. If a push succeeds but PR creation fails, inspect the branch and open the PR manually, or discard an obsolete branch after review.
 
-### Trusted synchronization
+Merge the approved Release PR using a merge commit. The trusted Release workflow qualifies only the exact two-parent merge of a same-repository release branch, requires all twelve successful push workflows for that SHA, and independently verifies the release plan and merge tree before creating an immutable tag and GitHub Release. Ordinary merges never publish. Release notes come from the verified committed file. SNAPSHOT releases are prereleases. A retry verifies the existing tag target, metadata and notes, and can recover a missing release without moving its tag. Use Release workflow dispatch with the exact merged release SHA for recovery.
 
-The Synchronize version workflow runs on completion of the read-only Version PR workflow using trusted tooling from the default branch. It selects a live same-repository PR at the exact triggering head SHA, rejects ambiguous shared-head PRs, and never checks out, executes, or downloads artifacts from the triggering PR. It reads immutable commit objects as data. This avoids the elevated `pull_request_target` event, which is blocked by default in affected public repositories.
-
-The job uses only the built-in `GITHUB_TOKEN` with Contents write and Pull requests read; no GitHub App, PAT, custom variable, or secret is required. The write uses GitHub's createCommitOnBranch expected-head lease after rechecking the live PR and base refs and SHAs. Concurrent head edits cannot be overwritten; stale bases must be updated before recalculation. The write step rechecks shared-head ambiguity immediately before the mutation. The local synchronization command refuses a different HEAD, dirty mirrors or symbolic links before writing any version file.
-
-GitHub requires a maintainer with write access to select **Approve workflows to run** in the PR merge box after the bot updates its head. See [GITHUB_TOKEN workflow triggers](https://docs.github.com/en/actions/concepts/security/github_token). Do not merge until the new revision passes all required checks. An already synchronized PR is a no-op; the workflow does not dispatch checks to bypass approval.
-
-Protect default-branch workflow changes with review and restrict `next` to PR merges with strict up-to-date required checks, including Verify version. Protect version tags against updates and deletions. In Settings → Rules → Rulesets, add Require status checks to pass with Verify version and require branches to be up to date before merging for next; configure the other mandatory checks according to their path-filter behavior. Create an active tag ruleset targeting v* with Restrict updates and Restrict deletions, without restricting initial creation by the release workflow. These settings are external prerequisites, not enforced by the workflow YAML alone.
-
-Before this workflow reaches the default branch, or for fork PRs, a maintainer or contributor can perform the same synchronization from a clean checkout of the PR head using the trusted version tooling:
-
-```sh
-npm ci --ignore-scripts
-npm run repo -- version sync --base <base-sha> --head <head-sha> --base-ref <base-branch>
-git add VERSION server/build.gradle.kts client/package.json client/packages/*/package.json helm/taskmigo/Chart.yaml
-git commit -m "chore(version): synchronize application version"
-```
-
-Use actual full SHA values and the actual PR base branch (for example, next or feature/parent) in place of the placeholders. Do not run untrusted fork tooling with repository credentials. Fork branches are never written by the privileged workflow.
-
-## Automated releases
-
-Release reacts to completed push workflows on next. All twelve named verification workflows run on VERSION changes. The release gate checks the exact merged PR SHA, next ancestry, committed version and latest successful push run for each required workflow. After qualification, the trusted read-only job obtains the original immutable PR head and uses `repo version verify-merge` to verify the exact squash parent, identical PR and merge trees, parent ancestry, the recomputed next-only increment and all mirrors. A stale or incorrectly versioned squash fails before tag creation even if its push checks are green. If the original commit object is no longer available, publication fails closed; recover the exact object before retrying. It publishes no release from a stacked branch, an arbitrary push, a failed build, or an older successful SHA. Early completion events do not publish; a later completion or manual recovery rechecks the evidence.
-
-Publication creates an immutable `v<VERSION>` Git tag at the verified merge commit and uses the pinned Changie CLI to render developer-authored fragments added by the verified squash merge relative to its first parent. Neither commit messages nor the original PR head are needed for changelog content. The qualification job copies only new regular YAML blobs into an isolated temporary directory using trusted configuration and runs `changie batch <version> --dry-run --allow-no-changes=false`. Historical fragments stay in Git for audit and are never batched again. The publication job writes the generated Markdown to a temporary CHANGELOG.md and passes it to GitHub CLI with --notes-file. No changelog-only commit is pushed to next. SNAPSHOT releases are marked prerelease, not latest. A retry verifies an existing tag target, release metadata and the generated notes (ignoring trailing whitespace and CRLF differences); it can recover a missing release without moving a tag. A conflicting tag or release fails rather than being rewritten. Use Release workflow dispatch with the exact merged SHA for recovery. No tag-triggered workflow or second version bump is required.
-
-The first stable release cannot be created by ordinary SNAPSHOT increments. Before releasing publicly, approve the stable transition and verify schema/data upgrade compatibility. The automatic workflow does not deploy or merge PRs.
+Protect next with required up-to-date checks and review; protect version tags against updates and deletions. The Prepare Release workflow is manual; publication is not a deployment. A release whose version changed but whose tag is missing blocks preparation of a later release until recovered. Protect release branches and review the generated metadata; the branch name alone does not authorize arbitrary changes.
 
 ## Build artifacts
 

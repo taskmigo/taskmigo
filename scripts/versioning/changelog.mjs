@@ -8,7 +8,7 @@ import { parseVersion } from "./version.mjs";
 const fragmentDir = ".changes/fragments";
 export const configPath = fileURLToPath(new URL("../../.changie.yaml", import.meta.url));
 
-export function renderChangelog(root, base, head) {
+export function renderChangelog(root, base, head, releaseVersion) {
   for (const sha of [base, head]) {
     if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error("Expected immutable base and head commit SHAs");
   }
@@ -18,7 +18,7 @@ export function renderChangelog(root, base, head) {
   } catch {
     throw new Error("Changelog base is not an ancestor of head");
   }
-  const version = parseVersion(git("show", head + ":VERSION"));
+  const version = parseVersion(releaseVersion ?? git("show", head + ":VERSION"));
   const fields = git("diff", "--name-status", "--no-renames", "-z", base, head, "--", fragmentDir).split("\0");
   if (fields.at(-1) === "") fields.pop();
   if (!fields.length) throw new Error("Add at least one changelog fragment using changie new");

@@ -113,7 +113,7 @@ test("release qualification adapter exposes outputs only after exact merged revi
   const repository = "taskmigo/taskmigo";
   const merged = {
     number: 369,
-    head: { sha: "c".repeat(40) },
+    head: { sha: "c".repeat(40), ref: "release/v0.1.1-SNAPSHOT", repo: { full_name: repository } },
     merged_at: "2026-12-06T00:00:00Z",
     merge_commit_sha: sha,
     base: { ref: "next", repo: { full_name: repository } },
@@ -132,7 +132,7 @@ test("release qualification adapter exposes outputs only after exact merged revi
       repos: {
         listPullRequestsAssociatedWithCommit: listPrs,
         compareCommitsWithBasehead: async () => ({ data: { merge_base_commit: { sha } } }),
-        getCommit: async () => ({ data: { parents: [{ sha: parent }] } }),
+        getCommit: async () => ({ data: { parents: [{ sha: parent }, { sha: merged.head.sha }] } }),
         getContent: async ({ ref }) => ({
           data: { content: Buffer.from(ref === sha ? "0.1.1-SNAPSHOT\n" : "0.1.0-SNAPSHOT\n").toString("base64") },
         }),
@@ -144,6 +144,11 @@ test("release qualification adapter exposes outputs only after exact merged revi
   await qualifyRelease(adapters, sha);
   assert.deepEqual(outputs, {});
   prs = [merged];
+  const originalRef = merged.head.ref;
+  merged.head.ref = "feature/tickets";
+  await qualifyRelease(adapters, sha);
+  assert.deepEqual(outputs, {});
+  merged.head.ref = originalRef;
   await qualifyRelease(adapters, sha);
   assert.deepEqual(outputs, {});
   runs = requiredWorkflows.map((name) => ({
@@ -167,5 +172,6 @@ test("release qualification adapter exposes outputs only after exact merged revi
     prerelease: "true",
     base: parent,
     pr_head: merged.head.sha,
+    head_ref: merged.head.ref,
   });
 });
