@@ -2,9 +2,6 @@ package io.taskmigo.openapi;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.scalar.maven.webmvc.ScalarWebMvcController;
 import com.scalar.maven.webmvc.SpringBootScalarProperties;
 import io.swagger.v3.core.util.Yaml;
@@ -33,6 +30,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 @SpringBootTest(
     classes = TaskmigoApplication.class,
@@ -57,6 +57,8 @@ class OpenApiGenerationIntegrationTest {
     private static final Path OPENAPI_FILE = Path.of(
         Objects.requireNonNull(System.getProperty("taskmigo.openapi.output"))
     );
+
+    private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
     @LocalServerPort
     int port;
@@ -130,8 +132,8 @@ class OpenApiGenerationIntegrationTest {
             path.forEach(operation ->
                 operation.path("parameters").forEach(parameter -> {
                     if (
-                        "filterBy".equals(parameter.path("name").asText()) &&
-                        "query".equals(parameter.path("in").asText())
+                        "filterBy".equals(parameter.path("name").asString("")) &&
+                        "query".equals(parameter.path("in").asString(""))
                     ) {
                         filterParameters.add(parameter);
                     }
@@ -186,8 +188,8 @@ class OpenApiGenerationIntegrationTest {
             path.forEach(operation ->
                 operation.path("parameters").forEach(parameter -> {
                     if (
-                        "sortBy".equals(parameter.path("name").asText()) &&
-                        "query".equals(parameter.path("in").asText())
+                        "sortBy".equals(parameter.path("name").asString("")) &&
+                        "query".equals(parameter.path("in").asString(""))
                     ) {
                         sortParameters.add(parameter);
                     }
@@ -266,7 +268,7 @@ class OpenApiGenerationIntegrationTest {
             .path("content")
             .path("application/json")
             .path("schema");
-        String ref = schema.path("$ref").asText();
+        String ref = schema.path("$ref").asString("");
         assertThat(ref)
             .as(method + " " + path)
             .startsWith("#/components/schemas/");
@@ -274,10 +276,10 @@ class OpenApiGenerationIntegrationTest {
         JsonNode data = envelope.path("properties").path("data");
         if (array) {
             JsonNode type = data.path("type");
-            assertThat(type.isArray() ? textValues(type) : List.of(type.asText())).contains("array");
+            assertThat(type.isArray() ? textValues(type) : List.of(type.asString(""))).contains("array");
             data = data.path("items");
         }
-        assertThat(data.path("$ref").asText()).isEqualTo("#/components/schemas/" + model);
+        assertThat(data.path("$ref").asString("")).isEqualTo("#/components/schemas/" + model);
         assertThat(document.path("components").path("schemas").has(model)).isTrue();
     }
 
@@ -318,7 +320,7 @@ class OpenApiGenerationIntegrationTest {
 
     private JsonNode document(String openApi) {
         try {
-            return new ObjectMapper().readTree(openApi);
+            return JSON_MAPPER.readTree(openApi);
         } catch (Exception exception) {
             throw new AssertionError("OpenAPI document must be valid JSON", exception);
         }
@@ -326,7 +328,10 @@ class OpenApiGenerationIntegrationTest {
 
     private static JsonNode filterByExtension(JsonNode document, String path) {
         for (JsonNode parameter : document.path("paths").path(path).path("get").path("parameters")) {
-            if ("filterBy".equals(parameter.path("name").asText()) && "query".equals(parameter.path("in").asText())) {
+            if (
+                "filterBy".equals(parameter.path("name").asString("")) &&
+                "query".equals(parameter.path("in").asString(""))
+            ) {
                 JsonNode extension = parameter.path("x-filter-by");
                 if (extension.isMissingNode()) {
                     throw new AssertionError(path + " filterBy parameter must define x-filter-by");
@@ -339,7 +344,10 @@ class OpenApiGenerationIntegrationTest {
 
     private static JsonNode sortByExtension(JsonNode document, String path) {
         for (JsonNode parameter : document.path("paths").path(path).path("get").path("parameters")) {
-            if ("sortBy".equals(parameter.path("name").asText()) && "query".equals(parameter.path("in").asText())) {
+            if (
+                "sortBy".equals(parameter.path("name").asString("")) &&
+                "query".equals(parameter.path("in").asString(""))
+            ) {
                 JsonNode extension = parameter.path("x-sort-by");
                 if (extension.isMissingNode()) {
                     throw new AssertionError(path + " sortBy parameter must define x-sort-by");
@@ -352,7 +360,7 @@ class OpenApiGenerationIntegrationTest {
 
     private static List<String> textValues(JsonNode values) {
         List<String> result = new ArrayList<>();
-        values.forEach(value -> result.add(value.asText()));
+        values.forEach(value -> result.add(value.asString("")));
         return List.copyOf(result);
     }
 

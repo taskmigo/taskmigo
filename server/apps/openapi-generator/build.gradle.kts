@@ -15,6 +15,7 @@ dependencies {
 
     testImplementation(project(":modules:authorization"))
     testImplementation(project(":modules:identity"))
+    testImplementation(libs.jackson.databind)
     testImplementation(libs.scalar.webmvc)
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.boot.testcontainers)
