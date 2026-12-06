@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import {
   applyVersionPlan,
+  lintCommitRange,
   nextVersion,
   planVersion,
   recommendVersion,
@@ -20,13 +21,32 @@ test("one maximum increment from conventional commits", async () => {
   assert.equal(await recommendVersion(["ci: improve workflow", "chore: update tools"]), "patch");
   assert.equal(await recommendVersion(["feat!: replace endpoint", "fix: correct bug"]), "major");
   assert.equal(await recommendVersion(["fix: change API\n\nBREAKING CHANGE: old API removed"]), "major");
-  await assert.rejects(recommendVersion(["unstructured message"]), /Commitlint rejected/);
-  for (const message of ["fix: fix pipeline", "chore: update code", "fix: address feedback", "chore: wip"]) {
-    await assert.rejects(recommendVersion([message]), /Commitlint rejected/);
-  }
   assert.equal(await recommendVersion(["ci(version): verify committed version mirrors"]), "patch");
-  await assert.rejects(recommendVersion(["fix: valid change", ""]), /Commitlint rejected/);
-  await assert.rejects(recommendVersion([]), /No commits/);
+  await assert.rejects(recommendVersion([]), /No non-merge commits/);
+});
+
+test("commit validation rejects nonconventional and vague subjects", () => {
+  const f = fixture();
+  try {
+    for (const message of [
+      "unstructured message",
+      "fix: fix pipeline",
+      "chore: update code",
+      "fix: address feedback",
+      "chore: wip",
+    ]) {
+      f.git("checkout", "--detach", f.base);
+      const head = f.commit(message);
+      assert.throws(() => lintCommitRange(f.root, f.base, head), /Commitlint rejected/);
+    }
+    f.git("checkout", "--detach", f.base);
+    const head = f.commit("ci(version): verify committed version mirrors");
+    assert.equal(lintCommitRange(f.root, f.base, head), 1);
+    f.git("commit", "--allow-empty", "--allow-empty-message", "-m", "");
+    assert.throws(() => lintCommitRange(f.root, head, f.git("rev-parse", "HEAD")), /Commitlint rejected/);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
 });
 
 test("snapshot increments are numeric and do not publish stable", () => {
@@ -175,13 +195,13 @@ test("release aggregates original commits across merges and verifies the exact r
     fragment(f, "added", "feature", "Add a useful feature.");
     f.commit("feat: add useful feature");
     f.git("checkout", "--detach", f.base);
-    f.git("merge", "--no-ff", "feature", "-m", "Merge feature PR");
+    f.git("merge", "--no-ff", "feature", "-m", "feat(integration)!: integrate the feature branch");
     const featureMerge = f.git("rev-parse", "HEAD");
     f.git("checkout", "-b", "fix");
     fragment(f, "fixed", "fix", "Correct a useful feature.");
     f.commit("fix: correct useful feature");
     f.git("checkout", "--detach", featureMerge);
-    f.git("merge", "--no-ff", "fix", "-m", "Merge fix PR");
+    f.git("merge", "--no-ff", "fix", "-m", "chore(merge): integrate the correction branch");
     const base = f.git("rev-parse", "HEAD");
     assert.equal(verifyMirrors(f.root, base), "0.1.0-SNAPSHOT");
     const plan = await prepareRelease(f.root, base);
@@ -193,9 +213,13 @@ test("release aggregates original commits across merges and verifies the exact r
     assert.equal((await verifyReleasePR(f.root, base, head, branch)).version, plan.version);
     await assert.rejects(verifyReleasePR(f.root, base, head, "feature/not-release"), /branch does not match/);
     f.git("checkout", "--detach", base);
-    f.git("merge", "--no-ff", head, "-m", "Merge Release PR");
+    f.git("merge", "--no-ff", head, "-m", "chore(merge): integrate the release proposal");
     const merged = f.git("rev-parse", "HEAD");
     assert.equal((await verifyMergedRelease(f.root, base, head, merged, branch)).version, plan.version);
+    f.git("commit", "--amend", "-m", "Merge Release PR");
+    const invalidMerge = f.git("rev-parse", "HEAD");
+    await assert.rejects(verifyMergedRelease(f.root, base, head, invalidMerge, branch), /Commitlint rejected/);
+    f.git("checkout", "--detach", merged);
     await assert.rejects(verifyMergedRelease(f.root, base, head, head, branch), /two-parent merge/);
     await assert.rejects(planRelease(f.root, merged), /Publish or recover/);
     f.git("tag", "v0.2.0-SNAPSHOT", merged);
@@ -229,6 +253,41 @@ test("release PR rejects extra product edits, stale bases and modified notes", a
     f.git("checkout", "--detach", base);
     const stale = f.commit("fix: competing integration");
     await assert.rejects(verifyReleasePR(f.root, stale, extra, branch), /exactly one commit/);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test("all-commit validation rejects invalid merge metadata but release severity ignores valid merge subjects", async () => {
+  const f = fixture();
+  try {
+    f.git("checkout", "-b", "feature");
+    fragment(f, "fixed", "merge-message", "Correct a useful behavior.");
+    f.commit("fix: correct a useful behavior");
+    f.git("checkout", "--detach", f.base);
+    f.git("merge", "--no-ff", "feature", "-m", "Integrate feature PR");
+    const invalid = f.git("rev-parse", "HEAD");
+    assert.throws(() => lintCommitRange(f.root, f.base, invalid), /Commitlint rejected/);
+    await assert.rejects(planVersion(f.root, f.base, invalid, "next"), /Commitlint rejected/);
+    await assert.rejects(planRelease(f.root, invalid), /Commitlint rejected/);
+
+    f.git("commit", "--amend", "-m", "chore(merge): update code");
+    const vague = f.git("rev-parse", "HEAD");
+    await assert.rejects(planVersion(f.root, f.base, vague, "feature/parent"), /Commitlint rejected/);
+
+    f.git("commit", "--amend", "-m", "feat(integration)!: integrate the correction branch");
+    const valid = f.git("rev-parse", "HEAD");
+    assert.equal(lintCommitRange(f.root, f.base, valid), 2);
+    for (const baseRef of ["next", "feature/parent"]) {
+      await assert.rejects(planVersion(f.root, f.base, valid, baseRef), /PR history must be linear/);
+    }
+    assert.equal((await planRelease(f.root, valid)).version, "0.1.1-SNAPSHOT");
+
+    const rebased = f.git("rev-parse", "feature");
+    assert.equal((await planVersion(f.root, f.base, rebased, "next")).version, "0.1.0-SNAPSHOT");
+    f.git("checkout", "--detach", valid);
+    const followUp = f.commit("fix: correct another behavior");
+    assert.equal((await planVersion(f.root, valid, followUp, "next")).version, "0.1.0-SNAPSHOT");
   } finally {
     rmSync(f.root, { recursive: true, force: true });
   }

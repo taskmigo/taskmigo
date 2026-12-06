@@ -4,6 +4,7 @@ import {
   applyVersionPlan,
   assertSha,
   git,
+  lintCommitRange,
   nextVersion,
   parseVersion,
   readBlob,
@@ -42,6 +43,7 @@ export function releaseBaseline(root, base, version) {
 export async function planRelease(root, base) {
   const previous = verifyMirrors(root, base);
   const baseline = releaseBaseline(root, base, previous);
+  lintCommitRange(root, baseline, base);
   const messages = git(root, "log", "--no-merges", "--format=%B", "-z", baseline + ".." + base).split("\0");
   if (messages.at(-1) === "") messages.pop();
   const bump = await recommendVersion(messages);
@@ -91,7 +93,7 @@ export async function verifyReleasePR(root, base, head, headRef) {
   if (headRef !== releaseBranch(plan.version)) throw new Error("Release branch does not match the calculated version");
   const subject = git(root, "show", "-s", "--format=%s", head).trim();
   if (subject !== "chore(release): prepare " + plan.version) throw new Error("Invalid Release PR commit subject");
-  await recommendVersion([git(root, "show", "-s", "--format=%B", head)]);
+  lintCommitRange(root, base, head);
   const actual = git(root, "diff", "--name-only", "--no-renames", "-z", base, head).split("\0").filter(Boolean);
   const changes = [...plan.mirrors, plan.notes];
   const expected = changes.map(({ path }) => path);
@@ -114,5 +116,6 @@ export async function verifyMergedRelease(root, base, head, merged, headRef) {
   if (git(root, "rev-parse", head + "^{tree}") !== git(root, "rev-parse", merged + "^{tree}")) {
     throw new Error("Merge tree differs from the verified Release PR head");
   }
+  lintCommitRange(root, head, merged);
   return verifyReleasePR(root, base, head, headRef);
 }

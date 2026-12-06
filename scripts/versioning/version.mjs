@@ -71,26 +71,52 @@ export function synchronizeMirror(path, content, version) {
   throw new Error("Unexpected version mirror: " + path);
 }
 
+function lintMessage(message) {
+  if (!message.trim()) throw new Error("Commitlint rejected an empty pull request commit");
+  const lint = spawnSync(
+    process.execPath,
+    [
+      join(repositoryRoot, "node_modules", "@commitlint", "cli", "cli.js"),
+      "--config",
+      join(repositoryRoot, "commitlint.config.mjs"),
+      "--strict",
+    ],
+    { cwd: repositoryRoot, input: message, encoding: "utf8" },
+  );
+  if (lint.error) throw lint.error;
+  if (lint.status !== 0) {
+    throw new Error("Commitlint rejected a pull request commit:\n" + (lint.stdout + lint.stderr).trim());
+  }
+}
+
+export function lintCommitRange(root, base, head) {
+  assertSha(base);
+  assertSha(head);
+  try {
+    git(root, "merge-base", "--is-ancestor", base, head);
+  } catch {
+    throw new Error("Base is not an ancestor of the PR head; update the PR");
+  }
+  const commits = git(root, "log", "--format=%H%x00%B", "-z", base + ".." + head).split("\0");
+  if (commits.at(-1) === "") commits.pop();
+  if (!commits.length || commits.length % 2 !== 0) throw new Error("Expected a nonempty commit range");
+  for (let index = 0; index < commits.length; index += 2) {
+    try {
+      lintMessage(commits[index + 1]);
+    } catch (error) {
+      throw new Error("Commit " + commits[index] + ": " + error.message, { cause: error });
+    }
+  }
+  return commits.length / 2;
+}
+
 export async function recommendVersion(messages) {
-  if (!messages.length) throw new Error("No commits in pull request");
+  if (!messages.length) throw new Error("No non-merge commits in release range");
   const preset = await createPreset();
   const parser = new CommitParser(preset.parser);
   const severity = { patch: 0, minor: 1, major: 2 };
   let bump = "patch";
   for (const message of messages) {
-    if (!message.trim()) throw new Error("Commitlint rejected an empty pull request commit");
-    const lint = spawnSync(
-      process.execPath,
-      [
-        join(repositoryRoot, "node_modules", "@commitlint", "cli", "cli.js"),
-        "--config",
-        join(repositoryRoot, "commitlint.config.mjs"),
-        "--strict",
-      ],
-      { cwd: repositoryRoot, input: message, encoding: "utf8" },
-    );
-    if (lint.error) throw lint.error;
-    if (lint.status !== 0) throw new Error("Commitlint rejected a pull request commit");
     // Analyze separately to preserve the highest severity even if a change was subsequently reverted.
     const result = await new Bumper(repositoryRoot).commits([parser.parse(message)]).bump(preset.whatBump);
     const recommended = result.releaseType ?? "patch";
@@ -101,16 +127,10 @@ export async function recommendVersion(messages) {
 
 export async function planVersion(root, base, head, baseRef) {
   if (!baseRef) throw new Error("Expected the actual PR base branch");
-  assertSha(base);
-  assertSha(head);
-  try {
-    git(root, "merge-base", "--is-ancestor", base, head);
-  } catch {
-    throw new Error("Base is not an ancestor of the PR head; update the PR");
+  lintCommitRange(root, base, head);
+  if (git(root, "rev-list", "--merges", base + ".." + head).trim()) {
+    throw new Error("PR history must be linear; rebase the source branch before integration");
   }
-  const messages = git(root, "log", "--no-merges", "--format=%B", "-z", base + ".." + head).split("\0");
-  if (messages.at(-1) === "") messages.pop();
-  await recommendVersion(messages);
   const baseVersion = readBlob(root, base, "VERSION", true);
   if (baseVersion === null && baseRef !== "next") {
     throw new Error("Stacked PR base has no VERSION; initialize versioning on next first");

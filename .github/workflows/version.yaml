@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       MISE_ENABLE_TOOLS: node,changie
-      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
       BASE_REF: ${{ github.event.pull_request.base.ref }}
       HEAD_REF: ${{ github.event.pull_request.head.ref }}
       HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
@@ -77,6 +77,7 @@ jobs:
             npm run repo -- version verify --base "$BASE_SHA" --head "$HEAD_SHA" --base-ref "$BASE_REF" \
               --head-ref "$HEAD_REF"
           else
+            npm run repo -- version lint --base "$BASE_SHA" --head "$HEAD_SHA"
             npm run repo -- version mirrors --head "$HEAD_SHA"
           fi
 

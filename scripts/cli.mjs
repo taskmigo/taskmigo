@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import yargs from "yargs/yargs";
 import { hideBin } from "yargs/helpers";
-import { applyVersionPlan, planVersion, verifyMirrors, verifyPlan } from "./versioning/version.mjs";
+import { applyVersionPlan, lintCommitRange, planVersion, verifyMirrors, verifyPlan } from "./versioning/version.mjs";
 import { renderChangelog } from "./versioning/changelog.mjs";
 import { prepareRelease, verifyMergedRelease, verifyReleasePR } from "./versioning/release-plan.mjs";
 
@@ -81,6 +81,9 @@ const cli = yargs(hideBin(process.argv))
         const plan = await calculate(args);
         applyVersionPlan(rootOf(args), plan);
         summarize(plan);
+      })
+      .command("lint", "Validate all commit messages including merge commits", range, (args) => {
+        console.log("Validated " + lintCommitRange(rootOf(args), args.base, args.head) + " commit messages");
       })
       .command(
         "mirrors",

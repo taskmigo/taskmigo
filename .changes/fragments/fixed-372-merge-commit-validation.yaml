@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Require linear incoming PR history, validate all commit messages including final integration merges, and derive release severity only from non-merge commits.
+time: 2026-12-06T07:15:00Z
