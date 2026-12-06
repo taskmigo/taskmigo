@@ -12,19 +12,6 @@ Briefly explain the core problem and high-level strategy (1–3 sentences).
 
 -->
 
-## Version bump
-
-<!--
-Mandatory for every PR. Increment root VERSION relative to the actual base branch.
-Select exactly one bump: major, minor, or patch. Explain the concrete compatibility
-impact or new functionality that justifies the bump. No placeholder or skipped bump.
-Use the following two fields; replace the placeholders.
--->
-
-Bump: choose major, minor or patch
-
-Reason: explain why this bump is appropriate
-
 ## Specification
 
 <!--
@@ -151,6 +138,7 @@ Explicitly highlight any potential side effects or breaking contracts.
 - [ ] The applicable Taskmigo specification is linked to a **specific release tag** (NOT a branch like `main` or `next`), or `N/A` is justified.
 - [ ] For bug fixes, the RCA is understandable without prior internal knowledge and uses fixed-commit code evidence and Mermaid visualization where they materially improve clarity.
 - [ ] Tests and documentation are updated where applicable.
+- [ ] A new Changie fragment describes the actual change and its impact; inherited fragments remain unchanged.
 - [ ] Generated Artifact Impact Check is complete: affected outputs are synchronized and verified with canonical evidence, or non-applicability is justified. Record pending generation in the linked issue/intent; do not check this box while generation or verification is pending.
 - [ ] Engineering knowledge impact is reviewed; relevant guides are linked in Changes, or a concise no-change reason is recorded.
 - [ ] The change follows the contribution guidelines.

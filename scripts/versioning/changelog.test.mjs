@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { configPath, renderChangelog } from "./changelog.mjs";
+
+function fixture() {
+  const root = mkdtempSync(join(tmpdir(), "taskmigo-changelog-"));
+  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+  git("init", "-q");
+  git("config", "user.name", "Test");
+  git("config", "user.email", "test@example.invalid");
+  copyFileSync(configPath, join(root, ".changie.yaml"));
+  mkdirSync(join(root, ".changes/fragments"), { recursive: true });
+  writeFileSync(join(root, "VERSION"), "0.2.0-SNAPSHOT\n");
+  const commit = (message) => {
+    git("add", ".");
+    git("commit", "-q", "--allow-empty", "-m", message);
+    return git("rev-parse", "HEAD");
+  };
+  const add = (kind, body) =>
+    execFileSync("changie", ["new", "--interactive=false", "--kind", kind, "--body", body], {
+      cwd: root,
+      env: { ...process.env, CHANGIE_CONFIG_PATH: join(root, ".changie.yaml") },
+    });
+  const base = commit("Plain initial commit");
+  return { root, git, commit, add, base };
+}
+
+test("native Changie authoring and batching isolate stacked PRs and squash releases", () => {
+  const f = fixture();
+  try {
+    f.add("maintenance", "Historical change must not be repeated.");
+    const history = f.commit("Plain earlier release");
+    f.add("added", "Parent capability is now available.");
+    const parent = f.commit("Plain parent commit");
+    f.add("fixed", "Child behavior is now corrected.");
+    f.add("breaking", "Migrate the child contract before upgrading.");
+    const child = f.commit("Plain child commit");
+    const parentNotes = renderChangelog(f.root, history, parent);
+    assert.match(parentNotes, /Parent capability is now available/);
+    assert.doesNotMatch(parentNotes, /Historical change/);
+    const childNotes = renderChangelog(f.root, parent, child);
+    assert.match(childNotes, /v0\.2\.0-SNAPSHOT/);
+    assert.match(childNotes, /Breaking Changes/);
+    assert.match(childNotes, /Bug Fixes/);
+    assert.match(childNotes, /Child behavior is now corrected/);
+    assert.doesNotMatch(childNotes, /Historical change|Parent capability|Plain child commit/);
+
+    f.git("checkout", "--detach", parent);
+    f.git("merge", "--squash", child);
+    const merged = f.commit("Plain sentence case squash title");
+    assert.equal(renderChangelog(f.root, parent, merged), childNotes);
+    assert.equal(renderChangelog(f.root, parent, merged), childNotes);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test("missing, malformed, empty and modified inherited changelog fragments fail closed", () => {
+  const f = fixture();
+  try {
+    const empty = f.commit("No fragment");
+    assert.throws(() => renderChangelog(f.root, f.base, empty), /Add at least one/);
+    const path = join(f.root, ".changes/fragments/example.yaml");
+    writeFileSync(path, "kind: not-a-real-kind\nbody: A nonempty entry\n");
+    const badKind = f.commit("Invalid kind");
+    assert.throws(() => renderChangelog(f.root, empty, badKind));
+    writeFileSync(path, "kind: fixed\nbody: '   '\n");
+    const blank = f.commit("Empty summary");
+    assert.throws(() => renderChangelog(f.root, empty, blank));
+    writeFileSync(path, "kind: fixed\nbody: A useful changelog entry.\ntime: 2026-12-06T00:00:00Z\n");
+    const valid = f.commit("Valid entry");
+    assert.match(renderChangelog(f.root, empty, valid), /A useful changelog entry/);
+    writeFileSync(path, "kind: fixed\nbody: Rewritten history.\n");
+    const rewritten = f.commit("Rewrite inherited fragment");
+    assert.throws(() => renderChangelog(f.root, valid, rewritten), /immutable/);
+    rmSync(path);
+    const deleted = f.commit("Delete inherited fragment");
+    assert.throws(() => renderChangelog(f.root, valid, deleted), /immutable/);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});

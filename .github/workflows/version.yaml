@@ -12,79 +12,72 @@ permissions:
 
 concurrency:
   group: version-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
     name: Verify version
     runs-on: ubuntu-latest
+    env:
+      MISE_ENABLE_TOOLS: node,changie
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      BASE_REF: ${{ github.event.pull_request.base.ref }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
-      - name: Verify version and pull request rationale
-        uses: actions/github-script@v9.0.0
+      - name: Set up mise
+        uses: jdx/mise-action@v5.4.0
         with:
-          script: |
-            const { readFileSync } = require("node:fs");
-            const { execFileSync } = require("node:child_process");
-            const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
-            const read = path => readFileSync(path, "utf8").trim();
-            const parse = version => {
-              const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-SNAPSHOT)?$/.exec(version);
-              if (!match || version.length > 100) throw new Error("Invalid VERSION: " + version);
-              return match.slice(1, 4).map(BigInt);
-            };
+          version: 2026.11.9
 
-            const version = read("VERSION");
-            const [major, minor, patch] = parse(version);
-            const gradleVersions = [...read("server/build.gradle.kts").matchAll(/^\s*version\s*=\s*"([^"]+)"\s*$/gm)];
-            if (gradleVersions.length !== 1 || gradleVersions[0][1] !== version) {
-              throw new Error("Gradle version must match VERSION");
-            }
-            const manifests = [
-              "client/package.json",
-              "client/packages/auth/package.json",
-              "client/packages/config/package.json",
-              "client/packages/foundation/package.json",
-            ];
-            for (const path of manifests) {
-              if (JSON.parse(read(path)).version !== version) throw new Error("VERSION mismatch: " + path);
-            }
-            const appVersion = /^appVersion: (.+)$/m.exec(read("helm/taskmigo/Chart.yaml"))?.[1];
-            if (appVersion !== version) throw new Error("Helm appVersion must match VERSION");
+      - name: Install locked version tooling
+        id: install
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          diff -u <(jq -S '.devDependencies // {}' package.json) <(jq -S '.packages[""].devDependencies // {}' package-lock.json)
 
-            const pr = context.payload.pull_request;
-            if (!pr) return;
-            if (git("ls-remote", "--exit-code", "origin", "refs/heads/" + pr.base.ref).split(/\s+/)[0] !== pr.base.sha) {
-              throw new Error("Base branch advanced; update the PR");
-            }
-            if (git("show", pr.head.sha + ":VERSION") !== version) {
-              throw new Error("PR head VERSION differs from the merge result");
-            }
-            const hasBaseVersion = git("ls-tree", "--name-only", pr.base.sha, "VERSION") === "VERSION";
-            if (!hasBaseVersion && version !== "0.1.0-SNAPSHOT") {
-              throw new Error("Initial VERSION must be 0.1.0-SNAPSHOT");
-            }
-            const base = hasBaseVersion ? git("show", pr.base.sha + ":VERSION") : "0.0.0";
-            const [a, b, c] = parse(base);
-            const bump =
-              major === a + 1n && minor === 0n && patch === 0n ? "major" :
-              major === a && minor === b + 1n && patch === 0n ? "minor" :
-              major === a && minor === b && patch === c + 1n ? "patch" : null;
-            if (!bump) throw new Error("Expected exactly one semantic bump: " + base + " -> " + version);
+      - name: Generate canonical lockfile for recovery
+        if: ${{ failure() && steps.install.outcome == 'failure' && github.event_name == 'pull_request' }}
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          echo "::group::Canonical root npm lockfile"
+          echo "VERSION_LOCK_BEGIN"
+          cat package-lock.json
+          echo "VERSION_LOCK_END"
+          echo "::endgroup::"
 
-            const body = (pr.body ?? "").replace(/<!--[\s\S]*?-->/g, "");
-            const sections = body.split(/^## Version bump[ \t]*\r?$/m);
-            if (sections.length !== 2) throw new Error("Include exactly one ## Version bump section");
-            const section = sections[1].split(/^#{1,2} /m)[0];
-            const bumps = [...section.matchAll(/^Bump:[ \t]*(major|minor|patch)[ \t]*\r?$/gm)];
-            const reasons = [...section.matchAll(/^Reason:[ \t]*(.+)$/gm)];
-            const reason = reasons[0]?.[1]?.trim() ?? "";
-            if (bumps.length !== 1 || bumps[0][1] !== bump || reasons.length !== 1 ||
-                reason.length < 12 || /^(?:<|todo\b|tbd\b|n\/a\b|explain\b|placeholder\b)/i.test(reason)) {
-              throw new Error("Specify Bump: " + bump + " and a concrete Reason: ...");
-            }
-            core.info("Version verified: " + base + " -> " + version + " (" + bump + ")");
+      - name: Upload canonical lockfile
+        if: ${{ failure() && steps.install.outcome == 'failure' && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: version-tooling-lock-${{ github.run_id }}-${{ github.run_attempt }}
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Test version policy
+        run: npm run repo -- test
+
+      - name: Verify committed version and mirrors
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            actual_base="$(git ls-remote --exit-code origin "refs/heads/$BASE_REF" | cut -f1)"
+            test "$actual_base" = "$BASE_SHA"
+            npm run repo -- version verify --base "$BASE_SHA" --head "$HEAD_SHA" --base-ref "$BASE_REF"
+          else
+            npm run repo -- version mirrors --head "$HEAD_SHA"
+          fi
+
+      - name: Verify and preview changelog fragments
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            export BASE_SHA="$(git rev-parse "$HEAD_SHA^")"
+          fi
+          npm run --silent repo -- changelog preview --base "$BASE_SHA" --head "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"

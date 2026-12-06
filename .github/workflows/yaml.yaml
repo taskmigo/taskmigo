@@ -4,6 +4,7 @@ name: YAML
 on:
   pull_request:
     paths:
+      - VERSION
       - "**/*.yaml"
       - "**/*.yml"
       - .yamllint
@@ -11,6 +12,7 @@ on:
   push:
     branches: [next]
     paths:
+      - VERSION
       - "**/*.yaml"
       - "**/*.yml"
       - .yamllint

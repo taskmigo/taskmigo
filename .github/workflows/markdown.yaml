@@ -4,12 +4,14 @@ name: Markdown
 on:
   pull_request:
     paths:
+      - VERSION
       - "**/*.md"
       - .markdownlint-cli2.jsonc
       - .github/workflows/markdown.yaml
   push:
     branches: [next]
     paths:
+      - VERSION
       - "**/*.md"
       - .markdownlint-cli2.jsonc
       - .github/workflows/markdown.yaml
