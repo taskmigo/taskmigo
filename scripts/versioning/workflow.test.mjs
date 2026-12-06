@@ -7,6 +7,8 @@ const workflows = new URL("../../.github/workflows/", import.meta.url);
 test("Prepare Release invokes the repository CLI for remote preparation", () => {
   const workflow = readFileSync(new URL("prepare-release.yaml", workflows), "utf8");
   assert.match(workflow, /npm run repo -- version prepare-pr\b/);
+  assert.match(workflow, /refresh:\s*\n\s+description:[^\n]+\n\s+type: boolean\n\s+default: false/);
+  assert.match(workflow, /--refresh="\$REFRESH"/);
 });
 
 test("workflows do not invoke versioning implementation modules directly with Node", () => {
