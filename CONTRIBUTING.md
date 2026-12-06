@@ -47,7 +47,7 @@ Use the [engineering knowledge index](docs/README.md) to find relevant developer
 
 Run the checks affected by your change before opening or updating a pull request.
 
-Repository-wide tooling uses the root package.json and package-lock.json; do not introduce nested npm packages for CI scripts. Versioning and release tests: `mise exec -- npm run repo -- test`.
+Repository-wide tooling uses the root package.json and package-lock.json; do not introduce nested npm packages for CI scripts. Expose repository versioning and release operations through the existing `npm run repo --` CLI (`scripts/cli.mjs`); keep implementation modules import-only, with no standalone executable entry points. Workflows should supply orchestration and credentials, and invoke the CLI for these operations. Existing `github-script` adapters may import release modules where the GitHub API context is required. The Version tests check the Prepare Release workflow's CLI contract. Versioning and release tests: `mise exec -- npm run repo -- test`.
 
 Repository formatting:
 

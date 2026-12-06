@@ -62,6 +62,7 @@ Before evaluating a solution, identify the evidence that constrains it:
 - User requirements and explicit non-goals.
 - Applicable repository instructions and specifications.
 - Existing architecture and local conventions.
+- For new or changed tooling, identify the existing command registry, public entry point, implementation owner and actual workflow callers before choosing where code belongs. Extend the existing entry point rather than introducing a parallel executable; document a justified exception only when its runtime boundary requires one. Verify the caller-to-entry-point contract in tests when practical.
 - Relevant source code and changed lines.
 - Tests, static-analysis results, logs, schemas, API contracts, or benchmarks.
 - Compatibility, migration, security, operational, and developer-experience constraints.
