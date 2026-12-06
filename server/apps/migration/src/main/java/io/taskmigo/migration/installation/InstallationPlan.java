@@ -1,6 +1,5 @@
 package io.taskmigo.migration.installation;
 
-import io.taskmigo.ticket.field.application.api.TicketFieldType;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -13,10 +12,7 @@ public record InstallationPlan(
     List<Role> roles,
     List<Statement> statements,
     List<Group> groups,
-    Map<String, OAuthClient> clients,
-    List<TicketField> ticketFields,
-    List<TicketType> ticketTypes,
-    List<Ticket> tickets
+    Map<String, OAuthClient> clients
 ) {
     public InstallationPlan {
         users = List.copyOf(users);
@@ -24,60 +20,6 @@ public record InstallationPlan(
         statements = List.copyOf(statements);
         groups = List.copyOf(groups);
         clients = Map.copyOf(clients);
-        ticketFields = List.copyOf(ticketFields);
-        ticketTypes = List.copyOf(ticketTypes);
-        tickets = List.copyOf(tickets);
-        if (tickets.size() > 1) {
-            throw new IllegalArgumentException("At most one example Ticket is supported");
-        }
-    }
-
-    /// Describes a managed-only plan without first-install Ticket data.
-    public InstallationPlan(
-        List<User> users,
-        List<Role> roles,
-        List<Statement> statements,
-        List<Group> groups,
-        Map<String, OAuthClient> clients
-    ) {
-        this(users, roles, statements, groups, clients, List.of(), List.of(), List.of());
-    }
-
-    /// Defines a shared field to register on first installation.
-    public record TicketField(String key, String label, TicketFieldType type) {}
-
-    /// References a registered field by key in a Type's initial template.
-    public record TicketFieldReference(
-        String key,
-        @Nullable String label,
-        boolean required,
-        Map<String, Object> constraints
-    ) {
-        public TicketFieldReference(
-            String key,
-            @Nullable String label,
-            boolean required,
-            @Nullable Map<String, Object> constraints
-        ) {
-            this.key = key;
-            this.label = label;
-            this.required = required;
-            this.constraints = constraints == null ? Map.of() : Map.copyOf(constraints);
-        }
-    }
-
-    /// Defines a Type and its initial active template on first installation.
-    public record TicketType(String key, String name, List<TicketFieldReference> fields) {
-        public TicketType {
-            fields = values(fields);
-        }
-    }
-
-    /// Defines an optional example Ticket and its custom field values.
-    public record Ticket(String type, String title, String status, Map<String, Object> customFields) {
-        public Ticket {
-            customFields = Map.copyOf(customFields);
-        }
     }
 
     /// Defines one managed Identity User.

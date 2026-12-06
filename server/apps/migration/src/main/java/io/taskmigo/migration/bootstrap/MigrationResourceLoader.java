@@ -52,10 +52,7 @@ public final class MigrationResourceLoader {
                 this.readList("roles.yaml", new TypeReference<>() {}),
                 this.readList("statements.yaml", new TypeReference<>() {}),
                 this.readList("groups.yaml", new TypeReference<>() {}),
-                this.readClients(),
-                this.readList("ticket-fields.yaml", new TypeReference<>() {}),
-                this.readList("ticket-types.yaml", new TypeReference<>() {}),
-                this.readList("tickets.yaml", new TypeReference<>() {})
+                this.readClients()
             );
         } catch (IOException exception) {
             throw new IllegalStateException("Unable to load migration resources", exception);
