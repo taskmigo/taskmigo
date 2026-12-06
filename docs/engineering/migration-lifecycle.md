@@ -12,19 +12,19 @@ Start with [MigrationPipeline.java](../../server/apps/migration/src/main/java/io
 
 ReconciliationExecutor loads and validates both domain definitions before mutation, then explicitly reconciles Identity/Access Control followed by OAuth. Identity/Access Control applies Statements, Roles, Groups and Users in dependency order; explicit removal uses the reverse order.
 
-MigrationHistoryStore checks the installation marker before reconciliation inside the transaction. The pipeline reconciles managed state, then selects fresh Install plus upgrade baseline or existing pending Upgrade. All data writes and history share a SERIALIZABLE transaction, audit attribution and bounded retries. InstallStep and UpgradeStep beans own their domain configuration and loading; the pipeline has no global business plan or example Ticket option. Both step interfaces execute without a global context; TicketBootstrapStep looks up the active System User only when creating an example.
+InstallationStateStore checks the successfully installed product version before reconciliation inside the transaction. The pipeline reconciles managed state, then selects fresh Install plus upgrade baseline or existing pending Upgrade. All data writes and history share a SERIALIZABLE transaction, audit attribution and bounded retries. InstallStep and UpgradeStep beans own their domain configuration and loading; the pipeline has no global business plan or example Ticket option. Both step interfaces execute without a global context; TicketBootstrapStep looks up the active System User only when creating an example.
 
 Ticket definitions are read only when first-install steps execute. The existing TM_INIT_FIRST_TICKET setting controls only the example Ticket; fields and Types are still initialized. No example is backfilled on upgrades. Domain YAML lives under migration/reconciliation/identity-access, migration/reconciliation/oauth and migration/install/ticket.
 
 UpgradeExecutor validates stable, unique numeric version/sequence IDs and runs only pending steps. Historical steps are baselined on fresh installation. Introduce an earlier upgrade phase only for a concrete dependency. Use provider-owned APIs and avoid nontransactional effects inside retryable transactions.
 
-The installation marker is the sole source of lifecycle state. No marker means first installation of the supported schema; an existing marker means pending Upgrade only. The marker is persisted atomically with successful installation.
+The installation_state row is the sole source of lifecycle state. No row means first installation of the supported schema; an existing row means pending Upgrade only. The target build version is persisted atomically with successful installation or upgrade, even if no historical step is required. The data pipeline rejects an installed version newer than its embedded build version before reconciliation. Flyway still runs before this check: pre-Flyway downgrade prevention and the supported-release upgrade matrix remain first-release gates.
 
 ## Release compatibility policy
 
 ### Before the first public release
 
-Breaking changes are allowed because Taskmigo has not been released, not because its major version is 1. Maintain the current single `V1__schema.sql`, including `migration_history`, while the schema is still pre-release. Earlier development database checksums are intentionally unsupported; use a fresh development database or plan an explicit data migration separately.
+Breaking changes are allowed because Taskmigo has not been released, not because its major version is 1. Maintain the current single `V1__schema.sql`, including `migration_history` and `installation_state`, while the schema is still pre-release. Earlier development database checksums are intentionally unsupported; use a fresh development database or plan an explicit data migration separately.
 
 ### After the first public release
 
