@@ -62,11 +62,15 @@ A failed migration hook fails the Helm release before runtime workloads are chan
 
 ## Optional first Ticket
 
-By default, the first successful installation creates one ordinary `Hello World! 👋` Ticket, its Task Type
-and an optional STRING description field. The example uses the reserved system User as creator and the normal
-Ticket services. It is not a managed resource: subsequent migration runs never restore or overwrite it.
+The first successful installation registers the shared STRING description field and creates the Task Type
+with its initial active template. These are declared in `migration/ticket-fields.yaml` and
+`migration/ticket-types.yaml` inside the migration application. Types reference shared fields by key.
 
-To start without example data, set the following value before the first installation:
+By default, migration also creates one ordinary `Hello World! 👋` Ticket declared in `migration/tickets.yaml`,
+using the reserved system User as creator and the normal Ticket services. None of this data is continuously
+managed: subsequent migration runs never restore or overwrite it.
+
+To start without the example Ticket, set the following value before the first installation:
 
 ```yaml
 migration:
@@ -74,8 +78,8 @@ migration:
 ```
 
 For a standalone migration application, set `TM_INIT_FIRST_TICKET=false` (Spring property
-`taskmigo.migration.init-first-ticket`). The default is true. Disabling the option skips all three optional
-resources without skipping mandatory installation. Changing it after initial installation does not backfill or
+`taskmigo.migration.init-first-ticket`). The default is true. Disabling the option skips only the example
+Ticket; the initial field and Type are still created. Changing it after initial installation does not backfill or
 remove data. The first-install signal is the creation of the protected system User inside the existing
 serializable installation transaction, not the presence or absence of Tickets.
 
