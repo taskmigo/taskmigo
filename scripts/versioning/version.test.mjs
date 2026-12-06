@@ -11,6 +11,7 @@ import {
   recommendVersion,
   synchronizeMirror,
   verifyMirrors,
+  verifyMergedVersion,
   versionPaths,
 } from "./version.mjs";
 
@@ -213,6 +214,43 @@ test("local synchronization refuses the wrong HEAD, dirty mirrors and symbolic l
 
     applyVersionPlan(f.root, plan);
     assert.equal(readFileSync(join(f.root, "VERSION"), "utf8"), "0.2.0-SNAPSHOT\n");
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test("release proof recomputes the exact PR increment and rejects stale or different squash trees", async () => {
+  const f = fixture();
+  try {
+    f.write("feature.txt", "new capability\n");
+    const head = f.commit("feat: add capability");
+    f.git("checkout", "--detach", f.base);
+    f.git("merge", "--squash", head);
+    const unbumped = f.commit("Merge feature");
+    assert.equal(verifyMirrors(f.root, unbumped), "0.1.0-SNAPSHOT");
+    await assert.rejects(verifyMergedVersion(f.root, f.base, head, unbumped), /Expected 0.2.0-SNAPSHOT/);
+
+    f.git("checkout", "--detach", head);
+    const plan = await planVersion(f.root, f.base, head, "next");
+    applyVersionPlan(f.root, plan);
+    const synced = f.commit("chore(version): synchronize application version");
+    f.git("checkout", "--detach", f.base);
+    f.git("merge", "--squash", synced);
+    const merged = f.commit("Merge feature");
+    assert.equal(await verifyMergedVersion(f.root, f.base, synced, merged), "0.2.0-SNAPSHOT");
+    await assert.rejects(verifyMergedVersion(f.root, head, synced, merged), /exact squash merge parent/);
+
+    f.git("checkout", "--detach", f.base);
+    f.git("merge", "--squash", synced);
+    f.write("unexpected.txt", "not reviewed\n");
+    const altered = f.commit("Merge altered feature");
+    await assert.rejects(verifyMergedVersion(f.root, f.base, synced, altered), /tree differs/);
+
+    f.git("checkout", "--detach", f.base);
+    const advanced = f.commit("fix: competing integration");
+    f.git("merge", "--squash", synced);
+    const stale = f.commit("Merge stale feature");
+    await assert.rejects(verifyMergedVersion(f.root, advanced, synced, stale), /Base is not an ancestor/);
   } finally {
     rmSync(f.root, { recursive: true, force: true });
   }

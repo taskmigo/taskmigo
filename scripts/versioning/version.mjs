@@ -174,3 +174,17 @@ export function applyVersionPlan(root, plan) {
   }
   for (const { path, content } of plan.changes) writeFileSync(join(root, path), content);
 }
+
+export async function verifyMergedVersion(root, base, head, merged) {
+  for (const sha of [base, head, merged]) assertSha(sha);
+  if (git(root, "show", "-s", "--format=%P", merged).trim() !== base) {
+    throw new Error("Expected the exact squash merge parent");
+  }
+  if (git(root, "rev-parse", head + "^{tree}") !== git(root, "rev-parse", merged + "^{tree}")) {
+    throw new Error("Squash merge tree differs from the verified PR head");
+  }
+  const plan = await planVersion(root, base, head, "next");
+  verifyPlan(plan);
+  if (verifyMirrors(root, merged) !== plan.version) throw new Error("Merged version differs from expected version");
+  return plan.version;
+}

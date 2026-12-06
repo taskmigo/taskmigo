@@ -16,7 +16,7 @@ mise exec -- npm ci
 
 Node.js 26.7.0 is shared by root formatting, client, E2E, and AI-DLC CI. For frontend work, enter `client/`, review and trust its configuration, then run `mise install --locked` there to install the inherited toolchain and the pinned pnpm version. E2E inherits the root configuration without a separate mise file. Use `mise install --locked java` or `mise install --locked node` for a smaller root-only setup; with a partial install, use `mise exec java -- ./gradlew` from `server/` or `mise exec node -- npm ci` from the root.
 
-The root config owns Java, Node, Task, Helm and Minikube; the client config only adds pnpm. Gradle Wrapper, package-manager manifests and dependency locks, Docker image runtimes and the verified AI-DLC release pin retain their own responsibilities. Go Task still owns deployment orchestration.
+The root config owns Java, Node, Task, Helm, Minikube and Changie; the client config only adds pnpm. Gradle Wrapper, package-manager manifests and dependency locks, Docker image runtimes and the verified AI-DLC release pin retain their own responsibilities. Go Task still owns deployment orchestration.
 
 To update tool versions, edit the owning `mise.toml` and run `mise lock` in the root and `client/` (use `mise lock --bump` to refresh major-version requests). Commit the generated lockfiles, not local overrides. Keep client/E2E package engines and client Docker tool versions aligned with their respective config. Verify by regenerating with `mise lock`, checking `git diff -- mise.lock client/mise.lock` from the root, and running `mise ls --current` and the affected checks. The pinned pnpm standalone release has no Intel macOS binary; use a supported Linux development environment for client work on Intel Macs. For CI setup failures inspect the mise action and lock verification before changing application code.
 
@@ -47,6 +47,8 @@ Use the [engineering knowledge index](docs/README.md) to find relevant developer
 
 Run the checks affected by your change before opening or updating a pull request.
 
+Repository-wide tooling uses the root package.json and package-lock.json; do not introduce nested npm packages for CI scripts. Versioning and release tests: `mise exec -- npm run repo -- test`.
+
 Repository formatting:
 
 ```bash
@@ -72,6 +74,10 @@ Resolve all required pipeline failures before requesting review.
 ## Pull requests
 
 Keep the pull request title and description current throughout the change. Update them whenever the implementation, scope, or verification information changes so reviewers never see stale metadata.
+
+### Commits and release automation
+
+Use Conventional Commits for every problem-scoped commit; the PR title remains plain sentence case. Commitlint and the [versioning workflow](docs/engineering/versioning.md) validate each PR against its exact base and synchronize application version mirrors. Only PRs targeting `next` increment the version; stacked PRs inherit their immediate base version. Do not manually choose a bump in the PR description. For every PR, including stacked PRs, run `mise exec -- npm run repo -- changelog new` and commit at least one categorized changelog fragment describing the actual change and its impact. Review the fragment as user-facing content; do not derive it from commit messages or modify fragments already present in the base. Keep all compatibility risks explicit. GitHub Release publication is restricted to verified merges into `next`; do not create or move release tags manually.
 
 ### Title
 
