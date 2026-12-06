@@ -4,11 +4,13 @@ name: Dockerfiles
 on:
   pull_request:
     paths:
+      - VERSION
       - "**/Dockerfile"
       - .github/workflows/dockerfiles.yaml
   push:
     branches: [next]
     paths:
+      - VERSION
       - "**/Dockerfile"
       - .github/workflows/dockerfiles.yaml
 

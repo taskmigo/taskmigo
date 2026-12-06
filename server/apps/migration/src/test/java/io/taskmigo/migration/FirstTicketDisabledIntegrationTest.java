@@ -1,16 +1,19 @@
 package io.taskmigo.migration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
 
 import io.taskmigo.PostgresTestConfiguration;
-import io.taskmigo.migration.bootstrap.MigrationResourceLoader;
-import io.taskmigo.migration.installation.MigrationInstaller;
+import io.taskmigo.migration.install.ticket.TicketSeedLoader;
+import io.taskmigo.ticket.field.application.api.TicketFieldService;
+import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestConstructor;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 @SpringBootTest(
     properties = {
@@ -20,45 +23,64 @@ import org.springframework.test.context.TestConstructor;
     }
 )
 @Import(PostgresTestConfiguration.class)
+@MockitoSpyBean(types = TicketSeedLoader.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class FirstTicketDisabledIntegrationTest {
 
-    private final MigrationInstaller migration;
-    private final MigrationResourceLoader resources;
+    private final MigrationPipeline migration;
+    private final TicketSeedLoader seeds;
     private final JdbcTemplate jdbc;
+    private final TicketFieldService fields;
+    private final TicketTypeService types;
 
     FirstTicketDisabledIntegrationTest(
-        MigrationInstaller migration,
-        MigrationResourceLoader resources,
-        JdbcTemplate jdbc
+        MigrationPipeline migration,
+        TicketSeedLoader seeds,
+        JdbcTemplate jdbc,
+        TicketFieldService fields,
+        TicketTypeService types
     ) {
         this.migration = migration;
-        this.resources = resources;
+        this.seeds = seeds;
         this.jdbc = jdbc;
+        this.fields = fields;
+        this.types = types;
     }
 
     /**
      * Verifies opting out is an installation-time decision, not a deferred reconciliation.
      *
      * Given: a fresh database installed with the first Ticket disabled.
-     * Expect: mandatory identities exist but example data is absent, even after enabling the option.
+     * Expect: the shared field and Task template exist, but the example Ticket is absent even after enabling the option.
      */
     @Test
-    @DisplayName("skips all optional seed data and never backfills it")
-    void shouldSkipFirstTicketPermanently() {
+    @DisplayName("installs Ticket configuration without the optional example and never backfills the example")
+    void shouldSkipFirstTicketWhenDisabled() {
+        // Arrange
         assertThat(
             this.jdbc.queryForObject("select count(*) from users where username = 'system'", Long.class)
         ).isEqualTo(1L);
-        assertNoExampleData();
-
-        this.migration.install(this.resources.load(), true);
-
-        assertNoExampleData();
-    }
-
-    private void assertNoExampleData() {
+        var field = this.fields.list().getFirst();
+        var type = this.types.list().getFirst();
+        assertThat(this.fields.list()).containsExactly(field);
+        assertThat(this.types.list()).containsExactly(type);
+        assertThat(field.key()).isEqualTo("description");
+        assertThat(type.key()).isEqualTo("task");
+        assertThat(type.currentTemplate().fields())
+            .singleElement()
+            .satisfies(reference -> {
+                assertThat(reference.fieldId()).isEqualTo(field.id());
+                assertThat(reference.required()).isFalse();
+            });
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
-        assertThat(this.jdbc.queryForObject("select count(*) from ticket_types", Long.class)).isZero();
-        assertThat(this.jdbc.queryForObject("select count(*) from ticket_field_registry", Long.class)).isZero();
+
+        // Act
+        doReturn(true).when(this.seeds).examplesEnabled();
+        this.migration.migrate();
+
+        // Assert
+        assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
+        assertThat(this.fields.list()).containsExactly(field);
+        assertThat(this.types.list()).containsExactly(type);
     }
 }

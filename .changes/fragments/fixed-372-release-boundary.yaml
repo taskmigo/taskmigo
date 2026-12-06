@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Keep application versions unchanged during development integration and prepare cumulative release notes only through an explicit release pull request.
+time: 2026-12-06T07:02:00Z

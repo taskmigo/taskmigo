@@ -1,0 +1,143 @@
+---
+name: Release
+
+on:
+  workflow_run:
+    workflows:
+      - AI-DLC
+      - Authorization performance
+      - Client
+      - Dockerfiles
+      - Formatting
+      - Kubernetes Integration
+      - Markdown
+      - Mise toolchain
+      - Qodana
+      - Server
+      - Version
+      - YAML
+    types: [completed]
+    branches: [next]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Exact merged next commit SHA to recover
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.workflow_run.head_sha || inputs.sha }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    name: Qualify merged revision
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/next')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+      tag: ${{ steps.check.outputs.tag }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+      notes: ${{ steps.changelog.outputs.notes }}
+    env:
+      MISE_ENABLE_TOOLS: node,changie
+    steps:
+      - name: Checkout trusted release tooling
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify merged PR and all exact-revision checks
+        id: check
+        uses: actions/github-script@v9.0.0
+        env:
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha || inputs.sha }}
+        with:
+          script: |
+            const { qualifyRelease } = await import(process.env.GITHUB_WORKSPACE + "/scripts/versioning/release.mjs");
+            await qualifyRelease({ github, context, core }, process.env.RELEASE_SHA);
+
+      - name: Set up mise
+        if: steps.check.outputs.tag != ''
+        uses: jdx/mise-action@v5.4.0
+        with:
+          version: 2026.11.9
+          cache: false
+
+      - name: Install locked changelog tooling
+        if: steps.check.outputs.tag != ''
+        run: npm ci --ignore-scripts
+
+      - name: Independently verify the original Release PR and exact merge tree
+        if: steps.check.outputs.tag != ''
+        env:
+          RELEASE_BASE: ${{ steps.check.outputs.base }}
+          RELEASE_SHA: ${{ steps.check.outputs.sha }}
+          PR_HEAD: ${{ steps.check.outputs.pr_head }}
+          HEAD_REF: ${{ steps.check.outputs.head_ref }}
+        run: |
+          set -euo pipefail
+          git cat-file -e "$PR_HEAD^{commit}" || git fetch --no-tags origin "$PR_HEAD"
+          npm run repo -- version verify-merge --base "$RELEASE_BASE" --head "$PR_HEAD" --merge "$RELEASE_SHA" \
+            --head-ref "$HEAD_REF"
+
+      - name: Read verified cumulative release notes
+        if: steps.check.outputs.tag != ''
+        id: changelog
+        env:
+          RELEASE_SHA: ${{ steps.check.outputs.sha }}
+          RELEASE_TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git show "$RELEASE_SHA:.changes/releases/$RELEASE_TAG.md" > "$RUNNER_TEMP/CHANGELOG.md"
+          encoded="$(base64 -w0 "$RUNNER_TEMP/CHANGELOG.md")"
+          test "${#encoded}" -le 60000
+          printf 'notes=%s\n' "$encoded" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish immutable release
+    needs: qualify
+    if: needs.qualify.outputs.tag != '' && needs.qualify.outputs.notes != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RELEASE_SHA: ${{ needs.qualify.outputs.sha }}
+      RELEASE_TAG: ${{ needs.qualify.outputs.tag }}
+      PRERELEASE: ${{ needs.qualify.outputs.prerelease }}
+      RELEASE_NOTES: ${{ needs.qualify.outputs.notes }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout trusted release tooling
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Ensure immutable version tag
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            const { ensureTag } = await import(process.env.GITHUB_WORKSPACE + "/scripts/versioning/release.mjs");
+            await ensureTag(github.rest.git, context.repo, process.env.RELEASE_TAG, process.env.RELEASE_SHA);
+
+      - name: Publish or verify GitHub Release
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            const { publishReleaseNotes } = await import(process.env.GITHUB_WORKSPACE + "/scripts/versioning/release.mjs");
+            publishReleaseNotes();

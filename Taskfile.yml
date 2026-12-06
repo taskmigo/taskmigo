@@ -95,7 +95,22 @@ tasks:
       - sh: docker buildx version >/dev/null
         msg: Docker Buildx is required to build the Taskmigo images.
     cmds:
-      - docker buildx bake --file .github/docker-bake.integration.hcl --load --progress=plain integration
+      - |
+        set -euo pipefail
+        export TASKMIGO_BUILD_VERSION="$(cat VERSION)"
+        export TASKMIGO_BUILD_REVISION="$(git rev-parse HEAD)"
+        docker buildx bake --file .github/docker-bake.integration.hcl --load --progress=plain integration
+        for app in migration web worker client; do
+          image="taskmigo-${app}:{{.IMAGE_TAG}}"
+          docker image inspect "$image" | node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const labels = JSON.parse(readFileSync(0, "utf8"))[0].Config.Labels;
+            if (labels["org.opencontainers.image.version"] !== process.env.TASKMIGO_BUILD_VERSION ||
+                labels["org.opencontainers.image.revision"] !== process.env.TASKMIGO_BUILD_REVISION) {
+              throw new Error("Taskmigo image build metadata mismatch");
+            }
+          '
+        done
 
   kubernetes:prepare:
     internal: true
@@ -288,7 +303,23 @@ tasks:
         migration_versions="$({{.KUBECTL}} -n "{{.NAMESPACE}}" exec deployment/postgresql -- \
           psql -U taskmigo -d taskmigo -Atc \
           'SELECT version FROM flyway_schema_history WHERE success = true ORDER BY installed_rank')"
-        test "$migration_versions" = "1"
+        expected_versions="$(
+          for migration in server/modules/database/src/main/resources/db/migration/V*__*.sql; do
+            test -f "$migration"
+            name="${migration##*/}"
+            version="${name%%__*}"
+            printf '%s\n' "${version#V}" | tr '_' '.'
+          done | sort -V
+        )"
+        if [ "$migration_versions" != "$expected_versions" ]; then
+          printf 'Unexpected Flyway migration history.\nExpected:\n%s\nActual:\n%s\n' \
+            "$expected_versions" "$migration_versions" >&2
+          exit 1
+        fi
+
+        installed_version="$({{.KUBECTL}} -n "{{.NAMESPACE}}" exec deployment/postgresql -- \
+          psql -U taskmigo -d taskmigo -Atc 'SELECT installed_version FROM installation_state WHERE id = 1')"
+        test "$installed_version" = "$(cat VERSION)"
 
         resolve="{{.PUBLIC_HOST}}:80:{{.MINIKUBE_IP}}"
         curl --noproxy '*' --resolve "$resolve" --fail --silent --show-error \

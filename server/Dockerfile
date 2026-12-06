@@ -4,6 +4,9 @@ FROM eclipse-temurin:26.0.2_10-jdk-noble@sha256:00123cb1834b68c2957bd93506cf7011
 
 WORKDIR /workspace
 
+ARG TASKMIGO_BUILD_REVISION=unknown
+ENV TASKMIGO_BUILD_REVISION=${TASKMIGO_BUILD_REVISION}
+
 COPY --chmod=755 gradlew ./
 COPY gradle ./gradle
 COPY build-logic ./build-logic

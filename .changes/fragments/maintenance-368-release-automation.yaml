@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Automate application version synchronization and verified GitHub releases while requiring reviewable, independently authored changelog entries for every pull request.
+time: 2026-12-06T04:47:00Z

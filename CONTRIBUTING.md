@@ -16,7 +16,7 @@ mise exec -- npm ci
 
 Node.js 26.7.0 is shared by root formatting, client, E2E, and AI-DLC CI. For frontend work, enter `client/`, review and trust its configuration, then run `mise install --locked` there to install the inherited toolchain and the pinned pnpm version. E2E inherits the root configuration without a separate mise file. Use `mise install --locked java` or `mise install --locked node` for a smaller root-only setup; with a partial install, use `mise exec java -- ./gradlew` from `server/` or `mise exec node -- npm ci` from the root.
 
-The root config owns Java, Node, Task, Helm and Minikube; the client config only adds pnpm. Gradle Wrapper, package-manager manifests and dependency locks, Docker image runtimes and the verified AI-DLC release pin retain their own responsibilities. Go Task still owns deployment orchestration.
+The root config owns Java, Node, Task, Helm, Minikube and Changie; the client config only adds pnpm. Gradle Wrapper, package-manager manifests and dependency locks, Docker image runtimes and the verified AI-DLC release pin retain their own responsibilities. Go Task still owns deployment orchestration.
 
 To update tool versions, edit the owning `mise.toml` and run `mise lock` in the root and `client/` (use `mise lock --bump` to refresh major-version requests). Commit the generated lockfiles, not local overrides. Keep client/E2E package engines and client Docker tool versions aligned with their respective config. Verify by regenerating with `mise lock`, checking `git diff -- mise.lock client/mise.lock` from the root, and running `mise ls --current` and the affected checks. The pinned pnpm standalone release has no Intel macOS binary; use a supported Linux development environment for client work on Intel Macs. For CI setup failures inspect the mise action and lock verification before changing application code.
 
@@ -47,6 +47,8 @@ Use the [engineering knowledge index](docs/README.md) to find relevant developer
 
 Run the checks affected by your change before opening or updating a pull request.
 
+Repository-wide tooling uses the root package.json and package-lock.json; do not introduce nested npm packages for CI scripts. Versioning and release tests: `mise exec -- npm run repo -- test`.
+
 Repository formatting:
 
 ```bash
@@ -72,6 +74,21 @@ Resolve all required pipeline failures before requesting review.
 ## Pull requests
 
 Keep the pull request title and description current throughout the change. Update them whenever the implementation, scope, or verification information changes so reviewers never see stale metadata.
+
+### Commits and release automation
+
+Use Conventional Commits for every commit, including merge commits; the PR title remains plain sentence case. Ordinary and stacked PRs inherit the immediate base application version. Only an explicit Release PR may increment it; one-time initialization is the sole exception. Commitlint validates every incoming commit message, including merge commits, and the read-only [version gate](docs/engineering/versioning.md) checks all version mirrors. For every ordinary PR, run `mise exec -- npm run repo -- changelog new` and commit at least one categorized changelog fragment describing the actual change and its impact. Inherited fragments are immutable. A Release PR instead contains the generated cumulative release notes. Use the Prepare Release workflow, review the generated PR, and merge using a merge commit; GitHub Release publication is restricted to the verified Release PR merge. Do not create or move release tags manually.
+
+### Commit responsibility and audit trail
+
+Keep incoming PR history linear: rebase the source branch onto its actual target, replay problem-scoped commits, and remove internal merge commits before review. For integration into next, use GitHub's merge-commit method to preserve the reviewed commits and their identities. When combining stacked feature branches, replay their problem commits rather than creating an internal merge commit. The Version gate rejects merge commits in the incoming PR range; existing merges already in the target history are not a violation. Each non-merge commit must own exactly one independently reviewable problem or task, including its tests, documentation and generated outputs. A pull request may contain multiple such commits. Do not mix unrelated work, or leave intermediate repair commits for the same problem: amend or locally squash those repairs into their owning commit before merge. Never squash an entire multi-problem PR. Merge commits are integration metadata, not a substitute for problem-scoped work. When merging through GitHub, edit the merge commit subject to a descriptive Conventional Commit, for example `chore(merge): integrate ticket initialization (#371)`. Merge messages are validated but do not contribute to release severity. GitHub creates the final merge commit after PR checks; the next push gate checks that new commit, and the release planner refuses invalid messages. Where supported, enforce commit-message metadata through repository rulesets for pre-merge protection.
+
+Use a Conventional Commit subject that describes the concrete action and affected component or behavior. Prefer a meaningful domain scope; explain why and include relevant issue references in the body when useful. Generic subjects such as `fix: fix pipeline`, `chore: update code` and `fix: address feedback` are rejected. For example:
+
+- `fix(migration): reject installed versions newer than the build`
+- `ci(version): verify application mirrors on ordinary pull requests`
+
+Commitlint enforces the message format and rejects known vague subjects. Reviewers must inspect each commit diff and confirm its single responsibility and truthful message; CI cannot prove semantic cohesion from text alone.
 
 ### Title
 

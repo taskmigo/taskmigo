@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Preserve independently reviewable problem-scoped commits and require specific commit subjects for an auditable integration history.
+time: 2026-12-06T07:01:00Z

@@ -15,7 +15,7 @@ class MigrationPackageArchitectureTest {
      * Verifies that retired generic architecture buckets cannot remain in the Migration executable.
      *
      * Given: Migration production classes after the responsibility-oriented package simplification.
-     * Expect: no class resides under the retired application or infrastructure package roots.
+     * Expect: no class resides under retired architecture or duplicate lifecycle package roots.
      */
     @Test
     @DisplayName("rejects retired Migration architecture vocabulary")
@@ -28,7 +28,14 @@ class MigrationPackageArchitectureTest {
             .that()
             .resideInAPackage("io.taskmigo.migration..")
             .should()
-            .resideInAnyPackage("io.taskmigo.migration.application..", "io.taskmigo.migration.infrastructure..");
+            .resideInAnyPackage(
+                "io.taskmigo.migration.application..",
+                "io.taskmigo.migration.infrastructure..",
+                "io.taskmigo.migration.bootstrap..",
+                "io.taskmigo.migration.installation..",
+                "io.taskmigo.migration.state..",
+                "io.taskmigo.migration.oauth.."
+            );
 
         // Act + Assert
         rule.check(classes);
@@ -49,7 +56,7 @@ class MigrationPackageArchitectureTest {
             .importPackages("io.taskmigo.migration");
         ArchRule rule = noClasses()
             .that()
-            .resideInAPackage("io.taskmigo.migration.installation")
+            .resideInAPackage("io.taskmigo.migration.reconciliation.identityaccess..")
             .should()
             .dependOnClassesThat()
             .resideInAnyPackage(
@@ -62,6 +69,32 @@ class MigrationPackageArchitectureTest {
                 "io.taskmigo.authorization.request..",
                 "io.taskmigo.authorization.object..",
                 "io.taskmigo.authorization..adapter.."
+            );
+
+        // Act + Assert
+        rule.check(classes);
+    }
+
+    /// The lifecycle pipeline must not depend on any business-specific resource or definition.
+    @Test
+    @DisplayName("keeps the migration pipeline independent of domain implementations")
+    void shouldKeepPipelineIndependentOfDomainImplementations() {
+        // Arrange
+        JavaClasses classes = new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages("io.taskmigo.migration");
+        ArchRule rule = noClasses()
+            .that()
+            .haveSimpleName("MigrationPipeline")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(
+                "io.taskmigo.migration.install.ticket..",
+                "io.taskmigo.migration.reconciliation.identityaccess..",
+                "io.taskmigo.migration.reconciliation.oauth..",
+                "io.taskmigo.migration.resource..",
+                "io.taskmigo.identity..",
+                "io.taskmigo.ticket.."
             );
 
         // Act + Assert

@@ -1,0 +1,4 @@
+---
+kind: breaking
+body: Separate fresh installation and ordered upgrades using persisted lifecycle history and domain-owned definitions. Databases created with earlier unreleased V1 checksums require a fresh database or an explicitly planned migration; automatic reset and checksum repair are not supported.
+time: 2026-12-06T06:10:00Z

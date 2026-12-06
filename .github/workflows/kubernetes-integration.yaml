@@ -4,6 +4,7 @@ name: Kubernetes Integration
 on:
   pull_request:
     paths:
+      - VERSION
       - mise.toml
       - mise.lock
       - Taskfile.yml
@@ -24,6 +25,7 @@ on:
   push:
     branches: [next]
     paths:
+      - VERSION
       - mise.toml
       - mise.lock
       - Taskfile.yml

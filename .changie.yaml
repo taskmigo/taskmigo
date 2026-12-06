@@ -1,0 +1,32 @@
+---
+changesDir: .changes
+unreleasedDir: fragments
+versionExt: md
+changelogPath: CHANGELOG.md
+versionFormat: "## {{.Version}}"
+kindFormat: "### {{.Kind}}"
+changeFormat: >-
+  {{ if not (trim .Body) }}{{ fail "Empty changelog body" }}{{ end }}- {{ .Body | trim | replace "\n" "\n  " }}
+fragmentFileFormat: >-
+  {{.Kind}}-{{.Time.Format "20060102-150405.000000000"}}
+body:
+  minLength: 10
+kinds:
+  - label: Breaking Changes
+    key: breaking
+  - label: Features
+    key: added
+  - label: Bug Fixes
+    key: fixed
+  - label: Performance Improvements
+    key: performance
+  - label: Security
+    key: security
+  - label: Documentation
+    key: documentation
+  - label: Maintenance
+    key: maintenance
+newlines:
+  beforeKind: 1
+  afterKind: 1
+  endOfVersion: 1
