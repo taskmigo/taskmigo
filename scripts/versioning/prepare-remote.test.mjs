@@ -66,30 +66,30 @@ function fixture(t) {
   return { git, base, candidate, branch, state, url, run, push, remoteHead, otherCommit, ref, subject };
 }
 
-test("first run creates the branch and PR; retry returns the existing PR", (t) => {
+test("first run creates the branch and PR; retry returns the existing PR", async (t) => {
   const f = fixture(t);
-  assert.equal(f.run(), f.url);
+  assert.equal(await f.run(), f.url);
   assert.equal(f.remoteHead(), f.candidate);
-  assert.equal(f.run(), f.url);
+  assert.equal(await f.run(), f.url);
   assert.equal(f.state.creates, 1);
   assert.equal(f.remoteHead(), f.candidate);
 });
 
-test("retry after PR creation failure reuses the existing branch even with different commit identity", (t) => {
+test("retry after PR creation failure reuses the existing branch even with different commit identity", async (t) => {
   const f = fixture(t);
   f.state.failCreate = true;
-  assert.throws(f.run, /Release branch preserved.*settings\/actions/);
+  await assert.rejects(f.run, /Release branch preserved.*settings\/actions/);
   const original = f.remoteHead();
   // A new run produces the same parent/tree/message with different committer metadata.
   f.git("commit", "--amend", "--no-edit", "--date=2001-01-01T00:00:00Z");
   assert.notEqual(f.git("rev-parse", "HEAD"), original);
   f.state.failCreate = false;
-  assert.equal(f.run(), f.url);
+  assert.equal(await f.run(), f.url);
   assert.equal(f.remoteHead(), original);
   assert.equal(f.state.creates, 2);
 });
 
-test("different release tree, parent or message is never overwritten", (t) => {
+test("different release tree, parent or message is never overwritten", async (t) => {
   const f = fixture(t);
   const tree = f.git("rev-parse", f.candidate + "^{tree}");
   const baseTree = f.git("rev-parse", f.base + "^{tree}");
@@ -99,42 +99,42 @@ test("different release tree, parent or message is never overwritten", (t) => {
     f.otherCommit(f.base, tree),
   ]) {
     f.push(sha);
-    assert.throws(f.run, /Existing release branch differs/);
+    await assert.rejects(f.run, /Existing release branch differs/);
     assert.equal(f.remoteHead(), sha);
     f.git("push", "-q", "origin", ":" + f.ref);
   }
   assert.equal(f.state.creates, 0);
 });
 
-test("disabled PR-creation policy fails before push; unreadable policy warns without blocking", (t) => {
+test("disabled PR-creation policy fails before push; unreadable policy warns without blocking", async (t) => {
   const f = fixture(t);
   f.state.policy = "false";
-  assert.throws(f.run, /Enable GitHub Actions/);
+  await assert.rejects(f.run, /Enable GitHub Actions/);
   assert.equal(f.remoteHead(), "");
   assert.equal(f.state.creates, 0);
   f.state.policy = null;
-  assert.equal(f.run(), f.url);
+  assert.equal(await f.run(), f.url);
   assert.equal(f.state.warnings.length, 1);
 });
 
-test("a same-repository PR targeting the wrong branch or revision blocks retry", (t) => {
+test("a same-repository PR targeting the wrong branch or revision blocks retry", async (t) => {
   const f = fixture(t);
   f.push();
   f.state.pulls = [
     { url: f.url, headRefOid: f.candidate, headRefName: f.branch, baseRefName: "main", isCrossRepository: false },
   ];
-  assert.throws(f.run, /Existing release PR does not match/);
+  await assert.rejects(f.run, /Existing release PR does not match/);
   f.state.pulls[0].baseRefName = "next";
   f.state.pulls[0].headRefOid = f.base;
-  assert.throws(f.run, /Existing release PR does not match/);
+  await assert.rejects(f.run, /Existing release PR does not match/);
   assert.equal(f.state.creates, 0);
 });
 
-test("advanced next blocks a retry without changing the release branch", (t) => {
+test("advanced next blocks a retry without changing the release branch", async (t) => {
   const f = fixture(t);
   f.push();
   f.git("push", "-q", "origin", f.candidate + ":refs/heads/next");
-  assert.throws(f.run, /next advanced/);
+  await assert.rejects(f.run, /next advanced/);
   assert.equal(f.remoteHead(), f.candidate);
   assert.equal(f.state.creates, 0);
 });
@@ -142,7 +142,7 @@ test("advanced next blocks a retry without changing the release branch", (t) => 
 test("repository CLI exposes prepare-pr with required named arguments", () => {
   const cli = fileURLToPath(new URL("../cli.mjs", import.meta.url));
   const help = execFileSync(process.execPath, [cli, "version", "prepare-pr", "--help"], { encoding: "utf8" });
-  for (const option of ["--base", "--head-ref", "--repository", "--body-file"]) {
+  for (const option of ["--base", "--head-ref", "--repository", "--body-file", "--refresh"]) {
     assert.ok(help.includes(option), "Missing CLI option " + option);
   }
   assert.throws(

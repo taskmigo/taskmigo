@@ -93,7 +93,8 @@ const cli = yargs(hideBin(process.argv))
             .option("base", sha)
             .option("head-ref", headRef)
             .option("repository", { type: "string", demandOption: true, describe: "GitHub owner/repository" })
-            .option("body-file", { type: "string", demandOption: true, describe: "Release PR description file" }),
+            .option("body-file", { type: "string", demandOption: true, describe: "Release PR description file" })
+            .option("refresh", { type: "boolean", default: false, describe: "Replace a verified stale proposal" }),
         async (args) => {
           const root = rootOf(args);
           const bodyFile = resolve(args.bodyFile);
@@ -101,7 +102,14 @@ const cli = yargs(hideBin(process.argv))
           const head = git(root, "rev-parse", "HEAD").trim();
           await verifyReleasePR(root, args.base, head, args.headRef);
           console.log(
-            ensureReleasePR({ root, base: args.base, branch: args.headRef, bodyFile, repository: args.repository }),
+            await ensureReleasePR({
+              root,
+              base: args.base,
+              branch: args.headRef,
+              bodyFile,
+              repository: args.repository,
+              refresh: args.refresh,
+            }),
           );
         },
       )

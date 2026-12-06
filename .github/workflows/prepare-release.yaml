@@ -3,6 +3,11 @@ name: Prepare Release
 
 on:
   workflow_dispatch:
+    inputs:
+      refresh:
+        description: Refresh a verified stale release branch without an open PR
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,6 +59,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.plan.outputs.version }}
+          REFRESH: ${{ inputs.refresh }}
         run: |
           set -euo pipefail
           branch="release/v$VERSION"
@@ -76,4 +82,4 @@ jobs:
             printf '## Checklist\n\n- [ ] Review cumulative notes and version.\n- [ ] Confirm required checks pass.\n'
           } > "$RUNNER_TEMP/release-pr.md"
           npm run repo -- version prepare-pr --base "$GITHUB_SHA" --head-ref "$branch" \
-            --repository "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/release-pr.md"
+            --repository "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/release-pr.md" --refresh="$REFRESH"

@@ -1,10 +1,20 @@
 import { execFileSync } from "node:child_process";
+import { verifyReleasePR } from "./release-plan.mjs";
 
 function command(root, executable, args) {
   return execFileSync(executable, args, { cwd: root, encoding: "utf8" }).trim();
 }
 
-export function ensureReleasePR({ root, base, branch, bodyFile, repository, runGh, warn = console.warn }) {
+export async function ensureReleasePR({
+  root,
+  base,
+  branch,
+  bodyFile,
+  repository,
+  refresh = false,
+  runGh,
+  warn = console.warn,
+}) {
   const git = (...args) => command(root, "git", args);
   const gh = runGh ?? ((...args) => command(root, "gh", args));
   const ref = "refs/heads/" + branch;
@@ -31,34 +41,55 @@ export function ensureReleasePR({ root, base, branch, bodyFile, repository, runG
 
   assertBase();
   let head = remote(ref);
+  let replaceStale = false;
   if (head) {
     git("fetch", "--no-tags", "origin", ref);
-    if (
-      git("rev-parse", "FETCH_HEAD") !== head ||
-      parent(head) !== base ||
-      tree(head) !== tree(candidate) ||
-      message(head) !== message(candidate)
-    ) {
-      throw new Error("Existing release branch differs from the current plan; inspect it before retrying: " + recovery);
+    if (git("rev-parse", "FETCH_HEAD") !== head) throw new Error("Release branch changed concurrently");
+    const oldBase = parent(head);
+    if (oldBase !== base || tree(head) !== tree(candidate) || message(head) !== message(candidate)) {
+      if (!refresh) {
+        throw new Error(
+          "Existing release branch differs from the current plan; inspect it and use refresh only for a stale proposal: " +
+            recovery,
+        );
+      }
+      if (
+        oldBase === base ||
+        !git("rev-list", "--first-parent", base).split("\n").includes(oldBase) ||
+        message(head) !== message(candidate)
+      ) {
+        throw new Error("Refresh requires a single release commit on an older first-parent next revision");
+      }
+      await verifyReleasePR(root, oldBase, head, branch);
+      replaceStale = true;
     }
   }
 
-  const pulls = JSON.parse(
-    gh(
-      "pr",
-      "list",
-      "--repo",
-      repository,
-      "--head",
-      branch,
-      "--state",
-      "open",
-      "--limit",
-      "100",
-      "--json",
-      "url,headRefOid,headRefName,baseRefName,isCrossRepository",
-    ),
-  ).filter((pr) => !pr.isCrossRepository && pr.headRefName === branch);
+  const listPulls = () =>
+    JSON.parse(
+      gh(
+        "pr",
+        "list",
+        "--repo",
+        repository,
+        "--head",
+        branch,
+        "--state",
+        "open",
+        "--limit",
+        "100",
+        "--json",
+        "url,headRefOid,headRefName,baseRefName,isCrossRepository",
+      ),
+    ).filter((pr) => !pr.isCrossRepository && pr.headRefName === branch);
+  const pulls = listPulls();
+  const assertRefreshAllowed = (openPulls = listPulls()) => {
+    if (remote("refs/tags/v" + version)) throw new Error("Cannot refresh a published release version");
+    if (openPulls.length) {
+      throw new Error("Cannot refresh a release branch with an open PR; close and review the old proposal first");
+    }
+  };
+  if (replaceStale) assertRefreshAllowed(pulls);
   if (
     pulls.length > 1 ||
     (pulls.length === 1 && (!head || pulls[0].headRefOid !== head || pulls[0].baseRefName !== "next"))
@@ -93,8 +124,10 @@ export function ensureReleasePR({ root, base, branch, bodyFile, repository, runG
   if (allowed !== undefined && allowed !== "true") warn("Unknown PR-creation policy; verify " + settings);
 
   assertRefs();
-  if (!head) {
-    git("push", "--force-with-lease=" + ref + ":", "origin", "HEAD:" + ref);
+  if (!head || replaceStale) {
+    if (replaceStale) assertRefreshAllowed();
+    assertRefs();
+    git("push", "--force-with-lease=" + ref + ":" + head, "origin", candidate + ":" + ref);
     head = candidate;
   }
   assertRefs();

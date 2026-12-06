@@ -15,6 +15,7 @@ import {
   versionPaths,
 } from "./version.mjs";
 import { planRelease, prepareRelease, verifyMergedRelease, verifyReleasePR } from "./release-plan.mjs";
+import { ensureReleasePR } from "./prepare-remote.mjs";
 
 test("one maximum increment from conventional commits", async () => {
   assert.equal(await recommendVersion(["fix: correct bug", "feat: add filter", "docs: update guide"]), "minor");
@@ -323,5 +324,103 @@ test("an empty ordinary PR range remains invalid", async () => {
     await assert.rejects(planVersion(f.root, f.base, f.base, "next"), /Expected a nonempty commit range/);
   } finally {
     rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test("refresh replaces only an intact stale release proposal without an open PR or tag", async () => {
+  const f = fixture();
+  const remote = mkdtempSync(join(tmpdir(), "taskmigo-refresh-"));
+  try {
+    f.git("init", "--bare", remote);
+    f.git("remote", "add", "origin", remote);
+    fragment(f, "fixed", "first", "Correct the first behavior.");
+    const oldBase = f.commit("fix: correct first behavior");
+    const oldPlan = await prepareRelease(f.root, oldBase);
+    const branch = "release/v" + oldPlan.version;
+    const ref = "refs/heads/" + branch;
+    const subject = "chore(release): prepare " + oldPlan.version;
+    const oldHead = f.commit(subject);
+    f.git("push", "origin", oldHead + ":" + ref);
+    f.git("checkout", "--detach", oldBase);
+    fragment(f, "fixed", "second", "Correct another behavior.");
+    const base = f.commit("fix: correct another behavior");
+    f.git("push", "origin", base + ":refs/heads/next");
+    const plan = await prepareRelease(f.root, base);
+    assert.equal(plan.version, oldPlan.version);
+    const candidate = f.commit(subject);
+    const remoteHead = () => f.git("ls-remote", "--refs", "origin", ref).split(/\s+/)[0];
+    const url = "https://github.com/taskmigo/taskmigo/pull/123";
+    const pulls = [];
+    let creates = 0;
+    let onPolicyCheck = () => {};
+    const runGh = (...args) => {
+      if (args[0] === "api") {
+        onPolicyCheck();
+        return "true";
+      }
+      if (args[1] === "list") return JSON.stringify(pulls);
+      assert.equal(args[1], "create");
+      creates++;
+      pulls.push({
+        url,
+        headRefOid: remoteHead(),
+        headRefName: branch,
+        baseRefName: "next",
+        isCrossRepository: false,
+      });
+      return url;
+    };
+    const run = (refresh = false) =>
+      ensureReleasePR({
+        root: f.root,
+        base,
+        branch,
+        bodyFile: "pr.md",
+        repository: "taskmigo/taskmigo",
+        refresh,
+        runGh,
+      });
+
+    await assert.rejects(run(), /Existing release branch differs/);
+    assert.equal(remoteHead(), oldHead);
+    pulls.push({ url, headRefOid: oldHead, headRefName: branch, baseRefName: "next", isCrossRepository: false });
+    await assert.rejects(run(true), /open PR/);
+    assert.equal(remoteHead(), oldHead);
+    pulls.pop();
+
+    f.git("tag", "v" + plan.version, oldHead);
+    f.git("push", "origin", "refs/tags/v" + plan.version);
+    await assert.rejects(run(true), /published release version/);
+    assert.equal(remoteHead(), oldHead);
+    f.git("push", "origin", ":refs/tags/v" + plan.version);
+    f.git("tag", "-d", "v" + plan.version);
+
+    f.git("checkout", "--detach", oldHead);
+    f.write(oldPlan.notes.path, "Tampered release notes\n");
+    f.git("add", ".");
+    f.git("commit", "--amend", "--no-edit");
+    const tampered = f.git("rev-parse", "HEAD");
+    f.git("push", "--force-with-lease=" + ref + ":" + oldHead, "origin", tampered + ":" + ref);
+    f.git("checkout", "--detach", candidate);
+    await assert.rejects(run(true), /content differs/);
+    assert.equal(remoteHead(), tampered);
+    f.git("push", "--force-with-lease=" + ref + ":" + tampered, "origin", oldHead + ":" + ref);
+
+    onPolicyCheck = () => {
+      f.git("push", "--force-with-lease=" + ref + ":" + oldHead, "origin", tampered + ":" + ref);
+    };
+    await assert.rejects(run(true), /changed concurrently/);
+    assert.equal(remoteHead(), tampered);
+    f.git("push", "--force-with-lease=" + ref + ":" + tampered, "origin", oldHead + ":" + ref);
+    onPolicyCheck = () => {};
+
+    assert.equal(await run(true), url);
+    assert.equal(remoteHead(), candidate);
+    assert.equal(await run(true), url);
+    assert.equal(await run(), url);
+    assert.equal(creates, 1);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+    rmSync(remote, { recursive: true, force: true });
   }
 });

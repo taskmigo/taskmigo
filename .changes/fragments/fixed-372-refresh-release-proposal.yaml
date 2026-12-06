@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Allow an explicit refresh of verified stale release proposals without open pull requests, protecting existing release branches with an exact-SHA lease.
+time: 2026-12-06T14:10:00Z
