@@ -22,9 +22,6 @@ import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningSer
 import io.taskmigo.identity.user.SystemUser;
 import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.application.api.UserService;
-import io.taskmigo.migration.bootstrap.MigrationCoordinator;
-import io.taskmigo.migration.bootstrap.MigrationResourceLoader;
-import io.taskmigo.migration.installation.InstallationPlan;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -62,7 +59,7 @@ class MigrationIntegrationTest {
 
     private final Flyway flyway;
     private final JdbcRegisteredClientRepository clients;
-    private final MigrationCoordinator migration;
+    private final MigrationPipeline migration;
     private final MigrationResourceLoader resources;
     private final PasswordEncoder passwordEncoder;
     private final UserService users;
@@ -78,7 +75,7 @@ class MigrationIntegrationTest {
     MigrationIntegrationTest(
         Flyway flyway,
         JdbcRegisteredClientRepository clients,
-        MigrationCoordinator migration,
+        MigrationPipeline migration,
         MigrationResourceLoader resources,
         PasswordEncoder passwordEncoder,
         UserService users,
@@ -271,7 +268,7 @@ class MigrationIntegrationTest {
     @Test
     @DisplayName("maps flat security YAML to the migration OAuth client model")
     void shouldBindNativeClientPropertiesWhenSecurityYamlIsLoaded() {
-        InstallationPlan.OAuthClient browser = Objects.requireNonNull(this.resources.load().clients().get("browser"));
+        MigrationPlan.OAuthClient browser = Objects.requireNonNull(this.resources.load().clients().get("browser"));
 
         assertThat(browser.clientId()).isEqualTo("browser");
         assertThat(browser.rawSecret()).isEqualTo("browser-integration-secret");
@@ -390,7 +387,7 @@ class MigrationIntegrationTest {
     @DisplayName("keeps every managed statement target compatible with bounded matching")
     void shouldCompileEveryManagedStatementTargetWhenMigrationResourcesLoad() {
         // Arrange
-        List<InstallationPlan.Statement> managedStatements = this.resources.load().statements();
+        List<MigrationPlan.Statement> managedStatements = this.resources.load().statements();
 
         // Act + Assert
         assertThat(managedStatements)
@@ -466,7 +463,7 @@ class MigrationIntegrationTest {
         // Arrange
         String username = "audit-migration-" + UUID.randomUUID();
         String updatedEmail = username + "@example.com";
-        var initial = new InstallationPlan.User(
+        var initial = new MigrationPlan.User(
             username,
             null,
             List.of(),
@@ -476,7 +473,7 @@ class MigrationIntegrationTest {
             List.of(),
             false
         );
-        this.migration.migrate(new InstallationPlan(List.of(initial), List.of(), List.of(), List.of(), Map.of()), true);
+        this.migration.migrate(new MigrationPlan(List.of(initial), List.of(), List.of(), List.of(), Map.of()), true);
         UUID userId = this.users.findForAuthentication(username).orElseThrow().id();
         assertThat(this.auditRows(userId))
             .singleElement()
@@ -486,7 +483,7 @@ class MigrationIntegrationTest {
                 assertThat(row.get("operation")).isEqualTo("CREATE");
             });
 
-        var updated = new InstallationPlan.User(
+        var updated = new MigrationPlan.User(
             username,
             null,
             List.of(updatedEmail),
@@ -498,7 +495,7 @@ class MigrationIntegrationTest {
         );
 
         // Act
-        this.migration.migrate(new InstallationPlan(List.of(updated), List.of(), List.of(), List.of(), Map.of()), true);
+        this.migration.migrate(new MigrationPlan(List.of(updated), List.of(), List.of(), List.of(), Map.of()), true);
 
         // Assert
         assertThat(this.auditRows(userId))
@@ -532,18 +529,18 @@ class MigrationIntegrationTest {
         String roleCode = "phase1-role-" + suffix;
         String groupCode = "phase1-group-" + suffix;
         String username = "phase1-user-" + suffix;
-        var statement = new InstallationPlan.Statement(
+        var statement = new MigrationPlan.Statement(
             statementCode,
             null,
             "allow",
             "request",
-            new InstallationPlan.Target(new InstallationPlan.Api("GET", "/api/v0/users")),
+            new MigrationPlan.Target(new MigrationPlan.Api("GET", "/api/v0/users")),
             "return true;",
             false
         );
-        var role = new InstallationPlan.Role(roleCode, "Phase 1 Role", null, List.of(statementCode), false);
-        var group = new InstallationPlan.Group(groupCode, "Phase 1 Group", null, List.of(roleCode), false);
-        var user = new InstallationPlan.User(
+        var role = new MigrationPlan.Role(roleCode, "Phase 1 Role", null, List.of(statementCode), false);
+        var group = new MigrationPlan.Group(groupCode, "Phase 1 Group", null, List.of(roleCode), false);
+        var user = new MigrationPlan.User(
             username,
             null,
             List.of(),
@@ -554,21 +551,21 @@ class MigrationIntegrationTest {
             false
         );
         this.migration.migrate(
-            new InstallationPlan(List.of(user), List.of(role), List.of(statement), List.of(group), Map.of()),
+            new MigrationPlan(List.of(user), List.of(role), List.of(statement), List.of(group), Map.of()),
             true
         );
-        var absentStatement = new InstallationPlan.Statement(
+        var absentStatement = new MigrationPlan.Statement(
             statementCode,
             null,
             "allow",
             "request",
-            new InstallationPlan.Target(new InstallationPlan.Api("GET", "/api/v0/users")),
+            new MigrationPlan.Target(new MigrationPlan.Api("GET", "/api/v0/users")),
             "return true;",
             true
         );
-        var absentRole = new InstallationPlan.Role(roleCode, "Phase 1 Role", null, List.of(), true);
-        var absentGroup = new InstallationPlan.Group(groupCode, "Phase 1 Group", null, List.of(), true);
-        var absentUser = new InstallationPlan.User(
+        var absentRole = new MigrationPlan.Role(roleCode, "Phase 1 Role", null, List.of(), true);
+        var absentGroup = new MigrationPlan.Group(groupCode, "Phase 1 Group", null, List.of(), true);
+        var absentUser = new MigrationPlan.User(
             username,
             null,
             List.of(),
@@ -579,7 +576,7 @@ class MigrationIntegrationTest {
             true
         );
 
-        var absentPlan = new InstallationPlan(
+        var absentPlan = new MigrationPlan(
             List.of(absentUser),
             List.of(absentRole),
             List.of(absentStatement),
@@ -795,8 +792,8 @@ class MigrationIntegrationTest {
         );
     }
 
-    private static InstallationPlan resources(Map<String, Client> clients) {
-        return new InstallationPlan(
+    private static MigrationPlan resources(Map<String, Client> clients) {
+        return new MigrationPlan(
             List.of(),
             List.of(),
             List.of(),

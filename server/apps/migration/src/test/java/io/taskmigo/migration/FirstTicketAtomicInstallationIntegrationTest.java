@@ -2,23 +2,16 @@ package io.taskmigo.migration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.inOrder;
 
 import io.taskmigo.PostgresTestConfiguration;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorization;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
-import io.taskmigo.migration.bootstrap.MigrationCoordinator;
-import io.taskmigo.migration.bootstrap.MigrationResourceLoader;
 import io.taskmigo.migration.install.InstallationContext;
 import io.taskmigo.migration.install.InstallationStep;
-import io.taskmigo.migration.installation.InstallationPlan;
-import io.taskmigo.migration.reconciliation.ReconciliationContext;
-import io.taskmigo.migration.reconciliation.ReconciliationStep;
-import io.taskmigo.migration.upgrade.UpgradeContext;
+import io.taskmigo.migration.reconciliation.Reconciler;
 import io.taskmigo.migration.upgrade.UpgradeStep;
 import io.taskmigo.query.QuerySchemaView;
 import io.taskmigo.ticket.application.api.TicketInfo;
@@ -48,6 +41,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestConstructor;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 @SpringBootTest(
     properties = {
@@ -60,12 +54,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @Import({ PostgresTestConfiguration.class, FirstTicketAtomicInstallationIntegrationTest.UpgradeConfiguration.class })
 @MockitoBean(name = "migrationRunner", types = ApplicationRunner.class)
 @MockitoBean(name = "additionalInitializer", types = InstallationStep.class)
-@MockitoBean(name = "additionalReconciler", types = ReconciliationStep.class)
+@MockitoSpyBean(types = Reconciler.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class FirstTicketAtomicInstallationIntegrationTest {
 
-    private final MigrationCoordinator migration;
+    private final MigrationPipeline migration;
     private final MigrationResourceLoader resources;
     private final TicketTypeService types;
     private final TicketService tickets;
@@ -75,12 +69,12 @@ class FirstTicketAtomicInstallationIntegrationTest {
     private final List<QuerySchemaView> schemas;
     private final JdbcTemplate jdbc;
     private final InstallationStep additionalInitializer;
-    private final ReconciliationStep additionalReconciler;
+    private final Reconciler reconciler;
     private final Flyway flyway;
     private final TestUpgradeStep upgradeStep;
 
     FirstTicketAtomicInstallationIntegrationTest(
-        MigrationCoordinator migration,
+        MigrationPipeline migration,
         MigrationResourceLoader resources,
         TicketTypeService types,
         TicketService tickets,
@@ -90,7 +84,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
         List<QuerySchemaView> schemas,
         JdbcTemplate jdbc,
         @Qualifier("additionalInitializer") InstallationStep additionalInitializer,
-        @Qualifier("additionalReconciler") ReconciliationStep additionalReconciler,
+        Reconciler reconciler,
         Flyway flyway,
         TestUpgradeStep upgradeStep
     ) {
@@ -104,7 +98,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
         this.schemas = schemas;
         this.jdbc = jdbc;
         this.additionalInitializer = additionalInitializer;
-        this.additionalReconciler = additionalReconciler;
+        this.reconciler = reconciler;
         this.flyway = flyway;
         this.upgradeStep = upgradeStep;
     }
@@ -186,14 +180,14 @@ class FirstTicketAtomicInstallationIntegrationTest {
         // Arrange
         var defaults = this.resources.load();
         var task = defaults.ticketTypes().getFirst();
-        var plan = new InstallationPlan(
+        var plan = new MigrationPlan(
             defaults.users(),
             defaults.roles(),
             defaults.statements(),
             defaults.groups(),
             defaults.clients(),
             defaults.ticketFields(),
-            List.of(task, new InstallationPlan.TicketType("bug", "Bug", task.fields())),
+            List.of(task, new MigrationPlan.TicketType("bug", "Bug", task.fields())),
             defaults.tickets()
         );
 
@@ -234,9 +228,13 @@ class FirstTicketAtomicInstallationIntegrationTest {
         UUID systemUserId = Objects.requireNonNull(
             this.jdbc.queryForObject("select id from users where username = 'system'", UUID.class)
         );
-        verify(this.additionalInitializer).execute(new InstallationContext(plan, systemUserId, true));
-        verify(this.additionalReconciler, times(2)).validate(plan);
-        verify(this.additionalReconciler, times(2)).reconcile(any(ReconciliationContext.class));
+        var order = inOrder(this.reconciler, this.additionalInitializer);
+        order.verify(this.reconciler).validate(plan);
+        order.verify(this.reconciler).reconcile(plan);
+        order.verify(this.additionalInitializer).execute(new InstallationContext(plan, systemUserId, true));
+        order.verify(this.reconciler).validate(plan);
+        order.verify(this.reconciler).reconcile(plan);
+        order.verifyNoMoreInteractions();
     }
 
     /**
@@ -379,7 +377,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
         }
 
         @Override
-        public void execute(@NonNull UpgradeContext context) {
+        public void execute(@NonNull MigrationPlan plan) {
             this.jdbc.update("update tickets set title = title || ' [upgraded]'");
             if (this.fail) {
                 throw new IllegalStateException("test upgrade failure");

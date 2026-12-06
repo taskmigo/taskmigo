@@ -1,4 +1,5 @@
-/// Runs Taskmigo's one-shot installation and database migration workflow.
+/// Runs Taskmigo's one-shot database and data migration workflow.
+/// Start with [MigrationPipeline] for the complete data migration execution order.
 @ApplicationModule(
     allowedDependencies = {
         "foundation",

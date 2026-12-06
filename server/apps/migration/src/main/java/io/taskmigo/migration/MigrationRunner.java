@@ -1,22 +1,22 @@
-package io.taskmigo.migration.bootstrap;
+package io.taskmigo.migration;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-/// Runs installation reconciliation once when the migration application starts.
+/// Spring Boot startup adapter. The migration flow is defined in MigrationPipeline.
 @Component
 final class MigrationRunner implements ApplicationRunner {
 
     private final MigrationResourceLoader resources;
-    private final MigrationCoordinator migration;
+    private final MigrationPipeline migration;
 
     private final boolean initFirstTicket;
 
     MigrationRunner(
         MigrationResourceLoader resources,
-        MigrationCoordinator migration,
+        MigrationPipeline migration,
         @Value("${taskmigo.migration.init-first-ticket}") boolean initFirstTicket
     ) {
         this.resources = resources;

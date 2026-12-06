@@ -3,7 +3,7 @@ package io.taskmigo.migration.reconciliation;
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.model.AuditChange;
 import io.taskmigo.audit.model.AuditOperation;
-import io.taskmigo.migration.installation.InstallationPlan;
+import io.taskmigo.migration.MigrationPlan;
 import io.taskmigo.migration.oauth.ManagedClientRepository;
 import io.taskmigo.migration.oauth.ManagedOAuthClient;
 import java.util.HashSet;
@@ -11,27 +11,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
-import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /// Reconciles desired OAuth client state against Spring Authorization Server persistence.
 @Component
-@Order(100)
-final class InternalClientReconciler implements ReconciliationStep {
+final class OAuthClientReconciler {
 
     private final ManagedClientRepository clients;
     private final PasswordEncoder passwords;
     private final AuditRecorder audits;
 
-    InternalClientReconciler(ManagedClientRepository clients, PasswordEncoder passwords, AuditRecorder audits) {
+    OAuthClientReconciler(ManagedClientRepository clients, PasswordEncoder passwords, AuditRecorder audits) {
         this.clients = clients;
         this.passwords = passwords;
         this.audits = audits;
     }
 
-    @Override
-    public void validate(InstallationPlan plan) {
+    void validate(MigrationPlan plan) {
         var configuredClients = plan.clients();
         Set<String> clientIds = new HashSet<>();
         configuredClients.values().forEach(client -> {
@@ -41,13 +38,12 @@ final class InternalClientReconciler implements ReconciliationStep {
         });
     }
 
-    @Override
-    public void reconcile(ReconciliationContext context) {
-        context.plan().clients().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(this::reconcile);
+    void reconcile(MigrationPlan plan) {
+        plan.clients().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(this::reconcile);
     }
 
-    private void reconcile(Map.Entry<String, InstallationPlan.OAuthClient> configuredClient) {
-        InstallationPlan.OAuthClient definition = configuredClient.getValue();
+    private void reconcile(Map.Entry<String, MigrationPlan.OAuthClient> configuredClient) {
+        MigrationPlan.OAuthClient definition = configuredClient.getValue();
         var existing = this.clients.findByClientId(definition.clientId());
 
         if (existing.isPresent() && !existing.orElseThrow().managed()) {

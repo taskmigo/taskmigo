@@ -15,7 +15,7 @@ class MigrationPackageArchitectureTest {
      * Verifies that retired generic architecture buckets cannot remain in the Migration executable.
      *
      * Given: Migration production classes after the responsibility-oriented package simplification.
-     * Expect: no class resides under the retired application or infrastructure package roots.
+     * Expect: no class resides under retired architecture or duplicate lifecycle package roots.
      */
     @Test
     @DisplayName("rejects retired Migration architecture vocabulary")
@@ -28,7 +28,13 @@ class MigrationPackageArchitectureTest {
             .that()
             .resideInAPackage("io.taskmigo.migration..")
             .should()
-            .resideInAnyPackage("io.taskmigo.migration.application..", "io.taskmigo.migration.infrastructure..");
+            .resideInAnyPackage(
+                "io.taskmigo.migration.application..",
+                "io.taskmigo.migration.infrastructure..",
+                "io.taskmigo.migration.bootstrap..",
+                "io.taskmigo.migration.installation..",
+                "io.taskmigo.migration.state.."
+            );
 
         // Act + Assert
         rule.check(classes);
