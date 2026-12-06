@@ -6,14 +6,14 @@ The root [VERSION](../../VERSION) identifies a product release, not an integrati
 
 The initial pre-release VERSION is 0.1.0-SNAPSHOT. Its one-time initialization is allowed only on a PR targeting next. After initialization, every ordinary PR, including stacked PRs, inherits its actual base VERSION. The read-only Version gate rejects version drift; no bot bumps ordinary PRs. Rebase PR branches onto their actual base and keep the incoming range linear; Version rejects internal merge commits regardless of their messages. The final integration into next uses a merge commit to preserve the reviewed problem-scoped Conventional Commits. Existing target-branch merges are outside the incoming PR range. Commitlint validates every incoming non-merge commit, independently of release severity. Integration merge messages are exempt; GitHub's default merge subject is allowed. Run `npm run repo -- version lint --base <base-sha> --head <head-sha>` to validate non-merge messages in an exact range. The next push gate validates all newly introduced non-merge commits, including those reachable through the integration merge. Before merge, rebase a stale source branch against its actual base; do not merge the target into the source. Keep the root tooling in the private root npm package.
 
-Every ordinary PR adds at least one independently authored Changie fragment:
+Every ordinary PR adds exactly one Changie fragment summarizing its changes, regardless of how many problem-scoped commits it contains:
 
 ```sh
 mise install --locked changie
 mise exec -- npm run repo -- changelog new
 ```
 
-Commit the YAML fragment with its owning change. For noninteractive authoring, use `--interactive=false --kind fixed --body "Correct ticket sorting when priorities match."`. Inherited fragments are immutable. Version CI validates and previews only newly added fragments. Run `mise exec -- npm run repo -- test` for CLI and policy tests and `npm run repo -- --help` for available commands.
+Commit the YAML fragment once per PR; it can summarize multiple related commits. Choose the category that best represents the primary change. For noninteractive authoring, use `--interactive=false --kind fixed --body "Correct ticket sorting when priorities match."`. Inherited fragments are immutable. Version CI uses `npm run repo -- changelog preview-pr --base <base-sha> --head <head-sha>` to reject zero or multiple new fragments against the immediate target base, including stacked PRs. Inherited fragments do not count. The cumulative release planner and push-range preview still support multiple entries; Release PRs contain generated cumulative release notes instead of a new fragment. Run `mise exec -- npm run repo -- test` for CLI and policy tests and `npm run repo -- --help` for available commands.
 
 ## Explicit release
 

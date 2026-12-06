@@ -93,4 +93,8 @@ jobs:
             git show "$HEAD_SHA:.changes/releases/v$(git show "$HEAD_SHA:VERSION").md" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          npm run --silent repo -- changelog preview --base "$BASE_SHA" --head "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            npm run --silent repo -- changelog preview-pr --base "$BASE_SHA" --head "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+          else
+            npm run --silent repo -- changelog preview --base "$BASE_SHA" --head "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+          fi

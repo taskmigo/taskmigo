@@ -12,7 +12,7 @@ import {
   verifyMirrors,
   verifyPlan,
 } from "./versioning/version.mjs";
-import { renderChangelog } from "./versioning/changelog.mjs";
+import { renderChangelog, renderPRChangelog } from "./versioning/changelog.mjs";
 import { prepareRelease, verifyMergedRelease, verifyReleasePR } from "./versioning/release-plan.mjs";
 import { ensureReleasePR } from "./versioning/prepare-remote.mjs";
 
@@ -151,6 +151,12 @@ const cli = yargs(hideBin(process.argv))
           if (args.editor) options.push("--editor");
           execFileSync("changie", options, { cwd: rootOf(args), stdio: "inherit" });
         },
+      )
+      .command(
+        "preview-pr",
+        "Validate and render exactly one new fragment for an ordinary PR",
+        (cmd) => range(cmd).option("output", output),
+        (args) => emit(renderPRChangelog(rootOf(args), args.base, args.head), args.output),
       )
       .command(
         "preview",
