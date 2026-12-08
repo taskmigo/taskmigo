@@ -30,7 +30,7 @@
   "devDependencies": {
     "@msw/serve": "0.11.0",
     "@msw/source": "0.7.0",
-    "@playwright/test": "1.62.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "24.3.0",
     "express": "5.2.1",
     "msw": "3.0.9",

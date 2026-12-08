@@ -42,8 +42,8 @@ concurrency:
 jobs:
   visual:
     name: Capture and compare
-    runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.62.1-noble
+    runs-on: ubuntu-26.04
+    container: mcr.microsoft.com/playwright:v1.65.2-resolute
     env:
       CI: true
       MISE_ENABLE_TOOLS: node,pnpm
