@@ -27,7 +27,7 @@ npm --prefix e2e install --no-audit --no-fund --package-lock=false
 npm --prefix e2e run typecheck
 npm --prefix e2e run visual:check:test
 npm --prefix e2e run visual:capture
-npm --prefix e2e run visual:verify
+npm --prefix e2e run visual:compare
 ```
 
 No application-specific preview flag, session injection or duplicate route tree is permitted. Never enter real credentials or expose these fixtures outside loopback.

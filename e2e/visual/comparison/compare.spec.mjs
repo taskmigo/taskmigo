@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { expect, test } from "@playwright/test";
+
+import { isLosslessWebp } from "../lossless-webp.mjs";
+
+const baselineDirectory =
+  process.env.VISUAL_COMPARISON_BASELINES ?? fileURLToPath(new URL("../../../docs/design/", import.meta.url));
+const candidateDirectory =
+  process.env.VISUAL_COMPARISON_CANDIDATES ??
+  fileURLToPath(new URL("../../visual-results/candidates/", import.meta.url));
+
+function inventory(root) {
+  const names = [];
+  for (const group of ["screens", "components"]) {
+    const directory = join(root, group);
+    if (!existsSync(directory)) continue;
+    for (const entry of readdirSync(directory, { recursive: true, withFileTypes: true })) {
+      if (entry.isDirectory()) continue;
+      const name = relative(root, join(entry.parentPath, entry.name));
+      assert(entry.isFile(), `Not a regular snapshot file: ${name}`);
+      names.push(name);
+    }
+  }
+  return names;
+}
+
+const names = [...new Set([...inventory(baselineDirectory), ...inventory(candidateDirectory)])].sort();
+
+test("candidate inventory is not empty", () => {
+  expect(names.length).toBeGreaterThan(0);
+});
+
+for (const name of names) {
+  test(name, () => {
+    assert(name.endsWith(".webp"), `Non-WebP snapshot: ${name}`);
+    const candidatePath = join(candidateDirectory, name);
+    const baselinePath = join(baselineDirectory, name);
+    assert(existsSync(candidatePath), `Missing candidate: ${name}`);
+    const candidate = readFileSync(candidatePath);
+    assert(isLosslessWebp(candidate), `Not a static lossless WebP candidate: ${name}`);
+    if (existsSync(baselinePath)) {
+      assert(isLosslessWebp(readFileSync(baselinePath)), `Not a static lossless WebP baseline: ${name}`);
+    }
+    expect(candidate).toMatchSnapshot(name.split("/"), { threshold: 0, maxDiffPixels: 0 });
+  });
+}

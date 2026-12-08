@@ -24,6 +24,7 @@ const fixtureEnvironment = {
 
 export default defineConfig({
   testDir: "./visual",
+  testIgnore: ["**/comparison/**", "**/parity/**", "**/profiling/**"],
   outputDir: outputDirectory,
   snapshotPathTemplate: `${snapshotDirectory}/{arg}{ext}`,
   updateSnapshots: "none",

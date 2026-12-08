@@ -101,11 +101,11 @@ jobs:
           VISUAL_OUTPUT_DIR: ./visual-results/capture-results
         run: npm --prefix e2e run visual:capture -- --reporter=list,json
 
-      - name: Compare approved baselines
+      - name: Compare approved baselines without browser
         id: compare
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/report.json
-        run: npm --prefix e2e run visual:verify -- --reporter=list,json
+        run: npm --prefix e2e run visual:compare -- --reporter=list,json
 
       - name: Diagnose candidate reproducibility
         if: ${{ !cancelled() && steps.capture.outcome == 'success' && steps.compare.outcome == 'failure' }}

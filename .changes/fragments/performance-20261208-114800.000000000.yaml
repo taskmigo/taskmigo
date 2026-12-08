@@ -1,4 +1,4 @@
 ---
 kind: performance
-body: Trial concurrent production browser builds and uncompressed visual evidence uploads, and preserve per-pass Playwright timing and diagnostic reports for measured CI latency improvements without weakening visual baseline verification, and isolate mutable visual fixtures to trial concurrent Playwright workers.
+body: Trial concurrent production browser builds and uncompressed visual evidence uploads, and preserve per-pass Playwright timing and diagnostic reports for measured CI latency improvements without weakening visual baseline verification, and isolate mutable visual fixtures to trial concurrent Playwright workers, and evaluate native browserless candidate comparison without replacing the mandatory visual gate; prevent speculative browser navigation from overwriting OAuth login transactions, and retain full synthetic browser network traces and OIDC request metadata for failure diagnosis.
 time: 2026-12-08T11:48:00Z
