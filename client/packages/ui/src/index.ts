@@ -23,3 +23,5 @@ export { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@taskmigo/shadcn/table";
 
 export { MarkdownContent, MarkdownEditor } from "./components/markdown-editor";
+
+export { appearanceColorStyle, DEFAULT_APPEARANCE_COLOR } from "./colors/appearance-color";

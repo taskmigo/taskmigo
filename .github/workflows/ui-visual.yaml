@@ -84,6 +84,11 @@ jobs:
           npm --prefix e2e run typecheck
           npm --prefix e2e run visual:check:test
 
+      - name: Verify adaptive color contrast across browser engines
+        env:
+          HOME: /root
+        run: npm --prefix e2e run visual:colors
+
       - name: Capture candidates
         id: capture
         run: npm --prefix e2e run visual:capture

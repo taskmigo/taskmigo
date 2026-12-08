@@ -19,6 +19,7 @@
     "visual:capture": "VISUAL_CANDIDATE_DIR=\"$PWD/visual-results/candidates\" playwright test --config=playwright.visual.config.ts --update-snapshots=all",
     "visual:verify": "playwright test --config=playwright.visual.config.ts --update-snapshots=none",
     "visual:reproduce": "VISUAL_CANDIDATE_DIR=\"$PWD/visual-results/candidates\" VISUAL_OUTPUT_DIR=\"$PWD/visual-results/reproducibility\" playwright test --config=playwright.visual.config.ts --update-snapshots=none",
+    "visual:colors": "node visual/adaptive-color.browser.mjs",
     "visual:check": "node visual/check-baselines.mjs",
     "visual:check:test": "node --test visual/*.test.mjs visual/backend/api/*.test.mjs visual/backend/auth/*.test.mjs",
     "mock:types": "openapi-typescript ../server/apps/web/src/main/resources/static/api/docs/openapi.yaml -o visual/backend/api/generated.d.ts"

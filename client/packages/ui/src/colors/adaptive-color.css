@@ -1,0 +1,16 @@
+@property --appearance-color {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: oklch(0.55 0 0);
+}
+
+/* The browser owns interpolation, gamut mapping and theme adaptation. */
+.adaptive-color {
+  --adaptive-surface: var(--appearance-surface, var(--background));
+  background-color: color-mix(in oklab, var(--appearance-color) 12%, var(--adaptive-surface));
+  color: light-dark(
+    oklch(from var(--appearance-color) 0.35 min(c, 0.12) h),
+    oklch(from var(--appearance-color) 0.85 min(c, 0.12) h)
+  );
+  border-color: color-mix(in oklab, currentColor 60%, var(--adaptive-surface));
+}
