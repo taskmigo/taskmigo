@@ -1,0 +1,24 @@
+{
+  "repository": "https://github.com/shadcn-ui/ui",
+  "revision": "e4734c7c1a09272e5fad0713cee2b35979eedad4",
+  "registry": "new-york-v4",
+  "cliVersion": "4.24.1",
+  "files": {
+    "src/components/button.tsx": {
+      "source": "apps/v4/registry/new-york-v4/ui/button.tsx",
+      "blob": "e3345d985d14c33e3cb9d8c45cf973807326c944"
+    },
+    "src/components/input.tsx": {
+      "source": "apps/v4/registry/new-york-v4/ui/input.tsx",
+      "blob": "ddb9b315e34245addded54b1848bb32c80c418cc"
+    },
+    "src/components/label.tsx": {
+      "source": "apps/v4/registry/new-york-v4/ui/label.tsx",
+      "blob": "5aff7469c384001a3f1b49cc5cf8871b10f10386"
+    },
+    "src/components/alert.tsx": {
+      "source": "apps/v4/registry/new-york-v4/ui/alert.tsx",
+      "blob": "86310a66e80c0a370169b9fb4ed49af6bea954fb"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+**/.next/
+**/build/
+**/node_modules/
+**/out/
+**/next-env.d.ts
+**/pnpm-lock.yaml
+coverage/
+packages/shadcn/src/components/
+
+**/dist/

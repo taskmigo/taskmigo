@@ -35,7 +35,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["packages/auth/src/**/*.{ts,tsx}", "src/auth.ts", "src/auth/**/*.{ts,tsx}"],
+    files: ["packages/auth/src/**/*.{ts,tsx}", "apps/web/src/auth.ts", "apps/web/src/auth/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-properties": [
         "error",
@@ -48,7 +48,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/app/**/*.{ts,tsx}"],
+    files: ["apps/web/src/app/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -69,6 +69,10 @@ export default defineConfig([
           ],
           patterns: [
             {
+              group: ["@taskmigo/shadcn", "@taskmigo/shadcn/*", "**/shadcn/**"],
+              message: "Applications must use the @taskmigo/ui public API.",
+            },
+            {
               group: ["@/auth/*", "**/auth/runtime"],
               message: "Import authentication through @/auth; runtime internals are composition-only.",
             },
@@ -77,5 +81,33 @@ export default defineConfig([
       ],
     },
   },
-  globalIgnores([".next/**", "coverage/**", "out/**", "build/**", "next-env.d.ts"]),
+  {
+    files: ["apps/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
+    ignores: ["apps/web/src/app/**", "packages/ui/**", "packages/shadcn/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@taskmigo/shadcn", "@taskmigo/shadcn/*", "**/shadcn/**"],
+              message: "Applications must use the @taskmigo/ui public API.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    settings: { next: { rootDir: "apps/web/" } },
+  },
+  globalIgnores([
+    "packages/shadcn/src/components/**",
+    "**/.next/**",
+    "coverage/**",
+    "out/**",
+    "build/**",
+    "**/dist/**",
+    "**/next-env.d.ts",
+  ]),
 ]);

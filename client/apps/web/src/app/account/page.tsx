@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { getSession } from "@/auth";
+import { AccountView } from "@/components/account-view";
 
 export const dynamic = "force-dynamic";
 
@@ -10,13 +11,5 @@ export default async function AccountPage() {
     redirect("/api/auth/login?returnTo=/account");
   }
 
-  return (
-    <main>
-      <h1>Account</h1>
-      <p>Signed in as {session.user.name ?? session.user.id}</p>
-      <form action="/api/auth/logout" method="post">
-        <button type="submit">Sign out</button>
-      </form>
-    </main>
-  );
+  return <AccountView name={session.user.name ?? session.user.id} />;
 }

@@ -44,7 +44,7 @@ class ApiSecurityConfiguration {
                     authEndpointMatcher
                 )
             )
-            .formLogin(Customizer.withDefaults())
+            .formLogin(form -> form.loginPage("/login").permitAll())
             .oauth2AuthorizationServer(authorizationServer -> authorizationServer.oidc(Customizer.withDefaults()))
             .oauth2ResourceServer(resourceServer ->
                 resourceServer

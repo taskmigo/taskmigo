@@ -1,13 +1,17 @@
+import { fileURLToPath } from "node:url";
+
 import type { NextConfig } from "next";
 import packageJson from "./package.json";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)),
+  turbopack: { root: fileURLToPath(new URL("../..", import.meta.url)) },
   env: {
     TASKMIGO_BUILD_VERSION: packageJson.version,
     TASKMIGO_BUILD_REVISION: process.env.TASKMIGO_BUILD_REVISION ?? process.env.GITHUB_SHA ?? "unknown",
   },
-  transpilePackages: ["@taskmigo/auth", "@taskmigo/config"],
+  transpilePackages: ["@taskmigo/auth", "@taskmigo/config", "@taskmigo/shadcn", "@taskmigo/ui"],
 };
 
 export default nextConfig;

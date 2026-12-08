@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Taskmigo
-description: A calm, precise, ticket-first work management interface.
+description: Work, made clear. A calm and precise workspace for managing tickets.
 colors:
   light:
     primary: "#4F46E5"
@@ -178,7 +178,17 @@ components:
 
 Taskmigo is a professional workspace for tracking tickets and configuring dynamic ticket types and templates. The interface should feel calm, direct, compact, and predictable. Prioritize work over decorative dashboards. Make configuration powerful without forcing users to understand its internal architecture for ordinary tasks.
 
-This document defines the visual identity, not the product contract. Taskmigo's authoritative specification and server capabilities govern behavior and permissions. Do not infer unsupported features from visual examples. Use shadcn/ui primitives with Tailwind CSS and Lucide icons when the client foundation is approved; preserve the existing framework and authentication boundaries.
+This document defines the visual identity, not the product contract. Taskmigo's authoritative specification and server capabilities govern behavior and permissions. Do not infer unsupported features from visual examples. Use the public `@taskmigo/ui` API built on pinned upstream `@taskmigo/shadcn` primitives and Tailwind CSS v4. Customize the theme, not the primitives. Compose, don't fork. Preserve framework and authentication boundaries.
+
+### Brand direction
+
+**Slogan:** Work, made clear.
+
+**Vision:** Bring clarity to complexity.
+
+**Mission:** Empower teams to work their way, without unnecessary complexity.
+
+Quiet confidence is the visual and verbal personality: calm, precise, approachable and purposeful. Clarity over complexity; flexible, not complicated; less friction, more flow; control with confidence; human by design. Brand supports the experience. It never competes with the task.
 
 Validate changes from the repository root with `npx @google/design.md lint DESIGN.md`. CI runs the same linter with a pinned CLI version.
 
@@ -222,6 +232,12 @@ Use brief transitions for hover, focus, and panel changes. Honor reduced-motion 
 Use plain, concise, action-oriented language. Prefer specific verbs such as Create ticket, Save draft, Publish template, and Retire template. Clearly differentiate required fields, validation failures, missing data, permission limitations, and network failures. Never expose raw stack traces. Use localized labels, flexible text containers, and locale-aware dates. Avoid marketing copy inside working screens.
 
 ## Components
+
+### Authorization screens
+
+Function first, brand second. On desktop, put the sign-in task in the larger, brighter area, with a 24rem maximum form width, a prominent 40px to 48px functional heading and a quieter supporting brand panel. Keep the slogan smaller and less visually prominent than the sign-in heading. Use abstract, low-contrast workflow motifs only as decoration; never imply unsupported product features.
+
+On mobile and portrait tablets, use a compact tinted brand header with a small motif, then a full-width rounded form surface with generous spacing. Do not squeeze the desktop split into a narrow viewport. Keep primary form controls at least 48px high, using existing Shadcn variants and composition-level sizing, without modifying upstream component source. Preserve the visible labels, error recovery, native submit, password manager compatibility and server-owned CSRF flow. Do not introduce unsupported links or authentication options.
 
 ### Application shell
 

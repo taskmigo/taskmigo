@@ -12,6 +12,9 @@ group "integration" {
 
 target "_server" {
   context    = "server"
+  contexts = {
+    ui_source = "client"
+  }
   dockerfile = "Dockerfile"
   args = {
     TASKMIGO_BUILD_REVISION = TASKMIGO_BUILD_REVISION

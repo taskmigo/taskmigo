@@ -10,9 +10,13 @@ import semver from "semver";
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
 const manifests = [
   "client/package.json",
+  "client/apps/web/package.json",
+  "client/apps/authorization/package.json",
   "client/packages/auth/package.json",
   "client/packages/config/package.json",
   "client/packages/foundation/package.json",
+  "client/packages/shadcn/package.json",
+  "client/packages/ui/package.json",
 ];
 export const versionPaths = ["VERSION", "server/build.gradle.kts", ...manifests, "helm/taskmigo/Chart.yaml"];
 

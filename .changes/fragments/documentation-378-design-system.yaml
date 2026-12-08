@@ -1,4 +1,4 @@
 ---
 kind: documentation
-body: Establish the Taskmigo UI design system and validate DESIGN.md in CI with the official Google linter.
+body: Establish the Taskmigo design system, validate DESIGN.md, preserve upstream Shadcn primitives behind a shared UI API, and review real lossless WebP screenshots before running full integration tests.
 time: 2026-12-06T14:27:04Z

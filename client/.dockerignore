@@ -1,6 +1,11 @@
 .git
-.next
+**/.next
 node_modules
 npm-debug.log*
 pnpm-debug.log*
 Dockerfile
+
+**/node_modules
+**/build
+
+**/dist

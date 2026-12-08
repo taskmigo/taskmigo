@@ -65,7 +65,7 @@ class HttpSessionRevocationIntegrationTest extends ApiIntegrationTestSupport {
     private static final String AUTHORIZE =
         "/oauth2/authorize?response_type=code&client_id=session-test&redirect_uri=http%3A%2F%2Flocalhost%2Fcallback&scope=openid" +
         PKCE;
-    private static final Pattern CSRF = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"");
+    private static final Pattern CSRF = Pattern.compile("name=\"_csrf\"[^>]*(?:content|value)=\"([^\"]+)\"");
 
     private final JdbcTemplate jdbc;
     private final IdentityProvisioningService provisioning;

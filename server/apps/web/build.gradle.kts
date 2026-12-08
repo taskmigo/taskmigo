@@ -41,6 +41,7 @@ dependencies {
     implementation(libs.spring.boot.starter.jdbc)
     implementation(libs.spring.boot.starter.session.jdbc)
     implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.spring.boot.starter.thymeleaf)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.oauth2.authorization.server)
     implementation(libs.spring.boot.starter.oauth2.resource.server)
@@ -58,4 +59,28 @@ dependencies {
 
 tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-parameters")
+}
+
+// The frontend build owns its output. Gradle only packages the completed Vite application.
+val authorizationUi = providers.gradleProperty("authorizationUiDirectory")
+    .map { file(it) }
+    .orElse(rootProject.layout.projectDirectory.dir("../client/apps/authorization/dist").asFile)
+
+tasks.processResources {
+    inputs.dir(authorizationUi).withPathSensitivity(PathSensitivity.RELATIVE)
+    from(authorizationUi) {
+        include("index.html")
+        into("templates")
+        rename("index.html", "login.html")
+    }
+    from(authorizationUi) {
+        include("assets/**")
+        into("static/login")
+    }
+    doFirst {
+        val directory = authorizationUi.get()
+        require(directory.resolve("index.html").isFile && directory.resolve("assets").isDirectory) {
+            "Build @taskmigo/authorization before packaging the web application."
+        }
+    }
 }

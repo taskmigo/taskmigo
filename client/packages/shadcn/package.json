@@ -1,0 +1,21 @@
+{
+  "name": "@taskmigo/shadcn",
+  "version": "0.1.0-SNAPSHOT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./button": "./src/components/button.tsx",
+    "./input": "./src/components/input.tsx",
+    "./label": "./src/components/label.tsx",
+    "./alert": "./src/components/alert.tsx"
+  },
+  "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "cn": "0.2.2",
+    "radix-ui": "1.4.3"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

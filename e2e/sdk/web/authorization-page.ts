@@ -14,11 +14,17 @@ export class AuthorizationPage {
     this.submit = page.locator('button[type="submit"]');
   }
 
+  async expectLoginForm(): Promise<void> {
+    await expect(this.page).toHaveURL((url) => url.origin === this.origin && url.pathname === "/login");
+    await expect(this.page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
+    await expect(this.username).toBeVisible();
+    await expect(this.password).toBeVisible();
+    await expect(this.submit).toBeVisible();
+  }
+
   async signIn(username: string, password: string, returnUrl: string): Promise<void> {
     await test.step(`Authorize as ${username}`, async () => {
-      await expect(this.username).toBeVisible();
-      await expect(this.password).toBeVisible();
-      expect(new URL(this.page.url()).origin).toBe(this.origin);
+      await this.expectLoginForm();
 
       await this.username.fill(username);
       await this.password.fill(password);
