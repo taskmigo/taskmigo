@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { fromOpenApi } from "@msw/source/open-api";
 import { http, HttpResponse } from "msw/http";
 
-import { workspaceHandlers } from "./scenarios.mjs";
+import { createWorkspaceHandlers } from "./scenarios.mjs";
 
 export async function createApiHandlers(overrides = []) {
   const contract = await readFile(
@@ -13,7 +13,7 @@ export async function createApiHandlers(overrides = []) {
   return [
     ...overrides,
     http.get("/health", () => HttpResponse.json({ ready: true })),
-    ...workspaceHandlers,
+    ...createWorkspaceHandlers(),
     ...(await fromOpenApi(contract)),
   ];
 }

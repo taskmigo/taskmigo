@@ -25,42 +25,55 @@ function filterTickets(query) {
   return json(ticketList(result.slice((page - 1) * pageSize, page * pageSize), page, pageSize, result.length));
 }
 
-export const workspaceHandlers = [
-  http.get("/api/v0/tickets", ({ request }) => filterTickets(new URL(request.url).searchParams)),
-  http.get("/api/v0/ticket-types", () => json(success(types))),
-  http.get("/api/v0/ticket-types/:id", ({ params }) => {
-    const type = types.find((item) => item.id === params.id);
-    return type ? json(success(type)) : json({ error: "Not found" }, { status: 404 });
-  }),
-  http.patch("/api/v0/ticket-types/:id", async ({ params, request }) => {
-    const index = types.findIndex((item) => item.id === params.id);
-    const type = types[index];
-    if (!type) {
-      return json({ error: "Not found" }, { status: 404 });
-    }
-    const appearance = await request.json();
-    const updated = {
-      ...type,
-      color: appearance.color ?? type.color,
-      icon: appearance.icon ?? type.icon,
-    };
-    types[index] = updated;
-    return json(success(updated));
-  }),
-  http.get("/api/v0/ticket-fields", () => json(success([]))),
-  http.get("/api/v0/users", ({ request }) => json(pageOf(people, new URL(request.url).searchParams))),
-  http.get("/api/v0/groups", ({ request }) => json(pageOf(groups, new URL(request.url).searchParams))),
-  http.get("/api/v0/roles", ({ request }) => json(pageOf(roles, new URL(request.url).searchParams))),
-  http.get("/api/v0/statements", ({ request }) => json(pageOf([], new URL(request.url).searchParams))),
-  http.get("/api/v0/configuration", () => json(success({ retention: { user: "P90D" } }))),
-  http.get("/api/v0/audit/user/logs", ({ request }) => json(pageOf([], new URL(request.url).searchParams))),
-  http.get("/api/v0/ticket-types/:id/templates", ({ params }) => {
-    const template = types.find((type) => type.id === params.id)?.currentTemplate;
-    return json(success(template ? [template] : []));
-  }),
-  http.get("/api/v0/tickets/:id", ({ params }) => {
-    const ticket = tickets.find((item) => item.id === params.id);
-    const template = types.find((item) => item.id === ticket?.ticketTypeId)?.currentTemplate;
-    return ticket && template ? json(success({ ticket, template })) : json({ error: "Not found" }, { status: 404 });
-  }),
-];
+export function createWorkspaceHandlers() {
+  const scopedTypes = new Map();
+  const scopeOf = (request) => request.headers.get("x-taskmigo-visual-scenario");
+  const typesFor = (request) => scopedTypes.get(scopeOf(request)) ?? types;
+
+  return [
+    http.get("/api/v0/tickets", ({ request }) => filterTickets(new URL(request.url).searchParams)),
+    http.get("/api/v0/ticket-types", ({ request }) => json(success(typesFor(request)))),
+    http.get("/api/v0/ticket-types/:id", ({ params, request }) => {
+      const type = typesFor(request).find((item) => item.id === params.id);
+      return type ? json(success(type)) : json({ error: "Not found" }, { status: 404 });
+    }),
+    http.patch("/api/v0/ticket-types/:id", async ({ params, request }) => {
+      const scope = scopeOf(request);
+      if (!scope) {
+        return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
+      }
+      const current = typesFor(request);
+      const type = current.find((item) => item.id === params.id);
+      if (!type) {
+        return json({ error: "Not found" }, { status: 404 });
+      }
+      const appearance = await request.json();
+      const updated = {
+        ...type,
+        color: appearance.color ?? type.color,
+        icon: appearance.icon ?? type.icon,
+      };
+      scopedTypes.set(
+        scope,
+        current.map((item) => (item.id === params.id ? updated : item)),
+      );
+      return json(success(updated));
+    }),
+    http.get("/api/v0/ticket-fields", () => json(success([]))),
+    http.get("/api/v0/users", ({ request }) => json(pageOf(people, new URL(request.url).searchParams))),
+    http.get("/api/v0/groups", ({ request }) => json(pageOf(groups, new URL(request.url).searchParams))),
+    http.get("/api/v0/roles", ({ request }) => json(pageOf(roles, new URL(request.url).searchParams))),
+    http.get("/api/v0/statements", ({ request }) => json(pageOf([], new URL(request.url).searchParams))),
+    http.get("/api/v0/configuration", () => json(success({ retention: { user: "P90D" } }))),
+    http.get("/api/v0/audit/user/logs", ({ request }) => json(pageOf([], new URL(request.url).searchParams))),
+    http.get("/api/v0/ticket-types/:id/templates", ({ params, request }) => {
+      const template = typesFor(request).find((type) => type.id === params.id)?.currentTemplate;
+      return json(success(template ? [template] : []));
+    }),
+    http.get("/api/v0/tickets/:id", ({ params, request }) => {
+      const ticket = tickets.find((item) => item.id === params.id);
+      const template = typesFor(request).find((item) => item.id === ticket?.ticketTypeId)?.currentTemplate;
+      return ticket && template ? json(success({ ticket, template })) : json({ error: "Not found" }, { status: 404 });
+    }),
+  ];
+}

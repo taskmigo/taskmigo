@@ -24,16 +24,27 @@ test("actual OpenAPI source and deterministic workspace fixtures coexist", async
     assert.notEqual(bug.color, requirement.color);
     assert.notEqual(bug.icon, requirement.icon);
     const endpoint = origin + "/api/v0/ticket-types/" + bug.id;
-    const patchAppearance = (appearance) =>
+    const scope = { "x-taskmigo-visual-scenario": "scenario-a" };
+    const otherScope = { "x-taskmigo-visual-scenario": "scenario-b" };
+    const patchAppearance = (appearance, headers = scope) =>
       fetch(endpoint, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...headers },
         body: JSON.stringify(appearance),
       });
+    assert.equal((await patchAppearance({ icon: "FLAG" }, {})).status, 400);
     try {
       const patched = await patchAppearance({ color: "oklch(0.6 0.15 160)" });
       assert.equal(patched.status, 200);
-      const current = (await (await fetch(endpoint)).json()).data;
+      const current = (await (await fetch(endpoint, { headers: scope })).json()).data;
+      const other = (await (await fetch(endpoint, { headers: otherScope })).json()).data;
+      const unscoped = (await (await fetch(endpoint)).json()).data;
+      assert.deepEqual(other, bug);
+      assert.deepEqual(unscoped, bug);
+      const scopedList = (await (await fetch(origin + "/api/v0/ticket-types", { headers: scope })).json()).data;
+      assert.equal(scopedList[0].color, current.color);
+      const otherList = (await (await fetch(origin + "/api/v0/ticket-types", { headers: otherScope })).json()).data;
+      assert.deepEqual(otherList[0], bug);
       assert.equal(current.color, "oklch(0.6 0.15 160)");
       assert.equal(current.icon, bug.icon);
       assert.equal(current.currentTemplate.id, bug.currentTemplate.id);

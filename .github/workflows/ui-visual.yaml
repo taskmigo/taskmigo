@@ -76,10 +76,11 @@ jobs:
           restore-keys: |
             pnpm-${{ runner.os }}-${{ runner.arch }}-
 
-      - name: Install and build production browser applications
-        run: |
-          pnpm --dir client install --frozen-lockfile
-          pnpm --dir client preview:build
+      - name: Install client dependencies
+        run: pnpm --dir client install --frozen-lockfile
+
+      - name: Build production browser applications concurrently
+        run: pnpm --dir client --filter @taskmigo/authorization --filter @taskmigo/web --parallel run build
 
       - name: Install and validate Playwright
         run: |
@@ -94,7 +95,10 @@ jobs:
 
       - name: Capture candidates
         id: capture
-        run: npm --prefix e2e run visual:capture
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/capture-report.json
+          VISUAL_OUTPUT_DIR: ./visual-results/capture-results
+        run: npm --prefix e2e run visual:capture -- --reporter=list,json
 
       - name: Compare approved baselines
         id: compare
@@ -104,7 +108,9 @@ jobs:
 
       - name: Diagnose candidate reproducibility
         if: ${{ !cancelled() && steps.capture.outcome == 'success' && steps.compare.outcome == 'failure' }}
-        run: npm --prefix e2e run visual:reproduce
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/reproducibility-report.json
+        run: npm --prefix e2e run visual:reproduce -- --reporter=list,json
 
       - name: Verify lossless WebP and snapshot inventory
         if: ${{ always() && steps.capture.outcome == 'success' }}
@@ -139,6 +145,7 @@ jobs:
         with:
           name: visual-review
           path: e2e/visual-results
+          compression-level: 0
           if-no-files-found: warn
           retention-days: 7
 

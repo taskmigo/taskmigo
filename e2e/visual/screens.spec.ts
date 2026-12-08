@@ -2,6 +2,12 @@ import { expect, test, type Locator, type Page, type TestInfo } from "@playwrigh
 
 const bugColor = "oklch(0.637 0.237 25.331)";
 
+const scenarioHeaders = (testInfo: TestInfo) => ({ "x-taskmigo-visual-scenario": testInfo.testId });
+
+test.beforeEach(async ({ context }, testInfo) => {
+  await context.setExtraHTTPHeaders(scenarioHeaders(testInfo));
+});
+
 function typeBadge(page: Page, name: string) {
   return page.locator("[data-ticket-type-badge]").filter({ hasText: name, visible: true }).first();
 }
@@ -441,7 +447,10 @@ test("Ticket Type management previews and persists appearance", async ({ page },
     await expect(picker).toHaveAttribute("data-color-value", savedColor ?? "");
     await page.keyboard.press("Escape");
     const wideGamut = "oklch(0.7 0.4 30)";
-    const seeded = await page.request.patch(endpoint, { data: { color: wideGamut } });
+    const seeded = await page.request.patch(endpoint, {
+      headers: scenarioHeaders(testInfo),
+      data: { color: wideGamut },
+    });
     expect(seeded.ok()).toBe(true);
     await page.reload();
     await expect(picker).toHaveAttribute("data-color-value", wideGamut);
@@ -469,8 +478,11 @@ test("Ticket Type management previews and persists appearance", async ({ page },
     await page.goto("/work/tickets");
     await expectAppearance(typeBadge(page, "Bug"), "Bug", updatedColor, "FLAG");
   } finally {
-    // Restore deterministic test-only backend state for the next viewport and comparison pass.
-    const restored = await page.request.patch(endpoint, { data: { color: bugColor, icon: "BUG" } });
+    // Restore this scenario's private state even if an assertion fails.
+    const restored = await page.request.patch(endpoint, {
+      headers: scenarioHeaders(testInfo),
+      data: { color: bugColor, icon: "BUG" },
+    });
     expect(restored.ok()).toBe(true);
   }
 });
