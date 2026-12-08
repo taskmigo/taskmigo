@@ -22,6 +22,15 @@ export class TaskmigoWeb {
     return this.completeSignIn();
   }
 
+  async signInTo(path: string): Promise<void> {
+    await this.page.goto(path);
+    await this.authorization.signIn(
+      this.config.credentials.username,
+      this.config.credentials.password,
+      new URL(path, this.config.appUrl).href,
+    );
+  }
+
   async completeSignIn(): Promise<string> {
     return test.step(`Complete sign in as ${this.config.credentials.username}`, async () => {
       await this.authorization.signIn(

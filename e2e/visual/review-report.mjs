@@ -75,6 +75,22 @@ export function prepare(evidence, output) {
     mkdirSync(dirname(destination), { recursive: true });
     copyFileSync(file, destination);
   }
+  // Missing baselines may have no diff attachment. Publish the actual candidate only.
+  for (const error of errors) {
+    const missing = error.match(/(?:screens|components)\/[a-z0-9-]+\/[a-z0-9-]+\.webp/g) ?? [];
+    for (const name of missing) {
+      const key = name.slice(0, -5);
+      if (rows.has(key)) continue;
+      const candidate = join(evidence, "candidates", name);
+      if (!existsSync(candidate)) continue;
+      const bytes = readFileSync(candidate);
+      assert(isLosslessWebp(bytes), "Invalid missing-baseline candidate");
+      const path = "images/" + key + "-actual.webp";
+      mkdirSync(dirname(join(output, path)), { recursive: true });
+      copyFileSync(candidate, join(output, path));
+      rows.set(key, { key, images: { actual: path } });
+    }
+  }
   const comparisons = [...rows.values()].filter((row) => row.images.actual);
   for (const row of comparisons) {
     const error = errors.find((message) => message.includes(row.key + "-actual.webp"));

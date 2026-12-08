@@ -5,7 +5,9 @@
 
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {
-    @slot;
+    &:where(:root:not(.light), :root:not(.light) *) {
+      @slot;
+    }
   }
 
   &:where(.dark, .dark *) {

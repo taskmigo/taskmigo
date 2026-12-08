@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Taskmigo
-description: Work, made clear. A calm and precise workspace for managing tickets.
+description: Work, made clear. A calm and precise workspace for software teams.
 colors:
   light:
     primary: "#4F46E5"
@@ -176,7 +176,7 @@ components:
 
 ## Overview
 
-Taskmigo is a professional workspace for tracking tickets and configuring dynamic ticket types and templates. The interface should feel calm, direct, compact, and predictable. Prioritize work over decorative dashboards. Make configuration powerful without forcing users to understand its internal architecture for ordinary tasks.
+Taskmigo is a professional workspace for QC, developers, project managers, business analysts, and product owners to manage work and configure dynamic work item types and templates. The interface should feel calm, direct, compact, and predictable. Prioritize work over decorative dashboards. Make configuration powerful without forcing users to understand its internal architecture for ordinary tasks.
 
 This document defines the visual identity, not the product contract. Taskmigo's authoritative specification and server capabilities govern behavior and permissions. Do not infer unsupported features from visual examples. Use the public `@taskmigo/ui` API built on pinned upstream `@taskmigo/shadcn` primitives and Tailwind CSS v4. Customize the theme, not the primitives. Compose, don't fork. Preserve framework and authentication boundaries.
 
@@ -188,7 +188,7 @@ This document defines the visual identity, not the product contract. Taskmigo's 
 
 **Mission:** Empower teams to work their way, without unnecessary complexity.
 
-Quiet confidence is the visual and verbal personality: calm, precise, approachable and purposeful. Clarity over complexity; flexible, not complicated; less friction, more flow; control with confidence; human by design. Brand supports the experience. It never competes with the task.
+Quiet confidence is the visual and verbal personality: calm, precise, approachable and purposeful. Clarity over complexity; flexible, not complicated; less friction, more flow; control with confidence; human by design. Brand supports the experience. It never competes with the task. One workspace, different perspectives, shared clarity. Use work-centric language, role-friendly navigation, progressive disclosure, human-readable terms and shared understanding across disciplines.
 
 Validate changes from the repository root with `npx @google/design.md lint DESIGN.md`. CI runs the same linter with a pinned CLI version.
 
@@ -211,9 +211,9 @@ Use a 4px-based spacing scale. Prefer native Tailwind breakpoint names and respo
 - `lg`: persistent sidebar and data table with a consistent page toolbar.
 - `xl` and above: optional split-pane details when the viewport has enough usable width; keep the standalone detail route available.
 
-Separate everyday workspace navigation from administration. Display only destinations supported by the product and appropriate to the user's permissions. Use Tickets as the primary working view; do not require navigating through an analytics dashboard. A search control in the ticket list searches supported ticket fields; a global search is not implied.
+Separate everyday workspace navigation from administration. Display only destinations supported by the product and appropriate to the user's permissions. Use Overview as the signed-in entry, with direct access to Work items, People, Groups and Settings according to backend access. Use Work items as the everyday working view; do not require navigating through an analytics dashboard. A search control in the ticket list searches supported ticket fields; a global search is not implied.
 
-Use a consistent page heading, optional supporting copy, primary action, filters, content, and pagination. Table columns should prioritize title and status, then type and timestamps as space permits. On small screens, use compact rows with visible labels. Preserve list filters and scroll position when returning from a detail screen where practical.
+Use a consistent page heading, optional supporting copy, primary action, filters, content, and pagination. Workspace V4 uses a 240px sidebar, 56px collapsed rail, 56px top bar (60px mobile), 32px desktop content padding, 16–24px touch padding, and 56px desktop list rows. Use neutral labels for configurable statuses, not hardcoded workflow colors. The UI calls tickets Work items; types and fields remain configurable. Keep technical authorization and system controls in Settings, and do not show unimplemented destinations. Table columns should prioritize title and status, then type and timestamps as space permits. On small screens, use compact rows with visible labels. Preserve list filters and scroll position when returning from a detail screen where practical.
 
 ## Elevation & Depth
 

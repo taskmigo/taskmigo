@@ -1,4 +1,4 @@
 ---
 kind: documentation
-body: Establish the Taskmigo design system, validate DESIGN.md, preserve upstream Shadcn primitives behind a shared UI API, and review real lossless WebP screenshots before running full integration tests.
+body: Establish the Taskmigo design system, validate DESIGN.md, preserve upstream Shadcn primitives behind a shared UI API, implement the Home and responsive Workspace experience with domain-oriented page routes and authenticated deep links, use OpenAPI-driven mock responses without replacing production UI, and require human review of real lossless WebP screenshots.
 time: 2026-12-06T14:27:04Z

@@ -19,6 +19,30 @@
     "src/components/alert.tsx": {
       "source": "apps/v4/registry/new-york-v4/ui/alert.tsx",
       "blob": "86310a66e80c0a370169b9fb4ed49af6bea954fb"
+    },
+    "src/components/table.tsx": {
+      "source": "apps/v4/registry/new-york-v4/ui/table.tsx",
+      "blob": "47ce10b2a4347c9dcdc96b04c8c855d42edbb2a7"
+    },
+    "src/components/badge.tsx": {
+      "source": "apps/v4/registry/new-york-v4/ui/badge.tsx",
+      "blob": "1a94cc539326e26227271a0b3599be99e0e55fb6"
+    },
+    "src/components/card.tsx": {
+      "source": "apps/v4/registry/new-york-v4/ui/card.tsx",
+      "blob": "6aebd4cf612dfa24d40ffdf357c6f6363e144d6a"
+    },
+    "src/components/sheet.tsx": {
+      "source": "apps/v4/registry/new-york-v4/ui/sheet.tsx",
+      "blob": "9f7ae5fed9763e9ddbe38692fbf5b3f67224b731"
+    },
+    "src/components/popover.tsx": {
+      "source": "apps/v4/registry/new-york-v4/ui/popover.tsx",
+      "blob": "b62cf5d7c9d0688eb4d6a38de5e6a13bb7a9b317"
+    },
+    "src/components/select.tsx": {
+      "source": "apps/v4/registry/new-york-v4/ui/select.tsx",
+      "blob": "8058e266346ddf79b0b156a7c5d07e716d5792ee"
     }
   }
 }

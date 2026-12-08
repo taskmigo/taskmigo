@@ -7,11 +7,18 @@
     "./button": "./src/components/button.tsx",
     "./input": "./src/components/input.tsx",
     "./label": "./src/components/label.tsx",
-    "./alert": "./src/components/alert.tsx"
+    "./alert": "./src/components/alert.tsx",
+    "./table": "./src/components/table.tsx",
+    "./badge": "./src/components/badge.tsx",
+    "./card": "./src/components/card.tsx",
+    "./sheet": "./src/components/sheet.tsx",
+    "./popover": "./src/components/popover.tsx",
+    "./select": "./src/components/select.tsx"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",
     "cn": "0.2.2",
+    "lucide-react": "0.468.0",
     "radix-ui": "1.4.3"
   },
   "peerDependencies": {

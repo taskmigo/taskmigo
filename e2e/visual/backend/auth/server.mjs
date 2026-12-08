@@ -96,7 +96,12 @@ export function createAuthorizationFixture({ issuer, webOrigin, assetDirectory }
     if (request.body.username !== "preview" || request.body.password !== "preview") {
       return response.redirect(303, "/login?error");
     }
-    return provider.interactionFinished(request, response, { login: { accountId } }, { mergeWithLastSubmission: false });
+    return provider.interactionFinished(
+      request,
+      response,
+      { login: { accountId } },
+      { mergeWithLastSubmission: false },
+    );
   });
   app.use(provider.callback());
   return app;

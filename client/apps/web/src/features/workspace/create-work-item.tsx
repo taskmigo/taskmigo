@@ -1,0 +1,175 @@
+"use client";
+
+import { Alert, AlertDescription, AlertTitle, Button, Input, Label } from "@taskmigo/ui";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { z } from "zod";
+import { routes } from "@/routes";
+import { requestWorkspace, workType } from "./api";
+import { useResource } from "./use-resource";
+
+function fieldValue(dataType: string, value: string) {
+  switch (dataType) {
+    case "NUMBER": {
+      return Number(value);
+    }
+    case "BOOLEAN": {
+      return value === "true";
+    }
+    case "DATETIME": {
+      return new Date(value).toISOString();
+    }
+    default: {
+      return value;
+    }
+  }
+}
+
+function fieldInputType(dataType: string) {
+  switch (dataType) {
+    case "NUMBER": {
+      return "number";
+    }
+    case "DATE": {
+      return "date";
+    }
+    case "DATETIME": {
+      return "datetime-local";
+    }
+    default: {
+      return "text";
+    }
+  }
+}
+
+export function CreateWorkItem() {
+  const resource = useResource("ticket-types");
+  const router = useRouter();
+  const [typeId, setTypeId] = useState("");
+  const [failure, setFailure] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const parsed =
+    resource.current && "value" in resource.current
+      ? z.array(workType).safeParse(resource.current.value.data)
+      : undefined;
+  const types = parsed?.success ? parsed.data.filter((type) => type.status === "ACTIVE" && type.currentTemplate) : [];
+  const selected = types.find((type) => type.id === typeId);
+  const fields = selected?.currentTemplate?.fields ?? [];
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selected?.currentTemplate || saving) {
+      return;
+    }
+    const form = new FormData(event.currentTarget);
+    const customFields = Object.fromEntries(
+      fields.flatMap((field) => {
+        const value = form.get("field:" + field.key);
+        if (typeof value !== "string" || value === "") {
+          return [];
+        }
+        return [[field.key, fieldValue(field.dataType, value)]];
+      }),
+    );
+    setSaving(true);
+    setFailure(undefined);
+    try {
+      await requestWorkspace("tickets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ticketTypeId: selected.id,
+          expectedTemplateVersionId: selected.currentTemplate.id,
+          title: form.get("title"),
+          status: form.get("status"),
+          customFields,
+        }),
+      });
+      router.push(routes.workItems);
+    } catch (error) {
+      setFailure(error instanceof Error ? error.message : "Unable to create work item.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="max-w-2xl space-y-6">
+      <Button asChild variant="ghost">
+        <Link href={routes.workItems}>← Work items</Link>
+      </Button>
+      <h1 className="text-2xl font-semibold tracking-tight">Create work item</h1>
+      {!resource.current && <p role="status">Loading work item types…</p>}
+      {resource.current && types.length === 0 && <p>No active work item types are available.</p>}
+      {resource.current && types.length > 0 && (
+        <form className="space-y-5 rounded-lg border p-6" onSubmit={submit}>
+          <div className="space-y-2">
+            <Label htmlFor="work-type">Work item type</Label>
+            <select
+              id="work-type"
+              className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+              value={typeId}
+              onChange={(event) => setTypeId(event.target.value)}
+              required
+            >
+              <option value="">Choose a type</option>
+              {types.map((type) => (
+                <option key={type.id} value={type.id}>
+                  {type.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="work-title">Title</Label>
+            <Input id="work-title" name="title" required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="work-status">Status</Label>
+            <Input id="work-status" name="status" required />
+          </div>
+          {fields.map((field) => (
+            <div key={selected?.id + ":" + field.key} className="space-y-2">
+              <Label htmlFor={"field:" + field.key}>{field.label}</Label>
+              {field.dataType === "BOOLEAN" ? (
+                <select
+                  id={"field:" + field.key}
+                  name={"field:" + field.key}
+                  required={field.required}
+                  className="h-11 w-full rounded-md border border-input bg-background px-3"
+                >
+                  <option value="">Choose a value</option>
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              ) : (
+                <Input
+                  id={"field:" + field.key}
+                  name={"field:" + field.key}
+                  type={fieldInputType(field.dataType)}
+                  step={field.dataType === "NUMBER" ? "any" : undefined}
+                  required={field.required}
+                />
+              )}
+            </div>
+          ))}
+          {failure && (
+            <Alert variant="destructive">
+              <AlertTitle>Unable to create work item</AlertTitle>
+              <AlertDescription>{failure}</AlertDescription>
+            </Alert>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button asChild variant="outline">
+              <Link href={routes.workItems}>Cancel</Link>
+            </Button>
+            <Button disabled={!selected || saving} type="submit">
+              {saving ? "Creating…" : "Create work item"}
+            </Button>
+          </div>
+        </form>
+      )}
+    </section>
+  );
+}

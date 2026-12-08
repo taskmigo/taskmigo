@@ -101,7 +101,8 @@ jobs:
       - name: Verify canonical snapshots were not modified
         if: ${{ always() }}
         run: |
-          if [ -n "$(git status --porcelain -- docs/design/screens docs/design/components)" ]; then
+          changes=$(git -c safe.directory="$GITHUB_WORKSPACE" status --porcelain -- docs/design/screens docs/design/components)
+          if [ -n "$changes" ]; then
             echo "::error::Visual verification modified canonical snapshots."
             exit 1
           fi

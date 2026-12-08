@@ -1,0 +1,109 @@
+import type { components, paths } from "./generated.js";
+
+type Ticket = components["schemas"]["TicketInfo"];
+type TicketType = components["schemas"]["TicketTypeInfo"];
+type TicketList = paths["/api/v0/tickets"]["get"]["responses"][200]["content"]["application/json"];
+
+const instant = "2026-12-06T10:00:00Z";
+const userId = "00000000-0000-4000-8000-000000000001";
+const id = (number: number) => "00000000-0000-4000-8000-" + String(number).padStart(12, "0");
+
+export const types = ["Bug", "Requirement", "Story", "Task"].map((name, index): TicketType => ({
+  id: id(100 + index),
+  key: name.toLowerCase(),
+  name,
+  status: "ACTIVE",
+  createdAt: instant,
+  updatedAt: instant,
+  currentTemplate: { id: id(200 + index), version: 1, status: "ACTIVE", fields: [], activatedAt: instant },
+}));
+
+const titles = [
+  ["Login error message is difficult to understand", "In progress", 0, 6],
+  ["Define acceptance criteria for ticket creation", "Open", 1, 6],
+  ["Create a new work item from a template", "In review", 2, 5],
+  ["Prepare the release checklist", "Open", 3, 5],
+  ["Fix validation for a required date field", "Resolved", 0, 4],
+  ["Document approval rules for work items", "Open", 1, 4],
+  ["Review workspace accessibility", "In progress", 3, 3],
+  ["Improve the work item search experience", "In review", 2, 2],
+] as const;
+
+export const tickets: Ticket[] = titles.map(([title, status, type, day], index) => ({
+  id: id(300 + index),
+  ticketTypeId: id(100 + type),
+  templateVersionId: id(200 + type),
+  title,
+  status,
+  createdBy: userId,
+  createdAt: "2026-12-01T10:00:00Z",
+  updatedAt: "2026-12-0" + day + "T10:00:00Z",
+  customFields: {},
+}));
+
+export const execution = { startedAt: instant, duration: 1 };
+
+export function success<T>(data: T) {
+  return {
+    success: true,
+    statusCode: 200,
+    message: { code: "OK", text: "OK" },
+    error: null,
+    meta: { execution },
+    data,
+  };
+}
+
+export function ticketList(data: Ticket[], page: number, pageSize: number, total: number) {
+  // The snapshot currently combines type:null and an Error object $ref. Validate the rest
+  // against the generated contract; real successful responses have a null error.
+  const response = {
+    ...success(data),
+    meta: {
+      execution,
+      pagination: {
+        type: "offset" as const,
+        offset: { currentPage: page, pageSize, totalItems: total, totalPages: Math.ceil(total / pageSize) },
+      },
+    },
+  } satisfies Omit<TicketList, "error"> & { error: null };
+  return response;
+}
+
+export function pageOf<T>(data: T[], query: URLSearchParams) {
+  const page = Number(query.get("page") ?? "1");
+  const pageSize = Number(query.get("pageSize") ?? "20");
+  return {
+    ...success(data.slice((page - 1) * pageSize, page * pageSize)),
+    meta: {
+      execution,
+      pagination: {
+        type: "offset" as const,
+        offset: { currentPage: page, pageSize, totalItems: data.length, totalPages: Math.ceil(data.length / pageSize) },
+      },
+    },
+  };
+}
+
+export const people = [
+  {
+    id: userId,
+    username: "preview",
+    firstName: "Preview",
+    lastName: "User",
+    displayName: "Preview User",
+    status: "ACTIVE",
+  },
+] satisfies components["schemas"]["UserInfo"][];
+export const groups = [
+  {
+    id: id(401),
+    code: "PRODUCT",
+    displayName: "Product team",
+    description: "Cross-functional product team",
+    children: [],
+  },
+] satisfies components["schemas"]["GroupInfo"][];
+export const roles = [
+  { id: id(402), code: "MEMBER", displayName: "Member", description: "Workspace member", children: [] },
+] satisfies components["schemas"]["RoleInfo"][];

@@ -1,11 +1,32 @@
+import { Button, Card, CardContent, CardHeader, CardTitle, TaskmigoBrand } from "@taskmigo/ui";
+import Link from "next/link";
+
+import { routes } from "@/routes";
+
 export function AccountView({ name }: { name: string }) {
   return (
-    <main>
-      <h1>Account</h1>
-      <p>Signed in as {name}</p>
-      <form action="/api/auth/logout" method="post">
-        <button type="submit">Sign out</button>
-      </form>
+    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-8 p-6 md:p-10">
+      <header className="flex items-center justify-between gap-4">
+        <TaskmigoBrand />
+        <Button asChild variant="outline">
+          <Link href={routes.overview}>Workspace</Link>
+        </Button>
+      </header>
+      <Card className="bg-background shadow-none">
+        <CardHeader>
+          <CardTitle>
+            <h1 className="text-2xl">Account</h1>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <p>Signed in as {name}</p>
+          <form action="/api/auth/logout" method="post">
+            <Button type="submit" variant="outline">
+              Sign out
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </main>
   );
 }
