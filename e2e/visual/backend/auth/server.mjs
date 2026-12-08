@@ -6,6 +6,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import express from "express";
 import { Provider } from "oidc-provider";
 
+import { createNetworkLog } from "./network-log.mjs";
+
 export function renderContext(html, csrf, failed) {
   const values = [
     ['th:content="${loginCsrf.token}"', 'content="' + csrf + '"'],
@@ -20,7 +22,7 @@ export function renderContext(html, csrf, failed) {
   return html;
 }
 
-export function createAuthorizationFixture({ issuer, webOrigin, assetDirectory }) {
+export function createAuthorizationFixture({ issuer, webOrigin, assetDirectory, networkLogPath }) {
   const accountId = "preview-user";
   const provider = new Provider(issuer, {
     clients: [
@@ -64,6 +66,7 @@ export function createAuthorizationFixture({ issuer, webOrigin, assetDirectory }
   });
   const app = express();
   app.disable("x-powered-by");
+  if (networkLogPath) app.use(createNetworkLog(networkLogPath));
   app.get("/health", (_request, response) => response.json({ ready: true }));
   app.use("/login/assets", express.static(resolve(assetDirectory, "assets"), { fallthrough: false }));
   app.get("/login", async (request, response) => {
@@ -112,6 +115,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     issuer: "http://127.0.0.1:4174",
     webOrigin: "http://127.0.0.1:4173",
     assetDirectory: fileURLToPath(new URL("../../../../client/apps/authorization/dist/", import.meta.url)),
+    networkLogPath: process.env.VISUAL_OIDC_NETWORK_LOG,
   });
   app.listen(4174, "127.0.0.1");
 }

@@ -48,6 +48,7 @@ jobs:
       CI: true
       MISE_ENABLE_TOOLS: node,pnpm
       NEXT_TELEMETRY_DISABLED: 1
+      VISUAL_TRACE_ALL: ${{ vars.VISUAL_TRACE_ALL || '0' }}
 
     outputs:
       artifact_id: ${{ steps.evidence.outputs.artifact-id }}
@@ -138,16 +139,39 @@ jobs:
           mkdir -p e2e/visual-results
           printf 'capture=%s\ncomparison=%s\n' "$CAPTURE" "$COMPARISON" > e2e/visual-results/status.txt
 
+      - name: Upload raw synthetic network diagnostics
+        id: network-evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: visual-network-traces
+          path: |
+            e2e/visual-results/**/trace.zip
+            e2e/visual-results/**/*-network/oidc.jsonl
+          compression-level: 0
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Upload visual review evidence
         id: evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: visual-review
-          path: e2e/visual-results
+          path: |
+            e2e/visual-results
+            !e2e/visual-results/**/trace.zip
+            !e2e/visual-results/**/*-network/**
           compression-level: 0
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Link raw network evidence
+        if: ${{ always() && steps.network-evidence.outputs.artifact-id != '' }}
+        env:
+          ARTIFACT_URL: ${{ steps.network-evidence.outputs.artifact-url }}
+        run: |
+          printf '## Synthetic network diagnostics\n\n[Download raw Playwright traces and OIDC HTTP logs](%s)\n' "$ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Link visual evidence
         if: ${{ always() && steps.evidence.outputs.artifact-id != '' }}

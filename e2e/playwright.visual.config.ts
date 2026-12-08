@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
 
@@ -6,6 +7,7 @@ import { defineConfig } from "@playwright/test";
 
 const baselineDirectory = fileURLToPath(new URL("../docs/design/", import.meta.url));
 const snapshotDirectory = process.env.VISUAL_CANDIDATE_DIR ?? baselineDirectory;
+const outputDirectory = process.env.VISUAL_OUTPUT_DIR ?? "./visual-results/test-results";
 
 const webOrigin = "http://127.0.0.1:4173";
 const backendOrigin = "http://127.0.0.1:4174";
@@ -22,7 +24,7 @@ const fixtureEnvironment = {
 
 export default defineConfig({
   testDir: "./visual",
-  outputDir: process.env.VISUAL_OUTPUT_DIR ?? "./visual-results/test-results",
+  outputDir: outputDirectory,
   snapshotPathTemplate: `${snapshotDirectory}/{arg}{ext}`,
   updateSnapshots: "none",
   fullyParallel: false,
@@ -34,6 +36,7 @@ export default defineConfig({
     {
       command: "node visual/backend/auth/server.mjs",
       url: backendOrigin + "/health",
+      env: { VISUAL_OIDC_NETWORK_LOG: resolve(outputDirectory + "-network", "oidc.jsonl") },
       reuseExistingServer: false,
       timeout: 60_000,
     },
@@ -62,6 +65,14 @@ export default defineConfig({
   },
   use: {
     browserName: "chromium",
+    // Raw traces are safe only in this synthetic loopback fixture, never deployed E2E.
+    trace: {
+      mode: process.env.VISUAL_TRACE_ALL === "1" ? "on" : "retain-on-failure",
+      screenshots: false,
+      snapshots: true,
+      sources: false,
+      attachments: false,
+    },
     // Avoid history-dependent tile rasterization when client navigation or filters repaint the page.
     launchOptions: { args: ["--disable-partial-raster"] },
     baseURL: webOrigin,
