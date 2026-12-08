@@ -29,7 +29,7 @@ export default async function Home() {
           <p className="text-xs font-medium tracking-widest text-primary uppercase">Your workspace</p>
           <h1 className="max-w-xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">Work, made clear.</h1>
           <p className="max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Organize work, track work items, and bring clarity to your team&apos;s everyday tasks.
+            Organize work, track tickets, and bring clarity to your team&apos;s everyday tasks.
           </p>
           <Link href={signInPath()} className={linkButtonVariants("default", "h-12 w-full sm:w-auto", "lg")}>
             Open workspace <ArrowRight />

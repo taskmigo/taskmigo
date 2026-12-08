@@ -74,8 +74,8 @@ test("uses browser URL paths as screenshot headings and preserves variants", () 
     ["screens/login/mobile-light-error", "/login?error"],
     ["screens/workspace/mobile-light-navigation", "/overview"],
     ["screens/workspace/desktop-light-account-menu", "/overview"],
-    ["screens/work-items/desktop-light-empty", "/work/items"],
-    ["screens/work-items/tablet-landscape-light-error", "/work/items"],
+    ["screens/work-items/desktop-light-empty", "/work/tickets"],
+    ["screens/work-items/tablet-landscape-light-error", "/work/tickets"],
     ["screens/settings/desktop-dark", "/settings"],
   ];
   const comparisons = cases.map(([key]) => ({ key, images: {} }));

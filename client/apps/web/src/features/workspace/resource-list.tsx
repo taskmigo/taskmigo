@@ -16,7 +16,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
-import { workTypePath } from "@/routes";
+import { ticketTypePath } from "@/routes";
 import { useResource } from "./use-resource";
 
 const records = z.array(z.record(z.string(), z.unknown()));
@@ -55,10 +55,10 @@ export const resources = {
     ],
   },
   types: {
-    title: "Work item types",
+    title: "Ticket types",
     description: "The types of work and their active templates.",
     endpoint: "ticket-types",
-    detailPath: workTypePath,
+    detailPath: ticketTypePath,
     columns: [
       { key: "name", label: "Name" },
       { key: "key", label: "Key" },
@@ -66,7 +66,7 @@ export const resources = {
     ],
   },
   fields: {
-    title: "Work item fields",
+    title: "Ticket fields",
     description: "Shared field definitions available to templates.",
     endpoint: "ticket-fields",
     columns: [

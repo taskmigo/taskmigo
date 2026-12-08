@@ -21,12 +21,12 @@ export const types = ["Bug", "Requirement", "Story", "Task"].map((name, index): 
 const titles = [
   ["Login error message is difficult to understand", "In progress", 0, 6],
   ["Define acceptance criteria for ticket creation", "Open", 1, 6],
-  ["Create a new work item from a template", "In review", 2, 5],
+  ["Create a new ticket from a template", "In review", 2, 5],
   ["Prepare the release checklist", "Open", 3, 5],
   ["Fix validation for a required date field", "Resolved", 0, 4],
-  ["Document approval rules for work items", "Open", 1, 4],
+  ["Document approval rules for tickets", "Open", 1, 4],
   ["Review workspace accessibility", "In progress", 3, 3],
-  ["Improve the work item search experience", "In review", 2, 2],
+  ["Improve the ticket search experience", "In review", 2, 2],
 ] as const;
 
 export const tickets: Ticket[] = titles.map(([title, status, type, day], index) => ({

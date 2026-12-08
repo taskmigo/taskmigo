@@ -1,10 +1,10 @@
 export const routes = {
   home: "/",
   overview: "/overview",
-  workItems: "/work/items",
-  newWorkItem: "/work/items/new",
-  workTypes: "/work/types",
-  workFields: "/work/fields",
+  tickets: "/work/tickets",
+  newTicket: "/work/tickets/new",
+  ticketTypes: "/work/ticket-types",
+  ticketFields: "/work/ticket-fields",
   people: "/team/people",
   groups: "/team/groups",
   roles: "/access/roles",
@@ -16,8 +16,8 @@ export const routes = {
 } as const;
 
 export const returnToHeader = "x-taskmigo-return-to";
-export const workItemPath = (id: string) => routes.workItems + "/" + encodeURIComponent(id);
-export const workTypePath = (id: string) => routes.workTypes + "/" + encodeURIComponent(id);
+export const ticketPath = (id: string) => routes.tickets + "/" + encodeURIComponent(id);
+export const ticketTypePath = (id: string) => routes.ticketTypes + "/" + encodeURIComponent(id);
 export const signInPath = (returnTo: string = routes.overview) =>
   "/api/auth/login?returnTo=" + encodeURIComponent(returnTo);
 export const matchesRoute = (pathname: string, route: string) => pathname === route || pathname.startsWith(route + "/");

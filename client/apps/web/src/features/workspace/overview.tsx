@@ -10,12 +10,12 @@ export function WorkspaceOverview() {
   const access = useWorkspaceAccess();
   const cards = [
     {
-      title: "Work items",
-      description: "Find, create and track work across your workspace.",
-      href: routes.workItems,
-      action: "Browse work",
+      title: "Tickets",
+      description: "Find, create and track tickets across your workspace.",
+      href: routes.tickets,
+      action: "Browse tickets",
       icon: ClipboardList,
-      available: access?.some((item) => item.href === routes.workItems),
+      available: access?.some((item) => item.href === routes.tickets),
     },
     {
       title: "Team",
@@ -27,7 +27,7 @@ export function WorkspaceOverview() {
     },
     {
       title: "Workspace settings",
-      description: "Configure work types, fields, access and application settings.",
+      description: "Configure ticket types, fields, access and application settings.",
       href: routes.settings,
       action: "Open settings",
       icon: Settings,

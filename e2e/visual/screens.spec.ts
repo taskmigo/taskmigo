@@ -33,11 +33,11 @@ async function controlBounds(control: Locator) {
 
 async function expectFilterLayout(page: Page, testInfo: TestInfo) {
   const search = page.getByLabel("Search by title");
-  const type = page.getByLabel("Work item type");
+  const type = page.getByLabel("Ticket type");
   const status = page.getByLabel("Filter status");
-  const sort = page.getByLabel("Sort work items");
+  const sort = page.getByLabel("Sort tickets");
   await expectControl(search, testInfo, true);
-  for (const control of [type, status, sort, page.getByRole("link", { name: "Create work item" })]) {
+  for (const control of [type, status, sort, page.getByRole("link", { name: "Create ticket" })]) {
     await expectControl(control, testInfo);
   }
   const [a, b, c, d] = await Promise.all([
@@ -71,7 +71,7 @@ async function signIn(page: Page) {
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL("http://127.0.0.1:4173/overview");
   await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Browse work" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
 }
 
 test("Home", async ({ page }, testInfo) => {
@@ -158,19 +158,19 @@ test("Workspace overview and settings", async ({ page }, testInfo) => {
   await page.getByRole("link", { name: "Open settings", exact: true }).click();
   await expect(page).toHaveURL("http://127.0.0.1:4173/settings");
   await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Work item types" })).toHaveAttribute("href", "/work/types");
+  await expect(page.getByRole("link", { name: "Ticket types" })).toHaveAttribute("href", "/work/ticket-types");
   await captureThemes(page, testInfo, "settings");
 });
 
-test("Work item list, empty and error states", async ({ page }, testInfo) => {
+test("Ticket list, empty and error states", async ({ page }, testInfo) => {
   await signIn(page);
-  await page.getByRole("link", { name: "Browse work" }).click();
-  await expect(page).toHaveURL("http://127.0.0.1:4173/work/items");
-  await expect(page.getByRole("heading", { name: "Work items", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Browse tickets" }).click();
+  await expect(page).toHaveURL("http://127.0.0.1:4173/work/tickets");
+  await expect(page.getByRole("heading", { name: "Tickets", exact: true })).toBeVisible();
   await expect(
     page.getByRole("link", { name: /^Login error message is difficult to understand/ }).filter({ visible: true }),
   ).toBeVisible();
-  await expect(page.getByText("Showing 1–8 of 8 work items")).toBeVisible();
+  await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expectFilterLayout(page, testInfo);
   await captureThemes(page, testInfo, "work-items");
@@ -178,14 +178,14 @@ test("Work item list, empty and error states", async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme: "light" });
   const search = page.getByLabel("Search by title");
   await search.fill("not-found-fixture");
-  await expect(page.getByRole("heading", { name: "No work items found" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No tickets found" })).toBeVisible();
   await expect.soft(page).toHaveScreenshot(["screens", "work-items", testInfo.project.name + "-empty.webp"]);
   await search.fill("fixture-service-unavailable");
-  await expect(page.getByRole("alert").filter({ hasText: "Unable to load work items" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Unable to load tickets" })).toBeVisible();
   await expect.soft(page).toHaveScreenshot(["screens", "work-items", testInfo.project.name + "-error.webp"]);
   await search.fill("");
-  await expect(page.getByText("Showing 1–8 of 8 work items")).toBeVisible();
-  const type = page.getByRole("combobox", { name: "Work item type" });
+  await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
+  const type = page.getByRole("combobox", { name: "Ticket type" });
   await expect(type.locator('[data-slot="select-value"]')).toHaveText("All types");
   await type.focus();
   await page.keyboard.press("Enter");
@@ -196,27 +196,37 @@ test("Work item list, empty and error states", async ({ page }, testInfo) => {
   await type.click();
   await page.getByRole("option", { name: "Bug", exact: true }).click();
   await expect(type.locator('[data-slot="select-value"]')).toHaveText("Bug");
-  const sort = page.getByRole("combobox", { name: "Sort work items" });
+  const sort = page.getByRole("combobox", { name: "Sort tickets" });
   await sort.click();
   await page.getByRole("option", { name: "Title: A–Z", exact: true }).click();
   await expect(sort.locator('[data-slot="select-value"]')).toHaveText("Title: A–Z");
 });
 
-test("Create work item form controls", async ({ page }, testInfo) => {
+test("Create ticket form controls", async ({ page }, testInfo) => {
   await signIn(page);
-  await page.goto("/work/items/new");
-  await expect(page.getByRole("heading", { name: "Create work item", exact: true })).toBeVisible();
-  const type = page.getByLabel("Work item type");
+  await page.goto("/work/tickets/new");
+  await expect(page.getByRole("heading", { name: "Create ticket", exact: true })).toBeVisible();
+  const type = page.getByLabel("Ticket type");
   const title = page.getByLabel("Title", { exact: true });
   const status = page.getByLabel("Status", { exact: true });
-  const submit = page.getByRole("button", { name: "Create work item" });
+  const submit = page.getByRole("button", { name: "Create ticket" });
   const controls = [type, title, status, submit, page.getByRole("link", { name: "Cancel" })];
   for (const control of controls) await expectControl(control, testInfo);
   const [a, b, c] = await Promise.all([controlBounds(type), controlBounds(title), controlBounds(status)]);
-  for (const field of [b, c]) {
-    expect(Math.abs(field.x - a.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(field.width - a.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(b.x - a.x)).toBeLessThanOrEqual(1);
+  expect(b.y).toBeLessThan(a.y);
+  if (await page.evaluate(() => matchMedia("(min-width: 64rem)").matches)) {
+    expect(Math.abs(c.y - a.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(c.width - a.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(c.x - a.x - a.width - 16)).toBeLessThanOrEqual(1);
+    expect(Math.abs(b.width - a.width - c.width - 16)).toBeLessThanOrEqual(1);
+  } else {
+    expect(Math.abs(c.x - a.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(b.width - a.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(c.width - a.width)).toBeLessThanOrEqual(1);
   }
+  const action = await controlBounds(submit);
+  expect(action.y + action.height).toBeLessThanOrEqual(b.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(submit).toBeDisabled();
   expect(await type.evaluate((element) => (element as HTMLSelectElement).validity.valueMissing)).toBe(true);

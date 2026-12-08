@@ -98,7 +98,7 @@ spacing:
   3xl: 48px
   control: 36px
   touch-target: 44px
-  sidebar: 240px
+  sidebar: 220px
   sidebar-collapsed: 56px
 motion:
   feedback:
@@ -176,7 +176,7 @@ components:
 
 ## Overview
 
-Taskmigo is a professional workspace for QC, developers, project managers, business analysts, and product owners to manage work and configure dynamic work item types and templates. The interface should feel calm, direct, compact, and predictable. Prioritize work over decorative dashboards. Make configuration powerful without forcing users to understand its internal architecture for ordinary tasks.
+Taskmigo is a professional workspace for QC, developers, project managers, business analysts, and product owners to manage work and configure dynamic ticket types and templates. The interface should feel calm, direct, compact, and predictable. Prioritize work over decorative dashboards. Make configuration powerful without forcing users to understand its internal architecture for ordinary tasks.
 
 This document defines the visual identity, not the product contract. Taskmigo's authoritative specification and server capabilities govern behavior and permissions. Do not infer unsupported features from visual examples. Use the public `@taskmigo/ui` API built on upstream `@taskmigo/shadcn` Base UI (`base-vega`) primitives and Tailwind CSS v4. Base UI is mandatory; do not install or import Radix UI. Customize the theme, not the primitives. Compose, don't fork. Preserve framework and authentication boundaries.
 
@@ -211,9 +211,11 @@ Use a 4px-based spacing scale. Workspace form inputs, native selects, Base UI se
 - `lg`: persistent sidebar and data table with a consistent page toolbar.
 - `xl` and above: optional split-pane details when the viewport has enough usable width; keep the standalone detail route available.
 
-Separate everyday workspace navigation from administration. Display only destinations supported by the product and appropriate to the user's permissions. Use Overview as the signed-in entry, with direct access to Work items, People, Groups and Settings according to backend access. Use Work items as the everyday working view; do not require navigating through an analytics dashboard. A search control in the ticket list searches supported ticket fields; a global search is not implied.
+Separate everyday workspace navigation from administration. Display only destinations supported by the product and appropriate to the user's permissions. Use Overview as the signed-in entry, with direct access to Tickets, People, Groups and Settings according to backend access. Use Tickets as the everyday working view; do not require navigating through an analytics dashboard. A search control in the ticket list searches supported ticket fields; a global search is not implied.
 
-Use a consistent page heading, optional supporting copy, primary action, filters, content, and pagination. Workspace V4 uses a 240px sidebar, 56px collapsed rail, 56px top bar (60px mobile), 32px desktop content padding, 16–24px touch padding, and 56px desktop list rows. Use neutral labels for configurable statuses, not hardcoded workflow colors. The UI calls tickets Work items; types and fields remain configurable. Keep technical authorization and system controls in Settings, and do not show unimplemented destinations. Table columns should prioritize title and status, then type and timestamps as space permits. On small screens, use compact rows with visible labels. Preserve list filters and scroll position when returning from a detail screen where practical.
+Use a consistent page heading, optional supporting copy, primary action, filters, content, and pagination. The workspace uses a 220px sidebar, 56px collapsed rail, 56px top bar (60px mobile), 32px desktop content padding, 16–24px touch padding, and 44px minimum desktop ticket list rows. Use neutral labels for configurable statuses, not hardcoded workflow colors. Use Ticket, Ticket Type, Ticket Field and Ticket Template consistently in the UI, code, and documentation; types and fields remain configurable. Keep technical authorization and system controls in Settings, and do not show unimplemented destinations. Table columns should prioritize title and status, then type and timestamps as space permits. On small screens, use compact rows with visible labels. Preserve list filters and scroll position when returning from a detail screen where practical.
+
+Ticket creation uses the full available content width without a fixed right inspector or a wrapping card. Place the page title and primary actions in the same header, wrapping on smaller screens. Keep Title full width; arrange Ticket Type and Status as a responsive two-column row and additional template fields in a responsive grid. The future Markdown composer occupies the remaining width below the compact metadata, with attachments above its toolbar when supported by the product contract. Use Lexical for visual editing, Markdown import/export and read-only rendering; introduce source editing only with round-trip verification. No decorative background, glow or gradients in the workspace. Keep neutral semantic surfaces and the approved 220px sidebar; do not expose unsupported attachment, draft or custom-field behavior.
 
 ## Elevation & Depth
 
@@ -275,11 +277,11 @@ Keep the existing shell compositions until a separate visual change is approved.
 
 | UI element                                          | Shadcn primitive                        | Public API / required composition                                                                                           | Availability |
 | --------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Desktop work items and administrative lists         | Table                                   | `Table`, `TableHeader`, `TableHead`, `TableBody`, `TableRow`, `TableCell`; authorized server counts                         | Available    |
-| Compact work item list                              | Badge, Button where an action is needed | Semantic list and full-row Link; visible status Badge, title and metadata                                                   | Available    |
+| Desktop tickets and administrative lists            | Table                                   | `Table`, `TableHeader`, `TableHead`, `TableBody`, `TableRow`, `TableCell`; authorized server counts                         | Available    |
+| Compact ticket list                                 | Badge, Button where an action is needed | Semantic list and full-row Link; visible status Badge, title and metadata                                                   | Available    |
 | Compact administrative records or detail fields     | Badge                                   | Semantic definition list with `Badge` for status/effect; do not simulate a table with divs                                  | Available    |
 | Configurable status and lifecycle labels            | Badge                                   | `Badge` secondary variant; neutral status styling                                                                           | Available    |
-| Work item pagination                                | Button                                  | Previous and Next `FormButton` outline with Chevron icons; server-provided total and disabled boundaries                    | Available    |
+| Ticket pagination                                   | Button                                  | Previous and Next `FormButton` outline with Chevron icons; server-provided total and disabled boundaries                    | Available    |
 | Detail, configuration or template information panel | Card where a reusable card is needed    | `Card` for independent panels; existing semantic bordered sections and definition lists for detail fields                   | Available    |
 | Recoverable page, list or form failure              | Alert                                   | `Alert` destructive + `AlertTitle` + `AlertDescription`; outline `FormButton` when retry is supported                       | Available    |
 | Empty or filtered-empty list                        | Button                                  | Semantic bordered empty panel with readable heading, description and clear-filters `FormButton`                             | Available    |

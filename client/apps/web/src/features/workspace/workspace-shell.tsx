@@ -162,7 +162,7 @@ function Navigation({ close }: { close?: () => void }) {
         Workspace
       </p>
       {link(overview)}
-      {access.filter((item) => item.href === routes.workItems).map((item) => link(item))}
+      {access.filter((item) => item.href === routes.tickets).map((item) => link(item))}
       {access.some((item) => item.href === routes.people || item.href === routes.groups) && (
         <p className="mt-4 px-3 py-2 text-xs font-semibold text-muted-foreground md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
           Team
@@ -190,8 +190,8 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
   let pageTitle = destinations.find((item) => item.href === pathname)?.title ?? "Overview";
   if (isSettingsRoute(pathname)) {
     pageTitle = "Settings";
-  } else if (matchesRoute(pathname, routes.workItems)) {
-    pageTitle = "Work items";
+  } else if (matchesRoute(pathname, routes.tickets)) {
+    pageTitle = "Tickets";
   } else if (pathname === routes.account) {
     pageTitle = "My account";
   }
@@ -201,7 +201,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
       <div className="flex min-h-dvh">
         <aside
           data-compact={collapsed}
-          className="group/shell sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-card p-3 md:flex md:w-14 md:max-lg:p-1 lg:w-60 lg:data-[compact=true]:w-14 lg:data-[compact=true]:p-1"
+          className="group/shell sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-card p-3 md:flex md:w-14 md:max-lg:p-1 lg:w-55 lg:data-[compact=true]:w-14 lg:data-[compact=true]:p-1"
         >
           <div className="mb-6 hidden px-2 py-2 lg:block lg:group-data-[compact=true]/shell:hidden">
             <TaskmigoBrand />

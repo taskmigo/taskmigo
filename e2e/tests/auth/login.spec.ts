@@ -13,10 +13,10 @@ test.describe("OAuth login", { tag: ["@auth", "@login"] }, () => {
     expect(sessionCookie?.httpOnly).toBe(true);
   });
 
-  test("sign-in preserves the requested work item route and query", async ({ taskmigo }) => {
-    await taskmigo.web.signInTo("/work/items?source=deep-link");
-    await expect(taskmigo.page).toHaveURL((url) => url.pathname + url.search === "/work/items?source=deep-link");
-    await expect(taskmigo.page.getByRole("heading", { name: "Work items", exact: true })).toBeVisible();
+  test("sign-in preserves the requested ticket route and query", async ({ taskmigo }) => {
+    await taskmigo.web.signInTo("/work/tickets?source=deep-link");
+    await expect(taskmigo.page).toHaveURL((url) => url.pathname + url.search === "/work/tickets?source=deep-link");
+    await expect(taskmigo.page.getByRole("heading", { name: "Tickets", exact: true })).toBeVisible();
     expect((await taskmigo.web.account.session()).authenticated).toBe(true);
   });
 

@@ -14,22 +14,22 @@ import {
 import { routes } from "@/routes";
 
 export const destinations = [
-  { title: "Work items", href: routes.workItems, endpoint: "tickets?pageSize=1", icon: ClipboardList },
+  { title: "Tickets", href: routes.tickets, endpoint: "tickets?pageSize=1", icon: ClipboardList },
   { title: "People", href: routes.people, endpoint: "users?pageSize=1", icon: Users },
   { title: "Groups", href: routes.groups, endpoint: "groups?pageSize=1", icon: UsersRound },
   {
-    title: "Work item types",
-    href: routes.workTypes,
+    title: "Ticket types",
+    href: routes.ticketTypes,
     endpoint: "ticket-types",
     icon: Layers,
-    group: "Work management",
+    group: "Ticket management",
   },
   {
-    title: "Work item fields",
-    href: routes.workFields,
+    title: "Ticket fields",
+    href: routes.ticketFields,
     endpoint: "ticket-fields",
     icon: FileText,
-    group: "Work management",
+    group: "Ticket management",
   },
   {
     title: "Roles",

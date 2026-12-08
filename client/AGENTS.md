@@ -1,6 +1,7 @@
 # Client instructions
 
 - Read [DESIGN.md](../DESIGN.md) before designing or changing user-facing UI. Use its semantic tokens, Required component mapping, and responsive/accessibility requirements; do not invent conflicting conventions. For every UI proposal and review identify the route, UI element, mapped Shadcn primitive, public composition, variant, size, and states. Add missing mapped upstream primitives through the shared packages before use; update DESIGN.md for unmapped reusable patterns. Do not use handmade interactive substitutes.
+- Use Ticket, Ticket Type, Ticket Field and Ticket Template consistently in UI copy, frontend names and domain documentation. Keep the approved `/work` route namespace; do not introduce a parallel domain synonym.
 - Preserve product behavior, authorization and authentication boundaries. The design reference does not override the Taskmigo specification.
 - When changing the design reference, validate it from the repository root with `npx @google/design.md lint DESIGN.md` and inspect the findings. Use the pinned CLI version in the Markdown workflow for reproducible CI.
 - Follow the [UI testing and visual baseline policy](../docs/design/README.md). Commit real lossless WebP screenshot candidates for every affected screen and component; never accept or rewrite a baseline without independent human approval of the exact revision.

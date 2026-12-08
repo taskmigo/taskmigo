@@ -25,8 +25,8 @@ import { ChevronLeft, ChevronRight, ClipboardList, Plus, Search } from "lucide-r
 import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
-import { routes, workItemPath } from "@/routes";
-import { workItem, workType } from "./api";
+import { routes, ticketPath } from "@/routes";
+import { ticket, ticketType } from "./api";
 import { useResource } from "./use-resource";
 
 const pageSize = 20;
@@ -37,7 +37,7 @@ const sortOptions = [
 ];
 const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
-export function WorkItems() {
+export function Tickets() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [typeId, setTypeId] = useState("all");
@@ -58,7 +58,7 @@ export function WorkItems() {
   const resource = useResource("tickets?" + query);
   const typeData =
     typesResource.current && "value" in typesResource.current
-      ? z.array(workType).safeParse(typesResource.current.value.data)
+      ? z.array(ticketType).safeParse(typesResource.current.value.data)
       : undefined;
   const types = typeData?.success ? typeData.data : [];
   const typeOptions = [
@@ -67,27 +67,24 @@ export function WorkItems() {
   ];
   const rows =
     resource.current && "value" in resource.current
-      ? z.array(workItem).safeParse(resource.current.value.data)
+      ? z.array(ticket).safeParse(resource.current.value.data)
       : undefined;
   const items = rows?.success ? rows.data : [];
   const pagination =
     resource.current && "value" in resource.current ? resource.current.value.meta.pagination?.offset : undefined;
-  let error = rows && !rows.success ? "The server returned an unexpected work item response." : undefined;
+  let error = rows && !rows.success ? "The server returned an unexpected ticket response." : undefined;
   if (resource.current && "error" in resource.current) {
     error = resource.current.error;
   }
   const typeName = (id: string) => types.find((type) => type.id === id)?.name ?? "Unknown type";
   return (
-    <section className="space-y-7">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">Work items</h1>
-          <p className="text-sm text-muted-foreground">Find and track work across your workspace.</p>
-        </div>
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">Tickets</h1>
         {types.some((type) => type.status === "ACTIVE" && type.currentTemplate) && (
-          <Link href={routes.newWorkItem} className={formLinkVariants()}>
+          <Link href={routes.newTicket} className={formLinkVariants()}>
             <Plus />
-            Create work item
+            Create ticket
           </Link>
         )}
       </div>
@@ -116,7 +113,7 @@ export function WorkItems() {
               }
             }}
           >
-            <FormSelectTrigger aria-label="Work item type">
+            <FormSelectTrigger aria-label="Ticket type">
               <SelectValue />
             </FormSelectTrigger>
             <SelectContent>
@@ -146,7 +143,7 @@ export function WorkItems() {
               }
             }}
           >
-            <FormSelectTrigger aria-label="Sort work items" className="col-span-2 lg:col-span-1">
+            <FormSelectTrigger aria-label="Sort tickets" className="col-span-2 lg:col-span-1">
               <SelectValue />
             </FormSelectTrigger>
             <SelectContent>
@@ -160,7 +157,7 @@ export function WorkItems() {
         </div>
         {error && (
           <Alert variant="destructive">
-            <AlertTitle>Unable to load work items</AlertTitle>
+            <AlertTitle>Unable to load tickets</AlertTitle>
             <AlertDescription>
               {error}
               <FormButton variant="outline" className="mt-3" onClick={resource.retry}>
@@ -171,15 +168,15 @@ export function WorkItems() {
         )}
         {!error && !resource.current && (
           <div role="status" className="rounded-lg border p-12 text-center text-sm text-muted-foreground">
-            Loading work items…
+            Loading tickets…
           </div>
         )}
         {!error && resource.current && items.length === 0 && (
           <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-lg border p-8 text-center">
             <ClipboardList className="size-9 text-muted-foreground" />
-            <h2 className="font-semibold">No work items found</h2>
+            <h2 className="font-semibold">No tickets found</h2>
             <p className="max-w-sm text-sm text-muted-foreground">
-              Try changing your filters or create a work item to get started.
+              Try changing your filters or create a ticket to get started.
             </p>
             <FormButton
               variant="outline"
@@ -211,9 +208,9 @@ export function WorkItems() {
                 </TableHeader>
                 <TableBody>
                   {items.map((item) => (
-                    <TableRow key={item.id} className="h-14">
+                    <TableRow key={item.id} className="h-11">
                       <TableCell className="max-w-sm whitespace-normal pl-4 font-medium">
-                        <Link className="flex items-center gap-3 hover:text-primary" href={workItemPath(item.id)}>
+                        <Link className="flex items-center gap-3 hover:text-primary" href={ticketPath(item.id)}>
                           <ClipboardList className="size-4 shrink-0 text-muted-foreground" />
                           {item.title}
                         </Link>
@@ -227,7 +224,7 @@ export function WorkItems() {
                       <TableCell className="text-muted-foreground">{date.format(new Date(item.updatedAt))}</TableCell>
                       <TableCell>
                         <Link
-                          href={workItemPath(item.id)}
+                          href={ticketPath(item.id)}
                           aria-label={"Open " + item.title}
                           className={linkButtonVariants("ghost", undefined, "icon")}
                         >
@@ -242,7 +239,7 @@ export function WorkItems() {
             <ul className="divide-y lg:hidden">
               {items.map((item) => (
                 <li key={item.id}>
-                  <Link href={workItemPath(item.id)} className="flex min-h-18 items-center gap-3 p-4">
+                  <Link href={ticketPath(item.id)} className="flex min-h-14 items-center gap-3 px-4 py-2">
                     <ClipboardList className="size-5 shrink-0 text-muted-foreground" />
                     <div className="min-w-0 flex-1 space-y-2">
                       <p className="font-medium">{item.title}</p>
@@ -259,11 +256,10 @@ export function WorkItems() {
               ))}
             </ul>
             {pagination && (
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t p-4 text-sm text-muted-foreground">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-2 text-sm text-muted-foreground">
                 <span>
                   Showing {(pagination.currentPage - 1) * pagination.pageSize + 1}–
-                  {(pagination.currentPage - 1) * pagination.pageSize + items.length} of {pagination.totalItems} work
-                  items
+                  {(pagination.currentPage - 1) * pagination.pageSize + items.length} of {pagination.totalItems} tickets
                 </span>
                 <div className="flex gap-2">
                   <FormButton variant="outline" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>

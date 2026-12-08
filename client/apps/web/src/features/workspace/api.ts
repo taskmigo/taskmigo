@@ -13,7 +13,7 @@ export const envelope = z.object({
   meta: z.object({ pagination: z.object({ offset: pagination }).optional() }),
 });
 
-export const workItem = z.object({
+export const ticket = z.object({
   id: z.string(),
   ticketTypeId: z.string(),
   title: z.string(),
@@ -30,15 +30,15 @@ export const templateField = z.object({
   constraints: z.record(z.string(), z.unknown()).optional(),
 });
 
-export const workType = z.object({
+export const ticketType = z.object({
   id: z.string(),
   name: z.string(),
   status: z.string(),
   currentTemplate: z.object({ id: z.string(), fields: z.array(templateField) }).nullish(),
 });
 
-export type WorkItem = z.infer<typeof workItem>;
-export type WorkType = z.infer<typeof workType>;
+export type Ticket = z.infer<typeof ticket>;
+export type TicketType = z.infer<typeof ticketType>;
 export type ApiEnvelope = z.infer<typeof envelope>;
 
 export class WorkspaceRequestError extends Error {

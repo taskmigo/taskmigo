@@ -4,22 +4,22 @@ import { Alert, AlertDescription, AlertTitle, Badge, FormButton, formLinkVariant
 import Link from "next/link";
 import { z } from "zod";
 import { routes } from "@/routes";
-import { templateField, workItem } from "./api";
+import { templateField, ticket as ticketSchema } from "./api";
 import { useResource } from "./use-resource";
 
-const detail = z.object({ ticket: workItem, template: z.object({ fields: z.array(templateField) }) });
+const detail = z.object({ ticket: ticketSchema, template: z.object({ fields: z.array(templateField) }) });
 
-export function WorkItemDetail({ id }: { id: string }) {
+export function TicketDetail({ id }: { id: string }) {
   const resource = useResource("tickets/" + encodeURIComponent(id));
   const data =
     resource.current && "value" in resource.current ? detail.safeParse(resource.current.value.data) : undefined;
   if (!resource.current) {
-    return <p role="status">Loading work item…</p>;
+    return <p role="status">Loading ticket…</p>;
   }
   if (!data?.success) {
     return (
       <Alert variant="destructive">
-        <AlertTitle>Unable to load work item</AlertTitle>
+        <AlertTitle>Unable to load ticket</AlertTitle>
         <AlertDescription>
           <FormButton variant="outline" onClick={resource.retry}>
             Try again
@@ -31,8 +31,8 @@ export function WorkItemDetail({ id }: { id: string }) {
   const { ticket, template } = data.data;
   return (
     <section className="max-w-4xl space-y-6">
-      <Link href={routes.workItems} className={formLinkVariants("ghost")}>
-        ← Work items
+      <Link href={routes.tickets} className={formLinkVariants("ghost")}>
+        ← Tickets
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight">{ticket.title}</h1>
       <Badge variant="secondary">{ticket.status}</Badge>

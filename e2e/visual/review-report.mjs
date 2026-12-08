@@ -12,7 +12,8 @@ const screenUrls = new Map([
   ["account", "/account"],
   ["login", "/login"],
   ["workspace", "/overview"],
-  ["work-items", "/work/items"],
+  ["work-items", "/work/tickets"],
+  ["create-work-item", "/work/tickets/new"],
   ["settings", "/settings"],
 ]);
 

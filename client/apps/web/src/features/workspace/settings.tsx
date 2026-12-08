@@ -7,8 +7,8 @@ import { routes } from "@/routes";
 import { useWorkspaceAccess } from "./workspace-shell";
 
 const descriptions: Record<string, string> = {
-  [routes.workTypes]: "Define the kinds of work your team tracks. Manage templates within each type.",
-  [routes.workFields]: "Configure reusable fields for work item templates.",
+  [routes.ticketTypes]: "Define the kinds of tickets your team tracks. Manage templates within each type.",
+  [routes.ticketFields]: "Configure reusable fields for ticket templates.",
   [routes.roles]: "Manage access granted through roles.",
   [routes.accessRules]: "Manage authorization statements and permissions.",
   [routes.configuration]: "Manage application settings.",
@@ -17,7 +17,7 @@ const descriptions: Record<string, string> = {
 
 export function WorkspaceSettings() {
   const access = useWorkspaceAccess();
-  const groups = ["Work management", "People & access", "System"] as const;
+  const groups = ["Ticket management", "People & access", "System"] as const;
   return (
     <section className="space-y-6">
       <div className="space-y-2">

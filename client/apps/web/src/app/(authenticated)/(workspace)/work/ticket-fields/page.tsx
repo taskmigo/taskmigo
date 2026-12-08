@@ -1,5 +1,5 @@
 import { SettingsResource } from "@/features/workspace/settings-resource";
 
-export default function WorkFieldsPage() {
+export default function TicketFieldsPage() {
   return <SettingsResource section="fields" />;
 }

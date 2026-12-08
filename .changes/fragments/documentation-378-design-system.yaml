@@ -1,4 +1,4 @@
 ---
 kind: documentation
-body: Establish the Taskmigo design system, validate DESIGN.md, fresh-install upstream Shadcn Base UI primitives behind a shared UI API, implement the Home and responsive Workspace experience with domain-oriented page routes, authenticated deep links, and consistent responsive form controls and an explicit Shadcn component mapping, use OpenAPI-driven mock responses without replacing production UI, and require human review of real lossless WebP screenshots.
+body: Establish the Taskmigo design system, validate DESIGN.md, fresh-install upstream Shadcn Base UI primitives behind a shared UI API, implement the Home and responsive Workspace experience with domain-oriented page routes and consistent Ticket terminology, compact Ticket list and full-width creation layout, authenticated deep links, and consistent responsive form controls and an explicit Shadcn component mapping, use OpenAPI-driven mock responses without replacing production UI, and require human review of real lossless WebP screenshots.
 time: 2026-12-06T14:27:04Z
