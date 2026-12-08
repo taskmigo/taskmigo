@@ -9,6 +9,8 @@ export default defineConfig({
     },
   },
   test: {
+    environment: "node",
+    fileParallelism: true,
     setupFiles: ["./test/setup.ts"],
     coverage: {
       provider: "v8",

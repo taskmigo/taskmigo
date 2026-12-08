@@ -14,6 +14,8 @@
 
 Use the existing E2E package and Playwright runner for visual tests. Reuse production components in an isolated component gallery once the UI foundation exists. Do not duplicate behavioral tests or use a second screenshot comparison engine. Browser Mode and axe-core dependency installation and verification are pending; the existing Vitest tests remain in place.
 
+For exhaustive CPU-bound unit tests, use independent test files so Vitest can schedule them on separate workers. The HEX-to-OKLCH round-trip suite under `client/test/` partitions the entire 24-bit RGB space into four adjacent half-open ranges; it still exercises the production converter, wire validator and exact reverse conversion for every input. Keep the ranges exhaustive and non-overlapping rather than replacing them with sampling. The root `client/vitest.config.ts` defaults to Node, with per-file jsdom opt-in for existing DOM tests. Compare Vitest's per-file durations and total duration when diagnosing test latency.
+
 ## Visual baseline ownership and approval
 
 - Store canonical screen lossless WebP images under `docs/design/screens/<screen>/<project>.webp` and component lossless WebP images under `docs/design/components/<component>/<project>.webp`. The tracked WebP image is both the visual review reference and Playwright snapshot, not a duplicated illustration.

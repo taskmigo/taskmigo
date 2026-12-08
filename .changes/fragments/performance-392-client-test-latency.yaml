@@ -1,0 +1,4 @@
+---
+kind: performance
+body: Partition exhaustive HEX color round-trip tests across Vitest workers and consolidate the test configuration without reducing color validation or coverage.
+time: 2026-12-08T18:10:55Z
