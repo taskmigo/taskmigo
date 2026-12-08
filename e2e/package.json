@@ -15,11 +15,22 @@
     "test:bff": "playwright test --grep @bff",
     "test:performance": "playwright test --grep @performance",
     "test:smoke": "playwright test --grep @smoke",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "npm run mock:types && tsc --noEmit",
+    "visual:capture": "VISUAL_CANDIDATE_DIR=\"$PWD/visual-results/candidates\" playwright test --config=playwright.visual.config.ts --update-snapshots=all",
+    "visual:verify": "playwright test --config=playwright.visual.config.ts --update-snapshots=none",
+    "visual:check": "node visual/check-baselines.mjs",
+    "visual:check:test": "node --test visual/*.test.mjs visual/backend/api/*.test.mjs visual/backend/auth/*.test.mjs",
+    "mock:types": "openapi-typescript ../server/apps/web/src/main/resources/static/api/docs/openapi.yaml -o visual/backend/api/generated.d.ts"
   },
   "devDependencies": {
+    "@msw/serve": "0.11.0",
+    "@msw/source": "0.7.0",
     "@playwright/test": "1.62.1",
     "@types/node": "24.3.0",
+    "express": "5.2.1",
+    "msw": "3.0.9",
+    "oidc-provider": "9.16.0",
+    "openapi-typescript": "7.13.0",
     "typescript": "5.9.2",
     "zod": "4.6.5"
   }

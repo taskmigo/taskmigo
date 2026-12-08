@@ -1,0 +1,175 @@
+---
+name: UI Visual
+
+on:
+  pull_request:
+    paths:
+      - VERSION
+      - mise.toml
+      - mise.lock
+      - client/**
+      - e2e/visual/**
+      - e2e/playwright.visual.config.ts
+      - e2e/package.json
+      - e2e/tsconfig.json
+      - DESIGN.md
+      - docs/design/**
+      - .github/workflows/ui-visual.yaml
+  push:
+    branches: [next]
+    paths:
+      - VERSION
+      - mise.toml
+      - mise.lock
+      - client/**
+      - e2e/visual/**
+      - e2e/playwright.visual.config.ts
+      - e2e/package.json
+      - e2e/tsconfig.json
+      - DESIGN.md
+      - docs/design/**
+      - .github/workflows/ui-visual.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-visual-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual:
+    name: Capture and compare
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.62.1-noble
+    env:
+      CI: true
+      MISE_ENABLE_TOOLS: node,pnpm
+      NEXT_TELEMETRY_DISABLED: 1
+
+    outputs:
+      artifact_id: ${{ steps.evidence.outputs.artifact-id }}
+      comparison: ${{ steps.compare.outcome }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5.4.0
+        with:
+          version: 2026.11.9
+          cache_key_prefix: mise-node-pnpm-visual
+          working_directory: client
+
+      - name: Resolve pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm --dir client store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'client/mise.toml', 'client/mise.lock') }}
+          restore-keys: |
+            pnpm-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Install and build production browser applications
+        run: |
+          pnpm --dir client install --frozen-lockfile
+          pnpm --dir client preview:build
+
+      - name: Install and validate Playwright
+        run: |
+          npm --prefix e2e install --no-audit --no-fund --package-lock=false
+          npm --prefix e2e run typecheck
+          npm --prefix e2e run visual:check:test
+
+      - name: Capture candidates
+        id: capture
+        run: npm --prefix e2e run visual:capture
+
+      - name: Compare approved baselines
+        id: compare
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/report.json
+        run: npm --prefix e2e run visual:verify -- --reporter=list,json
+
+      - name: Verify lossless WebP and snapshot inventory
+        if: ${{ always() && steps.capture.outcome == 'success' }}
+        run: npm --prefix e2e run visual:check
+
+      - name: Verify canonical snapshots were not modified
+        if: ${{ always() }}
+        run: |
+          if [ -n "$(git status --porcelain -- docs/design/screens docs/design/components)" ]; then
+            echo "::error::Visual verification modified canonical snapshots."
+            exit 1
+          fi
+
+      - name: Upload visual review evidence
+        id: evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: visual-review
+          path: e2e/visual-results
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Link visual evidence
+        if: ${{ always() && steps.evidence.outputs.artifact-id != '' }}
+        env:
+          ARTIFACT_URL: ${{ steps.evidence.outputs.artifact-url }}
+        run: |
+          printf '## Visual evidence\n\n[Download the original visual review artifact](%s)\n' "$ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
+
+  publish-review:
+    name: Publish visual review summary
+    needs: visual
+    if: ${{ !cancelled() && needs.visual.outputs.artifact_id != '' && !github.event.repository.private && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      COMPARISON: ${{ needs.visual.outputs.comparison }}
+      ARTIFACT_ID: ${{ needs.visual.outputs.artifact_id }}
+    steps:
+      - name: Checkout reporting code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download visual evidence from this run
+        uses: actions/download-artifact@v8.0.1
+        with:
+          artifact-ids: ${{ needs.visual.outputs.artifact_id }}
+          path: ${{ runner.temp }}/visual-evidence
+          merge-multiple: true
+
+      - name: Publish screenshot-only review branch and summary
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          review="$RUNNER_TEMP/visual-publication"
+          node e2e/visual/review-report.mjs prepare "$RUNNER_TEMP/visual-evidence" "$review"
+          commit=""
+          if [[ -d "$review/images" ]]; then
+            git -C "$review" init --quiet
+            git -C "$review" add -- images
+            git -C "$review" -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+              commit --quiet -m "Visual review $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+            commit=$(git -C "$review" rev-parse HEAD)
+            gh auth setup-git
+            git -C "$review" push "https://github.com/$GITHUB_REPOSITORY.git" \
+              "HEAD:refs/heads/visual-review/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          fi
+          node e2e/visual/review-report.mjs summary "$review" "$commit" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Explain publication failure
+        if: ${{ failure() && steps.publish.outcome == 'failure' }}
+        run: |
+          printf '## Visual review publication failed\n\nThe original comparison result is unchanged. Inspect the publication log and [download the visual evidence](https://github.com/%s/actions/runs/%s/artifacts/%s).\n' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$ARTIFACT_ID" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,81 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { parseEnv } from "node:util";
+
+import { defineConfig } from "@playwright/test";
+
+const baselineDirectory = fileURLToPath(new URL("../docs/design/", import.meta.url));
+const snapshotDirectory = process.env.VISUAL_CANDIDATE_DIR ?? baselineDirectory;
+
+const webOrigin = "http://127.0.0.1:4173";
+const backendOrigin = "http://127.0.0.1:4174";
+const apiOrigin = "http://127.0.0.1:4175";
+const fixtureEnvironment = {
+  ...parseEnv(readFileSync(new URL("../client/apps/web/.env.example", import.meta.url), "utf8")),
+  TM_BROWSER_HOST_NAME: webOrigin,
+  TASKMIGO_API_INTERNAL_URL: apiOrigin,
+  TASKMIGO_AUTH_ISSUER: backendOrigin,
+  TASKMIGO_AUTH_CLIENT_ID: "visual-fixture",
+  TASKMIGO_AUTH_CLIENT_SECRET: "visual-fixture-client-secret-not-for-production",
+  TASKMIGO_AUTH_SESSION_SECRET: "visual-fixture-session-secret-not-for-production",
+};
+
+export default defineConfig({
+  testDir: "./visual",
+  outputDir: process.env.VISUAL_OUTPUT_DIR ?? "./visual-results/test-results",
+  snapshotPathTemplate: `${snapshotDirectory}/{arg}{ext}`,
+  updateSnapshots: "none",
+  fullyParallel: false,
+  forbidOnly: Boolean(process.env.CI),
+  retries: 0,
+  workers: 1,
+  reporter: "list",
+  webServer: [
+    {
+      command: "node visual/backend/auth/server.mjs",
+      url: backendOrigin + "/health",
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: "node visual/backend/api/server.mjs",
+      url: apiOrigin + "/health",
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: "pnpm --dir ../client/apps/web exec next start --hostname 127.0.0.1 --port 4173",
+      url: webOrigin,
+      env: fixtureEnvironment,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+  ],
+  expect: {
+    toHaveScreenshot: {
+      animations: "disabled",
+      caret: "hide",
+      scale: "css",
+      threshold: 0,
+      maxDiffPixels: 0,
+    },
+  },
+  use: {
+    browserName: "chromium",
+    baseURL: webOrigin,
+    locale: "en-US",
+    timezoneId: "UTC",
+    colorScheme: "light",
+    contextOptions: {
+      reducedMotion: "reduce",
+    },
+    deviceScaleFactor: 1,
+  },
+  projects: [
+    { name: "desktop-light", use: { viewport: { width: 1440, height: 900 } } },
+    { name: "large-desktop-light", use: { viewport: { width: 1920, height: 1080 } } },
+    { name: "tablet-landscape-light", use: { viewport: { width: 1194, height: 834 }, hasTouch: true } },
+    { name: "tablet-portrait-light", use: { viewport: { width: 834, height: 1194 }, hasTouch: true } },
+    { name: "mobile-light", use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
+  ],
+});
