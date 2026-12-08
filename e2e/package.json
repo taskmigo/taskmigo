@@ -24,7 +24,7 @@
     "visual:parity:real": "node visual/parity/real-parity.mjs",
     "visual:colors": "node visual/adaptive-color.browser.mjs",
     "visual:check": "node visual/check-baselines.mjs",
-    "visual:check:test": "node --test visual/*.test.mjs visual/backend/api/*.test.mjs visual/backend/auth/*.test.mjs",
+    "visual:check:test": "node --test visual/*.test.mjs visual/backend/api/*.test.mjs visual/backend/auth/*.test.mjs visual/profiling/profile-reporter.test.mjs",
     "mock:types": "openapi-typescript ../server/apps/web/src/main/resources/static/api/docs/openapi.yaml -o visual/backend/api/generated.d.ts"
   },
   "devDependencies": {

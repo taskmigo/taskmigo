@@ -14,12 +14,14 @@ function typeBadge(page: Page, name: string) {
 
 async function expectAppearance(badge: Locator, name: string, color: string, icon: string) {
   await expect(badge).toBeVisible();
-  await expect(badge).toHaveText(name);
-  await expect(badge).toHaveAttribute("data-ticket-type-icon", icon);
-  await expect(badge.locator("svg")).toBeVisible();
-  await expect
-    .poll(() => badge.evaluate((element) => (element as HTMLElement).style.getPropertyValue("--appearance-color")))
-    .toBe(color);
+  await Promise.all([
+    expect(badge).toHaveText(name),
+    expect(badge).toHaveAttribute("data-ticket-type-icon", icon),
+    expect(badge.locator("svg")).toBeVisible(),
+    expect
+      .poll(() => badge.evaluate((element) => (element as HTMLElement).style.getPropertyValue("--appearance-color")))
+      .toBe(color),
+  ]);
 }
 
 async function captureThemes(page: Page, testInfo: TestInfo, screen: string) {
@@ -27,7 +29,7 @@ async function captureThemes(page: Page, testInfo: TestInfo, screen: string) {
     await document.fonts.ready;
   });
   await expect.soft(page).toHaveScreenshot(["screens", screen, testInfo.project.name + ".webp"]);
-  await page.emulateMedia({ colorScheme: "dark" });
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "dark" }));
   await expect
     .soft(page)
     .toHaveScreenshot(["screens", screen, testInfo.project.name.replace(/-light$/, "-dark") + ".webp"]);
@@ -86,19 +88,21 @@ async function expectFilterLayout(page: Page, testInfo: TestInfo) {
 }
 
 async function signIn(page: Page) {
-  await page.goto("/");
-  await page.getByRole("link", { name: "Sign in", exact: true }).click();
-  await page.getByLabel("Username").fill("preview");
-  await page.getByLabel("Password").fill("preview");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL("http://127.0.0.1:4173/overview");
-  await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
+  await test.step("Authenticate workspace", async () => {
+    await test.step("Navigate page", () => page.goto("/"));
+    await page.getByRole("link", { name: "Sign in", exact: true }).click();
+    await page.getByLabel("Username").fill("preview");
+    await page.getByLabel("Password").fill("preview");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL("http://127.0.0.1:4173/overview");
+    await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
+  });
 }
 
 test("Home", async ({ page }, testInfo) => {
   await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
-  await page.goto("/");
+  await test.step("Navigate page", () => page.goto("/"));
   await expect(page.getByRole("heading", { name: "Work, made clear.", exact: true })).toBeVisible();
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -108,7 +112,7 @@ test("Home", async ({ page }, testInfo) => {
 
 test("Account", async ({ page }, testInfo) => {
   await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
-  await page.goto("/account");
+  await test.step("Navigate page", () => page.goto("/account"));
   await page.getByLabel("Username").fill("preview");
   await page.getByLabel("Password").fill("preview");
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -131,7 +135,7 @@ test("Account", async ({ page }, testInfo) => {
 });
 
 test("Login", async ({ page }, testInfo) => {
-  await page.goto("/");
+  await test.step("Navigate page", () => page.goto("/"));
   const signInLink = page.getByRole("link", { name: "Sign in", exact: true });
   const href = await signInLink.getAttribute("href");
   if (!href) throw new Error("Sign-in link is missing its destination");
@@ -153,7 +157,7 @@ test("Login", async ({ page }, testInfo) => {
   // Report both existing theme snapshots even when the light comparison fails.
   await expect.soft(page).toHaveScreenshot(["screens", "login", `${testInfo.project.name}.webp`]);
 
-  await page.emulateMedia({ colorScheme: "dark" });
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "dark" }));
   await expect(page).toHaveScreenshot([
     "screens",
     "login",
@@ -180,7 +184,7 @@ test("Login", async ({ page }, testInfo) => {
 });
 
 test("Login error", async ({ page }, testInfo) => {
-  await page.goto("/");
+  await test.step("Navigate page", () => page.goto("/"));
   await page.getByRole("link", { name: "Sign in" }).click();
   await page.getByLabel("Username").fill("preview");
   await page.getByLabel("Password").fill("invalid");
@@ -197,7 +201,7 @@ test("Login error", async ({ page }, testInfo) => {
 test("Workspace overview and settings", async ({ page }, testInfo) => {
   await signIn(page);
   await captureThemes(page, testInfo, "workspace");
-  await page.emulateMedia({ colorScheme: "light" });
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await page.getByRole("link", { name: "Open settings", exact: true }).click();
   await expect(page).toHaveURL("http://127.0.0.1:4173/settings");
   await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
@@ -224,7 +228,7 @@ test("Ticket list, empty and error states", async ({ page }, testInfo) => {
   await captureThemes(page, testInfo, "work-items");
   await expect.poll(() => bug.evaluate((element) => getComputedStyle(element).color)).not.toBe(lightColor);
   await expectFilterLayout(page, testInfo);
-  await page.emulateMedia({ colorScheme: "light" });
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   const search = page.getByLabel("Search by title");
   await search.fill("not-found-fixture");
   await expect(page.getByRole("heading", { name: "No tickets found" })).toBeVisible();
@@ -253,7 +257,7 @@ test("Ticket list, empty and error states", async ({ page }, testInfo) => {
 
 test("Create ticket form controls", async ({ page }, testInfo) => {
   await signIn(page);
-  await page.goto("/work/tickets/new");
+  await test.step("Navigate page", () => page.goto("/work/tickets/new"));
   await expect(page.getByRole("heading", { name: "Create ticket", exact: true })).toBeVisible();
   const type = page.getByLabel("Ticket type");
   const title = page.getByLabel("Title", { exact: true });
@@ -283,7 +287,7 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   const option = page.getByRole("option", { name: "Bug", exact: true });
   await expectAppearance(option.locator("[data-ticket-type-badge]"), "Bug", bugColor, "BUG");
   await captureThemes(page, testInfo, "ticket-type-selection");
-  await page.emulateMedia({ colorScheme: "light" });
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await option.click();
   await expect(submit).toBeEnabled();
   await expectAppearance(type.locator("[data-ticket-type-badge]"), "Bug", bugColor, "BUG");
@@ -300,7 +304,7 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
 
 test("Ticket detail shows the current Ticket Type appearance", async ({ page }, testInfo) => {
   await signIn(page);
-  await page.goto("/work/tickets/00000000-0000-4000-8000-000000000300");
+  await test.step("Navigate page", () => page.goto("/work/tickets/00000000-0000-4000-8000-000000000300"));
   await expect(page.getByRole("heading", { name: "Login error message is difficult to understand" })).toBeVisible();
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
   await captureThemes(page, testInfo, "ticket-detail");
@@ -308,10 +312,10 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
 
 test("Ticket Type management previews and persists appearance", async ({ page }, testInfo) => {
   await signIn(page);
-  await page.goto("/work/ticket-types");
+  await test.step("Navigate page", () => page.goto("/work/ticket-types"));
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
   await captureThemes(page, testInfo, "ticket-types");
-  await page.emulateMedia({ colorScheme: "light" });
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await page.getByRole("link", { name: "Bug", exact: true }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeVisible();
   const picker = page.getByRole("button", { name: "Color", exact: true });
@@ -319,34 +323,40 @@ test("Ticket Type management previews and persists appearance", async ({ page },
   const hex = popup.getByLabel("HEX", { exact: true });
   const icon = page.getByLabel("Icon", { exact: true });
   const save = page.getByRole("button", { name: "Save appearance" });
-  await expect(picker).toHaveAttribute("data-color-value", bugColor);
-  await expect(icon).toHaveValue("BUG");
-  await expect(page.getByRole("heading", { name: "Templates", exact: true })).toBeVisible();
-  await expect(page.getByText("1", { exact: true }).filter({ visible: true }).first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Reset appearance" })).toBeEnabled();
+  await Promise.all([
+    expect(picker).toHaveAttribute("data-color-value", bugColor),
+    expect(icon).toHaveValue("BUG"),
+    expect(page.getByRole("heading", { name: "Templates", exact: true })).toBeVisible(),
+    expect(page.getByText("1", { exact: true }).filter({ visible: true }).first()).toBeVisible(),
+    expect(page.getByRole("button", { name: "Reset appearance" })).toBeEnabled(),
+  ]);
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
   await captureThemes(page, testInfo, "ticket-type-appearance");
-  await page.emulateMedia({ colorScheme: "light" });
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await picker.focus();
   await page.keyboard.press("Enter");
   await expect(popup).toBeVisible();
-  await expect(hex).toHaveValue("#FB2C36");
-  await expect(picker).toHaveText("#FB2C36");
-  await expect(popup.getByText("Advanced", { exact: true })).toHaveCount(0);
-  await expect(popup.getByLabel("Color (OKLCH)")).toHaveCount(0);
-  await expect(picker).toHaveAttribute("data-color-value", bugColor);
-  await expect(popup.getByRole("button", { name: "Red", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await Promise.all([
+    expect(hex).toHaveValue("#FB2C36"),
+    expect(picker).toHaveText("#FB2C36"),
+    expect(popup.getByText("Advanced", { exact: true })).toHaveCount(0),
+    expect(popup.getByLabel("Color (OKLCH)")).toHaveCount(0),
+    expect(picker).toHaveAttribute("data-color-value", bugColor),
+    expect(popup.getByRole("button", { name: "Red", exact: true })).toHaveAttribute("aria-pressed", "true"),
+  ]);
   const lightPreview = popup.locator('[data-color-preview="light"] [data-ticket-type-badge]');
   const darkPreview = popup.locator('[data-color-preview="dark"] [data-ticket-type-badge]');
-  await expectAppearance(lightPreview, "Bug", bugColor, "BUG");
-  await expectAppearance(darkPreview, "Bug", bugColor, "BUG");
+  await Promise.all([
+    expectAppearance(lightPreview, "Bug", bugColor, "BUG"),
+    expectAppearance(darkPreview, "Bug", bugColor, "BUG"),
+  ]);
   const lightInk = await lightPreview.evaluate((element) => getComputedStyle(element).color);
   const darkInk = await darkPreview.evaluate((element) => getComputedStyle(element).color);
   expect(lightInk).not.toBe(darkInk);
   await captureThemes(page, testInfo, "ticket-type-color-picker");
   await expect.poll(() => lightPreview.evaluate((element) => getComputedStyle(element).color)).toBe(lightInk);
   await expect.poll(() => darkPreview.evaluate((element) => getComputedStyle(element).color)).toBe(darkInk);
-  await page.emulateMedia({ colorScheme: "light" });
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   const palette = popup.locator("[data-color-palette]");
   await expect(palette.getByRole("button")).toHaveCount(16);
   const area = popup.locator("[data-color-area]");
@@ -406,34 +416,44 @@ test("Ticket Type management previews and persists appearance", async ({ page },
   const check = red.locator("[data-color-selected]");
   await expect(blue).toHaveAttribute("title", "Blue");
   await expect(check).toBeVisible();
-  await expect(check).toHaveCSS("width", "14px");
-  await expect(check).toHaveCSS("height", "14px");
-  await expect(check).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(check).toHaveCSS("color", "rgb(255, 255, 255)");
+  await Promise.all([
+    expect(check).toHaveCSS("width", "14px"),
+    expect(check).toHaveCSS("height", "14px"),
+    expect(check).toHaveCSS("background-color", "rgba(0, 0, 0, 0)"),
+    expect(check).toHaveCSS("color", "rgb(255, 255, 255)"),
+  ]);
   // Selection is independent of keyboard focus.
   await page.keyboard.press("Tab");
   await blue.focus();
   await expect(blue).toBeFocused();
-  await expect(blue).toHaveAttribute("aria-pressed", "false");
-  await expect(blue.locator("[data-color-selected]")).toHaveCount(0);
-  await expect(red).toHaveAttribute("aria-pressed", "true");
-  await expect(red).toHaveCSS("box-shadow", "none");
+  await Promise.all([
+    expect(blue).toHaveAttribute("aria-pressed", "false"),
+    expect(blue.locator("[data-color-selected]")).toHaveCount(0),
+    expect(red).toHaveAttribute("aria-pressed", "true"),
+    expect(red).toHaveCSS("box-shadow", "none"),
+  ]);
   await expect.poll(() => blue.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
   await expect.poll(() => blue.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe("none");
   const yellow = palette.getByRole("button", { name: "Yellow", exact: true });
   await yellow.click();
   await expect(yellow.locator("[data-color-selected]")).toHaveCSS("color", "rgb(0, 0, 0)");
   await blue.click();
-  await expect(hex).toHaveValue("#2B7FFF");
-  await expect(picker).toHaveText("#2B7FFF");
-  await expect(picker).toHaveAttribute("data-color-value", /^oklch\(/);
+  await Promise.all([
+    expect(hex).toHaveValue("#2B7FFF"),
+    expect(picker).toHaveText("#2B7FFF"),
+    expect(picker).toHaveAttribute("data-color-value", /^oklch\(/),
+  ]);
   const blueColor = (await picker.getAttribute("data-color-value")) ?? "";
-  await expect(red.locator("[data-color-selected]")).toHaveCount(0);
-  await expect(blue.locator("[data-color-selected]")).toBeVisible();
-  await expect(blue.locator("[data-color-selected]")).toHaveCSS("color", "rgb(255, 255, 255)");
-  await expect(yellow.locator("[data-color-selected]")).toHaveCount(0);
-  await expectAppearance(lightPreview, "Bug", blueColor, "BUG");
-  await expectAppearance(darkPreview, "Bug", blueColor, "BUG");
+  await Promise.all([
+    expect(red.locator("[data-color-selected]")).toHaveCount(0),
+    expect(blue.locator("[data-color-selected]")).toBeVisible(),
+    expect(blue.locator("[data-color-selected]")).toHaveCSS("color", "rgb(255, 255, 255)"),
+    expect(yellow.locator("[data-color-selected]")).toHaveCount(0),
+  ]);
+  await Promise.all([
+    expectAppearance(lightPreview, "Bug", blueColor, "BUG"),
+    expectAppearance(darkPreview, "Bug", blueColor, "BUG"),
+  ]);
   const areaHue = popup.locator("[data-color-area]").getByRole("slider", { name: "Hue", exact: true });
   await areaHue.focus();
   await page.keyboard.press("ArrowRight");
@@ -453,19 +473,23 @@ test("Ticket Type management previews and persists appearance", async ({ page },
     await expect(hex).toHaveAttribute("aria-invalid", "true");
     await expect(save).toBeDisabled();
     await hex.fill("#a1b2c3");
-    await expect(hex).toHaveValue("#A1B2C3");
-    await expect(picker).toHaveText("#A1B2C3");
-    await expect(picker).toHaveAttribute("data-color-value", /^oklch\(/);
+    await Promise.all([
+      expect(hex).toHaveValue("#A1B2C3"),
+      expect(picker).toHaveText("#A1B2C3"),
+      expect(picker).toHaveAttribute("data-color-value", /^oklch\(/),
+    ]);
     await page.keyboard.press("Escape");
     await save.click();
     await expect(page.getByRole("status").filter({ hasText: "Appearance saved." })).toBeVisible();
     const savedColor = await picker.getAttribute("data-color-value");
-    await page.reload();
+    await test.step("Navigate page", () => page.reload());
     await expect(picker).toHaveAttribute("data-color-value", savedColor ?? "");
     await picker.click();
-    await expect(hex).toHaveValue("#A1B2C3");
-    await expect(picker).toHaveText("#A1B2C3");
-    await expect(picker).toHaveAttribute("data-color-value", savedColor ?? "");
+    await Promise.all([
+      expect(hex).toHaveValue("#A1B2C3"),
+      expect(picker).toHaveText("#A1B2C3"),
+      expect(picker).toHaveAttribute("data-color-value", savedColor ?? ""),
+    ]);
     await page.keyboard.press("Escape");
     const wideGamut = "oklch(0.7 0.4 30)";
     const seeded = await page.request.patch(endpoint, {
@@ -473,19 +497,23 @@ test("Ticket Type management previews and persists appearance", async ({ page },
       data: { color: wideGamut },
     });
     expect(seeded.ok()).toBe(true);
-    await page.reload();
+    await test.step("Navigate page", () => page.reload());
     await expect(picker).toHaveAttribute("data-color-value", wideGamut);
     await picker.click();
-    await expect(hex).toHaveValue("");
-    await expect(picker).toHaveText("No HEX equivalent");
-    await expect(popup.getByText("This color has no exact HEX equivalent.")).toBeVisible();
-    await expect(picker).toHaveAttribute("data-color-value", wideGamut);
+    await Promise.all([
+      expect(hex).toHaveValue(""),
+      expect(picker).toHaveText("No HEX equivalent"),
+      expect(popup.getByText("This color has no exact HEX equivalent.")).toBeVisible(),
+      expect(picker).toHaveAttribute("data-color-value", wideGamut),
+    ]);
     const green = popup.getByRole("button", { name: "Green", exact: true });
     await green.click();
-    await expect(hex).toHaveValue("#009A60");
-    await expect(picker).toHaveText("#009A60");
-    await expect(green).toHaveAttribute("aria-pressed", "true");
-    await expect(picker).toHaveAttribute("data-color-value", /^oklch\(/);
+    await Promise.all([
+      expect(hex).toHaveValue("#009A60"),
+      expect(picker).toHaveText("#009A60"),
+      expect(green).toHaveAttribute("aria-pressed", "true"),
+      expect(picker).toHaveAttribute("data-color-value", /^oklch\(/),
+    ]);
     const updatedColor = (await picker.getAttribute("data-color-value")) ?? "";
     await page.keyboard.press("Escape");
     await expect(popup).toBeHidden();
@@ -493,10 +521,12 @@ test("Ticket Type management previews and persists appearance", async ({ page },
     await expectAppearance(typeBadge(page, "Bug"), "Bug", updatedColor, "FLAG");
     await save.click();
     await expect(page.getByRole("status").filter({ hasText: "Appearance saved." })).toBeVisible();
-    await page.reload();
-    await expect(picker).toHaveAttribute("data-color-value", updatedColor);
-    await expect(icon).toHaveValue("FLAG");
-    await page.goto("/work/tickets");
+    await test.step("Navigate page", () => page.reload());
+    await Promise.all([
+      expect(picker).toHaveAttribute("data-color-value", updatedColor),
+      expect(icon).toHaveValue("FLAG"),
+    ]);
+    await test.step("Navigate page", () => page.goto("/work/tickets"));
     await expectAppearance(typeBadge(page, "Bug"), "Bug", updatedColor, "FLAG");
   } finally {
     // Restore this scenario's private state even if an assertion fails.

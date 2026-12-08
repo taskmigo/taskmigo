@@ -83,11 +83,14 @@ jobs:
       - name: Build production browser applications concurrently
         run: pnpm --dir client --filter @taskmigo/authorization --filter @taskmigo/web --parallel run build
 
-      - name: Install and validate Playwright
-        run: |
-          npm --prefix e2e install --no-audit --no-fund --package-lock=false
-          npm --prefix e2e run typecheck
-          npm --prefix e2e run visual:check:test
+      - name: Install Playwright dependencies
+        run: npm --prefix e2e install --no-audit --no-fund --package-lock=false
+
+      - name: Typecheck visual fixtures
+        run: npm --prefix e2e run typecheck
+
+      - name: Verify visual fixture regressions
+        run: npm --prefix e2e run visual:check:test
 
       - name: Verify adaptive color contrast across browser engines
         env:
@@ -99,7 +102,7 @@ jobs:
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/capture-report.json
           VISUAL_OUTPUT_DIR: ./visual-results/capture-results
-        run: npm --prefix e2e run visual:capture -- --reporter=list,json
+        run: node e2e/visual/profiling/profile-capture.mjs
 
       - name: Compare approved baselines without browser
         id: compare
