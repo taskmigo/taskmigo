@@ -1,0 +1,147 @@
+{
+  "repository": "https://github.com/shadcn-ui/ui",
+  "registry": "base-vega",
+  "cliVersion": "4.24.1",
+  "generation": {
+    "runId": "47867704574",
+    "attempt": "1",
+    "sourceSha": "b63f789be15840c65be392407b9a54ef3764bba4",
+    "rsc": true,
+    "iconLibrary": "lucide",
+    "uiAlias": "@taskmigo/shadcn"
+  },
+  "files": {
+    "src/components/button.tsx": {
+      "item": "button",
+      "blob": "ed3ca9a37d2f269da294da08aa23ca88c86c9d34",
+      "generation": {
+        "runId": "47793290351",
+        "attempt": "1",
+        "sourceSha": "2100758123e0949ec9cb9eda8402db9569b454ad",
+        "rsc": true,
+        "iconLibrary": "lucide",
+        "uiAlias": "@taskmigo/shadcn"
+      }
+    },
+    "src/components/input.tsx": {
+      "item": "input",
+      "blob": "8c20136c947f294d2732156475429256b54ab550",
+      "generation": {
+        "runId": "47793290351",
+        "attempt": "1",
+        "sourceSha": "2100758123e0949ec9cb9eda8402db9569b454ad",
+        "rsc": true,
+        "iconLibrary": "lucide",
+        "uiAlias": "@taskmigo/shadcn"
+      }
+    },
+    "src/components/label.tsx": {
+      "item": "label",
+      "blob": "ddfd2e16915f7435c3a7654add2e0f49d98612aa",
+      "generation": {
+        "runId": "47793290351",
+        "attempt": "1",
+        "sourceSha": "2100758123e0949ec9cb9eda8402db9569b454ad",
+        "rsc": true,
+        "iconLibrary": "lucide",
+        "uiAlias": "@taskmigo/shadcn"
+      }
+    },
+    "src/components/alert.tsx": {
+      "item": "alert",
+      "blob": "34e71faf582005cdf3d1eab98011ca727e5cd01e",
+      "generation": {
+        "runId": "47793290351",
+        "attempt": "1",
+        "sourceSha": "2100758123e0949ec9cb9eda8402db9569b454ad",
+        "rsc": true,
+        "iconLibrary": "lucide",
+        "uiAlias": "@taskmigo/shadcn"
+      }
+    },
+    "src/components/table.tsx": {
+      "item": "table",
+      "blob": "3303320d4c27d30446bfd6a441d6d7d518b03fa7",
+      "generation": {
+        "runId": "47793290351",
+        "attempt": "1",
+        "sourceSha": "2100758123e0949ec9cb9eda8402db9569b454ad",
+        "rsc": true,
+        "iconLibrary": "lucide",
+        "uiAlias": "@taskmigo/shadcn"
+      }
+    },
+    "src/components/badge.tsx": {
+      "item": "badge",
+      "blob": "6bc28c30ee309a4a5d53fe3e10e7394dd2034d1d",
+      "generation": {
+        "runId": "47793290351",
+        "attempt": "1",
+        "sourceSha": "2100758123e0949ec9cb9eda8402db9569b454ad",
+        "rsc": true,
+        "iconLibrary": "lucide",
+        "uiAlias": "@taskmigo/shadcn"
+      }
+    },
+    "src/components/card.tsx": {
+      "item": "card",
+      "blob": "744c4080cbed1526c96527735a70442a5f9de7a5",
+      "generation": {
+        "runId": "47793290351",
+        "attempt": "1",
+        "sourceSha": "2100758123e0949ec9cb9eda8402db9569b454ad",
+        "rsc": true,
+        "iconLibrary": "lucide",
+        "uiAlias": "@taskmigo/shadcn"
+      }
+    },
+    "src/components/sheet.tsx": {
+      "item": "sheet",
+      "blob": "1c287822bd3e268fac307177da6ba57c3660c594",
+      "generation": {
+        "runId": "47793290351",
+        "attempt": "1",
+        "sourceSha": "2100758123e0949ec9cb9eda8402db9569b454ad",
+        "rsc": true,
+        "iconLibrary": "lucide",
+        "uiAlias": "@taskmigo/shadcn"
+      }
+    },
+    "src/components/popover.tsx": {
+      "item": "popover",
+      "blob": "bb6a7675a3b5f4ca32f0defce87fd895f1656528",
+      "generation": {
+        "runId": "47793290351",
+        "attempt": "1",
+        "sourceSha": "2100758123e0949ec9cb9eda8402db9569b454ad",
+        "rsc": true,
+        "iconLibrary": "lucide",
+        "uiAlias": "@taskmigo/shadcn"
+      }
+    },
+    "src/components/select.tsx": {
+      "item": "select",
+      "blob": "9252c66153cbe7a0f79980dddbd5ea2195e37205",
+      "generation": {
+        "runId": "47793290351",
+        "attempt": "1",
+        "sourceSha": "2100758123e0949ec9cb9eda8402db9569b454ad",
+        "rsc": true,
+        "iconLibrary": "lucide",
+        "uiAlias": "@taskmigo/shadcn"
+      }
+    },
+    "src/components/textarea.tsx": {
+      "item": "textarea",
+      "blob": "a22a71a97ce7d9826de7fbbed0e07985e2dbae6c",
+      "generation": {
+        "runId": "47867704574",
+        "attempt": "1",
+        "sourceSha": "b63f789be15840c65be392407b9a54ef3764bba4",
+        "rsc": true,
+        "iconLibrary": "lucide",
+        "uiAlias": "@taskmigo/shadcn"
+      }
+    }
+  }
+}

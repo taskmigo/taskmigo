@@ -1,0 +1,39 @@
+---
+name: Visual review cleanup
+
+on:
+  schedule:
+    - cron: 41 2 * * *
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: visual-review-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Remove expired screenshot-only review branches
+        shell: bash
+        run: |
+          set -euo pipefail
+          cutoff=$(date -u -d '7 days ago' +%s)
+          gh api --paginate "repos/$GH_REPO/branches?per_page=100" \
+            --jq '.[] | select(.name | test("^visual-review/[0-9]+-[0-9]+$")) | [.name, .commit.sha] | @tsv' \
+            > "$RUNNER_TEMP/visual-review-branches"
+          while IFS=$'\t' read -r name sha; do
+            [[ "$name" =~ ^visual-review/[0-9]+-[0-9]+$ && "$sha" =~ ^[a-f0-9]{40}$ ]] || continue
+            committed=$(gh api "repos/$GH_REPO/git/commits/$sha" --jq '.committer.date')
+            if (( $(date -u -d "$committed" +%s) < cutoff )); then
+              gh api --method DELETE "repos/$GH_REPO/git/refs/heads/$name" --silent
+              echo "Removed expired $name"
+            fi
+          done < "$RUNNER_TEMP/visual-review-branches"

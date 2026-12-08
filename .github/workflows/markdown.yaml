@@ -35,3 +35,14 @@ jobs:
         uses: DavidAnson/markdownlint-cli2-action@v25.1.0
         with:
           globs: "**/*.md"
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5.4.0
+        env:
+          MISE_ENABLE_TOOLS: node
+        with:
+          version: 2026.11.9
+          cache_key_prefix: mise-node
+
+      - name: Lint DESIGN.md
+        run: npx --yes @google/design.md@0.4.0 lint DESIGN.md

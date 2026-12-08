@@ -1,0 +1,7 @@
+@import "@taskmigo/ui/theme.css";
+
+@source "./../";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="_csrf" th:content="${loginCsrf.token}" />
+    <meta name="_csrf_parameter" th:content="${loginCsrf.parameterName}" />
+    <title>Sign in · Taskmigo</title>
+  </head>
+  <body>
+    <div id="login-root" th:attr="data-login-failed=${loginFailed}">
+      <main class="mx-auto max-w-sm p-6">
+        <h1 class="text-2xl font-semibold">Sign in</h1>
+        <p class="mt-2">Enable JavaScript to sign in.</p>
+      </main>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

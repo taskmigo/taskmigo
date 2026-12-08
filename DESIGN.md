@@ -1,0 +1,341 @@
+---
+version: alpha
+name: Taskmigo
+description: Work, made clear. A calm and precise workspace for software teams.
+colors:
+  light:
+    primary: "#4F46E5"
+    primary-hover: "#4338CA"
+    primary-foreground: "#FFFFFF"
+    background: "#FFFFFF"
+    surface: "#FAFAFA"
+    foreground: "#18181B"
+    muted-foreground: "#52525B"
+    border: "#E4E4E7"
+    input-border: "#85858D"
+    accent: "#EEF2FF"
+    accent-foreground: "#3730A3"
+    destructive: "#B91C1C"
+    destructive-foreground: "#FFFFFF"
+    success: "#166534"
+    success-surface: "#DCFCE7"
+    warning: "#92400E"
+    warning-surface: "#FEF3C7"
+    info: "#1D4ED8"
+    info-surface: "#DBEAFE"
+    focus: "#4F46E5"
+  dark:
+    primary: "#A5B4FC"
+    primary-hover: "#C7D2FE"
+    primary-foreground: "#18181B"
+    background: "#18181B"
+    surface: "#202023"
+    foreground: "#FAFAFA"
+    muted-foreground: "#A1A1AA"
+    border: "#3F3F46"
+    input-border: "#71717A"
+    accent: "#312E81"
+    accent-foreground: "#E0E7FF"
+    destructive: "#FCA5A5"
+    destructive-foreground: "#18181B"
+    success: "#86EFAC"
+    success-surface: "#14532D"
+    warning: "#FCD34D"
+    warning-surface: "#451A03"
+    info: "#BFDBFE"
+    info-surface: "#1E3A8A"
+    focus: "#A5B4FC"
+typography:
+  page-title:
+    fontFamily: Geist Sans, system-ui, sans-serif
+    fontSize: 1.5rem
+    fontWeight: 600
+    lineHeight: 1.33
+    letterSpacing: -0.025em
+  section-title:
+    fontFamily: Geist Sans, system-ui, sans-serif
+    fontSize: 1.125rem
+    fontWeight: 600
+    lineHeight: 1.5
+  body:
+    fontFamily: Geist Sans, system-ui, sans-serif
+    fontSize: 1rem
+    fontWeight: 400
+    lineHeight: 1.5
+  ui:
+    fontFamily: Geist Sans, system-ui, sans-serif
+    fontSize: 0.875rem
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: Geist Sans, system-ui, sans-serif
+    fontSize: 0.875rem
+    fontWeight: 500
+    lineHeight: 1.5
+  caption:
+    fontFamily: Geist Sans, system-ui, sans-serif
+    fontSize: 0.75rem
+    fontWeight: 400
+    lineHeight: 1.5
+  code:
+    fontFamily: Geist Mono, ui-monospace, monospace
+    fontSize: 0.875rem
+    fontWeight: 400
+    lineHeight: 1.5
+rounded:
+  sm: 4px
+  md: 6px
+  lg: 8px
+  xl: 12px
+  full: 9999px
+spacing:
+  xs: 4px
+  sm: 8px
+  md: 12px
+  lg: 16px
+  xl: 24px
+  2xl: 32px
+  3xl: 48px
+  control: 36px
+  touch-target: 44px
+  sidebar: 220px
+  sidebar-collapsed: 56px
+motion:
+  feedback:
+    duration: 120ms
+    timingFunction: ease-out
+  panel:
+    duration: 180ms
+    timingFunction: ease-out
+components:
+  button-primary:
+    backgroundColor: "{colors.light.primary}"
+    textColor: "{colors.light.primary-foreground}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    height: "{spacing.control}"
+    padding: "{spacing.md}"
+  button-primary-hover:
+    backgroundColor: "{colors.light.primary-hover}"
+    textColor: "{colors.light.primary-foreground}"
+  button-primary-dark:
+    backgroundColor: "{colors.dark.primary}"
+    textColor: "{colors.dark.primary-foreground}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    height: "{spacing.control}"
+  button-secondary:
+    backgroundColor: "{colors.light.background}"
+    textColor: "{colors.light.foreground}"
+    rounded: "{rounded.md}"
+    height: "{spacing.control}"
+  button-destructive:
+    backgroundColor: "{colors.light.destructive}"
+    textColor: "{colors.light.destructive-foreground}"
+    rounded: "{rounded.md}"
+    height: "{spacing.control}"
+  input:
+    backgroundColor: "{colors.light.background}"
+    textColor: "{colors.light.foreground}"
+    typography: "{typography.ui}"
+    rounded: "{rounded.md}"
+    height: "{spacing.control}"
+  sidebar:
+    backgroundColor: "{colors.light.surface}"
+    textColor: "{colors.light.foreground}"
+    width: "{spacing.sidebar}"
+  sidebar-active:
+    backgroundColor: "{colors.light.accent}"
+    textColor: "{colors.light.accent-foreground}"
+    rounded: "{rounded.md}"
+  table-row:
+    backgroundColor: "{colors.light.background}"
+    textColor: "{colors.light.foreground}"
+    typography: "{typography.ui}"
+    height: "{spacing.touch-target}"
+  panel:
+    backgroundColor: "{colors.light.background}"
+    textColor: "{colors.light.foreground}"
+    rounded: "{rounded.lg}"
+    padding: "{spacing.lg}"
+  badge-success:
+    backgroundColor: "{colors.light.success-surface}"
+    textColor: "{colors.light.success}"
+    rounded: "{rounded.sm}"
+  badge-warning:
+    backgroundColor: "{colors.light.warning-surface}"
+    textColor: "{colors.light.warning}"
+    rounded: "{rounded.sm}"
+  badge-info:
+    backgroundColor: "{colors.light.info-surface}"
+    textColor: "{colors.light.info}"
+    rounded: "{rounded.sm}"
+---
+
+# Taskmigo Design System
+
+## Overview
+
+Taskmigo is a professional workspace for QC, developers, project managers, business analysts, and product owners to manage work and configure dynamic ticket types and templates. The interface should feel calm, direct, compact, and predictable. Prioritize work over decorative dashboards. Make configuration powerful without forcing users to understand its internal architecture for ordinary tasks.
+
+This document defines the visual identity, not the product contract. Taskmigo's authoritative specification and server capabilities govern behavior and permissions. Do not infer unsupported features from visual examples. Use the public `@taskmigo/ui` API built on upstream `@taskmigo/shadcn` Base UI (`base-vega`) primitives and Tailwind CSS v4. Base UI is mandatory; do not install or import Radix UI. Customize the theme, not the primitives. Compose, don't fork. Preserve framework and authentication boundaries.
+
+### Brand direction
+
+**Slogan:** Work, made clear.
+
+**Vision:** Bring clarity to complexity.
+
+**Mission:** Empower teams to work their way, without unnecessary complexity.
+
+Quiet confidence is the visual and verbal personality: calm, precise, approachable and purposeful. Clarity over complexity; flexible, not complicated; less friction, more flow; control with confidence; human by design. Brand supports the experience. It never competes with the task. One workspace, different perspectives, shared clarity. Use work-centric language, role-friendly navigation, progressive disclosure, human-readable terms and shared understanding across disciplines.
+
+Validate changes from the repository root with `npx @google/design.md lint DESIGN.md`. CI runs the same linter with a pinned CLI version.
+
+## Colors
+
+Use zinc neutrals and one indigo interaction accent. Reserve semantic colors for actual outcomes: success, warning, information, and destructive operations. Never communicate state by color alone. Provide a readable status label or icon with accessible text.
+
+Map matching light and dark roles to shadcn CSS variables; all components consume semantic variables rather than literal hex colors. The component tokens above describe the default light appearance unless a dark variant is explicitly named. In dark mode, substitute matching dark semantic roles throughout. Respect system appearance and allow an explicit override when supported. Verify WCAG 2.2 AA contrast for both themes, including focus and control boundaries.
+
+Configurable appearance uses one persisted opaque OKLCH color independent of theme. Compose shared Shadcn badges with the `adaptive-color` CSS class and `appearanceColorStyle` public helper, selecting the actual surrounding semantic surface. Native `color-mix(in oklab, ...)`, relative OKLCH and `light-dark()` derive the opaque 12% tint, foreground (lightness 0.35 in light and 0.85 in dark, chroma capped at 0.12), and 60% foreground border. Browsers own color conversion and gamut mapping; no runtime color arithmetic or React theme hook is needed. Verify actual rendered pixels on Chromium, Firefox and WebKit against at least 4.5:1 text contrast and 3:1 meaningful boundary contrast on supported semantic surfaces. Keep a readable label and icon, never render arbitrary CSS or use the raw stored color as text. Invalid or missing appearance uses the neutral default `oklch(0.55 0 0)`. Existing semantic theme tokens remain unchanged.
+
+## Typography
+
+Use Geist Sans for the product and Geist Mono for technical identifiers, with system fallbacks. Use 16px for prose and ticket descriptions; 14px for dense controls, tables, and labels; 12px only for supplementary metadata. Keep titles at 24px unless hierarchy requires less. Use tabular numerals for numeric table columns where useful. Permit wrapping and text enlargement; never truncate a critical value without a way to reveal it. Ensure Vietnamese text and diacritics render correctly.
+
+## Layout
+
+Use a 4px-based spacing scale. Workspace form inputs, native selects, Base UI select triggers and standard form actions use shared UI compositions: 36px high on desktop, at least 44px on compact or coarse-pointer layouts, 6px radius, 12px horizontal padding, 14px text, 16px icons and 8px gaps. Search may reserve additional leading space for its icon. Do not override control sizes at individual call sites; login retains its separate 48px minimum. Use an explicit responsive grid for filter toolbars: one aligned row on desktop, two equal filter columns with full-width search and sort on compact screens. Long selections must not expand grid tracks or introduce page overflow. Prefer native Tailwind breakpoint names and responsive layout primitives over arbitrary breakpoint values. Keep navigation and page actions stable across screens.
+
+- Mobile: full-width ticket list, compact navigation, full-screen ticket detail and creation flows; no forced horizontal page scroll. Provide at least 44px touch targets for interactive actions.
+- `md`: collapsible icon sidebar, compact list, stacked details as needed.
+- `lg`: persistent sidebar and data table with a consistent page toolbar.
+- `xl` and above: optional split-pane details when the viewport has enough usable width; keep the standalone detail route available.
+
+Separate everyday workspace navigation from administration. Display only destinations supported by the product and appropriate to the user's permissions. Use Overview as the signed-in entry, with direct access to Tickets, People, Groups and Settings according to backend access. Use Tickets as the everyday working view; do not require navigating through an analytics dashboard. A search control in the ticket list searches supported ticket fields; a global search is not implied.
+
+Use a consistent page heading, optional supporting copy, primary action, filters, content, and pagination. The workspace uses a 220px sidebar, 56px collapsed rail, 56px top bar (60px mobile), 32px desktop content padding, 16–24px touch padding, and 44px minimum desktop ticket list rows. Use neutral labels for configurable statuses, not hardcoded workflow colors. Use Ticket, Ticket Type, Ticket Field and Ticket Template consistently in the UI, code, and documentation; types and fields remain configurable. Keep technical authorization and system controls in Settings, and do not show unimplemented destinations. Table columns should prioritize title and status, then type and timestamps as space permits. On small screens, use compact rows with visible labels. Preserve list filters and scroll position when returning from a detail screen where practical.
+
+Ticket creation uses the full available content width without a fixed right inspector or a wrapping card. Place the page title and primary actions in the same header, wrapping on smaller screens. Keep Title full width; arrange Ticket Type and Status as a responsive two-column row and additional template fields in a responsive grid. The Markdown composer occupies the remaining width below the compact metadata, with attachments above its toolbar when supported by the product contract. Use Lexical for visual editing, Markdown import/export and read-only rendering. The installed template's `description` STRING field opts into the shared composer; all other fields retain their declared controls. Source editing retains the exact Markdown and switches to visual only when a round-trip preserves it. Unsupported source remains readable as text without unsafe HTML interpretation. Compose the editor's formatting and mode controls from shared Shadcn Button, use upstream Textarea for source editing, and use a Lexical contenteditable surface for the visual document. No decorative background, glow or gradients in the workspace. Keep neutral semantic surfaces and the approved 220px sidebar; do not expose unsupported attachment, draft or custom-field behavior.
+
+## Elevation & Depth
+
+Use borders and subtle surface changes as the primary hierarchy. Reserve shadows for floating menus, dialogs and sheets; avoid elevated cards for each table row. Keep overlays visually distinct with a restrained backdrop. Ensure focus remains visible and is restored when an overlay closes.
+
+## Shapes
+
+Use 6px controls, 8px panels, and 12px larger dialogs. Pills are appropriate for compact status labels or avatars, not every action. Use one consistent Lucide icon style; prefer 16px control icons and 20px navigation icons. Icon-only actions need accessible names and tooltips where helpful.
+
+## Motion & Micro-interaction
+
+Use brief transitions for hover, focus, and panel changes. Honor reduced-motion preferences. Do not animate layout changes in ways that interrupt typing, scrolling, or reading. Preserve the visible content when a filter refreshes if possible; avoid flicker. Show progress for asynchronous mutations, prevent accidental duplicate submissions, and display a success state only after a confirmed server response.
+
+## Voice & Content Strategy
+
+Use plain, concise, action-oriented language. Prefer specific verbs such as Create ticket, Save draft, Publish template, and Retire template. Clearly differentiate required fields, validation failures, missing data, permission limitations, and network failures. Never expose raw stack traces. Use localized labels, flexible text containers, and locale-aware dates. Avoid marketing copy inside working screens.
+
+## Components
+
+### Required component mapping
+
+Use this matrix as the component-selection contract, not a list of alternatives. In the Public API column, names refer to exports from `@taskmigo/ui` unless explicitly marked as a semantic HTML composition. **Available** means the current public API supports the composition; **Add first** means the named upstream Shadcn primitive must be installed in `packages/shadcn`, re-exported through `packages/ui`, and reviewed before implementing the feature. Do not import the vendored package or Radix directly from an application. Missing product capabilities remain out of scope even when a component is listed.
+
+#### Forms and actions
+
+| UI element                                                             | Shadcn primitive                        | Public API / required composition                                                                               | Availability |
+| ---------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------ |
+| Text, number, date, datetime or UUID input                             | Input                                   | `FormInput` with the appropriate native input type; `Label` associated by id                                    | Available    |
+| Search by title                                                        | Input                                   | `FormInput` with leading Lucide Search icon; reserve 36px leading padding                                       | Available    |
+| Type and sorting filters                                               | Select                                  | `Select` with items and controlled value + `FormSelectTrigger` + `SelectValue` + `SelectContent` + `SelectItem` | Available    |
+| Required or optional form selection, including BOOLEAN and ENUM fields | Native HTML select (approved exception) | `FormNativeSelect` + `Label`; preserve required validation, optional empty value and FormData                   | Available    |
+| Field labels                                                           | Label                                   | `Label` with htmlFor; do not substitute placeholder text for a label                                            | Available    |
+| Field group, description and field-level error                         | Field                                   | `Field`, `FieldLabel`, `FieldDescription`, `FieldError`                                                         | Add first    |
+| Primary submit, create or save                                         | Button                                  | `FormButton` default variant; one primary action per form                                                       | Available    |
+| Cancel, retry or pagination                                            | Button                                  | `FormButton` outline variant                                                                                    | Available    |
+| Back link or tertiary form action                                      | Button                                  | `FormButton` ghost variant, using `formLinkVariants` on a semantic Link                                         | Available    |
+| Icon-only action                                                       | Button                                  | `Button` ghost, icon size; accessible name and adequate touch target                                            | Available    |
+| Long multiline STRING field when explicitly supported                  | Textarea                                | `Textarea` with associated label and shared form styling                                                        | Add first    |
+| Optional independent boolean choice or field selection                 | Checkbox                                | `Checkbox` with label; not a substitute for the nullable BOOLEAN select                                         | Add first    |
+| Immediate binary preference                                            | Switch                                  | `Switch` with label; only when the product supports an immediate on/off setting                                 | Add first    |
+
+#### Shell, navigation and page composition
+
+| UI element                                                                   | Shadcn primitive                                               | Public API / required composition                                                                                             | Availability              |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Desktop sidebar and collapsed rail                                           | Button                                                         | Semantic aside and nav with `linkButtonVariants` on Link; secondary active, ghost inactive                                    | Available; approved shell |
+| Mobile navigation drawer                                                     | Sheet                                                          | `Sheet`, `SheetTrigger` with `render` Button, `SheetContent`, `SheetHeader`, `SheetTitle`, `SheetDescription`; open from left | Available                 |
+| Top bar and current-page trail                                               | Button                                                         | Semantic header, text and Lucide ChevronRight; icon Button for sidebar and appearance                                         | Available; approved shell |
+| Account and appearance menu                                                  | Popover                                                        | `Popover`, `PopoverTrigger` with `render` Button, `PopoverContent` and native logout form                                     | Available; approved shell |
+| Overview destination tile                                                    | Card, Button                                                   | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`; `linkButtonVariants` link variant on Link                | Available                 |
+| Settings destination row                                                     | Button                                                         | Full-width ghost `linkButtonVariants` on Link, icon, label, description and ChevronRight                                      | Available                 |
+| Home sign-in and workspace entry                                             | Button                                                         | `linkButtonVariants` on Link; outline header action, default large main action                                                | Available                 |
+| Account information panel                                                    | Card, Button                                                   | `Card`, `CardHeader`, `CardTitle`, `CardContent`; outline Button for navigation and native sign-out submit                    | Available                 |
+| Full Shadcn sidebar, breadcrumb, dropdown menu, avatar, tooltip or separator | Sidebar, Breadcrumb, Dropdown Menu, Avatar, Tooltip, Separator | Add only for an approved migration or new use; do not replace the approved shell implicitly                                   | Add first                 |
+
+Keep the existing shell compositions until a separate visual change is approved. The native semantic layout containers, brand artwork and Lucide icons are not competing component libraries.
+
+#### Data, detail and feedback
+
+| UI element                                          | Shadcn primitive                        | Public API / required composition                                                                                           | Availability |
+| --------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Desktop tickets and administrative lists            | Table                                   | `Table`, `TableHeader`, `TableHead`, `TableBody`, `TableRow`, `TableCell`; authorized server counts                         | Available    |
+| Compact ticket list                                 | Badge, Button where an action is needed | Semantic list and full-row Link; visible status Badge, title and metadata                                                   | Available    |
+| Compact administrative records or detail fields     | Badge                                   | Semantic definition list with `Badge` for status/effect; do not simulate a table with divs                                  | Available    |
+| Configurable status and lifecycle labels            | Badge                                   | `Badge` secondary variant; neutral status styling                                                                           | Available    |
+| Ticket pagination                                   | Button                                  | Previous and Next `FormButton` outline with Chevron icons; server-provided total and disabled boundaries                    | Available    |
+| Detail, configuration or template information panel | Card where a reusable card is needed    | `Card` for independent panels; existing semantic bordered sections and definition lists for detail fields                   | Available    |
+| Recoverable page, list or form failure              | Alert                                   | `Alert` destructive + `AlertTitle` + `AlertDescription`; outline `FormButton` when retry is supported                       | Available    |
+| Empty or filtered-empty list                        | Button                                  | Semantic bordered empty panel with readable heading, description and clear-filters `FormButton`                             | Available    |
+| Loading placeholder                                 | Skeleton                                | `Skeleton` with accessible loading status; existing semantic role=status remains allowed                                    | Add first    |
+| Inline field validation                             | Field                                   | `FieldError` linked to its control; retain native validation until Field is installed                                       | Add first    |
+| Transient confirmed mutation result                 | Sonner                                  | `Toaster` and toast API through shared UI boundary                                                                          | Add first    |
+| Focused modal editing, when approved                | Dialog                                  | `Dialog`, `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`              | Add first    |
+| High-impact confirmation                            | Alert Dialog                            | `AlertDialog`, `AlertDialogContent`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogCancel`, `AlertDialogAction` | Add first    |
+| Template editor section navigation                  | Tabs                                    | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`; only for an approved editor                                               | Add first    |
+
+#### Implementation rules
+
+- Use the Shadcn Base UI registry (`base-vega`) for all installed and future components. Use `render` for interactive trigger composition; for navigation, style a real Link with `linkButtonVariants` or `formLinkVariants` (Shadcn `buttonVariants`) to preserve link semantics. Do not use `asChild` or a button role on a link.
+- Use the listed primitive and public composition; do not use a custom clickable div, handmade select/menu/dialog or an unrelated component as a substitute.
+- If a required primitive is not available, install the pinned upstream Shadcn component and expose its supported API through `@taskmigo/ui` before implementing the consuming UI. Keep the vendored source unchanged and review the dependency and visual impact.
+- Use semantic HTML for page structure, navigation links, forms and the explicitly listed native compositions; do not wrap layout-only elements in Shadcn components just to increase component usage.
+- For workspace forms use the shared Form controls. Reserve raw Button and Input for explicitly mapped specialized surfaces, including the 48px `CredentialFields` login composition (Label, Input, Button) and `CredentialError` (Alert, AlertDescription).
+- Every UI proposal and review must name the route, UI element, mapped primitive, public composition, variant, size, and required states. Add a mapping here before implementing an unmapped reusable pattern; update existing mapping rather than creating a competing rule elsewhere.
+- Verify the real browser screen and the relevant interaction/accessibility behavior. The component mapping does not authorize changing a previously approved baseline.
+
+### Authorization screens
+
+Function first, brand second. On desktop, put the sign-in task in the larger, brighter area, with a 24rem maximum form width, a prominent 40px to 48px functional heading and a quieter supporting brand panel. Keep the slogan smaller and less visually prominent than the sign-in heading. Use abstract, low-contrast workflow motifs only as decoration; never imply unsupported product features.
+
+On mobile and portrait tablets, use a compact tinted brand header with a small motif, then a full-width rounded form surface with generous spacing. Do not squeeze the desktop split into a narrow viewport. Keep primary form controls at least 48px high, using existing Shadcn variants and composition-level sizing, without modifying upstream component source. Preserve the visible labels, error recovery, native submit, password manager compatibility and server-owned CSRF flow. Do not introduce unsupported links or authentication options.
+
+### Application shell
+
+Use the required shell mapping above. Use one navigation model across devices. Keep the user account and theme controls accessible. Sidebar visibility is not an authorization boundary.
+
+### Ticket list
+
+Use the required data-list, search, filter and pagination mappings above. Search by supported title filters; use type scoping, permitted filtering and sorting, and server-provided authorized counts. Never derive global totals from a partially loaded page. Offer skeleton, empty, filtered-empty, error, and permission-appropriate states. Show a clear reset action for active filters. Custom-field filters require a proven compatible query context.
+
+### Ticket detail and creation
+
+Use the required form and detail mappings above. A Dialog or Sheet needs an approved interaction design; keep the standalone creation route. Create from an active ticket type with its current published template. Render existing tickets using the pinned template version, not the latest version. Render fields by the actual supported data types: STRING, NUMBER, BOOLEAN, DATE, DATETIME, UUID, and ENUM. Treat description, priority, and due date as optional template-defined fields, not built-in fields. Use explicit status labels; do not imply enforced workflow transitions or a fixed status enum. Preserve immutable identities. Submit changed keys only when editing; distinguish clearing an optional value from leaving it unchanged. Use server validation as authoritative.
+
+### Ticket types and template editor
+
+Use the mapped Table, form controls, Tabs, Field and confirmation components when their product capabilities are approved and the required primitives are installed. Distinguish active and retired ticket types and draft, published, and retired template versions. Show version and lifecycle state prominently. Only drafts allow field-set editing. Preview the form from the current draft without publishing. Warn that publishing affects new tickets and does not rewrite existing ones. Retiring a current version may prevent new tickets; confirm the impact before submission. Preserve published field identities and prohibit changes to their key or data type. Support no generic deletion action.
+
+### Shared feedback
+
+Use the required feedback mappings above for inline errors, recoverable page problems and confirmed transient outcomes. Provide labeled loading states, clear error recovery, predictable tab order, visible focus, and semantic controls. Confirm high-impact operations; do not use confirmation dialogs for ordinary reversible edits. Use the same primitives and token mapping in administrative surfaces after their capabilities are verified.
+
+## Do's and Don'ts
+
+- Do reuse shadcn primitives and semantic theme variables; do not introduce a competing component system or hardcode palette values in domain components.
+- Do keep one primary action per working context; do not fill workspaces with decorative charts, gradients, or oversized headings.
+- Do use accessible labels, keyboard interaction, and responsive layouts; do not rely on hover, color, or icons alone.
+- Do render dynamic fields using real metadata; do not hardcode sample ticket types, fields, workflow transitions, or unsupported assignment, deletion, or Kanban behavior.
+- Do preserve permission-aware results and enforce authorization on the server; do not assume hidden navigation secures an operation.
+- Do validate both themes, loading and error states, and phone, tablet, and desktop widths before calling a screen ready.
+- Do update this document when changing approved visual conventions; do not silently create new token values to resolve one-off styling problems.

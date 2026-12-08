@@ -9,25 +9,17 @@
     "pnpm": "11.24.0"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "pnpm --filter @taskmigo/web dev",
+    "build": "pnpm --filter @taskmigo/web build",
+    "build:authorization": "pnpm --filter @taskmigo/authorization build",
+    "start": "pnpm --filter @taskmigo/web start",
+    "preview:build": "pnpm build:authorization && pnpm build",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "formatter:check": "prettier --check .",
-    "formatter:fix": "prettier --write ."
-  },
-  "dependencies": {
-    "@taskmigo/auth": "workspace:*",
-    "@taskmigo/config": "workspace:*",
-    "@taskmigo/foundation": "workspace:*",
-    "next": "16.3.3",
-    "prettier": "3.9.9",
-    "react": "19.2.0",
-    "react-dom": "19.2.0",
-    "server-only": "0.0.1",
-    "zod": "4.4.3"
+    "formatter:fix": "prettier --write .",
+    "check:shadcn": "node scripts/check-shadcn.mjs"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.1",
@@ -41,7 +33,13 @@
     "eslint-config-next": "16.3.3",
     "eslint-plugin-unicorn": "61.0.2",
     "jsdom": "30.0.1",
+    "prettier": "3.9.9",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "server-only": "0.0.1",
+    "tailwindcss": "4.3.0",
     "typescript": "5.9.2",
+    "vite": "8.2.2",
     "vitest": "4.1.11"
   }
 }

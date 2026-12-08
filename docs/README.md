@@ -13,6 +13,8 @@ Start here when developing, reviewing, operating, or investigating Taskmigo. Thi
 
 ## Implementation and architecture
 
+- [UI design system](../DESIGN.md): visual tokens, components, accessibility and responsive layout.
+- [UI testing and visual baseline approval](design/README.md): component testing, real screenshots, and independent review.
 - [Migration lifecycle](engineering/migration-lifecycle.md): choose the correct extension point for managed and first-install data.
 - [Audit attribution](audit-attribution.md): actor, executor, cause, transaction ownership, and async propagation.
 - [E2E SDK and testing](../e2e/README.md): browser and API transport, SDK boundaries, and running tests.

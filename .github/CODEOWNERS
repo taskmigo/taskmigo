@@ -1,0 +1,27 @@
+# Visual contract and its enforcement must be independently reviewed.
+/DESIGN.md @fengzjin
+/docs/design/ @fengzjin
+/client/AGENTS.md @fengzjin
+/client/vitest.config.* @fengzjin
+/client/package.json @fengzjin
+/client/pnpm-lock.yaml @fengzjin
+/server/apps/web/src/main/java/io/taskmigo/web/security/LoginPageController.java @fengzjin
+/server/apps/web/src/main/java/io/taskmigo/web/security/ApiSecurityConfiguration.java @fengzjin
+/e2e/visual/ @fengzjin
+/e2e/playwright.visual.config.ts @fengzjin
+/e2e/package.json @fengzjin
+/.github/workflows/kubernetes-integration.yaml @fengzjin
+/.github/workflows/ui-visual.yaml @fengzjin
+/.github/CODEOWNERS @fengzjin
+/client/packages/shadcn/ @fengzjin
+/client/packages/ui/ @fengzjin
+/client/scripts/check-shadcn.mjs @fengzjin
+/.github/workflows/client.yaml @fengzjin
+/server/apps/web/build.gradle.kts @fengzjin
+/server/Dockerfile @fengzjin
+/.github/docker-bake.integration.hcl @fengzjin
+/.github/workflows/server.yaml @fengzjin
+/client/apps/authorization/ @fengzjin
+/client/apps/web/package.json @fengzjin
+/client/pnpm-workspace.yaml @fengzjin
+/.github/workflows/visual-review-cleanup.yaml @fengzjin

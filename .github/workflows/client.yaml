@@ -63,7 +63,25 @@ jobs:
             pnpm-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Install dependencies
+        id: dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Generate canonical lockfile for review
+        id: generate-lockfile
+        if: ${{ failure() && steps.dependencies.outcome == 'failure' }}
+        run: pnpm install --lockfile-only --ignore-scripts --no-frozen-lockfile
+
+      - name: Upload generated lockfile
+        if: ${{ failure() && steps.generate-lockfile.outcome == 'success' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: generated-client-lockfile-${{ github.run_id }}-${{ github.run_attempt }}
+          path: client/pnpm-lock.yaml
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Verify upstream component integrity
+        run: pnpm check:shadcn
 
       - name: Lint
         run: pnpm lint
@@ -76,3 +94,6 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Build authorization application
+        run: pnpm build:authorization

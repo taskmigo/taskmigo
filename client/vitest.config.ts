@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
-      "@": fileURLToPath(new URL("src", import.meta.url)),
+      "@": fileURLToPath(new URL("apps/web/src", import.meta.url)),
     },
   },
   test: {
@@ -16,8 +16,8 @@ export default defineConfig({
         "packages/auth/src/**/*.ts",
         "packages/config/src/**/*.ts",
         "packages/foundation/src/**/*.ts",
-        "src/auth/**/*.ts",
-        "src/app/api/auth/**/route.ts",
+        "apps/web/src/auth/**/*.ts",
+        "apps/web/src/app/api/auth/**/route.ts",
       ],
       exclude: ["**/*.test.ts", "**/*.test.tsx"],
       reporter: ["text"],

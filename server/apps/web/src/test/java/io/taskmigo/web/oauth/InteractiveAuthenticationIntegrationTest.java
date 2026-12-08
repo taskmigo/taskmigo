@@ -7,11 +7,13 @@ import io.taskmigo.identity.user.SystemUser;
 import io.taskmigo.identity.user.application.api.UserService;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -142,5 +144,141 @@ class InteractiveAuthenticationIntegrationTest {
             .contains("token_endpoint")
             .contains("jwks_uri")
             .contains("end_session_endpoint");
+    }
+
+    /**
+     * Verifies that the actual authorization-server login response contains its React mount point, content-hashed assets and real CSRF token.
+     *
+     * Given: an unauthenticated GET /login against the composed Spring application.
+     * Expect: HTTP 200 HTML, no-store caching and a populated CSRF context.
+     */
+    @Test
+    @DisplayName("renders the branded credential screen with CSRF protection")
+    void shouldRenderCredentialFormWhenLoginPageIsRequested() {
+        // Arrange
+        RestClient client = RestClient.builder()
+            .baseUrl("http://localhost:" + this.port)
+            .build();
+
+        // Act
+        var response = client.get().uri("/login").retrieve().toEntity(String.class);
+
+        // Assert
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getHeaders().getFirst("Content-Type")).startsWith("text/html");
+        assertThat(response.getHeaders().getCacheControl()).contains("no-store");
+        assertThat(response.getBody())
+            .contains("id=\"login-root\"", "data-login-failed=\"false\"", "Enable JavaScript to sign in.")
+            .containsPattern("name=\"_csrf\"[^>]*content=\"[^\"]+\"")
+            .containsPattern("src=\"/login/assets/[^\"]+\\.js\"")
+            .containsPattern("href=\"/login/assets/[^\"]+\\.css\"")
+            .doesNotContain("th:content", "th:attr", "th:src", "preview-only", "name=\"password\"");
+    }
+
+    /**
+     * Verifies that the shared compiled stylesheet is available without authentication.
+     *
+     * Given: a browser requesting the stylesheet referenced by the login template.
+     * Expect: CSS served from the generated classpath resource, including the shared primary and focus styles.
+     */
+    @Test
+    @DisplayName("serves the shared login stylesheet")
+    void shouldServeSharedLoginStylesheet() {
+        // Arrange
+        RestClient client = RestClient.builder()
+            .baseUrl("http://localhost:" + this.port)
+            .build();
+
+        // Act
+        var response = client.get().uri(loginAsset(client, "css")).retrieve().toEntity(String.class);
+
+        // Assert
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getHeaders().getFirst("Content-Type")).startsWith("text/css");
+        assertThat(response.getBody()).contains("--primary:", "--ring:", ".bg-primary", ".border-input");
+    }
+
+    /**
+     * Verifies that Spring serves the compiled React application without authentication.
+     *
+     * Given: a browser requesting the login bundle referenced by the HTML shell.
+     * Expect: a JavaScript resource containing the credential screen and generic error message.
+     */
+    @Test
+    @DisplayName("serves the compiled authorization application")
+    void shouldServeAuthorizationApplication() {
+        // Arrange
+        RestClient client = RestClient.builder()
+            .baseUrl("http://localhost:" + this.port)
+            .build();
+
+        // Act
+        var response = client.get().uri(loginAsset(client, "js")).retrieve().toEntity(String.class);
+
+        // Assert
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getHeaders().getFirst("Content-Type")).contains("javascript");
+        assertThat(response.getBody()).contains(
+            "Unable to sign in. Check your username and password and try again.",
+            "login-root"
+        );
+    }
+
+    private static String loginAsset(RestClient client, String extension) {
+        String html = Objects.requireNonNull(client.get().uri("/login").retrieve().body(String.class));
+        var matcher = Pattern.compile("(/login/assets/[^\"]+\\." + extension + ")\"").matcher(html);
+        assertThat(matcher.find())
+            .as("login page references a " + extension + " asset")
+            .isTrue();
+        return Objects.requireNonNull(matcher.group(1));
+    }
+
+    /**
+     * Verifies that the authorization server never reflects failure details into its login error page.
+     *
+     * Given: GET /login?error=internal-error-details.
+     * Expect: only a boolean failure flag is exposed to React, without reflecting the supplied error detail.
+     */
+    @Test
+    @DisplayName("renders only generic login failure feedback")
+    void shouldRenderGenericErrorWhenLoginFailureIsRequested() {
+        // Arrange
+        RestClient client = RestClient.builder()
+            .baseUrl("http://localhost:" + this.port)
+            .build();
+
+        // Act
+        String html = Objects.requireNonNull(
+            client.get().uri("/login?error=internal-error-details").retrieve().body(String.class)
+        );
+
+        // Assert
+        assertThat(html).contains("data-login-failed=\"true\"").doesNotContain("internal-error-details");
+    }
+
+    /**
+     * Verifies that valid credentials alone cannot bypass the Spring Security CSRF filter.
+     *
+     * Given: a direct POST /login with the provisioned system user's correct integration password but no CSRF token.
+     * Expect: HTTP 403 rather than authentication success or a redirect.
+     */
+    @Test
+    @DisplayName("rejects credential submissions without a CSRF token")
+    void shouldRejectLoginWhenCsrfTokenIsMissing() {
+        // Arrange
+        RestClient client = RestClient.builder()
+            .baseUrl("http://localhost:" + this.port)
+            .build();
+
+        // Act
+        int status = client
+            .post()
+            .uri("/login")
+            .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            .body("username=" + SystemUser.USERNAME + "&password=integration-password")
+            .exchange((request, response) -> response.getStatusCode().value());
+
+        // Assert
+        assertThat(status).isEqualTo(403);
     }
 }

@@ -1,5 +1,32 @@
 # syntax=docker/dockerfile:1
 
+# BuildKit replaces this empty stage with the required ui_source named context.
+# Without the context, copying the required manifests fails rather than using stale assets.
+FROM scratch AS ui_source
+
+FROM node:26.7.0-alpine3.24@sha256:aadf416b2cdce311a8811ba3f0608a61b77dbf997500e2eafe781b51f6a0b019 AS ui-build
+
+WORKDIR /client
+
+RUN npm install --global pnpm@11.24.0
+
+COPY --from=ui_source package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json ./
+COPY --from=ui_source packages/auth/package.json ./packages/auth/package.json
+COPY --from=ui_source packages/config/package.json ./packages/config/package.json
+COPY --from=ui_source packages/foundation/package.json ./packages/foundation/package.json
+COPY --from=ui_source packages/shadcn/package.json ./packages/shadcn/package.json
+COPY --from=ui_source packages/ui/package.json ./packages/ui/package.json
+COPY --from=ui_source apps/web/package.json ./apps/web/package.json
+COPY --from=ui_source apps/authorization/package.json ./apps/authorization/package.json
+RUN pnpm install --frozen-lockfile
+
+COPY --from=ui_source packages/shadcn/src ./packages/shadcn/src
+COPY --from=ui_source packages/shadcn/upstream.json ./packages/shadcn/upstream.json
+COPY --from=ui_source packages/ui/src ./packages/ui/src
+COPY --from=ui_source apps/authorization/src ./apps/authorization/src
+COPY --from=ui_source apps/authorization/index.html apps/authorization/vite.config.ts apps/authorization/tsconfig.json ./apps/authorization/
+RUN pnpm --filter @taskmigo/authorization build
+
 FROM eclipse-temurin:26.0.2_10-jdk-noble@sha256:00123cb1834b68c2957bd93506cf7011c38bcdca2d122dd2b1ecbf4ea056cae8 AS build
 
 WORKDIR /workspace
@@ -50,9 +77,11 @@ COPY benchmarks/authorization/src benchmarks/authorization/src
 COPY apps/migration/src apps/migration/src
 COPY apps/web/src apps/web/src
 COPY apps/worker/src apps/worker/src
+COPY --from=ui-build /client/apps/authorization/dist /workspace/authorization-ui
 
 RUN --mount=type=cache,id=taskmigo-gradle,target=/root/.gradle,sharing=locked \
     ./gradlew --no-daemon --parallel \
+        -PauthorizationUiDirectory=/workspace/authorization-ui \
         :apps:migration:bootJar \
         :apps:web:bootJar \
         :apps:worker:bootJar \

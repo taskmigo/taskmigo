@@ -3,6 +3,7 @@ name: Kubernetes Integration
 
 on:
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
     paths:
       - VERSION
       - mise.toml
@@ -18,6 +19,8 @@ on:
       - client/**
       - "!client/**/*.md"
       - e2e/**
+      - docs/design/**
+      - DESIGN.md
       - "!e2e/**/*.md"
       - .github/docker-bake.integration.hcl
       - .github/workflows/kubernetes-integration.yaml
@@ -39,6 +42,8 @@ on:
       - client/**
       - "!client/**/*.md"
       - e2e/**
+      - docs/design/**
+      - DESIGN.md
       - "!e2e/**/*.md"
       - .github/docker-bake.integration.hcl
       - .github/workflows/kubernetes-integration.yaml
@@ -69,6 +74,55 @@ jobs:
     env:
       MISE_ENABLE_TOOLS: node,task,helm,minikube
     steps:
+      - name: Check draft UI-only scope
+        id: draft-scope
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'project:client')
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const presentationOnly = (path) =>
+              path === "DESIGN.md" ||
+              path === "client/AGENTS.md" ||
+              path === "client/apps/web/src/app/globals.css" ||
+              path === "e2e/playwright.visual.config.ts" ||
+              path === ".github/workflows/ui-visual.yaml" ||
+              [
+                "client/apps/web/src/components/",
+                "docs/design/",
+                ".changes/fragments/",
+                "e2e/visual/",
+              ].some((prefix) => path.startsWith(prefix));
+            try {
+              const current = await github.rest.pulls.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pr.number,
+              });
+              if (current.data.head.sha !== pr.head.sha || current.data.base.sha !== pr.base.sha) {
+                return false;
+              }
+              const files = await github.paginate(github.rest.pulls.listFiles, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pr.number,
+                per_page: 100,
+              });
+              return files.length > 0 && files.length === current.data.changed_files &&
+                files.every((file) => presentationOnly(file.filename) &&
+                  (!file.previous_filename || presentationOnly(file.previous_filename)));
+            } catch (error) {
+              core.warning("Cannot establish presentation-only scope; running full integration.");
+              return false;
+            }
+
+      - name: Defer integration during draft UI review
+        if: steps.draft-scope.outputs.result == 'true'
+        run: |
+          echo 'Integration deferred until the client PR is ready for review.' >> "$GITHUB_STEP_SUMMARY"
+          echo '::notice::Integration deferred; the required check must not pass before real E2E runs.'
+          exit 1
+
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
@@ -164,11 +218,11 @@ jobs:
           npm --prefix e2e test 2>&1 | tee "${RUNNER_TEMP}/taskmigo-playwright.log"
 
       - name: Kubernetes failure diagnostics
-        if: ${{ failure() }}
+        if: ${{ failure() && steps.mise.outcome == 'success' }}
         run: task kubernetes:diagnostics
 
       - name: Upload Playwright report
-        if: ${{ always() }}
+        if: ${{ always() && steps.mise.outcome == 'success' }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: playwright-report
@@ -180,7 +234,7 @@ jobs:
           retention-days: 7
 
       - name: Comment E2E report on pull request
-        if: ${{ always() && github.event_name == 'pull_request' }}
+        if: ${{ always() && steps.mise.outcome == 'success' && github.event_name == 'pull_request' }}
         uses: actions/github-script@v9.0.0
         env:
           E2E_RESULT: ${{ job.status }}

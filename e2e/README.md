@@ -43,7 +43,7 @@ The SDK does not implement its own HTTP engine, cookie store, locator abstractio
 
 ## Authentication
 
-`taskmigo.signIn()` performs the real browser OAuth Authorization Code + PKCE flow. After login, SDK API calls reuse the authenticated BrowserContext and traverse the same BFF boundary used by browser code.
+`taskmigo.signIn()` performs the real browser OAuth Authorization Code + PKCE flow. After login, SDK API calls reuse the authenticated BrowserContext and traverse the same BFF boundary used by browser code. The authorization page object verifies the configured authorization-server origin and exact /login route before entering credentials. The deployed login tests cover invalid credentials, password clearing, successful retry of the original OAuth request, and missing or invalid CSRF tokens. The Playwright report includes actual authorization-server login and error screenshots, distinct from frontend-preview candidates.
 
 ## Environment
 
