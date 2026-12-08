@@ -9,25 +9,17 @@ const appearance = readFileSync(
   "utf8",
 );
 
-const appearanceModel = readFileSync(
-  new URL("../../client/packages/ui/src/colors/appearance-color.ts", import.meta.url),
-  "utf8",
-);
 const palette = readFileSync(
   new URL("../../client/packages/ui/src/colors/color-picker-model.ts", import.meta.url),
   "utf8",
 );
-const defaultColor = appearanceModel.match(/DEFAULT_APPEARANCE_COLOR\s*=\s*"(oklch\([\d. ]+\))"/)?.[1];
-if (!defaultColor) {
-  throw new Error("Missing default appearance color");
-}
 const presets = [
   ...palette.matchAll(
-    /label: "([^"]+)", color: (?:"(oklch\([\d. ]+\))"|DEFAULT_APPEARANCE_COLOR), checkColor: "(white|black)"/g,
+    /label: "([^"]+)", hex: "(#[\da-f]{6})", legacyColor: (?:"oklch\([\d. ]+\)"|DEFAULT_APPEARANCE_COLOR), checkColor: "(white|black)"/g,
   ),
-].map(([, label, color, checkColor]) => ({ label, color: color ?? defaultColor, checkColor }));
+].map(([, label, color, checkColor]) => ({ label, color, checkColor }));
 if (presets.length !== 16 || new Set(presets.map((preset) => preset.color)).size !== 16) {
-  throw new Error("Expected all 16 distinct preset colors with explicit check ink");
+  throw new Error("Expected all 16 distinct HEX presets with explicit check ink");
 }
 
 const declarations = theme

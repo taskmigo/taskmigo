@@ -4,15 +4,12 @@ import { Button } from "@taskmigo/shadcn/button";
 import { Label } from "@taskmigo/shadcn/label";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@taskmigo/shadcn/popover";
 import { Check, ChevronDown } from "lucide-react";
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
+import { HexColorPicker } from "react-colorful";
 
 import { DEFAULT_APPEARANCE_COLOR, isAppearanceColor } from "../colors/appearance-color";
-import {
-  appearanceChannels,
-  appearanceComponents,
-  appearancePresets,
-  changeAppearanceChannel,
-} from "../colors/color-picker-model";
+import { appearanceColorToHex, changeAppearanceHex } from "../colors/appearance-color-conversion";
+import { appearancePresets } from "../colors/color-picker-model";
 import { FormButton, FormInput } from "./form-controls";
 
 interface ColorPickerProperties {
@@ -28,9 +25,9 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
   const fieldId = useId();
   const valid = isAppearanceColor(value);
   const color = valid ? value : DEFAULT_APPEARANCE_COLOR;
-  const components = appearanceComponents(color);
-  const preset = appearancePresets.find((item) => item.color === color);
-  const channelStyle: CSSProperties & { "--picker-color": string } = { "--picker-color": color };
+  const hex = valid ? appearanceColorToHex(value) : undefined;
+  const wideGamut = valid && hex === undefined;
+  const preset = appearancePresets.find((item) => item.legacyColor === color || item.hex === hex);
 
   return (
     <Popover>
@@ -49,7 +46,9 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
       >
         <span className="flex min-w-0 items-center gap-2">
           <span aria-hidden="true" className="size-5 shrink-0 rounded-sm border" style={{ backgroundColor: color }} />
-          <span className="truncate">{valid ? (preset?.label ?? "Custom color") : "Invalid color"}</span>
+          <span className="truncate tabular-nums">
+            {valid ? (hex?.toUpperCase() ?? "No HEX equivalent") : "Invalid color"}
+          </span>
         </span>
         <ChevronDown aria-hidden="true" className="text-muted-foreground" />
       </PopoverTrigger>
@@ -62,28 +61,28 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
           <p className="text-xs font-medium text-muted-foreground">Preset colors</p>
           <div
             data-color-palette=""
-            className="grid grid-cols-[repeat(auto-fill,2.75rem)] gap-1 pointer-fine:max-w-55 pointer-fine:grid-cols-[repeat(auto-fill,1.5rem)]"
+            className="grid w-full grid-cols-[repeat(auto-fill,2.75rem)] justify-between gap-1 pointer-fine:grid-cols-[repeat(8,1.5rem)]"
           >
             {appearancePresets.map((item) => (
               <Button
-                key={item.color}
+                key={item.hex}
                 type="button"
                 variant="ghost"
                 size="icon"
                 className="relative size-11 border-0 p-0 pointer-fine:size-6"
                 aria-label={item.label}
                 title={item.label}
-                aria-pressed={valid && value === item.color}
+                aria-pressed={valid && preset === item}
                 disabled={disabled}
-                onClick={() => onChange(item.color)}
+                onClick={() => onChange(changeAppearanceHex(value, item.hex))}
               >
                 <span
                   data-color-swatch=""
                   aria-hidden="true"
                   className="size-8 shrink-0 rounded-sm pointer-fine:size-6"
-                  style={{ backgroundColor: item.color }}
+                  style={{ backgroundColor: item.hex }}
                 />
-                {valid && value === item.color && (
+                {valid && preset === item && (
                   <Check
                     aria-hidden="true"
                     data-color-selected=""
@@ -97,44 +96,46 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
         </div>
         <div className="space-y-2">
           <p className="text-xs font-medium text-muted-foreground">Custom color</p>
-          {appearanceChannels.map((channel, index) => (
-            <div key={channel.label} className="grid grid-cols-[5rem_1fr] items-center gap-2">
-              <Label htmlFor={fieldId + channel.label}>{channel.label}</Label>
-              <input
-                id={fieldId + channel.label}
-                type="range"
-                min={channel.min}
-                max={channel.max}
-                step={channel.step}
-                value={components[index]}
-                disabled={disabled}
-                data-color-channel={channel.label}
-                style={channelStyle}
-                className="color-picker-range h-11 w-full focus-visible:outline-2 focus-visible:outline-ring lg:h-8 lg:pointer-coarse:h-11"
-                onChange={(event) => onChange(changeAppearanceChannel(color, index, event.target.valueAsNumber))}
-              />
-            </div>
-          ))}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor={fieldId}>Color (OKLCH)</Label>
-          <FormInput
-            id={fieldId}
-            value={value}
-            maxLength={35}
-            disabled={disabled}
-            aria-invalid={!valid}
-            aria-describedby={fieldId + "-help"}
-            onChange={(event) => onChange(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-              }
-            }}
-          />
-          <p id={fieldId + "-help"} className={valid ? "text-xs text-muted-foreground" : "text-xs text-destructive"}>
-            {valid ? "Advanced: opaque OKLCH." : "Enter an opaque OKLCH color with valid L, C and H values."}
-          </p>
+          <div data-color-area="" className="color-picker-area" inert={disabled}>
+            <HexColorPicker
+              color={hex ?? preset?.hex ?? "#808080"}
+              onChange={(next) => {
+                if (!disabled) {
+                  onChange(changeAppearanceHex(value, next));
+                }
+              }}
+            />
+          </div>
+          {wideGamut && (
+            <p className="text-xs text-muted-foreground">
+              This color has no exact HEX equivalent. Choose a new color to replace it.
+            </p>
+          )}
+          <div className="space-y-1">
+            <Label htmlFor={fieldId + "-hex"}>HEX</Label>
+            <FormInput
+              id={fieldId + "-hex"}
+              value={valid ? (hex?.toUpperCase() ?? "") : value}
+              placeholder="#RRGGBB"
+              maxLength={7}
+              disabled={disabled}
+              aria-invalid={!valid}
+              aria-describedby={fieldId + "-hex-help"}
+              spellCheck={false}
+              onChange={(event) => onChange(changeAppearanceHex(value, event.target.value))}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                }
+              }}
+            />
+            <p
+              id={fieldId + "-hex-help"}
+              className={valid ? "text-xs text-muted-foreground" : "text-xs text-destructive"}
+            >
+              {valid ? "Enter a six-digit HEX color or choose a color above." : "Enter six HEX digits after #."}
+            </p>
+          </div>
         </div>
         {preview && (
           <div className="grid grid-cols-2 gap-2 border-t pt-3">

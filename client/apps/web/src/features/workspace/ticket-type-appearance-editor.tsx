@@ -87,7 +87,7 @@ function AppearanceForm({ type, endpoint }: { type: TicketType; endpoint: string
               clearFeedback();
             }}
           />
-          {!valid && <p className="text-xs text-destructive">Choose a valid opaque OKLCH color.</p>}
+          {!valid && <p className="text-xs text-destructive">Choose a valid HEX color.</p>}
         </div>
         <div className="min-w-0 space-y-2">
           <Label htmlFor="appearance-icon">Icon</Label>

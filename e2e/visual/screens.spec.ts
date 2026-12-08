@@ -1,7 +1,6 @@
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 const bugColor = "oklch(0.637 0.237 25.331)";
-const updatedColor = "oklch(0.6 0.15 160)";
 
 function typeBadge(page: Page, name: string) {
   return page.locator("[data-ticket-type-badge]").filter({ hasText: name, visible: true }).first();
@@ -290,7 +289,7 @@ test("Ticket Type management previews and persists appearance", async ({ page },
   await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeVisible();
   const picker = page.getByRole("button", { name: "Color", exact: true });
   const popup = page.getByRole("dialog", { name: "Choose color" });
-  const color = popup.getByLabel("Color (OKLCH)");
+  const hex = popup.getByLabel("HEX", { exact: true });
   const icon = page.getByLabel("Icon", { exact: true });
   const save = page.getByRole("button", { name: "Save appearance" });
   await expect(picker).toHaveAttribute("data-color-value", bugColor);
@@ -304,7 +303,11 @@ test("Ticket Type management previews and persists appearance", async ({ page },
   await picker.focus();
   await page.keyboard.press("Enter");
   await expect(popup).toBeVisible();
-  await expect(color).toHaveValue(bugColor);
+  await expect(hex).toHaveValue("#FB2C36");
+  await expect(picker).toHaveText("#FB2C36");
+  await expect(popup.getByText("Advanced", { exact: true })).toHaveCount(0);
+  await expect(popup.getByLabel("Color (OKLCH)")).toHaveCount(0);
+  await expect(picker).toHaveAttribute("data-color-value", bugColor);
   await expect(popup.getByRole("button", { name: "Red", exact: true })).toHaveAttribute("aria-pressed", "true");
   const lightPreview = popup.locator('[data-color-preview="light"] [data-ticket-type-badge]');
   const darkPreview = popup.locator('[data-color-preview="dark"] [data-ticket-type-badge]');
@@ -319,6 +322,8 @@ test("Ticket Type management previews and persists appearance", async ({ page },
   await page.emulateMedia({ colorScheme: "light" });
   const palette = popup.locator("[data-color-palette]");
   await expect(palette.getByRole("button")).toHaveCount(16);
+  const area = popup.locator("[data-color-area]");
+  await expect(area).toBeVisible();
   const finePointer = await page.evaluate(() => matchMedia("(pointer: fine)").matches);
   const buttonSize = finePointer ? 24 : 44;
   const swatchSize = finePointer ? 24 : 32;
@@ -329,6 +334,22 @@ test("Ticket Type management previews and persists appearance", async ({ page },
       palette.evaluate((element) => ({
         columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
         gap: Number.parseFloat(getComputedStyle(element).columnGap),
+        fullWidth:
+          element.getBoundingClientRect().width ===
+          element.closest("[role=dialog]")?.querySelector("[data-color-area]")?.getBoundingClientRect().width,
+        firstRowAligned: (() => {
+          const buttons = [...element.querySelectorAll("button")];
+          const first = buttons[0]?.getBoundingClientRect();
+          const row = buttons.filter((button) => button.getBoundingClientRect().top === first?.top);
+          const last = row.at(-1)?.getBoundingClientRect();
+          const bounds = element.getBoundingClientRect();
+          return (
+            first !== undefined &&
+            last !== undefined &&
+            Math.abs(first.left - bounds.left) < 0.1 &&
+            Math.abs(last.right - bounds.right) < 0.1
+          );
+        })(),
         buttons: [...element.querySelectorAll("button")].map((button) => {
           const bounds = button.getBoundingClientRect();
           const swatch = button.querySelector("[data-color-swatch]")?.getBoundingClientRect();
@@ -344,6 +365,8 @@ test("Ticket Type management previews and persists appearance", async ({ page },
     .toMatchObject({
       ...(finePointer ? { columns: 8 } : {}),
       gap: 4,
+      fullWidth: true,
+      firstRowAligned: true,
       buttons: Array.from({ length: 16 }, () => ({
         width: buttonSize,
         height: buttonSize,
@@ -374,16 +397,22 @@ test("Ticket Type management previews and persists appearance", async ({ page },
   await yellow.click();
   await expect(yellow.locator("[data-color-selected]")).toHaveCSS("color", "rgb(0, 0, 0)");
   await blue.click();
-  await expect(color).toHaveValue("oklch(0.623 0.214 259.815)");
+  await expect(hex).toHaveValue("#2B7FFF");
+  await expect(picker).toHaveText("#2B7FFF");
+  await expect(picker).toHaveAttribute("data-color-value", /^oklch\(/);
+  const blueColor = (await picker.getAttribute("data-color-value")) ?? "";
   await expect(red.locator("[data-color-selected]")).toHaveCount(0);
   await expect(blue.locator("[data-color-selected]")).toBeVisible();
   await expect(blue.locator("[data-color-selected]")).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(yellow.locator("[data-color-selected]")).toHaveCount(0);
-  await expectAppearance(lightPreview, "Bug", "oklch(0.623 0.214 259.815)", "BUG");
-  await expectAppearance(darkPreview, "Bug", "oklch(0.623 0.214 259.815)", "BUG");
-  await popup.getByRole("slider", { name: "Hue" }).focus();
-  await page.keyboard.press("Home");
-  await expect(color).toHaveValue("oklch(0.623 0.214 0)");
+  await expectAppearance(lightPreview, "Bug", blueColor, "BUG");
+  await expectAppearance(darkPreview, "Bug", blueColor, "BUG");
+  const areaHue = popup.locator("[data-color-area]").getByRole("slider", { name: "Hue", exact: true });
+  await areaHue.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(hex).not.toHaveValue("#2B7FFF");
+  await expect(picker).not.toHaveAttribute("data-color-value", blueColor);
+  await expect(picker).toHaveAttribute("data-color-value", /^oklch\(/);
   await page.keyboard.press("Escape");
   await expect(popup).toBeHidden();
   await expect(picker).toBeFocused();
@@ -393,11 +422,41 @@ test("Ticket Type management previews and persists appearance", async ({ page },
     await expect(picker).toHaveAttribute("data-color-value", "oklch(0.55 0 0)");
     await expectAppearance(typeBadge(page, "Bug"), "Bug", "oklch(0.55 0 0)", "TICKET");
     await picker.click();
-    await color.fill("#ff0000");
-    await expect(color).toHaveAttribute("aria-invalid", "true");
+    await hex.fill("#123");
+    await expect(hex).toHaveAttribute("aria-invalid", "true");
     await expect(save).toBeDisabled();
-    await color.fill(updatedColor);
-    await expect(popup.getByRole("button", { name: "Green", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await hex.fill("#a1b2c3");
+    await expect(hex).toHaveValue("#A1B2C3");
+    await expect(picker).toHaveText("#A1B2C3");
+    await expect(picker).toHaveAttribute("data-color-value", /^oklch\(/);
+    await page.keyboard.press("Escape");
+    await save.click();
+    await expect(page.getByRole("status").filter({ hasText: "Appearance saved." })).toBeVisible();
+    const savedColor = await picker.getAttribute("data-color-value");
+    await page.reload();
+    await expect(picker).toHaveAttribute("data-color-value", savedColor ?? "");
+    await picker.click();
+    await expect(hex).toHaveValue("#A1B2C3");
+    await expect(picker).toHaveText("#A1B2C3");
+    await expect(picker).toHaveAttribute("data-color-value", savedColor ?? "");
+    await page.keyboard.press("Escape");
+    const wideGamut = "oklch(0.7 0.4 30)";
+    const seeded = await page.request.patch(endpoint, { data: { color: wideGamut } });
+    expect(seeded.ok()).toBe(true);
+    await page.reload();
+    await expect(picker).toHaveAttribute("data-color-value", wideGamut);
+    await picker.click();
+    await expect(hex).toHaveValue("");
+    await expect(picker).toHaveText("No HEX equivalent");
+    await expect(popup.getByText("This color has no exact HEX equivalent.")).toBeVisible();
+    await expect(picker).toHaveAttribute("data-color-value", wideGamut);
+    const green = popup.getByRole("button", { name: "Green", exact: true });
+    await green.click();
+    await expect(hex).toHaveValue("#009A60");
+    await expect(picker).toHaveText("#009A60");
+    await expect(green).toHaveAttribute("aria-pressed", "true");
+    await expect(picker).toHaveAttribute("data-color-value", /^oklch\(/);
+    const updatedColor = (await picker.getAttribute("data-color-value")) ?? "";
     await page.keyboard.press("Escape");
     await expect(popup).toBeHidden();
     await icon.selectOption("FLAG");
