@@ -1,0 +1,4 @@
+---
+kind: added
+body: Support independently configurable Ticket Type colors and icons with canonical OKLCH colors, validated icon identifiers, neutral defaults, partial metadata updates, and consistent persistent Type identity.
+time: 2026-12-08T02:17:45Z

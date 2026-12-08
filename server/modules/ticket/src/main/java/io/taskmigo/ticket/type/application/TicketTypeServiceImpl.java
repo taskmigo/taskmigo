@@ -16,7 +16,9 @@ import io.taskmigo.ticket.type.application.api.TicketTemplateStatus;
 import io.taskmigo.ticket.type.application.api.TicketTypeException;
 import io.taskmigo.ticket.type.application.api.TicketTypeInfo;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
+import io.taskmigo.ticket.type.domain.OklchColor;
 import io.taskmigo.ticket.type.domain.TicketType;
+import io.taskmigo.ticket.type.domain.TicketTypeIcon;
 import io.taskmigo.ticket.type.domain.TicketTypeStatus;
 import java.time.Clock;
 import java.time.Instant;
@@ -54,6 +56,18 @@ public class TicketTypeServiceImpl implements TicketTypeService {
 
     @Override
     public TicketTypeInfo create(String key, String name, List<TicketFieldSpec> fields) {
+        return this.create(key, name, fields, OklchColor.NEUTRAL, null);
+    }
+
+    @Override
+    public TicketTypeInfo create(
+        String key,
+        String name,
+        List<TicketFieldSpec> fields,
+        OklchColor color,
+        @Nullable TicketTypeIcon icon
+    ) {
+        Objects.requireNonNull(color);
         String normalizedKey = requireNonBlank(key, "Ticket Type key");
         String normalizedName = requireNonBlank(name, "Ticket Type name");
         if (this.ticketTypes.existsByKey(normalizedKey)) {
@@ -65,7 +79,15 @@ public class TicketTypeServiceImpl implements TicketTypeService {
 
         UUID id = UUID.randomUUID();
         UUID schemaDefinitionId = this.schemas.createDefinition("ticket-type:" + id, normalizedName);
-        TicketType type = TicketType.active(id, normalizedKey, normalizedName, schemaDefinitionId, this.now());
+        TicketType type = TicketType.active(
+            id,
+            normalizedKey,
+            normalizedName,
+            schemaDefinitionId,
+            this.now(),
+            color,
+            icon
+        );
         this.activate(type, fields);
         this.ticketTypes.save(type);
         return this.toInfo(type);
@@ -100,11 +122,24 @@ public class TicketTypeServiceImpl implements TicketTypeService {
 
     @Override
     public TicketTypeInfo update(UUID id, @Nullable String name, @Nullable TicketTypeStatus status) {
+        return this.update(id, name, status, null, null);
+    }
+
+    @Override
+    public TicketTypeInfo update(
+        UUID id,
+        @Nullable String name,
+        @Nullable TicketTypeStatus status,
+        @Nullable OklchColor color,
+        @Nullable TicketTypeIcon icon
+    ) {
         TicketType current = this.lockType(id);
         TicketType updated = current.update(
             name == null ? current.name() : requireNonBlank(name, "Ticket Type name"),
             status == null ? current.status() : status,
-            this.now()
+            this.now(),
+            Objects.requireNonNullElse(color, current.color()),
+            icon
         );
         this.ticketTypes.save(updated);
         return this.toInfo(updated);
@@ -219,6 +254,8 @@ public class TicketTypeServiceImpl implements TicketTypeService {
             type.key(),
             type.name(),
             type.status(),
+            type.color(),
+            type.icon(),
             type.createdAt(),
             type.updatedAt(),
             toTemplateInfo(template)

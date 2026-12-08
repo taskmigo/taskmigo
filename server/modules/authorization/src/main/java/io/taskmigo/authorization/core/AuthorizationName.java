@@ -1,6 +1,6 @@
 package io.taskmigo.authorization.core;
 
-import java.util.regex.Pattern;
+import com.google.re2j.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /// Validates stable machine-readable names used by authorization definitions.

@@ -1,9 +1,9 @@
 package io.taskmigo.migration.upgrade;
 
+import com.google.re2j.Pattern;
 import io.taskmigo.migration.history.MigrationHistoryStore;
 import java.util.List;
 import java.util.TreeMap;
-import java.util.regex.Pattern;
 import org.flywaydb.core.api.MigrationVersion;
 import org.springframework.stereotype.Component;
 

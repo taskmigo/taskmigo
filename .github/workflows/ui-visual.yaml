@@ -12,6 +12,7 @@ on:
       - e2e/playwright.visual.config.ts
       - e2e/package.json
       - e2e/tsconfig.json
+      - server/apps/web/src/main/resources/static/api/docs/openapi.yaml
       - DESIGN.md
       - docs/design/**
       - .github/workflows/ui-visual.yaml
@@ -26,6 +27,7 @@ on:
       - e2e/playwright.visual.config.ts
       - e2e/package.json
       - e2e/tsconfig.json
+      - server/apps/web/src/main/resources/static/api/docs/openapi.yaml
       - DESIGN.md
       - docs/design/**
       - .github/workflows/ui-visual.yaml
@@ -50,6 +52,7 @@ jobs:
     outputs:
       artifact_id: ${{ steps.evidence.outputs.artifact-id }}
       comparison: ${{ steps.compare.outcome }}
+      capture: ${{ steps.capture.outcome }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -120,6 +123,15 @@ jobs:
         if: ${{ !cancelled() && steps.compare.outcome == 'failure' }}
         run: node e2e/visual/review-highlight.mjs e2e/visual-results
 
+      - name: Record visual run status
+        if: ${{ always() }}
+        env:
+          CAPTURE: ${{ steps.capture.outcome }}
+          COMPARISON: ${{ steps.compare.outcome }}
+        run: |
+          mkdir -p e2e/visual-results
+          printf 'capture=%s\ncomparison=%s\n' "$CAPTURE" "$COMPARISON" > e2e/visual-results/status.txt
+
       - name: Upload visual review evidence
         id: evidence
         if: ${{ always() }}
@@ -149,6 +161,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       COMPARISON: ${{ needs.visual.outputs.comparison }}
+      CAPTURE: ${{ needs.visual.outputs.capture }}
       ARTIFACT_ID: ${{ needs.visual.outputs.artifact_id }}
     steps:
       - name: Checkout reporting code
@@ -163,24 +176,24 @@ jobs:
           path: ${{ runner.temp }}/visual-evidence
           merge-multiple: true
 
-      - name: Publish screenshot-only review branch and summary
+      - name: Publish visual review pages and summary
         id: publish
         shell: bash
         run: |
           set -euo pipefail
           review="$RUNNER_TEMP/visual-publication"
-          node e2e/visual/review-report.mjs prepare "$RUNNER_TEMP/visual-evidence" "$review"
-          commit=""
+          node e2e/visual/review-report.mjs prepare "$RUNNER_TEMP/visual-evidence" "$review" docs/design
+          git -C "$review" init --quiet
+          git -C "$review" add -- README.md reviews
           if [[ -d "$review/images" ]]; then
-            git -C "$review" init --quiet
             git -C "$review" add -- images
-            git -C "$review" -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
-              commit --quiet -m "Visual review $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
-            commit=$(git -C "$review" rev-parse HEAD)
-            gh auth setup-git
-            git -C "$review" push "https://github.com/$GITHUB_REPOSITORY.git" \
-              "HEAD:refs/heads/visual-review/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           fi
+          git -C "$review" -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit --quiet -m "Visual review $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+          commit=$(git -C "$review" rev-parse HEAD)
+          gh auth setup-git
+          git -C "$review" push "https://github.com/$GITHUB_REPOSITORY.git" \
+            "HEAD:refs/heads/visual-review/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           node e2e/visual/review-report.mjs summary "$review" "$commit" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Explain publication failure

@@ -42,6 +42,7 @@ dependencies {
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.security.oauth2.authorization.server)
     implementation(libs.jackson.dataformat.yaml)
+    implementation(libs.re2j)
 
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.boot.testcontainers)

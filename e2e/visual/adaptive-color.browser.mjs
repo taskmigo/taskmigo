@@ -9,13 +9,39 @@ const appearance = readFileSync(
   "utf8",
 );
 
-const tokens = ["background", "card", "muted", "secondary"];
+const palette = readFileSync(
+  new URL("../../client/packages/ui/src/colors/color-picker-model.ts", import.meta.url),
+  "utf8",
+);
+const presets = [
+  ...palette.matchAll(
+    /label: "([^"]+)", hex: "(#[\da-f]{6})", legacyColor: (?:"oklch\([\d. ]+\)"|DEFAULT_APPEARANCE_COLOR), checkColor: "(white|black)"/g,
+  ),
+].map(([, label, color, checkColor]) => ({ label, color, checkColor }));
+if (presets.length !== 16 || new Set(presets.map((preset) => preset.color)).size !== 16) {
+  throw new Error("Expected all 16 distinct HEX presets with explicit check ink");
+}
+
+const declarations = theme
+  .split('[data-color-preview="light"]')[0]
+  .split("\n")
+  .map((line) => line.trim());
+const tokens = ["background", "card", "muted", "secondary", "popover", "accent"];
 const surfaces = tokens.flatMap((token) => {
-  const values = theme
-    .split("\n")
-    .map((line) => line.trim())
+  const values = declarations
     .filter((line) => line.startsWith(`--${token}: `))
-    .map((line) => line.slice(token.length + 4, -1));
+    .map((line) => line.slice(token.length + 4, -1))
+    .map((value) => {
+      if (!value.startsWith("var(")) {
+        return value;
+      }
+      const name = value.slice(4, -1);
+      const declaration = declarations.find((line) => line.startsWith(name + ": "));
+      if (!declaration) {
+        throw new Error("Unknown theme token " + name);
+      }
+      return declaration.slice(name.length + 2, -1);
+    });
   if (values.length !== 2) {
     throw new Error(`Expected light and dark values for --${token}`);
   }
@@ -117,6 +143,43 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
         }
       }
     }
+    await page.setContent(`
+<style>
+body { margin: 0; }
+.presets { display: flex; }
+.preset { width: 20px; height: 20px; display: flex; }
+.preset > span { width: 10px; height: 20px; }
+.color-picker-check { background-color: currentColor; }
+</style>
+<main class="presets">${presets
+      .map(
+        ({ color, checkColor }) =>
+          `<div class="preset"><span style="background:${color}"></span><span class="color-picker-check" style="color:${checkColor}"></span></div>`,
+      )
+      .join("")}</main>
+`);
+    const presetScreenshot = await page.screenshot({ animations: "disabled" });
+    const presetPixels = await sharp(presetScreenshot).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const presetPixel = (x) => {
+      const offset = (5 * presetPixels.info.width + x) * presetPixels.info.channels;
+      return [...presetPixels.data.subarray(offset, offset + 3)];
+    };
+    const presetResults = presets.map(({ label, color, checkColor }, index) => {
+      const background = presetPixel(index * 20 + 5);
+      const ink = presetPixel(index * 20 + 15);
+      const black = contrast(background, [0, 0, 0]);
+      const white = contrast(background, [255, 255, 255]);
+      const ratio = contrast(background, ink);
+      const expected = white >= 3 ? "white" : "black";
+      const matchesInk = ink.every((channel) => channel === (checkColor === "white" ? 255 : 0));
+      return { label, color, checkColor, ink, ratio, black, white, expected, matchesInk };
+    });
+    const checkMinimum = Math.min(...presetResults.map((sample) => sample.ratio));
+    const checkFailures = presetResults.filter((sample) => sample.ratio < 3 || !sample.matchesInk).length;
+    const policyFailures = presetResults.filter((sample) => sample.checkColor !== sample.expected);
+    if (policyFailures.length > 0) {
+      console.error(JSON.stringify({ engine, policyFailures }));
+    }
     const themeSwitch = foregrounds[0] !== foregrounds[1];
     const result = {
       engine,
@@ -126,10 +189,14 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       borderMinimum,
       textFailures,
       borderFailures,
+      checkMinimum,
+      checkFailures,
+      policyFailures: policyFailures.length,
+      presetResults,
       themeSwitch,
     };
     console.log(JSON.stringify(result));
-    if (textFailures > 0 || borderFailures > 0 || !themeSwitch) {
+    if (textFailures > 0 || borderFailures > 0 || checkFailures > 0 || policyFailures.length > 0 || !themeSwitch) {
       failed = true;
     }
   } finally {

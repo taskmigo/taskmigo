@@ -3,6 +3,7 @@ package io.taskmigo.ticket.type.domain;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /// Represents a stable Ticket Type identity that owns one generic schema definition.
 public record TicketType(
@@ -10,6 +11,8 @@ public record TicketType(
     String key,
     String name,
     TicketTypeStatus status,
+    OklchColor color,
+    TicketTypeIcon icon,
     UUID schemaDefinitionId,
     Instant createdAt,
     Instant updatedAt
@@ -19,6 +22,8 @@ public record TicketType(
         key = requireNonBlank(key, "Ticket Type key");
         name = requireNonBlank(name, "Ticket Type name");
         Objects.requireNonNull(status);
+        Objects.requireNonNull(color);
+        Objects.requireNonNull(icon);
         Objects.requireNonNull(schemaDefinitionId);
         Objects.requireNonNull(createdAt);
         Objects.requireNonNull(updatedAt);
@@ -26,12 +31,56 @@ public record TicketType(
 
     /// Creates a Ticket Type that is immediately eligible for new Ticket creation.
     public static TicketType active(UUID id, String key, String name, UUID schemaDefinitionId, Instant now) {
-        return new TicketType(id, key, name, TicketTypeStatus.ACTIVE, schemaDefinitionId, now, now);
+        return active(id, key, name, schemaDefinitionId, now, OklchColor.NEUTRAL, null);
+    }
+
+    /// Creates an eligible Type with a nonnull color and the supplied or default icon.
+    public static TicketType active(
+        UUID id,
+        String key,
+        String name,
+        UUID schemaDefinitionId,
+        Instant now,
+        OklchColor color,
+        @Nullable TicketTypeIcon icon
+    ) {
+        return new TicketType(
+            id,
+            key,
+            name,
+            TicketTypeStatus.ACTIVE,
+            color,
+            Objects.requireNonNullElse(icon, TicketTypeIcon.TICKET),
+            schemaDefinitionId,
+            now,
+            now
+        );
     }
 
     /// Returns a metadata-only revision while preserving stable key and schema ownership.
     public TicketType update(String name, TicketTypeStatus status, Instant now) {
-        return new TicketType(this.id, this.key, name, status, this.schemaDefinitionId, this.createdAt, now);
+        return this.update(name, status, now, this.color, null);
+    }
+
+    /// Applies resolved appearance independently of name and status.
+    public TicketType update(
+        String name,
+        TicketTypeStatus status,
+        Instant now,
+        OklchColor color,
+        @Nullable TicketTypeIcon icon
+    ) {
+        return new TicketType(
+            this.id,
+            this.key,
+            name,
+            status,
+            color,
+            Objects.requireNonNullElse(icon, this.icon),
+            this.schemaDefinitionId,
+            this.createdAt,
+            now
+        );
     }
 
     /// Fails when this type is not eligible for creating new Tickets.

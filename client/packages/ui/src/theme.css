@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./colors/adaptive-color.css";
+@import "./colors/color-picker.css";
 
 @source "../../shadcn/src";
 @source "./";
@@ -20,8 +21,12 @@
 
 :root {
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #18181b;
+  --background-light: #ffffff;
+  --foreground-light: #18181b;
+  --background-dark: #18181b;
+  --foreground-dark: #fafafa;
+  --background: var(--background-light);
+  --foreground: var(--foreground-light);
   --card: #fafafa;
   --card-foreground: #18181b;
   --popover: #ffffff;
@@ -44,8 +49,8 @@
 :root {
   @variant dark {
     color-scheme: dark;
-    --background: #18181b;
-    --foreground: #fafafa;
+    --background: var(--background-dark);
+    --foreground: var(--foreground-dark);
     --card: #202023;
     --card-foreground: #fafafa;
     --popover: #202023;
@@ -63,6 +68,18 @@
     --input: #71717a;
     --ring: #a5b4fc;
   }
+}
+
+[data-color-preview="light"] {
+  color-scheme: light;
+  --background: var(--background-light);
+  --foreground: var(--foreground-light);
+}
+
+[data-color-preview="dark"] {
+  color-scheme: dark;
+  --background: var(--background-dark);
+  --foreground: var(--foreground-dark);
 }
 
 @theme inline {

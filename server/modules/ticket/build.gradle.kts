@@ -15,6 +15,7 @@ dependencies {
     implementation(project(":modules:internal:eav"))
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.core.starter)
+    implementation(libs.re2j)
 
     api(project(":modules:foundation:core"))
     api(project(":modules:query"))

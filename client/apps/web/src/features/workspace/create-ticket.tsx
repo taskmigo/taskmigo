@@ -8,8 +8,13 @@ import {
   formLinkVariants,
   FormInput,
   FormNativeSelect,
+  FormSelectTrigger,
   Label,
   MarkdownEditor,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectValue,
 } from "@taskmigo/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,6 +22,7 @@ import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { routes } from "@/routes";
 import { isMarkdownDescription, requestWorkspace, ticketType } from "./api";
+import { TicketTypeBadge } from "./ticket-type-appearance";
 import { useResource } from "./use-resource";
 
 function fieldValue(dataType: string, value: string) {
@@ -144,22 +150,30 @@ export function CreateTicket() {
             <div className="grid gap-4 lg:grid-cols-2">
               <div className="min-w-0 space-y-2">
                 <Label htmlFor="ticket-type">Ticket type</Label>
-                <FormNativeSelect
-                  id="ticket-type"
+                <Select
+                  items={types.map((type) => ({ value: type.id, label: type.name }))}
                   value={typeId}
-                  onChange={(event) => {
-                    setTypeId(event.target.value);
+                  name="ticketTypeId"
+                  required
+                  onValueChange={(value) => {
+                    setTypeId(value ?? "");
                     setDescription("");
                   }}
-                  required
                 >
-                  <option value="">Choose a type</option>
-                  {types.map((type) => (
-                    <option key={type.id} value={type.id}>
-                      {type.name}
-                    </option>
-                  ))}
-                </FormNativeSelect>
+                  <FormSelectTrigger
+                    id="ticket-type"
+                    className="bg-background dark:bg-background dark:hover:bg-background"
+                  >
+                    <SelectValue>{selected ? <TicketTypeBadge type={selected} /> : "Choose a type"}</SelectValue>
+                  </FormSelectTrigger>
+                  <SelectContent>
+                    {types.map((type) => (
+                      <SelectItem key={type.id} value={type.id}>
+                        <TicketTypeBadge type={type} surface="popover" />
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="min-w-0 space-y-2">
                 <Label htmlFor="work-status">Status</Label>

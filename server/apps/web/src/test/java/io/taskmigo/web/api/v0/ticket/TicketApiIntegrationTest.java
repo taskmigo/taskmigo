@@ -222,6 +222,104 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(this.api().get(path)).contains("ACTIVE").contains("SUPERSEDED").doesNotContain("DRAFT");
     }
 
+    /**
+     * Verifies that appearance is persisted and invalid updates are atomic at the HTTP boundary.
+     *
+     * Given: a Type created using a red OKLCH color and BUG, followed by a color-only patch.
+     * Expect: read and list expose the updated blue OKLCH color and BUG; invalid icon values and numeric colors return
+     * HTTP 422 without applying a simultaneous rename; explicit reset persists neutral appearance.
+     */
+    @Test
+    @DisplayName("should persist and validate Ticket Type appearance through the HTTP API")
+    void shouldPersistAppearanceWhenTypeIsCreatedAndUpdated() {
+        // Arrange
+        String key = "appearance-" + UUID.randomUUID();
+        String body = """
+        {"key":"%s","name":"Appearance","fields":[],"color":"oklch(0.637 0.237 25.331)","icon":"BUG"}
+        """.formatted(key);
+        assertThat(this.api().postStatus("/api/v0/ticket-types", MediaType.APPLICATION_JSON, body)).isEqualTo(
+            HttpStatus.CREATED.value()
+        );
+        var type = this.ticketTypes
+            .list()
+            .stream()
+            .filter(value -> value.key().equals(key))
+            .findFirst()
+            .orElseThrow();
+        String path = "/api/v0/ticket-types/" + type.id();
+
+        // Act
+        this.api().patchJson(path, "{\"color\":\"oklch(0.623000 0.2140 259.8150)\",\"icon\":null}");
+
+        // Assert
+        this.api().patchJson(path, "{\"color\":null}");
+        assertThat(this.api().get(path)).contains("\"color\":\"oklch(0.623 0.214 259.815)\"", "\"icon\":\"BUG\"");
+        assertThat(this.api().get("/api/v0/ticket-types")).contains(
+            key,
+            "\"color\":\"oklch(0.623 0.214 259.815)\"",
+            "\"icon\":\"BUG\""
+        );
+        assertThatThrownBy(() ->
+            this.api().patchJson(path, "{\"name\":\"Invalid rename\",\"icon\":\"UNKNOWN\"}")
+        ).isInstanceOf(HttpClientErrorException.UnprocessableContent.class);
+        assertThatThrownBy(() -> this.api().patchJson(path, "{\"name\":\"Invalid rename\",\"color\":0}")).isInstanceOf(
+            HttpClientErrorException.UnprocessableContent.class
+        );
+        assertThatThrownBy(() ->
+            this.api().patchJson(path, "{\"name\":\"Invalid rename\",\"color\":\"#ff0000\"}")
+        ).isInstanceOf(HttpClientErrorException.UnprocessableContent.class);
+        assertThatThrownBy(() -> this.api().patchJson(path, "{\"color\":\"oklch(0.5 0.1 360)\"}")).isInstanceOf(
+            HttpClientErrorException.UnprocessableContent.class
+        );
+        assertThat(this.api().get(path))
+            .contains("Appearance", "\"color\":\"oklch(0.623 0.214 259.815)\"", "\"icon\":\"BUG\"")
+            .doesNotContain("Invalid rename");
+        this.api().patchJson(path, "{\"color\":\"oklch(0.55 0 0)\",\"icon\":\"TICKET\"}");
+        assertThat(this.api().get(path)).contains("\"color\":\"oklch(0.55 0 0)\"", "\"icon\":\"TICKET\"");
+    }
+
+    /**
+     * Verifies that the create boundary supplies a concrete default color.
+     *
+     * Given: one create request without color and one with an explicit null color.
+     * Expect: both persisted Types expose the default color through subsequent reads.
+     */
+    @Test
+    @DisplayName("should persist the default color when create omits color or supplies null")
+    void shouldPersistDefaultColorWhenCreateColorIsAbsent() {
+        // Arrange
+        String omittedKey = "color-omitted-" + UUID.randomUUID();
+        String nullKey = "color-null-" + UUID.randomUUID();
+        String omitted = """
+        {"key":"%s","name":"Default color","fields":[]}
+        """.formatted(omittedKey);
+        String explicitNull = """
+        {"key":"%s","name":"Default color","fields":[],"color":null}
+        """.formatted(nullKey);
+
+        // Act
+        assertThat(this.api().postStatus("/api/v0/ticket-types", MediaType.APPLICATION_JSON, omitted)).isEqualTo(
+            HttpStatus.CREATED.value()
+        );
+        assertThat(this.api().postStatus("/api/v0/ticket-types", MediaType.APPLICATION_JSON, explicitNull)).isEqualTo(
+            HttpStatus.CREATED.value()
+        );
+
+        // Assert
+        var types = this.ticketTypes
+            .list()
+            .stream()
+            .filter(type -> type.key().equals(omittedKey) || type.key().equals(nullKey))
+            .toList();
+        assertThat(types)
+            .hasSize(2)
+            .allSatisfy(type ->
+                assertThat(this.api().get("/api/v0/ticket-types/" + type.id())).contains(
+                    "\"color\":\"oklch(0.55 0 0)\""
+                )
+            );
+    }
+
     private TicketFieldSpec field(String key, String label, TicketFieldType type, boolean required) {
         return new TicketFieldSpec(this.fieldService.create(key, label, type).id(), null, required, Map.of());
     }

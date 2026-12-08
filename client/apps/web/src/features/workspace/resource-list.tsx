@@ -17,6 +17,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
 import { ticketTypePath } from "@/routes";
+import { ticketType } from "./api";
+import { TicketTypeBadge } from "./ticket-type-appearance";
 import { useResource } from "./use-resource";
 
 const records = z.array(z.record(z.string(), z.unknown()));
@@ -132,9 +134,10 @@ function ResourceValue({
 }) {
   const value = display(row[column.key]);
   if (definition.detailPath && column.key === "name" && typeof row.id === "string") {
+    const type = definition.endpoint === "ticket-types" ? ticketType.safeParse(row) : undefined;
     return (
       <Link className="text-primary hover:underline" href={definition.detailPath(row.id)}>
-        {value}
+        {type?.success ? <TicketTypeBadge type={type.data} /> : value}
       </Link>
     );
   }
@@ -144,7 +147,13 @@ function ResourceValue({
   return value;
 }
 
-export function ResourceList({ definition }: { definition: ResourceDefinition }) {
+export function ResourceList({
+  definition,
+  headingLevel: Heading = "h1",
+}: {
+  definition: ResourceDefinition;
+  headingLevel?: "h1" | "h2";
+}) {
   const [page, setPage] = useState(1);
   const resource = useResource(definition.endpoint + (definition.paginated ? "?page=" + page + "&pageSize=20" : ""));
   const parsed =
@@ -159,7 +168,9 @@ export function ResourceList({ definition }: { definition: ResourceDefinition })
   return (
     <section className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{definition.title}</h1>
+        <Heading className={Heading === "h1" ? "text-2xl font-semibold tracking-tight" : "font-semibold"}>
+          {definition.title}
+        </Heading>
         <p className="text-sm text-muted-foreground">{definition.description}</p>
       </div>
       {error && (

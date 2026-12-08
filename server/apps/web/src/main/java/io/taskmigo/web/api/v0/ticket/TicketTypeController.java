@@ -7,6 +7,8 @@ import io.taskmigo.ticket.type.application.api.TicketFieldSpec;
 import io.taskmigo.ticket.type.application.api.TicketTemplateInfo;
 import io.taskmigo.ticket.type.application.api.TicketTypeInfo;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
+import io.taskmigo.ticket.type.domain.OklchColor;
+import io.taskmigo.ticket.type.domain.TicketTypeIcon;
 import io.taskmigo.ticket.type.domain.TicketTypeStatus;
 import io.taskmigo.web.api.v0.support.response.ApiResponse;
 import io.taskmigo.web.api.v0.support.response.ApiResponseFactory;
@@ -17,6 +19,8 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupported
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.net.URI;
 import java.time.Instant;
 import java.util.List;
@@ -62,7 +66,9 @@ class TicketTypeController {
         TicketTypeInfo type = this.types.create(
             Objects.requireNonNull(request.key()),
             Objects.requireNonNull(request.name()),
-            specs(request.fields())
+            specs(request.fields()),
+            Objects.requireNonNullElse(color(request.color()), OklchColor.NEUTRAL),
+            icon(request.icon())
         );
         return this.responses.created(
             URI.create("/api/v0/ticket-types/" + type.id()),
@@ -105,7 +111,15 @@ class TicketTypeController {
         @Valid @RequestBody UpdateTypeRequest request
     ) {
         return this.responses.ok(
-            TypeResponse.from(this.types.update(ticketTypeId, request.name(), request.status())),
+            TypeResponse.from(
+                this.types.update(
+                    ticketTypeId,
+                    request.name(),
+                    request.status(),
+                    color(request.color()),
+                    icon(request.icon())
+                )
+            ),
             "resource.ticket-type.updated",
             "Ticket Type updated"
         );
@@ -167,12 +181,28 @@ class TicketTypeController {
         return Objects.requireNonNull(fields).stream().map(FieldRequest::toSpec).toList();
     }
 
+    private static @Nullable OklchColor color(@Nullable String value) {
+        return value == null ? null : new OklchColor(value);
+    }
+
+    private static @Nullable TicketTypeIcon icon(@Nullable String value) {
+        return value == null ? null : TicketTypeIcon.valueOf(value);
+    }
+
     @Schema(name = "TicketTypeInfo")
     record TypeResponse(
         UUID id,
         String key,
         String name,
         TicketTypeStatus status,
+        @Schema(
+            pattern = OklchColor.PATTERN,
+            maxLength = OklchColor.MAX_LENGTH,
+            example = "oklch(0.637 0.237 25.331)",
+            requiredMode = Schema.RequiredMode.REQUIRED
+        )
+        String color,
+        TicketTypeIcon icon,
         Instant createdAt,
         Instant updatedAt,
         TicketTemplateResponse currentTemplate
@@ -183,6 +213,8 @@ class TicketTypeController {
                 type.key(),
                 type.name(),
                 type.status(),
+                type.color().value(),
+                type.icon(),
                 type.createdAt(),
                 type.updatedAt(),
                 TicketTemplateResponse.from(type.currentTemplate())
@@ -194,11 +226,32 @@ class TicketTypeController {
     record CreateTypeRequest(
         @NotBlank @Nullable String key,
         @NotBlank @Nullable String name,
-        @NotNull @Nullable List<@NotNull @Valid FieldRequest> fields
+        @NotNull @Nullable List<@NotNull @Valid FieldRequest> fields,
+        @Schema(example = "oklch(0.637 0.237 25.331)", defaultValue = OklchColor.DEFAULT_VALUE)
+        @Size(max = OklchColor.MAX_LENGTH)
+        @Pattern(regexp = OklchColor.PATTERN)
+        @Nullable
+        String color,
+        @Schema(implementation = TicketTypeIcon.class)
+        @Pattern(regexp = "TICKET|BUG|CHECK_SQUARE|BOOK_OPEN|FILE_TEXT|FLAG|LIGHTBULB|WRENCH|SHIELD")
+        @Nullable
+        String icon
     ) {}
 
     @Schema(name = "UpdateTicketTypeRequest")
-    record UpdateTypeRequest(@Nullable String name, @Nullable TicketTypeStatus status) {}
+    record UpdateTypeRequest(
+        @Nullable String name,
+        @Nullable TicketTypeStatus status,
+        @Schema(example = "oklch(0.637 0.237 25.331)")
+        @Size(max = OklchColor.MAX_LENGTH)
+        @Pattern(regexp = OklchColor.PATTERN)
+        @Nullable
+        String color,
+        @Schema(implementation = TicketTypeIcon.class)
+        @Pattern(regexp = "TICKET|BUG|CHECK_SQUARE|BOOK_OPEN|FILE_TEXT|FLAG|LIGHTBULB|WRENCH|SHIELD")
+        @Nullable
+        String icon
+    ) {}
 
     @Schema(name = "CreateTicketTemplateRequest")
     record CreateTemplateRequest(

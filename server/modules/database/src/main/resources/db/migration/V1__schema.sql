@@ -354,6 +354,8 @@ CREATE TABLE ticket_types (
     type_key VARCHAR(200) NOT NULL,
     name VARCHAR(200) NOT NULL,
     status VARCHAR(16) NOT NULL,
+    color VARCHAR(64) DEFAULT 'oklch(0.55 0 0)' NOT NULL,
+    icon VARCHAR(16) DEFAULT 'TICKET' NOT NULL,
     schema_definition_id UUID NOT NULL REFERENCES eav_schema_definitions(id) ON DELETE RESTRICT,
     created_at timestamptz(3) NOT NULL,
     updated_at timestamptz(3) NOT NULL,
@@ -361,7 +363,9 @@ CREATE TABLE ticket_types (
     CONSTRAINT uk_ticket_types_schema_definition UNIQUE (schema_definition_id),
     CONSTRAINT ck_ticket_types_key_nonblank CHECK (btrim(type_key) <> ''),
     CONSTRAINT ck_ticket_types_name_nonblank CHECK (btrim(name) <> ''),
-    CONSTRAINT ck_ticket_types_status CHECK (status IN ('ACTIVE', 'RETIRED'))
+    CONSTRAINT ck_ticket_types_status CHECK (status IN ('ACTIVE', 'RETIRED')),
+    CONSTRAINT ck_ticket_types_color CHECK (char_length(color) <= 35 AND color ~ '^oklch[(](0([.][0-9]{1,6})?|1([.]0{1,6})?) (0([.][0-3][0-9]{0,5}|[.]40{0,5})?) (0|[1-9][0-9]?|[12][0-9]{2}|3[0-5][0-9])([.][0-9]{1,6})?[)]$'),
+    CONSTRAINT ck_ticket_types_icon CHECK (icon IN ('TICKET', 'BUG', 'CHECK_SQUARE', 'BOOK_OPEN', 'FILE_TEXT', 'FLAG', 'LIGHTBULB', 'WRENCH', 'SHIELD'))
 );
 
 CREATE TABLE tickets (

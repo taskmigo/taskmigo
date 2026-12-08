@@ -100,4 +100,28 @@ class MigrationPackageArchitectureTest {
         // Act + Assert
         rule.check(classes);
     }
+
+    /**
+     * Verifies that runtime code cannot bypass the approved linear-time regex engine by importing Java regex types.
+     *
+     * Given: production classes on the application classpath.
+     * Expect: Taskmigo classes have no dependency on the Java backtracking regex package.
+     */
+    @Test
+    @DisplayName("rejects Java backtracking regex dependencies in runtime production code")
+    void shouldRejectJavaRegexWhenRuntimePackagesAreInspected() {
+        // Arrange
+        JavaClasses imported = new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages("io.taskmigo");
+
+        // Act + Assert
+        noClasses()
+            .that()
+            .resideInAPackage("io.taskmigo..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("java.util.regex..")
+            .check(imported);
+    }
 }

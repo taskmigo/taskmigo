@@ -19,6 +19,27 @@ test("actual OpenAPI source and deterministic workspace fixtures coexist", async
     const body = await response.json();
     assert.equal(body.data.length, 8);
     assert.equal(body.meta.pagination.offset.totalItems, 8);
+    const typeList = await (await fetch(origin + "/api/v0/ticket-types")).json();
+    const [bug, requirement] = typeList.data;
+    assert.notEqual(bug.color, requirement.color);
+    assert.notEqual(bug.icon, requirement.icon);
+    const endpoint = origin + "/api/v0/ticket-types/" + bug.id;
+    const patchAppearance = (appearance) =>
+      fetch(endpoint, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(appearance),
+      });
+    try {
+      const patched = await patchAppearance({ color: "oklch(0.6 0.15 160)" });
+      assert.equal(patched.status, 200);
+      const current = (await (await fetch(endpoint)).json()).data;
+      assert.equal(current.color, "oklch(0.6 0.15 160)");
+      assert.equal(current.icon, bug.icon);
+      assert.equal(current.currentTemplate.id, bug.currentTemplate.id);
+    } finally {
+      await patchAppearance({ color: bug.color, icon: bug.icon });
+    }
     const filtered = await fetch(
       origin + "/api/v0/tickets?filterBy=" + encodeURIComponent('contains(object.title, "missing")'),
     );
