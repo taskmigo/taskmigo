@@ -4,8 +4,8 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
+  ColorPicker,
   FormButton,
-  FormInput,
   FormNativeSelect,
   isAppearanceColor,
   Label,
@@ -76,26 +76,18 @@ function AppearanceForm({ type, endpoint }: { type: TicketType; endpoint: string
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-2">
-          <Label htmlFor="appearance-color">Color (OKLCH)</Label>
-          <FormInput
+          <Label htmlFor="appearance-color">Color</Label>
+          <ColorPicker
             id="appearance-color"
             value={color}
-            required
-            maxLength={35}
             disabled={saving}
-            aria-invalid={!valid}
-            aria-describedby="appearance-color-help"
-            onChange={(event) => {
-              setColor(event.target.value);
+            preview={<TicketTypeBadge type={{ name: type.name, color, icon }} />}
+            onChange={(value) => {
+              setColor(value);
               clearFeedback();
             }}
           />
-          <p
-            id="appearance-color-help"
-            className={valid ? "text-xs text-muted-foreground" : "text-xs text-destructive"}
-          >
-            {valid ? "Format: oklch(L C H)." : "Enter an opaque OKLCH color with valid L, C and H values."}
-          </p>
+          {!valid && <p className="text-xs text-destructive">Choose a valid opaque OKLCH color.</p>}
         </div>
         <div className="min-w-0 space-y-2">
           <Label htmlFor="appearance-icon">Icon</Label>

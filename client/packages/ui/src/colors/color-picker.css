@@ -1,0 +1,77 @@
+/* Keep native range semantics; CSS supplies only the channel track and thumb. */
+.color-picker-range {
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  --picker-track: var(--muted);
+}
+
+.color-picker-range[data-color-channel="Lightness"] {
+  --picker-track: linear-gradient(
+    to right in oklch,
+    oklch(from var(--picker-color) 0 c h),
+    oklch(from var(--picker-color) 0.5 c h),
+    oklch(from var(--picker-color) 1 c h)
+  );
+}
+
+.color-picker-range[data-color-channel="Chroma"] {
+  --picker-track: linear-gradient(
+    to right in oklch,
+    oklch(from var(--picker-color) l 0 h),
+    oklch(from var(--picker-color) l 0.4 h)
+  );
+}
+
+.color-picker-range[data-color-channel="Hue"] {
+  --picker-track: linear-gradient(
+    to right in oklch,
+    oklch(0.7 0.18 0),
+    oklch(0.7 0.18 60),
+    oklch(0.7 0.18 120),
+    oklch(0.7 0.18 180),
+    oklch(0.7 0.18 240),
+    oklch(0.7 0.18 300),
+    oklch(0.7 0.18 359)
+  );
+}
+
+.color-picker-range::-webkit-slider-runnable-track {
+  height: 0.625rem;
+  border: 1px solid var(--input);
+  border-radius: 9999px;
+  background: var(--picker-track);
+}
+
+.color-picker-range::-moz-range-track {
+  height: 0.625rem;
+  border: 1px solid var(--input);
+  border-radius: 9999px;
+  background: var(--picker-track);
+}
+
+.color-picker-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: -0.3125rem;
+  border: 2px solid var(--background);
+  border-radius: 9999px;
+  background: var(--foreground);
+  box-shadow: 0 0 0 1px var(--foreground);
+}
+
+.color-picker-range::-moz-range-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--background);
+  border-radius: 9999px;
+  background: var(--foreground);
+  box-shadow: 0 0 0 1px var(--foreground);
+}
+
+.color-picker-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
