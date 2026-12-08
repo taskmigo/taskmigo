@@ -1,5 +1,6 @@
 package io.taskmigo.ticket.field.application;
 
+import com.google.re2j.Pattern;
 import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.ticket.field.application.api.TicketFieldException;
 import io.taskmigo.ticket.field.application.api.TicketFieldStatus;
@@ -9,7 +10,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 /// Stores Ticket-wide field definitions independently of template versions.
 public interface TicketFieldRegistry {

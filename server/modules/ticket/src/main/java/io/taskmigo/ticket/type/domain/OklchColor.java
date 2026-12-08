@@ -1,8 +1,8 @@
 package io.taskmigo.ticket.type.domain;
 
+import com.google.re2j.Pattern;
 import java.math.BigDecimal;
 import java.util.Objects;
-import java.util.regex.Pattern;
 
 /// Represents a validated opaque OKLCH color with a canonical decimal representation.
 public record OklchColor(String value) {

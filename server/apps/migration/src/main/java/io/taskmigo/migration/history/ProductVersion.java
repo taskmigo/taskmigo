@@ -1,8 +1,8 @@
 package io.taskmigo.migration.history;
 
+import com.google.re2j.Pattern;
 import java.math.BigInteger;
 import java.util.Objects;
-import java.util.regex.Pattern;
 
 /// Compares the supported product version format, including unreleased SNAPSHOT builds.
 public record ProductVersion(
@@ -17,8 +17,11 @@ public record ProductVersion(
     );
 
     public static ProductVersion parse(String value) {
+        if (value.length() > 100) {
+            throw new IllegalArgumentException("Invalid Taskmigo product version length");
+        }
         var match = FORMAT.matcher(value);
-        if (!match.matches() || value.length() > 100) {
+        if (!match.matches()) {
             throw new IllegalArgumentException("Invalid Taskmigo product version: " + value);
         }
         return new ProductVersion(
@@ -26,7 +29,7 @@ public record ProductVersion(
             new BigInteger(Objects.requireNonNull(match.group(1))),
             new BigInteger(Objects.requireNonNull(match.group(2))),
             new BigInteger(Objects.requireNonNull(match.group(3))),
-            match.group(4) != null
+            value.endsWith("-SNAPSHOT")
         );
     }
 

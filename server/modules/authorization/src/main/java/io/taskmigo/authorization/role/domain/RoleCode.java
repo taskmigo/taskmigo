@@ -1,7 +1,7 @@
 package io.taskmigo.authorization.role.domain;
 
+import com.google.re2j.Pattern;
 import java.util.Objects;
-import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /// Represents the stable machine-readable identity of a Role.
