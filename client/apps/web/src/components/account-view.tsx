@@ -1,4 +1,4 @@
-import { Button, Card, CardContent, CardHeader, CardTitle, TaskmigoBrand } from "@taskmigo/ui";
+import { Button, Card, CardContent, CardHeader, CardTitle, linkButtonVariants, TaskmigoBrand } from "@taskmigo/ui";
 import Link from "next/link";
 
 import { routes } from "@/routes";
@@ -8,9 +8,9 @@ export function AccountView({ name }: { name: string }) {
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-8 p-6 md:p-10">
       <header className="flex items-center justify-between gap-4">
         <TaskmigoBrand />
-        <Button asChild variant="outline">
-          <Link href={routes.overview}>Workspace</Link>
-        </Button>
+        <Link href={routes.overview} className={linkButtonVariants("outline")}>
+          Workspace
+        </Link>
       </header>
       <Card className="bg-background shadow-none">
         <CardHeader>

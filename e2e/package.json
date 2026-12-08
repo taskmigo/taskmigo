@@ -31,6 +31,7 @@
     "express": "5.2.1",
     "msw": "3.0.9",
     "oidc-provider": "9.16.0",
+    "sharp": "0.35.3",
     "openapi-typescript": "7.13.0",
     "typescript": "5.9.2",
     "zod": "4.6.5"

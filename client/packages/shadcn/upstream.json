@@ -1,48 +1,55 @@
 {
   "repository": "https://github.com/shadcn-ui/ui",
-  "revision": "e4734c7c1a09272e5fad0713cee2b35979eedad4",
-  "registry": "new-york-v4",
+  "registry": "base-vega",
   "cliVersion": "4.24.1",
+  "generation": {
+    "runId": "47793290351",
+    "attempt": "1",
+    "sourceSha": "2100758123e0949ec9cb9eda8402db9569b454ad",
+    "rsc": true,
+    "iconLibrary": "lucide",
+    "uiAlias": "@taskmigo/shadcn"
+  },
   "files": {
     "src/components/button.tsx": {
-      "source": "apps/v4/registry/new-york-v4/ui/button.tsx",
-      "blob": "e3345d985d14c33e3cb9d8c45cf973807326c944"
+      "item": "button",
+      "blob": "ed3ca9a37d2f269da294da08aa23ca88c86c9d34"
     },
     "src/components/input.tsx": {
-      "source": "apps/v4/registry/new-york-v4/ui/input.tsx",
-      "blob": "ddb9b315e34245addded54b1848bb32c80c418cc"
+      "item": "input",
+      "blob": "8c20136c947f294d2732156475429256b54ab550"
     },
     "src/components/label.tsx": {
-      "source": "apps/v4/registry/new-york-v4/ui/label.tsx",
-      "blob": "5aff7469c384001a3f1b49cc5cf8871b10f10386"
+      "item": "label",
+      "blob": "ddfd2e16915f7435c3a7654add2e0f49d98612aa"
     },
     "src/components/alert.tsx": {
-      "source": "apps/v4/registry/new-york-v4/ui/alert.tsx",
-      "blob": "86310a66e80c0a370169b9fb4ed49af6bea954fb"
+      "item": "alert",
+      "blob": "34e71faf582005cdf3d1eab98011ca727e5cd01e"
     },
     "src/components/table.tsx": {
-      "source": "apps/v4/registry/new-york-v4/ui/table.tsx",
-      "blob": "47ce10b2a4347c9dcdc96b04c8c855d42edbb2a7"
+      "item": "table",
+      "blob": "3303320d4c27d30446bfd6a441d6d7d518b03fa7"
     },
     "src/components/badge.tsx": {
-      "source": "apps/v4/registry/new-york-v4/ui/badge.tsx",
-      "blob": "1a94cc539326e26227271a0b3599be99e0e55fb6"
+      "item": "badge",
+      "blob": "6bc28c30ee309a4a5d53fe3e10e7394dd2034d1d"
     },
     "src/components/card.tsx": {
-      "source": "apps/v4/registry/new-york-v4/ui/card.tsx",
-      "blob": "6aebd4cf612dfa24d40ffdf357c6f6363e144d6a"
+      "item": "card",
+      "blob": "744c4080cbed1526c96527735a70442a5f9de7a5"
     },
     "src/components/sheet.tsx": {
-      "source": "apps/v4/registry/new-york-v4/ui/sheet.tsx",
-      "blob": "9f7ae5fed9763e9ddbe38692fbf5b3f67224b731"
+      "item": "sheet",
+      "blob": "1c287822bd3e268fac307177da6ba57c3660c594"
     },
     "src/components/popover.tsx": {
-      "source": "apps/v4/registry/new-york-v4/ui/popover.tsx",
-      "blob": "b62cf5d7c9d0688eb4d6a38de5e6a13bb7a9b317"
+      "item": "popover",
+      "blob": "bb6a7675a3b5f4ca32f0defce87fd895f1656528"
     },
     "src/components/select.tsx": {
-      "source": "apps/v4/registry/new-york-v4/ui/select.tsx",
-      "blob": "8058e266346ddf79b0b156a7c5d07e716d5792ee"
+      "item": "select",
+      "blob": "9252c66153cbe7a0f79980dddbd5ea2195e37205"
     }
   }
 }

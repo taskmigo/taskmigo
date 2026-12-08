@@ -5,7 +5,7 @@ import {
   AlertDescription,
   AlertTitle,
   Badge,
-  Button,
+  FormButton,
   Table,
   TableBody,
   TableCell,
@@ -167,9 +167,9 @@ export function ResourceList({ definition }: { definition: ResourceDefinition })
           <AlertTitle>Unable to load resource</AlertTitle>
           <AlertDescription>
             {error}
-            <Button variant="outline" onClick={resource.retry}>
+            <FormButton variant="outline" onClick={resource.retry}>
               Try again
-            </Button>
+            </FormButton>
           </AlertDescription>
         </Alert>
       )}
@@ -220,19 +220,19 @@ export function ResourceList({ definition }: { definition: ResourceDefinition })
             ))}
           </div>
           {pagination && (
-            <div className="flex items-center justify-between gap-3 border-t p-4 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t p-4 text-sm">
               <span>{pagination.totalItems} results</span>
               <div className="flex gap-2">
-                <Button variant="outline" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
+                <FormButton variant="outline" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
                   Previous
-                </Button>
-                <Button
+                </FormButton>
+                <FormButton
                   variant="outline"
                   disabled={page >= pagination.totalPages}
                   onClick={() => setPage((value) => value + 1)}
                 >
                   Next
-                </Button>
+                </FormButton>
               </div>
             </div>
           )}
@@ -259,9 +259,9 @@ export function ConfigurationView() {
         <Alert variant="destructive">
           <AlertTitle>Unable to load configuration</AlertTitle>
           <AlertDescription>
-            <Button variant="outline" onClick={resource.retry}>
+            <FormButton variant="outline" onClick={resource.retry}>
               Try again
-            </Button>
+            </FormButton>
           </AlertDescription>
         </Alert>
       )}

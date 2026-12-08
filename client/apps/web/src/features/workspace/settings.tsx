@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@taskmigo/ui";
+import { linkButtonVariants } from "@taskmigo/ui";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { routes } from "@/routes";
@@ -36,21 +36,21 @@ export function WorkspaceSettings() {
               <h2 className="text-lg font-semibold">{group}</h2>
               <div className="divide-y rounded-lg border">
                 {items.map((item) => (
-                  <Button
+                  <Link
                     key={item.href}
-                    asChild
-                    variant="ghost"
-                    className="min-h-19 w-full justify-start gap-4 rounded-none px-4 py-4 whitespace-normal"
+                    href={item.href}
+                    className={linkButtonVariants(
+                      "ghost",
+                      "min-h-19 w-full justify-start gap-4 rounded-none px-4 py-4 whitespace-normal",
+                    )}
                   >
-                    <Link href={item.href}>
-                      <item.icon className="size-5 text-muted-foreground" />
-                      <span className="flex-1 space-y-1 text-left">
-                        <span className="block font-semibold">{item.title}</span>
-                        <span className="block font-normal text-muted-foreground">{descriptions[item.href]}</span>
-                      </span>
-                      <ChevronRight />
-                    </Link>
-                  </Button>
+                    <item.icon className="size-5 text-muted-foreground" />
+                    <span className="flex-1 space-y-1 text-left">
+                      <span className="block font-semibold">{item.title}</span>
+                      <span className="block font-normal text-muted-foreground">{descriptions[item.href]}</span>
+                    </span>
+                    <ChevronRight />
+                  </Link>
                 ))}
               </div>
             </section>

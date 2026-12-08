@@ -1,4 +1,4 @@
-import { Button, TaskmigoBrand } from "@taskmigo/ui";
+import { linkButtonVariants, TaskmigoBrand } from "@taskmigo/ui";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -19,9 +19,9 @@ export default async function Home() {
       <header className="border-b">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-10">
           <TaskmigoBrand />
-          <Button asChild variant="outline" className="h-11">
-            <Link href={signInPath()}>Sign in</Link>
-          </Button>
+          <Link href={signInPath()} className={linkButtonVariants("outline", "h-11")}>
+            Sign in
+          </Link>
         </div>
       </header>
       <main className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-8 px-6 py-10 lg:grid-cols-2 lg:gap-16 lg:px-10">
@@ -31,11 +31,9 @@ export default async function Home() {
           <p className="max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
             Organize work, track work items, and bring clarity to your team&apos;s everyday tasks.
           </p>
-          <Button asChild size="lg" className="h-12 w-full sm:w-auto">
-            <Link href={signInPath()}>
-              Open workspace <ArrowRight />
-            </Link>
-          </Button>
+          <Link href={signInPath()} className={linkButtonVariants("default", "h-12 w-full sm:w-auto", "lg")}>
+            Open workspace <ArrowRight />
+          </Link>
         </div>
         <div className="order-1 flex items-center justify-center rounded-2xl border bg-card p-6 lg:order-2 lg:min-h-120 lg:p-12">
           <HomeMotif />

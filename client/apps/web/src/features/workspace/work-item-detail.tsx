@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, AlertDescription, AlertTitle, Badge, Button } from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle, Badge, FormButton, formLinkVariants } from "@taskmigo/ui";
 import Link from "next/link";
 import { z } from "zod";
 import { routes } from "@/routes";
@@ -21,9 +21,9 @@ export function WorkItemDetail({ id }: { id: string }) {
       <Alert variant="destructive">
         <AlertTitle>Unable to load work item</AlertTitle>
         <AlertDescription>
-          <Button variant="outline" onClick={resource.retry}>
+          <FormButton variant="outline" onClick={resource.retry}>
             Try again
-          </Button>
+          </FormButton>
         </AlertDescription>
       </Alert>
     );
@@ -31,9 +31,9 @@ export function WorkItemDetail({ id }: { id: string }) {
   const { ticket, template } = data.data;
   return (
     <section className="max-w-4xl space-y-6">
-      <Button asChild variant="ghost">
-        <Link href={routes.workItems}>← Work items</Link>
-      </Button>
+      <Link href={routes.workItems} className={formLinkVariants("ghost")}>
+        ← Work items
+      </Link>
       <h1 className="text-2xl font-semibold tracking-tight">{ticket.title}</h1>
       <Badge variant="secondary">{ticket.status}</Badge>
       <div className="rounded-lg border p-5">

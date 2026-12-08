@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@taskmigo/ui";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, linkButtonVariants } from "@taskmigo/ui";
 import { ArrowRight, ClipboardList, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { routes } from "@/routes";
@@ -53,12 +53,10 @@ export function WorkspaceOverview() {
                 <CardDescription>{card.description}</CardDescription>
               </CardHeader>
               <CardContent>
-                <Button asChild variant="link" className="px-0">
-                  <Link href={card.href}>
-                    {card.action}
-                    <ArrowRight />
-                  </Link>
-                </Button>
+                <Link href={card.href} className={linkButtonVariants("link", "px-0")}>
+                  {card.action}
+                  <ArrowRight />
+                </Link>
               </CardContent>
             </Card>
           ))}

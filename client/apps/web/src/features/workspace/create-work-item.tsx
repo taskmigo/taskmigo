@@ -1,6 +1,15 @@
 "use client";
 
-import { Alert, AlertDescription, AlertTitle, Button, Input, Label } from "@taskmigo/ui";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  FormButton,
+  formLinkVariants,
+  FormInput,
+  FormNativeSelect,
+  Label,
+} from "@taskmigo/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -96,19 +105,18 @@ export function CreateWorkItem() {
 
   return (
     <section className="max-w-2xl space-y-6">
-      <Button asChild variant="ghost">
-        <Link href={routes.workItems}>← Work items</Link>
-      </Button>
+      <Link href={routes.workItems} className={formLinkVariants("ghost")}>
+        ← Work items
+      </Link>
       <h1 className="text-2xl font-semibold tracking-tight">Create work item</h1>
       {!resource.current && <p role="status">Loading work item types…</p>}
       {resource.current && types.length === 0 && <p>No active work item types are available.</p>}
       {resource.current && types.length > 0 && (
-        <form className="space-y-5 rounded-lg border p-6" onSubmit={submit}>
+        <form className="space-y-5 rounded-lg border p-4 sm:p-6" onSubmit={submit}>
           <div className="space-y-2">
             <Label htmlFor="work-type">Work item type</Label>
-            <select
+            <FormNativeSelect
               id="work-type"
-              className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
               value={typeId}
               onChange={(event) => setTypeId(event.target.value)}
               required
@@ -119,32 +127,27 @@ export function CreateWorkItem() {
                   {type.name}
                 </option>
               ))}
-            </select>
+            </FormNativeSelect>
           </div>
           <div className="space-y-2">
             <Label htmlFor="work-title">Title</Label>
-            <Input id="work-title" name="title" required />
+            <FormInput id="work-title" name="title" required />
           </div>
           <div className="space-y-2">
             <Label htmlFor="work-status">Status</Label>
-            <Input id="work-status" name="status" required />
+            <FormInput id="work-status" name="status" required />
           </div>
           {fields.map((field) => (
             <div key={selected?.id + ":" + field.key} className="space-y-2">
               <Label htmlFor={"field:" + field.key}>{field.label}</Label>
               {field.dataType === "BOOLEAN" ? (
-                <select
-                  id={"field:" + field.key}
-                  name={"field:" + field.key}
-                  required={field.required}
-                  className="h-11 w-full rounded-md border border-input bg-background px-3"
-                >
+                <FormNativeSelect id={"field:" + field.key} name={"field:" + field.key} required={field.required}>
                   <option value="">Choose a value</option>
                   <option value="true">Yes</option>
                   <option value="false">No</option>
-                </select>
+                </FormNativeSelect>
               ) : (
-                <Input
+                <FormInput
                   id={"field:" + field.key}
                   name={"field:" + field.key}
                   type={fieldInputType(field.dataType)}
@@ -160,13 +163,13 @@ export function CreateWorkItem() {
               <AlertDescription>{failure}</AlertDescription>
             </Alert>
           )}
-          <div className="flex justify-end gap-2">
-            <Button asChild variant="outline">
-              <Link href={routes.workItems}>Cancel</Link>
-            </Button>
-            <Button disabled={!selected || saving} type="submit">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
+            <Link href={routes.workItems} className={formLinkVariants("outline")}>
+              Cancel
+            </Link>
+            <FormButton disabled={!selected || saving} type="submit">
               {saving ? "Creating…" : "Create work item"}
-            </Button>
+            </FormButton>
           </div>
         </form>
       )}

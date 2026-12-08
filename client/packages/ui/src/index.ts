@@ -4,6 +4,14 @@ export { Input } from "@taskmigo/shadcn/input";
 export { Label } from "@taskmigo/shadcn/label";
 
 export { CredentialError, CredentialFields } from "./components/credentials";
+export {
+  FormButton,
+  FormInput,
+  FormNativeSelect,
+  FormSelectTrigger,
+  formLinkVariants,
+  linkButtonVariants,
+} from "./components/form-controls";
 
 export { TaskmigoBrand } from "./components/taskmigo-brand";
 

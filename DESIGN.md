@@ -178,7 +178,7 @@ components:
 
 Taskmigo is a professional workspace for QC, developers, project managers, business analysts, and product owners to manage work and configure dynamic work item types and templates. The interface should feel calm, direct, compact, and predictable. Prioritize work over decorative dashboards. Make configuration powerful without forcing users to understand its internal architecture for ordinary tasks.
 
-This document defines the visual identity, not the product contract. Taskmigo's authoritative specification and server capabilities govern behavior and permissions. Do not infer unsupported features from visual examples. Use the public `@taskmigo/ui` API built on pinned upstream `@taskmigo/shadcn` primitives and Tailwind CSS v4. Customize the theme, not the primitives. Compose, don't fork. Preserve framework and authentication boundaries.
+This document defines the visual identity, not the product contract. Taskmigo's authoritative specification and server capabilities govern behavior and permissions. Do not infer unsupported features from visual examples. Use the public `@taskmigo/ui` API built on upstream `@taskmigo/shadcn` Base UI (`base-vega`) primitives and Tailwind CSS v4. Base UI is mandatory; do not install or import Radix UI. Customize the theme, not the primitives. Compose, don't fork. Preserve framework and authentication boundaries.
 
 ### Brand direction
 
@@ -204,7 +204,7 @@ Use Geist Sans for the product and Geist Mono for technical identifiers, with sy
 
 ## Layout
 
-Use a 4px-based spacing scale. Prefer native Tailwind breakpoint names and responsive layout primitives over arbitrary breakpoint values. Keep navigation and page actions stable across screens.
+Use a 4px-based spacing scale. Workspace form inputs, native selects, Base UI select triggers and standard form actions use shared UI compositions: 36px high on desktop, at least 44px on compact or coarse-pointer layouts, 6px radius, 12px horizontal padding, 14px text, 16px icons and 8px gaps. Search may reserve additional leading space for its icon. Do not override control sizes at individual call sites; login retains its separate 48px minimum. Use an explicit responsive grid for filter toolbars: one aligned row on desktop, two equal filter columns with full-width search and sort on compact screens. Long selections must not expand grid tracks or introduce page overflow. Prefer native Tailwind breakpoint names and responsive layout primitives over arbitrary breakpoint values. Keep navigation and page actions stable across screens.
 
 - Mobile: full-width ticket list, compact navigation, full-screen ticket detail and creation flows; no forced horizontal page scroll. Provide at least 44px touch targets for interactive actions.
 - `md`: collapsible icon sidebar, compact list, stacked details as needed.
@@ -233,6 +233,73 @@ Use plain, concise, action-oriented language. Prefer specific verbs such as Crea
 
 ## Components
 
+### Required component mapping
+
+Use this matrix as the component-selection contract, not a list of alternatives. In the Public API column, names refer to exports from `@taskmigo/ui` unless explicitly marked as a semantic HTML composition. **Available** means the current public API supports the composition; **Add first** means the named upstream Shadcn primitive must be installed in `packages/shadcn`, re-exported through `packages/ui`, and reviewed before implementing the feature. Do not import the vendored package or Radix directly from an application. Missing product capabilities remain out of scope even when a component is listed.
+
+#### Forms and actions
+
+| UI element                                                             | Shadcn primitive                        | Public API / required composition                                                                               | Availability |
+| ---------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------ |
+| Text, number, date, datetime or UUID input                             | Input                                   | `FormInput` with the appropriate native input type; `Label` associated by id                                    | Available    |
+| Search by title                                                        | Input                                   | `FormInput` with leading Lucide Search icon; reserve 36px leading padding                                       | Available    |
+| Type and sorting filters                                               | Select                                  | `Select` with items and controlled value + `FormSelectTrigger` + `SelectValue` + `SelectContent` + `SelectItem` | Available    |
+| Required or optional form selection, including BOOLEAN and ENUM fields | Native HTML select (approved exception) | `FormNativeSelect` + `Label`; preserve required validation, optional empty value and FormData                   | Available    |
+| Field labels                                                           | Label                                   | `Label` with htmlFor; do not substitute placeholder text for a label                                            | Available    |
+| Field group, description and field-level error                         | Field                                   | `Field`, `FieldLabel`, `FieldDescription`, `FieldError`                                                         | Add first    |
+| Primary submit, create or save                                         | Button                                  | `FormButton` default variant; one primary action per form                                                       | Available    |
+| Cancel, retry or pagination                                            | Button                                  | `FormButton` outline variant                                                                                    | Available    |
+| Back link or tertiary form action                                      | Button                                  | `FormButton` ghost variant, using `formLinkVariants` on a semantic Link                                         | Available    |
+| Icon-only action                                                       | Button                                  | `Button` ghost, icon size; accessible name and adequate touch target                                            | Available    |
+| Long multiline STRING field when explicitly supported                  | Textarea                                | `Textarea` with associated label and shared form styling                                                        | Add first    |
+| Optional independent boolean choice or field selection                 | Checkbox                                | `Checkbox` with label; not a substitute for the nullable BOOLEAN select                                         | Add first    |
+| Immediate binary preference                                            | Switch                                  | `Switch` with label; only when the product supports an immediate on/off setting                                 | Add first    |
+
+#### Shell, navigation and page composition
+
+| UI element                                                                   | Shadcn primitive                                               | Public API / required composition                                                                                             | Availability              |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Desktop sidebar and collapsed rail                                           | Button                                                         | Semantic aside and nav with `linkButtonVariants` on Link; secondary active, ghost inactive                                    | Available; approved shell |
+| Mobile navigation drawer                                                     | Sheet                                                          | `Sheet`, `SheetTrigger` with `render` Button, `SheetContent`, `SheetHeader`, `SheetTitle`, `SheetDescription`; open from left | Available                 |
+| Top bar and current-page trail                                               | Button                                                         | Semantic header, text and Lucide ChevronRight; icon Button for sidebar and appearance                                         | Available; approved shell |
+| Account and appearance menu                                                  | Popover                                                        | `Popover`, `PopoverTrigger` with `render` Button, `PopoverContent` and native logout form                                     | Available; approved shell |
+| Overview destination tile                                                    | Card, Button                                                   | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`; `linkButtonVariants` link variant on Link                | Available                 |
+| Settings destination row                                                     | Button                                                         | Full-width ghost `linkButtonVariants` on Link, icon, label, description and ChevronRight                                      | Available                 |
+| Home sign-in and workspace entry                                             | Button                                                         | `linkButtonVariants` on Link; outline header action, default large main action                                                | Available                 |
+| Account information panel                                                    | Card, Button                                                   | `Card`, `CardHeader`, `CardTitle`, `CardContent`; outline Button for navigation and native sign-out submit                    | Available                 |
+| Full Shadcn sidebar, breadcrumb, dropdown menu, avatar, tooltip or separator | Sidebar, Breadcrumb, Dropdown Menu, Avatar, Tooltip, Separator | Add only for an approved migration or new use; do not replace the approved shell implicitly                                   | Add first                 |
+
+Keep the existing shell compositions until a separate visual change is approved. The native semantic layout containers, brand artwork and Lucide icons are not competing component libraries.
+
+#### Data, detail and feedback
+
+| UI element                                          | Shadcn primitive                        | Public API / required composition                                                                                           | Availability |
+| --------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Desktop work items and administrative lists         | Table                                   | `Table`, `TableHeader`, `TableHead`, `TableBody`, `TableRow`, `TableCell`; authorized server counts                         | Available    |
+| Compact work item list                              | Badge, Button where an action is needed | Semantic list and full-row Link; visible status Badge, title and metadata                                                   | Available    |
+| Compact administrative records or detail fields     | Badge                                   | Semantic definition list with `Badge` for status/effect; do not simulate a table with divs                                  | Available    |
+| Configurable status and lifecycle labels            | Badge                                   | `Badge` secondary variant; neutral status styling                                                                           | Available    |
+| Work item pagination                                | Button                                  | Previous and Next `FormButton` outline with Chevron icons; server-provided total and disabled boundaries                    | Available    |
+| Detail, configuration or template information panel | Card where a reusable card is needed    | `Card` for independent panels; existing semantic bordered sections and definition lists for detail fields                   | Available    |
+| Recoverable page, list or form failure              | Alert                                   | `Alert` destructive + `AlertTitle` + `AlertDescription`; outline `FormButton` when retry is supported                       | Available    |
+| Empty or filtered-empty list                        | Button                                  | Semantic bordered empty panel with readable heading, description and clear-filters `FormButton`                             | Available    |
+| Loading placeholder                                 | Skeleton                                | `Skeleton` with accessible loading status; existing semantic role=status remains allowed                                    | Add first    |
+| Inline field validation                             | Field                                   | `FieldError` linked to its control; retain native validation until Field is installed                                       | Add first    |
+| Transient confirmed mutation result                 | Sonner                                  | `Toaster` and toast API through shared UI boundary                                                                          | Add first    |
+| Focused modal editing, when approved                | Dialog                                  | `Dialog`, `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`              | Add first    |
+| High-impact confirmation                            | Alert Dialog                            | `AlertDialog`, `AlertDialogContent`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogCancel`, `AlertDialogAction` | Add first    |
+| Template editor section navigation                  | Tabs                                    | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`; only for an approved editor                                               | Add first    |
+
+#### Implementation rules
+
+- Use the Shadcn Base UI registry (`base-vega`) for all installed and future components. Use `render` for interactive trigger composition; for navigation, style a real Link with `linkButtonVariants` or `formLinkVariants` (Shadcn `buttonVariants`) to preserve link semantics. Do not use `asChild` or a button role on a link.
+- Use the listed primitive and public composition; do not use a custom clickable div, handmade select/menu/dialog or an unrelated component as a substitute.
+- If a required primitive is not available, install the pinned upstream Shadcn component and expose its supported API through `@taskmigo/ui` before implementing the consuming UI. Keep the vendored source unchanged and review the dependency and visual impact.
+- Use semantic HTML for page structure, navigation links, forms and the explicitly listed native compositions; do not wrap layout-only elements in Shadcn components just to increase component usage.
+- For workspace forms use the shared Form controls. Reserve raw Button and Input for explicitly mapped specialized surfaces, including the 48px `CredentialFields` login composition (Label, Input, Button) and `CredentialError` (Alert, AlertDescription).
+- Every UI proposal and review must name the route, UI element, mapped primitive, public composition, variant, size, and required states. Add a mapping here before implementing an unmapped reusable pattern; update existing mapping rather than creating a competing rule elsewhere.
+- Verify the real browser screen and the relevant interaction/accessibility behavior. The component mapping does not authorize changing a previously approved baseline.
+
 ### Authorization screens
 
 Function first, brand second. On desktop, put the sign-in task in the larger, brighter area, with a 24rem maximum form width, a prominent 40px to 48px functional heading and a quieter supporting brand panel. Keep the slogan smaller and less visually prominent than the sign-in heading. Use abstract, low-contrast workflow motifs only as decoration; never imply unsupported product features.
@@ -241,23 +308,23 @@ On mobile and portrait tablets, use a compact tinted brand header with a small m
 
 ### Application shell
 
-Prefer Sidebar, Sheet, Breadcrumb, Button, Dropdown Menu, Tooltip, and Separator. Use one navigation model across devices. Keep the user account and theme controls accessible. Sidebar visibility is not an authorization boundary.
+Use the required shell mapping above. Use one navigation model across devices. Keep the user account and theme controls accessible. Sidebar visibility is not an authorization boundary.
 
 ### Ticket list
 
-Prefer Table, Input, Popover, Select, Badge, and pagination controls. Search by supported title filters; use type scoping, permitted filtering and sorting, and server-provided authorized counts. Never derive global totals from a partially loaded page. Offer skeleton, empty, filtered-empty, error, and permission-appropriate states. Show a clear reset action for active filters. Custom-field filters require a proven compatible query context.
+Use the required data-list, search, filter and pagination mappings above. Search by supported title filters; use type scoping, permitted filtering and sorting, and server-provided authorized counts. Never derive global totals from a partially loaded page. Offer skeleton, empty, filtered-empty, error, and permission-appropriate states. Show a clear reset action for active filters. Custom-field filters require a proven compatible query context.
 
 ### Ticket detail and creation
 
-Prefer standard form controls, Field, Alert, Dialog or Sheet where appropriate. Create from an active ticket type with its current published template. Render existing tickets using the pinned template version, not the latest version. Render fields by the actual supported data types: STRING, NUMBER, BOOLEAN, DATE, DATETIME, UUID, and ENUM. Treat description, priority, and due date as optional template-defined fields, not built-in fields. Use explicit status labels; do not imply enforced workflow transitions or a fixed status enum. Preserve immutable identities. Submit changed keys only when editing; distinguish clearing an optional value from leaving it unchanged. Use server validation as authoritative.
+Use the required form and detail mappings above. A Dialog or Sheet needs an approved interaction design; keep the standalone creation route. Create from an active ticket type with its current published template. Render existing tickets using the pinned template version, not the latest version. Render fields by the actual supported data types: STRING, NUMBER, BOOLEAN, DATE, DATETIME, UUID, and ENUM. Treat description, priority, and due date as optional template-defined fields, not built-in fields. Use explicit status labels; do not imply enforced workflow transitions or a fixed status enum. Preserve immutable identities. Submit changed keys only when editing; distinguish clearing an optional value from leaving it unchanged. Use server validation as authoritative.
 
 ### Ticket types and template editor
 
-Prefer Table, Tabs, Field, Select, Switch or Checkbox, Alert, and Alert Dialog. Distinguish active and retired ticket types and draft, published, and retired template versions. Show version and lifecycle state prominently. Only drafts allow field-set editing. Preview the form from the current draft without publishing. Warn that publishing affects new tickets and does not rewrite existing ones. Retiring a current version may prevent new tickets; confirm the impact before submission. Preserve published field identities and prohibit changes to their key or data type. Support no generic deletion action.
+Use the mapped Table, form controls, Tabs, Field and confirmation components when their product capabilities are approved and the required primitives are installed. Distinguish active and retired ticket types and draft, published, and retired template versions. Show version and lifecycle state prominently. Only drafts allow field-set editing. Preview the form from the current draft without publishing. Warn that publishing affects new tickets and does not rewrite existing ones. Retiring a current version may prevent new tickets; confirm the impact before submission. Preserve published field identities and prohibit changes to their key or data type. Support no generic deletion action.
 
 ### Shared feedback
 
-Use inline errors for fields, alerts for recoverable page problems, and toast notifications for confirmed transient outcomes. Provide labeled loading states, clear error recovery, predictable tab order, visible focus, and semantic controls. Confirm high-impact operations; do not use confirmation dialogs for ordinary reversible edits. Use the same primitives and token mapping in administrative surfaces after their capabilities are verified.
+Use the required feedback mappings above for inline errors, recoverable page problems and confirmed transient outcomes. Provide labeled loading states, clear error recovery, predictable tab order, visible focus, and semantic controls. Confirm high-impact operations; do not use confirmation dialogs for ordinary reversible edits. Use the same primitives and token mapping in administrative surfaces after their capabilities are verified.
 
 ## Do's and Don'ts
 

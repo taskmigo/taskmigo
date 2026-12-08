@@ -69,7 +69,15 @@ export default defineConfig([
           ],
           patterns: [
             {
-              group: ["@taskmigo/shadcn", "@taskmigo/shadcn/*", "**/shadcn/**"],
+              group: [
+                "@taskmigo/shadcn",
+                "@taskmigo/shadcn/*",
+                "**/shadcn/**",
+                "@base-ui/react",
+                "@base-ui/react/*",
+                "radix-ui",
+                "@radix-ui/*",
+              ],
               message: "Applications must use the @taskmigo/ui public API.",
             },
             {
@@ -90,10 +98,58 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ["@taskmigo/shadcn", "@taskmigo/shadcn/*", "**/shadcn/**"],
+              group: [
+                "@taskmigo/shadcn",
+                "@taskmigo/shadcn/*",
+                "**/shadcn/**",
+                "@base-ui/react",
+                "@base-ui/react/*",
+                "radix-ui",
+                "@radix-ui/*",
+              ],
               message: "Applications must use the @taskmigo/ui public API.",
             },
           ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["packages/ui/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["radix-ui", "@radix-ui/*"],
+              message: "Use Shadcn Base UI; Radix is prohibited.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["apps/**/*.{ts,tsx}", "packages/ui/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXAttribute[name.name='asChild']",
+          message: "Use Base UI render for interactive composition and button variants for semantic links.",
+        },
+        {
+          selector: "PropertyDefinition[accessibility='private']",
+          message: "Use ECMAScript #private fields instead of TypeScript private fields.",
+        },
+        {
+          selector: "MethodDefinition[accessibility='private']",
+          message: "Use ECMAScript #private fields instead of TypeScript private methods.",
+        },
+        {
+          selector: "TSParameterProperty[accessibility='private']",
+          message: "Use an ECMAScript #private field instead of a TypeScript private parameter property.",
         },
       ],
     },

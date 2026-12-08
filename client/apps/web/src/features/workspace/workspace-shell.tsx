@@ -2,6 +2,7 @@
 
 import {
   Button,
+  linkButtonVariants,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -63,31 +64,33 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
   };
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          aria-label="Account menu"
-          className={
-            compact
-              ? "size-11 p-0"
-              : "h-14 w-full justify-start gap-3 px-2 md:max-lg:px-0 lg:group-data-[compact=true]/shell:px-0"
-          }
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
-            {name
-              .split(" ")
-              .slice(0, 2)
-              .map((part) => part.charAt(0).toUpperCase())
-              .join("")}
+      <PopoverTrigger
+        aria-label="Account menu"
+        render={
+          <Button
+            variant="ghost"
+            className={
+              compact
+                ? "size-11 p-0"
+                : "h-14 w-full justify-start gap-3 px-2 md:max-lg:px-0 lg:group-data-[compact=true]/shell:px-0"
+            }
+          />
+        }
+      >
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
+          {name
+            .split(" ")
+            .slice(0, 2)
+            .map((part) => part.charAt(0).toUpperCase())
+            .join("")}
+        </span>
+        {!compact && (
+          <span className="min-w-0 flex-1 text-left md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
+            <span className="block truncate text-sm font-medium">{name}</span>
+            <span className="block text-xs text-muted-foreground">My account</span>
           </span>
-          {!compact && (
-            <span className="min-w-0 flex-1 text-left md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
-              <span className="block truncate text-sm font-medium">{name}</span>
-              <span className="block text-xs text-muted-foreground">My account</span>
-            </span>
-          )}
-          {!compact && <MoreHorizontal className="md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden" />}
-        </Button>
+        )}
+        {!compact && <MoreHorizontal className="md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden" />}
       </PopoverTrigger>
       <PopoverContent
         side={compact ? "bottom" : "top"}
@@ -96,11 +99,13 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
         aria-label="My account"
       >
         <p className="px-2 py-2 text-sm font-medium">{name}</p>
-        <Button asChild variant="ghost" className="w-full justify-start">
-          <Link href={routes.account} onClick={() => setOpen(false)}>
-            <UserRound /> My account
-          </Link>
-        </Button>
+        <Link
+          href={routes.account}
+          className={linkButtonVariants("ghost", "w-full justify-start")}
+          onClick={() => setOpen(false)}
+        >
+          <UserRound /> My account
+        </Link>
         <p className="border-t px-2 pt-3 text-xs font-medium text-muted-foreground">Appearance</p>
         <Button variant="ghost" className="w-full justify-start" onClick={() => choose("system")}>
           <Monitor /> System
@@ -134,23 +139,21 @@ function Navigation({ close }: { close?: () => void }) {
   const link = (item: typeof overview | typeof settings | Destination) => {
     const selected = item.href === routes.settings ? isSettingsRoute(pathname) : matchesRoute(pathname, item.href);
     return (
-      <Button
+      <Link
         key={item.href}
-        asChild
-        variant={selected ? "secondary" : "ghost"}
-        className={`h-11 w-full justify-start gap-3 px-3 md:max-lg:justify-center md:max-lg:px-0 lg:group-data-[compact=true]/shell:justify-center lg:group-data-[compact=true]/shell:px-0 ${selected ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`}
+        href={item.href}
+        aria-current={selected ? "page" : undefined}
+        title={item.title}
+        aria-label={item.title}
+        className={linkButtonVariants(
+          selected ? "secondary" : "ghost",
+          `h-11 w-full justify-start gap-3 px-3 md:max-lg:justify-center md:max-lg:px-0 lg:group-data-[compact=true]/shell:justify-center lg:group-data-[compact=true]/shell:px-0 ${selected ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`,
+        )}
+        {...(close ? { onClick: close } : {})}
       >
-        <Link
-          href={item.href}
-          aria-current={selected ? "page" : undefined}
-          title={item.title}
-          aria-label={item.title}
-          {...(close ? { onClick: close } : {})}
-        >
-          <item.icon className="size-5 shrink-0" />
-          <span className="md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">{item.title}</span>
-        </Link>
-      </Button>
+        <item.icon className="size-5 shrink-0" />
+        <span className="md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">{item.title}</span>
+      </Link>
     );
   };
   return (
@@ -219,10 +222,11 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
         <div className="min-w-0 flex-1">
           <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b bg-background px-4 md:h-14 md:px-6">
             <Sheet open={drawer} onOpenChange={setDrawer}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="size-11 md:hidden" aria-label="Open navigation">
-                  <Menu />
-                </Button>
+              <SheetTrigger
+                aria-label="Open navigation"
+                render={<Button variant="ghost" size="icon" className="size-11 md:hidden" />}
+              >
+                <Menu />
               </SheetTrigger>
               <SheetContent side="left" className="w-72 p-4">
                 <SheetHeader>

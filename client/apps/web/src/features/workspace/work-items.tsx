@@ -5,12 +5,14 @@ import {
   AlertDescription,
   AlertTitle,
   Badge,
-  Button,
-  Input,
+  FormButton,
+  formLinkVariants,
+  linkButtonVariants,
+  FormInput,
+  FormSelectTrigger,
   Select,
   SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
   Table,
   TableBody,
@@ -28,6 +30,11 @@ import { workItem, workType } from "./api";
 import { useResource } from "./use-resource";
 
 const pageSize = 20;
+const sortOptions = [
+  { value: "-updatedAt", label: "Updated: newest" },
+  { value: "updatedAt", label: "Updated: oldest" },
+  { value: "title", label: "Title: A–Z" },
+];
 const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
 export function WorkItems() {
@@ -54,6 +61,10 @@ export function WorkItems() {
       ? z.array(workType).safeParse(typesResource.current.value.data)
       : undefined;
   const types = typeData?.success ? typeData.data : [];
+  const typeOptions = [
+    { value: "all", label: "All types" },
+    ...types.map((type) => ({ value: type.id, label: type.name })),
+  ];
   const rows =
     resource.current && "value" in resource.current
       ? z.array(workItem).safeParse(resource.current.value.data)
@@ -74,20 +85,18 @@ export function WorkItems() {
           <p className="text-sm text-muted-foreground">Find and track work across your workspace.</p>
         </div>
         {types.some((type) => type.status === "ACTIVE" && type.currentTemplate) && (
-          <Button asChild className="h-11 lg:h-9">
-            <Link href={routes.newWorkItem}>
-              <Plus />
-              Create work item
-            </Link>
-          </Button>
+          <Link href={routes.newWorkItem} className={formLinkVariants()}>
+            <Plus />
+            Create work item
+          </Link>
         )}
       </div>
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative w-full sm:max-w-80">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
+          <div className="relative col-span-2 min-w-0">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              className="h-11 pl-9 lg:h-9"
+            <FormInput
+              className="pl-9"
               aria-label="Search by title"
               placeholder="Search by title..."
               value={search}
@@ -98,28 +107,29 @@ export function WorkItems() {
             />
           </div>
           <Select
+            items={typeOptions}
             value={typeId}
             onValueChange={(value) => {
-              setTypeId(value);
-              setPage(1);
+              if (value !== null) {
+                setTypeId(value);
+                setPage(1);
+              }
             }}
           >
-            <SelectTrigger aria-label="Work item type" className="h-11 lg:h-9">
+            <FormSelectTrigger aria-label="Work item type">
               <SelectValue />
-            </SelectTrigger>
+            </FormSelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All types</SelectItem>
-              {types.map((type) => (
-                <SelectItem key={type.id} value={type.id}>
-                  {type.name}
+              {typeOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <Input
+          <FormInput
             aria-label="Filter status"
             placeholder="Status"
-            className="h-11 w-32 lg:h-9"
             value={status}
             onChange={(event) => {
               setStatus(event.target.value);
@@ -127,19 +137,24 @@ export function WorkItems() {
             }}
           />
           <Select
+            items={sortOptions}
             value={sort}
             onValueChange={(value) => {
-              setSort(value);
-              setPage(1);
+              if (value !== null) {
+                setSort(value);
+                setPage(1);
+              }
             }}
           >
-            <SelectTrigger aria-label="Sort work items" className="ml-auto h-11 lg:h-9">
+            <FormSelectTrigger aria-label="Sort work items" className="col-span-2 lg:col-span-1">
               <SelectValue />
-            </SelectTrigger>
+            </FormSelectTrigger>
             <SelectContent>
-              <SelectItem value="-updatedAt">Updated: newest</SelectItem>
-              <SelectItem value="updatedAt">Updated: oldest</SelectItem>
-              <SelectItem value="title">Title: A–Z</SelectItem>
+              {sortOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -148,9 +163,9 @@ export function WorkItems() {
             <AlertTitle>Unable to load work items</AlertTitle>
             <AlertDescription>
               {error}
-              <Button variant="outline" className="mt-3" onClick={resource.retry}>
+              <FormButton variant="outline" className="mt-3" onClick={resource.retry}>
                 Try again
-              </Button>
+              </FormButton>
             </AlertDescription>
           </Alert>
         )}
@@ -166,7 +181,7 @@ export function WorkItems() {
             <p className="max-w-sm text-sm text-muted-foreground">
               Try changing your filters or create a work item to get started.
             </p>
-            <Button
+            <FormButton
               variant="outline"
               onClick={() => {
                 setSearch("");
@@ -176,7 +191,7 @@ export function WorkItems() {
               }}
             >
               Clear filters
-            </Button>
+            </FormButton>
           </div>
         )}
         {!error && resource.current && items.length > 0 && (
@@ -211,11 +226,13 @@ export function WorkItems() {
                       <TableCell className="text-muted-foreground">{typeName(item.ticketTypeId)}</TableCell>
                       <TableCell className="text-muted-foreground">{date.format(new Date(item.updatedAt))}</TableCell>
                       <TableCell>
-                        <Button asChild variant="ghost" size="icon" aria-label={"Open " + item.title}>
-                          <Link href={workItemPath(item.id)}>
-                            <ChevronRight />
-                          </Link>
-                        </Button>
+                        <Link
+                          href={workItemPath(item.id)}
+                          aria-label={"Open " + item.title}
+                          className={linkButtonVariants("ghost", undefined, "icon")}
+                        >
+                          <ChevronRight />
+                        </Link>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -249,18 +266,18 @@ export function WorkItems() {
                   items
                 </span>
                 <div className="flex gap-2">
-                  <Button variant="outline" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
+                  <FormButton variant="outline" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
                     <ChevronLeft />
                     Previous
-                  </Button>
-                  <Button
+                  </FormButton>
+                  <FormButton
                     variant="outline"
                     disabled={page >= pagination.totalPages}
                     onClick={() => setPage((value) => value + 1)}
                   >
                     Next
                     <ChevronRight />
-                  </Button>
+                  </FormButton>
                 </div>
               </div>
             )}
