@@ -16,13 +16,73 @@ const screenUrls = new Map([
   ["work-items", "/work/tickets"],
   ["create-work-item", "/work/tickets/new"],
   ["settings", "/settings"],
+  ["ticket-type-selection", "/work/tickets/new"],
+  ["ticket-detail", "/work/tickets/[ticketId]"],
+  ["ticket-types", "/work/ticket-types"],
+  ["ticket-type-appearance", "/work/ticket-types/[ticketTypeId]"],
+  ["ticket-type-color-picker", "/work/ticket-types/[ticketTypeId]"],
 ]);
 
-function comparisonTitle(key) {
+const viewports = [
+  ["desktop", "Desktop"],
+  ["large-desktop", "Large desktop"],
+  ["tablet-landscape", "Tablet landscape"],
+  ["tablet-portrait", "Tablet portrait"],
+  ["mobile", "Mobile"],
+];
+const snapshotKey = /^(?:screens|components)\/[a-z0-9-]+\/[a-z0-9-]+$/;
+const themes = ["light", "dark"];
+const stateLabels = new Map([
+  ["ticket-type-selection", "Type selector open"],
+  ["ticket-type-appearance", "Appearance"],
+  ["ticket-type-color-picker", "Color picker open"],
+]);
+
+// The review inventory includes planned screens even if a test stops before its first screenshot.
+// Keep this list aligned with screens.spec.ts; actual candidate and canonical paths are also included.
+export function plannedScreens() {
+  const result = [];
+  const add = (screen, variants) => {
+    for (const variant of variants) result.push("screens/" + screen + "/" + variant);
+  };
+  const light = viewports.map(([name]) => name + "-light");
+  const both = viewports.flatMap(([name]) => themes.map((theme) => name + "-" + theme));
+  for (const screen of screenUrls.keys()) add(screen, screen === "account" ? light : both);
+  add(
+    "login",
+    light.map((variant) => variant + "-error"),
+  );
+  add(
+    "work-items",
+    light.flatMap((variant) => [variant + "-empty", variant + "-error"]),
+  );
+  add(
+    "workspace",
+    light.map((variant) => variant + "-account-menu"),
+  );
+  add("workspace", ["mobile-light-navigation"]);
+  return result;
+}
+
+function describeKey(key) {
+  assert(snapshotKey.test(key), "Invalid snapshot key: " + key);
   const [group, screen, variant] = key.split("/");
-  const url = group === "screens" ? screenUrls.get(screen) : undefined;
-  if (!url) return group + "/" + screen;
-  return screen === "login" && variant.endsWith("-error") ? url + "?error" : url;
+  const url = group === "screens" ? (screenUrls.get(screen) ?? group + "/" + screen) : group + "/" + screen;
+  const match = variant.match(
+    /^(large-desktop|tablet-landscape|tablet-portrait|desktop|mobile)-(light|dark)(?:-([a-z0-9-]+))?$/,
+  );
+  const state = match?.[3] ?? "default";
+  const label = state === "default" ? (stateLabels.get(screen) ?? "Default") : state.replaceAll("-", " ");
+  return {
+    group,
+    screen,
+    variant,
+    url,
+    label,
+    viewport: match?.[1],
+    theme: match?.[2],
+    page: "reviews/" + group + "/" + screen + "/" + state + ".md",
+  };
 }
 
 function imageExtension(bytes, kind) {
@@ -69,14 +129,21 @@ function comparisonErrors(report) {
   return errors;
 }
 
-export function prepare(evidence, output) {
+export function prepare(
+  evidence,
+  output,
+  { canonical, planned = plannedScreens(), capture = "", comparison = "" } = {},
+) {
+  for (const outcome of [capture, comparison]) {
+    assert(["success", "failure", "skipped", "cancelled", ""].includes(outcome), "Invalid visual outcome");
+  }
   mkdirSync(output, { recursive: true });
   const reportPath = join(evidence, "report.json");
   const report = existsSync(reportPath) ? JSON.parse(readFileSync(reportPath, "utf8")) : {};
   const errors = comparisonErrors(report);
   const root = join(evidence, "test-results");
   const rows = new Map();
-  for (const file of files(root)) {
+  for (const file of comparison === "skipped" || !comparison ? [] : files(root)) {
     const [, ...parts] = relative(root, file).split("/");
     const name = parts.join("/");
     if (!imagePath.test(name)) continue;
@@ -93,27 +160,62 @@ export function prepare(evidence, output) {
     mkdirSync(dirname(destination), { recursive: true });
     copyFileSync(file, destination);
   }
-  // Missing baselines may have no diff attachment. Publish the actual candidate only.
-  for (const error of errors) {
-    const missing = error.match(/(?:screens|components)\/[a-z0-9-]+\/[a-z0-9-]+\.webp/g) ?? [];
-    for (const name of missing) {
-      const key = name.slice(0, -5);
-      if (rows.has(key)) continue;
-      const candidate = join(evidence, "candidates", name);
-      if (!existsSync(candidate)) continue;
-      const bytes = readFileSync(candidate);
-      assert(isLosslessWebp(bytes), "Invalid missing-baseline candidate");
-      const path = "images/" + key + "-actual.webp";
-      mkdirSync(dirname(join(output, path)), { recursive: true });
-      copyFileSync(candidate, join(output, path));
-      rows.set(key, { key, images: { actual: path } });
-    }
-  }
-  const comparisons = [...rows.values()].filter((row) => row.images.actual);
-  for (const row of comparisons) {
-    const error = errors.find((message) => message.includes(row.key + "-actual.webp"));
+  const snapshotNames = (directory) =>
+    directory
+      ? files(directory)
+          .map((file) => relative(directory, file))
+          .filter((name) => name.endsWith(".webp") && snapshotKey.test(name.slice(0, -5)))
+          .map((name) => name.slice(0, -5))
+      : [];
+  const candidateRoot = join(evidence, "candidates");
+  const candidates = new Set(snapshotNames(candidateRoot));
+  const baselines = new Set(snapshotNames(canonical));
+  const keys = [...new Set([...planned, ...baselines, ...candidates, ...rows.keys()])].sort();
+  const comparisonComplete =
+    comparison === "success" ||
+    (comparison === "failure" &&
+      report.stats &&
+      report.stats.skipped === 0 &&
+      report.stats.unexpected > 0 &&
+      !(report.errors ?? []).length &&
+      errors.length > 0 &&
+      errors.every(
+        (message) =>
+          /pixels? \(ratio|snapshot doesn.t exist|Expected an image/.test(message) &&
+          /(?:screens|components)\/[a-z0-9-]+\/[a-z0-9-]+(?:-actual)?\.webp/.test(message),
+      ));
+  const inventory = [];
+  for (const key of keys) {
+    const row = rows.get(key) ?? { key, images: {} };
+    const captured = candidates.has(key);
+    const baseline = baselines.has(key);
+    const error = errors.find(
+      (message) => message.includes("Snapshot: " + key + ".webp") || message.includes(key + "-actual.webp"),
+    );
     const count = error?.match(/(\d+) pixels? \(ratio/);
     if (count) row.changedPixels = Number(count[1]);
+    const hasComparison = Boolean(row.images.expected && row.images.actual);
+    if (!captured) {
+      row.status = baseline && capture === "success" ? "Missing" : "Not captured";
+    } else if (!baseline && canonical) {
+      row.status = "New";
+    } else if (hasComparison) {
+      row.status = "Changed";
+    } else if (comparisonComplete && baseline) {
+      row.status = "Unchanged";
+    } else {
+      row.status = "Unverified";
+    }
+    // Publish exact candidate bytes for new/changed/unverified screens, including partial capture runs.
+    // Do not publish unchanged images or substitute the comparison run's actual for a missing candidate.
+    if (captured && row.status !== "Unchanged") {
+      const source = join(candidateRoot, key + ".webp");
+      assert.equal(imageExtension(readFileSync(source), "actual"), "webp");
+      const path = "images/" + key + "-candidate.webp";
+      mkdirSync(dirname(join(output, path)), { recursive: true });
+      copyFileSync(source, join(output, path));
+      row.candidate = path;
+    }
     if (row.images.expected && row.images.diff) {
       const diagnostic = row.key + "-highlighted.png";
       const source = join(evidence, "diagnostics", diagnostic);
@@ -126,14 +228,140 @@ export function prepare(evidence, output) {
         row.highlighted = path;
       }
     }
+    inventory.push(row);
   }
   const metadata = {
-    captured: files(join(evidence, "candidates")).filter((file) => file.endsWith(".webp")).length,
+    captured: candidates.size,
+    capture,
+    comparison,
     stats: report.stats ?? null,
-    comparisons,
+    inventory,
   };
+  writeReviewPages(metadata, output);
   writeFileSync(join(output, "report.json"), JSON.stringify(metadata, null, 2));
   return metadata;
+}
+
+const statuses = ["Not captured", "Missing", "Changed", "New", "Unverified", "Unchanged"];
+const marks = new Map([
+  ["Not captured", "🔴"],
+  ["Missing", "🔴"],
+  ["Changed", "🟠"],
+  ["New", "🔵"],
+  ["Unverified", "⚪"],
+  ["Unchanged", "🟢"],
+]);
+
+function reviewGroups(metadata) {
+  const groups = new Map();
+  for (const row of metadata.inventory) {
+    const description = describeKey(row.key);
+    const group = groups.get(description.page) ?? { ...description, rows: [] };
+    group.rows.push({ ...row, ...description });
+    groups.set(description.page, group);
+  }
+  return [...groups.values()].sort((first, second) => {
+    const priority = (group) => Math.min(...group.rows.map((row) => statuses.indexOf(row.status)));
+    return (
+      priority(first) - priority(second) || first.url.localeCompare(second.url) || first.page.localeCompare(second.page)
+    );
+  });
+}
+
+function dashboard(metadata, link) {
+  const counts = statuses.map((status) => metadata.inventory.filter((row) => row.status === status).length);
+  const lines = [
+    "**" + statuses.map((status, index) => status + ": " + counts[index]).join(" · ") + "**",
+    "",
+    "Capture: **" + (metadata.capture || "not run") + "** · Comparison: **" + (metadata.comparison || "not run") + "**",
+    "",
+    "🔴 Missing / Not captured · 🟠 Changed · 🔵 New · ⚪ Unverified · 🟢 Unchanged · — Not planned",
+    "",
+    "L = Light, D = Dark. Select a status to jump directly to that screenshot; select the screen to open its review page.",
+    "",
+    "| Screen / state | " + viewports.map(([, label]) => label).join(" | ") + " | Other |",
+    "| --- | " + viewports.map(() => "---").join(" | ") + " | --- |",
+  ];
+  const cell = (row, prefix) =>
+    row
+      ? "[" + prefix + ": " + marks.get(row.status) + " " + row.status + "](" + link(row.page, row.variant) + ")"
+      : "—";
+  for (const group of reviewGroups(metadata)) {
+    const name = "`" + group.url + "` · " + group.label + " (`" + group.screen + "`)";
+    const columns = viewports.map(([viewport]) =>
+      themes
+        .map((theme) =>
+          cell(
+            group.rows.find((row) => row.viewport === viewport && row.theme === theme),
+            theme === "light" ? "L" : "D",
+          ),
+        )
+        .join(" · "),
+    );
+    const other = group.rows
+      .filter((row) => !row.viewport)
+      .map((row) => cell(row, row.variant))
+      .join(" · ");
+    lines.push("| [" + name + "](" + link(group.page) + ") | " + [...columns, other || "—"].join(" | ") + " |");
+  }
+  lines.push(
+    "",
+    "Unverified means a candidate exists but comparison did not establish its result. No screenshot is automatically approved.",
+    "",
+  );
+  return lines.join("\n");
+}
+
+function writeReviewPages(metadata, output) {
+  writeFileSync(
+    join(output, "README.md"),
+    "# Visual review\n\n" + dashboard(metadata, (path, variant) => path + (variant ? "#" + variant : "")),
+  );
+  for (const group of reviewGroups(metadata)) {
+    const lines = [
+      "# " + group.url,
+      "",
+      "**State:** " + group.label + " · **Screen key:** `" + group.screen + "`",
+      "",
+      "[Back to overview](../../../README.md)",
+      "",
+    ];
+    for (const row of group.rows) {
+      const image = (path) => "../../../" + path;
+      lines.push("## " + row.variant, "", "**" + marks.get(row.status) + " " + row.status + "**", "");
+      if (Number.isSafeInteger(row.changedPixels)) {
+        lines.push("Changed pixels: " + row.changedPixels + " (Playwright)", "");
+      }
+      if (row.candidate) lines.push("[Open original capture candidate](" + image(row.candidate) + ")", "");
+      const after = row.highlighted ?? row.images.actual ?? row.candidate;
+      const original = row.images.actual ?? row.candidate;
+      if (after) lines.push("[![After](" + image(after) + ")](" + image(original) + ")", "");
+      if (row.images.expected || row.images.diff) {
+        lines.push("<details>", "<summary>Before / Diff</summary>", "");
+        for (const [kind, label] of [
+          ["expected", "Before"],
+          ["diff", "Diff"],
+        ]) {
+          if (row.images[kind]) {
+            lines.push("**" + label + "**", "", "![" + label + "](" + image(row.images[kind]) + ")", "");
+          }
+        }
+        lines.push("</details>", "");
+      }
+      if (!after) {
+        lines.push(
+          row.status === "Unchanged"
+            ? "No visual difference. Original capture is in the full evidence artifact."
+            : "No screenshot available. Inspect capture and comparison logs.",
+          "",
+        );
+      }
+      lines.push("---", "");
+    }
+    const destination = join(output, group.page);
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, lines.join("\n") + "\n");
+  }
 }
 
 export function renderSummary(metadata, { repository, sourceSha, runId, attempt, artifactId, comparison, commit }) {
@@ -141,17 +369,16 @@ export function renderSummary(metadata, { repository, sourceSha, runId, attempt,
   assert(/^[a-f0-9]{40}$/.test(sourceSha));
   assert(/^\d+$/.test(runId) && /^\d+$/.test(attempt) && /^\d+$/.test(artifactId));
   assert(["success", "failure", "skipped", "cancelled", ""].includes(comparison));
-  assert(!commit || /^[a-f0-9]{40}$/.test(commit));
-  const lines = [
+  assert(/^[a-f0-9]{40}$/.test(commit));
+  const root = "https://github.com/" + repository + "/blob/" + commit + "/";
+  return [
     "## Visual regression report",
     "",
     "Source: `" + sourceSha + "` · run " + runId + " · attempt " + attempt,
     "",
-    "**Comparison:** " + (comparison || "not run") + " · **Captured screenshots:** " + metadata.captured,
-    "",
-    "**Failed screenshot comparisons:** " + metadata.comparisons.length,
-    "",
-    "[Full visual evidence artifact](https://github.com/" +
+    "[Open visual review overview](" +
+      root +
+      "README.md) · [Full evidence artifact](https://github.com/" +
       repository +
       "/actions/runs/" +
       runId +
@@ -159,70 +386,20 @@ export function renderSummary(metadata, { repository, sourceSha, runId, attempt,
       artifactId +
       ")",
     "",
-    "Expand a URL and variant to review Before, After and Diff. Red outlines on After are diagnostic only; select the image to open the original, unannotated candidate. These are review candidates, not approved baselines.",
+    "**Captured screenshots:** " + metadata.captured + " / " + metadata.inventory.length,
     "",
-  ];
-  if (metadata.stats) {
-    lines.push(
-      "**Playwright tests:** " +
-        metadata.stats.expected +
-        " passed, " +
-        metadata.stats.unexpected +
-        " failed, " +
-        metadata.stats.skipped +
-        " skipped.",
-      "",
-    );
-  }
-  if (!metadata.comparisons.length) {
-    lines.push(
-      "No failed screenshot attachments. If the comparison failed, inspect the job log for a build or behavior error.",
-      "",
-    );
-  }
-  const groups = new Map();
-  for (const row of metadata.comparisons) {
-    const title = comparisonTitle(row.key);
-    const rows = groups.get(title) ?? [];
-    rows.push(row);
-    groups.set(title, rows);
-  }
-  const imageUrl = (path) => "https://raw.githubusercontent.com/" + repository + "/" + commit + "/" + path;
-  for (const [title, rows] of groups) {
-    lines.push("<details>", "<summary><code>" + title + "</code></summary>", "");
-    for (const row of rows) {
-      const variant = row.key.split("/").at(-1);
-      lines.push("<details>", "<summary>" + variant + "</summary>", "");
-      if (Number.isSafeInteger(row.changedPixels)) {
-        lines.push("**Changed pixels:** " + row.changedPixels + " (Playwright)", "");
-      }
-      lines.push("| Before | After | Diff |", "| --- | --- | --- |");
-      lines.push(
-        "| " +
-          ["expected", "actual", "diff"]
-            .map((kind) => {
-              const path = row.images[kind];
-              if (!path || !commit) return "Not available";
-              const original = imageUrl(path);
-              const preview = kind === "actual" && row.highlighted ? imageUrl(row.highlighted) : original;
-              return "[![" + kind + "](" + preview + ")](" + original + ")";
-            })
-            .join(" | ") +
-          " |",
-        "",
-        "</details>",
-        "",
-      );
-    }
-    lines.push("</details>", "");
-  }
-  return lines.join("\n") + "\n";
+    dashboard(metadata, (path, variant) => root + path + (variant ? "#" + variant : "")),
+  ].join("\n");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const [mode, first, second] = process.argv.slice(2);
   if (mode === "prepare") {
-    prepare(first, second);
+    prepare(first, second, {
+      canonical: process.argv[5],
+      capture: process.env.CAPTURE ?? "",
+      comparison: process.env.COMPARISON ?? "",
+    });
   } else if (mode === "summary") {
     const metadata = JSON.parse(readFileSync(join(first, "report.json"), "utf8"));
     process.stdout.write(
