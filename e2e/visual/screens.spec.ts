@@ -132,7 +132,10 @@ test("Account", async ({ page }, testInfo) => {
 
 test("Login", async ({ page }, testInfo) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Sign in" }).click();
+  const signInLink = page.getByRole("link", { name: "Sign in", exact: true });
+  const href = await signInLink.getAttribute("href");
+  if (!href) throw new Error("Sign-in link is missing its destination");
+  await signInLink.click();
   await expect(page).toHaveURL("http://127.0.0.1:4174/login");
   await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
   await expect(page.locator('input[name="_csrf"]')).toHaveValue(/.+/);
@@ -156,6 +159,24 @@ test("Login", async ({ page }, testInfo) => {
     "login",
     `${testInfo.project.name.replace(/-light$/, "-dark")}.webp`,
   ]);
+
+  // Probe the production endpoint while the real OAuth transaction is active.
+  const cookiesBefore = await page.context().cookies();
+  const prefetchHeaders: Record<string, string>[] = [{ purpose: "prefetch" }, { "sec-purpose": "prefetch;prerender" }];
+  for (const headers of prefetchHeaders) {
+    const response = await page.request.get(new URL(href, "http://127.0.0.1:4173").href, {
+      headers,
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(204);
+    expect(response.headers()["set-cookie"]).toBeUndefined();
+    expect(response.headers()["cache-control"]).toBe("no-store");
+    expect(await page.context().cookies()).toEqual(cookiesBefore);
+  }
+  await page.getByLabel("Username").fill("preview");
+  await page.getByLabel("Password").fill("preview");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("http://127.0.0.1:4173/overview");
 });
 
 test("Login error", async ({ page }, testInfo) => {

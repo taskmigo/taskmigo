@@ -71,8 +71,24 @@ describe("login route", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe("https://auth.example/authorize");
+    expect(response.headers.get("cache-control")).toBe("no-store");
     expect(auth.manager.beginSignIn).toHaveBeenCalledWith("/projects");
     expect(auth.transactions.write).toHaveBeenCalledWith(response.cookies, transaction);
+  });
+
+  test.each([
+    ["purpose", "prefetch"],
+    ["sec-purpose", "prefetch;prerender"],
+  ])("ignores speculative login requests with %s without creating a transaction", async (name, value) => {
+    const response = await login(new NextRequest("https://app.example/api/auth/login", { headers: { [name]: value } }));
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(response.headers.get("location")).toBeNull();
+    expect(auth.getAuth).not.toHaveBeenCalled();
+    expect(auth.manager.beginSignIn).not.toHaveBeenCalled();
+    expect(auth.transactions.write).not.toHaveBeenCalled();
   });
 
   test("returns the stable configuration error when authorization cannot start", async () => {
