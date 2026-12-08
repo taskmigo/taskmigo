@@ -1,6 +1,8 @@
 package io.taskmigo.ticket.persistence;
 
+import io.taskmigo.ticket.type.domain.OklchColor;
 import io.taskmigo.ticket.type.domain.TicketType;
+import io.taskmigo.ticket.type.domain.TicketTypeIcon;
 import io.taskmigo.ticket.type.domain.TicketTypeStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -29,6 +31,13 @@ class TicketTypeEntity {
     @Column(nullable = false, length = 16)
     private TicketTypeStatus status;
 
+    @Column(nullable = false, length = 64)
+    private String color;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private TicketTypeIcon icon;
+
     @Column(name = "schema_definition_id", nullable = false, unique = true)
     private UUID schemaDefinitionId;
 
@@ -45,6 +54,8 @@ class TicketTypeEntity {
         this.key = type.key();
         this.name = type.name();
         this.status = type.status();
+        this.color = type.color().value();
+        this.icon = type.icon();
         this.schemaDefinitionId = type.schemaDefinitionId();
         this.createdAt = type.createdAt();
         this.updatedAt = type.updatedAt();
@@ -60,6 +71,8 @@ class TicketTypeEntity {
         }
         this.name = type.name();
         this.status = type.status();
+        this.color = type.color().value();
+        this.icon = type.icon();
         this.updatedAt = type.updatedAt();
     }
 
@@ -69,6 +82,8 @@ class TicketTypeEntity {
             this.key,
             this.name,
             this.status,
+            new OklchColor(this.color),
+            this.icon,
             this.schemaDefinitionId,
             this.createdAt,
             this.updatedAt

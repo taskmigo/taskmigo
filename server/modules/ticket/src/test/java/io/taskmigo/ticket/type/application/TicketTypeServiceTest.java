@@ -20,7 +20,9 @@ import io.taskmigo.ticket.type.application.api.TicketTemplateStatus;
 import io.taskmigo.ticket.type.application.api.TicketTypeException;
 import io.taskmigo.ticket.type.application.api.TicketTypeInfo;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
+import io.taskmigo.ticket.type.domain.OklchColor;
 import io.taskmigo.ticket.type.domain.TicketType;
+import io.taskmigo.ticket.type.domain.TicketTypeIcon;
 import io.taskmigo.ticket.type.domain.TicketTypeStatus;
 import java.time.Clock;
 import java.time.Instant;
@@ -145,6 +147,59 @@ class TicketTypeServiceTest {
         assertThat(this.service.listTemplates(type.id()))
             .extracting(TicketTemplateInfo::id)
             .containsExactly(previous, next.id());
+    }
+
+    /**
+     * Verifies that Type appearance remains independent from identity and template lifecycle.
+     *
+     * Given: a neutral Type and a Type created with a red OKLCH color and BUG.
+     * Expect: defaults are present, patching one property preserves the other, and explicit reset,
+     * renaming, retirement and template activation do not modify the stable identity.
+     */
+    @Test
+    @DisplayName("should preserve and independently update Ticket Type appearance")
+    void shouldPreserveAppearanceWhenMetadataAndTemplateChange() {
+        // Arrange
+        TicketTypeInfo defaults = this.service.create("default", "Default", List.of());
+        TicketTypeInfo type = this.service.create(
+            "visual",
+            "Visual",
+            List.of(),
+            new OklchColor("oklch(0.637 0.237 25.331)"),
+            TicketTypeIcon.BUG
+        );
+        UUID schemaDefinitionId = this.ticketTypes.findById(type.id()).orElseThrow().schemaDefinitionId();
+
+        // Act
+        TicketTypeInfo changed = this.service.update(
+            type.id(),
+            "Renamed",
+            null,
+            new OklchColor("oklch(0.623 0.214 259.815)"),
+            null
+        );
+        TicketTemplateInfo next = this.service.createTemplate(type.id(), type.currentTemplate().id(), List.of());
+        TicketTypeInfo retired = this.service.update(
+            type.id(),
+            null,
+            TicketTypeStatus.RETIRED,
+            null,
+            TicketTypeIcon.TICKET
+        );
+
+        // Assert
+        assertThat(defaults.color()).isEqualTo(OklchColor.NEUTRAL);
+        assertThat(defaults.icon()).isEqualTo(TicketTypeIcon.TICKET);
+        assertThat(changed.color()).isEqualTo(new OklchColor("oklch(0.623 0.214 259.815)"));
+        assertThat(changed.icon()).isEqualTo(TicketTypeIcon.BUG);
+        assertThat(retired.color()).isEqualTo(new OklchColor("oklch(0.623 0.214 259.815)"));
+        assertThat(retired.icon()).isEqualTo(TicketTypeIcon.TICKET);
+        assertThat(retired.id()).isEqualTo(type.id());
+        assertThat(retired.key()).isEqualTo("visual");
+        assertThat(retired.currentTemplate().id()).isEqualTo(next.id());
+        assertThat(this.ticketTypes.findById(type.id()).orElseThrow().schemaDefinitionId()).isEqualTo(
+            schemaDefinitionId
+        );
     }
 
     private static final class InMemoryFieldRegistry implements TicketFieldRegistry {

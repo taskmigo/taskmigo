@@ -13,6 +13,8 @@ export const types = ["Bug", "Requirement", "Story", "Task"].map((name, index): 
   key: name.toLowerCase(),
   name,
   status: "ACTIVE",
+  color: "oklch(0.55 0 0)",
+  icon: "TICKET",
   createdAt: instant,
   updatedAt: instant,
   currentTemplate: {
