@@ -94,6 +94,10 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/report.json
         run: npm --prefix e2e run visual:verify -- --reporter=list,json
 
+      - name: Diagnose candidate reproducibility
+        if: ${{ !cancelled() && steps.capture.outcome == 'success' && steps.compare.outcome == 'failure' }}
+        run: npm --prefix e2e run visual:reproduce
+
       - name: Verify lossless WebP and snapshot inventory
         if: ${{ always() && steps.capture.outcome == 'success' }}
         run: npm --prefix e2e run visual:check

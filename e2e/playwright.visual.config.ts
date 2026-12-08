@@ -62,6 +62,8 @@ export default defineConfig({
   },
   use: {
     browserName: "chromium",
+    // Avoid history-dependent tile rasterization when client navigation or filters repaint the page.
+    launchOptions: { args: ["--disable-partial-raster"] },
     baseURL: webOrigin,
     locale: "en-US",
     timezoneId: "UTC",

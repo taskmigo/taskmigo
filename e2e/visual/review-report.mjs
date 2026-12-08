@@ -7,6 +7,23 @@ import { isLosslessWebp } from "./lossless-webp.mjs";
 
 const imagePath = /^(?:screens|components)\/[a-z0-9-]+\/[a-z0-9-]+-(?:actual|expected|diff)\.webp$/;
 
+const screenUrls = new Map([
+  ["home", "/"],
+  ["account", "/account"],
+  ["login", "/login"],
+  ["workspace", "/overview"],
+  ["work-items", "/work/items"],
+  ["settings", "/settings"],
+]);
+
+function comparisonTitle(key) {
+  const [group, screen, variant] = key.split("/");
+  const url = group === "screens" ? screenUrls.get(screen) : undefined;
+  if (!url) return key.replaceAll("/", " / ");
+  const route = screen === "login" && variant.endsWith("-error") ? url + "?error" : url;
+  return "`" + route + "` · " + variant;
+}
+
 function imageExtension(bytes, kind) {
   assert(bytes.length <= 10 * 1024 * 1024, "Comparison image exceeds size limit");
   if (isLosslessWebp(bytes)) return "webp";
@@ -151,7 +168,7 @@ export function renderSummary(metadata, { repository, sourceSha, runId, attempt,
     );
   }
   for (const row of metadata.comparisons) {
-    lines.push("### " + row.key.replaceAll("/", " / "), "");
+    lines.push("### " + comparisonTitle(row.key), "");
     if (Number.isFinite(row.changedPercent)) {
       lines.push(
         "Changed pixels: approximately " + row.changedPercent.toFixed(2) + "% (Playwright-reported ratio).",

@@ -48,6 +48,7 @@ test("publishes only failed screenshot attachments without changing their bytes"
     assert.deepEqual(readFileSync(join(output, metadata.comparisons[0].images.diff)), diff);
     const summary = renderSummary(metadata, environment);
     assert.match(summary, /Failed screenshot comparisons:\*\* 1/);
+    assert.ok(summary.includes("### `/login` · mobile-light"));
     assert.match(summary, /mobile-light-diff\.png/);
     assert.match(summary, new RegExp(environment.commit));
     assert.doesNotMatch(summary, /mobile-dark\.webp|error-context/);
@@ -63,4 +64,26 @@ test("reports a comparison without attachments without inventing screenshots", (
   const summary = renderSummary({ captured: 0, comparisons: [], stats: null }, { ...environment, commit: "" });
   assert.match(summary, /No failed screenshot attachments/);
   assert.doesNotMatch(summary, /raw\.githubusercontent\.com/);
+});
+
+test("uses browser URL paths as screenshot headings and preserves variants", () => {
+  const cases = [
+    ["screens/home/desktop-light", "/"],
+    ["screens/account/desktop-light", "/account"],
+    ["screens/login/mobile-dark", "/login"],
+    ["screens/login/mobile-light-error", "/login?error"],
+    ["screens/workspace/mobile-light-navigation", "/overview"],
+    ["screens/workspace/desktop-light-account-menu", "/overview"],
+    ["screens/work-items/desktop-light-empty", "/work/items"],
+    ["screens/work-items/tablet-landscape-light-error", "/work/items"],
+    ["screens/settings/desktop-dark", "/settings"],
+  ];
+  const comparisons = cases.map(([key]) => ({ key, images: {} }));
+  comparisons.push({ key: "components/button/desktop-light", images: {} });
+  const summary = renderSummary({ captured: comparisons.length, comparisons, stats: null }, environment);
+  for (const [key, url] of cases) {
+    const variant = key.split("/").at(-1);
+    assert.ok(summary.includes("### `" + url + "` · " + variant));
+  }
+  assert.ok(summary.includes("### components / button / desktop-light"));
 });
