@@ -12,6 +12,7 @@ const screenUrls = new Map([
   ["account", "/account"],
   ["login", "/login"],
   ["workspace", "/overview"],
+  // Historical snapshot keys retain the approved Before images across the terminology change.
   ["work-items", "/work/tickets"],
   ["create-work-item", "/work/tickets/new"],
   ["settings", "/settings"],
@@ -20,9 +21,8 @@ const screenUrls = new Map([
 function comparisonTitle(key) {
   const [group, screen, variant] = key.split("/");
   const url = group === "screens" ? screenUrls.get(screen) : undefined;
-  if (!url) return key.replaceAll("/", " / ");
-  const route = screen === "login" && variant.endsWith("-error") ? url + "?error" : url;
-  return "`" + route + "` · " + variant;
+  if (!url) return group + "/" + screen;
+  return screen === "login" && variant.endsWith("-error") ? url + "?error" : url;
 }
 
 function imageExtension(bytes, kind) {
@@ -112,8 +112,20 @@ export function prepare(evidence, output) {
   const comparisons = [...rows.values()].filter((row) => row.images.actual);
   for (const row of comparisons) {
     const error = errors.find((message) => message.includes(row.key + "-actual.webp"));
-    const ratio = error?.match(/ratio\s+([\d.]+)\s+of all image pixels/);
-    if (ratio) row.changedPercent = Number(ratio[1]) * 100;
+    const count = error?.match(/(\d+) pixels? \(ratio/);
+    if (count) row.changedPixels = Number(count[1]);
+    if (row.images.expected && row.images.diff) {
+      const diagnostic = row.key + "-highlighted.png";
+      const source = join(evidence, "diagnostics", diagnostic);
+      if (existsSync(source)) {
+        const bytes = readFileSync(source);
+        assert.equal(imageExtension(bytes, "diff"), "png");
+        const path = "images/diagnostics/" + diagnostic;
+        mkdirSync(dirname(join(output, path)), { recursive: true });
+        copyFileSync(source, join(output, path));
+        row.highlighted = path;
+      }
+    }
   }
   const metadata = {
     captured: files(join(evidence, "candidates")).filter((file) => file.endsWith(".webp")).length,
@@ -147,7 +159,7 @@ export function renderSummary(metadata, { repository, sourceSha, runId, attempt,
       artifactId +
       ")",
     "",
-    "Only failed screenshot comparisons are shown. Open an image to view its original resolution. These are review candidates, not approved baselines.",
+    "Expand a URL and variant to review Before, After and Diff. Red outlines on After are diagnostic only; select the image to open the original, unannotated candidate. These are review candidates, not approved baselines.",
     "",
   ];
   if (metadata.stats) {
@@ -168,28 +180,41 @@ export function renderSummary(metadata, { repository, sourceSha, runId, attempt,
       "",
     );
   }
+  const groups = new Map();
   for (const row of metadata.comparisons) {
-    lines.push("### " + comparisonTitle(row.key), "");
-    if (Number.isFinite(row.changedPercent)) {
+    const title = comparisonTitle(row.key);
+    const rows = groups.get(title) ?? [];
+    rows.push(row);
+    groups.set(title, rows);
+  }
+  const imageUrl = (path) => "https://raw.githubusercontent.com/" + repository + "/" + commit + "/" + path;
+  for (const [title, rows] of groups) {
+    lines.push("<details>", "<summary><code>" + title + "</code></summary>", "");
+    for (const row of rows) {
+      const variant = row.key.split("/").at(-1);
+      lines.push("<details>", "<summary>" + variant + "</summary>", "");
+      if (Number.isSafeInteger(row.changedPixels)) {
+        lines.push("**Changed pixels:** " + row.changedPixels + " (Playwright)", "");
+      }
+      lines.push("| Before | After | Diff |", "| --- | --- | --- |");
       lines.push(
-        "Changed pixels: approximately " + row.changedPercent.toFixed(2) + "% (Playwright-reported ratio).",
+        "| " +
+          ["expected", "actual", "diff"]
+            .map((kind) => {
+              const path = row.images[kind];
+              if (!path || !commit) return "Not available";
+              const original = imageUrl(path);
+              const preview = kind === "actual" && row.highlighted ? imageUrl(row.highlighted) : original;
+              return "[![" + kind + "](" + preview + ")](" + original + ")";
+            })
+            .join(" | ") +
+          " |",
+        "",
+        "</details>",
         "",
       );
     }
-    lines.push("| Before | After | Diff |", "| --- | --- | --- |");
-    lines.push(
-      "| " +
-        ["expected", "actual", "diff"]
-          .map((kind) => {
-            const path = row.images[kind];
-            if (!path || !commit) return "Not available";
-            const url = "https://raw.githubusercontent.com/" + repository + "/" + commit + "/" + path;
-            return "[![" + kind + "](" + url + ")](" + url + ")";
-          })
-          .join(" | ") +
-        " |",
-      "",
-    );
+    lines.push("</details>", "");
   }
   return lines.join("\n") + "\n";
 }

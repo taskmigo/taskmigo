@@ -116,6 +116,10 @@ jobs:
             exit 1
           fi
 
+      - name: Generate visual review outlines
+        if: ${{ !cancelled() && steps.compare.outcome == 'failure' }}
+        run: node e2e/visual/review-highlight.mjs e2e/visual-results
+
       - name: Upload visual review evidence
         id: evidence
         if: ${{ always() }}

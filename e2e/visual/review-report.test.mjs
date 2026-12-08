@@ -40,15 +40,27 @@ test("publishes only failed screenshot attachments without changing their bytes"
       );
     }
     write("test-results/screens-Login-mobile-light/error-context.md", "not an image");
-    write("report.json", JSON.stringify({ stats: { expected: 1, unexpected: 1, skipped: 0 }, suites: [] }));
+    for (const kind of ["highlighted", "zoom-before", "zoom-after", "zoom-diff"]) {
+      write("diagnostics/screens/login/mobile-light-" + kind + ".png", diff);
+    }
+    const message = "1 pixel (ratio 0.01 of all image pixels) is different. screens/login/mobile-light-actual.webp";
+    const errors = [{ message }];
+    const results = [{ errors }];
+    const suites = [{ specs: [{ tests: [{ results }] }] }];
+    write("report.json", JSON.stringify({ stats: { expected: 1, unexpected: 1, skipped: 0 }, suites }));
     const metadata = prepare(evidence, output);
     assert.equal(metadata.captured, 2);
     assert.equal(metadata.comparisons.length, 1);
+    assert.equal(metadata.comparisons[0].changedPixels, 1);
+    assert.deepEqual(readFileSync(join(output, metadata.comparisons[0].highlighted)), diff);
     assert.deepEqual(readFileSync(join(output, metadata.comparisons[0].images.actual)), bytes);
     assert.deepEqual(readFileSync(join(output, metadata.comparisons[0].images.diff)), diff);
     const summary = renderSummary(metadata, environment);
     assert.match(summary, /Failed screenshot comparisons:\*\* 1/);
-    assert.ok(summary.includes("### `/login` · mobile-light"));
+    assert.ok(summary.includes("<summary><code>/login</code></summary>"));
+    assert.ok(summary.includes("<summary>mobile-light</summary>"));
+    assert.doesNotMatch(summary, /zoom-|Zoomed regions/);
+    assert.ok(summary.includes("**Changed pixels:** 1 (Playwright)"));
     assert.match(summary, /mobile-light-diff\.png/);
     assert.match(summary, new RegExp(environment.commit));
     assert.doesNotMatch(summary, /mobile-dark\.webp|error-context/);
@@ -75,6 +87,7 @@ test("uses browser URL paths as screenshot headings and preserves variants", () 
     ["screens/workspace/mobile-light-navigation", "/overview"],
     ["screens/workspace/desktop-light-account-menu", "/overview"],
     ["screens/work-items/desktop-light-empty", "/work/tickets"],
+    ["screens/create-work-item/desktop-light", "/work/tickets/new"],
     ["screens/work-items/tablet-landscape-light-error", "/work/tickets"],
     ["screens/settings/desktop-dark", "/settings"],
   ];
@@ -83,7 +96,29 @@ test("uses browser URL paths as screenshot headings and preserves variants", () 
   const summary = renderSummary({ captured: comparisons.length, comparisons, stats: null }, environment);
   for (const [key, url] of cases) {
     const variant = key.split("/").at(-1);
-    assert.ok(summary.includes("### `" + url + "` · " + variant));
+    assert.ok(summary.includes("<summary><code>" + url + "</code></summary>"));
+    assert.ok(summary.includes("<summary>" + variant + "</summary>"));
   }
-  assert.ok(summary.includes("### components / button / desktop-light"));
+  assert.ok(summary.includes("<summary><code>components/button</code></summary>"));
+  assert.equal(summary.split("<summary><code>/overview</code></summary>").length, 2);
+  assert.doesNotMatch(summary, /<details open/);
+});
+
+test("shows one annotated After preview linked to the original candidate without zooms", () => {
+  const key = "screens/work-items/desktop-light";
+  const highlighted = "images/diagnostics/" + key + "-highlighted.png";
+  const images = {
+    expected: "images/" + key + "-expected.webp",
+    actual: "images/" + key + "-actual.webp",
+    diff: "images/" + key + "-diff.png",
+  };
+  const summary = renderSummary(
+    { captured: 1, comparisons: [{ key, changedPixels: 3, images, highlighted }], stats: null },
+    environment,
+  );
+  assert.ok(summary.includes("**Changed pixels:** 3 (Playwright)"));
+  assert.equal(summary.split("[![").length - 1, 3);
+  const root = "https://raw.githubusercontent.com/" + environment.repository + "/" + environment.commit + "/";
+  assert.ok(summary.includes("[![actual](" + root + highlighted + ")](" + root + images.actual + ")"));
+  assert.doesNotMatch(summary, /zoom-|Zoomed regions/);
 });
