@@ -80,17 +80,46 @@ jobs:
       - name: Install client dependencies
         run: pnpm --dir client install --frozen-lockfile
 
-      - name: Build production browser applications concurrently
-        run: pnpm --dir client --filter @taskmigo/authorization --filter @taskmigo/web --parallel run build
+      - name: Build production applications and validate visual fixtures concurrently
+        shell: bash
+        run: |
+          set -euo pipefail
 
-      - name: Install Playwright dependencies
-        run: npm --prefix e2e install --no-audit --no-fund --package-lock=false
+          timed() {
+            local label="$1"
+            shift
+            local started="$SECONDS" status=0
+            "$@" || status=$?
+            printf '%s: %ss (exit %s)\n' "$label" "$((SECONDS - started))" "$status"
+            return "$status"
+          }
 
-      - name: Typecheck visual fixtures
-        run: npm --prefix e2e run typecheck
+          validate_fixtures() {
+            timed "Playwright dependency installation" npm --prefix e2e install --no-audit --no-fund --package-lock=false || return "$?"
+            timed "Visual fixture typecheck" npm --prefix e2e run typecheck || return "$?"
+            timed "Visual fixture regressions" npm --prefix e2e run visual:check:test
+          }
 
-      - name: Verify visual fixture regressions
-        run: npm --prefix e2e run visual:check:test
+          started="$SECONDS"
+          timed "Production browser application builds" pnpm --dir client --filter @taskmigo/authorization --filter @taskmigo/web --parallel run build > "$RUNNER_TEMP/visual-build.log" 2>&1 &
+          build_pid=$!
+          validate_fixtures > "$RUNNER_TEMP/visual-fixtures.log" 2>&1 &
+          fixtures_pid=$!
+
+          build_status=0
+          fixtures_status=0
+          wait "$build_pid" || build_status=$?
+          wait "$fixtures_pid" || fixtures_status=$?
+          printf '::group::Production browser application builds\n'
+          cat "$RUNNER_TEMP/visual-build.log"
+          printf '::endgroup::\n'
+          printf '::group::Visual fixture setup and validation\n'
+          cat "$RUNNER_TEMP/visual-fixtures.log"
+          printf '::endgroup::\n'
+          printf 'Concurrent setup: %ss (build exit %s, fixtures exit %s)\n' "$((SECONDS - started))" "$build_status" "$fixtures_status"
+          if (( build_status != 0 || fixtures_status != 0 )); then
+            exit 1
+          fi
 
       - name: Verify adaptive color contrast across browser engines
         env:
