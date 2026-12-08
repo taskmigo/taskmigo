@@ -30,10 +30,17 @@ export const templateField = z.object({
   constraints: z.record(z.string(), z.unknown()).optional(),
 });
 
+const appearanceString = z
+  .unknown()
+  .transform((value) => (typeof value === "string" ? value : undefined))
+  .optional();
+
 export const ticketType = z.object({
   id: z.string(),
   name: z.string(),
   status: z.string(),
+  color: appearanceString,
+  icon: appearanceString,
   currentTemplate: z.object({ id: z.string(), fields: z.array(templateField) }).nullish(),
 });
 

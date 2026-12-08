@@ -12,7 +12,8 @@ import {
 import Link from "next/link";
 import { z } from "zod";
 import { routes } from "@/routes";
-import { isMarkdownDescription, templateField, ticket as ticketSchema } from "./api";
+import { isMarkdownDescription, templateField, ticket as ticketSchema, ticketType } from "./api";
+import { TicketTypeBadge } from "./ticket-type-appearance";
 import { useResource } from "./use-resource";
 
 const detail = z.object({ ticket: ticketSchema, template: z.object({ fields: z.array(templateField) }) });
@@ -29,6 +30,11 @@ function TicketFieldValue({ value, markdown }: { value: unknown; markdown: boole
 
 export function TicketDetail({ id }: { id: string }) {
   const resource = useResource("tickets/" + encodeURIComponent(id));
+  const typesResource = useResource("ticket-types");
+  const types =
+    typesResource.current && "value" in typesResource.current
+      ? z.array(ticketType).safeParse(typesResource.current.value.data)
+      : undefined;
   const data =
     resource.current && "value" in resource.current ? detail.safeParse(resource.current.value.data) : undefined;
   if (!resource.current) {
@@ -53,7 +59,12 @@ export function TicketDetail({ id }: { id: string }) {
         ← Tickets
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight">{ticket.title}</h1>
-      <Badge variant="secondary">{ticket.status}</Badge>
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant="secondary">{ticket.status}</Badge>
+        <TicketTypeBadge
+          type={types?.success ? types.data.find((type) => type.id === ticket.ticketTypeId) : undefined}
+        />
+      </div>
       <div className="rounded-lg border p-5">
         <h2 className="mb-4 font-semibold">Details</h2>
         <dl className="grid gap-4 sm:grid-cols-2">

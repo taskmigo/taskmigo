@@ -1,5 +1,22 @@
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 
+const bugColor = "oklch(0.637 0.237 25.331)";
+const updatedColor = "oklch(0.6 0.15 160)";
+
+function typeBadge(page: Page, name: string) {
+  return page.locator("[data-ticket-type-badge]").filter({ hasText: name, visible: true }).first();
+}
+
+async function expectAppearance(badge: Locator, name: string, color: string, icon: string) {
+  await expect(badge).toBeVisible();
+  await expect(badge).toHaveText(name);
+  await expect(badge).toHaveAttribute("data-ticket-type-icon", icon);
+  await expect(badge.locator("svg")).toBeVisible();
+  await expect
+    .poll(() => badge.evaluate((element) => (element as HTMLElement).style.getPropertyValue("--appearance-color")))
+    .toBe(color);
+}
+
 async function captureThemes(page: Page, testInfo: TestInfo, screen: string) {
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -173,7 +190,13 @@ test("Ticket list, empty and error states", async ({ page }, testInfo) => {
   await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expectFilterLayout(page, testInfo);
+  const bug = typeBadge(page, "Bug");
+  await expectAppearance(bug, "Bug", bugColor, "BUG");
+  await expectAppearance(typeBadge(page, "Requirement"), "Requirement", "oklch(0.623 0.214 259.815)", "FILE_TEXT");
+  await expectAppearance(typeBadge(page, "Task"), "Task", "oklch(0.55 0 0)", "TICKET");
+  const lightColor = await bug.evaluate((element) => getComputedStyle(element).color);
   await captureThemes(page, testInfo, "work-items");
+  await expect.poll(() => bug.evaluate((element) => getComputedStyle(element).color)).not.toBe(lightColor);
   await expectFilterLayout(page, testInfo);
   await page.emulateMedia({ colorScheme: "light" });
   const search = page.getByLabel("Search by title");
@@ -229,10 +252,15 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   expect(action.y + action.height).toBeLessThanOrEqual(b.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(submit).toBeDisabled();
-  expect(await type.evaluate((element) => (element as HTMLSelectElement).validity.valueMissing)).toBe(true);
-  await type.selectOption({ label: "Bug" });
+  await type.focus();
+  await page.keyboard.press("Enter");
+  const option = page.getByRole("option", { name: "Bug", exact: true });
+  await expectAppearance(option.locator("[data-ticket-type-badge]"), "Bug", bugColor, "BUG");
+  await captureThemes(page, testInfo, "ticket-type-selection");
+  await page.emulateMedia({ colorScheme: "light" });
+  await option.click();
   await expect(submit).toBeEnabled();
-  expect(await type.evaluate((element) => (element as HTMLSelectElement).validity.valueMissing)).toBe(false);
+  await expectAppearance(type.locator("[data-ticket-type-badge]"), "Bug", bugColor, "BUG");
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
   await page.getByLabel("Description", { exact: true }).fill("## Issue");
   await expect(page.locator('input[name="field:description"]')).toHaveValue("## Issue");
@@ -242,6 +270,58 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   for (const control of controls) await expectControl(control, testInfo);
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
   await expect(page.getByLabel("Description", { exact: true })).toHaveValue("## Issue");
+});
+
+test("Ticket detail shows the current Ticket Type appearance", async ({ page }, testInfo) => {
+  await signIn(page);
+  await page.goto("/work/tickets/00000000-0000-4000-8000-000000000300");
+  await expect(page.getByRole("heading", { name: "Login error message is difficult to understand" })).toBeVisible();
+  await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
+  await captureThemes(page, testInfo, "ticket-detail");
+});
+
+test("Ticket Type management previews and persists appearance", async ({ page }, testInfo) => {
+  await signIn(page);
+  await page.goto("/work/ticket-types");
+  await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
+  await captureThemes(page, testInfo, "ticket-types");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.getByRole("link", { name: "Bug", exact: true }).filter({ visible: true }).click();
+  await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeVisible();
+  const color = page.getByLabel("Color (OKLCH)");
+  const icon = page.getByLabel("Icon", { exact: true });
+  const save = page.getByRole("button", { name: "Save appearance" });
+  await expect(color).toHaveValue(bugColor);
+  await expect(icon).toHaveValue("BUG");
+  await expect(page.getByRole("heading", { name: "Templates", exact: true })).toBeVisible();
+  await expect(page.getByText("1", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reset appearance" })).toBeEnabled();
+  await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
+  await captureThemes(page, testInfo, "ticket-type-appearance");
+  await page.emulateMedia({ colorScheme: "light" });
+  const endpoint = "http://127.0.0.1:4175/api/v0/ticket-types/00000000-0000-4000-8000-000000000100";
+  try {
+    await page.getByRole("button", { name: "Reset appearance" }).click();
+    await expect(color).toHaveValue("oklch(0.55 0 0)");
+    await expectAppearance(typeBadge(page, "Bug"), "Bug", "oklch(0.55 0 0)", "TICKET");
+    await color.fill("#ff0000");
+    await expect(color).toHaveAttribute("aria-invalid", "true");
+    await expect(save).toBeDisabled();
+    await color.fill(updatedColor);
+    await icon.selectOption("FLAG");
+    await expectAppearance(typeBadge(page, "Bug"), "Bug", updatedColor, "FLAG");
+    await save.click();
+    await expect(page.getByRole("status").filter({ hasText: "Appearance saved." })).toBeVisible();
+    await page.reload();
+    await expect(color).toHaveValue(updatedColor);
+    await expect(icon).toHaveValue("FLAG");
+    await page.goto("/work/tickets");
+    await expectAppearance(typeBadge(page, "Bug"), "Bug", updatedColor, "FLAG");
+  } finally {
+    // Restore deterministic test-only backend state for the next viewport and comparison pass.
+    const restored = await page.request.patch(endpoint, { data: { color: bugColor, icon: "BUG" } });
+    expect(restored.ok()).toBe(true);
+  }
 });
 
 test("Workspace navigation and account menu", async ({ page }, testInfo) => {

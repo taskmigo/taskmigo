@@ -24,4 +24,4 @@ export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 export { MarkdownContent, MarkdownEditor } from "./components/markdown-editor";
 
-export { appearanceColorStyle, DEFAULT_APPEARANCE_COLOR } from "./colors/appearance-color";
+export { appearanceColorStyle, DEFAULT_APPEARANCE_COLOR, isAppearanceColor } from "./colors/appearance-color";

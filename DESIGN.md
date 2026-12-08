@@ -316,6 +316,8 @@ Use the required shell mapping above. Use one navigation model across devices. K
 
 ### Ticket list
 
+Ticket Type identity on `/work/tickets`, `/work/tickets/[ticketId]`, `/work/tickets/new`, and `/work/ticket-types` (including type details) uses one compact Shadcn `Badge` outline composition with the public adaptive-color helper, a bounded Lucide icon and readable label. Use the neutral appearance for unavailable or unrecognized metadata. For Ticket Type filters and required creation selection, use Base UI `Select` with `FormSelectTrigger` (36px desktop, 44px compact), `SelectValue` and `SelectItem` containing the shared Badge, with keyboard and required-selection semantics. This rich selection is an explicit exception to the ordinary native form select. Use the popover token for options and the accent token for focused options.
+
 Use the required data-list, search, filter and pagination mappings above. Search by supported title filters; use type scoping, permitted filtering and sorting, and server-provided authorized counts. Never derive global totals from a partially loaded page. Offer skeleton, empty, filtered-empty, error, and permission-appropriate states. Show a clear reset action for active filters. Custom-field filters require a proven compatible query context.
 
 ### Ticket detail and creation
@@ -323,6 +325,8 @@ Use the required data-list, search, filter and pagination mappings above. Search
 Use the required form and detail mappings above. A Dialog or Sheet needs an approved interaction design; keep the standalone creation route. Create from an active ticket type with its current published template. Render existing tickets using the pinned template version, not the latest version. Render fields by the actual supported data types: STRING, NUMBER, BOOLEAN, DATE, DATETIME, UUID, and ENUM. Treat description, priority, and due date as optional template-defined fields, not built-in fields. Use explicit status labels; do not imply enforced workflow transitions or a fixed status enum. Preserve immutable identities. Submit changed keys only when editing; distinguish clearing an optional value from leaving it unchanged. Use server validation as authoritative.
 
 ### Ticket types and template editor
+
+On `/work/ticket-types/[ticketTypeId]`, compose appearance editing from `Label`, `FormInput` for opaque OKLCH, `FormNativeSelect` for the finite icon registry, and the shared outline Badge for live preview. Use the default `FormButton` for Save appearance and outline `FormButton` for Reset appearance, with the shared responsive control sizing. Disable invalid, unchanged or in-flight saves, preserve partial-update semantics, show inline validation, confirmed status text and destructive `Alert` on failure. Reset is an editable draft until saved. Keep the template history separate.
 
 Use the mapped Table, form controls, Tabs, Field and confirmation components when their product capabilities are approved and the required primitives are installed. Distinguish active and retired ticket types and draft, published, and retired template versions. Show version and lifecycle state prominently. Only drafts allow field-set editing. Preview the form from the current draft without publishing. Warn that publishing affects new tickets and does not rewrite existing ones. Retiring a current version may prevent new tickets; confirm the impact before submission. Preserve published field identities and prohibit changes to their key or data type. Support no generic deletion action.
 

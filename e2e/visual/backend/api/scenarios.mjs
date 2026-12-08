@@ -28,6 +28,25 @@ function filterTickets(query) {
 export const workspaceHandlers = [
   http.get("/api/v0/tickets", ({ request }) => filterTickets(new URL(request.url).searchParams)),
   http.get("/api/v0/ticket-types", () => json(success(types))),
+  http.get("/api/v0/ticket-types/:id", ({ params }) => {
+    const type = types.find((item) => item.id === params.id);
+    return type ? json(success(type)) : json({ error: "Not found" }, { status: 404 });
+  }),
+  http.patch("/api/v0/ticket-types/:id", async ({ params, request }) => {
+    const index = types.findIndex((item) => item.id === params.id);
+    const type = types[index];
+    if (!type) {
+      return json({ error: "Not found" }, { status: 404 });
+    }
+    const appearance = await request.json();
+    const updated = {
+      ...type,
+      color: appearance.color ?? type.color,
+      icon: appearance.icon ?? type.icon,
+    };
+    types[index] = updated;
+    return json(success(updated));
+  }),
   http.get("/api/v0/ticket-fields", () => json(success([]))),
   http.get("/api/v0/users", ({ request }) => json(pageOf(people, new URL(request.url).searchParams))),
   http.get("/api/v0/groups", ({ request }) => json(pageOf(groups, new URL(request.url).searchParams))),

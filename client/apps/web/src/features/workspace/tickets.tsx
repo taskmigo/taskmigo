@@ -27,6 +27,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { routes, ticketPath } from "@/routes";
 import { ticket, ticketType } from "./api";
+import { TicketTypeBadge } from "./ticket-type-appearance";
 import { useResource } from "./use-resource";
 
 const pageSize = 20;
@@ -76,7 +77,7 @@ export function Tickets() {
   if (resource.current && "error" in resource.current) {
     error = resource.current.error;
   }
-  const typeName = (id: string) => types.find((type) => type.id === id)?.name ?? "Unknown type";
+  const findType = (id: string) => types.find((type) => type.id === id);
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -113,13 +114,20 @@ export function Tickets() {
               }
             }}
           >
-            <FormSelectTrigger aria-label="Ticket type">
-              <SelectValue />
+            <FormSelectTrigger
+              aria-label="Ticket type"
+              className="bg-background dark:bg-background dark:hover:bg-background"
+            >
+              <SelectValue>{typeId === "all" ? "All types" : <TicketTypeBadge type={findType(typeId)} />}</SelectValue>
             </FormSelectTrigger>
             <SelectContent>
               {typeOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
-                  {option.label}
+                  {option.value === "all" ? (
+                    option.label
+                  ) : (
+                    <TicketTypeBadge type={findType(option.value)} surface="popover" />
+                  )}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -220,7 +228,9 @@ export function Tickets() {
                           {item.status}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-muted-foreground">{typeName(item.ticketTypeId)}</TableCell>
+                      <TableCell>
+                        <TicketTypeBadge type={findType(item.ticketTypeId)} />
+                      </TableCell>
                       <TableCell className="text-muted-foreground">{date.format(new Date(item.updatedAt))}</TableCell>
                       <TableCell>
                         <Link
@@ -247,7 +257,8 @@ export function Tickets() {
                         <Badge variant="secondary" className="rounded-md">
                           {item.status}
                         </Badge>
-                        {typeName(item.ticketTypeId)} · {date.format(new Date(item.updatedAt))}
+                        <TicketTypeBadge type={findType(item.ticketTypeId)} />
+                        {date.format(new Date(item.updatedAt))}
                       </div>
                     </div>
                     <ChevronRight className="size-4 shrink-0 text-muted-foreground" />

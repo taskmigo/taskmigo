@@ -8,13 +8,20 @@ const instant = "2026-12-06T10:00:00Z";
 const userId = "00000000-0000-4000-8000-000000000001";
 const id = (number: number) => "00000000-0000-4000-8000-" + String(number).padStart(12, "0");
 
-export const types = ["Bug", "Requirement", "Story", "Task"].map((name, index): TicketType => ({
+const typeAppearances = [
+  { name: "Bug", color: "oklch(0.637 0.237 25.331)", icon: "BUG" },
+  { name: "Requirement", color: "oklch(0.623 0.214 259.815)", icon: "FILE_TEXT" },
+  { name: "Story", color: "oklch(0.696 0.17 162.48)", icon: "BOOK_OPEN" },
+  { name: "Task", color: "oklch(0.55 0 0)", icon: "TICKET" },
+] satisfies Pick<TicketType, "name" | "color" | "icon">[];
+
+export const types = typeAppearances.map(({ name, color, icon }, index): TicketType => ({
   id: id(100 + index),
   key: name.toLowerCase(),
   name,
   status: "ACTIVE",
-  color: "oklch(0.55 0 0)",
-  icon: "TICKET",
+  color,
+  icon,
   createdAt: instant,
   updatedAt: instant,
   currentTemplate: {

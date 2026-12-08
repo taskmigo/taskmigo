@@ -9,7 +9,7 @@ const appearance = readFileSync(
   "utf8",
 );
 
-const tokens = ["background", "card", "muted", "secondary"];
+const tokens = ["background", "card", "muted", "secondary", "popover", "accent"];
 const surfaces = tokens.flatMap((token) => {
   const values = theme
     .split("\n")

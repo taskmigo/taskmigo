@@ -14,3 +14,8 @@
   );
   border-color: color-mix(in oklab, currentColor 60%, var(--adaptive-surface));
 }
+
+/* A focused Base UI option uses the semantic accent surface. */
+[data-slot="select-item"]:focus .adaptive-color {
+  --adaptive-surface: var(--accent);
+}
