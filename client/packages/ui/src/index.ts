@@ -21,3 +21,5 @@ export { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/shadcn/popove
 export { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@taskmigo/shadcn/select";
 export { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@taskmigo/shadcn/sheet";
 export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@taskmigo/shadcn/table";
+
+export { MarkdownContent, MarkdownEditor } from "./components/markdown-editor";

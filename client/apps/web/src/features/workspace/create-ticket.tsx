@@ -9,13 +9,14 @@ import {
   FormInput,
   FormNativeSelect,
   Label,
+  MarkdownEditor,
 } from "@taskmigo/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { routes } from "@/routes";
-import { requestWorkspace, ticketType } from "./api";
+import { isMarkdownDescription, requestWorkspace, ticketType } from "./api";
 import { useResource } from "./use-resource";
 
 function fieldValue(dataType: string, value: string) {
@@ -56,6 +57,7 @@ export function CreateTicket() {
   const resource = useResource("ticket-types");
   const router = useRouter();
   const [typeId, setTypeId] = useState("");
+  const [description, setDescription] = useState("");
   const [failure, setFailure] = useState<string>();
   const [saving, setSaving] = useState(false);
   const parsed =
@@ -65,10 +67,15 @@ export function CreateTicket() {
   const types = parsed?.success ? parsed.data.filter((type) => type.status === "ACTIVE" && type.currentTemplate) : [];
   const selected = types.find((type) => type.id === typeId);
   const fields = selected?.currentTemplate?.fields ?? [];
+  const descriptionField = fields.find((field) => isMarkdownDescription(field));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selected?.currentTemplate || saving) {
+      return;
+    }
+    if (descriptionField?.required && !description.trim()) {
+      setFailure(descriptionField.label + " is required.");
       return;
     }
     const form = new FormData(event.currentTarget);
@@ -140,7 +147,10 @@ export function CreateTicket() {
                 <FormNativeSelect
                   id="ticket-type"
                   value={typeId}
-                  onChange={(event) => setTypeId(event.target.value)}
+                  onChange={(event) => {
+                    setTypeId(event.target.value);
+                    setDescription("");
+                  }}
                   required
                 >
                   <option value="">Choose a type</option>
@@ -155,27 +165,44 @@ export function CreateTicket() {
                 <Label htmlFor="work-status">Status</Label>
                 <FormInput id="work-status" name="status" required />
               </div>
-              {fields.map((field) => (
-                <div key={selected?.id + ":" + field.key} className="min-w-0 space-y-2">
-                  <Label htmlFor={"field:" + field.key}>{field.label}</Label>
-                  {field.dataType === "BOOLEAN" ? (
-                    <FormNativeSelect id={"field:" + field.key} name={"field:" + field.key} required={field.required}>
-                      <option value="">Choose a value</option>
-                      <option value="true">Yes</option>
-                      <option value="false">No</option>
-                    </FormNativeSelect>
-                  ) : (
-                    <FormInput
-                      id={"field:" + field.key}
-                      name={"field:" + field.key}
-                      type={fieldInputType(field.dataType)}
-                      step={field.dataType === "NUMBER" ? "any" : undefined}
-                      required={field.required}
-                    />
-                  )}
-                </div>
-              ))}
+              {fields
+                .filter((field) => !isMarkdownDescription(field))
+                .map((field) => (
+                  <div key={selected?.id + ":" + field.key} className="min-w-0 space-y-2">
+                    <Label htmlFor={"field:" + field.key}>{field.label}</Label>
+                    {field.dataType === "BOOLEAN" ? (
+                      <FormNativeSelect id={"field:" + field.key} name={"field:" + field.key} required={field.required}>
+                        <option value="">Choose a value</option>
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                      </FormNativeSelect>
+                    ) : (
+                      <FormInput
+                        id={"field:" + field.key}
+                        name={"field:" + field.key}
+                        type={fieldInputType(field.dataType)}
+                        step={field.dataType === "NUMBER" ? "any" : undefined}
+                        required={field.required}
+                      />
+                    )}
+                  </div>
+                ))}
             </div>
+            {descriptionField && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium">
+                  {descriptionField.label}
+                  {descriptionField.required ? " *" : ""}
+                </p>
+                <input type="hidden" name={"field:" + descriptionField.key} value={description} />
+                <MarkdownEditor
+                  key={typeId}
+                  label={descriptionField.label}
+                  value={description}
+                  onChange={setDescription}
+                />
+              </div>
+            )}
             {failure && (
               <Alert variant="destructive">
                 <AlertTitle>Unable to create ticket</AlertTitle>

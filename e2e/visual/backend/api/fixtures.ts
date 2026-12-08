@@ -15,7 +15,22 @@ export const types = ["Bug", "Requirement", "Story", "Task"].map((name, index): 
   status: "ACTIVE",
   createdAt: instant,
   updatedAt: instant,
-  currentTemplate: { id: id(200 + index), version: 1, status: "ACTIVE", fields: [], activatedAt: instant },
+  currentTemplate: {
+    id: id(200 + index),
+    version: 1,
+    status: "ACTIVE",
+    fields: [
+      {
+        fieldId: id(500),
+        key: "description",
+        label: "Description",
+        dataType: "STRING",
+        required: false,
+        constraints: {},
+      },
+    ],
+    activatedAt: instant,
+  },
 }));
 
 const titles = [

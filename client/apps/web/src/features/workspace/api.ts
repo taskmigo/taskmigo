@@ -60,3 +60,8 @@ export async function requestWorkspace(path: string, options?: RequestInit): Pro
   }
   return envelope.parse(await response.json());
 }
+
+/** The installed Task template declares description as a STRING custom field. */
+export function isMarkdownDescription(field: z.infer<typeof templateField>) {
+  return field.key === "description" && field.dataType === "STRING";
+}

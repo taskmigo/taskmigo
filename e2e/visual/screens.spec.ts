@@ -230,11 +230,18 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(submit).toBeDisabled();
   expect(await type.evaluate((element) => (element as HTMLSelectElement).validity.valueMissing)).toBe(true);
-  await captureThemes(page, testInfo, "create-work-item");
-  for (const control of controls) await expectControl(control, testInfo);
   await type.selectOption({ label: "Bug" });
   await expect(submit).toBeEnabled();
   expect(await type.evaluate((element) => (element as HTMLSelectElement).validity.valueMissing)).toBe(false);
+  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  await page.getByLabel("Description", { exact: true }).fill("## Issue");
+  await expect(page.locator('input[name="field:description"]')).toHaveValue("## Issue");
+  await page.getByRole("button", { name: "Visual", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Issue", exact: true })).toBeVisible();
+  await captureThemes(page, testInfo, "create-work-item");
+  for (const control of controls) await expectControl(control, testInfo);
+  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  await expect(page.getByLabel("Description", { exact: true })).toHaveValue("## Issue");
 });
 
 test("Workspace navigation and account menu", async ({ page }, testInfo) => {
