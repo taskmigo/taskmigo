@@ -45,7 +45,11 @@ jobs:
           use-caches: false
           use-annotations: false
           push-fixes: pull-request
-          args: --project-dir server --apply-fixes
+          args: >-
+            --project-dir server
+            --linter qodana-jvm-community
+            --within-docker false
+            --apply-fixes
 
       - name: Check Qodana SARIF
         id: qodana-sarif

@@ -1,0 +1,4 @@
+---
+kind: performance
+body: Avoid redundant Docker image pulls before native Qodana analysis while retaining full-project inspections, automatic fixes, and SARIF evidence.
+time: 2026-12-09T08:12:29Z
