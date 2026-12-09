@@ -55,3 +55,67 @@ target "client" {
   }
   tags       = ["taskmigo-client:integration"]
 }
+
+# CI exports only revision-independent stages. Local integration continues
+# to use the original four targets without accessing GitHub Actions cache.
+group "integration-ci" {
+  targets = [
+    "ci-migration", "ci-web", "ci-worker", "ci-client",
+    "server-compile-cache", "server-runtime-cache", "client-source-cache"
+  ]
+}
+
+target "_server-ci-cache" {
+  cache-from = [
+    "type=gha,scope=taskmigo-integration-server-compile-v2",
+    "type=gha,scope=taskmigo-integration-server-runtime-v2"
+  ]
+}
+
+target "_client-ci-cache" {
+  cache-from = [
+    "type=gha,scope=taskmigo-integration-client-source-v2"
+  ]
+}
+
+target "ci-migration" {
+  inherits = ["migration", "_server-ci-cache"]
+  output = ["type=docker"]
+}
+
+target "ci-web" {
+  inherits = ["web", "_server-ci-cache"]
+  output = ["type=docker"]
+}
+
+target "ci-worker" {
+  inherits = ["worker", "_server-ci-cache"]
+  output = ["type=docker"]
+}
+
+target "ci-client" {
+  inherits = ["client", "_client-ci-cache"]
+  output = ["type=docker"]
+}
+
+target "server-compile-cache" {
+  inherits = ["_server", "_server-ci-cache"]
+  target = "compile"
+  output = ["type=cacheonly"]
+  cache-to = ["type=gha,scope=taskmigo-integration-server-compile-v2,mode=max,ignore-error=true"]
+}
+
+target "server-runtime-cache" {
+  inherits = ["_server", "_server-ci-cache"]
+  target = "runtime"
+  output = ["type=cacheonly"]
+  cache-to = ["type=gha,scope=taskmigo-integration-server-runtime-v2,mode=max,ignore-error=true"]
+}
+
+target "client-source-cache" {
+  inherits = ["client", "_client-ci-cache"]
+  target = "source"
+  tags = []
+  output = ["type=cacheonly"]
+  cache-to = ["type=gha,scope=taskmigo-integration-client-source-v2,mode=max,ignore-error=true"]
+}

@@ -1,9 +1,6 @@
-FROM node:26.7.0-alpine3.24@sha256:aadf416b2cdce311a8811ba3f0608a61b77dbf997500e2eafe781b51f6a0b019 AS build
+FROM node:26.7.0-alpine3.24@sha256:aadf416b2cdce311a8811ba3f0608a61b77dbf997500e2eafe781b51f6a0b019 AS source
 
 WORKDIR /app
-
-ARG TASKMIGO_BUILD_REVISION=unknown
-ENV TASKMIGO_BUILD_REVISION=${TASKMIGO_BUILD_REVISION}
 
 RUN npm install --global pnpm@11.24.0
 
@@ -18,6 +15,12 @@ COPY apps/authorization/package.json ./apps/authorization/package.json
 RUN pnpm install --frozen-lockfile
 
 COPY . .
+
+FROM source AS build
+
+ARG TASKMIGO_BUILD_REVISION=unknown
+ENV TASKMIGO_BUILD_REVISION=${TASKMIGO_BUILD_REVISION}
+
 RUN pnpm --filter @taskmigo/web build
 
 FROM alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b
