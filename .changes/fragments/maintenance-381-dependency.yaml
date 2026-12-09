@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Update jdx/mise-action from 5.4.0 to 5.5.0 for CI toolchain setup.
+time: 2026-12-09T03:30:00Z

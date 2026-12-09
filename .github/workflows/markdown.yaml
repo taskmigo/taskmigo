@@ -37,7 +37,7 @@ jobs:
           globs: "**/*.md"
 
       - name: Set up mise
-        uses: jdx/mise-action@v5.4.0
+        uses: jdx/mise-action@v5.5.0
         env:
           MISE_ENABLE_TOOLS: node
         with:
