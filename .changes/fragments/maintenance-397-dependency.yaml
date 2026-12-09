@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Update actions/download-artifact from 8.0.1 to 8.0.2 in the UI visual workflow.
+time: 2026-12-09T03:30:00Z
