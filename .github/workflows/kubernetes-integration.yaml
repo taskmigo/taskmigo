@@ -24,7 +24,7 @@ jobs:
     name: Deploy and test
     runs-on: ubuntu-latest
     env:
-      MISE_ENABLE_TOOLS: node,task,helm,minikube
+      MISE_ENABLE_TOOLS: node,pnpm,task,helm,minikube
     steps:
       - name: Check draft UI-only scope
         id: draft-scope
@@ -83,7 +83,8 @@ jobs:
         id: mise
         with:
           version: 2026.11.9
-          cache_key_prefix: mise-node-task-helm-minikube
+          cache_key_prefix: mise-node-pnpm-task-helm-minikube
+          working_directory: e2e
 
       - name: Cache Minikube assets
         uses: actions/cache@v6.1.0
@@ -93,6 +94,18 @@ jobs:
             ~/.minikube/cache/kic
             ~/.minikube/cache/preloaded-tarball
           key: minikube-${{ steps.mise.outputs.minikube }}-${{ env.MINIKUBE_KUBERNETES_VERSION }}-${{ env.MINIKUBE_DRIVER }}-${{ runner.arch }}
+
+      - name: Resolve E2E pnpm store
+        id: e2e-pnpm-store
+        run: echo "path=$(pnpm --dir e2e store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache E2E pnpm store
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ steps.e2e-pnpm-store.outputs.path }}
+          key: integration-e2e-pnpm-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('e2e/pnpm-lock.yaml', 'e2e/pnpm-workspace.yaml', 'mise.lock') }}
+          restore-keys: |
+            integration-e2e-pnpm-v1-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -148,9 +161,9 @@ jobs:
                 command: "bash",
                 args: [
                   "-euo", "pipefail", "-c",
-                  "npm install --no-audit --no-fund --package-lock=false\n" +
-                  "npm run typecheck\n" +
-                  "npx playwright install --with-deps chromium",
+                  "pnpm install --frozen-lockfile\n" +
+                  "pnpm run typecheck\n" +
+                  "pnpm exec playwright install --with-deps chromium",
                 ],
                 options: { env: setupEnv, cwd: "e2e" },
               },
@@ -288,7 +301,7 @@ jobs:
           export NO_PROXY="${NO_PROXY:+${NO_PROXY},}${public_host}"
           export no_proxy="${no_proxy:+${no_proxy},}${public_host}"
 
-          npm --prefix e2e test 2>&1 | tee "${RUNNER_TEMP}/taskmigo-playwright.log"
+          pnpm --dir e2e test 2>&1 | tee "${RUNNER_TEMP}/taskmigo-playwright.log"
 
       - name: Kubernetes failure diagnostics
         if: ${{ failure() && steps.mise.outcome == 'success' }}

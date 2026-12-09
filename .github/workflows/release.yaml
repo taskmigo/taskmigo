@@ -39,7 +39,7 @@ jobs:
       prerelease: ${{ steps.check.outputs.prerelease }}
       notes: ${{ steps.changelog.outputs.notes }}
     env:
-      MISE_ENABLE_TOOLS: node,changie
+      MISE_ENABLE_TOOLS: node,pnpm,changie
     steps:
       - name: Checkout trusted release tooling
         uses: actions/checkout@v7.0.1
@@ -67,7 +67,7 @@ jobs:
 
       - name: Install locked changelog tooling
         if: steps.check.outputs.tag != ''
-        run: npm ci --ignore-scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Independently verify the original Release PR and exact merge tree
         if: steps.check.outputs.tag != ''
@@ -79,7 +79,7 @@ jobs:
         run: |
           set -euo pipefail
           git cat-file -e "$PR_HEAD^{commit}" || git fetch --no-tags origin "$PR_HEAD"
-          npm run repo -- version verify-merge --base "$RELEASE_BASE" --head "$PR_HEAD" --merge "$RELEASE_SHA" \
+          pnpm run repo version verify-merge --base "$RELEASE_BASE" --head "$PR_HEAD" --merge "$RELEASE_SHA" \
             --head-ref "$HEAD_REF"
 
       - name: Read verified cumulative release notes

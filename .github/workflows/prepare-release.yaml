@@ -25,7 +25,7 @@ jobs:
       contents: write
       pull-requests: write
     env:
-      MISE_ENABLE_TOOLS: node,changie
+      MISE_ENABLE_TOOLS: node,pnpm,changie
     steps:
       - name: Checkout trusted next revision
         uses: actions/checkout@v7.0.1
@@ -40,7 +40,7 @@ jobs:
           version: 2026.11.9
 
       - name: Install locked tooling
-        run: npm ci --ignore-scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Calculate version and cumulative release notes
         id: plan
@@ -52,7 +52,7 @@ jobs:
           if git show-ref --verify --quiet "refs/tags/v$previous"; then
             gh release view "v$previous" --json isDraft --jq '.isDraft == false' | grep -qx true
           fi
-          version="$(npm run --silent repo -- version prepare --base "$GITHUB_SHA")"
+          version="$(pnpm --silent run repo version prepare --base "$GITHUB_SHA")"
           printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
 
       - name: Create release commit and reviewable PR
@@ -81,5 +81,5 @@ jobs:
             printf '## Breaking Changes & Risk Assessment\n\nSee cumulative release notes above.\n\n'
             printf '## Checklist\n\n- [ ] Review cumulative notes and version.\n- [ ] Confirm required checks pass.\n'
           } > "$RUNNER_TEMP/release-pr.md"
-          npm run repo -- version prepare-pr --base "$GITHUB_SHA" --head-ref "$branch" \
+          pnpm run repo version prepare-pr --base "$GITHUB_SHA" --head-ref "$branch" \
             --repository "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/release-pr.md" --refresh="$REFRESH"

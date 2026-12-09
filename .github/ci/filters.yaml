@@ -11,7 +11,7 @@ shared:
   - .github/**
   - scripts/**
   - package.json
-  - package-lock.json
+  - pnpm-lock.yaml
 
 aidlc:
   - VERSION
@@ -85,8 +85,6 @@ mise:
   - VERSION
   - mise.toml
   - mise.lock
-  - client/mise.toml
-  - client/mise.lock
   - client/package.json
   - e2e/package.json
   - .github/workflows/mise.yaml
@@ -113,8 +111,6 @@ server:
   - client/package.json
   - client/pnpm-lock.yaml
   - client/pnpm-workspace.yaml
-  - client/mise.toml
-  - client/mise.lock
   - "!server/**/*.md"
   - "!server/benchmarks/**"
   - .github/workflows/server.yaml
@@ -139,6 +135,5 @@ ui_visual:
   - DESIGN.md
   - docs/design/**
   - .github/workflows/ui-visual.yaml
-  - e2e/package-lock.json
   - e2e/pnpm-lock.yaml
-  - e2e/yarn.lock
+  - e2e/pnpm-workspace.yaml

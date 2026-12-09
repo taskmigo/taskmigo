@@ -1,0 +1,6 @@
+---
+# sharp loads a native image processing library.
+# MSW is used only on the server; no service worker bootstrap is required.
+allowBuilds:
+  sharp: true
+  msw: false
