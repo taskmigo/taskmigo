@@ -21,7 +21,9 @@ rules:
   brackets: enable
   colons: enable
   commas: enable
-  comments: enable
+  # Prettier formats inline comments with one separating space.
+  comments:
+    min-spaces-from-content: 1
   comments-indentation: enable
   document-end: disable
   document-start: enable
@@ -36,9 +38,8 @@ rules:
   new-line-at-end-of-file: enable
   new-lines: enable
   octal-values: disable
-  quoted-strings:
-    required: only-when-needed
-    quote-type: double
+  # Prettier preserves valid scalar quotes; do not require or forbid them.
+  quoted-strings: disable
   trailing-spaces: enable
   truthy:
     allowed-values: ["true", "false"]

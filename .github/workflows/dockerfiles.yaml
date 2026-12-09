@@ -2,21 +2,7 @@
 name: Dockerfiles
 
 on:
-  pull_request:
-    paths:
-      - VERSION
-      - "**/Dockerfile"
-      - .github/workflows/dockerfiles.yaml
-  push:
-    branches: [next]
-    paths:
-      - VERSION
-      - "**/Dockerfile"
-      - .github/workflows/dockerfiles.yaml
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  workflow_call:
 
 permissions:
   contents: read

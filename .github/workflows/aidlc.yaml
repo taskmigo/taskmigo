@@ -2,56 +2,9 @@
 name: AI-DLC
 
 on:
-  pull_request:
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - .aidlc-version
-      - AGENTS.md
-      - "**/AGENTS.md"
-      - CONTRIBUTING.md
-      - "**/CONTRIBUTING.md"
-      - Taskfile.yml
-      - .github/workflows/aidlc.yaml
-      - .agents/skills/**
-      - .github/aidlc/**
-      - .github/ISSUE_TEMPLATE/ai-dlc.md
-      - docs/README.md
-      - docs/engineering/**
-      - .github/pull_request_template.md
-      - .github/workflows/server.yaml
-      - .github/workflows/qodana.yaml
-      - .github/workflows/formatting.yaml
-  push:
-    branches: [next]
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - .aidlc-version
-      - AGENTS.md
-      - "**/AGENTS.md"
-      - CONTRIBUTING.md
-      - "**/CONTRIBUTING.md"
-      - Taskfile.yml
-      - .github/workflows/aidlc.yaml
-      - .agents/skills/**
-      - .github/aidlc/**
-      - .github/ISSUE_TEMPLATE/ai-dlc.md
-      - docs/README.md
-      - docs/engineering/**
-      - .github/pull_request_template.md
-      - .github/workflows/server.yaml
-      - .github/workflows/qodana.yaml
-      - .github/workflows/formatting.yaml
-
+  workflow_call:
   issue_comment:
     types: [created, edited]
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

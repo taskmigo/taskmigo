@@ -26,6 +26,50 @@ export function missingChecks(runs, sha) {
   });
 }
 
+// Release checks retain the original twelve verification requirements. Visual
+// review is part of CI but is not a release prerequisite under the existing policy.
+export const centralReleaseJobs = [
+  "Change impact",
+  "AI-DLC / Check",
+  "Authorization performance / JMH language performance",
+  "Client / Verify client",
+  "Dockerfiles / Lint",
+  "Formatting / Check",
+  "Kubernetes Integration / Deploy and test",
+  "Markdown / Check",
+  "Mise toolchain / Verify toolchain locks",
+  "Qodana / Analyze",
+  "Server / Build and test",
+  "Version / Verify version",
+  "YAML / Check",
+];
+
+export async function missingReleaseChecks(github, repo, runs, sha) {
+  const central = runs
+    .filter(
+      (run) =>
+        run.name === "CI" &&
+        run.path === ".github/workflows/ci.yaml" &&
+        run.head_sha === sha &&
+        run.event === "push" &&
+        run.head_branch === "next",
+    )
+    .sort((a, b) => b.run_number - a.run_number || b.run_attempt - a.run_attempt)[0];
+  // Historical recovery for revisions verified before the CI transition.
+  if (!central) return missingChecks(runs, sha);
+  if (central.status !== "completed" || !["success", "failure"].includes(central.conclusion)) return ["CI completion"];
+  const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+    ...repo,
+    run_id: central.id,
+    filter: "latest",
+    per_page: 100,
+  });
+  return centralReleaseJobs.filter((name) => {
+    const matches = jobs.filter((job) => job.name === name);
+    return matches.length !== 1 || matches[0].status !== "completed" || matches[0].conclusion !== "success";
+  });
+}
+
 export function isMergedPullRequest(pr, sha, repository) {
   return Boolean(
     pr.merged_at && pr.merge_commit_sha === sha && pr.base?.ref === "next" && pr.base?.repo?.full_name === repository,
@@ -125,7 +169,7 @@ export async function qualifyRelease({ github, context, core }, sha) {
     branch: "next",
     per_page: 100,
   });
-  const missing = missingChecks(runs, sha);
+  const missing = await missingReleaseChecks(github, context.repo, runs, sha);
   if (missing.length) {
     core.info("Awaiting successful exact-revision checks: " + missing.join(", "));
     return;

@@ -4,7 +4,7 @@ CI is executable evidence about a specific revision and environment, not a gener
 
 ## Start with the exact revision
 
-Identify the PR head SHA, base branch, workflow run and attempt. Inspect failed jobs and their first meaningful failing step. A green result for an older head cannot certify a new push. A pending or cancelled run is not a pass, and the absence of a workflow may only mean that its path filters did not match. Check the actual required checks.
+Identify the PR head SHA, base branch, workflow run and attempt. Inspect failed jobs and their first meaningful failing step. A green result for an older head cannot certify a new push. A pending or cancelled run is not a pass. In the central CI workflow, inspect the change impact summary and CI gate: a job not selected by the plan must be skipped, and every selected job must succeed. Check the actual required checks.
 
 ## Find the diagnostic owner
 
@@ -65,3 +65,40 @@ This occurred during the [AI-DLC rollout](https://github.com/taskmigo/taskmigo/p
 Batch related repairs, run the affected verification according to repository rules, and re-anchor to the new head after pushing. Re-check all required results before requesting review. When local execution or an artifact is unavailable, record the limitation and the remaining check rather than claiming success.
 
 If a failure exposes a reusable design invariant or recurring diagnostic trap, add the explanation to the owning guide or propose a deterministic check. Do not copy the entire failure log into the knowledge base.
+
+## Central verification
+
+The [CI orchestrator](../../.github/workflows/ci.yaml) plans verification once and runs the reusable workflows in
+parallel. The [path filters](../../.github/ci/filters.yaml) preserve the previous push filters and are evaluated by
+[paths-filter](https://github.com/dorny/paths-filter) in local Git mode, avoiding the pull request API file limit.
+The [impact policy](../../.github/ci/impact.mjs) verifies the exact range and complete file coverage, and selects
+full verification for shared CI inputs, release pull requests, unknown changes, unavailable evidence, or oversized
+filter outputs. Version and Formatting always run.
+
+The CI gate validates the selection and uses [alls-green](https://github.com/re-actors/alls-green) to require
+success from selected jobs. Only unselected jobs may skip. Both third-party actions are pinned to commit SHAs.
+A missing, cancelled, failed, or unexpectedly skipped selected workflow blocks the gate. Artifacts retain their existing names but are now attached to the
+central CI run; job names include their reusable workflow caller. Existing manual Qodana and issue-comment
+checkpoint entry points remain independent.
+
+Before adopting the new check contexts, inspect classic branch protection and required status checks in GitHub
+settings. Require the always-present CI gate rather than conditional leaf jobs, and remove retired check contexts
+only after verifying the new gate on an actual pull request. No repository setting is changed by the workflow.
+The visible ruleset is not a substitute for checking classic branch protection.
+
+## YAML formatting and validation
+
+Prettier is the canonical formatter for authored YAML. The [yamllint configuration](../../.yamllint) must accept
+canonical formatter output; do not alternate between incompatible formatter and linter repairs. A one-space inline
+comment is valid, and quoted strings are permitted regardless of whether quoting is necessary. Prettier preserves
+valid scalar quotation, so requiring or forbidding quotes in yamllint would create a conflicting style policy.
+
+The remaining rules were reviewed by responsibility. Keep duplicate-key, undeclared-alias and ambiguous-boolean
+checks; preserve explicit document-start and block-mapping conventions because formatting does not enforce them.
+Existing compatible whitespace, indentation and punctuation checks remain as defense in depth, including for
+extensionless YAML configuration that the root formatter does not necessarily discover. Already disabled rules
+remain disabled, and existing file exclusions and generated-artifact ownership are unchanged.
+
+The [YAML workflow](../../.github/workflows/yaml.yaml) checks the repository and exercises a valid inline-comment
+and quotation example plus negative cases for duplicate keys, undeclared aliases and ambiguous boolean values.
+Review both Formatting and YAML on the same revision when changing either tool or its configuration.

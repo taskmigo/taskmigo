@@ -2,26 +2,7 @@
 name: Authorization performance
 
 on:
-  pull_request:
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - server/**
-      - .github/workflows/authorization-performance.yaml
-      - "!server/config/checkstyle/*.xml"
-  push:
-    branches: [next]
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - server/**
-      - .github/workflows/authorization-performance.yaml
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: true
+  workflow_call:
 
 permissions:
   contents: read

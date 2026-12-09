@@ -2,49 +2,7 @@
 name: Server
 
 on:
-  pull_request:
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - server/**
-      - client/packages/shadcn/**
-      - client/packages/ui/**
-      - client/apps/authorization/**
-      - client/apps/web/package.json
-      - client/tsconfig.json
-      - client/package.json
-      - client/pnpm-lock.yaml
-      - client/pnpm-workspace.yaml
-      - client/mise.toml
-      - client/mise.lock
-      - "!server/**/*.md"
-      - "!server/benchmarks/**"
-      - .github/workflows/server.yaml
-  push:
-    branches: [next]
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - server/**
-      - client/packages/shadcn/**
-      - client/packages/ui/**
-      - client/apps/authorization/**
-      - client/apps/web/package.json
-      - client/tsconfig.json
-      - client/package.json
-      - client/pnpm-lock.yaml
-      - client/pnpm-workspace.yaml
-      - client/mise.toml
-      - client/mise.lock
-      - "!server/**/*.md"
-      - "!server/benchmarks/**"
-      - .github/workflows/server.yaml
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  workflow_call:
 
 permissions:
   contents: read

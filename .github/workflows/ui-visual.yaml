@@ -2,35 +2,7 @@
 name: UI Visual
 
 on:
-  pull_request:
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - client/**
-      - e2e/visual/**
-      - e2e/playwright.visual.config.ts
-      - e2e/package.json
-      - e2e/tsconfig.json
-      - server/apps/web/src/main/resources/static/api/docs/openapi.yaml
-      - DESIGN.md
-      - docs/design/**
-      - .github/workflows/ui-visual.yaml
-  push:
-    branches: [next]
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - client/**
-      - e2e/visual/**
-      - e2e/playwright.visual.config.ts
-      - e2e/package.json
-      - e2e/tsconfig.json
-      - server/apps/web/src/main/resources/static/api/docs/openapi.yaml
-      - DESIGN.md
-      - docs/design/**
-      - .github/workflows/ui-visual.yaml
+  workflow_call:
 
 permissions:
   contents: read

@@ -2,27 +2,7 @@
 name: Mise toolchain
 
 on:
-  pull_request:
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - client/mise.toml
-      - client/mise.lock
-      - client/package.json
-      - e2e/package.json
-      - .github/workflows/mise.yaml
-  push:
-    branches: [next]
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - client/mise.toml
-      - client/mise.lock
-      - client/package.json
-      - e2e/package.json
-      - .github/workflows/mise.yaml
+  workflow_call:
 
 permissions:
   contents: read

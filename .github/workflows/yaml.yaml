@@ -2,25 +2,7 @@
 name: YAML
 
 on:
-  pull_request:
-    paths:
-      - VERSION
-      - "**/*.yaml"
-      - "**/*.yml"
-      - .yamllint
-      - .github/workflows/yaml.yaml
-  push:
-    branches: [next]
-    paths:
-      - VERSION
-      - "**/*.yaml"
-      - "**/*.yml"
-      - .yamllint
-      - .github/workflows/yaml.yaml
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  workflow_call:
 
 permissions:
   contents: read
@@ -38,3 +20,22 @@ jobs:
 
       - name: Check YAML
         run: yamllint .
+
+      - name: Verify YAML lint policy
+        run: |
+          set -euo pipefail
+          # Valid formatter output must pass without weakening semantic lint.
+          printf '%s\n' '---' 'name: "example" # Inline comment' "value: 'example'" | yamllint -c .yamllint -
+          for rule in key-duplicates anchors truthy; do
+            case "$rule" in
+              key-duplicates) input=$'---\nname: first\nname: second\n' ;;
+              anchors) input=$'---\nname: *undeclared\n' ;;
+              truthy) input=$'---\nflag: yes\n' ;;
+            esac
+            if output=$(printf '%s' "$input" | yamllint -f standard -c .yamllint - 2>&1); then
+              echo "::error::Expected yamllint to reject $rule"
+              exit 1
+            fi
+            printf '%s\n' "$output"
+            grep -F "($rule)" <<< "$output"
+          done
