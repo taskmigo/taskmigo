@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Exercise selective CI in an isolated draft pull request without changing the application.
+time: 2026-12-09T08:00:00Z
