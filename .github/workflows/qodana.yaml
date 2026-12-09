@@ -113,7 +113,7 @@ jobs:
           args: >-
             --project-dir server
             --linter qodana-jvm-community
-            --within-docker false
+            --within-docker true
             --apply-fixes
 
       - name: Report temporary Qodana profiling
