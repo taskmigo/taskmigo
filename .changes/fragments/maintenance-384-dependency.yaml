@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Update Prettier from 3.10.1 to 3.10.2 for repository formatting.
+time: 2026-12-09T03:30:00Z
