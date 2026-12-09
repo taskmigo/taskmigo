@@ -15,11 +15,11 @@
     "@taskmigo/ui": "workspace:*",
     "geist": "1.4.2",
     "lucide-react": "1.88.0",
-    "next": "16.3.3",
+    "next": "16.4.5",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "server-only": "0.0.1",
-    "zod": "4.4.3"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.0",
