@@ -52,7 +52,9 @@ jobs:
         uses: JetBrains/qodana-action@v2026.3.2
         with:
           pr-mode: false
-          use-caches: false
+          use-caches: true
+          # Experiment: populate the PR-scoped cache for a same-head warm rerun.
+          cache-default-branch-only: false
           use-annotations: false
           push-fixes: pull-request
           args: >-
