@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Update semver from 7.7.2 to 7.8.6 for repository version validation.
+time: 2026-12-09T03:30:00Z
