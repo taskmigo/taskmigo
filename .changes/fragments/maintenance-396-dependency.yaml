@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Update Scalar WebMVC from 0.12.1 to 0.12.3 for server API documentation.
+time: 2026-12-09T03:30:00Z
