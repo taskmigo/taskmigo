@@ -46,7 +46,7 @@ jobs:
 
       - name: Generate language parser sources
         working-directory: server
-        run: ./gradlew :modules:internal:language:generateGrammarSource --daemon --console=plain
+        run: ./gradlew :modules:internal:language:generateGrammarSource --no-daemon --console=plain
 
       - name: Scan
         uses: JetBrains/qodana-action@v2026.3.2
