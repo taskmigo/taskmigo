@@ -15,6 +15,14 @@ mise exec -- npm run repo -- changelog new
 
 Commit the YAML fragment once per PR; it can summarize multiple related commits. Choose the category that best represents the primary change. For noninteractive authoring, use `--interactive=false --kind fixed --body "Correct ticket sorting when priorities match."`. Inherited fragments are immutable. Version CI uses `npm run repo -- changelog preview-pr --base <base-sha> --head <head-sha>` to reject zero or multiple new fragments against the immediate target base, including stacked PRs. Inherited fragments do not count. The cumulative release planner and push-range preview still support multiple entries; Release PRs contain generated cumulative release notes instead of a new fragment. Run `mise exec -- npm run repo -- test` for CLI and policy tests and `npm run repo -- --help` for available commands.
 
+### Dependabot updates
+
+Dependabot uses Conventional Commit prefixes for Gradle, npm and GitHub Actions. The Dependabot changelog workflow runs on the trusted target revision of same-repository Dependabot PRs to next. It inspects the immutable PR Git objects, verifies the existing version policy and uses the pinned Changie CLI to generate a maintenance fragment. The write-capable job never checks out or executes the PR source. An existing valid fragment is a no-op; malformed or multiple fragments remain errors.
+
+The generated commit includes the documented `[dependabot skip]` marker so Dependabot may replace it on rebase. A new synchronize event regenerates a missing fragment from the new dependency commit range. A stale head, stale base or closed PR cannot be deliberately overwritten; the push uses an exact head lease. Required PR checks still run against the resulting revision. GitHub may require a maintainer to approve workflow runs triggered by the workflow token; no automation approves or merges the PR.
+
+For legacy PRs with nonconforming commit subjects, request `@dependabot recreate` after the configuration is integrated. This overwrites existing edits, so inspect them before requesting recreation. For PRs older than 30 days, request a manual rebase or recreate as appropriate. Check the current PR head and all required workflows before merging. Major dependency upgrades still require normal compatibility review.
+
 ## Explicit release
 
 Dispatch **Prepare Release** on next. It computes the highest Conventional Recommended Bump from all original non-merge commits after the previous release tag, or after the unversioned first-parent boundary for the initial development cycle. Breaking changes select major, features select minor, and other allowed work selects patch. Every non-merge commit in the release range must pass Commitlint. Merge messages are excluded from validation and severity calculation. SNAPSHOT suffix is preserved; first stable publication still requires separate approval and migration gates.

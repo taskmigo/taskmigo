@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Integrate Dependabot dependency updates with Conventional Commit validation and automatic release changelog fragments without bypassing required checks.
+time: 2026-12-09T02:23:00Z
