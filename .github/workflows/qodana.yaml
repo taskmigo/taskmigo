@@ -28,11 +28,42 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
+      - name: Compute Qodana cache fingerprint
+        id: qodana-cache
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          fingerprint=$(
+            git ls-files --stage -z -- \
+              mise.toml mise.lock server/qodana.yaml \
+              server/gradlew server/gradlew.bat server/gradle \
+              server/build-logic server/buildSrc \
+              ':(glob)server/**/*.gradle' \
+              ':(glob)server/**/*.gradle.kts' \
+              ':(glob)server/**/gradle.properties' \
+              ':(glob)server/**/gradle.lockfile' \
+              ':(glob)server/**/gradle/**' \
+              | sha256sum | cut -d ' ' -f 1
+          )
+          printf 'Qodana cache fingerprint: %s\n' "$fingerprint"
+          printf 'fingerprint=%s\n' "$fingerprint" >> "$GITHUB_OUTPUT"
+
       - name: Set up mise
         uses: jdx/mise-action@v5.5.0
         with:
           version: 2026.11.9
           cache_key_prefix: mise-java
+
+      - name: Restore shared Gradle dependencies
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock', 'server/**/*.gradle*', 'server/gradle/libs.versions.toml', 'server/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Generate language parser sources
         working-directory: server
@@ -42,10 +73,18 @@ jobs:
         uses: JetBrains/qodana-action@v2026.3.2
         with:
           pr-mode: false
-          use-caches: false
+          use-caches: true
+          # Only the default branch refreshes shared analysis state.
+          cache-default-branch-only: true
+          primary-cache-key: qodana-2026.3.2-${{ runner.os }}-${{ runner.arch }}-${{ steps.qodana-cache.outputs.fingerprint }}-${{ github.event.pull_request.head.sha || github.sha }}
+          additional-cache-key: qodana-2026.3.2-${{ runner.os }}-${{ runner.arch }}-${{ steps.qodana-cache.outputs.fingerprint }}-
           use-annotations: false
           push-fixes: pull-request
-          args: --project-dir server --apply-fixes
+          args: >-
+            --project-dir server
+            --linter qodana-jvm-community
+            --within-docker false
+            --apply-fixes
 
       - name: Check Qodana SARIF
         id: qodana-sarif
