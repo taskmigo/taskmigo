@@ -1,4 +1,4 @@
 ---
 kind: maintenance
-body: Centralize CI change-impact planning, parallel verification and the final gate while preserving exact-revision release qualification and existing verification evidence.
+body: Centralize CI change-impact planning, parallel verification and the final gate while preserving exact-revision release qualification and existing verification evidence; align YAML lint with canonical formatting without weakening semantic validation.
 time: 2026-12-09T06:40:35Z

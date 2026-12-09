@@ -46,8 +46,7 @@ jobs:
         id: changes
         if: steps.range.outputs.base != ''
         continue-on-error: true
-        # v4.0.3
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
           token: ""
           base: ${{ steps.range.outputs.base }}
@@ -239,8 +238,7 @@ jobs:
             core.setOutput("allowed-skips", JSON.stringify(skips));
 
       - name: Require successful verification
-        # v1.3.0
-        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
           jobs: ${{ toJSON(needs) }}
           allowed-skips: ${{ steps.policy.outputs.allowed-skips }}

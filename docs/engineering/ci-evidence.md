@@ -85,3 +85,20 @@ Before adopting the new check contexts, inspect classic branch protection and re
 settings. Require the always-present CI gate rather than conditional leaf jobs, and remove retired check contexts
 only after verifying the new gate on an actual pull request. No repository setting is changed by the workflow.
 The visible ruleset is not a substitute for checking classic branch protection.
+
+## YAML formatting and validation
+
+Prettier is the canonical formatter for authored YAML. The [yamllint configuration](../../.yamllint) must accept
+canonical formatter output; do not alternate between incompatible formatter and linter repairs. A one-space inline
+comment is valid, and quoted strings are permitted regardless of whether quoting is necessary. Prettier preserves
+valid scalar quotation, so requiring or forbidding quotes in yamllint would create a conflicting style policy.
+
+The remaining rules were reviewed by responsibility. Keep duplicate-key, undeclared-alias and ambiguous-boolean
+checks; preserve explicit document-start and block-mapping conventions because formatting does not enforce them.
+Existing compatible whitespace, indentation and punctuation checks remain as defense in depth, including for
+extensionless YAML configuration that the root formatter does not necessarily discover. Already disabled rules
+remain disabled, and existing file exclusions and generated-artifact ownership are unchanged.
+
+The [YAML workflow](../../.github/workflows/yaml.yaml) checks the repository and exercises a valid inline-comment
+and quotation example plus negative cases for duplicate keys, undeclared aliases and ambiguous boolean values.
+Review both Formatting and YAML on the same revision when changing either tool or its configuration.
