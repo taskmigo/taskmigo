@@ -38,7 +38,7 @@
     "react-dom": "19.2.0",
     "server-only": "0.0.1",
     "tailwindcss": "4.3.0",
-    "typescript": "5.9.2",
+    "typescript": "6.0.3",
     "vite": "8.2.2",
     "vitest": "4.1.11"
   }
