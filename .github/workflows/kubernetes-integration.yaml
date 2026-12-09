@@ -14,17 +14,17 @@ env:
   NAMESPACE: taskmigo-integration
   GATEWAY_NAME: taskmigo-integration
   MINIKUBE_CONTAINER_RUNTIME: docker
-  MINIKUBE_CPUS: "4"
+  MINIKUBE_CPUS: "2"
   MINIKUBE_DRIVER: docker
   MINIKUBE_MEMORY: 6000m
-  MINIKUBE_KUBERNETES_VERSION: v1.35.0
+  MINIKUBE_KUBERNETES_VERSION: v1.37.4
 
 jobs:
   integration:
     name: Deploy and test
     runs-on: ubuntu-latest
     env:
-      MISE_ENABLE_TOOLS: node,task,helm,minikube
+      MISE_ENABLE_TOOLS: node,pnpm,task,helm,minikube
     steps:
       - name: Check draft UI-only scope
         id: draft-scope
@@ -83,7 +83,8 @@ jobs:
         id: mise
         with:
           version: 2026.11.9
-          cache_key_prefix: mise-node-task-helm-minikube
+          cache_key_prefix: mise-node-pnpm-task-helm-minikube
+          working_directory: e2e
 
       - name: Cache Minikube assets
         uses: actions/cache@v6.1.0
@@ -94,23 +95,156 @@ jobs:
             ~/.minikube/cache/preloaded-tarball
           key: minikube-${{ steps.mise.outputs.minikube }}-${{ env.MINIKUBE_KUBERNETES_VERSION }}-${{ env.MINIKUBE_DRIVER }}-${{ runner.arch }}
 
-      - name: Start Minikube
-        run: |
-          minikube start -p "$PROFILE" --wait=false \
-            --driver="$MINIKUBE_DRIVER" \
-            --container-runtime="$MINIKUBE_CONTAINER_RUNTIME" \
-            --kubernetes-version="$MINIKUBE_KUBERNETES_VERSION" \
-            --cpus="$MINIKUBE_CPUS" --memory="$MINIKUBE_MEMORY"
+      - name: Resolve E2E pnpm store
+        id: e2e-pnpm-store
+        run: echo "path=$(pnpm --dir e2e store path --silent)" >> "$GITHUB_OUTPUT"
 
-      - name: Install and validate E2E
-        working-directory: e2e
+      - name: Cache E2E pnpm store
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ steps.e2e-pnpm-store.outputs.path }}
+          key: integration-e2e-pnpm-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('e2e/pnpm-lock.yaml', 'e2e/pnpm-workspace.yaml', 'mise.lock') }}
+          restore-keys: |
+            integration-e2e-pnpm-v1-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Resolve integration build identity
         run: |
-          npm install --no-audit --no-fund --package-lock=false
-          npm run typecheck
-          npx playwright install --with-deps chromium
+          set -euo pipefail
+          echo "TASKMIGO_BUILD_VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
+          echo "TASKMIGO_BUILD_REVISION=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Build images and prepare Minikube and E2E in parallel
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            const runtimeToken = process.env.ACTIONS_RUNTIME_TOKEN;
+            const resultsUrl = process.env.ACTIONS_RESULTS_URL;
+            if (!runtimeToken || !resultsUrl) {
+              throw new Error("GitHub Actions build cache runtime is unavailable.");
+            }
+            core.setSecret(runtimeToken);
+
+            const setupEnv = { ...process.env };
+            for (const key of [
+              "ACTIONS_RUNTIME_TOKEN", "ACTIONS_CACHE_URL", "ACTIONS_RESULTS_URL",
+              "ACTIONS_ID_TOKEN_REQUEST_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_URL",
+              "INPUT_GITHUB-TOKEN", "GITHUB_TOKEN", "GH_TOKEN",
+            ]) {
+              delete setupEnv[key];
+            }
+            const buildEnv = {
+              ...setupEnv,
+              ACTIONS_RUNTIME_TOKEN: runtimeToken,
+              ACTIONS_RESULTS_URL: resultsUrl,
+              ACTIONS_CACHE_SERVICE_V2: "true",
+            };
+
+            const tasks = [
+              {
+                name: "Minikube startup",
+                command: "minikube",
+                args: [
+                  "start", "-p", setupEnv.PROFILE, "--wait=false",
+                  "--driver=" + setupEnv.MINIKUBE_DRIVER,
+                  "--container-runtime=" + setupEnv.MINIKUBE_CONTAINER_RUNTIME,
+                  "--kubernetes-version=" + setupEnv.MINIKUBE_KUBERNETES_VERSION,
+                  "--cpus=" + setupEnv.MINIKUBE_CPUS,
+                  "--memory=" + setupEnv.MINIKUBE_MEMORY,
+                ],
+                options: { env: setupEnv },
+              },
+              {
+                name: "E2E setup",
+                command: "bash",
+                args: [
+                  "-euo", "pipefail", "-c",
+                  "pnpm install --frozen-lockfile\n" +
+                  "pnpm run typecheck\n" +
+                  "pnpm exec playwright install --with-deps chromium",
+                ],
+                options: { env: setupEnv, cwd: "e2e" },
+              },
+              {
+                name: "Docker image build",
+                command: "docker",
+                args: [
+                  "buildx", "bake", "--file", ".github/docker-bake.integration.hcl",
+                  "--progress=plain", "integration-ci",
+                ],
+                options: { env: buildEnv },
+              },
+              {
+                name: "PostgreSQL and Gateway preparation",
+                command: "task",
+                args: ["kubernetes:prepare:services"],
+                options: { env: setupEnv },
+              },
+            ];
+
+            const started = Date.now();
+            const runTask = async (task) => {
+              const taskStarted = Date.now();
+              const result = await exec.getExecOutput(task.command, task.args, {
+                ...task.options,
+                silent: true,
+                ignoreReturnCode: true,
+              });
+              return {
+                ...result,
+                startedAt: (taskStarted - started) / 1000,
+                seconds: (Date.now() - taskStarted) / 1000,
+              };
+            };
+
+            const [clusterTask, e2eTask, buildTask, servicesTask] = tasks;
+            const cluster = runTask(clusterTask);
+            const services = cluster.then((result) => {
+              if (result.exitCode !== 0) {
+                throw new Error("Minikube startup failed; services cannot be prepared.");
+              }
+              return runTask(servicesTask);
+            });
+            const results = await Promise.allSettled([
+              cluster,
+              runTask(e2eTask),
+              runTask(buildTask),
+              services,
+            ]);
+
+            let failed = false;
+            for (const [index, result] of results.entries()) {
+              const name = tasks[index].name;
+              core.startGroup(name);
+              try {
+                if (result.status === "rejected") {
+                  core.error(name + " could not execute: " + String(result.reason));
+                  failed = true;
+                  continue;
+                }
+                const { stdout, stderr, exitCode, seconds, startedAt } = result.value;
+                if (stdout) core.info(stdout);
+                if (stderr) core.info(stderr);
+                core.info(name + ": " + seconds.toFixed(1) + "s (exit " + exitCode + "), started at +" + startedAt.toFixed(1) + "s");
+                if (exitCode !== 0) {
+                  core.error(name + " failed with exit code " + exitCode);
+                  failed = true;
+                }
+              } finally {
+                core.endGroup();
+              }
+            }
+            core.info("Parallel preparation wall time: " + ((Date.now() - started) / 1000).toFixed(1) + "s");
+            if (failed) {
+              core.setFailed("Parallel integration preparation failed.");
+            }
 
       - name: Deploy to Minikube
-        run: task kubernetes:deploy
+        env:
+          TASKMIGO_PREBUILT_INTEGRATION_IMAGES: "true"
+        run: task kubernetes:deploy:prepared
 
       - name: Report integration image sizes
         shell: bash
@@ -167,7 +301,7 @@ jobs:
           export NO_PROXY="${NO_PROXY:+${NO_PROXY},}${public_host}"
           export no_proxy="${no_proxy:+${no_proxy},}${public_host}"
 
-          npm --prefix e2e test 2>&1 | tee "${RUNNER_TEMP}/taskmigo-playwright.log"
+          pnpm --dir e2e test 2>&1 | tee "${RUNNER_TEMP}/taskmigo-playwright.log"
 
       - name: Kubernetes failure diagnostics
         if: ${{ failure() && steps.mise.outcome == 'success' }}

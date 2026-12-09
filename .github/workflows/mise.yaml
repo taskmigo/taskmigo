@@ -32,24 +32,16 @@ jobs:
           MISE_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for directory in . client; do
-            (
-              cd "$directory"
-              mise trust
-              mise lock
-            )
-          done
-          if ! git ls-files --error-unmatch mise.lock client/mise.lock >/dev/null ||
-            ! git diff --quiet -- mise.lock client/mise.lock; then
-            echo "::group::Canonical toolchain locks"
+          mise trust
+          mise lock
+          if ! git ls-files --error-unmatch mise.lock >/dev/null ||
+            ! git diff --quiet -- mise.lock; then
+            echo "::group::Canonical toolchain lock"
             echo "MISE_ROOT_LOCK_BEGIN"
             cat mise.lock
             echo "MISE_ROOT_LOCK_END"
-            echo "MISE_CLIENT_LOCK_BEGIN"
-            cat client/mise.lock
-            echo "MISE_CLIENT_LOCK_END"
             echo "::endgroup::"
-            echo "::error::Mise locks missing or stale; synchronize the generated lock artifact."
+            echo "::error::Mise lock missing or stale; synchronize the generated lock artifact."
             exit 1
           fi
 
@@ -58,25 +50,21 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: generated-mise-locks-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            mise.lock
-            client/mise.lock
+          path: mise.lock
           if-no-files-found: error
 
       - name: Verify package engine alignment
         run: |
           set -euo pipefail
           root_node=$(mise ls --current --json | jq -er '.node[0].version')
-          for directory in client e2e; do
+          root_pnpm=$(mise ls --current --json | jq -er '.pnpm[0].version')
+          for directory in . client e2e; do
             (
               cd "$directory"
               test "$(jq -r .engines.node package.json)" = "$root_node"
-              mise ls --current --json | jq -e --arg version "$root_node" \
-                '.node[0].version == $version'
-              if [[ "$directory" == client ]]; then
-                mise ls --current --json | jq -e --arg version "$(jq -r .engines.pnpm package.json)" \
-                  '.pnpm[0].version == $version'
-                test "$(jq -r .packageManager package.json)" = "pnpm@$(jq -r .engines.pnpm package.json)"
-              fi
+              test "$(jq -r .engines.pnpm package.json)" = "$root_pnpm"
+              test "$(jq -r .packageManager package.json)" = "pnpm@$root_pnpm"
+              mise ls --current --json | jq -e --arg node "$root_node" --arg pnpm "$root_pnpm" \
+                '.node[0].version == $node and .pnpm[0].version == $pnpm'
             )
           done

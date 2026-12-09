@@ -3,11 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@11.24.0",
   "imports": {
     "#taskmigo-sdk": "./sdk/index.ts"
   },
   "engines": {
-    "node": "26.7.0"
+    "node": "26.7.0",
+    "pnpm": "11.24.0"
   },
   "scripts": {
     "test": "playwright test",
@@ -15,7 +17,7 @@
     "test:bff": "playwright test --grep @bff",
     "test:performance": "playwright test --grep @performance",
     "test:smoke": "playwright test --grep @smoke",
-    "typecheck": "npm run mock:types && tsc --noEmit",
+    "typecheck": "pnpm run mock:types && tsc --noEmit",
     "visual:capture": "rm -rf visual-results/candidates && VISUAL_CANDIDATE_DIR=\"$PWD/visual-results/candidates\" playwright test --config=playwright.visual.config.ts --update-snapshots=all",
     "visual:verify": "playwright test --config=playwright.visual.config.ts --update-snapshots=none",
     "visual:reproduce": "VISUAL_CANDIDATE_DIR=\"$PWD/visual-results/candidates\" VISUAL_OUTPUT_DIR=\"$PWD/visual-results/reproducibility\" playwright test --config=playwright.visual.config.ts --update-snapshots=none",

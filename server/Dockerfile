@@ -27,12 +27,9 @@ COPY --from=ui_source apps/authorization/src ./apps/authorization/src
 COPY --from=ui_source apps/authorization/index.html apps/authorization/vite.config.ts apps/authorization/tsconfig.json ./apps/authorization/
 RUN pnpm --filter @taskmigo/authorization build
 
-FROM eclipse-temurin:26.0.2_10-jdk-noble@sha256:00123cb1834b68c2957bd93506cf7011c38bcdca2d122dd2b1ecbf4ea056cae8 AS build
+FROM eclipse-temurin:26.0.2_10-jdk-noble@sha256:00123cb1834b68c2957bd93506cf7011c38bcdca2d122dd2b1ecbf4ea056cae8 AS compile
 
 WORKDIR /workspace
-
-ARG TASKMIGO_BUILD_REVISION=unknown
-ENV TASKMIGO_BUILD_REVISION=${TASKMIGO_BUILD_REVISION}
 
 COPY --chmod=755 gradlew ./
 COPY gradle ./gradle
@@ -56,8 +53,8 @@ COPY apps/openapi-generator/build.gradle.kts apps/openapi-generator/build.gradle
 COPY apps/web/build.gradle.kts apps/web/build.gradle.kts
 COPY apps/worker/build.gradle.kts apps/worker/build.gradle.kts
 
-RUN --mount=type=cache,id=taskmigo-gradle,target=/root/.gradle,sharing=locked \
-    ./gradlew --no-daemon --parallel \
+# Persist resolved Gradle state in a remotely cacheable build layer.
+RUN ./gradlew --no-daemon --parallel \
         :apps:migration:dependencies \
         :apps:web:dependencies \
         :apps:worker:dependencies
@@ -79,14 +76,39 @@ COPY apps/web/src apps/web/src
 COPY apps/worker/src apps/worker/src
 COPY --from=ui-build /client/apps/authorization/dist /workspace/authorization-ui
 
-RUN --mount=type=cache,id=taskmigo-gradle,target=/root/.gradle,sharing=locked \
-    ./gradlew --no-daemon --parallel \
+# Cache revision-independent compilation and resolved runtime dependencies.
+# Only the exact-revision package below reaches runtime images.
+RUN ./gradlew --no-daemon --parallel \
+        -PauthorizationUiDirectory=/workspace/authorization-ui \
+        :apps:migration:bootJar \
+        :apps:web:bootJar \
+        :apps:worker:bootJar
+
+FROM compile AS build
+
+ARG TASKMIGO_BUILD_REVISION=unknown
+ENV TASKMIGO_BUILD_REVISION=${TASKMIGO_BUILD_REVISION}
+
+RUN set -e; \
+    ./gradlew --offline --no-daemon --parallel \
         -PauthorizationUiDirectory=/workspace/authorization-ui \
         :apps:migration:bootJar \
         :apps:web:bootJar \
         :apps:worker:bootJar \
     && for taskmigo_app in migration web worker; do \
-        java -Djarmode=tools -jar "apps/${taskmigo_app}/build/libs/${taskmigo_app}.jar" \
+        app_jar="/workspace/apps/${taskmigo_app}/build/libs/${taskmigo_app}.jar"; \
+        metadata_listing="$(mktemp)"; \
+        jar tf "$app_jar" > "$metadata_listing"; \
+        metadata_entry="$(grep -E '^((BOOT-INF/classes/)?META-INF/build-info\.properties)$' "$metadata_listing")" || exit 1; \
+        rm -f "$metadata_listing"; \
+        case "$metadata_entry" in \
+            META-INF/build-info.properties|BOOT-INF/classes/META-INF/build-info.properties) ;; \
+            *) echo "Expected exactly one build-info.properties in $app_jar" >&2; exit 1 ;; \
+        esac; \
+        jar xf "$app_jar" "$metadata_entry"; \
+        grep -Fx "build.revision=${TASKMIGO_BUILD_REVISION}" "$metadata_entry"; \
+        rm -f "$metadata_entry"; \
+        java -Djarmode=tools -jar "$app_jar" \
             extract --layers --launcher --destination "extracted/${taskmigo_app}"; \
     done
 

@@ -88,39 +88,39 @@ checksum = "sha256:cf914bf4cc6bf9cedcabec216165bafd10331c5b4d4f2e424b55f6a2e68a1
 url = "https://github.com/adoptium/temurin26-binaries/releases/download/jdk-26.0.2.1%2B1/OpenJDK26U-jdk_x64_windows_hotspot_26.0.2.1_1.zip"
 
 [[tools.minikube]]
-version = "1.38.1"
+version = "1.39.0"
 backend = "aqua:kubernetes/minikube"
-specifiers = ["1.38.1"]
+specifiers = ["1.39.0"]
 
 [tools.minikube."platforms.linux-arm64"]
-checksum = "sha256:a0b8a1ebfc8c07a247271d8df98ac0ddd7c8c855b601d402463e2e50c08c6bab"
+checksum = "sha256:202f331cb677761c5aec81c58472d16d65707358b9f66226210be3fe3275b1c3"
 checksum_source = "mise-versions"
-url = "https://github.com/kubernetes/minikube/releases/download/v1.38.1/minikube-linux-arm64"
-url_api = "https://api.github.com/repos/kubernetes/minikube/releases/assets/358742599"
+url = "https://github.com/kubernetes/minikube/releases/download/v1.39.0/minikube-linux-arm64"
+url_api = "https://api.github.com/repos/kubernetes/minikube/releases/assets/541765415"
 
 [tools.minikube."platforms.linux-x64"]
-checksum = "sha256:099477eaf248bcb5bcea8ce78a2898e93ac01461c35189da1848c3de82ecd22e"
+checksum = "sha256:b738496da01be06bbaf80c688f57ce25acd3849fbb518155f3a88e03ef555aa4"
 checksum_source = "mise-versions"
-url = "https://github.com/kubernetes/minikube/releases/download/v1.38.1/minikube-linux-amd64"
-url_api = "https://api.github.com/repos/kubernetes/minikube/releases/assets/358743871"
+url = "https://github.com/kubernetes/minikube/releases/download/v1.39.0/minikube-linux-amd64"
+url_api = "https://api.github.com/repos/kubernetes/minikube/releases/assets/541767984"
 
 [tools.minikube."platforms.macos-arm64"]
-checksum = "sha256:f9b0c70bb7daf38c683c0b6e46dc1b612600247ae826bf74576807746a919ee8"
+checksum = "sha256:78ad8f2f3b35a81e9c2501b1a65961c1521aa4c76fbbe1b5409053db49e29bcd"
 checksum_source = "mise-versions"
-url = "https://github.com/kubernetes/minikube/releases/download/v1.38.1/minikube-darwin-arm64"
-url_api = "https://api.github.com/repos/kubernetes/minikube/releases/assets/358743776"
+url = "https://github.com/kubernetes/minikube/releases/download/v1.39.0/minikube-darwin-arm64"
+url_api = "https://api.github.com/repos/kubernetes/minikube/releases/assets/541767687"
 
 [tools.minikube."platforms.macos-x64"]
-checksum = "sha256:db11dffba835609988e4e98c3a91a38653ce66ddfa8ea3aaea92d87c54a0a348"
+checksum = "sha256:12247c653b6f1b58ac7bb634f6d1e31a1d33f7c63a6f99cbdaef160de15d2175"
 checksum_source = "mise-versions"
-url = "https://github.com/kubernetes/minikube/releases/download/v1.38.1/minikube-darwin-amd64"
-url_api = "https://api.github.com/repos/kubernetes/minikube/releases/assets/358741589"
+url = "https://github.com/kubernetes/minikube/releases/download/v1.39.0/minikube-darwin-amd64"
+url_api = "https://api.github.com/repos/kubernetes/minikube/releases/assets/541762487"
 
 [tools.minikube."platforms.windows-x64"]
-checksum = "sha256:04215bec5632a976b48eb632856b50f1eaaa183b9c2a5904e11d1bacc4961ff7"
+checksum = "sha256:776386465ded2cf610ae397fe302de32c44d12134b5ce7ce98ab05bd7713b360"
 checksum_source = "mise-versions"
-url = "https://github.com/kubernetes/minikube/releases/download/v1.38.1/minikube-windows-amd64.exe"
-url_api = "https://api.github.com/repos/kubernetes/minikube/releases/assets/358741430"
+url = "https://github.com/kubernetes/minikube/releases/download/v1.39.0/minikube-windows-amd64.exe"
+url_api = "https://api.github.com/repos/kubernetes/minikube/releases/assets/541762112"
 
 [[tools.node]]
 version = "26.7.0"
@@ -146,6 +146,35 @@ url = "https://nodejs.org/dist/v26.7.0/node-v26.7.0-darwin-x64.tar.gz"
 [tools.node."platforms.windows-x64"]
 checksum = "sha256:d3bd72755141ed32bbcd841228ee81897c8a98d50dfa7dae2179399a0a7c90f8"
 url = "https://nodejs.org/dist/v26.7.0/node-v26.7.0-win-x64.zip"
+
+[[tools.pnpm]]
+version = "11.24.0"
+backend = "aqua:pnpm/pnpm"
+specifiers = ["11.24.0"]
+
+[tools.pnpm."platforms.linux-arm64"]
+checksum = "sha256:52f9cd410ef3bbb1cdd79c399b27772fa6d929bc3cf7c80ff3923a81e1c93be3"
+url = "https://github.com/pnpm/pnpm/releases/download/v11.24.0/pnpm-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/527747053"
+provenance = "github-attestations"
+
+[tools.pnpm."platforms.linux-x64"]
+checksum = "sha256:0a9b76dedb5fe8cc5e7f3a9fd70854181cfb08a487ebaf0c9cfb044dc860936c"
+url = "https://github.com/pnpm/pnpm/releases/download/v11.24.0/pnpm-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/527747059"
+provenance = "github-attestations"
+
+[tools.pnpm."platforms.macos-arm64"]
+checksum = "sha256:c4df428b6c348b3037ba851359215065ce070d711dc96a9750052fdbfbe240d3"
+url = "https://github.com/pnpm/pnpm/releases/download/v11.24.0/pnpm-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/527747061"
+provenance = "github-attestations"
+
+[tools.pnpm."platforms.windows-x64"]
+checksum = "sha256:c5ca642230551342a9fffafe508c181f346e2c79fcae2b1cae4c37ceb423481a"
+url = "https://github.com/pnpm/pnpm/releases/download/v11.24.0/pnpm-win32-x64.zip"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/527747055"
+provenance = "github-attestations"
 
 [[tools.task]]
 version = "3.53.1"

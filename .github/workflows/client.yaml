@@ -41,7 +41,7 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
-          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'client/mise.toml', 'client/mise.lock') }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'mise.lock') }}
           restore-keys: |
             pnpm-${{ runner.os }}-${{ runner.arch }}-
 

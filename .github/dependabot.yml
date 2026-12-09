@@ -22,7 +22,10 @@ updates:
       timezone: UTC
 
   - package-ecosystem: npm
-    directory: /
+    directories:
+      - /
+      - /client
+      - /e2e
     commit-message:
       prefix: build
       include: scope

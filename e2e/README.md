@@ -56,26 +56,26 @@ GitHub Actions deploys the Kubernetes environment first, resolves the Minikube G
 
 ## Run
 
-Review and trust the root mise configuration, then install Node with `mise install --locked node` from the repository root. Enter `e2e/`, which inherits the same Node version. Activate mise in your shell before running the following commands, or use `mise exec node --` before each command.
+Review and trust the root mise configuration, then enter `e2e/` and install the pinned Node and pnpm tools with `mise install --locked node pnpm`. Activate mise in your shell before running the following commands, or use `mise exec node pnpm --` before each command.
 
 Against an already deployed and reachable environment:
 
 ```bash
-npm install --no-audit --no-fund --package-lock=false
-npm run typecheck
-npx playwright install chromium
+pnpm install --frozen-lockfile
+pnpm run typecheck
+pnpm exec playwright install chromium
 E2E_BASE_URL=http://taskmigo.example.test \
 E2E_AUTH_ORIGIN=http://api.taskmigo.example.test \
 E2E_USERNAME=system \
 E2E_PASSWORD='replace-me' \
-npm test
+pnpm test
 ```
 
 Run a tagged subset with:
 
 ```bash
-npm run test:auth
-npm run test:bff
-npm run test:performance
-npm run test:smoke
+pnpm run test:auth
+pnpm run test:bff
+pnpm run test:performance
+pnpm run test:smoke
 ```

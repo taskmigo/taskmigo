@@ -99,7 +99,9 @@ tasks:
         set -euo pipefail
         export TASKMIGO_BUILD_VERSION="$(cat VERSION)"
         export TASKMIGO_BUILD_REVISION="$(git rev-parse HEAD)"
-        docker buildx bake --file .github/docker-bake.integration.hcl --load --progress=plain integration
+        if [ "${TASKMIGO_PREBUILT_INTEGRATION_IMAGES:-false}" != true ]; then
+          docker buildx bake --file .github/docker-bake.integration.hcl --load --progress=plain integration
+        fi
         for app in migration web worker client; do
           image="taskmigo-${app}:{{.IMAGE_TAG}}"
           docker image inspect "$image" | node --input-type=module -e '
@@ -112,13 +114,23 @@ tasks:
           '
         done
 
-  kubernetes:prepare:
+  kubernetes:prepare:services:
+    desc: Prepare PostgreSQL and Envoy Gateway on the running Minikube profile
+    deps:
+      - kubernetes:database:start
+      - kubernetes:gateway-controller:start
+
+  kubernetes:prepare:images:
     internal: true
     deps:
       - kubernetes:validate
       - kubernetes:images:load
-      - kubernetes:database:start
-      - kubernetes:gateway-controller:start
+
+  kubernetes:prepare:
+    internal: true
+    deps:
+      - kubernetes:prepare:services
+      - kubernetes:prepare:images
 
   kubernetes:images:load:
     desc: Load all Taskmigo images into Minikube
@@ -353,6 +365,17 @@ tasks:
     aliases: [deploy]
     cmds:
       - task: kubernetes:prepare
+      - task: kubernetes:deploy:workloads
+
+  kubernetes:deploy:prepared:
+    desc: Deploy Taskmigo after kubernetes:prepare:services has succeeded
+    cmds:
+      - task: kubernetes:prepare:images
+      - task: kubernetes:deploy:workloads
+
+  kubernetes:deploy:workloads:
+    internal: true
+    cmds:
       - task: kubernetes:database:ready
       - task: kubernetes:release
       - task: kubernetes:verify

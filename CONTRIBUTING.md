@@ -11,14 +11,14 @@ Review the repository mise configuration before trusting it. Activate mise in yo
 ```bash
 mise trust
 mise install --locked
-mise exec -- npm ci
+mise exec -- pnpm install --frozen-lockfile
 ```
 
-Node.js 26.7.0 is shared by root formatting, client, E2E, and AI-DLC CI. For frontend work, enter `client/`, review and trust its configuration, then run `mise install --locked` there to install the inherited toolchain and the pinned pnpm version. E2E inherits the root configuration without a separate mise file. Use `mise install --locked java` or `mise install --locked node` for a smaller root-only setup; with a partial install, use `mise exec java -- ./gradlew` from `server/` or `mise exec node -- npm ci` from the root.
+Node.js 26.7.0 and pnpm 11.24.0 are pinned by the root mise configuration and inherited by all packages. The root tooling, client workspace and E2E package remain separate dependency boundaries with their own committed pnpm-lock.yaml. Use `pnpm install --frozen-lockfile` in each boundary. For a smaller installation, use `mise install --locked node pnpm` for TypeScript work or `mise install --locked java` for server work; install Changie as well for version and changelog operations.
 
-The root config owns Java, Node, Task, Helm, Minikube and Changie; the client config only adds pnpm. Gradle Wrapper, package-manager manifests and dependency locks, Docker image runtimes and the verified AI-DLC release pin retain their own responsibilities. Go Task still owns deployment orchestration.
+The root config owns Java, Node, pnpm, Task, Helm, Minikube and Changie. Gradle Wrapper, package manifests and dependency locks, Docker image runtimes and the verified AI-DLC release pin retain their own responsibilities. Go Task still owns deployment orchestration. The existing Docker builders use the bundled npm solely to bootstrap the exact pinned pnpm version; application dependencies are always installed through pnpm.
 
-To update tool versions, edit the owning `mise.toml` and run `mise lock` in the root and `client/` (use `mise lock --bump` to refresh major-version requests). Commit the generated lockfiles, not local overrides. Keep client/E2E package engines and client Docker tool versions aligned with their respective config. Verify by regenerating with `mise lock`, checking `git diff -- mise.lock client/mise.lock` from the root, and running `mise ls --current` and the affected checks. The pinned pnpm standalone release has no Intel macOS binary; use a supported Linux development environment for client work on Intel Macs. For CI setup failures inspect the mise action and lock verification before changing application code.
+To update tool versions, edit the root `mise.toml` and run `mise lock` (use `mise lock --bump` to refresh major-version requests). Commit the generated lockfile, not local overrides. Keep package engines, packageManager declarations and Docker tool versions aligned. Verify by regenerating with `mise lock`, checking `git diff -- mise.lock` from the root, and running `mise ls --current` and the affected checks. The pinned pnpm standalone release has no Intel macOS binary; use a supported Linux development environment on Intel Macs. For CI setup failures inspect the mise action and lock verification before changing application code.
 
 ## AI-driven development
 
@@ -47,12 +47,12 @@ Use the [engineering knowledge index](docs/README.md) to find relevant developer
 
 Run the checks affected by your change before opening or updating a pull request.
 
-Repository-wide tooling uses the root package.json and package-lock.json; do not introduce nested npm packages for CI scripts. Expose repository versioning and release operations through the existing `npm run repo --` CLI (`scripts/cli.mjs`); keep implementation modules import-only, with no standalone executable entry points. Workflows should supply orchestration and credentials, and invoke the CLI for these operations. Existing `github-script` adapters may import release modules where the GitHub API context is required. The Version tests check the Prepare Release workflow's CLI contract. Versioning and release tests: `mise exec -- npm run repo -- test`.
+Repository-wide tooling uses the root package.json and pnpm-lock.yaml; do not introduce nested packages for CI scripts. Expose repository versioning and release operations through the existing `pnpm run repo` CLI (`scripts/cli.mjs`); keep implementation modules import-only, with no standalone executable entry points. Workflows should supply orchestration and credentials, and invoke the CLI for these operations. Existing `github-script` adapters may import release modules where the GitHub API context is required. The Version tests check the Prepare Release workflow's CLI contract. Versioning and release tests: `mise exec -- pnpm run repo test`.
 
 Repository formatting:
 
 ```bash
-npm run format:check
+pnpm run format:check
 ```
 
 For CI failures, follow the [CI runbook](docs/engineering/ci-runbook.md), including exact-head canonical artifacts. Run affected local verification sequentially; do not enable Gradle or JUnit parallel execution or start concurrent verification processes.
@@ -77,7 +77,7 @@ Keep the pull request title and description current throughout the change. Updat
 
 ### Commits and release automation
 
-Use Conventional Commits for every non-merge commit; the PR title remains plain sentence case. Ordinary and stacked PRs inherit the immediate base application version. Only an explicit Release PR may increment it; one-time initialization is the sole exception. Commitlint validates every incoming non-merge commit message, and the read-only [version gate](docs/engineering/versioning.md) checks all version mirrors. For every ordinary PR, run `mise exec -- npm run repo -- changelog new` and commit exactly one categorized changelog fragment summarizing the PR's changes and their impact, regardless of commit count. Choose the category that best represents the primary change; guardrails and regression tests do not require separate fragments. Version CI counts new fragments against the immediate PR base; inherited fragments are immutable. A Release PR instead contains the generated cumulative release notes. Use the Prepare Release workflow, review the generated PR, and merge using a merge commit; GitHub Release publication is restricted to the verified Release PR merge. Do not create or move release tags manually.
+Use Conventional Commits for every non-merge commit; the PR title remains plain sentence case. Ordinary and stacked PRs inherit the immediate base application version. Only an explicit Release PR may increment it; one-time initialization is the sole exception. Commitlint validates every incoming non-merge commit message, and the read-only [version gate](docs/engineering/versioning.md) checks all version mirrors. For every ordinary PR, run `mise exec -- pnpm run repo changelog new` and commit exactly one categorized changelog fragment summarizing the PR's changes and their impact, regardless of commit count. Choose the category that best represents the primary change; guardrails and regression tests do not require separate fragments. Version CI counts new fragments against the immediate PR base; inherited fragments are immutable. A Release PR instead contains the generated cumulative release notes. Use the Prepare Release workflow, review the generated PR, and merge using a merge commit; GitHub Release publication is restricted to the verified Release PR merge. Do not create or move release tags manually.
 
 ### Commit responsibility and audit trail
 

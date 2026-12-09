@@ -190,7 +190,7 @@ This document defines the visual identity, not the product contract. Taskmigo's 
 
 Quiet confidence is the visual and verbal personality: calm, precise, approachable and purposeful. Clarity over complexity; flexible, not complicated; less friction, more flow; control with confidence; human by design. Brand supports the experience. It never competes with the task. One workspace, different perspectives, shared clarity. Use work-centric language, role-friendly navigation, progressive disclosure, human-readable terms and shared understanding across disciplines.
 
-Validate changes from the repository root with `npx @google/design.md lint DESIGN.md`. CI runs the same linter with a pinned CLI version.
+Validate changes from the repository root with `pnpm dlx @google/design.md@0.4.0 lint DESIGN.md`. CI runs the same linter with a pinned CLI version.
 
 ## Colors
 

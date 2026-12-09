@@ -45,7 +45,7 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
-          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'client/mise.toml', 'client/mise.lock') }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'e2e/pnpm-lock.yaml', 'e2e/pnpm-workspace.yaml', 'mise.lock') }}
           restore-keys: |
             pnpm-${{ runner.os }}-${{ runner.arch }}-
 
@@ -67,9 +67,9 @@ jobs:
           }
 
           validate_fixtures() {
-            timed "Playwright dependency installation" npm --prefix e2e install --no-audit --no-fund --package-lock=false || return "$?"
-            timed "Visual fixture typecheck" npm --prefix e2e run typecheck || return "$?"
-            timed "Visual fixture regressions" npm --prefix e2e run visual:check:test
+            timed "Playwright dependency installation" pnpm --dir e2e install --frozen-lockfile || return "$?"
+            timed "Visual fixture typecheck" pnpm --dir e2e run typecheck || return "$?"
+            timed "Visual fixture regressions" pnpm --dir e2e run visual:check:test
           }
 
           started="$SECONDS"
@@ -96,7 +96,7 @@ jobs:
       - name: Verify adaptive color contrast across browser engines
         env:
           HOME: /root
-        run: npm --prefix e2e run visual:colors
+        run: pnpm --dir e2e run visual:colors
 
       - name: Capture candidates
         id: capture
@@ -109,17 +109,17 @@ jobs:
         id: compare
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/report.json
-        run: npm --prefix e2e run visual:compare -- --reporter=list,json
+        run: pnpm --dir e2e run visual:compare --reporter=list,json
 
       - name: Diagnose candidate reproducibility
         if: ${{ !cancelled() && steps.capture.outcome == 'success' && steps.compare.outcome == 'failure' }}
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/reproducibility-report.json
-        run: npm --prefix e2e run visual:reproduce -- --reporter=list,json
+        run: pnpm --dir e2e run visual:reproduce --reporter=list,json
 
       - name: Verify lossless WebP and snapshot inventory
         if: ${{ always() && steps.capture.outcome == 'success' }}
-        run: npm --prefix e2e run visual:check
+        run: pnpm --dir e2e run visual:check
 
       - name: Verify canonical snapshots were not modified
         if: ${{ always() }}

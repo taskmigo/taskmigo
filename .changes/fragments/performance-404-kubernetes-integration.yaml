@@ -1,0 +1,4 @@
+---
+kind: performance
+body: Reuse revision-independent Docker and Gradle build layers across integration revisions, export only reusable build stages to the CI cache, standardize repository dependency installation with pinned pnpm and frozen lockfiles, verify packaged image identity, upgrade Minikube to 1.39.0 and integration Kubernetes to 1.37.4, overlap image builds and environment preparation while preserving full deployment verification.
+time: 2026-12-09T10:01:03Z
