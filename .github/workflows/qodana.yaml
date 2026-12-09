@@ -53,8 +53,10 @@ jobs:
         with:
           pr-mode: false
           use-caches: true
-          # Experiment: populate the PR-scoped cache for a same-head warm rerun.
+          # Benchmark migration from the preceding PR-scoped cache.
           cache-default-branch-only: false
+          primary-cache-key: qodana-2026.3.2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock', 'server/qodana.yaml', 'server/**/*.gradle*', 'server/gradle/libs.versions.toml', 'server/gradle/wrapper/gradle-wrapper.properties') }}-${{ github.event.pull_request.head.sha || github.sha }}
+          additional-cache-key: qodana-2026.3-${{ github.ref }}
           use-annotations: false
           push-fixes: pull-request
           args: >-
