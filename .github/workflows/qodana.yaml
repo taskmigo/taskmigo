@@ -69,36 +69,6 @@ jobs:
         working-directory: server
         run: ./gradlew :modules:internal:language:generateGrammarSource --no-daemon --console=plain
 
-      - name: Start temporary Qodana profiling
-        continue-on-error: true
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          PROFILE_DIR="$RUNNER_TEMP/qodana-profile"
-          mkdir -p "$PROFILE_DIR"
-          printf 'Runner CPUs: %s\n' "$(nproc)"
-          grep -E '^(MemTotal|MemAvailable|SwapTotal):' /proc/meminfo
-
-          nohup timeout 10m vmstat -w -t -y 1 > "$PROFILE_DIR/vmstat.log" 2>&1 < /dev/null &
-          echo "$!" > "$PROFILE_DIR/vmstat.pid"
-
-          nohup timeout 10m bash -c '
-            while true; do
-              date -u +%FT%TZ
-              grep -E "^(MemAvailable|SwapFree):" /proc/meminfo
-              while read -r pid rss; do
-                [[ -n "$pid" ]] || continue
-                printf "JVM pid=%s rss_kib=%s\n" "$pid" "$rss"
-                if command -v jstat >/dev/null 2>&1; then
-                  timeout 2s jstat -gcutil "$pid" 2>/dev/null || true
-                fi
-              done < <(ps -C java -o pid=,rss=)
-              sleep 10
-            done
-          ' > "$PROFILE_DIR/jvm.log" 2>&1 < /dev/null &
-          echo "$!" > "$PROFILE_DIR/jvm.pid"
-
       - name: Scan
         uses: JetBrains/qodana-action@v2026.3.2
         with:
@@ -113,46 +83,8 @@ jobs:
           args: >-
             --project-dir server
             --linter qodana-jvm-community
-            --within-docker true
+            --within-docker false
             --apply-fixes
-
-      - name: Report temporary Qodana profiling
-        if: ${{ always() }}
-        continue-on-error: true
-        shell: bash
-        run: |
-          PROFILE_DIR="$RUNNER_TEMP/qodana-profile"
-          [[ -d "$PROFILE_DIR" ]] || exit 0
-
-          for file in "$PROFILE_DIR"/*.pid; do
-            [[ -f "$file" ]] || continue
-            pid=$(cat "$file")
-            if [[ "$(ps -p "$pid" -o comm= 2>/dev/null)" == timeout ]]; then
-              kill "$pid" 2>/dev/null || true
-            fi
-          done
-
-          if [[ -f "$PROFILE_DIR/vmstat.log" ]]; then
-            echo "::group::Qodana host samples (vmstat)"
-            cat "$PROFILE_DIR/vmstat.log"
-            awk '
-              NR > 2 && $1 ~ /^[0-9]+$/ && NF >= 17 {
-                n++; busy += $13 + $14; io += $16
-                if ($1 > maxr) maxr = $1
-                if ($4 < minfree || n == 1) minfree = $4
-              }
-              END {
-                if (n) printf "samples=%d mean_cpu_busy_pct=%.1f mean_io_wait_pct=%.1f max_runnable=%d min_free_kib=%d\n", n, busy/n, io/n, maxr, minfree
-              }
-            ' "$PROFILE_DIR/vmstat.log"
-            echo "::endgroup::"
-          fi
-
-          if [[ -f "$PROFILE_DIR/jvm.log" ]]; then
-            echo "::group::Qodana JVM samples (RSS and best-effort GC)"
-            cat "$PROFILE_DIR/jvm.log"
-            echo "::endgroup::"
-          fi
 
       - name: Check Qodana SARIF
         id: qodana-sarif

@@ -1,4 +1,4 @@
 ---
 kind: performance
-body: Avoid redundant Docker image pulls and reuse the Server workflow's Gradle dependency cache and native Qodana analysis state before native Qodana analysis while retaining full-project inspections, automatic fixes, and SARIF evidence.
+body: Avoid redundant Docker image pulls, reuse Server Gradle dependencies, and share compatible native Qodana analysis caches from the default branch while retaining full-project inspections, automatic fixes, and SARIF evidence.
 time: 2026-12-09T08:12:29Z
