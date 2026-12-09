@@ -504,6 +504,12 @@ This ordering is mandatory when the exact-run results artifact is available.
 - Distinguish source findings from Qodana bootstrap, project import, classpath, cache, or execution failures. When Qodana never produced results, diagnose those failures from step metadata or the raw job log instead of inventing source locations.
 - Do not weaken Qodana profiles, thresholds, excludes, or suppressions merely to make CI green.
 
+### Qodana cache and performance
+
+Native analysis must remain a full project scan with the configured inspection profile and zero-findings threshold. Explicit native CLI arguments prevent an unused Docker image pull. Restore the Server workflow's Gradle cache read-only before generating grammar sources; do not skip generation on a cache hit. The Qodana analysis cache uses a shared namespace scoped to the action version, runner OS/architecture, toolchain and build/inspection configuration. Only the default branch saves analysis caches; pull requests can restore compatible state, but a miss must still run the full scan. The repository's existing cache cleanup policy remains in effect.
+
+When benchmarking changes, compare the same source revision with cold and warm analysis state and record total job time, cache transfer, parser generation, scan time and SARIF success. A cache hit is not evidence of correct findings or a successful inspection. On cache-specific failure, distinguish import/bootstrap errors from source findings and compare against a cold run without weakening the inspection profile.
+
 ### Qodana anti-patterns
 
 Do not repeatedly request the large raw Qodana job log when `qodana-results.json` is available as an artifact. Do not download the full SARIF merely to recover findings already present in the results artifact. Do not infer file/line locations from the PR diff when the result objects contain them. Do not treat a missing results artifact on a successful run as a failure.
