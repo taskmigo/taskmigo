@@ -515,3 +515,19 @@ Measured reference (December 2026, PR #403): original native job 312 s; shared G
 ### Qodana anti-patterns
 
 Do not repeatedly request the large raw Qodana job log when `qodana-results.json` is available as an artifact. Do not download the full SARIF merely to recover findings already present in the results artifact. Do not infer file/line locations from the PR diff when the result objects contain them. Do not treat a missing results artifact on a successful run as a failure.
+
+## Kubernetes integration cache and performance
+
+Keep the local Docker Bake group independent from GitHub Actions. Integration CI uses the four loaded product images and cache-only exports for reusable server compilation, server runtime and client source stages. Preserve the exact packaged revision, image version and revision labels, image size limits, Helm tests, browser E2E and failure diagnostics. Cache availability must never bypass those checks. BuildKit cache exports remain best effort; an unavailable cache must not prevent a correct build. Use only the stable v2 cache scopes.
+
+Start Minikube, image building and E2E preparation together; prepare PostgreSQL and Gateway services after cluster startup, then deploy the prepared images after all preparation succeeds. Keep the default BuildKit solver parallelism and the two-CPU, 6000 MB Minikube allocation. Use the pinned root mise toolchain and frozen pnpm installations. Keep system dependencies and Playwright browser installation mandatory. The Minikube asset cache includes both Minikube and Kubernetes versions.
+
+Observed CI evidence from December 2026 ([PR #405](https://github.com/taskmigo/taskmigo/pull/405)):
+
+- The [historical baseline](https://github.com/taskmigo/taskmigo/actions/runs/48049954028) took 301 s. The [best pre-pnpm observation](https://github.com/taskmigo/taskmigo/actions/runs/48321638908) took 196 s (34.9% shorter).
+- The [full pnpm migration run](https://github.com/taskmigo/taskmigo/actions/runs/48326671678) passed at 218 s for integration, with 3.3 s E2E package installation, 62.9 s E2E preparation and 104.5 s Docker building. Version tests passed 36/36.
+- Browser binary caching was rejected: [cold](https://github.com/taskmigo/taskmigo/actions/runs/48328405971/attempts/1) took 236 s and [warm](https://github.com/taskmigo/taskmigo/actions/runs/48328405971/attempts/2) took 223 s. The 293 MiB warm cache reduced E2E preparation to 54.7 s but did not improve total job time against the 218 s reference.
+- The [two-operation BuildKit trial](https://github.com/taskmigo/taskmigo/actions/runs/48331243914) took 239 s for integration; the separate Server job encountered Maven Central HTTP 429. A fixed solver limit did not demonstrate a total-duration improvement.
+- The [Minikube 1.39.0 and Kubernetes 1.37.4 upgrade](https://github.com/taskmigo/taskmigo/actions/runs/48333130126) passed all CI, including 11 browser E2E tests, with a cold integration duration of 286 s. Docker building took 81.2 s, while E2E setup took 181 s, including 115 s downloading 33.6 MB from an Ubuntu APT mirror. The new cluster cache was saved successfully.
+
+These observations are not controlled repeated benchmarks and do not establish a guaranteed speedup for the final configuration. Do not use a best historical sample as the final runtime. Keep the migration and cluster upgrade for reproducibility and verified compatibility. Remove the exploratory browser cache, solver limit and temporary resource sampler; retain the benchmark evidence in the linked historical runs. Do not delete remote caches manually. Additional optimization is outside this PR's final scope.
