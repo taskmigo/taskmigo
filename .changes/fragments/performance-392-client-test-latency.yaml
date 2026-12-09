@@ -1,4 +1,4 @@
 ---
 kind: performance
-body: Partition exhaustive HEX color round-trip tests across Vitest workers and consolidate the test configuration without reducing color validation or coverage, and avoid general-purpose CSS parsing and unnecessary intermediate arrays in validated color conversions, optimize six-decimal rounding while preserving boundary semantics, reuse linear-light sRGB channel values, and validate generated canonical channels before serialization.
+body: Partition exhaustive HEX color round-trip tests across Vitest workers and consolidate the test configuration without reducing color validation or coverage, and avoid general-purpose CSS parsing and unnecessary intermediate arrays in validated color conversions, optimize six-decimal rounding while preserving boundary semantics, reuse linear-light sRGB channel values, and validate generated canonical channels before serialization, and isolate exhaustive color tests from unrelated coverage collection while preserving all tests and coverage gates.
 time: 2026-12-08T18:10:55Z
