@@ -17,11 +17,9 @@ Commit the YAML fragment once per PR; it can summarize multiple related commits.
 
 ### Dependabot updates
 
-Dependabot uses Conventional Commit prefixes for Gradle, npm and GitHub Actions. The Dependabot changelog workflow runs on the trusted target revision of same-repository Dependabot PRs to next. It inspects the immutable PR Git objects, verifies the existing version policy and uses the pinned Changie CLI to generate a maintenance fragment. The write-capable job never checks out or executes the PR source. An existing valid fragment is a no-op; malformed or multiple fragments remain errors.
+Dependabot uses Conventional Commit prefixes for Gradle, npm and GitHub Actions. Dependency updates remain subject to the ordinary PR version and changelog checks. Add a single Changie fragment manually using the repository CLI before merging; no privileged workflow modifies Dependabot branches.
 
-The generated commit includes the documented `[dependabot skip]` marker so Dependabot may replace it on rebase. A new synchronize event regenerates a missing fragment from the new dependency commit range. A stale head, stale base or closed PR cannot be deliberately overwritten; the push uses an exact head lease. Required PR checks still run against the resulting revision. GitHub may require a maintainer to approve workflow runs triggered by the workflow token; no automation approves or merges the PR.
-
-For legacy PRs with nonconforming commit subjects, request `@dependabot recreate` after the configuration is integrated. This overwrites existing edits, so inspect them before requesting recreation. For PRs older than 30 days, request a manual rebase or recreate as appropriate. Check the current PR head and all required workflows before merging. Major dependency upgrades still require normal compatibility review.
+For legacy PRs with nonconforming commit subjects, request `@dependabot recreate`. This overwrites existing edits, so inspect them first. For PRs older than 30 days, request a manual rebase or recreate as appropriate. Check the current PR head and all required workflows before merging. Major dependency upgrades still require normal compatibility review.
 
 ## Explicit release
 

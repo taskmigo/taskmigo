@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Remove automatic Dependabot changelog commits while retaining Conventional Commit configuration and ordinary pull request verification.
+time: 2026-12-09T03:26:00Z
