@@ -34,6 +34,16 @@ jobs:
           version: 2026.11.9
           cache_key_prefix: mise-java
 
+      - name: Restore shared Gradle dependencies
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock', 'server/**/*.gradle*', 'server/gradle/libs.versions.toml', 'server/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-${{ runner.arch }}-
+
       - name: Generate language parser sources
         working-directory: server
         run: ./gradlew :modules:internal:language:generateGrammarSource --no-daemon --console=plain
