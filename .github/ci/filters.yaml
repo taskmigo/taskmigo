@@ -1,0 +1,144 @@
+---
+# Preserve the former push filters; exclusions are final within each filter.
+all:
+  - "**"
+
+shared:
+  - VERSION
+  - mise.toml
+  - mise.lock
+  - Taskfile.yml
+  - .github/**
+  - scripts/**
+  - package.json
+  - package-lock.json
+
+aidlc:
+  - VERSION
+  - mise.toml
+  - mise.lock
+  - .aidlc-version
+  - AGENTS.md
+  - "**/AGENTS.md"
+  - CONTRIBUTING.md
+  - "**/CONTRIBUTING.md"
+  - Taskfile.yml
+  - .github/workflows/aidlc.yaml
+  - .agents/skills/**
+  - .github/aidlc/**
+  - .github/ISSUE_TEMPLATE/ai-dlc.md
+  - docs/README.md
+  - docs/engineering/**
+  - .github/pull_request_template.md
+  - .github/workflows/server.yaml
+  - .github/workflows/qodana.yaml
+  - .github/workflows/formatting.yaml
+
+authorization_performance:
+  - VERSION
+  - mise.toml
+  - mise.lock
+  - server/**
+  - .github/workflows/authorization-performance.yaml
+
+client:
+  - VERSION
+  - mise.toml
+  - mise.lock
+  - client/**
+  - "!client/**/*.md"
+  - .github/workflows/client.yaml
+
+dockerfiles:
+  - VERSION
+  - "**/Dockerfile"
+  - .github/workflows/dockerfiles.yaml
+
+kubernetes_integration:
+  - VERSION
+  - mise.toml
+  - mise.lock
+  - Taskfile.yml
+  - deploy/minikube/**
+  - "!deploy/minikube/**/*.md"
+  - helm/**
+  - "!helm/**/*.md"
+  - server/**
+  - "!server/**/*.md"
+  - "!server/benchmarks/**"
+  - client/**
+  - "!client/**/*.md"
+  - e2e/**
+  - docs/design/**
+  - DESIGN.md
+  - "!e2e/**/*.md"
+  - .github/docker-bake.integration.hcl
+  - .github/workflows/kubernetes-integration.yaml
+
+markdown:
+  - VERSION
+  - "**/*.md"
+  - .markdownlint-cli2.jsonc
+  - .github/workflows/markdown.yaml
+
+mise:
+  - VERSION
+  - mise.toml
+  - mise.lock
+  - client/mise.toml
+  - client/mise.lock
+  - client/package.json
+  - e2e/package.json
+  - .github/workflows/mise.yaml
+
+qodana:
+  - VERSION
+  - mise.toml
+  - mise.lock
+  - server/**
+  - "!server/**/*.md"
+  - "!server/benchmarks/**"
+  - .github/workflows/qodana.yaml
+
+server:
+  - VERSION
+  - mise.toml
+  - mise.lock
+  - server/**
+  - client/packages/shadcn/**
+  - client/packages/ui/**
+  - client/apps/authorization/**
+  - client/apps/web/package.json
+  - client/tsconfig.json
+  - client/package.json
+  - client/pnpm-lock.yaml
+  - client/pnpm-workspace.yaml
+  - client/mise.toml
+  - client/mise.lock
+  - "!server/**/*.md"
+  - "!server/benchmarks/**"
+  - .github/workflows/server.yaml
+
+yaml:
+  - VERSION
+  - "**/*.yaml"
+  - "**/*.yml"
+  - .yamllint
+  - .github/workflows/yaml.yaml
+
+ui_visual:
+  - VERSION
+  - mise.toml
+  - mise.lock
+  - client/**
+  - e2e/visual/**
+  - e2e/playwright.visual.config.ts
+  - e2e/package.json
+  - e2e/tsconfig.json
+  - server/apps/web/src/main/resources/static/api/docs/openapi.yaml
+  - DESIGN.md
+  - docs/design/**
+  - .github/workflows/ui-visual.yaml
+  - e2e/package-lock.json
+  - e2e/pnpm-lock.yaml
+  - e2e/yarn.lock

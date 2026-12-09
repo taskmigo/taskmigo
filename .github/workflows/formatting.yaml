@@ -2,13 +2,7 @@
 name: Formatting
 
 on:
-  pull_request:
-  push:
-    branches: [next]
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  workflow_call:
 
 permissions:
   contents: read

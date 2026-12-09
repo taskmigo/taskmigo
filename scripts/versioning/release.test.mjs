@@ -8,6 +8,8 @@ import {
   ensureTag,
   isMergedPullRequest,
   missingChecks,
+  missingReleaseChecks,
+  centralReleaseJobs,
   releaseTag,
   qualifyRelease,
   requiredWorkflows,
@@ -174,4 +176,46 @@ test("release qualification adapter exposes outputs only after exact merged revi
     pr_head: merged.head.sha,
     head_ref: merged.head.ref,
   });
+});
+
+test("central CI release evidence requires every original job on the exact push run", async () => {
+  const sha = "a".repeat(40);
+  const run = {
+    id: 123,
+    name: "CI",
+    path: ".github/workflows/ci.yaml",
+    head_sha: sha,
+    event: "push",
+    head_branch: "next",
+    status: "completed",
+    conclusion: "success",
+    run_number: 1,
+    run_attempt: 1,
+  };
+  const jobs = centralReleaseJobs.map((name) => ({ name, status: "completed", conclusion: "success" }));
+  let results = jobs;
+  const github = {
+    rest: { actions: { listJobsForWorkflowRun() {} } },
+    paginate: async (_method, args) => {
+      assert.equal(args.run_id, 123);
+      assert.equal(args.filter, "latest");
+      return results;
+    },
+  };
+  const repo = { owner: "taskmigo", repo: "taskmigo" };
+  assert.deepEqual(await missingReleaseChecks(github, repo, [run], sha), []);
+  results = jobs.filter((job) => job.name !== "Server / Build and test");
+  assert.deepEqual(await missingReleaseChecks(github, repo, [run], sha), ["Server / Build and test"]);
+  results = jobs.map((job) => (job.name === "Version / Verify version" ? { ...job, conclusion: "skipped" } : job));
+  assert.deepEqual(await missingReleaseChecks(github, repo, [run], sha), ["Version / Verify version"]);
+  results = [...jobs, { name: "UI Visual / Capture and compare", status: "completed", conclusion: "failure" }];
+  assert.deepEqual(await missingReleaseChecks(github, repo, [{ ...run, conclusion: "failure" }], sha), []);
+  assert.deepEqual(
+    await missingReleaseChecks(github, repo, [run, { ...run, run_attempt: 2, status: "in_progress" }], sha),
+    ["CI completion"],
+  );
+  assert.equal(
+    (await missingReleaseChecks(github, repo, [{ ...run, head_sha: "b".repeat(40) }], sha)).length,
+    requiredWorkflows.length,
+  );
 });

@@ -2,25 +2,7 @@
 name: YAML
 
 on:
-  pull_request:
-    paths:
-      - VERSION
-      - "**/*.yaml"
-      - "**/*.yml"
-      - .yamllint
-      - .github/workflows/yaml.yaml
-  push:
-    branches: [next]
-    paths:
-      - VERSION
-      - "**/*.yaml"
-      - "**/*.yml"
-      - .yamllint
-      - .github/workflows/yaml.yaml
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  workflow_call:
 
 permissions:
   contents: read

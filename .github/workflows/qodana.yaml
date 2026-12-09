@@ -2,30 +2,8 @@
 name: Qodana
 
 on:
-  pull_request:
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - server/**
-      - "!server/**/*.md"
-      - "!server/benchmarks/**"
-      - .github/workflows/qodana.yaml
-  push:
-    branches: [next]
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - server/**
-      - "!server/**/*.md"
-      - "!server/benchmarks/**"
-      - .github/workflows/qodana.yaml
+  workflow_call:
   workflow_dispatch:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   actions: read

@@ -3,19 +3,7 @@ name: Release
 
 on:
   workflow_run:
-    workflows:
-      - AI-DLC
-      - Authorization performance
-      - Client
-      - Dockerfiles
-      - Formatting
-      - Kubernetes Integration
-      - Markdown
-      - Mise toolchain
-      - Qodana
-      - Server
-      - Version
-      - YAML
+    workflows: [CI]
     types: [completed]
     branches: [next]
   workflow_dispatch:

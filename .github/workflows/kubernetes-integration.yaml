@@ -2,55 +2,7 @@
 name: Kubernetes Integration
 
 on:
-  pull_request:
-    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - Taskfile.yml
-      - deploy/minikube/**
-      - "!deploy/minikube/**/*.md"
-      - helm/**
-      - "!helm/**/*.md"
-      - server/**
-      - "!server/**/*.md"
-      - "!server/benchmarks/**"
-      - client/**
-      - "!client/**/*.md"
-      - e2e/**
-      - docs/design/**
-      - DESIGN.md
-      - "!e2e/**/*.md"
-      - .github/docker-bake.integration.hcl
-      - .github/workflows/kubernetes-integration.yaml
-      - "!server/config/checkstyle/*.xml"
-  push:
-    branches: [next]
-    paths:
-      - VERSION
-      - mise.toml
-      - mise.lock
-      - Taskfile.yml
-      - deploy/minikube/**
-      - "!deploy/minikube/**/*.md"
-      - helm/**
-      - "!helm/**/*.md"
-      - server/**
-      - "!server/**/*.md"
-      - "!server/benchmarks/**"
-      - client/**
-      - "!client/**/*.md"
-      - e2e/**
-      - docs/design/**
-      - DESIGN.md
-      - "!e2e/**/*.md"
-      - .github/docker-bake.integration.hcl
-      - .github/workflows/kubernetes-integration.yaml
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  workflow_call:
 
 permissions:
   contents: read

@@ -1,0 +1,246 @@
+---
+name: CI
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft]
+  push:
+    branches: [next]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plan:
+    name: Change impact
+    runs-on: ubuntu-latest
+    outputs:
+      selection: ${{ steps.plan.outputs.selection }}
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Test impact and gate contracts
+        run: node --test .github/ci/*.test.mjs
+
+      - name: Establish exact Git range
+        id: range
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            const { evidenceFromEnvironment } = await import(process.env.GITHUB_WORKSPACE + "/.github/ci/impact.mjs");
+            const evidence = evidenceFromEnvironment();
+            core.setOutput("evidence", JSON.stringify(evidence));
+            core.setOutput("base", evidence.base || "");
+            core.setOutput("head", evidence.head || "");
+
+      - name: Detect changed paths
+        id: changes
+        if: steps.range.outputs.base != ''
+        continue-on-error: true
+        # v4.0.3
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d
+        with:
+          token: ""
+          base: ${{ steps.range.outputs.base }}
+          ref: ${{ steps.range.outputs.head }}
+          filters: .github/ci/filters.yaml
+          predicate-quantifier: some-with-excludes
+          list-files: json
+
+      - name: Plan verification
+        id: plan
+        uses: actions/github-script@v9.0.0
+        env:
+          CI_EVIDENCE: ${{ steps.range.outputs.evidence }}
+          FILTER_OUTCOME: ${{ steps.changes.outcome }}
+          FILES_ALL: ${{ steps.changes.outputs.all_files }}
+          FILES_SHARED: ${{ steps.changes.outputs.shared_files }}
+          FILES_AIDLC: ${{ steps.changes.outputs.aidlc_files }}
+          FILES_AUTHORIZATION_PERFORMANCE: ${{ steps.changes.outputs.authorization_performance_files }}
+          FILES_CLIENT: ${{ steps.changes.outputs.client_files }}
+          FILES_DOCKERFILES: ${{ steps.changes.outputs.dockerfiles_files }}
+          FILES_KUBERNETES_INTEGRATION: ${{ steps.changes.outputs.kubernetes_integration_files }}
+          FILES_MARKDOWN: ${{ steps.changes.outputs.markdown_files }}
+          FILES_MISE: ${{ steps.changes.outputs.mise_files }}
+          FILES_QODANA: ${{ steps.changes.outputs.qodana_files }}
+          FILES_SERVER: ${{ steps.changes.outputs.server_files }}
+          FILES_YAML: ${{ steps.changes.outputs.yaml_files }}
+          FILES_UI_VISUAL: ${{ steps.changes.outputs.ui_visual_files }}
+        with:
+          script: |
+            const { planFromFilters } = await import(process.env.GITHUB_WORKSPACE + "/.github/ci/impact.mjs");
+            const files = Object.fromEntries(
+              Object.entries(process.env)
+                .filter(([key]) => key.startsWith("FILES_"))
+                .map(([key, value]) => [key.slice(6).toLowerCase(), value])
+            );
+            const plan = planFromFilters(JSON.parse(process.env.CI_EVIDENCE), process.env.FILTER_OUTCOME, files);
+            core.setOutput("selection", JSON.stringify(plan));
+            await core.summary
+              .addHeading("Change impact")
+              .addRaw(plan.reason)
+              .addList(plan.selected)
+              .write();
+
+  aidlc:
+    name: AI-DLC
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'aidlc') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/aidlc.yaml
+
+  authorization_performance:
+    name: Authorization performance
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'authorization_performance') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/authorization-performance.yaml
+
+  client:
+    name: Client
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'client') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/client.yaml
+
+  dockerfiles:
+    name: Dockerfiles
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'dockerfiles') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/dockerfiles.yaml
+
+  formatting:
+    name: Formatting
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'formatting') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/formatting.yaml
+
+  kubernetes_integration:
+    name: Kubernetes Integration
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'kubernetes_integration') }}
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/kubernetes-integration.yaml
+
+  markdown:
+    name: Markdown
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'markdown') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/markdown.yaml
+
+  mise:
+    name: Mise toolchain
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'mise') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/mise.yaml
+
+  qodana:
+    name: Qodana
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'qodana') }}
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      checks: write
+      security-events: write
+    uses: ./.github/workflows/qodana.yaml
+
+  server:
+    name: Server
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'server') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/server.yaml
+
+  version:
+    name: Version
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'version') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/version.yaml
+
+  yaml:
+    name: YAML
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'yaml') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/yaml.yaml
+
+  ui_visual:
+    name: UI Visual
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'ui_visual') }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/ui-visual.yaml
+
+  gate:
+    name: CI gate
+    if: ${{ always() }}
+    needs:
+      - plan
+      - aidlc
+      - authorization_performance
+      - client
+      - dockerfiles
+      - formatting
+      - kubernetes_integration
+      - markdown
+      - mise
+      - qodana
+      - server
+      - version
+      - yaml
+      - ui_visual
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate selection contract
+        id: policy
+        uses: actions/github-script@v9.0.0
+        env:
+          CI_SELECTION: ${{ needs.plan.outputs.selection }}
+          CI_NEEDS: ${{ toJSON(needs) }}
+        with:
+          script: |
+            const { allowedSkips } = await import(process.env.GITHUB_WORKSPACE + "/.github/ci/impact.mjs");
+            const needs = JSON.parse(process.env.CI_NEEDS);
+            const skips = allowedSkips(JSON.parse(process.env.CI_SELECTION || "null"), needs);
+            core.setOutput("allowed-skips", JSON.stringify(skips));
+
+      - name: Require successful verification
+        # v1.3.0
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35
+        with:
+          jobs: ${{ toJSON(needs) }}
+          allowed-skips: ${{ steps.policy.outputs.allowed-skips }}

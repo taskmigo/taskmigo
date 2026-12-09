@@ -2,10 +2,7 @@
 name: Version
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, edited, ready_for_review]
-  push:
-    branches: [next]
+  workflow_call:
 
 permissions:
   contents: read
