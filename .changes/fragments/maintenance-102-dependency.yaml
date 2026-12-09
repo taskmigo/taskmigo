@@ -1,0 +1,4 @@
+---
+kind: security
+body: Update client transitive dependencies js-yaml from 4.3.1 to 4.3.2 and sharp from 0.35.3 to 0.35.4, including YAML parser security fixes.
+time: 2026-12-09T03:30:00Z
