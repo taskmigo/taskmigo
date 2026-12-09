@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Update conventional-commits-parser from 6.2.0 to 7.1.4 for commit parsing.
+time: 2026-12-09T03:30:00Z

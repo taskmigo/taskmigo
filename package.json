@@ -10,7 +10,7 @@
     "@commitlint/cli": "20.3.0",
     "@commitlint/config-conventional": "20.3.0",
     "conventional-changelog-conventionalcommits": "9.1.0",
-    "conventional-commits-parser": "6.2.0",
+    "conventional-commits-parser": "7.1.4",
     "conventional-recommended-bump": "11.2.0",
     "prettier": "3.10.1",
     "prettier-plugin-java": "2.12.0",
