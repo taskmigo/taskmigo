@@ -104,3 +104,26 @@ test("CI runbook identifies the artifacts emitted by the actual workflows", () =
   assert.match(runbook, /primary file-based evidence/);
   assert.ok(read(".github/workflows/server.yaml").includes("docs/engineering/ci-runbook.md#openapi-snapshot-artifact"));
 });
+
+// Incidents #20 and #429: analysis state and Gradle dependencies have independent lifecycles.
+function assertColdQodanaScan(workflow) {
+  const scans = workflow
+    .split(/^      - name: /m)
+    .filter((step) => /^        uses: JetBrains\/qodana-action@/m.test(step));
+  assert.equal(scans.length, 1, "Expected exactly one Qodana scan step");
+  const settings = scans[0].match(/^          use-caches:.*$/gm) ?? [];
+  assert.deepEqual(settings, ["          use-caches: false"], "Qodana analysis caching must be explicitly disabled");
+}
+
+test("Qodana cannot silently restore incompatible analysis state", () => {
+  assertColdQodanaScan(read(".github/workflows/qodana.yaml"));
+});
+
+test("the Qodana regression guard rejects enabled, omitted and commented settings", () => {
+  const workflow = read(".github/workflows/qodana.yaml");
+  for (const replacement of ["          use-caches: true", "", "          # use-caches: false"]) {
+    const unsafe = workflow.replace(/^          use-caches: false$/m, replacement);
+    assert.notEqual(unsafe, workflow);
+    assert.throws(() => assertColdQodanaScan(unsafe), /Qodana analysis caching must be explicitly disabled/);
+  }
+});
