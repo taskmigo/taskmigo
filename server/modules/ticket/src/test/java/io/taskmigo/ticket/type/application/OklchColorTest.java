@@ -17,7 +17,7 @@ class OklchColorTest {
      * Expect: canonical strings preserve the numeric components and remove insignificant zeros.
      */
     @Test
-    @DisplayName("should normalize valid OKLCH color components")
+    @DisplayName("should normalize valid OKLCH color components consistently")
     void shouldNormalizeColorWhenComponentsAreValid() {
         // Arrange
         String source = "oklch(0.637000 0.2370 25.3310)";
