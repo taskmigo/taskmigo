@@ -83,6 +83,11 @@ subprojects {
 
         tasks.withType<Test>().configureEach {
             useJUnitPlatform()
+            if (providers.gradleProperty("taskmigoServerCi").isPresent) {
+                // CI must execute the tests against the current runtime, not reuse results.
+                outputs.doNotCacheIf("Server CI requires fresh test results") { true }
+                outputs.upToDateWhen { false }
+            }
             testLogging {
                 exceptionFormat = TestExceptionFormat.FULL
             }

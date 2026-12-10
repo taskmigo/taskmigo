@@ -9,6 +9,15 @@ pluginManagement {
 
 rootProject.name = "taskmigo"
 
+if (providers.gradleProperty("taskmigoServerCi").isPresent) {
+    buildCache {
+        local {
+            // Keep mutable task outputs separate from the shared dependency cache.
+            directory = File(gradle.gradleUserHomeDir, "taskmigo-server-build-cache")
+        }
+    }
+}
+
 include(
     ":modules:foundation:core",
     ":modules:foundation:spring",
