@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Avoid restoring incompatible Qodana analysis state while retaining the shared Gradle dependency cache and full inspection gate.
+time: 2026-12-10T10:27:36Z

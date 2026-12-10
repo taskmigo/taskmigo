@@ -1,0 +1,4 @@
+---
+kind: added
+body: Require incident-driven regression scenarios and current-revision verification in shared AI-DLC delivery, with a CI guard against unsafe Qodana analysis cache reuse.
+time: 2026-12-10T14:00:00Z

@@ -198,6 +198,8 @@ current OpenAPI procedure. No new native engine stage, hook or automatic enforce
 
 Both Chat and native harnesses use the same [engineering knowledge base](../README.md). During discovery, read the relevant guides. Before the final implementation push or investigation handoff, review what the task established: useful architecture and implementation knowledge, proven techniques, operational insights, and lessons from mistakes. Use the [knowledge maintenance guide](knowledge-maintenance.md) to update the owning document or record a focused follow-up when evidence or scope is incomplete.
 
+The [incident-driven regression prevention check](knowledge-maintenance.md#incident-driven-regression-prevention) is part of discovery and delivery: identify applicable historical failure mechanisms, verify concrete regression scenarios on the current head, and retain executable guards in their owning boundary where feasible. It applies to both native AI-DLC and Chat. An unverified applicable scenario blocks Ready unless an explicit, scoped maintainer-approved deferral is recorded. CI enforces concrete guards, not arbitrary claims of agent review.
+
 Knowledge review is part of Taskmigo delivery policy, not a new upstream engine stage or a separate AI memory system. New documents are conditional on usefulness. The PR checklist records whether relevant knowledge was updated or why it did not need to change; a checked box cannot certify technical accuracy.
 
 ## Verification and upgrades
