@@ -19,7 +19,8 @@ export const checks = [
 ];
 
 const always = ["formatting", "version"];
-const conditional = checks.filter((check) => !always.includes(check));
+// Version also classifies its own inputs; Formatting has no path filter.
+const matchedChecks = checks.filter((check) => check !== "formatting");
 const full = (reason) => ({ reason, selected: [...checks] });
 const sha = (value) => typeof value === "string" && /^[a-f0-9]{40}$/.test(value) && !/^0+$/.test(value);
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
@@ -88,7 +89,7 @@ export function planFromFilters(evidence, outcome, outputs) {
     const universe = new Set(all);
     const covered = new Set();
     const selected = new Set(always);
-    for (const name of ["shared", ...conditional]) {
+    for (const name of ["shared", ...matchedChecks]) {
       const paths = list(name);
       if (paths.some((path) => !universe.has(path))) return full("inconsistent filter output");
       if (name === "shared" && paths.length) return full("shared CI, tooling or version input");

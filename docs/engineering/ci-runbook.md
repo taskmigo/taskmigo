@@ -36,6 +36,34 @@ Before changing production code for a reported bug, establish whether the defect
    - For already-fixed bugs, link the fixing PR/commit and explain which changed invariant makes the old reproducer pass.
    - For still-reproducible bugs, keep the pre-fix failure evidence distinct from post-fix verification so a green final pipeline is not mistaken for proof that the original defect was reproduced.
 
+## Dependency-aware CI selection
+
+The [central planner](../../.github/ci/impact.mjs) uses the exact Git change range and the pinned
+[paths-filter configuration](../../.github/ci/filters.yaml). Version and Formatting always run.
+The final CI gate accepts only successful selected jobs and explicitly unselected jobs that skipped.
+
+Keep global inputs (VERSION, root toolchain and package configuration, Taskfile, release artifacts,
+CI planner, release policy, maintenance workflows and unknown shared paths) on full verification.
+Known reusable workflow edits select their actual consumers: for example, Server workflow edits
+also select Qodana and JMH because of the shared Gradle cache contract; Client workflow edits also
+select Server and UI Visual because of the shared pnpm cache and authorization UI build contract.
+AI-DLC verification covers workflow edits. Version test files select the unconditional Version job.
+Release pull requests and invalid, incomplete or unclassified Git evidence still select all checks.
+
+The Authorization performance job benchmarks the internal language project, not the authorization
+business module. Its Gradle JMH compile/runtime project dependency closure is checked by
+`verifyCiBenchmarkDependencies` before packaging the benchmark. Only explicitly independent
+source trees are excluded; retain benchmark and language sources, build configuration, shared
+toolchain inputs and unknown/new server paths. When project dependencies or non-classpath build
+inputs change, update the selection policy, dependency check and fixture expectations together.
+Never infer independence solely from a module name or skip a benchmark because its last run passed.
+
+The YAML workflow exercises the actual pinned paths-filter action with isolated Git fixtures and
+checks the resulting selections, including mixed and unknown changes. Keep those fixtures in
+sync with the consumer contract. The planner's Node tests separately enforce exact evidence,
+full fallback and gate completeness. A planner or filter change itself requires full CI.
+Measure savings on representative subsequent PRs, not on the planner-change PR itself.
+
 ## Core rules
 
 1. **Anchor every CI decision to the current PR head SHA.**

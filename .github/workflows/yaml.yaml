@@ -39,3 +39,24 @@ jobs:
             printf '%s\n' "$output"
             grep -F "($rule)" <<< "$output"
           done
+
+      - name: Prepare isolated change-impact fixtures
+        id: fixtures
+        run: node .github/ci/filter-contract.mjs prepare
+
+      - name: Match change-impact fixtures
+        id: fixture_match
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          token: ""
+          working-directory: ${{ steps.fixtures.outputs.directory }}
+          base: ${{ steps.fixtures.outputs.base }}
+          ref: ${{ steps.fixtures.outputs.head }}
+          filters: ${{ github.workspace }}/.github/ci/filters.yaml
+          predicate-quantifier: some-with-excludes
+          list-files: json
+
+      - name: Verify actual change-impact selection
+        env:
+          FILTER_FIXTURE_OUTPUTS: ${{ toJSON(steps.fixture_match.outputs) }}
+        run: node .github/ci/filter-contract.mjs verify

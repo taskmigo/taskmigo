@@ -72,6 +72,7 @@ jobs:
           FILES_MISE: ${{ steps.changes.outputs.mise_files }}
           FILES_QODANA: ${{ steps.changes.outputs.qodana_files }}
           FILES_SERVER: ${{ steps.changes.outputs.server_files }}
+          FILES_VERSION: ${{ steps.changes.outputs.version_files }}
           FILES_YAML: ${{ steps.changes.outputs.yaml_files }}
           FILES_UI_VISUAL: ${{ steps.changes.outputs.ui_visual_files }}
         with:
