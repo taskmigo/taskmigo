@@ -25,6 +25,45 @@ Keep only knowledge with a plausible future use. Do not preserve routine status 
 
 Review is mandatory for non-trivial delivery, but new documentation is conditional. If nothing reusable changed, record a brief reason; do not generate filler. Knowledge maintenance does not bypass approval or reopen frozen implementation scope. If a new lesson is unrelated or discovered after the final CI cycle starts, record it for a focused follow-up rather than repeatedly restarting CI.
 
+## Incident-driven regression prevention
+
+Apply this check to non-trivial delivery in Chat and native AI-DLC. An incident is a defect, regression, or failed
+engineering assumption with a reusable failure mechanism. Use the owning subsystem's existing guides and linked
+issues or PRs; do not maintain a separate incident database or copy complete logs into documentation.
+
+1. **Discover related incidents before choosing a design.** Review the affected subsystem and its direct consumers,
+   including relevant historical failures and fixes. Record the incident references and applicable regression scenarios
+   in the existing plan or issue, or a brief reason why no relevant incident was found. A known incident is relevant
+   when its failure mechanism or protected invariant overlaps the proposed change, even if its symptom differs.
+2. **Define the invariant and trigger.** Describe what must remain true, how it previously failed, and the concrete
+   conditions that expose the failure. Cover the actual boundary: for example, a cache producer and a different
+   consumer, a migration across versions, or a generated artifact and its downstream reader. A successful happy path
+   does not establish correctness in these conditions.
+3. **Make prevention executable.** Add or reuse a regression test, existing linter, contract check, or CI scenario at
+   the owning boundary whenever feasible. Prefer a test that rejects the original defect or unsafe alternative and
+   accepts the intended behavior. Demonstrate the negative case with a fixture, mutation, or existing failing
+   evidence; verify that the applicable CI route runs the check. Do not create a new framework merely to record a
+   scenario. If deterministic automation is infeasible, specify a concrete manual or operational check and its
+   evidence. An unverified applicable scenario blocks Ready unless the maintainer explicitly approves a scoped
+   deferral with a reason, owner, and follow-up issue.
+4. **Verify and retain.** Before Ready, reconcile every applicable scenario with evidence for the actual PR head,
+   or the approved deferral. Update the owning guide with the incident reference, failure mechanism, invariant,
+   trigger scenarios, verification owner, and known limits. Link this evidence in the PR; a checked box, a prior green
+   revision, or an agent-written claim is not proof. Preserve the guard in later changes, or replace it with an
+   equivalent or stronger check under explicit approval of a materially changed invariant.
+
+For example, [Qodana incidents #20](https://github.com/taskmigo/taskmigo/issues/20) and
+[#429](https://github.com/taskmigo/taskmigo/issues/429) concern incompatible project state restored from analysis
+caches. The invariant and automated guard are described in the [CI runbook](ci-runbook.md#qodana-cache-and-performance).
+The source configuration check prevents silently restoring analysis caching; a future cache design would also need
+representative producer-to-consumer runtime verification before integration. A faster successful cold scan alone
+does not prove warm-cache safety.
+
+This obligation extends the existing discovery, construction, verification, and knowledge review steps. Native
+AI-DLC stage evidence can satisfy it when it covers the same scenario and revision. The Chat adapter uses the same
+standard. No new lifecycle stage, checkpoint field, or model-specific memory is needed. CI enforces executable
+invariants and policy integration, not the truth of arbitrary incident discovery or manual claims.
+
 ## Where each fact belongs
 
 - Normative product requirements: the specification repository. Update it through its own approved process, not through a developer guide.

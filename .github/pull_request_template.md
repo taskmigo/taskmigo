@@ -77,6 +77,7 @@ Recommended structure for bug fixes:
    - State the invariant established by the fix.
    - Explain why it addresses the root cause rather than one specific failing input.
    - Name the regression test(s) or guardrail(s) that prevent recurrence.
+   - Link relevant historical incidents, including failures with the same mechanism but different symptoms. Identify the actual trigger scenario, the negative case and its verification evidence; if automation is infeasible, identify the manual check or explicit maintainer-approved deferral.
 
 ### Evidence and visualization
 
@@ -141,6 +142,7 @@ Explicitly highlight any potential side effects or breaking contracts.
 - [ ] Exactly one new Changie fragment summarizes the ordinary PR's changes and impact, or the Release PR contains generated cumulative release notes; inherited fragments remain unchanged.
 - [ ] Generated Artifact Impact Check is complete: affected outputs are synchronized and verified with canonical evidence, or non-applicability is justified. Record pending generation in the linked issue/intent; do not check this box while generation or verification is pending.
 - [ ] Engineering knowledge impact is reviewed; relevant guides are linked in Changes, or a concise no-change reason is recorded.
+- [ ] Applicable historical incidents and regression scenarios are reviewed; owner tests/CI or concrete manual evidence verify them, or an explicit scoped maintainer-approved deferral is linked. Record a concise reason when no relevant incident applies.
 - [ ] Each non-merge commit owns one independently reviewable problem, includes its related verification/artifacts, and has a specific, accurate Conventional Commit message. Temporary repairs are folded into the owning commit.
 - [ ] The change follows the contribution guidelines.
 - [ ] All required pipeline checks pass.
