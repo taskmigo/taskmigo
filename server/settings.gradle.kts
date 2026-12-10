@@ -32,6 +32,7 @@ include(
     ":modules:ticket",
     ":benchmarks:authorization",
     ":testing:architecture",
+    ":testing:postgres",
     ":apps:migration",
     ":apps:openapi-generator",
     ":apps:web",
