@@ -1,4 +1,4 @@
 ---
 kind: maintenance
-body: Upgrade client and E2E to TypeScript 7, migrate linting to Oxlint and formatting to Oxfmt (retaining Java formatting), and generate OpenAPI fixture types with Orval.
+body: Upgrade client and E2E to TypeScript 7, migrate linting to Oxlint and formatting to Oxfmt (retaining Java formatting), generate OpenAPI fixture types with Orval, and enforce stricter native compiler checks in independent client and E2E projects.
 time: 2026-12-10T15:47:06.128091267Z
