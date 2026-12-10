@@ -1,0 +1,4 @@
+---
+kind: performance
+body: Run CI checks for their actual inputs, avoiding unrelated authorization benchmarks and full verification for isolated workflow changes while preserving fail-closed planning, dependency graph validation and release gates.
+time: 2026-12-10T03:22:19Z
