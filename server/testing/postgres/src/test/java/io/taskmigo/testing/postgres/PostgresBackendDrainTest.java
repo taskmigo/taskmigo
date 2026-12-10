@@ -25,7 +25,7 @@ class PostgresBackendDrainTest {
     /// Given: no remaining backends in the disposable database.
     /// Expect: only the signal query runs, the timeout is restored and zero backends are reported.
     @Test
-    @DisplayName("avoids polling when there are no PostgreSQL backends to drain")
+    @DisplayName("avoids unnecessary polling when there are no PostgreSQL backends to drain")
     void shouldSkipPollingWhenNoBackendsRemain() throws SQLException {
         // Arrange
         var statement = mock(Statement.class);
