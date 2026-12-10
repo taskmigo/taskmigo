@@ -424,3 +424,7 @@ test("refresh replaces only an intact stale release proposal without an open PR 
     rmSync(remote, { recursive: true, force: true });
   }
 });
+
+test("CI review intentionally fails the selected Version job", () => {
+  assert.fail("Intentional CI gate review failure");
+});
