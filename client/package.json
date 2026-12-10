@@ -15,7 +15,7 @@
     "start": "pnpm --filter @taskmigo/web start",
     "preview:build": "pnpm build:authorization && pnpm build",
     "lint": "oxlint --deny-warnings .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "pnpm --filter @taskmigo/web exec next typegen && tsc --build",
     "test": "vitest run --coverage",
     "formatter:check": "oxfmt --config ../.oxfmtrc.json --check .",
     "formatter:fix": "oxfmt --config ../.oxfmtrc.json .",

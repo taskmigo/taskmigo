@@ -107,7 +107,8 @@ server:
   - client/packages/ui/**
   - client/apps/authorization/**
   - client/apps/web/package.json
-  - client/tsconfig.json
+  - client/tsconfig.base.json
+  - client/tsconfig.react.json
   - client/package.json
   - client/pnpm-lock.yaml
   - client/pnpm-workspace.yaml
