@@ -5,9 +5,11 @@ import {
   assertSha,
   git,
   lintCommitRange,
+  lintedCommitMessages,
   nextVersion,
   parseVersion,
   readBlob,
+  readBlobs,
   recommendVersion,
   synchronizeMirror,
   verifyMirrors,
@@ -43,14 +45,13 @@ export function releaseBaseline(root, base, version) {
 export async function planRelease(root, base) {
   const previous = verifyMirrors(root, base);
   const baseline = releaseBaseline(root, base, previous);
-  lintCommitRange(root, baseline, base);
-  const messages = git(root, "log", "--no-merges", "--format=%B", "-z", baseline + ".." + base).split("\0");
-  if (messages.at(-1) === "") messages.pop();
+  const messages = await lintedCommitMessages(root, baseline, base);
   const bump = await recommendVersion(messages);
   const version = nextVersion(previous, bump);
+  const originals = readBlobs(root, base, versionPaths);
   const mirrors = versionPaths.map((path) => ({
     path,
-    content: synchronizeMirror(path, readBlob(root, base, path), version),
+    content: synchronizeMirror(path, originals.get(path), version),
   }));
   const path = releaseNotesPath(version);
   if (readBlob(root, base, path, true) !== null) throw new Error("Release notes already exist");
@@ -93,16 +94,16 @@ export async function verifyReleasePR(root, base, head, headRef) {
   if (headRef !== releaseBranch(plan.version)) throw new Error("Release branch does not match the calculated version");
   const subject = git(root, "show", "-s", "--format=%s", head).trim();
   if (subject !== "chore(release): prepare " + plan.version) throw new Error("Invalid Release PR commit subject");
-  lintCommitRange(root, base, head);
+  await lintCommitRange(root, base, head);
   const actual = git(root, "diff", "--name-only", "--no-renames", "-z", base, head).split("\0").filter(Boolean);
   const changes = [...plan.mirrors, plan.notes];
   const expected = changes.map(({ path }) => path);
   if (actual.length !== expected.length || actual.some((path) => !expected.includes(path))) {
     throw new Error("Release PR may change only version mirrors and its generated release notes");
   }
+  const contents = readBlobs(root, head, expected);
   for (const { path, content } of changes) {
-    if (readBlob(root, head, path) !== content)
-      throw new Error("Release content differs from calculated plan: " + path);
+    if (contents.get(path) !== content) throw new Error("Release content differs from calculated plan: " + path);
   }
   verifyMirrors(root, head);
   return plan;
