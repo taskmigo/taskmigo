@@ -7,7 +7,7 @@ import Home from "../app/page";
 
 vi.mock("@/auth", () => ({ getSession: vi.fn(() => Promise.resolve()) }));
 
-test("renders the signed-out Taskmigo home page", async () => {
+test("renders the signed-out Taskmigo home page correctly", async () => {
   render(await Home());
   expect(screen.getByRole("heading", { name: "Work, made clear." })).toBeDefined();
   expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe(
