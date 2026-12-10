@@ -64,6 +64,28 @@ sync with the consumer contract. The planner's Node tests separately enforce exa
 full fallback and gate completeness. A planner or filter change itself requires full CI.
 Measure savings on representative subsequent PRs, not on the planner-change PR itself.
 
+### End-to-end scenario review
+
+Use a disposable same-repository draft PR with head `ci/review/<campaign-number>/<scenario>` and
+a direct-parent target containing the candidate planner. The
+[independent scenario registry](../../.github/ci/scenario-review.mjs) declares exact paths and
+expected results; add the one scenario-specific Changie fragment defined there. Do not merge
+these PRs. Use harmless test-source, comment or documentation changes for positive cases.
+
+The opt-in Review CI scenario job runs after the actual reusable checks and CI gate, compares
+their conclusions and planner selection against the registry, and independently confirms the
+completed gate through the exact Actions run-attempt API. Inspect its PASS/FAIL job summary,
+including the recorded head, base and attempt. A missing result, unexpected skip or execution,
+incorrect revision range, or mismatched gate fails review. Ordinary PRs do not allocate a runner
+for this review job. For gate-failure, Version must fail deliberately, CI gate must reject the
+run, and the review job itself must succeed; the overall CI run is intentionally red.
+
+Use the registry for a campaign when the selection contract changes, not for every ordinary PR.
+Close the draft scenario PRs after collecting evidence, retaining immutable run links in the
+implementation PR. Do not create fake release branches or change version metadata to test release
+fallback; the planner contract covers release events. Keep the Gradle closure check and its
+negative-case expectations separate from routing review.
+
 ## Core rules
 
 1. **Anchor every CI decision to the current PR head SHA.**
