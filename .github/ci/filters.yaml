@@ -129,6 +129,7 @@ ui_visual:
   - client/**
   - e2e/visual/**
   - e2e/playwright.visual.config.ts
+  - e2e/orval.config.mjs
   - e2e/package.json
   - e2e/tsconfig.json
   - server/apps/web/src/main/resources/static/api/docs/openapi.yaml

@@ -27,19 +27,19 @@
     "visual:colors": "node visual/adaptive-color.browser.mjs",
     "visual:check": "node visual/check-baselines.mjs",
     "visual:check:test": "node --test visual/*.test.mjs visual/backend/api/*.test.mjs visual/backend/auth/*.test.mjs visual/profiling/profile-reporter.test.mjs",
-    "mock:types": "openapi-typescript ../server/apps/web/src/main/resources/static/api/docs/openapi.yaml -o visual/backend/api/generated.d.ts"
+    "mock:types": "orval --config orval.config.mjs"
   },
   "devDependencies": {
     "@msw/serve": "0.11.0",
     "@msw/source": "0.7.0",
     "@playwright/test": "1.65.2",
-    "@types/node": "24.3.0",
+    "@types/node": "26.6.11",
     "express": "5.2.1",
     "msw": "3.0.9",
     "oidc-provider": "9.16.0",
+    "orval": "8.52.0",
     "sharp": "0.35.3",
-    "openapi-typescript": "7.13.0",
-    "typescript": "5.9.2",
+    "typescript": "7.0.2",
     "zod": "4.6.5"
   }
 }

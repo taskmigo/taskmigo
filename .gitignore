@@ -15,4 +15,4 @@ e2e/visual-results/
 mise.local.toml
 mise.local.lock
 
-e2e/visual/backend/api/generated.d.ts
+e2e/visual/backend/api/generated/
