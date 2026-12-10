@@ -8,6 +8,7 @@ import {
   nextVersion,
   parseVersion,
   readBlob,
+  readBlobs,
   recommendVersion,
   synchronizeMirror,
   verifyMirrors,
@@ -48,9 +49,10 @@ export async function planRelease(root, base) {
   if (messages.at(-1) === "") messages.pop();
   const bump = await recommendVersion(messages);
   const version = nextVersion(previous, bump);
+  const originals = readBlobs(root, base, versionPaths);
   const mirrors = versionPaths.map((path) => ({
     path,
-    content: synchronizeMirror(path, readBlob(root, base, path), version),
+    content: synchronizeMirror(path, originals.get(path), version),
   }));
   const path = releaseNotesPath(version);
   if (readBlob(root, base, path, true) !== null) throw new Error("Release notes already exist");
@@ -100,9 +102,9 @@ export async function verifyReleasePR(root, base, head, headRef) {
   if (actual.length !== expected.length || actual.some((path) => !expected.includes(path))) {
     throw new Error("Release PR may change only version mirrors and its generated release notes");
   }
+  const contents = readBlobs(root, head, expected);
   for (const { path, content } of changes) {
-    if (readBlob(root, head, path) !== content)
-      throw new Error("Release content differs from calculated plan: " + path);
+    if (contents.get(path) !== content) throw new Error("Release content differs from calculated plan: " + path);
   }
   verifyMirrors(root, head);
   return plan;

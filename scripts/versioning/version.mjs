@@ -30,12 +30,60 @@ export function assertSha(sha) {
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error("Expected an immutable commit SHA");
 }
 
-export function readBlob(root, sha, path, optional = false) {
+export function readBlobs(root, sha, paths, optionalPaths = []) {
   assertSha(sha);
-  const entry = git(root, "ls-tree", sha, "--", path).trimEnd();
-  if (optional && !entry) return null;
-  if (!/^100644 blob [0-9a-f]{40}\t/.test(entry)) throw new Error("Expected a regular version file: " + path);
-  return git(root, "show", sha + ":" + path);
+  if (!paths.length) return new Map();
+
+  const entries = new Map(
+    git(root, "--literal-pathspecs", "ls-tree", "-r", "-t", "-z", sha, "--", ...paths)
+      .split("\0")
+      .filter(Boolean)
+      .map((entry) => {
+        const separator = entry.indexOf("\t");
+        return [entry.slice(separator + 1), entry.slice(0, separator)];
+      }),
+  );
+  const contents = new Map();
+  const objects = new Map();
+  for (const path of paths) {
+    const entry = entries.get(path);
+    if (entry === undefined && optionalPaths.includes(path)) {
+      contents.set(path, null);
+      continue;
+    }
+    const match = /^100644 blob ([0-9a-f]{40})$/.exec(entry ?? "");
+    if (!match) throw new Error("Expected a regular version file: " + path);
+    objects.set(path, match[1]);
+  }
+  if (!objects.size) return contents;
+
+  // Git frames each blob with its byte length, so embedded newlines and multibyte text are safe.
+  const output = execFileSync("git", ["cat-file", "--batch"], {
+    cwd: root,
+    input: [...objects.values()].join("\n") + "\n",
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  let offset = 0;
+  for (const [path, oid] of objects) {
+    const newline = output.indexOf(10, offset);
+    if (newline < 0) throw new Error("Invalid Git blob response: " + path);
+    const header = /^([0-9a-f]{40}) blob (\d+)$/.exec(output.toString("ascii", offset, newline));
+    if (!header || header[1] !== oid) throw new Error("Invalid Git blob response: " + path);
+    const start = newline + 1;
+    const size = Number(header[2]);
+    const end = start + size;
+    if (!Number.isSafeInteger(size) || end >= output.length || output[end] !== 10) {
+      throw new Error("Invalid Git blob response: " + path);
+    }
+    contents.set(path, output.toString("utf8", start, end));
+    offset = end + 1;
+  }
+  if (offset !== output.length) throw new Error("Unexpected trailing Git blob response");
+  return contents;
+}
+
+export function readBlob(root, sha, path, optional = false) {
+  return readBlobs(root, sha, [path], optional ? [path] : []).get(path);
 }
 
 export function parseVersion(value) {
@@ -150,8 +198,9 @@ export async function planVersion(root, base, head, baseRef) {
   const version = baseVersion === null ? nextVersion(null, "patch") : parseVersion(baseVersion);
   const bump = null;
   const changes = [];
+  const originals = readBlobs(root, head, versionPaths, ["VERSION"]);
   for (const path of versionPaths) {
-    const original = readBlob(root, head, path, path === "VERSION");
+    const original = originals.get(path);
     const content = synchronizeMirror(path, original ?? "", version);
     if (content !== original) changes.push({ path, content });
   }
@@ -159,9 +208,10 @@ export async function planVersion(root, base, head, baseRef) {
 }
 
 export function verifyMirrors(root, head) {
-  const version = parseVersion(readBlob(root, head, "VERSION"));
+  const contents = readBlobs(root, head, versionPaths);
+  const version = parseVersion(contents.get("VERSION"));
   for (const path of versionPaths) {
-    const content = readBlob(root, head, path);
+    const content = contents.get(path);
     if (synchronizeMirror(path, content, version) !== content) {
       throw new Error("VERSION mirror differs: " + path);
     }
@@ -199,8 +249,14 @@ export function applyVersionPlan(root, plan) {
   if (git(root, "rev-parse", "HEAD").trim() !== plan.head) {
     throw new Error("Working checkout HEAD differs from the version plan head");
   }
+  const originals = readBlobs(
+    root,
+    plan.head,
+    plan.changes.map(({ path }) => path),
+    ["VERSION"],
+  );
   for (const { path } of plan.changes) {
-    if (readWorkingMirror(root, path) !== readBlob(root, plan.head, path, path === "VERSION")) {
+    if (readWorkingMirror(root, path) !== originals.get(path)) {
       throw new Error("Working tree differs from committed head: " + path);
     }
   }

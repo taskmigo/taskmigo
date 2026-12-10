@@ -10,6 +10,7 @@ import {
   lintCommitRange,
   nextVersion,
   planVersion,
+  readBlobs,
   recommendVersion,
   synchronizeMirror,
   verifyMirrors,
@@ -127,6 +128,42 @@ function fixture() {
   const base = commit("chore: initialize fixture");
   return { root, git, write, commit, base };
 }
+
+test("batch reads preserve committed blob bytes and reject invalid file modes", () => {
+  const f = fixture();
+  try {
+    const paths = ["text.txt", "duplicate.txt", "empty.txt", "missing.txt"];
+    const text = "Tiếng Việt\n日本語\0\n";
+    f.write(paths[0], text);
+    f.write(paths[1], text);
+    f.write(paths[2], "");
+    const head = f.commit("test: create batch read fixture");
+    f.write(paths[0], "Uncommitted change");
+    assert.deepEqual(
+      readBlobs(f.root, head, paths, ["missing.txt"]),
+      new Map([
+        ["missing.txt", null],
+        ["text.txt", text],
+        ["duplicate.txt", text],
+        ["empty.txt", ""],
+      ]),
+    );
+    assert.throws(() => readBlobs(f.root, head, paths), /Expected a regular version file: missing.txt/);
+    assert.throws(() => readBlobs(f.root, "HEAD", paths), /Expected an immutable commit SHA/);
+    assert.throws(() => readBlobs(f.root, head, ["client"], ["client"]), /Expected a regular version file: client/);
+    f.git("update-index", "--chmod=+x", "empty.txt");
+    f.git("commit", "-m", "test: mark fixture executable");
+    const executable = f.git("rev-parse", "HEAD");
+    assert.throws(() => readBlobs(f.root, executable, ["empty.txt"]), /Expected a regular version file: empty.txt/);
+    if (process.platform !== "win32") {
+      symlinkSync("text.txt", join(f.root, "link.txt"));
+      const linked = f.commit("test: create symbolic link fixture");
+      assert.throws(() => readBlobs(f.root, linked, ["link.txt"]), /Expected a regular version file: link.txt/);
+    }
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
 
 test("ordinary and stacked PRs inherit the base version even for breaking changes", async () => {
   const f = fixture();
