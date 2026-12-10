@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doReturn;
 
-import io.taskmigo.PostgresTestConfiguration;
 import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
@@ -27,6 +26,8 @@ import io.taskmigo.migration.reconciliation.identityaccess.IdentityAccessDefinit
 import io.taskmigo.migration.reconciliation.identityaccess.IdentityAccessDefinitionLoader;
 import io.taskmigo.migration.reconciliation.oauth.OAuthClientDefinition;
 import io.taskmigo.migration.reconciliation.oauth.OAuthClientDefinitionLoader;
+import io.taskmigo.testing.postgres.PostgresDatabaseReset;
+import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +41,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.security.oauth2.server.authorization.autoconfigure.servlet.OAuth2AuthorizationServerProperties.Client;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
@@ -51,6 +51,7 @@ import org.springframework.security.oauth2.server.authorization.client.Registere
 import org.springframework.test.context.TestConstructor;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
+@ResettablePostgresTest
 @SpringBootTest(
     properties = {
         "TM_SYSTEM_PASSWORD=integration-password",
@@ -59,11 +60,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
         "TM_BROWSER_AUTHENTICATION_ENABLED=true",
     }
 )
-@Import(PostgresTestConfiguration.class)
 @MockitoSpyBean(types = { IdentityAccessDefinitionLoader.class, OAuthClientDefinitionLoader.class })
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class MigrationIntegrationTest {
 
+    private final PostgresDatabaseReset database;
     private final Flyway flyway;
     private final JdbcRegisteredClientRepository clients;
     private final MigrationPipeline migration;
@@ -81,6 +82,7 @@ class MigrationIntegrationTest {
     private final JdbcTemplate jdbc;
 
     MigrationIntegrationTest(
+        PostgresDatabaseReset database,
         Flyway flyway,
         JdbcRegisteredClientRepository clients,
         MigrationPipeline migration,
@@ -97,6 +99,7 @@ class MigrationIntegrationTest {
         SubjectRoleQueryService effectiveRoles,
         JdbcTemplate jdbc
     ) {
+        this.database = database;
         this.flyway = flyway;
         this.clients = clients;
         this.migration = migration;
@@ -157,6 +160,28 @@ class MigrationIntegrationTest {
                 Objects.requireNonNull(browser.getClientSecret())
             )
         ).isTrue();
+    }
+
+    /// Restores actual startup fixtures, not only the migrated schema, without regenerating resource identities.
+    @Test
+    @DisplayName("restores installed resource identities and data from the startup baseline")
+    void shouldRestoreInstalledBaseline() {
+        var system = this.users.findForAuthentication(SystemUser.USERNAME).orElseThrow();
+        RegisteredClient browser = this.storedClient("browser");
+        var tickets = this.jdbc.queryForList("select id, title from tickets");
+        var auditCount = this.jdbc.queryForObject("select count(*) from audit_logs", Long.class);
+
+        this.jdbc.update("update users set first_name = 'Changed' where id = ?", system.id());
+        this.jdbc.update("update oauth2_registered_client set client_name = 'Changed' where client_id = 'browser'");
+        this.jdbc.update("update tickets set title = 'Changed'");
+
+        this.database.reset();
+
+        assertThat(this.users.findForAuthentication(SystemUser.USERNAME)).contains(system);
+        assertThat(this.storedClient("browser").getId()).isEqualTo(browser.getId());
+        assertThat(this.storedClient("browser").getClientName()).isEqualTo(browser.getClientName());
+        assertThat(this.jdbc.queryForList("select id, title from tickets")).containsExactlyElementsOf(tickets);
+        assertThat(this.jdbc.queryForObject("select count(*) from audit_logs", Long.class)).isEqualTo(auditCount);
     }
 
     /**
