@@ -1,6 +1,8 @@
 ---
 name: Kubernetes Integration
 
+# CI review scenario: workflow input.
+
 on:
   workflow_call:
 
