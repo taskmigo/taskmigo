@@ -6,7 +6,12 @@
     "strict": true,
     "noEmit": true,
     "noUncheckedIndexedAccess": true,
-    "types": ["node"]
+    "types": ["node"],
+    "lib": ["ES2023", "DOM"],
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "verbatimModuleSyntax": true
   },
   "include": ["playwright.config.ts", "playwright.visual.config.ts", "sdk/**/*.ts", "tests/**/*.ts", "visual/**/*.ts"]
 }

@@ -6,8 +6,8 @@ import { parseEnv } from "node:util";
 import { defineConfig } from "@playwright/test";
 
 const baselineDirectory = fileURLToPath(new URL("../docs/design/", import.meta.url));
-const snapshotDirectory = process.env.VISUAL_CANDIDATE_DIR ?? baselineDirectory;
-const outputDirectory = process.env.VISUAL_OUTPUT_DIR ?? "./visual-results/test-results";
+const snapshotDirectory = process.env["VISUAL_CANDIDATE_DIR"] ?? baselineDirectory;
+const outputDirectory = process.env["VISUAL_OUTPUT_DIR"] ?? "./visual-results/test-results";
 
 const webOrigin = "http://127.0.0.1:4173";
 const backendOrigin = "http://127.0.0.1:4174";
@@ -29,9 +29,9 @@ export default defineConfig({
   snapshotPathTemplate: `${snapshotDirectory}/{arg}{ext}`,
   updateSnapshots: "none",
   fullyParallel: false,
-  forbidOnly: Boolean(process.env.CI),
+  forbidOnly: Boolean(process.env["CI"]),
   retries: 0,
-  workers: process.env.CI ? 3 : 1,
+  workers: process.env["CI"] ? 3 : 1,
   reporter: "list",
   webServer: [
     {
@@ -68,7 +68,7 @@ export default defineConfig({
     browserName: "chromium",
     // Raw traces are safe only in this synthetic loopback fixture, never deployed E2E.
     trace: {
-      mode: process.env.VISUAL_TRACE_ALL === "1" ? "on" : "retain-on-failure",
+      mode: process.env["VISUAL_TRACE_ALL"] === "1" ? "on" : "retain-on-failure",
       screenshots: false,
       snapshots: true,
       sources: false,
