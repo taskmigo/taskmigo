@@ -1,7 +1,9 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { lstatSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import lint from "@commitlint/lint";
+import load from "@commitlint/load";
 import createPreset from "conventional-changelog-conventionalcommits";
 import { CommitParser } from "conventional-commits-parser";
 import { Bumper } from "conventional-recommended-bump";
@@ -75,25 +77,27 @@ export function synchronizeMirror(path, content, version) {
   throw new Error("Unexpected version mirror: " + path);
 }
 
-function lintMessage(message) {
+let lintConfiguration;
+
+async function lintMessage(message) {
   if (!message.trim()) throw new Error("Commitlint rejected an empty pull request commit");
-  const lint = spawnSync(
-    process.execPath,
-    [
-      join(repositoryRoot, "node_modules", "@commitlint", "cli", "cli.js"),
-      "--config",
-      join(repositoryRoot, "commitlint.config.mjs"),
-      "--strict",
-    ],
-    { cwd: repositoryRoot, input: message, encoding: "utf8" },
-  );
-  if (lint.error) throw lint.error;
-  if (lint.status !== 0) {
-    throw new Error("Commitlint rejected a pull request commit:\n" + (lint.stdout + lint.stderr).trim());
+  lintConfiguration ??= load({}, { cwd: repositoryRoot, file: join(repositoryRoot, "commitlint.config.mjs") });
+  const config = await lintConfiguration;
+  if (!Object.keys(config.rules).length) throw new Error("Commitlint configuration contains no rules");
+  const result = await lint(message, config.rules, {
+    parserOpts: config.parserPreset?.parserOpts,
+    plugins: config.plugins,
+    ignores: config.ignores,
+    defaultIgnores: config.defaultIgnores,
+  });
+  // Match the CLI's strict mode: warnings are failures even when the report is valid.
+  if (!result.valid || result.warnings.length) {
+    const problems = [...result.errors, ...result.warnings].map(({ name, message }) => name + ": " + message);
+    throw new Error("Commitlint rejected a pull request commit:\n" + problems.join("\n"));
   }
 }
 
-export function lintCommitRange(root, base, head) {
+export async function lintCommitRange(root, base, head) {
   assertSha(base);
   assertSha(head);
   try {
@@ -106,7 +110,7 @@ export function lintCommitRange(root, base, head) {
   if (commits.length % 2 !== 0) throw new Error("Invalid commit range output");
   for (let index = 0; index < commits.length; index += 2) {
     try {
-      lintMessage(commits[index + 1]);
+      await lintMessage(commits[index + 1]);
     } catch (error) {
       throw new Error("Commit " + commits[index] + ": " + error.message, { cause: error });
     }
@@ -131,7 +135,7 @@ export async function recommendVersion(messages) {
 
 export async function planVersion(root, base, head, baseRef) {
   if (!baseRef) throw new Error("Expected the actual PR base branch");
-  const commitCount = lintCommitRange(root, base, head);
+  const commitCount = await lintCommitRange(root, base, head);
   if (git(root, "rev-list", "--merges", base + ".." + head).trim()) {
     throw new Error("PR history must be linear; rebase the source branch before integration");
   }

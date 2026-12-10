@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   applyVersionPlan,
   lintCommitRange,
@@ -26,7 +27,7 @@ test("one maximum increment from conventional commits", async () => {
   await assert.rejects(recommendVersion([]), /No non-merge commits/);
 });
 
-test("commit validation rejects nonconventional and vague subjects", () => {
+test("commit validation rejects nonconventional and vague subjects", async () => {
   const f = fixture();
   try {
     for (const message of [
@@ -38,13 +39,51 @@ test("commit validation rejects nonconventional and vague subjects", () => {
     ]) {
       f.git("checkout", "--detach", f.base);
       const head = f.commit(message);
-      assert.throws(() => lintCommitRange(f.root, f.base, head), /Commitlint rejected/);
+      await assert.rejects(() => lintCommitRange(f.root, f.base, head), /Commitlint rejected/);
     }
     f.git("checkout", "--detach", f.base);
     const head = f.commit("ci(version): verify committed version mirrors");
-    assert.equal(lintCommitRange(f.root, f.base, head), 1);
+    assert.equal(await lintCommitRange(f.root, f.base, head), 1);
     f.git("commit", "--allow-empty", "--allow-empty-message", "-m", "");
-    assert.throws(() => lintCommitRange(f.root, head, f.git("rev-parse", "HEAD")), /Commitlint rejected/);
+    await assert.rejects(() => lintCommitRange(f.root, head, f.git("rev-parse", "HEAD")), /Commitlint rejected/);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test("commit validation preserves strict CLI warning handling and multiline parsing", async () => {
+  const f = fixture();
+  const root = fileURLToPath(new URL("../../", import.meta.url));
+  try {
+    const cases = [
+      { message: "feat!: replace API\n\nBREAKING CHANGE: old API removed", status: 0 },
+      { message: "fix: correct request validation\nDescribe the corrected validation.", status: 2 },
+      { message: "fix: fix pipeline", status: 3 },
+    ];
+    for (const { message, status } of cases) {
+      f.git("checkout", "--detach", f.base);
+      const head = f.commit(message);
+      const cli = spawnSync(
+        process.execPath,
+        [
+          join(root, "node_modules", "@commitlint", "cli", "cli.js"),
+          "--config",
+          join(root, "commitlint.config.mjs"),
+          "--strict",
+        ],
+        { cwd: root, input: message, encoding: "utf8" },
+      );
+      if (cli.error) throw cli.error;
+      assert.equal(cli.status, status, cli.stdout + cli.stderr);
+      if (status === 0) {
+        assert.equal(await lintCommitRange(f.root, f.base, head), 1);
+      } else {
+        await assert.rejects(
+          () => lintCommitRange(f.root, f.base, head),
+          new RegExp("Commit " + head + ": Commitlint rejected"),
+        );
+      }
+    }
   } finally {
     rmSync(f.root, { recursive: true, force: true });
   }
@@ -217,7 +256,7 @@ test("release aggregates original commits across merges and verifies the exact r
     f.git("merge", "--no-ff", head, "-m", "Merge Release PR");
     const merged = f.git("rev-parse", "HEAD");
     assert.equal((await verifyMergedRelease(f.root, base, head, merged, branch)).version, plan.version);
-    assert.equal(lintCommitRange(f.root, head, merged), 0);
+    assert.equal(await lintCommitRange(f.root, head, merged), 0);
     f.write("unreviewed.txt", "Unexpected merge content");
     f.git("add", ".");
     f.git("commit", "--amend", "--no-edit");
@@ -271,18 +310,18 @@ test("merge messages are exempt from lint and severity but internal PR merges ar
     f.git("checkout", "--detach", f.base);
     f.git("merge", "--no-ff", "feature", "-m", "Integrate feature PR");
     const merged = f.git("rev-parse", "HEAD");
-    assert.equal(lintCommitRange(f.root, f.base, merged), 1);
+    assert.equal(await lintCommitRange(f.root, f.base, merged), 1);
     await assert.rejects(planVersion(f.root, f.base, merged, "next"), /PR history must be linear/);
     assert.equal((await planRelease(f.root, merged)).version, "0.1.1-SNAPSHOT");
 
     f.git("commit", "--amend", "-m", "chore(merge): update code");
     const vague = f.git("rev-parse", "HEAD");
-    assert.equal(lintCommitRange(f.root, f.base, vague), 1);
+    assert.equal(await lintCommitRange(f.root, f.base, vague), 1);
     await assert.rejects(planVersion(f.root, f.base, vague, "feature/parent"), /PR history must be linear/);
 
     f.git("commit", "--amend", "-m", "feat(integration)!: integrate the correction branch");
     const valid = f.git("rev-parse", "HEAD");
-    assert.equal(lintCommitRange(f.root, f.base, valid), 1);
+    assert.equal(await lintCommitRange(f.root, f.base, valid), 1);
     for (const baseRef of ["next", "feature/parent"]) {
       await assert.rejects(planVersion(f.root, f.base, valid, baseRef), /PR history must be linear/);
     }
@@ -307,7 +346,7 @@ test("invalid non-merge commits cannot escape lint through integration merges", 
     f.git("checkout", "--detach", f.base);
     f.git("merge", "--no-ff", "feature", "-m", "Integrate feature PR");
     const merged = f.git("rev-parse", "HEAD");
-    assert.throws(
+    await assert.rejects(
       () => lintCommitRange(f.root, f.base, merged),
       new RegExp("Commit " + invalid + ": Commitlint rejected"),
     );
@@ -320,7 +359,7 @@ test("invalid non-merge commits cannot escape lint through integration merges", 
 test("an empty ordinary PR range remains invalid", async () => {
   const f = fixture();
   try {
-    assert.equal(lintCommitRange(f.root, f.base, f.base), 0);
+    assert.equal(await lintCommitRange(f.root, f.base, f.base), 0);
     await assert.rejects(planVersion(f.root, f.base, f.base, "next"), /Expected a nonempty commit range/);
   } finally {
     rmSync(f.root, { recursive: true, force: true });

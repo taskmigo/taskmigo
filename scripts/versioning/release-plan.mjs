@@ -43,7 +43,7 @@ export function releaseBaseline(root, base, version) {
 export async function planRelease(root, base) {
   const previous = verifyMirrors(root, base);
   const baseline = releaseBaseline(root, base, previous);
-  lintCommitRange(root, baseline, base);
+  await lintCommitRange(root, baseline, base);
   const messages = git(root, "log", "--no-merges", "--format=%B", "-z", baseline + ".." + base).split("\0");
   if (messages.at(-1) === "") messages.pop();
   const bump = await recommendVersion(messages);
@@ -93,7 +93,7 @@ export async function verifyReleasePR(root, base, head, headRef) {
   if (headRef !== releaseBranch(plan.version)) throw new Error("Release branch does not match the calculated version");
   const subject = git(root, "show", "-s", "--format=%s", head).trim();
   if (subject !== "chore(release): prepare " + plan.version) throw new Error("Invalid Release PR commit subject");
-  lintCommitRange(root, base, head);
+  await lintCommitRange(root, base, head);
   const actual = git(root, "diff", "--name-only", "--no-renames", "-z", base, head).split("\0").filter(Boolean);
   const changes = [...plan.mirrors, plan.notes];
   const expected = changes.map(({ path }) => path);
