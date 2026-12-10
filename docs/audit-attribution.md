@@ -1,5 +1,7 @@
 # Audit attribution — Developer guide
 
+<!-- CI review scenario: documentation input. -->
+
 Taskmigo records **the actor responsible for an operation**, not automatically the application executing it. Use a single recorder for all auditable mutations, whether called from Web, Worker, Migration, or a future CLI.
 
 ## Core contract
