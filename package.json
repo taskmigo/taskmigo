@@ -7,8 +7,8 @@
     "pnpm": "11.24.0"
   },
   "scripts": {
-    "format:check": "prettier . --check --ignore-unknown",
-    "format:fix": "prettier . --write --ignore-unknown --log-level silent",
+    "format:check": "oxfmt --check \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,json5,yaml,yml,md,mdx,css,scss,less,html,htm,graphql,gql}\" && prettier \"**/*.java\" --check",
+    "format:fix": "oxfmt \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,json5,yaml,yml,md,mdx,css,scss,less,html,htm,graphql,gql}\" && prettier \"**/*.java\" --write --log-level silent",
     "repo": "node scripts/cli.mjs"
   },
   "devDependencies": {
@@ -19,6 +19,7 @@
     "conventional-changelog-conventionalcommits": "9.1.0",
     "conventional-commits-parser": "6.2.0",
     "conventional-recommended-bump": "12.1.1",
+    "oxfmt": "0.82.0",
     "prettier": "3.10.1",
     "prettier-plugin-java": "2.12.0",
     "semver": "7.7.2",

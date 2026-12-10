@@ -1,0 +1,22 @@
+{
+  "printWidth": 120,
+  "sortPackageJson": false,
+  "sortImports": false,
+  "ignorePatterns": [
+    "**/.gradle/",
+    "**/.next/",
+    "**/.source/",
+    "**/build/",
+    "**/node_modules/",
+    "**/out/",
+    "**/next-env.d.ts",
+    "**/pnpm-lock.yaml",
+    ".agents/skills/**",
+    "helm/**/templates/**/*.yaml",
+    "server/apps/web/src/main/resources/static/api/docs/openapi.yaml",
+    "client/packages/shadcn/src/components/",
+    "**/dist/",
+    "client/coverage/",
+    "**/*.java"
+  ]
+}

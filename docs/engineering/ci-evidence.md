@@ -98,9 +98,9 @@ The visible ruleset is not a substitute for checking classic branch protection.
 
 ## YAML formatting and validation
 
-Prettier is the canonical formatter for authored YAML. The [yamllint configuration](../../.yamllint) must accept
+Oxfmt is the canonical formatter for authored YAML. Prettier remains the formatter for Java only. The [yamllint configuration](../../.yamllint) must accept
 canonical formatter output; do not alternate between incompatible formatter and linter repairs. A one-space inline
-comment is valid, and quoted strings are permitted regardless of whether quoting is necessary. Prettier preserves
+comment is valid, and quoted strings are permitted regardless of whether quoting is necessary. Oxfmt preserves
 valid scalar quotation, so requiring or forbidding quotes in yamllint would create a conflicting style policy.
 
 The remaining rules were reviewed by responsibility. Keep duplicate-key, undeclared-alias and ambiguous-boolean
