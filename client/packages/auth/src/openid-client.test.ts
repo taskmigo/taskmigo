@@ -278,7 +278,7 @@ describe("OpenIdAuthorizationClient", () => {
     { label: "missing name", claims: { sub: "developer" } },
     { label: "non-string name", claims: { sub: "developer", name: 42 } },
     { label: "non-object claims", claims: "invalid-claims" },
-    // eslint-disable-next-line unicorn/no-null -- OpenID Connect adapters may surface null claims at runtime.
+    // oxlint-disable-next-line unicorn/no-null -- OpenID Connect adapters may surface null claims at runtime.
     { label: "null claims", claims: null },
   ])("keeps the previous identity for $label", async ({ claims }) => {
     const instance = await createClient();

@@ -69,6 +69,53 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Verify lint architecture guardrails
+        run: |
+          set -euo pipefail
+          probe=apps/web/src/app/oxlint-guard-probe.tsx
+          auth_probe=packages/auth/src/oxlint-guard-probe.ts
+          test ! -e "$probe" && test ! -e "$auth_probe"
+          log=$(mktemp)
+          trap 'rm -f "$probe" "$auth_probe" "$log"' EXIT
+          cat > "$probe" <<'EOF'
+          import { Button } from "@taskmigo/shadcn";
+          import "@taskmigo/auth/openid-client";
+          import "@/auth/runtime";
+          class GuardProbe {
+            private field = 1;
+            private method() { return this.field; }
+            constructor(private name: string) {}
+          }
+          export function Probe() { return <Button asChild />; }
+          export { GuardProbe };
+          EOF
+          cat > "$auth_probe" <<'EOF'
+          export const value = process.env.PROBE;
+          EOF
+
+          status=0
+          pnpm exec oxlint --format github "$probe" "$auth_probe" > "$log" 2>&1 || status=$?
+          # Avoid interpreting expected negative-case diagnostics as CI annotations.
+          sed 's/^::error /Expected diagnostic: /' "$log"
+          test "$status" -eq 1
+
+          require_diagnostic() {
+            local file=$1 line=$2 rule=$3
+            if ! grep -F "file=$file,line=$line," "$log" | grep -F "title=$rule)::" >/dev/null; then
+              echo "Missing expected lint diagnostic: $file:$line ($rule)"
+              return 1
+            fi
+          }
+
+          for line in 1 2 3; do
+            require_diagnostic "$probe" "$line" 'eslint(no-restricted-imports'
+          done
+          for line in 5 6 7 9; do
+            require_diagnostic "$probe" "$line" 'eslint-js(no-restricted-syntax'
+          done
+          require_diagnostic "$auth_probe" 1 'eslint(no-restricted-properties'
+          echo "Verified all eight architecture guardrail violations."
+
       - name: Typecheck
         run: pnpm typecheck
 

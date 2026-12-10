@@ -211,7 +211,7 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
   }
 
   static #developmentDiscoveryOptions(): client.DiscoveryRequestOptions {
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- loopback development only
+    // oxlint-disable-next-line typescript/no-deprecated -- loopback development only
     return { execute: [client.allowInsecureRequests] };
   }
 }
