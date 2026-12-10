@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   applyVersionPlan,
   lintCommitRange,
+  lintedCommitMessages,
   nextVersion,
   planVersion,
   readBlobs,
@@ -85,6 +86,27 @@ test("commit validation preserves strict CLI warning handling and multiline pars
         );
       }
     }
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test("validated release messages preserve exact non-merge history and breaking-change bodies", async () => {
+  const f = fixture();
+  try {
+    f.git("checkout", "-b", "feature");
+    const breaking = f.commit("feat!: replace API\n\nBREAKING CHANGE: old API removed");
+    f.git("checkout", "--detach", f.base);
+    f.git("merge", "--no-ff", breaking, "-m", "Integrate feature PR");
+    const head = f.commit("fix: correct another behavior");
+    const expected = f.git("log", "--no-merges", "--format=%B", "-z", f.base + ".." + head).split("\0");
+    if (expected.at(-1) === "") expected.pop();
+    const messages = await lintedCommitMessages(f.root, f.base, head);
+    assert.deepEqual(messages, expected);
+    assert.equal(await recommendVersion(messages), "major");
+    assert.deepEqual(await lintedCommitMessages(f.root, head, head), []);
+    const invalid = f.commit("fix: fix pipeline");
+    await assert.rejects(() => lintedCommitMessages(f.root, f.base, invalid), new RegExp("Commit " + invalid));
   } finally {
     rmSync(f.root, { recursive: true, force: true });
   }

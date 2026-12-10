@@ -145,7 +145,7 @@ async function lintMessage(message) {
   }
 }
 
-export async function lintCommitRange(root, base, head) {
+export async function lintedCommitMessages(root, base, head) {
   assertSha(base);
   assertSha(head);
   try {
@@ -156,14 +156,21 @@ export async function lintCommitRange(root, base, head) {
   const commits = git(root, "log", "--no-merges", "--format=%H%x00%B", "-z", base + ".." + head).split("\0");
   if (commits.at(-1) === "") commits.pop();
   if (commits.length % 2 !== 0) throw new Error("Invalid commit range output");
+  const messages = [];
   for (let index = 0; index < commits.length; index += 2) {
     try {
-      await lintMessage(commits[index + 1]);
+      const message = commits[index + 1];
+      await lintMessage(message);
+      messages.push(message);
     } catch (error) {
       throw new Error("Commit " + commits[index] + ": " + error.message, { cause: error });
     }
   }
-  return commits.length / 2;
+  return messages;
+}
+
+export async function lintCommitRange(root, base, head) {
+  return (await lintedCommitMessages(root, base, head)).length;
 }
 
 export async function recommendVersion(messages) {

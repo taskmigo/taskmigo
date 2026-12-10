@@ -5,6 +5,7 @@ import {
   assertSha,
   git,
   lintCommitRange,
+  lintedCommitMessages,
   nextVersion,
   parseVersion,
   readBlob,
@@ -44,9 +45,7 @@ export function releaseBaseline(root, base, version) {
 export async function planRelease(root, base) {
   const previous = verifyMirrors(root, base);
   const baseline = releaseBaseline(root, base, previous);
-  await lintCommitRange(root, baseline, base);
-  const messages = git(root, "log", "--no-merges", "--format=%B", "-z", baseline + ".." + base).split("\0");
-  if (messages.at(-1) === "") messages.pop();
+  const messages = await lintedCommitMessages(root, baseline, base);
   const bump = await recommendVersion(messages);
   const version = nextVersion(previous, bump);
   const originals = readBlobs(root, base, versionPaths);

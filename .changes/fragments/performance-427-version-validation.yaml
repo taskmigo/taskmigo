@@ -1,4 +1,4 @@
 ---
 kind: performance
-body: Reduce Version CI startup overhead by validating exact commit ranges with a single loaded Commitlint configuration and batching immutable version file reads while preserving strict commit and release checks.
+body: Reduce Version CI startup overhead by validating exact commit ranges with a single loaded Commitlint configuration, batching immutable version file reads, and reusing validated release commit messages while preserving strict commit and release checks.
 time: 2026-12-10T08:54:12Z
