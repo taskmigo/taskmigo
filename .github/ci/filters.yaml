@@ -85,8 +85,12 @@ mise:
   - VERSION
   - mise.toml
   - mise.lock
-  - client/package.json
+  - client/**/package.json
+  - client/pnpm-lock.yaml
+  - client/pnpm-workspace.yaml
   - e2e/package.json
+  - e2e/pnpm-lock.yaml
+  - e2e/pnpm-workspace.yaml
   - .github/workflows/mise.yaml
 
 qodana:
