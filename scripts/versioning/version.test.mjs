@@ -424,3 +424,5 @@ test("refresh replaces only an intact stale release proposal without an open PR 
     rmSync(remote, { recursive: true, force: true });
   }
 });
+
+// CI review scenario: version test input.
