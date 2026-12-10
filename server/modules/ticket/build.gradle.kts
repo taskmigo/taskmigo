@@ -23,6 +23,7 @@ dependencies {
 
     testImplementation(project(":modules:database"))
     testImplementation(project(":testing:architecture"))
+    testImplementation(project(":testing:postgres"))
     testImplementation(libs.archunit.junit5)
     testImplementation(platform(libs.spring.boot.bom))
     testImplementation(libs.spring.boot.starter.test)

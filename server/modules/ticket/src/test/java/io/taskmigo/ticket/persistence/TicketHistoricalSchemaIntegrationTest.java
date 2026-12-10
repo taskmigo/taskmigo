@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.query.QueryFieldContext;
+import io.taskmigo.testing.postgres.ResettablePostgresTest;
+import io.taskmigo.ticket.TicketTestApplication;
 import io.taskmigo.ticket.application.api.TicketInfo;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
@@ -22,31 +24,17 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.SpringBootConfiguration;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.ComponentScan.Filter;
-import org.springframework.context.annotation.FilterType;
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestConstructor;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
-@SpringBootTest(classes = TicketHistoricalSchemaIntegrationTest.TestApplication.class)
-@Testcontainers
+@ResettablePostgresTest
+@SpringBootTest(classes = TicketTestApplication.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class TicketHistoricalSchemaIntegrationTest {
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18.4-alpine");
 
     private static final ObjectAuthorizationPredicate<TicketInfo> ALLOW_ALL = new ObjectAuthorizationPredicate<>() {
         @Override
@@ -78,6 +66,13 @@ class TicketHistoricalSchemaIntegrationTest {
         this.tickets = tickets;
         this.entityManagerFactory = entityManagerFactory;
         this.jdbc = jdbc;
+    }
+
+    @BeforeEach
+    void verifyScenarioIsolation() {
+        assertThat(this.jdbc.queryForObject("select count(*) from ticket_types", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from ticket_field_registry", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
     }
 
     @Test
@@ -165,14 +160,4 @@ class TicketHistoricalSchemaIntegrationTest {
         );
         return id;
     }
-
-    @SpringBootConfiguration
-    @EnableAutoConfiguration
-    @EntityScan(basePackages = { "io.taskmigo.eav", "io.taskmigo.ticket" })
-    @EnableJpaRepositories(basePackages = { "io.taskmigo.eav", "io.taskmigo.ticket" })
-    @ComponentScan(
-        basePackages = { "io.taskmigo.eav", "io.taskmigo.ticket" },
-        excludeFilters = @Filter(type = FilterType.ANNOTATION, classes = SpringBootConfiguration.class)
-    )
-    static class TestApplication {}
 }
