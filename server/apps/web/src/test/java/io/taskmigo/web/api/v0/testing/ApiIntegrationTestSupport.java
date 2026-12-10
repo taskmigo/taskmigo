@@ -1,6 +1,7 @@
 package io.taskmigo.web.api.v0.testing;
 
-import io.taskmigo.PostgresTestConfiguration;
+import io.taskmigo.WebDatabaseTestConfiguration;
+import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import java.net.URI;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -14,6 +15,7 @@ import org.springframework.test.context.TestConstructor;
 /// The client is cached for each JUnit test instance, so a scenario receives one real OAuth access token while
 /// exercising the production HTTP security filter chain.
 @NullMarked
+@ResettablePostgresTest
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = {
@@ -21,7 +23,7 @@ import org.springframework.test.context.TestConstructor;
         "taskmigo.oauth.signing-key-auto-create=true",
     }
 )
-@Import(PostgresTestConfiguration.class)
+@Import(WebDatabaseTestConfiguration.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 public abstract class ApiIntegrationTestSupport {
 

@@ -10,6 +10,7 @@ import io.taskmigo.authorization.subject.application.api.SubjectRoleQueryService
 import io.taskmigo.identity.authorization.IdentitySubjects;
 import io.taskmigo.identity.group.GroupException;
 import io.taskmigo.identity.group.application.api.GroupService;
+import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -20,6 +21,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestConstructor;
 
+@ResettablePostgresTest
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = {
@@ -27,7 +29,7 @@ import org.springframework.test.context.TestConstructor;
         "taskmigo.oauth.signing-key-auto-create=true",
     }
 )
-@Import(PostgresTestConfiguration.class)
+@Import(WebDatabaseTestConfiguration.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class GroupHierarchyIntegrationTest {
 
