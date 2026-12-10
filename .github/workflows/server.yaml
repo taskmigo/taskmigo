@@ -13,6 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       MISE_ENABLE_TOOLS: java,node,pnpm
+      # Use bounded tmpfs and the measured cloning strategy for disposable Linux CI databases.
+      TASKMIGO_TEST_POSTGRES_STORAGE: TMPFS
+      TASKMIGO_TEST_POSTGRES_CLONE_STRATEGY: FILE_CLONE
     defaults:
       run:
         working-directory: server
@@ -114,21 +117,32 @@ jobs:
         run: |
           python3 - <<'PY'
           import csv
+          import re
           from pathlib import Path
           import xml.etree.ElementTree as ET
 
           rows = []
+          reset_phases = []
           for report in Path(".").glob("**/build/test-results/*/TEST-*.xml"):
               suite = ET.parse(report).getroot()
               if suite.tag != "testsuite":
                   raise ValueError(f"Unexpected JUnit XML root: {report}")
               project = report.parents[3].as_posix()
               task = report.parent.name
+              if task == "postgresResetBenchmark":
+                  continue
+              output = "\n".join(suite.findtext(tag, "") for tag in ("system-out", "system-err"))
+              resets = [int(value) for value in re.findall(r"\bTASKMIGO_TEST_DATABASE_RESET_MS=(\d+)\b", output)]
+              templates = [int(value) for value in re.findall(r"\bTASKMIGO_TEST_DATABASE_TEMPLATE_MS=(\d+)\b", output)]
+              phases = re.findall(r"\bTASKMIGO_TEST_DATABASE_PHASES_US=(\d+(?:,\d+){11})\b", output)
+              for ordinal, phase in enumerate(phases, 1):
+                  reset_phases.append((project, task, suite.attrib["name"], ordinal, *map(int, phase.split(","))))
               rows.append((
                   project, task, suite.attrib["name"],
                   float(suite.attrib["time"]), int(suite.attrib["tests"]),
                   int(suite.attrib["failures"]), int(suite.attrib["errors"]),
                   int(suite.attrib["skipped"]),
+                  len(resets), sum(resets), len(templates), sum(templates),
               ))
 
           output = Path("build/reports/profile/test-class-timings.csv")
@@ -137,9 +151,19 @@ jobs:
               writer = csv.writer(stream)
               writer.writerow((
                   "project", "task", "class", "seconds", "tests", "failures", "errors", "skipped",
+                  "database_resets", "database_reset_ms", "database_templates", "database_template_ms",
               ))
               writer.writerows(sorted(rows, key=lambda row: (-row[3], *row[:3])))
-          print(f"Collected timings for {len(rows)} test class reports.")
+          with output.with_name("postgres-reset-phases.csv").open("w", newline="", encoding="utf-8") as stream:
+              writer = csv.writer(stream)
+              writer.writerow((
+                  "project", "task", "class", "ordinal", "total_us", "template_captured", "guard_suspend_us",
+                  "guard_evict_us", "template_us", "admin_connect_us", "drain_us", "drained_backends",
+                  "drop_us", "clone_us",
+                  "post_evict_us", "resume_us",
+              ))
+              writer.writerows(sorted(reset_phases))
+          print(f"Collected timings for {len(rows)} test class reports and {len(reset_phases)} database resets.")
           if not rows:
               print("::warning::No JUnit test class timing reports were generated.")
           PY
