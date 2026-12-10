@@ -19,7 +19,7 @@ class ContainsLanguageTest {
     );
 
     @Test
-    @DisplayName("should evaluate contains using literal substring semantics")
+    @DisplayName("should evaluate contains with literal substring semantics")
     void shouldEvaluateContainsUsingLiteralSubstringSemantics() {
         CompiledSource source = new LanguageCompiler().compile(
             "contains(text, \"ali\")",
