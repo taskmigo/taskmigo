@@ -26,7 +26,7 @@ import org.openjdk.jmh.infra.Blackhole;
 @OutputTimeUnit(TimeUnit.MILLISECONDS)
 public class EmbeddedLanguageCompilerBenchmark {
 
-    /// Measures compiling one deterministic batch of generated benchmark sources.
+    /// Measures compilation of one deterministic batch of generated benchmark sources.
     @Benchmark
     public void compileBatch(BenchmarkState state, Blackhole blackhole) {
         List<CompiledSource> compiled = new ArrayList<>(state.cases.size());
