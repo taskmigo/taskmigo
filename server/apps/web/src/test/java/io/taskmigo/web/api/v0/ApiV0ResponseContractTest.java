@@ -2,7 +2,8 @@ package io.taskmigo.web.api.v0;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.taskmigo.PostgresTestConfiguration;
+import io.taskmigo.WebDatabaseTestConfiguration;
+import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import io.taskmigo.web.api.v0.support.response.ApiResponse;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
@@ -17,13 +18,14 @@ import org.springframework.test.context.TestConstructor;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
+@ResettablePostgresTest
 @SpringBootTest(
     properties = {
         "taskmigo.oauth.signing-key-file=build/test-data/oauth-signing-key.pem",
         "taskmigo.oauth.signing-key-auto-create=true",
     }
 )
-@Import(PostgresTestConfiguration.class)
+@Import(WebDatabaseTestConfiguration.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class ApiV0ResponseContractTest {
 

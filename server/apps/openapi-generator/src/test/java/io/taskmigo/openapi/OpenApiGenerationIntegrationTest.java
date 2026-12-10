@@ -6,6 +6,7 @@ import com.scalar.maven.webmvc.ScalarWebMvcController;
 import com.scalar.maven.webmvc.SpringBootScalarProperties;
 import io.swagger.v3.core.util.Yaml;
 import io.taskmigo.TaskmigoApplication;
+import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -23,17 +24,16 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
+@ResettablePostgresTest
 @SpringBootTest(
     classes = TaskmigoApplication.class,
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -46,11 +46,7 @@ import tools.jackson.databind.node.ObjectNode;
         "taskmigo.oauth.signing-key-auto-create=true",
     }
 )
-@Import({
-    OpenApiGenerationConfiguration.class,
-    OpenApiGenerationIntegrationTest.PostgresTestConfiguration.class,
-    OpenApiGenerationIntegrationTest.ScalarTestConfiguration.class,
-})
+@Import({ OpenApiGenerationConfiguration.class, OpenApiGenerationIntegrationTest.ScalarTestConfiguration.class })
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class OpenApiGenerationIntegrationTest {
 
@@ -368,16 +364,6 @@ class OpenApiGenerationIntegrationTest {
         return RestClient.builder()
             .baseUrl("http://localhost:" + this.port)
             .build();
-    }
-
-    @TestConfiguration(proxyBeanMethods = false)
-    static class PostgresTestConfiguration {
-
-        @Bean
-        @ServiceConnection
-        PostgreSQLContainer postgres() {
-            return new PostgreSQLContainer("postgres:18.4-alpine");
-        }
     }
 
     @TestConfiguration(proxyBeanMethods = false)

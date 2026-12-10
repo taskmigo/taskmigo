@@ -5,7 +5,7 @@ import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.taskmigo.PostgresTestConfiguration;
+import io.taskmigo.WebDatabaseTestConfiguration;
 import io.taskmigo.audit.application.append.AuditAppendService;
 import io.taskmigo.audit.application.privacy.AuditPrivacyService;
 import io.taskmigo.audit.context.AuditCause;
@@ -18,6 +18,7 @@ import io.taskmigo.audit.model.AuditChange;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
@@ -39,13 +40,14 @@ import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+@ResettablePostgresTest
 @SpringBootTest(
     properties = {
         "taskmigo.oauth.signing-key-file=build/test-data/oauth-signing-key.pem",
         "taskmigo.oauth.signing-key-auto-create=true",
     }
 )
-@Import(PostgresTestConfiguration.class)
+@Import(WebDatabaseTestConfiguration.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @NullMarked
 class AuditTransactionIntegrationTest {

@@ -26,6 +26,7 @@ dependencies {
     testImplementation(libs.spring.modulith.starter.test)
     testImplementation(libs.archunit.junit5)
     testImplementation(project(":testing:architecture"))
+    testImplementation(project(":testing:postgres"))
 
     implementation(project(":modules:foundation:spring"))
     implementation(project(":modules:audit"))

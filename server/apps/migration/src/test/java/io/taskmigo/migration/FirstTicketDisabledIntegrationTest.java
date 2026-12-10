@@ -3,18 +3,18 @@ package io.taskmigo.migration;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doReturn;
 
-import io.taskmigo.PostgresTestConfiguration;
 import io.taskmigo.migration.install.ticket.TicketSeedLoader;
+import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestConstructor;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
+@ResettablePostgresTest
 @SpringBootTest(
     properties = {
         "TM_SYSTEM_PASSWORD=integration-password",
@@ -22,7 +22,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
         "TM_INIT_FIRST_TICKET=false",
     }
 )
-@Import(PostgresTestConfiguration.class)
 @MockitoSpyBean(types = TicketSeedLoader.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class FirstTicketDisabledIntegrationTest {

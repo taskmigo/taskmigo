@@ -6,8 +6,8 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
-import io.taskmigo.PostgresTestConfiguration;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorization;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
@@ -18,12 +18,16 @@ import io.taskmigo.migration.install.ticket.TicketSeedLoader;
 import io.taskmigo.migration.reconciliation.ReconciliationExecutor;
 import io.taskmigo.migration.upgrade.UpgradeStep;
 import io.taskmigo.query.QuerySchemaView;
+import io.taskmigo.testing.postgres.PostgresDatabaseReset;
+import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import io.taskmigo.ticket.application.api.TicketInfo;
 import io.taskmigo.ticket.application.api.TicketPatch;
 import io.taskmigo.ticket.application.api.TicketQueryFieldContexts;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.type.application.api.TicketTypeException;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -31,6 +35,7 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -45,7 +50,9 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestConstructor;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
+@ResettablePostgresTest
 @SpringBootTest(
     properties = {
         "TM_SYSTEM_PASSWORD=integration-password",
@@ -54,11 +61,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
         "TM_BROWSER_AUTHENTICATION_ENABLED=true",
     }
 )
-@Import({ PostgresTestConfiguration.class, FirstTicketAtomicInstallationIntegrationTest.UpgradeConfiguration.class })
+@Import(FirstTicketAtomicInstallationIntegrationTest.UpgradeConfiguration.class)
 @MockitoBean(name = "migrationStartupRunner", types = ApplicationRunner.class)
 @MockitoBean(name = "additionalInitializer", types = InstallStep.class)
 @MockitoSpyBean(types = { ReconciliationExecutor.class, TicketSeedLoader.class })
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class FirstTicketAtomicInstallationIntegrationTest {
 
@@ -71,6 +78,8 @@ class FirstTicketAtomicInstallationIntegrationTest {
     private final ObjectAuthorization objectAuthorization;
     private final List<QuerySchemaView> schemas;
     private final JdbcTemplate jdbc;
+    private final PostgresDatabaseReset database;
+    private final PostgreSQLContainer postgres;
     private final InstallStep additionalInitializer;
     private final ReconciliationExecutor reconciler;
     private final TestUpgradeStep upgradeStep;
@@ -86,6 +95,8 @@ class FirstTicketAtomicInstallationIntegrationTest {
         ObjectAuthorization objectAuthorization,
         List<QuerySchemaView> schemas,
         JdbcTemplate jdbc,
+        PostgresDatabaseReset database,
+        PostgreSQLContainer postgres,
         @Qualifier("additionalInitializer") InstallStep additionalInitializer,
         ReconciliationExecutor reconciler,
         TestUpgradeStep upgradeStep,
@@ -100,10 +111,107 @@ class FirstTicketAtomicInstallationIntegrationTest {
         this.objectAuthorization = objectAuthorization;
         this.schemas = schemas;
         this.jdbc = jdbc;
+        this.database = database;
+        this.postgres = postgres;
         this.additionalInitializer = additionalInitializer;
         this.reconciler = reconciler;
         this.upgradeStep = upgradeStep;
         this.build = build;
+    }
+
+    /// Restores the migrated baseline and verifies scenario isolation.
+    @BeforeEach
+    void verifyScenarioIsolation() {
+        this.upgradeStep.fail = false;
+        verifyNoInteractions(this.additionalInitializer, this.reconciler, this.seeds);
+        assertThat(this.jdbc.queryForObject("select count(*) from installation_state", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from users", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from roles", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from statements", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from oauth2_registered_client", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from audit_logs", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from ticket_field_registry", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from ticket_types", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
+    }
+
+    /// Verifies a reset restores schema objects, migration history and default data through the existing datasource.
+    @Test
+    @DisplayName("restores the migrated database baseline after schema and data changes")
+    void shouldRestoreMigratedBaseline() {
+        this.jdbc.update("update application_configuration set configuration_value = 'P1D'");
+        this.jdbc.update("delete from flyway_schema_history");
+        this.jdbc.execute("create table reset_probe (id integer primary key)");
+        this.jdbc.execute("drop table spring_session_attributes");
+
+        this.database.reset();
+
+        assertThat(
+            this.jdbc.queryForObject(
+                "select configuration_value from application_configuration where configuration_key = 'retention.user'",
+                String.class
+            )
+        ).isEqualTo("P30D");
+        assertThat(this.jdbc.queryForObject("select count(*) from flyway_schema_history", Long.class)).isPositive();
+        assertThat(
+            this.jdbc.queryForObject("select to_regclass('public.reset_probe') is null", Boolean.class)
+        ).isTrue();
+        assertThat(this.jdbc.queryForObject("select count(*) from spring_session_attributes", Long.class)).isZero();
+    }
+
+    /// Rejects a reset while a scenario owns a pooled connection and resumes the pool after rejection.
+    @Test
+    @DisplayName("rejects a database reset with a borrowed connection without changing the database")
+    void shouldRejectResetWhileConnectionIsBorrowed() throws SQLException {
+        try (var connection = Objects.requireNonNull(this.jdbc.getDataSource()).getConnection()) {
+            assertThatThrownBy(this.database::reset)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Cannot reset a database with borrowed connections");
+            assertThat(connection.isValid(1)).isTrue();
+        }
+
+        this.jdbc.update("update application_configuration set configuration_value = 'P1D'");
+        this.database.reset();
+
+        assertThat(
+            this.jdbc.queryForObject(
+                "select configuration_value from application_configuration where configuration_key = 'retention.user'",
+                String.class
+            )
+        ).isEqualTo("P30D");
+    }
+
+    /// Drains an independently connected idle backend before restoring the database without affecting other databases.
+    @Test
+    @DisplayName("drains idle PostgreSQL backends only in the resettable database")
+    void shouldDrainIdleDatabaseBackends() throws SQLException {
+        try (
+            var idle = DriverManager.getConnection(
+                this.postgres.getJdbcUrl(),
+                this.postgres.getUsername(),
+                this.postgres.getPassword()
+            );
+            var admin = DriverManager.getConnection(
+                this.postgres.getJdbcUrl().replace("/" + this.postgres.getDatabaseName(), "/postgres"),
+                this.postgres.getUsername(),
+                this.postgres.getPassword()
+            )
+        ) {
+            assertThat(idle.isValid(1)).isTrue();
+            this.jdbc.update("update application_configuration set configuration_value = 'P1D'");
+
+            this.database.reset();
+
+            assertThat(idle.isValid(1)).isFalse();
+            assertThat(admin.isValid(1)).isTrue();
+            assertThat(
+                this.jdbc.queryForObject(
+                    "select configuration_value from application_configuration where configuration_key = 'retention.user'",
+                    String.class
+                )
+            ).isEqualTo("P30D");
+        }
     }
 
     /// Verifies a failed seed rolls back both mandatory provisioning and earlier optional writes.

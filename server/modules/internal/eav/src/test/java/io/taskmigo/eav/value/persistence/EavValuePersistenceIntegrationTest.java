@@ -3,28 +3,20 @@ package io.taskmigo.eav.value.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.eav.EavTestApplication;
+import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.SpringBootConfiguration;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestConstructor;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
-@SpringBootTest(classes = EavValuePersistenceIntegrationTest.TestApplication.class)
-@Testcontainers
+@ResettablePostgresTest
+@SpringBootTest(classes = EavTestApplication.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class EavValuePersistenceIntegrationTest {
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18.4-alpine");
 
     private final JdbcTemplate jdbc;
 
@@ -180,8 +172,4 @@ class EavValuePersistenceIntegrationTest {
             versionId
         );
     }
-
-    @SpringBootConfiguration
-    @EnableAutoConfiguration
-    static class TestApplication {}
 }

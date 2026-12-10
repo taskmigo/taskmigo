@@ -13,6 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       MISE_ENABLE_TOOLS: java,node,pnpm
+      # Use bounded tmpfs and the measured cloning strategy for disposable Linux CI databases.
+      TASKMIGO_TEST_POSTGRES_STORAGE: TMPFS
+      TASKMIGO_TEST_POSTGRES_CLONE_STRATEGY: FILE_CLONE
     defaults:
       run:
         working-directory: server
@@ -27,9 +30,22 @@ jobs:
           cache_key_prefix: mise-java-node-pnpm
           working_directory: client
 
+      - name: Resolve pnpm store
+        id: pnpm-store
+        working-directory: client
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'mise.lock') }}
+          restore-keys: |
+            pnpm-${{ runner.os }}-${{ runner.arch }}-
+
       - name: Install locked UI build dependencies
         working-directory: client
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Build authorization UI
         working-directory: client
@@ -45,10 +61,19 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-${{ runner.arch }}-
 
+      - name: Cache Gradle task outputs
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.gradle/taskmigo-server-build-cache
+          key: server-task-outputs-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock', 'server/gradle/wrapper/gradle-wrapper.properties') }}-${{ github.sha }}
+          restore-keys: |
+            server-task-outputs-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock', 'server/gradle/wrapper/gradle-wrapper.properties') }}-
+
       - name: Run Gradle build
         run: |
           set +e
-          ./gradlew --no-daemon --console=plain --continue build \
+          ./gradlew --daemon --console=plain --build-cache --profile \
+            -PtaskmigoServerCi --continue build \
             > "$RUNNER_TEMP/server-build.log" 2>&1
           exit_code=$?
           tail -n 300 "$RUNNER_TEMP/server-build.log" || true
@@ -66,7 +91,8 @@ jobs:
       - name: Verify OpenAPI snapshot
         id: verify-openapi
         run: |
-          ./gradlew --no-daemon --console=plain :apps:openapi-generator:generateOpenApi
+          ./gradlew --daemon --console=plain --no-build-cache --profile \
+            -PtaskmigoServerCi :apps:openapi-generator:generateOpenApi
           if git diff --quiet -- apps/web/src/main/resources/static/api/docs/openapi.yaml; then
             echo "snapshot_changed=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -84,6 +110,71 @@ jobs:
           name: generated-openapi-${{ github.run_id }}-${{ github.run_attempt }}
           path: server/apps/web/src/main/resources/static/api/docs/openapi.yaml
           if-no-files-found: error
+          retention-days: 1
+
+      - name: Collect test class timings
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import csv
+          import re
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          rows = []
+          reset_phases = []
+          for report in Path(".").glob("**/build/test-results/*/TEST-*.xml"):
+              suite = ET.parse(report).getroot()
+              if suite.tag != "testsuite":
+                  raise ValueError(f"Unexpected JUnit XML root: {report}")
+              project = report.parents[3].as_posix()
+              task = report.parent.name
+              if task == "postgresResetBenchmark":
+                  continue
+              output = "\n".join(suite.findtext(tag, "") for tag in ("system-out", "system-err"))
+              resets = [int(value) for value in re.findall(r"\bTASKMIGO_TEST_DATABASE_RESET_MS=(\d+)\b", output)]
+              templates = [int(value) for value in re.findall(r"\bTASKMIGO_TEST_DATABASE_TEMPLATE_MS=(\d+)\b", output)]
+              phases = re.findall(r"\bTASKMIGO_TEST_DATABASE_PHASES_US=(\d+(?:,\d+){11})\b", output)
+              for ordinal, phase in enumerate(phases, 1):
+                  reset_phases.append((project, task, suite.attrib["name"], ordinal, *map(int, phase.split(","))))
+              rows.append((
+                  project, task, suite.attrib["name"],
+                  float(suite.attrib["time"]), int(suite.attrib["tests"]),
+                  int(suite.attrib["failures"]), int(suite.attrib["errors"]),
+                  int(suite.attrib["skipped"]),
+                  len(resets), sum(resets), len(templates), sum(templates),
+              ))
+
+          output = Path("build/reports/profile/test-class-timings.csv")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          with output.open("w", newline="", encoding="utf-8") as stream:
+              writer = csv.writer(stream)
+              writer.writerow((
+                  "project", "task", "class", "seconds", "tests", "failures", "errors", "skipped",
+                  "database_resets", "database_reset_ms", "database_templates", "database_template_ms",
+              ))
+              writer.writerows(sorted(rows, key=lambda row: (-row[3], *row[:3])))
+          with output.with_name("postgres-reset-phases.csv").open("w", newline="", encoding="utf-8") as stream:
+              writer = csv.writer(stream)
+              writer.writerow((
+                  "project", "task", "class", "ordinal", "total_us", "template_captured", "guard_suspend_us",
+                  "guard_evict_us", "template_us", "admin_connect_us", "drain_us", "drained_backends",
+                  "drop_us", "clone_us",
+                  "post_evict_us", "resume_us",
+              ))
+              writer.writerows(sorted(reset_phases))
+          print(f"Collected timings for {len(rows)} test class reports and {len(reset_phases)} database resets.")
+          if not rows:
+              print("::warning::No JUnit test class timing reports were generated.")
+          PY
+
+      - name: Upload Gradle task profiles
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: server-gradle-profiles-${{ github.run_id }}-${{ github.run_attempt }}
+          path: server/build/reports/profile/
+          if-no-files-found: ignore
           retention-days: 1
 
       - name: Agent failure summary

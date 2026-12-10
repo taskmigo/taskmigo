@@ -2,42 +2,26 @@ package io.taskmigo.web.oauth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.taskmigo.PostgresTestConfiguration;
 import io.taskmigo.identity.user.SystemUser;
 import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.TestConstructor;
 import org.springframework.web.client.RestClient;
 
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = {
-        "taskmigo.oauth.signing-key-file=build/test-data/browser-auth-signing-key.pem",
-        "taskmigo.oauth.signing-key-auto-create=true",
-    }
-)
-@Import(PostgresTestConfiguration.class)
-@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
-class InteractiveAuthenticationIntegrationTest {
+class InteractiveAuthenticationIntegrationTest extends ApiIntegrationTestSupport {
 
     private final UserDetailsService userDetails;
     private final PasswordEncoder passwordEncoder;
     private final UserService users;
     private final JdbcTemplate jdbc;
-
-    @LocalServerPort
-    private int port;
 
     InteractiveAuthenticationIntegrationTest(
         UserDetailsService userDetails,
@@ -130,7 +114,7 @@ class InteractiveAuthenticationIntegrationTest {
     void shouldExposeOidcProviderConfigurationWhenDiscoveryEndpointIsRequested() {
         // Arrange
         RestClient client = RestClient.builder()
-            .baseUrl("http://localhost:" + this.port)
+            .baseUrl("http://localhost:" + this.port())
             .build();
 
         // Act
@@ -157,7 +141,7 @@ class InteractiveAuthenticationIntegrationTest {
     void shouldRenderCredentialFormWhenLoginPageIsRequested() {
         // Arrange
         RestClient client = RestClient.builder()
-            .baseUrl("http://localhost:" + this.port)
+            .baseUrl("http://localhost:" + this.port())
             .build();
 
         // Act
@@ -186,7 +170,7 @@ class InteractiveAuthenticationIntegrationTest {
     void shouldServeSharedLoginStylesheet() {
         // Arrange
         RestClient client = RestClient.builder()
-            .baseUrl("http://localhost:" + this.port)
+            .baseUrl("http://localhost:" + this.port())
             .build();
 
         // Act
@@ -209,7 +193,7 @@ class InteractiveAuthenticationIntegrationTest {
     void shouldServeAuthorizationApplication() {
         // Arrange
         RestClient client = RestClient.builder()
-            .baseUrl("http://localhost:" + this.port)
+            .baseUrl("http://localhost:" + this.port())
             .build();
 
         // Act
@@ -244,7 +228,7 @@ class InteractiveAuthenticationIntegrationTest {
     void shouldRenderGenericErrorWhenLoginFailureIsRequested() {
         // Arrange
         RestClient client = RestClient.builder()
-            .baseUrl("http://localhost:" + this.port)
+            .baseUrl("http://localhost:" + this.port())
             .build();
 
         // Act
@@ -267,7 +251,7 @@ class InteractiveAuthenticationIntegrationTest {
     void shouldRejectLoginWhenCsrfTokenIsMissing() {
         // Arrange
         RestClient client = RestClient.builder()
-            .baseUrl("http://localhost:" + this.port)
+            .baseUrl("http://localhost:" + this.port())
             .build();
 
         // Act
