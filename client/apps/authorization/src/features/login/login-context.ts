@@ -7,7 +7,7 @@ export interface LoginContext {
 export function readLoginContext(root: HTMLElement): LoginContext {
   const token = document.querySelector<HTMLMetaElement>('meta[name="_csrf"]')?.content;
   const parameterName = document.querySelector<HTMLMetaElement>('meta[name="_csrf_parameter"]')?.content;
-  const loginFailed = root.dataset["loginFailed"] === "true";
+  const loginFailed = root.dataset.loginFailed === "true";
 
   return { loginFailed, ...(token && parameterName ? { csrf: { parameterName, token } } : {}) };
 }

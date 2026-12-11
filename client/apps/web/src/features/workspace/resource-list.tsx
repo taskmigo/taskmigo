@@ -133,10 +133,10 @@ function ResourceValue({
   definition: ResourceDefinition;
 }) {
   const value = display(row[column.key]);
-  if (definition.detailPath && column.key === "name" && typeof row["id"] === "string") {
+  if (definition.detailPath && column.key === "name" && typeof row.id === "string") {
     const type = definition.endpoint === "ticket-types" ? ticketType.safeParse(row) : undefined;
     return (
-      <Link className="text-primary hover:underline" href={definition.detailPath(row["id"])}>
+      <Link className="text-primary hover:underline" href={definition.detailPath(row.id)}>
         {type?.success ? <TicketTypeBadge type={type.data} /> : value}
       </Link>
     );
@@ -205,7 +205,7 @@ export function ResourceList({
               </TableHeader>
               <TableBody>
                 {rows.map((row, index) => (
-                  <TableRow key={display(row["id"]) + ":" + index} className="h-14">
+                  <TableRow key={display(row.id) + ":" + index} className="h-14">
                     {definition.columns.map((column) => (
                       <TableCell key={column.key} className="whitespace-normal">
                         <ResourceValue row={row} column={column} definition={definition} />
@@ -218,7 +218,7 @@ export function ResourceList({
           </div>
           <div className="divide-y md:hidden">
             {rows.map((row, index) => (
-              <dl key={display(row["id"]) + ":" + index} className="space-y-2 p-4">
+              <dl key={display(row.id) + ":" + index} className="space-y-2 p-4">
                 {definition.columns.map((column) => (
                   <div key={column.key} className="flex justify-between gap-3 text-sm">
                     <dt className="text-muted-foreground">{column.label}</dt>

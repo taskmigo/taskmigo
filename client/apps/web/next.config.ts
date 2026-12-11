@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   turbopack: { root: fileURLToPath(new URL("../..", import.meta.url)) },
   env: {
     TASKMIGO_BUILD_VERSION: packageJson.version,
-    TASKMIGO_BUILD_REVISION: process.env["TASKMIGO_BUILD_REVISION"] ?? process.env["GITHUB_SHA"] ?? "unknown",
+    TASKMIGO_BUILD_REVISION: process.env.TASKMIGO_BUILD_REVISION ?? process.env.GITHUB_SHA ?? "unknown",
   },
   transpilePackages: ["@taskmigo/auth", "@taskmigo/config", "@taskmigo/shadcn", "@taskmigo/ui"],
 };
