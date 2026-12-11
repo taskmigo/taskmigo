@@ -394,7 +394,7 @@ Optimize for **time to first actionable diagnosis**, not time spent observing th
 
 ## Formatting patch artifact
 
-Use the Formatting workflow's generated patch artifact as the canonical repair source for Prettier failures.
+Use the Formatting workflow's generated patch artifact as the canonical repair source for Oxfmt and Java formatter failures.
 
 ### Formatting required repair order
 
@@ -414,11 +414,11 @@ This artifact-first ordering is mandatory.
 
 - The patch artifact must come from the failed Formatting run for the current PR head SHA.
 - If the PR head changes, discard the old artifact and fetch the artifact produced for the new head.
-- If `git apply --check` fails, first verify that the patch and workspace belong to the same head SHA. Do not resolve patch rejects by manually approximating Prettier output.
+- If `git apply --check` fails, first verify that the patch and workspace belong to the same head SHA. Do not resolve patch rejects by manually approximating formatter output.
 
 ### Formatting anti-patterns
 
-Do not manually reformat one file at a time while a current-head `formatting-patch` artifact exists. Do not infer Prettier layout from style preferences. Do not install or rerun formatting tooling solely to recreate output already captured in the artifact. Do not use a patch artifact from an older SHA as current-state repair input.
+Do not manually reformat one file at a time while a current-head `formatting-patch` artifact exists. Do not infer formatter layout from style preferences. Do not install or rerun formatting tooling solely to recreate output already captured in the artifact. Do not use a patch artifact from an older SHA as current-state repair input.
 
 ## Gradle log artifact
 

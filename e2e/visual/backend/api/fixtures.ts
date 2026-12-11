@@ -1,8 +1,11 @@
-import type { components, paths } from "./generated.js";
-
-type Ticket = components["schemas"]["TicketInfo"];
-type TicketType = components["schemas"]["TicketTypeInfo"];
-type TicketList = paths["/api/v0/tickets"]["get"]["responses"][200]["content"]["application/json"];
+import type {
+  GroupInfo,
+  RoleInfo,
+  TicketInfo as Ticket,
+  TicketTypeInfo as TicketType,
+  UserInfo,
+} from "./generated/models.js";
+import type { TicketListResponse } from "./contract.js";
 
 const instant = "2026-12-06T10:00:00Z";
 const userId = "00000000-0000-4000-8000-000000000001";
@@ -90,7 +93,7 @@ export function ticketList(data: Ticket[], page: number, pageSize: number, total
         offset: { currentPage: page, pageSize, totalItems: total, totalPages: Math.ceil(total / pageSize) },
       },
     },
-  } satisfies Omit<TicketList, "error"> & { error: null };
+  } satisfies Omit<TicketListResponse, "error"> & { error: null };
   return response;
 }
 
@@ -118,7 +121,7 @@ export const people = [
     displayName: "Preview User",
     status: "ACTIVE",
   },
-] satisfies components["schemas"]["UserInfo"][];
+] satisfies UserInfo[];
 export const groups = [
   {
     id: id(401),
@@ -127,7 +130,7 @@ export const groups = [
     description: "Cross-functional product team",
     children: [],
   },
-] satisfies components["schemas"]["GroupInfo"][];
+] satisfies GroupInfo[];
 export const roles = [
   { id: id(402), code: "MEMBER", displayName: "Member", description: "Workspace member", children: [] },
-] satisfies components["schemas"]["RoleInfo"][];
+] satisfies RoleInfo[];

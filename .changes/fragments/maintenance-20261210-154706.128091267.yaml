@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Upgrade client and E2E to TypeScript 7 and the web app to Next.js 16.5.1, migrate linting to Oxlint and formatting to Oxfmt (retaining Java formatting), generate OpenAPI fixture types with Orval, and enforce stricter native compiler checks in independent client and E2E projects. Check unhandled promises and exhaustive union switches in client lint.
+time: 2026-12-10T15:47:06.128091267Z

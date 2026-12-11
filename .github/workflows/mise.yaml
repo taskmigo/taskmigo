@@ -68,3 +68,32 @@ jobs:
                 '.node[0].version == $node and .pnpm[0].version == $pnpm'
             )
           done
+
+      - name: Verify native TypeScript dependency graphs
+        run: |
+          set -euo pipefail
+          mise install --locked node pnpm
+          version=$(jq -er '.devDependencies.typescript | select(test("^7\\.[0-9]+\\.[0-9]+$"))' client/package.json)
+          for directory in client e2e; do
+            echo "Checking $directory for TypeScript $version and incompatible compiler packages"
+            workspace=$(jq -er '.name' "$directory/package.json")
+            test "$(jq -er '.devDependencies.typescript' "$directory/package.json")" = "$version"
+            # Ignore local workspace links that pnpm reports outside the saved graph.
+            mise exec -- pnpm --dir "$directory" list --lockfile-only --recursive --depth Infinity --json |
+              jq -e --arg workspace "$workspace" --arg version "$version" '
+                del(.[] | .unsavedDependencies) | if any(.[]; .name == $workspace and
+                  .devDependencies.typescript.from == "typescript" and
+                  .devDependencies.typescript.version == $version)
+                then [
+                  .. | objects | select(has("from")) | select(
+                    (.from == "typescript" and .version != $version) or
+                    (.from | IN(
+                      "@typescript/typescript6", "@typescript/typescript-js", "@typescript/native-preview",
+                      "@typescript-eslint/parser", "@typescript-eslint/typescript-estree", "openapi-typescript"
+                    ))
+                  ) | {package: .from, version}
+                ] | unique | if length == 0 then true else error(tostring) end
+                else error("The workspace compiler is missing from its lockfile")
+                end
+              '
+          done

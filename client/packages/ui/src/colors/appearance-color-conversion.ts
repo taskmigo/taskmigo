@@ -48,18 +48,18 @@ export function hexToAppearanceColor(hex: string): string | undefined {
   const red = packed >>> 16;
   const green = (packed >>> 8) & 255;
   const blue = packed & 255;
+  const r = linearSrgb[red];
+  const g = linearSrgb[green];
+  const b = linearSrgb[blue];
+  if (r === undefined || g === undefined || b === undefined) {
+    return undefined;
+  }
   // Preserve Culori's original achromatic path for neutral colors.
   // Convert linear RGB directly to OKLab to avoid a generic RGB fallback.
   const converted =
     red === green && green === blue
       ? oklch({ mode: "rgb", r: red / 255, g: green / 255, b: blue / 255 })
-      : oklch(
-          convertLrgbToOklab({
-            r: linearSrgb[red],
-            g: linearSrgb[green],
-            b: linearSrgb[blue],
-          }),
-        );
+      : oklch(convertLrgbToOklab({ r, g, b }));
   if (!converted) {
     return undefined;
   }

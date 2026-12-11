@@ -106,7 +106,7 @@ describe("server configuration", () => {
 
     try {
       expect(getConfig()).toEqual(parseConfig(validEnvironment));
-      process.env.TASKMIGO_AUTH_CLIENT_ID = "changed-client";
+      process.env["TASKMIGO_AUTH_CLIENT_ID"] = "changed-client";
       expect(getConfig().auth.clientId).toBe("changed-client");
     } finally {
       process.env = original;

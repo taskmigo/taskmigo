@@ -1,5 +1,7 @@
 .git
 **/.next
+**/*.tsbuildinfo
+apps/web/next-env.d.ts
 node_modules
 npm-debug.log*
 pnpm-debug.log*

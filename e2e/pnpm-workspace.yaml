@@ -4,3 +4,4 @@
 allowBuilds:
   sharp: true
   msw: false
+  esbuild: true

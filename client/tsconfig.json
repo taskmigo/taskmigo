@@ -1,23 +1,29 @@
 {
-  "compilerOptions": {
-    "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": false,
-    "skipLibCheck": true,
-    "strict": true,
-    "exactOptionalPropertyTypes": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "jsx": "react-jsx",
-    "incremental": true,
-    "paths": {
-      "@/*": ["./apps/web/src/*"]
+  "files": [],
+  "references": [
+    {
+      "path": "apps/web"
+    },
+    {
+      "path": "apps/authorization"
+    },
+    {
+      "path": "packages/auth"
+    },
+    {
+      "path": "packages/config"
+    },
+    {
+      "path": "packages/foundation"
+    },
+    {
+      "path": "packages/ui"
+    },
+    {
+      "path": "packages/shadcn"
+    },
+    {
+      "path": "./tsconfig.tests.json"
     }
-  },
-  "include": ["**/*.ts", "**/*.tsx", "apps/web/.next/types/**/*.ts", "apps/web/.next/dev/types/**/*.ts"],
-  "exclude": ["node_modules", "**/dist"]
+  ]
 }

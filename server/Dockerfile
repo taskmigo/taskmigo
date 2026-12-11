@@ -10,7 +10,7 @@ WORKDIR /client
 
 RUN npm install --global pnpm@11.24.0
 
-COPY --from=ui_source package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json ./
+COPY --from=ui_source package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --from=ui_source packages/auth/package.json ./packages/auth/package.json
 COPY --from=ui_source packages/config/package.json ./packages/config/package.json
 COPY --from=ui_source packages/foundation/package.json ./packages/foundation/package.json
@@ -20,8 +20,10 @@ COPY --from=ui_source apps/web/package.json ./apps/web/package.json
 COPY --from=ui_source apps/authorization/package.json ./apps/authorization/package.json
 RUN pnpm install --frozen-lockfile
 
+COPY --from=ui_source tsconfig.base.json tsconfig.react.json ./
 COPY --from=ui_source packages/shadcn/src ./packages/shadcn/src
-COPY --from=ui_source packages/shadcn/upstream.json ./packages/shadcn/upstream.json
+COPY --from=ui_source packages/shadcn/upstream.json packages/shadcn/tsconfig.json ./packages/shadcn/
+COPY --from=ui_source packages/ui/tsconfig.json ./packages/ui/
 COPY --from=ui_source packages/ui/src ./packages/ui/src
 COPY --from=ui_source apps/authorization/src ./apps/authorization/src
 COPY --from=ui_source apps/authorization/index.html apps/authorization/vite.config.ts apps/authorization/tsconfig.json ./apps/authorization/

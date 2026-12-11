@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "../../tsconfig.react.json",
   "compilerOptions": {
     "plugins": [
       {
@@ -8,7 +8,10 @@
     ],
     "paths": {
       "@/*": ["./src/*"]
-    }
+    },
+    "types": ["node"],
+    "skipLibCheck": true,
+    "allowJs": false
   },
   "include": [
     "next-env.d.ts",

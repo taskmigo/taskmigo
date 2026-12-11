@@ -1,0 +1,75 @@
+# Native TypeScript
+
+Client and E2E use the same pinned TypeScript 7 release. Use the repository's [pinned Node and pnpm](../../CONTRIBUTING.md#development-environment) and install each workspace from its frozen lockfile.
+
+## Typechecking and project boundaries
+
+- `pnpm --dir client typecheck` generates Next.js route declarations and checks the client solution with `tsc --build`. Next.js regenerates `next-env.d.ts` and `.next/types` on a clean checkout. These are local outputs.
+- `pnpm --dir e2e typecheck` generates the fixture contracts from the checked-in OpenAPI snapshot with Orval and checks them with the Playwright configuration, SDK and specs. The workspace uses NodeNext resolution and names the Node ambient package. The DOM library describes Playwright callbacks evaluated in the browser.
+- `client/tsconfig.base.json` owns the common compiler policy and bundler resolution. `client/tsconfig.react.json` adds JSX and browser APIs. The web application owns its `@/*` alias and Next ambient types. Authorization owns Vite's client declarations. Auth, Config and Foundation explicitly use Node types. UI, Shadcn and root test tooling have their own projects. The client workspace owns the shared test runner and React declaration packages.
+- The client solution lists independent projects. The package exports point to source and the applications bundle that source directly. The solution can reuse `.tsbuildinfo` on subsequent checks and produces no JavaScript or declarations. App-to-package project references would require composite declaration output. A native compiler probe rejected a direct app-to-package reference to a standalone `noEmit` project with TS6306 and TS6310.
+
+## Compiler policy
+
+Both workspaces enable strict checks, exact optional properties, checked indexed access, overrides, index-signature property access and verbatim module syntax. TypeScript 7 defaults to strict mode, checked side-effect imports and an empty ambient package list. The configs declare strict mode as explicit policy and use the default side-effect import check. The client uses `module: preserve` with bundler resolution and inherits the current interop behavior. The DOM library now includes iterable declarations. See the [TypeScript 7 release notes](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) and [TypeScript 6 configuration changes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html).
+
+Independent and combined checks at [the migration baseline](https://github.com/taskmigo/taskmigo/commit/b7a07ff6c03a193821bf4d466c8b96f8a303a463) found 7 client diagnostics for unchecked indexed access and 11 client plus 8 E2E diagnostics for index-signature access. The other source flags passed in isolation. The implementations now correctly declare fixed coordinate pairs, guard the indexed color lookup and use literal index access for environment, dataset and unstructured data keys.
+
+ES2022, ES2023 and ES2025 each passed on the baseline client with DOM libraries. ES2022 covers the client APIs in use, including `Object.hasOwn`, without granting newer APIs to the browser code. Bundler output targets stay with [Next.js](https://nextjs.org/docs/architecture/supported-browsers) and [Vite](https://vite.dev/config/build-options.html#build-target). Tailwind has its own [compatibility requirements](https://tailwindcss.com/docs/compatibility). The E2E target is ES2023 on Node 26. Checks that omitted DOM at each E2E target reported missing Playwright types such as `HTMLElementTagNameMap`.
+
+### Upstream declaration checks
+
+The E2E, Config, Foundation, Shadcn and root test projects check third-party declarations. Projects that consume the declarations below set `skipLibCheck: true`. Their own source remains checked.
+
+| Consumer                  | Pinned dependency and diagnostic                                                                                                                                                                                    | Upgrade path to evaluate                                                                                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web                       | Next.js 16.5.1 expects React DOM declarations for `PostponedState` and `resume` (TS2694, TS2305), plus `PromiseWithResolvers` (TS2304 with ES2022). The Web project also consumes OpenID Client and React Colorful. | Published React DOM declarations 19.2.0 include the missing React names. Evaluate the React type pair and browser support before changing the declared library surface. |
+| Auth and Web              | OpenID Client 6.8.7 has TS2420 under exact optional types. The `Configuration` getter allows `undefined`, while the optional `ConfigurationProperties[customFetch]` member excludes it when present.                | The published 6.9.1 interface explicitly permits `undefined`. Verify the OIDC flows before changing the runtime dependency.                                             |
+| UI, Authorization and Web | React Colorful 5.6.1 refers to the removed global React `JSX` namespace (TS2503).                                                                                                                                   | The published 5.9.0 HexColorPicker declaration uses `React.ReactElement`. Validate the color picker and approved visual baselines as part of an upgrade.                |
+
+## Tooling and editors
+
+Next.js runs the [workspace TypeScript CLI](https://nextjs.org/docs/app/api-reference/config/next-config-js/useTypeScriptCli) in production builds. The Vite build, Vitest and Playwright execute transpiled TypeScript. The native typechecks cover their source separately. Oxlint's type-aware lint rules use the pinned native `oxlint-tsgolint` integration. Orval generates TypeScript from OpenAPI for the native compiler to check.
+
+In VS Code, install the [TypeScript 7 extension](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview), enable TypeScript 7 and use `"js/ts.tsdk.path": "./client/node_modules/typescript"` when opening the repository root to select the pinned SDK. A direct 7.0.2 language-server session resolved a Foundation definition, returned cross-file rename edits and reported a deliberate TS2322 in an unsaved overlay. The Web completion added an import from `next/server`. The direct probe establishes those scenarios. Editor UI behavior and broader auto-import coverage remain unverified.
+
+The Next compiler plugin entry in the web config is a JavaScript language-service plugin. The [7.0 native server does not load legacy JavaScript plugins](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#typescript-and-embedded-languages). In the native probe a server component using `useState` did not report the Next plugin's 71001 diagnostic. Generated route declarations and Next production validation still run through their normal entry points.
+
+## Dependency and regression checks
+
+The Mise workflow uses pnpm's lockfile-only dependency graph for Client and E2E. It requires the same stable TypeScript 7 pin, fails for an additional compiler version even under an npm alias, and rejects selected known legacy Compiler API dependencies. The pinned Shadcn CLI uses its own transitive `ts-morph` with a bundled TypeScript copy for component maintenance. The applications use the published Shadcn CSS export and the checked-in components. The lockfile check cannot inspect JavaScript bundled by a third party.
+
+The existing Oxlint architecture probes and Shadcn source integrity check remain part of Client CI. Frozen installs, the visual fixture tests and the E2E typecheck protect the generated-OpenAPI consumer boundary. The OpenAPI snapshot and Orval inputs are unchanged.
+
+## Performance
+
+The benchmark series used Next.js 16.3.3. The CLI migration benchmark used five measurements per tool after warm-up on the same CI runner. The totals add the six command medians. [Migration benchmark run](https://github.com/taskmigo/taskmigo/actions/runs/48595950858)
+
+| Command                    | Before migration (ms) | After migration (ms) |
+| -------------------------- | --------------------: | -------------------: |
+| Client lint                |                12,094 |                3,657 |
+| Client cold typecheck      |                 4,105 |                1,270 |
+| Client format              |                 1,763 |                  565 |
+| Root format including Java |                 6,722 |                4,032 |
+| OpenAPI generation         |                   983 |                  982 |
+| E2E cold typecheck         |                 3,870 |                1,334 |
+| Sum                        |                29,537 |               11,840 |
+
+### Native checker and builder settings
+
+The Work Linux host exposed nine logical CPUs. Both source trees used the same TypeScript 7.0.2 binary version, Node 26.7.0 and pnpm 11.24.0. Next route types and Orval contracts were generated before timing. Each mode had one warm-up and six sequential measurements. The order rotated and reversed across rounds, and baseline and hardened runs alternated. The benchmark kept the installed dependencies and filesystem cache warm. It disabled compiler incrementality for standalone checks and removed client project build info before each cold solution check. The table reports median wall milliseconds and median per-process peak resident memory in MiB.
+
+| Mode            | Client baseline ms / MiB | Client projects ms / MiB | E2E baseline ms / MiB | E2E hardened ms / MiB |
+| --------------- | -----------------------: | -----------------------: | --------------------: | --------------------: |
+| Default         |          2,599.1 / 400.6 |          5,557.6 / 925.1 |       1,690.8 / 374.6 |       1,541.8 / 384.6 |
+| 1 checker       |          2,006.1 / 342.9 |          4,692.6 / 722.9 |       1,637.3 / 310.9 |       1,649.2 / 317.5 |
+| 2 checkers      |          1,944.6 / 370.8 |          5,359.1 / 898.7 |       1,448.5 / 358.0 |       1,394.7 / 353.6 |
+| 4 checkers      |          1,925.1 / 415.8 |          5,376.4 / 958.1 |       1,540.5 / 381.3 |       1,698.8 / 388.9 |
+| 8 checkers      |          2,305.1 / 475.7 |        6,615.2 / 1,046.3 |       1,885.0 / 439.3 |       2,031.1 / 442.1 |
+| Single-threaded |          1,755.6 / 334.5 |          5,998.4 / 487.1 |       1,714.2 / 320.8 |       2,034.0 / 321.6 |
+| 2 builders      |                    — / — |          4,957.9 / 676.4 |                 — / — |                 — / — |
+| 4 builders      |                    — / — |          5,620.9 / 963.5 |                 — / — |                 — / — |
+
+A single checker reduced cold client solution time from 5.56 to 4.69 seconds and peak RSS from 925.1 to 722.9 MiB. It was faster in all six paired rounds, so the Client CI typecheck requests one checker. Two builders used less memory and took longer than one checker. Four builders used more time and memory. E2E keeps the default checker count. Two checkers had a lower median but won only two paired rounds. The Next build invokes the compiler separately.
+
+The independent client checks cost more on a cold run because the apps and packages have overlapping source and declaration graphs. The warm raw client solution took 120.4 ms and 44.9 MiB. In a separate alternating warm run, the raw baseline and hardened client checks took 959.2 and 169.0 ms. The full `pnpm typecheck` command took 1,224.6 ms on the baseline and 1,647.4 ms on the hardened checkout, including Next generation in the hardened command. The full command figures include process startup.

@@ -4,7 +4,7 @@ Mock the backend, never the application. Playwright starts the normal production
 
 - `auth/`: oidc-provider owns discovery, authorization, PKCE, tokens, JWKS, sessions and RP-initiated logout. The Express adapter serves the real Vite artifact and renders only the three server-owned context attributes. Synthetic credentials are preview / preview. First-party consent is completed by the fixture, not by duplicating a production screen.
 - `api/`: @msw/source reads the existing OpenAPI 3.1 snapshot and @msw/serve serves its generated handlers. Overrides are prepended for explicit scenarios. The same handler factory can be used by MSW Node tests. Unknown endpoints return 404.
-- `pnpm run mock:types`: openapi-typescript generates types directly from the same committed contract. The generated output is ignored and refreshed before typecheck; it is not a separately maintained contract.
+- `pnpm run mock:types`: Orval generates models and operation response types directly from the same committed contract. The generated directory is ignored and refreshed before typecheck; it is not a separately maintained contract. Fixtures consume type-only imports, not the generated HTTP client. The operation manifest ties the ticket list fixture to its GET route and HTTP 200 payload.
 
 Each visual test supplies its unique Playwright test ID in the fixture-only `x-taskmigo-visual-scenario` header. The existing production BFF forwards it; direct fixture seed and restore calls send the same scope explicitly. Ticket Type mutations affect only that scope, unscoped mutations are rejected, and unmodified scopes read the original typed fixtures. No production route or session behavior is changed. The handler factory owns the scoped state for the lifetime of its server.
 

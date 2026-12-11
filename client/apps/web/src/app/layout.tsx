@@ -7,8 +7,8 @@ export const metadata: Metadata = {
   description: "Taskmigo client",
   other: {
     "taskmigo-application": "taskmigo-client",
-    "taskmigo-version": process.env.TASKMIGO_BUILD_VERSION ?? "unknown",
-    "taskmigo-revision": process.env.TASKMIGO_BUILD_REVISION ?? "unknown",
+    "taskmigo-version": process.env["TASKMIGO_BUILD_VERSION"] ?? "unknown",
+    "taskmigo-revision": process.env["TASKMIGO_BUILD_REVISION"] ?? "unknown",
   },
 };
 
