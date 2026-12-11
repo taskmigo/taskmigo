@@ -1,6 +1,6 @@
 # Application versioning
 
-The root [VERSION](../../VERSION) identifies a product release, not an integration. Git revision identifies each build. Web, Worker, Migration, Client and Helm appVersion mirror VERSION. Database schema, REST API and Helm chart versions remain independent.
+The root [VERSION](../../../VERSION) identifies a product release, not an integration. Git revision identifies each build. Web, Worker, Migration, Client and Helm appVersion mirror VERSION. Database schema, REST API and Helm chart versions remain independent.
 
 ## Development integration
 
@@ -51,4 +51,4 @@ Bake applies OCI version and revision labels to all four images; the integration
 
 ## Installed version
 
-See [migration lifecycle](migration-lifecycle.md). The installation_state singleton stores the last successfully migrated product version, including version-only releases without SQL or Java migration changes. Application builds and installed database versions are different concepts. Do not infer the installed product version from Flyway history. The data pipeline rejects downgrades before reconciliation; full pre-Flyway downgrade prevention and released-version migration matrix verification are release gates.
+See [migration lifecycle](../../architecture/migration-lifecycle.md). The installation_state singleton stores the last successfully migrated product version, including version-only releases without SQL or Java migration changes. Application builds and installed database versions are different concepts. Do not infer the installed product version from Flyway history. The data pipeline rejects downgrades before reconciliation; full pre-Flyway downgrade prevention and released-version migration matrix verification are release gates.

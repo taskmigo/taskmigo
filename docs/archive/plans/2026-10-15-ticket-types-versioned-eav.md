@@ -8,7 +8,7 @@
 
 **Tech Stack:** Java 26, Gradle 9.7.1, Spring Boot, Spring Data JPA/Hibernate Criteria, PostgreSQL, Flyway, Spring Modulith, ArchUnit, JSpecify, Testcontainers, JUnit 5, AssertJ.
 
-**Spec:** `docs/superpowers/specs/2026-10-15-ticket-types-versioned-eav-design.md`
+**Spec:** `docs/archive/decisions/2026-10-15-ticket-types-versioned-eav-design.md`
 
 ## Global Constraints
 

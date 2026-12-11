@@ -22,11 +22,11 @@ To update tool versions, edit the root `mise.toml` and run `mise lock` (use `mis
 
 ## AI-driven development
 
-For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md), the [AI-DLC guide](docs/engineering/ai-dlc.md) and the shared [delivery policy](.agents/skills/taskmigo-delivery/SKILL.md). Native AI-DLC owns the generic lifecycle; connector-only agents automatically use the [Chat adapter](.agents/skills/aidlc-chat/SKILL.md). Scoped repository rules, specifications, maintainer approval and required verification remain binding.
+For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md), the [AI-DLC guide](docs/engineering/lifecycle/ai-dlc.md) and the shared [delivery policy](.agents/skills/taskmigo-delivery/SKILL.md). Native AI-DLC owns the generic lifecycle; connector-only agents automatically use the [Chat adapter](.agents/skills/aidlc-chat/SKILL.md). Scoped repository rules, specifications, maintainer approval and required verification remain binding.
 
 ## Engineering knowledge
 
-Use the [engineering knowledge index](docs/README.md) to find relevant developer guides. Review knowledge impact for every non-trivial task, including useful discoveries and mistakes. Update the owning document within approved scope, or explain why no update is necessary. Follow the [knowledge maintenance guide](docs/engineering/knowledge-maintenance.md); keep human-readable knowledge and evidence in the repository rather than private agent memory.
+Use the [engineering knowledge index](docs/README.md) to find relevant developer guides. Review knowledge impact for every non-trivial task, including useful discoveries and mistakes. Update the owning document within approved scope, or explain why no update is necessary. Follow the [knowledge maintenance guide](docs/engineering/standards/knowledge-maintenance.md); keep human-readable knowledge and evidence in the repository rather than private agent memory.
 
 ## Change quality
 
@@ -55,7 +55,7 @@ Repository formatting:
 pnpm run format:check
 ```
 
-For CI failures, follow the [CI runbook](docs/engineering/ci-runbook.md), including exact-head canonical artifacts. Run affected local verification sequentially; do not enable Gradle or JUnit parallel execution or start concurrent verification processes.
+For CI failures, follow the [CI runbook](docs/runbooks/ci/README.md), including exact-head canonical artifacts. Run affected local verification sequentially; do not enable Gradle or JUnit parallel execution or start concurrent verification processes.
 
 Server:
 
@@ -77,7 +77,7 @@ Keep the pull request title and description current throughout the change. Updat
 
 ### Commits and release automation
 
-Use Conventional Commits for every non-merge commit; the PR title remains plain sentence case. Ordinary and stacked PRs inherit the immediate base application version. Only an explicit Release PR may increment it; one-time initialization is the sole exception. Commitlint validates every incoming non-merge commit message, and the read-only [version gate](docs/engineering/versioning.md) checks all version mirrors. For every ordinary PR, run `mise exec -- pnpm run repo changelog new` and commit exactly one categorized changelog fragment summarizing the PR's changes and their impact, regardless of commit count. Choose the category that best represents the primary change; guardrails and regression tests do not require separate fragments. Version CI counts new fragments against the immediate PR base; inherited fragments are immutable. A Release PR instead contains the generated cumulative release notes. Use the Prepare Release workflow, review the generated PR, and merge using a merge commit; GitHub Release publication is restricted to the verified Release PR merge. Do not create or move release tags manually.
+Use Conventional Commits for every non-merge commit; the PR title remains plain sentence case. Ordinary and stacked PRs inherit the immediate base application version. Only an explicit Release PR may increment it; one-time initialization is the sole exception. Commitlint validates every incoming non-merge commit message, and the read-only [version gate](docs/engineering/standards/versioning.md) checks all version mirrors. For every ordinary PR, run `mise exec -- pnpm run repo changelog new` and commit exactly one categorized changelog fragment summarizing the PR's changes and their impact, regardless of commit count. Choose the category that best represents the primary change; guardrails and regression tests do not require separate fragments. Version CI counts new fragments against the immediate PR base; inherited fragments are immutable. A Release PR instead contains the generated cumulative release notes. Use the Prepare Release workflow, review the generated PR, and merge using a merge commit; GitHub Release publication is restricted to the verified Release PR merge. Do not create or move release tags manually.
 
 ### Commit responsibility and audit trail
 

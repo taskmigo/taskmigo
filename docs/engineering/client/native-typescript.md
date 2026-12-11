@@ -1,6 +1,6 @@
 # Native TypeScript
 
-Client and E2E use the same pinned TypeScript 7 release. Use the repository's [pinned Node and pnpm](../../CONTRIBUTING.md#development-environment) and install each workspace from its frozen lockfile.
+Client and E2E use the same pinned TypeScript 7 release. Use the repository's [pinned Node and pnpm](../../../CONTRIBUTING.md#development-environment) and install each workspace from its frozen lockfile.
 
 ## Typechecking and project boundaries
 
@@ -15,7 +15,7 @@ The Web package maps `#/*` to `./src/*` in its manifest. Use an explicit source 
 
 ## Compiler policy
 
-Compare [client](../../client/tsconfig.base.json), [React](../../client/tsconfig.react.json) and [E2E](../../e2e/tsconfig.json) settings. TypeScript 7 checks side-effect imports by default, starts with an empty ambient package list and includes iterable declarations in DOM. Client bundler resolution inherits the compiler's interop behavior. See the [TypeScript 7 release notes](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) and [TypeScript 6 configuration changes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html).
+Compare [client](../../../client/tsconfig.base.json), [React](../../../client/tsconfig.react.json) and [E2E](../../../e2e/tsconfig.json) settings. TypeScript 7 checks side-effect imports by default, starts with an empty ambient package list and includes iterable declarations in DOM. Client bundler resolution inherits the compiler's interop behavior. See the [TypeScript 7 release notes](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) and [TypeScript 6 configuration changes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html).
 
 Independent and combined checks at [the migration baseline](https://github.com/taskmigo/taskmigo/commit/b7a07ff6c03a193821bf4d466c8b96f8a303a463) found 7 client diagnostics for unchecked indexed access and 11 client plus 8 E2E diagnostics for index-signature access. The other source flags passed in isolation. The implementations now correctly declare fixed coordinate pairs, guard the indexed color lookup and use literal index access for environment, dataset and unstructured data keys.
 

@@ -2,7 +2,7 @@
 
 Taskmigo treats engineering knowledge as a deliverable of AI-driven development. A developer should be able to understand a subsystem, make a safe change, diagnose a failure, or reuse a proven approach without repeating the original investigation or reading an agent transcript.
 
-The [knowledge index](../README.md) is the starting point for humans and agents. Store human-facing knowledge in ordinary repository documentation; use the AI-DLC delivery policy to route discovery and maintenance, not as the only place to document the system.
+The [knowledge index](../../README.md) is the starting point for humans and agents. Store human-facing knowledge in ordinary repository documentation; use the AI-DLC delivery policy to route discovery and maintenance, not as the only place to document the system.
 
 ## What is worth retaining?
 
@@ -54,7 +54,7 @@ issues or PRs; do not maintain a separate incident database or copy complete log
 
 For example, [Qodana incidents #20](https://github.com/taskmigo/taskmigo/issues/20) and
 [#429](https://github.com/taskmigo/taskmigo/issues/429) concern incompatible project state restored from analysis
-caches. The invariant and automated guard are described in the [CI runbook](ci-runbook.md#qodana-cache-and-performance).
+caches. The invariant and automated guard are described in the [CI runbook](../../runbooks/ci/README.md#qodana-cache-and-performance).
 The source configuration check prevents silently restoring analysis caching; a future cache design would also need
 representative producer-to-consumer runtime verification before integration. A faster successful cold scan alone
 does not prove warm-cache safety.

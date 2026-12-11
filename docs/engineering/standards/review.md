@@ -55,7 +55,7 @@ Resolve the disagreement using evidence and constraints. Keep, modify, or reject
 
 ## Workflow
 
-See [Workflow](review-design-workflow.md).
+See [Workflow](design-workflow.md).
 
 ## Scope triage and freeze point
 

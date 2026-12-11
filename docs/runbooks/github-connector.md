@@ -1,6 +1,6 @@
 # GitHub connector runbook
 
-Use this with the [CI runbook](ci-runbook.md) when the change is connector-driven and broad.
+Use this with the [CI runbook](ci/README.md) when the change is connector-driven and broad.
 
 ## Core invariant
 
