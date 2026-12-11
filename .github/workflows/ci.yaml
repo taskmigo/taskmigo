@@ -72,6 +72,7 @@ jobs:
           FILES_MISE: ${{ steps.changes.outputs.mise_files }}
           FILES_QODANA: ${{ steps.changes.outputs.qodana_files }}
           FILES_SERVER: ${{ steps.changes.outputs.server_files }}
+          FILES_VERSION: ${{ steps.changes.outputs.version_files }}
           FILES_YAML: ${{ steps.changes.outputs.yaml_files }}
           FILES_UI_VISUAL: ${{ steps.changes.outputs.ui_visual_files }}
         with:
@@ -242,3 +243,79 @@ jobs:
         with:
           jobs: ${{ toJSON(needs) }}
           allowed-skips: ${{ steps.policy.outputs.allowed-skips }}
+
+  review_scenario:
+    name: Review CI scenario
+    if: >-
+      ${{ always() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'ci/review/') }}
+    needs:
+      - plan
+      - aidlc
+      - authorization_performance
+      - client
+      - dockerfiles
+      - formatting
+      - kubernetes_integration
+      - markdown
+      - mise
+      - qodana
+      - server
+      - version
+      - yaml
+      - ui_visual
+      - gate
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Checkout exact scenario revision
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare expected and actual workflow results
+        uses: actions/github-script@v9.0.0
+        env:
+          CI_NEEDS: ${{ toJSON(needs) }}
+        with:
+          script: |
+            const { reviewScenario, scenarioPaths } = await import(
+              process.env.GITHUB_WORKSPACE + "/.github/ci/scenario-review.mjs"
+            );
+            const pr = context.payload.pull_request;
+            const match = /^ci\/review\/[0-9]+\/([a-z-]+)$/.exec(pr.head.ref);
+            if (!match || !pr.draft) throw new Error("CI scenarios must be reserved-prefix draft pull requests");
+            const jobs = await github.paginate(
+              "GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/jobs",
+              {
+                ...context.repo,
+                run_id: context.runId,
+                attempt_number: Number(process.env.GITHUB_RUN_ATTEMPT),
+                per_page: 100,
+              }
+            );
+            const needs = JSON.parse(process.env.CI_NEEDS);
+            const report = reviewScenario({
+              scenario: match[1],
+              paths: scenarioPaths(pr.base.sha, pr.head.sha),
+              plan: JSON.parse(needs.plan.outputs.selection || "null"),
+              needs,
+              jobs,
+            });
+            await core.summary
+              .addHeading("CI scenario: " + match[1])
+              .addRaw("Head: " + pr.head.sha + " / Base: " + pr.base.sha, true)
+              .addRaw("Run " + context.runId + ", attempt " + process.env.GITHUB_RUN_ATTEMPT, true)
+              .addTable([
+                ["Check", "Expected", "Actual", "Review"].map((data) => ({ data, header: true })),
+                ...report.rows,
+              ])
+              .addRaw(report.errors.length ? "FAIL" : "PASS", true)
+              .addList(report.errors)
+              .write();
+            if (report.errors.length) core.setFailed(report.errors.join("; "));

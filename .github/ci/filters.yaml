@@ -1,5 +1,5 @@
 ---
-# Preserve the former push filters; exclusions are final within each filter.
+# Select checks from their inputs; exclusions are final within each filter.
 all:
   - "**"
 
@@ -12,6 +12,27 @@ shared:
   - scripts/**
   - package.json
   - pnpm-lock.yaml
+  - .changes/releases/**
+  # Only known consumers are exempt from the global fallback. Keep CI planning,
+  # release policy, maintenance workflows and unknown shared inputs global.
+  - "!.github/aidlc/**"
+  - "!.github/ISSUE_TEMPLATE/ai-dlc.md"
+  - "!.github/pull_request_template.md"
+  - "!.github/dependabot.yml"
+  - "!.github/docker-bake.integration.hcl"
+  - "!.github/workflows/aidlc.yaml"
+  - "!.github/workflows/authorization-performance.yaml"
+  - "!.github/workflows/client.yaml"
+  - "!.github/workflows/dockerfiles.yaml"
+  - "!.github/workflows/formatting.yaml"
+  - "!.github/workflows/kubernetes-integration.yaml"
+  - "!.github/workflows/markdown.yaml"
+  - "!.github/workflows/mise.yaml"
+  - "!.github/workflows/qodana.yaml"
+  - "!.github/workflows/server.yaml"
+  - "!.github/workflows/ui-visual.yaml"
+  - "!.github/workflows/yaml.yaml"
+  - "!scripts/versioning/*.test.mjs"
 
 aidlc:
   - VERSION
@@ -23,16 +44,13 @@ aidlc:
   - CONTRIBUTING.md
   - "**/CONTRIBUTING.md"
   - Taskfile.yml
-  - .github/workflows/aidlc.yaml
+  - .github/workflows/**
   - .agents/skills/**
   - .github/aidlc/**
   - .github/ISSUE_TEMPLATE/ai-dlc.md
   - docs/README.md
   - docs/engineering/**
   - .github/pull_request_template.md
-  - .github/workflows/server.yaml
-  - .github/workflows/qodana.yaml
-  - .github/workflows/formatting.yaml
 
 authorization_performance:
   - VERSION
@@ -40,6 +58,26 @@ authorization_performance:
   - mise.lock
   - server/**
   - .github/workflows/authorization-performance.yaml
+  - .github/workflows/server.yaml
+  # JMH resolves the language project only; verifyCiBenchmarkDependencies
+  # checks the actual Gradle graph. Exclude known independent source trees,
+  # not their build scripts, and retain unknown/new server paths by default.
+  - "!server/apps/migration/src/**"
+  - "!server/apps/openapi-generator/src/**"
+  - "!server/apps/web/src/**"
+  - "!server/apps/worker/src/**"
+  - "!server/modules/audit/src/**"
+  - "!server/modules/authorization/src/**"
+  - "!server/modules/database/src/**"
+  - "!server/modules/foundation/core/src/**"
+  - "!server/modules/foundation/spring/src/**"
+  - "!server/modules/identity/src/**"
+  - "!server/modules/internal/eav/src/**"
+  - "!server/modules/internal/jpa-query/src/**"
+  - "!server/modules/query/src/**"
+  - "!server/modules/ticket/src/**"
+  - "!server/testing/architecture/src/**"
+  - "!server/testing/postgres/src/**"
 
 client:
   - VERSION
@@ -101,6 +139,7 @@ qodana:
   - "!server/**/*.md"
   - "!server/benchmarks/**"
   - .github/workflows/qodana.yaml
+  - .github/workflows/server.yaml
 
 server:
   - VERSION
@@ -119,6 +158,11 @@ server:
   - "!server/**/*.md"
   - "!server/benchmarks/**"
   - .github/workflows/server.yaml
+  - .github/workflows/client.yaml
+
+version:
+  - scripts/versioning/*.test.mjs
+  - .github/dependabot.yml
 
 yaml:
   - VERSION
@@ -141,5 +185,6 @@ ui_visual:
   - DESIGN.md
   - docs/design/**
   - .github/workflows/ui-visual.yaml
+  - .github/workflows/client.yaml
   - e2e/pnpm-lock.yaml
   - e2e/pnpm-workspace.yaml

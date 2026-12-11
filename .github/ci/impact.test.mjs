@@ -17,7 +17,7 @@ function evidence(paths) {
 
 function outputs(all, matched = {}) {
   return Object.fromEntries(
-    ["all", "shared", ...checks.filter((name) => !["formatting", "version"].includes(name))].map((name) => [
+    ["all", "shared", ...checks.filter((name) => name !== "formatting")].map((name) => [
       name,
       JSON.stringify(name === "all" ? all : (matched[name] ?? [])),
     ]),
@@ -78,4 +78,10 @@ test("only unselected jobs can be skipped and every needs entry must be present"
   assert.throws(() => allowedSkips({ selected }, { ...needs, markdown: {} }), /Incomplete/);
   assert.throws(() => allowedSkips({ selected }, { ...needs, client: { result: "success" } }), /did not skip/);
   assert.throws(() => allowedSkips({ selected: ["version"] }, needs), /Invalid/);
+});
+
+test("version-only inputs are classified without selecting unrelated jobs", () => {
+  const path = "scripts/versioning/version.test.mjs";
+  const result = planFromFilters(evidence([path]), "success", outputs([path], { version: [path] }));
+  assert.deepEqual(result.selected, ["formatting", "version"]);
 });

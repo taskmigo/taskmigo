@@ -36,6 +36,56 @@ Before changing production code for a reported bug, establish whether the defect
    - For already-fixed bugs, link the fixing PR/commit and explain which changed invariant makes the old reproducer pass.
    - For still-reproducible bugs, keep the pre-fix failure evidence distinct from post-fix verification so a green final pipeline is not mistaken for proof that the original defect was reproduced.
 
+## Dependency-aware CI selection
+
+The [central planner](../../.github/ci/impact.mjs) uses the exact Git change range and the pinned
+[paths-filter configuration](../../.github/ci/filters.yaml). Version and Formatting always run.
+The final CI gate accepts only successful selected jobs and explicitly unselected jobs that skipped.
+
+Keep global inputs (VERSION, root toolchain and package configuration, Taskfile, release artifacts,
+CI planner, release policy, maintenance workflows and unknown shared paths) on full verification.
+Known reusable workflow edits select their actual consumers: for example, Server workflow edits
+also select Qodana and JMH because of the shared Gradle cache contract; Client workflow edits also
+select Server and UI Visual because of the shared pnpm cache and authorization UI build contract.
+AI-DLC verification covers workflow edits. Version test files select the unconditional Version job.
+Release pull requests and invalid, incomplete or unclassified Git evidence still select all checks.
+
+The Authorization performance job benchmarks the internal language project, not the authorization
+business module. Its Gradle JMH compile/runtime project dependency closure is checked by
+`verifyCiBenchmarkDependencies` before packaging the benchmark. Only explicitly independent
+source trees are excluded; retain benchmark and language sources, build configuration, shared
+toolchain inputs and unknown/new server paths. When project dependencies or non-classpath build
+inputs change, update the selection policy, dependency check and fixture expectations together.
+Never infer independence solely from a module name or skip a benchmark because its last run passed.
+
+The YAML workflow exercises the actual pinned paths-filter action with isolated Git fixtures and
+checks the resulting selections, including mixed and unknown changes. Keep those fixtures in
+sync with the consumer contract. The planner's Node tests separately enforce exact evidence,
+full fallback and gate completeness. A planner or filter change itself requires full CI.
+Measure savings on representative subsequent PRs, not on the planner-change PR itself.
+
+### End-to-end scenario review
+
+Use a disposable same-repository draft PR with head `ci/review/<campaign-number>/<scenario>` and
+a direct-parent target containing the candidate planner. The
+[independent scenario registry](../../.github/ci/scenario-review.mjs) declares exact paths and
+expected results; add the one scenario-specific Changie fragment defined there. Do not merge
+these PRs. Use harmless test-source, comment or documentation changes for positive cases.
+
+The opt-in Review CI scenario job runs after the actual reusable checks and CI gate, compares
+their conclusions and planner selection against the registry, and independently confirms the
+completed gate through the exact Actions run-attempt API. Inspect its PASS/FAIL job summary,
+including the recorded head, base and attempt. A missing result, unexpected skip or execution,
+incorrect revision range, or mismatched gate fails review. Ordinary PRs do not allocate a runner
+for this review job. For gate-failure, Version must fail deliberately, CI gate must reject the
+run, and the review job itself must succeed; the overall CI run is intentionally red.
+
+Use the registry for a campaign when the selection contract changes, not for every ordinary PR.
+Close the draft scenario PRs after collecting evidence, retaining immutable run links in the
+implementation PR. Do not create fake release branches or change version metadata to test release
+fallback; the planner contract covers release events. Keep the Gradle closure check and its
+negative-case expectations separate from routing review.
+
 ## Core rules
 
 1. **Anchor every CI decision to the current PR head SHA.**
