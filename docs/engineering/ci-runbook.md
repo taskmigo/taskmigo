@@ -394,127 +394,23 @@ Optimize for **time to first actionable diagnosis**, not time spent observing th
 
 ## Formatting patch artifact
 
-Use the Formatting workflow's generated patch artifact as the canonical repair source for Oxfmt and Java formatter failures.
-
-### Formatting required repair order
-
-1. Anchor the repair to the current PR head SHA.
-2. Identify the failed `Formatting` workflow run for that exact SHA.
-3. List artifacts for that run and locate `formatting-patch`.
-4. Download the artifact and extract `formatting.patch`.
-5. **Apply the whole patch instead of manually fixing files.**
-   - With a local workspace, run `git apply --check formatting.patch` and then `git apply formatting.patch`.
-   - With connector-only repository access, treat the artifact patch as the exact change set and apply it in one focused tree-level mutation rather than reconstructing formatter output file by file.
-6. Verify the resulting diff contains only the formatter changes represented by the artifact, then push the owning problem commit and use the next `Formatting` run as verification.
-7. Use the `Formatting patch for AI agents` log section only when the artifact is missing, failed to upload, or cannot be read.
-
-This artifact-first ordering is mandatory.
-
-### Formatting run identity rules
-
-- The patch artifact must come from the failed Formatting run for the current PR head SHA.
-- If the PR head changes, discard the old artifact and fetch the artifact produced for the new head.
-- If `git apply --check` fails, first verify that the patch and workspace belong to the same head SHA. Do not resolve patch rejects by manually approximating formatter output.
-
-### Formatting anti-patterns
-
-Do not manually reformat one file at a time while a current-head `formatting-patch` artifact exists. Do not infer formatter layout from style preferences. Do not install or rerun formatting tooling solely to recreate output already captured in the artifact. Do not use a patch artifact from an older SHA as current-state repair input.
+See [Formatting patch artifact](ci-formatting.md).
 
 ## Gradle log artifact
 
-Use the generated Gradle log artifact as the primary diagnostic source for Taskmigo Server workflow failures.
-
-### Gradle required evidence order
-
-1. Anchor the investigation to the current PR head SHA.
-2. Identify the failed `Server` workflow run, its run id, run attempt, failed job, and failed step.
-3. If the failure is the Gradle build, list artifacts for that exact run and locate `server-build-log-<run_id>-<run_attempt>`.
-4. Download the artifact and read `server-build.log` as a file. Search the file for targeted markers such as `FAILURE:`, `What went wrong`, `Execution failed for task`, `FAILED`, `error:`, `Caused by:`, `There were failing tests`, and `Checkstyle rule violations`.
-5. Retain only the small error-focused windows needed for diagnosis. Do not load the whole file into agent context when targeted search is sufficient.
-6. Fetch the raw GitHub Actions job log only when the artifact is missing, failed to upload, or the failure occurred before the Gradle log file was produced.
-
-This ordering is mandatory for Taskmigo Server/Gradle failures.
-
-### Gradle run identity rules
-
-- The artifact must belong to the same workflow run and run attempt being diagnosed.
-- Confirm that run belongs to the current PR head SHA before treating its contents as current-state evidence.
-- Never substitute an artifact from another run merely because the job name is the same.
-- Artifacts from older SHAs are historical evidence only after the PR head changes.
-
-### Gradle anti-patterns
-
-Do not repeatedly request a large raw Gradle job log after it is truncated or retrieval fails. Do not infer a Gradle failure from the PR diff when the artifact is available. Do not use the short console tail or `Agent failure summary` as a replacement for `server-build.log` when the artifact can be downloaded.
+See [Gradle log artifact](ci-gradle.md).
 
 ## OpenAPI snapshot artifact
 
-Use the generated OpenAPI artifact as the canonical repair source when the Server workflow reports a stale OpenAPI snapshot.
-
-### OpenAPI required repair order
-
-1. Anchor the repair to the current PR head SHA.
-2. Identify the failed `Server` workflow run for that exact SHA, including run id and run attempt, and confirm `Verify OpenAPI snapshot` failed because the generated snapshot differs.
-3. List artifacts for that exact run and locate `generated-openapi-<run_id>-<run_attempt>`.
-4. Download the artifact and extract `openapi.yaml`.
-5. Replace `server/apps/web/src/main/resources/static/api/docs/openapi.yaml` with the artifact file exactly.
-   - With a local workspace, copy the extracted file over the checked-in snapshot.
-   - With connector-only access, use the extracted artifact content as one complete file replacement.
-6. Verify the replacement did not introduce unrelated edits, then update the owning problem commit and use the next `Server` run as verification.
-7. Use the job-log diff or regenerate locally only when the current-head artifact is missing, failed to upload, or cannot be read.
-
-### OpenAPI run identity rules
-
-- The artifact must come from the failed Server run and run attempt for the current PR head SHA.
-- If the PR head changes, discard artifacts from older SHAs.
-- If OpenAPI generation itself fails before a snapshot mismatch is established, diagnose that failure from the current job log instead of treating an older or unchanged snapshot as canonical.
-
-### OpenAPI anti-patterns
-
-Do not reconstruct a large generated OpenAPI file from console diff output while a current-head artifact exists. Do not hand-edit generated sections. Do not use an artifact from another run, attempt, or SHA merely because its filename looks similar.
+See [OpenAPI snapshot artifact](ci-openapi.md).
 
 ## Qodana results artifact
 
-Use the generated Qodana results artifact as the primary file-based diagnostic source for failed Taskmigo Qodana runs.
-
-### Qodana required evidence order
-
-1. Anchor the investigation to the current PR head SHA.
-2. Identify the failed Qodana workflow run for that SHA and record its run id and run attempt.
-3. List artifacts for that exact failed run and locate `qodana-results-<run_id>-<run_attempt>`.
-4. Download the artifact and read `qodana-results.json` as a file. It contains only the Qodana result objects needed for source-finding triage, without the rest of the SARIF document.
-5. Search or query only the fields needed for diagnosis, especially `ruleId`, `message`, `level`, and `locations`. Group actionable findings by rule and source file before changing code.
-6. Keep only small finding-focused windows in agent context rather than loading the complete results file when targeted search is sufficient.
-7. Fetch the raw `Analyze` job log only when the results artifact is missing, the artifact failed to upload, Qodana failed before producing SARIF/results, or execution/import/configuration diagnostics are required.
-
-Successful Qodana runs intentionally produce neither a diagnostic artifact nor a Qodana job-summary payload. Absence of `qodana-results-<run_id>-<run_attempt>` on a successful run is expected.
-
-This ordering is mandatory when the exact-run results artifact is available.
-
-### Qodana run identity rules
-
-- The artifact must belong to the same failed Qodana workflow run and run attempt being diagnosed.
-- Confirm that run belongs to the current PR head SHA before treating its contents as current-state evidence.
-- Never substitute a results artifact from another run merely because the workflow or job name is the same.
-- Artifacts from older SHAs are historical evidence only after the PR head changes.
-
-### Qodana interpretation rules
-
-- `qodana-results.json` intentionally contains only `.runs[].results[]` from Qodana SARIF. Tool metadata, rule catalogs, invocation metadata, and other SARIF sections are not duplicated into the artifact.
-- GitHub Code Scanning remains a secondary signal because upload/mapping behavior can differ from Qodana's own finding set.
-- Distinguish source findings from Qodana bootstrap, project import, classpath, cache, or execution failures. When Qodana never produced results, diagnose those failures from step metadata or the raw job log instead of inventing source locations.
-- Do not weaken Qodana profiles, thresholds, excludes, or suppressions merely to make CI green.
+See [Qodana results artifact](ci-qodana.md).
 
 ### Qodana cache and performance
 
-Native analysis must remain a full project scan with the configured inspection profile and zero-findings threshold. Explicit native CLI arguments prevent an unused Docker image pull. Restore the Server workflow's Gradle cache read-only before generating grammar sources; do not skip generation on a cache hit. Qodana analysis caching is disabled because restored project models can reference Gradle library roots that are unavailable in the separately restored dependency cache. Preserve the shared Gradle dependency cache and always reimport the project before analysis. The repository's existing cache cleanup policy remains in effect. Reintroduce analysis caching only with evidence of compatible dependency state and cold/warm inspection parity. The [AI-DLC policy regression tests](../../.github/aidlc/policy.test.mjs) enforce an explicit disabled analysis-cache setting on the Qodana Scan step and reject the unsafe enabled or missing setting. The existing AI-DLC CI route runs these tests for workflow changes. This source-level guard does not prove runtime dependency compatibility: before approving any replacement caching design, verify default-branch cache production, restoration on a separate PR runner with separately managed Gradle dependencies, complete inspection findings and SARIF parity against cold analysis. See [incident-driven regression prevention](knowledge-maintenance.md#incident-driven-regression-prevention).
-
-When benchmarking changes, compare the same source revision with cold and warm analysis state and record total job time, cache transfer, parser generation, scan time and SARIF success. A cache hit is not evidence of correct findings or a successful inspection. On cache-specific failure, distinguish import/bootstrap errors from source findings and compare against a cold run without weakening the inspection profile.
-
-Measured reference (December 2026, PR #403): original native job 312 s; shared Gradle cache 213 s; temporary PR-scoped native analysis cache 148 s on a same-revision warm rerun and 181 s on a workflow-only revision. These warm runs used experimental cache keys, not a verified default-branch restore. The final tracked-input namespace was stable across workflow-only revisions; cold native samples were 227 s and 178 s. On the profiled native cold run, analysis averaged 96.2% CPU utilization across four vCPUs, with no swap and no analysis-stage I/O wait; engine-specific GC was not established. Do not tune heap or increase concurrency solely from these samples. The Docker comparison used the same linter build and reported zero findings but took 345 s versus 178 s for native, with 917 versus 58 Gradle download log entries; retain native mode. See [warm benchmark](https://github.com/taskmigo/taskmigo/actions/runs/48262039470/attempts/2), [native profiling](https://github.com/taskmigo/taskmigo/actions/runs/48272658789), and [Docker benchmark](https://github.com/taskmigo/taskmigo/actions/runs/48274236867). These are observed runner timings, not guaranteed production latency. Subsequent default-branch cache restore exposed a correctness problem: PR #428 repeatedly reported 3,570 findings and 1,817 unresolved library roots with the shared analysis cache. In [PR #430](https://github.com/taskmigo/taskmigo/pull/430), [run 48525353180](https://github.com/taskmigo/taskmigo/actions/runs/48525353180) retained the same Gradle dependency cache key, disabled only analysis caching, and passed with zero findings, one unresolved-root warning, successful SARIF upload and a 247 s Qodana job. The experiment supports stale analysis state as the failure trigger; the exact internal invalidation defect remains unconfirmed. Favor cold analysis correctness over the faster failing warm runs. Verify the repair after integration.
-
-### Qodana anti-patterns
-
-Do not repeatedly request the large raw Qodana job log when `qodana-results.json` is available as an artifact. Do not download the full SARIF merely to recover findings already present in the results artifact. Do not infer file/line locations from the PR diff when the result objects contain them. Do not treat a missing results artifact on a successful run as a failure.
+See [Qodana cache and performance](ci-qodana.md#qodana-cache-and-performance).
 
 ## Kubernetes integration cache and performance
 
@@ -522,12 +418,4 @@ Keep the local Docker Bake group independent from GitHub Actions. Integration CI
 
 Start Minikube, image building and E2E preparation together; prepare PostgreSQL and Gateway services after cluster startup, then deploy the prepared images after all preparation succeeds. Keep the default BuildKit solver parallelism and the two-CPU, 6000 MB Minikube allocation. Use the pinned root mise toolchain and frozen pnpm installations. Keep system dependencies and Playwright browser installation mandatory. The Minikube asset cache includes both Minikube and Kubernetes versions.
 
-Observed CI evidence from December 2026 ([PR #405](https://github.com/taskmigo/taskmigo/pull/405)):
-
-- The [historical baseline](https://github.com/taskmigo/taskmigo/actions/runs/48049954028) took 301 s. The [best pre-pnpm observation](https://github.com/taskmigo/taskmigo/actions/runs/48321638908) took 196 s (34.9% shorter).
-- The [full pnpm migration run](https://github.com/taskmigo/taskmigo/actions/runs/48326671678) passed at 218 s for integration, with 3.3 s E2E package installation, 62.9 s E2E preparation and 104.5 s Docker building. Version tests passed 36/36.
-- Browser binary caching was rejected: [cold](https://github.com/taskmigo/taskmigo/actions/runs/48328405971/attempts/1) took 236 s and [warm](https://github.com/taskmigo/taskmigo/actions/runs/48328405971/attempts/2) took 223 s. The 293 MiB warm cache reduced E2E preparation to 54.7 s but did not improve total job time against the 218 s reference.
-- The [two-operation BuildKit trial](https://github.com/taskmigo/taskmigo/actions/runs/48331243914) took 239 s for integration; the separate Server job encountered Maven Central HTTP 429. A fixed solver limit did not demonstrate a total-duration improvement.
-- The [Minikube 1.39.0 and Kubernetes 1.37.4 upgrade](https://github.com/taskmigo/taskmigo/actions/runs/48333130126) passed all CI, including 11 browser E2E tests, with a cold integration duration of 286 s. Docker building took 81.2 s, while E2E setup took 181 s, including 115 s downloading 33.6 MB from an Ubuntu APT mirror. The new cluster cache was saved successfully.
-
-These observations are not controlled repeated benchmarks and do not establish a guaranteed speedup for the final configuration. Do not use a best historical sample as the final runtime. Keep the migration and cluster upgrade for reproducibility and verified compatibility. Remove the exploratory browser cache, solver limit and temporary resource sampler; retain the benchmark evidence in the linked historical runs. Do not delete remote caches manually. Additional optimization is outside this PR's final scope.
+See the [Kubernetes measurements](ci-performance-history.md#kubernetes-integration).

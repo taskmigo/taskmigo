@@ -90,7 +90,9 @@ test("relative policy links resolve to existing files or directories", () => {
 });
 
 test("CI runbook identifies the artifacts emitted by the actual workflows", () => {
-  const runbook = read("docs/engineering/ci-runbook.md");
+  const runbook = ["ci-formatting", "ci-gradle", "ci-openapi", "ci-qodana"]
+    .map((name) => read("docs/engineering/" + name + ".md"))
+    .join("\n");
   for (const [workflow, artifact] of [
     ["formatting", "formatting-patch"],
     ["server", "server-build-log-"],
@@ -101,7 +103,7 @@ test("CI runbook identifies the artifacts emitted by the actual workflows", () =
     assert.ok(runbook.includes(artifact));
   }
   assert.match(runbook, /qodana-results\.json/);
-  assert.match(runbook, /primary file-based evidence/);
+  assert.match(read("docs/engineering/ci-qodana.md"), /primary file-based diagnostic source/);
   assert.ok(read(".github/workflows/server.yaml").includes("docs/engineering/ci-runbook.md#openapi-snapshot-artifact"));
 });
 
@@ -126,4 +128,26 @@ test("the Qodana regression guard rejects enabled, omitted and commented setting
     assert.notEqual(unsafe, workflow);
     assert.throws(() => assertColdQodanaScan(unsafe), /Qodana analysis caching must be explicitly disabled/);
   }
+});
+
+function verifyTaskRoute(target) {
+  const [path, anchor] = target.split("#");
+  const content = read(resolve("docs", path));
+  if (anchor) {
+    const headings = Array.from(content.matchAll(/^#{1,6} (.+)$/gm), ([, title]) =>
+      title
+        .toLowerCase()
+        .replace(/[^\w -]/g, "")
+        .replaceAll(" ", "-"),
+    );
+    assert.ok(headings.includes(anchor), "Missing task destination: " + target);
+  }
+}
+
+test("task routes reach their owner and referenced section", () => {
+  const table = read("docs/README.md").split("## Find guidance by task or symptom")[1].split("## ")[0];
+  const routes = Array.from(table.matchAll(/\[Guide\]\(([^)]+)\)/g), ([, target]) => target);
+  assert.equal(routes.length, 12);
+  routes.forEach(verifyTaskRoute);
+  assert.throws(() => verifyTaskRoute("engineering/ci-evidence.md#missing-section"), /Missing task destination/);
 });
