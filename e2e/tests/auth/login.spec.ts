@@ -1,4 +1,4 @@
-import { expect, test } from "#taskmigo-sdk";
+import { expect, test } from "#/sdk";
 
 test.describe("OAuth login", { tag: ["@auth", "@login"] }, () => {
   test("system user completes the deployed Authorization Code flow", { tag: "@smoke" }, async ({ taskmigo }) => {

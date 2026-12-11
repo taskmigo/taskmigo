@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { WorkspaceShell } from "@/features/workspace/workspace-shell";
-import { requirePageSession } from "@/page-session";
+import { WorkspaceShell } from "#/features/workspace/workspace-shell.tsx";
+import { requirePageSession } from "#/page-session.ts";
 
 export default async function WorkspaceLayout({ children }: { children: ReactNode }) {
   const session = await requirePageSession();

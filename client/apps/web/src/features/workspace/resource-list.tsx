@@ -16,7 +16,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
-import { ticketTypePath } from "@/routes";
+import { ticketTypePath } from "#/routes.ts";
 import { ticketType } from "./api";
 import { TicketTypeBadge } from "./ticket-type-appearance";
 import { useResource } from "./use-resource";

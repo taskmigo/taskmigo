@@ -1,4 +1,4 @@
-import { InvalidSessionError, SessionRenewalError } from "@/auth";
+import { InvalidSessionError, SessionRenewalError } from "#/auth.ts";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { NextRequest, NextResponse } from "next/server";
 

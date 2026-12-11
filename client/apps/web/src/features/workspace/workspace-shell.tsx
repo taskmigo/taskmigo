@@ -18,7 +18,7 @@ import { ChevronRight, LogOut, Menu, Monitor, Moon, MoreHorizontal, PanelLeft, S
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { matchesRoute, routes } from "@/routes";
+import { matchesRoute, routes } from "#/routes.ts";
 import { destinations, overview, settings, type Destination } from "./navigation";
 import { requestWorkspace } from "./api";
 

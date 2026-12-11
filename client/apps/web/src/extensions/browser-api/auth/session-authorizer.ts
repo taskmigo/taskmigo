@@ -1,4 +1,4 @@
-import { InvalidSessionError, SessionRenewalError, type AuthManager, type Session } from "@/auth";
+import { InvalidSessionError, SessionRenewalError, type AuthManager, type Session } from "#/auth.ts";
 import type { CookieState } from "@taskmigo/foundation/state";
 import type { NextRequest, NextResponse } from "next/server";
 

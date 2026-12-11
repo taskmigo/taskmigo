@@ -1,7 +1,7 @@
 import { Button, Card, CardContent, CardHeader, CardTitle, linkButtonVariants, TaskmigoBrand } from "@taskmigo/ui";
 import Link from "next/link";
 
-import { routes } from "@/routes";
+import { routes } from "#/routes.ts";
 
 export function AccountView({ name }: { name: string }) {
   return (

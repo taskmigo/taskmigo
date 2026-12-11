@@ -1,4 +1,4 @@
-import { test } from "#taskmigo-sdk";
+import { test } from "#/sdk";
 
 test.describe("Browser session", { tag: ["@auth", "@session"] }, () => {
   test("authenticated session survives a page reload", async ({ taskmigo }) => {

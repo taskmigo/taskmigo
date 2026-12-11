@@ -80,7 +80,7 @@ jobs:
           cat > "$probe" <<'EOF'
           import { Button } from "@taskmigo/shadcn";
           import "@taskmigo/auth/openid-client";
-          import "@/auth/runtime";
+          import "#/auth/runtime.ts";
           class GuardProbe {
             private field = 1;
             private method() { return this.field; }

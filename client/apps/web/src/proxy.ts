@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { returnToHeader } from "@/routes";
+import { returnToHeader } from "#/routes.ts";
 
 // Supply navigation context to the authenticated server layout, never authorization state.
 export function proxy(request: NextRequest) {

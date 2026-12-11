@@ -11,7 +11,7 @@ import {
 } from "@taskmigo/ui";
 import Link from "next/link";
 import { z } from "zod";
-import { routes } from "@/routes";
+import { routes } from "#/routes.ts";
 import { isMarkdownDescription, templateField, ticket as ticketSchema, ticketType } from "./api";
 import { TicketTypeBadge } from "./ticket-type-appearance";
 import { useResource } from "./use-resource";

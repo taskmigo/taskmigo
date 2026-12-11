@@ -3,7 +3,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, linkButtonVariants } from "@taskmigo/ui";
 import { ArrowRight, ClipboardList, Settings, Users } from "lucide-react";
 import Link from "next/link";
-import { routes } from "@/routes";
+import { routes } from "#/routes.ts";
 import { useWorkspaceAccess } from "./workspace-shell";
 
 export function WorkspaceOverview() {

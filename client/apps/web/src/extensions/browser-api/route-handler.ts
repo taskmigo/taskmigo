@@ -3,7 +3,7 @@ import "server-only";
 import { getConfig } from "@taskmigo/config/server";
 import type { NextRequest, NextResponse } from "next/server";
 
-import { getAuth } from "@/auth";
+import { getAuth } from "#/auth.ts";
 
 import { SessionBrowserApiAuthorizer } from "./auth/session-authorizer";
 import { FetchBrowserApiBackend } from "./http/backend";

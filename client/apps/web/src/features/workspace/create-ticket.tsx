@@ -20,7 +20,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
-import { routes } from "@/routes";
+import { routes } from "#/routes.ts";
 import { isMarkdownDescription, requestWorkspace, ticketType } from "./api";
 import { TicketTypeBadge } from "./ticket-type-appearance";
 import { useResource } from "./use-resource";

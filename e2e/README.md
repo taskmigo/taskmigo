@@ -5,7 +5,7 @@
 Tests import only the public SDK boundary:
 
 ```ts
-import { expect, test } from "#taskmigo-sdk";
+import { expect, test } from "#/sdk";
 ```
 
 The suite covers browser authentication, browser API BFF behavior, and deployment-level performance regressions. Feature tags include `@auth`, `@bff`, `@performance`, and `@smoke`.

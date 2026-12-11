@@ -1463,16 +1463,20 @@
           {
             "paths": [
               {
+                "name": "#/auth/runtime.ts",
+                "message": "Import authentication through #/auth.ts; runtime internals are composition-only."
+              },
+              {
                 "name": "@taskmigo/auth",
-                "message": "Application code must use the @/auth facade."
+                "message": "Application code must use the #/auth.ts facade."
               },
               {
                 "name": "@taskmigo/auth/openid-client",
-                "message": "Application code must use the @/auth facade."
+                "message": "Application code must use the #/auth.ts facade."
               },
               {
                 "name": "@taskmigo/config/server",
-                "message": "Application code must use the @/auth facade instead of auth configuration internals."
+                "message": "Application code must use the #/auth.ts facade instead of auth configuration internals."
               }
             ],
             "patterns": [
@@ -1489,8 +1493,8 @@
                 "message": "Applications must use the @taskmigo/ui public API."
               },
               {
-                "group": ["@/auth/*", "**/auth/runtime"],
-                "message": "Import authentication through @/auth; runtime internals are composition-only."
+                "group": ["\\#/auth/*", "**/auth/runtime", "**/auth/runtime.ts"],
+                "message": "Import authentication through #/auth.ts; runtime internals are composition-only."
               }
             ]
           }

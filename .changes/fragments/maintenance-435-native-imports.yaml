@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Use native package subpath imports for Web modules and E2E tests, eliminating redundant TypeScript and Vitest aliases while preserving the SDK boundary, workspace package exports and authentication lint guards.
+time: 2026-12-11T01:35:00Z

@@ -4,8 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { getSession } from "@/auth";
-import { returnToHeader, routes, signInPath } from "@/routes";
+import { getSession } from "#/auth.ts";
+import { returnToHeader, routes, signInPath } from "#/routes.ts";
 
 export const requirePageSession = cache(async () => {
   const session = await getSession();

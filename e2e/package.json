@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@11.24.0",
   "imports": {
-    "#taskmigo-sdk": "./sdk/index.ts"
+    "#/sdk": "./sdk/index.ts"
   },
   "engines": {
     "node": "26.7.0",
