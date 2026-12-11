@@ -17,7 +17,7 @@ function parseSubject(value: unknown): Subject | undefined {
   if (typeof value !== "object" || value === null) {
     return;
   }
-  const subject = (value as Record<string, unknown>).subject;
+  const subject = (value as Record<string, unknown>)["subject"];
   return typeof subject === "string" ? { subject } : undefined;
 }
 
