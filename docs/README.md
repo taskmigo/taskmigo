@@ -2,6 +2,23 @@
 
 Start here when developing, reviewing, operating, or investigating Taskmigo. This is a shared engineering reference for developers and AI agents, maintained alongside the implementation rather than in an agent-specific memory store.
 
+## Find guidance by task or symptom
+
+| Task or symptom                   | Start here                                                                          |
+| --------------------------------- | ----------------------------------------------------------------------------------- |
+| Formatter changed unrelated lines | [Guide](engineering/ci-formatting.md)                                               |
+| Server build failed               | [Guide](engineering/ci-gradle.md)                                                   |
+| REST schema drift                 | [Guide](engineering/ci-openapi.md)                                                  |
+| Qodana fails after cache restore  | [Guide](engineering/ci-qodana.md)                                                   |
+| Resume work or check approval     | [Guide](engineering/../../.agents/skills/aidlc-chat/SKILL.md)                       |
+| PR head changed                   | [Guide](engineering/ci-evidence.md)                                                 |
+| Bulk connector edits              | [Guide](engineering/connector-runbook.md)                                           |
+| Change a Flyway schema            | [Guide](engineering/migration-lifecycle.md)                                         |
+| Version or Changie failure        | [Guide](engineering/versioning.md)                                                  |
+| Change an architecture boundary   | [Guide](engineering/review-design-workflow.md)                                      |
+| Change CI selection               | [Guide](engineering/ci-evidence.md#central-verification)                            |
+| Prevent a historical regression   | [Guide](engineering/knowledge-maintenance.md#incident-driven-regression-prevention) |
+
 ## Get started
 
 - [Repository navigation](engineering/repository-navigation.md): locate ownership, implementation, contracts, and tests.

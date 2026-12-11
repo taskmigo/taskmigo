@@ -14,13 +14,8 @@ Instructions for AI agents and automated contributors.
 
 - The [Taskmigo specification](https://github.com/taskmigo/specification) is authoritative for product and system behavior; consult it whenever work depends on or changes that behavior.
 - Keep changes focused and preserve unrelated work. Follow the CI runbook's problem-scoped commit ownership; squash temporary/mechanical repairs into their owning problem.
-- Keep exactly one Flyway SQL schema file per application major version. While the application remains on major version 1, amend `V1__schema.sql` rather than adding a migration for feature work. Start a new Flyway schema file only on a new application major version. Database ownership tests and build tooling must preserve this invariant.
+- Keep exactly one Flyway SQL schema file per application major version. During current pre-release development, amend `V1__schema.sql` rather than adding a migration for feature work. Start a new Flyway schema file only on a new application major version. Database ownership tests and build tooling must preserve this invariant.
 - Follow [CONTRIBUTING.md](CONTRIBUTING.md) for persistence, verification, contribution and PR requirements. Read the applicable contribution guidance and [.github/pull_request_template.md](.github/pull_request_template.md) from the target branch before creating/updating a PR. Keep title, body and checklist current and mark only satisfied items.
 - Run required verification sequentially. Required local and current-head CI checks must pass before work is complete. Follow the CI runbook to diagnose current failures, batch fixes, and reverify; report an external blocker or pending evidence explicitly without claiming completion.
 
-## Loop control and readability
-
-- Choose loop control for readability, maintainability and DX, not blanket prohibitions on `continue` or `break`.
-- Use early, obvious `continue` guard clauses close to the condition when they reduce nesting and keep the main path linear. Avoid scattered, deeply nested or labeled jumps; extract a helper or restructure when several skip paths are hard to reason about.
-- Use `break` when early termination materially clarifies intent over sentinel flags, extra state or nesting. Keep a small number of obvious exits near their conditions. Avoid scattered, deeply nested or labeled breaks or shortening code for its own sake; restructure the loop or extract a helper when exits become hard to trace.
-- Remove redundant `UnnecessaryContinue` and `UnnecessaryBreak` findings without replacing useful guard clauses or early exits with artificial state or extra nesting solely to satisfy a style preference.
+See [loop control and readability](docs/engineering/review-standards.md#loop-control-and-readability) when editing loops.
