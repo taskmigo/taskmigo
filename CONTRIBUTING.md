@@ -4,7 +4,7 @@ This file defines repository-wide contribution requirements. A more specific `CO
 
 ## Development environment
 
-Install [mise](https://mise.jdx.dev/getting-started.html) (at least 2026.11.9) and Docker with Compose and Buildx. Docker remains a system prerequisite for integration tests and local deployments. Windows contributors can use WSL for the Bash-based deployment tasks.
+Install [mise](https://mise.jdx.dev/getting-started.html) (see the [minimum version](mise.toml)) and Docker with Compose and Buildx. Docker remains a system prerequisite for integration tests and local deployments. Windows contributors can use WSL for the Bash-based deployment tasks.
 
 Review the repository mise configuration before trusting it. Activate mise in your shell, or prefix commands with `mise exec --`. From the repository root:
 
@@ -14,7 +14,7 @@ mise install --locked
 mise exec -- pnpm install --frozen-lockfile
 ```
 
-Node.js 26.7.0 and pnpm 11.24.0 are pinned by the root mise configuration and inherited by all packages. The root tooling, client workspace and E2E package remain separate dependency boundaries with their own committed pnpm-lock.yaml. Use `pnpm install --frozen-lockfile` in each boundary. For a smaller installation, use `mise install --locked node pnpm` for TypeScript work or `mise install --locked java` for server work; install Changie as well for version and changelog operations.
+All workspaces inherit the [root Node.js and pnpm pins](mise.toml). The root tooling, client workspace and E2E package remain separate dependency boundaries with their own committed pnpm-lock.yaml. Use `pnpm install --frozen-lockfile` in each boundary. For a smaller installation, use `mise install --locked node pnpm` for TypeScript work or `mise install --locked java` for server work; install Changie as well for version and changelog operations.
 
 The root config owns Java, Node, pnpm, Task, Helm, Minikube and Changie. Gradle Wrapper, package manifests and dependency locks, Docker image runtimes and the verified AI-DLC release pin retain their own responsibilities. Go Task still owns deployment orchestration. The existing Docker builders use the bundled npm solely to bootstrap the exact pinned pnpm version; application dependencies are always installed through pnpm.
 

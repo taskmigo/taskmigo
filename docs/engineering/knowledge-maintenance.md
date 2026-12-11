@@ -74,7 +74,9 @@ invariants and policy integration, not the truth of arbitrary incident discovery
 - Task-specific state, unvalidated hypotheses and review evidence: issue or PR; do not promote these to established knowledge.
 - Long-lived approved design decisions: a focused decision record where rationale cannot be explained adequately in an existing guide.
 
-Prefer references over copies. If a developer guide and an instruction disagree, identify the conflict and resolve it through the owning artifact. Never use a guide to weaken an existing instruction or change product behavior.
+For new or revised documentation, identify the authoritative artifact and check whether a developer or agent can recover the fact reliably at reasonable cost. Link to the owning source when that is sufficient. Retain intent, rationale, constraints, operational steps, or a short navigation hint when the source leaves a costly or risky inference. Prefer an existing executable check for repeatable requirements and keep the reason for important invariants. Retain a manual description only when its value justifies keeping it accurate as the implementation changes.
+
+If a developer guide and an instruction disagree, identify the conflict and resolve it through the owning artifact. Never use a guide to weaken an existing instruction or change product behavior.
 
 ## Native AI-DLC and Chat
 
