@@ -25,7 +25,7 @@ import { ChevronLeft, ChevronRight, ClipboardList, Plus, Search } from "lucide-r
 import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
-import { routes, ticketPath } from "@/routes";
+import { routes, ticketPath } from "#/routes.ts";
 import { ticket, ticketType } from "./api";
 import { TicketTypeBadge } from "./ticket-type-appearance";
 import { useResource } from "./use-resource";

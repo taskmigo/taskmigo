@@ -1,7 +1,7 @@
-import { InvalidSessionError, SessionRenewalError } from "@/auth";
+import { InvalidSessionError, SessionRenewalError } from "#/auth.ts";
 import { type NextRequest, NextResponse } from "next/server";
 
-import { getAuth } from "@/auth";
+import { getAuth } from "#/auth.ts";
 
 export const runtime = "nodejs";
 

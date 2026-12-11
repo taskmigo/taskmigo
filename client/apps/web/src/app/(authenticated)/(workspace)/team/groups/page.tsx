@@ -1,4 +1,4 @@
-import { ResourceList } from "@/features/workspace/resource-list";
+import { ResourceList } from "#/features/workspace/resource-list.tsx";
 
 export default function GroupsPage() {
   return (

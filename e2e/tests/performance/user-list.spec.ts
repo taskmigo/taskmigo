@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { expect, test } from "#taskmigo-sdk";
+import { expect, test } from "#/sdk";
 
 const MAXIMUM_PAGE_SIZE = 100;
 const SAMPLE_COUNT = 7;

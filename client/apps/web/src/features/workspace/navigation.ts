@@ -11,7 +11,7 @@ import {
   UsersRound,
 } from "lucide-react";
 
-import { routes } from "@/routes";
+import { routes } from "#/routes.ts";
 
 export const destinations = [
   { title: "Tickets", href: routes.tickets, endpoint: "tickets?pageSize=1", icon: ClipboardList },

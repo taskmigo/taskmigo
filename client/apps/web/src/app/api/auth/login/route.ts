@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { getAuth } from "@/auth";
+import { getAuth } from "#/auth.ts";
 
 export const runtime = "nodejs";
 

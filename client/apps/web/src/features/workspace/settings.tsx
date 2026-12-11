@@ -3,7 +3,7 @@
 import { linkButtonVariants } from "@taskmigo/ui";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { routes } from "@/routes";
+import { routes } from "#/routes.ts";
 import { useWorkspaceAccess } from "./workspace-shell";
 
 const descriptions: Record<string, string> = {

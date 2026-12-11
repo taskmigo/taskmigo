@@ -1,5 +1,5 @@
-import { ResourceList } from "@/features/workspace/resource-list";
-import { TicketTypeAppearanceEditor } from "@/features/workspace/ticket-type-appearance-editor";
+import { ResourceList } from "#/features/workspace/resource-list.tsx";
+import { TicketTypeAppearanceEditor } from "#/features/workspace/ticket-type-appearance-editor.tsx";
 
 export default async function TemplateHistoryPage({ params }: { params: Promise<{ ticketTypeId: string }> }) {
   const { ticketTypeId } = await params;
