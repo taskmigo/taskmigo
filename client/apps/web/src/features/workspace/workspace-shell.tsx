@@ -38,11 +38,15 @@ function useReadableDestinations() {
           return;
         }
       }),
-    ).then((results) => {
-      if (!controller.signal.aborted) {
-        setAccess(results.filter((item): item is Destination => item !== undefined));
-      }
-    });
+    )
+      .then((results) => {
+        if (!controller.signal.aborted) {
+          setAccess(results.filter((item): item is Destination => item !== undefined));
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Unable to update workspace navigation access.", error);
+      });
     return () => controller.abort();
   }, []);
   return access;
