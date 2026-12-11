@@ -20,15 +20,18 @@ const required = [
   "AGENTS.md",
   "CONTRIBUTING.md",
   "server/AGENTS.md",
+  "server/ARCHITECTURE.md",
+  "docs/engineering/client/native-typescript.md",
+  "docs/evidence/agent-evaluation.md",
   delivery,
   chat,
   "docs/README.md",
-  "docs/engineering/ai-dlc.md",
-  "docs/engineering/review-standards.md",
-  "docs/engineering/ci-runbook.md",
-  "docs/engineering/ci-evidence.md",
-  "docs/engineering/connector-runbook.md",
-  "docs/engineering/knowledge-maintenance.md",
+  "docs/engineering/lifecycle/ai-dlc.md",
+  "docs/engineering/standards/review.md",
+  "docs/runbooks/ci/README.md",
+  "docs/runbooks/ci/evidence.md",
+  "docs/runbooks/github-connector.md",
+  "docs/engineering/standards/knowledge-maintenance.md",
   "docs/engineering/server/testing.md",
   "docs/engineering/server/java-documentation.md",
   "docs/engineering/server/assets/UnitTestTemplate.java",
@@ -65,7 +68,7 @@ test("active instructions and workflows do not route to retired skills", () => {
   const active = files.filter(
     (path) =>
       path !== ".github/aidlc/policy.test.mjs" &&
-      !path.startsWith("docs/superpowers/") &&
+      !path.startsWith("docs/archive/") &&
       /(?:\.md|\.ya?ml|\.mjs)$/.test(path),
   );
   for (const path of active) {
@@ -77,21 +80,23 @@ test("active instructions and workflows do not route to retired skills", () => {
   }
 });
 
-test("relative policy links resolve to existing files or directories", () => {
-  for (const path of required.filter((name) => name.endsWith(".md"))) {
+test("active Markdown links resolve to existing files, directories and sections", () => {
+  for (const path of files.filter((name) => name.endsWith(".md") && !name.startsWith("docs/archive/"))) {
     const content = read(path);
     for (const match of content.matchAll(/\]\(([^)\s]+)\)/g)) {
       const target = match[1];
-      if (/^(?:https?:|mailto:|#)/.test(target)) continue;
-      const localPath = target.split("#")[0];
-      assert.ok(existsSync(resolve(root, dirname(path), localPath)), path + " has broken link: " + target);
+      if (/^(?:https?:|mailto:)/.test(target)) continue;
+      const [localPath, anchor] = target.split("#");
+      const destination = localPath ? resolve(root, dirname(path), localPath) : resolve(root, path);
+      assert.ok(existsSync(destination), path + " has broken link: " + target);
+      if (anchor && destination.endsWith(".md")) verifySection(destination, anchor);
     }
   }
 });
 
 test("CI runbook identifies the artifacts emitted by the actual workflows", () => {
-  const runbook = ["ci-formatting", "ci-gradle", "ci-openapi", "ci-qodana"]
-    .map((name) => read("docs/engineering/" + name + ".md"))
+  const runbook = ["formatting", "gradle", "openapi", "qodana"]
+    .map((name) => read("docs/runbooks/ci/" + name + ".md"))
     .join("\n");
   for (const [workflow, artifact] of [
     ["formatting", "formatting-patch"],
@@ -103,8 +108,8 @@ test("CI runbook identifies the artifacts emitted by the actual workflows", () =
     assert.ok(runbook.includes(artifact));
   }
   assert.match(runbook, /qodana-results\.json/);
-  assert.match(read("docs/engineering/ci-qodana.md"), /primary file-based diagnostic source/);
-  assert.ok(read(".github/workflows/server.yaml").includes("docs/engineering/ci-runbook.md#openapi-snapshot-artifact"));
+  assert.match(read("docs/runbooks/ci/qodana.md"), /primary file-based diagnostic source/);
+  assert.ok(read(".github/workflows/server.yaml").includes("docs/runbooks/ci/README.md#openapi-snapshot-artifact"));
 });
 
 // Incidents #20 and #429: analysis state and Gradle dependencies have independent lifecycles.
@@ -132,16 +137,20 @@ test("the Qodana regression guard rejects enabled, omitted and commented setting
 
 function verifyTaskRoute(target) {
   const [path, anchor] = target.split("#");
-  const content = read(resolve("docs", path));
-  if (anchor) {
-    const headings = Array.from(content.matchAll(/^#{1,6} (.+)$/gm), ([, title]) =>
-      title
-        .toLowerCase()
-        .replace(/[^\w -]/g, "")
-        .replaceAll(" ", "-"),
-    );
-    assert.ok(headings.includes(anchor), "Missing task destination: " + target);
-  }
+  const destination = resolve(root, "docs", path);
+  assert.ok(existsSync(destination), "Missing task destination: " + target);
+  if (anchor) verifySection(destination, anchor);
+}
+
+function verifySection(destination, anchor) {
+  const content = read(destination);
+  const headings = Array.from(content.matchAll(/^#{1,6} (.+)$/gm), ([, title]) =>
+    title
+      .toLowerCase()
+      .replace(/[^\w -]/g, "")
+      .replaceAll(" ", "-"),
+  );
+  assert.ok(headings.includes(anchor), "Missing task destination: " + destination + "#" + anchor);
 }
 
 test("task routes reach their owner and referenced section", () => {
@@ -149,5 +158,5 @@ test("task routes reach their owner and referenced section", () => {
   const routes = Array.from(table.matchAll(/\[Guide\]\(([^)]+)\)/g), ([, target]) => target);
   assert.equal(routes.length, 12);
   routes.forEach(verifyTaskRoute);
-  assert.throws(() => verifyTaskRoute("engineering/ci-evidence.md#missing-section"), /Missing task destination/);
+  assert.throws(() => verifyTaskRoute("runbooks/ci/evidence.md#missing-section"), /Missing task destination/);
 });

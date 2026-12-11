@@ -148,7 +148,7 @@ Before opening a PR or starting the final implementation CI cycle when no local 
 3. Inspect compile-sensitive call sites changed by the refactor, especially method references, generic functional interfaces, Spring Data derived-query names, constructor injection, and moved package imports.
 4. Confirm that new application/domain packages do not violate the repository architecture rules already visible in tests or `AGENTS.md`.
 5. Run the bounded post-implementation self-review now. Resolve blockers and required integration gaps in one batch; defer adjacent improvements.
-6. Apply the mandatory Generated Artifact Impact Check in the [delivery policy](../../.agents/skills/taskmigo-delivery/SKILL.md); generate applicable outputs before the final CI cycle when execution is available, or record the pending canonical CI generation explicitly before an evidence-collection push. Apply deterministic formatter output when available before the push rather than using CI as the formatter.
+6. Apply the mandatory Generated Artifact Impact Check in the [delivery policy](../../../.agents/skills/taskmigo-delivery/SKILL.md); generate applicable outputs before the final CI cycle when execution is available, or record the pending canonical CI generation explicitly before an evidence-collection push. Apply deterministic formatter output when available before the push rather than using CI as the formatter.
 7. For multi-file connector edits, verify the final branch tree/ref points to the intended commit before creating or updating the PR.
 8. Finalize or substantially rewrite the PR body only after the implementation and cited fixed SHA have stabilized.
 9. Do not claim local validation when only static inspection was possible; CI remains the execution evidence.
@@ -394,23 +394,23 @@ Optimize for **time to first actionable diagnosis**, not time spent observing th
 
 ## Formatting patch artifact
 
-See [Formatting patch artifact](ci-formatting.md).
+See [Formatting patch artifact](formatting.md).
 
 ## Gradle log artifact
 
-See [Gradle log artifact](ci-gradle.md).
+See [Gradle log artifact](gradle.md).
 
 ## OpenAPI snapshot artifact
 
-See [OpenAPI snapshot artifact](ci-openapi.md).
+See [OpenAPI snapshot artifact](openapi.md).
 
 ## Qodana results artifact
 
-See [Qodana results artifact](ci-qodana.md).
+See [Qodana results artifact](qodana.md).
 
 ### Qodana cache and performance
 
-See [Qodana cache and performance](ci-qodana.md#qodana-cache-and-performance).
+See [Qodana cache and performance](qodana.md#qodana-cache-and-performance).
 
 ## Kubernetes integration cache and performance
 
@@ -418,4 +418,4 @@ Keep the local Docker Bake group independent from GitHub Actions. Integration CI
 
 Start Minikube, image building and E2E preparation together; prepare PostgreSQL and Gateway services after cluster startup, then deploy the prepared images after all preparation succeeds. Keep the default BuildKit solver parallelism and the two-CPU, 6000 MB Minikube allocation. Use the pinned root mise toolchain and frozen pnpm installations. Keep system dependencies and Playwright browser installation mandatory. The Minikube asset cache includes both Minikube and Kubernetes versions.
 
-See the [Kubernetes measurements](ci-performance-history.md#kubernetes-integration).
+See the [Kubernetes measurements](../../evidence/ci-performance.md#kubernetes-integration).

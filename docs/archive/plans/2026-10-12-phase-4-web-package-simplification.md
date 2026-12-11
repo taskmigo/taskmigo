@@ -8,7 +8,7 @@
 
 **Tech Stack:** Java 26, Gradle 9.7.1, Spring Boot, Spring MVC, Spring Security, Spring Session JDBC, Spring Authorization Server, Spring Modulith, ArchUnit, JUnit 5, Mockito, AssertJ.
 
-**Spec:** `docs/superpowers/specs/2026-10-12-phase-4-web-package-simplification-design.md`
+**Spec:** `docs/archive/decisions/2026-10-12-phase-4-web-package-simplification-design.md`
 
 ## Global Constraints
 

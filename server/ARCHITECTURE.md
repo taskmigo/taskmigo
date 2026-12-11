@@ -34,46 +34,7 @@ Reusable modules must not depend back on executable applications.
 
 ## Final project graph
 
-The final server project graph is responsibility-oriented. Solid arrows below are direct compile/runtime project dependencies; dashed arrows are runtime-only Database dependencies.
-
-```mermaid
-flowchart TB
-    web[apps:web] --> foundationSpring[foundation:spring]
-    web --> query[query]
-    web --> audit[audit]
-    web --> authorization[authorization]
-    web --> identity[identity]
-
-    worker[apps:worker] --> foundationSpring
-    worker --> identity
-
-    migration[apps:migration] --> foundationSpring
-    migration --> authorization
-    migration --> identity
-
-    identity --> foundationCore[foundation:core]
-    identity --> audit
-    identity --> query
-    identity --> authorization
-    identity --> jpaQuery[jpa-query]
-    identity --> language[language]
-
-    authorization --> foundationCore
-    authorization --> language
-    authorization --> query
-    authorization --> jpaQuery
-
-    audit --> foundationCore
-    query --> foundationCore
-    query --> language
-    jpaQuery --> foundationCore
-    jpaQuery --> query
-    foundationSpring --> foundationCore
-
-    web -. runtimeOnly .-> database[database]
-    worker -. runtimeOnly .-> database
-    migration -. runtimeOnly .-> database
-```
+[Settings](settings.gradle.kts) lists projects. For direct dependencies by scope, see [Web](apps/web/build.gradle.kts), [Worker](apps/worker/build.gradle.kts) or [Migration](apps/migration/build.gradle.kts). From the root, run `rg -F 'project(":' server/apps/web/build.gradle.kts`. Exclude test edges from runtime analysis.
 
 Database remains a runtime capability for datasource/JPA/PostgreSQL and migration resources rather than a compile-time dependency bucket for business modules.
 

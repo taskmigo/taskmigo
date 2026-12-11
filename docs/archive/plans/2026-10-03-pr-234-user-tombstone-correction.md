@@ -406,5 +406,5 @@
 - [ ] For each failure, inspect the actual workflow log and fix the root cause; do not preemptively refactor unrelated code.
 - [ ] Re-run failed checks until all required checks pass.
 - [ ] Replace the stale PR #234 description with the actual TOMBSTONE architecture, verification performed, breaking changes, and a current link/reference to #233 consistent with the PR template.
-- [ ] Remove or supersede the obsolete `docs/superpowers/plans/2026-10-02-user-retention-and-purge.md` so reviewers do not follow the old physical-purge/PURGED assumptions.
+- [ ] Remove or supersede the obsolete `docs/archive/plans/2026-10-02-user-retention-and-purge.md` so reviewers do not follow the old physical-purge/PURGED assumptions.
 - [ ] Final Superpowers verification-before-completion + repository adversarial-self-review before claiming PR ready.

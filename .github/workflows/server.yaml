@@ -181,7 +181,7 @@ jobs:
         if: ${{ failure() }}
         run: |
           if [[ "${{ steps.verify-openapi.outputs.snapshot_changed }}" == "true" ]]; then
-            echo "::error::OpenAPI snapshot is stale. Read docs/engineering/ci-runbook.md#openapi-snapshot-artifact and use the generated-openapi-${{ github.run_id }}-${{ github.run_attempt }} artifact as the canonical replacement."
+            echo "::error::OpenAPI snapshot is stale. Read docs/runbooks/ci/README.md#openapi-snapshot-artifact and use the generated-openapi-${{ github.run_id }}-${{ github.run_attempt }} artifact as the canonical replacement."
             exit 0
           fi
 

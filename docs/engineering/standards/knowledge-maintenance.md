@@ -2,7 +2,7 @@
 
 Taskmigo treats engineering knowledge as a deliverable of AI-driven development. A developer should be able to understand a subsystem, make a safe change, diagnose a failure, or reuse a proven approach without repeating the original investigation or reading an agent transcript.
 
-The [knowledge index](../README.md) is the starting point for humans and agents. Store human-facing knowledge in ordinary repository documentation; use the AI-DLC delivery policy to route discovery and maintenance, not as the only place to document the system.
+The [knowledge index](../../README.md) is the starting point for humans and agents. Store human-facing knowledge in ordinary repository documentation; use the AI-DLC delivery policy to route discovery and maintenance, not as the only place to document the system.
 
 ## What is worth retaining?
 
@@ -54,7 +54,7 @@ issues or PRs; do not maintain a separate incident database or copy complete log
 
 For example, [Qodana incidents #20](https://github.com/taskmigo/taskmigo/issues/20) and
 [#429](https://github.com/taskmigo/taskmigo/issues/429) concern incompatible project state restored from analysis
-caches. The invariant and automated guard are described in the [CI runbook](ci-runbook.md#qodana-cache-and-performance).
+caches. The invariant and automated guard are described in the [CI runbook](../../runbooks/ci/README.md#qodana-cache-and-performance).
 The source configuration check prevents silently restoring analysis caching; a future cache design would also need
 representative producer-to-consumer runtime verification before integration. A faster successful cold scan alone
 does not prove warm-cache safety.
@@ -74,7 +74,9 @@ invariants and policy integration, not the truth of arbitrary incident discovery
 - Task-specific state, unvalidated hypotheses and review evidence: issue or PR; do not promote these to established knowledge.
 - Long-lived approved design decisions: a focused decision record where rationale cannot be explained adequately in an existing guide.
 
-Prefer references over copies. If a developer guide and an instruction disagree, identify the conflict and resolve it through the owning artifact. Never use a guide to weaken an existing instruction or change product behavior.
+For new or revised documentation, identify the authoritative artifact and check whether a developer or agent can recover the fact reliably at reasonable cost. Link to the owning source when that is sufficient. Retain intent, rationale, constraints, operational steps, or a short navigation hint when the source leaves a costly or risky inference. Prefer an existing executable check for repeatable requirements and keep the reason for important invariants. Retain a manual description only when its value justifies keeping it accurate as the implementation changes.
+
+If a developer guide and an instruction disagree, identify the conflict and resolve it through the owning artifact. Never use a guide to weaken an existing instruction or change product behavior.
 
 ## Native AI-DLC and Chat
 

@@ -5,9 +5,9 @@ Instructions for AI agents and automated contributors.
 ## Start here
 
 - Read this file before repository work. Discover applicable AGENTS.md and CONTRIBUTING.md from the root down to every file being changed. More specific rules take precedence on conflict; otherwise rules are cumulative.
-- For non-trivial work, use the pinned [AI-DLC lifecycle](docs/engineering/ai-dlc.md) and [Taskmigo delivery policy](.agents/skills/taskmigo-delivery/SKILL.md). In a supported native harness, follow the upstream directive; in ChatGPT Chat or connector-only mode, automatically use the [Chat adapter](.agents/skills/aidlc-chat/SKILL.md). Do not simulate native hooks or run another lifecycle.
+- For non-trivial work, use the pinned [AI-DLC lifecycle](docs/engineering/lifecycle/ai-dlc.md) and [Taskmigo delivery policy](.agents/skills/taskmigo-delivery/SKILL.md). In a supported native harness, follow the upstream directive; in ChatGPT Chat or connector-only mode, automatically use the [Chat adapter](.agents/skills/aidlc-chat/SKILL.md). Do not simulate native hooks or run another lifecycle.
 - In ChatGPT Chat or connector-only mode, announce each repository skill actually read and selected for use before applying its guidance to task work. Follow the Chat adapter's disclosure rules at start, resume, skill changes and handoff.
-- The delivery policy routes applicable repository standards and runbooks. Read the relevant sections before acting, including [CI procedures](docs/engineering/ci-runbook.md) for pipeline work and [server instructions](server/AGENTS.md) for server changes.
+- The delivery policy routes applicable repository standards and runbooks. Read the relevant sections before acting, including [CI procedures](docs/runbooks/ci/README.md) for pipeline work and [server instructions](server/AGENTS.md) for server changes.
 - Repository rules, explicit maintainer approval and required verification remain binding even when a native profile omits a stage. Do not treat historical plans or generated engine records as policy.
 
 ## Repository requirements
@@ -18,4 +18,4 @@ Instructions for AI agents and automated contributors.
 - Follow [CONTRIBUTING.md](CONTRIBUTING.md) for persistence, verification, contribution and PR requirements. Read the applicable contribution guidance and [.github/pull_request_template.md](.github/pull_request_template.md) from the target branch before creating/updating a PR. Keep title, body and checklist current and mark only satisfied items.
 - Run required verification sequentially. Required local and current-head CI checks must pass before work is complete. Follow the CI runbook to diagnose current failures, batch fixes, and reverify; report an external blocker or pending evidence explicitly without claiming completion.
 
-See [loop control and readability](docs/engineering/review-standards.md#loop-control-and-readability) when editing loops.
+See [loop control and readability](docs/engineering/standards/review.md#loop-control-and-readability) when editing loops.

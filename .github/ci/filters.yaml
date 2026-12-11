@@ -18,18 +18,12 @@ aidlc:
   - mise.toml
   - mise.lock
   - .aidlc-version
-  - AGENTS.md
-  - "**/AGENTS.md"
-  - CONTRIBUTING.md
-  - "**/CONTRIBUTING.md"
+  - "**/*.md"
   - Taskfile.yml
   - .github/workflows/aidlc.yaml
   - .agents/skills/**
   - .github/aidlc/**
-  - .github/ISSUE_TEMPLATE/ai-dlc.md
-  - docs/README.md
   - docs/engineering/**
-  - .github/pull_request_template.md
   - .github/workflows/server.yaml
   - .github/workflows/qodana.yaml
   - .github/workflows/formatting.yaml
@@ -70,6 +64,7 @@ kubernetes_integration:
   - "!client/**/*.md"
   - e2e/**
   - docs/design/**
+  - docs/evidence/visual-performance.md
   - DESIGN.md
   - "!e2e/**/*.md"
   - .github/docker-bake.integration.hcl
@@ -140,6 +135,7 @@ ui_visual:
   - server/apps/web/src/main/resources/static/api/docs/openapi.yaml
   - DESIGN.md
   - docs/design/**
+  - docs/evidence/visual-performance.md
   - .github/workflows/ui-visual.yaml
   - e2e/pnpm-lock.yaml
   - e2e/pnpm-workspace.yaml

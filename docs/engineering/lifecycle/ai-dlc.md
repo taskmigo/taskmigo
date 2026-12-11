@@ -1,14 +1,14 @@
 # AI-driven development
 
 Taskmigo uses the upstream [AWS AI-DLC workflow engine](https://github.com/awslabs/aidlc-workflows) for structured
-AI-assisted engineering. The version in [`.aidlc-version`](../../.aidlc-version) is shared by the team. The native
+AI-assisted engineering. The version in [`.aidlc-version`](../../../.aidlc-version) is shared by the team. The native
 engine manages adaptive workflows, human interaction, intent state and audit evidence. It is a development tool, not
 a Taskmigo application dependency.
 
 ## ChatGPT Chat (no CLI required)
 
 Chat is a first-class Taskmigo workflow, not an official AWS native harness. The root repository instructions activate
-[`aidlc-chat`](../../.agents/skills/aidlc-chat/SKILL.md) for non-trivial connector-only work. Start with a normal
+[`aidlc-chat`](../../../.agents/skills/aidlc-chat/SKILL.md) for non-trivial connector-only work. Start with a normal
 request such as `Implement issue #123` or `Continue issue #123`. No slash command, native hooks, or Work mode is
 required. A GitHub connection with access to the repository is required for durable state and implementation.
 
@@ -28,7 +28,7 @@ See the [checkpoint contract](chat-checkpoints.md#checkpoint-contract).
 
 ## Native setup
 
-See [Native setup](ai-dlc-native-setup.md).
+See [Native setup](native-setup.md).
 
 ## Choose a workflow
 
@@ -56,7 +56,7 @@ For native execution, start in Copilot chat:
 ```
 
 In Codex, use `$aidlc` instead. Replace the example issue number with the actual issue. Ask the agent to use
-[`taskmigo-delivery`](../../.agents/skills/taskmigo-delivery/SKILL.md) for repository-specific delivery policy.
+[`taskmigo-delivery`](../../../.agents/skills/taskmigo-delivery/SKILL.md) for repository-specific delivery policy.
 
 ## Delivery and evidence
 
@@ -88,18 +88,18 @@ and gates were not executed.
 
 ## Lifecycle and repository policy ownership
 
-Native AI-DLC (pinned to [v2.11.5](https://github.com/awslabs/aidlc-workflows/tree/v2.11.5)) owns generic lifecycle execution: profiles, planning, human approval, independent review, testing strategy, construction, build/test and learning when scheduled. Chat uses the explicit checkpoint adapter rather than emulating native hooks. Both modes follow the same repository policy through the two retained adapters: [taskmigo-delivery](../../.agents/skills/taskmigo-delivery/SKILL.md) and [aidlc-chat](../../.agents/skills/aidlc-chat/SKILL.md).
+Native AI-DLC (pinned to [v2.11.5](https://github.com/awslabs/aidlc-workflows/tree/v2.11.5)) owns generic lifecycle execution: profiles, planning, human approval, independent review, testing strategy, construction, build/test and learning when scheduled. Chat uses the explicit checkpoint adapter rather than emulating native hooks. Both modes follow the same repository policy through the two retained adapters: [taskmigo-delivery](../../../.agents/skills/taskmigo-delivery/SKILL.md) and [aidlc-chat](../../../.agents/skills/aidlc-chat/SKILL.md).
 
-| Responsibility                                                                            | Owner                                                                                                  |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Generic native lifecycle                                                                  | Pinned upstream AI-DLC stages and protocols                                                            |
-| Connector-only lifecycle and checkpoint                                                   | Chat adapter                                                                                           |
-| Repository-specific delivery obligations                                                  | Shared delivery policy                                                                                 |
-| Semantic-boundary proof, scope freeze, minimization and direct-consumer preflight         | [Review standards](review-standards.md)                                                                |
-| Current-head PR/CI evidence, commit ownership, metadata and canonical artifact procedures | [CI runbook](ci-runbook.md)                                                                            |
-| Bulk Git tree writes, expected-head leases and mutation budgets                           | [Connector runbook](connector-runbook.md)                                                              |
-| Spring test conventions and templates; JEP 467 Java documentation                         | [Server testing](server/testing.md) and [Java documentation](server/java-documentation.md)             |
-| Human-readable reusable discoveries and mistakes                                          | [Knowledge maintenance](knowledge-maintenance.md); native Learnings for human corrections when enabled |
+| Responsibility                                                                            | Owner                                                                                                               |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Generic native lifecycle                                                                  | Pinned upstream AI-DLC stages and protocols                                                                         |
+| Connector-only lifecycle and checkpoint                                                   | Chat adapter                                                                                                        |
+| Repository-specific delivery obligations                                                  | Shared delivery policy                                                                                              |
+| Semantic-boundary proof, scope freeze, minimization and direct-consumer preflight         | [Review standards](../standards/review.md)                                                                          |
+| Current-head PR/CI evidence, commit ownership, metadata and canonical artifact procedures | [CI runbook](../../runbooks/ci/README.md)                                                                           |
+| Bulk Git tree writes, expected-head leases and mutation budgets                           | [Connector runbook](../../runbooks/github-connector.md)                                                             |
+| Spring test conventions and templates; JEP 467 Java documentation                         | [Server testing](../server/testing.md) and [Java documentation](../server/java-documentation.md)                    |
+| Human-readable reusable discoveries and mistakes                                          | [Knowledge maintenance](../standards/knowledge-maintenance.md); native Learnings for human corrections when enabled |
 
 The root AGENTS.md is the bootstrap. Applicable AGENTS.md and CONTRIBUTING.md define repository constraints; delivery policy routes the standards and runbooks when relevant. Native stages reuse matching evidence rather than triggering parallel ceremonies or repeating generic review/testing. An upstream READY result does not prove repository checks passed. Chat applies the same repository-specific checks directly. Historical design plans remain evidence, not active workflow instructions.
 
@@ -107,25 +107,13 @@ Re-evaluate upstream capabilities when upgrading the pin; never infer equivalenc
 
 ## Generated artifact impact check
 
-Generated outputs are part of their owning implementation change, not optional cleanup after a CI failure. The
-[shared delivery skill](../../.agents/skills/taskmigo-delivery/SKILL.md#generated-artifact-impact-check-mandatory)
-requires impact analysis during planning, canonical generation and diff review during Construction, and verification
-before Ready. Apply it even when the upstream profile skips a separate stage.
-
-With a usable local workspace, generate affected outputs in dependency order before the final implementation push.
-In Chat, record pending generation before a draft evidence-collection push, retrieve the earliest applicable exact-head
-CI artifact, and verify the synchronized result on the resulting head. The PR checklist records the outcome; the
-existing intent or issue/checkpoint records blockers. A checked box is not evidence, and a green check on an older
-revision cannot certify a new one. See [CI evidence](ci-evidence.md#prevent-stale-generated-artifacts) for the
-current OpenAPI procedure. No new native engine stage, hook or automatic enforcement is introduced by this policy.
+Every profile must apply the [delivery check](../../../.agents/skills/taskmigo-delivery/SKILL.md#generated-artifact-impact-check-mandatory). Plan affected outputs, generate in dependency order before the final push, review the diff and verify the resulting head. When local generation is unavailable, record pending work in the issue or intent before a draft push and follow the [canonical CI procedure](../../runbooks/ci/evidence.md#prevent-stale-generated-artifacts). Pending generation blocks Ready.
 
 ## Continuous knowledge development
 
-Both Chat and native harnesses use the same [engineering knowledge base](../README.md). During discovery, read the relevant guides. Before the final implementation push or investigation handoff, review what the task established: useful architecture and implementation knowledge, proven techniques, operational insights, and lessons from mistakes. Use the [knowledge maintenance guide](knowledge-maintenance.md) to update the owning document or record a focused follow-up when evidence or scope is incomplete.
+Chat and native agents start with the [task index](../../README.md) and apply [knowledge maintenance](../standards/knowledge-maintenance.md) before the final push or investigation handoff. Update the owner, record a scoped follow-up or explain why the PR needs no documentation change.
 
-The [incident-driven regression prevention check](knowledge-maintenance.md#incident-driven-regression-prevention) is part of discovery and delivery: identify applicable historical failure mechanisms, verify concrete regression scenarios on the current head, and retain executable guards in their owning boundary where feasible. It applies to both native AI-DLC and Chat. An unverified applicable scenario blocks Ready unless an explicit, scoped maintainer-approved deferral is recorded. CI enforces concrete guards, not arbitrary claims of agent review.
-
-Knowledge review is part of Taskmigo delivery policy, not a new upstream engine stage or a separate AI memory system. New documents are conditional on usefulness. The PR checklist records whether relevant knowledge was updated or why it did not need to change; a checked box cannot certify technical accuracy.
+Apply [incident prevention](../standards/knowledge-maintenance.md#incident-driven-regression-prevention) during discovery and delivery. Preserve executable guards. Each applicable regression needs current-head evidence or an explicit scoped maintainer deferral before Ready.
 
 ## Verification and upgrades
 

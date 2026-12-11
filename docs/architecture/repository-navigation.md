@@ -30,6 +30,6 @@ The [database module](../../server/modules/database/) owns Flyway schema migrati
 
 ## Finding related knowledge
 
-For changes involving actors, scheduled work, audit transactions or async propagation, start with the [audit attribution guide](../audit-attribution.md). For session lifecycle and deployment concerns, read [HTTP sessions](../operations/http-sessions.md). For failures after a push, use [CI evidence](ci-evidence.md).
+For changes involving actors, scheduled work, audit transactions or async propagation, start with the [audit attribution guide](audit-attribution.md). For session lifecycle and deployment concerns, read [HTTP sessions](../runbooks/http-sessions.md). For failures after a push, use [CI evidence](../runbooks/ci/evidence.md).
 
 These guides provide orientation, not permission to skip reading the actual source or applicable specification. Verify the relevant execution path at the current revision, especially when changing a cross-application boundary.
