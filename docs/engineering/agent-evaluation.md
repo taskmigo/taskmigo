@@ -25,6 +25,10 @@ Use disposable fixture repositories at the baseline and candidate revisions. Giv
 4. For each case compute mandatory predicates passed / applicable, required evidence retrieved / expected, correct outcomes / expected, and relevant retrievals / total retrievals. Report numerators and denominators before macro-averaging cases per host. AX is ten times the weighted mean with respective weights 0.40, 0.30, 0.20 and 0.10. Require complete cases, 100% mandatory, at least 95% retrieval precision and recall, zero observed critical repeats and AX at least 9.5.
 5. Compare paired documentation bytes, unnecessary calls, interventions and first-pass CI. Document sampling limits. For paired human trials record completion, elapsed time and ease from 1 to 5. DX is ten times the mean of completion fraction and (ease minus one) divided by four, weighted equally. Check median time and DX for regression. Report unavailable trials separately. Retest failures on held-out variants after edits.
 
+## Source discovery trials
+
+Test baseline (A), candidate (B) and source alone (C) on API, SQL constraint, module owner, tool pins, CI routing and verification command lookups. Reuse A/B cases for incidents, approval and intended versus observed behavior. Track time, calls, total context and repeated guide/source tokens separately per task. Use UTF-8 bytes if tokens are unknown.
+
 ## Static lookup baseline
 
 Cold UTF-8 bytes with each of the seven bootstrap and discovery files counted once, plus the diagnostic owner. This measures isolated procedure lookup. Full delivery also requires applicable common CI sections. Baseline commit 1a30f7a. Behavioral and developer trials pending.
