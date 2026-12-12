@@ -10,7 +10,8 @@ test("creates and edits a Ticket through the deployed workspace", { tag: "@bff" 
   await page.getByLabel("Title", { exact: true }).fill(original);
   await page.getByLabel("Status", { exact: true }).fill("Open");
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
-  await page.getByLabel("Description", { exact: true }).fill("Original description");
+  const descriptionSource = "## Original description\n\n- [x] Completed\n\n| Field | Value |\n| --- | --- |\n| Status | Open |";
+  await page.getByLabel("Description", { exact: true }).fill(descriptionSource);
 
   const [created] = await Promise.all([
     page.waitForResponse(
@@ -29,8 +30,15 @@ test("creates and edits a Ticket through the deployed workspace", { tag: "@bff" 
   await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
   await expect(page.getByRole("group", { name: "Markdown formatting" })).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Ticket description" })).toContainText("Original description");
+  const description = page.getByRole("region", { name: "Ticket description" });
+  await expect(description.getByRole("heading", { name: "Original description" })).toBeVisible();
+  await expect(description.getByRole("table")).toBeVisible();
+  await expect(description.getByRole("checkbox")).toBeChecked();
+  await expect(description.getByRole("checkbox")).toBeDisabled();
+  await expect(description.locator("[contenteditable], [data-lexical-editor]")).toHaveCount(0);
   await page.getByRole("button", { name: "Edit ticket" }).click();
+  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  await expect(page.getByLabel("Description", { exact: true })).toHaveValue(descriptionSource);
   await page.getByLabel("Title", { exact: true }).fill("Cancelled title");
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("heading", { name: original })).toBeVisible();

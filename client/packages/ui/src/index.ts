@@ -21,7 +21,8 @@ export { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@taskmigo/shadcn/sheet";
 export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@taskmigo/shadcn/table";
 
-export { MarkdownContent, MarkdownEditor } from "./components/markdown-editor";
+export { MarkdownContent } from "./components/markdown-content";
+export { MarkdownEditor } from "./components/markdown-editor";
 
 export { appearanceColorStyle, DEFAULT_APPEARANCE_COLOR, isAppearanceColor } from "./colors/appearance-color";
 
