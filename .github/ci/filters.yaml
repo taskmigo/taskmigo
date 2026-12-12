@@ -116,10 +116,8 @@ server:
   - .github/workflows/server.yaml
 
 shadcn_provenance:
-  - client/packages/shadcn/src/components
-  - client/packages/shadcn/src/components/**
-  - client/packages/shadcn/upstream.json
-  - client/packages/shadcn/components.json
+  - client/packages/shadcn
+  - client/packages/shadcn/**
   - client/scripts/check-shadcn.mjs
   - .github/ci/shadcn-provenance.mjs
   - .github/workflows/shadcn-provenance.yaml

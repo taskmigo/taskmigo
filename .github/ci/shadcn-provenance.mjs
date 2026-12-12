@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { readGitInventory, verifyPackageInventory } from "./shadcn-inventory.mjs";
+
 const vendor = "client/packages/shadcn";
 const componentPath = "src/components/";
 const registryUrl = "https://ui.shadcn.com/r";
@@ -75,23 +77,6 @@ function readManifest(root) {
 
 function readConfig(root) {
   return JSON.parse(readGit(root, "components.json").toString("utf8"));
-}
-
-function readComponentHashes(root) {
-  const paths = git(root, "ls-tree", "-r", "-z", "HEAD", "--", vendor + "/" + componentPath)
-    .toString("utf8")
-    .split("\0")
-    .filter(Boolean);
-  return Object.fromEntries(
-    paths.map((line) => {
-      const match =
-        /^100644 blob ([a-f0-9]{40})\tclient\/packages\/shadcn\/(src\/components\/[a-z][a-z0-9-]*\.tsx)$/.exec(line);
-      if (!match) {
-        throw new Error("Expected a regular generated component file");
-      }
-      return [match[2], match[1]];
-    }),
-  );
 }
 
 export function generateComponents(manifest, config, items, output) {
@@ -192,9 +177,15 @@ export async function verifyRevisions(trusted, candidate) {
   if (!isDeepStrictEqual(config, readConfig(candidate))) {
     throw new Error("Review registry configuration separately from component changes");
   }
-  const count = await verifyManifest(previous, current, readComponentHashes(candidate), (items) =>
-    generateComponents(previous, config, items),
+  if (!readGit(trusted, "tsconfig.json").equals(readGit(candidate, "tsconfig.json"))) {
+    throw new Error("Review vendor TypeScript configuration separately from component changes");
+  }
+  const actual = verifyPackageInventory(
+    readGitInventory(candidate),
+    current,
+    JSON.parse(readGit(candidate, "package.json").toString("utf8")),
   );
+  const count = await verifyManifest(previous, current, actual, (items) => generateComponents(previous, config, items));
   console.log("Verified " + count + " changed Shadcn components against independent official output.");
 }
 

@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Restrict the entire Shadcn package to generated components and approved integration metadata, and reject unauthorized source and entrypoints before dependency installation.
+time: 2026-12-12T06:52:00Z

@@ -45,6 +45,9 @@ jobs:
           restore-keys: |
             pnpm-${{ runner.os }}-${{ runner.arch }}-
 
+      - name: Verify upstream component integrity
+        run: pnpm check:shadcn
+
       - name: Install dependencies
         id: dependencies
         run: pnpm install --frozen-lockfile
@@ -62,9 +65,6 @@ jobs:
           path: client/pnpm-lock.yaml
           if-no-files-found: error
           retention-days: 1
-
-      - name: Verify upstream component integrity
-        run: pnpm check:shadcn
 
       - name: Lint
         run: pnpm lint
