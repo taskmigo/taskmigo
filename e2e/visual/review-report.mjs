@@ -64,7 +64,9 @@ export function plannedScreens() {
     light.map((variant) => variant + "-account-menu"),
   );
   add("workspace", ["mobile-light-navigation"]);
-  for (const variant of both) result.push("components/markdown-content/" + variant);
+  for (const variant of both) {
+    result.push("components/markdown-content/" + variant, "components/markdown-editor/" + variant);
+  }
   return result;
 }
 
@@ -485,7 +487,7 @@ function markdownStyleDifferences(evidence, variant) {
     if (bytes.length > 64 * 1024) return null;
     const rows = JSON.parse(bytes.toString("utf8"));
     if (!Array.isArray(rows) || rows.length > 150) return null;
-    const elements = /^(h[1-6]|p|strong|em|a|p code|del|blockquote|ul|ol|pre|th|td|hr)$/;
+    const elements = /^(h[1-6]|p|strong|em|a|p code|del|blockquote|ul|ol|code block)$/;
     const properties =
       /^(font-size|font-weight|line-height|color|background-color|border-top-width|border-left-width|border-top-color|border-radius|padding-left|text-decoration-line|list-style-type|overflow-x)$/;
     const value = /^[a-zA-Z0-9.#%(), /-]{1,120}$/;
@@ -497,8 +499,8 @@ function markdownStyleDifferences(evidence, variant) {
           elements.test(row.element) &&
           typeof row.property === "string" &&
           properties.test(row.property) &&
-          typeof row.typeset === "string" &&
-          value.test(row.typeset) &&
+          typeof row.editor === "string" &&
+          value.test(row.editor) &&
           typeof row.streamdown === "string" &&
           value.test(row.streamdown),
       )
@@ -532,9 +534,9 @@ function writeReviewPages(metadata, output) {
       }
       if (row.candidate) lines.push("[Open original capture candidate](" + image(row.candidate) + ")", "");
       if (group.screen === "markdown-content") {
-        lines.push("**Computed CSS differences: Typeset reference → native Streamdown**", "");
+        lines.push("**Computed CSS differences: Lexical editor → native Streamdown**", "");
         lines.push(
-          "Same synthetic semantic elements in the current browser and theme. This is not a historical baseline comparison.",
+          "Actual editor and read-only views of the same editable Markdown fixture, measured in the current browser and theme. The full GFM screenshot includes additional read-only content.",
           "",
         );
         if (row.styleDifferences === null || row.styleDifferences === undefined) {
@@ -542,7 +544,7 @@ function writeReviewPages(metadata, output) {
         } else if (row.styleDifferences.length === 0) {
           lines.push("No differences in the measured properties.", "");
         } else {
-          lines.push("| Element | CSS property | Typeset | Streamdown |", "| --- | --- | --- | --- |");
+          lines.push("| Element | CSS property | Lexical editor | Streamdown |", "| --- | --- | --- | --- |");
           for (const difference of row.styleDifferences) {
             lines.push(
               "| " +
@@ -550,7 +552,7 @@ function writeReviewPages(metadata, output) {
                 " | " +
                 difference.property +
                 " | " +
-                difference.typeset +
+                difference.editor +
                 " | " +
                 difference.streamdown +
                 " |",

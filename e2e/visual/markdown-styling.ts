@@ -35,7 +35,6 @@ export function stylingMarkdown() {
 export async function expectMarkdownStyling(description: Locator) {
   const documentRoot = description.locator("[data-markdown-document]");
   const renderer = documentRoot.locator("[data-markdown-renderer]");
-  await expect(documentRoot).not.toHaveClass(/\btypeset\b/);
   const heading = renderer.locator('[data-streamdown="heading-1"]');
   const code = renderer.locator('[data-streamdown="code-block"]').first();
   const table = renderer.locator('[data-streamdown="table-wrapper"]');
@@ -49,6 +48,7 @@ export async function expectMarkdownStyling(description: Locator) {
   for (const checkbox of await renderer.locator('input[type="checkbox"]').all()) {
     await expect(checkbox).toBeDisabled();
   }
+  await expect(renderer.locator('[data-streamdown="strong"]').first()).toHaveCSS("font-weight", "600");
   await expect(renderer.locator("em").first()).toHaveCSS("font-style", "italic");
   await expect(renderer.locator("del")).toHaveCSS("text-decoration-line", "line-through");
   await expect(link).toHaveAttribute("href", "/work/tickets");
@@ -102,75 +102,71 @@ export async function expectMarkdownStyling(description: Locator) {
   });
 }
 
-/** Compare the same semantic elements against the existing Typeset stylesheet.
- * The reference is test-only HTML, not a historical screenshot or a second app.
- */
-export async function recordMarkdownStyles(description: Locator, testInfo: TestInfo, theme: "light" | "dark") {
-  const rows = await description.locator("[data-markdown-document]").evaluate((root) => {
-    const reference = document.createElement("div");
-    reference.className = "typeset min-w-0 break-words [--typeset-size:1rem]";
-    reference.style.position = "absolute";
-    reference.style.visibility = "hidden";
-    reference.style.width = root.getBoundingClientRect().width + "px";
-    // Constant synthetic markup only; never insert stored Markdown or user HTML.
-    reference.innerHTML = [
-      "<h1>Markdown typography</h1><h2>Heading two</h2><h3>Heading three</h3>",
-      "<h4>Heading four</h4><h5>Heading five</h5><h6>Heading six</h6>",
-      '<p>A <strong>bold</strong> and <em>italic</em> paragraph with <code>inline code</code> and <del>old</del> text. <a href="/work/tickets">Help</a></p>',
-      "<blockquote><p>Quote</p></blockquote>",
-      '<ul><li>Item one</li></ul><ol start="3"><li>Ordered one</li></ol>',
-      "<pre><code>Example code</code></pre>",
-      '<div class="typeset-scroll"><table><thead><tr><th>Name</th></tr></thead><tbody><tr><td>Ticket</td></tr></tbody></table></div>',
-      "<hr>",
-    ].join("");
-    if (!root.parentElement) throw new Error("Missing Markdown parent");
-    root.parentElement.append(reference);
-    try {
-      const typography = ["font-size", "font-weight", "line-height", "color"];
-      const box = ["background-color", "border-top-width", "border-left-width", "border-radius", "padding-left"];
-      const targets = [
-        ...["h1", "h2", "h3", "h4", "h5", "h6", "p", "strong", "em"].map((selector) => ({
-          selector,
-          properties: typography,
-        })),
-        { selector: "a", properties: [...typography, "text-decoration-line"] },
-        { selector: "p code", properties: [...typography, ...box] },
-        { selector: "del", properties: ["text-decoration-line"] },
-        { selector: "blockquote", properties: [...typography, ...box] },
-        { selector: "ul", properties: ["list-style-type", "padding-left"] },
-        { selector: "ol", properties: ["list-style-type", "padding-left"] },
-        { selector: "pre", properties: [...typography, ...box, "overflow-x"] },
-        { selector: "th", properties: [...typography, ...box] },
-        { selector: "td", properties: [...typography, ...box] },
-        { selector: "hr", properties: ["border-top-width", "border-top-color"] },
-      ];
-      const differences = [];
-      for (const { selector, properties } of targets) {
-        const before = reference.querySelector(selector);
-        const after = root.querySelector(selector);
-        if (!before || !after) continue;
-        const oldStyle = getComputedStyle(before);
-        const newStyle = getComputedStyle(after);
-        for (const property of properties) {
-          const typeset = oldStyle.getPropertyValue(property);
-          const streamdown = newStyle.getPropertyValue(property);
-          if (typeset !== streamdown) differences.push({ element: selector, property, typeset, streamdown });
-        }
-      }
-      const heading = reference.querySelector("h1");
-      const paragraph = reference.querySelector("p");
-      if (
-        !heading ||
-        !paragraph ||
-        Number.parseFloat(getComputedStyle(heading).fontSize) <= Number.parseFloat(getComputedStyle(paragraph).fontSize)
-      ) {
-        throw new Error("Typeset reference stylesheet is not active");
-      }
-      return differences;
-    } finally {
-      reference.remove();
-    }
+// Only the nodes supported by the current visual editor. GFM-only content
+// continues to use the full read-only fixture above.
+export function editableMarkdown() {
+  return [
+    "# Markdown typography",
+    "## Heading two",
+    "### Heading three",
+    "#### Heading four",
+    "##### Heading five",
+    "###### Heading six",
+    "A **bold** and *italic* paragraph with `inline code` and ~~old~~ text. [Help](/work/tickets)",
+    "> Quote",
+    "- Item one\n- Item two",
+    "1. Ordered one\n2. Ordered two",
+    "```text\nExample code\n```",
+  ].join("\n\n");
+}
+
+export async function readMarkdownStyles(root: Locator) {
+  return root.evaluate((element) => {
+    const typography = ["font-size", "font-weight", "line-height", "color"];
+    const box = ["background-color", "border-top-width", "border-left-width", "border-radius", "padding-left"];
+    const targets = [
+      ...["h1", "h2", "h3", "h4", "h5", "h6", "p", "em"].map((selector) => ({
+        name: selector,
+        selector,
+        properties: typography,
+      })),
+      { name: "strong", selector: "strong, [data-streamdown=strong]", properties: typography },
+      { name: "a", selector: "a", properties: [...typography, "text-decoration-line"] },
+      { name: "p code", selector: "p code", properties: [...typography, ...box] },
+      { name: "del", selector: "del, .line-through", properties: ["text-decoration-line"] },
+      { name: "blockquote", selector: "blockquote", properties: [...typography, ...box] },
+      { name: "ul", selector: "ul", properties: ["list-style-type", "padding-left"] },
+      { name: "ol", selector: "ol", properties: ["list-style-type", "padding-left"] },
+      { name: "code block", selector: "pre, code[data-language]", properties: [...typography, ...box, "overflow-x"] },
+    ];
+    return targets.flatMap(({ name, selector, properties }) => {
+      const node = element.querySelector(selector);
+      if (!node) throw new Error("Missing Markdown style target: " + name);
+      const style = getComputedStyle(node);
+      return properties.map((property) => ({ element: name, property, value: style.getPropertyValue(property) }));
+    });
   });
+}
+
+export async function recordMarkdownStyles(
+  description: Locator,
+  editorStyles: Awaited<ReturnType<typeof readMarkdownStyles>>,
+  testInfo: TestInfo,
+  theme: "light" | "dark",
+) {
+  const rendererStyles = await readMarkdownStyles(description.locator("[data-markdown-document]"));
+  const rows = editorStyles.flatMap((editor) => {
+    const renderer = rendererStyles.find((row) => row.element === editor.element && row.property === editor.property);
+    if (!renderer) throw new Error("Missing read-only style: " + editor.element + " " + editor.property);
+    if (editor.value === renderer.value) return [];
+    return [{ element: editor.element, property: editor.property, editor: editor.value, streamdown: renderer.value }];
+  });
+  // These typography properties are intentionally aligned. Other computed
+  // differences are diagnostic (the editable and static DOMs are not identical).
+  const hierarchy = rows.filter(
+    (row) => /^h[1-6]$/.test(row.element) || (row.element === "p" && row.property === "line-height"),
+  );
+  expect(hierarchy, "Heading typography and paragraph line height must agree").toEqual([]);
   const variant = testInfo.project.name.replace(/-light$/, "-" + theme);
   await writeFile(testInfo.outputPath("markdown-styles-" + variant + ".json"), JSON.stringify(rows), "utf8");
 }
