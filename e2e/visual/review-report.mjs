@@ -64,6 +64,9 @@ export function plannedScreens() {
     light.map((variant) => variant + "-account-menu"),
   );
   add("workspace", ["mobile-light-navigation"]);
+  for (const variant of both) {
+    result.push("components/markdown-content/" + variant, "components/markdown-editor/" + variant);
+  }
   return result;
 }
 
@@ -383,6 +386,9 @@ export function prepare(
         row.highlighted = path;
       }
     }
+    if (key.startsWith("components/markdown-content/")) {
+      row.styleDifferences = markdownStyleDifferences(evidence, key.split("/")[2]);
+    }
     inventory.push(row);
   }
   const metadata = {
@@ -471,6 +477,41 @@ function dashboard(metadata, link) {
   return lines.join("\n");
 }
 
+// Only publish bounded, structured CSS measurements from the synthetic Markdown fixture.
+function markdownStyleDifferences(evidence, variant) {
+  const name = "markdown-styles-" + variant + ".json";
+  const matches = files(join(evidence, "capture-results")).filter((path) => path.endsWith("/" + name));
+  if (matches.length !== 1) return null;
+  try {
+    const bytes = readFileSync(matches[0]);
+    if (bytes.length > 64 * 1024) return null;
+    const rows = JSON.parse(bytes.toString("utf8"));
+    if (!Array.isArray(rows) || rows.length > 150) return null;
+    const elements = /^(h[1-6]|p|strong|em|a|p code|del|blockquote|ul|ol|code block)$/;
+    const properties =
+      /^(font-size|font-weight|line-height|color|background-color|border-top-width|border-left-width|border-top-color|border-radius|padding-left|text-decoration-line|list-style-type|overflow-x)$/;
+    const value = /^[a-zA-Z0-9.#%(), /-]{1,120}$/;
+    if (
+      !rows.every(
+        (row) =>
+          row &&
+          typeof row.element === "string" &&
+          elements.test(row.element) &&
+          typeof row.property === "string" &&
+          properties.test(row.property) &&
+          typeof row.editor === "string" &&
+          value.test(row.editor) &&
+          typeof row.streamdown === "string" &&
+          value.test(row.streamdown),
+      )
+    )
+      return null;
+    return rows;
+  } catch {
+    return null;
+  }
+}
+
 function writeReviewPages(metadata, output) {
   writeFileSync(
     join(output, "README.md"),
@@ -492,6 +533,34 @@ function writeReviewPages(metadata, output) {
         lines.push("Changed pixels: " + row.changedPixels + " (Playwright)", "");
       }
       if (row.candidate) lines.push("[Open original capture candidate](" + image(row.candidate) + ")", "");
+      if (group.screen === "markdown-content") {
+        lines.push("**Computed CSS differences: Lexical editor → native Streamdown**", "");
+        lines.push(
+          "Actual editor and read-only views of the same editable Markdown fixture, measured in the current browser and theme. The full GFM screenshot includes additional read-only content.",
+          "",
+        );
+        if (row.styleDifferences === null || row.styleDifferences === undefined) {
+          lines.push("Style measurements unavailable; inspect the capture evidence.", "");
+        } else if (row.styleDifferences.length === 0) {
+          lines.push("No differences in the measured properties.", "");
+        } else {
+          lines.push("| Element | CSS property | Lexical editor | Streamdown |", "| --- | --- | --- | --- |");
+          for (const difference of row.styleDifferences) {
+            lines.push(
+              "| " +
+                difference.element +
+                " | " +
+                difference.property +
+                " | " +
+                difference.editor +
+                " | " +
+                difference.streamdown +
+                " |",
+            );
+          }
+          lines.push("");
+        }
+      }
       const after = row.highlighted ?? row.images.actual ?? row.candidate;
       const original = row.images.actual ?? row.candidate;
       if (after) lines.push("[![After](" + image(after) + ")](" + image(original) + ")", "");

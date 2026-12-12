@@ -60,7 +60,8 @@ jobs:
             pnpm-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Verify upstream component integrity
-        run: pnpm check:shadcn
+        # This dependency-free check must not trigger pnpm's automatic install.
+        run: node scripts/check-shadcn.mjs
 
       - name: Install dependencies
         id: dependencies
