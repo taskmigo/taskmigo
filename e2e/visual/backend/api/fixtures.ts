@@ -56,6 +56,48 @@ const titles = [
   ["Improve the ticket search experience", "In review", 2, 2],
 ] as const;
 
+export const historicalTemplate = {
+  id: id(210),
+  version: 1,
+  status: "SUPERSEDED",
+  activatedAt: instant,
+  supersededAt: instant,
+  fields: [
+    {
+      fieldId: id(500),
+      key: "description",
+      label: "Description",
+      dataType: "STRING",
+      required: false,
+      constraints: {},
+    },
+    {
+      fieldId: id(501),
+      key: "legacyEstimate",
+      label: "Legacy estimate",
+      dataType: "NUMBER",
+      required: false,
+      constraints: {},
+    },
+    {
+      fieldId: id(502),
+      key: "legacyFlag",
+      label: "Legacy flag",
+      dataType: "BOOLEAN",
+      required: false,
+      constraints: {},
+    },
+    {
+      fieldId: id(503),
+      key: "legacySeverity",
+      label: "Legacy severity",
+      dataType: "ENUM",
+      required: false,
+      constraints: { options: ["low", "high"] },
+    },
+  ],
+} satisfies NonNullable<TicketType["currentTemplate"]>;
+
 export const tickets: Ticket[] = titles.map(([title, status, type, day], index) => ({
   id: id(300 + index),
   ticketTypeId: id(100 + type),
@@ -67,6 +109,28 @@ export const tickets: Ticket[] = titles.map(([title, status, type, day], index) 
   updatedAt: "2026-12-0" + day + "T10:00:00Z",
   customFields: {},
 }));
+
+// Keep historical schema fixtures isolated from the existing workspace and Type-management cases.
+export const historicalTypes = types.map((type): TicketType =>
+  type.id === id(100) && type.currentTemplate
+    ? { ...type, currentTemplate: { ...type.currentTemplate, version: 2 } }
+    : type,
+);
+
+export const historicalTickets = tickets.map((ticket): Ticket =>
+  ticket.id === id(300)
+    ? {
+        ...ticket,
+        templateVersionId: historicalTemplate.id,
+        customFields: {
+          description: "Historical description",
+          legacyEstimate: 0,
+          legacyFlag: false,
+          legacySeverity: "low",
+        },
+      }
+    : ticket,
+);
 
 export const execution = { startedAt: instant, duration: 1 };
 

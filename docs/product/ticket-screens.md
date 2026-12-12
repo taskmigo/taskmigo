@@ -24,17 +24,23 @@ Visual: [desktop](../design/screens/work-items/desktop-light.webp), [dark](../de
 
 ### TKT-UI-002 — Create Ticket
 
-Keep heading and Create/Cancel actions together, wrapping at small widths. Use available workspace width: full-width Title; Type and Status side by side when possible; additional fields in a responsive grid. Description editor uses remaining width below metadata, with visual and Markdown modes that preserve unsupported source as text. Other fields use labeled number, date and date/time inputs, a Yes/No selection, and text inputs for remaining types (including UUID and ENUM). Required values are enforced; required Description additionally rejects blank text. The current form does not expose enum choices or all Template constraint boundaries; business validation still applies. The selected Template version must not be silently replaced while entering values; typed controls, stale creation and load-error recovery are tracked in [#442](https://github.com/taskmigo/taskmigo/issues/442). A change of Type clears previous Description and other Type-specific values. Only eligible active Types appear; selecting a Type uses its applicable fields. Show Type appearance without inventing workflow colors.
+Keep heading and Create/Cancel actions together, wrapping at small widths. Use available workspace width: full-width Title; Type and Status side by side when possible; additional fields in a responsive grid. Description editor uses remaining width below metadata, with visual and Markdown modes that preserve unsupported source as text. Other fields use labeled number, date and date/time inputs, a Yes/No selection, an ENUM selection limited to the declared options and text inputs for STRING and UUID. Required values are enforced; new or changed required text rejects blank text. Display applicable length and range restrictions through the field controls; business validation remains authoritative. Creation uses the selected Template version and fails if it has become stale rather than silently substituting a newer version. A change of Type clears previous Description and other Type-specific values. Only eligible active Types appear; selecting a Type uses its applicable fields. Show Type appearance without inventing workflow colors.
 
-Show loading, unavailable Types, validation and failed submission feedback. Create is disabled until an eligible Type is selected and during submission. Preserve input on failure; after confirmed creation return to the Ticket list. Cancel leaves no Ticket. The view currently conflates a failed Type load with no active Types; this is a known gap, not a change to the intended failure semantics. Do not promise attachments or persistent drafts. Compact screens stack without horizontal scrolling.
+Show loading, unavailable Types, validation and failed submission feedback. Create is disabled until an eligible Type is selected and during submission. Preserve input on failure; after confirmed creation return to the Ticket list. Cancel leaves no Ticket. Distinguish a failed Type load with retry from the absence of eligible Types. Do not promise attachments or persistent drafts. Compact screens stack without horizontal scrolling.
 
 Visual: [desktop](../design/screens/create-work-item/desktop-light.webp), [mobile](../design/screens/create-work-item/mobile-light.webp), [Type selection](../design/screens/ticket-type-selection/desktop-light.webp).
 
 ### TKT-UI-003 — Ticket detail
 
-Show the back-to-Tickets action, title, neutral Status badge and Type badge, then a bordered Details panel within a narrower content column. The panel uses two columns when space permits and one on compact screens; Description spans the panel and displays formatted text. Read the pinned Template, not the current Type Template. Missing values display an em dash; zero and Boolean true/false remain distinguishable. Failed, missing or denied loads show Unable to load ticket with retry without exposing unauthorized information. There is no Edit action yet; [#442](https://github.com/taskmigo/taskmigo/issues/442) tracks the approved editing flow. A failed independent Type metadata load currently falls back to Unknown type; the Ticket remains readable without inventing metadata.
+Show the back-to-Tickets action, title and Edit ticket action above the full-width workspace. Display Type, neutral Status and other historical Template fields in a bordered Properties panel; show formatted Description in its own panel when defined by the Template. On wide desktop, Description occupies two-thirds and Properties one-third of the available content width; on compact screens stack Properties above Description. Without Description, use the full width for Properties without an empty panel. Read the pinned Template, not the current Type Template. Missing values display an em dash; zero and Boolean true/false remain distinguishable. Failed, missing or denied loads show Unable to load ticket with retry without exposing unauthorized information. A failed independent Type metadata load currently falls back to Unknown type; the Ticket remains readable without inventing metadata.
 
-Current visual: [desktop](../design/screens/ticket-detail/desktop-light.webp), [mobile](../design/screens/ticket-detail/mobile-light.webp).
+Visual: [desktop](../design/screens/ticket-detail/desktop-light.webp), [mobile](../design/screens/ticket-detail/mobile-light.webp).
+
+### TKT-UI-006 — Edit Ticket
+
+Edit ticket opens an in-place form on Ticket detail. Show Edit ticket, Cancel and Save changes above the editable Title and the same responsive Description and Properties layout. Populate the original Template's fields with their saved values and use the typed controls and validation described in [Create Ticket](#tkt-ui-002--create-ticket). Type remains visible and read-only. A user may change Title, Status and custom values only as authorized by [TKT-FR-009](tickets.md#tkt-fr-009--read-and-update-a-ticket). Cancel discards unsaved changes; saving unchanged values returns to detail without modifying the Ticket. Disable form changes and repeated submission while saving. On failure, including denied updates, show an error near the actions and retain input for correction; do not claim success. After confirmed save, return to detail and reload persisted values. Clearing an optional value removes it; leaving a value unchanged preserves it, including zero and No.
+
+Visual: [desktop](../design/screens/ticket-edit/desktop-light.webp), [dark](../design/screens/ticket-edit/desktop-dark.webp), [mobile](../design/screens/ticket-edit/mobile-light.webp).
 
 ### TKT-UI-004 — Ticket Type and appearance
 
@@ -73,3 +79,19 @@ Use primary emphasis for the main action, neutral data surfaces and destructive 
 **When** the manager leaves without saving,
 
 **Then** the persisted appearance is unchanged and other referencing Tickets retain it.
+
+### TKT-AC-008 — Edit a historical Ticket
+
+**Given** an authorized editor opens a Ticket using an older Template with saved values,
+
+**When** the editor changes the Title, clears an optional value and saves,
+
+**Then** the original Template and unchanged values remain intact, the optional value is absent and reopening shows the confirmed Title.
+
+### TKT-AC-009 — Cancel or reject an edit
+
+**Given** a Ticket has saved values,
+
+**When** the editor cancels a changed form or an attempted update is denied,
+
+**Then** no change is persisted; cancellation returns to detail, and a denied submission displays failure without discarding the entered values.

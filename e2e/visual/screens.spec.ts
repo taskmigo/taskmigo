@@ -302,12 +302,92 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   await expect(page.getByLabel("Description", { exact: true })).toHaveValue("## Issue");
 });
 
+async function expectTicketWorkspaceLayout(page: Page) {
+  const workspace = page.getByRole("region", { name: "Ticket workspace" });
+  const properties = workspace.getByRole("region", { name: "Ticket properties" });
+  const description = workspace.getByRole("region", { name: "Ticket description" });
+  await expect(properties).toBeVisible();
+  await expect(description).toBeVisible();
+  const [layout, left, right] = await Promise.all([
+    controlBounds(workspace),
+    controlBounds(description),
+    controlBounds(properties),
+  ]);
+  const available = await page.getByRole("main").evaluate((element) => {
+    const style = getComputedStyle(element);
+    return element.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
+  });
+  expect(Math.abs(layout.width - available)).toBeLessThanOrEqual(1);
+  if (await page.evaluate(() => matchMedia("(min-width: 80rem)").matches)) {
+    expect(Math.abs(left.y - right.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(left.x - layout.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(right.x + right.width - layout.x - layout.width)).toBeLessThanOrEqual(1);
+    expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
+    expect(left.width).toBeGreaterThan(right.width);
+  } else {
+    expect(Math.abs(right.width - layout.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(left.width - layout.width)).toBeLessThanOrEqual(1);
+    expect(left.y).toBeGreaterThanOrEqual(right.y + right.height);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+}
+
 test("Ticket detail shows the current Ticket Type appearance", async ({ page }, testInfo) => {
+  await page.context().setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-edit:" + testInfo.testId });
   await signIn(page);
   await test.step("Navigate page", () => page.goto("/work/tickets/00000000-0000-4000-8000-000000000300"));
   await expect(page.getByRole("heading", { name: "Login error message is difficult to understand" })).toBeVisible();
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
+  await expectTicketWorkspaceLayout(page);
   await captureThemes(page, testInfo, "ticket-detail");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  await page.getByRole("button", { name: "Edit ticket" }).click();
+  const title = page.getByLabel("Title", { exact: true });
+  const estimate = page.getByLabel("Legacy estimate");
+  const flag = page.getByLabel("Legacy flag");
+  const severity = page.getByLabel("Legacy severity");
+  const save = page.getByRole("button", { name: "Save changes" });
+  await expect(title).toHaveValue("Login error message is difficult to understand");
+  await expect(estimate).toHaveValue("0");
+  await expect(flag).toHaveValue("false");
+  await expect(severity).toHaveValue("low");
+  await expectTicketWorkspaceLayout(page);
+  await captureThemes(page, testInfo, "ticket-edit");
+
+  await title.fill("Unsaved title");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("heading", { name: "Login error message is difficult to understand" })).toBeVisible();
+  await page.getByRole("button", { name: "Edit ticket" }).click();
+  await title.fill("fixture-access-denied");
+  await estimate.fill("");
+  await save.click();
+  await expect(page.getByRole("alert").filter({ hasText: "Unable to update ticket" })).toContainText(
+    "You do not have access to this resource.",
+  );
+  await expect(title).toHaveValue("fixture-access-denied");
+  await expect(estimate).toHaveValue("");
+
+  await title.fill("Updated historical ticket");
+  const [response] = await Promise.all([
+    page.waitForResponse(
+      (value) => value.request().method() === "PATCH" && value.url().includes("/api/bff/v0/tickets/"),
+    ),
+    save.click(),
+  ]);
+  expect(response.status()).toBe(200);
+  expect(response.request().postDataJSON()).toEqual({
+    title: "Updated historical ticket",
+    customFields: { legacyEstimate: null },
+  });
+  await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
+  await page.getByRole("button", { name: "Edit ticket" }).click();
+  await expect(estimate).toHaveValue("");
+  await expect(flag).toHaveValue("false");
+  await expect(severity).toHaveValue("low");
+  await save.click();
+  await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
 });
 
 test("Ticket Type management previews and persists appearance", async ({ page }, testInfo) => {

@@ -19,6 +19,7 @@ const screenUrls = new Map([
   ["settings", "/settings"],
   ["ticket-type-selection", "/work/tickets/new"],
   ["ticket-detail", "/work/tickets/[ticketId]"],
+  ["ticket-edit", "/work/tickets/[ticketId]"],
   ["ticket-types", "/work/ticket-types"],
   ["ticket-type-appearance", "/work/ticket-types/[ticketTypeId]"],
   ["ticket-type-color-picker", "/work/ticket-types/[ticketTypeId]"],
@@ -35,6 +36,7 @@ const snapshotKey = /^(?:screens|components)\/[a-z0-9-]+\/[a-z0-9-]+$/;
 const themes = ["light", "dark"];
 const stateLabels = new Map([
   ["ticket-type-selection", "Type selector open"],
+  ["ticket-edit", "Edit ticket"],
   ["ticket-type-appearance", "Appearance"],
   ["ticket-type-color-picker", "Color picker open"],
 ]);

@@ -1,0 +1,124 @@
+"use client";
+
+import { FormInput, FormNativeSelect, Label, MarkdownEditor } from "@taskmigo/ui";
+import { useState } from "react";
+import { isMarkdownDescription } from "./api";
+import { enumOptions, fieldInputValue, type TemplateField } from "./ticket-form-values";
+
+function inputType(field: TemplateField) {
+  switch (field.dataType) {
+    case "NUMBER": {
+      return "number";
+    }
+    case "DATE": {
+      return "date";
+    }
+    case "DATETIME": {
+      return "datetime-local";
+    }
+    case "BOOLEAN":
+    case "ENUM":
+    case "STRING":
+    case "UUID": {
+      return "text";
+    }
+  }
+}
+
+function numericConstraint(field: TemplateField, name: string) {
+  const value = field.constraints?.[name];
+  return typeof value === "number" ? value : undefined;
+}
+
+function rangeConstraint(field: TemplateField, name: string) {
+  const value = field.constraints?.[name];
+  return typeof value === "number" || typeof value === "string" ? fieldInputValue(field, value) : undefined;
+}
+
+function optionLabel(field: TemplateField, option: string) {
+  if (field.dataType === "BOOLEAN") {
+    return option === "true" ? "Yes" : "No";
+  }
+  return option;
+}
+
+function MarkdownField({
+  field,
+  initialValue,
+  disabled,
+}: {
+  field: TemplateField;
+  initialValue: string;
+  disabled: boolean;
+}) {
+  const [value, setValue] = useState(initialValue);
+  return (
+    <div className="space-y-2" inert={disabled}>
+      <p className="text-sm font-medium">
+        {field.label}
+        {field.required ? " *" : ""}
+      </p>
+      <input type="hidden" name={"field:" + field.key} value={value} />
+      <MarkdownEditor label={field.label} value={value} onChange={setValue} />
+    </div>
+  );
+}
+
+export function TicketFieldInputs({
+  fields,
+  values,
+  markdown = false,
+  disabled = false,
+}: {
+  fields: TemplateField[];
+  values?: Record<string, unknown> | undefined;
+  markdown?: boolean;
+  disabled?: boolean;
+}) {
+  return fields
+    .filter((field) => isMarkdownDescription(field) === markdown)
+    .map((field) => {
+      const name = "field:" + field.key;
+      const initialValue = fieldInputValue(field, values?.[field.key]);
+      if (markdown) {
+        return <MarkdownField key={field.key} field={field} initialValue={initialValue} disabled={disabled} />;
+      }
+      const options = field.dataType === "BOOLEAN" ? ["true", "false"] : enumOptions(field);
+      const selection = field.dataType === "BOOLEAN" || field.dataType === "ENUM";
+      return (
+        <div key={field.key} className="min-w-0 space-y-2">
+          <Label htmlFor={name}>{field.label}</Label>
+          {selection ? (
+            <FormNativeSelect
+              id={name}
+              name={name}
+              required={field.required}
+              defaultValue={initialValue}
+              disabled={disabled}
+            >
+              <option value="">Choose a value</option>
+              {options.map((option) => (
+                <option key={option} value={option}>
+                  {optionLabel(field, option)}
+                </option>
+              ))}
+            </FormNativeSelect>
+          ) : (
+            <FormInput
+              id={name}
+              name={name}
+              type={inputType(field)}
+              defaultValue={initialValue}
+              disabled={disabled}
+              required={field.required}
+              step={field.dataType === "NUMBER" || field.dataType === "DATETIME" ? "any" : undefined}
+              min={rangeConstraint(field, "minimum")}
+              max={rangeConstraint(field, "maximum")}
+              minLength={numericConstraint(field, "minLength")}
+              maxLength={numericConstraint(field, "maxLength")}
+            />
+          )}
+        </div>
+      );
+    });
+}
