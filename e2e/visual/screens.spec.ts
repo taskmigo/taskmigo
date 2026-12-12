@@ -307,6 +307,36 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   for (const control of controls) await expectControl(control, testInfo);
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
   await expect(page.getByLabel("Description", { exact: true })).toHaveValue("## Issue");
+
+  // Contextual commands are shared by the slash picker and the touch/keyboard control.
+  await page.getByLabel("Description", { exact: true }).fill("");
+  await page.getByRole("button", { name: "Visual", exact: true }).click();
+  const editor = page.locator("[data-lexical-editor]");
+  await expect(editor).toBeVisible();
+  await expect(page.getByRole("group", { name: "Markdown formatting" })).toHaveCount(0);
+  await editor.click();
+  await page.keyboard.type("/heading 2");
+  const slash = page.getByRole("listbox", { name: "Markdown block commands" });
+  await expect(slash.getByRole("option", { name: "Heading 2", exact: true })).toBeVisible();
+  await expect(slash.getByRole("option", { name: "Heading 1", exact: true })).toHaveCount(0);
+  await captureThemes(page, testInfo, "markdown-slash-menu");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("New heading");
+  await expect(editor.locator("h2")).toHaveText("New heading");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Shift+End");
+  const formatting = page.getByRole("group", { name: "Selection formatting" });
+  await expect(formatting.getByRole("button", { name: "Bold", exact: true })).toBeVisible();
+  await formatting.getByRole("button", { name: "Bold", exact: true }).click();
+  await expect(editor.locator("h2 strong, h2 .font-semibold").first()).toHaveText("New heading");
+  await editor.locator("h2").click();
+  await page.getByRole("button", { name: "Block commands" }).click();
+  await page.getByRole("textbox", { name: "Search Markdown commands" }).fill("duplicate");
+  await page.getByRole("button", { name: "Duplicate block" }).click();
+  await expect(editor.locator("h2")).toHaveCount(2);
+  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  await expect(page.getByLabel("Description", { exact: true })).toHaveValue("## **New heading**\n\n## **New heading**");
 });
 
 async function expectTicketWorkspaceLayout(page: Page, shortDescription = false) {
@@ -416,6 +446,18 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await expect(severity.locator('[data-slot="select-value"]')).toHaveText("low");
   await save.click();
   await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
+
+  // Verify the same block command registry on the real edit route without
+  // changing the fixture used by the subsequent layout and styling scenarios.
+  await page.getByRole("button", { name: "Edit ticket" }).click();
+  const commandEditor = page.locator("[data-lexical-editor]");
+  await commandEditor.click();
+  await page.getByRole("button", { name: "Block commands" }).click();
+  await page.getByRole("textbox", { name: "Search Markdown commands" }).fill("heading 2");
+  await page.getByRole("button", { name: "Heading 2", exact: true }).click();
+  await expect(commandEditor.locator("h2")).toHaveText("Historical description");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("region", { name: "Ticket description" })).toHaveText(/Historical description/);
 
   const properties = page.getByRole("region", { name: "Ticket properties" });
   const description = page.getByRole("region", { name: "Ticket description" });

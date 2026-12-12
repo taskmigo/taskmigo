@@ -1,30 +1,19 @@
 "use client";
 
-import { $createHeadingNode, $createQuoteNode, RichTextExtension } from "@lexical/rich-text";
-import { INSERT_ORDERED_LIST_COMMAND, INSERT_UNORDERED_LIST_COMMAND } from "@lexical/list";
-import { $setBlocksType } from "@lexical/selection";
+import { RichTextExtension } from "@lexical/rich-text";
 import { TRANSFORMERS } from "@lexical/markdown";
 import { LexicalExtensionComposer } from "@lexical/react/LexicalExtensionComposer";
-import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
 import { ListPlugin } from "@lexical/react/LexicalListPlugin";
 import { MarkdownShortcutPlugin } from "@lexical/react/LexicalMarkdownShortcutPlugin";
 import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
-import {
-  $getSelection,
-  $isRangeSelection,
-  defineExtension,
-  type EditorThemeClasses,
-  FORMAT_TEXT_COMMAND,
-  REDO_COMMAND,
-  UNDO_COMMAND,
-} from "lexical";
-import { Bold, Code, Heading2, Italic, List, ListOrdered, Quote, Redo2, Strikethrough, Undo2 } from "lucide-react";
+import { defineExtension, type EditorThemeClasses } from "lexical";
 import { useState } from "react";
 import { Button } from "@taskmigo/shadcn/button";
 import { Textarea } from "@taskmigo/shadcn/textarea";
 import { $exportMarkdown, $importMarkdown, canRoundTripMarkdown, markdownNodes } from "./markdown-document";
+import { MarkdownCommandControls, MarkdownSlashCommands } from "./markdown-command-controls";
 
 // Lexical owns editable node presentation; use the shared design tokens and
 // the native renderer's measured heading scale without depending on its internals.
@@ -53,70 +42,6 @@ const theme = {
   },
   code: "block max-w-full overflow-x-auto rounded-lg border bg-muted p-3 font-mono text-sm whitespace-pre",
 } satisfies EditorThemeClasses;
-
-function Toolbar() {
-  const [editor] = useLexicalComposerContext();
-  const dispatch = (command: typeof UNDO_COMMAND, payload?: void) => editor.dispatchCommand(command, payload);
-  const actions = [
-    {
-      label: "Heading",
-      icon: Heading2,
-      run: () =>
-        editor.update(() => {
-          const selection = $getSelection();
-          if ($isRangeSelection(selection)) {
-            $setBlocksType(selection, () => $createHeadingNode("h2"));
-          }
-        }),
-    },
-    { label: "Bold", icon: Bold, run: () => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold") },
-    { label: "Italic", icon: Italic, run: () => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic") },
-    {
-      label: "Strikethrough",
-      icon: Strikethrough,
-      run: () => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "strikethrough"),
-    },
-    { label: "Inline code", icon: Code, run: () => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "code") },
-    { label: "Bullet list", icon: List, run: () => dispatch(INSERT_UNORDERED_LIST_COMMAND) },
-    { label: "Numbered list", icon: ListOrdered, run: () => dispatch(INSERT_ORDERED_LIST_COMMAND) },
-    {
-      label: "Quote",
-      icon: Quote,
-      run: () =>
-        editor.update(() => {
-          const selection = $getSelection();
-          if ($isRangeSelection(selection)) {
-            $setBlocksType(selection, $createQuoteNode);
-          }
-        }),
-    },
-    { label: "Undo", icon: Undo2, run: () => dispatch(UNDO_COMMAND) },
-    { label: "Redo", icon: Redo2, run: () => dispatch(REDO_COMMAND) },
-  ];
-  return (
-    <div
-      role="group"
-      aria-label="Markdown formatting"
-      className="order-first flex flex-wrap gap-1 border-b bg-card px-2 py-1"
-    >
-      {actions.map((action) => (
-        <Button
-          key={action.label}
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          className="max-md:size-11 pointer-coarse:size-11"
-          aria-label={action.label}
-          title={action.label}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={action.run}
-        >
-          <action.icon />
-        </Button>
-      ))}
-    </div>
-  );
-}
 
 function VisualDocument({
   value,
@@ -149,7 +74,8 @@ function VisualDocument({
           />
         }
       >
-        <Toolbar />
+        <MarkdownCommandControls />
+        <MarkdownSlashCommands />
         <HistoryPlugin />
         <ListPlugin />
         <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
