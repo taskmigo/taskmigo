@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Review newly introduced React issues in the Client CI workflow using React Doctor and the existing change impact routing.
+time: 2026-12-12T07:55:00Z
