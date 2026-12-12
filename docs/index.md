@@ -45,6 +45,8 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 
 ## Implementation and architecture
 
+- [Component Specification writer](../.agents/skills/component-specification-writer/SKILL.md): visual anatomy, dimension blueprints, component boundaries, state ownership and public contracts.
+
 - [UI design system](../DESIGN.md): visual tokens, components, accessibility and responsive layout.
 - [UI testing and visual baseline approval](design/README.md): component testing, real screenshots, and independent review.
 - [Migration lifecycle](architecture/migration-lifecycle.md): choose the correct extension point for managed and first-install data.

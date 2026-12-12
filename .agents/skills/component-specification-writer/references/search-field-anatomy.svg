@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="260" viewBox="0 0 720 260" role="img" aria-labelledby="title desc">
+  <title id="title">Search field visual anatomy</title>
+  <desc id="desc">Illustrative nonempty search field. Region one is the text input that edits the query. Region two is the conditional clear action that clears a nonempty query.</desc>
+  <rect width="720" height="260" rx="12" fill="#18181b"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">Search field / Visual anatomy</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13">Illustrative proposal · nonempty state</text>
+    <rect x="170" y="95" width="380" height="46" rx="6" fill="#27272a" stroke="#71717a"/>
+    <text x="186" y="124" fill="#fafafa" font-size="15">Example query</text>
+    <path d="M523 112l12 12m0-12l-12 12" stroke="#d4d4d8" stroke-width="2" stroke-linecap="round"/>
+    <g stroke="#a1a1aa" stroke-dasharray="4 4" fill="none">
+      <path d="M119 84H150L192 116"/><path d="M601 84H573L529 118"/>
+    </g>
+    <g fill="#27272a" stroke="#a5b4fc">
+      <circle cx="107" cy="84" r="12"/><circle cx="613" cy="84" r="12"/>
+      <circle cx="42" cy="181" r="12"/><circle cx="380" cy="181" r="12"/>
+    </g>
+    <g fill="#e0e7ff" font-size="12" font-weight="600" text-anchor="middle">
+      <text x="107" y="88">1</text><text x="613" y="88">2</text>
+      <text x="42" y="185">1</text><text x="380" y="185">2</text>
+    </g>
+    <path d="M28 157H692" stroke="#3f3f46"/>
+    <g fill="#fafafa" font-size="15" font-weight="600">
+      <text x="64" y="186">Search input</text><text x="402" y="186">Clear action</text>
+    </g>
+    <g fill="#a1a1aa" font-size="13">
+      <text x="64" y="208">Edit the query.</text><text x="402" y="208">Clear the query when nonempty.</text>
+      <text x="28" y="243" font-size="12">Logical regions using shared controls · illustrative only</text>
+    </g>
+  </g>
+</svg>
