@@ -25,10 +25,16 @@ test("creates and edits a Ticket through the deployed workspace", { tag: "@bff" 
   await page.getByRole("link", { name: original, exact: true }).click();
   await expect(page.getByRole("heading", { name: original })).toBeVisible();
   const detailUrl = page.url();
+  await expect(page.getByRole("button", { name: "Edit ticket" })).toBeVisible();
+  await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "Markdown formatting" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Ticket description" })).toContainText("Original description");
   await page.getByRole("button", { name: "Edit ticket" }).click();
   await page.getByLabel("Title", { exact: true }).fill("Cancelled title");
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("heading", { name: original })).toBeVisible();
+  await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Edit ticket" }).click();
   const changed = original + " updated";
@@ -44,6 +50,7 @@ test("creates and edits a Ticket through the deployed workspace", { tag: "@bff" 
   expect(updated.status()).toBe(200);
   expect(updated.request().postDataJSON()).toEqual({ title: changed, customFields: { description: null } });
   await expect(page.getByRole("heading", { name: changed })).toBeVisible();
+  await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
 
   const rejected = await taskmigo.api.request.patch(updated.url(), {
     headers: { Origin: "https://attacker.example", "Content-Type": "application/json" },

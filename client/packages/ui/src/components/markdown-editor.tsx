@@ -26,25 +26,13 @@ import { Textarea } from "@taskmigo/shadcn/textarea";
 import { $exportMarkdown, $importMarkdown, canRoundTripMarkdown, markdownNodes } from "./markdown-document";
 
 const theme = {
-  heading: {
-    h1: "text-2xl font-semibold tracking-tight",
-    h2: "text-lg font-semibold",
-    h3: "text-base font-semibold",
-    h4: "font-semibold",
-    h5: "font-semibold",
-    h6: "font-semibold",
-  },
-  paragraph: "leading-6",
-  quote: "border-l-2 pl-4 text-muted-foreground",
-  list: { ul: "list-disc pl-6", ol: "list-decimal pl-6", listitem: "pl-1", nested: { listitem: "list-none" } },
+  list: { nested: { listitem: "list-none" } },
   text: {
     bold: "font-bold",
     italic: "italic",
     strikethrough: "line-through",
-    code: "rounded-sm bg-muted px-1 font-mono text-sm",
   },
   code: "block overflow-x-auto rounded-md bg-muted p-3 font-mono text-sm whitespace-pre",
-  link: "text-primary underline underline-offset-4",
 };
 
 function Toolbar() {
@@ -141,8 +129,8 @@ function VisualDocument({
             aria-label={label}
             className={
               editable
-                ? "min-h-96 flex-1 space-y-2 overflow-auto p-4 text-base leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 lg:min-h-[calc(100dvh-24rem)]"
-                : "space-y-2 break-words text-base leading-6 outline-none"
+                ? "typeset min-h-96 flex-1 overflow-auto p-4 outline-none [--typeset-size:1rem] focus-visible:ring-2 focus-visible:ring-ring/50 lg:min-h-[calc(100dvh-24rem)]"
+                : "typeset break-words outline-none [--typeset-size:1rem]"
             }
           />
         }
@@ -230,6 +218,6 @@ export function MarkdownContent({ value }: { value: string }) {
   return canRoundTripMarkdown(value) ? (
     <VisualDocument key={value} value={value} label="Description" />
   ) : (
-    <div className="break-words whitespace-pre-wrap">{value}</div>
+    <div className="typeset break-words whitespace-pre-wrap [--typeset-size:1rem]">{value}</div>
   );
 }
