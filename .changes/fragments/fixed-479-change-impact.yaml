@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Avoid unrelated CI jobs for independently scoped GitHub configuration and verify the actual change filters.
+time: 2026-12-12T12:55:00Z

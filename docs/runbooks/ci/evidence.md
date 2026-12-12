@@ -90,6 +90,13 @@ The [impact policy](../../../.github/ci/impact.mjs) verifies the exact range and
 full verification for shared CI inputs, release pull requests, unknown changes, unavailable evidence, or oversized
 filter outputs. Version and Formatting always run.
 
+Incident [#479](https://github.com/taskmigo/taskmigo/issues/479): the broad GitHub configuration glob classified
+Dependabot configuration as shared even when every application filter was false. Keep shared verification as the
+default for GitHub configuration, and exclude only named inputs that have independently applicable owner checks.
+Central orchestration, release and provenance controls and unclassified paths retain full verification. The CI
+planner exercises the pinned matching action against a staged synthetic Git diff, including narrow configuration,
+mixed and unknown paths, before planning the real revision.
+
 The CI gate validates the selection and uses [alls-green](https://github.com/re-actors/alls-green) to require
 success from selected jobs. Only unselected jobs may skip. Both third-party actions are pinned to commit SHAs.
 A missing, cancelled, failed, or unexpectedly skipped selected workflow blocks the gate. Artifacts retain their existing names but are now attached to the
