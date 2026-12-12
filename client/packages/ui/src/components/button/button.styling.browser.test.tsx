@@ -116,7 +116,7 @@ test.each(["light", "dark"])("semantic variant colors in %s theme", async (theme
     expect(getComputedStyle(element("Disabled")).opacity).toBe("0.5");
 
     const expectedHover = computedColor("color-mix(in oklab, var(--primary), var(--foreground) 10%)");
-    const hover = color("primary-hover");
+    const hover = color("x-primary-hover");
     const foreground = color("primary-foreground");
     expect(hover).toBe(expectedHover);
     expect(hover).not.toBe(color("primary"));

@@ -39,7 +39,7 @@ export function resolveButtonVariant(variant: ComponentProps<typeof ShadcnButton
   }
 
   if (variant === undefined || variant === "default") {
-    return "hover:bg-primary-hover";
+    return "hover:bg-x-primary-hover";
   }
 
   return "";

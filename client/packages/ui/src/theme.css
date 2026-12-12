@@ -21,18 +21,18 @@
 
 :root {
   color-scheme: light;
-  --background-light: #ffffff;
-  --foreground-light: #18181b;
-  --background-dark: #18181b;
-  --foreground-dark: #fafafa;
-  --background: var(--background-light);
-  --foreground: var(--foreground-light);
+  --x-background-light: #ffffff;
+  --x-foreground-light: #18181b;
+  --x-background-dark: #18181b;
+  --x-foreground-dark: #fafafa;
+  --background: var(--x-background-light);
+  --foreground: var(--x-foreground-light);
   --card: #fafafa;
   --card-foreground: #18181b;
   --popover: #ffffff;
   --popover-foreground: #18181b;
   --primary: #4f46e5;
-  --primary-hover: color-mix(in oklab, var(--primary), var(--foreground) 10%);
+  --x-primary-hover: color-mix(in oklab, var(--primary), var(--foreground) 10%);
   --primary-foreground: #ffffff;
   --secondary: #f4f4f5;
   --secondary-foreground: #18181b;
@@ -51,8 +51,8 @@
 :root {
   @variant dark {
     color-scheme: dark;
-    --background: var(--background-dark);
-    --foreground: var(--foreground-dark);
+    --background: var(--x-background-dark);
+    --foreground: var(--x-foreground-dark);
     --card: #202023;
     --card-foreground: #fafafa;
     --popover: #202023;
@@ -75,14 +75,14 @@
 
 [data-color-preview="light"] {
   color-scheme: light;
-  --background: var(--background-light);
-  --foreground: var(--foreground-light);
+  --background: var(--x-background-light);
+  --foreground: var(--x-foreground-light);
 }
 
 [data-color-preview="dark"] {
   color-scheme: dark;
-  --background: var(--background-dark);
-  --foreground: var(--foreground-dark);
+  --background: var(--x-background-dark);
+  --foreground: var(--x-foreground-dark);
 }
 
 @theme inline {
@@ -95,7 +95,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
+  --color-x-primary-hover: var(--x-primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);

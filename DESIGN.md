@@ -5,7 +5,7 @@ description: Work, made clear. A calm and precise workspace for software teams.
 colors:
   light:
     primary: "#4F46E5"
-    primary-hover: "#4843CF"
+    x-primary-hover: "#4843CF"
     primary-foreground: "#FFFFFF"
     background: "#FFFFFF"
     surface: "#FAFAFA"
@@ -26,7 +26,7 @@ colors:
     focus: "#4F46E5"
   dark:
     primary: "#A5B4FC"
-    primary-hover: "#ADBBFC"
+    x-primary-hover: "#ADBBFC"
     primary-foreground: "#18181B"
     background: "#18181B"
     surface: "#202023"
@@ -116,7 +116,7 @@ components:
     height: "{spacing.control}"
     padding: "{spacing.md}"
   button-primary-hover:
-    backgroundColor: "{colors.light.primary-hover}"
+    backgroundColor: "{colors.light.x-primary-hover}"
     textColor: "{colors.light.primary-foreground}"
   button-primary-dark:
     backgroundColor: "{colors.dark.primary}"
@@ -125,7 +125,7 @@ components:
     rounded: "{rounded.md}"
     height: "{spacing.control}"
   button-primary-dark-hover:
-    backgroundColor: "{colors.dark.primary-hover}"
+    backgroundColor: "{colors.dark.x-primary-hover}"
     textColor: "{colors.dark.primary-foreground}"
   button-secondary:
     backgroundColor: "{colors.light.background}"
@@ -199,7 +199,7 @@ Validate changes from the repository root with `pnpm dlx @google/design.md@0.4.0
 
 Use zinc neutrals and one indigo interaction accent. Reserve semantic colors for actual outcomes: success, warning, information, and destructive operations. Never communicate state by color alone. Provide a readable status label or icon with accessible text.
 
-Map matching light and dark roles to shadcn CSS variables; all components consume semantic variables rather than literal hex colors. The component tokens above describe the default light appearance unless a dark variant is explicitly named. In dark mode, substitute matching dark semantic roles throughout. Respect system appearance and allow an explicit override when supported. Verify WCAG 2.2 AA contrast for both themes, including focus and control boundaries.
+Map matching light and dark roles to shadcn CSS variables; all components consume semantic variables rather than literal hex colors. Preserve upstream CSS variable names for standard Shadcn and Tailwind tokens. Prefix Taskmigo-owned CSS custom properties with `--x-` (for example, `--x-primary-hover`, `--x-appearance-color` and `--x-typeset-size`). When exposing a custom token through Tailwind's theme namespace, keep the required namespace before the prefix (for example, `--color-x-primary-hover` produces `bg-x-primary-hover`). Do not rename framework or third-party variables. The component tokens above describe the default light appearance unless a dark variant is explicitly named. In dark mode, substitute matching dark semantic roles throughout. Respect system appearance and allow an explicit override when supported. Verify WCAG 2.2 AA contrast for both themes, including focus and control boundaries.
 
 For the primary action hover color, mix the primary color in OKLab with 10% of the theme's foreground color. Use the same formula in both themes for a subtle change in emphasis that adapts to the semantic palette. The hover HEX values above are rounded sRGB reference swatches for this derived color. Preserve the primary foreground and verify at least 4.5:1 text contrast in both normal and hover states.
 

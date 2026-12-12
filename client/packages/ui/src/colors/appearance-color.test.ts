@@ -7,8 +7,8 @@ describe("appearance color input", () => {
     "preserves valid opaque OKLCH %s",
     (color) => {
       expect(appearanceColorStyle(color, "card")).toEqual({
-        "--appearance-color": color,
-        "--appearance-surface": "var(--card)",
+        "--x-appearance-color": color,
+        "--x-appearance-surface": "var(--card)",
       });
     },
   );
@@ -24,10 +24,10 @@ describe("appearance color input", () => {
     "oklch(0.5 0.1 20)\n",
     "oklch(0." + "0".repeat(100_000) + " 0 0)",
   ])("falls back to neutral for malformed or oversized input", (color) => {
-    expect(appearanceColorStyle(color)["--appearance-color"]).toBe(DEFAULT_APPEARANCE_COLOR);
+    expect(appearanceColorStyle(color)["--x-appearance-color"]).toBe(DEFAULT_APPEARANCE_COLOR);
   });
 
   it("uses the default for missing metadata", () => {
-    expect(appearanceColorStyle()["--appearance-color"]).toBe(DEFAULT_APPEARANCE_COLOR);
+    expect(appearanceColorStyle()["--x-appearance-color"]).toBe(DEFAULT_APPEARANCE_COLOR);
   });
 });

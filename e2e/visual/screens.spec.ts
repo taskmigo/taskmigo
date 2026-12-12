@@ -19,7 +19,7 @@ async function expectAppearance(badge: Locator, name: string, color: string, ico
     expect(badge).toHaveAttribute("data-ticket-type-icon", icon),
     expect(badge.locator("svg")).toBeVisible(),
     expect
-      .poll(() => badge.evaluate((element) => (element as HTMLElement).style.getPropertyValue("--appearance-color")))
+      .poll(() => badge.evaluate((element) => (element as HTMLElement).style.getPropertyValue("--x-appearance-color")))
       .toBe(color),
   ]);
 }

@@ -129,8 +129,8 @@ function VisualDocument({
             aria-label={label}
             className={
               editable
-                ? "typeset min-h-96 flex-1 overflow-auto p-4 outline-none [--typeset-size:1rem] focus-visible:ring-2 focus-visible:ring-ring/50 lg:min-h-[calc(100dvh-24rem)]"
-                : "typeset break-words outline-none [--typeset-size:1rem]"
+                ? "typeset min-h-96 flex-1 overflow-auto p-4 outline-none [--x-typeset-size:1rem] focus-visible:ring-2 focus-visible:ring-ring/50 lg:min-h-[calc(100dvh-24rem)]"
+                : "typeset break-words outline-none [--x-typeset-size:1rem]"
             }
           />
         }
@@ -216,6 +216,6 @@ export function MarkdownContent({ value }: { value: string }) {
   return canRoundTripMarkdown(value) ? (
     <VisualDocument key={value} value={value} label="Description" />
   ) : (
-    <div className="typeset break-words whitespace-pre-wrap [--typeset-size:1rem]">{value}</div>
+    <div className="typeset break-words whitespace-pre-wrap [--x-typeset-size:1rem]">{value}</div>
   );
 }
