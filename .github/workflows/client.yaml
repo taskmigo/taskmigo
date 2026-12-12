@@ -25,6 +25,9 @@ jobs:
         with:
           fetch-depth: 0
       - uses: millionco/react-doctor@v2
+        with:
+          blocking: warning
+          scope: changed
 
   verify:
     name: Verify client
