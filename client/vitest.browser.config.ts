@@ -6,6 +6,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
+    reporters: process.env["GITHUB_ACTIONS"] === "true" ? ["agent", "github-actions"] : ["agent"],
     include: ["packages/ui/src/**/*.browser.test.tsx"],
     setupFiles: ["./test/browser-setup.ts"],
     browser: {

@@ -2,6 +2,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
+    reporters: process.env["GITHUB_ACTIONS"] === "true" ? ["agent", "github-actions"] : ["agent"],
     environment: "node",
     exclude: [...configDefaults.exclude, "**/*.browser.test.tsx"],
     fileParallelism: true,
