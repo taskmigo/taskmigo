@@ -1,3 +1,12 @@
+---
+type: Engineering Standard
+title: "Review standards"
+description: "Construction and verification review standards."
+tags:
+  - review
+  - delivery
+---
+
 # Review standards
 
 Apply these repository-specific review requirements inside the native AI-DLC review stages, or directly in connector-only Chat. Use a bounded challenge to cover requirements not established by existing native review evidence; do not repeat a completed equivalent native review.

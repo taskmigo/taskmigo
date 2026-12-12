@@ -1,3 +1,12 @@
+---
+type: Evidence
+title: "Visual CI performance investigation"
+description: "Measured visual verification performance experiments."
+tags:
+  - ui
+  - performance
+---
+
 # Visual CI performance investigation
 
 Use the exact-head UI Visual job timings and the artifact's Playwright JSON reports: `capture-report.json`, `report.json` (approved-baseline comparison), and `reproducibility-report.json` (only on the existing failure-diagnostic path). The JSON reports expose suite and individual test durations. Capture results use a separate output directory so the comparison pass does not erase diagnostic attachments. The publication job still reads only the existing approved-baseline report and comparison attachments.

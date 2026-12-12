@@ -1,3 +1,12 @@
+---
+type: Runbook
+title: "Native setup"
+description: "Configure and verify the pinned native AI-DLC harness."
+tags:
+  - ai-dlc
+  - setup
+---
+
 # Native setup
 
 Install the native AI-DLC command using the pinned release from the

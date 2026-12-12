@@ -1,3 +1,12 @@
+---
+type: Runbook
+title: "HTTP sessions"
+description: "Session persistence, expiry and invalidation boundaries."
+tags:
+  - authentication
+  - sessions
+---
+
 # HTTP sessions
 
 Web instances share HTTP sessions in PostgreSQL through Spring Session JDBC. Flyway owns the `spring_session` and `spring_session_attributes` tables in `V1__schema.sql`; Spring Session schema initialization is disabled.

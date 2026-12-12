@@ -1,3 +1,12 @@
+---
+type: Engineering Standard
+title: "AI-driven development"
+description: "Taskmigo delivery lifecycle, approvals and evidence ownership."
+tags:
+  - delivery
+  - ai-dlc
+---
+
 # AI-driven development
 
 Taskmigo uses the upstream [AWS AI-DLC workflow engine](https://github.com/awslabs/aidlc-workflows) for structured
@@ -64,16 +73,16 @@ Inception establishes intent, acceptance criteria, design and approval. Construc
 tests changed invariants and applies the repository review standards and CI runbook. The delivery gate requires
 current-head GitHub evidence and an accurate PR. Deployment and merge remain separately authorized maintainer actions.
 
-| Artifact                           | Owner                                                                 |
-| ---------------------------------- | --------------------------------------------------------------------- |
-| Intent and acceptance criteria     | GitHub issue                                                          |
-| Product behavior                   | [Taskmigo specification](https://github.com/taskmigo/specification)   |
-| Design and human approval          | AI-DLC intent and linked issue or decision record                     |
-| Source and regression tests        | Implementation branch                                                 |
-| Review and implementation evidence | Pull request                                                          |
-| Required verification              | GitHub Actions for the current head SHA                               |
-| Resume state and audit trail       | Upstream AI-DLC intent or linked GitHub issue checkpoints             |
-| Durable engineering rules          | Repository instructions, standards, runbooks and deterministic checks |
+| Artifact                           | Owner                                                                                                    |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Intent and acceptance criteria     | GitHub issue                                                                                             |
+| Product behavior                   | [Product Specification](../../index.md#product-specification) and the same reviewed application revision |
+| Design and human approval          | AI-DLC intent and linked issue or decision record                                                        |
+| Source and regression tests        | Implementation branch                                                                                    |
+| Review and implementation evidence | Pull request                                                                                             |
+| Required verification              | GitHub Actions for the current head SHA                                                                  |
+| Resume state and audit trail       | Upstream AI-DLC intent or linked GitHub issue checkpoints                                                |
+| Durable engineering rules          | Repository instructions, standards, runbooks and deterministic checks                                    |
 
 Resume an existing intent instead of recreating it. Re-read the approved scope, current branch, PR head, and relevant
 verification evidence. A changed head invalidates the old verification result. Treat material design changes as
@@ -88,7 +97,7 @@ and gates were not executed.
 
 ## Lifecycle and repository policy ownership
 
-Native AI-DLC (pinned to [v2.11.5](https://github.com/awslabs/aidlc-workflows/tree/v2.11.5)) owns generic lifecycle execution: profiles, planning, human approval, independent review, testing strategy, construction, build/test and learning when scheduled. Chat uses the explicit checkpoint adapter rather than emulating native hooks. Both modes follow the same repository policy through the two retained adapters: [taskmigo-delivery](../../../.agents/skills/taskmigo-delivery/SKILL.md) and [aidlc-chat](../../../.agents/skills/aidlc-chat/SKILL.md).
+Native AI-DLC (pinned to [v2.11.5](https://github.com/awslabs/aidlc-workflows/tree/v2.11.5)) owns generic lifecycle execution: profiles, planning, human approval, independent review, testing strategy, construction, build/test and learning when scheduled. Chat uses the explicit checkpoint adapter rather than emulating native hooks. Both modes follow the same repository policy through the delivery and lifecycle adapters: [taskmigo-delivery](../../../.agents/skills/taskmigo-delivery/SKILL.md) and [aidlc-chat](../../../.agents/skills/aidlc-chat/SKILL.md). Product requirement work also uses [product-specification-writer](../../../.agents/skills/product-specification-writer/SKILL.md) for domain-specific authoring and semantic review, not as a lifecycle adapter.
 
 | Responsibility                                                                            | Owner                                                                                                               |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -111,7 +120,7 @@ Every profile must apply the [delivery check](../../../.agents/skills/taskmigo-d
 
 ## Continuous knowledge development
 
-Chat and native agents start with the [task index](../../README.md) and apply [knowledge maintenance](../standards/knowledge-maintenance.md) before the final push or investigation handoff. Update the owner, record a scoped follow-up or explain why the PR needs no documentation change.
+Chat and native agents start with the [task index](../../index.md) and apply [knowledge maintenance](../standards/knowledge-maintenance.md) before the final push or investigation handoff. Update the owner, record a scoped follow-up or explain why the PR needs no documentation change.
 
 Apply [incident prevention](../standards/knowledge-maintenance.md#incident-driven-regression-prevention) during discovery and delivery. Preserve executable guards. Each applicable regression needs current-head evidence or an explicit scoped maintainer deferral before Ready.
 

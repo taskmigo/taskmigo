@@ -1,3 +1,12 @@
+---
+type: Engineering Standard
+title: "Application versioning"
+description: "Application versioning, changelog and release policy."
+tags:
+  - versioning
+  - release
+---
+
 # Application versioning
 
 The root [VERSION](../../../VERSION) identifies a product release, not an integration. Git revision identifies each build. Web, Worker, Migration, Client and Helm appVersion mirror VERSION. Database schema, REST API and Helm chart versions remain independent.

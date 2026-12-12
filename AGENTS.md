@@ -12,7 +12,7 @@ Instructions for AI agents and automated contributors.
 
 ## Repository requirements
 
-- The [Taskmigo specification](https://github.com/taskmigo/specification) is authoritative for product and system behavior; consult it whenever work depends on or changes that behavior.
+- The [Product Specification](docs/index.md#product-specification) is authoritative for business intent and observable UI/UX. Consult the relevant capability before changing behavior; keep product requirements independent of coding, frameworks and technical contracts. Review approved requirement changes with implementation and tests in the same PR. Engineering rules, source and generated contracts own technical decisions.
 - Keep changes focused and preserve unrelated work. Follow the CI runbook's problem-scoped commit ownership; squash temporary/mechanical repairs into their owning problem.
 - Keep exactly one Flyway SQL schema file per application major version. During current pre-release development, amend `V1__schema.sql` rather than adding a migration for feature work. Start a new Flyway schema file only on a new application major version. Database ownership tests and build tooling must preserve this invariant.
 - Follow [CONTRIBUTING.md](CONTRIBUTING.md) for persistence, verification, contribution and PR requirements. Read the applicable contribution guidance and [.github/pull_request_template.md](.github/pull_request_template.md) from the target branch before creating/updating a PR. Keep title, body and checklist current and mark only satisfied items.

@@ -1,3 +1,12 @@
+---
+type: Runbook
+title: "Qodana results artifact"
+description: "Inspect Qodana results and regression evidence."
+tags:
+  - ci
+  - qodana
+---
+
 # Qodana results artifact
 
 Use the generated Qodana results artifact as the primary file-based diagnostic source for failed Taskmigo Qodana runs.

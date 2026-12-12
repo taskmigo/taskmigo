@@ -1,3 +1,12 @@
+---
+type: Engineering Standard
+title: "Spring Boot 4 Testing (Unit + Integration)"
+description: "Unit and integration testing standards for the server."
+tags:
+  - server
+  - testing
+---
+
 # Spring Boot 4 Testing (Unit + Integration)
 
 Standards for writing consistent, high-quality tests for Spring Boot 4 (Java) code — both isolated unit tests and full-stack integration tests — following one fixed convention so tests across the codebase look and read the same way.

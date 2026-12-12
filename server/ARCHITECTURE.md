@@ -175,6 +175,16 @@ Bounded contexts may add stricter rules for published contracts, cross-context a
 
 The active regression fixtures live under the Onion-specific `onionfixtures` namespace and intentionally violate representative rules. Their tests must fail when the corresponding ArchUnit rule is applied, proving that the shared rules detect invalid dependency directions instead of merely documenting them. The retired Hexagonal fixture namespace and `HexagonalOnionRules` helper are not part of the final architecture test surface.
 
+## Capability ownership and contract boundaries
+
+The former Module Architecture requirements (ARCH-IF-001–007, ARCH-MOD-001–015, ARCH-DATA-001–005, ARCH-QUAL-001–005, ARCH-CON-001–015 and ARCH-VER-001–008) belong to this engineering owner and its enforced project/package rules, not the Product Specification.
+
+Foundation Core is domain-neutral; Foundation Spring supplies generic integration. Language owns canonical grammar, typing, evaluation and diagnostics; Query owns operation schemas, logical predicates and sorts. Language must not depend on consumer modules, and Query must not depend on Authorization, Identity, Ticket or executable apps. Authorization owns Roles, Statements, grants and decisions independently of private Identity/Ticket state. Identity owns Users, Groups, membership and retention; Ticket owns Ticket/Type/Field/Template behavior. Each owns its persistence translation and resource Query Schemas. Audit owns event append and privacy operations. Resource owners must not transfer domain-specific persistence, query mapping or authorization ownership to generic Database or JPA Query.
+
+Domain events belong to the context completing the transition; publish stable identifiers and immutable necessary data, not mutable aggregates or Web/JPA objects. Do not widen published interfaces to bypass a failed architecture check. Internal capabilities remain internal as described in [internal modules](modules/internal/README.md); inspect actual Gradle and named-interface declarations when modifying exposure. Verify dependency floors, module cycles, private imports, application isolation and inward package rules with the existing Gradle, Spring Modulith and ArchUnit checks, including negative fixtures. A successful compilation does not establish architecture conformance.
+
+The [integration contracts](../docs/architecture/integration-contracts.md) own protocol and query/security guarantees; [migration lifecycle](../docs/architecture/migration-lifecycle.md) owns installation and upgrade. No additional architecture SLA, mandatory port layout or runtime decomposition is implied.
+
 ## Consolidated state
 
 The #252 migration no longer carries a compatibility architecture alongside the final model. Retired Hexagonal-only package conventions are protected by capability-specific regression tests where useful, but no shared helper, package alias, or compatibility fixture is required to keep the old topology working.

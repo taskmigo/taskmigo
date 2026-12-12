@@ -1,3 +1,12 @@
+---
+type: Runbook
+title: "GitHub connector runbook"
+description: "Perform safe atomic edits through the GitHub connector."
+tags:
+  - github
+  - delivery
+---
+
 # GitHub connector runbook
 
 Use this with the [CI runbook](ci/README.md) when the change is connector-driven and broad.

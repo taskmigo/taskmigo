@@ -11,7 +11,7 @@ Before changing server code:
 
 ## Specification first
 
-The [Taskmigo specification repository](https://github.com/taskmigo/specification) is the authoritative source for product and system behavior.
+The [Product Specification](../docs/index.md#product-specification) is the authority for business intent and observable behavior. The [server architecture](ARCHITECTURE.md), [integration contracts](../docs/architecture/integration-contracts.md), source and tests own technical implementation constraints.
 
 - Identify the affected feature specification before changing behavior.
 - Start with that feature's `README.md`, then follow its table of contents and read order.

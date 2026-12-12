@@ -1,3 +1,12 @@
+---
+type: Runbook
+title: "OpenAPI snapshot artifact"
+description: "Verify generated OpenAPI snapshot artifacts."
+tags:
+  - ci
+  - api
+---
+
 # OpenAPI snapshot artifact
 
 Use the generated OpenAPI artifact as the canonical repair source when the Server workflow reports a stale OpenAPI snapshot.

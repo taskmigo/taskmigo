@@ -1,6 +1,15 @@
+---
+type: Architecture
+title: "Repository navigation"
+description: "Locate source owners, contracts and verification by subsystem."
+tags:
+  - navigation
+  - architecture
+---
+
 # Repository navigation
 
-Use this guide to find the owning implementation before changing code. It explains the repository layout; the [specification](https://github.com/taskmigo/specification) defines intended product behavior, while the [server instructions](../../server/AGENTS.md) and [contribution guide](../../CONTRIBUTING.md) define engineering constraints.
+Use this guide to find the owning implementation before changing code. It explains the repository layout; the [Product Specification](../index.md#product-specification) defines intended product behavior, while the [server instructions](../../server/AGENTS.md) and [contribution guide](../../CONTRIBUTING.md) define engineering constraints.
 
 ## Start with the boundary
 

@@ -16,6 +16,8 @@ const files = execFileSync("git", ["ls-files", "-z"], {
 
 const delivery = ".agents/skills/taskmigo-delivery/SKILL.md";
 const chat = ".agents/skills/aidlc-chat/SKILL.md";
+const writer = ".agents/skills/product-specification-writer/SKILL.md";
+const template = ".agents/skills/product-specification-writer/references/template.md";
 const required = [
   "AGENTS.md",
   "CONTRIBUTING.md",
@@ -25,7 +27,9 @@ const required = [
   "docs/evidence/agent-evaluation.md",
   delivery,
   chat,
-  "docs/README.md",
+  writer,
+  template,
+  "docs/index.md",
   "docs/engineering/lifecycle/ai-dlc.md",
   "docs/engineering/standards/review.md",
   "docs/runbooks/ci/README.md",
@@ -38,10 +42,10 @@ const required = [
   "docs/engineering/server/assets/IntegrationTestTemplate.java",
 ];
 
-test("only the repository delivery bridge and Chat adapter are tracked skills", () => {
+test("only approved lifecycle and product-authoring skills are tracked", () => {
   assert.deepEqual(
     files.filter((path) => /^\.agents\/skills\/.*\/SKILL\.md$/.test(path)).sort(),
-    [chat, delivery].sort(),
+    [chat, delivery, writer].sort(),
   );
   for (const path of required) {
     assert.ok(files.includes(path), "Missing policy owner: " + path);
@@ -49,6 +53,17 @@ test("only the repository delivery bridge and Chat adapter are tracked skills", 
   assert.match(read("AGENTS.md"), /AI-DLC/);
   assert.ok(read("AGENTS.md").includes(delivery));
   assert.ok(read("AGENTS.md").includes(chat));
+});
+
+test("product authoring has one routed template and a shared communication rule", () => {
+  const knowledge = read("docs/engineering/standards/knowledge-maintenance.md");
+  assert.ok(read(delivery).includes("../product-specification-writer/SKILL.md"));
+  assert.ok(read("docs/index.md").includes("../" + writer));
+  assert.ok(read(writer).includes("references/template.md"));
+  assert.ok(read(template).includes("### CAP-FR-001"));
+  assert.ok(!knowledge.includes("### CAP-FR-001"));
+  assert.ok(read(delivery).includes("## Repository communication"));
+  assert.ok(read(writer).includes("../taskmigo-delivery/SKILL.md#repository-communication"));
 });
 
 test("active instructions and workflows do not route to retired skills", () => {
@@ -91,6 +106,41 @@ test("active Markdown links resolve to existing files, directories and sections"
       assert.ok(existsSync(destination), path + " has broken link: " + target);
       if (anchor && destination.endsWith(".md")) verifySection(destination, anchor);
     }
+  }
+});
+
+test("product requirements are integrated into the existing knowledge index", () => {
+  const index = read("docs/index.md");
+  const product = files.filter((path) => path.startsWith("docs/product/") && path.endsWith(".md"));
+  assert.ok(product.length > 0, "No local product requirements");
+  const ids = new Set();
+  for (const path of product) {
+    assert.ok(index.includes("(" + path.slice("docs/".length) + ")"), "Unindexed product owner: " + path);
+    for (const match of read(path).matchAll(/^### ([A-Z]+-(?:[A-Z]+-)?\d{3}) — /gm)) {
+      assert.ok(!ids.has(match[1]), "Duplicate requirement: " + match[1]);
+      ids.add(match[1]);
+    }
+  }
+  assert.ok(
+    [...ids].some((id) => id.includes("-UI-")),
+    "No screen requirements",
+  );
+  for (const path of [
+    "AGENTS.md",
+    "server/AGENTS.md",
+    delivery,
+    "docs/index.md",
+    "docs/engineering/lifecycle/ai-dlc.md",
+    "docs/engineering/standards/knowledge-maintenance.md",
+    ".github/pull_request_template.md",
+    "docs/architecture/repository-navigation.md",
+  ]) {
+    const text = read(path);
+    assert.ok(
+      !text.includes(["github.com/taskmigo", "specification"].join("/")),
+      path + " depends on the retired specification repository",
+    );
+    assert.doesNotMatch(text, /MUST link to a SPECIFIC RELEASE TAG|specific release-tag link/i);
   }
 });
 
@@ -154,7 +204,7 @@ function verifySection(destination, anchor) {
 }
 
 test("task routes reach their owner and referenced section", () => {
-  const table = read("docs/README.md").split("## Find guidance by task or symptom")[1].split("## ")[0];
+  const table = read("docs/index.md").split("## Find guidance by task or symptom")[1].split("## ")[0];
   const routes = Array.from(table.matchAll(/\[Guide\]\(([^)]+)\)/g), ([, target]) => target);
   assert.equal(routes.length, 12);
   routes.forEach(verifyTaskRoute);

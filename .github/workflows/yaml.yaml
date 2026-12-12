@@ -21,6 +21,11 @@ jobs:
       - name: Check YAML
         run: yamllint .
 
+      - name: Verify knowledge metadata
+        run: |
+          python -m unittest discover -s .github/aidlc -p 'test_knowledge_metadata.py'
+          python .github/aidlc/knowledge_metadata.py
+
       - name: Verify YAML lint policy
         run: |
           set -euo pipefail

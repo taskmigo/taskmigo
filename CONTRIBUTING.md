@@ -26,7 +26,7 @@ For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md),
 
 ## Engineering knowledge
 
-Use the [engineering knowledge index](docs/README.md) to find relevant developer guides. Review knowledge impact for every non-trivial task, including useful discoveries and mistakes. Update the owning document within approved scope, or explain why no update is necessary. Follow the [knowledge maintenance guide](docs/engineering/standards/knowledge-maintenance.md); keep human-readable knowledge and evidence in the repository rather than private agent memory.
+Use the [engineering knowledge index](docs/index.md) to find relevant developer guides. Review knowledge impact for every non-trivial task, including useful discoveries and mistakes. Update the owning document within approved scope, or explain why no update is necessary. Follow the [knowledge maintenance guide](docs/engineering/standards/knowledge-maintenance.md); keep human-readable knowledge and evidence in the repository rather than private agent memory.
 
 ## Change quality
 

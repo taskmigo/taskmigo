@@ -1,3 +1,12 @@
+---
+type: Engineering Standard
+title: "Chat communication and checkpoints"
+description: "Chat-mode lifecycle checkpoints and communication."
+tags:
+  - delivery
+  - ai-dlc
+---
+
 # Chat communication and checkpoints
 
 ## Skill transparency

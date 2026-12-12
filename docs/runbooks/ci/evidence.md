@@ -1,3 +1,12 @@
+---
+type: Runbook
+title: "Reading CI evidence"
+description: "Interpret exact-head CI checks and diagnostic artifacts."
+tags:
+  - ci
+  - verification
+---
+
 # Reading CI evidence
 
 CI is executable evidence about a specific revision and environment, not a general judgment about a pull request. Use this guide to find the meaningful failure information without reading thousands of lines or making a speculative change. The [contribution guide](../../../CONTRIBUTING.md) and [repository instructions](../../../AGENTS.md) remain authoritative.

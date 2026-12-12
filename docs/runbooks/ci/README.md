@@ -1,3 +1,12 @@
+---
+type: Runbook
+title: "GitHub pull requests and CI runbook"
+description: "Pull request delivery, verification and CI troubleshooting."
+tags:
+  - ci
+  - delivery
+---
+
 # GitHub pull requests and CI runbook
 
 Use this workflow for PR implementation, CI triage, and final verification.

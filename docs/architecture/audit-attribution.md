@@ -1,3 +1,12 @@
+---
+type: Architecture
+title: "Audit attribution — Developer guide"
+description: "Audit actor, executor, cause and mutation ownership."
+tags:
+  - audit
+  - architecture
+---
+
 # Audit attribution — Developer guide
 
 Taskmigo records **the actor responsible for an operation**, not automatically the application executing it. Use a single recorder for all auditable mutations, whether called from Web, Worker, Migration, or a future CLI.

@@ -1,3 +1,12 @@
+---
+type: Evidence
+title: "Evaluating engineering documentation"
+description: "Paired trials of agent and developer knowledge discovery."
+tags:
+  - knowledge
+  - evaluation
+---
+
 # Evaluating engineering documentation
 
 Use disposable fixture repositories at the baseline and candidate revisions. Give each participant only one request from the table and access to its fixture. Keep this guide, issue #438, scorer notes, prior sessions and run traces outside participant access. Resolve conflicts between repository guidance and a fixture before freezing both arms. Record the source commit, topology, data and available artifacts so a second operator can recreate the same task.

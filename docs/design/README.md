@@ -1,3 +1,13 @@
+---
+type: Engineering Standard
+title: "UI testing and visual baseline approval"
+description: "Real screen capture, comparison and independent visual approval."
+tags:
+  - ui
+  - visual
+  - verification
+---
+
 # UI testing and visual baseline approval
 
 [DESIGN.md](../../DESIGN.md) defines design tokens and layout rules. Approved lossless WebP images define the visual contract for real, rendered UI. Neither replaces the product specification.

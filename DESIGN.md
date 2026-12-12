@@ -178,7 +178,7 @@ components:
 
 Taskmigo is a professional workspace for QC, developers, project managers, business analysts, and product owners to manage work and configure dynamic ticket types and templates. The interface should feel calm, direct, compact, and predictable. Prioritize work over decorative dashboards. Make configuration powerful without forcing users to understand its internal architecture for ordinary tasks.
 
-This document defines the visual identity, not the product contract. Taskmigo's authoritative specification and server capabilities govern behavior and permissions. Do not infer unsupported features from visual examples. Use the public `@taskmigo/ui` API built on upstream `@taskmigo/shadcn` Base UI (`base-vega`) primitives and Tailwind CSS v4. Base UI is mandatory; do not install or import Radix UI. Customize the theme, not the primitives. Compose, don't fork. Preserve framework and authentication boundaries.
+This document defines shared visual identity and implementation guidance, not screen-level product behavior. The [Product Specification](docs/index.md#product-specification) owns intended UI/UX, business behavior and permissions; the actual application and approved visual references provide implementation evidence. Do not infer unsupported features from visual examples. Use the public `@taskmigo/ui` API built on upstream `@taskmigo/shadcn` Base UI (`base-vega`) primitives and Tailwind CSS v4. Base UI is mandatory; do not install or import Radix UI. Customize the theme, not the primitives. Compose, don't fork. Preserve framework and authentication boundaries.
 
 ### Brand direction
 
@@ -233,7 +233,7 @@ Use brief transitions for hover, focus, and panel changes. Honor reduced-motion 
 
 ## Voice & Content Strategy
 
-Use plain, concise, action-oriented language. Prefer specific verbs such as Create ticket, Save draft, Publish template, and Retire template. Clearly differentiate required fields, validation failures, missing data, permission limitations, and network failures. Never expose raw stack traces. Use localized labels, flexible text containers, and locale-aware dates. Avoid marketing copy inside working screens.
+Use plain, concise, action-oriented language. Prefer specific verbs such as Create ticket, Save changes, Activate new version, and Retire ticket type. Clearly differentiate required fields, validation failures, missing data, permission limitations, and network failures. Never expose raw stack traces. Use localized labels, flexible text containers, and locale-aware dates. Avoid marketing copy inside working screens.
 
 ## Components
 
