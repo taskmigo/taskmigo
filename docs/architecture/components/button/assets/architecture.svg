@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="654" viewBox="0 0 720 654" role="img" aria-labelledby="title desc">
+  <title id="title">Architecture / Ownership</title>
+  <desc id="desc">Feature owns action and async state, CSS owns theme and sizing, Button composes appearance and the browser surface owns activation and focus. Navigation helpers generate classes for semantic links.</desc>
+  <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="#a1a1aa"/></marker></defs>
+  <rect x="0" y="0" width="720" height="654" rx="12" fill="#18181b" stroke="none"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600" text-anchor="start">Architecture / Ownership</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13" font-weight="400" text-anchor="start">Who owns appearance, behavior and state?</text>
+    <rect x="24" y="78" width="320" height="104" rx="8" fill="#202023" stroke="#3f3f46"/>
+    <text x="40" y="104" fill="#fafafa" font-size="15" font-weight="600" text-anchor="start">Application / feature</text>
+    <text x="40" y="125" fill="#a1a1aa" font-size="13" font-weight="400" text-anchor="start">Action, label, icon, validation</text>
+    <text x="40" y="143" fill="#a1a1aa" font-size="13" font-weight="400" text-anchor="start">Request, pending state and errors</text>
+    <rect x="376" y="78" width="320" height="104" rx="8" fill="#202023" stroke="#3f3f46"/>
+    <text x="392" y="104" fill="#fafafa" font-size="15" font-weight="600" text-anchor="start">CSS / theme</text>
+    <text x="392" y="125" fill="#a1a1aa" font-size="13" font-weight="400" text-anchor="start">Colors, spacing and radius</text>
+    <text x="392" y="143" fill="#a1a1aa" font-size="13" font-weight="400" text-anchor="start">Media-query sizing rules</text>
+    <path d="M184 182L184 226" fill="none" stroke="#71717a" stroke-width="1.4" marker-end="url(#arrow)"/>
+    <text x="195" y="207" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">props</text>
+    <path d="M536 182L536 226" fill="none" stroke="#71717a" stroke-width="1.4" marker-end="url(#arrow)"/>
+    <text x="545" y="207" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">styles</text>
+    <rect x="24" y="226" width="672" height="100" rx="8" fill="#26243a" stroke="#818cf8"/>
+    <text x="40" y="253" fill="#fafafa" font-size="17" font-weight="600" text-anchor="start">Button · public component</text>
+    <text x="40" y="276" fill="#d4d4d8" font-size="13" font-weight="400" text-anchor="start">Appearance, sizing and native control composition</text>
+    <text x="40" y="298" fill="#d4d4d8" font-size="13" font-weight="400" text-anchor="start">No request, loading store or business-specific state.</text>
+    <path d="M240 326L240 366" fill="none" stroke="#71717a" stroke-width="1.4" marker-end="url(#arrow)"/>
+    <text x="250" y="350" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">renders</text>
+    <rect x="24" y="366" width="672" height="90" rx="8" fill="#202023" stroke="#3f3f46"/>
+    <text x="40" y="392" fill="#fafafa" font-size="15" font-weight="600" text-anchor="start">Interactive surface / browser</text>
+    <text x="40" y="413" fill="#a1a1aa" font-size="13" font-weight="400" text-anchor="start">Native activation, keyboard focus and interaction feedback</text>
+    <path d="M696 410H708V130H696" fill="none" stroke="#a1a1aa" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+    <path d="M24 478L696 478" fill="none" stroke="#71717a" stroke-width="1.4"/>
+    <text x="28" y="502" fill="#fafafa" font-size="15" font-weight="600" text-anchor="start">Navigation is separate</text>
+    <rect x="24" y="519" width="320" height="86" rx="8" fill="#202023" stroke="#3f3f46"/>
+    <text x="40" y="545" fill="#fafafa" font-size="15" font-weight="600" text-anchor="start">Navigation helpers</text>
+    <text x="40" y="566" fill="#a1a1aa" font-size="13" font-weight="400" text-anchor="start">formLinkVariants / linkButtonVariants</text>
+    <text x="40" y="584" fill="#a1a1aa" font-size="13" font-weight="400" text-anchor="start">Return classes via buttonVariants</text>
+    <rect x="396" y="519" width="300" height="86" rx="8" fill="#202023" stroke="#3f3f46"/>
+    <text x="412" y="545" fill="#fafafa" font-size="15" font-weight="600" text-anchor="start">Link</text>
+    <text x="412" y="566" fill="#a1a1aa" font-size="13" font-weight="400" text-anchor="start">Real navigation element</text>
+    <text x="412" y="584" fill="#a1a1aa" font-size="13" font-weight="400" text-anchor="start">Keeps link semantics</text>
+    <path d="M344 562L396 562" fill="none" stroke="#71717a" stroke-width="1.4" marker-end="url(#arrow)"/>
+    <text x="28" y="635" fill="#a1a1aa" font-size="13" font-weight="400" text-anchor="start">One public Button; no separate component for each style or region.</text>
+  </g>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" role="img" aria-labelledby="title desc">
+  <title id="title">Button visual anatomy</title>
+  <desc id="desc">Four numbered logical regions: container owns the interactive surface, border, radius, padding and semantic variant; optional icon is provided through children; label describes the action; focus-visible indicator is conditional. Icon-only actions require an accessible name. Regions are not separate React components.</desc>
+  <rect width="720" height="440" rx="12" fill="#18181b"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">Button / Visual anatomy</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13">Dark theme · focus-visible state · schematic</text>
+
+    <!-- Interactive surface and conditional focus ring -->
+    <rect x="207" y="113" width="306" height="82" rx="16" fill="none" stroke="#a5b4fc" stroke-opacity=".5" stroke-width="6"/>
+    <rect x="214" y="120" width="292" height="68" rx="12" fill="#a5b4fc"/>
+    <path d="M249 153l7 7 14-15" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="286" y="163" fill="#18181b" font-size="24" font-weight="500">Save changes</text>
+
+    <!-- Numbered callouts and anchor dots -->
+    <g fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5">
+      <path d="M113 102H169L222 128"/>
+      <path d="M113 208H178L257 154"/>
+      <path d="M607 208H550L428 164"/>
+      <path d="M607 102H548L511 116"/>
+    </g>
+    <g fill="#e0e7ff">
+      <circle cx="222" cy="128" r="3"/><circle cx="257" cy="154" r="3"/>
+      <circle cx="428" cy="164" r="3"/><circle cx="511" cy="116" r="3"/>
+    </g>
+    <g fill="#27272a" stroke="#a5b4fc" stroke-width="1.5">
+      <circle cx="100" cy="102" r="13"/><circle cx="100" cy="208" r="13"/>
+      <circle cx="620" cy="208" r="13"/><circle cx="620" cy="102" r="13"/>
+    </g>
+    <g fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">
+      <text x="100" y="107">1</text><text x="100" y="213">2</text>
+      <text x="620" y="213">3</text><text x="620" y="107">4</text>
+    </g>
+
+    <!-- Integrated legend: all explanatory content remains within the figure -->
+    <path d="M28 239H692" stroke="#3f3f46"/>
+    <g fill="#27272a" stroke="#a5b4fc" stroke-width="1.2">
+      <circle cx="42" cy="266" r="12"/><circle cx="380" cy="266" r="12"/>
+      <circle cx="42" cy="337" r="12"/><circle cx="380" cy="337" r="12"/>
+    </g>
+    <g fill="#e0e7ff" font-size="12" font-weight="600" text-anchor="middle">
+      <text x="42" y="270">1</text><text x="380" y="270">2</text>
+      <text x="42" y="341">3</text><text x="380" y="341">4</text>
+    </g>
+    <g fill="#fafafa" font-size="15" font-weight="600">
+      <text x="64" y="271">Interactive container</text>
+      <text x="402" y="271">Optional icon</text>
+      <text x="64" y="342">Label</text>
+      <text x="402" y="342">Focus indicator</text>
+    </g>
+    <g fill="#a1a1aa" font-size="13">
+      <text x="64" y="292"><tspan x="64">Interactive surface, border, radius,</tspan><tspan x="64" dy="18">padding and semantic variant.</tspan></text>
+      <text x="402" y="292"><tspan x="402">Visual cue supplied by the</tspan><tspan x="402" dy="18">consumer through children.</tspan></text>
+      <text x="64" y="363"><tspan x="64">Action-oriented text or other</tspan><tspan x="64" dy="18">consumer-supplied content.</tspan></text>
+      <text x="402" y="363"><tspan x="402">Focus-visible border and ring;</tspan><tspan x="402" dy="18">not present in normal state.</tspan></text>
+    </g>
+    <path d="M28 396H692" stroke="#3f3f46"/>
+    <g fill="#a1a1aa" font-size="12">
+      <text x="28" y="414">Logical regions, not separate React components.</text>
+      <text x="28" y="430">Icon-only actions omit the visible label and require an accessible name.</text>
+    </g>
+  </g>
+</svg>

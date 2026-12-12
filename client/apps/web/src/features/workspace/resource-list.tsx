@@ -5,7 +5,7 @@ import {
   AlertDescription,
   AlertTitle,
   Badge,
-  FormButton,
+  Button,
   Table,
   TableBody,
   TableCell,
@@ -178,9 +178,9 @@ export function ResourceList({
           <AlertTitle>Unable to load resource</AlertTitle>
           <AlertDescription>
             {error}
-            <FormButton variant="outline" onClick={resource.retry}>
+            <Button variant="outline" onClick={resource.retry}>
               Try again
-            </FormButton>
+            </Button>
           </AlertDescription>
         </Alert>
       )}
@@ -234,16 +234,16 @@ export function ResourceList({
             <div className="flex flex-wrap items-center justify-between gap-3 border-t p-4 text-sm">
               <span>{pagination.totalItems} results</span>
               <div className="flex gap-2">
-                <FormButton variant="outline" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
+                <Button variant="outline" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
                   Previous
-                </FormButton>
-                <FormButton
+                </Button>
+                <Button
                   variant="outline"
                   disabled={page >= pagination.totalPages}
                   onClick={() => setPage((value) => value + 1)}
                 >
                   Next
-                </FormButton>
+                </Button>
               </div>
             </div>
           )}
@@ -270,9 +270,9 @@ export function ConfigurationView() {
         <Alert variant="destructive">
           <AlertTitle>Unable to load configuration</AlertTitle>
           <AlertDescription>
-            <FormButton variant="outline" onClick={resource.retry}>
+            <Button variant="outline" onClick={resource.retry}>
               Try again
-            </FormButton>
+            </Button>
           </AlertDescription>
         </Alert>
       )}

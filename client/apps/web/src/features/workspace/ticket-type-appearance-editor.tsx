@@ -5,7 +5,7 @@ import {
   AlertDescription,
   AlertTitle,
   ColorPicker,
-  FormButton,
+  Button,
   FormSelectTrigger,
   isAppearanceColor,
   Label,
@@ -120,10 +120,10 @@ function AppearanceForm({ type, endpoint }: { type: TicketType; endpoint: string
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <FormButton type="submit" disabled={!valid || !changed || saving}>
+        <Button type="submit" disabled={!valid || !changed || saving}>
           {saving ? "Saving…" : "Save appearance"}
-        </FormButton>
-        <FormButton
+        </Button>
+        <Button
           type="button"
           variant="outline"
           disabled={
@@ -136,7 +136,7 @@ function AppearanceForm({ type, endpoint }: { type: TicketType; endpoint: string
           }}
         >
           Reset appearance
-        </FormButton>
+        </Button>
       </div>
       {confirmed && (
         <p role="status" className="text-sm">
@@ -166,9 +166,9 @@ export function TicketTypeAppearanceEditor({ id }: { id: string }) {
       <Alert variant="destructive">
         <AlertTitle>Unable to load ticket type</AlertTitle>
         <AlertDescription>
-          <FormButton variant="outline" onClick={resource.retry}>
+          <Button variant="outline" onClick={resource.retry}>
             Try again
-          </FormButton>
+          </Button>
         </AlertDescription>
       </Alert>
     );

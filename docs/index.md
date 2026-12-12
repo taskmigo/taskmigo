@@ -48,6 +48,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [Component Specification writer](../.agents/skills/component-specification-writer/SKILL.md): visual anatomy, dimension blueprints, component boundaries, state ownership and public contracts.
 
 - [UI design system](../DESIGN.md): visual tokens, components, accessibility and responsive layout.
+- [Button component specification](architecture/components/button/README.md): public Button and internal primitive boundaries, dimensions, semantics and state ownership.
 - [UI testing and visual baseline approval](design/README.md): component testing, real screenshots, and independent review.
 - [Migration lifecycle](architecture/migration-lifecycle.md): choose the correct extension point for managed and first-install data.
 - [Server architecture](../server/ARCHITECTURE.md): dependency direction and technical ownership.

@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@taskmigo/shadcn/button";
 import { Label } from "@taskmigo/shadcn/label";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@taskmigo/shadcn/popover";
 import { Check, ChevronDown } from "lucide-react";
@@ -10,7 +9,8 @@ import { HexColorPicker } from "react-colorful";
 import { DEFAULT_APPEARANCE_COLOR, isAppearanceColor } from "../colors/appearance-color";
 import { appearanceColorToHex, changeAppearanceHex } from "../colors/appearance-color-conversion";
 import { appearancePresets } from "../colors/color-picker-model";
-import { FormButton, FormInput } from "./form-controls";
+import { Button } from "./button";
+import { FormInput } from "./form-controls";
 
 interface ColorPickerProperties {
   id: string;
@@ -33,7 +33,7 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
     <Popover>
       <PopoverTrigger
         render={
-          <FormButton
+          <Button
             id={id}
             type="button"
             variant="outline"
@@ -61,15 +61,16 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
           <p className="text-xs font-medium text-muted-foreground">Preset colors</p>
           <div
             data-color-palette=""
-            className="grid w-full grid-cols-[repeat(auto-fill,2.75rem)] justify-between gap-1 pointer-fine:grid-cols-[repeat(8,1.5rem)]"
+            className="grid w-full grid-cols-[repeat(8,1.5rem)] justify-between gap-1 pointer-coarse:grid-cols-[repeat(auto-fill,2.75rem)]"
           >
             {appearancePresets.map((item) => (
               <Button
                 key={item.hex}
                 type="button"
                 variant="ghost"
-                size="icon"
-                className="relative size-11 border-0 p-0 pointer-fine:size-6"
+                size="xs"
+                iconOnly
+                className="relative border-0 p-0"
                 aria-label={item.label}
                 title={item.label}
                 aria-pressed={valid && preset === item}
@@ -79,7 +80,7 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
                 <span
                   data-color-swatch=""
                   aria-hidden="true"
-                  className="size-8 shrink-0 rounded-sm pointer-fine:size-6"
+                  className="size-full shrink-0 rounded-sm"
                   style={{ backgroundColor: item.hex }}
                 />
                 {valid && preset === item && (

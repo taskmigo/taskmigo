@@ -4,7 +4,7 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
-  FormButton,
+  Button,
   formLinkVariants,
   FormInput,
   FormSelectTrigger,
@@ -76,9 +76,9 @@ export function CreateTicket() {
               <Link href={routes.tickets} className={formLinkVariants("outline")}>
                 Cancel
               </Link>
-              <FormButton disabled={!selected || saving} type="submit">
+              <Button disabled={!selected || saving} type="submit">
                 {saving ? "Creating…" : "Create ticket"}
-              </FormButton>
+              </Button>
             </div>
           )}
         </div>
@@ -88,9 +88,9 @@ export function CreateTicket() {
             <AlertTitle>Unable to load ticket types</AlertTitle>
             <AlertDescription>
               {loadFailure}
-              <FormButton type="button" variant="outline" className="mt-3" onClick={resource.retry}>
+              <Button type="button" variant="outline" className="mt-3" onClick={resource.retry}>
                 Try again
-              </FormButton>
+              </Button>
             </AlertDescription>
           </Alert>
         )}

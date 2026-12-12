@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="458" viewBox="0 0 720 458" role="img" aria-labelledby="title desc">
+  <title id="title">Button / Accessibility</title>
+  <desc id="desc">Tab moves forward and Shift plus Tab backward between enabled controls. Enter and Space activate the focused button. Native disabled buttons are skipped and cannot activate. A visible focus ring marks keyboard focus. Screen readers receive the name, role and relevant state.</desc>
+  <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="#a1a1aa"/></marker></defs>
+  <rect width="720" height="458" rx="12" fill="#18181b"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">Button / Accessibility</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13">Keyboard navigation · supported</text>
+    <text x="28" y="90" fill="#fafafa" font-size="15" font-weight="600">Focus movement</text>
+    <g fill="#27272a" stroke="#52525b">
+      <rect x="36" y="125" width="140" height="36" rx="6"/>
+      <rect x="544" y="125" width="140" height="36" rx="6"/>
+    </g>
+    <rect x="263" y="121" width="194" height="44" rx="9" stroke="#a5b4fc" stroke-width="3" stroke-opacity=".7" fill="none"/>
+    <rect x="267" y="125" width="186" height="36" rx="6" fill="#a5b4fc"/>
+    <g font-size="14" font-weight="500" text-anchor="middle">
+      <text x="106" y="148" fill="#fafafa">Previous</text>
+      <text x="360" y="148" fill="#18181b">Save changes</text>
+      <text x="614" y="148" fill="#fafafa">Next</text>
+    </g>
+    <g stroke="#a1a1aa" fill="none" stroke-width="1.4" marker-end="url(#arrow)">
+      <path d="M184 136H255"/><path d="M465 136H536"/>
+      <path d="M255 155H184"/><path d="M536 155H465"/>
+    </g>
+    <g fill="#a1a1aa" font-size="12" text-anchor="middle">
+      <text x="220" y="116">Tab</text><text x="500" y="116">Tab</text>
+      <text x="220" y="183">Shift + Tab</text><text x="500" y="183">Shift + Tab</text>
+      <text x="360" y="183" fill="#c4b5fd">Visible focus</text>
+    </g>
+    <path d="M28 204H692" stroke="#3f3f46"/>
+    <text x="28" y="230" fill="#fafafa" font-size="15" font-weight="600">Activation</text>
+    <g fill="#27272a" stroke="#71717a">
+      <rect x="28" y="246" width="78" height="34" rx="6"/><rect x="130" y="246" width="100" height="34" rx="6"/>
+    </g>
+    <g font-size="14" fill="#fafafa" text-anchor="middle" font-weight="500">
+      <text x="67" y="268">Enter</text><text x="118" y="268" fill="#a1a1aa" font-size="12">or</text><text x="180" y="268">Space</text>
+    </g>
+    <path d="M246 263H286" fill="none" stroke="#a1a1aa" marker-end="url(#arrow)"/>
+    <text x="302" y="268" fill="#fafafa" font-size="14" font-weight="500">Activate focused Button once</text>
+    <g opacity=".5">
+      <rect x="28" y="297" width="202" height="36" rx="6" fill="#a5b4fc"/>
+      <text x="129" y="320" fill="#18181b" font-size="14" font-weight="500" text-anchor="middle">Disabled</text>
+    </g>
+    <text x="250" y="310" fill="#fafafa" font-size="14">Native disabled: skipped in Tab order</text>
+    <text x="250" y="329" fill="#a1a1aa" font-size="13">No keyboard or pointer activation</text>
+    <path d="M28 352H692" stroke="#3f3f46"/>
+    <text x="28" y="378" fill="#fafafa" font-size="15" font-weight="600">Assistive technology</text>
+    <rect x="28" y="392" width="664" height="44" rx="6" fill="#202023" stroke="#3f3f46"/>
+    <text x="44" y="410" fill="#e0e7ff" font-size="13" font-weight="500">“Save changes, button”</text>
+    <text x="44" y="427" fill="#a1a1aa" font-size="12">Accessible name · role · relevant state (e.g. disabled or expanded)</text>
+  </g>
+</svg>

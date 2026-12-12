@@ -1,7 +1,8 @@
 import { Alert, AlertDescription } from "@taskmigo/shadcn/alert";
-import { Button } from "@taskmigo/shadcn/button";
 import { Input } from "@taskmigo/shadcn/input";
 import { Label } from "@taskmigo/shadcn/label";
+
+import { Button } from "./button";
 
 interface CredentialFieldsProperties {
   disabled?: boolean;

@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Consolidate Button into a four-size public API with an independent icon-only layout, pointer-aware sizing and visual-first component specifications.
+time: 2026-12-12T14:14:58Z

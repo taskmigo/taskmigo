@@ -21,8 +21,8 @@ import {
 } from "lexical";
 import { Bold, Code, Heading2, Italic, List, ListOrdered, Quote, Redo2, Strikethrough, Undo2 } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@taskmigo/shadcn/button";
 import { Textarea } from "@taskmigo/shadcn/textarea";
+import { Button } from "./button";
 import { $exportMarkdown, $importMarkdown, canRoundTripMarkdown, markdownNodes } from "./markdown-document";
 
 const theme = {
@@ -85,8 +85,8 @@ function Toolbar() {
           key={action.label}
           type="button"
           variant="ghost"
-          size="icon-sm"
-          className="max-md:size-11 pointer-coarse:size-11"
+          size="sm"
+          iconOnly
           aria-label={action.label}
           title={action.label}
           onMouseDown={(event) => event.preventDefault()}
@@ -174,7 +174,6 @@ export function MarkdownEditor({
         <Button
           type="button"
           size="sm"
-          className="max-md:h-11 pointer-coarse:h-11"
           variant={mode === "visual" ? "secondary" : "ghost"}
           aria-pressed={mode === "visual"}
           onClick={selectVisual}
@@ -184,7 +183,6 @@ export function MarkdownEditor({
         <Button
           type="button"
           size="sm"
-          className="max-md:h-11 pointer-coarse:h-11"
           variant={mode === "markdown" ? "secondary" : "ghost"}
           aria-pressed={mode === "markdown"}
           onClick={() => {
