@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Add an opt-in client render profiling experiment using the synthetic browser workspace.
+time: 2026-12-12T07:46:23Z

@@ -8,6 +8,7 @@ ignore: |
   pnpm-lock.yaml
   client/pnpm-lock.yaml
   e2e/pnpm-lock.yaml
+  e2e/visual/profiling/scan-deps/pnpm-lock.yaml
   helm/taskmigo/templates/*.yaml
   server/apps/web/src/main/resources/static/api/docs/openapi.yaml
   Taskfile.yml
