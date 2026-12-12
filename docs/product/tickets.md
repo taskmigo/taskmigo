@@ -70,7 +70,7 @@ Present the Type's name, icon and color in lists, details, creation/type selecti
 
 ### TKT-FR-007 — Create a Ticket
 
-- **TKT-FR-007–008, TKT-DATA-001, TKT-DATA-006, TKT-API-001, TKT-API-004:** Creation requires an active Type, its current active Template, nonblank Title and Status and valid custom values. Assign stable Ticket identity, creator, creation and update dates. Ordinary editing cannot change Type, creator or original Template association. Creation against an explicitly expected Template version that is no longer current must fail without creating a Ticket (TKT-FR-008). Creation without an expected version uses the current active Template; the workspace must avoid silent reinterpretation of values collected under an earlier Template. The current Create form does not supply its selected version; [#442](https://github.com/taskmigo/taskmigo/issues/442) tracks that gap.
+- **TKT-FR-007–008, TKT-DATA-001, TKT-DATA-006, TKT-API-001, TKT-API-004:** Creation requires an active Type, its current active Template, nonblank Title and Status and valid custom values. Assign stable Ticket identity, creator, creation and update dates. Ordinary editing cannot change Type, creator or original Template association. Creation against an explicitly expected Template version that is no longer current must fail without creating a Ticket (TKT-FR-008). Creation without an expected version uses the current active Template; the workspace must avoid silent reinterpretation of values collected under an earlier Template. The workspace submits creation against the selected Template version; stale creation fails without silently substituting a new version.
 
 ### TKT-FR-009 — Read and update a Ticket
 

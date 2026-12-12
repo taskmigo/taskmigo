@@ -6,9 +6,13 @@ import {
   AlertTitle,
   ColorPicker,
   FormButton,
-  FormNativeSelect,
+  FormSelectTrigger,
   isAppearanceColor,
   Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectValue,
 } from "@taskmigo/ui";
 import { useState, type FormEvent } from "react";
 import { requestWorkspace, ticketType, type TicketType } from "./api";
@@ -91,23 +95,28 @@ function AppearanceForm({ type, endpoint }: { type: TicketType; endpoint: string
         </div>
         <div className="min-w-0 space-y-2">
           <Label htmlFor="appearance-icon">Icon</Label>
-          <FormNativeSelect
-            id="appearance-icon"
+          <Select
+            items={ticketTypeIconOptions}
             value={icon}
             disabled={saving}
-            onChange={(event) => {
-              if (isTicketTypeIcon(event.target.value)) {
-                setIcon(event.target.value);
+            onValueChange={(value) => {
+              if (value && isTicketTypeIcon(value)) {
+                setIcon(value);
                 clearFeedback();
               }
             }}
           >
-            {ticketTypeIconOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </FormNativeSelect>
+            <FormSelectTrigger id="appearance-icon">
+              <SelectValue />
+            </FormSelectTrigger>
+            <SelectContent>
+              {ticketTypeIconOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">

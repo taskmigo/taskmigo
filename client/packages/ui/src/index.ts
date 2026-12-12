@@ -7,7 +7,6 @@ export { CredentialError, CredentialFields } from "./components/credentials";
 export {
   FormButton,
   FormInput,
-  FormNativeSelect,
   FormSelectTrigger,
   formLinkVariants,
   linkButtonVariants,

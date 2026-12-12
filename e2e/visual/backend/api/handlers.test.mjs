@@ -51,6 +51,29 @@ test("actual OpenAPI source and deterministic workspace fixtures coexist", async
     } finally {
       await patchAppearance({ color: bug.color, icon: bug.icon });
     }
+    const ticketEndpoint = origin + "/api/v0/tickets/" + body.data[0].id;
+    const historicalScope = { "x-taskmigo-visual-scenario": "ticket-edit:scenario" };
+    const ordinaryDetail = (await (await fetch(ticketEndpoint)).json()).data;
+    const historicalDetail = (await (await fetch(ticketEndpoint, { headers: historicalScope })).json()).data;
+    assert.equal(ordinaryDetail.template.id, ordinaryDetail.ticket.templateVersionId);
+    assert.equal(historicalDetail.template.id, historicalDetail.ticket.templateVersionId);
+    assert.notEqual(historicalDetail.template.id, ordinaryDetail.template.id);
+    assert.equal(historicalDetail.ticket.customFields.legacyEstimate, 0);
+    assert.equal(historicalDetail.ticket.customFields.legacyFlag, false);
+    const historicalType = (await (await fetch(endpoint, { headers: historicalScope })).json()).data;
+    assert.equal(historicalType.currentTemplate.version, 2);
+    assert.equal(bug.currentTemplate.version, 1);
+    const patch = await fetch(ticketEndpoint, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...historicalScope },
+      body: JSON.stringify({ customFields: { legacyEstimate: null } }),
+    });
+    assert.equal(patch.status, 200);
+    const after = (await (await fetch(ticketEndpoint, { headers: historicalScope })).json()).data;
+    assert.equal(Object.hasOwn(after.ticket.customFields, "legacyEstimate"), false);
+    assert.equal(after.ticket.customFields.legacyFlag, false);
+    assert.deepEqual((await (await fetch(ticketEndpoint)).json()).data, ordinaryDetail);
+
     const filtered = await fetch(
       origin + "/api/v0/tickets?filterBy=" + encodeURIComponent('contains(object.title, "missing")'),
     );
