@@ -156,3 +156,90 @@ test("no-capture runs still publish navigation without invented images", () => {
     assert.doesNotMatch(page, /!\[/);
   });
 });
+
+test("capture failure diagnostics group projects and distinguish partial candidates from missing screenshots", () => {
+  fixture(({ evidence, output, canonical, write }) => {
+    const captured = "screens/ticket-detail/desktop-light";
+    const missing = "screens/ticket-type-appearance/mobile-dark";
+    write(join(canonical, captured + ".webp"), webp);
+    write(join(evidence, "candidates", captured + ".webp"), webp);
+    const tests = ["desktop-light", "mobile-light"].map((projectName) => ({
+      projectName,
+      status: "unexpected",
+      results: [
+        {
+          status: "failed",
+          errors: [
+            {
+              message:
+                "\u001b[31mError: expect(locator).toHaveText(expected) failed\u001b[0m\nReceived: SECRET <script>",
+              location: { file: "/runner/e2e/visual/screens.spec.ts", line: 366 },
+            },
+          ],
+        },
+      ],
+    }));
+    write(
+      join(evidence, "capture-report.json"),
+      JSON.stringify({
+        stats: { expected: 40, unexpected: 2, skipped: 0, flaky: 0 },
+        errors: [],
+        suites: [{ specs: [{ title: "Ticket detail", file: "screens.spec.ts", tests }] }],
+      }),
+    );
+    const metadata = prepare(evidence, output, {
+      canonical,
+      planned: [captured, missing],
+      capture: "failure",
+      comparison: "skipped",
+    });
+    assert.equal(metadata.captureDiagnostics.failures.length, 1);
+    assert.deepEqual(metadata.captureDiagnostics.failures[0].projects, ["desktop-light", "mobile-light"]);
+    const summary = renderSummary(metadata, { ...environment, comparison: "skipped" });
+    assert.match(summary, /Capture failed/);
+    assert.match(summary, /40 passed · 2 failed/);
+    assert.match(summary, /Assertion failed: toHaveText \(screens\.spec\.ts:366\)/);
+    assert.match(summary, /Comparison did not run/);
+    assert.doesNotMatch(summary, /SECRET|<script>|\u001b/);
+    const page = readFileSync(join(output, "reviews/screens/ticket-type-appearance/default.md"), "utf8");
+    assert.match(page, /capture failed and did not produce this candidate/);
+    const capturedPage = readFileSync(join(output, "reviews/screens/ticket-detail/default.md"), "utf8");
+    assert.match(capturedPage, /Candidate captured; comparison did not establish its result/);
+    assert.match(capturedPage, /desktop-light-candidate\.webp/);
+  });
+});
+
+test("missing and unreadable capture reports explain the diagnostic gap without inventing a reason", () => {
+  fixture(({ evidence, output, canonical, write }) => {
+    const options = { canonical, planned: ["screens/home/mobile-light"], capture: "failure", comparison: "skipped" };
+    const absent = prepare(evidence, output, options);
+    assert.match(renderSummary(absent, { ...environment, comparison: "skipped" }), /Capture diagnostics are missing/);
+    write(join(evidence, "capture-report.json"), "{");
+    const invalid = prepare(evidence, output, options);
+    assert.match(
+      renderSummary(invalid, { ...environment, comparison: "skipped" }),
+      /Capture diagnostics are unreadable/,
+    );
+    const skipped = prepare(evidence, output, { ...options, capture: "skipped" });
+    assert.match(renderSummary(skipped, { ...environment, comparison: "skipped" }), /Capture did not run/);
+  });
+});
+
+test("completed capture distinguishes missing planned candidates from unchanged compact omissions", () => {
+  fixture(({ evidence, output, canonical, write }) => {
+    const unchanged = "screens/home/desktop-light";
+    const missing = "screens/home/mobile-light";
+    write(join(canonical, unchanged + ".webp"), webp);
+    write(join(evidence, "candidates", unchanged + ".webp"), webp);
+    const metadata = prepare(evidence, output, {
+      canonical,
+      planned: [unchanged, missing],
+      capture: "success",
+      comparison: "success",
+    });
+    assert.equal(metadata.inventory.find((row) => row.key === missing).status, "Missing");
+    const page = readFileSync(join(output, "reviews/screens/home/default.md"), "utf8");
+    assert.match(page, /compact page intentionally omits unchanged images/);
+    assert.match(page, /capture completed, but the expected candidate file is missing/);
+  });
+});

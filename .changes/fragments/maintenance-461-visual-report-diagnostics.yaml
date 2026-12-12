@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Explain incomplete visual capture, skipped comparison and grouped browser-test failures in visual review reports.
+time: 2026-12-12T07:12:00Z
