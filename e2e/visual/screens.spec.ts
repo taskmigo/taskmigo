@@ -413,11 +413,24 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   const shortProperties = await controlBounds(properties);
   await page.getByRole("button", { name: "Edit ticket" }).click();
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
-  const longDescription = Array.from({ length: 80 }, (_, index) => "Description paragraph " + (index + 1)).join("\n\n");
+  const longDescription = [
+    "## Read-only Markdown",
+    "- [x] Done\n- [ ] Pending",
+    "| Field | Value |\n| --- | --- |\n| Status | Open |",
+    "<script>alert(1)</script>",
+    ...Array.from({ length: 80 }, (_, index) => "Description paragraph " + (index + 1)),
+  ].join("\n\n");
   await page.getByLabel("Description", { exact: true }).fill(longDescription);
   await save.click();
   await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
   await expect(description).toContainText("Description paragraph 80");
+  await expect(description.getByRole("heading", { name: "Read-only Markdown" })).toBeVisible();
+  await expect(description.getByRole("table")).toBeVisible();
+  await expect(description.getByRole("checkbox").first()).toBeChecked();
+  await expect(description.getByRole("checkbox").first()).toBeDisabled();
+  await expect(description.getByRole("checkbox").last()).toBeDisabled();
+  await expect(description).toContainText("<script>alert(1)</script>");
+  await expect(description.locator("script, [contenteditable], [data-lexical-editor]")).toHaveCount(0);
   await expectTicketWorkspaceLayout(page);
   const [longProperties, longContent] = await Promise.all([controlBounds(properties), controlBounds(description)]);
   expect(Math.abs(longProperties.height - shortProperties.height)).toBeLessThanOrEqual(1);

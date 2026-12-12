@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Render read-only Ticket Markdown independently of the editor, including standard GFM content and safe links.
+time: 2026-12-12T08:40:00Z
