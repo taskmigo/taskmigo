@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { stripVTControlCharacters } from "node:util";
 
 import { isLosslessWebp } from "./lossless-webp.mjs";
 
@@ -129,6 +130,158 @@ function comparisonErrors(report) {
   return errors;
 }
 
+// Publish only bounded test identifiers and known diagnostic categories, never raw assertion values or logs.
+function safeLabel(value) {
+  return stripVTControlCharacters(String(value ?? "Unknown"))
+    .replace(/[\r\n\t]/g, " ")
+    .slice(0, 180)
+    .replace(/[&<>\[\]|*_`]/g, (character) => "&#" + character.charCodeAt(0) + ";");
+}
+
+function failureKind(result, error) {
+  const message = stripVTControlCharacters(String(error?.message ?? ""));
+  const assertion = /expect\([^\r\n]*?\)\.(to[A-Za-z]+)\([^ \r\n]*\) failed/.exec(message);
+  if (assertion) return "Assertion failed: " + assertion[1];
+  if (result.status === "timedOut") return "Test timed out";
+  if (result.status === "interrupted") return "Test interrupted";
+  return "Test failed";
+}
+
+function captureDiagnostics(evidence, capture) {
+  if (!["success", "failure", "cancelled"].includes(capture)) return { state: "not run", failures: [] };
+  const path = join(evidence, "capture-report.json");
+  if (!existsSync(path)) return { state: "missing", failures: [] };
+  try {
+    const report = JSON.parse(readFileSync(path, "utf8"));
+    if (!Array.isArray(report.suites) || !report.stats) throw new Error("Invalid capture report");
+    const counts = {};
+    for (const key of ["expected", "unexpected", "skipped", "flaky"]) {
+      const value = report.stats[key];
+      if (!Number.isSafeInteger(value) || value < 0) throw new Error("Invalid capture test count");
+      counts[key] = value;
+    }
+    const groups = new Map();
+    function visit(suite) {
+      for (const spec of suite.specs ?? []) {
+        for (const test of spec.tests ?? []) {
+          if (test.status !== "unexpected") continue;
+          const result = (test.results ?? []).at(-1) ?? {};
+          const error = result.errors?.[0];
+          const kind = failureKind(result, error);
+          const title = safeLabel(spec.title);
+          const file =
+            typeof spec.file === "string" && /^[a-zA-Z0-9_./-]+\.spec\.[cm]?[jt]sx?$/.test(spec.file)
+              ? spec.file
+              : "unknown source";
+          const line = error?.location?.line ?? spec.line;
+          const location = file + (Number.isSafeInteger(line) && line > 0 ? ":" + line : "");
+          const key = JSON.stringify([title, kind, location]);
+          const group = groups.get(key) ?? { title, kind, location, projects: new Set() };
+          group.projects.add(safeLabel(test.projectName));
+          groups.set(key, group);
+        }
+      }
+      for (const child of suite.suites ?? []) visit(child);
+    }
+    for (const suite of report.suites) visit(suite);
+    return {
+      state: "available",
+      counts,
+      globalErrors: Array.isArray(report.errors) ? report.errors.length : 0,
+      failures: [...groups.values()].map((group) => ({ ...group, projects: [...group.projects].sort() })),
+    };
+  } catch {
+    return { state: "unreadable", failures: [] };
+  }
+}
+
+function stageExplanation(metadata) {
+  if (metadata.capture === "failure") {
+    return "Capture failed. Some screenshots may have been saved before the failure; missing candidates are not visual differences.";
+  }
+  if (metadata.capture === "cancelled") return "Capture was cancelled; its candidate inventory may be incomplete.";
+  if (metadata.capture !== "success") return "Capture did not run. Inspect the preceding setup or verification steps.";
+  if (metadata.comparison === "skipped" || !metadata.comparison)
+    return "Capture completed, but comparison did not run.";
+  if (metadata.comparison === "cancelled") return "Capture completed, but comparison was cancelled.";
+  if (metadata.comparison === "failure" && !metadata.comparisonComplete) {
+    return "Comparison failed without establishing every result. Unverified candidates are not approved.";
+  }
+  if (metadata.comparison === "failure") return "Comparison completed with visual differences or missing baselines.";
+  return "Capture and comparison completed. Review any missing candidates or new baselines separately.";
+}
+
+function captureSummary(metadata) {
+  const diagnostics = metadata.captureDiagnostics;
+  const lines = [stageExplanation(metadata)];
+  if (metadata.comparison === "skipped" || !metadata.comparison) {
+    lines.push("Comparison did not run. No visual regression conclusion can be drawn for unverified images.");
+  }
+  if (diagnostics.state === "available") {
+    const { counts, failures, globalErrors } = diagnostics;
+    lines.push(
+      "",
+      "**Capture tests:** " +
+        counts.expected +
+        " passed · " +
+        counts.unexpected +
+        " failed · " +
+        counts.skipped +
+        " skipped · " +
+        counts.flaky +
+        " flaky",
+    );
+    if (globalErrors)
+      lines.push("", "Capture report contains " + globalErrors + " global error(s); inspect the capture log.");
+    if (failures.length) {
+      lines.push("", "**Failed capture tests** (grouped by test and failure location):", "");
+      for (const failure of failures.slice(0, 20)) {
+        lines.push(
+          "- " +
+            failure.title +
+            " — " +
+            failure.kind +
+            " (" +
+            failure.location +
+            "); projects: " +
+            failure.projects.join(", "),
+        );
+      }
+      if (failures.length > 20)
+        lines.push("- Additional failures: inspect capture-report.json in the evidence artifact.");
+      lines.push("", "These are test-level failures, not a proven cause for each missing screenshot.");
+    }
+  } else if (diagnostics.state !== "not run") {
+    lines.push(
+      "",
+      "Capture diagnostics are " +
+        diagnostics.state +
+        ". Inspect the capture job log and the original evidence artifact.",
+    );
+  }
+  return lines;
+}
+
+function screenshotExplanation(row, metadata) {
+  if (row.status === "Unchanged") {
+    return "No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.";
+  }
+  if (row.status === "Missing") {
+    return "No screenshot available: capture completed, but the expected candidate file is missing. Inspect the capture inventory.";
+  }
+  if (row.status === "Not captured") {
+    if (metadata.capture === "failure")
+      return "No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.";
+    if (metadata.capture === "cancelled")
+      return "No screenshot available: capture was cancelled and this candidate was not produced.";
+    return "No screenshot available: capture did not run. Inspect the preceding setup steps.";
+  }
+  if (row.status === "Unverified" || (row.status === "New" && !metadata.comparisonComplete)) {
+    return "Candidate captured; comparison did not establish its result. This is not an approved visual result.";
+  }
+  return "";
+}
+
 export function prepare(
   evidence,
   output,
@@ -196,7 +349,7 @@ export function prepare(
     if (count) row.changedPixels = Number(count[1]);
     const hasComparison = Boolean(row.images.expected && row.images.actual);
     if (!captured) {
-      row.status = baseline && capture === "success" ? "Missing" : "Not captured";
+      row.status = capture === "success" ? "Missing" : "Not captured";
     } else if (!baseline && canonical) {
       row.status = "New";
     } else if (hasComparison) {
@@ -234,6 +387,8 @@ export function prepare(
     captured: candidates.size,
     capture,
     comparison,
+    comparisonComplete,
+    captureDiagnostics: captureDiagnostics(evidence, capture),
     stats: report.stats ?? null,
     inventory,
   };
@@ -274,6 +429,8 @@ function dashboard(metadata, link) {
     "**" + statuses.map((status, index) => status + ": " + counts[index]).join(" · ") + "**",
     "",
     "Capture: **" + (metadata.capture || "not run") + "** · Comparison: **" + (metadata.comparison || "not run") + "**",
+    "",
+    ...captureSummary(metadata),
     "",
     "🔴 Missing / Not captured · 🟠 Changed · 🔵 New · ⚪ Unverified · 🟢 Unchanged · — Not planned",
     "",
@@ -348,14 +505,8 @@ function writeReviewPages(metadata, output) {
         }
         lines.push("</details>", "");
       }
-      if (!after) {
-        lines.push(
-          row.status === "Unchanged"
-            ? "No visual difference. Original capture is in the full evidence artifact."
-            : "No screenshot available. Inspect capture and comparison logs.",
-          "",
-        );
-      }
+      const explanation = screenshotExplanation(row, metadata);
+      if (explanation) lines.push(explanation, "");
       lines.push("---", "");
     }
     const destination = join(output, group.page);
@@ -385,6 +536,8 @@ export function renderSummary(metadata, { repository, sourceSha, runId, attempt,
       "/artifacts/" +
       artifactId +
       ")",
+    "",
+    "[Inspect capture and comparison job logs](https://github.com/" + repository + "/actions/runs/" + runId + ")",
     "",
     "**Captured screenshots:** " + metadata.captured + " / " + metadata.inventory.length,
     "",
