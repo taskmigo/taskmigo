@@ -31,6 +31,25 @@ jobs:
       - name: Test impact and gate contracts
         run: node --test .github/ci/*.test.mjs
 
+      - name: Prepare change impact regression fixture
+        run: node .github/ci/impact-fixture.mjs prepare
+
+      - name: Match regression fixture with production filters
+        id: fixture
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          token: ""
+          base: HEAD
+          working-directory: ${{ runner.temp }}/impact-fixture
+          filters: ${{ github.workspace }}/.github/ci/filters.yaml
+          predicate-quantifier: some-with-excludes
+          list-files: json
+
+      - name: Verify actual filter routing
+        env:
+          FIXTURE_OUTPUTS: ${{ toJSON(steps.fixture.outputs) }}
+        run: node .github/ci/impact-fixture.mjs verify
+
       - name: Establish exact Git range
         id: range
         uses: actions/github-script@v9.0.0

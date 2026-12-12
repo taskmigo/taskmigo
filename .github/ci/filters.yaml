@@ -9,6 +9,23 @@ shared:
   - mise.lock
   - Taskfile.yml
   - .github/**
+  # Only known, independently verified inputs may escape full verification.
+  - "!.github/dependabot.yml"
+  - "!.github/ISSUE_TEMPLATE/ai-dlc.md"
+  - "!.github/pull_request_template.md"
+  - "!.github/aidlc/**"
+  - "!.github/docker-bake.integration.hcl"
+  - "!.github/workflows/aidlc.yaml"
+  - "!.github/workflows/authorization-performance.yaml"
+  - "!.github/workflows/client.yaml"
+  - "!.github/workflows/dockerfiles.yaml"
+  - "!.github/workflows/kubernetes-integration.yaml"
+  - "!.github/workflows/markdown.yaml"
+  - "!.github/workflows/mise.yaml"
+  - "!.github/workflows/qodana.yaml"
+  - "!.github/workflows/server.yaml"
+  - "!.github/workflows/yaml.yaml"
+  - "!.github/workflows/ui-visual.yaml"
   - scripts/**
   - package.json
   - pnpm-lock.yaml
