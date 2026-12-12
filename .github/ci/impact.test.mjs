@@ -35,6 +35,52 @@ test("routes action results and always selects version and formatting", () => {
   assert.deepEqual(planFromFilters(evidence([]), "success", outputs([])).selected, ["formatting", "version"]);
 });
 
+test("selects Shadcn provenance only for upstream inputs and preserves ordinary change routing", () => {
+  for (const path of [
+    "client/apps/web/src/page.tsx",
+    "client/apps/authorization/src/main.tsx",
+    "client/packages/ui/src/components/form-controls.tsx",
+  ]) {
+    const selected = planFromFilters(evidence([path]), "success", outputs([path], { client: [path] })).selected;
+    assert.ok(selected.includes("client"));
+    assert.ok(!selected.includes("shadcn_provenance"));
+  }
+
+  const serverPath = "server/apps/web/src/main/java/Example.java";
+  const serverPlan = planFromFilters(
+    evidence([serverPath]),
+    "success",
+    outputs([serverPath], { server: [serverPath] }),
+  );
+  assert.ok(!serverPlan.selected.includes("client"));
+  assert.ok(!serverPlan.selected.includes("shadcn_provenance"));
+
+  for (const path of [
+    "client/packages/shadcn/src/components/button.tsx",
+    "client/packages/shadcn/upstream.json",
+    "client/packages/shadcn/components.json",
+    "client/scripts/check-shadcn.mjs",
+  ]) {
+    const matched = outputs([path], { client: [path], shadcn_provenance: [path] });
+    assert.deepEqual(planFromFilters(evidence([path]), "success", matched).selected, [
+      "client",
+      "formatting",
+      "shadcn_provenance",
+      "version",
+    ]);
+    assert.deepEqual(
+      planFromFilters(evidence([path]), "success", { ...matched, shadcn_provenance: "" }).selected,
+      checks,
+    );
+  }
+
+  const sharedPath = ".github/workflows/shadcn-provenance.yaml";
+  assert.deepEqual(
+    planFromFilters(evidence([sharedPath]), "success", outputs([sharedPath], { shared: [sharedPath] })).selected,
+    checks,
+  );
+});
+
 test("full verification on unknown paths, incomplete results, shared changes and failed actions", () => {
   const path = "README.md";
   const known = outputs([path], { markdown: [path] });
@@ -78,4 +124,19 @@ test("only unselected jobs can be skipped and every needs entry must be present"
   assert.throws(() => allowedSkips({ selected }, { ...needs, markdown: {} }), /Incomplete/);
   assert.throws(() => allowedSkips({ selected }, { ...needs, client: { result: "success" } }), /did not skip/);
   assert.throws(() => allowedSkips({ selected: ["version"] }, needs), /Invalid/);
+});
+
+test("Shadcn provenance is required when selected and cannot disappear from the CI gate", () => {
+  const selected = ["formatting", "version", "shadcn_provenance"];
+  const needs = Object.fromEntries(
+    checks.map((check) => [check, { result: selected.includes(check) ? "success" : "skipped" }]),
+  );
+  needs.plan = { result: "success" };
+  for (const result of ["failure", "cancelled", "skipped"]) {
+    assert.ok(!allowedSkips({ selected }, { ...needs, shadcn_provenance: { result } }).includes("shadcn_provenance"));
+  }
+  const { shadcn_provenance: omitted, ...incomplete } = needs;
+  assert.ok(omitted);
+  assert.throws(() => allowedSkips({ selected }, incomplete), /Incomplete/);
+  assert.throws(() => allowedSkips({ selected: ["formatting", "version"] }, needs), /did not skip/);
 });

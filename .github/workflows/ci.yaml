@@ -72,6 +72,7 @@ jobs:
           FILES_MISE: ${{ steps.changes.outputs.mise_files }}
           FILES_QODANA: ${{ steps.changes.outputs.qodana_files }}
           FILES_SERVER: ${{ steps.changes.outputs.server_files }}
+          FILES_SHADCN_PROVENANCE: ${{ steps.changes.outputs.shadcn_provenance_files }}
           FILES_YAML: ${{ steps.changes.outputs.yaml_files }}
           FILES_UI_VISUAL: ${{ steps.changes.outputs.ui_visual_files }}
         with:
@@ -175,6 +176,14 @@ jobs:
       contents: read
     uses: ./.github/workflows/server.yaml
 
+  shadcn_provenance:
+    name: Shadcn provenance
+    needs: plan
+    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'shadcn_provenance') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/shadcn-provenance.yaml
+
   version:
     name: Version
     needs: plan
@@ -214,6 +223,7 @@ jobs:
       - mise
       - qodana
       - server
+      - shadcn_provenance
       - version
       - yaml
       - ui_visual
