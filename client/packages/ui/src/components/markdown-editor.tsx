@@ -106,9 +106,8 @@ function VisualDocument({
 }: {
   value: string;
   label: string;
-  onChange?: (value: string) => void;
+  onChange: (value: string) => void;
 }) {
-  const editable = onChange !== undefined;
   const [extension] = useState(() =>
     defineExtension({
       name: "taskmigo/markdown",
@@ -116,7 +115,7 @@ function VisualDocument({
       namespace: "TaskmigoMarkdown",
       nodes: () => markdownNodes,
       theme,
-      editable,
+      editable: true,
       $initialEditorState: () => $importMarkdown(value),
     }),
   );
@@ -127,23 +126,15 @@ function VisualDocument({
         contentEditable={
           <ContentEditable
             aria-label={label}
-            className={
-              editable
-                ? "typeset min-h-96 flex-1 overflow-auto p-4 outline-none [--typeset-size:1rem] focus-visible:ring-2 focus-visible:ring-ring/50 lg:min-h-[calc(100dvh-24rem)]"
-                : "typeset break-words outline-none [--typeset-size:1rem]"
-            }
+            className="typeset min-h-96 flex-1 overflow-auto p-4 outline-none [--typeset-size:1rem] focus-visible:ring-2 focus-visible:ring-ring/50 lg:min-h-[calc(100dvh-24rem)]"
           />
         }
       >
-        {editable && <Toolbar />}
-        {editable && (
-          <>
-            <HistoryPlugin />
-            <ListPlugin />
-            <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
-            <OnChangePlugin ignoreSelectionChange onChange={(state) => state.read(() => onChange($exportMarkdown()))} />
-          </>
-        )}
+        <Toolbar />
+        <HistoryPlugin />
+        <ListPlugin />
+        <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
+        <OnChangePlugin ignoreSelectionChange onChange={(state) => state.read(() => onChange($exportMarkdown()))} />
       </LexicalExtensionComposer>
     </div>
   );
@@ -211,13 +202,5 @@ export function MarkdownEditor({
         />
       )}
     </div>
-  );
-}
-
-export function MarkdownContent({ value }: { value: string }) {
-  return canRoundTripMarkdown(value) ? (
-    <VisualDocument key={value} value={value} label="Description" />
-  ) : (
-    <div className="typeset break-words whitespace-pre-wrap [--typeset-size:1rem]">{value}</div>
   );
 }

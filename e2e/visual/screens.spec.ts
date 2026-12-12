@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { expectMarkdownStyling, recordMarkdownStyles, stylingMarkdown } from "./markdown-styling.js";
 
 const bugColor = "oklch(0.637 0.237 25.331)";
 
@@ -351,6 +352,8 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await test.step("Navigate page", () => page.goto("/work/tickets/00000000-0000-4000-8000-000000000300"));
   await expect(page.getByRole("heading", { name: "Login error message is difficult to understand" })).toBeVisible();
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
+  const readOnlyDescription = page.getByRole("region", { name: "Ticket description" });
+  await expect(readOnlyDescription.locator("[contenteditable], [data-lexical-editor]")).toHaveCount(0);
   await expectTicketWorkspaceLayout(page, true);
   await captureThemes(page, testInfo, "ticket-detail");
   await expectTicketWorkspaceLayout(page, true);
@@ -413,11 +416,22 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   const shortProperties = await controlBounds(properties);
   await page.getByRole("button", { name: "Edit ticket" }).click();
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
-  const longDescription = Array.from({ length: 80 }, (_, index) => "Description paragraph " + (index + 1)).join("\n\n");
+  const longDescription = stylingMarkdown();
   await page.getByLabel("Description", { exact: true }).fill(longDescription);
   await save.click();
   await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
-  await expect(description).toContainText("Description paragraph 80");
+  await expect(description.getByText("Description review complete.", { exact: true })).toBeVisible();
+  await expect(description.locator("[contenteditable], [data-lexical-editor]")).toHaveCount(0);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expectMarkdownStyling(description);
+    await expectTicketWorkspaceLayout(page);
+    await recordMarkdownStyles(description, testInfo, colorScheme);
+    const variant = testInfo.project.name.replace(/-light$/, "-" + colorScheme);
+    await expect.soft(description).toHaveScreenshot(["components", "markdown-content", variant + ".webp"]);
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
+  await page.emulateMedia({ colorScheme: "light" });
   await expectTicketWorkspaceLayout(page);
   const [longProperties, longContent] = await Promise.all([controlBounds(properties), controlBounds(description)]);
   expect(Math.abs(longProperties.height - shortProperties.height)).toBeLessThanOrEqual(1);
