@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Fail pull request CI when React Doctor reports newly introduced warnings or errors.
+time: 2026-12-12T12:09:32Z

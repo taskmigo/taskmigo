@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { allowedSkips, changeEvidence, checks, planFromFilters } from "./impact.mjs";
@@ -143,4 +144,24 @@ test("Shadcn provenance is required when selected and cannot disappear from the 
   assert.ok(omitted);
   assert.throws(() => allowedSkips({ selected }, incomplete), /Incomplete/);
   assert.throws(() => allowedSkips({ selected: ["formatting", "version"] }, needs), /did not skip/);
+});
+
+test("React Doctor blocks introduced warnings and errors through the selected Client gate", () => {
+  const workflow = readFileSync(new URL("../workflows/client.yaml", import.meta.url), "utf8");
+  const doctor = workflow.split("\n  react-doctor:\n")[1]?.split("\n  verify:\n")[0] ?? "";
+  assert.match(doctor, /fetch-depth: 0/);
+  assert.match(
+    doctor,
+    /uses: millionco\/react-doctor@v2\n        with:\n          blocking: warning\n          scope: changed\n/,
+  );
+  assert.doesNotMatch(doctor, /continue-on-error:/);
+
+  const selected = ["client", "formatting", "version"];
+  const needs = Object.fromEntries(
+    checks.map((check) => [check, { result: selected.includes(check) ? "success" : "skipped" }]),
+  );
+  needs.plan = { result: "success" };
+  for (const result of ["failure", "cancelled", "skipped"]) {
+    assert.ok(!allowedSkips({ selected }, { ...needs, client: { result } }).includes("client"));
+  }
 });
