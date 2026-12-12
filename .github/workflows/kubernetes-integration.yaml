@@ -118,6 +118,8 @@ jobs:
 
       - name: Build images and prepare Minikube and E2E in parallel
         uses: actions/github-script@v9.0.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         with:
           script: |
             const runtimeToken = process.env.ACTIONS_RUNTIME_TOKEN;
@@ -126,6 +128,11 @@ jobs:
               throw new Error("GitHub Actions build cache runtime is unavailable.");
             }
             core.setSecret(runtimeToken);
+            const githubToken = process.env.GITHUB_TOKEN;
+            if (!githubToken) {
+              throw new Error("GitHub API token for Minikube version resolution is unavailable.");
+            }
+            core.setSecret(githubToken);
 
             const setupEnv = { ...process.env };
             for (const key of [
@@ -135,6 +142,8 @@ jobs:
             ]) {
               delete setupEnv[key];
             }
+            // Authenticate only Minikube's release lookup; keep other subprocesses token-free.
+            const minikubeEnv = { ...setupEnv, GITHUB_TOKEN: githubToken };
             const buildEnv = {
               ...setupEnv,
               ACTIONS_RUNTIME_TOKEN: runtimeToken,
@@ -154,7 +163,7 @@ jobs:
                   "--cpus=" + setupEnv.MINIKUBE_CPUS,
                   "--memory=" + setupEnv.MINIKUBE_MEMORY,
                 ],
-                options: { env: setupEnv },
+                options: { env: minikubeEnv },
               },
               {
                 name: "E2E setup",
