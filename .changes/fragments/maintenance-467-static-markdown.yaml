@@ -1,4 +1,4 @@
 ---
 kind: maintenance
-body: Render read-only Ticket descriptions with standalone CommonMark and GFM rendering rather than initializing the editor.
+body: Render read-only Ticket descriptions with standalone CommonMark and GFM rendering; align the visual editor with the shared theme without a separate document stylesheet.
 time: 2026-12-12T08:52:48Z

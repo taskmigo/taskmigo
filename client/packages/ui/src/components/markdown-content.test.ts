@@ -25,7 +25,7 @@ describe("standalone Markdown rendering", () => {
       "# Heading\n\nA **bold** and *italic* sentence.\n\n> Quote\n\n- First\n- Second\n\n```ts\nconst value = 1;\n```",
     );
     expect(markup).toMatch(/<h1\b[^>]*>Heading<\/h1>/);
-    expect(markup).toMatch(/<strong\b[^>]*>bold<\/strong>/);
+    expect(markup).toMatch(/data-streamdown="strong"[^>]*>bold</);
     expect(markup).toContain("<em>italic</em>");
     expect(markup).toContain('data-streamdown="blockquote"');
     expect(markup).toContain('data-streamdown="unordered-list"');
@@ -78,7 +78,7 @@ describe("standalone Markdown rendering", () => {
   it("does not repair unfinished Markdown in static mode", () => {
     const markup = render("Unfinished **bold");
     expect(markup).toContain("Unfinished **bold");
-    expect(markup).not.toMatch(/<strong\b/);
+    expect(markup).not.toMatch(/<strong\b|data-streamdown="strong"/);
   });
 
   it("preserves unrecognized Markdown syntax as text", () => {
