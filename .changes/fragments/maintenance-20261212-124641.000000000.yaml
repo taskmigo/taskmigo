@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Check pnpm dependency versions daily and update eligible dependency requirements in package manifests.
+time: 2026-12-12T12:46:41Z

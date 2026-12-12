@@ -26,10 +26,11 @@ updates:
       - /
       - /client
       - /e2e
+    versioning-strategy: increase
     commit-message:
       prefix: build
       include: scope
     schedule:
       interval: cron
-      cronjob: 0 0 */3 * *
+      cronjob: 0 0 * * *
       timezone: UTC
