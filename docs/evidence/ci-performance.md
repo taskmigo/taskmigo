@@ -1,3 +1,12 @@
+---
+type: Evidence
+title: "CI performance observations"
+description: "Measured CI performance observations and limitations."
+tags:
+  - ci
+  - performance
+---
+
 # CI performance observations
 
 ## Qodana

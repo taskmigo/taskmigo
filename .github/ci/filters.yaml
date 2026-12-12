@@ -120,6 +120,8 @@ yaml:
   - "**/*.yaml"
   - "**/*.yml"
   - .yamllint
+  - docs/**/*.md
+  - .github/aidlc/*knowledge_metadata.py
   - .github/workflows/yaml.yaml
 
 ui_visual:

@@ -23,4 +23,4 @@ Taskmigo is developed as a monorepo. The main areas are:
 - [`helm/`](helm/) and [`deploy/`](deploy/) — Deployment resources.
 - [`e2e/`](e2e/) — End-to-end tests.
 
-Explore the [engineering knowledge base](docs/README.md) for architecture, implementation guides, troubleshooting, and operational references.
+Explore the [engineering knowledge base](docs/index.md) for architecture, implementation guides, troubleshooting, and operational references.

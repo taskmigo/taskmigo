@@ -1,3 +1,12 @@
+---
+type: Architecture
+title: "Migration lifecycle"
+description: "Installation, reconciliation, upgrade and release compatibility boundaries."
+tags:
+  - migration
+  - installation
+---
+
 # Migration lifecycle
 
 Start with [MigrationPipeline.java](../../server/apps/migration/src/main/java/io/taskmigo/migration/MigrationPipeline.java). Its `executePipeline` method shows the complete data migration flow. Flyway runs first; the startup adapter calls the pipeline once.

@@ -1,8 +1,18 @@
+---
+type: Engineering Standard
+title: "Maintaining engineering knowledge"
+description: "Knowledge ownership, OKF metadata, product requirements and maintenance."
+tags:
+  - knowledge
+  - okf
+  - specification
+---
+
 # Maintaining engineering knowledge
 
 Taskmigo treats engineering knowledge as a deliverable of AI-driven development. A developer should be able to understand a subsystem, make a safe change, diagnose a failure, or reuse a proven approach without repeating the original investigation or reading an agent transcript.
 
-The [knowledge index](../../README.md) is the starting point for humans and agents. Store human-facing knowledge in ordinary repository documentation; use the AI-DLC delivery policy to route discovery and maintenance, not as the only place to document the system.
+The [knowledge index](../../index.md) is the starting point for humans and agents. Store human-facing knowledge in ordinary repository documentation; use the AI-DLC delivery policy to route discovery and maintenance, not as the only place to document the system.
 
 ## What is worth retaining?
 
@@ -66,7 +76,7 @@ invariants and policy integration, not the truth of arbitrary incident discovery
 
 ## Where each fact belongs
 
-- Normative product requirements: the specification repository. Update it through its own approved process, not through a developer guide.
+- Normative business and observable UI/UX requirements: the [Product Specification](../../index.md#product-specification). Update the owning capability in the same approved PR as implementation and tests. Describe actors, outcomes, invariants, permissions, lifecycle, interaction, layout, visual roles and acceptance; not frameworks, classes, APIs, persistence or coding instructions. Link shared design rules and reviewed visual evidence without copying them. Preserve stable requirement IDs, distinguish approved intent from observed behavior, and record unresolved conflicts. Split a document only when ownership or retrieval justifies it.
 - Current implementation and behavior: source, tests, generated contracts and configuration. The guide explains the implications and links to them.
 - Engineering rules: applicable AGENTS.md or CONTRIBUTING.md. Mandatory process changes require maintainer approval.
 - Reusable repository procedures: the owning engineering standard or runbook, linked from the delivery policy. Generic lifecycle behavior belongs to upstream AI-DLC.
@@ -77,6 +87,16 @@ invariants and policy integration, not the truth of arbitrary incident discovery
 For new or revised documentation, identify the authoritative artifact and check whether a developer or agent can recover the fact reliably at reasonable cost. Link to the owning source when that is sufficient. Retain intent, rationale, constraints, operational steps, or a short navigation hint when the source leaves a costly or risky inference. Prefer an existing executable check for repeatable requirements and keep the reason for important invariants. Retain a manual description only when its value justifies keeping it accurate as the implementation changes.
 
 If a developer guide and an instruction disagree, identify the conflict and resolve it through the owning artifact. Never use a guide to weaken an existing instruction or change product behavior.
+
+## OKF knowledge metadata
+
+The active knowledge bundle starts at [docs/index.md](../../index.md), using [Open Knowledge Format v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md). Keep one human-facing navigation entry point. Every active Markdown concept in docs has YAML frontmatter with nonempty type, title, description and lowercase kebab-case tags. Use these types: Product Specification, UI Specification, Design System, Architecture, Engineering Standard, Runbook and Evidence. The root index has bundle metadata instead of a concept type. Historical docs/archive files, assets and repository instructions outside the bundle are not active concepts. Root DESIGN.md keeps its own design format; link to it rather than creating a second design owner.
+
+Use one short description and a few meaningful tags. Optional OKF resource and sources fields are useful for actual canonical resources and claim provenance. Add generated or verified only when recording real provenance or attestation; never infer human verification from a CI pass. Git and reviewed PRs own history; do not maintain duplicate version, timestamp, status, author or log fields. No independent bundle release. Repository-relative links outside docs are external references for OKF consumers; repository-aware agents may consult those sources separately in the checked-out repository. Existing YAML and AI-DLC checks validate metadata, navigation and requirement identifiers; a structural check is not semantic approval.
+
+## Product Specification template
+
+Use the [product-specification-writer skill](../../../.agents/skills/product-specification-writer/SKILL.md) and its [canonical template](../../../.agents/skills/product-specification-writer/references/template.md). The skill owns authoring, reconciliation and semantic review. This standard owns shared knowledge and OKF metadata policy.
 
 ## Native AI-DLC and Chat
 

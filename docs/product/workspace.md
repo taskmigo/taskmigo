@@ -1,0 +1,97 @@
+---
+type: Product Specification
+title: "Workspace, authentication and installation"
+description: "Sign-in, workspace navigation and installation behavior."
+tags:
+  - workspace
+  - authentication
+  - installation
+---
+
+# Workspace, authentication and installation
+
+## Overview
+
+Taskmigo helps software teams find and track work, understand team organization and configure their workspace. The [design system](../../DESIGN.md) defines shared visual identity.
+
+## Actors and Permissions
+
+Unauthenticated visitors may reach Home and sign-in. Authenticated active Users can enter the workspace and use only permitted capabilities. Service identities are subject to their linked active-user and permission rules.
+
+## Functional Requirements
+
+### AUTHN-FR-001 — Authenticate and maintain access
+
+**AUTHN-FR-001, AUTHN-FR-004, AUTHN-FR-006–007, AUTHN-CON-001–004, AUTHN-QUAL-001–002:** Only ACTIVE Users with valid credentials sign in; ACTIVE alone does not imply a usable password. The protected System User receives its initial credential during installation; the declared admin account has no initial password. Do not advertise admin as immediately able to sign in by default. Initial credential onboarding for newly registered Users and the declared admin account is a separate business decision tracked in [#454](https://github.com/taskmigo/taskmigo/issues/454). Protected actions require valid identity and [access permission](access.md). Missing/invalid authentication requires authentication; authenticated but unauthorized actions are denied. Retention/deletion invalidates usable sign-in state; concurrent or stale credentials cannot restore access. Service identities cannot bypass the linked active-user and permission rules. Do not disclose secrets. The interactive sign-in session has a default inactivity limit of 30 minutes (AUTHN-FR-005); this is not a universal expiry duration for every browser or service credential. Session continuity never replaces current User eligibility or authorization. No organization/realm selection, social login, SAML, MFA enrollment or integration self-registration is promised.
+
+### AUTHN-FR-008 — Install and maintain managed resources
+
+**AUTHN-FR-008–013, AUTHN-QUAL-004–005:** Initialize declared managed identities, access and integrations coherently. Preserve stable managed identities and valid references on repeat execution; never adopt unmanaged integrations or expose credentials. Default resources include protected system User, admin User, global Group and associated Roles/Statements. Invalid/duplicate references cannot leave partial installation; unchanged secrets remain stable. Explicitly removed managed declarations are reconciled according to their lifecycle and protection rules; ordinary workspace data is not continuously managed. A supported upgrade preserves existing business data and applies only required historical transformations. A successful installation or upgrade records the installed product version; a downgrade to an older product version is rejected. The first-install decision is based on successful installation history, not merely presence of the System User. Pre-release historical database compatibility is not promised; released versions require an approved supported upgrade path preserving user data.
+
+Always initialize declared shared Fields and Types on first installation, independent of example Ticket choice. Default: optional Description (text), Task Type with an initial Template referencing it without extra constraints. By default create one ordinary Task Ticket with System User creator, title Hello World! 👋, status OPEN and description:
+
+> Welcome to Taskmigo!
+>
+> Your workspace is ready. This is your first ticket, created automatically during installation.
+>
+> Feel free to edit this ticket, explore custom fields, create your own ticket types, and start organizing your work.
+>
+> Happy tasking!
+
+Disable only the example, not Fields or Types. Types referencing the same declared Field share identity. System Operator and Administrator may update Tickets through ordinary authorization; Basic User receives no special edit grant. Failure/concurrency cannot create partial or duplicate seed data. Restart, upgrade, later option changes and ordinary editing/deletion do not restore, duplicate or backfill business data. [Migration lifecycle](../architecture/migration-lifecycle.md) owns technical realization.
+
+## User Experience
+
+### WS-UI-001 — Home
+
+Present Taskmigo brand, Work, made clear. and clear Sign in action. Neutral space and indigo primary emphasis; wide layout gives message and brand visual room, compact prioritizes text and action. [Desktop](../design/screens/home/desktop-light.webp), [mobile](../design/screens/home/mobile-light.webp).
+
+### WS-UI-002 — Sign in
+
+Focused form with labeled username/password, primary Sign in, visible focus and safe error feedback. Wide screens pair form and brand/vision panel; compact hides secondary panel. Respect both themes and touch usability. No unsupported social sign-in/registration. [Desktop](../design/screens/login/desktop-light.webp), [dark](../design/screens/login/desktop-dark.webp), [mobile](../design/screens/login/mobile-light.webp).
+
+### WS-UI-003 — Workspace shell
+
+Overview is the signed-in entry; show permitted Tickets, Team (People and Groups) and Settings. Current destination has readable accent treatment. Desktop uses persistent collapsible sidebar and top bar; tablet compact rail; mobile navigation drawer. Use available content width. Account menu offers account access, System/Light/Dark appearance and Sign out. Sign out ends the user's current signed-in access. Show confirmed readable destinations only; denied or failed discovery must never grant access. The current navigation conflates failed discovery with unavailable destinations; recovery is tracked in [#457](https://github.com/taskmigo/taskmigo/issues/457). [Desktop](../design/screens/workspace/desktop-light.webp), [mobile](../design/screens/workspace/mobile-light.webp).
+
+### WS-UI-004 — Overview
+
+Show relevant destinations for Tickets, Team and Settings rather than fabricated analytics. Multi-column when space permits, stacked on compact screens; distinguish loading, confirmed absence of accessible resources and recoverable discovery failure. The workspace reference shows the entry experience.
+
+### WS-UI-005 — Account
+
+Present a centered Account card, Signed in as the current account name, Sign out action and Workspace return link in the header. No profile/password editing implied. [Account reference](../design/screens/account/desktop-light.webp).
+
+### WS-UI-006 — Settings
+
+Separate administration from everyday work. Group permitted destinations under Ticket management (Ticket types and Ticket fields), People & access (Roles and Access rules), and System (Configuration and Audit history), with descriptive links. Spacious responsive layout, neutral surfaces, loading and no available settings distinct. [Desktop](../design/screens/settings/desktop-light.webp), [mobile](../design/screens/settings/mobile-light.webp). Owning capability documents define permitted actions.
+
+Use common color roles, typography, readable text/icons, visible focus and accessible progress/error/empty feedback. New actions require approved business behavior; evaluate both themes and five desktop/tablet/mobile sizes.
+
+## Acceptance Criteria
+
+AUTHN-VER-001–002, AUTHN-VER-004–008: Verify valid/invalid sign-in, active-user checks, revoked/stale access, deletion races, permitted destinations, first installation with example enabled/disabled, stable identities, invalid references, atomic failure, managed ownership and repeat execution preserving edited data. Protocol and integration details belong to engineering.
+
+### AUTHN-AC-001 — Install without example Ticket
+
+**Given** the first-install example option is disabled,
+
+**When** the installation succeeds,
+
+**Then** the declared shared Field and Ticket Type exist with their initial Template, but no example Ticket is created. Restart or upgrade does not backfill an example.
+
+### AUTHN-AC-002 — Revoke stale authentication
+
+**Given** a User is signed in and subsequently becomes RETAINED or TOMBSTONE,
+
+**When** the former User attempts a protected operation or renews an existing grant or session,
+
+**Then** access is refused and no concurrent renewal restores usable authentication.
+
+### AUTHN-AC-003 — Repeat installation without restoring ordinary data
+
+**Given** a successful initial installation and an example Ticket later edited or removed,
+
+**When** installation or upgrade runs again,
+
+**Then** managed identities remain stable and the example is neither duplicated nor restored.

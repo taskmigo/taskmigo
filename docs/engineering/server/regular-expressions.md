@@ -1,3 +1,12 @@
+---
+type: Engineering Standard
+title: "Regular expressions"
+description: "Safe server regular expression conventions."
+tags:
+  - server
+  - security
+---
+
 # Regular expressions
 
 Use RE2/J for server runtime matching, especially inputs that cross an external trust boundary. The dependency is pinned in the server version catalog. The runtime architecture tests reject direct dependencies on the Java backtracking regex package.

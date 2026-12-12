@@ -16,11 +16,11 @@ Briefly explain the core problem and high-level strategy (1–3 sentences).
 
 <!--
 
-Link the Taskmigo specification implemented by this pull request.
-- MUST link to a SPECIFIC RELEASE TAG or tagged commit (e.g., https://github.com/taskmigo/specification/tree/v1.2.0/specification).
-- FORBIDDEN: Do NOT link to branches (e.g., `main`, `next`, `develop`) as their content shifts over time and invalidates historical context.
-- If multiple specifications apply, list each one separately with its corresponding release tag link.
-- Write `N/A` only when the change is not implementing or modifying behavior defined by a specification.
+Link the relevant Product Specification documents in this repository at the reviewed commit or PR revision, and identify affected stable requirement IDs.
+- A behavior or UI change must include its approved requirement changes and verification in the same PR when applicable.
+- Use immutable revision links or PR file references for review; moving branch links alone are not historical evidence.
+- Technical implementation contracts belong to their engineering owners, not the Product Specification. No independent specification tag or release is required.
+- Write `N/A` only when the change is not implementing or modifying product behavior, and explain why.
 
 -->
 
@@ -136,7 +136,7 @@ Explicitly highlight any potential side effects or breaking contracts.
   - [ ] Summarizes only the main changes (omits minor fixes or side tasks)
 - [ ] The PR title and description reflect the current changes and follow the PR template whenever this pull request is created or updated.
 - [ ] The pull request is focused and contains no unrelated changes.
-- [ ] The applicable Taskmigo specification is linked to a **specific release tag** (NOT a branch like `main` or `next`), or `N/A` is justified.
+- [ ] Applicable in-repository product requirements and IDs are linked at the reviewed revision, and approved changes are included with implementation and tests, or `N/A` is justified.
 - [ ] For bug fixes, the RCA is understandable without prior internal knowledge and uses fixed-commit code evidence and Mermaid visualization where they materially improve clarity.
 - [ ] Tests and documentation are updated where applicable.
 - [ ] Exactly one new Changie fragment summarizes the ordinary PR's changes and impact, or the Release PR contains generated cumulative release notes; inherited fragments remain unchanged.

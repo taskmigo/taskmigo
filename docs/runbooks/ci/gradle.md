@@ -1,3 +1,12 @@
+---
+type: Runbook
+title: "Gradle log artifact"
+description: "Diagnose Gradle failures using emitted logs."
+tags:
+  - ci
+  - gradle
+---
+
 # Gradle log artifact
 
 Use the generated Gradle log artifact as the primary diagnostic source for Taskmigo Server workflow failures.

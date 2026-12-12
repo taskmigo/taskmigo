@@ -1,3 +1,12 @@
+---
+type: Engineering Standard
+title: "Java Javadoc (Markdown style, JEP 467)"
+description: "Java Markdown Javadoc conventions."
+tags:
+  - server
+  - java
+---
+
 # Java Javadoc (Markdown style, JEP 467)
 
 Guidance for writing concise, accurate Javadoc using Markdown documentation comments — the `///` style introduced by JEP 467 (JDK 23+) — instead of the legacy `/** ... */` HTML style.

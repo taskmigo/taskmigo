@@ -1,3 +1,12 @@
+---
+type: Engineering Standard
+title: "Native TypeScript"
+description: "Native TypeScript tooling and client verification policy."
+tags:
+  - client
+  - typescript
+---
+
 # Native TypeScript
 
 Client and E2E use the same pinned TypeScript 7 release. Use the repository's [pinned Node and pnpm](../../../CONTRIBUTING.md#development-environment) and install each workspace from its frozen lockfile.

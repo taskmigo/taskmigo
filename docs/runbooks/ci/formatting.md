@@ -1,3 +1,12 @@
+---
+type: Runbook
+title: "Formatting patch artifact"
+description: "Apply and verify canonical formatter patch artifacts."
+tags:
+  - ci
+  - formatting
+---
+
 # Formatting patch artifact
 
 Use the Formatting workflow's generated patch artifact as the canonical repair source for Oxfmt and Java formatter failures.

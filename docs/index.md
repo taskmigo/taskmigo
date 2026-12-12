@@ -1,4 +1,10 @@
-# Taskmigo engineering knowledge
+---
+okf_version: "0.3"
+title: Taskmigo Knowledge
+description: Product and engineering knowledge for Taskmigo.
+---
+
+# Taskmigo knowledge
 
 ## Find guidance by task or symptom
 
@@ -23,11 +29,28 @@
 - [Repository navigation](architecture/repository-navigation.md): locate ownership, implementation, contracts, and tests.
 - [Contribution guide](../CONTRIBUTING.md): development setup, required checks, and PR conventions.
 
+## Product Specification
+
+Start with the affected capability. These documents define approved business behavior and user experience, not coding or API implementation. Read business rules as integrated intent. Screen requirements describe the merged workspace; server support does not establish UI availability. Future approved designs belong to their issue until implementation, requirements and verification land in the same PR. Surface observed defects without making them new rules. Follow the [Product Specification writer](../.agents/skills/product-specification-writer/SKILL.md) and its canonical template.
+
+- [Workspace, authentication and installation](product/workspace.md): Home, sign-in, navigation, account, settings and first-install behavior.
+- [People, groups and retention](product/people.md): identity, team relationships and privacy.
+- [Access control](product/access.md): permissions, Roles, Statements and authorized resource visibility.
+- [Tickets and dynamic fields](product/tickets.md): field registry, Types, Templates and Ticket lifecycle.
+- [Ticket screens](product/ticket-screens.md): layout, controls, interaction, responsive states and visual acceptance.
+- [Finding resources](product/search.md): filters, sorting, authorized counts and pagination.
+- [Audit history](product/audit.md): business change history and privacy.
+
+Use the [design system](../DESIGN.md) for common visual roles and [approved visual references](design/README.md) for the actual appearance. Product behavior and UI changes are reviewed with their implementation and tests in the same PR.
+
 ## Implementation and architecture
 
 - [UI design system](../DESIGN.md): visual tokens, components, accessibility and responsive layout.
 - [UI testing and visual baseline approval](design/README.md): component testing, real screenshots, and independent review.
 - [Migration lifecycle](architecture/migration-lifecycle.md): choose the correct extension point for managed and first-install data.
+- [Server architecture](../server/ARCHITECTURE.md): dependency direction and technical ownership.
+- [Integration contracts](architecture/integration-contracts.md): shared protocol guarantees and query/security boundaries.
+- [Embedded Language](../server/modules/internal/language/README.md): typed expression semantics and consumer restrictions.
 - [Audit attribution](architecture/audit-attribution.md): actor, executor, cause, transaction ownership, and async propagation.
 - [Native TypeScript](engineering/client/native-typescript.md) covers compiler policy, workspace boundaries, editor support and benchmarks.
 - [E2E SDK and testing](../e2e/README.md): browser and API transport, SDK boundaries, and running tests.
@@ -47,7 +70,7 @@
 
 ## Source of truth
 
-The [specification](https://github.com/taskmigo/specification) defines intended behavior. Verify implementation in source, tests and configuration. Follow the [repository instructions](../AGENTS.md).
+The [Product Specification](#product-specification) defines business intent and observable experience. Source, tests and configuration establish implementation facts; generated OpenAPI defines the implemented wire shape. Technical constraints belong to the owning engineering documents. Do not infer approval from implementation or copy derivable details into product documents. Follow the [repository instructions](../AGENTS.md).
 
 [Historical design and implementation plans](archive/) can explain earlier decisions, but are not necessarily current. Verify a historical claim against the current implementation before relying on it.
 
