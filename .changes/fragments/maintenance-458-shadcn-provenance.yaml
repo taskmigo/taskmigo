@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Automatically verify changed Shadcn components against independent official CLI output and establish the shared UI customization boundary.
+time: 2026-12-12T05:43:10Z
