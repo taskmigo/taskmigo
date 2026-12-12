@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Render read-only Ticket descriptions with standalone CommonMark and GFM rendering rather than initializing the editor.
+time: 2026-12-12T08:52:48Z
