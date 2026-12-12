@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Organize shared UI components and tests by feature without changing the public package API.
+time: 2026-12-12T12:32:53Z

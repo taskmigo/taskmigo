@@ -7,10 +7,10 @@ import { Check, ChevronDown } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { HexColorPicker } from "react-colorful";
 
-import { DEFAULT_APPEARANCE_COLOR, isAppearanceColor } from "../colors/appearance-color";
-import { appearanceColorToHex, changeAppearanceHex } from "../colors/appearance-color-conversion";
-import { appearancePresets } from "../colors/color-picker-model";
-import { FormButton, FormInput } from "./form-controls";
+import { DEFAULT_APPEARANCE_COLOR, isAppearanceColor } from "./appearance-color";
+import { appearanceColorToHex, changeAppearanceHex } from "./appearance-color-conversion";
+import { appearancePresets } from "./color-picker-model";
+import { FormButton, FormInput } from "../forms/form-controls";
 
 interface ColorPickerProperties {
   id: string;
