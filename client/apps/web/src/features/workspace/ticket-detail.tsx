@@ -47,24 +47,23 @@ function TicketFieldValue({ value, markdown }: { value: unknown; markdown: boole
 }
 
 function TicketWorkspace({ description, properties }: { description: ReactNode; properties: ReactNode }) {
+  const panel = "min-w-0 rounded-lg border bg-card p-4 text-card-foreground sm:p-5";
   return (
-    <div className={description ? "grid items-start gap-6 xl:grid-cols-3" : "space-y-6"}>
+    <div className={description ? "grid gap-6 xl:grid-cols-3" : "space-y-6"}>
       <section
         aria-label="Ticket properties"
         className={
           description
-            ? "min-w-0 rounded-lg border p-4 sm:p-5 xl:col-start-3 xl:row-start-1"
-            : "min-w-0 rounded-lg border p-4 sm:p-5"
+            ? panel +
+              " xl:sticky xl:top-20 xl:col-start-3 xl:row-start-1 xl:max-h-[calc(100dvh-6.5rem)] xl:self-start xl:overflow-y-auto"
+            : panel
         }
       >
         <h2 className="mb-4 font-semibold">Properties</h2>
         {properties}
       </section>
       {description && (
-        <section
-          aria-label="Ticket description"
-          className="min-w-0 rounded-lg border p-4 sm:p-5 xl:col-span-2 xl:col-start-1 xl:row-start-1"
-        >
+        <section aria-label="Ticket description" className={panel + " xl:col-span-2 xl:col-start-1 xl:row-start-1"}>
           {description}
         </section>
       )}
@@ -103,7 +102,7 @@ function TicketProperties({
           <div className="min-w-0">
             <dt className="text-sm text-muted-foreground">Ticket type</dt>
             <dd className="mt-1">
-              <TicketTypeBadge type={type} />
+              <TicketTypeBadge type={type} surface="card" />
             </dd>
           </div>
           <div className="min-w-0">
@@ -266,7 +265,7 @@ function TicketEditor({
           <div className={propertyGrid(hasDescription)}>
             <div className="min-w-0 space-y-2">
               <p className="text-sm font-medium">Ticket type</p>
-              <TicketTypeBadge type={type} />
+              <TicketTypeBadge type={type} surface="card" />
             </div>
             <div className="min-w-0 space-y-2">
               <Label htmlFor="work-status">Status</Label>

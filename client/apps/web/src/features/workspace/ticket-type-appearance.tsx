@@ -39,7 +39,7 @@ export function TicketTypeBadge({
   surface = "background",
 }: {
   type: LabeledAppearance | undefined;
-  surface?: "background" | "popover";
+  surface?: "background" | "card" | "popover";
 }) {
   const appearance = resolveTicketTypeAppearance(type);
   const Icon = icons[appearance.icon].component;

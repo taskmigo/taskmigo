@@ -302,12 +302,19 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   await expect(page.getByLabel("Description", { exact: true })).toHaveValue("## Issue");
 });
 
-async function expectTicketWorkspaceLayout(page: Page) {
+async function expectTicketWorkspaceLayout(page: Page, shortDescription = false) {
   const workspace = page.getByRole("region", { name: "Ticket workspace" });
   const properties = workspace.getByRole("region", { name: "Ticket properties" });
   const description = workspace.getByRole("region", { name: "Ticket description" });
   await expect(properties).toBeVisible();
   await expect(description).toBeVisible();
+  const cardColor = await properties.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const pageColor = await page.locator("body").evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(cardColor).not.toBe(pageColor);
+  expect(cardColor).not.toBe("rgba(0, 0, 0, 0)");
+  await expect(description).toHaveCSS("background-color", cardColor);
+  await expect(description).toHaveCSS("border-top-width", "1px");
+  await expect(properties).toHaveCSS("border-top-width", "1px");
   const [layout, left, right] = await Promise.all([
     controlBounds(workspace),
     controlBounds(description),
@@ -320,6 +327,11 @@ async function expectTicketWorkspaceLayout(page: Page) {
   expect(Math.abs(layout.width - available)).toBeLessThanOrEqual(1);
   if (await page.evaluate(() => matchMedia("(min-width: 80rem)").matches)) {
     expect(Math.abs(left.y - right.y)).toBeLessThanOrEqual(1);
+    expect(left.height).toBeGreaterThanOrEqual(right.height - 1);
+    if (shortDescription) {
+      expect(Math.abs(left.height - right.height)).toBeLessThanOrEqual(1);
+    }
+    await expect(properties).toHaveCSS("position", "sticky");
     expect(Math.abs(left.x - layout.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(right.x + right.width - layout.x - layout.width)).toBeLessThanOrEqual(1);
     expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
@@ -328,6 +340,7 @@ async function expectTicketWorkspaceLayout(page: Page) {
     expect(Math.abs(right.width - layout.width)).toBeLessThanOrEqual(1);
     expect(Math.abs(left.width - layout.width)).toBeLessThanOrEqual(1);
     expect(left.y).toBeGreaterThanOrEqual(right.y + right.height);
+    await expect(properties).toHaveCSS("position", "static");
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
@@ -338,8 +351,9 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await test.step("Navigate page", () => page.goto("/work/tickets/00000000-0000-4000-8000-000000000300"));
   await expect(page.getByRole("heading", { name: "Login error message is difficult to understand" })).toBeVisible();
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
-  await expectTicketWorkspaceLayout(page);
+  await expectTicketWorkspaceLayout(page, true);
   await captureThemes(page, testInfo, "ticket-detail");
+  await expectTicketWorkspaceLayout(page, true);
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await page.getByRole("button", { name: "Edit ticket" }).click();
   const title = page.getByLabel("Title", { exact: true });
@@ -353,6 +367,7 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await expect(severity).toHaveValue("low");
   await expectTicketWorkspaceLayout(page);
   await captureThemes(page, testInfo, "ticket-edit");
+  await expectTicketWorkspaceLayout(page);
 
   await title.fill("Unsaved title");
   await page.getByRole("button", { name: "Cancel" }).click();
@@ -388,6 +403,27 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await expect(severity).toHaveValue("low");
   await save.click();
   await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
+
+  const properties = page.getByRole("region", { name: "Ticket properties" });
+  const description = page.getByRole("region", { name: "Ticket description" });
+  const shortProperties = await controlBounds(properties);
+  await page.getByRole("button", { name: "Edit ticket" }).click();
+  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  const longDescription = Array.from({ length: 80 }, (_, index) => "Description paragraph " + (index + 1)).join("\n\n");
+  await page.getByLabel("Description", { exact: true }).fill(longDescription);
+  await save.click();
+  await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
+  await expect(description).toContainText("Description paragraph 80");
+  await expectTicketWorkspaceLayout(page);
+  const [longProperties, longContent] = await Promise.all([controlBounds(properties), controlBounds(description)]);
+  expect(Math.abs(longProperties.height - shortProperties.height)).toBeLessThanOrEqual(1);
+  expect(longContent.height).toBeGreaterThan(longProperties.height);
+  if (await page.evaluate(() => matchMedia("(min-width: 80rem)").matches)) {
+    await page.evaluate((top) => window.scrollTo(0, top), Math.max(0, longProperties.y + 200));
+    await expect.poll(async () => (await controlBounds(properties)).y).toBeCloseTo(80, 0);
+    const scrolled = await controlBounds(description);
+    expect(scrolled.y).toBeLessThan(0);
+  }
 });
 
 test("Ticket Type management previews and persists appearance", async ({ page }, testInfo) => {
