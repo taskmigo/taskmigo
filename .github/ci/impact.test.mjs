@@ -59,6 +59,10 @@ test("selects Shadcn provenance only for upstream inputs and preserves ordinary 
     "client/packages/shadcn/src/components/button.tsx",
     "client/packages/shadcn/upstream.json",
     "client/packages/shadcn/components.json",
+    "client/packages/shadcn/src/hooks/custom.ts",
+    "client/packages/shadcn/custom.css",
+    "client/packages/shadcn/package.json",
+    "client/packages/shadcn/.npmrc",
     "client/scripts/check-shadcn.mjs",
   ]) {
     const matched = outputs([path], { client: [path], shadcn_provenance: [path] });

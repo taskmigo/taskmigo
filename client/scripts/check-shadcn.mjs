@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+
+import { readWorkingInventory, verifyPackageInventory } from "../../.github/ci/shadcn-inventory.mjs";
 
 const root = new URL("../packages/shadcn/", import.meta.url);
 const manifest = JSON.parse(await readFile(new URL("upstream.json", root), "utf8"));
@@ -11,12 +14,8 @@ if (manifest.cliVersion !== "4.24.1" || !manifest.generation?.runId || !manifest
   throw new Error("Missing fresh-install provenance.");
 }
 const files = Object.keys(manifest.files).toSorted();
-const entries = await readdir(new URL("src/components/", root));
-const actual = entries.map((name) => `src/components/${name}`).toSorted();
-
-if (JSON.stringify(actual) !== JSON.stringify(files)) {
-  throw new Error("Upstream component inventory differs from pinned provenance.");
-}
+const shadcn = JSON.parse(await readFile(new URL("package.json", root), "utf8"));
+verifyPackageInventory(readWorkingInventory(fileURLToPath(new URL("../../", import.meta.url))), manifest, shadcn);
 
 for (const path of files) {
   const bytes = await readFile(new URL(path, root));
@@ -29,7 +28,6 @@ for (const path of files) {
   }
 }
 
-const shadcn = JSON.parse(await readFile(new URL("package.json", root), "utf8"));
 const ui = JSON.parse(await readFile(new URL("../packages/ui/package.json", import.meta.url), "utf8"));
 const lockfile = await readFile(new URL("../pnpm-lock.yaml", import.meta.url), "utf8");
 if (!shadcn.dependencies["@base-ui/react"] || /(?:^|[\s'"/])(?:radix-ui@|@radix-ui\/)/m.test(lockfile)) {
