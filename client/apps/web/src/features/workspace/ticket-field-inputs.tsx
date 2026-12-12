@@ -1,6 +1,15 @@
 "use client";
 
-import { FormInput, FormNativeSelect, Label, MarkdownEditor } from "@taskmigo/ui";
+import {
+  FormInput,
+  FormSelectTrigger,
+  Label,
+  MarkdownEditor,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectValue,
+} from "@taskmigo/ui";
 import { useState } from "react";
 import { isMarkdownDescription } from "./api";
 import { enumOptions, fieldInputValue, type TemplateField } from "./ticket-form-values";
@@ -89,20 +98,30 @@ export function TicketFieldInputs({
         <div key={field.key} className="min-w-0 space-y-2">
           <Label htmlFor={name}>{field.label}</Label>
           {selection ? (
-            <FormNativeSelect
-              id={name}
+            <Select
+              items={[
+                { value: "", label: "Choose a value" },
+                ...options.map((option) => ({ value: option, label: optionLabel(field, option) })),
+              ]}
               name={name}
               required={field.required}
               defaultValue={initialValue}
               disabled={disabled}
             >
-              <option value="">Choose a value</option>
-              {options.map((option) => (
-                <option key={option} value={option}>
-                  {optionLabel(field, option)}
-                </option>
-              ))}
-            </FormNativeSelect>
+              <FormSelectTrigger id={name}>
+                <SelectValue placeholder="Choose a value" />
+              </FormSelectTrigger>
+              <SelectContent>
+                <SelectItem value="" disabled={field.required}>
+                  Choose a value
+                </SelectItem>
+                {options.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {optionLabel(field, option)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           ) : (
             <FormInput
               id={name}

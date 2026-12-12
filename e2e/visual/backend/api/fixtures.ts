@@ -113,7 +113,24 @@ export const tickets: Ticket[] = titles.map(([title, status, type, day], index) 
 // Keep historical schema fixtures isolated from the existing workspace and Type-management cases.
 export const historicalTypes = types.map((type): TicketType =>
   type.id === id(100) && type.currentTemplate
-    ? { ...type, currentTemplate: { ...type.currentTemplate, version: 2 } }
+    ? {
+        ...type,
+        currentTemplate: {
+          ...type.currentTemplate,
+          version: 2,
+          fields: [
+            ...(type.currentTemplate.fields ?? []),
+            {
+              fieldId: id(504),
+              key: "requiredFlag",
+              label: "Required flag",
+              dataType: "BOOLEAN",
+              required: true,
+              constraints: {},
+            },
+          ],
+        },
+      }
     : type,
 );
 

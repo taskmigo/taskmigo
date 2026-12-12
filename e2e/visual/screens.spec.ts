@@ -363,8 +363,12 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   const save = page.getByRole("button", { name: "Save changes" });
   await expect(title).toHaveValue("Login error message is difficult to understand");
   await expect(estimate).toHaveValue("0");
-  await expect(flag).toHaveValue("false");
-  await expect(severity).toHaveValue("low");
+  await expect(flag.locator('[data-slot="select-value"]')).toHaveText("No");
+  await expect(severity.locator('[data-slot="select-value"]')).toHaveText("low");
+  for (const select of [flag, severity]) {
+    await expectControl(select, testInfo);
+    await expect(select.locator("svg")).toHaveCSS("width", "16px");
+  }
   await expectTicketWorkspaceLayout(page);
   await captureThemes(page, testInfo, "ticket-edit");
   await expectTicketWorkspaceLayout(page);
@@ -399,8 +403,8 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
   await page.getByRole("button", { name: "Edit ticket" }).click();
   await expect(estimate).toHaveValue("");
-  await expect(flag).toHaveValue("false");
-  await expect(severity).toHaveValue("low");
+  await expect(flag.locator('[data-slot="select-value"]')).toHaveText("No");
+  await expect(severity.locator('[data-slot="select-value"]')).toHaveText("low");
   await save.click();
   await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
 
@@ -424,6 +428,50 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
     const scrolled = await controlBounds(description);
     expect(scrolled.y).toBeLessThan(0);
   }
+
+  await page.getByRole("button", { name: "Edit ticket" }).click();
+  await flag.click();
+  await page.getByRole("option", { name: "Choose a value", exact: true }).click();
+  await severity.click();
+  await page.getByRole("option", { name: "high", exact: true }).click();
+  const [selectionResponse] = await Promise.all([
+    page.waitForResponse(
+      (value) => value.request().method() === "PATCH" && value.url().includes("/api/bff/v0/tickets/"),
+    ),
+    save.click(),
+  ]);
+  expect(selectionResponse.status()).toBe(200);
+  expect(selectionResponse.request().postDataJSON()).toEqual({
+    customFields: { legacyFlag: null, legacySeverity: "high" },
+  });
+  await page.getByRole("button", { name: "Edit ticket" }).click();
+  await flag.click();
+  await page.getByRole("option", { name: "No", exact: true }).click();
+  const [falseResponse] = await Promise.all([
+    page.waitForResponse(
+      (value) => value.request().method() === "PATCH" && value.url().includes("/api/bff/v0/tickets/"),
+    ),
+    save.click(),
+  ]);
+  expect(falseResponse.status()).toBe(200);
+  expect(falseResponse.request().postDataJSON()).toEqual({ customFields: { legacyFlag: false } });
+
+  await page.goto("/work/tickets/new");
+  await page.getByLabel("Ticket type").click();
+  await page.getByRole("option", { name: "Bug", exact: true }).click();
+  await page.getByLabel("Title", { exact: true }).fill("Required selection");
+  await page.getByLabel("Status", { exact: true }).fill("Open");
+  const requiredFlag = page.getByLabel("Required flag");
+  await expect(requiredFlag.locator('[data-slot="select-value"]')).toHaveText("Choose a value");
+  const creationForm = page.locator("main form");
+  expect(await creationForm.evaluate((form) => (form as HTMLFormElement).checkValidity())).toBe(false);
+  await requiredFlag.click();
+  await expect(page.getByRole("option", { name: "Choose a value", exact: true })).toBeDisabled();
+  await page.getByRole("option", { name: "No", exact: true }).click();
+  expect(await creationForm.evaluate((form) => (form as HTMLFormElement).checkValidity())).toBe(true);
+  expect(await creationForm.evaluate((form) => new FormData(form as HTMLFormElement).get("field:requiredFlag"))).toBe(
+    "false",
+  );
 });
 
 test("Ticket Type management previews and persists appearance", async ({ page }, testInfo) => {
@@ -441,7 +489,7 @@ test("Ticket Type management previews and persists appearance", async ({ page },
   const save = page.getByRole("button", { name: "Save appearance" });
   await Promise.all([
     expect(picker).toHaveAttribute("data-color-value", bugColor),
-    expect(icon).toHaveValue("BUG"),
+    expect(icon.locator('[data-slot="select-value"]')).toHaveText("Bug"),
     expect(page.getByRole("heading", { name: "Templates", exact: true })).toBeVisible(),
     expect(page.getByText("1", { exact: true }).filter({ visible: true }).first()).toBeVisible(),
     expect(page.getByRole("button", { name: "Reset appearance" })).toBeEnabled(),
@@ -633,14 +681,15 @@ test("Ticket Type management previews and persists appearance", async ({ page },
     const updatedColor = (await picker.getAttribute("data-color-value")) ?? "";
     await page.keyboard.press("Escape");
     await expect(popup).toBeHidden();
-    await icon.selectOption("FLAG");
+    await icon.click();
+    await page.getByRole("option", { name: "Flag", exact: true }).click();
     await expectAppearance(typeBadge(page, "Bug"), "Bug", updatedColor, "FLAG");
     await save.click();
     await expect(page.getByRole("status").filter({ hasText: "Appearance saved." })).toBeVisible();
     await test.step("Navigate page", () => page.reload());
     await Promise.all([
       expect(picker).toHaveAttribute("data-color-value", updatedColor),
-      expect(icon).toHaveValue("FLAG"),
+      expect(icon.locator('[data-slot="select-value"]')).toHaveText("Flag"),
     ]);
     await test.step("Navigate page", () => page.goto("/work/tickets"));
     await expectAppearance(typeBadge(page, "Bug"), "Bug", updatedColor, "FLAG");
