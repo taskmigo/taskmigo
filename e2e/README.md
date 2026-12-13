@@ -88,7 +88,7 @@ do not establish full requirement coverage.
 After installing dependencies, run these checks before the deployed suite:
 
 ```bash
-node --test reporting/scenario-validator.test.mjs
+node --test reporting/scenario-validator.test.mjs reporting/github-summary.test.mjs
 pnpm exec playwright test --list --reporter=./reporting/scenario-validator.mjs
 ```
 
@@ -135,6 +135,18 @@ The SDK does not implement its own HTTP engine, cookie store, locator abstractio
 - `E2E_PASSWORD`: interactive password.
 
 GitHub Actions deploys the Kubernetes environment first, resolves the Minikube Gateway hostnames and migration credential, and then invokes this suite from `e2e/`.
+
+## Reports and test stability
+
+CI updates one E2E pull request comment with a compact Feature table from native Playwright JSON results and publishes an E2E commit status with counts and a workflow link. No E2E job summary is generated. Download the native HTML report artifact for BDD steps, requirement annotations, retry attempts, screenshots and traces. The Markdown adapter consumes native outcomes without reclassifying test results. Deployment or convention validation failures prevent a successful E2E status even when browser scenarios pass.
+
+CI allows one retry to diagnose instability and enables native `failOnFlakyTests`. A failed first attempt followed by a successful retry remains flaky and fails CI. Local runs default to zero retries. Preserve independent fixtures and unique test data across attempts; never add retries to hide defects.
+
+To investigate stability without masking failures, repeat the relevant tests against a deployed test environment:
+
+```bash
+pnpm test --repeat-each=5 --retries=0
+```
 
 ## Run
 

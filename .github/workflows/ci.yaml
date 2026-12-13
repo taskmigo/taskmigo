@@ -160,6 +160,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      statuses: write
     uses: ./.github/workflows/kubernetes-integration.yaml
 
   markdown:

@@ -1,4 +1,4 @@
 ---
 kind: maintenance
-body: Organize specification-driven Playwright functional scenarios by Feature folder and scenario group with native test selection, AI authoring guidance and CI traceability checks, and protect immutable requirement identities with explicit retirement and normalize historical IDs once to full capability names and four-digit sequences.
+body: Organize specification-driven Playwright functional scenarios by Feature folder and scenario group with native test selection, compact GitHub test summaries and E2E commit status and fail-on-flaky CI, AI authoring guidance and CI traceability checks, and protect immutable requirement identities with explicit retirement and normalize historical IDs once to full capability names and four-digit sequences.
 time: 2026-12-13T10:05:02Z

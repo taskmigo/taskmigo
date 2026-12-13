@@ -26,6 +26,7 @@ Apply [Taskmigo delivery policy](../taskmigo-delivery/SKILL.md), including its B
 
 ## Verify and self-review
 
-- Run discovery validation, guard regression tests, type checking and the affected deployed tests in the documented sequence. Review native Playwright reports, actual assertions and current-revision evidence. Use the scenario validator only for convention enforcement; do not implement custom result presentation.
+- Run discovery validation, guard regression tests, type checking and the affected deployed tests in the documented sequence. Review native Playwright reports, actual assertions and current-revision evidence. Use the scenario validator only for convention enforcement; keep the GitHub comment compact and publish the E2E commit status from native JSON; do not implement another Playwright reporter or outcome classifier.
 - For each relevant requirement, reconcile scenario selection, expected success/failure, owning test boundary and execution evidence. Check isolation, stable data, meaningful assertions, negative outcomes, traceability and absence of redundant scenarios. Repair deficiencies and repeat the relevant checks.
+- Treat a successful retry after a failed attempt as a flaky test, not a passing test. CI allows one diagnostic retry and fails on flaky outcomes. Keep tests independent across attempts, review native JSON/HTML evidence, and repair the underlying instability rather than increasing retries.
 - An annotation or passing scenario alone does not certify complete acceptance-criterion coverage. Report missing or partial evidence, skipped tests, tool limitations and unresolved cases; never claim Ready from discovery or unrelated green jobs.
