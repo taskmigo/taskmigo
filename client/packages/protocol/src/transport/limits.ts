@@ -1,0 +1,81 @@
+export interface TransportLimitOptions {
+  readonly maxInFlight?: number;
+  readonly maxPayloadBytes?: number;
+}
+
+export interface TransportLimits {
+  readonly maxInFlight: number;
+  readonly maxPayloadBytes: number;
+}
+
+export function boundedInteger(value: number, maximum: number, name: string): number {
+  if (!Number.isSafeInteger(value) || value < 1 || value > maximum) {
+    throw new RangeError(name + " must be a positive integer no greater than " + maximum);
+  }
+
+  return value;
+}
+
+export function resolveTransportLimits(options: TransportLimitOptions): TransportLimits {
+  return {
+    maxInFlight: boundedInteger(options.maxInFlight ?? 64, 1024, "maxInFlight"),
+    maxPayloadBytes: boundedInteger(options.maxPayloadBytes ?? 262_144, 4_194_304, "maxPayloadBytes"),
+  };
+}
+
+// Conservative structural budget, not an exact browser structured-clone byte count.
+export function isBoundedPayload(input: unknown, maxBytes: number): boolean {
+  let remaining = maxBytes;
+  let nodes = 0;
+  const ancestors = new WeakSet<object>();
+
+  function visit(value: unknown, depth: number): boolean {
+    remaining -= 8;
+    nodes += 1;
+    if (remaining < 0 || depth > 32 || nodes > 16_384) {
+      return false;
+    }
+    if (typeof value === "string") {
+      remaining -= value.length * 2;
+
+      return remaining >= 0;
+    }
+    if (typeof value === "number") {
+      return Number.isFinite(value);
+    }
+    if (value === undefined || typeof value === "boolean" || (typeof value === "object" && !value)) {
+      return true;
+    }
+    if (typeof value !== "object" || ancestors.has(value)) {
+      return false;
+    }
+    if (Array.isArray(value)) {
+      remaining -= value.length * 8;
+      if (Object.getPrototypeOf(value) !== Array.prototype || value.length > 16_384 || remaining < 0) {
+        return false;
+      }
+    } else {
+      const prototype = Object.getPrototypeOf(value);
+      if (prototype && prototype !== Object.prototype) {
+        return false;
+      }
+    }
+    ancestors.add(value);
+    for (const key of Object.keys(value)) {
+      remaining -= key.length * 2;
+      const property = Object.getOwnPropertyDescriptor(value, key);
+      if (remaining < 0 || !property || !Object.hasOwn(property, "value") || !visit(property.value, depth + 1)) {
+        return false;
+      }
+    }
+    ancestors.delete(value);
+
+    return true;
+  }
+
+  try {
+    return visit(input, 0);
+  } catch {
+    return false;
+  }
+}

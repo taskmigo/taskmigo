@@ -1540,6 +1540,108 @@
       "excludeFiles": ["apps/web/src/app/**", "packages/ui/**", "packages/shadcn/**"]
     },
     {
+      "files": ["packages/protocol/src/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@taskmigo/*",
+                  "**/sdk/**",
+                  "**/sdk-react/**",
+                  "**/kernel/**",
+                  "**/apps/**",
+                  "react",
+                  "react/*",
+                  "next",
+                  "next/*"
+                ],
+                "message": "Protocol is independent of the SDK, Kernel, host and UI framework."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/sdk/src/**/*.{ts,tsx}", "packages/kernel/src/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.test.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@taskmigo/sdk",
+                  "@taskmigo/sdk/*",
+                  "@taskmigo/sdk-react",
+                  "@taskmigo/sdk-react/*",
+                  "@taskmigo/kernel",
+                  "@taskmigo/kernel/*",
+                  "@taskmigo/ui",
+                  "@taskmigo/ui/*",
+                  "@taskmigo/shadcn",
+                  "@taskmigo/shadcn/*",
+                  "**/sdk/**",
+                  "**/sdk-react/**",
+                  "**/kernel/**",
+                  "**/apps/**",
+                  "**/shadcn/**",
+                  "react",
+                  "react/*",
+                  "next",
+                  "next/*",
+                  "@base-ui/react",
+                  "@base-ui/react/*",
+                  "radix-ui",
+                  "@radix-ui/*"
+                ],
+                "message": "SDK and Kernel share Protocol only, independently of host and framework."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/sdk-react/src/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@taskmigo/kernel",
+                  "@taskmigo/kernel/*",
+                  "@taskmigo/protocol",
+                  "@taskmigo/protocol/*",
+                  "@taskmigo/ui",
+                  "@taskmigo/ui/*",
+                  "@taskmigo/shadcn",
+                  "@taskmigo/shadcn/*",
+                  "**/kernel/**",
+                  "**/protocol/**",
+                  "**/apps/**",
+                  "**/shadcn/**",
+                  "next",
+                  "next/*",
+                  "@base-ui/react",
+                  "@base-ui/react/*",
+                  "radix-ui",
+                  "@radix-ui/*"
+                ],
+                "message": "The React adapter consumes SDK only; it does not own Kernel, Protocol, host or UI services."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["packages/ui/**/*.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": [

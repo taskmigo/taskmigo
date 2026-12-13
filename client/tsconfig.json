@@ -17,6 +17,18 @@
       "path": "packages/foundation"
     },
     {
+      "path": "packages/protocol"
+    },
+    {
+      "path": "packages/sdk"
+    },
+    {
+      "path": "packages/sdk-react"
+    },
+    {
+      "path": "packages/kernel"
+    },
+    {
       "path": "packages/ui"
     },
     {

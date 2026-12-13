@@ -20,7 +20,8 @@
     "formatter:check": "oxfmt --config ../.oxfmtrc.json --check .",
     "formatter:fix": "oxfmt --config ../.oxfmtrc.json .",
     "check:shadcn": "node scripts/check-shadcn.mjs",
-    "test:browser": "vitest run --config vitest.browser.config.ts"
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "test:sdk-dx": "node scripts/check-sdk-completion.mjs"
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "16.5.1",

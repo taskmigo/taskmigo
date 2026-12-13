@@ -1,0 +1,15 @@
+{
+  "name": "@taskmigo/kernel",
+  "version": "0.1.0-SNAPSHOT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@taskmigo/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@taskmigo/sdk": "workspace:*"
+  }
+}
