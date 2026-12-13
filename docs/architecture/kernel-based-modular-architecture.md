@@ -24,6 +24,10 @@ Apps are statically integrated business modules. There is no app installation, m
 
 The communication boundary uses native MessagePort messages even when both sides run in one browser realm. There is no direct-call transport, global SDK singleton or React context requirement. MessageChannel is not isolation or backend authorization; code running in the same realm is still trusted.
 
+## React adapter
+
+The optional `@taskmigo/sdk-react` package exposes `SDKProvider` and `useSDK()`. The host passes its existing SDK instance to the provider; the hook retrieves exactly that instance and rejects use outside the provider. The adapter uses React 19 context provider shorthand and `use()` to read the host-owned instance. The adapter never creates or closes a connection, subscribes to Kernel events, or owns server or form state. Provider mounting, rerendering and unmounting do not change the SDK lifecycle. React is a peer dependency of the adapter only; SDK, Protocol and Kernel remain independent of React. Production host integration is still outside this slice.
+
 ## Contract
 
 Protocol v1 owns the request, response and event schemas and the method input and output schemas. A request carries a version, a correlation ID, a method and its input. A response carries the correlation ID and either a validated result or an error code. The protocol does not carry caller app identity or per-app grants. Requests with a different protocol version, invalid input or unknown methods are rejected.
@@ -48,4 +52,4 @@ Kernel dispatch owns an AbortController for each active request and supplies its
 
 ## Verification
 
-The communication tests exercise actual native channels in Node and the browser component test runner. They cover concurrent consumers of one shared SDK, invalid input, unknown methods, unsupported versions, invalid response data, termination and timeout. The packages are additive: existing applications are not yet migrated, and no iframe, independent deployment or business ACL changes are included.
+The communication tests exercise actual native channels in Node and the browser component test runner. They cover concurrent consumers of one shared SDK, invalid input, unknown methods, unsupported versions, invalid response data, termination and timeout. React browser tests cover shared SDK identity, Strict Mode, remounting, missing-provider errors and host-owned lifecycle. The packages are additive: existing applications are not yet migrated, and no iframe, independent deployment or business ACL changes are included.

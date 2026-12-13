@@ -209,6 +209,15 @@ importers:
         specifier: workspace:*
         version: link:../protocol
 
+  packages/sdk-react:
+    dependencies:
+      '@taskmigo/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      react:
+        specifier: ^19.0.0
+        version: 19.2.0
+
   packages/shadcn:
     dependencies:
       '@base-ui/react':

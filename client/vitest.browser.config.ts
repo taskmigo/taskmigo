@@ -7,7 +7,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
     reporters: process.env["GITHUB_ACTIONS"] === "true" ? ["agent", "github-actions"] : ["agent"],
-    include: ["packages/ui/src/**/*.browser.test.tsx", "packages/kernel/src/communication.test.ts"],
+    include: [
+      "packages/ui/src/**/*.browser.test.tsx",
+      "packages/kernel/src/communication.test.ts",
+      "packages/sdk-react/src/**/*.browser.test.tsx",
+    ],
     setupFiles: ["./test/browser-setup.ts"],
     browser: {
       enabled: true,
