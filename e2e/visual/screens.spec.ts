@@ -377,6 +377,24 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   await page.keyboard.press("Shift+End");
   const formatting = page.getByRole("group", { name: "Selection formatting" });
   await expect(formatting.getByRole("button", { name: "Bold", exact: true })).toBeVisible();
+  await expect
+    .poll(() =>
+      formatting.evaluate((element) => {
+        const selection = window.getSelection();
+        if (!selection || selection.isCollapsed || selection.rangeCount === 0) {
+          return false;
+        }
+        const text = selection.getRangeAt(0).getBoundingClientRect();
+        const menu = element.getBoundingClientRect();
+
+        return (
+          (menu.bottom <= text.top + 1 || menu.top >= text.bottom - 1) &&
+          menu.left >= 0 &&
+          menu.right <= window.innerWidth + 1
+        );
+      }),
+    )
+    .toBe(true);
   await formatting.getByRole("button", { name: "Bold", exact: true }).click();
   await expect(editor.locator("h2 strong, h2 .font-semibold").first()).toHaveText("New heading");
   await editor.locator("h2").click();

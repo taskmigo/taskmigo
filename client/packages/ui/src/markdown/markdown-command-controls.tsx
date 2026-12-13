@@ -1,5 +1,6 @@
 "use client";
 
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
   LexicalTypeaheadMenuPlugin,
@@ -121,22 +122,23 @@ export function MarkdownSlashCommands() {
   );
 }
 
-interface SelectionPosition {
-  top: number;
-  left: number;
+interface SelectionAnchor {
+  range: Range;
+  contextElement: HTMLElement;
+  getBoundingClientRect: () => DOMRect;
 }
 
 export function MarkdownCommandControls() {
   const [editor] = useLexicalComposerContext();
   const savedSelection = useRef<RangeSelection>(undefined);
   const [available, setAvailable] = useState<string[]>([]);
-  const [position, setPosition] = useState<SelectionPosition>();
+  const [anchor, setAnchor] = useState<SelectionAnchor>();
   const [open, setOpen] = useState(false);
   const menuOpen = useRef(false);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    const updatePosition = () => {
+    const updateAnchor = () => {
       const root = editor.getRootElement();
       const selection = globalThis.getSelection();
       if (
@@ -150,20 +152,22 @@ export function MarkdownCommandControls() {
         selection.rangeCount === 0
       ) {
         if (!menuOpen.current) {
-          setPosition(undefined);
+          setAnchor(undefined);
         }
 
         return;
       }
-      const rect = selection.getRangeAt(0).getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > globalThis.innerHeight) {
-        setPosition(undefined);
+      const range = selection.getRangeAt(0).cloneRange();
 
-        return;
-      }
-      const top = rect.top >= 56 ? rect.top - 52 : Math.min(rect.bottom + 8, globalThis.innerHeight - 56);
-      const left = Math.max(8, Math.min(rect.left, globalThis.innerWidth - 320));
-      setPosition((previous) => (previous?.top === top && previous.left === left ? previous : { top, left }));
+      setAnchor((previous) =>
+        previous?.contextElement === root &&
+        previous.range.startContainer === range.startContainer &&
+        previous.range.startOffset === range.startOffset &&
+        previous.range.endContainer === range.endContainer &&
+        previous.range.endOffset === range.endOffset
+          ? previous
+          : { range, contextElement: root, getBoundingClientRect: () => range.getBoundingClientRect() },
+      );
     };
 
     const unregister = editor.registerUpdateListener(({ editorState }) => {
@@ -177,18 +181,14 @@ export function MarkdownCommandControls() {
         setAvailable((previous) => (previous.join(",") === ids.join(",") ? previous : ids));
       });
 
-      updatePosition();
+      updateAnchor();
     });
 
-    document.addEventListener("selectionchange", updatePosition);
-    globalThis.addEventListener("resize", updatePosition);
-    globalThis.addEventListener("scroll", updatePosition, true);
+    document.addEventListener("selectionchange", updateAnchor);
 
     return () => {
       unregister();
-      document.removeEventListener("selectionchange", updatePosition);
-      globalThis.removeEventListener("resize", updatePosition);
-      globalThis.removeEventListener("scroll", updatePosition, true);
+      document.removeEventListener("selectionchange", updateAnchor);
     };
   }, [editor]);
 
@@ -217,84 +217,105 @@ export function MarkdownCommandControls() {
 
   return (
     <>
-      {position &&
-        (open || commands.length > 0) &&
-        createPortal(
-          <div
-            role="group"
-            aria-label="Selection formatting"
-            className="fixed z-50 flex max-w-[calc(100vw-1rem)] flex-wrap rounded-md border bg-popover p-1 shadow-md"
-            style={position}
-          >
-            {formats.map((command) => (
-              <Button
-                key={command.id}
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="max-md:h-11 pointer-coarse:h-11"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => run(command.id)}
-              >
-                {command.label}
-              </Button>
-            ))}
-            <Popover
-              open={open}
-              onOpenChange={(next) => {
-                menuOpen.current = next;
-                setOpen(next);
-                setQuery("");
-              }}
+      {anchor && (open || commands.length > 0) && (
+        <Popover
+          open
+          onOpenChange={(next) => {
+            if (!next && !menuOpen.current) {
+              setAnchor(undefined);
+            }
+          }}
+        >
+          <PopoverPrimitive.Portal>
+            <PopoverPrimitive.Positioner
+              anchor={anchor}
+              side="top"
+              align="start"
+              sideOffset={8}
+              collisionPadding={8}
+              collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+              positionMethod="fixed"
+              className="isolate z-50 data-[anchor-hidden]:invisible"
             >
-              <PopoverTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    iconOnly
-                    aria-label="Block commands"
-                    className="max-md:size-11 pointer-coarse:size-11"
-                    onMouseDown={(event) => event.preventDefault()}
-                  />
-                }
+              <PopoverPrimitive.Popup
+                aria-label="Markdown selection commands"
+                initialFocus={false}
+                finalFocus={false}
+                className="max-h-(--available-height) w-max max-w-[calc(100vw-1rem)] overflow-y-auto rounded-md border bg-popover text-popover-foreground shadow-md outline-hidden"
               >
-                <Ellipsis aria-hidden="true" />
-              </PopoverTrigger>
-              <PopoverContent align="start" className="gap-2" finalFocus={false}>
-                <PopoverTitle>Markdown commands</PopoverTitle>
-                <Input
-                  aria-label="Search Markdown commands"
-                  placeholder="Search commands"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-                <div className="max-h-64 overflow-y-auto">
-                  {menu.length === 0 && (
-                    <p className="px-2 py-1 text-sm text-muted-foreground">
-                      {commands.length > 0
-                        ? "No matching commands."
-                        : "Place the cursor in a block to see available commands."}
-                    </p>
-                  )}
-                  {menu.map((command) => (
+                <div role="group" aria-label="Selection formatting" className="flex flex-wrap p-1">
+                  {formats.map((command) => (
                     <Button
                       key={command.id}
                       type="button"
+                      size="sm"
                       variant="ghost"
-                      className="w-full justify-start max-md:h-11 pointer-coarse:h-11"
+                      className="max-md:h-11 pointer-coarse:h-11"
+                      onMouseDown={(event) => event.preventDefault()}
                       onClick={() => run(command.id)}
                     >
                       {command.label}
                     </Button>
                   ))}
+                  <Popover
+                    open={open}
+                    onOpenChange={(next) => {
+                      menuOpen.current = next;
+                      setOpen(next);
+                      setQuery("");
+                    }}
+                  >
+                    <PopoverTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          iconOnly
+                          aria-label="Block commands"
+                          className="max-md:size-11 pointer-coarse:size-11"
+                          onMouseDown={(event) => event.preventDefault()}
+                        />
+                      }
+                    >
+                      <Ellipsis aria-hidden="true" />
+                    </PopoverTrigger>
+                    <PopoverContent align="start" className="gap-2" finalFocus={false}>
+                      <PopoverTitle>Markdown commands</PopoverTitle>
+                      <Input
+                        aria-label="Search Markdown commands"
+                        placeholder="Search commands"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                      />
+                      <div className="max-h-64 overflow-y-auto">
+                        {menu.length === 0 && (
+                          <p className="px-2 py-1 text-sm text-muted-foreground">
+                            {commands.length > 0
+                              ? "No matching commands."
+                              : "Place the cursor in a block to see available commands."}
+                          </p>
+                        )}
+                        {menu.map((command) => (
+                          <Button
+                            key={command.id}
+                            type="button"
+                            variant="ghost"
+                            className="w-full justify-start max-md:h-11 pointer-coarse:h-11"
+                            onClick={() => run(command.id)}
+                          >
+                            {command.label}
+                          </Button>
+                        ))}
+                      </div>
+                    </PopoverContent>
+                  </Popover>
                 </div>
-              </PopoverContent>
-            </Popover>
-          </div>,
-          document.body,
-        )}
+              </PopoverPrimitive.Popup>
+            </PopoverPrimitive.Positioner>
+          </PopoverPrimitive.Portal>
+        </Popover>
+      )}
     </>
   );
 }
