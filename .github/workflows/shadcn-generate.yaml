@@ -2,6 +2,9 @@
 name: Generate Shadcn upstream
 
 on:
+  pull_request:
+    branches: [next]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       components:
@@ -23,18 +26,22 @@ permissions:
 
 jobs:
   generate:
-    if: github.ref == 'refs/heads/next'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/next') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.number == 495 &&
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       MISE_ENABLE_TOOLS: node,pnpm
-      COMPONENTS: ${{ inputs.components }}
-      TARGET: ${{ inputs.target }}
+      COMPONENTS: ${{ inputs.components || 'button input label alert table badge card sheet popover select textarea' }}
+      TARGET: ${{ github.event_name == 'pull_request' && 'rhea' || inputs.target }}
     steps:
-      - name: Checkout trusted generator revision
+      - name: Checkout generation candidate
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Set up mise
         uses: jdx/mise-action@v5.5.0
@@ -53,7 +60,7 @@ jobs:
           fi
           node .github/ci/shadcn-provenance.mjs "$command" . "$RUNNER_TEMP/shadcn-upstream" "${names[@]}"
 
-      - name: Upload generated upstream
+      - name: Upload generated upstream (candidate, not provenance approval)
         uses: actions/upload-artifact@v7.0.2
         with:
           name: shadcn-upstream-${{ github.run_id }}-${{ github.run_attempt }}

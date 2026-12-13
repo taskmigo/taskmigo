@@ -126,6 +126,17 @@ export function generateComponents(manifest, config, items, output) {
       stdio: "inherit",
     });
   try {
+    if (manifest.registry === "base-rhea" && output) {
+      mkdirSync(output, { recursive: true });
+      const decoded = execFileSync(
+        "pnpm",
+        ["dlx", "shadcn@" + manifest.cliVersion, "preset", "decode", rheaPreset, "--json"],
+        { cwd: scratch, env: { ...process.env, CI: "true" }, encoding: "utf8" },
+      );
+      JSON.parse(decoded);
+      writeFileSync(join(output, "preset.json"), decoded);
+      console.log(decoded);
+    }
     run([
       "init",
       "--base",
@@ -196,6 +207,8 @@ export function generateComponents(manifest, config, items, output) {
       writeFileSync(join(output, "files.json"), JSON.stringify(files, null, 2) + "\n");
       if (manifest.registry === "base-rhea") {
         writeFileSync(join(output, "theme.css"), readFileSync(join(scaffold, generated.tailwind.css)));
+        writeFileSync(join(output, "scaffold-components.json"), readFileSync(configPath));
+        writeFileSync(join(output, "scaffold-package.json"), readFileSync(join(scaffold, "package.json")));
       }
     }
     return files;
