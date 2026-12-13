@@ -11,6 +11,30 @@ import { readGitInventory, verifyPackageInventory } from "./shadcn-inventory.mjs
 const vendor = "client/packages/shadcn";
 const componentPath = "src/components/";
 const registryUrl = "https://ui.shadcn.com/r";
+const rheaPreset = "b1auhtCoy";
+
+// Only this maintainer-selected migration may change the trusted style.
+export function selectGenerationConfig(previous, current, config, candidateConfig) {
+  if (previous.registry === "base-vega" && current.registry === "base-rhea") {
+    if (
+      !isDeepStrictEqual(candidateConfig, { ...config, style: "base-rhea" }) ||
+      !isDeepStrictEqual(Object.keys(previous.files).sort(), Object.keys(current.files).sort())
+    ) {
+      throw new Error("Rhea migration must preserve configuration and replace the complete component inventory");
+    }
+
+    return {
+      manifest: { ...previous, registry: "base-rhea", files: {} },
+      config: { ...config, style: "base-rhea" },
+    };
+  }
+
+  if (!isDeepStrictEqual(config, candidateConfig)) {
+    throw new Error("Review registry configuration separately from component changes");
+  }
+
+  return { manifest: previous, config };
+}
 
 export function blobHash(bytes) {
   return createHash("sha1")
@@ -82,7 +106,7 @@ function readConfig(root) {
 export function generateComponents(manifest, config, items, output) {
   if (
     manifest.repository !== "https://github.com/shadcn-ui/ui" ||
-    manifest.registry !== "base-vega" ||
+    !["base-vega", "base-rhea"].includes(manifest.registry) ||
     !/^\d+\.\d+\.\d+$/.test(manifest.cliVersion) ||
     config.style !== manifest.registry ||
     config.rsc !== true ||
@@ -107,7 +131,7 @@ export function generateComponents(manifest, config, items, output) {
       "--base",
       "base",
       "--preset",
-      "vega",
+      manifest.registry === "base-rhea" ? rheaPreset : "vega",
       "--template",
       "vite",
       "--name",
@@ -119,7 +143,14 @@ export function generateComponents(manifest, config, items, output) {
     ]);
     const configPath = join(scaffold, "components.json");
     const generated = JSON.parse(readFileSync(configPath, "utf8"));
-    if (generated.style !== config.style || generated.iconLibrary !== config.iconLibrary) {
+    if (
+      generated.style !== config.style ||
+      generated.iconLibrary !== config.iconLibrary ||
+      (manifest.registry === "base-rhea" &&
+        (generated.tailwind.baseColor !== "zinc" ||
+          generated.menuColor !== "default" ||
+          generated.menuAccent !== "subtle"))
+    ) {
       throw new Error("Unexpected official scaffold style or icon library");
     }
     generated.rsc = config.rsc;
@@ -163,6 +194,9 @@ export function generateComponents(manifest, config, items, output) {
     );
     if (output) {
       writeFileSync(join(output, "files.json"), JSON.stringify(files, null, 2) + "\n");
+      if (manifest.registry === "base-rhea") {
+        writeFileSync(join(output, "theme.css"), readFileSync(join(scaffold, generated.tailwind.css)));
+      }
     }
     return files;
   } finally {
@@ -174,9 +208,7 @@ export async function verifyRevisions(trusted, candidate) {
   const previous = readManifest(trusted);
   const current = readManifest(candidate);
   const config = readConfig(trusted);
-  if (!isDeepStrictEqual(config, readConfig(candidate))) {
-    throw new Error("Review registry configuration separately from component changes");
-  }
+  const selected = selectGenerationConfig(previous, current, config, readConfig(candidate));
   if (!readGit(trusted, "tsconfig.json").equals(readGit(candidate, "tsconfig.json"))) {
     throw new Error("Review vendor TypeScript configuration separately from component changes");
   }
@@ -185,7 +217,9 @@ export async function verifyRevisions(trusted, candidate) {
     current,
     JSON.parse(readGit(candidate, "package.json").toString("utf8")),
   );
-  const count = await verifyManifest(previous, current, actual, (items) => generateComponents(previous, config, items));
+  const count = await verifyManifest(selected.manifest, current, actual, (items) =>
+    generateComponents(selected.manifest, selected.config, items),
+  );
   console.log("Verified " + count + " changed Shadcn components against independent official output.");
 }
 
@@ -193,9 +227,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const [command, trusted, argument, ...items] = process.argv.slice(2);
   if (command === "verify" && trusted && argument && items.length === 0) {
     await verifyRevisions(trusted, argument);
-  } else if (command === "generate" && trusted && argument) {
-    generateComponents(readManifest(trusted), readConfig(trusted), items, resolve(argument));
+  } else if (["generate", "generate-rhea"].includes(command) && trusted && argument) {
+    const manifest = readManifest(trusted);
+    const config = readConfig(trusted);
+    if (command === "generate-rhea") {
+      if (!["base-vega", "base-rhea"].includes(manifest.registry)) {
+        throw new Error("Rhea generation requires a trusted Base UI registry");
+      }
+      generateComponents({ ...manifest, registry: "base-rhea" }, { ...config, style: "base-rhea" }, items, resolve(argument));
+    } else {
+      generateComponents(manifest, config, items, resolve(argument));
+    }
   } else {
-    throw new Error("Usage: verify <trusted> <candidate> or generate <trusted> <output> <items...>");
+    throw new Error("Usage: verify <trusted> <candidate> or generate|generate-rhea <trusted> <output> <items...>");
   }
 }

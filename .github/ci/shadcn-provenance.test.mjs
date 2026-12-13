@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { blobHash, verifyManifest } from "./shadcn-provenance.mjs";
+import { blobHash, selectGenerationConfig, verifyManifest } from "./shadcn-provenance.mjs";
 
 const path = "src/components/button.tsx";
 const second = "src/components/select.tsx";
@@ -63,4 +63,40 @@ test("reject untrusted component names, old provenance claims and generator chan
       /trusted generator configuration/,
     );
   }
+});
+
+test("only the reviewed Vega-to-Rhea migration can change style, and all files are regenerated", async () => {
+  const config = { style: "base-vega", iconLibrary: "lucide" };
+  const rheaConfig = { ...config, style: "base-rhea" };
+  const current = { ...previous, registry: "base-rhea", files: { [path]: { item: "button", blob: oldBlob } } };
+  const selected = selectGenerationConfig(previous, current, config, rheaConfig);
+  assert.deepEqual(selected.config, rheaConfig);
+  assert.deepEqual(selected.manifest.files, {});
+  assert.equal(
+    await verifyManifest(selected.manifest, current, unchangedHashes, async (items) => {
+      assert.deepEqual(items, ["button"]);
+      return current.files;
+    }),
+    1,
+  );
+  await assert.rejects(
+    verifyManifest(selected.manifest, current, unchangedHashes, async () => changed.files),
+    /independent official CLI output/,
+  );
+  await assert.rejects(
+    verifyManifest(selected.manifest, { ...current, cliVersion: "5.0.0" }, unchangedHashes, unexpected),
+    /trusted generator configuration/,
+  );
+  assert.throws(
+    () => selectGenerationConfig(previous, current, config, { ...rheaConfig, iconLibrary: "other" }),
+    /preserve configuration/,
+  );
+  assert.throws(
+    () => selectGenerationConfig(previous, { ...current, files: {} }, config, rheaConfig),
+    /complete component inventory/,
+  );
+  assert.throws(
+    () => selectGenerationConfig(previous, { ...previous, registry: "radix-rhea" }, config, { ...config, style: "radix-rhea" }),
+    /Review registry configuration/,
+  );
 });
