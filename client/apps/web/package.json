@@ -16,7 +16,6 @@
     "@taskmigo/config": "workspace:*",
     "@taskmigo/foundation": "workspace:*",
     "@taskmigo/ui": "workspace:*",
-    "geist": "1.4.2",
     "lucide-react": "1.88.0",
     "next": "16.5.1",
     "react": "19.2.0",

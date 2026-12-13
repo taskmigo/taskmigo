@@ -7,18 +7,18 @@
     <text x="24" y="54" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">Dark theme · default variant · schematic feedback</text>
     <text x="32" y="93" fill="#fafafa" font-size="14" font-weight="600" text-anchor="start">Normal</text>
     <text x="32" y="111" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">Ready for interaction</text>
-    <g opacity="1"><rect x="472" y="76" width="176" height="36" rx="6" fill="#a5b4fc" stroke="none"/><text x="560" y="98.9" fill="#18181b" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
+    <g opacity="1"><rect x="472" y="76" width="176" height="36" rx="18" fill="#193cb8" stroke="none"/><text x="560" y="98.9" fill="#eff6ff" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
     <text x="32" y="156" fill="#fafafa" font-size="14" font-weight="600" text-anchor="start">Hover</text>
     <text x="32" y="174" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">Subtle primary hover color</text>
-    <g opacity="1"><rect x="472" y="139" width="176" height="36" rx="6" fill="#adbbfc" stroke="none"/><text x="560" y="161.9" fill="#18181b" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
+    <g opacity="1"><rect x="472" y="139" width="176" height="36" rx="18" fill="#2c52c1" stroke="none"/><text x="560" y="161.9" fill="#eff6ff" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
     <text x="32" y="219" fill="#fafafa" font-size="14" font-weight="600" text-anchor="start">Focus-visible</text>
     <text x="32" y="237" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">Conditional 3px focus ring</text>
-    <rect x="469" y="199" width="182" height="42" rx="9" fill="none" stroke="#a5b4fc" stroke-width="3"/><g opacity="1"><rect x="472" y="202" width="176" height="36" rx="6" fill="#a5b4fc" stroke="none"/><text x="560" y="224.9" fill="#18181b" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
+    <rect x="469" y="199" width="182" height="42" rx="21" fill="none" stroke="#9f9fa9" stroke-width="3"/><g opacity="1"><rect x="472" y="202" width="176" height="36" rx="18" fill="#193cb8" stroke="none"/><text x="560" y="224.9" fill="#eff6ff" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
     <text x="32" y="282" fill="#fafafa" font-size="14" font-weight="600" text-anchor="start">Active</text>
     <text x="32" y="300" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">1px downward shift where permitted</text>
-    <g opacity="1"><rect x="472" y="266" width="176" height="36" rx="6" fill="#a5b4fc" stroke="none"/><text x="560" y="288.9" fill="#18181b" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
+    <g opacity="1"><rect x="472" y="266" width="176" height="36" rx="18" fill="#193cb8" stroke="none"/><text x="560" y="288.9" fill="#eff6ff" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
     <text x="32" y="345" fill="#fafafa" font-size="14" font-weight="600" text-anchor="start">Disabled</text>
     <text x="32" y="363" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">50% opacity; unavailable</text>
-    <g opacity="0.5"><rect x="472" y="328" width="176" height="36" rx="6" fill="#a5b4fc" stroke="none"/><text x="560" y="350.9" fill="#18181b" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
+    <g opacity="0.5"><rect x="472" y="328" width="176" height="36" rx="18" fill="#193cb8" stroke="none"/><text x="560" y="350.9" fill="#eff6ff" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
   </g>
 </svg>

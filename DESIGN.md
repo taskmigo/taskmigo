@@ -4,89 +4,88 @@ name: Taskmigo
 description: Work, made clear. A calm and precise workspace for software teams.
 colors:
   light:
-    primary: "#4F46E5"
-    x-primary-hover: "#4843CF"
-    primary-foreground: "#FFFFFF"
+    primary: "#1447E6"
+    x-primary-hover: "#1441CD"
+    primary-foreground: "#EFF6FF"
     background: "#FFFFFF"
-    surface: "#FAFAFA"
-    foreground: "#18181B"
-    muted-foreground: "#52525B"
+    surface: "#FFFFFF"
+    foreground: "#09090B"
+    muted-foreground: "#71717B"
     border: "#E4E4E7"
     input-border: "#85858D"
-    accent: "#EEF2FF"
-    accent-foreground: "#3730A3"
+    accent: "#F4F4F5"
+    accent-foreground: "#18181B"
     destructive: "#B91C1C"
-    destructive-foreground: "#FFFFFF"
     success: "#166534"
     success-surface: "#DCFCE7"
     warning: "#92400E"
     warning-surface: "#FEF3C7"
     info: "#1D4ED8"
     info-surface: "#DBEAFE"
-    focus: "#4F46E5"
+    focus: "#71717B"
   dark:
-    primary: "#A5B4FC"
-    x-primary-hover: "#ADBBFC"
-    primary-foreground: "#18181B"
-    background: "#18181B"
-    surface: "#202023"
+    primary: "#193CB8"
+    x-primary-hover: "#2C52C1"
+    primary-foreground: "#EFF6FF"
+    background: "#09090B"
+    surface: "#18181B"
     foreground: "#FAFAFA"
-    muted-foreground: "#A1A1AA"
-    border: "#3F3F46"
+    muted-foreground: "#9F9FA9"
+    border: "#222223"
     input-border: "#71717A"
-    accent: "#312E81"
-    accent-foreground: "#E0E7FF"
+    accent: "#27272A"
+    accent-foreground: "#FAFAFA"
     destructive: "#FCA5A5"
-    destructive-foreground: "#18181B"
     success: "#86EFAC"
     success-surface: "#14532D"
     warning: "#FCD34D"
     warning-surface: "#451A03"
     info: "#BFDBFE"
     info-surface: "#1E3A8A"
-    focus: "#A5B4FC"
+    focus: "#9F9FA9"
 typography:
   page-title:
-    fontFamily: Geist Sans, system-ui, sans-serif
+    fontFamily: Inter Variable, system-ui, sans-serif
     fontSize: 1.5rem
     fontWeight: 600
     lineHeight: 1.33
     letterSpacing: -0.025em
   section-title:
-    fontFamily: Geist Sans, system-ui, sans-serif
+    fontFamily: Inter Variable, system-ui, sans-serif
     fontSize: 1.125rem
     fontWeight: 600
     lineHeight: 1.5
   body:
-    fontFamily: Geist Sans, system-ui, sans-serif
+    fontFamily: Inter Variable, system-ui, sans-serif
     fontSize: 1rem
     fontWeight: 400
     lineHeight: 1.5
   ui:
-    fontFamily: Geist Sans, system-ui, sans-serif
+    fontFamily: Inter Variable, system-ui, sans-serif
     fontSize: 0.875rem
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: Geist Sans, system-ui, sans-serif
+    fontFamily: Inter Variable, system-ui, sans-serif
     fontSize: 0.875rem
     fontWeight: 500
     lineHeight: 1.5
   caption:
-    fontFamily: Geist Sans, system-ui, sans-serif
+    fontFamily: Inter Variable, system-ui, sans-serif
     fontSize: 0.75rem
     fontWeight: 400
     lineHeight: 1.5
   code:
-    fontFamily: Geist Mono, ui-monospace, monospace
+    fontFamily: ui-monospace, monospace
     fontSize: 0.875rem
     fontWeight: 400
     lineHeight: 1.5
 rounded:
-  sm: 4px
-  md: 6px
-  lg: 8px
-  xl: 12px
+  sm: 6px
+  md: 8px
+  lg: 10px
+  xl: 14px
+  2xl: 18px
   full: 9999px
 spacing:
   xs: 4px
@@ -112,7 +111,7 @@ components:
     backgroundColor: "{colors.light.primary}"
     textColor: "{colors.light.primary-foreground}"
     typography: "{typography.label}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.2xl}"
     height: "{spacing.control}"
     padding: "{spacing.md}"
   button-primary-hover:
@@ -122,7 +121,7 @@ components:
     backgroundColor: "{colors.dark.primary}"
     textColor: "{colors.dark.primary-foreground}"
     typography: "{typography.label}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.2xl}"
     height: "{spacing.control}"
   button-primary-dark-hover:
     backgroundColor: "{colors.dark.x-primary-hover}"
@@ -130,18 +129,17 @@ components:
   button-secondary:
     backgroundColor: "{colors.light.background}"
     textColor: "{colors.light.foreground}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.2xl}"
     height: "{spacing.control}"
   button-destructive:
-    backgroundColor: "{colors.light.destructive}"
-    textColor: "{colors.light.destructive-foreground}"
-    rounded: "{rounded.md}"
+    textColor: "{colors.light.destructive}"
+    rounded: "{rounded.2xl}"
     height: "{spacing.control}"
   input:
     backgroundColor: "{colors.light.background}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.ui}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.2xl}"
     height: "{spacing.control}"
   sidebar:
     backgroundColor: "{colors.light.surface}"
@@ -181,7 +179,7 @@ components:
 
 Taskmigo is a professional workspace for QC, developers, project managers, business analysts, and product owners to manage work and configure dynamic ticket types and templates. The interface should feel calm, direct, compact, and predictable. Prioritize work over decorative dashboards. Make configuration powerful without forcing users to understand its internal architecture for ordinary tasks.
 
-This document defines shared visual identity and implementation guidance, not screen-level product behavior. The [Product Specification](docs/index.md#product-specification) owns intended UI/UX, business behavior and permissions; the actual application and approved visual references provide implementation evidence. Do not infer unsupported features from visual examples. Use the public `@taskmigo/ui` API built on upstream `@taskmigo/shadcn` Base UI (`base-vega`) primitives and Tailwind CSS v4. Base UI is mandatory; do not install or import Radix UI. Customize the theme, not the primitives. Compose, don't fork. Preserve framework and authentication boundaries.
+This document defines shared visual identity and implementation guidance, not screen-level product behavior. The [Product Specification](docs/index.md#product-specification) owns intended UI/UX, business behavior and permissions; the actual application and approved visual references provide implementation evidence. Do not infer unsupported features from visual examples. Use the public `@taskmigo/ui` API built on upstream `@taskmigo/shadcn` Base UI (`base-rhea`) primitives and Tailwind CSS v4. Base UI is mandatory; do not install or import Radix UI. Customize the theme, not the primitives. Compose, don't fork. Preserve framework and authentication boundaries.
 
 ### Brand direction
 
@@ -197,7 +195,7 @@ Validate changes from the repository root with `pnpm dlx @google/design.md@0.4.0
 
 ## Colors
 
-Use zinc neutrals and one indigo interaction accent. Reserve semantic colors for actual outcomes: success, warning, information, and destructive operations. Never communicate state by color alone. Provide a readable status label or icon with accessible text.
+Use zinc neutrals and one blue interaction accent. Reserve semantic colors for actual outcomes: success, warning, information, and destructive operations. Never communicate state by color alone. Provide a readable status label or icon with accessible text.
 
 Map matching light and dark roles to shadcn CSS variables; all components consume semantic variables rather than literal hex colors. Preserve upstream CSS variable names for standard Shadcn and Tailwind tokens. Prefix Taskmigo-owned CSS custom properties with `--x-` (for example, `--x-primary-hover`, `--x-appearance-color` and `--x-typeset-size`). When exposing a custom token through Tailwind's theme namespace, keep the required namespace before the prefix (for example, `--color-x-primary-hover` produces `bg-x-primary-hover`). Do not rename framework or third-party variables. The component tokens above describe the default light appearance unless a dark variant is explicitly named. In dark mode, substitute matching dark semantic roles throughout. Respect system appearance and allow an explicit override when supported. Verify WCAG 2.2 AA contrast for both themes, including focus and control boundaries.
 
@@ -205,13 +203,25 @@ For the primary action hover color, mix the primary color in OKLab with 10% of t
 
 Configurable appearance uses one persisted opaque OKLCH color independent of theme. Compose shared Shadcn badges with the `adaptive-color` CSS class and `appearanceColorStyle` public helper, selecting the actual surrounding semantic surface. Native `color-mix(in oklab, ...)`, relative OKLCH and `light-dark()` derive the opaque 12% tint, foreground (lightness 0.35 in light and 0.85 in dark, chroma capped at 0.12), and 60% foreground border. Browsers own color conversion and gamut mapping; no runtime color arithmetic or React theme hook is needed. Verify actual rendered pixels on Chromium, Firefox and WebKit against at least 4.5:1 text contrast and 3:1 meaningful boundary contrast on supported semantic surfaces. Keep a readable label and icon, never render arbitrary CSS or use the raw stored color as text. Invalid or missing appearance uses the neutral default `oklch(0.55 0 0)`. Existing semantic theme tokens remain unchanged.
 
+### Default theme tokens
+
+The official [Rhea preset](https://ui.shadcn.com/create?preset=b1auhtCoy) is Base UI, Zinc, Blue theme and chart colors, Inter heading and body font, Lucide, default radius and menu color, and subtle menu accent. The pinned CLI generated the upstream inventory and reference theme in [run 49071527110](https://github.com/taskmigo/taskmigo/actions/runs/49071527110).
+
+![Default theme tokens: shared Light and Dark color variables, chart and sidebar colors, and custom accessibility and hover tokens.](docs/design/assets/default-theme-tokens.svg)
+
+The [theme stylesheet](client/packages/ui/src/theme.css) is authoritative for exact OKLCH values, aliases, alpha and formulas. The figure is the shared reference; component specifications use arrows labeled with CSS variable names, not repeated palettes. The standard `--radius` is 0.625rem; Rhea `rounded-2xl` derives 1.8 × radius (18px at the default root size).
+
+Taskmigo retains its established accessible destructive ink, strengthens `--ring`, and uses the custom `--x-input-boundary` for form boundaries and `--x-link-foreground` for link ink (primary in light, chart-1 in dark). These are explicit deviations from the official preset values, not modified vendored components. Destructive Button uses Shadcn's native 10%/20% normal and 20%/30% hover tints in light/dark; text and icon use `--destructive`. The shared full-opacity focus ring and 44px coarse-pointer target remain mandatory. Contrast and real rendered visual evidence must pass before approval.
+
+The fixed preview backing variables `--x-background-light`, `--x-foreground-light`, `--x-background-dark` and `--x-foreground-dark` hold the respective background and foreground colors. Status colors in design metadata are design guidance, not additional global CSS variables.
+
 ## Typography
 
-Use Geist Sans for the product and Geist Mono for technical identifiers, with system fallbacks. Use 16px for prose and ticket descriptions; 14px for dense controls, tables, and labels; 12px only for supplementary metadata. Keep titles at 24px unless hierarchy requires less. Use tabular numerals for numeric table columns where useful. Permit wrapping and text enlargement; never truncate a critical value without a way to reveal it. Ensure Vietnamese text and diacritics render correctly.
+Use Inter Variable for the product and a system monospace stack for technical identifiers, with system fallbacks. Use 16px for prose and ticket descriptions; 14px for dense controls, tables, and labels; 12px only for supplementary metadata. Keep titles at 24px unless hierarchy requires less. Use tabular numerals for numeric table columns where useful. Permit wrapping and text enlargement; never truncate a critical value without a way to reveal it. Ensure Vietnamese text and diacritics render correctly.
 
 ## Layout
 
-Use a 4px-based spacing scale. Workspace form inputs, Base UI select triggers and standard form actions use shared UI compositions: 36px high for fine pointers, at least 44px on coarse-pointer layouts, 6px radius, 12px horizontal padding, 14px text, 16px icons and 8px gaps. Search may reserve additional leading space for its icon. The public Button has four sizes (xs 24px, sm 32px, md 36px, lg 44px); md is the default size. Icon-only actions use the same size scale with iconOnly and square bounds. All Button sizes have actual dimensions of at least 44 × 44px on coarse pointers. Button labels occupy one line and truncate with an ellipsis without losing the accessible name. Do not override control sizes at individual call sites; login retains its separate 48px minimum. Use an explicit responsive grid for filter toolbars: one aligned row on desktop, two equal filter columns with full-width search and sort on compact screens. Long selections must not expand grid tracks or introduce page overflow. Prefer native Tailwind breakpoint names and responsive layout primitives over arbitrary breakpoint values. Keep navigation and page actions stable across screens.
+Use a 4px-based spacing scale. Workspace form inputs, Base UI select triggers and standard form actions use shared UI compositions: 36px high for fine pointers, at least 44px on coarse-pointer layouts, Rhea rounded-2xl (18px computed radius), 12px horizontal padding, 14px text, 16px icons and 8px gaps. Search may reserve additional leading space for its icon. The public Button has four sizes (xs 24px, sm 32px, md 36px, lg 44px); md is the default size. Icon-only actions use the same size scale with iconOnly and square bounds. All Button sizes have actual dimensions of at least 44 × 44px on coarse pointers. Button labels occupy one line and truncate with an ellipsis without losing the accessible name. Do not override control sizes at individual call sites; login retains its separate 48px minimum. Use an explicit responsive grid for filter toolbars: one aligned row on desktop, two equal filter columns with full-width search and sort on compact screens. Long selections must not expand grid tracks or introduce page overflow. Prefer native Tailwind breakpoint names and responsive layout primitives over arbitrary breakpoint values. Keep navigation and page actions stable across screens.
 
 - Mobile: full-width ticket list, compact navigation, full-screen ticket detail and creation flows; no forced horizontal page scroll. Provide at least 44px touch targets for interactive actions.
 - `md`: collapsible icon sidebar, compact list, stacked details as needed.
@@ -301,7 +311,7 @@ Keep the existing shell compositions until a separate visual change is approved.
 
 #### Implementation rules
 
-- Use the Shadcn Base UI registry (`base-vega`) for all installed and future components. Use `render` for interactive trigger composition; for navigation, style a real Link with `linkButtonVariants` or `formLinkVariants` (Shadcn `buttonVariants`) to preserve link semantics. Do not use `asChild` or a button role on a link.
+- Use the Shadcn Base UI registry (`base-rhea`) for all installed and future components. Use `render` for interactive trigger composition; for navigation, style a real Link with `linkButtonVariants` or `formLinkVariants` (Shadcn `buttonVariants`) to preserve link semantics. Do not use `asChild` or a button role on a link.
 - Use the listed primitive and public composition; do not use a custom clickable div, handmade select/menu/dialog or an unrelated component as a substitute.
 - If a required primitive is not available, install the pinned upstream Shadcn component and expose its supported API through `@taskmigo/ui` before implementing the consuming UI. Keep the vendored source unchanged and review the dependency and visual impact.
 - Use semantic HTML for page structure, navigation links, forms and the explicitly listed native compositions; do not wrap layout-only elements in Shadcn components just to increase component usage.

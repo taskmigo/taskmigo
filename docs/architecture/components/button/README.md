@@ -20,7 +20,7 @@ Use Button to perform an action: save, create, cancel, retry or open a menu. Use
 
 ## Dimensions and layout
 
-![Default Button dimensions: intrinsic width, 12px horizontal padding, 8px gap, 16px icon, 14px medium label, 6px radius and 1px border. Height is 36px for precise input and at least 44px for coarse input. The actual control grows; there is no invisible hit area.](assets/dimensions.svg)
+![Default Button dimensions: intrinsic width, 12px horizontal padding, 8px gap, 16px icon, 14px medium label, 18px Rhea radius and 1px border. Height is 36px for precise input and at least 44px for coarse input. The actual control grows; there is no invisible hit area.](assets/dimensions.svg)
 
 Keep the clickable area inside the control's actual bounds. Clicking surrounding empty space must not activate Button. The focus ring is decoration, not a larger clickable area.
 
@@ -32,6 +32,12 @@ Button labels occupy one line. Truncate overflow with an ellipsis rather than wr
 
 Use `md` for ordinary actions. Use `iconOnly` for a square control. Screen-specific sizing belongs to UI integration.
 
+## Color specification
+
+![Button color mapping: arrows identify CSS tokens on inherited variants and custom accessibility and hover behavior.](assets/colors.svg)
+
+See [Default Theme Tokens](../../../../DESIGN.md#default-theme-tokens) for shared Light and Dark values.
+
 ## Variants
 
 ![Six variants with example actions: default Save changes, outline Cancel, secondary Continue, ghost Go back, destructive Delete, and link Learn more.](assets/variants.svg)
@@ -40,7 +46,7 @@ Use `md` for ordinary actions. Use `iconOnly` for a square control. Screen-speci
 
 ![Normal, hover, focus-visible, active and disabled states with example visual feedback.](assets/states.svg)
 
-The default variant uses the [design system's primary hover color](../../../../DESIGN.md#colors) for a subtle, theme-aware change in emphasis. The label retains its foreground color.
+The default variant uses the [design system's primary hover color](../../../../DESIGN.md#colors) for a subtle, theme-aware change in emphasis. The label retains its foreground color. Destructive inherits Rhea's tinted background and destructive ink. Link uses the shared accessible link token; focus retains the full-opacity shared ring.
 
 Use explicit `type` inside forms. Invalid and expanded controls also have conditional styling. Use `render` when composing a trigger.
 

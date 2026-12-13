@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="738" viewBox="0 0 720 738" role="img" aria-labelledby="title desc">
   <title id="title">Button dimension and layout blueprint</title>
-  <desc id="desc">Specified dimensions: default Button height 36px with fine pointer, 44px minimum with coarse pointer regardless of viewport width, and at least 44px actual width for touch actions. Control bounds equal interaction bounds. No invisible hit-area expansion. Padding 12px, gap 8px, icon 16px, label 14px medium, radius 6px, border 1px, intrinsic width.</desc>
+  <desc id="desc">Specified dimensions: default Button height 36px with fine pointer, 44px minimum with coarse pointer regardless of viewport width, and at least 44px actual width for touch actions. Control bounds equal interaction bounds. No invisible hit-area expansion. Padding 12px, gap 8px, icon 16px, label 14px medium, radius 18px, border 1px, intrinsic width.</desc>
   <defs>
     <marker id="arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5 0 7Z" fill="#c4b5fd"/></marker>
   </defs>
@@ -13,7 +13,7 @@
       <path d="M184 93V215M536 93V215M130 122H548M130 194H548"/>
       <path d="M186 194V240M210 194V262M242 194V262M258 194V240M510 194V240M534 194V240"/>
     </g>
-    <rect x="185" y="123" width="350" height="70" rx="11" fill="#a5b4fc" fill-opacity=".13" stroke="#a5b4fc" stroke-width="2"/>
+    <rect x="185" y="123" width="350" height="70" rx="35" fill="#a5b4fc" fill-opacity=".13" stroke="#a5b4fc" stroke-width="2"/>
     <g fill="#a5b4fc" fill-opacity=".16"><rect x="186" y="124" width="24" height="68"/><rect x="510" y="124" width="24" height="68"/></g>
     <rect x="210" y="142" width="32" height="32" fill="none" stroke="#c4b5fd" stroke-dasharray="4 3"/>
     <path d="M218 158l5 5 11-12" fill="none" stroke="#e0e7ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -31,7 +31,7 @@
     <g fill="#c4b5fd" font-size="12"><text x="596" y="120">R6</text><text x="596" y="183">1 px border</text><text x="290" y="235">padding / gap (px)</text></g>
     <path d="M24 281H696" stroke="#3f3f46"/>
     <text x="24" y="304" fill="#fafafa" font-size="14" font-weight="600">Coarse pointer · any viewport width</text>
-    <rect x="185" y="317" width="350" height="86" rx="11" fill="#a5b4fc" fill-opacity=".13" stroke="#a5b4fc" stroke-width="2"/>
+    <rect x="185" y="317" width="350" height="86" rx="35" fill="#a5b4fc" fill-opacity=".13" stroke="#a5b4fc" stroke-width="2"/>
     <rect x="210" y="344" width="32" height="32" fill="none" stroke="#c4b5fd" stroke-dasharray="4 3"/>
     <path d="M218 360l5 5 11-12" fill="none" stroke="#e0e7ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="258" y="370" fill="#e0e7ff" font-size="28" font-weight="500">Save changes</text>
@@ -47,7 +47,7 @@
       <text x="28" y="490">12px horizontal padding</text>
       <text x="370" y="490">14px label · weight 500</text>
       <text x="28" y="537">8px content gap</text>
-      <text x="370" y="537">6px radius · 1px border</text>
+      <text x="370" y="537">18px radius · 1px border</text>
     </g>
     <g fill="#a1a1aa" font-size="12">
       <text x="28" y="508">px-3 · excludes the border</text>

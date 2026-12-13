@@ -37,3 +37,26 @@ test("icon-only and text controls share the four size levels", () => {
     expect(linkButtonVariants("default", undefined, size, true)).toBe(buttonVariants({ size, iconOnly: true }));
   }
 });
+
+test("destructive and link variants retain upstream semantics and shared accessibility", () => {
+  render(<Button variant="destructive">Delete</Button>);
+
+  for (const style of [
+    screen.getByRole("button", { name: "Delete" }).className,
+    buttonVariants({ variant: "destructive" }),
+    linkButtonVariants("destructive"),
+  ]) {
+    expect(style.split(" ")).toEqual(
+      expect.arrayContaining([
+        "bg-destructive/10",
+        "text-destructive",
+        "hover:bg-destructive/20",
+        "dark:bg-destructive/20",
+        "dark:hover:bg-destructive/30",
+      ]),
+    );
+    expect(style.split(" ")).not.toContain("bg-destructive");
+  }
+
+  expect(buttonVariants({ variant: "link" }).split(" ")).toContain("text-x-link-foreground");
+});

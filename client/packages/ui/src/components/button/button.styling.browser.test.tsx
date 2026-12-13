@@ -8,10 +8,10 @@ import { Button, type ButtonSize } from "./index";
 afterEach(cleanup);
 
 const sizes = [
-  { size: "xs", height: 24, padding: 8, gap: 4, icon: 12, font: 12 },
-  { size: "sm", height: 32, padding: 10, gap: 4, icon: 16, font: 14 },
+  { size: "xs", height: 24, padding: 10, gap: 4, icon: 12, font: 12 },
+  { size: "sm", height: 32, padding: 12, gap: 4, icon: 16, font: 14 },
   { size: "md", height: 36, padding: 12, gap: 8, icon: 16, font: 14 },
-  { size: "lg", height: 44, padding: 10, gap: 6, icon: 16, font: 14 },
+  { size: "lg", height: 44, padding: 16, gap: 6, icon: 16, font: 14 },
 ] as const satisfies readonly {
   size: ButtonSize;
   height: number;
@@ -78,7 +78,7 @@ test.each([320, 1024])("actual text and square bounds at viewport width %i", asy
       expect(styles.columnGap).toBe(gap + "px");
       expect(styles.fontSize).toBe(font + "px");
       expect(styles.fontWeight).toBe("500");
-      expect(styles.borderTopLeftRadius).toBe("6px");
+      expect(styles.borderTopLeftRadius).toBe("18px");
       expect(styles.borderTopWidth).toBe("1px");
       const svg = text.querySelector("svg");
       expect(svg?.getBoundingClientRect().width).toBe(icon);
@@ -110,11 +110,19 @@ test.each(["light", "dark"])("semantic variant colors in %s theme", async (theme
     expect(getComputedStyle(element("Primary")).color).toBe(color("primary-foreground"));
     expect(getComputedStyle(element("Secondary")).backgroundColor).toBe(color("secondary"));
     expect(getComputedStyle(element("Secondary")).color).toBe(color("secondary-foreground"));
-    expect(getComputedStyle(element("Destructive")).backgroundColor).toBe(color("destructive"));
-    expect(getComputedStyle(element("Destructive")).color).toBe(color("destructive-foreground"));
-    expect(getComputedStyle(element("Outline")).borderTopColor).toBe(color(theme === "dark" ? "input" : "border"));
+    const destructiveBackground = computedColor(
+      `color-mix(in oklab, var(--destructive) ${theme === "dark" ? 20 : 10}%, transparent)`,
+    );
+
+    const destructiveHover = computedColor(
+      `color-mix(in oklab, var(--destructive) ${theme === "dark" ? 30 : 20}%, transparent)`,
+    );
+
+    expect(getComputedStyle(element("Destructive")).backgroundColor).toBe(destructiveBackground);
+    expect(getComputedStyle(element("Destructive")).color).toBe(color("destructive"));
+    expect(getComputedStyle(element("Outline")).borderTopColor).toBe(color("border"));
     expect(getComputedStyle(element("Ghost")).color).toBe(color("foreground"));
-    expect(getComputedStyle(element("Link")).color).toBe(color("primary"));
+    expect(getComputedStyle(element("Link")).color).toBe(color("x-link-foreground"));
     expect(getComputedStyle(element("Disabled")).opacity).toBe("0.5");
 
     const expectedHover = computedColor("color-mix(in oklab, var(--primary), var(--foreground) 10%)");
@@ -130,6 +138,10 @@ test.each(["light", "dark"])("semantic variant colors in %s theme", async (theme
       await expect.poll(() => getComputedStyle(element("Primary")).backgroundColor).toBe(hover);
       await page.getByRole("button", { name: "Outline" }).hover();
       await expect.poll(() => getComputedStyle(element("Primary")).backgroundColor).toBe(color("primary"));
+      await page.getByRole("button", { name: "Destructive" }).hover();
+      await expect.poll(() => getComputedStyle(element("Destructive")).backgroundColor).toBe(destructiveHover);
+      await page.getByRole("button", { name: "Outline" }).hover();
+      await expect.poll(() => getComputedStyle(element("Destructive")).backgroundColor).toBe(destructiveBackground);
     }
 
     element("Primary").focus();

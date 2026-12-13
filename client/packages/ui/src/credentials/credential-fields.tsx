@@ -18,7 +18,7 @@ export function CredentialFields({ disabled = false }: CredentialFieldsPropertie
           name="username"
           autoComplete="username"
           placeholder="Your username"
-          className="h-12"
+          className="h-12 border-x-input-boundary focus-visible:ring-ring"
           required
           disabled={disabled}
         />
@@ -31,7 +31,7 @@ export function CredentialFields({ disabled = false }: CredentialFieldsPropertie
           type="password"
           autoComplete="current-password"
           placeholder="Your password"
-          className="h-12"
+          className="h-12 border-x-input-boundary focus-visible:ring-ring"
           required
           disabled={disabled}
         />

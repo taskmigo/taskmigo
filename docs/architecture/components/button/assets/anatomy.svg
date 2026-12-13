@@ -7,10 +7,10 @@
     <text x="28" y="56" fill="#a1a1aa" font-size="13">Dark theme · focus-visible state · schematic</text>
 
     <!-- Interactive surface and conditional focus ring -->
-    <rect x="207" y="113" width="306" height="82" rx="16" fill="none" stroke="#a5b4fc" stroke-opacity=".5" stroke-width="6"/>
-    <rect x="214" y="120" width="292" height="68" rx="12" fill="#a5b4fc"/>
-    <path d="M249 153l7 7 14-15" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="286" y="163" fill="#18181b" font-size="24" font-weight="500">Save changes</text>
+    <rect x="207" y="113" width="306" height="82" rx="41" fill="none" stroke="#9f9fa9" stroke-width="6"/>
+    <rect x="214" y="120" width="292" height="68" rx="34" fill="#193cb8"/>
+    <path d="M249 153l7 7 14-15" fill="none" stroke="#eff6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="286" y="163" fill="#eff6ff" font-size="24" font-weight="500">Save changes</text>
 
     <!-- Numbered callouts and anchor dots -->
     <g fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5">
