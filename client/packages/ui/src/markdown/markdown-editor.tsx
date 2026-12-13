@@ -78,7 +78,7 @@ function VisualDocument({
             Write something, or type / for commands...
           </div>
         }
-        className="min-h-96 min-w-0 flex-1 space-y-4 p-4 text-base leading-6 break-words outline-none sm:p-5 lg:min-h-[calc(100dvh-24rem)]"
+        className="min-h-40 min-w-0 flex-1 space-y-4 p-4 text-base leading-6 break-words outline-none sm:p-5"
       />
     ),
     [label],
@@ -180,7 +180,7 @@ export function MarkdownEditor({
           placeholder="Write in Markdown..."
           aria-required={required}
           onChange={(event) => onChange(event.target.value)}
-          className="min-h-96 flex-1 resize-y rounded-none rounded-b-lg border-0 bg-transparent p-4 font-mono text-base leading-6 shadow-none focus-visible:ring-0 sm:p-5 md:text-base dark:bg-transparent lg:min-h-[calc(100dvh-24rem)]"
+          className="min-h-40 flex-1 resize-none rounded-none rounded-b-lg border-0 bg-transparent p-4 font-mono text-base leading-6 shadow-none focus-visible:ring-0 sm:p-5 md:text-base dark:bg-transparent"
         />
       )}
     </div>

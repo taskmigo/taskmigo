@@ -313,9 +313,25 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
     await expectTicketWorkspaceLayout(page);
   }
   await page.emulateMedia({ colorScheme: "light" });
+  const visualInput = page.locator("[data-lexical-editor]");
+  await expect(visualInput).toHaveCSS("min-height", "160px");
+  const shortVisualHeight = (await controlBounds(visualInput)).height;
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
   const markdownInput = page.getByLabel("Description", { exact: true });
+  await expect(markdownInput).toHaveCSS("min-height", "160px");
+  const shortSourceHeight = (await controlBounds(markdownInput)).height;
+  const longDocument = Array.from({ length: 30 }, (_, index) => "Paragraph " + (index + 1)).join("\n\n");
+  await markdownInput.fill(longDocument);
+  expect((await controlBounds(markdownInput)).height).toBeGreaterThan(shortSourceHeight + 100);
+  expect(await markdownInput.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
+  await page.getByRole("button", { name: "Visual", exact: true }).click();
+  await expect(visualInput.locator("p")).toHaveCount(30);
+  expect((await controlBounds(visualInput)).height).toBeGreaterThan(shortVisualHeight + 100);
+  expect(await visualInput.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
+  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  await expect(markdownInput).toHaveValue(longDocument);
   await markdownInput.fill("## Issue");
+  expect(Math.abs((await controlBounds(markdownInput)).height - shortSourceHeight)).toBeLessThanOrEqual(1);
   await expectMarkdownEditorFocus(page, markdownInput);
   await page.emulateMedia({ colorScheme: "dark" });
   await expectMarkdownEditorFocus(page, markdownInput);
@@ -323,6 +339,9 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   await expect(page.locator('input[name="field:description"]')).toHaveValue("## Issue");
   await page.getByRole("button", { name: "Visual", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Issue", exact: true })).toBeVisible();
+  expect(Math.abs((await controlBounds(visualInput)).height - shortVisualHeight)).toBeLessThanOrEqual(1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expectTicketWorkspaceLayout(page);
   await captureThemes(page, testInfo, "create-work-item");
   for (const control of controls) await expectControl(control);
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
