@@ -83,11 +83,9 @@ public record TicketType(
         );
     }
 
-    /// Fails when this type is not eligible for creating new Tickets.
-    public void requireCreationEligible() {
-        if (this.status != TicketTypeStatus.ACTIVE) {
-            throw new IllegalStateException("Retired Ticket Types cannot create new Tickets");
-        }
+    /// Reports whether this Type accepts new Tickets without affecting existing Tickets.
+    public boolean isCreationEligible() {
+        return this.status == TicketTypeStatus.ACTIVE;
     }
 
     private static String requireNonBlank(String value, String label) {

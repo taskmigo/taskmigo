@@ -23,9 +23,8 @@ import {
   TicketTypeBadge,
   ticketTypeIconOptions,
 } from "./ticket-type-appearance";
-import { useResource } from "./use-resource";
 
-function AppearanceForm({ type, endpoint }: { type: TicketType; endpoint: string }) {
+export function TicketTypeAppearanceForm({ type, endpoint }: { type: TicketType; endpoint: string }) {
   const [saved, setSaved] = useState(() => resolveTicketTypeAppearance(type));
   const [color, setColor] = useState(saved.color);
   const [icon, setIcon] = useState(saved.icon);
@@ -152,30 +151,4 @@ function AppearanceForm({ type, endpoint }: { type: TicketType; endpoint: string
       )}
     </form>
   );
-}
-
-export function TicketTypeAppearanceEditor({ id }: { id: string }) {
-  const endpoint = "ticket-types/" + encodeURIComponent(id);
-  const resource = useResource(endpoint);
-
-  const data =
-    resource.current && "value" in resource.current ? ticketType.safeParse(resource.current.value.data) : undefined;
-
-  if (!resource.current) {
-    return <p role="status">Loading ticket type…</p>;
-  }
-  if (!data?.success) {
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>Unable to load ticket type</AlertTitle>
-        <AlertDescription>
-          <Button variant="outline" onClick={resource.retry}>
-            Try again
-          </Button>
-        </AlertDescription>
-      </Alert>
-    );
-  }
-
-  return <AppearanceForm key={data.data.id} type={data.data} endpoint={endpoint} />;
 }

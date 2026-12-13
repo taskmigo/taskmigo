@@ -12,6 +12,7 @@ import io.taskmigo.eav.schema.domain.EavSchemaStatus;
 import io.taskmigo.eav.value.application.EavInstancePatchResult;
 import io.taskmigo.eav.value.application.EavInstanceService;
 import io.taskmigo.eav.value.application.EavInstanceView;
+import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryFieldContext;
@@ -20,6 +21,7 @@ import io.taskmigo.ticket.application.api.TicketPatch;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.domain.Ticket;
 import io.taskmigo.ticket.type.application.TicketTypeRepository;
+import io.taskmigo.ticket.type.application.api.TicketTypeException;
 import io.taskmigo.ticket.type.domain.TicketType;
 import io.taskmigo.ticket.type.domain.TicketTypeStatus;
 import java.time.Clock;
@@ -110,7 +112,9 @@ class TicketServiceTest {
 
         assertThatThrownBy(() ->
             this.service.create(retiredId, "No", "OPEN", Map.of(), UUID.randomUUID(), null)
-        ).isInstanceOf(IllegalStateException.class);
+        ).isInstanceOfSatisfying(TicketTypeException.class, exception ->
+            assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
+        );
         assertThatThrownBy(() ->
             this.service.create(activeId, " ", "OPEN", Map.of(), UUID.randomUUID(), null)
         ).isInstanceOf(IllegalArgumentException.class);

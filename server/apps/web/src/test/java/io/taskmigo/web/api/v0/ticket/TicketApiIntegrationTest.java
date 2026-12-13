@@ -5,10 +5,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
+import io.taskmigo.ticket.field.application.api.TicketFieldStatus;
 import io.taskmigo.ticket.field.application.api.TicketFieldType;
 import io.taskmigo.ticket.type.application.api.TicketFieldSpec;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
+import io.taskmigo.ticket.type.domain.TicketTypeStatus;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateStatementRequest;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementApiTarget;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementTarget;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -19,6 +24,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.client.HttpClientErrorException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
 
@@ -123,6 +130,38 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
 
         assertThat(status).isEqualTo(HttpStatus.CREATED.value());
         assertThat(listed).contains("Created over HTTP").contains("\"severity\":\"HIGH\"");
+    }
+
+    /**
+     * Verifies that the HTTP boundary reports retired Type creation as a business conflict.
+     *
+     * Given: a retired Type with a valid current Template and a valid Ticket creation request.
+     * Expect: HTTP 409 and no Ticket created; the same request succeeds after reactivation.
+     */
+    @Test
+    @DisplayName("should return conflict when creating a Ticket for a retired Type")
+    void shouldReturnConflictWhenCreatingTicketForRetiredType() {
+        // Arrange
+        var type = this.ticketTypes.create("api-retired-" + UUID.randomUUID(), "Retired", List.of());
+        String path = "/api/v0/ticket-types/" + type.id();
+        String body = """
+        {"ticketTypeId":"%s","expectedTemplateVersionId":"%s","title":"Lifecycle ticket","status":"OPEN"}
+        """.formatted(type.id(), type.currentTemplate().id());
+        this.api().patchJson(path, "{\"status\":\"RETIRED\"}");
+
+        // Act
+        assertThatThrownBy(() -> this.api().postJson("/api/v0/tickets", body)).isInstanceOfSatisfying(
+            HttpClientErrorException.Conflict.class,
+            exception -> assertFailure(exception, HttpStatus.CONFLICT, "DOMAIN_CONFLICT")
+        );
+
+        // Assert
+        assertThat(this.api().get("/api/v0/tickets?ticketTypeId=" + type.id())).doesNotContain("Lifecycle ticket");
+        this.api().patchJson(path, "{\"status\":\"ACTIVE\"}");
+        assertThat(this.api().postStatus("/api/v0/tickets", MediaType.APPLICATION_JSON, body)).isEqualTo(
+            HttpStatus.CREATED.value()
+        );
+        assertThat(this.api().get("/api/v0/tickets?ticketTypeId=" + type.id())).contains("Lifecycle ticket");
     }
 
     @Test
@@ -318,6 +357,242 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
                     "\"color\":\"oklch(0.55 0 0)\""
                 )
             );
+    }
+
+    /**
+     * Verifies that a Type with no custom Fields can create a Ticket against its initial Template.
+     *
+     * Given: a newly created Type with an empty Field set.
+     * Expect: version one is active and Ticket creation pins the same Template.
+     */
+    @Test
+    @DisplayName("should create a Ticket when the initial Template is empty")
+    void shouldCreateTicketWhenInitialTemplateIsEmpty() {
+        // Arrange
+        String key = "empty-" + UUID.randomUUID();
+        this.api().postJson(
+            "/api/v0/ticket-types",
+            """
+            {"key":"%s","name":"Empty template","fields":[]}
+            """.formatted(key)
+        );
+        var type = this.ticketTypes
+            .list()
+            .stream()
+            .filter(value -> value.key().equals(key))
+            .findFirst()
+            .orElseThrow();
+
+        // Act
+        String body = """
+        {"ticketTypeId":"%s","expectedTemplateVersionId":"%s","title":"Empty template ticket","status":"OPEN"}
+        """.formatted(type.id(), type.currentTemplate().id());
+        int status = this.api().postStatus("/api/v0/tickets", MediaType.APPLICATION_JSON, body);
+
+        // Assert
+        assertThat(status).isEqualTo(HttpStatus.CREATED.value());
+        assertThat(type.currentTemplate().version()).isEqualTo(1L);
+        assertThat(type.currentTemplate().fields()).isEmpty();
+        JsonNode listed = parse(this.api().get("/api/v0/tickets?ticketTypeId=" + type.id())).path("data");
+        assertThat(listed.size()).isEqualTo(1);
+        assertThat(listed.get(0).path("templateVersionId").asString()).isEqualTo(
+            type.currentTemplate().id().toString()
+        );
+    }
+
+    /**
+     * Verifies duplicate Type creation fails without replacing the existing Type or allocating another schema.
+     *
+     * Given: an active Type with an existing key and initial Template.
+     * Expect: HTTP 409 DOMAIN_CONFLICT and unchanged Type and schema count.
+     */
+    @Test
+    @DisplayName("should reject creation when a Ticket Type key already exists")
+    void shouldRejectCreationWhenTicketTypeKeyAlreadyExists() {
+        // Arrange
+        String key = "duplicate-" + UUID.randomUUID();
+        var original = this.ticketTypes.create(key, "Original", List.of());
+        long schemaCount = schemaCount();
+        String body = """
+        {"key":"%s","name":"Duplicate","fields":[]}
+        """.formatted(key);
+
+        // Act + Assert
+        assertThatThrownBy(() -> this.api().postJson("/api/v0/ticket-types", body)).isInstanceOfSatisfying(
+            HttpClientErrorException.Conflict.class,
+            exception -> assertFailure(exception, HttpStatus.CONFLICT, "DOMAIN_CONFLICT")
+        );
+        assertThat(this.ticketTypes.get(original.id())).isEqualTo(original);
+        assertThat(schemaCount()).isEqualTo(schemaCount);
+    }
+
+    /**
+     * Verifies blank names are rejected at the creation boundary without allocating a Type or schema.
+     *
+     * Given: a unique key, whitespace-only name and empty initial Field set.
+     * Expect: HTTP 422 VALIDATION_ERROR identifying name; no resource is created.
+     */
+    @Test
+    @DisplayName("should reject Type creation when its name is blank")
+    void shouldRejectTypeCreationWhenNameIsBlank() {
+        // Arrange
+        String key = "blank-" + UUID.randomUUID();
+        long schemaCount = schemaCount();
+        String body = """
+        {"key":"%s","name":" ","fields":[]}
+        """.formatted(key);
+
+        // Act + Assert
+        assertThatThrownBy(() -> this.api().postJson("/api/v0/ticket-types", body)).isInstanceOfSatisfying(
+            HttpClientErrorException.UnprocessableContent.class,
+            exception -> {
+                assertFailure(exception, HttpStatus.UNPROCESSABLE_CONTENT, "VALIDATION_ERROR");
+                assertThat(
+                    parse(exception.getResponseBodyAsString()).path("error").path("formErrors").has("name")
+                ).isTrue();
+            }
+        );
+        assertNoCreatedType(key, schemaCount);
+    }
+
+    /**
+     * Verifies an unknown initial Field fails atomically at the HTTP boundary.
+     *
+     * Given: a unique Type key and a nonexistent Field id.
+     * Expect: HTTP 404 DOMAIN_NOT_FOUND and no new Type or schema.
+     */
+    @Test
+    @DisplayName("should roll back Type creation when an initial Field is unknown")
+    void shouldRollbackTypeCreationWhenInitialFieldIsUnknown() {
+        // Arrange
+        String key = "unknown-field-" + UUID.randomUUID();
+        long schemaCount = schemaCount();
+        String body = """
+        {"key":"%s","name":"Unknown field","fields":[{"fieldId":"%s","required":false}]}
+        """.formatted(key, UUID.randomUUID());
+
+        // Act + Assert
+        assertThatThrownBy(() -> this.api().postJson("/api/v0/ticket-types", body)).isInstanceOfSatisfying(
+            HttpClientErrorException.NotFound.class,
+            exception -> assertFailure(exception, HttpStatus.NOT_FOUND, "DOMAIN_NOT_FOUND")
+        );
+        assertNoCreatedType(key, schemaCount);
+    }
+
+    /**
+     * Verifies an archived Field cannot be attached during initial Type creation.
+     *
+     * Given: an existing archived Field and a unique Type key.
+     * Expect: HTTP 409 DOMAIN_CONFLICT and no new Type or schema.
+     */
+    @Test
+    @DisplayName("should roll back Type creation when an initial Field is archived")
+    void shouldRollbackTypeCreationWhenInitialFieldIsArchived() {
+        // Arrange
+        UUID fieldId = this.fieldService.create("archivedInitial", "Archived initial", TicketFieldType.STRING).id();
+        this.fieldService.update(fieldId, null, TicketFieldStatus.ARCHIVED);
+        String key = "archived-field-" + UUID.randomUUID();
+        long schemaCount = schemaCount();
+        String body = """
+        {"key":"%s","name":"Archived field","fields":[{"fieldId":"%s","required":false}]}
+        """.formatted(key, fieldId);
+
+        // Act + Assert
+        assertThatThrownBy(() -> this.api().postJson("/api/v0/ticket-types", body)).isInstanceOfSatisfying(
+            HttpClientErrorException.Conflict.class,
+            exception -> assertFailure(exception, HttpStatus.CONFLICT, "DOMAIN_CONFLICT")
+        );
+        assertNoCreatedType(key, schemaCount);
+    }
+
+    /**
+     * Verifies the production request authorization chain denies Type management mutations.
+     *
+     * Given: an authenticated System User with matching explicit POST and PATCH denies, an active Type and a retired Type.
+     * Expect: all four management mutations return HTTP 403 FORBIDDEN; no Type, Template or metadata changes.
+     */
+    @Test
+    @DisplayName("should preserve Ticket Types when management requests are denied")
+    void shouldPreserveTicketTypesWhenManagementRequestsAreDenied() {
+        // Arrange
+        var active = this.ticketTypes.create("denied-active", "Active", List.of());
+        var retiredType = this.ticketTypes.create("denied-retired", "Retired", List.of());
+        var retired = this.ticketTypes.update(retiredType.id(), "Retired", TicketTypeStatus.RETIRED);
+        String key = "denied-create-" + UUID.randomUUID();
+        long schemaCount = schemaCount();
+        UUID actor = systemUserId();
+        UUID denyCreate = denyTypeMutation("POST", "/api/v0/ticket-types");
+        UUID denyUpdate = denyTypeMutation("PATCH", "/api/v0/ticket-types/.*");
+        this.api().users().replaceStatements(actor, List.of(denyCreate, denyUpdate));
+
+        try {
+            // Act + Assert
+            assertThatThrownBy(() ->
+                this.api().postJson(
+                    "/api/v0/ticket-types",
+                    """
+                    {"key":"%s","name":"Denied","fields":[]}
+                    """.formatted(key)
+                )
+            ).isInstanceOfSatisfying(HttpClientErrorException.Forbidden.class, exception ->
+                assertFailure(exception, HttpStatus.FORBIDDEN, "FORBIDDEN")
+            );
+            String activePath = "/api/v0/ticket-types/" + active.id();
+            assertDeniedTypePatch(activePath, "{\"name\":\"Denied rename\"}");
+            assertDeniedTypePatch(activePath, "{\"status\":\"RETIRED\"}");
+            assertDeniedTypePatch("/api/v0/ticket-types/" + retired.id(), "{\"status\":\"ACTIVE\"}");
+            assertThat(this.ticketTypes.get(active.id())).isEqualTo(active);
+            assertThat(this.ticketTypes.get(retired.id())).isEqualTo(retired);
+            assertNoCreatedType(key, schemaCount);
+        } finally {
+            this.api().users().replaceStatements(actor, List.of());
+        }
+    }
+
+    private void assertDeniedTypePatch(String path, String body) {
+        assertThatThrownBy(() -> this.api().patchJson(path, body)).isInstanceOfSatisfying(
+            HttpClientErrorException.Forbidden.class,
+            exception -> assertFailure(exception, HttpStatus.FORBIDDEN, "FORBIDDEN")
+        );
+    }
+
+    private UUID denyTypeMutation(String method, String path) {
+        return this.api()
+            .statements()
+            .create(
+                new CreateStatementRequest(
+                    "deny-type-" + UUID.randomUUID(),
+                    null,
+                    "deny",
+                    "request",
+                    new StatementTarget(new StatementApiTarget(method, path)),
+                    "return true;"
+                )
+            );
+    }
+
+    private void assertNoCreatedType(String key, long schemaCount) {
+        assertThat(this.ticketTypes.list()).noneMatch(type -> type.key().equals(key));
+        assertThat(schemaCount()).isEqualTo(schemaCount);
+    }
+
+    private long schemaCount() {
+        return Objects.requireNonNull(
+            this.jdbc.queryForObject("select count(*) from eav_schema_definitions", Long.class)
+        );
+    }
+
+    private static void assertFailure(HttpClientErrorException exception, HttpStatus status, String code) {
+        JsonNode response = parse(exception.getResponseBodyAsString());
+        assertThat(exception.getStatusCode()).isEqualTo(status);
+        assertThat(response.path("success").asBoolean()).isFalse();
+        assertThat(response.path("statusCode").asInt()).isEqualTo(status.value());
+        assertThat(response.path("error").path("code").asString()).isEqualTo(code);
+        assertThat(response.path("data").isNull()).isTrue();
+    }
+
+    private static JsonNode parse(String body) {
+        return JsonMapper.builder().build().readTree(body);
     }
 
     private TicketFieldSpec field(String key, String label, TicketFieldType type, boolean required) {

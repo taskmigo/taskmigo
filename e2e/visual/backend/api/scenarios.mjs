@@ -40,6 +40,15 @@ function filterTickets(query, source) {
 export function createWorkspaceHandlers() {
   const scopedTypes = new Map();
   const scopedTickets = new Map();
+  const registry = [
+    {
+      id: types[0].currentTemplate.fields[0].fieldId,
+      key: "description",
+      label: "Description",
+      dataType: "STRING",
+      status: "ACTIVE",
+    },
+  ];
   const scopeOf = (request) => request.headers.get("x-taskmigo-visual-scenario");
   const historical = (request) => scopeOf(request)?.startsWith("ticket-edit:");
   const typesFor = (request) => scopedTypes.get(scopeOf(request)) ?? (historical(request) ? historicalTypes : types);
@@ -49,6 +58,49 @@ export function createWorkspaceHandlers() {
   return [
     http.get("/api/v0/tickets", ({ request }) => filterTickets(new URL(request.url).searchParams, ticketsFor(request))),
     http.get("/api/v0/ticket-types", ({ request }) => json(success(typesFor(request)))),
+    http.post("/api/v0/ticket-types", async ({ request }) => {
+      const scope = scopeOf(request);
+      if (!scope?.startsWith("ticket-type-management:")) {
+        return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
+      }
+      const input = await request.json();
+      const current = typesFor(request);
+      if (current.some((type) => type.key === input.key)) {
+        return json({ error: "Duplicate key" }, { status: 409 });
+      }
+      const fields = input.fields.map((selection) => registry.find((field) => field.id === selection.fieldId));
+      if (
+        fields.some((field) => !field) ||
+        new Set(input.fields.map((field) => field.fieldId)).size !== fields.length
+      ) {
+        return json({ error: "Invalid fields" }, { status: 400 });
+      }
+      const id = "00000000-0000-4000-8000-" + String(900 + current.length).padStart(12, "0");
+      const templateId = "00000000-0000-4000-8000-" + String(950 + current.length).padStart(12, "0");
+      const created = {
+        ...types[0],
+        id,
+        key: input.key,
+        name: input.name,
+        status: "ACTIVE",
+        color: "oklch(0.55 0 0)",
+        icon: "TICKET",
+        currentTemplate: {
+          ...types[0].currentTemplate,
+          id: templateId,
+          fields: fields.map((field) => ({
+            fieldId: field.id,
+            key: field.key,
+            label: field.label,
+            dataType: field.dataType,
+            required: false,
+            constraints: {},
+          })),
+        },
+      };
+      scopedTypes.set(scope, [...current, created]);
+      return json(success(created), { status: 201 });
+    }),
     http.get("/api/v0/ticket-types/:id", ({ params, request }) => {
       const type = typesFor(request).find((item) => item.id === params.id);
       return type ? json(success(type)) : json({ error: "Not found" }, { status: 404 });
@@ -63,11 +115,16 @@ export function createWorkspaceHandlers() {
       if (!type) {
         return json({ error: "Not found" }, { status: 404 });
       }
-      const appearance = await request.json();
+      const patch = await request.json();
+      if (patch.name === "fixture-access-denied") {
+        return json({ error: "Access denied" }, { status: 403 });
+      }
       const updated = {
         ...type,
-        color: appearance.color ?? type.color,
-        icon: appearance.icon ?? type.icon,
+        name: patch.name ?? type.name,
+        status: patch.status ?? type.status,
+        color: patch.color ?? type.color,
+        icon: patch.icon ?? type.icon,
       };
       scopedTypes.set(
         scope,
@@ -75,7 +132,9 @@ export function createWorkspaceHandlers() {
       );
       return json(success(updated));
     }),
-    http.get("/api/v0/ticket-fields", () => json(success([]))),
+    http.get("/api/v0/ticket-fields", ({ request }) =>
+      json(success(scopeOf(request)?.startsWith("ticket-type-management:") ? registry : [])),
+    ),
     http.get("/api/v0/users", ({ request }) => json(pageOf(people, new URL(request.url).searchParams))),
     http.get("/api/v0/groups", ({ request }) => json(pageOf(groups, new URL(request.url).searchParams))),
     http.get("/api/v0/roles", ({ request }) => json(pageOf(roles, new URL(request.url).searchParams))),
