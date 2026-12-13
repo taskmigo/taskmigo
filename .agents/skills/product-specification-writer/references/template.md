@@ -35,7 +35,7 @@ Shared rules with stable identifiers where useful.
 
 ## Functional Requirements
 
-### CAP-FR-001 — Action
+### TICKET-FR-0001 — Action
 
 **Actor:** Authorized actor.
 
@@ -47,7 +47,7 @@ Shared rules with stable identifiers where useful.
 
 ## User Experience
 
-### CAP-UI-001 — Screen
+### TICKET-UI-0001 — Screen
 
 **Purpose:** User objective.
 
@@ -67,7 +67,7 @@ Shared rules with stable identifiers where useful.
 
 ## Acceptance Criteria
 
-### CAP-AC-001 — Important scenario
+### TICKET-AC-0001 — Important scenario
 
 **Given** initial business conditions,
 
@@ -80,6 +80,6 @@ Shared rules with stable identifiers where useful.
 Unresolved business questions, if any.
 ```
 
-Use BR, FR, UI and AC for new stable requirement identifiers; existing legacy identifiers remain traceable and are not arbitrarily renumbered. Shared rules live with their capability; cross-reference rather than repeat. Simple requirements and screen descriptions may use compact paragraphs or tables instead of repeating every field above. Give important concurrency, authorization, historical data and lifecycle cases Given/When/Then acceptance; do not repeat every rule as a scenario. UI requirements describe user-visible navigation, layout, colors, controls, actions and feedback, not component imports, CSS, API payloads or implementation. Use DESIGN.md for shared visual values and actual approved baselines for appearance evidence.
+Use FULL-CAPABILITY-TYPE-NNNN for every active requirement ID: full English business capability in upper kebab case, BR (business rule), FR (functional requirement), UI (user interface requirement), or AC (acceptance criterion), followed by a nonzero four-digit sequence starting at 0001. Allocate independently by capability and type, above the greatest active or retired sequence; never reset, fill gaps or renumber. Obtain maintainer approval for a new capability name and update the shared identity validator. Declare each new ID exactly once in an ID heading or a leading bold ID label. Existing grouped labels list explicit IDs, never ranges; a heading ID may also appear in its own grouped label. Inline references do not declare IDs. Existing IDs are immutable even when their wording or document location changes. Retire an ID only with explicit maintainer approval: remove its active declaration and references and append its ID, reason, tracking issue and replacement IDs (empty when none) to [retired-requirements.json](../../../../docs/product/retired-requirements.json). Never reuse a retired ID or edit existing registry records. Git history retains old requirement content. Shared rules live with their capability; cross-reference rather than repeat. Simple requirements and screen descriptions may use compact paragraphs or tables instead of repeating every field above. Give important concurrency, authorization, historical data and lifecycle cases Given/When/Then acceptance; do not repeat every rule as a scenario. UI requirements describe user-visible navigation, layout, colors, controls, actions and feedback, not component imports, CSS, API payloads or implementation. Use DESIGN.md for shared visual values and actual approved baselines for appearance evidence.
 
 Apply Atomic Specification: the merged branch describes integrated business intent; an issue carries approved future work until its implementation, requirements and verification land together in one PR. Keep approved target designs in their issues, not in an active screen contract on next; an approved but unmerged PR can contain its own target specification. Record genuine unresolved business decisions, and surface observed defects rather than redefining them as acceptable. Do not maintain per-requirement implementation-status flags. Preserve existing business rules and acceptance obligations during restructuring.

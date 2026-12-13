@@ -40,6 +40,7 @@ aidlc:
   - .github/workflows/aidlc.yaml
   - .agents/skills/**
   - .github/aidlc/**
+  - docs/product/**
   - docs/engineering/**
   - .github/workflows/server.yaml
   - .github/workflows/qodana.yaml
@@ -80,6 +81,8 @@ kubernetes_integration:
   - client/**
   - "!client/**/*.md"
   - e2e/**
+  - .github/aidlc/requirement-identity.mjs
+  - docs/product/**
   - docs/design/**
   - docs/evidence/visual-performance.md
   - DESIGN.md

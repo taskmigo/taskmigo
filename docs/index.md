@@ -31,7 +31,7 @@ description: Product and engineering knowledge for Taskmigo.
 
 ## Product Specification
 
-Start with the affected capability. These documents define approved business behavior and user experience, not coding or API implementation. Read business rules as integrated intent. Screen requirements describe the merged workspace; server support does not establish UI availability. Future approved designs belong to their issue until implementation, requirements and verification land in the same PR. Surface observed defects without making them new rules. Follow the [Product Specification writer](../.agents/skills/product-specification-writer/SKILL.md) and its canonical template.
+Start with the affected capability. These documents define approved business behavior and user experience, not coding or API implementation. Read business rules as integrated intent. Screen requirements describe the merged workspace; server support does not establish UI availability. Future approved designs belong to their issue until implementation, requirements and verification land in the same PR. Surface observed defects without making them new rules. Follow the [Product Specification writer](../.agents/skills/product-specification-writer/SKILL.md) and its canonical template. Requirement IDs use full business capability names, BR/FR/UI/AC and a four-digit sequence. Identities are immutable; the one-time normalization is recorded in [PR #501](https://github.com/taskmigo/taskmigo/pull/501#issuecomment-7670548730). Withdrawn identities are reserved in the [retirement registry](product/retired-requirements.json).
 
 - [Workspace, authentication and installation](product/workspace.md): Home, sign-in, navigation, account, settings and first-install behavior.
 - [People, groups and retention](product/people.md): identity, team relationships and privacy.
@@ -56,6 +56,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [Embedded Language](../server/modules/internal/language/README.md): typed expression semantics and consumer restrictions.
 - [Audit attribution](architecture/audit-attribution.md): actor, executor, cause, transaction ownership, and async propagation.
 - [Native TypeScript](engineering/client/native-typescript.md) covers compiler policy, workspace boundaries, editor support and benchmarks.
+- [E2E test writer](../.agents/skills/e2e-test-writer/SKILL.md): specification-driven business scenarios and requirement traceability.
 - [E2E SDK and testing](../e2e/README.md): browser and API transport, SDK boundaries, and running tests.
 
 ## Operations and troubleshooting

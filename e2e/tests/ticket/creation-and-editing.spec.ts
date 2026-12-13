@@ -1,0 +1,107 @@
+import { expect, test } from "#/sdk";
+
+test.describe("Creation and editing", () => {
+  test(
+    "creates and edits a Ticket through the deployed workspace",
+    {
+      annotation: [
+        { type: "requirement", description: "TICKET-FR-0004" },
+        { type: "requirement", description: "TICKET-FR-0006" },
+        { type: "requirement", description: "TICKET-UI-0004" },
+      ],
+    },
+    async ({ taskmigo }) => {
+      const page = taskmigo.page;
+      const original = "Ticket editing E2E " + Date.now();
+      const changed = original + " updated";
+
+      await test.step("Given an authenticated Ticket editor", async () => {
+        await taskmigo.signIn();
+      });
+
+      const created = await test.step("When the editor creates a Ticket", async () => {
+        await page.goto("/work/tickets/new");
+        await page.getByLabel("Ticket type").click();
+        await page.getByRole("option", { name: "Task", exact: true }).click();
+        await page.getByLabel("Title", { exact: true }).fill(original);
+        await page.getByLabel("Status", { exact: true }).fill("Open");
+        await page.getByRole("button", { name: "Markdown", exact: true }).click();
+        await page.getByLabel("Description", { exact: true }).fill("Original description");
+
+        const [created] = await Promise.all([
+          page.waitForResponse(
+            (response) =>
+              response.request().method() === "POST" && new URL(response.url()).pathname === "/api/bff/v0/tickets",
+          ),
+          page.getByRole("button", { name: "Create ticket" }).click(),
+        ]);
+        return created;
+      });
+
+      const detailUrl = await test.step("Then the created Ticket is available in the workspace", async () => {
+        expect(created.status()).toBe(201);
+        await expect(page).toHaveURL(/\/work\/tickets$/);
+        await page.getByLabel("Search by title").fill(original);
+        await page.getByRole("link", { name: original, exact: true }).click();
+        await expect(page.getByRole("heading", { name: original })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Edit ticket" })).toBeVisible();
+        await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
+        await expect(page.getByRole("group", { name: "Markdown formatting" })).toHaveCount(0);
+        await expect(page.getByRole("region", { name: "Ticket description" })).toContainText("Original description");
+        return page.url();
+      });
+
+      await test.step("When the editor cancels an unsaved title change", async () => {
+        await page.getByRole("button", { name: "Edit ticket" }).click();
+        await page.getByLabel("Title", { exact: true }).fill("Cancelled title");
+        await page.getByRole("button", { name: "Cancel" }).click();
+      });
+
+      await test.step("Then the original title is still displayed", async () => {
+        await expect(page.getByRole("heading", { name: original })).toBeVisible();
+        await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
+      });
+
+      const updated =
+        await test.step("When the editor changes the title and clears the optional description", async () => {
+          await page.getByRole("button", { name: "Edit ticket" }).click();
+          await page.getByLabel("Title", { exact: true }).fill(changed);
+          await page.getByRole("button", { name: "Markdown", exact: true }).click();
+          await page.getByLabel("Description", { exact: true }).fill("");
+          const [updated] = await Promise.all([
+            page.waitForResponse(
+              (response) => response.request().method() === "PATCH" && response.url().includes("/api/bff/v0/tickets/"),
+            ),
+            page.getByRole("button", { name: "Save changes" }).click(),
+          ]);
+          return updated;
+        });
+
+      await test.step("Then the updated Ticket is displayed", async () => {
+        expect(updated.status()).toBe(200);
+        expect(updated.request().postDataJSON()).toEqual({ title: changed, customFields: { description: null } });
+        await expect(page.getByRole("heading", { name: changed })).toBeVisible();
+        await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
+      });
+
+      const rejected = await test.step("When a cross-origin mutation is attempted", async () => {
+        const rejected = await taskmigo.api.request.patch(updated.url(), {
+          headers: { Origin: "https://attacker.example", "Content-Type": "application/json" },
+          data: { title: "Unauthorized change" },
+        });
+        return rejected;
+      });
+
+      await test.step("Then the unauthorized mutation is rejected and saved values remain intact", async () => {
+        expect(rejected.status()).toBe(403);
+        await page.goto(detailUrl);
+        await expect(page.getByRole("heading", { name: changed })).toBeVisible();
+        await page.getByRole("button", { name: "Edit ticket" }).click();
+        await expect(page.getByLabel("Status", { exact: true })).toHaveValue("Open");
+        await page.getByRole("button", { name: "Markdown", exact: true }).click();
+        await expect(page.getByLabel("Description", { exact: true })).toHaveValue("");
+      });
+    },
+  );
+});

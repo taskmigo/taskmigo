@@ -13,10 +13,6 @@
   },
   "scripts": {
     "test": "playwright test",
-    "test:auth": "playwright test --grep @auth",
-    "test:bff": "playwright test --grep @bff",
-    "test:performance": "playwright test --grep @performance",
-    "test:smoke": "playwright test --grep @smoke",
     "typecheck": "pnpm run mock:types && tsc --noEmit",
     "visual:capture": "rm -rf visual-results/candidates && VISUAL_CANDIDATE_DIR=\"$PWD/visual-results/candidates\" playwright test --config=playwright.visual.config.ts --update-snapshots=all",
     "visual:verify": "playwright test --config=playwright.visual.config.ts --update-snapshots=none",

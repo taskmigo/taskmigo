@@ -8,7 +8,89 @@ Tests import only the public SDK boundary:
 import { expect, test } from "#/sdk";
 ```
 
-The suite covers browser authentication, browser API BFF behavior, and deployment-level performance regressions. Feature tags include `@auth`, `@bff`, `@performance`, and `@smoke`.
+The suite covers browser authentication, browser API BFF behavior, and deployment-level performance regressions. Select tests by file path or scenario title. No tags are assigned to the current scenarios.
+
+## Project structure
+
+Organize functional specs as `tests/<feature>/<scenario-group>.spec.ts`, using descriptive full Feature and group names in lowercase kebab case. Each folder owns one Feature; its files group related scenarios. Feature identity comes from the folder, not from repeated describe titles. Cross-cutting browser API infrastructure belongs to `infrastructure/`; performance and visual suites retain their existing boundaries. Do not group product tests under implementation boundaries such as BFF or add empty placeholder specs.
+
+```text
+e2e/
+  sdk/
+  reporting/
+  tests/
+    authentication/
+      sign-in.spec.ts
+      session.spec.ts
+    ticket/
+      creation-and-editing.spec.ts
+    ticket-type/
+      lifecycle.spec.ts
+    infrastructure/
+      browser-api.spec.ts
+    performance/
+      user-list.spec.ts
+  visual/
+```
+
+Use native Playwright selection rather than adding package scripts per capability, Feature or tag.
+
+## Functional scenarios
+
+Every deployed functional test uses folder-owned Features, native Playwright scenario groups and BDD-style steps; no Gherkin or additional runner is needed. Use the
+[E2E test writer skill](../.agents/skills/e2e-test-writer/SKILL.md) for authoring and review.
+
+```ts
+test.describe("Browser session", () => {
+  test(
+    "Authenticated session survives a page reload",
+    { annotation: { type: "requirement", description: "AUTHENTICATION-FR-0001" } },
+    async ({ taskmigo }) => {
+      const username = await test.step("Given an authenticated user", async () => taskmigo.signIn());
+
+      await test.step("When the user reloads the page", async () => {
+        await taskmigo.web.account.reload();
+      });
+
+      await test.step("Then the user remains authenticated", async () => {
+        await taskmigo.web.account.expectSignedIn(username);
+      });
+    },
+  );
+});
+```
+
+Each functional scenario belongs to one Feature folder and a named native `test.describe()` behavior group, without a `Feature:` prefix. It uses Given/When/Then
+steps, including protocol and security checks. Use native `requirement` annotations (one active Product Specification ID
+per annotation) when verifying product intent; use an AC only when the scenario actually proves it. A scenario without a
+Product Specification mapping may verify an engineering contract; do not invent IDs or omit applicable product mappings.
+Native tags remain available for justified execution selection, not scenario classification; prefer file paths and scenario titles. Performance and visual tests retain their specialized conventions.
+
+| Native Playwright mechanism | Responsibility                                                              |
+| --------------------------- | --------------------------------------------------------------------------- |
+| `tests/<feature>/`          | Feature organization                                                        |
+| `<scenario-group>.spec.ts`  | Related scenario group                                                      |
+| `test.describe()`           | Behavior grouping and scoped fixtures                                       |
+| `test()`                    | Scenario                                                                    |
+| `test.step()`               | Given/When/Then behavior                                                    |
+| `tag`                       | Optional execution selection when path or title filters are insufficient    |
+| `annotation`                | Traceability, such as an active `requirement` ID or a relevant `issue` link |
+
+Never encode a requirement ID as a tag or replace Feature grouping with tags or annotations. The functional guard rejects
+`@business`, `@technical` and requirement-shaped tags. Engineering contract and Definition of Done references should use
+traceability metadata once their owning convention exists; no new engineering ID taxonomy is defined here.
+The scenario validator checks Feature folder layout, named behavior groups, supplied requirement references and successful
+Given/When/Then step sequences through native Playwright reporter hooks. It emits diagnostics only on violations and fails
+the run when a convention is violated. Native Playwright reporters own result presentation, including steps, tags,
+annotations and execution evidence. Review mapping completeness against the owning specification; passing mapped scenarios
+do not establish full requirement coverage.
+
+After installing dependencies, run these checks before the deployed suite:
+
+```bash
+node --test reporting/scenario-validator.test.mjs reporting/github-summary.test.mjs
+pnpm exec playwright test --list --reporter=./reporting/scenario-validator.mjs
+```
 
 ## Source of truth
 
@@ -54,6 +136,18 @@ The SDK does not implement its own HTTP engine, cookie store, locator abstractio
 
 GitHub Actions deploys the Kubernetes environment first, resolves the Minikube Gateway hostnames and migration credential, and then invokes this suite from `e2e/`.
 
+## Reports and test stability
+
+CI updates one E2E pull request comment with a compact Feature table from native Playwright JSON results and publishes an E2E commit status with counts and a workflow link. No E2E job summary is generated. Download the native HTML report artifact for BDD steps, requirement annotations, retry attempts, screenshots and traces. The Markdown adapter consumes native outcomes without reclassifying test results. Deployment or convention validation failures prevent a successful E2E status even when browser scenarios pass.
+
+CI allows one retry to diagnose instability and enables native `failOnFlakyTests`. A failed first attempt followed by a successful retry remains flaky and fails CI. Local runs default to zero retries. Preserve independent fixtures and unique test data across attempts; never add retries to hide defects.
+
+To investigate stability without masking failures, repeat the relevant tests against a deployed test environment:
+
+```bash
+pnpm test --repeat-each=5 --retries=0
+```
+
 ## Run
 
 Review and trust the root mise configuration, then enter `e2e/` and install the pinned Node and pnpm tools with `mise install --locked node pnpm`. Activate mise in your shell before running the following commands, or use `mise exec node pnpm --` before each command.
@@ -71,11 +165,10 @@ E2E_PASSWORD='replace-me' \
 pnpm test
 ```
 
-Run a tagged subset with:
+Select a subset directly with Playwright from `e2e/`:
 
 ```bash
-pnpm run test:auth
-pnpm run test:bff
-pnpm run test:performance
-pnpm run test:smoke
+pnpm test tests/authentication/
+pnpm test tests/ticket-type/lifecycle.spec.ts
+pnpm test --grep 'Sign-in'
 ```

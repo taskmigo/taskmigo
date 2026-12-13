@@ -22,6 +22,7 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up mise
         uses: jdx/mise-action@v5.5.0
@@ -31,6 +32,11 @@ jobs:
 
       - name: Test Chat checkpoint and policy routing
         run: node --test .github/aidlc/*.test.mjs
+
+      - name: Verify requirement identity
+        env:
+          REQUIREMENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node .github/aidlc/check-requirement-identity.mjs "$REQUIREMENT_BASE"
 
       - name: Install pinned AI-DLC
         env:

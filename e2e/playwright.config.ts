@@ -4,9 +4,17 @@ export default defineConfig({
   testDir: "./tests",
   fullyParallel: false,
   forbidOnly: Boolean(process.env["CI"]),
-  retries: 0,
+  retries: process.env["CI"] ? 1 : 0,
+  failOnFlakyTests: Boolean(process.env["CI"]),
   workers: 1,
-  reporter: process.env["CI"] ? [["github"], ["html", { open: "never", outputFolder: "playwright-report" }]] : "list",
+  reporter: process.env["CI"]
+    ? [
+        ["github"],
+        ["html", { open: "never", outputFolder: "playwright-report" }],
+        ["json", { outputFile: "playwright-results.json" }],
+        ["./reporting/scenario-validator.mjs"],
+      ]
+    : [["list"], ["./reporting/scenario-validator.mjs"]],
   use: {
     baseURL: process.env["E2E_BASE_URL"] ?? "http://taskmigo-client:3000",
     trace: "retain-on-failure",

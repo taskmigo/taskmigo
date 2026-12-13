@@ -76,7 +76,7 @@ established that lower-layer tests and mock-backed UI coverage were insufficient
 [business failure and HTTP contract testing](../server/testing.md#business-failure-and-http-contract-testing).
 The regression guards in PR #496 are the typed conflict assertions in Ticket service and persistence tests,
 `TicketApiIntegrationTest.shouldReturnConflictWhenCreatingTicketForRetiredType` at the real HTTP boundary and
-`e2e/tests/bff/ticket-type-management.spec.ts` in Kubernetes Integration. Preserve rejection without writes, historical
+`e2e/tests/ticket-type/lifecycle.spec.ts` in Kubernetes Integration. Preserve rejection without writes, historical
 Ticket and Template integrity, and reactivation eligibility. Verify these guards on the applicable revision; the
 failed run proves the original defect, not the success of the subsequent repair.
 

@@ -7,6 +7,7 @@ on:
 permissions:
   contents: read
   pull-requests: write
+  statuses: write
 
 env:
   CI: true
@@ -163,6 +164,8 @@ jobs:
                   "-euo", "pipefail", "-c",
                   "pnpm install --frozen-lockfile\n" +
                   "pnpm run typecheck\n" +
+                  "node --test reporting/scenario-validator.test.mjs reporting/github-summary.test.mjs\n" +
+                  "pnpm exec playwright test --list --reporter=./reporting/scenario-validator.mjs\n" +
                   "pnpm exec playwright install --with-deps chromium",
                 ],
                 options: { env: setupEnv, cwd: "e2e" },
@@ -285,6 +288,7 @@ jobs:
         run: task kubernetes:test
 
       - name: Run browser E2E tests
+        id: browser-e2e
         shell: bash
         run: |
           set -euo pipefail
@@ -315,31 +319,69 @@ jobs:
           path: |
             ${{ runner.temp }}/taskmigo-playwright.log
             e2e/playwright-report
+            e2e/playwright-results.json
             e2e/test-results
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Comment E2E report on pull request
-        if: ${{ always() && steps.mise.outcome == 'success' && github.event_name == 'pull_request' }}
+      - name: Publish E2E report and commit status
+        if: ${{ !cancelled() }}
         uses: actions/github-script@v9.0.0
         env:
           E2E_RESULT: ${{ job.status }}
+          BROWSER_E2E_OUTCOME: ${{ steps.browser-e2e.outcome }}
         with:
           script: |
+            const { readFile } = await import("node:fs/promises");
             const marker = "<!-- taskmigo-e2e-report -->";
-            const passed = process.env.E2E_RESULT === "success";
-            const result = passed ? "✅ Passed" : "❌ Failed";
+            const sha = context.payload.pull_request?.head.sha || context.sha;
             const runUrl =
               "https://github.com/" + context.repo.owner + "/" + context.repo.repo + "/actions/runs/" + context.runId;
+            let status = { state: "error", description: "Browser E2E not completed or report unavailable" };
+            let summary = "Browser E2E was not executed.";
+            if (["success", "failure"].includes(process.env.BROWSER_E2E_OUTCOME)) {
+              try {
+                const { renderTestSummary, testCommitStatus } = await import(
+                  process.env.GITHUB_WORKSPACE + "/e2e/reporting/github-summary.mjs"
+                );
+                const report = JSON.parse(await readFile("e2e/playwright-results.json", "utf8"));
+                summary = renderTestSummary(report);
+                status = testCommitStatus(process.env.E2E_RESULT, process.env.BROWSER_E2E_OUTCOME, report);
+              } catch (error) {
+                summary = "Browser test summary unavailable. See the workflow log and artifacts.";
+                core.warning("Could not render native Playwright report: " + error.message);
+              }
+            }
+            const resultNote = status.state === "success" ? "" : "\n\nIntegration job: " + process.env.E2E_RESULT;
             const body =
-              marker +
-              "\n## E2E report\n\n" +
-              result +
-              "\n\n[Open the workflow run and download the `playwright-report` artifact](" +
-              runUrl +
-              ").";
+              marker + "\n## E2E Test Results\n\n" + summary + resultNote +
+              "\n\n[Detailed report](" + runUrl + ")";
 
             try {
+              await github.rest.repos.createCommitStatus({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                sha,
+                context: "E2E",
+                state: status.state,
+                description: status.description,
+                target_url: runUrl,
+              });
+            } catch (error) {
+              core.warning("Could not publish E2E commit status: " + error.message);
+            }
+
+            if (context.eventName !== "pull_request") return;
+            try {
+              const current = await github.rest.pulls.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: context.issue.number,
+              });
+              if (current.data.head.sha !== sha || current.data.base.sha !== context.payload.pull_request.base.sha) {
+                core.info("Skip stale E2E comment for an older revision.");
+                return;
+              }
               const comments = await github.paginate(github.rest.issues.listComments, {
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -347,10 +389,8 @@ jobs:
                 per_page: 100,
               });
               const previous = comments.find(
-                (comment) =>
-                  comment.user?.type === "Bot" && comment.body?.includes(marker),
+                (comment) => comment.user?.type === "Bot" && comment.body?.includes(marker),
               );
-
               if (previous) {
                 await github.rest.issues.updateComment({
                   owner: context.repo.owner,
