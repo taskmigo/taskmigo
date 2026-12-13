@@ -28,6 +28,7 @@ describe("HEX color picker presets", () => {
       "Gray",
       "Charcoal",
     ]);
+
     expect(appearancePresets.filter((preset) => preset.checkColor === "black").map((preset) => preset.label)).toEqual([
       "Orange",
       "Amber",

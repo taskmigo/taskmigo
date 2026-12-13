@@ -11,6 +11,7 @@ import {
 
 const now = 1_000_000;
 const appUrl = new URL("https://app.example/base/");
+
 const activeSession: Session = {
   user: { id: "developer", name: "Developer" },
   expiresAt: now + 60_000,
@@ -116,6 +117,7 @@ describe("DefaultAuthManager", () => {
       redirectTo: new URL("https://auth.example/authorize"),
       transaction: { state: "transaction", returnTo: "/projects?mine=true" },
     });
+
     expect(client.begin).toHaveBeenCalledWith(new URL("https://app.example/oauth/callback"));
   });
 
@@ -127,6 +129,7 @@ describe("DefaultAuthManager", () => {
       session: activeSession,
       redirectTo: new URL("https://app.example/projects"),
     });
+
     expect(client.complete).toHaveBeenCalledWith(
       new URL("https://app.example/oauth/callback?code=code&state=state"),
       "opaque",
@@ -171,6 +174,7 @@ describe("DefaultAuthManager", () => {
       session: renewed,
       accessToken: "renewed-access",
     });
+
     expect(client.getAccessToken).toHaveBeenCalledWith(renewed);
   });
 

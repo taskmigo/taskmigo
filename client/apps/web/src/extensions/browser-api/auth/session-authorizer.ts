@@ -47,6 +47,7 @@ export class SessionBrowserApiAuthorizer implements BrowserApiAuthorizer {
 
     try {
       const authorized = await this.#manager.authorize(previousSession);
+
       return new SessionBrowserApiAuthorization(
         authorized.accessToken,
         previousSession,

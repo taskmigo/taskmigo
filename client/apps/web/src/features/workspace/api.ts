@@ -57,14 +57,17 @@ export class WorkspaceRequestError extends Error {
 export async function requestWorkspace(path: string, options?: RequestInit): Promise<ApiEnvelope> {
   const headers = new Headers(options?.headers);
   headers.set("Accept", "application/json");
+
   const response = await fetch("/api/bff/v0/" + path, {
     ...options,
     headers,
     cache: "no-store",
   });
+
   if (!response.ok) {
     throw new WorkspaceRequestError(response.status);
   }
+
   return envelope.parse(await response.json());
 }
 

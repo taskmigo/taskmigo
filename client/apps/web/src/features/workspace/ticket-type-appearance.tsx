@@ -31,6 +31,7 @@ export function resolveTicketTypeAppearance(type?: Appearance): { color: string;
   if (isAppearanceColor(color) && isTicketTypeIcon(icon)) {
     return { color, icon };
   }
+
   return defaultTicketTypeAppearance;
 }
 
@@ -43,6 +44,7 @@ export function TicketTypeBadge({
 }) {
   const appearance = resolveTicketTypeAppearance(type);
   const Icon = icons[appearance.icon].component;
+
   return (
     <Badge
       variant="outline"

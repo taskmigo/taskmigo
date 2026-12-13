@@ -31,10 +31,12 @@ export function CreateTicket() {
   const [typeId, setTypeId] = useState("");
   const [failure, setFailure] = useState<string>();
   const [saving, setSaving] = useState(false);
+
   const parsed =
     resource.current && "value" in resource.current
       ? z.array(ticketType).safeParse(resource.current.value.data)
       : undefined;
+
   const types = parsed?.success ? parsed.data.filter((type) => type.status === "ACTIVE" && type.currentTemplate) : [];
   const loadFailure = resource.current && "error" in resource.current ? resource.current.error : undefined;
   const selected = types.find((type) => type.id === typeId);
@@ -58,6 +60,7 @@ export function CreateTicket() {
           ...readTicketCreation(form, fields),
         }),
       });
+
       router.push(routes.tickets);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "Unable to create ticket.");

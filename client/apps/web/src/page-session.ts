@@ -13,5 +13,6 @@ export const requirePageSession = cache(async () => {
     const requestHeaders = await headers();
     redirect(signInPath(requestHeaders.get(returnToHeader) ?? routes.overview));
   }
+
   return session;
 });

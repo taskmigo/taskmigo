@@ -88,9 +88,11 @@ describe("opaque HEX conversion", () => {
   it("matches the original transfer function for every byte and near-neutral colors", () => {
     for (let channel = 0; channel < 256; channel++) {
       const hex = channel.toString(16).padStart(2, "0");
+
       const neighbor = Math.min(channel + 1, 255)
         .toString(16)
         .padStart(2, "0");
+
       assertMatchesReference(`#${hex}007f`);
       assertMatchesReference(`#7f${hex}00`);
       assertMatchesReference(`#007f${hex}`);
@@ -109,11 +111,13 @@ describe("opaque HEX conversion", () => {
       "oklch(0.55 0.400000 359.999999)",
     ]) {
       const reference = rgb(wire);
+
       const inGamut =
         reference &&
         [reference.r, reference.g, reference.b].every(
           (channel) => Number.isFinite(channel) && channel >= -0.000_05 && channel <= 1 + 0.000_05,
         );
+
       expect(appearanceColorToHex(wire)).toBe(inGamut ? formatHex(reference) : undefined);
     }
   });

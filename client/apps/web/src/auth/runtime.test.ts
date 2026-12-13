@@ -13,6 +13,7 @@ const calls = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ cookies: calls.headerCookies }));
 vi.mock("@taskmigo/config/server", () => ({ getConfig: calls.config }));
+
 vi.mock("@taskmigo/auth/openid-client", () => ({
   OpenIdAuthorizationClient: class {
     constructor(options: unknown) {
@@ -20,6 +21,7 @@ vi.mock("@taskmigo/auth/openid-client", () => ({
     }
   },
 }));
+
 vi.mock("@taskmigo/auth", () => ({
   AuthNavigation: class {
     constructor(options: unknown) {
@@ -85,6 +87,7 @@ describe("auth runtime", () => {
 
     expect(auth.returnToParameter).toBe("next");
     expect(auth.sessions.name).toBe("session");
+
     expect(auth.sessions.attributes).toEqual({
       httpOnly: true,
       sameSite: "strict",
@@ -92,9 +95,11 @@ describe("auth runtime", () => {
       path: "/auth",
       maxAge: 7200,
     });
+
     expect(auth.transactions.name).toBe("transaction");
     expect(auth.transactions.attributes.maxAge).toBe(300);
     expect(Object.isFrozen(auth)).toBe(true);
+
     expect(calls.authorizationClient).toHaveBeenCalledWith({
       issuer: config.auth.issuer,
       clientId: "client",
@@ -103,12 +108,14 @@ describe("auth runtime", () => {
       stateVersion: "oidc-v2",
       allowInsecureRequests: true,
     });
+
     expect(calls.navigation).toHaveBeenCalledWith({
       appUrl: config.appUrl,
       callbackUrl: new URL("https://app.example/callback"),
       postLogoutRedirectUrl: new URL("https://app.example/signed-out"),
       defaultReturnTo: "/account",
     });
+
     expect(calls.manager).toHaveBeenCalledWith(expect.anything(), expect.anything(), {
       refreshSkewMilliseconds: 12_345,
     });
@@ -131,6 +138,7 @@ describe("auth runtime", () => {
     const runtimeModule = await import("./runtime");
     const auth = runtimeModule.getAuth();
     let encoded = "";
+
     const writer = {
       set: (_name: string, value: string) => {
         encoded = value;
@@ -147,6 +155,7 @@ describe("auth runtime", () => {
       expiresAt: 123_456,
       authorizationState: "opaque",
     };
+
     auth.sessions.write(writer, unnamedSession);
     calls.headerCookies.mockResolvedValueOnce({ get: () => ({ value: encoded }) });
     const decoded = await runtimeModule.getSession();

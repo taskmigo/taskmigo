@@ -24,6 +24,7 @@ describe("standalone Markdown rendering", () => {
     const markup = render(
       "# Heading\n\nA **bold** and *italic* sentence.\n\n> Quote\n\n- First\n- Second\n\n```ts\nconst value = 1;\n```",
     );
+
     expect(markup).toMatch(/<h1\b[^>]*>Heading<\/h1>/);
     expect(markup).toMatch(/data-streamdown="strong"[^>]*>bold</);
     expect(markup).toContain("<em>italic</em>");
@@ -39,6 +40,7 @@ describe("standalone Markdown rendering", () => {
     const markup = render(
       "~~old~~\n\n| Name | Status |\n| --- | --- |\n| Ticket | Open |\n\n- [x] Done\n- [ ] Pending",
     );
+
     expect(markup).toContain("<del>old</del>");
     expect(markup).toContain('data-streamdown="table-wrapper"');
     expect(markup).toMatch(/<th\b[^>]*>Name<\/th>/);
@@ -68,6 +70,7 @@ describe("standalone Markdown rendering", () => {
     const markup = render(
       "[Help](https://example.com/help) [Local](/work/tickets)\n\n![Screenshot](https://example.com/private.png)",
     );
+
     expect(markup).toContain('href="https://example.com/help"');
     expect(markup).toContain('href="/work/tickets"');
     expect(markup).toContain('href="https://example.com/private.png"');

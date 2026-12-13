@@ -11,6 +11,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   if (!transaction) {
     const response = NextResponse.json({ error: "Login transaction is missing or expired" }, { status: 400 });
     transactions.clear(response.cookies);
+
     return response;
   }
 
@@ -19,11 +20,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const response = NextResponse.redirect(redirectTo);
     sessions.write(response.cookies, session);
     transactions.clear(response.cookies);
+
     return response;
   } catch (error) {
     console.error("OAuth callback validation failed", error);
     const response = NextResponse.json({ error: "Login callback could not be validated" }, { status: 400 });
     transactions.clear(response.cookies);
+
     return response;
   }
 }

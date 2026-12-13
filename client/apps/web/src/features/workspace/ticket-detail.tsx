@@ -43,11 +43,13 @@ function TicketFieldValue({ value, markdown }: { value: unknown; markdown: boole
   if (markdown && typeof value === "string") {
     return <MarkdownContent value={value} />;
   }
+
   return String(value);
 }
 
 function TicketWorkspace({ description, properties }: { description: ReactNode; properties: ReactNode }) {
   const panel = "min-w-0 rounded-lg border bg-card p-4 text-card-foreground sm:p-5";
+
   return (
     <div className={description ? "grid gap-6 xl:grid-cols-3" : "space-y-6"}>
       <section
@@ -85,6 +87,7 @@ function TicketProperties({
   fields: TemplateField[];
 }) {
   const description = fields.find((field) => isMarkdownDescription(field));
+
   return (
     <TicketWorkspace
       description={
@@ -133,12 +136,15 @@ export function TicketDetail({ id }: { id: string }) {
   const resource = useResource("tickets/" + encodeURIComponent(id));
   const [editing, setEditing] = useState(false);
   const typesResource = useResource("ticket-types");
+
   const types =
     typesResource.current && "value" in typesResource.current
       ? z.array(ticketType).safeParse(typesResource.current.value.data)
       : undefined;
+
   const data =
     resource.current && "value" in resource.current ? detail.safeParse(resource.current.value.data) : undefined;
+
   if (!resource.current) {
     return <p role="status">Loading ticket…</p>;
   }
@@ -156,6 +162,7 @@ export function TicketDetail({ id }: { id: string }) {
   }
   const { ticket, template } = data.data;
   const type = types?.success ? types.data.find((item) => item.id === ticket.ticketTypeId) : undefined;
+
   return (
     <section aria-label="Ticket workspace" className="min-w-0 space-y-6">
       <Link href={routes.tickets} className={formLinkVariants("ghost")}>
@@ -216,14 +223,17 @@ function TicketEditor({
       const patch = readTicketPatch(form, fields, ticket);
       if (Object.keys(patch).length === 0) {
         onCancel();
+
         return;
       }
       setSaving(true);
+
       await requestWorkspace("tickets/" + encodeURIComponent(ticket.id), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
       });
+
       onSaved();
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "Unable to update ticket.");

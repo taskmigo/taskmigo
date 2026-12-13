@@ -18,7 +18,7 @@ import {
 import { Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "@taskmigo/shadcn/button";
+import { Button } from "../components/button";
 import { Input } from "@taskmigo/shadcn/input";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@taskmigo/shadcn/popover";
 import {
@@ -50,6 +50,7 @@ export function MarkdownSlashCommands() {
         return matchSlash("", editor);
       }
       const block = selection.anchor.getNode().getTopLevelElement();
+
       return $isParagraphNode(block) && block.getTextContent() === text ? match : matchSlash("", editor);
     },
     [editor, matchSlash],
@@ -148,11 +149,13 @@ export function MarkdownCommandControls() {
         selection.rangeCount === 0
       ) {
         setPosition(undefined);
+
         return;
       }
       const rect = selection.getRangeAt(0).getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > globalThis.innerHeight) {
         setPosition(undefined);
+
         return;
       }
       const top = rect.top >= 56 ? rect.top - 52 : Math.min(rect.bottom + 8, globalThis.innerHeight - 56);
@@ -170,6 +173,7 @@ export function MarkdownCommandControls() {
         const ids = $availableMarkdownCommands().map((command) => command.id);
         setAvailable((previous) => (previous.join(",") === ids.join(",") ? previous : ids));
       });
+
       updatePosition();
     });
 
@@ -187,6 +191,7 @@ export function MarkdownCommandControls() {
 
   const run = (id: string) => {
     setOpen(false);
+
     editor.update(
       () => {
         const selection = savedSelection.current;

@@ -37,6 +37,7 @@ function existingForm() {
   for (const field of fields) {
     form.set("field:" + field.key, fieldInputValue(field, original.customFields?.[field.key]));
   }
+
   return form;
 }
 
@@ -50,6 +51,7 @@ describe("Ticket form serialization", () => {
     form.set("title", "Changed");
     form.set("field:description", "");
     form.set("field:severity", "high");
+
     expect(readTicketPatch(form, fields, original)).toEqual({
       title: "Changed",
       // oxlint-disable-next-line unicorn/no-null
@@ -83,9 +85,11 @@ describe("Ticket form serialization", () => {
   it("validates Markdown length without relying on native input attributes", () => {
     const form = existingForm();
     form.set("field:description", "x");
+
     const constrained = fields.map((field) =>
       field.key === "description" ? { ...field, constraints: { minLength: 3 } } : field,
     );
+
     expect(() => readTicketPatch(form, constrained, original)).toThrow(
       "Description must contain at least 3 characters.",
     );

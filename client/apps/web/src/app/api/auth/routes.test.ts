@@ -9,16 +9,19 @@ const auth = vi.hoisted(() => {
     renew: vi.fn(),
     signOut: vi.fn(),
   };
+
   const sessions = {
     read: vi.fn(),
     write: vi.fn(),
     clear: vi.fn(),
   };
+
   const transactions = {
     read: vi.fn(),
     write: vi.fn(),
     clear: vi.fn(),
   };
+
   const context = { manager, sessions, transactions, returnToParameter: "next" };
 
   return { manager, sessions, transactions, context, getAuth: vi.fn(() => context) };
@@ -39,6 +42,7 @@ const session = {
   expiresAt: 123_456,
   authorizationState: "opaque",
 };
+
 const transaction = { state: "state", returnTo: "/account" };
 
 function request(path: string): NextRequest {
@@ -97,6 +101,7 @@ describe("login route", () => {
     const response = await login(request("/api/auth/login"));
 
     expect(response.status).toBe(500);
+
     await expect(response.json()).resolves.toEqual({
       error: "Browser authentication is not configured correctly",
     });
@@ -108,19 +113,23 @@ describe("callback route", () => {
     const response = await callback(request("/api/auth/callback?code=code"));
 
     expect(response.status).toBe(400);
+
     await expect(response.json()).resolves.toEqual({
       error: "Login transaction is missing or expired",
     });
+
     expect(auth.transactions.clear).toHaveBeenCalledWith(response.cookies);
     expect(auth.manager.completeSignIn).not.toHaveBeenCalled();
   });
 
   test("completes sign-in, persists the session, and consumes the transaction", async () => {
     auth.transactions.read.mockReturnValue(transaction);
+
     auth.manager.completeSignIn.mockResolvedValue({
       redirectTo: new URL("https://app.example/account"),
       session,
     });
+
     const requestValue = request("/api/auth/callback?code=code&state=state");
 
     const response = await callback(requestValue);
@@ -139,9 +148,11 @@ describe("callback route", () => {
     const response = await callback(request("/api/auth/callback?code=code"));
 
     expect(response.status).toBe(400);
+
     await expect(response.json()).resolves.toEqual({
       error: "Login callback could not be validated",
     });
+
     expect(auth.transactions.clear).toHaveBeenCalledWith(response.cookies);
     expect(auth.sessions.write).not.toHaveBeenCalled();
   });

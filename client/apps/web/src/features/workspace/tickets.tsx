@@ -31,11 +31,13 @@ import { TicketTypeBadge } from "./ticket-type-appearance";
 import { useResource } from "./use-resource";
 
 const pageSize = 20;
+
 const sortOptions = [
   { value: "-updatedAt", label: "Updated: newest" },
   { value: "updatedAt", label: "Updated: oldest" },
   { value: "title", label: "Title: A–Z" },
 ];
+
 const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
 export function Tickets() {
@@ -45,10 +47,12 @@ export function Tickets() {
   const [sort, setSort] = useState("-updatedAt");
   const [page, setPage] = useState(1);
   const typesResource = useResource("ticket-types");
+
   const filters = [
     search.trim() ? `contains(object.title, ${JSON.stringify(search.trim())})` : "",
     status.trim() ? `object.status == ${JSON.stringify(status.trim())}` : "",
   ].filter(Boolean);
+
   const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize), sortBy: sort });
   if (typeId !== "all") {
     query.set("ticketTypeId", typeId);
@@ -57,27 +61,35 @@ export function Tickets() {
     query.set("filterBy", filters.join(" && "));
   }
   const resource = useResource("tickets?" + query);
+
   const typeData =
     typesResource.current && "value" in typesResource.current
       ? z.array(ticketType).safeParse(typesResource.current.value.data)
       : undefined;
+
   const types = typeData?.success ? typeData.data : [];
+
   const typeOptions = [
     { value: "all", label: "All types" },
     ...types.map((type) => ({ value: type.id, label: type.name })),
   ];
+
   const rows =
     resource.current && "value" in resource.current
       ? z.array(ticket).safeParse(resource.current.value.data)
       : undefined;
+
   const items = rows?.success ? rows.data : [];
+
   const pagination =
     resource.current && "value" in resource.current ? resource.current.value.meta.pagination?.offset : undefined;
+
   let error = rows && !rows.success ? "The server returned an unexpected ticket response." : undefined;
   if (resource.current && "error" in resource.current) {
     error = resource.current.error;
   }
   const findType = (id: string) => types.find((type) => type.id === id);
+
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">

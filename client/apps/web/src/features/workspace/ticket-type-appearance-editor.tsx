@@ -56,6 +56,7 @@ function AppearanceForm({ type, endpoint }: { type: TicketType; endpoint: string
           ...(icon === saved.icon ? {} : { icon }),
         }),
       });
+
       const updated = ticketType.parse(response.data);
       if (!isAppearanceColor(updated.color ?? undefined) || !isTicketTypeIcon(updated.icon)) {
         throw new Error("The server returned unexpected appearance metadata.");
@@ -156,8 +157,10 @@ function AppearanceForm({ type, endpoint }: { type: TicketType; endpoint: string
 export function TicketTypeAppearanceEditor({ id }: { id: string }) {
   const endpoint = "ticket-types/" + encodeURIComponent(id);
   const resource = useResource(endpoint);
+
   const data =
     resource.current && "value" in resource.current ? ticketType.safeParse(resource.current.value.data) : undefined;
+
   if (!resource.current) {
     return <p role="status">Loading ticket type…</p>;
   }
@@ -173,5 +176,6 @@ export function TicketTypeAppearanceEditor({ id }: { id: string }) {
       </Alert>
     );
   }
+
   return <AppearanceForm key={data.data.id} type={data.data} endpoint={endpoint} />;
 }

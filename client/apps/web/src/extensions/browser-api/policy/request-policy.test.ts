@@ -15,6 +15,7 @@ describe("SameOriginBrowserApiRequestPolicy", () => {
       method: "POST",
       headers: { Origin: "https://app.example" },
     });
+
     const crossOrigin = new NextRequest("https://app.example/api/bff/v0/users", {
       method: "POST",
       headers: { Origin: "https://attacker.example" },
@@ -30,6 +31,7 @@ describe("SameOriginBrowserApiRequestPolicy", () => {
     expect(policy.resolveBackendUrl(request, ["v0", "users"])).toEqual(
       new URL("http://backend:8080/api/v0/users?page=2"),
     );
+
     expect(policy.resolveBackendUrl(request, ["oauth2", "token"])).toBeUndefined();
     expect(policy.resolveBackendUrl(request, ["v0", "..", "token"])).toBeUndefined();
   });

@@ -10,7 +10,7 @@ import { MarkdownShortcutPlugin } from "@lexical/react/LexicalMarkdownShortcutPl
 import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
 import { defineExtension, type EditorThemeClasses } from "lexical";
 import { useMemo, useState } from "react";
-import { Button } from "@taskmigo/shadcn/button";
+import { Button } from "../components/button";
 import { Textarea } from "@taskmigo/shadcn/textarea";
 import { $exportMarkdown, $importMarkdown, canRoundTripMarkdown, markdownNodes } from "./markdown-document";
 import { MarkdownCommandControls, MarkdownSlashCommands } from "./markdown-command-controls";
@@ -105,6 +105,7 @@ export function MarkdownEditor({
   const selectVisual = () => {
     if (!canRoundTripMarkdown(value)) {
       setBlocked(true);
+
       return;
     }
     setBlocked(false);

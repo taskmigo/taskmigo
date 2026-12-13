@@ -18,6 +18,7 @@ function parseSubject(value: unknown): Subject | undefined {
     return;
   }
   const subject = (value as Record<string, unknown>)["subject"];
+
   return typeof subject === "string" ? { subject } : undefined;
 }
 
@@ -31,6 +32,7 @@ function sealRaw(plaintext: string): string {
   const cipher = createCipheriv("aes-256-gcm", key, iv);
   cipher.setAAD(Buffer.from(context, "utf8"));
   const encrypted = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
+
   return `v1.${Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64url")}`;
 }
 
@@ -90,6 +92,7 @@ describe("SealedValue", () => {
 
     expect(sealed({ secret: "different-secret" }).decode(value)).toBeUndefined();
     expect(sealed({ context: "different-context" }).decode(value)).toBeUndefined();
+
     expect(
       sealed({
         parse: (): Subject | undefined => {
@@ -122,6 +125,7 @@ describe("CookieState", () => {
       encode: vi.fn(() => "encoded"),
       decode: vi.fn((value) => (value === "encoded" ? { subject: "developer" } : undefined)),
     };
+
     const state = new CookieState({ name: "state", codec, attributes });
     const reader = { get: vi.fn(() => ({ value: "encoded" })) };
     const writer = { set: vi.fn(), delete: vi.fn() };
@@ -141,6 +145,7 @@ describe("CookieState", () => {
     const decode = vi.fn((): Subject | undefined => {
       return;
     });
+
     const state = new CookieState<Subject>({
       name: "state",
       codec: { encode: () => "encoded", decode },
@@ -154,6 +159,7 @@ describe("CookieState", () => {
         },
       }),
     ).toBeUndefined();
+
     expect(decode).toHaveBeenCalledWith(undefined);
   });
 });

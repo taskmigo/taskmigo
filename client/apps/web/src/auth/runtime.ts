@@ -19,9 +19,11 @@ import { z } from "zod";
 const AUTH_RUNTIME = Symbol.for("taskmigo.auth.runtime");
 
 const TRANSACTION_SCHEMA = z.object({ state: z.string().min(1), returnTo: z.string().min(1) });
+
 const USER_SCHEMA = z
   .object({ id: z.string().min(1), name: z.string().min(1).optional() })
   .transform(({ id, name }): User => (name === undefined ? { id } : { id, name }));
+
 const SESSION_SCHEMA = z.object({
   user: USER_SCHEMA,
   expiresAt: z.number(),
@@ -52,6 +54,7 @@ function encryptedCookie<T>(options: EncryptedCookieOptions, schema: z.ZodType<T
       context: options.additionalAuthenticatedData,
       parse: (value) => {
         const parsed = schema.safeParse(value);
+
         return parsed.success ? parsed.data : undefined;
       },
     }),
@@ -61,6 +64,7 @@ function encryptedCookie<T>(options: EncryptedCookieOptions, schema: z.ZodType<T
 
 export function createAuth(config: Config): AuthContext {
   const { appUrl, auth } = config;
+
   const authorizationClient = new OpenIdAuthorizationClient({
     issuer: auth.issuer,
     clientId: auth.clientId,
@@ -69,6 +73,7 @@ export function createAuth(config: Config): AuthContext {
     stateVersion: auth.oidcStateVersion,
     allowInsecureRequests: auth.allowInsecureRequests,
   });
+
   const manager = new DefaultAuthManager(
     authorizationClient,
     new AuthNavigation({
@@ -79,6 +84,7 @@ export function createAuth(config: Config): AuthContext {
     }),
     { refreshSkewMilliseconds: auth.refreshSkewMilliseconds },
   );
+
   const cookieAttributes = auth.cookie.attributes;
 
   return Object.freeze({

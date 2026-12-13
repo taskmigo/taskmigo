@@ -27,12 +27,15 @@ export const useWorkspaceAccess = () => useContext(AccessContext);
 
 function useReadableDestinations() {
   const [access, setAccess] = useState<Destination[]>();
+
   useEffect(() => {
     const controller = new AbortController();
+
     Promise.all(
       destinations.map(async (destination) => {
         try {
           await requestWorkspace(destination.endpoint, { signal: controller.signal });
+
           return destination;
         } catch {
           return;
@@ -47,8 +50,10 @@ function useReadableDestinations() {
       .catch((error: unknown) => {
         console.error("Unable to update workspace navigation access.", error);
       });
+
     return () => controller.abort();
   }, []);
+
   return access;
 }
 
@@ -62,10 +67,12 @@ function setAppearance(value: "system" | "light" | "dark") {
 
 function AccountMenu({ name, compact = false }: { name: string; compact?: boolean }) {
   const [open, setOpen] = useState(false);
+
   const choose = (value: "system" | "light" | "dark") => {
     setAppearance(value);
     setOpen(false);
   };
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
@@ -142,8 +149,10 @@ function Navigation({ close }: { close?: () => void }) {
   const pathname = usePathname();
   const access = useWorkspaceAccess() ?? [];
   const settingsAvailable = access.some((item) => "group" in item);
+
   const link = (item: typeof overview | typeof settings | Destination) => {
     const selected = item.href === routes.settings ? isSettingsRoute(pathname) : matchesRoute(pathname, item.href);
+
     return (
       <Link
         key={item.href}
@@ -162,6 +171,7 @@ function Navigation({ close }: { close?: () => void }) {
       </Link>
     );
   };
+
   return (
     <nav aria-label="Workspace navigation" className="flex flex-col gap-1">
       <p className="px-3 py-2 text-xs font-semibold text-muted-foreground md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
@@ -274,6 +284,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
                   document.documentElement.classList.contains("dark") ||
                   (!document.documentElement.classList.contains("light") &&
                     matchMedia("(prefers-color-scheme: dark)").matches);
+
                 setAppearance(dark ? "light" : "dark");
               }}
             >

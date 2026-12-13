@@ -10,9 +10,11 @@ vi.mock("#/auth.ts", () => ({ getSession: vi.fn(() => Promise.resolve()) }));
 test("renders the signed-out Taskmigo home page", async () => {
   render(await Home());
   expect(screen.getByRole("heading", { name: "Work, made clear." })).toBeDefined();
+
   expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe(
     "/api/auth/login?returnTo=%2Foverview",
   );
+
   expect(screen.getByRole("link", { name: "Open workspace" }).getAttribute("href")).toBe(
     "/api/auth/login?returnTo=%2Foverview",
   );

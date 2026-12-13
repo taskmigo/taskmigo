@@ -4,7 +4,7 @@ import { Input } from "@taskmigo/shadcn/input";
 import { SelectTrigger } from "@taskmigo/shadcn/select";
 import { cn } from "cn";
 
-import { type ButtonVariant, linkButtonVariants } from "./button";
+import { type ButtonVariant, linkButtonVariants } from "../components/button";
 
 // A minimum height also constrains select triggers whose data-size sets height independently.
 const control = "h-9 min-h-9 rounded-md px-3 text-sm pointer-coarse:min-h-11";

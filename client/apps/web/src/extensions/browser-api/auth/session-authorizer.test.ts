@@ -10,6 +10,7 @@ const session = {
   expiresAt: 123_456,
   authorizationState: "opaque",
 };
+
 const manager = { authorize: vi.fn() };
 const sessions = { read: vi.fn(), write: vi.fn(), clear: vi.fn() };
 

@@ -120,6 +120,7 @@ function display(value: unknown) {
   if (typeof value === "boolean") {
     return value ? "Yes" : "No";
   }
+
   return "—";
 }
 
@@ -135,6 +136,7 @@ function ResourceValue({
   const value = display(row[column.key]);
   if (definition.detailPath && column.key === "name" && typeof row["id"] === "string") {
     const type = definition.endpoint === "ticket-types" ? ticketType.safeParse(row) : undefined;
+
     return (
       <Link className="text-primary hover:underline" href={definition.detailPath(row["id"])}>
         {type?.success ? <TicketTypeBadge type={type.data} /> : value}
@@ -144,6 +146,7 @@ function ResourceValue({
   if (column.key === "status" || column.key === "effect") {
     return <Badge variant="secondary">{value}</Badge>;
   }
+
   return value;
 }
 
@@ -156,15 +159,20 @@ export function ResourceList({
 }) {
   const [page, setPage] = useState(1);
   const resource = useResource(definition.endpoint + (definition.paginated ? "?page=" + page + "&pageSize=20" : ""));
+
   const parsed =
     resource.current && "value" in resource.current ? records.safeParse(resource.current.value.data) : undefined;
+
   const rows = parsed?.success ? parsed.data : [];
+
   const pagination =
     resource.current && "value" in resource.current ? resource.current.value.meta.pagination?.offset : undefined;
+
   let error = parsed && !parsed.success ? "Unexpected server response." : undefined;
   if (resource.current && "error" in resource.current) {
     error = resource.current.error;
   }
+
   return (
     <section className="space-y-6">
       <div className="space-y-2">
@@ -255,8 +263,10 @@ export function ResourceList({
 
 export function ConfigurationView() {
   const resource = useResource("configuration");
+
   const data =
     resource.current && "value" in resource.current ? configuration.safeParse(resource.current.value.data) : undefined;
+
   return (
     <section className="max-w-3xl space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Configuration</h1>

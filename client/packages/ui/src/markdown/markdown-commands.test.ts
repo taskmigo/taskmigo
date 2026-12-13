@@ -22,6 +22,7 @@ function execute(source: string, id: string, index = 0, selectText = false) {
       throw error;
     },
   });
+
   editor.update(
     () => {
       $importMarkdown(source);
@@ -38,6 +39,7 @@ function execute(source: string, id: string, index = 0, selectText = false) {
     },
     { discrete: true },
   );
+
   return editor.getEditorState().read($exportMarkdown);
 }
 
@@ -73,6 +75,7 @@ describe("Markdown command capabilities", () => {
 
   it("creates a fenced code block from an empty paragraph", () => {
     const editor = createEditor({ nodes: markdownNodes });
+
     editor.update(
       () => {
         const paragraph = $createParagraphNode();
@@ -87,6 +90,7 @@ describe("Markdown command capabilities", () => {
       },
       { discrete: true },
     );
+
     const actual = editor.getEditorState().read($exportMarkdown);
     expect(actual).toBe("```text\nExample code\n```");
     expect(canRoundTripMarkdown(actual)).toBe(true);
@@ -94,6 +98,7 @@ describe("Markdown command capabilities", () => {
 
   it("adds an editable paragraph below the current block", () => {
     const editor = createEditor({ nodes: markdownNodes });
+
     editor.update(
       () => {
         $importMarkdown("One");
@@ -107,6 +112,7 @@ describe("Markdown command capabilities", () => {
       },
       { discrete: true },
     );
+
     expect(editor.getEditorState().read($exportMarkdown)).toBe("One\n\nTwo");
   });
 
@@ -130,6 +136,7 @@ describe("Markdown command capabilities", () => {
       expect(searchMarkdownCommands(name)).toEqual([]);
     }
     const editor = createEditor({ nodes: markdownNodes });
+
     editor.update(
       () => {
         $importMarkdown("Text");

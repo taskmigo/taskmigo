@@ -73,6 +73,7 @@ export class DefaultAuthManager implements AuthManager {
 
   async beginSignIn(returnTo?: string | null) {
     const { redirectTo, state } = await this.#client.begin(this.#navigation.callbackUrl);
+
     return {
       redirectTo,
       transaction: { state, returnTo: this.#navigation.resolveReturnTo(returnTo) },
@@ -93,6 +94,7 @@ export class DefaultAuthManager implements AuthManager {
   async renew(session: Session): Promise<Session> {
     if (session.expiresAt > this.#clock() + this.#refreshSkewMilliseconds) {
       this.#client.getAccessToken(session);
+
       return session;
     }
 
@@ -108,11 +110,13 @@ export class DefaultAuthManager implements AuthManager {
     if (renewed.user.id !== session.user.id) {
       throw new InvalidSessionError("Authorization subject changed during renewal");
     }
+
     return renewed;
   }
 
   async authorize(session: Session): Promise<AuthorizedSession> {
     const current = await this.renew(session);
+
     return { session: current, accessToken: this.#client.getAccessToken(current) };
   }
 
@@ -121,6 +125,7 @@ export class DefaultAuthManager implements AuthManager {
     if (!session) {
       return redirectUrl;
     }
+
     return this.#client.end(session, redirectUrl).catch(() => redirectUrl);
   }
 }

@@ -15,6 +15,7 @@ export function useResource(path: string) {
 
   useEffect(() => {
     const controller = new AbortController();
+
     requestWorkspace(path, { signal: controller.signal })
       .then((value) => {
         if (!controller.signal.aborted) {
@@ -25,14 +26,17 @@ export function useResource(path: string) {
         if (!controller.signal.aborted) {
           if (error instanceof WorkspaceRequestError && error.status === 401) {
             router.replace("/api/auth/login?returnTo=" + encodeURIComponent(pathname));
+
             return;
           }
           setResult({ key, error: error instanceof Error ? error.message : "Unable to load this resource." });
         }
       });
+
     return () => controller.abort();
   }, [path, key, pathname, router]);
 
   const current = result?.key === key ? result : undefined;
+
   return { current, retry: () => setRevision((value) => value + 1) };
 }

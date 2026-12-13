@@ -27,6 +27,7 @@ const oidc = vi.hoisted(() => ({
 vi.mock("openid-client", () => oidc);
 
 const configuration = { serverMetadata: () => ({}) };
+
 const baseConfig: OpenIdClientConfig = {
   issuer: new URL("https://auth.example"),
   clientId: "client",
@@ -52,6 +53,7 @@ function tokens(overrides: TokenOverrides = {}) {
     expiresIn: 60 as number | undefined,
     ...overrides,
   };
+
   return {
     access_token: values.access_token,
     refresh_token: values.refresh_token,
@@ -63,16 +65,19 @@ function tokens(overrides: TokenOverrides = {}) {
 
 async function createClient(config: OpenIdClientConfig = baseConfig) {
   const { OpenIdAuthorizationClient } = await import("./openid-client");
+
   return new OpenIdAuthorizationClient(config);
 }
 
 async function authorizedState(instance: Awaited<ReturnType<typeof createClient>>) {
   const authorization = await instance.begin(new URL("https://app.example/callback"));
+
   return authorization.state;
 }
 
 async function createSession(instance: Awaited<ReturnType<typeof createClient>>, tokenOverrides: TokenOverrides = {}) {
   oidc.authorizationCodeGrant.mockResolvedValueOnce(tokens(tokenOverrides));
+
   return instance.complete(
     new URL("https://app.example/callback?code=code&state=state"),
     await authorizedState(instance),
@@ -97,6 +102,7 @@ describe("OpenIdAuthorizationClient", () => {
     expect(first.redirectTo).toEqual(new URL("https://auth.example/authorize"));
     expect(first.state).toBe(second.state);
     expect(oidc.discovery).toHaveBeenCalledTimes(1);
+
     expect(oidc.discovery).toHaveBeenCalledWith(
       baseConfig.issuer,
       "client",
@@ -104,6 +110,7 @@ describe("OpenIdAuthorizationClient", () => {
       { method: "client-secret-basic" },
       undefined,
     );
+
     expect(oidc.buildAuthorizationUrl).toHaveBeenCalledWith(configuration, {
       redirect_uri: redirectUri.href,
       scope: "openid profile api",
@@ -141,6 +148,7 @@ describe("OpenIdAuthorizationClient", () => {
     expect(result.user).toEqual({ id: "developer", name: "Developer" });
     expect(result.expiresAt).toBeGreaterThan(Date.now());
     expect(result.authorizationState).not.toContain("refresh");
+
     expect(oidc.authorizationCodeGrant).toHaveBeenCalledWith(configuration, callback, {
       pkceCodeVerifier: "verifier",
       expectedState: "state",
@@ -166,6 +174,7 @@ describe("OpenIdAuthorizationClient", () => {
 
   test("validates authorization state version and encoding", async () => {
     const instance = await createClient();
+
     const wrongVersion = Buffer.from(
       JSON.stringify({ version: "old", state: "state", nonce: "nonce", codeVerifier: "verifier" }),
     ).toString("base64url");
@@ -180,12 +189,14 @@ describe("OpenIdAuthorizationClient", () => {
     const state = await authorizedState(instance);
 
     oidc.authorizationCodeGrant.mockResolvedValueOnce(tokens({ claims: undefined }));
+
     await expect(instance.complete(new URL("https://app.example/callback"), state)).rejects.toThrow(
       "Authorization server returned no ID token claims",
     );
 
     for (const overrides of [{ refresh_token: "" }, { id_token: "" }]) {
       oidc.authorizationCodeGrant.mockResolvedValueOnce(tokens(overrides));
+
       await expect(instance.complete(new URL("https://app.example/callback"), state)).rejects.toThrow(
         "Authorization server returned a non-renewable session",
       );
@@ -218,6 +229,7 @@ describe("OpenIdAuthorizationClient", () => {
   test("renews sessions while preserving omitted identity and token fields", async () => {
     const instance = await createClient();
     const current = await createSession(instance);
+
     oidc.refreshTokenGrant.mockResolvedValueOnce(
       tokens({ refresh_token: undefined, id_token: undefined, claims: undefined, access_token: "renewed-access" }),
     );
@@ -229,6 +241,7 @@ describe("OpenIdAuthorizationClient", () => {
     expect(oidc.refreshTokenGrant).toHaveBeenCalledWith(configuration, "refresh");
 
     await instance.end(renewed, new URL("https://app.example/signed-out"));
+
     expect(oidc.buildEndSessionUrl).toHaveBeenCalledWith(configuration, {
       id_token_hint: "id-token",
       post_logout_redirect_uri: "https://app.example/signed-out",
@@ -255,6 +268,7 @@ describe("OpenIdAuthorizationClient", () => {
   test("adopts renewed identity and replacement refresh/id tokens", async () => {
     const instance = await createClient();
     const current = await createSession(instance);
+
     oidc.refreshTokenGrant.mockResolvedValueOnce(
       tokens({
         refresh_token: "refresh-2",
@@ -267,6 +281,7 @@ describe("OpenIdAuthorizationClient", () => {
     expect(renewed.user).toEqual({ id: "developer", name: "Developer Two" });
 
     await instance.end(renewed, new URL("https://app.example/signed-out"));
+
     expect(oidc.buildEndSessionUrl).toHaveBeenLastCalledWith(configuration, {
       id_token_hint: "id-token-2",
       post_logout_redirect_uri: "https://app.example/signed-out",
@@ -290,6 +305,7 @@ describe("OpenIdAuthorizationClient", () => {
 
   test("rejects session state serialized by another version", async () => {
     const instance = await createClient();
+
     const current: Session = {
       user: { id: "developer" },
       expiresAt: Date.now(),

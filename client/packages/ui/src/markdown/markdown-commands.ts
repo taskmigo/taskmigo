@@ -42,6 +42,7 @@ function $context(): CommandContext | undefined {
   if (!$isElementNode(block) || !block.is(selection.focus.getNode().getTopLevelElement())) {
     return;
   }
+
   return {
     selection,
     block,
@@ -194,6 +195,7 @@ export const markdownCommands: readonly MarkdownCommand[] = [
 
 export function $availableMarkdownCommands() {
   const context = $context();
+
   return context ? markdownCommands.filter((command) => command.available(context)) : [];
 }
 
@@ -204,10 +206,12 @@ export function $runMarkdownCommand(editor: LexicalEditor, id: string) {
     return false;
   }
   command.$run(context, editor);
+
   return true;
 }
 
 export function searchMarkdownCommands(query: string, commands: readonly MarkdownCommand[] = markdownCommands) {
   const needle = query.trim().toLowerCase();
+
   return commands.filter((command) => (command.label + " " + command.id).toLowerCase().includes(needle));
 }

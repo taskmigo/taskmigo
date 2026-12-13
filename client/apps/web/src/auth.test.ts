@@ -3,6 +3,7 @@ import { expect, test, vi } from "vitest";
 const auth = vi.hoisted(() => {
   const context = {};
   const session = {};
+
   return {
     context,
     session,

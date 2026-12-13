@@ -31,6 +31,7 @@ export class SealedValue<T> implements StringCodec<T> {
     cipher.setAAD(this.#context);
     const encrypted = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
     const payload = Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64url");
+
     return `${this.#version}.${payload}`;
   }
 
@@ -67,6 +68,7 @@ export class SealedValue<T> implements StringCodec<T> {
       const decipher = createDecipheriv("aes-256-gcm", this.#key, payload.subarray(0, SealedValue.#IV_LENGTH));
       decipher.setAAD(this.#context);
       decipher.setAuthTag(payload.subarray(SealedValue.#IV_LENGTH, tagEnd));
+
       return Buffer.concat([decipher.update(payload.subarray(tagEnd)), decipher.final()]).toString("utf8");
     } catch {
       return;

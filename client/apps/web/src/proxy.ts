@@ -6,6 +6,7 @@ import { returnToHeader } from "#/routes.ts";
 export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(returnToHeader, request.nextUrl.pathname + request.nextUrl.search);
+
   return NextResponse.next({ request: { headers: requestHeaders } });
 }
 

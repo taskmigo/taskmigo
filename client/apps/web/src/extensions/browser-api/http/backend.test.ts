@@ -18,12 +18,15 @@ describe("FetchBrowserApiBackend", () => {
       expect(upstream.headers.get("x-request-id")).toBe("request-id");
       expect(upstream.headers.get("accept-encoding")).toBe("identity");
       expect(init).toEqual({ cache: "no-store", redirect: "manual" });
+
       return new Response('{"data":[]}', {
         status: 200,
         headers: { "Content-Type": "application/json", "Set-Cookie": "backend=secret" },
       });
     });
+
     const backend = new FetchBrowserApiBackend(fetchBackend);
+
     const request = new NextRequest("https://app.example/api/bff/v0/users", {
       headers: {
         Authorization: "Bearer attacker-controlled",
@@ -44,9 +47,12 @@ describe("FetchBrowserApiBackend", () => {
     fetchBackend.mockImplementationOnce(async (upstream: Request) => {
       expect(upstream.method).toBe("POST");
       await expect(upstream.text()).resolves.toBe('{"name":"Developer"}');
+
       return new Response(undefined, { status: 201 });
     });
+
     const backend = new FetchBrowserApiBackend(fetchBackend);
+
     const request = new NextRequest("https://app.example/api/bff/v0/users", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

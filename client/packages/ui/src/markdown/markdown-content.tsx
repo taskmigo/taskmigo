@@ -11,6 +11,7 @@ function safeMarkdownUrl(url: string) {
   if (colon === -1 || (boundary !== -1 && boundary < colon)) {
     return candidate;
   }
+
   return ["http", "https", "mailto"].includes(candidate.slice(0, colon).toLowerCase()) ? candidate : "";
 }
 
@@ -24,6 +25,7 @@ function MarkdownLink({ href, children, title }: MarkdownComponentProperties<"a"
   if (href) {
     return createElement(defaultComponents.a, { href, title, target: "_self" }, children);
   }
+
   return <span>{children}</span>;
 }
 
@@ -37,6 +39,7 @@ function MarkdownImage({ src, alt, title }: MarkdownComponentProperties<"img">) 
       </MarkdownLink>
     );
   }
+
   return <span>{label}</span>;
 }
 

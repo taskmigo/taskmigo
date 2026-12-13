@@ -14,6 +14,7 @@ export class BrowserApiRouteHandler {
   readonly handle = (request: NextRequest, context: BrowserApiProxyContext): Promise<NextResponse> => {
     const { appUrl, apiInternalUrl } = getConfig();
     const { manager, sessions } = getAuth();
+
     return new BrowserApiProxy(
       new SameOriginBrowserApiRequestPolicy(appUrl, apiInternalUrl),
       new SessionBrowserApiAuthorizer(manager, sessions),
