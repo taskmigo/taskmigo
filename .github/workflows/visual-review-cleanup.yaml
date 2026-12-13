@@ -2,38 +2,91 @@
 name: Visual review cleanup
 
 on:
+  pull_request_target:
+    types: [closed]
   schedule:
     - cron: 41 2 * * *
   workflow_dispatch:
 
 permissions:
   contents: write
-
-concurrency:
-  group: visual-review-cleanup
-  cancel-in-progress: false
+  pull-requests: read
 
 jobs:
   cleanup:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
+    concurrency:
+      group: ${{ github.event.pull_request.number && format('visual-review-pr-{0}', github.event.pull_request.number) || 'visual-review-cleanup' }}
+      cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
-      - name: Remove expired screenshot-only review branches
+      - name: Remove closed and expired screenshot-only review branches
         shell: bash
         run: |
           set -euo pipefail
-          cutoff=$(date -u -d '7 days ago' +%s)
-          gh api --paginate "repos/$GH_REPO/branches?per_page=100" \
-            --jq '.[] | select(.name | test("^visual-review/[0-9]+-[0-9]+$")) | [.name, .commit.sha] | @tsv' \
+          remote="https://github.com/$GH_REPO.git"
+          work="$RUNNER_TEMP/visual-cleanup"
+          git init --quiet "$work"
+          gh auth setup-git
+
+          remove_ref() {
+            local name="$1" sha="$2" number state ref
+            [[ "$sha" =~ ^[a-f0-9]{40}$ ]] || return 1
+            if [[ "$name" =~ ^visual-review/pr-([0-9]+)$ ]]; then
+              number="${BASH_REMATCH[1]}"
+              state=$(gh api "repos/$GH_REPO/pulls/$number" --jq '.state') || return 1
+              if [[ "$state" != closed ]]; then
+                return 0
+              fi
+            elif [[ ! "$name" =~ ^visual-review/[0-9]+-[0-9]+$ ]]; then
+              return 1
+            fi
+            ref="refs/heads/$name"
+            if git -C "$work" push --force-with-lease="$ref:$sha" "$remote" ":$ref"; then
+              echo "Removed $name"
+            else
+              echo "::warning::Could not remove $name; the ref may have changed."
+              return 1
+            fi
+          }
+
+          if [[ -n "$PR_NUMBER" ]]; then
+            [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+            name="visual-review/pr-$PR_NUMBER"
+            existing=$(git -C "$work" ls-remote --refs "$remote" "refs/heads/$name")
+            if [[ -n "$existing" ]]; then
+              remove_ref "$name" "${existing%%$'\t'*}"
+            fi
+            exit 0
+          fi
+
+          cutoff=$(date -u -d '3 days ago' +%s)
+          gh api graphql --paginate \
+            -f owner="${GH_REPO%%/*}" -f name="${GH_REPO#*/}" \
+            -f query='query($owner: String!, $name: String!, $endCursor: String) {
+              repository(owner: $owner, name: $name) {
+                refs(refPrefix: "refs/heads/", first: 100, after: $endCursor) {
+                  nodes { name target { oid ... on Commit { committedDate } } }
+                  pageInfo { hasNextPage endCursor }
+                }
+              }
+            }' \
+            --jq '.data.repository.refs.nodes[] | select(.name | test("^visual-review/(pr-[0-9]+|[0-9]+-[0-9]+)$")) | [.name, .target.oid, .target.committedDate] | @tsv' \
             > "$RUNNER_TEMP/visual-review-branches"
-          while IFS=$'\t' read -r name sha; do
-            [[ "$name" =~ ^visual-review/[0-9]+-[0-9]+$ && "$sha" =~ ^[a-f0-9]{40}$ ]] || continue
-            committed=$(gh api "repos/$GH_REPO/git/commits/$sha" --jq '.committer.date')
-            if (( $(date -u -d "$committed" +%s) < cutoff )); then
-              gh api --method DELETE "repos/$GH_REPO/git/refs/heads/$name" --silent
-              echo "Removed expired $name"
+
+          failed=0
+          while IFS=$'\t' read -r name sha committed; do
+            if ! committed_epoch=$(date -u -d "$committed" +%s); then
+              echo "::warning::Invalid commit date for $name"
+              failed=1
+              continue
+            fi
+            if (( committed_epoch < cutoff )); then
+              remove_ref "$name" "$sha" || failed=1
             fi
           done < "$RUNNER_TEMP/visual-review-branches"
+          exit "$failed"

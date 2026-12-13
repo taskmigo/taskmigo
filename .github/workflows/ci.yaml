@@ -228,6 +228,7 @@ jobs:
     if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'ui_visual') }}
     permissions:
       contents: write
+      pull-requests: read
     uses: ./.github/workflows/ui-visual.yaml
 
   gate:
