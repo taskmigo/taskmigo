@@ -1,5 +1,5 @@
 import { ResourceList } from "#/features/workspace/resource-list.tsx";
-import { TicketTypeAppearanceEditor } from "#/features/workspace/ticket-type-appearance-editor.tsx";
+import { TicketTypeManagementDetails } from "#/features/workspace/ticket-type-management.tsx";
 
 export default async function TemplateHistoryPage({ params }: { params: Promise<{ ticketTypeId: string }> }) {
   const { ticketTypeId } = await params;
@@ -7,7 +7,7 @@ export default async function TemplateHistoryPage({ params }: { params: Promise<
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Ticket type</h1>
-      <TicketTypeAppearanceEditor id={ticketTypeId} />
+      <TicketTypeManagementDetails id={ticketTypeId} />
       <ResourceList
         headingLevel="h2"
         definition={{

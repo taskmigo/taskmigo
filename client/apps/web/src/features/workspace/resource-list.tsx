@@ -14,7 +14,7 @@ import {
   TableRow,
 } from "@taskmigo/ui";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { z } from "zod";
 import { ticketTypePath } from "#/routes.ts";
 import { ticketType } from "./api";
@@ -153,9 +153,11 @@ function ResourceValue({
 export function ResourceList({
   definition,
   headingLevel: Heading = "h1",
+  action,
 }: {
   definition: ResourceDefinition;
   headingLevel?: "h1" | "h2";
+  action?: ReactNode;
 }) {
   const [page, setPage] = useState(1);
   const resource = useResource(definition.endpoint + (definition.paginated ? "?page=" + page + "&pageSize=20" : ""));
@@ -175,11 +177,14 @@ export function ResourceList({
 
   return (
     <section className="space-y-6">
-      <div className="space-y-2">
-        <Heading className={Heading === "h1" ? "text-2xl font-semibold tracking-tight" : "font-semibold"}>
-          {definition.title}
-        </Heading>
-        <p className="text-sm text-muted-foreground">{definition.description}</p>
+      <div className={action ? "flex flex-wrap items-start justify-between gap-3" : "space-y-2"}>
+        <div className="space-y-2">
+          <Heading className={Heading === "h1" ? "text-2xl font-semibold tracking-tight" : "font-semibold"}>
+            {definition.title}
+          </Heading>
+          <p className="text-sm text-muted-foreground">{definition.description}</p>
+        </div>
+        {action}
       </div>
       {error && (
         <Alert variant="destructive">

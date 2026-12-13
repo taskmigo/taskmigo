@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
+import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import io.taskmigo.ticket.TicketTestApplication;
@@ -13,6 +14,7 @@ import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.ticket.field.application.api.TicketFieldType;
 import io.taskmigo.ticket.type.application.api.TicketFieldSpec;
 import io.taskmigo.ticket.type.application.api.TicketTemplateInfo;
+import io.taskmigo.ticket.type.application.api.TicketTypeException;
 import io.taskmigo.ticket.type.application.api.TicketTypeInfo;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import io.taskmigo.ticket.type.domain.TicketTypeStatus;
@@ -108,7 +110,9 @@ class TicketHistoricalSchemaIntegrationTest {
 
         assertThatThrownBy(() ->
             this.tickets.create(typeId, "No longer allowed", "OPEN", Map.of(), actor, null)
-        ).isInstanceOf(IllegalStateException.class);
+        ).isInstanceOfSatisfying(TicketTypeException.class, exception ->
+            assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
+        );
     }
 
     @Test

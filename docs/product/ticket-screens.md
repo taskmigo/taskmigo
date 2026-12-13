@@ -44,7 +44,11 @@ Visual: [desktop](../design/screens/ticket-edit/desktop-light.webp), [dark](../d
 
 ### TKT-UI-004 — Ticket Type and appearance
 
-Settings lists Types with Name (configured color/icon), Key and Status; selecting Name opens Ticket type. Appearance is a bordered section with a live Type badge, Color and Icon side by side on wide screens and stacked on compact screens. Save appearance is enabled only for a valid changed selection. Reset appearance sets both defaults locally; Save confirms the change. The color chooser offers named presets, adjustable color controls, a six-digit HEX input, and Light/Dark badge previews. If a wide-gamut color has no exact HEX equivalent, explain that and preserve it until the user deliberately chooses a replacement. Icon selection does not alter that color. Failed saves retain values; confirmed save shows Appearance saved. Below, Templates lists Version, Status and Activated in a read-only table. No Type creation, rename, retirement or Template field inspection controls are currently exposed; [#444](https://github.com/taskmigo/taskmigo/issues/444) tracks the approved management flow.
+Settings lists Types with Name (configured color/icon), Key and Status; selecting Name opens Ticket type. Create ticket type opens a form with required Key and Name, and optional selection of existing active registered Fields for the initial Template. A Field may be selected once; archived Fields cannot be added. Initial selections use default labels and are optional. An empty initial Template is permitted and explicitly described. Show registry loading and failure independently, with retry; an unavailable registry is not an empty registry. Cancel creates nothing; failed creation retains input and explains denied or conflicting changes. After confirmed creation, open the new Type detail. Disable repeated submission while pending.
+
+The detail Properties panel displays the immutable Key, editable Name and Status, and the confirmed lifecycle state. Save changes submits only changed metadata; cancel discards local changes. Confirm retirement before saving, explaining that new Tickets cannot use a retired Type and existing Tickets remain intact. A retired Type may be reactivated. Failed changes retain inputs, and a successful change shows confirmed state. No hard deletion is exposed. Keep the form and actions accessible and responsive, with stacked fields on compact screens.
+
+Appearance is a bordered section with a live Type badge, Color and Icon side by side on wide screens and stacked on compact screens. Save appearance is enabled only for a valid changed selection. Reset appearance sets both defaults locally; Save confirms the change. The color chooser offers named presets, adjustable color controls, a six-digit HEX input, and Light/Dark badge previews. If a wide-gamut color has no exact HEX equivalent, explain that and preserve it until the user deliberately chooses a replacement. Icon selection does not alter that color. Failed saves retain values; confirmed save shows Appearance saved. Below, Templates lists Version, Status and Activated in a read-only table. Template field inspection, contextual constraints and new version activation remain tracked in [#444](https://github.com/taskmigo/taskmigo/issues/444).
 
 Visual: [Type list](../design/screens/ticket-types/desktop-light.webp), [appearance](../design/screens/ticket-type-appearance/desktop-light.webp), [color chooser](../design/screens/ticket-type-color-picker/desktop-dark.webp).
 
@@ -95,3 +99,11 @@ Use primary emphasis for the main action, neutral data surfaces and destructive 
 **When** the editor cancels a changed form or an attempted update is denied,
 
 **Then** no change is persisted; cancellation returns to detail, and a denied submission displays failure without discarding the entered values.
+
+### TKT-AC-010 — Manage a Ticket Type
+
+**Given** an authorized manager has created a Type with an initial Template,
+
+**When** the manager renames it, confirms retirement and subsequently reactivates it,
+
+**Then** its key, identity, appearance and Template remain unchanged, new Ticket creation is unavailable while retired, and existing Tickets remain readable. A denied or conflicting change retains form input without claiming success.

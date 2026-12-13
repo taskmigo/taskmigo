@@ -22,6 +22,8 @@ const screenUrls = new Map([
   ["ticket-edit", "/work/tickets/[ticketId]"],
   ["markdown-slash-menu", "/work/tickets/new"],
   ["ticket-types", "/work/ticket-types"],
+  ["ticket-type-create", "/work/ticket-types"],
+  ["ticket-type-retire-confirmation", "/work/ticket-types/[ticketTypeId]"],
   ["ticket-type-appearance", "/work/ticket-types/[ticketTypeId]"],
   ["ticket-type-color-picker", "/work/ticket-types/[ticketTypeId]"],
 ]);
@@ -39,6 +41,8 @@ const stateLabels = new Map([
   ["ticket-type-selection", "Type selector open"],
   ["ticket-edit", "Edit ticket"],
   ["markdown-slash-menu", "Markdown slash commands"],
+  ["ticket-type-create", "Create ticket type"],
+  ["ticket-type-retire-confirmation", "Confirm retirement"],
   ["ticket-type-appearance", "Appearance"],
   ["ticket-type-color-picker", "Color picker open"],
 ]);

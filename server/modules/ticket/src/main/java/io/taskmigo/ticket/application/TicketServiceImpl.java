@@ -73,7 +73,9 @@ public class TicketServiceImpl implements TicketService {
         TicketType type = this.ticketTypes
             .lockForCreation(ticketTypeId)
             .orElseThrow(() -> new TicketTypeException(DomainFailureType.NOT_FOUND, "Unknown Ticket Type"));
-        type.requireCreationEligible();
+        if (!type.isCreationEligible()) {
+            throw new TicketTypeException(DomainFailureType.CONFLICT, "Retired Ticket Types cannot create new Tickets");
+        }
         EavSchemaVersionInfo current = this.schemas
             .current(type.schemaDefinitionId())
             .orElseThrow(() -> new IllegalStateException("Ticket Type has no current published template"));

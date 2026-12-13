@@ -931,3 +931,79 @@ test("Workspace navigation and account menu", async ({ page }, testInfo) => {
   await expect(page.getByRole("link", { name: "My account", exact: true })).toBeVisible();
   await expect.soft(page).toHaveScreenshot(["screens", "workspace", testInfo.project.name + "-account-menu.webp"]);
 });
+
+test("Ticket Type creation, rename, retirement and reactivation preserve identity and Template", async ({
+  page,
+  context,
+}, testInfo) => {
+  await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-type-management:" + testInfo.testId });
+  await signIn(page);
+  await page.goto("/work/ticket-types");
+  const create = page.getByRole("button", { name: "Create ticket type" });
+  await create.click();
+  await page.getByLabel("Key", { exact: true }).fill("cancelled");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByText("cancelled", { exact: true })).toHaveCount(0);
+  await create.click();
+  await page.getByLabel("Key", { exact: true }).fill("bug");
+  await page.getByLabel("Name", { exact: true }).fill("Incident");
+  await create.click();
+  await expect(page.getByText("Unable to create ticket type")).toBeVisible();
+  await expect(page.getByLabel("Key", { exact: true })).toHaveValue("bug");
+  await page.getByLabel("Key", { exact: true }).fill("incident");
+  await page.getByLabel("Ticket field", { exact: true }).click();
+  await page.getByRole("option", { name: "Description (description)" }).click();
+  await page.getByRole("button", { name: "Add field" }).click();
+  await expect(page.getByRole("button", { name: "Remove Description" })).toBeVisible();
+  await captureThemes(page, testInfo, "ticket-type-create");
+  await page.emulateMedia({ colorScheme: "light" });
+  await create.click();
+  await expect(page).toHaveURL(/\/work\/ticket-types\/[^/]+$/);
+  const detailUrl = page.url();
+  const key = page.getByLabel("Key", { exact: true });
+  const name = page.getByLabel("Name", { exact: true });
+  const save = page.getByRole("button", { name: "Save changes", exact: true });
+  await expect(key).toHaveValue("incident");
+  await expect(key).toHaveAttribute("readonly", "");
+  await expect(name).toHaveValue("Incident");
+  await expect(save).toBeDisabled();
+  await name.fill("fixture-access-denied");
+  await save.click();
+  await expect(page.getByText("Unable to save ticket type")).toBeVisible();
+  await expect(name).toHaveValue("fixture-access-denied");
+  await name.fill("Incident response");
+  await save.click();
+  await expect(page.getByText("Ticket type saved.")).toBeVisible();
+  await expectAppearance(typeBadge(page, "Incident response"), "Incident response", "oklch(0.55 0 0)", "TICKET");
+  await page.getByLabel("Status", { exact: true }).click();
+  await page.getByRole("option", { name: "Retired", exact: true }).click();
+  await save.click();
+  await expect(page.getByRole("button", { name: "Confirm retirement" })).toBeVisible();
+  await captureThemes(page, testInfo, "ticket-type-retire-confirmation");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.getByRole("button", { name: "Keep editing" }).click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(save).toBeDisabled();
+  await page.getByLabel("Status", { exact: true }).click();
+  await page.getByRole("option", { name: "Retired", exact: true }).click();
+  await save.click();
+  await page.getByRole("button", { name: "Confirm retirement" }).click();
+  await expect(page.getByText("New Tickets cannot use a retired Type.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("New Tickets cannot use a retired Type.")).toBeVisible();
+  await expect(name).toHaveValue("Incident response");
+  await page.getByLabel("Status", { exact: true }).click();
+  await page.getByRole("option", { name: "Active", exact: true }).click();
+  await save.click();
+  await expect(page.getByText("Ticket type saved.")).toBeVisible();
+  await expect(page.getByText("New Tickets cannot use a retired Type.")).toHaveCount(0);
+  await page.goto(detailUrl);
+  await expect(key).toHaveValue("incident");
+  await expectAppearance(typeBadge(page, "Incident response"), "Incident response", "oklch(0.55 0 0)", "TICKET");
+  await expect(page.getByRole("heading", { name: "Templates", exact: true })).toBeVisible();
+  await expect(page.getByText("1", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await page.goto("/work/ticket-types");
+  await expect(
+    page.getByRole("link", { name: "Incident response", exact: true }).filter({ visible: true }),
+  ).toBeVisible();
+});
