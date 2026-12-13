@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1477" viewBox="0 0 720 1477" role="img" aria-labelledby="title desc">
+  <title id="title">Default theme tokens / Rhea</title>
+  <desc id="desc">--background: #FFFFFF / #09090B; --foreground: #09090B / #FAFAFA; --card: #FFFFFF / #18181B; --card-foreground: #09090B / #FAFAFA; --popover: #FFFFFF / #18181B; --popover-foreground: #09090B / #FAFAFA; --primary: #1447E6 / #193CB8; --primary-foreground: #EFF6FF / #EFF6FF; --secondary: #F4F4F5 / #27272A; --secondary-foreground: #18181B / #FAFAFA; --muted: #F4F4F5 / #27272A; --muted-foreground: #71717B / #9F9FA9; --accent: #F4F4F5 / #27272A; --accent-foreground: #18181B / #FAFAFA; --destructive: #B91C1C / #FCA5A5; --border: #E4E4E7 / #FFFFFF alpha 0.1; --input: #E4E4E7 / #FFFFFF alpha 0.15; --ring: #71717B / #9F9FA9; --x-primary-hover: #1441CD / #2C52C1; --x-input-boundary: #85858D / #71717A; --x-link-foreground: #1447E6 / #8EC5FF; --chart-1: #8EC5FF / #8EC5FF; --chart-2: #2B7FFF / #2B7FFF; --chart-3: #155DFC / #155DFC; --chart-4: #1447E6 / #1447E6; --chart-5: #193CB8 / #193CB8; --sidebar: #FAFAFA / #18181B; --sidebar-foreground: #09090B / #FAFAFA; --sidebar-primary: #155DFC / #2B7FFF; --sidebar-primary-foreground: #EFF6FF / #EFF6FF; --sidebar-accent: #F4F4F5 / #27272A; --sidebar-accent-foreground: #18181B / #FAFAFA; --sidebar-border: #E4E4E7 / #FFFFFF alpha 0.1; --sidebar-ring: #9F9FA9 / #71717B</desc>
+  <rect x="0" y="0" width="720" height="1477" rx="12" fill="#18181B" stroke="none"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="32" fill="#FAFAFA" font-size="20" font-weight="600" text-anchor="start">Default theme tokens / Rhea</text>
+    <text x="28" y="53" fill="#A1A1AA" font-size="12" font-weight="400" text-anchor="start">Blue · Zinc · sRGB reference values (runtime CSS uses OKLCH)</text>
+    <text x="28" y="82" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">CSS variable</text>
+    <text x="345" y="82" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Light</text>
+    <text x="525" y="82" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Dark</text>
+    <path d="M28 95H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="118" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--background</text>
+    <rect x="345" y="102" width="25" height="25" rx="4" fill="#FFFFFF" stroke="#71717A"/>
+    <text x="379" y="118" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FFFFFF</text>
+    <rect x="525" y="102" width="25" height="25" rx="4" fill="#09090B" stroke="#71717A"/>
+    <text x="559" y="118" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#09090B</text>
+    <path d="M28 134H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="157" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--foreground</text>
+    <rect x="345" y="141" width="25" height="25" rx="4" fill="#09090B" stroke="#71717A"/>
+    <text x="379" y="157" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#09090B</text>
+    <rect x="525" y="141" width="25" height="25" rx="4" fill="#FAFAFA" stroke="#71717A"/>
+    <text x="559" y="157" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FAFAFA</text>
+    <path d="M28 173H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="196" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--card</text>
+    <rect x="345" y="180" width="25" height="25" rx="4" fill="#FFFFFF" stroke="#71717A"/>
+    <text x="379" y="196" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FFFFFF</text>
+    <rect x="525" y="180" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
+    <text x="559" y="196" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <path d="M28 212H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="235" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--card-foreground</text>
+    <rect x="345" y="219" width="25" height="25" rx="4" fill="#09090B" stroke="#71717A"/>
+    <text x="379" y="235" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#09090B</text>
+    <rect x="525" y="219" width="25" height="25" rx="4" fill="#FAFAFA" stroke="#71717A"/>
+    <text x="559" y="235" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FAFAFA</text>
+    <path d="M28 251H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="274" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--popover</text>
+    <rect x="345" y="258" width="25" height="25" rx="4" fill="#FFFFFF" stroke="#71717A"/>
+    <text x="379" y="274" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FFFFFF</text>
+    <rect x="525" y="258" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
+    <text x="559" y="274" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <path d="M28 290H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="313" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--popover-foreground</text>
+    <rect x="345" y="297" width="25" height="25" rx="4" fill="#09090B" stroke="#71717A"/>
+    <text x="379" y="313" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#09090B</text>
+    <rect x="525" y="297" width="25" height="25" rx="4" fill="#FAFAFA" stroke="#71717A"/>
+    <text x="559" y="313" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FAFAFA</text>
+    <path d="M28 329H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="352" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--primary</text>
+    <rect x="345" y="336" width="25" height="25" rx="4" fill="#1447E6" stroke="#71717A"/>
+    <text x="379" y="352" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#1447E6</text>
+    <rect x="525" y="336" width="25" height="25" rx="4" fill="#193CB8" stroke="#71717A"/>
+    <text x="559" y="352" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#193CB8</text>
+    <path d="M28 368H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="391" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--primary-foreground</text>
+    <rect x="345" y="375" width="25" height="25" rx="4" fill="#EFF6FF" stroke="#71717A"/>
+    <text x="379" y="391" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#EFF6FF</text>
+    <rect x="525" y="375" width="25" height="25" rx="4" fill="#EFF6FF" stroke="#71717A"/>
+    <text x="559" y="391" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#EFF6FF</text>
+    <path d="M28 407H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="430" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--secondary</text>
+    <rect x="345" y="414" width="25" height="25" rx="4" fill="#F4F4F5" stroke="#71717A"/>
+    <text x="379" y="430" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#F4F4F5</text>
+    <rect x="525" y="414" width="25" height="25" rx="4" fill="#27272A" stroke="#71717A"/>
+    <text x="559" y="430" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#27272A</text>
+    <path d="M28 446H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="469" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--secondary-foreground</text>
+    <rect x="345" y="453" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
+    <text x="379" y="469" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <rect x="525" y="453" width="25" height="25" rx="4" fill="#FAFAFA" stroke="#71717A"/>
+    <text x="559" y="469" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FAFAFA</text>
+    <path d="M28 485H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="508" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--muted</text>
+    <rect x="345" y="492" width="25" height="25" rx="4" fill="#F4F4F5" stroke="#71717A"/>
+    <text x="379" y="508" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#F4F4F5</text>
+    <rect x="525" y="492" width="25" height="25" rx="4" fill="#27272A" stroke="#71717A"/>
+    <text x="559" y="508" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#27272A</text>
+    <path d="M28 524H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="547" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--muted-foreground</text>
+    <rect x="345" y="531" width="25" height="25" rx="4" fill="#71717B" stroke="#71717A"/>
+    <text x="379" y="547" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#71717B</text>
+    <rect x="525" y="531" width="25" height="25" rx="4" fill="#9F9FA9" stroke="#71717A"/>
+    <text x="559" y="547" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#9F9FA9</text>
+    <path d="M28 563H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="586" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--accent</text>
+    <rect x="345" y="570" width="25" height="25" rx="4" fill="#F4F4F5" stroke="#71717A"/>
+    <text x="379" y="586" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#F4F4F5</text>
+    <rect x="525" y="570" width="25" height="25" rx="4" fill="#27272A" stroke="#71717A"/>
+    <text x="559" y="586" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#27272A</text>
+    <path d="M28 602H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="625" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--accent-foreground</text>
+    <rect x="345" y="609" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
+    <text x="379" y="625" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <rect x="525" y="609" width="25" height="25" rx="4" fill="#FAFAFA" stroke="#71717A"/>
+    <text x="559" y="625" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FAFAFA</text>
+    <path d="M28 641H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="664" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive</text>
+    <rect x="345" y="648" width="25" height="25" rx="4" fill="#B91C1C" stroke="#71717A"/>
+    <text x="379" y="664" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#B91C1C</text>
+    <rect x="525" y="648" width="25" height="25" rx="4" fill="#FCA5A5" stroke="#71717A"/>
+    <text x="559" y="664" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FCA5A5</text>
+    <path d="M28 680H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="703" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--border</text>
+    <rect x="345" y="687" width="25" height="25" rx="4" fill="#E4E4E7" stroke="#71717A"/>
+    <text x="379" y="703" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#E4E4E7</text>
+    <rect x="525" y="687" width="25" height="25" rx="4" fill="#222223" stroke="#71717A"/>
+    <text x="559" y="703" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FFFFFF / 10%</text>
+    <path d="M28 719H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="742" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--input</text>
+    <rect x="345" y="726" width="25" height="25" rx="4" fill="#E4E4E7" stroke="#71717A"/>
+    <text x="379" y="742" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#E4E4E7</text>
+    <rect x="525" y="726" width="25" height="25" rx="4" fill="#2E2E30" stroke="#71717A"/>
+    <text x="559" y="742" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FFFFFF / 15%</text>
+    <path d="M28 758H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="781" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--ring</text>
+    <rect x="345" y="765" width="25" height="25" rx="4" fill="#71717B" stroke="#71717A"/>
+    <text x="379" y="781" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#71717B</text>
+    <rect x="525" y="765" width="25" height="25" rx="4" fill="#9F9FA9" stroke="#71717A"/>
+    <text x="559" y="781" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#9F9FA9</text>
+    <path d="M28 797H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="820" fill="#FDBA74" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--x-primary-hover</text>
+    <rect x="345" y="804" width="25" height="25" rx="4" fill="#1441CD" stroke="#71717A"/>
+    <text x="379" y="820" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#1441CD</text>
+    <rect x="525" y="804" width="25" height="25" rx="4" fill="#2C52C1" stroke="#71717A"/>
+    <text x="559" y="820" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#2C52C1</text>
+    <path d="M28 836H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="859" fill="#FDBA74" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--x-input-boundary</text>
+    <rect x="345" y="843" width="25" height="25" rx="4" fill="#85858D" stroke="#71717A"/>
+    <text x="379" y="859" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#85858D</text>
+    <rect x="525" y="843" width="25" height="25" rx="4" fill="#71717A" stroke="#71717A"/>
+    <text x="559" y="859" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#71717A</text>
+    <path d="M28 875H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="898" fill="#FDBA74" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--x-link-foreground</text>
+    <rect x="345" y="882" width="25" height="25" rx="4" fill="#1447E6" stroke="#71717A"/>
+    <text x="379" y="898" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#1447E6</text>
+    <rect x="525" y="882" width="25" height="25" rx="4" fill="#8EC5FF" stroke="#71717A"/>
+    <text x="559" y="898" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#8EC5FF</text>
+    <path d="M28 914H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="937" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--chart-1</text>
+    <rect x="345" y="921" width="25" height="25" rx="4" fill="#8EC5FF" stroke="#71717A"/>
+    <text x="379" y="937" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#8EC5FF</text>
+    <rect x="525" y="921" width="25" height="25" rx="4" fill="#8EC5FF" stroke="#71717A"/>
+    <text x="559" y="937" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#8EC5FF</text>
+    <path d="M28 953H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="976" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--chart-2</text>
+    <rect x="345" y="960" width="25" height="25" rx="4" fill="#2B7FFF" stroke="#71717A"/>
+    <text x="379" y="976" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#2B7FFF</text>
+    <rect x="525" y="960" width="25" height="25" rx="4" fill="#2B7FFF" stroke="#71717A"/>
+    <text x="559" y="976" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#2B7FFF</text>
+    <path d="M28 992H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="1015" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--chart-3</text>
+    <rect x="345" y="999" width="25" height="25" rx="4" fill="#155DFC" stroke="#71717A"/>
+    <text x="379" y="1015" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#155DFC</text>
+    <rect x="525" y="999" width="25" height="25" rx="4" fill="#155DFC" stroke="#71717A"/>
+    <text x="559" y="1015" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#155DFC</text>
+    <path d="M28 1031H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="1054" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--chart-4</text>
+    <rect x="345" y="1038" width="25" height="25" rx="4" fill="#1447E6" stroke="#71717A"/>
+    <text x="379" y="1054" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#1447E6</text>
+    <rect x="525" y="1038" width="25" height="25" rx="4" fill="#1447E6" stroke="#71717A"/>
+    <text x="559" y="1054" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#1447E6</text>
+    <path d="M28 1070H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="1093" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--chart-5</text>
+    <rect x="345" y="1077" width="25" height="25" rx="4" fill="#193CB8" stroke="#71717A"/>
+    <text x="379" y="1093" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#193CB8</text>
+    <rect x="525" y="1077" width="25" height="25" rx="4" fill="#193CB8" stroke="#71717A"/>
+    <text x="559" y="1093" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#193CB8</text>
+    <path d="M28 1109H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="1132" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--sidebar</text>
+    <rect x="345" y="1116" width="25" height="25" rx="4" fill="#FAFAFA" stroke="#71717A"/>
+    <text x="379" y="1132" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FAFAFA</text>
+    <rect x="525" y="1116" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
+    <text x="559" y="1132" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <path d="M28 1148H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="1171" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--sidebar-foreground</text>
+    <rect x="345" y="1155" width="25" height="25" rx="4" fill="#09090B" stroke="#71717A"/>
+    <text x="379" y="1171" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#09090B</text>
+    <rect x="525" y="1155" width="25" height="25" rx="4" fill="#FAFAFA" stroke="#71717A"/>
+    <text x="559" y="1171" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FAFAFA</text>
+    <path d="M28 1187H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="1210" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--sidebar-primary</text>
+    <rect x="345" y="1194" width="25" height="25" rx="4" fill="#155DFC" stroke="#71717A"/>
+    <text x="379" y="1210" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#155DFC</text>
+    <rect x="525" y="1194" width="25" height="25" rx="4" fill="#2B7FFF" stroke="#71717A"/>
+    <text x="559" y="1210" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#2B7FFF</text>
+    <path d="M28 1226H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="1249" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--sidebar-primary-foreground</text>
+    <rect x="345" y="1233" width="25" height="25" rx="4" fill="#EFF6FF" stroke="#71717A"/>
+    <text x="379" y="1249" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#EFF6FF</text>
+    <rect x="525" y="1233" width="25" height="25" rx="4" fill="#EFF6FF" stroke="#71717A"/>
+    <text x="559" y="1249" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#EFF6FF</text>
+    <path d="M28 1265H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="1288" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--sidebar-accent</text>
+    <rect x="345" y="1272" width="25" height="25" rx="4" fill="#F4F4F5" stroke="#71717A"/>
+    <text x="379" y="1288" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#F4F4F5</text>
+    <rect x="525" y="1272" width="25" height="25" rx="4" fill="#27272A" stroke="#71717A"/>
+    <text x="559" y="1288" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#27272A</text>
+    <path d="M28 1304H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="1327" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--sidebar-accent-foreground</text>
+    <rect x="345" y="1311" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
+    <text x="379" y="1327" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <rect x="525" y="1311" width="25" height="25" rx="4" fill="#FAFAFA" stroke="#71717A"/>
+    <text x="559" y="1327" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FAFAFA</text>
+    <path d="M28 1343H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="1366" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--sidebar-border</text>
+    <rect x="345" y="1350" width="25" height="25" rx="4" fill="#E4E4E7" stroke="#71717A"/>
+    <text x="379" y="1366" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#E4E4E7</text>
+    <rect x="525" y="1350" width="25" height="25" rx="4" fill="#222223" stroke="#71717A"/>
+    <text x="559" y="1366" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FFFFFF / 10%</text>
+    <path d="M28 1382H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="1405" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--sidebar-ring</text>
+    <rect x="345" y="1389" width="25" height="25" rx="4" fill="#9F9FA9" stroke="#71717A"/>
+    <text x="379" y="1405" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#9F9FA9</text>
+    <rect x="525" y="1389" width="25" height="25" rx="4" fill="#71717B" stroke="#71717A"/>
+    <text x="559" y="1405" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#71717B</text>
+    <path d="M28 1421H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="1441" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Amber: Taskmigo custom token. Destructive and ring retain accessibility-adjusted values.</text>
+    <text x="28" y="1460" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Opacity swatches are composited on the default background, not measured pixels.</text>
+  </g>
+</svg>

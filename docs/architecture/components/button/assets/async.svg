@@ -9,20 +9,20 @@
     <rect x="24" y="78" width="672" height="98" rx="8" fill="#202023" stroke="#3f3f46"/>
     <text x="40" y="103" fill="#fafafa" font-size="15" font-weight="600" text-anchor="start">Ready</text>
     <text x="40" y="124" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">Edit the form; submit when valid.</text>
-    <g opacity="1"><rect x="418" y="92" width="84" height="36" rx="6" fill="#303035" stroke="#71717a"/><text x="460" y="114.8" fill="#fafafa" font-size="14" font-weight="500" text-anchor="middle">Cancel</text></g>
-    <g opacity="1"><rect x="510" y="92" width="170" height="36" rx="6" fill="#a5b4fc" stroke="none"/><text x="595" y="114.8" fill="#18181b" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
+    <g opacity="1"><rect x="418" y="92" width="84" height="36" rx="18" fill="none" stroke="#3f3f46"/><text x="460" y="114.8" fill="#fafafa" font-size="14" font-weight="500" text-anchor="middle">Cancel</text></g>
+    <g opacity="1"><rect x="510" y="92" width="170" height="36" rx="18" fill="#193cb8" stroke="none"/><text x="595" y="114.8" fill="#eff6ff" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
     <path d="M360 176L360 188" fill="none" stroke="#71717a" stroke-width="1.4" marker-end="url(#arrow)"/>
     <rect x="24" y="188" width="672" height="98" rx="8" fill="#202023" stroke="#3f3f46"/>
     <text x="40" y="213" fill="#fafafa" font-size="15" font-weight="600" text-anchor="start">Saving</text>
     <text x="40" y="234" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">Request in progress; both actions disabled.</text>
-    <g opacity="0.5"><rect x="418" y="202" width="84" height="36" rx="6" fill="#303035" stroke="#71717a"/><text x="460" y="224.8" fill="#fafafa" font-size="14" font-weight="500" text-anchor="middle">Cancel</text></g>
-    <g opacity="0.5"><rect x="510" y="202" width="170" height="36" rx="6" fill="#a5b4fc" stroke="none"/><text x="595" y="224.8" fill="#18181b" font-size="14" font-weight="500" text-anchor="middle">Saving…</text></g>
+    <g opacity="0.5"><rect x="418" y="202" width="84" height="36" rx="18" fill="none" stroke="#3f3f46"/><text x="460" y="224.8" fill="#fafafa" font-size="14" font-weight="500" text-anchor="middle">Cancel</text></g>
+    <g opacity="0.5"><rect x="510" y="202" width="170" height="36" rx="18" fill="#193cb8" stroke="none"/><text x="595" y="224.8" fill="#eff6ff" font-size="14" font-weight="500" text-anchor="middle">Saving…</text></g>
     <path d="M360 286L360 298" fill="none" stroke="#71717a" stroke-width="1.4" marker-end="url(#arrow)"/>
     <rect x="24" y="298" width="672" height="98" rx="8" fill="#202023" stroke="#3f3f46"/>
     <text x="40" y="323" fill="#fafafa" font-size="15" font-weight="600" text-anchor="start">Failed</text>
     <text x="40" y="344" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">Keep edits; show error and allow retry.</text>
-    <g opacity="1"><rect x="418" y="312" width="84" height="36" rx="6" fill="#303035" stroke="#71717a"/><text x="460" y="334.8" fill="#fafafa" font-size="14" font-weight="500" text-anchor="middle">Cancel</text></g>
-    <g opacity="1"><rect x="510" y="312" width="170" height="36" rx="6" fill="#a5b4fc" stroke="none"/><text x="595" y="334.8" fill="#18181b" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
+    <g opacity="1"><rect x="418" y="312" width="84" height="36" rx="18" fill="none" stroke="#3f3f46"/><text x="460" y="334.8" fill="#fafafa" font-size="14" font-weight="500" text-anchor="middle">Cancel</text></g>
+    <g opacity="1"><rect x="510" y="312" width="170" height="36" rx="18" fill="#193cb8" stroke="none"/><text x="595" y="334.8" fill="#eff6ff" font-size="14" font-weight="500" text-anchor="middle">Save changes</text></g>
     <rect x="40" y="358" width="640" height="27" rx="8" fill="#202023" stroke="#854747"/>
     <text x="52" y="376" fill="#fca5a5" font-size="12" font-weight="400" text-anchor="start">Unable to save changes.</text>
     <rect x="24" y="410" width="672" height="67" rx="8" fill="#202023" stroke="#3f3f46"/>

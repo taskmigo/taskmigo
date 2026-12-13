@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="916" viewBox="0 0 720 916" role="img" aria-labelledby="title desc">
+  <title id="title">Button color mapping</title>
+  <desc id="desc">Rhea default and hover, outline, secondary, ghost, destructive, link, and focus-visible mappings. Inherited labels are neutral; custom hover, link and focus are amber. Invalid states use destructive border and ring; disabled opacity is 50 percent.</desc>
+  <rect x="0" y="0" width="720" height="916" rx="12" fill="#18181B" stroke="none"/>
+  <g font-family="system-ui, sans-serif">
+    <defs>
+    <marker id="inherited" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M0 0L8 4L0 8Z" fill="#C4B5FD"/>
+    </marker>
+    <marker id="custom" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M0 0L8 4L0 8Z" fill="#FDBA74"/>
+    </marker>
+    </defs>
+    <text x="24" y="30" fill="#FAFAFA" font-size="20" font-weight="600" text-anchor="start">Button / Color mapping</text>
+    <text x="24" y="51" fill="#A1A1AA" font-size="12" font-weight="400" text-anchor="start">Rhea · dark schematic · see Default Theme Tokens</text>
+    <g transform="translate(0 68)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Default · normal / hover</text>
+    <rect x="248" y="34" width="224" height="36" rx="18" fill="#193CB8" stroke="none"/>
+    <text x="360" y="57" fill="#EFF6FF" font-size="13" font-weight="500" text-anchor="middle">Save changes</text>
+    <rect x="248" y="78" width="224" height="36" rx="18" fill="#2C52C1" stroke="none"/>
+    <text x="360" y="101" fill="#EFF6FF" font-size="13" font-weight="500" text-anchor="middle">Save changes</text>
+    <text x="24" y="45" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--primary</text>
+    <path d="M218 41L259 43" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    <text x="24" y="93" fill="#FDBA74" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--x-primary-hover</text>
+    <path d="M218 89L259 89" fill="none" stroke="#FDBA74" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#custom)"/>
+    <text x="520" y="52" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--primary-foreground</text>
+    <path d="M505 48L377 54" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    </g>
+    <g transform="translate(0 201)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Outline · dark normal / hover</text>
+    <rect x="248" y="34" width="224" height="36" rx="18" fill="none" stroke="#222223"/>
+    <text x="360" y="57" fill="#FAFAFA" font-size="13" font-weight="500" text-anchor="middle">Cancel</text>
+    <rect x="248" y="78" width="224" height="36" rx="18" fill="#FFFFFF" stroke="#222223" fill-opacity="0.045"/>
+    <text x="360" y="101" fill="#FAFAFA" font-size="13" font-weight="500" text-anchor="middle">Cancel</text>
+    <text x="24" y="45" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">transparent (dark)</text>
+    <path d="M218 41L259 43" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    <text x="24" y="93" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--input / 30% dark</text>
+    <path d="M218 89L259 89" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    <text x="520" y="42" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--border</text>
+    <path d="M505 38L471 46" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    <text x="520" y="99" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--foreground</text>
+    <path d="M505 95L375 100" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    <text x="24" y="125" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Light: --background, hover --muted; expanded --muted and --foreground.</text>
+    </g>
+    <g transform="translate(0 340)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Secondary · normal</text>
+    <rect x="248" y="37" width="224" height="36" rx="18" fill="#27272A" stroke="none"/>
+    <text x="360" y="60" fill="#FAFAFA" font-size="13" font-weight="500" text-anchor="middle">Continue</text>
+    <text x="24" y="45" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--secondary</text>
+    <path d="M218 41L259 44" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    <text x="520" y="57" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--secondary-foreground</text>
+    <path d="M505 53L378 58" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    <text x="24" y="91" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Hover: OKLCH 95% --secondary + 5% --foreground.</text>
+    </g>
+    <g transform="translate(0 445)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Ghost · hover</text>
+    <rect x="248" y="37" width="224" height="36" rx="18" fill="#27272A" stroke="none" fill-opacity="0.5"/>
+    <text x="360" y="60" fill="#FAFAFA" font-size="13" font-weight="500" text-anchor="middle">Go back</text>
+    <text x="24" y="45" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--muted / 50% dark</text>
+    <path d="M218 41L259 44" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    <text x="520" y="57" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--foreground</text>
+    <path d="M505 53L378 58" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    <text x="24" y="91" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Normal transparent; light hover --muted.</text>
+    </g>
+    <g transform="translate(0 550)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Destructive · normal / hover</text>
+    <rect x="248" y="34" width="224" height="36" rx="18" fill="#FCA5A5" stroke="none" fill-opacity="0.2"/>
+    <text x="360" y="57" fill="#FCA5A5" font-size="13" font-weight="500" text-anchor="middle">Delete</text>
+    <rect x="248" y="78" width="224" height="36" rx="18" fill="#FCA5A5" stroke="none" fill-opacity="0.3"/>
+    <text x="360" y="101" fill="#FCA5A5" font-size="13" font-weight="500" text-anchor="middle">Delete</text>
+    <text x="24" y="45" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive / 20%</text>
+    <path d="M218 41L259 43" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    <text x="24" y="93" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive / 30%</text>
+    <path d="M218 89L259 89" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    <text x="520" y="52" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive</text>
+    <path d="M505 48L377 54" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    <text x="24" y="125" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Light background opacity: normal 10%, hover 20%.</text>
+    </g>
+    <g transform="translate(0 689)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Link · hover underline</text>
+    <text x="360" y="58" fill="#8EC5FF" font-size="14" font-weight="500" text-anchor="middle">Learn more</text>
+    <path d="M323 61H397" fill="none" stroke="#8EC5FF"/>
+    <text x="520" y="55" fill="#FDBA74" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--x-link-foreground</text>
+    <path d="M505 51L378 55" fill="none" stroke="#FDBA74" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#custom)"/>
+    </g>
+    <g transform="translate(0 777)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Focus-visible · default</text>
+    <rect x="245" y="33" width="230" height="42" rx="21" fill="none" stroke="#9F9FA9" stroke-width="3"/>
+    <rect x="248" y="36" width="224" height="36" rx="18" fill="#193CB8" stroke="none"/>
+    <text x="360" y="59" fill="#EFF6FF" font-size="13" font-weight="500" text-anchor="middle">Save changes</text>
+    <text x="24" y="48" fill="#FDBA74" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--ring (full opacity)</text>
+    <path d="M218 44L245 48" fill="none" stroke="#FDBA74" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#custom)"/>
+    <text x="520" y="63" fill="#C4B5FD" font-size="11" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--ring (border)</text>
+    <path d="M505 59L472 62" fill="none" stroke="#C4B5FD" stroke-dasharray="3 3" stroke-width="1.1" marker-end="url(#inherited)"/>
+    </g>
+    <path d="M24 878H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="898" fill="#C4B5FD" font-size="11" font-weight="400" text-anchor="start">Inherited / standard</text>
+    <text x="235" y="898" fill="#FDBA74" font-size="11" font-weight="400" text-anchor="start">Taskmigo override</text>
+    <text x="465" y="898" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Disabled: 50% opacity</text>
+  </g>
+</svg>
