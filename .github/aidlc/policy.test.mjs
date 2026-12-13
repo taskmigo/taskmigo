@@ -18,6 +18,7 @@ const delivery = ".agents/skills/taskmigo-delivery/SKILL.md";
 const chat = ".agents/skills/aidlc-chat/SKILL.md";
 const writer = ".agents/skills/product-specification-writer/SKILL.md";
 const template = ".agents/skills/product-specification-writer/references/template.md";
+const e2eWriter = ".agents/skills/e2e-test-writer/SKILL.md";
 const componentWriter = ".agents/skills/component-specification-writer/SKILL.md";
 const componentTemplate = ".agents/skills/component-specification-writer/references/template.md";
 const componentExample = ".agents/skills/component-specification-writer/references/example.md";
@@ -33,6 +34,7 @@ const required = [
   writer,
   template,
   componentWriter,
+  e2eWriter,
   componentTemplate,
   componentExample,
   "docs/index.md",
@@ -51,7 +53,7 @@ const required = [
 test("only approved lifecycle and specification-authoring skills are tracked", () => {
   assert.deepEqual(
     files.filter((path) => /^\.agents\/skills\/.*\/SKILL\.md$/.test(path)).sort(),
-    [chat, delivery, writer, componentWriter].sort(),
+    [chat, delivery, writer, componentWriter, e2eWriter].sort(),
   );
   for (const path of required) {
     assert.ok(files.includes(path), "Missing policy owner: " + path);

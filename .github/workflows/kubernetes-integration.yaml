@@ -163,6 +163,8 @@ jobs:
                   "-euo", "pipefail", "-c",
                   "pnpm install --frozen-lockfile\n" +
                   "pnpm run typecheck\n" +
+                  "node --test reporting/scenario-validator.test.mjs\n" +
+                  "pnpm exec playwright test --list --reporter=./reporting/scenario-validator.mjs\n" +
                   "pnpm exec playwright install --with-deps chromium",
                 ],
                 options: { env: setupEnv, cwd: "e2e" },

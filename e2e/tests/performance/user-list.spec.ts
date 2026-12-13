@@ -12,7 +12,7 @@ const median = (values: number[]): number => {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 };
 
-test.describe("User list performance", { tag: ["@performance", "@users"] }, () => {
+test.describe("User list performance", () => {
   test("keeps maximum-page server execution time bounded", async ({ taskmigo }, testInfo) => {
     test.slow();
     await taskmigo.signIn();
