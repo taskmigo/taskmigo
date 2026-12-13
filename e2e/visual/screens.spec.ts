@@ -45,6 +45,41 @@ async function captureThemes(page: Page, testInfo: TestInfo, screen: string) {
     .toHaveScreenshot(["screens", screen, testInfo.project.name.replace(/-light$/, "-dark") + ".webp"]);
 }
 
+async function expectEditorModeLayout(panel: Locator) {
+  const modes = panel.getByRole("group", { name: "Editor mode" });
+  const visual = modes.getByRole("button", { name: "Visual", exact: true });
+  const markdown = modes.getByRole("button", { name: "Markdown", exact: true });
+  const header = modes.locator("..");
+  await expect(visual).toBeVisible();
+  await expect(markdown).toBeVisible();
+  const pressed = modes.locator('button[aria-pressed="true"]');
+  await expect(pressed).toHaveCount(1);
+  const compact = await panel.evaluate(() => !matchMedia("(min-width: 40rem)").matches);
+  if (compact) {
+    await expect(visual.getByText("Visual", { exact: true })).toBeHidden();
+    await expect(markdown.getByText("Markdown", { exact: true })).toBeHidden();
+    const [a, b, row, count] = await Promise.all([
+      controlBounds(visual),
+      controlBounds(markdown),
+      controlBounds(header),
+      controlBounds(panel.locator("[data-markdown-character-count]")),
+    ]);
+    for (const button of [a, b]) {
+      expect(button.width).toBeGreaterThanOrEqual(44);
+      expect(button.height).toBeGreaterThanOrEqual(44);
+      expect(Math.abs(button.width - button.height)).toBeLessThanOrEqual(1);
+    }
+    expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1);
+    expect(b.x + b.width).toBeLessThanOrEqual(row.x + row.width);
+    expect(count.x + count.width).toBeLessThanOrEqual(a.x);
+    expect(row.height).toBeLessThanOrEqual(70);
+    await expect(modes).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  } else {
+    await expect(visual.getByText("Visual", { exact: true })).toBeVisible();
+    await expect(markdown.getByText("Markdown", { exact: true })).toBeVisible();
+  }
+}
+
 async function expectMarkdownEditorFocus(page: Page, input: Locator) {
   const panel = page.locator("[data-markdown-editor]");
   await expect(input).toBeFocused();
@@ -424,6 +459,7 @@ async function expectTicketWorkspaceLayout(page: Page, shortDescription = false)
   await expect(descriptionCard).toHaveCSS("background-color", cardColor);
   await expect(descriptionCard).toHaveCSS("border-top-width", "1px");
   if (await editorCard.count()) {
+    await expectEditorModeLayout(editorCard);
     await expect(description).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(description).toHaveCSS("border-top-width", "0px");
     const [outer, inner] = await Promise.all([controlBounds(description), controlBounds(editorCard)]);

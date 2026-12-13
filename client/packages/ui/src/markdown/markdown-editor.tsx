@@ -127,33 +127,44 @@ export function MarkdownEditor({
       data-markdown-editor
       className="flex h-full min-w-0 flex-col rounded-lg border bg-card text-card-foreground has-[[data-markdown-input]:focus-visible]:ring-2 has-[[data-markdown-input]:focus-visible]:ring-ring/50"
     >
-      <div className="sticky top-15 z-10 flex flex-wrap items-center justify-between gap-2 rounded-t-lg border-b bg-card px-4 py-3 sm:px-5 md:top-14">
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <p className="font-semibold">
+      <div className="sticky top-15 z-10 flex items-center justify-between gap-2 rounded-t-lg border-b bg-card px-4 py-2.5 sm:flex-wrap sm:px-5 sm:py-3 md:top-14">
+        <div className="flex min-w-0 flex-col gap-0.5 max-sm:flex-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <p className="font-semibold break-words">
             {label}
             {required ? " *" : ""}
           </p>
-          <span className="border-l pl-3 text-xs text-muted-foreground tabular-nums" data-markdown-character-count>
+          <span
+            className="text-xs break-words text-muted-foreground tabular-nums sm:border-l sm:pl-3"
+            data-markdown-character-count
+          >
             {[...value].length} characters
           </span>
         </div>
-        <div role="group" aria-label="Editor mode" className="ml-auto flex items-center gap-1 rounded-md bg-muted p-1">
+        <div
+          role="group"
+          aria-label="Editor mode"
+          className="ml-auto flex shrink-0 items-center gap-1 sm:rounded-md sm:bg-muted sm:p-1"
+        >
           <Button
             type="button"
             size="sm"
-            className="max-md:h-11 pointer-coarse:h-11"
+            className="max-sm:size-11 max-sm:p-0 max-md:h-11 pointer-coarse:h-11"
             variant={mode === "visual" ? "default" : "ghost"}
+            aria-label="Visual"
+            title="Visual"
             aria-pressed={mode === "visual"}
             onClick={selectVisual}
           >
             <Eye aria-hidden="true" />
-            Visual
+            <span className="hidden min-w-0 truncate sm:inline">Visual</span>
           </Button>
           <Button
             type="button"
             size="sm"
-            className="max-md:h-11 pointer-coarse:h-11"
+            className="max-sm:size-11 max-sm:p-0 max-md:h-11 pointer-coarse:h-11"
             variant={mode === "markdown" ? "default" : "ghost"}
+            aria-label="Markdown"
+            title="Markdown"
             aria-pressed={mode === "markdown"}
             onClick={() => {
               setBlocked(false);
@@ -161,7 +172,7 @@ export function MarkdownEditor({
             }}
           >
             <CodeXml aria-hidden="true" />
-            Markdown
+            <span className="hidden min-w-0 truncate sm:inline">Markdown</span>
           </Button>
         </div>
       </div>
