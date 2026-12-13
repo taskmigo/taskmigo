@@ -32,6 +32,17 @@ If both apply — e.g. a service with real logic AND a controller endpoint expos
 
 If it's unclear which one a request needs, ask the user rather than guessing — this determines the whole test structure.
 
+## Business failure and HTTP contract testing
+
+Apply the [Business Requirement Coverage Check](../../../.agents/skills/taskmigo-delivery/SKILL.md#business-requirement-coverage-check) when selecting server scenarios. In particular:
+
+- Expected business failures crossing an application boundary must use typed, transport-neutral domain errors with an explicit failure category. Domain predicates may express eligibility; the application service can translate the result into the appropriate typed failure. Reuse the existing domain exception mapping rather than adding HTTP dependencies to domain or application code. Do not classify expected business failures by exception message text or convert unexpected internal failures into client errors.
+- For each affected success or failure that has an HTTP contract, exercise the real relevant HTTP boundary, including security, validation, exception translation and serialization when applicable. Assert the expected HTTP status, stable machine-readable error code and response envelope or fields defined by the contract. A generic exception assertion, a database rejection, an OpenAPI response declaration or a mocked browser response does not prove the actual HTTP result.
+- For rejected mutations, also establish that no unintended state change was committed. For lifecycle transitions, verify relevant identity, historical data, eligibility and recovery invariants. Choose the least expensive layer that proves each outcome; use deployed E2E for critical cross-component behavior, not for exhaustive permutations already proved at a lower layer.
+- Negative tests must reject the actual incorrect alternative (for example, HTTP 500 instead of the expected 409, or an incorrect failure category), not merely assert that the operation failed.
+
+Example: a retired Ticket Type must reject new Ticket creation as a business conflict, leave existing Tickets and their pinned Templates intact, and become eligible again after reactivation. Test the domain failure category, real HTTP conflict contract and persisted effects at their owning boundaries. A mock-backed Type selector can establish UI exclusion but cannot establish backend rejection.
+
 ## Step 1: Pick the template
 
 Two ready-to-copy templates are bundled in `assets/`:
