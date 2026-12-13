@@ -4,7 +4,7 @@ Taskmigo's public React component API. Re-export unmodified primitives from `@ta
 
 Both Next.js and Vite applications import this package directly and execute React. The authorization application owns its native form; Spring Security owns authentication, CSRF and OAuth. The initial static-rendering comparison fixture has been removed in favor of testing the actual browser application.
 
-Use `FormInput`, `FormSelectTrigger` and `FormButton` for standard workspace forms, filters and related actions. They share responsive control sizing without modifying upstream Shadcn Base UI. Retain the raw primitives for specialized compositions such as 48px login controls, navigation and icon-only actions. Use Base UI Select for filters and form selections, including required validation and FormData serialization.
+Use `FormInput`, `FormSelectTrigger` and `Button` for standard workspace forms, filters and related actions. The public Button uses four sizes (xs, sm, md, lg); md is the default size. Use iconOnly for a square control with the same size scale. Coarse-pointer controls grow to actual 44px minimum bounds. Keep upstream Shadcn Base UI untouched. The 48px login control and icon-only actions retain their mapped specialized sizing. Use Base UI Select for filters and form selections, including required validation and FormData serialization.
 
 The [required component mapping](../../../DESIGN.md#required-component-mapping) is the single source of truth for choosing primitives, compositions, variants and approved native exceptions. Do not duplicate the mapping in package documentation. Add missing upstream components and public exports before consuming them; do not silently replace approved shell compositions.
 

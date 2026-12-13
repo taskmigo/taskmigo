@@ -89,9 +89,11 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
             .join("")}
         </span>
         {!compact && (
-          <span className="min-w-0 flex-1 text-left md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
-            <span className="block truncate text-sm font-medium">{name}</span>
-            <span className="block text-xs text-muted-foreground">My account</span>
+          <span
+            className="min-w-0 flex-1 truncate text-left text-sm font-medium md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden"
+            title={name}
+          >
+            {name}
           </span>
         )}
         {!compact && <MoreHorizontal className="md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden" />}
@@ -228,7 +230,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
             <Sheet open={drawer} onOpenChange={setDrawer}>
               <SheetTrigger
                 aria-label="Open navigation"
-                render={<Button variant="ghost" size="icon" className="size-11 md:hidden" />}
+                render={<Button variant="ghost" size="md" iconOnly className="size-11 md:hidden" />}
               >
                 <Menu />
               </SheetTrigger>
@@ -247,7 +249,8 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
             </Sheet>
             <Button
               variant="ghost"
-              size="icon"
+              size="md"
+              iconOnly
               className="hidden lg:inline-flex"
               aria-label="Toggle sidebar"
               onClick={() => setCollapsed((value) => !value)}
@@ -262,7 +265,8 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
             </div>
             <Button
               variant="ghost"
-              size="icon"
+              size="md"
+              iconOnly
               className="ml-auto hidden md:inline-flex"
               aria-label="Toggle appearance"
               onClick={() => {

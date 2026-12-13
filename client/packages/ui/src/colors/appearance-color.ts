@@ -5,8 +5,8 @@ export const DEFAULT_APPEARANCE_COLOR = "oklch(0.55 0 0)";
 type AppearanceSurface = "background" | "card" | "muted" | "secondary" | "popover";
 
 type AppearanceStyle = CSSProperties & {
-  "--appearance-color": string;
-  "--appearance-surface": string;
+  "--x-appearance-color": string;
+  "--x-appearance-surface": string;
 };
 
 // Bound input length before matching the server's finite opaque OKLCH grammar.
@@ -21,7 +21,7 @@ export function isAppearanceColor(color?: string): color is string {
 /** Only validate input and select a semantic token; CSS computes the appearance. */
 export function appearanceColorStyle(color?: string, surface: AppearanceSurface = "background"): AppearanceStyle {
   return {
-    "--appearance-color": isAppearanceColor(color) ? color : DEFAULT_APPEARANCE_COLOR,
-    "--appearance-surface": `var(--${surface})`,
+    "--x-appearance-color": isAppearanceColor(color) ? color : DEFAULT_APPEARANCE_COLOR,
+    "--x-appearance-surface": `var(--${surface})`,
   };
 }

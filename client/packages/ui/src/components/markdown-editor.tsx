@@ -21,8 +21,8 @@ import {
 } from "lexical";
 import { Bold, Code, Heading2, Italic, List, ListOrdered, Quote, Redo2, Strikethrough, Undo2 } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@taskmigo/shadcn/button";
 import { Textarea } from "@taskmigo/shadcn/textarea";
+import { Button } from "./button";
 import { $exportMarkdown, $importMarkdown, canRoundTripMarkdown, markdownNodes } from "./markdown-document";
 
 const theme = {
@@ -85,8 +85,8 @@ function Toolbar() {
           key={action.label}
           type="button"
           variant="ghost"
-          size="icon-sm"
-          className="max-md:size-11 pointer-coarse:size-11"
+          size="sm"
+          iconOnly
           aria-label={action.label}
           title={action.label}
           onMouseDown={(event) => event.preventDefault()}
@@ -129,8 +129,8 @@ function VisualDocument({
             aria-label={label}
             className={
               editable
-                ? "typeset min-h-96 flex-1 overflow-auto p-4 outline-none [--typeset-size:1rem] focus-visible:ring-2 focus-visible:ring-ring/50 lg:min-h-[calc(100dvh-24rem)]"
-                : "typeset break-words outline-none [--typeset-size:1rem]"
+                ? "typeset min-h-96 flex-1 overflow-auto p-4 outline-none [--x-typeset-size:1rem] focus-visible:ring-2 focus-visible:ring-ring/50 lg:min-h-[calc(100dvh-24rem)]"
+                : "typeset break-words outline-none [--x-typeset-size:1rem]"
             }
           />
         }
@@ -174,7 +174,6 @@ export function MarkdownEditor({
         <Button
           type="button"
           size="sm"
-          className="max-md:h-11 pointer-coarse:h-11"
           variant={mode === "visual" ? "secondary" : "ghost"}
           aria-pressed={mode === "visual"}
           onClick={selectVisual}
@@ -184,7 +183,6 @@ export function MarkdownEditor({
         <Button
           type="button"
           size="sm"
-          className="max-md:h-11 pointer-coarse:h-11"
           variant={mode === "markdown" ? "secondary" : "ghost"}
           aria-pressed={mode === "markdown"}
           onClick={() => {
@@ -218,6 +216,6 @@ export function MarkdownContent({ value }: { value: string }) {
   return canRoundTripMarkdown(value) ? (
     <VisualDocument key={value} value={value} label="Description" />
   ) : (
-    <div className="typeset break-words whitespace-pre-wrap [--typeset-size:1rem]">{value}</div>
+    <div className="typeset break-words whitespace-pre-wrap [--x-typeset-size:1rem]">{value}</div>
   );
 }

@@ -5,7 +5,7 @@ import {
   AlertDescription,
   AlertTitle,
   Badge,
-  FormButton,
+  Button,
   FormInput,
   Label,
   formLinkVariants,
@@ -147,9 +147,9 @@ export function TicketDetail({ id }: { id: string }) {
       <Alert variant="destructive">
         <AlertTitle>Unable to load ticket</AlertTitle>
         <AlertDescription>
-          <FormButton variant="outline" onClick={resource.retry}>
+          <Button variant="outline" onClick={resource.retry}>
             Try again
-          </FormButton>
+          </Button>
         </AlertDescription>
       </Alert>
     );
@@ -177,9 +177,9 @@ export function TicketDetail({ id }: { id: string }) {
         <>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h1 className="min-w-0 flex-1 text-2xl font-semibold tracking-tight break-words">{ticket.title}</h1>
-            <FormButton type="button" onClick={() => setEditing(true)}>
+            <Button type="button" onClick={() => setEditing(true)}>
               Edit ticket
-            </FormButton>
+            </Button>
           </div>
           <TicketProperties ticket={ticket} type={type} fields={template.fields} />
         </>
@@ -237,12 +237,12 @@ function TicketEditor({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Edit ticket</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <FormButton type="button" variant="outline" onClick={onCancel} disabled={saving}>
+          <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
             Cancel
-          </FormButton>
-          <FormButton type="submit" disabled={saving}>
+          </Button>
+          <Button type="submit" disabled={saving}>
             {saving ? "Saving…" : "Save changes"}
-          </FormButton>
+          </Button>
         </div>
       </div>
       {failure && (

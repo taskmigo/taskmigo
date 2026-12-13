@@ -1,24 +1,13 @@
 import type { ComponentProps } from "react";
 
-import { Button, buttonVariants } from "@taskmigo/shadcn/button";
 import { Input } from "@taskmigo/shadcn/input";
 import { SelectTrigger } from "@taskmigo/shadcn/select";
 import { cn } from "cn";
 
+import { type ButtonVariant, linkButtonVariants } from "./button";
+
 // A minimum height also constrains select triggers whose data-size sets height independently.
-const control = "h-9 min-h-11 rounded-md px-3 text-sm lg:min-h-9 lg:pointer-coarse:min-h-11";
-
-type ButtonVariant = NonNullable<ComponentProps<typeof Button>["variant"]>;
-type ButtonSize = NonNullable<ComponentProps<typeof Button>["size"]>;
-
-/** Style semantic links with Shadcn variants, without rendering a button role on an anchor. */
-export function linkButtonVariants(
-  variant: ButtonVariant = "default",
-  className?: string,
-  size: ButtonSize = "default",
-) {
-  return cn(buttonVariants({ variant, size }), className);
-}
+const control = "h-9 min-h-9 rounded-md px-3 text-sm pointer-coarse:min-h-11";
 
 export function formLinkVariants(variant: ButtonVariant = "default", className?: string) {
   return linkButtonVariants(variant, cn(control, "gap-2", className));
@@ -34,12 +23,4 @@ type FormSelectProperties = Omit<ComponentProps<typeof SelectTrigger>, "size" | 
 
 export function FormSelectTrigger({ className, ...properties }: FormSelectProperties) {
   return <SelectTrigger className={cn(control, "w-full min-w-0 gap-2", className)} {...properties} />;
-}
-
-type FormButtonProperties = Omit<ComponentProps<typeof Button>, "size" | "className"> & {
-  className?: string;
-};
-
-export function FormButton({ className, ...properties }: FormButtonProperties) {
-  return <Button className={cn(control, "gap-2", className)} {...properties} />;
 }

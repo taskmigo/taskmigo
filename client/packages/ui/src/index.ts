@@ -1,16 +1,10 @@
 export { Alert, AlertDescription, AlertTitle } from "@taskmigo/shadcn/alert";
-export { Button, buttonVariants } from "@taskmigo/shadcn/button";
 export { Input } from "@taskmigo/shadcn/input";
 export { Label } from "@taskmigo/shadcn/label";
 
 export { CredentialError, CredentialFields } from "./components/credentials";
-export {
-  FormButton,
-  FormInput,
-  FormSelectTrigger,
-  formLinkVariants,
-  linkButtonVariants,
-} from "./components/form-controls";
+export { Button, type ButtonSize, buttonVariants, linkButtonVariants } from "./components/button";
+export { FormInput, FormSelectTrigger, formLinkVariants } from "./components/form-controls";
 
 export { TaskmigoBrand } from "./components/taskmigo-brand";
 

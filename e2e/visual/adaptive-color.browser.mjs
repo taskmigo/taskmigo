@@ -67,7 +67,7 @@ const height = 12;
 const markup = colors
   .map(
     (color) =>
-      `<div class="sample adaptive-color" style="--appearance-color:${color}"><span></span><span class="ink"></span><span class="edge"></span><span class="surface"></span></div>`,
+      `<div class="sample adaptive-color" style="--x-appearance-color:${color}"><span></span><span class="ink"></span><span class="edge"></span><span class="surface"></span></div>`,
   )
   .join("");
 const fixture = `
@@ -80,7 +80,7 @@ body { margin: 0; background: var(--background); }
 .sample > span { display: block; width: 10px; height: 12px; }
 .ink { background-color: currentColor; }
 .edge { border: 5px solid; border-color: inherit; }
-.surface { background-color: var(--appearance-surface); }
+.surface { background-color: var(--x-appearance-surface); }
 </style>
 <main id="grid">${markup}</main>
 `;
@@ -119,7 +119,7 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
         root.style.colorScheme = scheme;
         root.style.setProperty("--background", value);
         root.style.setProperty(`--${token}`, value);
-        root.style.setProperty("--appearance-surface", `var(--${token})`);
+        root.style.setProperty("--x-appearance-surface", `var(--${token})`);
       }, surface);
       const screenshot = await page.screenshot({ animations: "disabled" });
       const { data, info } = await sharp(screenshot).removeAlpha().raw().toBuffer({ resolveWithObject: true });

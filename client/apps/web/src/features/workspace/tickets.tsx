@@ -5,7 +5,7 @@ import {
   AlertDescription,
   AlertTitle,
   Badge,
-  FormButton,
+  Button,
   formLinkVariants,
   linkButtonVariants,
   FormInput,
@@ -168,9 +168,9 @@ export function Tickets() {
             <AlertTitle>Unable to load tickets</AlertTitle>
             <AlertDescription>
               {error}
-              <FormButton variant="outline" className="mt-3" onClick={resource.retry}>
+              <Button variant="outline" className="mt-3" onClick={resource.retry}>
                 Try again
-              </FormButton>
+              </Button>
             </AlertDescription>
           </Alert>
         )}
@@ -186,7 +186,7 @@ export function Tickets() {
             <p className="max-w-sm text-sm text-muted-foreground">
               Try changing your filters or create a ticket to get started.
             </p>
-            <FormButton
+            <Button
               variant="outline"
               onClick={() => {
                 setSearch("");
@@ -196,7 +196,7 @@ export function Tickets() {
               }}
             >
               Clear filters
-            </FormButton>
+            </Button>
           </div>
         )}
         {!error && resource.current && items.length > 0 && (
@@ -236,7 +236,7 @@ export function Tickets() {
                         <Link
                           href={ticketPath(item.id)}
                           aria-label={"Open " + item.title}
-                          className={linkButtonVariants("ghost", undefined, "icon")}
+                          className={linkButtonVariants("ghost", undefined, "md", true)}
                         >
                           <ChevronRight />
                         </Link>
@@ -273,18 +273,18 @@ export function Tickets() {
                   {(pagination.currentPage - 1) * pagination.pageSize + items.length} of {pagination.totalItems} tickets
                 </span>
                 <div className="flex gap-2">
-                  <FormButton variant="outline" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
+                  <Button variant="outline" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
                     <ChevronLeft />
                     Previous
-                  </FormButton>
-                  <FormButton
+                  </Button>
+                  <Button
                     variant="outline"
                     disabled={page >= pagination.totalPages}
                     onClick={() => setPage((value) => value + 1)}
                   >
                     Next
                     <ChevronRight />
-                  </FormButton>
+                  </Button>
                 </div>
               </div>
             )}

@@ -18,6 +18,9 @@ const delivery = ".agents/skills/taskmigo-delivery/SKILL.md";
 const chat = ".agents/skills/aidlc-chat/SKILL.md";
 const writer = ".agents/skills/product-specification-writer/SKILL.md";
 const template = ".agents/skills/product-specification-writer/references/template.md";
+const componentWriter = ".agents/skills/component-specification-writer/SKILL.md";
+const componentTemplate = ".agents/skills/component-specification-writer/references/template.md";
+const componentExample = ".agents/skills/component-specification-writer/references/example.md";
 const required = [
   "AGENTS.md",
   "CONTRIBUTING.md",
@@ -29,6 +32,9 @@ const required = [
   chat,
   writer,
   template,
+  componentWriter,
+  componentTemplate,
+  componentExample,
   "docs/index.md",
   "docs/engineering/lifecycle/ai-dlc.md",
   "docs/engineering/standards/review.md",
@@ -42,10 +48,10 @@ const required = [
   "docs/engineering/server/assets/IntegrationTestTemplate.java",
 ];
 
-test("only approved lifecycle and product-authoring skills are tracked", () => {
+test("only approved lifecycle and specification-authoring skills are tracked", () => {
   assert.deepEqual(
     files.filter((path) => /^\.agents\/skills\/.*\/SKILL\.md$/.test(path)).sort(),
-    [chat, delivery, writer].sort(),
+    [chat, delivery, writer, componentWriter].sort(),
   );
   for (const path of required) {
     assert.ok(files.includes(path), "Missing policy owner: " + path);
@@ -64,6 +70,18 @@ test("product authoring has one routed template and a shared communication rule"
   assert.ok(!knowledge.includes("### CAP-FR-001"));
   assert.ok(read(delivery).includes("## Repository communication"));
   assert.ok(read(writer).includes("../taskmigo-delivery/SKILL.md#repository-communication"));
+});
+
+test("component authoring has a discoverable skill and visual-first template", () => {
+  assert.ok(read(delivery).includes("../component-specification-writer/SKILL.md"));
+  assert.ok(read("docs/index.md").includes("../" + componentWriter));
+  assert.ok(read(componentWriter).includes("references/template.md"));
+  assert.ok(read(componentWriter).includes("references/example.md"));
+  assert.ok(read(componentTemplate).includes("## Visual Anatomy"));
+  assert.ok(read(componentTemplate).includes("## Dimensions and Layout"));
+  assert.ok(read(componentTemplate).includes("## Accessibility"));
+  assert.ok(read(componentTemplate).includes("## Props"));
+  assert.ok(read(componentTemplate).includes("## Architecture"));
 });
 
 test("active instructions and workflows do not route to retired skills", () => {

@@ -19,7 +19,7 @@ async function expectAppearance(badge: Locator, name: string, color: string, ico
     expect(badge).toHaveAttribute("data-ticket-type-icon", icon),
     expect(badge.locator("svg")).toBeVisible(),
     expect
-      .poll(() => badge.evaluate((element) => (element as HTMLElement).style.getPropertyValue("--appearance-color")))
+      .poll(() => badge.evaluate((element) => (element as HTMLElement).style.getPropertyValue("--x-appearance-color")))
       .toBe(color),
   ]);
 }
@@ -35,13 +35,10 @@ async function captureThemes(page: Page, testInfo: TestInfo, screen: string) {
     .toHaveScreenshot(["screens", screen, testInfo.project.name.replace(/-light$/, "-dark") + ".webp"]);
 }
 
-function controlHeight(testInfo: TestInfo) {
-  return testInfo.project.name.includes("desktop") ? "36px" : "44px";
-}
-
-async function expectControl(control: Locator, testInfo: TestInfo, leadingIcon = false) {
+async function expectControl(control: Locator, leadingIcon = false) {
   await expect(control).toBeVisible();
-  await expect(control).toHaveCSS("height", controlHeight(testInfo));
+  const coarsePointer = await control.evaluate(() => matchMedia("(pointer: coarse)").matches);
+  await expect(control).toHaveCSS("height", coarsePointer ? "44px" : "36px");
   await expect(control).toHaveCSS("border-top-left-radius", "6px");
   await expect(control).toHaveCSS("font-size", "14px");
   await expect(control).toHaveCSS("padding-left", leadingIcon ? "36px" : "12px");
@@ -55,14 +52,14 @@ async function controlBounds(control: Locator) {
   });
 }
 
-async function expectFilterLayout(page: Page, testInfo: TestInfo) {
+async function expectFilterLayout(page: Page) {
   const search = page.getByLabel("Search by title");
   const type = page.getByLabel("Ticket type");
   const status = page.getByLabel("Filter status");
   const sort = page.getByLabel("Sort tickets");
-  await expectControl(search, testInfo, true);
+  await expectControl(search, true);
   for (const control of [type, status, sort, page.getByRole("link", { name: "Create ticket" })]) {
-    await expectControl(control, testInfo);
+    await expectControl(control);
   }
   const [a, b, c, d] = await Promise.all([
     controlBounds(search),
@@ -118,6 +115,7 @@ test("Account", async ({ page }, testInfo) => {
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Account", exact: true })).toBeVisible();
   await expect(page.getByText("Signed in as Preview User")).toBeVisible();
+  await expectControl(page.getByRole("button", { name: "Sign out" }));
   await expect(page).toHaveURL("http://127.0.0.1:4173/account");
   const session = await page.request.get("/api/auth/session");
   expect(await session.json()).toEqual({ authenticated: true, user: { id: "preview-user", name: "Preview User" } });
@@ -219,7 +217,7 @@ test("Ticket list, empty and error states", async ({ page }, testInfo) => {
   ).toBeVisible();
   await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await expectFilterLayout(page, testInfo);
+  await expectFilterLayout(page);
   const bug = typeBadge(page, "Bug");
   await expectAppearance(bug, "Bug", bugColor, "BUG");
   await expectAppearance(typeBadge(page, "Requirement"), "Requirement", "oklch(0.623 0.214 259.815)", "FILE_TEXT");
@@ -227,7 +225,7 @@ test("Ticket list, empty and error states", async ({ page }, testInfo) => {
   const lightColor = await bug.evaluate((element) => getComputedStyle(element).color);
   await captureThemes(page, testInfo, "work-items");
   await expect.poll(() => bug.evaluate((element) => getComputedStyle(element).color)).not.toBe(lightColor);
-  await expectFilterLayout(page, testInfo);
+  await expectFilterLayout(page);
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   const search = page.getByLabel("Search by title");
   await search.fill("not-found-fixture");
@@ -264,7 +262,7 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   const status = page.getByLabel("Status", { exact: true });
   const submit = page.getByRole("button", { name: "Create ticket" });
   const controls = [type, title, status, submit, page.getByRole("link", { name: "Cancel" })];
-  for (const control of controls) await expectControl(control, testInfo);
+  for (const control of controls) await expectControl(control);
   const [a, b, c] = await Promise.all([controlBounds(type), controlBounds(title), controlBounds(status)]);
   expect(Math.abs(b.x - a.x)).toBeLessThanOrEqual(1);
   expect(b.y).toBeLessThan(a.y);
@@ -297,7 +295,7 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   await page.getByRole("button", { name: "Visual", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Issue", exact: true })).toBeVisible();
   await captureThemes(page, testInfo, "create-work-item");
-  for (const control of controls) await expectControl(control, testInfo);
+  for (const control of controls) await expectControl(control);
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
   await expect(page.getByLabel("Description", { exact: true })).toHaveValue("## Issue");
 });
@@ -361,12 +359,14 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   const flag = page.getByLabel("Legacy flag");
   const severity = page.getByLabel("Legacy severity");
   const save = page.getByRole("button", { name: "Save changes" });
+  await expectControl(save);
+  await expectControl(page.getByRole("button", { name: "Cancel" }));
   await expect(title).toHaveValue("Login error message is difficult to understand");
   await expect(estimate).toHaveValue("0");
   await expect(flag.locator('[data-slot="select-value"]')).toHaveText("No");
   await expect(severity.locator('[data-slot="select-value"]')).toHaveText("low");
   for (const select of [flag, severity]) {
-    await expectControl(select, testInfo);
+    await expectControl(select);
     await expect(select.locator("svg")).toHaveCSS("width", "16px");
   }
   await expectTicketWorkspaceLayout(page);
@@ -525,9 +525,9 @@ test("Ticket Type management previews and persists appearance", async ({ page },
   await expect(palette.getByRole("button")).toHaveCount(16);
   const area = popup.locator("[data-color-area]");
   await expect(area).toBeVisible();
-  const finePointer = await page.evaluate(() => matchMedia("(pointer: fine)").matches);
-  const buttonSize = finePointer ? 24 : 44;
-  const swatchSize = finePointer ? 24 : 32;
+  const coarsePointer = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
+  const buttonSize = coarsePointer ? 44 : 24;
+  const swatchSize = buttonSize;
   // Popover entrance transforms affect bounding boxes until the animation settles.
   // Retry the actual rendered geometry, not a rounded value or a fixed sleep.
   await expect
@@ -564,7 +564,7 @@ test("Ticket Type management previews and persists appearance", async ({ page },
       })),
     )
     .toMatchObject({
-      ...(finePointer ? { columns: 8 } : {}),
+      ...(!coarsePointer ? { columns: 8 } : {}),
       gap: 4,
       fullWidth: true,
       firstRowAligned: true,
