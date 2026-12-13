@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Require specification-driven business scenario coverage and verify expected failures at their owning test boundaries.
+time: 2026-12-13T09:47:07Z

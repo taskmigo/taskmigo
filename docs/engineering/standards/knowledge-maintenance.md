@@ -69,6 +69,17 @@ The source configuration check prevents silently restoring analysis caching; a f
 representative producer-to-consumer runtime verification before integration. A faster successful cold scan alone
 does not prove warm-cache safety.
 
+[Ticket Type lifecycle PR #496](https://github.com/taskmigo/taskmigo/pull/496) exposed a different boundary gap: a
+retired Type correctly rejected Ticket creation in domain and persistence tests, but a message-based exception mapping
+returned HTTP 500 instead of HTTP 409. The [deployed E2E failure](https://github.com/taskmigo/taskmigo/actions/runs/49093312305)
+established that lower-layer tests and mock-backed UI coverage were insufficient. The owning prevention guidance is
+[business failure and HTTP contract testing](../server/testing.md#business-failure-and-http-contract-testing).
+The regression guards in PR #496 are the typed conflict assertions in Ticket service and persistence tests,
+`TicketApiIntegrationTest.shouldReturnConflictWhenCreatingTicketForRetiredType` at the real HTTP boundary and
+`e2e/tests/bff/ticket-type-management.spec.ts` in Kubernetes Integration. Preserve rejection without writes, historical
+Ticket and Template integrity, and reactivation eligibility. Verify these guards on the applicable revision; the
+failed run proves the original defect, not the success of the subsequent repair.
+
 This obligation extends the existing discovery, construction, verification, and knowledge review steps. Native
 AI-DLC stage evidence can satisfy it when it covers the same scenario and revision. The Chat adapter uses the same
 standard. No new lifecycle stage, checkpoint field, or model-specific memory is needed. CI enforces executable

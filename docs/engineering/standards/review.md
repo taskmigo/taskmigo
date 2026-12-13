@@ -169,7 +169,7 @@ Re-evaluate from the perspective of a new reviewer:
 2. Did the implementation preserve every stated constraint and non-goal?
 3. Is there duplicated logic, a reimplemented library function, or a new abstraction that the repository already provides?
 4. Did the fix move the failure elsewhere instead of restoring the underlying invariant?
-5. Are edge cases and failure paths covered?
+5. Does the [Business Requirement Coverage Check](../../../.agents/skills/taskmigo-delivery/SKILL.md#business-requirement-coverage-check) cover all applicable affected scenarios, including negative paths and existing invariants exercised by the change? Identify missing scenarios from the specification independently of the diff, and verify that each test reaches the boundary whose contract it claims to prove.
 6. Are tests strong enough to fail on the original defect or rejected alternative?
 7. Are comments, documentation, generated files, and PR metadata still accurate?
 8. Can the same behavior, invariants, and test coverage be preserved with less code or a smaller diff after seeing the complete implementation?
