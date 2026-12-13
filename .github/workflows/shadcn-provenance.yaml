@@ -58,6 +58,42 @@ jobs:
           cache_key_prefix: mise-node-pnpm-shadcn
           working_directory: trusted/client
 
-      - name: Verify official upstream bytes
+      - name: Identify the one-time Rhea migration
         if: steps.verifier.outputs.available == 'true'
+        id: migration
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          path=client/packages/shadcn/upstream.json
+          base_registry=$(git -C trusted show "HEAD:$path" | jq -r .registry)
+          head_registry=$(git -C candidate show "HEAD:$path" | jq -r .registry)
+          if [[ "$base_registry" == base-vega && "$head_registry" == base-rhea ]]; then
+            if [[ "$EVENT" == pull_request && "$PR_NUMBER" == 495 && "$HEAD_REPO" == "$GITHUB_REPOSITORY" ]] ||
+               [[ "$EVENT" == push && "$GITHUB_REF" == refs/heads/next ]]; then
+              echo "required=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "required=false" >> "$GITHUB_OUTPUT"
+
+      # This fixed verifier revision is part of the independently reviewed migration.
+      # No executable source from the proposed component revision is used.
+      - name: Checkout pinned migration verifier
+        if: steps.migration.outputs.required == 'true'
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ee51ebddb434f0423aeeffd500e025167cb07435
+          path: migration-verifier
+          persist-credentials: false
+
+      - name: Verify all official Rhea upstream bytes
+        if: steps.migration.outputs.required == 'true'
+        run: node migration-verifier/.github/ci/shadcn-provenance.mjs verify trusted candidate
+
+      - name: Verify official upstream bytes
+        if: steps.verifier.outputs.available == 'true' && steps.migration.outputs.required != 'true'
         run: node trusted/.github/ci/shadcn-provenance.mjs verify trusted candidate

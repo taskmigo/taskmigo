@@ -14,7 +14,9 @@ export function formLinkVariants(variant: ButtonVariant = "default", className?:
 }
 
 export function FormInput({ className, ...properties }: ComponentProps<typeof Input>) {
-  return <Input className={cn(control, "border-x-input-boundary focus-visible:ring-ring", className)} {...properties} />;
+  return (
+    <Input className={cn(control, "border-x-input-boundary focus-visible:ring-ring", className)} {...properties} />
+  );
 }
 
 type FormSelectProperties = Omit<ComponentProps<typeof SelectTrigger>, "size" | "className"> & {
@@ -22,5 +24,10 @@ type FormSelectProperties = Omit<ComponentProps<typeof SelectTrigger>, "size" | 
 };
 
 export function FormSelectTrigger({ className, ...properties }: FormSelectProperties) {
-  return <SelectTrigger className={cn(control, "w-full min-w-0 gap-2 border-x-input-boundary focus-visible:ring-ring", className)} {...properties} />;
+  return (
+    <SelectTrigger
+      className={cn(control, "w-full min-w-0 gap-2 border-x-input-boundary focus-visible:ring-ring", className)}
+      {...properties}
+    />
+  );
 }

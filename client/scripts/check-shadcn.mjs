@@ -7,8 +7,8 @@ import { readWorkingInventory, verifyPackageInventory } from "../../.github/ci/s
 const root = new URL("../packages/shadcn/", import.meta.url);
 const manifest = JSON.parse(await readFile(new URL("upstream.json", root), "utf8"));
 const config = JSON.parse(await readFile(new URL("components.json", root), "utf8"));
-if (manifest.registry !== "base-vega" || config.style !== manifest.registry || !config.rsc) {
-  throw new Error("Shadcn must use the Base UI Vega registry with RSC enabled.");
+if (manifest.registry !== "base-rhea" || config.style !== manifest.registry || !config.rsc) {
+  throw new Error("Shadcn must use the Base UI Rhea registry with RSC enabled.");
 }
 if (manifest.cliVersion !== "4.24.1" || !manifest.generation?.runId || !manifest.generation?.sourceSha) {
   throw new Error("Missing fresh-install provenance.");
@@ -52,5 +52,5 @@ if (
 }
 
 console.log(
-  `Verified ${files.length} unmodified ${manifest.registry} components from run ${manifest.generation.runId}.`,
+  `Verified ${files.length} unmodified ${manifest.registry} components against the accepted blob inventory.`,
 );
