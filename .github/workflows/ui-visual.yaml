@@ -183,12 +183,14 @@ jobs:
   publish-review:
     name: Publish visual review summary
     needs: visual
-    if: ${{ !cancelled() && needs.visual.outputs.artifact_id != '' && !github.event.repository.private && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !cancelled() && needs.visual.result != 'success' && needs.visual.outputs.artifact_id != '' && !github.event.repository.private && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
+      pull-requests: read
     env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
       GH_TOKEN: ${{ github.token }}
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       COMPARISON: ${{ needs.visual.outputs.comparison }}
@@ -219,12 +221,44 @@ jobs:
           if [[ -d "$review/images" ]]; then
             git -C "$review" add -- images
           fi
-          git -C "$review" -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
-            commit --quiet -m "Visual review $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
-          commit=$(git -C "$review" rev-parse HEAD)
           gh auth setup-git
-          git -C "$review" push "https://github.com/$GITHUB_REPOSITORY.git" \
-            "HEAD:refs/heads/visual-review/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          remote="https://github.com/$GITHUB_REPOSITORY.git"
+          ref="refs/heads/visual-review/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if [[ -n "$PR_NUMBER" ]]; then
+            [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+            ref="refs/heads/visual-review/pr-$PR_NUMBER"
+          fi
+          parent=()
+          previous=""
+          existing=$(git -C "$review" ls-remote --refs "$remote" "$ref")
+          if [[ -n "$existing" ]]; then
+            git -C "$review" fetch --quiet --no-tags "$remote" "$ref"
+            previous=$(git -C "$review" rev-parse FETCH_HEAD)
+            parent=(-p "$previous")
+          fi
+          tree=$(git -C "$review" write-tree)
+          commit=$(git -C "$review" -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit-tree "$tree" "${parent[@]}" -m "Visual review $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT")
+          if [[ -n "$PR_NUMBER" ]]; then
+            live=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '[.state, .head.sha] | @tsv')
+            expected=$(printf 'open\t%s' "$SOURCE_SHA")
+            if [[ "$live" != "$expected" ]]; then
+              printf '## Visual review publication skipped\n\nThe pull request is closed or the tested revision is no longer current. [Download the original evidence](https://github.com/%s/actions/runs/%s/artifacts/%s).\n' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$ARTIFACT_ID" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+          # The new commit extends the observed tip; the lease also rejects ref deletion.
+          git -C "$review" push --force-with-lease="$ref:$previous" "$remote" "$commit:$ref"
+          if [[ -n "$PR_NUMBER" ]]; then
+            state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.state')
+            if [[ "$state" == closed ]]; then
+              # Closure can race with publication. Never delete a newer report.
+              git -C "$review" push --force-with-lease="$ref:$commit" "$remote" ":$ref" ||
+                echo "::warning::Review ref changed or was already removed; scheduled cleanup will reconcile it."
+              printf '## Visual review publication skipped\n\nThe pull request closed during publication. The original evidence remains in the artifact.\n' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
           node e2e/visual/review-report.mjs summary "$review" "$commit" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Explain publication failure

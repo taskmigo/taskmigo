@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Reuse visual review branches per pull request and expire inactive screenshot evidence without publishing branches for successful visual verification.
+time: 2026-12-13T03:55:34Z
