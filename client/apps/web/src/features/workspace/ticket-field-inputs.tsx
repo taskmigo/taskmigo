@@ -66,13 +66,9 @@ function MarkdownField({
   const [value, setValue] = useState(initialValue);
 
   return (
-    <div className="space-y-2" inert={disabled}>
-      <p className="text-sm font-medium">
-        {field.label}
-        {field.required ? " *" : ""}
-      </p>
+    <div className="h-full min-w-0" inert={disabled}>
       <input type="hidden" name={"field:" + field.key} value={value} />
-      <MarkdownEditor label={field.label} value={value} onChange={setValue} />
+      <MarkdownEditor label={field.label} value={value} onChange={setValue} required={field.required} />
     </div>
   );
 }

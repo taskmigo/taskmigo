@@ -47,7 +47,15 @@ function TicketFieldValue({ value, markdown }: { value: unknown; markdown: boole
   return String(value);
 }
 
-function TicketWorkspace({ description, properties }: { description: ReactNode; properties: ReactNode }) {
+function TicketWorkspace({
+  description,
+  properties,
+  editableDescription = false,
+}: {
+  description: ReactNode;
+  properties: ReactNode;
+  editableDescription?: boolean;
+}) {
   const panel = "min-w-0 rounded-lg border bg-card p-4 text-card-foreground sm:p-5";
 
   return (
@@ -65,7 +73,10 @@ function TicketWorkspace({ description, properties }: { description: ReactNode; 
         {properties}
       </section>
       {description && (
-        <section aria-label="Ticket description" className={panel + " xl:col-span-2 xl:col-start-1 xl:row-start-1"}>
+        <section
+          aria-label="Ticket description"
+          className={(editableDescription ? "min-w-0" : panel) + " xl:col-span-2 xl:col-start-1 xl:row-start-1"}
+        >
           {description}
         </section>
       )}
@@ -266,6 +277,7 @@ function TicketEditor({
         <FormInput id="work-title" name="title" defaultValue={ticket.title} required disabled={saving} />
       </div>
       <TicketWorkspace
+        editableDescription
         description={
           hasDescription && (
             <TicketFieldInputs fields={fields} values={ticket.customFields} markdown disabled={saving} />

@@ -10,6 +10,7 @@ import { MarkdownShortcutPlugin } from "@lexical/react/LexicalMarkdownShortcutPl
 import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
 import { defineExtension, type EditorThemeClasses } from "lexical";
 import { useMemo, useState } from "react";
+import { CodeXml, Eye } from "lucide-react";
 import { Button } from "../components/button";
 import { Textarea } from "@taskmigo/shadcn/textarea";
 import { $exportMarkdown, $importMarkdown, canRoundTripMarkdown, markdownNodes } from "./markdown-document";
@@ -69,15 +70,22 @@ function VisualDocument({
   const contentEditable = useMemo(
     () => (
       <ContentEditable
+        data-markdown-input
         aria-label={label}
-        className="min-h-96 min-w-0 flex-1 space-y-4 overflow-auto p-4 text-base leading-6 break-words outline-none focus-visible:ring-2 focus-visible:ring-ring/50 lg:min-h-[calc(100dvh-24rem)]"
+        aria-placeholder="Write something, or type / for commands..."
+        placeholder={
+          <div className="pointer-events-none absolute inset-x-4 top-4 text-base leading-6 text-muted-foreground sm:inset-x-5 sm:top-5">
+            Write something, or type / for commands...
+          </div>
+        }
+        className="min-h-96 min-w-0 flex-1 space-y-4 p-4 text-base leading-6 break-words outline-none sm:p-5 lg:min-h-[calc(100dvh-24rem)]"
       />
     ),
     [label],
   );
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col">
+    <div className="relative flex min-w-0 flex-1 flex-col">
       <LexicalExtensionComposer extension={extension} contentEditable={contentEditable}>
         <MarkdownCommandControls />
         <MarkdownSlashCommands />
@@ -94,10 +102,12 @@ export function MarkdownEditor({
   value,
   onChange,
   label,
+  required = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   label: string;
+  required?: boolean;
 }) {
   const [mode, setMode] = useState<"visual" | "markdown">(() => (canRoundTripMarkdown(value) ? "visual" : "markdown"));
   const [blocked, setBlocked] = useState(false);
@@ -113,31 +123,47 @@ export function MarkdownEditor({
   };
 
   return (
-    <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-input bg-background">
-      <div className="flex flex-wrap items-center gap-1 border-b bg-card px-2 py-1">
-        <Button
-          type="button"
-          size="sm"
-          className="max-md:h-11 pointer-coarse:h-11"
-          variant={mode === "visual" ? "secondary" : "ghost"}
-          aria-pressed={mode === "visual"}
-          onClick={selectVisual}
-        >
-          Visual
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          className="max-md:h-11 pointer-coarse:h-11"
-          variant={mode === "markdown" ? "secondary" : "ghost"}
-          aria-pressed={mode === "markdown"}
-          onClick={() => {
-            setBlocked(false);
-            setMode("markdown");
-          }}
-        >
-          Markdown
-        </Button>
+    <div
+      data-markdown-editor
+      className="flex h-full min-w-0 flex-col rounded-lg border bg-card text-card-foreground has-[[data-markdown-input]:focus-visible]:ring-2 has-[[data-markdown-input]:focus-visible]:ring-ring/50"
+    >
+      <div className="sticky top-15 z-10 flex flex-wrap items-center justify-between gap-2 rounded-t-lg border-b bg-card px-4 py-3 sm:px-5 md:top-14">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <p className="font-semibold">
+            {label}
+            {required ? " *" : ""}
+          </p>
+          <span className="border-l pl-3 text-xs text-muted-foreground tabular-nums" data-markdown-character-count>
+            {[...value].length} characters
+          </span>
+        </div>
+        <div role="group" aria-label="Editor mode" className="ml-auto flex items-center gap-1 rounded-md bg-muted p-1">
+          <Button
+            type="button"
+            size="sm"
+            className="max-md:h-11 pointer-coarse:h-11"
+            variant={mode === "visual" ? "default" : "ghost"}
+            aria-pressed={mode === "visual"}
+            onClick={selectVisual}
+          >
+            <Eye aria-hidden="true" />
+            Visual
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            className="max-md:h-11 pointer-coarse:h-11"
+            variant={mode === "markdown" ? "default" : "ghost"}
+            aria-pressed={mode === "markdown"}
+            onClick={() => {
+              setBlocked(false);
+              setMode("markdown");
+            }}
+          >
+            <CodeXml aria-hidden="true" />
+            Markdown
+          </Button>
+        </div>
       </div>
       {blocked && (
         <p role="status" className="border-b px-4 py-2 text-sm text-muted-foreground">
@@ -148,10 +174,13 @@ export function MarkdownEditor({
         <VisualDocument value={value} label={label} onChange={onChange} />
       ) : (
         <Textarea
+          data-markdown-input
           aria-label={label}
           value={value}
+          placeholder="Write in Markdown..."
+          aria-required={required}
           onChange={(event) => onChange(event.target.value)}
-          className="min-h-96 flex-1 resize-y rounded-none border-0 p-4 font-mono text-base leading-6 lg:min-h-[calc(100dvh-22rem)]"
+          className="min-h-96 flex-1 resize-y rounded-none rounded-b-lg border-0 bg-transparent p-4 font-mono text-base leading-6 shadow-none focus-visible:ring-0 sm:p-5 md:text-base dark:bg-transparent lg:min-h-[calc(100dvh-24rem)]"
         />
       )}
     </div>

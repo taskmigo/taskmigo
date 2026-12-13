@@ -15,7 +15,7 @@ import {
   $setSelection,
   type RangeSelection,
 } from "lexical";
-import { Plus } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../components/button";
@@ -132,6 +132,7 @@ export function MarkdownCommandControls() {
   const [available, setAvailable] = useState<string[]>([]);
   const [position, setPosition] = useState<SelectionPosition>();
   const [open, setOpen] = useState(false);
+  const menuOpen = useRef(false);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -148,7 +149,9 @@ export function MarkdownCommandControls() {
         !root.contains(selection.focusNode) ||
         selection.rangeCount === 0
       ) {
-        setPosition(undefined);
+        if (!menuOpen.current) {
+          setPosition(undefined);
+        }
 
         return;
       }
@@ -190,6 +193,7 @@ export function MarkdownCommandControls() {
   }, [editor]);
 
   const run = (id: string) => {
+    menuOpen.current = false;
     setOpen(false);
 
     editor.update(
@@ -213,61 +217,8 @@ export function MarkdownCommandControls() {
 
   return (
     <>
-      <div className="order-first flex items-center border-b px-2 py-1">
-        <Popover
-          open={open}
-          onOpenChange={(next) => {
-            setOpen(next);
-            setQuery("");
-          }}
-        >
-          <PopoverTrigger
-            render={
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="max-md:h-11 pointer-coarse:h-11"
-                onMouseDown={(event) => event.preventDefault()}
-              />
-            }
-          >
-            <Plus /> Block commands
-          </PopoverTrigger>
-          <PopoverContent align="start" className="gap-2" finalFocus={false}>
-            <PopoverTitle>Markdown commands</PopoverTitle>
-            <Input
-              aria-label="Search Markdown commands"
-              placeholder="Search commands"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            <div className="max-h-64 overflow-y-auto">
-              {menu.length === 0 && (
-                <p className="px-2 py-1 text-sm text-muted-foreground">
-                  {commands.length > 0
-                    ? "No matching commands."
-                    : "Place the cursor in a block to see available commands."}
-                </p>
-              )}
-              {menu.map((command) => (
-                <Button
-                  key={command.id}
-                  type="button"
-                  variant="ghost"
-                  className="w-full justify-start max-md:h-11 pointer-coarse:h-11"
-                  onClick={() => run(command.id)}
-                >
-                  {command.label}
-                </Button>
-              ))}
-            </div>
-          </PopoverContent>
-        </Popover>
-      </div>
       {position &&
-        !open &&
-        formats.length > 0 &&
+        (open || commands.length > 0) &&
         createPortal(
           <div
             role="group"
@@ -288,6 +239,59 @@ export function MarkdownCommandControls() {
                 {command.label}
               </Button>
             ))}
+            <Popover
+              open={open}
+              onOpenChange={(next) => {
+                menuOpen.current = next;
+                setOpen(next);
+                setQuery("");
+              }}
+            >
+              <PopoverTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    iconOnly
+                    aria-label="Block commands"
+                    className="max-md:size-11 pointer-coarse:size-11"
+                    onMouseDown={(event) => event.preventDefault()}
+                  />
+                }
+              >
+                <Ellipsis aria-hidden="true" />
+              </PopoverTrigger>
+              <PopoverContent align="start" className="gap-2" finalFocus={false}>
+                <PopoverTitle>Markdown commands</PopoverTitle>
+                <Input
+                  aria-label="Search Markdown commands"
+                  placeholder="Search commands"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+                <div className="max-h-64 overflow-y-auto">
+                  {menu.length === 0 && (
+                    <p className="px-2 py-1 text-sm text-muted-foreground">
+                      {commands.length > 0
+                        ? "No matching commands."
+                        : "Place the cursor in a block to see available commands."}
+                    </p>
+                  )}
+                  {menu.map((command) => (
+                    <Button
+                      key={command.id}
+                      type="button"
+                      variant="ghost"
+                      className="w-full justify-start max-md:h-11 pointer-coarse:h-11"
+                      onClick={() => run(command.id)}
+                    >
+                      {command.label}
+                    </Button>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
           </div>,
           document.body,
         )}
