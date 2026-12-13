@@ -16,33 +16,33 @@ Companion to [Tickets](tickets.md). The [design system](../../DESIGN.md) owns th
 
 ## User Experience
 
-### TKT-UI-001 — Ticket list
+### TICKET-UI-0001 — Ticket list
 
 Enter Tickets from workspace navigation. The heading and primary Create ticket action share the top area. The action appears when an active Type with a current Template is available; it is not a guarantee of permission to create. The server still authorizes creation. Below, show title search (contains), Type selection (All types includes retired Types), exact Status filter and sorting (Updated: newest by default, Updated: oldest, Title: A–Z). Combine the filters; trim search and status input. There is no custom-field filter, multi-sort or page-size chooser in this view. Desktop uses an aligned toolbar and table; compact layouts place search and sort on full-width rows around two equal filter columns and show compact Ticket rows. Desktop columns are Title, Status, Type, Updated and open action; compact rows retain the same information. Dates display in UTC. Type uses readable label, icon and configured color; Status uses a neutral label. Open a Ticket by title or row action. Show authorized pagination with 20 Tickets per page, the displayed range and total, Previous/Next disabled at the boundaries; reset page on filter or sort changes. Distinguish loading, empty results with clear-filter action, and failed loading with retry. Independent Type metadata failure must not masquerade as an empty Type registry; [#455](https://github.com/taskmigo/taskmigo/issues/455) tracks this gap. Apply the shared [search pagination rules](search.md); [#456](https://github.com/taskmigo/taskmigo/issues/456) tracks empty later-page recovery.
 
 Visual: [desktop](../design/screens/work-items/desktop-light.webp), [dark](../design/screens/work-items/desktop-dark.webp), [mobile](../design/screens/work-items/mobile-light.webp).
 
-### TKT-UI-002 — Create Ticket
+### TICKET-UI-0002 — Create Ticket
 
-Show the back-to-Tickets action and keep heading and Create/Cancel actions together, wrapping at small widths. Use a full-width Title above the same responsive Description and Properties layout as [Ticket detail](#tkt-ui-003--ticket-detail). Properties contains editable Type, Status and other non-Description fields. Before a Type is selected, or when the selected Template has no Description, Properties uses the full width. Description uses visual and Markdown modes that preserve unsupported source as text. Both modes start with a compact editing area that expands and contracts with the content, without a viewport-height minimum or separate vertical editor scrollbar. The Description label, live character count and Visual/Markdown switch share a single editor header; keep the switch visible when scrolling through the editor. On mobile, stack the label and count at the left and show two accessible icon-only mode controls at the right of the same header row; retain visible mode labels on wider screens. The count reflects the Markdown source in both modes. In visual mode, an empty document shows an inline hint to type a slash; typing a slash at the start of an otherwise empty paragraph opens searchable block commands. Selecting text exposes inline formatting and a contextual Block commands menu, accessible by keyboard and touch. Markdown mode uses a source-editing placeholder and does not show visual commands. Existing plain text, headings, lists, quotes and fenced code remain editable; commands are limited to supported Markdown representations. Top-level block duplication, removal and moving up or down preserve the surrounding content. Undo and redo remain available. Do not expose a permanently visible formatting toolbar. Other fields use labeled number, date and date/time inputs, a Yes/No selection, an ENUM selection limited to the declared options and text inputs for STRING and UUID. Required values are enforced; new or changed required text rejects blank text. Display applicable length and range restrictions through the field controls; business validation remains authoritative. Creation uses the selected Template version and fails if it has become stale rather than silently substituting a newer version. A change of Type clears previous Description and other Type-specific values. Only eligible active Types appear; selecting a Type uses its applicable fields. Show Type appearance without inventing workflow colors.
+Show the back-to-Tickets action and keep heading and Create/Cancel actions together, wrapping at small widths. Use a full-width Title above the same responsive Description and Properties layout as [Ticket detail](#ticket-ui-0003--ticket-detail). Properties contains editable Type, Status and other non-Description fields. Before a Type is selected, or when the selected Template has no Description, Properties uses the full width. Description uses visual and Markdown modes that preserve unsupported source as text. Both modes start with a compact editing area that expands and contracts with the content, without a viewport-height minimum or separate vertical editor scrollbar. The Description label, live character count and Visual/Markdown switch share a single editor header; keep the switch visible when scrolling through the editor. On mobile, stack the label and count at the left and show two accessible icon-only mode controls at the right of the same header row; retain visible mode labels on wider screens. The count reflects the Markdown source in both modes. In visual mode, an empty document shows an inline hint to type a slash; typing a slash at the start of an otherwise empty paragraph opens searchable block commands. Selecting text exposes inline formatting and a contextual Block commands menu, accessible by keyboard and touch. Markdown mode uses a source-editing placeholder and does not show visual commands. Existing plain text, headings, lists, quotes and fenced code remain editable; commands are limited to supported Markdown representations. Top-level block duplication, removal and moving up or down preserve the surrounding content. Undo and redo remain available. Do not expose a permanently visible formatting toolbar. Other fields use labeled number, date and date/time inputs, a Yes/No selection, an ENUM selection limited to the declared options and text inputs for STRING and UUID. Required values are enforced; new or changed required text rejects blank text. Display applicable length and range restrictions through the field controls; business validation remains authoritative. Creation uses the selected Template version and fails if it has become stale rather than silently substituting a newer version. A change of Type clears previous Description and other Type-specific values. Only eligible active Types appear; selecting a Type uses its applicable fields. Show Type appearance without inventing workflow colors.
 
 Show loading, unavailable Types, validation and failed submission feedback near the actions. Create is disabled until an eligible Type is selected and during submission. Preserve input on failure; after confirmed creation return to the Ticket list. Cancel leaves no Ticket. Distinguish a failed Type load with retry from the absence of eligible Types. Do not promise attachments or persistent drafts. Compact screens stack without horizontal scrolling.
 
 Visual: [desktop](../design/screens/create-work-item/desktop-light.webp), [mobile](../design/screens/create-work-item/mobile-light.webp), [Type selection](../design/screens/ticket-type-selection/desktop-light.webp).
 
-### TKT-UI-003 — Ticket detail
+### TICKET-UI-0003 — Ticket detail
 
 Open Ticket detail in read-only mode by default; no editable fields or Save/Cancel actions appear until the user selects Edit ticket. Show the back-to-Tickets action, title and Edit ticket action above the full-width workspace. Display Type, neutral Status and other historical Template fields in a bordered Properties panel; show formatted CommonMark and GFM Description in its own panel when defined by the Template. Read-only descriptions have no editing surface. Raw HTML is displayed as text, unsafe links are not actionable, and image references are shown as text or links without automatic remote requests. Both panels have matching borders and a neutral surface distinct from the page background. On wide desktop, Description occupies two-thirds and Properties one-third of the available content width, with aligned top edges. Short Description fills the height of Properties; long Description grows without stretching Properties. Keep Properties visible below the workspace header during scrolling, with internal scrolling only if necessary to fit the viewport. On compact screens stack Properties above Description with natural content height and no sticky positioning. Without Description, use the full width for Properties without an empty panel. Read the pinned Template, not the current Type Template. Missing values display an em dash; zero and Boolean true/false remain distinguishable. Failed, missing or denied loads show Unable to load ticket with retry without exposing unauthorized information. A failed independent Type metadata load currently falls back to Unknown type; the Ticket remains readable without inventing metadata.
 
 Visual: [desktop](../design/screens/ticket-detail/desktop-light.webp), [mobile](../design/screens/ticket-detail/mobile-light.webp).
 
-### TKT-UI-006 — Edit Ticket
+### TICKET-UI-0004 — Edit Ticket
 
-Edit ticket opens an in-place form on Ticket detail. Show Edit ticket, Cancel and Save changes above the editable Title and the same responsive Description and Properties layout. Populate the original Template's fields with their saved values and use the typed controls and validation described in [Create Ticket](#tkt-ui-002--create-ticket). Type remains visible and read-only. A user may change Title, Status and custom values only as authorized by [TKT-FR-009](tickets.md#tkt-fr-009--read-and-update-a-ticket). Cancel discards unsaved changes; saving unchanged values returns to detail without modifying the Ticket. Disable form changes and repeated submission while saving. On failure, including denied updates, show an error near the actions and retain input for correction; do not claim success. After confirmed save, return to detail and reload persisted values. Clearing an optional value removes it; leaving a value unchanged preserves it, including zero and No.
+Edit ticket opens an in-place form on Ticket detail. Show Edit ticket, Cancel and Save changes above the editable Title and the same responsive Description and Properties layout. Populate the original Template's fields with their saved values and use the typed controls and validation described in [Create Ticket](#ticket-ui-0002--create-ticket). Type remains visible and read-only. A user may change Title, Status and custom values only as authorized by [TICKET-FR-0006](tickets.md#ticket-fr-0006--read-and-update-a-ticket). Cancel discards unsaved changes; saving unchanged values returns to detail without modifying the Ticket. Disable form changes and repeated submission while saving. On failure, including denied updates, show an error near the actions and retain input for correction; do not claim success. After confirmed save, return to detail and reload persisted values. Clearing an optional value removes it; leaving a value unchanged preserves it, including zero and No.
 
 Visual: [desktop](../design/screens/ticket-edit/desktop-light.webp), [dark](../design/screens/ticket-edit/desktop-dark.webp), [mobile](../design/screens/ticket-edit/mobile-light.webp).
 
-### TKT-UI-004 — Ticket Type and appearance
+### TICKET-TYPE-UI-0001 — Ticket Type and appearance
 
 Settings lists Types with Name (configured color/icon), Key and Status; selecting Name opens Ticket type. Create ticket type opens a form with required Key and Name, and optional selection of existing active registered Fields for the initial Template. A Field may be selected once; archived Fields cannot be added. Initial selections use default labels and are optional. An empty initial Template is permitted and explicitly described. Show registry loading and failure independently, with retry; an unavailable registry is not an empty registry. Cancel creates nothing; failed creation retains input and explains denied or conflicting changes. After confirmed creation, open the new Type detail. Disable repeated submission while pending.
 
@@ -52,7 +52,7 @@ Appearance is a bordered section with a live Type badge, Color and Icon side by 
 
 Visual: [Type list](../design/screens/ticket-types/desktop-light.webp), [appearance](../design/screens/ticket-type-appearance/desktop-light.webp), [color chooser](../design/screens/ticket-type-color-picker/desktop-dark.webp).
 
-### TKT-UI-005 — Field registry and Template history
+### TICKET-FIELD-UI-0001 — Field registry and Template history
 
 Settings shows a nonpaginated read-only Field list (Name, Data type, Status), including archived definitions. Type detail shows nonpaginated version history, without version detail or builder. Use aligned desktop columns, compact stacked rows and shared loading, empty and failure feedback. No individual approved Field-list screenshot exists. Field management and version inspection are tracked in [#444](https://github.com/taskmigo/taskmigo/issues/444).
 
@@ -60,7 +60,7 @@ Settings shows a nonpaginated read-only Field list (Name, Data type, Status), in
 
 Use primary emphasis for the main action, neutral data surfaces and destructive treatment for irreversible actions. Color never carries meaning alone. Both themes retain readable contrast and visible focus. Labels, errors and required fields are accessible; touch actions remain usable, long values wrap and no horizontal page overflow occurs. Evaluate desktop 1440 × 900 and 1920 × 1080, landscape tablet 1194 × 834, portrait tablet 834 × 1194 and mobile 390 × 844. Verify applicable success, invalid, denied, canceled, empty and failed cases without corrupting data or history.
 
-### TKT-AC-003 — Failed Ticket submission
+### TICKET-AC-0001 — Failed Ticket submission
 
 **Given** an authorized user has entered values for an eligible Type,
 
@@ -68,7 +68,7 @@ Use primary emphasis for the main action, neutral data surfaces and destructive 
 
 **Then** no Ticket is created, feedback explains the failure and the entered values remain available for correction.
 
-### TKT-AC-006 — Read historical Ticket fields
+### TICKET-TEMPLATE-AC-0003 — Read historical Ticket fields
 
 **Given** a Ticket is pinned to an older Template containing a populated Field omitted from the current Template,
 
@@ -76,7 +76,7 @@ Use primary emphasis for the main action, neutral data surfaces and destructive 
 
 **Then** the historical label and value appear from the original Template and an absent value is not confused with zero or No.
 
-### TKT-AC-007 — Cancel an unsaved appearance change
+### TICKET-TYPE-AC-0001 — Cancel an unsaved appearance change
 
 **Given** a Type has saved appearance and a manager makes a local color or icon selection,
 
@@ -84,7 +84,7 @@ Use primary emphasis for the main action, neutral data surfaces and destructive 
 
 **Then** the persisted appearance is unchanged and other referencing Tickets retain it.
 
-### TKT-AC-008 — Edit a historical Ticket
+### TICKET-TEMPLATE-AC-0004 — Edit a historical Ticket
 
 **Given** an authorized editor opens a Ticket using an older Template with saved values,
 
@@ -92,7 +92,7 @@ Use primary emphasis for the main action, neutral data surfaces and destructive 
 
 **Then** the original Template and unchanged values remain intact, the optional value is absent and reopening shows the confirmed Title.
 
-### TKT-AC-009 — Cancel or reject an edit
+### TICKET-AC-0004 — Cancel or reject an edit
 
 **Given** a Ticket has saved values,
 
@@ -100,7 +100,7 @@ Use primary emphasis for the main action, neutral data surfaces and destructive 
 
 **Then** no change is persisted; cancellation returns to detail, and a denied submission displays failure without discarding the entered values.
 
-### TKT-AC-010 — Manage a Ticket Type
+### TICKET-TYPE-AC-0002 — Manage a Ticket Type
 
 **Given** an authorized manager has created a Type with an initial Template,
 

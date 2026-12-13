@@ -1,0 +1,64 @@
+{
+  "retired": [
+    {
+      "id": "LOG-001",
+      "reason": "Legacy decision-log capability was withdrawn in the existing Access control specification.",
+      "issue": 500,
+      "replacedBy": []
+    },
+    {
+      "id": "LOG-002",
+      "reason": "Legacy decision-log capability was withdrawn in the existing Access control specification.",
+      "issue": 500,
+      "replacedBy": []
+    },
+    {
+      "id": "LOG-003",
+      "reason": "Legacy decision-log capability was withdrawn in the existing Access control specification.",
+      "issue": 500,
+      "replacedBy": []
+    },
+    {
+      "id": "LOG-004",
+      "reason": "Legacy decision-log capability was withdrawn in the existing Access control specification.",
+      "issue": 500,
+      "replacedBy": []
+    },
+    {
+      "id": "LOG-005",
+      "reason": "Legacy decision-log capability was withdrawn in the existing Access control specification.",
+      "issue": 500,
+      "replacedBy": []
+    },
+    {
+      "id": "LOG-API-001",
+      "reason": "Legacy decision-log capability was withdrawn in the existing Access control specification.",
+      "issue": 500,
+      "replacedBy": []
+    },
+    {
+      "id": "LOG-API-002",
+      "reason": "Legacy decision-log capability was withdrawn in the existing Access control specification.",
+      "issue": 500,
+      "replacedBy": []
+    },
+    {
+      "id": "LOG-API-003",
+      "reason": "Legacy decision-log capability was withdrawn in the existing Access control specification.",
+      "issue": 500,
+      "replacedBy": []
+    },
+    {
+      "id": "LOG-DATA-001",
+      "reason": "Legacy decision-log capability was withdrawn in the existing Access control specification.",
+      "issue": 500,
+      "replacedBy": []
+    },
+    {
+      "id": "LOG-DATA-002",
+      "reason": "Legacy decision-log capability was withdrawn in the existing Access control specification.",
+      "issue": 500,
+      "replacedBy": []
+    }
+  ]
+}
