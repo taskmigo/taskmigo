@@ -1,4 +1,4 @@
 ---
 kind: added
-body: Render Ticket descriptions with native Markdown styling and provide contextual visual editing commands without a separate document stylesheet.
+body: Render Ticket descriptions with native Markdown styling and provide contextual visual editing commands without a separate document stylesheet; enforce readable statement spacing in the client.
 time: 2026-12-12T08:52:48Z

@@ -4,8 +4,10 @@ import { type Button as ShadcnButton, buttonVariants as shadcnButtonVariants } f
 import { cn } from "cn";
 
 const touchTarget = "pointer-coarse:min-h-11 pointer-coarse:min-w-11";
+
 const textLayout =
   "min-w-0 max-w-full shrink [&>span:not([aria-hidden=true])]:min-w-0 [&>span:not([aria-hidden=true])]:truncate";
+
 const focusIndicator = "focus-visible:ring-ring dark:focus-visible:ring-ring";
 
 export type ButtonVariant = NonNullable<ComponentProps<typeof ShadcnButton>["variant"]>;
@@ -53,6 +55,7 @@ export function buttonVariants({
   className,
 }: ButtonStyleProperties = {}) {
   const resolved = resolveButtonSize(size, iconOnly);
+
   return cn(
     shadcnButtonVariants({ variant, size: resolved.size }),
     resolved.className,

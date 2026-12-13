@@ -11,6 +11,7 @@ afterEach(cleanup);
 test("keyboard traversal skips disabled buttons and activates enabled buttons once", async () => {
   const activate = vi.fn();
   const disabled = vi.fn();
+
   render(
     <>
       <Button>First</Button>
@@ -20,6 +21,7 @@ test("keyboard traversal skips disabled buttons and activates enabled buttons on
       <Button onClick={activate}>Last</Button>
     </>,
   );
+
   const first = page.getByRole("button", { name: "First" });
   const last = page.getByRole("button", { name: "Last" });
   (first.element() as HTMLElement).focus();
@@ -36,6 +38,7 @@ test("keyboard traversal skips disabled buttons and activates enabled buttons on
 
 test("focusable disabled buttons retain focus without activation", async () => {
   const activate = vi.fn();
+
   render(
     <>
       <Button>First</Button>
@@ -44,6 +47,7 @@ test("focusable disabled buttons retain focus without activation", async () => {
       </Button>
     </>,
   );
+
   const first = page.getByRole("button", { name: "First" });
   const unavailable = page.getByRole("button", { name: "Unavailable" });
   (first.element() as HTMLElement).focus();
@@ -72,10 +76,13 @@ test.each(["light", "dark"])("accessible names and automated WCAG checks in %s t
         </Button>
       </div>,
     );
+
     await expect.element(page.getByRole("button", { name: "Add" })).toBeVisible();
+
     const report = await axe.run(container, {
       runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
     });
+
     expect(report.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ target }) => target) }))).toEqual([]);
   } finally {
     root.className = previousClass;
@@ -99,6 +106,7 @@ test("referenced accessible name, description, expanded and pressed states", asy
       </div>
     </>,
   );
+
   const add = page.getByRole("button", { name: "Add field", exact: true });
   await expect.element(add).toHaveAccessibleDescription("Adds a field to this ticket");
   await expect.element(page.getByRole("button", { name: "Details", expanded: false })).toBeVisible();
@@ -111,6 +119,7 @@ test("axe detects a missing accessible name on an icon-only button", async () =>
       <span aria-hidden="true">+</span>
     </Button>,
   );
+
   const report = await axe.run(container, { runOnly: ["button-name"] });
   expect(report.violations.map(({ id }) => id)).toEqual(["button-name"]);
 });
@@ -125,6 +134,7 @@ test("disabled controls do not activate when clicked inside their visible bounds
         </Button>
       </div>,
     );
+
     const target = page.getByTestId("target");
     const bounds = target.element().getBoundingClientRect();
     await target.click({ position: { x: bounds.width / 2, y: bounds.height / 2 } });
@@ -177,6 +187,7 @@ test.each(["light", "dark"])(
           ))}
         </div>,
       );
+
       const surface = container.firstElementChild;
       if (!(surface instanceof HTMLElement)) {
         throw new TypeError("Expected a focus test surface");
