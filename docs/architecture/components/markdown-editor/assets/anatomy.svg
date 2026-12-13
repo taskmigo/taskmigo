@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="593" viewBox="0 0 720 593" role="img" aria-labelledby="title desc">
+  <title id="title">MarkdownEditor visual anatomy</title>
+  <desc id="desc">Header: Label, required marker when applicable, and derived character count.. Mode controls: Mutually exclusive Visual and Markdown; pressed state.. Editing surface: Visual rich text or raw Markdown, never both at once.. Contextual commands: Slash menu in eligible paragraphs or selection commands; conditional.. Dark theme schematic, not measured geometry.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5 0 7Z" fill="#c4b5fd"/></marker>
+  </defs>
+  <rect width="720" height="593" rx="12" fill="#18181b"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">MarkdownEditor / Visual anatomy</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13" font-weight="400">Dark theme · illustrative state · schematic</text>
+    <rect x="125" y="104" width="470" height="246" rx="8" fill="#202023" stroke="#3f3f46"/>
+    <path d="M125 154H595" fill="none" stroke="#3f3f46"/>
+    <text x="142" y="135" fill="#fafafa" font-size="14" font-weight="600">Notes *</text>
+    <text x="218" y="135" fill="#a1a1aa" font-size="13" font-weight="400">24 characters</text>
+    <rect x="404" y="114" width="76" height="32" rx="6" fill="#a5b4fc" stroke="#a5b4fc"/>
+    <text x="442" y="135" fill="#18181b" font-size="14" font-weight="500" text-anchor="middle">Visual</text>
+    <rect x="486" y="114" width="94" height="32" rx="6" fill="#27272a" stroke="#3f3f46"/>
+    <text x="533" y="135" fill="#fafafa" font-size="14" font-weight="500" text-anchor="middle">Markdown</text>
+    <text x="142" y="184" fill="#a1a1aa" font-size="13" font-weight="400">Write something, or type / for commands...</text>
+    <text x="142" y="214" fill="#fafafa" font-size="14" font-weight="400">/</text>
+    <rect x="142" y="225" width="256" height="103" rx="6" fill="#27272a" stroke="#3f3f46"/>
+    <rect x="148" y="231" width="244" height="32" rx="6" fill="#312e81" stroke="none"/>
+    <text x="160" y="252" fill="#fafafa" font-size="14" font-weight="400">Text</text>
+    <text x="160" y="281" fill="#fafafa" font-size="14" font-weight="400">Heading 1</text>
+    <text x="160" y="310" fill="#fafafa" font-size="14" font-weight="400">Bulleted list</text>
+    <path d="M65 90H87L125 129" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="125" cy="129" r="3" fill="#e0e7ff"/>
+    <circle cx="65" cy="90" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="65" y="94.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <path d="M654 90H632L581 130" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="581" cy="130" r="3" fill="#e0e7ff"/>
+    <circle cx="654" cy="90" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="654" y="94.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <path d="M654 190H632L595 190" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="595" cy="190" r="3" fill="#e0e7ff"/>
+    <circle cx="654" cy="190" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="654" y="194.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">3</text>
+    <path d="M654 285H632L398 261" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="398" cy="261" r="3" fill="#e0e7ff"/>
+    <circle cx="654" cy="285" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="654" y="289.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">4</text>
+    <path d="M28 375H692" fill="none" stroke="#3f3f46"/>
+    <circle cx="42" cy="403" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="42" y="407.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <text x="64" y="408" fill="#fafafa" font-size="15" font-weight="600">Header</text>
+    <text x="64" y="429" fill="#a1a1aa" font-size="13" font-weight="400">Label, required marker when applicable, and</text>
+    <text x="64" y="447" fill="#a1a1aa" font-size="13" font-weight="400">derived character count.</text>
+    <circle cx="382" cy="403" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="382" y="407.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <text x="404" y="408" fill="#fafafa" font-size="15" font-weight="600">Mode controls</text>
+    <text x="404" y="429" fill="#a1a1aa" font-size="13" font-weight="400">Mutually exclusive Visual and Markdown;</text>
+    <text x="404" y="447" fill="#a1a1aa" font-size="13" font-weight="400">pressed state.</text>
+    <circle cx="42" cy="479" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="42" y="483.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">3</text>
+    <text x="64" y="484" fill="#fafafa" font-size="15" font-weight="600">Editing surface</text>
+    <text x="64" y="505" fill="#a1a1aa" font-size="13" font-weight="400">Visual rich text or raw Markdown, never</text>
+    <text x="64" y="523" fill="#a1a1aa" font-size="13" font-weight="400">both at once.</text>
+    <circle cx="382" cy="479" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="382" y="483.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">4</text>
+    <text x="404" y="484" fill="#fafafa" font-size="15" font-weight="600">Contextual commands</text>
+    <text x="404" y="505" fill="#a1a1aa" font-size="13" font-weight="400">Slash menu in eligible paragraphs or</text>
+    <text x="404" y="523" fill="#a1a1aa" font-size="13" font-weight="400">selection commands; conditional.</text>
+    <path d="M28 555H692" fill="none" stroke="#3f3f46"/>
+    <text x="28" y="576" fill="#a1a1aa" font-size="13" font-weight="400">Logical regions and specified constraints; schematic, not a screenshot.</text>
+  </g>
+</svg>

@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1076" viewBox="0 0 720 1076" role="img" aria-labelledby="title desc">
+  <title id="title">Default theme tokens</title>
+  <desc id="desc">--background: light #FFFFFF, dark #18181B (Application surface); --foreground: light #18181B, dark #FAFAFA (Default text / icon); --card: light #FAFAFA, dark #202023 (Card surface); --card-foreground: light #18181B, dark #FAFAFA (Card text / icon); --popover: light #FFFFFF, dark #202023 (Popup surface); --popover-foreground: light #18181B, dark #FAFAFA (Popup text / icon); --primary: light #4F46E5, dark #A5B4FC (Primary action); --primary-foreground: light #FFFFFF, dark #18181B (Primary action ink); --x-primary-hover: light #4843CF, dark #ADBBFC (Primary hover (derived)); --secondary: light #F4F4F5, dark #27272A (Secondary action); --secondary-foreground: light #18181B, dark #FAFAFA (Secondary action ink); --muted: light #F4F4F5, dark #27272A (Subdued surface); --muted-foreground: light #52525B, dark #A1A1AA (Placeholder / metadata); --accent: light #EEF2FF, dark #312E81 (Highlighted surface); --accent-foreground: light #3730A3, dark #E0E7FF (Highlighted ink); --destructive: light #B91C1C, dark #FCA5A5 (Destructive action / error); --destructive-foreground: light #FFFFFF, dark #18181B (Destructive action ink); --border: light #E4E4E7, dark #3F3F46 (Neutral divider / boundary); --input: light #85858D, dark #71717A (Input boundary / dark fill); --ring: light #4F46E5, dark #A5B4FC (Focus indicator). Primary hover mixes ten percent foreground in OKLab; its HEX values are references.</desc>
+  <rect x="0" y="0" width="720" height="1076" rx="12" fill="#18181B" stroke="none"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="32" fill="#FAFAFA" font-size="20" font-weight="600" text-anchor="start">Default theme tokens</text>
+    <text x="28" y="53" fill="#A1A1AA" font-size="12" font-weight="400" text-anchor="start">Taskmigo semantic CSS variables · Light and Dark reference values</text>
+    <text x="28" y="82" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">CSS variable / role</text>
+    <text x="375" y="82" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Light</text>
+    <text x="543" y="82" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Dark</text>
+    <path d="M28 96H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="114" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--background</text>
+    <text x="28" y="130" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Application surface</text>
+    <rect x="375" y="105" width="25" height="25" rx="4" fill="#FFFFFF" stroke="#71717A"/>
+    <text x="410" y="122" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FFFFFF</text>
+    <rect x="543" y="105" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
+    <text x="578" y="122" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <path d="M28 141H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="159" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--foreground</text>
+    <text x="28" y="175" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Default text / icon</text>
+    <rect x="375" y="150" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
+    <text x="410" y="167" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <rect x="543" y="150" width="25" height="25" rx="4" fill="#FAFAFA" stroke="#71717A"/>
+    <text x="578" y="167" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FAFAFA</text>
+    <path d="M28 186H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="204" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--card</text>
+    <text x="28" y="220" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Card surface</text>
+    <rect x="375" y="195" width="25" height="25" rx="4" fill="#FAFAFA" stroke="#71717A"/>
+    <text x="410" y="212" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FAFAFA</text>
+    <rect x="543" y="195" width="25" height="25" rx="4" fill="#202023" stroke="#71717A"/>
+    <text x="578" y="212" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#202023</text>
+    <path d="M28 231H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="249" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--card-foreground</text>
+    <text x="28" y="265" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Card text / icon</text>
+    <rect x="375" y="240" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
+    <text x="410" y="257" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <rect x="543" y="240" width="25" height="25" rx="4" fill="#FAFAFA" stroke="#71717A"/>
+    <text x="578" y="257" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FAFAFA</text>
+    <path d="M28 276H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="294" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--popover</text>
+    <text x="28" y="310" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Popup surface</text>
+    <rect x="375" y="285" width="25" height="25" rx="4" fill="#FFFFFF" stroke="#71717A"/>
+    <text x="410" y="302" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FFFFFF</text>
+    <rect x="543" y="285" width="25" height="25" rx="4" fill="#202023" stroke="#71717A"/>
+    <text x="578" y="302" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#202023</text>
+    <path d="M28 321H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="339" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--popover-foreground</text>
+    <text x="28" y="355" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Popup text / icon</text>
+    <rect x="375" y="330" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
+    <text x="410" y="347" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <rect x="543" y="330" width="25" height="25" rx="4" fill="#FAFAFA" stroke="#71717A"/>
+    <text x="578" y="347" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FAFAFA</text>
+    <path d="M28 366H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="384" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--primary</text>
+    <text x="28" y="400" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Primary action</text>
+    <rect x="375" y="375" width="25" height="25" rx="4" fill="#4F46E5" stroke="#71717A"/>
+    <text x="410" y="392" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#4F46E5</text>
+    <rect x="543" y="375" width="25" height="25" rx="4" fill="#A5B4FC" stroke="#71717A"/>
+    <text x="578" y="392" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#A5B4FC</text>
+    <path d="M28 411H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="429" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--primary-foreground</text>
+    <text x="28" y="445" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Primary action ink</text>
+    <rect x="375" y="420" width="25" height="25" rx="4" fill="#FFFFFF" stroke="#71717A"/>
+    <text x="410" y="437" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FFFFFF</text>
+    <rect x="543" y="420" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
+    <text x="578" y="437" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <path d="M28 456H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="474" fill="#FDBA74" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--x-primary-hover</text>
+    <text x="28" y="490" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Primary hover (derived)</text>
+    <rect x="375" y="465" width="25" height="25" rx="4" fill="#4843CF" stroke="#71717A"/>
+    <text x="410" y="482" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#4843CF</text>
+    <rect x="543" y="465" width="25" height="25" rx="4" fill="#ADBBFC" stroke="#71717A"/>
+    <text x="578" y="482" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#ADBBFC</text>
+    <path d="M28 501H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="519" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--secondary</text>
+    <text x="28" y="535" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Secondary action</text>
+    <rect x="375" y="510" width="25" height="25" rx="4" fill="#F4F4F5" stroke="#71717A"/>
+    <text x="410" y="527" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#F4F4F5</text>
+    <rect x="543" y="510" width="25" height="25" rx="4" fill="#27272A" stroke="#71717A"/>
+    <text x="578" y="527" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#27272A</text>
+    <path d="M28 546H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="564" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--secondary-foreground</text>
+    <text x="28" y="580" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Secondary action ink</text>
+    <rect x="375" y="555" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
+    <text x="410" y="572" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <rect x="543" y="555" width="25" height="25" rx="4" fill="#FAFAFA" stroke="#71717A"/>
+    <text x="578" y="572" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FAFAFA</text>
+    <path d="M28 591H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="609" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--muted</text>
+    <text x="28" y="625" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Subdued surface</text>
+    <rect x="375" y="600" width="25" height="25" rx="4" fill="#F4F4F5" stroke="#71717A"/>
+    <text x="410" y="617" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#F4F4F5</text>
+    <rect x="543" y="600" width="25" height="25" rx="4" fill="#27272A" stroke="#71717A"/>
+    <text x="578" y="617" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#27272A</text>
+    <path d="M28 636H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="654" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--muted-foreground</text>
+    <text x="28" y="670" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Placeholder / metadata</text>
+    <rect x="375" y="645" width="25" height="25" rx="4" fill="#52525B" stroke="#71717A"/>
+    <text x="410" y="662" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#52525B</text>
+    <rect x="543" y="645" width="25" height="25" rx="4" fill="#A1A1AA" stroke="#71717A"/>
+    <text x="578" y="662" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#A1A1AA</text>
+    <path d="M28 681H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="699" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--accent</text>
+    <text x="28" y="715" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Highlighted surface</text>
+    <rect x="375" y="690" width="25" height="25" rx="4" fill="#EEF2FF" stroke="#71717A"/>
+    <text x="410" y="707" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#EEF2FF</text>
+    <rect x="543" y="690" width="25" height="25" rx="4" fill="#312E81" stroke="#71717A"/>
+    <text x="578" y="707" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#312E81</text>
+    <path d="M28 726H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="744" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--accent-foreground</text>
+    <text x="28" y="760" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Highlighted ink</text>
+    <rect x="375" y="735" width="25" height="25" rx="4" fill="#3730A3" stroke="#71717A"/>
+    <text x="410" y="752" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#3730A3</text>
+    <rect x="543" y="735" width="25" height="25" rx="4" fill="#E0E7FF" stroke="#71717A"/>
+    <text x="578" y="752" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#E0E7FF</text>
+    <path d="M28 771H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="789" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive</text>
+    <text x="28" y="805" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Destructive action / error</text>
+    <rect x="375" y="780" width="25" height="25" rx="4" fill="#B91C1C" stroke="#71717A"/>
+    <text x="410" y="797" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#B91C1C</text>
+    <rect x="543" y="780" width="25" height="25" rx="4" fill="#FCA5A5" stroke="#71717A"/>
+    <text x="578" y="797" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FCA5A5</text>
+    <path d="M28 816H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="834" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive-foreground</text>
+    <text x="28" y="850" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Destructive action ink</text>
+    <rect x="375" y="825" width="25" height="25" rx="4" fill="#FFFFFF" stroke="#71717A"/>
+    <text x="410" y="842" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FFFFFF</text>
+    <rect x="543" y="825" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
+    <text x="578" y="842" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <path d="M28 861H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="879" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--border</text>
+    <text x="28" y="895" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Neutral divider / boundary</text>
+    <rect x="375" y="870" width="25" height="25" rx="4" fill="#E4E4E7" stroke="#71717A"/>
+    <text x="410" y="887" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#E4E4E7</text>
+    <rect x="543" y="870" width="25" height="25" rx="4" fill="#3F3F46" stroke="#71717A"/>
+    <text x="578" y="887" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#3F3F46</text>
+    <path d="M28 906H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="924" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--input</text>
+    <text x="28" y="940" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Input boundary / dark fill</text>
+    <rect x="375" y="915" width="25" height="25" rx="4" fill="#85858D" stroke="#71717A"/>
+    <text x="410" y="932" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#85858D</text>
+    <rect x="543" y="915" width="25" height="25" rx="4" fill="#71717A" stroke="#71717A"/>
+    <text x="578" y="932" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#71717A</text>
+    <path d="M28 951H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="969" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--ring</text>
+    <text x="28" y="985" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Focus indicator</text>
+    <rect x="375" y="960" width="25" height="25" rx="4" fill="#4F46E5" stroke="#71717A"/>
+    <text x="410" y="977" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#4F46E5</text>
+    <rect x="543" y="960" width="25" height="25" rx="4" fill="#A5B4FC" stroke="#71717A"/>
+    <text x="578" y="977" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#A5B4FC</text>
+    <path d="M28 996H692" fill="none" stroke="#3F3F46"/>
+    <text x="28" y="1018" fill="#FDBA74" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">--x-primary-hover = color-mix(in oklab, var(--primary), var(--foreground) 10%)</text>
+    <text x="28" y="1038" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Derived HEX values are reference swatches; opacity is composited on the actual surface.</text>
+    <text x="28" y="1058" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Standard names follow Shadcn; Taskmigo custom variables use --x-.</text>
+  </g>
+</svg>

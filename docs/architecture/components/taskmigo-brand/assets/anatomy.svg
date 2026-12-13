@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="364" viewBox="0 0 720 364" role="img" aria-labelledby="title desc">
+  <title id="title">TaskmigoBrand visual anatomy</title>
+  <desc id="desc">Decorative mark: Double check on the primary surface, hidden from assistive technology.. Wordmark: Visible product identity; no standalone navigation.. Dark theme schematic, not measured geometry.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5 0 7Z" fill="#c4b5fd"/></marker>
+  </defs>
+  <rect width="720" height="364" rx="12" fill="#18181b"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">TaskmigoBrand / Visual anatomy</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13" font-weight="400">Dark theme · illustrative state · schematic</text>
+    <rect x="260" y="116" width="36" height="36" rx="8" fill="#a5b4fc" stroke="#a5b4fc"/>
+    <path d="M267 134l5 5 13-13M279 138l3 3 8-8" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round"/>
+    <text x="306" y="141" fill="#fafafa" font-size="20" font-weight="600">Taskmigo</text>
+    <path d="M125 96H147L260 135" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="260" cy="135" r="3" fill="#e0e7ff"/>
+    <circle cx="125" cy="96" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="125" y="100.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <path d="M603 96H581L363 134" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="363" cy="134" r="3" fill="#e0e7ff"/>
+    <circle cx="603" cy="96" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="603" y="100.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <path d="M28 222H692" fill="none" stroke="#3f3f46"/>
+    <circle cx="42" cy="250" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="42" y="254.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <text x="64" y="255" fill="#fafafa" font-size="15" font-weight="600">Decorative mark</text>
+    <text x="64" y="276" fill="#a1a1aa" font-size="13" font-weight="400">Double check on the primary surface, hidden</text>
+    <text x="64" y="294" fill="#a1a1aa" font-size="13" font-weight="400">from assistive technology.</text>
+    <circle cx="382" cy="250" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="382" y="254.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <text x="404" y="255" fill="#fafafa" font-size="15" font-weight="600">Wordmark</text>
+    <text x="404" y="276" fill="#a1a1aa" font-size="13" font-weight="400">Visible product identity; no standalone</text>
+    <text x="404" y="294" fill="#a1a1aa" font-size="13" font-weight="400">navigation.</text>
+    <path d="M28 326H692" fill="none" stroke="#3f3f46"/>
+    <text x="28" y="347" fill="#a1a1aa" font-size="13" font-weight="400">Logical regions and specified constraints; schematic, not a screenshot.</text>
+  </g>
+</svg>

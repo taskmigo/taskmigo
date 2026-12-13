@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="511" viewBox="0 0 720 511" role="img" aria-labelledby="title desc">
+  <title id="title">FormInput color mapping</title>
+  <desc id="desc">Normal · placeholder: --input / 30% (dark) transparent (light); --input; --muted-foreground. Value ink inherits the surrounding foreground.. Focus-visible · entered value: --ring / 50%; --ring; inherit (text). Invalid: --destructive / 40% dark --destructive / 20% light; --destructive / 50% dark --destructive (light). Disabled: 50% control opacity.. Token values are defined in Default Theme Tokens.</desc>
+  <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#C4B5FD"/></marker><marker id="custom" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#FDBA74"/></marker></defs>
+  <rect x="0" y="0" width="720" height="511" rx="12" fill="#18181B" stroke="none"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="24" y="31" fill="#FAFAFA" font-size="20" font-weight="600" text-anchor="start">FormInput / Color mapping</text>
+    <text x="24" y="52" fill="#A1A1AA" font-size="12" font-weight="400" text-anchor="start">Dark theme · semantic callouts · schematic</text>
+    <g transform="translate(0 68)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Normal · placeholder</text>
+    <rect x="248" y="55" width="224" height="36" rx="6" fill="#18181B" stroke="#71717A"/>
+    <rect x="249" y="56" width="222" height="34" rx="5" fill="#71717A" stroke="none" fill-opacity=".3"/>
+    <text x="260" y="77" fill="#A1A1AA" font-size="13" font-weight="400" text-anchor="start">Enter a value</text>
+    <text x="24" y="53" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--input / 30% (dark)</text>
+    <text x="24" y="68" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">transparent (light)</text>
+    <path d="M220 49H234L261 63" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="101" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--input</text>
+    <path d="M220 97H234L248 87" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="53" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--muted-foreground</text>
+    <path d="M504 49H492L320 77" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="131" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Value ink inherits the surrounding foreground.</text>
+    </g>
+    <g transform="translate(0 208)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Focus-visible · entered value</text>
+    <rect x="245" y="46" width="230" height="42" rx="9" fill="none" stroke="#A5B4FC" stroke-width="3" stroke-opacity=".5"/>
+    <rect x="248" y="49" width="224" height="36" rx="6" fill="#18181B" stroke="#A5B4FC"/>
+    <rect x="249" y="50" width="222" height="34" rx="5" fill="#71717A" stroke="none" fill-opacity=".3"/>
+    <text x="260" y="71" fill="#FAFAFA" font-size="13" font-weight="400" text-anchor="start">Example</text>
+    <text x="24" y="45" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--ring / 50%</text>
+    <path d="M220 41H234L245 50" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="90" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--ring</text>
+    <path d="M220 86H234L248 82" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="64" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">inherit (text)</text>
+    <path d="M504 60H492L306 71" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    </g>
+    <g transform="translate(0 338)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Invalid</text>
+    <rect x="245" y="47" width="230" height="42" rx="9" fill="none" stroke="#FCA5A5" stroke-width="3" stroke-opacity=".4"/>
+    <rect x="248" y="50" width="224" height="36" rx="6" fill="#18181B" stroke="none"/>
+    <rect x="249" y="51" width="222" height="34" rx="5" fill="#71717A" stroke="none" fill-opacity=".3"/>
+    <rect x="248" y="50" width="224" height="36" rx="6" fill="none" stroke="#FCA5A5" stroke-opacity=".5"/>
+    <text x="260" y="72" fill="#A1A1AA" font-size="13" font-weight="400" text-anchor="start">Enter a value</text>
+    <text x="24" y="45" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive / 40% dark</text>
+    <text x="24" y="60" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive / 20% light</text>
+    <path d="M220 41H234L245 51" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="71" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive / 50% dark</text>
+    <text x="520" y="86" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive (light)</text>
+    <path d="M504 67H492L472 80" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="126" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Disabled: 50% control opacity.</text>
+    </g>
+    <path d="M24 473H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="493" fill="#C4B5FD" font-size="11" font-weight="400" text-anchor="start">Standard / inherited</text>
+    <text x="235" y="493" fill="#FDBA74" font-size="11" font-weight="400" text-anchor="start">Taskmigo custom</text>
+    <text x="449" y="493" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Runtime / external as labeled</text>
+  </g>
+</svg>

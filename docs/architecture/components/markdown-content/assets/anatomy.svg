@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="594" viewBox="0 0 720 594" role="img" aria-labelledby="title desc">
+  <title id="title">MarkdownContent visual anatomy</title>
+  <desc id="desc">Document: Read-only semantic Markdown flow.. Text and blocks: Headings, emphasis, lists, quotations and code retain semantic roles.. Link or image reference: Safe destinations are links; images are references, not automatically loaded.. Structured content: Tables and task indicators are rendered without editing.. Dark theme schematic, not measured geometry.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5 0 7Z" fill="#c4b5fd"/></marker>
+  </defs>
+  <rect width="720" height="594" rx="12" fill="#18181b"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">MarkdownContent / Visual anatomy</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13" font-weight="400">Dark theme · illustrative state · schematic</text>
+    <rect x="145" y="104" width="430" height="245" rx="8" fill="#202023" stroke="#3f3f46"/>
+    <text x="163" y="137" fill="#fafafa" font-size="21" font-weight="600">Release notes</text>
+    <text x="163" y="165" fill="#fafafa" font-size="14" font-weight="400">A short description with emphasis.</text>
+    <text x="163" y="191" fill="#fafafa" font-size="14" font-weight="400">• First item</text>
+    <text x="163" y="213" fill="#fafafa" font-size="14" font-weight="400">• Second item</text>
+    <text x="163" y="241" fill="#a5b4fc" font-size="14" font-weight="400">Screenshot reference</text>
+    <path d="M163 244H298" fill="none" stroke="#a5b4fc"/>
+    <rect x="163" y="258" width="390" height="70" rx="5" fill="#18181b" stroke="#3f3f46"/>
+    <path d="M163 285H553M360 258V328" fill="none" stroke="#3f3f46"/>
+    <text x="175" y="277" fill="#fafafa" font-size="14" font-weight="600">Name</text>
+    <text x="372" y="277" fill="#fafafa" font-size="14" font-weight="600">Status</text>
+    <text x="175" y="310" fill="#fafafa" font-size="14" font-weight="400">Example</text>
+    <text x="372" y="310" fill="#fafafa" font-size="14" font-weight="400">Ready</text>
+    <path d="M67 90H89L145 109" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="145" cy="109" r="3" fill="#e0e7ff"/>
+    <circle cx="67" cy="90" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="67" y="94.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <path d="M67 193H89L145 186" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="145" cy="186" r="3" fill="#e0e7ff"/>
+    <circle cx="67" cy="193" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="67" y="197.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <path d="M649 221H627L298 241" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="298" cy="241" r="3" fill="#e0e7ff"/>
+    <circle cx="649" cy="221" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="649" y="225.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">3</text>
+    <path d="M649 299H627L553 285" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="553" cy="285" r="3" fill="#e0e7ff"/>
+    <circle cx="649" cy="299" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="649" y="303.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">4</text>
+    <path d="M28 376H692" fill="none" stroke="#3f3f46"/>
+    <circle cx="42" cy="404" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="42" y="408.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <text x="64" y="409" fill="#fafafa" font-size="15" font-weight="600">Document</text>
+    <text x="64" y="430" fill="#a1a1aa" font-size="13" font-weight="400">Read-only semantic Markdown flow.</text>
+    <circle cx="382" cy="404" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="382" y="408.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <text x="404" y="409" fill="#fafafa" font-size="15" font-weight="600">Text and blocks</text>
+    <text x="404" y="430" fill="#a1a1aa" font-size="13" font-weight="400">Headings, emphasis, lists, quotations and</text>
+    <text x="404" y="448" fill="#a1a1aa" font-size="13" font-weight="400">code retain semantic roles.</text>
+    <circle cx="42" cy="480" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="42" y="484.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">3</text>
+    <text x="64" y="485" fill="#fafafa" font-size="15" font-weight="600">Link or image reference</text>
+    <text x="64" y="506" fill="#a1a1aa" font-size="13" font-weight="400">Safe destinations are links; images are</text>
+    <text x="64" y="524" fill="#a1a1aa" font-size="13" font-weight="400">references, not automatically loaded.</text>
+    <circle cx="382" cy="480" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="382" y="484.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">4</text>
+    <text x="404" y="485" fill="#fafafa" font-size="15" font-weight="600">Structured content</text>
+    <text x="404" y="506" fill="#a1a1aa" font-size="13" font-weight="400">Tables and task indicators are rendered</text>
+    <text x="404" y="524" fill="#a1a1aa" font-size="13" font-weight="400">without editing.</text>
+    <path d="M28 556H692" fill="none" stroke="#3f3f46"/>
+    <text x="28" y="577" fill="#a1a1aa" font-size="13" font-weight="400">Logical regions and specified constraints; schematic, not a screenshot.</text>
+  </g>
+</svg>

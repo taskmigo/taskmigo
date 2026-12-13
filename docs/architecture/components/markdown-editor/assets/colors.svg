@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="629" viewBox="0 0 720 629" role="img" aria-labelledby="title desc">
+  <title id="title">MarkdownEditor color mapping</title>
+  <desc id="desc">Editor shell · Visual mode: --card; --border; --muted-foreground; --muted; --primary --primary-foreground; --card-foreground. Mode controls inherit Button behavior; selected hover uses --x-primary-hover.. Editing surface · focus and document elements: --ring / 50% (custom); --border; --muted; --primary; --muted-foreground; --border. Raw body is transparent; visual body inherits card ink.. Contextual command menu: --popover; --border; --secondary; --secondary-foreground; --popover-foreground. Search field inherits FormInput colors; blocked-mode status uses --muted-foreground.. Token values are defined in Default Theme Tokens.</desc>
+  <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#C4B5FD"/></marker><marker id="custom" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#FDBA74"/></marker></defs>
+  <rect x="0" y="0" width="720" height="629" rx="12" fill="#18181B" stroke="none"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="24" y="31" fill="#FAFAFA" font-size="20" font-weight="600" text-anchor="start">MarkdownEditor / Color mapping</text>
+    <text x="24" y="52" fill="#A1A1AA" font-size="12" font-weight="400" text-anchor="start">Dark theme · semantic callouts · schematic</text>
+    <g transform="translate(0 68)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Editor shell · Visual mode</text>
+    <rect x="248" y="40" width="224" height="120" rx="8" fill="#202023" stroke="#3F3F46"/>
+    <path d="M248 78H472" fill="none" stroke="#3F3F46"/>
+    <text x="258" y="55" fill="#FAFAFA" font-size="12" font-weight="600" text-anchor="start">Notes</text>
+    <text x="258" y="70" fill="#A1A1AA" font-size="10" font-weight="400" text-anchor="start">12 characters</text>
+    <rect x="355" y="46" width="111" height="25" rx="5" fill="#27272A" stroke="none"/>
+    <g opacity="1">
+    <rect x="357" y="48" width="51" height="21" rx="6" fill="#A5B4FC" stroke="none"/>
+    <text x="382.5" y="62.5" fill="#18181B" font-size="13" font-weight="500" text-anchor="middle">Visual</text>
+    </g>
+    <g opacity="1">
+    <rect x="410" y="48" width="54" height="21" rx="6" fill="none" stroke="none"/>
+    <text x="437" y="62.5" fill="#FAFAFA" font-size="13" font-weight="500" text-anchor="middle">MD</text>
+    </g>
+    <text x="259" y="97" fill="#A1A1AA" font-size="12" font-weight="400" text-anchor="start">Write something,</text>
+    <text x="259" y="112" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">or type / for commands...</text>
+    <text x="24" y="43" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--card</text>
+    <path d="M220 39H234L250 46" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="85" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--border</text>
+    <path d="M220 81H234L248 78" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="133" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--muted-foreground</text>
+    <path d="M220 129H234L323 109" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="42" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--muted</text>
+    <path d="M504 38H492L435 48" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="82" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--primary</text>
+    <text x="520" y="97" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--primary-foreground</text>
+    <path d="M504 78H492L382 57" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="126" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--card-foreground</text>
+    <path d="M504 122H492L285 54" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="176" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Mode controls inherit Button behavior; selected hover uses --x-primary-hover.</text>
+    </g>
+    <g transform="translate(0 253)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Editing surface · focus and document elements</text>
+    <rect x="245" y="39" width="230" height="116" rx="9" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-opacity=".5"/>
+    <rect x="248" y="42" width="224" height="110" rx="6" fill="#202023" stroke="#3F3F46"/>
+    <text x="259" y="61" fill="#A5B4FC" font-size="13" font-weight="400" text-anchor="start">Read more</text>
+    <path d="M259 64H319" fill="none" stroke="#A5B4FC"/>
+    <path d="M260 73V99" fill="none" stroke="#3F3F46" stroke-width="4"/>
+    <text x="271" y="89" fill="#A1A1AA" font-size="12" font-weight="400" text-anchor="start">Quoted text</text>
+    <rect x="260" y="108" width="200" height="29" rx="6" fill="#27272A" stroke="#3F3F46"/>
+    <text x="269" y="126" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">inline or block code</text>
+    <text x="24" y="45" fill="#FDBA74" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--ring / 50%</text>
+    <path d="M220 41H234L245 44" fill="none" stroke="#FDBA74" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#custom)"/>
+    <text x="24" y="92" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--border</text>
+    <path d="M220 88H234L260 86" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="132" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--muted</text>
+    <path d="M220 128H234L265 116" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="58" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--primary</text>
+    <path d="M504 54H492L305 58" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="94" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--muted-foreground</text>
+    <path d="M504 90H492L330 89" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="136" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--border</text>
+    <path d="M504 132H492L460 132" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="168" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Raw body is transparent; visual body inherits card ink.</text>
+    </g>
+    <g transform="translate(0 430)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Contextual command menu</text>
+    <rect x="248" y="42" width="224" height="99" rx="6" fill="#202023" stroke="#3F3F46"/>
+    <rect x="254" y="49" width="212" height="29" rx="6" fill="#27272A" stroke="none"/>
+    <text x="264" y="68" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start">Heading 1</text>
+    <text x="264" y="98" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start">Bulleted list</text>
+    <text x="264" y="124" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start">Quote</text>
+    <text x="24" y="43" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--popover</text>
+    <path d="M220 39H234L252 43" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="92" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--border</text>
+    <path d="M220 88H234L248 86" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="130" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--secondary</text>
+    <path d="M220 126H234L258 60" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="66" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--secondary-foreground</text>
+    <path d="M504 62H492L340 65" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="115" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--popover-foreground</text>
+    <path d="M504 111H492L328 98" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="152" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Search field inherits FormInput colors; blocked-mode status uses --muted-foreground.</text>
+    </g>
+    <path d="M24 591H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="611" fill="#C4B5FD" font-size="11" font-weight="400" text-anchor="start">Standard / inherited</text>
+    <text x="235" y="611" fill="#FDBA74" font-size="11" font-weight="400" text-anchor="start">Taskmigo custom</text>
+    <text x="449" y="611" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Runtime / external as labeled</text>
+  </g>
+</svg>

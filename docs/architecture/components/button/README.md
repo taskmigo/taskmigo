@@ -32,6 +32,12 @@ Button labels occupy one line. Truncate overflow with an ellipsis rather than wr
 
 Use `md` for ordinary actions. Use `iconOnly` for a square control. Screen-specific sizing belongs to UI integration.
 
+## Color specification
+
+![Button color mapping: annotated regions and applicable states point to their semantic CSS variables or runtime color sources.](assets/colors.svg)
+
+See [Default Theme Tokens](../../../../DESIGN.md#default-theme-tokens) for shared Light and Dark values.
+
 ## Variants
 
 ![Six variants with example actions: default Save changes, outline Cancel, secondary Continue, ghost Go back, destructive Delete, and link Learn more.](assets/variants.svg)

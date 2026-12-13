@@ -22,6 +22,10 @@ Embed a self-contained SVG in the same style. Include dashed extension lines, ar
 
 If the component offers explicit sizes, show the available options and their dimensions in a gallery under Dimensions and Layout. Keep input-dependent sizing rules in the blueprint; do not repeat them in a separate Sizing section or figure.
 
+## Color specification
+
+Embed `assets/colors.svg` on the canonical dark canvas. Draw the component and applicable states with arrows directly to color-bearing regions, labeled with CSS variable names and conditional opacity. Link the [Default Theme Tokens](../../../../DESIGN.md#default-theme-tokens) for Light/Dark values and shared formulas; do not repeat HEX labels, token tables, palette swatches or two-theme grids. Use neutral callouts for inherited mappings and amber for Taskmigo-specific overrides, with a compact legend. Identify runtime and external colors without inventing CSS variables. Link inherited component contracts where applicable; show only component-specific rules and omit a customization-rationale block. Preserve meaningful accessible descriptions.
+
 ## Variants
 
 Use a visual gallery with example actions and usage labels. Avoid duplicating gallery content in Markdown tables.

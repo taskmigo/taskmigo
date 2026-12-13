@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="882" viewBox="0 0 720 882" role="img" aria-labelledby="title desc">
+  <title id="title">ColorPicker visual anatomy</title>
+  <desc id="desc">Trigger: Swatch, HEX or validity label, and decorative chevron.. Presets: Named colors; a check and pressed state identify selection.. Custom area: Saturation and hue controls edit the draft.. HEX field: Labeled text, validation and help.. Optional previews: Separate light and dark containers for consumer content.. Dark theme schematic, not measured geometry.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5 0 7Z" fill="#c4b5fd"/></marker>
+  </defs>
+  <rect width="720" height="882" rx="12" fill="#18181b"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">ColorPicker / Visual anatomy</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13" font-weight="400">Dark theme · illustrative state · schematic</text>
+    <rect x="200" y="97" width="320" height="36" rx="6" fill="#202023" stroke="#71717a"/>
+    <rect x="212" y="105" width="20" height="20" rx="4" fill="#4f46e5" stroke="#71717a"/>
+    <text x="241" y="120" fill="#fafafa" font-size="14" font-weight="400">#4F46E5</text>
+    <text x="497" y="120" fill="#a1a1aa" font-size="18" font-weight="400">⌄</text>
+    <rect x="200" y="145" width="320" height="424" rx="8" fill="#202023" stroke="#3f3f46"/>
+    <text x="212" y="169" fill="#fafafa" font-size="14" font-weight="600">Choose color</text>
+    <text x="212" y="190" fill="#a1a1aa" font-size="13" font-weight="400">Preset colors</text>
+    <rect x="212" y="201" width="24" height="24" rx="4" fill="#dc2626" stroke="#dc2626"/>
+    <rect x="250" y="201" width="24" height="24" rx="4" fill="#ea580c" stroke="#ea580c"/>
+    <rect x="288" y="201" width="24" height="24" rx="4" fill="#ca8a04" stroke="#ca8a04"/>
+    <rect x="326" y="201" width="24" height="24" rx="4" fill="#16a34a" stroke="#16a34a"/>
+    <rect x="364" y="201" width="24" height="24" rx="4" fill="#0891b2" stroke="#0891b2"/>
+    <rect x="402" y="201" width="24" height="24" rx="4" fill="#2563eb" stroke="#2563eb"/>
+    <rect x="440" y="201" width="24" height="24" rx="4" fill="#4f46e5" stroke="#4f46e5"/>
+    <rect x="478" y="201" width="24" height="24" rx="4" fill="#71717a" stroke="#71717a"/>
+    <text x="452" y="219" fill="#fff" font-size="15" font-weight="600" text-anchor="middle">✓</text>
+    <text x="212" y="248" fill="#a1a1aa" font-size="13" font-weight="400">Custom color</text>
+    <defs>
+    <linearGradient id="sat">
+    <stop stop-color="#fff"/>
+    <stop offset="1" stop-color="#4f46e5"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" x2="0" y1="0" y2="1">
+    <stop stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <linearGradient id="hue">
+    <stop stop-color="#ef4444"/>
+    <stop offset=".25" stop-color="#facc15"/>
+    <stop offset=".5" stop-color="#22c55e"/>
+    <stop offset=".75" stop-color="#2563eb"/>
+    <stop offset="1" stop-color="#ef4444"/>
+    </linearGradient>
+    </defs>
+    <rect x="212" y="258" width="296" height="132" rx="6" fill="url(#sat)" stroke="none"/>
+    <rect x="212" y="258" width="296" height="132" rx="6" fill="url(#shade)" stroke="none"/>
+    <circle cx="438" cy="296" r="8" fill="none" stroke="white" stroke-width="2"/>
+    <rect x="212" y="398" width="296" height="20" rx="6" fill="url(#hue)" stroke="none"/>
+    <text x="212" y="436" fill="#fafafa" font-size="14" font-weight="600">HEX</text>
+    <rect x="212" y="444" width="296" height="36" rx="6" fill="#202023" stroke="#71717a"/>
+    <text x="224" y="467" fill="#a1a1aa" font-size="14" font-weight="400">#4F46E5</text>
+    <text x="212" y="496" fill="#a1a1aa" font-size="13" font-weight="400">Enter a six-digit HEX color.</text>
+    <rect x="212" y="505" width="144" height="52" rx="6" fill="#fff" stroke="#d4d4d8"/>
+    <rect x="364" y="505" width="144" height="52" rx="6" fill="#18181b" stroke="#3f3f46"/>
+    <text x="220" y="521" fill="#18181b" font-size="12" font-weight="400">Light mode</text>
+    <text x="372" y="521" fill="#fafafa" font-size="12" font-weight="400">Dark mode</text>
+    <rect x="220" y="531" width="80" height="17" rx="4" fill="#eef2ff" stroke="none"/>
+    <rect x="372" y="531" width="80" height="17" rx="4" fill="#312e81" stroke="none"/>
+    <path d="M96 92H118L200 115" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="200" cy="115" r="3" fill="#e0e7ff"/>
+    <circle cx="96" cy="92" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="96" y="96.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <path d="M96 205H118L200 213" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="200" cy="213" r="3" fill="#e0e7ff"/>
+    <circle cx="96" cy="205" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="96" y="209.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <path d="M96 326H118L200 325" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="200" cy="325" r="3" fill="#e0e7ff"/>
+    <circle cx="96" cy="326" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="96" y="330.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">3</text>
+    <path d="M624 451H602L520 462" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="520" cy="462" r="3" fill="#e0e7ff"/>
+    <circle cx="624" cy="451" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="624" y="455.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">4</text>
+    <path d="M624 542H602L520 532" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="520" cy="532" r="3" fill="#e0e7ff"/>
+    <circle cx="624" cy="542" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="624" y="546.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">5</text>
+    <path d="M28 594H692" fill="none" stroke="#3f3f46"/>
+    <circle cx="42" cy="622" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="42" y="626.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <text x="64" y="627" fill="#fafafa" font-size="15" font-weight="600">Trigger</text>
+    <text x="64" y="648" fill="#a1a1aa" font-size="13" font-weight="400">Swatch, HEX or validity label, and</text>
+    <text x="64" y="666" fill="#a1a1aa" font-size="13" font-weight="400">decorative chevron.</text>
+    <circle cx="382" cy="622" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="382" y="626.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <text x="404" y="627" fill="#fafafa" font-size="15" font-weight="600">Presets</text>
+    <text x="404" y="648" fill="#a1a1aa" font-size="13" font-weight="400">Named colors; a check and pressed state</text>
+    <text x="404" y="666" fill="#a1a1aa" font-size="13" font-weight="400">identify selection.</text>
+    <circle cx="42" cy="698" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="42" y="702.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">3</text>
+    <text x="64" y="703" fill="#fafafa" font-size="15" font-weight="600">Custom area</text>
+    <text x="64" y="724" fill="#a1a1aa" font-size="13" font-weight="400">Saturation and hue controls edit the draft.</text>
+    <circle cx="382" cy="698" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="382" y="702.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">4</text>
+    <text x="404" y="703" fill="#fafafa" font-size="15" font-weight="600">HEX field</text>
+    <text x="404" y="724" fill="#a1a1aa" font-size="13" font-weight="400">Labeled text, validation and help.</text>
+    <circle cx="42" cy="768" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="42" y="772.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">5</text>
+    <text x="64" y="773" fill="#fafafa" font-size="15" font-weight="600">Optional previews</text>
+    <text x="64" y="794" fill="#a1a1aa" font-size="13" font-weight="400">Separate light and dark containers for</text>
+    <text x="64" y="812" fill="#a1a1aa" font-size="13" font-weight="400">consumer content.</text>
+    <path d="M28 844H692" fill="none" stroke="#3f3f46"/>
+    <text x="28" y="865" fill="#a1a1aa" font-size="13" font-weight="400">Logical regions and specified constraints; schematic, not a screenshot.</text>
+  </g>
+</svg>

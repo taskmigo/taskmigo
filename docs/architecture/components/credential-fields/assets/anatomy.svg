@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="563" viewBox="0 0 720 563" role="img" aria-labelledby="title desc">
+  <title id="title">CredentialFields visual anatomy</title>
+  <desc id="desc">Username: Labeled native input; username autocomplete.. Password: Labeled, masked native input; current-password autocomplete.. Sign in: Native submit action; parent form owns submission.. Dark theme schematic, not measured geometry.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5 0 7Z" fill="#c4b5fd"/></marker>
+  </defs>
+  <rect width="720" height="563" rx="12" fill="#18181b"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">CredentialFields / Visual anatomy</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13" font-weight="400">Dark theme · illustrative state · schematic</text>
+    <text x="198" y="95" fill="#fafafa" font-size="14" font-weight="600">Username</text>
+    <rect x="198" y="105" width="324" height="48" rx="6" fill="#202023" stroke="#71717a"/>
+    <text x="210" y="134" fill="#a1a1aa" font-size="14" font-weight="400">Your username</text>
+    <text x="198" y="185" fill="#fafafa" font-size="14" font-weight="600">Password</text>
+    <rect x="198" y="195" width="324" height="48" rx="6" fill="#202023" stroke="#71717a"/>
+    <text x="210" y="224" fill="#a1a1aa" font-size="14" font-weight="400">••••••••</text>
+    <rect x="198" y="270" width="324" height="48" rx="6" fill="#a5b4fc" stroke="#a5b4fc"/>
+    <text x="360" y="299" fill="#18181b" font-size="14" font-weight="500" text-anchor="middle">Sign in</text>
+    <path d="M95 112H117L198 126" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="198" cy="126" r="3" fill="#e0e7ff"/>
+    <circle cx="95" cy="112" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="95" y="116.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <path d="M95 220H117L198 218" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="198" cy="218" r="3" fill="#e0e7ff"/>
+    <circle cx="95" cy="220" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="95" y="224.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <path d="M624 282H602L522 293" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="522" cy="293" r="3" fill="#e0e7ff"/>
+    <circle cx="624" cy="282" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="624" y="286.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">3</text>
+    <path d="M28 345H692" fill="none" stroke="#3f3f46"/>
+    <circle cx="42" cy="373" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="42" y="377.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <text x="64" y="378" fill="#fafafa" font-size="15" font-weight="600">Username</text>
+    <text x="64" y="399" fill="#a1a1aa" font-size="13" font-weight="400">Labeled native input; username</text>
+    <text x="64" y="417" fill="#a1a1aa" font-size="13" font-weight="400">autocomplete.</text>
+    <circle cx="382" cy="373" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="382" y="377.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <text x="404" y="378" fill="#fafafa" font-size="15" font-weight="600">Password</text>
+    <text x="404" y="399" fill="#a1a1aa" font-size="13" font-weight="400">Labeled, masked native input;</text>
+    <text x="404" y="417" fill="#a1a1aa" font-size="13" font-weight="400">current-password autocomplete.</text>
+    <circle cx="42" cy="449" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="42" y="453.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">3</text>
+    <text x="64" y="454" fill="#fafafa" font-size="15" font-weight="600">Sign in</text>
+    <text x="64" y="475" fill="#a1a1aa" font-size="13" font-weight="400">Native submit action; parent form owns</text>
+    <text x="64" y="493" fill="#a1a1aa" font-size="13" font-weight="400">submission.</text>
+    <path d="M28 525H692" fill="none" stroke="#3f3f46"/>
+    <text x="28" y="546" fill="#a1a1aa" font-size="13" font-weight="400">Logical regions and specified constraints; schematic, not a screenshot.</text>
+  </g>
+</svg>

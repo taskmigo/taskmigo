@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="637" viewBox="0 0 720 637" role="img" aria-labelledby="title desc">
+  <title id="title">MarkdownContent dimension and layout blueprint</title>
+  <desc id="desc">Container: Fluid width with min-width zero; content height follows the document.. Typography: Native renderer and shared semantic theme own text and spacing.. Layout: Long text wraps; structured blocks follow their renderer layout; no fixed document width.. Dark theme schematic, not measured geometry.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5 0 7Z" fill="#c4b5fd"/></marker>
+  </defs>
+  <rect width="720" height="637" rx="12" fill="#18181b"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">MarkdownContent / Dimension and layout blueprint</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13" font-weight="400">Dark theme · specified constraints · CSS px</text>
+    <rect x="145" y="104" width="430" height="245" rx="8" fill="#202023" stroke="#3f3f46"/>
+    <text x="163" y="137" fill="#fafafa" font-size="21" font-weight="600">Release notes</text>
+    <text x="163" y="165" fill="#fafafa" font-size="14" font-weight="400">A short description with emphasis.</text>
+    <text x="163" y="191" fill="#fafafa" font-size="14" font-weight="400">• First item</text>
+    <text x="163" y="213" fill="#fafafa" font-size="14" font-weight="400">• Second item</text>
+    <text x="163" y="241" fill="#a5b4fc" font-size="14" font-weight="400">Screenshot reference</text>
+    <path d="M163 244H298" fill="none" stroke="#a5b4fc"/>
+    <rect x="163" y="258" width="390" height="70" rx="5" fill="#18181b" stroke="#3f3f46"/>
+    <path d="M163 285H553M360 258V328" fill="none" stroke="#3f3f46"/>
+    <text x="175" y="277" fill="#fafafa" font-size="14" font-weight="600">Name</text>
+    <text x="372" y="277" fill="#fafafa" font-size="14" font-weight="600">Status</text>
+    <text x="175" y="310" fill="#fafafa" font-size="14" font-weight="400">Example</text>
+    <text x="372" y="310" fill="#fafafa" font-size="14" font-weight="400">Ready</text>
+    <path d="M145 104V84M575 104V84" fill="none" stroke="#a78bfa" stroke-dasharray="4 4"/>
+    <path d="M147 84H573" fill="none" stroke="#c4b5fd" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="360" y="77" fill="#c4b5fd" font-size="12" font-weight="400" text-anchor="middle">Fluid width</text>
+    <text x="145" y="373" fill="#a1a1aa" font-size="13" font-weight="400">Illustrative content; height follows rendered blocks</text>
+    <path d="M28 401H692" fill="none" stroke="#3f3f46"/>
+    <text x="28" y="434" fill="#fafafa" font-size="15" font-weight="600">Container</text>
+    <text x="28" y="455" fill="#a1a1aa" font-size="13" font-weight="400">Fluid width with min-width zero; content</text>
+    <text x="28" y="473" fill="#a1a1aa" font-size="13" font-weight="400">height follows the document.</text>
+    <text x="368" y="434" fill="#fafafa" font-size="15" font-weight="600">Typography</text>
+    <text x="368" y="455" fill="#a1a1aa" font-size="13" font-weight="400">Native renderer and shared semantic theme own</text>
+    <text x="368" y="473" fill="#a1a1aa" font-size="13" font-weight="400">text and spacing.</text>
+    <text x="28" y="510" fill="#fafafa" font-size="15" font-weight="600">Layout</text>
+    <text x="28" y="531" fill="#a1a1aa" font-size="13" font-weight="400">Long text wraps; structured blocks follow</text>
+    <text x="28" y="549" fill="#a1a1aa" font-size="13" font-weight="400">their renderer layout; no fixed document</text>
+    <text x="28" y="567" fill="#a1a1aa" font-size="13" font-weight="400">width.</text>
+    <path d="M28 599H692" fill="none" stroke="#3f3f46"/>
+    <text x="28" y="620" fill="#a1a1aa" font-size="13" font-weight="400">Logical regions and specified constraints; schematic, not a screenshot.</text>
+  </g>
+</svg>

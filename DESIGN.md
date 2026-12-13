@@ -205,6 +205,14 @@ For the primary action hover color, mix the primary color in OKLab with 10% of t
 
 Configurable appearance uses one persisted opaque OKLCH color independent of theme. Compose shared Shadcn badges with the `adaptive-color` CSS class and `appearanceColorStyle` public helper, selecting the actual surrounding semantic surface. Native `color-mix(in oklab, ...)`, relative OKLCH and `light-dark()` derive the opaque 12% tint, foreground (lightness 0.35 in light and 0.85 in dark, chroma capped at 0.12), and 60% foreground border. Browsers own color conversion and gamut mapping; no runtime color arithmetic or React theme hook is needed. Verify actual rendered pixels on Chromium, Firefox and WebKit against at least 4.5:1 text contrast and 3:1 meaningful boundary contrast on supported semantic surfaces. Keep a readable label and icon, never render arbitrary CSS or use the raw stored color as text. Invalid or missing appearance uses the neutral default `oklch(0.55 0 0)`. Existing semantic theme tokens remain unchanged.
 
+### Default theme tokens
+
+![Default theme tokens: shared CSS color variables, their Light and Dark reference swatches, semantic roles and the derived primary hover formula.](docs/design/assets/default-theme-tokens.svg)
+
+The shared [theme stylesheet](client/packages/ui/src/theme.css) defines the runtime CSS variables. The semantic roles in the design metadata above map `surface` to `--card`, `input-border` to `--input`, and `focus` to `--ring`. The fixed backing variables `--x-background-light`, `--x-foreground-light`, `--x-background-dark` and `--x-foreground-dark` hold the respective background and foreground values in the figure; preview surfaces switch those aliases without replacing the entire theme. Status roles in the design metadata are design guidance, not additional global runtime CSS variables.
+
+Component specifications annotate the actual color-bearing regions with CSS variable names. Standard and inherited mappings use neutral callouts; amber identifies Taskmigo-specific overrides or custom color behavior. Component figures do not repeat the token palette or reference HEX values. Opacity and component-specific color rules remain next to their callouts; shared formulas are defined here.
+
 ## Typography
 
 Use Geist Sans for the product and Geist Mono for technical identifiers, with system fallbacks. Use 16px for prose and ticket descriptions; 14px for dense controls, tables, and labels; 12px only for supplementary metadata. Keep titles at 24px unless hierarchy requires less. Use tabular numerals for numeric table columns where useful. Permit wrapping and text enlargement; never truncate a critical value without a way to reveal it. Ensure Vietnamese text and diacritics render correctly.

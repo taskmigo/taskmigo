@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="490" viewBox="0 0 720 490" role="img" aria-labelledby="title desc">
+  <title id="title">FormSelectTrigger visual anatomy</title>
+  <desc id="desc">Trigger: Opens the associated option list.. Value: Selected label or placeholder.. Chevron: Decorative opening indicator.. Option popup: Conditional surface owned by Select.. Dark theme schematic, not measured geometry.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5 0 7Z" fill="#c4b5fd"/></marker>
+  </defs>
+  <rect width="720" height="490" rx="12" fill="#18181b"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">FormSelectTrigger / Visual anatomy</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13" font-weight="400">Dark theme · illustrative state · schematic</text>
+    <rect x="188" y="115" width="344" height="36" rx="6" fill="#202023" stroke="#71717a"/>
+    <text x="200" y="138" fill="#a1a1aa" font-size="14" font-weight="400">Select an option</text>
+    <text x="508" y="138" fill="#a1a1aa" font-size="18" font-weight="400">⌄</text>
+    <rect x="188" y="160" width="344" height="100" rx="6" fill="#202023" stroke="#3f3f46"/>
+    <text x="200" y="179" fill="#a1a1aa" font-size="13" font-weight="400">Available options</text>
+    <text x="200" y="205" fill="#fafafa" font-size="14" font-weight="400">First option</text>
+    <text x="200" y="236" fill="#fafafa" font-size="14" font-weight="400">Second option</text>
+    <path d="M94 98H116L188 123" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="188" cy="123" r="3" fill="#e0e7ff"/>
+    <circle cx="94" cy="98" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="94" y="102.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <path d="M94 198H116L300 134" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="300" cy="134" r="3" fill="#e0e7ff"/>
+    <circle cx="94" cy="198" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="94" y="202.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <path d="M621 99H599L513 132" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="513" cy="132" r="3" fill="#e0e7ff"/>
+    <circle cx="621" cy="99" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="621" y="103.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">3</text>
+    <path d="M621 233H599L532 206" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="532" cy="206" r="3" fill="#e0e7ff"/>
+    <circle cx="621" cy="233" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="621" y="237.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">4</text>
+    <path d="M28 284H692" fill="none" stroke="#3f3f46"/>
+    <circle cx="42" cy="312" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="42" y="316.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <text x="64" y="317" fill="#fafafa" font-size="15" font-weight="600">Trigger</text>
+    <text x="64" y="338" fill="#a1a1aa" font-size="13" font-weight="400">Opens the associated option list.</text>
+    <circle cx="382" cy="312" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="382" y="316.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <text x="404" y="317" fill="#fafafa" font-size="15" font-weight="600">Value</text>
+    <text x="404" y="338" fill="#a1a1aa" font-size="13" font-weight="400">Selected label or placeholder.</text>
+    <circle cx="42" cy="382" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="42" y="386.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">3</text>
+    <text x="64" y="387" fill="#fafafa" font-size="15" font-weight="600">Chevron</text>
+    <text x="64" y="408" fill="#a1a1aa" font-size="13" font-weight="400">Decorative opening indicator.</text>
+    <circle cx="382" cy="382" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="382" y="386.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">4</text>
+    <text x="404" y="387" fill="#fafafa" font-size="15" font-weight="600">Option popup</text>
+    <text x="404" y="408" fill="#a1a1aa" font-size="13" font-weight="400">Conditional surface owned by Select.</text>
+    <path d="M28 452H692" fill="none" stroke="#3f3f46"/>
+    <text x="28" y="473" fill="#a1a1aa" font-size="13" font-weight="400">Logical regions and specified constraints; schematic, not a screenshot.</text>
+  </g>
+</svg>
