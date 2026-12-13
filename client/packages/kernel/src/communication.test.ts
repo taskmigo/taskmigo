@@ -1,7 +1,13 @@
-import { createClient, createContractClient, type OperationOptions } from "@taskmigo/sdk";
-import { defineService, protocolVersion, runtimeContract } from "@taskmigo/protocol";
+import { createClient, createContractClient, type ClientOptions, type OperationOptions } from "@taskmigo/sdk";
+import { contracts, defineService, isBoundedPayload, protocolVersion, runtimeContract } from "@taskmigo/protocol";
 import { afterEach, expect, expectTypeOf, test } from "vitest";
-import { connectKernel, connectContractKernel, defineServiceHandlers, type KernelHandlers } from "./index";
+import {
+  connectKernel,
+  connectContractKernel,
+  defineServiceHandlers,
+  type KernelHandlers,
+  type KernelOptions,
+} from "./index";
 
 const cleanup: (() => void)[] = [];
 
@@ -11,13 +17,18 @@ afterEach(() => {
   }
 });
 
-function open(handlers?: KernelHandlers, timeoutMs = 5000) {
-  const connection = connectKernel(handlers);
-  const sdk = createClient(connection.port, { timeoutMs });
+function open(
+  handlers?: KernelHandlers,
+  timeoutMs = 5000,
+  kernelOptions: KernelOptions = {},
+  clientOptions: ClientOptions = {},
+) {
+  const connection = connectKernel(handlers, kernelOptions);
+  const client = createClient(connection.port, { timeoutMs, ...clientOptions });
 
-  cleanup.push(connection.close, sdk.close);
+  cleanup.push(connection.close, client.close);
 
-  return { connection, sdk };
+  return { connection, client, sdk: client.sdk };
 }
 
 function rawRequest(port: MessagePort, data: unknown): Promise<unknown> {
@@ -71,10 +82,10 @@ test("kernel validates request input, envelope, method and protocol version", as
 });
 
 test("kernel termination closes the shared SDK connection", async () => {
-  const { connection, sdk } = open();
+  const { connection, client, sdk } = open();
 
   const terminated = new Promise<void>((resolve) => {
-    sdk.onTerminated(resolve);
+    client.onTerminated(resolve);
   });
 
   connection.close();
@@ -84,9 +95,10 @@ test("kernel termination closes the shared SDK connection", async () => {
 
 test("SDK validates response data received from its peer", async () => {
   const channel = new MessageChannel();
-  const sdk = createClient(channel.port1);
+  const client = createClient(channel.port1);
+  const { sdk } = client;
 
-  cleanup.push(() => channel.port2.close(), sdk.close);
+  cleanup.push(() => channel.port2.close(), client.close);
 
   channel.port2.addEventListener("message", (event: MessageEvent<{ id: string }>) => {
     channel.port2.postMessage({
@@ -105,15 +117,16 @@ test("SDK validates response data received from its peer", async () => {
 
 test("a missing reply times out and local close rejects outstanding requests", async () => {
   const channel = new MessageChannel();
-  const sdk = createClient(channel.port1, { timeoutMs: 50 });
+  const client = createClient(channel.port1, { timeoutMs: 50 });
+  const { sdk } = client;
 
-  cleanup.push(() => channel.port2.close(), sdk.close);
+  cleanup.push(() => channel.port2.close(), client.close);
   await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "TIMEOUT" });
 
   const pending = sdk.runtime.ping();
   const rejection = expect(pending).rejects.toMatchObject({ code: "CLOSED" });
 
-  sdk.close();
+  client.close();
   await rejection;
   await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
 });
@@ -207,7 +220,7 @@ test("aborting after success does not cancel another operation", async () => {
 
 test.each(["sdk", "kernel"] as const)("%s closure aborts all active operations", async (owner) => {
   const { handlers, signals, finish } = deferredOperation();
-  const { connection, sdk } = open(handlers);
+  const { connection, client, sdk } = open(handlers);
   const first = sdk.runtime.ping();
   const second = sdk.runtime.ping();
 
@@ -218,7 +231,7 @@ test.each(["sdk", "kernel"] as const)("%s closure aborts all active operations",
 
   await expect.poll(() => signals.length).toBe(2);
   if (owner === "sdk") {
-    sdk.close();
+    client.close();
   } else {
     connection.close();
   }
@@ -240,7 +253,7 @@ test("additional contracts derive SDK methods and typed handlers without transpo
   const definitions = { runtime: runtimeContract, echo };
 
   const handlers = {
-    runtime: defineServiceHandlers(runtimeContract, { ping: () => "ready" }),
+    runtime: defineServiceHandlers(runtimeContract, { ping: (): "ready" => "ready" }),
     echo: defineServiceHandlers(echo, {
       first: (input, { signal }) => {
         expectTypeOf(input).toEqualTypeOf<"ready"[]>();
@@ -248,16 +261,19 @@ test("additional contracts derive SDK methods and typed handlers without transpo
 
         return input[0] ?? "ready";
       },
-      values: () => ["ready"],
+      values: (): "ready"[] => ["ready"],
     }),
   };
 
   const connection = connectContractKernel(definitions, handlers);
-  const sdk = createContractClient(definitions, connection.port);
+  const client = createContractClient(definitions, connection.port);
+  const { sdk } = client;
 
-  cleanup.push(connection.close, sdk.close);
+  cleanup.push(connection.close, client.close);
 
-  expectTypeOf(sdk.echo.first).parameters.toEqualTypeOf<[input: "ready"[], options?: OperationOptions]>();
+  expectTypeOf(sdk.echo.first).toEqualTypeOf<(input: "ready"[], options?: OperationOptions) => Promise<"ready">>();
+  expectTypeOf<Parameters<typeof sdk.echo.first>[0]>().toEqualTypeOf<"ready"[]>();
+  expectTypeOf<Parameters<typeof sdk.echo.first>[1]>().toEqualTypeOf<OperationOptions | undefined>();
   expectTypeOf(sdk.echo.values).returns.toEqualTypeOf<Promise<"ready"[]>>();
 
   await expect(Promise.all([sdk.runtime.ping(), sdk.echo.first(["ready"]), sdk.echo.values()])).resolves.toEqual([
@@ -265,4 +281,198 @@ test("additional contracts derive SDK methods and typed handlers without transpo
     "ready",
     ["ready"],
   ]);
+});
+
+test("application SDK exposes only immutable service capabilities", async () => {
+  const { sdk, client } = open();
+
+  expect(Object.isFrozen(sdk)).toBe(true);
+  expect(Object.isFrozen(sdk.runtime)).toBe(true);
+  expect(Object.isFrozen(contracts.runtime.ping)).toBe(true);
+  expect(Object.hasOwn(sdk, "close")).toBe(false);
+  expect(Object.hasOwn(sdk, "onTerminated")).toBe(false);
+  expect(Reflect.set(sdk.runtime, "ping", () => "unexpected")).toBe(false);
+  await expect(sdk.runtime.ping()).resolves.toBe("ready");
+  client.close();
+  await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
+});
+
+test("service registration rejects reserved names and inherited handlers", () => {
+  const ready = runtimeContract.ping.output;
+
+  expect(() => defineService({ constructor: { output: ready } })).toThrow(TypeError);
+  expect(() => defineService({ "a.b": { output: ready } })).toThrow(TypeError);
+
+  expect(() => connectContractKernel({ close: runtimeContract }, { close: { ping: (): "ready" => "ready" } })).toThrow(
+    TypeError,
+  );
+
+  class InheritedHandler {
+    ping(): "ready" {
+      return "ready";
+    }
+  }
+
+  expect(() => connectKernel({ runtime: new InheritedHandler() })).toThrow(TypeError);
+});
+
+test("SDK limits outstanding calls without sending excess requests", async () => {
+  const { handlers, signals, finish } = deferredOperation();
+  const { sdk } = open(handlers, 5000, {}, { maxInFlight: 1 });
+  const first = sdk.runtime.ping();
+
+  await expect.poll(() => signals.length).toBe(1);
+  await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "RESOURCE_LIMIT" });
+  expect(signals).toHaveLength(1);
+  finish[0]?.();
+  await expect(first).resolves.toBe("ready");
+});
+
+test("cancelled operations occupy Kernel capacity until their handlers settle", async () => {
+  const { handlers, signals, finish } = deferredOperation();
+  const { sdk } = open(handlers, 5000, { maxInFlight: 1 });
+  const controller = new AbortController();
+  const first = sdk.runtime.ping({ signal: controller.signal });
+  const rejection = expect(first).rejects.toMatchObject({ name: "AbortError" });
+
+  await expect.poll(() => signals.length).toBe(1);
+  controller.abort();
+  await rejection;
+  await expect.poll(() => signals[0]?.aborted).toBe(true);
+  await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "RESOURCE_LIMIT" });
+  finish[0]?.();
+
+  const next = sdk.runtime.ping();
+
+  await expect.poll(() => signals.length).toBe(2);
+  finish[1]?.();
+  await expect(next).resolves.toBe("ready");
+});
+
+test("Kernel deadline aborts work independently of the SDK timeout", async () => {
+  const { handlers, signals, finish } = deferredOperation();
+  const { sdk } = open(handlers, 5000, { maxInFlight: 1, executionTimeoutMs: 100 });
+  const first = sdk.runtime.ping();
+
+  await expect(first).rejects.toMatchObject({ code: "TIMEOUT" });
+  expect(signals[0]?.aborted).toBe(true);
+  await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "RESOURCE_LIMIT" });
+  finish[0]?.();
+});
+
+test("payload budget rejects oversized, deeply nested and non-wire values", () => {
+  const cyclic: unknown[] = [];
+
+  cyclic.push(cyclic);
+  expect(isBoundedPayload(cyclic, 1024)).toBe(false);
+  expect(isBoundedPayload(new Uint8Array(1024), 1024)).toBe(false);
+  expect(isBoundedPayload("a".repeat(1024), 1024)).toBe(false);
+  const sparse: unknown[] = [];
+
+  sparse.length = 100_000;
+  expect(isBoundedPayload(sparse, 1024)).toBe(false);
+  expect(isBoundedPayload({ value: ["ready"] }, 1024)).toBe(true);
+
+  let nested: unknown = "ready";
+  for (let index = 0; index < 40; index += 1) {
+    nested = { value: nested };
+  }
+
+  expect(isBoundedPayload(nested, 4096)).toBe(false);
+});
+
+test("Kernel rejects oversized raw payload before handler execution", async () => {
+  const { handlers, signals } = deferredOperation();
+  const connection = connectKernel(handlers, { maxPayloadBytes: 64 });
+
+  cleanup.push(connection.close, () => connection.port.close());
+
+  await expect(
+    rawRequest(connection.port, {
+      kind: "request",
+      version: protocolVersion,
+      id: "oversized",
+      method: "runtime.ping",
+      input: "a".repeat(128),
+    }),
+  ).resolves.toMatchObject({ ok: false, error: "PAYLOAD_LIMIT" });
+
+  expect(signals).toHaveLength(0);
+});
+
+test("malformed duplicate ID and unknown cancellation cannot corrupt the original request", async () => {
+  const { handlers, signals, finish } = deferredOperation();
+  const connection = connectKernel(handlers);
+
+  cleanup.push(connection.close, () => connection.port.close());
+
+  const request = { kind: "request", version: protocolVersion, id: "original", method: "runtime.ping", input: {} };
+  const response = rawRequest(connection.port, request);
+
+  await expect.poll(() => signals.length).toBe(1);
+  connection.port.postMessage({ ...request, extra: true });
+  connection.port.postMessage(request);
+  connection.port.postMessage({ kind: "cancel", version: protocolVersion, id: "unknown" });
+
+  await expect(rawRequest(connection.port, { ...request, id: "barrier", method: "unknown" })).resolves.toMatchObject({
+    id: "barrier",
+    error: "UNKNOWN_METHOD",
+  });
+  // The barrier response is received by the original listener if it is still pending.
+
+  await expect(response).resolves.toMatchObject({ id: "barrier" });
+  expect(signals[0]?.aborted).toBe(false);
+  expect(signals).toHaveLength(1);
+
+  const completed = new Promise<unknown>((resolve) => {
+    connection.port.addEventListener("message", (event: MessageEvent<unknown>) => resolve(event.data), { once: true });
+  });
+
+  finish[0]?.();
+  await expect(completed).resolves.toMatchObject({ id: "original", ok: true, result: "ready" });
+});
+
+test("SDK rejects an oversized input before transport", async () => {
+  const { port1, port2 } = new MessageChannel();
+  const ready = runtimeContract.ping.output;
+
+  const definitions = {
+    echo: defineService({ first: { input: ready.array(), output: ready } }),
+  };
+
+  const client = createContractClient(definitions, port1, { maxPayloadBytes: 64 });
+  let received = 0;
+
+  cleanup.push(client.close, () => port2.close());
+
+  port2.addEventListener("message", () => {
+    received += 1;
+  });
+
+  port2.start();
+
+  await expect(client.sdk.echo.first(Array.from({ length: 50 }, (): "ready" => "ready"))).rejects.toMatchObject({
+    code: "PAYLOAD_LIMIT",
+  });
+
+  expect(received).toBe(0);
+});
+
+test("Kernel rejects an oversized handler output before sending it", async () => {
+  const ready = runtimeContract.ping.output;
+
+  const definitions = {
+    echo: defineService({ values: { output: ready.array() } }),
+  };
+
+  const connection = connectContractKernel(
+    definitions,
+    { echo: { values: (): "ready"[] => Array.from({ length: 50 }, (): "ready" => "ready") } },
+    { maxPayloadBytes: 64 },
+  );
+
+  const client = createContractClient(definitions, connection.port);
+
+  cleanup.push(connection.close, client.close);
+  await expect(client.sdk.echo.values()).rejects.toMatchObject({ code: "PAYLOAD_LIMIT" });
 });

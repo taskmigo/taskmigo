@@ -8,7 +8,7 @@ export const requestSchema = z.strictObject({
   kind: z.literal("request"),
   version: z.number().int().positive(),
   id: requestIdSchema.shape.id,
-  method: z.string().min(1),
+  method: z.string().min(1).max(129),
   input: z.unknown(),
 });
 
@@ -18,7 +18,15 @@ export const cancelSchema = z.strictObject({
   id: requestIdSchema.shape.id,
 });
 
-export const remoteErrorSchema = z.enum(["INVALID_REQUEST", "UNSUPPORTED_VERSION", "UNKNOWN_METHOD", "INTERNAL_ERROR"]);
+export const remoteErrorSchema = z.enum([
+  "INVALID_REQUEST",
+  "UNSUPPORTED_VERSION",
+  "UNKNOWN_METHOD",
+  "INTERNAL_ERROR",
+  "RESOURCE_LIMIT",
+  "PAYLOAD_LIMIT",
+  "TIMEOUT",
+]);
 
 export type RemoteError = z.output<typeof remoteErrorSchema>;
 

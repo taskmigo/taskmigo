@@ -12,6 +12,8 @@ test("React adapter retains the exact SDK type", () => {
 });
 
 export function rejectInvalidReactCalls(sdk: ReturnType<typeof useSDK>) {
+  // @ts-expect-error React consumers do not own connection lifecycle.
+  sdk.close();
   // @ts-expect-error React consumers must not access undeclared operations.
   void sdk.runtime.unknown();
   // @ts-expect-error React consumers must use native cancellation signals.

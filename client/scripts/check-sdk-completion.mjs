@@ -87,7 +87,9 @@ async function verifyCompletion(file, source, expected, forbidden) {
 
   const result = await request("textDocument/completion", { textDocument: { uri }, position });
 
-  const labels = new Set((Array.isArray(result) ? result : (result?.items ?? [])).map((item) => item.label));
+  const items = Array.isArray(result) ? result : (result?.items ?? []);
+  // The native LSP displays optional object properties with a trailing question mark.
+  const labels = new Set(items.map((item) => item.label.replace(/\?$/, "")));
 
   for (const label of expected) {
     assert.ok(labels.has(label), "Missing completion " + label + " at " + source + ": " + [...labels].join(", "));
@@ -101,14 +103,17 @@ async function verifyCompletion(file, source, expected, forbidden) {
 
 const kernelFile = "packages/kernel/src/communication.test.ts";
 const reactFile = "packages/sdk-react/src/sdk-provider.browser.test.tsx";
-const direct = 'import { createClient } from "@taskmigo/sdk";\nconst sdk = createClient(new MessageChannel().port1);\n';
+
+const direct =
+  'import { createClient } from "@taskmigo/sdk";\nconst { sdk } = createClient(new MessageChannel().port1);\n';
+
 const react = 'import { useSDK } from "./index";\nfunction Example() { const sdk = useSDK();\n';
 
 const extended = `import { createContractClient } from "@taskmigo/sdk";
 import { defineService, runtimeContract } from "@taskmigo/protocol";
 const ready = runtimeContract.ping.output;
 const echo = defineService({ first: { input: ready.array(), output: ready }, values: { output: ready.array() } });
-const sdk = createContractClient({ runtime: runtimeContract, echo }, new MessageChannel().port1);
+const { sdk } = createContractClient({ runtime: runtimeContract, echo }, new MessageChannel().port1);
 `;
 
 try {
@@ -123,16 +128,30 @@ try {
 
   assert.ok(initialized.capabilities.completionProvider, "Native LSP must provide completions");
   send({ method: "initialized", params: {} });
-  await verifyCompletion(kernelFile, direct + "sdk./*caret*/", ["runtime"], ["missing", "echo"]);
+
+  await verifyCompletion(
+    kernelFile,
+    direct + "sdk./*caret*/",
+    ["runtime"],
+    ["missing", "echo", "close", "onTerminated"],
+  );
+
   await verifyCompletion(kernelFile, direct + "sdk.runtime./*caret*/", ["ping"], ["missing"]);
   await verifyCompletion(kernelFile, direct + "sdk.runtime.ping({ /*caret*/ });", ["signal"], ["unknown"]);
-  await verifyCompletion(reactFile, react + "sdk./*caret*/\n}", ["runtime"], ["missing"]);
+  await verifyCompletion(reactFile, react + "sdk./*caret*/\n}", ["runtime"], ["missing", "close", "onTerminated"]);
   await verifyCompletion(reactFile, react + "sdk.runtime./*caret*/\n}", ["ping"], ["missing"]);
   await verifyCompletion(reactFile, react + "sdk.runtime.ping({ /*caret*/ });\n}", ["signal"], ["unknown"]);
-  await verifyCompletion(kernelFile, extended + "sdk./*caret*/", ["runtime", "echo"], ["missing"]);
+
+  await verifyCompletion(
+    kernelFile,
+    extended + "sdk./*caret*/",
+    ["runtime", "echo"],
+    ["missing", "close", "onTerminated"],
+  );
+
   await verifyCompletion(kernelFile, extended + "sdk.echo./*caret*/", ["first", "values"], ["missing"]);
   await verifyCompletion(kernelFile, extended + 'sdk.echo.first(["ready"], { /*caret*/ });', ["signal"], ["unknown"]);
-  await request("shutdown", {});
+  await request("shutdown");
   send({ method: "exit" });
 } finally {
   clearTimeout(deadline);

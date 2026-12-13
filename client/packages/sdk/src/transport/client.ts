@@ -1,11 +1,15 @@
 import {
+  isBoundedPayload,
   kernelMessageSchema,
+  resolveTransportLimits,
   protocolVersion,
   type MethodContract,
   type MethodInput,
   type MethodOutput,
   type RemoteError,
   type Response,
+  type TransportLimitOptions,
+  type TransportLimits,
 } from "@taskmigo/protocol";
 
 export type SdkErrorCode = RemoteError | "CLOSED" | "TIMEOUT" | "INVALID_RESPONSE" | "TRANSPORT_ERROR";
@@ -27,13 +31,14 @@ export interface OperationOptions {
   readonly signal?: AbortSignal;
 }
 
-export interface ClientOptions {
+export interface ClientOptions extends TransportLimitOptions {
   readonly timeoutMs?: number;
 }
 
 export class TransportClient {
   readonly #port: MessagePort;
   readonly #timeoutMs: number;
+  readonly #limits: TransportLimits;
   readonly #pending = new Map<string, PendingRequest>();
   readonly #terminationListeners = new Set<() => void>();
   #sequence = 0;
@@ -44,6 +49,7 @@ export class TransportClient {
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > 2_147_483_647) {
       throw new RangeError("timeoutMs must be a positive finite timer duration");
     }
+    this.#limits = resolveTransportLimits(options);
     this.#port = port;
     this.#timeoutMs = timeoutMs;
     port.addEventListener("message", this.#receive);
@@ -139,6 +145,12 @@ export class TransportClient {
     if (signal?.aborted) {
       return Promise.reject(new DOMException("Operation aborted", "AbortError"));
     }
+    if (this.#pending.size >= this.#limits.maxInFlight) {
+      return Promise.reject(new SdkError("RESOURCE_LIMIT"));
+    }
+    if (!isBoundedPayload(input, this.#limits.maxPayloadBytes)) {
+      return Promise.reject(new SdkError("PAYLOAD_LIMIT"));
+    }
     this.#sequence += 1;
     const id = String(this.#sequence);
 
@@ -156,6 +168,11 @@ export class TransportClient {
         resolve: (response) => {
           if (!response.ok) {
             reject(new SdkError(response.error));
+
+            return;
+          }
+          if (!isBoundedPayload(response.result, this.#limits.maxPayloadBytes)) {
+            reject(new SdkError("PAYLOAD_LIMIT"));
 
             return;
           }

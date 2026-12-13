@@ -1,4 +1,4 @@
 ---
 kind: maintenance
-body: Establish a versioned modular application communication contract using native MessageChannel with a typed SDK, Kernel dispatcher, one shared connection, a React adapter, operation cancellation, contract-derived SDK services and contract tests.
+body: Establish a versioned modular application communication contract using native MessageChannel with a typed SDK, Kernel dispatcher, one shared connection, a React adapter, operation cancellation, contract-derived SDK services, transport hardening and contract tests.
 time: 2026-12-13T18:15:00Z

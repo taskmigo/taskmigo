@@ -5,4 +5,4 @@ export {
   type HandlerContext,
   type ServiceHandlers,
 } from "./define-service-handlers";
-export type { KernelConnection } from "./transport/dispatcher";
+export type { KernelConnection, KernelOptions } from "./transport/dispatcher";

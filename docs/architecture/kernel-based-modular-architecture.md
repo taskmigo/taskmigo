@@ -18,7 +18,7 @@ The target layout reserves `platform/` for deployable hosts and composition, `ap
 
 ## Communication
 
-Applications consume one shared SDK per authenticated browser runtime. The SDK and Kernel depend on the shared Protocol package; the Kernel never imports SDK implementation. The host composition root owns one Kernel connection and initializes the SDK with its peer MessagePort. Route changes and component mounts do not create or close connections. The host closes the shared connection when tearing down the runtime, including logout; a new browser runtime receives a new connection.
+Applications consume one shared SDK per authenticated browser runtime. The SDK and Kernel depend on the shared Protocol package; the Kernel never imports SDK implementation. The host composition root owns one Kernel connection and initializes the SDK with its peer MessagePort. The client factory returns a host-owned connection with `sdk`, `close()` and `onTerminated()`; only the frozen service API in `sdk` is passed to Apps and the React provider. Route changes and component mounts do not create or close connections. The host closes the shared connection when tearing down the runtime, including logout; a new browser runtime receives a new connection.
 
 Apps are statically integrated business modules. There is no app installation, manifest, registry, per-app connection lifecycle, app or instance identity, or per-app permission policy. Existing user authorization remains enforced by the backend. The current slice provides the connection primitives; production host integration is not yet implemented.
 
@@ -32,7 +32,7 @@ The optional `@taskmigo/sdk-react` package exposes `SDKProvider` and `useSDK()`.
 
 Protocol v1 owns the request, response and event schemas and the method input and output schemas. A request carries a version, a correlation ID, a method and its input. A response carries the correlation ID and either a validated result or an error code. The protocol does not carry caller app identity or per-app grants. Requests with a different protocol version, invalid input or unknown methods are rejected.
 
-The SDK exposes asynchronous typed methods and validates responses, tracks pending requests and times out unanswered calls. Closing rejects pending work. Kernel termination sends a termination event and closes its endpoint; SDK disconnect informs the Kernel before closing. Abrupt peer loss may be detected by request timeout rather than a termination event.
+The SDK exposes asynchronous typed methods and validates responses, tracks pending requests and times out unanswered calls. Host-controlled closure rejects pending work. Kernel termination sends a termination event and closes its endpoint; SDK disconnect informs the Kernel before closing. Abrupt peer loss may be detected by request timeout rather than a termination event.
 
 The first vertical slice is `runtime.ping`, which returns the readiness marker `ready` without exposing app identity. Further service methods must define their schemas in the existing contract; backend operations must still enforce user authorization at the server boundary.
 
@@ -48,7 +48,15 @@ Implement the corresponding Kernel service in `services/` with `defineServiceHan
 
 SDK methods accept an optional native AbortSignal as operation options, separate from method input. A pre-aborted signal rejects with AbortError without sending a request. Aborting a pending request rejects locally, removes its timer and listener, and sends a validated cancel message containing the correlation ID over the existing channel. Timeout also sends cancel and retains the TIMEOUT error code. Late responses are ignored; cancellation does not affect other operations.
 
-Kernel dispatch owns an AbortController for each active request and supplies its signal to the typed handler, including asynchronous handlers. Cancellation aborts the matching signal; disconnect or Kernel shutdown aborts every active signal. Unknown or completed cancellation IDs are harmless. Handlers must cooperate by forwarding the signal to asynchronous work; cancellation cannot undo a committed server mutation or preempt synchronous JavaScript. Abrupt transport loss is not a guaranteed remote cancellation.
+Kernel dispatch owns an AbortController for each active request and supplies its signal to the typed handler, including asynchronous handlers. Cancellation aborts the matching signal; disconnect or Kernel shutdown aborts every active signal. Cancelled operations retain their concurrency slot until the handler settles, including after an independent Kernel execution deadline. Unknown or completed cancellation IDs are harmless. Handlers must cooperate by forwarding the signal to asynchronous work; cancellation cannot undo a committed server mutation or preempt synchronous JavaScript. Abrupt transport loss is not a guaranteed remote cancellation.
+
+## Transport hardening
+
+SDK pending requests and Kernel active operations are independently capped (default 64, configurable by the host up to 1,024). The Kernel execution deadline defaults to 30 seconds and returns `TIMEOUT` while requesting cooperative cancellation. Cancelled or timed-out handlers retain their slot until settlement; closing the connection prevents further dispatch. Saturation returns `RESOURCE_LIMIT`, not an automatic retry.
+
+Payloads are bounded before sending and before handler dispatch, and successful results are bounded at both peers. The default structural budget is 256 KiB (host configurable up to 4 MiB), with a maximum depth of 32 and 16,384 visited values. The budget is a conservative estimate, not an exact structured-clone size or a browser sandbox. Wire values are plain data: finite numbers, strings, booleans, null, undefined, arrays and plain objects. Cycles, accessors, binary data, class instances and unsupported values are rejected; use explicit wire DTOs. Raw MessagePort traffic has already been cloned by the browser before receiver validation, so these checks do not prevent same-realm malicious JavaScript or arbitrary browser resource use.
+
+Service and method names are bounded identifiers; reserved lifecycle and prototype names are rejected. Dispatch requires own handlers, uses a Map, and ignores duplicate or malformed correlation IDs that match active operations. SDK service objects and declared contract wrappers are frozen at runtime; this is defensive programming, not an authorization boundary. Request correlation is not replay prevention for business mutations.
 
 ## Verification
 

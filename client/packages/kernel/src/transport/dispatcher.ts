@@ -1,13 +1,18 @@
 import {
+  boundedInteger,
   cancelSchema,
   disconnectSchema,
   emptyInputSchema,
+  isBoundedPayload,
   protocolVersion,
   requestIdSchema,
   requestSchema,
+  resolveTransportLimits,
   type MethodContract,
   type RemoteError,
   type Response,
+  type TransportLimitOptions,
+  type TransportLimits,
 } from "@taskmigo/protocol";
 
 import type { HandlerContext } from "../define-service-handlers";
@@ -22,14 +27,33 @@ export interface KernelConnection {
   close(): void;
 }
 
+export interface KernelOptions extends TransportLimitOptions {
+  readonly executionTimeoutMs?: number;
+}
+
+interface ActiveOperation {
+  readonly controller: AbortController;
+  readonly deadline: ReturnType<typeof setTimeout>;
+}
+
 class KernelDispatcher {
   readonly #kernelPort: MessagePort;
   readonly #registry: ReadonlyMap<string, DispatchMethod>;
-  readonly #active = new Map<string, AbortController>();
+  readonly #active = new Map<string, ActiveOperation>();
+  readonly #limits: TransportLimits;
+  readonly #executionTimeoutMs: number;
   #closed = false;
   readonly port: MessagePort;
 
-  constructor(registry: ReadonlyMap<string, DispatchMethod>) {
+  constructor(registry: ReadonlyMap<string, DispatchMethod>, options: KernelOptions) {
+    this.#limits = resolveTransportLimits(options);
+
+    this.#executionTimeoutMs = boundedInteger(
+      options.executionTimeoutMs ?? 30_000,
+      2_147_483_647,
+      "executionTimeoutMs",
+    );
+
     const { port1, port2 } = new MessageChannel();
 
     this.#kernelPort = port1;
@@ -48,8 +72,9 @@ class KernelDispatcher {
     this.#kernelPort.removeEventListener("message", this.#receive);
     this.#kernelPort.removeEventListener("messageerror", this.#receiveError);
     this.#kernelPort.close();
-    for (const controller of this.#active.values()) {
-      controller.abort();
+    for (const operation of this.#active.values()) {
+      clearTimeout(operation.deadline);
+      operation.controller.abort();
     }
     this.#active.clear();
   }
@@ -84,17 +109,18 @@ class KernelDispatcher {
     const cancellation = cancelSchema.safeParse(event.data);
     if (cancellation.success) {
       const { id } = cancellation.data;
-      const controller = this.#active.get(id);
-
-      this.#active.delete(id);
-      controller?.abort();
+      const operation = this.#active.get(id);
+      if (operation) {
+        clearTimeout(operation.deadline);
+        operation.controller.abort();
+      }
 
       return;
     }
     const parsed = requestSchema.safeParse(event.data);
     if (!parsed.success) {
       const correlation = requestIdSchema.safeParse(event.data);
-      if (correlation.success) {
+      if (correlation.success && !this.#active.has(correlation.data.id)) {
         this.#fail(correlation.data.id, "INVALID_REQUEST");
       }
 
@@ -116,6 +142,16 @@ class KernelDispatcher {
 
       return;
     }
+    if (this.#active.size >= this.#limits.maxInFlight) {
+      this.#fail(id, "RESOURCE_LIMIT");
+
+      return;
+    }
+    if (!isBoundedPayload(input, this.#limits.maxPayloadBytes)) {
+      this.#fail(id, "PAYLOAD_LIMIT");
+
+      return;
+    }
     const parsedInput = (operation.contract.input ?? emptyInputSchema).safeParse(input);
     if (!parsedInput.success) {
       this.#fail(id, "INVALID_REQUEST");
@@ -124,15 +160,33 @@ class KernelDispatcher {
     }
     const controller = new AbortController();
 
-    this.#active.set(id, controller);
-    void this.#execute(id, operation, parsedInput.data, controller);
+    const deadline = setTimeout(() => {
+      controller.abort();
+      this.#fail(id, "TIMEOUT");
+    }, this.#executionTimeoutMs);
+
+    const activeOperation = { controller, deadline };
+
+    this.#active.set(id, activeOperation);
+    void this.#execute(id, operation, parsedInput.data, activeOperation);
   };
 
-  async #execute(id: string, operation: DispatchMethod, input: unknown, controller: AbortController) {
+  async #execute(id: string, operation: DispatchMethod, input: unknown, activeOperation: ActiveOperation) {
+    const { controller, deadline } = activeOperation;
     try {
       const output = await operation.invoke(input, { signal: controller.signal });
       if (!controller.signal.aborted) {
+        if (!isBoundedPayload(output, this.#limits.maxPayloadBytes)) {
+          this.#fail(id, "PAYLOAD_LIMIT");
+
+          return;
+        }
         const result = operation.contract.output.parse(output);
+        if (!isBoundedPayload(result, this.#limits.maxPayloadBytes)) {
+          this.#fail(id, "PAYLOAD_LIMIT");
+
+          return;
+        }
 
         this.#reply({ kind: "response", version: protocolVersion, id, ok: true, result });
       }
@@ -141,7 +195,8 @@ class KernelDispatcher {
         this.#fail(id, "INTERNAL_ERROR");
       }
     } finally {
-      if (this.#active.get(id) === controller) {
+      clearTimeout(deadline);
+      if (this.#active.get(id) === activeOperation) {
         this.#active.delete(id);
       }
     }
@@ -150,8 +205,11 @@ class KernelDispatcher {
   readonly #receiveError = () => this.close();
 }
 
-export function createDispatcher(registry: ReadonlyMap<string, DispatchMethod>): KernelConnection {
-  const dispatcher = new KernelDispatcher(registry);
+export function createDispatcher(
+  registry: ReadonlyMap<string, DispatchMethod>,
+  options: KernelOptions,
+): KernelConnection {
+  const dispatcher = new KernelDispatcher(registry, options);
 
   return { port: dispatcher.port, close: () => dispatcher.close() };
 }

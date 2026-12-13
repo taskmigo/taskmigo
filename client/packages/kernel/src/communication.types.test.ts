@@ -12,11 +12,11 @@ const echo = defineService({
 
 const definitions = { runtime: runtimeContract, echo };
 
-type ExtendedSdk = ReturnType<typeof createContractClient<typeof definitions>>;
+type ExtendedSdk = ReturnType<typeof createContractClient<typeof definitions>>["sdk"];
 
 test("public SDK signatures are inferred without widening", () => {
-  expectTypeOf<ReturnType<typeof createClient>>().toEqualTypeOf<SdkClient>();
-  expectTypeOf<keyof SdkClient>().toEqualTypeOf<"runtime" | "close" | "onTerminated">();
+  expectTypeOf<ReturnType<typeof createClient>["sdk"]>().toEqualTypeOf<SdkClient>();
+  expectTypeOf<keyof SdkClient>().toEqualTypeOf<"runtime">();
   expectTypeOf<SdkClient["runtime"]["ping"]>().toEqualTypeOf<(options?: OperationOptions) => Promise<"ready">>();
   expectTypeOf<keyof ExtendedSdk["echo"]>().toEqualTypeOf<"first" | "values">();
   expectTypeOf<ExtendedSdk["echo"]["first"]>().not.toBeAny();
@@ -27,6 +27,10 @@ test("public SDK signatures are inferred without widening", () => {
 });
 
 export function rejectInvalidCalls(sdk: SdkClient, extended: ExtendedSdk) {
+  // @ts-expect-error Connection ownership belongs to the host.
+  sdk.close();
+  // @ts-expect-error Termination events belong to the host.
+  sdk.onTerminated(() => {});
   // @ts-expect-error Unknown service must fail compilation.
   void sdk.missing.ping();
   // @ts-expect-error Unknown method must fail compilation.

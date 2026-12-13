@@ -1,5 +1,6 @@
 import {
   contracts,
+  validateServiceContracts,
   type MethodContract,
   type MethodInput,
   type MethodOutput,
@@ -7,7 +8,7 @@ import {
 } from "@taskmigo/protocol";
 import { TransportClient, type ClientOptions, type OperationOptions } from "./transport/client";
 
-type SdkMethod<M extends MethodContract> = M extends { input: unknown }
+type SdkMethod<M extends MethodContract> = "input" extends keyof M
   ? (input: MethodInput<M>, options?: OperationOptions) => Promise<MethodOutput<M>>
   : (options?: OperationOptions) => Promise<MethodOutput<M>>;
 
@@ -17,10 +18,13 @@ export type SdkServices<C extends ServiceContracts> = {
   };
 };
 
-export type ContractClient<C extends ServiceContracts> = SdkServices<C> & {
+export type ContractClient<C extends ServiceContracts> = SdkServices<C>;
+
+export interface ClientConnection<C extends ServiceContracts> {
+  readonly sdk: ContractClient<C>;
   onTerminated(listener: () => void): () => void;
   close(): void;
-};
+}
 
 export type SdkClient = ContractClient<typeof contracts>;
 
@@ -28,35 +32,39 @@ export function createContractClient<C extends ServiceContracts>(
   definitions: C,
   port: MessagePort,
   options: ClientOptions = {},
-): ContractClient<C> {
+): ClientConnection<C> {
+  validateServiceContracts(definitions);
+
   const transport = new TransportClient(port, options);
 
   const services = Object.fromEntries(
     Object.entries(definitions as ServiceContracts).map(([serviceName, service]) => [
       serviceName,
-      Object.fromEntries(
-        Object.entries(service).map(([methodName, contract]) => {
-          const name = serviceName + "." + methodName;
+      Object.freeze(
+        Object.fromEntries(
+          Object.entries(service).map(([methodName, contract]) => {
+            const name = serviceName + "." + methodName;
 
-          const invoke = contract.input
-            ? (input: unknown, operationOptions?: OperationOptions) =>
-                transport.call(name, contract, input as MethodInput<typeof contract>, operationOptions)
-            : (operationOptions?: OperationOptions) => transport.call(name, contract, {}, operationOptions);
+            const invoke = contract.input
+              ? (input: unknown, operationOptions?: OperationOptions) =>
+                  transport.call(name, contract, input as MethodInput<typeof contract>, operationOptions)
+              : (operationOptions?: OperationOptions) => transport.call(name, contract, {}, operationOptions);
 
-          return [methodName, invoke];
-        }),
+            return [methodName, invoke];
+          }),
+        ),
       ),
     ]),
   );
 
   // The exact keys and operation signatures are derived from the same contracts.
-  return {
-    ...services,
+  return Object.freeze({
+    sdk: Object.freeze(services) as ContractClient<C>,
     close: () => transport.close(),
     onTerminated: (listener: () => void) => transport.onTerminated(listener),
-  } as ContractClient<C>;
+  });
 }
 
-export function createClient(port: MessagePort, options: ClientOptions = {}): SdkClient {
+export function createClient(port: MessagePort, options: ClientOptions = {}): ClientConnection<typeof contracts> {
   return createContractClient(contracts, port, options);
 }
