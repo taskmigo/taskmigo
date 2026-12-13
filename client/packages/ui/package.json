@@ -5,8 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./theme.css": "./src/theme.css",
-    "./typeset.css": "./src/typeset.css"
+    "./theme.css": "./src/theme.css"
   },
   "dependencies": {
     "@lexical/code": "0.54.0",

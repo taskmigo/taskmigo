@@ -249,12 +249,12 @@ test("publishes measured Markdown styling changes and rejects untrusted values",
     const key = "components/markdown-content/mobile-light";
     const path = join(evidence, "capture-results", "ticket", "markdown-styles-mobile-light.json");
     write(join(evidence, "candidates", key + ".webp"), webp);
-    write(path, JSON.stringify([{ element: "h1", property: "font-size", typeset: "28px", streamdown: "24px" }]));
+    write(path, JSON.stringify([{ element: "h1", property: "font-size", editor: "28px", streamdown: "24px" }]));
     const options = { canonical, planned: [key], capture: "success", comparison: "failure" };
     prepare(evidence, output, options);
     const review = join(output, "reviews/components/markdown-content/default.md");
     assert.match(readFileSync(review, "utf8"), /\| h1 \| font-size \| 28px \| 24px \|/);
-    write(path, JSON.stringify([{ element: "h1", property: "font-size", typeset: "<script>", streamdown: "24px" }]));
+    write(path, JSON.stringify([{ element: "h1", property: "font-size", editor: "<script>", streamdown: "24px" }]));
     prepare(evidence, output, options);
     const invalid = readFileSync(review, "utf8");
     assert.match(invalid, /Style measurements unavailable/);

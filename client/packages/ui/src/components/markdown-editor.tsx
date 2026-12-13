@@ -15,25 +15,44 @@ import {
   $getSelection,
   $isRangeSelection,
   defineExtension,
+  type EditorThemeClasses,
   FORMAT_TEXT_COMMAND,
   REDO_COMMAND,
   UNDO_COMMAND,
 } from "lexical";
 import { Bold, Code, Heading2, Italic, List, ListOrdered, Quote, Redo2, Strikethrough, Undo2 } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@taskmigo/shadcn/button";
 import { Textarea } from "@taskmigo/shadcn/textarea";
-import { Button } from "./button";
 import { $exportMarkdown, $importMarkdown, canRoundTripMarkdown, markdownNodes } from "./markdown-document";
 
+// Lexical owns editable node presentation; use the shared design tokens and
+// the native renderer's measured heading scale without depending on its internals.
 const theme = {
-  list: { nested: { listitem: "list-none" } },
+  paragraph: "leading-6",
+  heading: {
+    h1: "text-3xl font-semibold",
+    h2: "text-2xl font-semibold",
+    h3: "text-xl font-semibold",
+    h4: "text-lg font-semibold",
+    h5: "text-base font-semibold",
+    h6: "text-sm font-semibold",
+  },
+  quote: "border-l-4 border-border pl-4 text-muted-foreground",
+  link: "text-primary underline",
+  list: {
+    ul: "list-inside list-disc space-y-1",
+    ol: "list-inside list-decimal space-y-1",
+    nested: { listitem: "list-none pl-6" },
+  },
   text: {
-    bold: "font-bold",
+    bold: "font-semibold",
     italic: "italic",
     strikethrough: "line-through",
+    code: "rounded bg-muted px-1.5 font-mono text-sm",
   },
-  code: "block overflow-x-auto rounded-md bg-muted p-3 font-mono text-sm whitespace-pre",
-};
+  code: "block max-w-full overflow-x-auto rounded-lg border bg-muted p-3 font-mono text-sm whitespace-pre",
+} satisfies EditorThemeClasses;
 
 function Toolbar() {
   const [editor] = useLexicalComposerContext();
@@ -85,8 +104,8 @@ function Toolbar() {
           key={action.label}
           type="button"
           variant="ghost"
-          size="sm"
-          iconOnly
+          size="icon-sm"
+          className="max-md:size-11 pointer-coarse:size-11"
           aria-label={action.label}
           title={action.label}
           onMouseDown={(event) => event.preventDefault()}
@@ -126,7 +145,7 @@ function VisualDocument({
         contentEditable={
           <ContentEditable
             aria-label={label}
-            className="typeset min-h-96 flex-1 overflow-auto p-4 outline-none [--x-typeset-size:1rem] focus-visible:ring-2 focus-visible:ring-ring/50 lg:min-h-[calc(100dvh-24rem)]"
+            className="min-h-96 min-w-0 flex-1 space-y-4 overflow-auto p-4 text-base leading-6 break-words outline-none focus-visible:ring-2 focus-visible:ring-ring/50 lg:min-h-[calc(100dvh-24rem)]"
           />
         }
       >
@@ -165,6 +184,7 @@ export function MarkdownEditor({
         <Button
           type="button"
           size="sm"
+          className="max-md:h-11 pointer-coarse:h-11"
           variant={mode === "visual" ? "secondary" : "ghost"}
           aria-pressed={mode === "visual"}
           onClick={selectVisual}
@@ -174,6 +194,7 @@ export function MarkdownEditor({
         <Button
           type="button"
           size="sm"
+          className="max-md:h-11 pointer-coarse:h-11"
           variant={mode === "markdown" ? "secondary" : "ghost"}
           aria-pressed={mode === "markdown"}
           onClick={() => {
