@@ -187,6 +187,28 @@ importers:
 
   packages/foundation: {}
 
+  packages/kernel:
+    dependencies:
+      '@taskmigo/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+    devDependencies:
+      '@taskmigo/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+
+  packages/protocol:
+    dependencies:
+      zod:
+        specifier: 4.4.3
+        version: 4.4.3
+
+  packages/sdk:
+    dependencies:
+      '@taskmigo/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+
   packages/shadcn:
     dependencies:
       '@base-ui/react':

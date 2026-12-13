@@ -17,6 +17,15 @@
       "path": "packages/foundation"
     },
     {
+      "path": "packages/protocol"
+    },
+    {
+      "path": "packages/sdk"
+    },
+    {
+      "path": "packages/kernel"
+    },
+    {
       "path": "packages/ui"
     },
     {
