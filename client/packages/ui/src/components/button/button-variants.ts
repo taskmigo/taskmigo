@@ -36,10 +36,6 @@ type ButtonStyleProperties = Pick<ComponentProps<typeof ShadcnButton>, "variant"
 };
 
 export function resolveButtonVariant(variant: ComponentProps<typeof ShadcnButton>["variant"]) {
-  if (variant === "destructive") {
-    return "bg-destructive text-destructive-foreground hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90";
-  }
-
   if (variant === undefined || variant === "default") {
     return "hover:bg-x-primary-hover";
   }

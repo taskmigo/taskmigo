@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="1211" viewBox="0 0 720 1211" role="img" aria-labelledby="title desc">
   <title id="title">Button color mapping</title>
-  <desc id="desc">Default · normal and hover: --primary; --x-primary-hover (custom); --primary-foreground. Outline · normal and hover: --background (light) --input / 30% (dark); --muted (light) --input / 50% (dark); --border (light) --input (dark); inherit / --foreground. Expanded: --muted fill and --foreground ink.. Secondary · normal and hover: --secondary; mix --secondary 95% --foreground 5% (OKLCH); --secondary-foreground. Ghost · normal and hover: transparent; --muted (light) --muted / 50% (dark); inherit / --foreground. Expanded: --muted fill and --foreground ink.. Destructive · normal and hover: --destructive (custom); --destructive / 90% (custom); --destructive-foreground (custom). Link · hover underlines: --primary; transparent. Focus-visible · default: --ring (full opacity) (custom); --ring (border). Destructive focus border: --destructive / 40%.. Invalid · default: --destructive / 40% dark --destructive / 20% light; --destructive / 50% dark --destructive (light). Disabled: 50% control opacity. Active: position feedback; link hover underlines.. Token values are defined in Default Theme Tokens.</desc>
+  <desc id="desc">Default · normal and hover: --primary; --x-primary-hover (custom); --primary-foreground. Outline · normal and hover: --background (light) --input / 30% (dark); --muted (light) --input / 50% (dark); --border (light) --input (dark); inherit / --foreground. Expanded: --muted fill and --foreground ink.. Secondary · normal and hover: --secondary; mix --secondary 95% --foreground 5% (OKLCH); --secondary-foreground. Ghost · normal and hover: transparent; --muted (light) --muted / 50% (dark); inherit / --foreground. Expanded: --muted fill and --foreground ink.. Destructive · normal and hover: --destructive / 20% dark, 10% light; --destructive / 30% dark, 20% light; --destructive text and icon. Link · hover underlines: --primary; transparent. Focus-visible · default: --ring (full opacity) (custom); --ring (border). Destructive focus border: --destructive / 40%.. Invalid · default: --destructive / 40% dark --destructive / 20% light; --destructive / 50% dark --destructive (light). Disabled: 50% control opacity. Active: position feedback; link hover underlines.. Token values are defined in Default Theme Tokens.</desc>
   <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#C4B5FD"/></marker><marker id="custom" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#FDBA74"/></marker></defs>
   <rect x="0" y="0" width="720" height="1211" rx="12" fill="#18181B" stroke="none"/>
   <g font-family="system-ui, sans-serif">
@@ -85,19 +85,19 @@
     </g>
     <g transform="translate(0 666)">
     <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
-    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Destructive · normal and hover</text>
-    <g opacity="1">
-    <rect x="248" y="42" width="224" height="35" rx="6" fill="#FCA5A5" stroke="none"/>
-    <text x="360" y="63.5" fill="#18181B" font-size="13" font-weight="500" text-anchor="middle">Delete</text>
-    </g>
-    <rect x="248" y="86" width="224" height="35" rx="6" fill="#FCA5A5" stroke="none" fill-opacity=".9"/>
-    <text x="360" y="108" fill="#18181B" font-size="13" font-weight="500" text-anchor="middle">Delete</text>
-    <text x="24" y="52" fill="#FDBA74" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive</text>
-    <path d="M220 48H234L258 50" fill="none" stroke="#FDBA74" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#custom)"/>
-    <text x="24" y="104" fill="#FDBA74" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive / 90%</text>
-    <path d="M220 100H234L258 97" fill="none" stroke="#FDBA74" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#custom)"/>
-    <text x="520" y="69" fill="#FDBA74" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive-foreground</text>
-    <path d="M504 65H492L378 64" fill="none" stroke="#FDBA74" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#custom)"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600">Destructive · normal and hover</text>
+    <rect x="248" y="42" width="224" height="35" rx="6" fill="#FCA5A5" fill-opacity=".2"/>
+    <text x="360" y="63.5" fill="#FCA5A5" font-size="13" font-weight="500" text-anchor="middle">Delete</text>
+    <rect x="248" y="86" width="224" height="35" rx="6" fill="#FCA5A5" fill-opacity=".3"/>
+    <text x="360" y="108" fill="#FCA5A5" font-size="13" font-weight="500" text-anchor="middle">Delete</text>
+    <text x="24" y="48" fill="#C4B5FD" font-size="11.5" font-family="ui-monospace, monospace">--destructive / 20% dark</text>
+    <text x="24" y="63" fill="#C4B5FD" font-size="11.5" font-family="ui-monospace, monospace">--destructive / 10% light</text>
+    <path d="M220 48H234L258 50" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="97" fill="#C4B5FD" font-size="11.5" font-family="ui-monospace, monospace">--destructive / 30% dark</text>
+    <text x="24" y="112" fill="#C4B5FD" font-size="11.5" font-family="ui-monospace, monospace">--destructive / 20% light</text>
+    <path d="M220 100H234L258 97" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="69" fill="#C4B5FD" font-size="11.5" font-family="ui-monospace, monospace">--destructive</text>
+    <path d="M504 65H492L378 64" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
     </g>
     <g transform="translate(0 810)">
     <path d="M24 0H696" fill="none" stroke="#3F3F46"/>

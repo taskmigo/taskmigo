@@ -37,3 +37,27 @@ test("icon-only and text controls share the four size levels", () => {
     expect(linkButtonVariants("default", undefined, size, true)).toBe(buttonVariants({ size, iconOnly: true }));
   }
 });
+
+test("destructive Button and link styles inherit Shadcn appearance", () => {
+  render(<Button variant="destructive">Delete</Button>);
+
+  const expected = [
+    "bg-destructive/10",
+    "text-destructive",
+    "hover:bg-destructive/20",
+    "dark:bg-destructive/20",
+    "dark:hover:bg-destructive/30",
+  ];
+
+  for (const styles of [
+    screen.getByRole("button", { name: "Delete" }).className,
+    buttonVariants({ variant: "destructive" }),
+    linkButtonVariants("destructive"),
+  ]) {
+    const classes = styles.split(" ");
+    expect(classes).toEqual(expect.arrayContaining(expected));
+    expect(classes).not.toContain("bg-destructive");
+    expect(classes).not.toContain("text-destructive-foreground");
+    expect(classes).toContain("focus-visible:ring-ring");
+  }
+});

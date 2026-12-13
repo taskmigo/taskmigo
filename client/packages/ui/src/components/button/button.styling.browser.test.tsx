@@ -110,8 +110,18 @@ test.each(["light", "dark"])("semantic variant colors in %s theme", async (theme
     expect(getComputedStyle(element("Primary")).color).toBe(color("primary-foreground"));
     expect(getComputedStyle(element("Secondary")).backgroundColor).toBe(color("secondary"));
     expect(getComputedStyle(element("Secondary")).color).toBe(color("secondary-foreground"));
-    expect(getComputedStyle(element("Destructive")).backgroundColor).toBe(color("destructive"));
-    expect(getComputedStyle(element("Destructive")).color).toBe(color("destructive-foreground"));
+    const destructiveOpacity = theme === "dark" ? 20 : 10;
+    const destructiveHoverOpacity = theme === "dark" ? 30 : 20;
+    const destructiveBackground = computedColor(
+      `color-mix(in oklab, var(--destructive) ${destructiveOpacity}%, transparent)`,
+    );
+
+    const destructiveHover = computedColor(
+      `color-mix(in oklab, var(--destructive) ${destructiveHoverOpacity}%, transparent)`,
+    );
+
+    expect(getComputedStyle(element("Destructive")).backgroundColor).toBe(destructiveBackground);
+    expect(getComputedStyle(element("Destructive")).color).toBe(color("destructive"));
     expect(getComputedStyle(element("Outline")).borderTopColor).toBe(color(theme === "dark" ? "input" : "border"));
     expect(getComputedStyle(element("Ghost")).color).toBe(color("foreground"));
     expect(getComputedStyle(element("Link")).color).toBe(color("primary"));
@@ -130,6 +140,11 @@ test.each(["light", "dark"])("semantic variant colors in %s theme", async (theme
       await expect.poll(() => getComputedStyle(element("Primary")).backgroundColor).toBe(hover);
       await page.getByRole("button", { name: "Outline" }).hover();
       await expect.poll(() => getComputedStyle(element("Primary")).backgroundColor).toBe(color("primary"));
+      await page.getByRole("button", { name: "Destructive" }).hover();
+      await expect.poll(() => getComputedStyle(element("Destructive")).backgroundColor).toBe(destructiveHover);
+      expect(getComputedStyle(element("Destructive")).color).toBe(color("destructive"));
+      await page.getByRole("button", { name: "Outline" }).hover();
+      await expect.poll(() => getComputedStyle(element("Destructive")).backgroundColor).toBe(destructiveBackground);
     }
 
     element("Primary").focus();

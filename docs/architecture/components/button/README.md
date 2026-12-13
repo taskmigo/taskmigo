@@ -46,7 +46,7 @@ See [Default Theme Tokens](../../../../DESIGN.md#default-theme-tokens) for share
 
 ![Normal, hover, focus-visible, active and disabled states with example visual feedback.](assets/states.svg)
 
-The default variant uses the [design system's primary hover color](../../../../DESIGN.md#colors) for a subtle, theme-aware change in emphasis. The label retains its foreground color.
+The default variant uses the [design system's primary hover color](../../../../DESIGN.md#colors) for a subtle, theme-aware change in emphasis. The label retains its foreground color. The destructive variant inherits Shadcn tinted backgrounds and destructive text in both themes. All variants retain the shared full-opacity focus ring.
 
 Use explicit `type` inside forms. Invalid and expanded controls also have conditional styling. Use `render` when composing a trigger.
 
@@ -103,5 +103,6 @@ There is one public Button. Do not create separate PrimaryButton, IconButton, Lo
 - Tab and Shift+Tab reach enabled buttons in logical order; Enter and Space activate once. Native disabled buttons are skipped and do not activate; explicitly focusable disabled buttons remain non-activatable.
 - Visible focus, accessible names, roles, states and applicable contrast requirements work across variants.
 - The default variant uses the primary hover token in both themes and preserves at least 4.5:1 text contrast in normal and hover states.
+- The destructive variant inherits Shadcn background opacity and destructive text in normal and hover states; keyboard focus retains the shared visible ring.
 - At narrow widths and enlarged text, long labels truncate with an ellipsis on one line, preserve the full accessible name, remain activatable, and do not cause horizontal overflow.
 - Pending actions prevent duplicate submission; consumers can restore availability after failure.

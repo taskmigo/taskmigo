@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1076" viewBox="0 0 720 1076" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1031" viewBox="0 0 720 1031" role="img" aria-labelledby="title desc">
   <title id="title">Default theme tokens</title>
-  <desc id="desc">--background: light #FFFFFF, dark #18181B (Application surface); --foreground: light #18181B, dark #FAFAFA (Default text / icon); --card: light #FAFAFA, dark #202023 (Card surface); --card-foreground: light #18181B, dark #FAFAFA (Card text / icon); --popover: light #FFFFFF, dark #202023 (Popup surface); --popover-foreground: light #18181B, dark #FAFAFA (Popup text / icon); --primary: light #4F46E5, dark #A5B4FC (Primary action); --primary-foreground: light #FFFFFF, dark #18181B (Primary action ink); --x-primary-hover: light #4843CF, dark #ADBBFC (Primary hover (derived)); --secondary: light #F4F4F5, dark #27272A (Secondary action); --secondary-foreground: light #18181B, dark #FAFAFA (Secondary action ink); --muted: light #F4F4F5, dark #27272A (Subdued surface); --muted-foreground: light #52525B, dark #A1A1AA (Placeholder / metadata); --accent: light #EEF2FF, dark #312E81 (Highlighted surface); --accent-foreground: light #3730A3, dark #E0E7FF (Highlighted ink); --destructive: light #B91C1C, dark #FCA5A5 (Destructive action / error); --destructive-foreground: light #FFFFFF, dark #18181B (Destructive action ink); --border: light #E4E4E7, dark #3F3F46 (Neutral divider / boundary); --input: light #85858D, dark #71717A (Input boundary / dark fill); --ring: light #4F46E5, dark #A5B4FC (Focus indicator). Primary hover mixes ten percent foreground in OKLab; its HEX values are references.</desc>
-  <rect x="0" y="0" width="720" height="1076" rx="12" fill="#18181B" stroke="none"/>
+  <desc id="desc">--background: light #FFFFFF, dark #18181B (Application surface); --foreground: light #18181B, dark #FAFAFA (Default text / icon); --card: light #FAFAFA, dark #202023 (Card surface); --card-foreground: light #18181B, dark #FAFAFA (Card text / icon); --popover: light #FFFFFF, dark #202023 (Popup surface); --popover-foreground: light #18181B, dark #FAFAFA (Popup text / icon); --primary: light #4F46E5, dark #A5B4FC (Primary action); --primary-foreground: light #FFFFFF, dark #18181B (Primary action ink); --x-primary-hover: light #4843CF, dark #ADBBFC (Primary hover (derived)); --secondary: light #F4F4F5, dark #27272A (Secondary action); --secondary-foreground: light #18181B, dark #FAFAFA (Secondary action ink); --muted: light #F4F4F5, dark #27272A (Subdued surface); --muted-foreground: light #52525B, dark #A1A1AA (Placeholder / metadata); --accent: light #EEF2FF, dark #312E81 (Highlighted surface); --accent-foreground: light #3730A3, dark #E0E7FF (Highlighted ink); --destructive: light #B91C1C, dark #FCA5A5 (Destructive action / error); --border: light #E4E4E7, dark #3F3F46 (Neutral divider / boundary); --input: light #85858D, dark #71717A (Input boundary / dark fill); --ring: light #4F46E5, dark #A5B4FC (Focus indicator). Primary hover mixes ten percent foreground in OKLab; its HEX values are references.</desc>
+  <rect x="0" y="0" width="720" height="1031" rx="12" fill="#18181B" stroke="none"/>
   <g font-family="system-ui, sans-serif">
     <text x="28" y="32" fill="#FAFAFA" font-size="20" font-weight="600" text-anchor="start">Default theme tokens</text>
     <text x="28" y="53" fill="#A1A1AA" font-size="12" font-weight="400" text-anchor="start">Taskmigo semantic CSS variables · Light and Dark reference values</text>
@@ -121,36 +121,29 @@
     <rect x="543" y="780" width="25" height="25" rx="4" fill="#FCA5A5" stroke="#71717A"/>
     <text x="578" y="797" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FCA5A5</text>
     <path d="M28 816H692" fill="none" stroke="#3F3F46"/>
-    <text x="28" y="834" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive-foreground</text>
-    <text x="28" y="850" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Destructive action ink</text>
-    <rect x="375" y="825" width="25" height="25" rx="4" fill="#FFFFFF" stroke="#71717A"/>
-    <text x="410" y="842" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#FFFFFF</text>
-    <rect x="543" y="825" width="25" height="25" rx="4" fill="#18181B" stroke="#71717A"/>
-    <text x="578" y="842" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#18181B</text>
+    <text x="28" y="834" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--border</text>
+    <text x="28" y="850" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Neutral divider / boundary</text>
+    <rect x="375" y="825" width="25" height="25" rx="4" fill="#E4E4E7" stroke="#71717A"/>
+    <text x="410" y="842" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#E4E4E7</text>
+    <rect x="543" y="825" width="25" height="25" rx="4" fill="#3F3F46" stroke="#71717A"/>
+    <text x="578" y="842" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#3F3F46</text>
     <path d="M28 861H692" fill="none" stroke="#3F3F46"/>
-    <text x="28" y="879" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--border</text>
-    <text x="28" y="895" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Neutral divider / boundary</text>
-    <rect x="375" y="870" width="25" height="25" rx="4" fill="#E4E4E7" stroke="#71717A"/>
-    <text x="410" y="887" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#E4E4E7</text>
-    <rect x="543" y="870" width="25" height="25" rx="4" fill="#3F3F46" stroke="#71717A"/>
-    <text x="578" y="887" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#3F3F46</text>
+    <text x="28" y="879" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--input</text>
+    <text x="28" y="895" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Input boundary / dark fill</text>
+    <rect x="375" y="870" width="25" height="25" rx="4" fill="#85858D" stroke="#71717A"/>
+    <text x="410" y="887" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#85858D</text>
+    <rect x="543" y="870" width="25" height="25" rx="4" fill="#71717A" stroke="#71717A"/>
+    <text x="578" y="887" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#71717A</text>
     <path d="M28 906H692" fill="none" stroke="#3F3F46"/>
-    <text x="28" y="924" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--input</text>
-    <text x="28" y="940" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Input boundary / dark fill</text>
-    <rect x="375" y="915" width="25" height="25" rx="4" fill="#85858D" stroke="#71717A"/>
-    <text x="410" y="932" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#85858D</text>
-    <rect x="543" y="915" width="25" height="25" rx="4" fill="#71717A" stroke="#71717A"/>
-    <text x="578" y="932" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#71717A</text>
+    <text x="28" y="924" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--ring</text>
+    <text x="28" y="940" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Focus indicator</text>
+    <rect x="375" y="915" width="25" height="25" rx="4" fill="#4F46E5" stroke="#71717A"/>
+    <text x="410" y="932" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#4F46E5</text>
+    <rect x="543" y="915" width="25" height="25" rx="4" fill="#A5B4FC" stroke="#71717A"/>
+    <text x="578" y="932" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#A5B4FC</text>
     <path d="M28 951H692" fill="none" stroke="#3F3F46"/>
-    <text x="28" y="969" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--ring</text>
-    <text x="28" y="985" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Focus indicator</text>
-    <rect x="375" y="960" width="25" height="25" rx="4" fill="#4F46E5" stroke="#71717A"/>
-    <text x="410" y="977" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#4F46E5</text>
-    <rect x="543" y="960" width="25" height="25" rx="4" fill="#A5B4FC" stroke="#71717A"/>
-    <text x="578" y="977" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">#A5B4FC</text>
-    <path d="M28 996H692" fill="none" stroke="#3F3F46"/>
-    <text x="28" y="1018" fill="#FDBA74" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">--x-primary-hover = color-mix(in oklab, var(--primary), var(--foreground) 10%)</text>
-    <text x="28" y="1038" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Derived HEX values are reference swatches; opacity is composited on the actual surface.</text>
-    <text x="28" y="1058" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Standard names follow Shadcn; Taskmigo custom variables use --x-.</text>
+    <text x="28" y="973" fill="#FDBA74" font-size="11" font-weight="400" text-anchor="start" font-family="ui-monospace, monospace">--x-primary-hover = color-mix(in oklab, var(--primary), var(--foreground) 10%)</text>
+    <text x="28" y="993" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Derived HEX values are reference swatches; opacity is composited on the actual surface.</text>
+    <text x="28" y="1013" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Standard names follow Shadcn; Taskmigo custom variables use --x-.</text>
   </g>
 </svg>

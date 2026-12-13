@@ -16,7 +16,6 @@ colors:
     accent: "#EEF2FF"
     accent-foreground: "#3730A3"
     destructive: "#B91C1C"
-    destructive-foreground: "#FFFFFF"
     success: "#166534"
     success-surface: "#DCFCE7"
     warning: "#92400E"
@@ -37,7 +36,6 @@ colors:
     accent: "#312E81"
     accent-foreground: "#E0E7FF"
     destructive: "#FCA5A5"
-    destructive-foreground: "#18181B"
     success: "#86EFAC"
     success-surface: "#14532D"
     warning: "#FCD34D"
@@ -133,8 +131,7 @@ components:
     rounded: "{rounded.md}"
     height: "{spacing.control}"
   button-destructive:
-    backgroundColor: "{colors.light.destructive}"
-    textColor: "{colors.light.destructive-foreground}"
+    textColor: "{colors.light.destructive}"
     rounded: "{rounded.md}"
     height: "{spacing.control}"
   input:
@@ -202,6 +199,8 @@ Use zinc neutrals and one indigo interaction accent. Reserve semantic colors for
 Map matching light and dark roles to shadcn CSS variables; all components consume semantic variables rather than literal hex colors. Preserve upstream CSS variable names for standard Shadcn and Tailwind tokens. Prefix Taskmigo-owned CSS custom properties with `--x-` (for example, `--x-primary-hover`, `--x-appearance-color` and `--x-typeset-size`). When exposing a custom token through Tailwind's theme namespace, keep the required namespace before the prefix (for example, `--color-x-primary-hover` produces `bg-x-primary-hover`). Do not rename framework or third-party variables. The component tokens above describe the default light appearance unless a dark variant is explicitly named. In dark mode, substitute matching dark semantic roles throughout. Respect system appearance and allow an explicit override when supported. Verify WCAG 2.2 AA contrast for both themes, including focus and control boundaries.
 
 For the primary action hover color, mix the primary color in OKLab with 10% of the theme's foreground color. Use the same formula in both themes for a subtle change in emphasis that adapts to the semantic palette. The hover HEX values above are rounded sRGB reference swatches for this derived color. Preserve the primary foreground and verify at least 4.5:1 text contrast in both normal and hover states.
+
+Destructive Button inherits Shadcn color behavior: `--destructive` text and icon, a 10% light or 20% dark tinted background, increasing to 20% light or 30% dark on hover. The shared Button focus indicator retains its full-opacity `--ring` override across variants for keyboard visibility. The destructive background is composited over the actual surrounding surface rather than represented as a fixed metadata color.
 
 Configurable appearance uses one persisted opaque OKLCH color independent of theme. Compose shared Shadcn badges with the `adaptive-color` CSS class and `appearanceColorStyle` public helper, selecting the actual surrounding semantic surface. Native `color-mix(in oklab, ...)`, relative OKLCH and `light-dark()` derive the opaque 12% tint, foreground (lightness 0.35 in light and 0.85 in dark, chroma capped at 0.12), and 60% foreground border. Browsers own color conversion and gamut mapping; no runtime color arithmetic or React theme hook is needed. Verify actual rendered pixels on Chromium, Firefox and WebKit against at least 4.5:1 text contrast and 3:1 meaningful boundary contrast on supported semantic surfaces. Keep a readable label and icon, never render arbitrary CSS or use the raw stored color as text. Invalid or missing appearance uses the neutral default `oklch(0.55 0 0)`. Existing semantic theme tokens remain unchanged.
 

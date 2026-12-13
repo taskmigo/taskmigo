@@ -1,4 +1,4 @@
 ---
 kind: documentation
-body: Document all remaining shared Taskmigo UI compositions with consistent visual anatomy, dimensions and public contracts.
+body: Document shared Taskmigo UI compositions and theme tokens, and restore Shadcn destructive Button colors.
 time: 2026-12-13T01:26:00Z
