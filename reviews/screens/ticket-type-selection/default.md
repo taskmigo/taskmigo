@@ -8,7 +8,7 @@
 
 **🔴 Not captured**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
@@ -16,7 +16,7 @@ No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 **🔴 Not captured**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
@@ -24,7 +24,7 @@ No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 **🔴 Not captured**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
@@ -32,7 +32,7 @@ No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 **🔴 Not captured**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
@@ -40,7 +40,7 @@ No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 **🔴 Not captured**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
@@ -48,7 +48,7 @@ No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 **🔴 Not captured**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
@@ -56,7 +56,7 @@ No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 **🔴 Not captured**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
@@ -64,7 +64,7 @@ No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 **🔴 Not captured**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
@@ -72,7 +72,7 @@ No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 **🔴 Not captured**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
@@ -80,7 +80,7 @@ No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 **🔴 Not captured**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
