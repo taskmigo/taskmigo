@@ -7,6 +7,7 @@ export const runtime = "nodejs";
 
 function noStore(response: NextResponse): NextResponse {
   response.headers.set("Cache-Control", "no-store");
+
   return response;
 }
 
@@ -23,11 +24,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     if (current !== session) {
       sessions.write(response.cookies, current);
     }
+
     return response;
   } catch (error) {
     if (error instanceof InvalidSessionError) {
       const response = noStore(NextResponse.json({ authenticated: false }));
       sessions.clear(response.cookies);
+
       return response;
     }
     if (error instanceof SessionRenewalError) {

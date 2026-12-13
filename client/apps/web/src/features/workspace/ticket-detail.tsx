@@ -12,7 +12,7 @@ import {
   MarkdownContent,
 } from "@taskmigo/ui";
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { routes } from "#/routes.ts";
 import {
@@ -28,6 +28,7 @@ import { TicketFieldInputs } from "./ticket-field-inputs";
 import { readTicketPatch, type TemplateField } from "./ticket-form-values";
 import { TicketTypeBadge } from "./ticket-type-appearance";
 import { useResource } from "./use-resource";
+import { propertyGrid, TicketWorkspace } from "./ticket-workspace";
 
 const detail = z
   .object({
@@ -43,36 +44,8 @@ function TicketFieldValue({ value, markdown }: { value: unknown; markdown: boole
   if (markdown && typeof value === "string") {
     return <MarkdownContent value={value} />;
   }
+
   return String(value);
-}
-
-function TicketWorkspace({ description, properties }: { description: ReactNode; properties: ReactNode }) {
-  const panel = "min-w-0 rounded-lg border bg-card p-4 text-card-foreground sm:p-5";
-  return (
-    <div className={description ? "grid gap-6 xl:grid-cols-3" : "space-y-6"}>
-      <section
-        aria-label="Ticket properties"
-        className={
-          description
-            ? panel +
-              " xl:sticky xl:top-20 xl:col-start-3 xl:row-start-1 xl:max-h-[calc(100dvh-6.5rem)] xl:self-start xl:overflow-y-auto"
-            : panel
-        }
-      >
-        <h2 className="mb-4 font-semibold">Properties</h2>
-        {properties}
-      </section>
-      {description && (
-        <section aria-label="Ticket description" className={panel + " xl:col-span-2 xl:col-start-1 xl:row-start-1"}>
-          {description}
-        </section>
-      )}
-    </div>
-  );
-}
-
-function propertyGrid(hasDescription: boolean) {
-  return hasDescription ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-1" : "grid gap-4 sm:grid-cols-2 xl:grid-cols-3";
 }
 
 function TicketProperties({
@@ -85,6 +58,7 @@ function TicketProperties({
   fields: TemplateField[];
 }) {
   const description = fields.find((field) => isMarkdownDescription(field));
+
   return (
     <TicketWorkspace
       description={
@@ -133,12 +107,15 @@ export function TicketDetail({ id }: { id: string }) {
   const resource = useResource("tickets/" + encodeURIComponent(id));
   const [editing, setEditing] = useState(false);
   const typesResource = useResource("ticket-types");
+
   const types =
     typesResource.current && "value" in typesResource.current
       ? z.array(ticketType).safeParse(typesResource.current.value.data)
       : undefined;
+
   const data =
     resource.current && "value" in resource.current ? detail.safeParse(resource.current.value.data) : undefined;
+
   if (!resource.current) {
     return <p role="status">Loading ticket…</p>;
   }
@@ -156,6 +133,7 @@ export function TicketDetail({ id }: { id: string }) {
   }
   const { ticket, template } = data.data;
   const type = types?.success ? types.data.find((item) => item.id === ticket.ticketTypeId) : undefined;
+
   return (
     <section aria-label="Ticket workspace" className="min-w-0 space-y-6">
       <Link href={routes.tickets} className={formLinkVariants("ghost")}>
@@ -216,14 +194,17 @@ function TicketEditor({
       const patch = readTicketPatch(form, fields, ticket);
       if (Object.keys(patch).length === 0) {
         onCancel();
+
         return;
       }
       setSaving(true);
+
       await requestWorkspace("tickets/" + encodeURIComponent(ticket.id), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
       });
+
       onSaved();
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "Unable to update ticket.");
@@ -256,6 +237,7 @@ function TicketEditor({
         <FormInput id="work-title" name="title" defaultValue={ticket.title} required disabled={saving} />
       </div>
       <TicketWorkspace
+        editableDescription
         description={
           hasDescription && (
             <TicketFieldInputs fields={fields} values={ticket.customFields} markdown disabled={saving} />

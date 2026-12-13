@@ -1,4 +1,11 @@
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
+import {
+  editableMarkdown,
+  expectMarkdownStyling,
+  readMarkdownStyles,
+  recordMarkdownStyles,
+  stylingMarkdown,
+} from "./markdown-styling.js";
 
 const bugColor = "oklch(0.637 0.237 25.331)";
 
@@ -25,14 +32,65 @@ async function expectAppearance(badge: Locator, name: string, color: string, ico
 }
 
 async function captureThemes(page: Page, testInfo: TestInfo, screen: string) {
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
   await expect.soft(page).toHaveScreenshot(["screens", screen, testInfo.project.name + ".webp"]);
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "dark" }));
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
   await expect
     .soft(page)
     .toHaveScreenshot(["screens", screen, testInfo.project.name.replace(/-light$/, "-dark") + ".webp"]);
+}
+
+async function expectEditorModeLayout(panel: Locator) {
+  const modes = panel.getByRole("group", { name: "Editor mode" });
+  const visual = modes.getByRole("button", { name: "Visual", exact: true });
+  const markdown = modes.getByRole("button", { name: "Markdown", exact: true });
+  const header = modes.locator("..");
+  await expect(visual).toBeVisible();
+  await expect(markdown).toBeVisible();
+  const pressed = modes.locator('button[aria-pressed="true"]');
+  await expect(pressed).toHaveCount(1);
+  const compact = await panel.evaluate(() => !matchMedia("(min-width: 40rem)").matches);
+  if (compact) {
+    await expect(visual.getByText("Visual", { exact: true })).toBeHidden();
+    await expect(markdown.getByText("Markdown", { exact: true })).toBeHidden();
+    const [a, b, row, count] = await Promise.all([
+      controlBounds(visual),
+      controlBounds(markdown),
+      controlBounds(header),
+      controlBounds(panel.locator("[data-markdown-character-count]")),
+    ]);
+    for (const button of [a, b]) {
+      expect(button.width).toBeGreaterThanOrEqual(44);
+      expect(button.height).toBeGreaterThanOrEqual(44);
+      expect(Math.abs(button.width - button.height)).toBeLessThanOrEqual(1);
+    }
+    expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1);
+    expect(b.x + b.width).toBeLessThanOrEqual(row.x + row.width);
+    expect(count.x + count.width).toBeLessThanOrEqual(a.x);
+    expect(row.height).toBeLessThanOrEqual(70);
+    await expect(modes).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  } else {
+    await expect(visual.getByText("Visual", { exact: true })).toBeVisible();
+    await expect(markdown.getByText("Markdown", { exact: true })).toBeVisible();
+  }
+}
+
+async function expectMarkdownEditorFocus(page: Page, input: Locator) {
+  const panel = page.locator("[data-markdown-editor]");
+  await expect(input).toBeFocused();
+  for (const side of ["top", "right", "bottom", "left"]) {
+    await expect(panel).toHaveCSS(`border-${side}-width`, "1px");
+  }
+  await expect(panel).toHaveCSS("border-top-left-radius", "8px");
+  await expect(panel).toHaveCSS("border-bottom-left-radius", "8px");
+  await expect(panel.getByRole("group", { name: "Editor mode" }).locator("..")).toHaveCSS("border-bottom-width", "1px");
+  await expect(panel).toHaveCSS("box-shadow", /0px 0px 0px 2px/);
+  await expect(input).not.toHaveCSS("box-shadow", /0px 0px 0px [1-9]\d*px/);
 }
 
 async function expectControl(control: Locator, leadingIcon = false) {
@@ -263,19 +321,15 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   const submit = page.getByRole("button", { name: "Create ticket" });
   const controls = [type, title, status, submit, page.getByRole("link", { name: "Cancel" })];
   for (const control of controls) await expectControl(control);
-  const [a, b, c] = await Promise.all([controlBounds(type), controlBounds(title), controlBounds(status)]);
-  expect(Math.abs(b.x - a.x)).toBeLessThanOrEqual(1);
-  expect(b.y).toBeLessThan(a.y);
-  if (await page.evaluate(() => matchMedia("(min-width: 64rem)").matches)) {
-    expect(Math.abs(c.y - a.y)).toBeLessThanOrEqual(1);
-    expect(Math.abs(c.width - a.width)).toBeLessThanOrEqual(1);
-    expect(Math.abs(c.x - a.x - a.width - 16)).toBeLessThanOrEqual(1);
-    expect(Math.abs(b.width - a.width - c.width - 16)).toBeLessThanOrEqual(1);
-  } else {
-    expect(Math.abs(c.x - a.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(b.width - a.width)).toBeLessThanOrEqual(1);
-    expect(Math.abs(c.width - a.width)).toBeLessThanOrEqual(1);
-  }
+  const properties = page.getByRole("region", { name: "Ticket properties" });
+  await expect(page.getByRole("link", { name: "← Tickets", exact: true })).toBeVisible();
+  await expect(properties).toBeVisible();
+  await expect(page.getByRole("region", { name: "Ticket description" })).toHaveCount(0);
+  await expect(properties).toHaveCSS("position", "static");
+  const [b, initialProperties] = await Promise.all([controlBounds(title), controlBounds(properties)]);
+  expect(Math.abs(b.x - initialProperties.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(b.width - initialProperties.width)).toBeLessThanOrEqual(1);
+  expect(b.y + b.height).toBeLessThanOrEqual(initialProperties.y);
   const action = await controlBounds(submit);
   expect(action.y + action.height).toBeLessThanOrEqual(b.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -289,15 +343,105 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   await option.click();
   await expect(submit).toBeEnabled();
   await expectAppearance(type.locator("[data-ticket-type-badge]"), "Bug", bugColor, "BUG");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expectTicketWorkspaceLayout(page);
+  }
+  await page.emulateMedia({ colorScheme: "light" });
+  const visualInput = page.locator("[data-lexical-editor]");
+  await expect(visualInput).toHaveCSS("min-height", "160px");
+  const shortVisualHeight = (await controlBounds(visualInput)).height;
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
-  await page.getByLabel("Description", { exact: true }).fill("## Issue");
+  const markdownInput = page.getByLabel("Description", { exact: true });
+  await expect(markdownInput).toHaveCSS("min-height", "160px");
+  const shortSourceHeight = (await controlBounds(markdownInput)).height;
+  const longDocument = Array.from({ length: 30 }, (_, index) => "Paragraph " + (index + 1)).join("\n\n");
+  await markdownInput.fill(longDocument);
+  expect((await controlBounds(markdownInput)).height).toBeGreaterThan(shortSourceHeight + 100);
+  expect(await markdownInput.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
+  await page.getByRole("button", { name: "Visual", exact: true }).click();
+  await expect(visualInput.locator("p")).toHaveCount(30);
+  expect((await controlBounds(visualInput)).height).toBeGreaterThan(shortVisualHeight + 100);
+  expect(await visualInput.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
+  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  await expect(markdownInput).toHaveValue(longDocument);
+  await markdownInput.fill("## Issue");
+  expect(Math.abs((await controlBounds(markdownInput)).height - shortSourceHeight)).toBeLessThanOrEqual(1);
+  await expectMarkdownEditorFocus(page, markdownInput);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expectMarkdownEditorFocus(page, markdownInput);
+  await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator('input[name="field:description"]')).toHaveValue("## Issue");
   await page.getByRole("button", { name: "Visual", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Issue", exact: true })).toBeVisible();
+  expect(Math.abs((await controlBounds(visualInput)).height - shortVisualHeight)).toBeLessThanOrEqual(1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expectTicketWorkspaceLayout(page);
   await captureThemes(page, testInfo, "create-work-item");
   for (const control of controls) await expectControl(control);
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
   await expect(page.getByLabel("Description", { exact: true })).toHaveValue("## Issue");
+
+  // Contextual commands are shared by the slash picker and selection menu.
+  await page.getByLabel("Description", { exact: true }).fill("");
+  await page.getByRole("button", { name: "Visual", exact: true }).click();
+  const editor = page.locator("[data-lexical-editor]");
+  await expect(editor).toBeVisible();
+  await expect(page.getByRole("group", { name: "Markdown formatting" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Block commands" })).toHaveCount(0);
+  await expect(page.locator("[data-markdown-character-count]")).toHaveText("0 characters");
+  await expect(page.getByText("Write something, or type / for commands...", { exact: true })).toBeVisible();
+  await editor.locator("p").click();
+  await expect(editor).toBeFocused();
+  await page.keyboard.type("/");
+  const slash = page.getByRole("listbox", { name: "Typeahead menu" });
+  await expect(slash.getByRole("option", { name: "Heading 2", exact: true })).toBeVisible();
+  await page.keyboard.type("heading 2");
+  await expect(editor).toHaveText("/heading 2");
+  await expect(slash.getByRole("option", { name: "Heading 2", exact: true })).toBeVisible();
+  await expect(slash.getByRole("option", { name: "Heading 1", exact: true })).toHaveCount(0);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expectMarkdownEditorFocus(page, editor);
+  await captureThemes(page, testInfo, "markdown-slash-menu");
+  await expectMarkdownEditorFocus(page, editor);
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("New heading");
+  await expect(editor.locator("h2")).toHaveText("New heading");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Shift+End");
+  const formatting = page.getByRole("group", { name: "Selection formatting" });
+  await expect(formatting.getByRole("button", { name: "Bold", exact: true })).toBeVisible();
+  await expect
+    .poll(() =>
+      formatting.evaluate((element) => {
+        const selection = window.getSelection();
+        if (!selection || selection.isCollapsed || selection.rangeCount === 0) {
+          return false;
+        }
+        const text = selection.getRangeAt(0).getBoundingClientRect();
+        const menu = element.getBoundingClientRect();
+
+        return (
+          (menu.bottom <= text.top + 1 || menu.top >= text.bottom - 1) &&
+          menu.left >= 0 &&
+          menu.right <= window.innerWidth + 1
+        );
+      }),
+    )
+    .toBe(true);
+  await formatting.getByRole("button", { name: "Bold", exact: true }).click();
+  await expect(editor.locator("h2 strong, h2 .font-semibold").first()).toHaveText("New heading");
+  await editor.locator("h2").click();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Shift+End");
+  await page.getByRole("button", { name: "Block commands" }).click();
+  await page.getByRole("textbox", { name: "Search Markdown commands" }).fill("duplicate");
+  await page.getByRole("button", { name: "Duplicate block" }).click();
+  await expect(editor.locator("h2")).toHaveCount(2);
+  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  await expect(page.getByLabel("Description", { exact: true })).toHaveValue("## **New heading**\n\n## **New heading**");
+  await expect(page.locator("[data-markdown-character-count]")).toHaveText("38 characters");
 });
 
 async function expectTicketWorkspaceLayout(page: Page, shortDescription = false) {
@@ -310,8 +454,20 @@ async function expectTicketWorkspaceLayout(page: Page, shortDescription = false)
   const pageColor = await page.locator("body").evaluate((element) => getComputedStyle(element).backgroundColor);
   expect(cardColor).not.toBe(pageColor);
   expect(cardColor).not.toBe("rgba(0, 0, 0, 0)");
-  await expect(description).toHaveCSS("background-color", cardColor);
-  await expect(description).toHaveCSS("border-top-width", "1px");
+  const editorCard = description.locator("[data-markdown-editor]");
+  const descriptionCard = (await editorCard.count()) ? editorCard : description;
+  await expect(descriptionCard).toHaveCSS("background-color", cardColor);
+  await expect(descriptionCard).toHaveCSS("border-top-width", "1px");
+  if (await editorCard.count()) {
+    await expectEditorModeLayout(editorCard);
+    await expect(description).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(description).toHaveCSS("border-top-width", "0px");
+    const [outer, inner] = await Promise.all([controlBounds(description), controlBounds(editorCard)]);
+    expect(Math.abs(outer.x - inner.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(outer.y - inner.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(outer.width - inner.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(outer.height - inner.height)).toBeLessThanOrEqual(1);
+  }
   await expect(properties).toHaveCSS("border-top-width", "1px");
   const [layout, left, right] = await Promise.all([
     controlBounds(workspace),
@@ -349,6 +505,8 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await test.step("Navigate page", () => page.goto("/work/tickets/00000000-0000-4000-8000-000000000300"));
   await expect(page.getByRole("heading", { name: "Login error message is difficult to understand" })).toBeVisible();
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
+  const readOnlyDescription = page.getByRole("region", { name: "Ticket description" });
+  await expect(readOnlyDescription.locator("[contenteditable], [data-lexical-editor]")).toHaveCount(0);
   await expectTicketWorkspaceLayout(page, true);
   await captureThemes(page, testInfo, "ticket-detail");
   await expectTicketWorkspaceLayout(page, true);
@@ -408,16 +566,70 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await save.click();
   await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
 
+  // Verify the same block command registry on the real edit route without
+  // changing the fixture used by the subsequent layout and styling scenarios.
+  await page.getByRole("button", { name: "Edit ticket" }).click();
+  const commandEditor = page.locator("[data-lexical-editor]");
+  await commandEditor.locator("p").click();
+  await expect(commandEditor).toBeFocused();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Shift+End");
+  await page.getByRole("button", { name: "Block commands" }).click();
+  await page.getByRole("textbox", { name: "Search Markdown commands" }).fill("heading 2");
+  await page.getByRole("button", { name: "Heading 2", exact: true }).click();
+  await expect(commandEditor.locator("h2")).toHaveText("Historical description");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("region", { name: "Ticket description" })).toHaveText(/Historical description/);
+
   const properties = page.getByRole("region", { name: "Ticket properties" });
   const description = page.getByRole("region", { name: "Ticket description" });
   const shortProperties = await controlBounds(properties);
   await page.getByRole("button", { name: "Edit ticket" }).click();
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
-  const longDescription = Array.from({ length: 80 }, (_, index) => "Description paragraph " + (index + 1)).join("\n\n");
+  const editableSource = editableMarkdown();
+  await page.getByLabel("Description", { exact: true }).fill(editableSource);
+  await page.getByRole("button", { name: "Visual", exact: true }).click();
+  const visualDocument = description.locator("[data-lexical-editor]");
+  await expect(visualDocument).toBeVisible();
+  await expect(visualDocument.locator("h1")).toHaveText("Markdown typography");
+  const editorStyles = new Map<"light" | "dark", Awaited<ReturnType<typeof readMarkdownStyles>>>();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expectTicketWorkspaceLayout(page);
+    editorStyles.set(colorScheme, await readMarkdownStyles(visualDocument));
+    const variant = testInfo.project.name.replace(/-light$/, "-" + colorScheme);
+    await expect.soft(description).toHaveScreenshot(["components", "markdown-editor", variant + ".webp"]);
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  await expect(page.getByLabel("Description", { exact: true })).toHaveValue(editableSource);
+  await save.click();
+  await expect(description.locator("[data-markdown-document] h1")).toHaveText("Markdown typography");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    const styles = editorStyles.get(colorScheme);
+    if (!styles) throw new Error("Missing editor style measurements");
+    await recordMarkdownStyles(description, styles, testInfo, colorScheme);
+  }
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.getByRole("button", { name: "Edit ticket" }).click();
+  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  const longDescription = stylingMarkdown();
   await page.getByLabel("Description", { exact: true }).fill(longDescription);
   await save.click();
   await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
-  await expect(description).toContainText("Description paragraph 80");
+  await expect(description.getByText("Description review complete.", { exact: true })).toBeVisible();
+  await expect(description.locator("[contenteditable], [data-lexical-editor]")).toHaveCount(0);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expectMarkdownStyling(description);
+    await expectTicketWorkspaceLayout(page);
+    const variant = testInfo.project.name.replace(/-light$/, "-" + colorScheme);
+    await expect.soft(description).toHaveScreenshot(["components", "markdown-content", variant + ".webp"]);
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
+  await page.emulateMedia({ colorScheme: "light" });
   await expectTicketWorkspaceLayout(page);
   const [longProperties, longContent] = await Promise.all([controlBounds(properties), controlBounds(description)]);
   expect(Math.abs(longProperties.height - shortProperties.height)).toBeLessThanOrEqual(1);

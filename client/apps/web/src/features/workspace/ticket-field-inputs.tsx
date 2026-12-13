@@ -36,11 +36,13 @@ function inputType(field: TemplateField) {
 
 function numericConstraint(field: TemplateField, name: string) {
   const value = field.constraints?.[name];
+
   return typeof value === "number" ? value : undefined;
 }
 
 function rangeConstraint(field: TemplateField, name: string) {
   const value = field.constraints?.[name];
+
   return typeof value === "number" || typeof value === "string" ? fieldInputValue(field, value) : undefined;
 }
 
@@ -48,6 +50,7 @@ function optionLabel(field: TemplateField, option: string) {
   if (field.dataType === "BOOLEAN") {
     return option === "true" ? "Yes" : "No";
   }
+
   return option;
 }
 
@@ -61,14 +64,11 @@ function MarkdownField({
   disabled: boolean;
 }) {
   const [value, setValue] = useState(initialValue);
+
   return (
-    <div className="space-y-2" inert={disabled}>
-      <p className="text-sm font-medium">
-        {field.label}
-        {field.required ? " *" : ""}
-      </p>
+    <div className="h-full min-w-0" inert={disabled}>
       <input type="hidden" name={"field:" + field.key} value={value} />
-      <MarkdownEditor label={field.label} value={value} onChange={setValue} />
+      <MarkdownEditor label={field.label} value={value} onChange={setValue} required={field.required} />
     </div>
   );
 }
@@ -94,6 +94,7 @@ export function TicketFieldInputs({
       }
       const options = field.dataType === "BOOLEAN" ? ["true", "false"] : enumOptions(field);
       const selection = field.dataType === "BOOLEAN" || field.dataType === "ENUM";
+
       return (
         <div key={field.key} className="min-w-0 space-y-2">
           <Label htmlFor={name}>{field.label}</Label>

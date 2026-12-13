@@ -56,10 +56,12 @@ export function hexToAppearanceColor(hex: string): string | undefined {
   }
   // Preserve Culori's original achromatic path for neutral colors.
   // Convert linear RGB directly to OKLab to avoid a generic RGB fallback.
+
   const converted =
     red === green && green === blue
       ? oklch({ mode: "rgb", r: red / 255, g: green / 255, b: blue / 255 })
       : oklch(convertLrgbToOklab({ r, g, b }));
+
   if (!converted) {
     return undefined;
   }
@@ -73,6 +75,7 @@ export function hexToAppearanceColor(hex: string): string | undefined {
   if (!(lightness >= 0 && lightness <= 1 && chroma >= 0 && chroma <= 0.4 && hue >= 0 && hue < 360)) {
     return undefined;
   }
+
   return `oklch(${lightness} ${chroma} ${hue})`;
 }
 
@@ -85,12 +88,14 @@ export function appearanceColorToHex(color: string): string | undefined {
   // Locate the two separators without allocating an intermediate array.
   const firstSeparator = color.indexOf(" ", 6);
   const secondSeparator = color.indexOf(" ", firstSeparator + 1);
+
   const converted = rgb({
     mode: "oklch",
     l: Number(color.slice(6, firstSeparator)),
     c: Number(color.slice(firstSeparator + 1, secondSeparator)),
     h: Number(color.slice(secondSeparator + 1, -1)),
   });
+
   if (
     !converted ||
     !isChannelInWireGamut(converted.r) ||
@@ -99,6 +104,7 @@ export function appearanceColorToHex(color: string): string | undefined {
   ) {
     return undefined;
   }
+
   return formatHex(converted);
 }
 
@@ -108,5 +114,6 @@ export function changeAppearanceHex(current: string, next: string): string {
   if (!converted) {
     return next;
   }
+
   return appearanceColorToHex(current) === next.toLowerCase() ? current : converted;
 }

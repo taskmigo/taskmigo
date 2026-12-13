@@ -14,14 +14,17 @@ const policy: BrowserApiRequestPolicy = {
   allows: vi.fn(),
   resolveBackendUrl: vi.fn(),
 };
+
 const authorization: BrowserApiAuthorization = {
   accessToken: "access-token",
   persist: vi.fn(),
 };
+
 const authorizer: BrowserApiAuthorizer = {
   authorize: vi.fn(),
   clear: vi.fn(),
 };
+
 const backend: BrowserApiBackend = {
   forward: vi.fn(),
 };
@@ -52,11 +55,13 @@ describe("BrowserApiProxy", () => {
 
     expect(response.status).toBe(204);
     expect(authorizer.authorize).toHaveBeenCalledOnce();
+
     expect(backend.forward).toHaveBeenCalledWith(
       expect.any(NextRequest),
       new URL("http://backend/api/v0/users"),
       "access-token",
     );
+
     expect(authorization.persist).toHaveBeenCalledWith(response);
   });
 

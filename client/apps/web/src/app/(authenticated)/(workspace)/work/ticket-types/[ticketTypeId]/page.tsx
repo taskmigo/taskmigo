@@ -3,6 +3,7 @@ import { TicketTypeAppearanceEditor } from "#/features/workspace/ticket-type-app
 
 export default async function TemplateHistoryPage({ params }: { params: Promise<{ ticketTypeId: string }> }) {
   const { ticketTypeId } = await params;
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Ticket type</h1>

@@ -11,6 +11,7 @@ afterEach(cleanup);
 test("forwards native props and submits the form exactly once", async () => {
   const submit = vi.fn((event: FormEvent<HTMLFormElement>) => event.preventDefault());
   const click = vi.fn();
+
   const { container } = render(
     <form id="example-form" onSubmit={submit}>
       <Button id="save" name="operation" value="save" type="submit" onClick={click} data-testid="save">
@@ -18,6 +19,7 @@ test("forwards native props and submits the form exactly once", async () => {
       </Button>
     </form>,
   );
+
   const save = page.getByRole("button", { name: "Save" });
   const element = container.querySelector("button");
 
@@ -32,6 +34,7 @@ test("forwards native props and submits the form exactly once", async () => {
 
 test("pending state prevents activation and allows retry after failure", async () => {
   const click = vi.fn();
+
   const { rerender } = render(
     <Button disabled onClick={click}>
       Saving
@@ -49,11 +52,13 @@ test("pending state prevents activation and allows retry after failure", async (
 
 test("a click outside the visible button does not activate it", async () => {
   const click = vi.fn();
+
   render(
     <div style={{ display: "inline-flex", padding: 16 }} data-testid="outside">
       <Button onClick={click}>Save</Button>
     </div>,
   );
+
   await page.getByTestId("outside").click({ position: { x: 4, y: 4 } });
   expect(click).not.toHaveBeenCalled();
   await page.getByRole("button", { name: "Save" }).click();

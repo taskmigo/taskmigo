@@ -34,11 +34,13 @@ if (!shadcn.dependencies["@base-ui/react"] || /(?:^|[\s'"/])(?:radix-ui@|@radix-
   throw new Error("Base UI is required; Radix dependencies are prohibited.");
 }
 const applications = await readdir(new URL("../apps/", import.meta.url));
+
 const manifests = await Promise.all(
   applications.map(async (name) =>
     JSON.parse(await readFile(new URL(`../apps/${name}/package.json`, import.meta.url), "utf8")),
   ),
 );
+
 if (
   shadcn.dependencies["@taskmigo/ui"] ||
   ui.dependencies["@taskmigo/shadcn"] !== "workspace:*" ||

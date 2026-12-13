@@ -31,6 +31,7 @@ export class SameOriginBrowserApiRequestPolicy implements BrowserApiRequestPolic
 
     const url = new URL(`/api/${path.map((segment) => encodeURIComponent(segment)).join("/")}`, this.#apiInternalUrl);
     url.search = request.nextUrl.search;
+
     return url;
   }
 }

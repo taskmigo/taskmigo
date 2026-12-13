@@ -63,6 +63,7 @@ describe("server configuration", () => {
         },
       },
     });
+
     expect(Object.isFrozen(config)).toBe(true);
     expect(Object.isFrozen(config.auth)).toBe(true);
     expect(Object.isFrozen(config.auth.cookie)).toBe(true);

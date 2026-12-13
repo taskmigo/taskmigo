@@ -73,12 +73,14 @@ export class BrowserApiProxy {
     }
 
     authorization.persist(response);
+
     return response;
   }
 
   #unauthorized(): NextResponse {
     const response = BrowserApiProxy.#error(401, "Authentication required");
     this.#authorizer.clear(response);
+
     return response;
   }
 

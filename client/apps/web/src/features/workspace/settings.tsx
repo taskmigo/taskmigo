@@ -18,6 +18,7 @@ const descriptions: Record<string, string> = {
 export function WorkspaceSettings() {
   const access = useWorkspaceAccess();
   const groups = ["Ticket management", "People & access", "System"] as const;
+
   return (
     <section className="space-y-6">
       <div className="space-y-2">
@@ -30,6 +31,7 @@ export function WorkspaceSettings() {
       )}
       {groups.map((group) => {
         const items = access?.filter((item) => "group" in item && item.group === group) ?? [];
+
         return (
           items.length > 0 && (
             <section key={group} className="space-y-3">

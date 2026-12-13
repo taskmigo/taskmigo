@@ -13,6 +13,7 @@ export function fieldInputValue(field: TemplateField, value: unknown): string {
     if (!Number.isFinite(date.getTime())) {
       throw new TypeError("Invalid stored date and time for " + field.label + ".");
     }
+
     return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
       .toISOString()
       .slice(0, -1)
@@ -20,11 +21,13 @@ export function fieldInputValue(field: TemplateField, value: unknown): string {
       .replace(/\.0+$/, "")
       .replace(/:00$/, "");
   }
+
   return String(value);
 }
 
 export function enumOptions(field: TemplateField): string[] {
   const options = field.constraints?.["options"];
+
   return Array.isArray(options) ? options.filter((value): value is string => typeof value === "string") : [];
 }
 
@@ -35,12 +38,14 @@ function parseFieldValue(field: TemplateField, raw: string): Exclude<FieldValue,
       if (!Number.isFinite(value)) {
         throw new TypeError(field.label + " must be a number.");
       }
+
       return value;
     }
     case "BOOLEAN": {
       if (raw !== "true" && raw !== "false") {
         throw new Error(field.label + " must be Yes or No.");
       }
+
       return raw === "true";
     }
     case "DATETIME": {
@@ -48,12 +53,14 @@ function parseFieldValue(field: TemplateField, raw: string): Exclude<FieldValue,
       if (!Number.isFinite(value.getTime())) {
         throw new TypeError(field.label + " must be a valid date and time.");
       }
+
       return value.toISOString();
     }
     case "ENUM": {
       if (!enumOptions(field).includes(raw)) {
         throw new Error(field.label + " must be a declared option.");
       }
+
       return raw;
     }
     case "DATE":
@@ -73,6 +80,7 @@ function readCommon(form: FormData) {
   if (typeof status !== "string" || !status.trim()) {
     throw new Error("Status is required.");
   }
+
   return { title, status };
 }
 
@@ -93,6 +101,7 @@ function readFields(form: FormData, fields: TemplateField[], original?: Ticket):
         if (field.required) {
           throw new Error(field.label + " is required.");
         }
+
         // The server's PATCH contract distinguishes null (clear) from an omitted key (retain).
         // oxlint-disable-next-line unicorn/no-null
         return original && previous !== undefined && previous !== null ? [[field.key, null]] : [];
@@ -111,6 +120,7 @@ function readFields(form: FormData, fields: TemplateField[], original?: Ticket):
         }
       }
       const value = parseFieldValue(field, raw);
+
       return original && value === previous ? [] : [[field.key, value]];
     }),
   );
@@ -123,6 +133,7 @@ export function readTicketCreation(form: FormData, fields: TemplateField[]) {
 export function readTicketPatch(form: FormData, fields: TemplateField[], original: Ticket) {
   const { title, status } = readCommon(form);
   const customFields = readFields(form, fields, original);
+
   return {
     ...(title === original.title ? {} : { title }),
     ...(status === original.status ? {} : { status }),

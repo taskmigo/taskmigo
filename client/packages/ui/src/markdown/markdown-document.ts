@@ -23,8 +23,10 @@ export function canRoundTripMarkdown(value: string) {
       throw error;
     },
   });
+
   try {
     editor.update(() => $importMarkdown(value), { discrete: true });
+
     return editor.getEditorState().read($exportMarkdown) === value;
   } catch {
     return false;

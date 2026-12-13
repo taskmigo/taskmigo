@@ -20,6 +20,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const response = NextResponse.redirect(redirectTo);
     response.headers.set("Cache-Control", "no-store");
     transactions.write(response.cookies, transaction);
+
     return response;
   } catch {
     return NextResponse.json({ error: "Browser authentication is not configured correctly" }, { status: 500 });

@@ -9,5 +9,6 @@ export function globalSingleton<T>(key: symbol, create: () => T): T {
 
   const value = create();
   Reflect.set(globalThis, key, value);
+
   return value;
 }

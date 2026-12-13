@@ -9,5 +9,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const response = NextResponse.redirect(await manager.signOut(sessions.read(request.cookies)), 303);
   sessions.clear(response.cookies);
   transactions.clear(response.cookies);
+
   return response;
 }

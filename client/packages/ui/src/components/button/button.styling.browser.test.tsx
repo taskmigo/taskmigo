@@ -63,6 +63,7 @@ test.each([320, 1024])("actual text and square bounds at viewport width %i", asy
         ))}
       </div>,
     );
+
     for (const { size, height, padding, gap, icon, font } of sizes) {
       const text = element(size);
       const square = element(size + " icon");
@@ -104,6 +105,7 @@ test.each(["light", "dark"])("semantic variant colors in %s theme", async (theme
         <Button disabled>Disabled</Button>
       </>,
     );
+
     expect(getComputedStyle(element("Primary")).backgroundColor).toBe(color("primary"));
     expect(getComputedStyle(element("Primary")).color).toBe(color("primary-foreground"));
     expect(getComputedStyle(element("Secondary")).backgroundColor).toBe(color("secondary"));
@@ -150,6 +152,7 @@ test.each([100, 200])("long labels stay on one line at 320px and %i percent root
     const activate = vi.fn();
     const label = "Save changes to this exceptionally long ticket description";
     const unbroken = "AnExtremelyLongUnbrokenActionLabelThatMustRemainReadable";
+
     const { container } = render(
       <div style={{ width: "100%", maxWidth: 288, display: "flex", flexDirection: "column", gap: 8 }}>
         {sizes.map(({ size }) => (
@@ -163,6 +166,7 @@ test.each([100, 200])("long labels stay on one line at 320px and %i percent root
         <Button onClick={activate}>{unbroken}</Button>
       </div>,
     );
+
     const frame = container.firstElementChild;
     if (!(frame instanceof HTMLElement)) {
       throw new TypeError("Expected a layout container");

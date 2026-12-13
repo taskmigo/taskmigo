@@ -8,6 +8,7 @@ import { useWorkspaceAccess } from "./workspace-shell";
 
 export function WorkspaceOverview() {
   const access = useWorkspaceAccess();
+
   const cards = [
     {
       title: "Tickets",
@@ -34,6 +35,7 @@ export function WorkspaceOverview() {
       available: access?.some((item) => "group" in item),
     },
   ];
+
   return (
     <section className="space-y-8">
       <div className="space-y-2">

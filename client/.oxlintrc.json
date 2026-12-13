@@ -34,6 +34,19 @@
     "no-array-constructor": "error",
     "no-unused-expressions": "warn",
     "no-unused-vars": "warn",
+    "stylistic/padding-line-between-statements": [
+      "error",
+      {
+        "blankLine": "always",
+        "prev": ["multiline-const", "multiline-let", "multiline-var", "multiline-expression"],
+        "next": "*"
+      },
+      {
+        "blankLine": "always",
+        "prev": "*",
+        "next": ["multiline-const", "multiline-let", "multiline-var", "multiline-expression", "return"]
+      }
+    ],
     "unicorn/catch-error-name": "error",
     "unicorn/consistent-assert": "error",
     "unicorn/consistent-date-clone": "error",
@@ -1568,6 +1581,10 @@
     }
   ],
   "jsPlugins": [
+    {
+      "name": "stylistic",
+      "specifier": "@stylistic/eslint-plugin"
+    },
     {
       "name": "eslint-js",
       "specifier": "oxlint-plugin-eslint"

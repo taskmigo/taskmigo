@@ -38,12 +38,14 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
     this.#scope = config.scope;
     this.#stateVersion = config.stateVersion;
     this.#allowInsecureRequests = config.allowInsecureRequests ?? false;
+
     this.#authorizationStateSchema = z.object({
       version: z.literal(this.#stateVersion),
       state: z.string(),
       nonce: z.string(),
       codeVerifier: z.string(),
     });
+
     this.#sessionStateSchema = z.object({
       version: z.literal(this.#stateVersion),
       accessToken: z.string(),
@@ -54,6 +56,7 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
 
   async begin(redirectUri: URL) {
     const codeVerifier = client.randomPKCECodeVerifier();
+
     const authorizationState: AuthorizationState = {
       version: this.#stateVersion,
       state: client.randomState(),
@@ -76,12 +79,14 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
 
   async complete(callbackUrl: URL, state: string): Promise<Session> {
     const authorizationState = OpenIdAuthorizationClient.#decode(state, this.#authorizationStateSchema);
+
     const tokens = await client.authorizationCodeGrant(await this.#configuration(), callbackUrl, {
       pkceCodeVerifier: authorizationState.codeVerifier,
       expectedState: authorizationState.state,
       expectedNonce: authorizationState.nonce,
       idTokenExpected: true,
     });
+
     const claims = tokens.claims();
     if (!claims) {
       throw new Error("Authorization server returned no ID token claims");
@@ -141,6 +146,7 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
 
   async end(session: Session, postLogoutRedirectUri: URL): Promise<URL> {
     const { idToken } = OpenIdAuthorizationClient.#decode(session.authorizationState, this.#sessionStateSchema);
+
     return client.buildEndSessionUrl(await this.#configuration(), {
       id_token_hint: idToken,
       post_logout_redirect_uri: postLogoutRedirectUri.href,
@@ -195,6 +201,7 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
     if (!expiresIn || expiresIn < 0) {
       throw new Error("Authorization server returned an invalid token lifetime");
     }
+
     return Date.now() + expiresIn * 1000;
   }
 
@@ -203,6 +210,7 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
       return;
     }
     const value = (claims as Record<string, unknown>)[name];
+
     return typeof value === "string" && value.length > 0 ? value : undefined;
   }
 

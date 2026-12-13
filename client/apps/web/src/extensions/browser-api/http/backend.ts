@@ -39,6 +39,7 @@ export class FetchBrowserApiBackend implements BrowserApiBackend {
         cache: "no-store",
         redirect: "manual",
       });
+
       return this.#toBrowserResponse(upstream);
     } catch {
       return;
@@ -50,6 +51,7 @@ export class FetchBrowserApiBackend implements BrowserApiBackend {
     this.#removeHeaders(upstream.headers, FetchBrowserApiBackend.#REQUEST_HEADERS_TO_REMOVE, "x-forwarded-");
     upstream.headers.set("Accept-Encoding", "identity");
     upstream.headers.set("Authorization", `Bearer ${accessToken}`);
+
     return upstream;
   }
 
@@ -57,6 +59,7 @@ export class FetchBrowserApiBackend implements BrowserApiBackend {
     const response = new NextResponse(upstream.body, upstream);
     this.#removeHeaders(response.headers, FetchBrowserApiBackend.#RESPONSE_HEADERS_TO_REMOVE);
     response.headers.set("Cache-Control", FetchBrowserApiBackend.#PRIVATE_NO_STORE);
+
     return response;
   }
 

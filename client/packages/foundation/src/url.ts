@@ -15,6 +15,7 @@ export class OriginScope {
   resolve(candidate: string | URL): URL | undefined {
     try {
       const resolved = new URL(candidate, this.#baseHref);
+
       return resolved.origin === this.#origin ? resolved : undefined;
     } catch {
       return;
@@ -27,6 +28,7 @@ export class OriginScope {
     }
 
     const resolved = this.resolve(candidate);
+
     return resolved ? `${resolved.pathname}${resolved.search}${resolved.hash}` : undefined;
   }
 }

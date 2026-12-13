@@ -7,12 +7,14 @@ import { Button, buttonVariants, linkButtonVariants, type ButtonSize } from "./i
 
 test("md is the default and the size API has exactly four values", () => {
   expectTypeOf<ButtonSize>().toEqualTypeOf<"xs" | "sm" | "md" | "lg">();
+
   render(
     <>
       <Button>Omitted</Button>
       <Button size="md">Medium</Button>
     </>,
   );
+
   const medium = screen.getByRole("button", { name: "Medium" }).className;
   expect(screen.getByRole("button", { name: "Omitted" }).className).toBe(medium);
   expect(buttonVariants()).toBe(buttonVariants({ size: "md" }));

@@ -41,6 +41,7 @@ export class AuthNavigation {
     if (!target) {
       throw new Error(`${name} must resolve to the application origin`);
     }
+
     return target;
   }
 
@@ -49,6 +50,7 @@ export class AuthNavigation {
     if (!resolved) {
       throw new Error(`${name} must resolve to the application origin`);
     }
+
     return resolved;
   }
 }
