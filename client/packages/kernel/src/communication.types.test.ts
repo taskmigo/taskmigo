@@ -1,0 +1,57 @@
+import { defineService, runtimeContract } from "@taskmigo/protocol";
+import { createClient, createContractClient, type OperationOptions, type SdkClient } from "@taskmigo/sdk";
+import { expectTypeOf, test } from "vitest";
+import { defineServiceHandlers, type ContractHandlers } from "./index";
+
+const ready = runtimeContract.ping.output;
+
+const echo = defineService({
+  first: { input: ready.array(), output: ready },
+  values: { output: ready.array() },
+});
+
+const definitions = { runtime: runtimeContract, echo };
+
+type ExtendedSdk = ReturnType<typeof createContractClient<typeof definitions>>;
+
+test("public SDK signatures are inferred without widening", () => {
+  expectTypeOf<ReturnType<typeof createClient>>().toEqualTypeOf<SdkClient>();
+  expectTypeOf<keyof SdkClient>().toEqualTypeOf<"runtime" | "close" | "onTerminated">();
+  expectTypeOf<SdkClient["runtime"]["ping"]>().toEqualTypeOf<(options?: OperationOptions) => Promise<"ready">>();
+  expectTypeOf<keyof ExtendedSdk["echo"]>().toEqualTypeOf<"first" | "values">();
+  expectTypeOf<ExtendedSdk["echo"]["first"]>().not.toBeAny();
+
+  expectTypeOf<ExtendedSdk["echo"]["first"]>().toEqualTypeOf<
+    (input: "ready"[], options?: OperationOptions) => Promise<"ready">
+  >();
+});
+
+export function rejectInvalidCalls(sdk: SdkClient, extended: ExtendedSdk) {
+  // @ts-expect-error Unknown service must fail compilation.
+  void sdk.missing.ping();
+  // @ts-expect-error Unknown method must fail compilation.
+  void sdk.runtime.missing();
+  // @ts-expect-error Cancellation options must be native AbortSignal.
+  void sdk.runtime.ping({ signal: "invalid" });
+  // @ts-expect-error Required input may not be omitted.
+  void extended.echo.first();
+  // @ts-expect-error Input type is derived from the contract.
+  void extended.echo.first([123]);
+  // @ts-expect-error No-input method does not accept positional input.
+  void extended.echo.values(["ready"]);
+}
+
+export function rejectInvalidHandlers() {
+  // @ts-expect-error Missing method is a compilation failure.
+  defineServiceHandlers(echo, { first: () => "ready" });
+  // @ts-expect-error Extra method is a compilation failure.
+  defineServiceHandlers(runtimeContract, { ping: () => "ready", extra: () => "ready" });
+  // @ts-expect-error Handler output must match the declared schema.
+  defineServiceHandlers(runtimeContract, { ping: () => 123 });
+  // @ts-expect-error Handler input must match the validated schema.
+  defineServiceHandlers(echo, { first: (_input: number) => "ready", values: () => ["ready"] });
+  // @ts-expect-error Every declared service needs a handler map.
+  const incomplete: ContractHandlers<typeof definitions> = { runtime: { ping: () => "ready" } };
+
+  return incomplete;
+}

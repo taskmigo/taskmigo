@@ -52,4 +52,6 @@ Kernel dispatch owns an AbortController for each active request and supplies its
 
 ## Verification
 
+SDK compile-time tests assert exact inferred types and reject undeclared methods, invalid inputs, missing or extra handlers and invalid cancellation options. The Client typecheck includes these tests. The separate `pnpm test:sdk-dx` gate queries the repository-pinned native TypeScript LSP for real completion candidates on direct SDK, React adapter and additional contract services. No legacy compiler is required. Stateful transport and dispatcher internals use classes with native private fields; service contracts and public SDK composition remain declarative.
+
 The communication tests exercise actual native channels in Node and the browser component test runner. They cover concurrent consumers of one shared SDK, invalid input, unknown methods, unsupported versions, invalid response data, termination and timeout. React browser tests cover shared SDK identity, Strict Mode, remounting, missing-provider errors and host-owned lifecycle. The packages are additive: existing applications are not yet migrated, and no iframe, independent deployment or business ACL changes are included.

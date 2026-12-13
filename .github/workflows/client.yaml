@@ -139,6 +139,9 @@ jobs:
         # One checker reduced cold wall time and peak RSS in the client solution benchmark.
         run: pnpm typecheck --checkers 1
 
+      - name: Verify SDK autocomplete (native TypeScript LSP)
+        run: pnpm test:sdk-dx
+
       - name: Test with coverage
         run: pnpm test --maxWorkers=2 --exclude='test/appearance-color-roundtrip-[1-4].test.ts'
 
