@@ -45,6 +45,12 @@ Before changing production code for a reported bug, establish whether the defect
    - For already-fixed bugs, link the fixing PR/commit and explain which changed invariant makes the old reproducer pass.
    - For still-reproducible bugs, keep the pre-fix failure evidence distinct from post-fix verification so a green final pipeline is not mistaken for proof that the original defect was reproduced.
 
+## CI concurrency ownership
+
+CI is the sole concurrency owner for the reusable verification workflows it calls. Its group is scoped to the pull request number (or the run ID for pushes), and only pull request runs cancel older in-progress runs. Reusable verification workflows must not declare their own workflow-level or job-level concurrency. Standalone workflows may retain their independent groups.
+
+A called workflow inherits the caller's `github.workflow` name, and concurrency groups are case-insensitive. In [incident #488](https://github.com/taskmigo/taskmigo/issues/488), Mise resolved to the same group as CI and could cancel its own caller; [run 49049123754](https://github.com/taskmigo/taskmigo/actions/runs/49049123754) completed Change impact but cancelled selected jobs during setup. The Change impact concurrency test rejects additional concurrency declarations in the reusable workflows called by CI. Keep the required CI gate intact.
+
 ## Core rules
 
 1. **Anchor every CI decision to the current PR head SHA.**

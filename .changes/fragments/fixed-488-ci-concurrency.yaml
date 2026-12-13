@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Prevent reusable verification workflows from cancelling the parent CI run by centralizing pull request concurrency and guarding the workflow contract.
+time: 2026-12-13T01:14:07Z

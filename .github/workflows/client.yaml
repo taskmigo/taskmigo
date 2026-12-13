@@ -7,10 +7,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: client-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   react-doctor:
     name: React Doctor
