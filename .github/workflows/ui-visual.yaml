@@ -7,10 +7,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ui-visual-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 jobs:
   visual:
     name: Capture and compare
