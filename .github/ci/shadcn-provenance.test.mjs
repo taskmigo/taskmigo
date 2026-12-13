@@ -96,7 +96,11 @@ test("only the reviewed Vega-to-Rhea migration can change style, and all files a
     /complete component inventory/,
   );
   assert.throws(
-    () => selectGenerationConfig(previous, { ...previous, registry: "radix-rhea" }, config, { ...config, style: "radix-rhea" }),
+    () =>
+      selectGenerationConfig(previous, { ...previous, registry: "radix-rhea" }, config, {
+        ...config,
+        style: "radix-rhea",
+      }),
     /Review registry configuration/,
   );
 });

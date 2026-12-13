@@ -247,7 +247,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       if (!["base-vega", "base-rhea"].includes(manifest.registry)) {
         throw new Error("Rhea generation requires a trusted Base UI registry");
       }
-      generateComponents({ ...manifest, registry: "base-rhea" }, { ...config, style: "base-rhea" }, items, resolve(argument));
+      generateComponents(
+        { ...manifest, registry: "base-rhea" },
+        { ...config, style: "base-rhea" },
+        items,
+        resolve(argument),
+      );
     } else {
       generateComponents(manifest, config, items, resolve(argument));
     }

@@ -20,7 +20,8 @@ export function resolveButtonSize(size: ButtonSize, iconOnly: boolean) {
   return {
     size: iconOnly ? iconSizes[size] : textSizes[size],
     className: cn(
-      size === "md" && !iconOnly && "h-9 rounded-md px-3 text-sm gap-2",
+      size === "sm" && (iconOnly ? "size-8" : "h-8"),
+      size === "md" && (iconOnly ? "size-9" : "h-9 px-3 text-sm gap-2"),
       size === "lg" && (iconOnly ? "size-11" : "h-11"),
       !iconOnly && textLayout,
       focusIndicator,
@@ -36,8 +37,8 @@ type ButtonStyleProperties = Pick<ComponentProps<typeof ShadcnButton>, "variant"
 };
 
 export function resolveButtonVariant(variant: ComponentProps<typeof ShadcnButton>["variant"]) {
-  if (variant === "destructive") {
-    return "bg-destructive text-destructive-foreground hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90";
+  if (variant === "link") {
+    return "text-x-link-foreground";
   }
 
   if (variant === undefined || variant === "default") {

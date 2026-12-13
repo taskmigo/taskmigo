@@ -60,6 +60,17 @@ jobs:
           fi
           node .github/ci/shadcn-provenance.mjs "$command" . "$RUNNER_TEMP/shadcn-upstream" "${names[@]}"
 
+      - name: Generate client font lockfile candidate
+        if: github.event_name == 'pull_request'
+        working-directory: client
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm install --lockfile-only --ignore-scripts --no-frozen-lockfile
+          git --no-pager diff -- pnpm-lock.yaml > "$RUNNER_TEMP/shadcn-upstream/client-lock.patch"
+          cat "$RUNNER_TEMP/shadcn-upstream/client-lock.patch"
+          cp pnpm-lock.yaml "$RUNNER_TEMP/shadcn-upstream/client-pnpm-lock.yaml"
+
       - name: Upload generated upstream (candidate, not provenance approval)
         uses: actions/upload-artifact@v7.0.2
         with:
