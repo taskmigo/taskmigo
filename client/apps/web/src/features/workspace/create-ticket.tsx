@@ -19,11 +19,12 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { routes } from "#/routes.ts";
-import { requestWorkspace, ticketType } from "./api";
+import { isMarkdownDescription, requestWorkspace, ticketType } from "./api";
 import { TicketFieldInputs } from "./ticket-field-inputs";
 import { readTicketCreation } from "./ticket-form-values";
 import { TicketTypeBadge } from "./ticket-type-appearance";
 import { useResource } from "./use-resource";
+import { propertyGrid, TicketWorkspace } from "./ticket-workspace";
 
 export function CreateTicket() {
   const resource = useResource("ticket-types");
@@ -41,6 +42,7 @@ export function CreateTicket() {
   const loadFailure = resource.current && "error" in resource.current ? resource.current.error : undefined;
   const selected = types.find((type) => type.id === typeId);
   const fields = selected?.currentTemplate?.fields ?? [];
+  const hasDescription = fields.some((field) => isMarkdownDescription(field));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,7 +72,10 @@ export function CreateTicket() {
   }
 
   return (
-    <section>
+    <section aria-label="Ticket workspace" className="min-w-0 space-y-6">
+      <Link href={routes.tickets} className={formLinkVariants("ghost")}>
+        ← Tickets
+      </Link>
       <form className="space-y-4" onSubmit={submit}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Create ticket</h1>
@@ -85,6 +90,12 @@ export function CreateTicket() {
             </div>
           )}
         </div>
+        {failure && (
+          <Alert variant="destructive">
+            <AlertTitle>Unable to create ticket</AlertTitle>
+            <AlertDescription>{failure}</AlertDescription>
+          </Alert>
+        )}
         {!resource.current && <p role="status">Loading ticket types…</p>}
         {loadFailure && (
           <Alert variant="destructive">
@@ -111,48 +122,49 @@ export function CreateTicket() {
               <Label htmlFor="work-title">Title</Label>
               <FormInput id="work-title" name="title" required disabled={saving} />
             </div>
-            <div className="grid gap-4 lg:grid-cols-2">
-              <div className="min-w-0 space-y-2">
-                <Label htmlFor="ticket-type">Ticket type</Label>
-                <Select
-                  items={types.map((type) => ({ value: type.id, label: type.name }))}
-                  value={typeId}
-                  name="ticketTypeId"
-                  required
-                  disabled={saving}
-                  onValueChange={(value) => {
-                    setTypeId(value ?? "");
-                    setFailure(undefined);
-                  }}
-                >
-                  <FormSelectTrigger
-                    id="ticket-type"
-                    className="bg-background dark:bg-background dark:hover:bg-background"
-                  >
-                    <SelectValue>{selected ? <TicketTypeBadge type={selected} /> : "Choose a type"}</SelectValue>
-                  </FormSelectTrigger>
-                  <SelectContent>
-                    {types.map((type) => (
-                      <SelectItem key={type.id} value={type.id}>
-                        <TicketTypeBadge type={type} surface="popover" />
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="min-w-0 space-y-2">
-                <Label htmlFor="work-status">Status</Label>
-                <FormInput id="work-status" name="status" required disabled={saving} />
-              </div>
-              <TicketFieldInputs key={typeId} fields={fields} disabled={saving} />
-            </div>
-            <TicketFieldInputs key={typeId} fields={fields} markdown disabled={saving} />
-            {failure && (
-              <Alert variant="destructive">
-                <AlertTitle>Unable to create ticket</AlertTitle>
-                <AlertDescription>{failure}</AlertDescription>
-              </Alert>
-            )}
+            <TicketWorkspace
+              editableDescription
+              description={
+                hasDescription && <TicketFieldInputs key={typeId} fields={fields} markdown disabled={saving} />
+              }
+              properties={
+                <div className={propertyGrid(hasDescription)}>
+                  <div className="min-w-0 space-y-2">
+                    <Label htmlFor="ticket-type">Ticket type</Label>
+                    <Select
+                      items={types.map((type) => ({ value: type.id, label: type.name }))}
+                      value={typeId}
+                      name="ticketTypeId"
+                      required
+                      disabled={saving}
+                      onValueChange={(value) => {
+                        setTypeId(value ?? "");
+                        setFailure(undefined);
+                      }}
+                    >
+                      <FormSelectTrigger
+                        id="ticket-type"
+                        className="bg-background dark:bg-background dark:hover:bg-background"
+                      >
+                        <SelectValue>{selected ? <TicketTypeBadge type={selected} /> : "Choose a type"}</SelectValue>
+                      </FormSelectTrigger>
+                      <SelectContent>
+                        {types.map((type) => (
+                          <SelectItem key={type.id} value={type.id}>
+                            <TicketTypeBadge type={type} surface="popover" />
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="min-w-0 space-y-2">
+                    <Label htmlFor="work-status">Status</Label>
+                    <FormInput id="work-status" name="status" required disabled={saving} />
+                  </div>
+                  <TicketFieldInputs key={typeId} fields={fields} disabled={saving} />
+                </div>
+              }
+            />
           </>
         )}
       </form>

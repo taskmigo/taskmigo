@@ -286,19 +286,15 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   const submit = page.getByRole("button", { name: "Create ticket" });
   const controls = [type, title, status, submit, page.getByRole("link", { name: "Cancel" })];
   for (const control of controls) await expectControl(control);
-  const [a, b, c] = await Promise.all([controlBounds(type), controlBounds(title), controlBounds(status)]);
-  expect(Math.abs(b.x - a.x)).toBeLessThanOrEqual(1);
-  expect(b.y).toBeLessThan(a.y);
-  if (await page.evaluate(() => matchMedia("(min-width: 64rem)").matches)) {
-    expect(Math.abs(c.y - a.y)).toBeLessThanOrEqual(1);
-    expect(Math.abs(c.width - a.width)).toBeLessThanOrEqual(1);
-    expect(Math.abs(c.x - a.x - a.width - 16)).toBeLessThanOrEqual(1);
-    expect(Math.abs(b.width - a.width - c.width - 16)).toBeLessThanOrEqual(1);
-  } else {
-    expect(Math.abs(c.x - a.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(b.width - a.width)).toBeLessThanOrEqual(1);
-    expect(Math.abs(c.width - a.width)).toBeLessThanOrEqual(1);
-  }
+  const properties = page.getByRole("region", { name: "Ticket properties" });
+  await expect(page.getByRole("link", { name: "← Tickets", exact: true })).toBeVisible();
+  await expect(properties).toBeVisible();
+  await expect(page.getByRole("region", { name: "Ticket description" })).toHaveCount(0);
+  await expect(properties).toHaveCSS("position", "static");
+  const [b, initialProperties] = await Promise.all([controlBounds(title), controlBounds(properties)]);
+  expect(Math.abs(b.x - initialProperties.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(b.width - initialProperties.width)).toBeLessThanOrEqual(1);
+  expect(b.y + b.height).toBeLessThanOrEqual(initialProperties.y);
   const action = await controlBounds(submit);
   expect(action.y + action.height).toBeLessThanOrEqual(b.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -312,6 +308,11 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   await option.click();
   await expect(submit).toBeEnabled();
   await expectAppearance(type.locator("[data-ticket-type-badge]"), "Bug", bugColor, "BUG");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expectTicketWorkspaceLayout(page);
+  }
+  await page.emulateMedia({ colorScheme: "light" });
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
   const markdownInput = page.getByLabel("Description", { exact: true });
   await markdownInput.fill("## Issue");
