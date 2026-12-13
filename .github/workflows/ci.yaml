@@ -1,5 +1,6 @@
 ---
 name: CI
+run-name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignore PR metadata edit' || github.event.pull_request.title || github.event.head_commit.message || github.workflow }}
 
 on:
   pull_request:
@@ -11,12 +12,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Metadata-only edits must not compete with or replace actual verification.
+  group: ci-${{ github.event.action == 'edited' && github.event.changes.base == null && format('metadata-{0}', github.run_id) || github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.action != 'edited' || github.event.changes.base != null) }}
 
 jobs:
   plan:
-    name: Change impact
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}Change impact
+    if: ${{ github.event.action != 'edited' || github.event.changes.base != null }}
     runs-on: ubuntu-latest
     outputs:
       selection: ${{ steps.plan.outputs.selection }}
@@ -111,25 +114,25 @@ jobs:
               .write();
 
   aidlc:
-    name: AI-DLC
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}AI-DLC
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'aidlc') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'aidlc') }}
     permissions:
       contents: read
     uses: ./.github/workflows/aidlc.yaml
 
   authorization_performance:
-    name: Authorization performance
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}Authorization performance
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'authorization_performance') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'authorization_performance') }}
     permissions:
       contents: read
     uses: ./.github/workflows/authorization-performance.yaml
 
   client:
-    name: Client
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}Client
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'client') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'client') }}
     permissions:
       contents: read
       pull-requests: write
@@ -138,25 +141,25 @@ jobs:
     uses: ./.github/workflows/client.yaml
 
   dockerfiles:
-    name: Dockerfiles
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}Dockerfiles
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'dockerfiles') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'dockerfiles') }}
     permissions:
       contents: read
     uses: ./.github/workflows/dockerfiles.yaml
 
   formatting:
-    name: Formatting
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}Formatting
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'formatting') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'formatting') }}
     permissions:
       contents: read
     uses: ./.github/workflows/formatting.yaml
 
   kubernetes_integration:
-    name: Kubernetes Integration
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}Kubernetes Integration
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'kubernetes_integration') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'kubernetes_integration') }}
     permissions:
       contents: read
       pull-requests: write
@@ -164,25 +167,25 @@ jobs:
     uses: ./.github/workflows/kubernetes-integration.yaml
 
   markdown:
-    name: Markdown
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}Markdown
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'markdown') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'markdown') }}
     permissions:
       contents: read
     uses: ./.github/workflows/markdown.yaml
 
   mise:
-    name: Mise toolchain
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}Mise toolchain
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'mise') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'mise') }}
     permissions:
       contents: read
     uses: ./.github/workflows/mise.yaml
 
   qodana:
-    name: Qodana
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}Qodana
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'qodana') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'qodana') }}
     permissions:
       actions: read
       contents: read
@@ -192,49 +195,49 @@ jobs:
     uses: ./.github/workflows/qodana.yaml
 
   server:
-    name: Server
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}Server
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'server') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'server') }}
     permissions:
       contents: read
     uses: ./.github/workflows/server.yaml
 
   shadcn_provenance:
-    name: Shadcn provenance
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}Shadcn provenance
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'shadcn_provenance') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'shadcn_provenance') }}
     permissions:
       contents: read
     uses: ./.github/workflows/shadcn-provenance.yaml
 
   version:
-    name: Version
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}Version
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'version') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'version') }}
     permissions:
       contents: read
     uses: ./.github/workflows/version.yaml
 
   yaml:
-    name: YAML
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}YAML
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'yaml') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'yaml') }}
     permissions:
       contents: read
     uses: ./.github/workflows/yaml.yaml
 
   ui_visual:
-    name: UI Visual
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}UI Visual
     needs: plan
-    if: ${{ contains(fromJSON(needs.plan.outputs.selection).selected, 'ui_visual') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'ui_visual') }}
     permissions:
       contents: write
       pull-requests: read
     uses: ./.github/workflows/ui-visual.yaml
 
   gate:
-    name: CI gate
-    if: ${{ always() }}
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Ignored / ' || '' }}CI gate
+    if: ${{ always() && (github.event.action != 'edited' || github.event.changes.base != null) }}
     needs:
       - plan
       - aidlc
