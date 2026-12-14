@@ -92,6 +92,8 @@ test("registry operations cross the native channel and use only the existing BFF
     "/api/bff/v0/ticket-fields/field-one",
     expect.objectContaining({ method: "PATCH", body: JSON.stringify({ label: "Estimated hours" }) }),
   );
+  expect(fetcher.mock.calls[2]?.[1]?.signal).toBeUndefined();
+  expect(fetcher.mock.calls[3]?.[1]?.signal).toBeUndefined();
 });
 
 test("archive sends only the terminal status through the native channel", async () => {
@@ -109,9 +111,9 @@ test("archive sends only the terminal status through the native channel", async 
       method: "PATCH",
       body: JSON.stringify({ status: "ARCHIVED" }),
       cache: "no-store",
-      signal: expect.any(AbortSignal),
     }),
   );
+  expect(fetcher.mock.calls[0]?.[1]?.signal).toBeUndefined();
 });
 
 test.each([403, 404, 409])("archive preserves HTTP %s without exposing error details", async (status) => {
@@ -167,4 +169,75 @@ test("cancellation reaches the actual BFF request signal", async () => {
   controller.abort();
   await rejection;
   await expect.poll(() => requestSignal?.aborted).toBe(true);
+});
+
+test.each(["cancel", "shutdown"] as const)("only GET HTTP requests abort on %s", async (action) => {
+  const read = Promise.withResolvers<Response>();
+  const write = Promise.withResolvers<Response>();
+  const response = envelope(field);
+
+  const fetcher = vi.fn<typeof fetch>((_path, options) => {
+    if (options?.method === "GET") {
+      options.signal?.addEventListener("abort", () => read.reject(new DOMException("Aborted", "AbortError")), {
+        once: true,
+      });
+
+      return read.promise;
+    }
+
+    return write.promise;
+  });
+
+  vi.stubGlobal("fetch", fetcher);
+  const kernel = connectKernel();
+  const client = createClient(kernel.port);
+  const controller = new AbortController();
+
+  cleanups.push(client.close, kernel.close);
+
+  const options = { signal: controller.signal };
+  const query = client.sdk.ticketFields.get({ id: field.id }, options);
+  const mutation = client.sdk.ticketFields.create({ key: field.key, label: field.label, dataType: "NUMBER" }, options);
+  const expectedError = action === "cancel" ? { name: "AbortError" } : { code: "CLOSED" };
+
+  const rejected = Promise.all([
+    expect(query).rejects.toMatchObject(expectedError),
+    expect(mutation).rejects.toMatchObject(expectedError),
+  ]);
+
+  await expect.poll(() => fetcher.mock.calls.length).toBe(2);
+
+  const getOptions = fetcher.mock.calls.find(([, request]) => request?.method === "GET")?.[1];
+  const postOptions = fetcher.mock.calls.find(([, request]) => request?.method === "POST")?.[1];
+
+  expect(getOptions?.signal).toBeInstanceOf(AbortSignal);
+  expect(postOptions?.signal).toBeUndefined();
+
+  let shutdown: Promise<void> | undefined;
+  let drained = false;
+
+  try {
+    if (action === "cancel") {
+      controller.abort();
+    } else {
+      client.close();
+
+      shutdown = kernel.shutdown().then(() => {
+        drained = true;
+      });
+    }
+
+    await rejected;
+    await expect.poll(() => getOptions?.signal?.aborted).toBe(true);
+    expect(response.bodyUsed).toBe(false);
+    expect(drained).toBe(false);
+  } finally {
+    write.resolve(response);
+  }
+  await expect.poll(() => response.bodyUsed).toBe(true);
+  await shutdown;
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  if (action === "shutdown") {
+    expect(drained).toBe(true);
+  }
 });

@@ -1,5 +1,6 @@
 import { fieldDetailEnvelope, fieldListEnvelope, ticketFieldsContract } from "@taskmigo/protocol";
 import { defineServiceHandlers } from "../../define-service-handlers";
+import { fetchHttp } from "../../transport/http";
 
 async function request<T>(
   path: string,
@@ -13,11 +14,10 @@ async function request<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch("/api/bff/v0/ticket-fields" + path, {
+  const response = await fetchHttp("/api/bff/v0/ticket-fields" + path, signal, {
     method,
     headers,
     ...(body === undefined ? {} : { body }),
-    signal,
     cache: "no-store",
   });
 
