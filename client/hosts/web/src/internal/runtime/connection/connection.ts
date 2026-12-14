@@ -1,8 +1,8 @@
 "use client";
 
 import type { SdkClient } from "@taskmigo/sdk";
-import { getDocumentWorker } from "./document-worker";
-import { connectWorker } from "./worker-connection";
+import { getDocumentWorker } from "#/internal/runtime/connection/document-worker.ts";
+import { connectWorker } from "#/internal/runtime/connection/worker-connection.ts";
 
 type Snapshot =
   | { readonly status: "connecting" }
@@ -12,7 +12,7 @@ type Snapshot =
 const connecting: Snapshot = { status: "connecting" };
 const failed: Snapshot = { status: "failed" };
 
-// A pure store factory: no workers or ports are created during server rendering or React render.
+/** Create a pure external store; only browser subscription opens a connection. */
 export function createHostConnection() {
   let connection: ReturnType<typeof connectWorker> | undefined;
   let snapshot: Snapshot = connecting;

@@ -12,6 +12,11 @@ interface HttpMutationOptions<T> extends HttpOptions<T> {
   readonly body?: unknown;
 }
 
+/**
+ * Stateless same-origin BFF transport shared by Kernel modules in one realm.
+ * Cancellation is checked before dispatch for every method; only GET receives
+ * the operation signal after dispatch. Writes are never automatically retried.
+ */
 export class HttpClient {
   readonly #client = ky.create({
     retry: 0,

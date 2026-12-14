@@ -9,7 +9,11 @@ interface LoginSession {
   readonly session: Session;
 }
 
-// Renewal may update the sealed session, but must never recreate the login marker.
+/**
+ * Browser session response-order protection. Only login creates the marker;
+ * renewal cannot recreate it after logout. This is not token revocation.
+ * See issue #514 for the deeper authentication lifecycle investigation.
+ */
 export class BrowserSessions {
   readonly #session: CookieState<LoginSession>;
   readonly #login: CookieState<string>;

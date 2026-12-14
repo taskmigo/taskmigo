@@ -7,6 +7,7 @@ interface SdkProviderProperties {
   children: ReactNode;
 }
 
+/** Expose the existing host-owned SDK without opening or closing its connection. */
 export function SdkProvider({ sdk, children }: SdkProviderProperties) {
   return <SdkContext value={sdk}>{children}</SdkContext>;
 }

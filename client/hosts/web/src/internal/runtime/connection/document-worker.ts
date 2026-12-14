@@ -1,5 +1,5 @@
 import { globalSingleton } from "@taskmigo/foundation/runtime";
-import { createKernelWorker } from "./worker-connection";
+import { createKernelWorker } from "#/internal/runtime/connection/worker-connection.ts";
 
 const DOCUMENT_WORKER = Symbol.for("taskmigo.document.worker");
 
@@ -11,7 +11,7 @@ function getState(): DocumentWorkerState {
   return globalSingleton(DOCUMENT_WORKER, () => ({}));
 }
 
-// The browser realm survives Fast Refresh, unlike individual module evaluations.
+/** Reuse the document Worker across connections and Fast Refresh module evaluation. */
 export function getDocumentWorker(): Worker {
   const state = getState();
   if (state.current) {

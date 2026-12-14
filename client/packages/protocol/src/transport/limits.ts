@@ -1,3 +1,4 @@
+/** Per-connection structural and concurrency limits, bounded by Protocol. */
 export interface TransportLimitOptions {
   readonly maxInFlight?: number;
   readonly maxPayloadBytes?: number;
@@ -23,7 +24,7 @@ export function resolveTransportLimits(options: TransportLimitOptions): Transpor
   };
 }
 
-// Conservative structural budget, not an exact browser structured-clone byte count.
+/** Check plain-data shape and a conservative structural budget, not exact structured-clone bytes. */
 export function isBoundedPayload(input: unknown, maxBytes: number): boolean {
   let remaining = maxBytes;
   let nodes = 0;

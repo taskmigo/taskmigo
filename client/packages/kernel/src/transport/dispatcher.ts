@@ -22,16 +22,21 @@ export interface DispatchMethod {
   invoke(input: unknown, context: HandlerContext): unknown;
 }
 
+/** Owns one dispatcher and its port, not the containing Worker. */
 export interface KernelExecution {
+  /** Stop dispatch and signal cancellation; already-dispatched writes may continue. */
   close(): void;
+  /** Close the connection and await actual handler settlement; the caller owns any upper bound. */
   shutdown(): Promise<void>;
 }
 
+/** In-process connection with an SDK-side port; useful for isolated contract tests. */
 export interface KernelConnection extends KernelExecution {
   readonly port: MessagePort;
 }
 
 export interface KernelOptions extends TransportLimitOptions {
+  /** Cooperative handler deadline, in milliseconds. Does not undo committed writes. Defaults to 30 seconds. */
   readonly executionTimeoutMs?: number;
 }
 
@@ -44,6 +49,7 @@ interface ActiveOperation {
   readonly controller: AbortController;
   readonly deadline: ReturnType<typeof setTimeout>;
   readonly completion: Promise<void>;
+  readonly budget: ExecutionBudget | undefined;
 }
 
 class KernelDispatcher {
@@ -161,7 +167,9 @@ class KernelDispatcher {
 
       return;
     }
-    const budget = this.#budget;
+    // The attached Kernel exposes a fixed, synchronous readiness probe. Keep it
+    // independent of the realm business budget; custom contracts have no shared budget.
+    const budget = method === "runtime.ping" ? undefined : this.#budget;
     if (this.#active.size >= this.#limits.maxInFlight || (budget && budget.active >= budget.maxInFlight)) {
       this.#fail(id, "RESOURCE_LIMIT");
 
@@ -188,6 +196,7 @@ class KernelDispatcher {
     const activeOperation: ActiveOperation = {
       controller,
       deadline,
+      budget,
       completion: Promise.resolve().then(() => this.#execute(id, operation, parsedInput.data, activeOperation)),
     };
 
@@ -199,7 +208,7 @@ class KernelDispatcher {
   };
 
   async #execute(id: string, operation: DispatchMethod, input: unknown, activeOperation: ActiveOperation) {
-    const { controller, deadline } = activeOperation;
+    const { controller, deadline, budget } = activeOperation;
     try {
       if (controller.signal.aborted) {
         return;
@@ -228,8 +237,8 @@ class KernelDispatcher {
       clearTimeout(deadline);
       if (this.#active.get(id) === activeOperation) {
         this.#active.delete(id);
-        if (this.#budget) {
-          this.#budget.active -= 1;
+        if (budget) {
+          budget.active -= 1;
         }
       }
     }

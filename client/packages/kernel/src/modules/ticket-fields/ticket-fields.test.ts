@@ -47,11 +47,22 @@ function envelope(data: unknown) {
 }
 
 test("registry operations cross the native channel and use only the existing BFF routes", async () => {
-  const fetcher = vi.fn<typeof fetch>();
-  fetcher.mockResolvedValueOnce(envelope([field]));
-  fetcher.mockResolvedValueOnce(envelope(field));
-  fetcher.mockResolvedValueOnce(envelope(field));
-  fetcher.mockResolvedValueOnce(envelope({ ...field, label: "Estimated hours" }));
+  const bodies: unknown[] = [];
+  const responses = [envelope([field]), envelope(field), envelope(field), envelope({ ...field, label: "Estimated hours" })];
+
+  const fetcher = vi.fn<typeof fetch>(async (input) => {
+    const request = asRequest(input);
+    if (request.body) {
+      bodies.push(await request.json());
+    }
+    const response = responses.shift();
+    if (!response) {
+      throw new Error("Unexpected BFF request");
+    }
+
+    return response;
+  });
+
   vi.stubGlobal("fetch", fetcher);
   const sdk = open();
 
@@ -88,13 +99,18 @@ test("registry operations cross the native channel and use only the existing BFF
   expect(requests.every((request) => request.cache === "no-store")).toBe(true);
   expect(requests.every((request) => request.headers.get("accept") === "application/json")).toBe(true);
   expect(requests[2]?.headers.get("content-type")).toBe("application/json");
-  await expect(requests[2]?.json()).resolves.toEqual({ key: "hours", label: "Hours", dataType: "NUMBER" });
-  await expect(requests[3]?.json()).resolves.toEqual({ label: "Estimated hours" });
+  expect(bodies).toEqual([{ key: "hours", label: "Hours", dataType: "NUMBER" }, { label: "Estimated hours" }]);
 });
 
 test("archive sends only the terminal status through the native channel", async () => {
   const archived = { ...field, status: "ARCHIVED" };
-  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(envelope(archived));
+  let body: unknown;
+
+  const fetcher = vi.fn<typeof fetch>(async (input) => {
+    body = await asRequest(input).json();
+
+    return envelope(archived);
+  });
 
   vi.stubGlobal("fetch", fetcher);
   const sdk = open();
@@ -111,7 +127,7 @@ test("archive sends only the terminal status through the native channel", async 
   expect(new URL(request.url).pathname).toBe("/api/bff/v0/ticket-fields/field-one");
   expect(request.method).toBe("PATCH");
   expect(request.cache).toBe("no-store");
-  await expect(request.json()).resolves.toEqual({ status: "ARCHIVED" });
+  expect(body).toEqual({ status: "ARCHIVED" });
 });
 
 test.each([403, 404, 409])("archive preserves HTTP %s without exposing error details", async (status) => {
@@ -240,7 +256,7 @@ test.each(["cancel", "disconnect"] as const)("only GET HTTP requests abort on %s
   expect(fetcher).toHaveBeenCalledTimes(2);
 });
 
-test("draining mutations keep their realm-wide capacity until settlement", async () => {
+test("draining mutations retain capacity without blocking readiness", async () => {
   const pendingResponse = Promise.withResolvers<void>();
 
   const fetcher = vi.fn<typeof fetch>(async () => {
@@ -269,7 +285,8 @@ test("draining mutations keep their realm-wide capacity until settlement", async
     await expect.poll(() => fetcher.mock.calls.length).toBe(64);
     firstClient.close();
 
-    await expect(nextClient.sdk.runtime.ping()).rejects.toMatchObject({ code: "RESOURCE_LIMIT" });
+    await expect(nextClient.sdk.runtime.ping()).resolves.toBe("ready");
+    await expect(nextClient.sdk.ticketFields.get({ id: field.id })).rejects.toMatchObject({ code: "RESOURCE_LIMIT" });
     expect(fetcher).toHaveBeenCalledTimes(64);
     expect(fetcher.mock.calls.every(([request]) => !asRequest(request).signal.aborted)).toBe(true);
   } finally {
@@ -278,5 +295,6 @@ test("draining mutations keep their realm-wide capacity until settlement", async
     await first.shutdown();
   }
 
-  await expect(nextClient.sdk.runtime.ping()).resolves.toBe("ready");
+  await expect(nextClient.sdk.ticketFields.get({ id: field.id })).resolves.toEqual({ ok: true, value: field });
+  expect(fetcher).toHaveBeenCalledTimes(65);
 });

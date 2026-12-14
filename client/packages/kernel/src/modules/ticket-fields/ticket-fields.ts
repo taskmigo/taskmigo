@@ -11,6 +11,7 @@ type Contract = typeof ticketFieldsContract;
 
 const detailSchema = fieldDetailEnvelope.transform(({ data }) => data);
 
+/** Ticket Field Registry operations backed by the existing authorized BFF routes. */
 export class TicketFields implements ContractHandler<Contract> {
   list(_input: HandlerInput<Contract["list"]>, { signal }: HandlerContext) {
     return http.get("/ticket-fields", { signal, schema: fieldListEnvelope });

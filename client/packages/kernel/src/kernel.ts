@@ -12,6 +12,7 @@ import {
   type KernelOptions,
 } from "#/transport/dispatcher.ts";
 
+/** One complete implementation of the built-in Protocol contracts. */
 export type KernelModules = ContractHandlers<typeof contracts>;
 
 const EXECUTION_BUDGET = Symbol.for("taskmigo.kernel.execution-budget");
@@ -69,6 +70,7 @@ function createRegistry<C extends ServiceContracts>(definitions: C, modules: Con
   return registry;
 }
 
+/** Create an isolated native channel for an explicit contract and its matching modules. */
 export function connectContractKernel<C extends ServiceContracts>(
   definitions: C,
   modules: ContractHandlers<NoInfer<C>>,
@@ -77,12 +79,14 @@ export function connectContractKernel<C extends ServiceContracts>(
   return createDispatcher(createRegistry(definitions, modules), options);
 }
 
+/** Attach the built-in Kernel to a transferred port in the existing execution realm. */
 export function attachKernel(port: MessagePort, options: KernelOptions = {}): KernelExecution {
   const budget = globalSingleton(EXECUTION_BUDGET, () => ({ active: 0, maxInFlight: 64 }));
 
   return attachDispatcher(port, createRegistry(contracts, createDefaultModules()), options, budget);
 }
 
+/** Create an isolated built-in Kernel connection without a Worker. */
 export function connectKernel(
   modules: KernelModules = createDefaultModules(),
   options: KernelOptions = {},

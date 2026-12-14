@@ -2,9 +2,10 @@
 
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { createHostConnection } from "./connection";
-import { HostShutdownContext } from "./connection-context";
+import { createHostConnection } from "#/internal/runtime/connection/connection.ts";
+import { HostShutdownContext } from "#/internal/runtime/connection/connection-context.ts";
 
+/** Publish the authenticated host SDK only after readiness succeeds. */
 export function SdkConnectionProvider({ children }: { children: ReactNode }) {
   const [connection] = useState(createHostConnection);
   const snapshot = useSyncExternalStore(connection.subscribe, connection.getSnapshot, connection.getServerSnapshot);

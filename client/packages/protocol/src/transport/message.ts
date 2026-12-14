@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+/** Exact-match version of the business MessageChannel protocol, not the Worker control channel. */
 export const protocolVersion = 1;
 
 export const requestIdSchema = z.object({ id: z.string().min(1).max(128) });
@@ -28,6 +29,7 @@ export const remoteErrorSchema = z.enum([
   "TIMEOUT",
 ]);
 
+/** Remote dispatch errors, independent of HTTP failure statuses in business results. */
 export type RemoteError = z.output<typeof remoteErrorSchema>;
 
 const responseHeader = {

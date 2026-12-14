@@ -14,6 +14,7 @@ import {
 
 export type SdkErrorCode = RemoteError | "CLOSED" | "TIMEOUT" | "INVALID_RESPONSE" | "TRANSPORT_ERROR";
 
+/** Transport or remote dispatch failure; TIMEOUT does not prove that a mutation failed. */
 export class SdkError extends Error {
   constructor(readonly code: SdkErrorCode) {
     super(code);
@@ -27,14 +28,18 @@ interface PendingRequest {
   cleanup(): void;
 }
 
+/** Options for a single SDK call, separate from its business input. */
 export interface OperationOptions {
+  /** Reject locally and request cooperative cancellation; issued writes may still complete. */
   readonly signal?: AbortSignal;
 }
 
 export interface ClientOptions extends TransportLimitOptions {
+  /** Local response deadline in milliseconds (default 5000); not an HTTP deadline. */
   readonly timeoutMs?: number;
 }
 
+/** Owns request correlation, bounded pending calls and the SDK endpoint of a native channel. */
 export class TransportClient {
   readonly #port: MessagePort;
   readonly #timeoutMs: number;

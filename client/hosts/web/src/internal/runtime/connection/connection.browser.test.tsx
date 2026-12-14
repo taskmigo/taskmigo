@@ -2,10 +2,10 @@ import type { SdkClient } from "@taskmigo/sdk";
 import { useSDK } from "@taskmigo/sdk-react";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { SdkConnectionProvider } from "./SdkConnectionProvider";
-import { createHostConnection } from "./connection";
-import { getDocumentWorker } from "./document-worker";
-import { connectWorker, createKernelWorker } from "./worker-connection";
+import { SdkConnectionProvider } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
+import { createHostConnection } from "#/internal/runtime/connection/connection.ts";
+import { getDocumentWorker } from "#/internal/runtime/connection/document-worker.ts";
+import { connectWorker, createKernelWorker } from "#/internal/runtime/connection/worker-connection.ts";
 
 afterEach(() => {
   cleanup();
