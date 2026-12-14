@@ -194,7 +194,7 @@ export function createWorkspaceHandlers() {
       if (!field) return json({ error: "Not found" }, { status: 404 });
       const patch = await request.json();
       if (patch.label === "fixture-access-denied") return json({ error: "Access denied" }, { status: 403 });
-      const updated = { ...field, label: patch.label ?? field.label };
+      const updated = { ...field, label: patch.label ?? field.label, status: patch.status ?? field.status };
       scopedFields.set(
         scopeOf(request),
         current.map((item) => (item.id === updated.id ? updated : item)),

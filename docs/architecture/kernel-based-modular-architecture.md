@@ -34,7 +34,7 @@ Protocol v1 owns the request, response and event schemas and the method input an
 
 The SDK exposes asynchronous typed methods and validates responses, tracks pending requests and times out unanswered calls. Host-controlled closure rejects pending work. Kernel termination sends a termination event and closes its endpoint; SDK disconnect informs the Kernel before closing. Abrupt peer loss may be detected by request timeout rather than a termination event.
 
-The readiness operation `runtime.ping` returns `ready` without exposing app identity. The first business vertical slice is `ticketFields` with list, get, create and rename operations, including list metadata, immutable field DTOs and typed HTTP failure status. Further service methods must define their schemas in the existing contract; backend operations must still enforce user authorization at the server boundary.
+The readiness operation `runtime.ping` returns `ready` without exposing app identity. The first business vertical slice is `ticketFields` with list, get, create, rename and archive operations, including list metadata, immutable field DTOs and typed HTTP failure status. Archive accepts only a field identity and sends a terminal status update without a simultaneous label change. Further service methods must define their schemas in the existing contract; backend operations must still enforce user authorization at the server boundary.
 
 Protocol versions are exact-match in this slice. An incompatible version is not silently accepted; introducing another supported version requires explicit compatibility tests and policy.
 

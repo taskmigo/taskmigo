@@ -41,4 +41,6 @@ export const ticketFieldService = defineServiceHandlers(ticketFieldsContract, {
   create: (input, { signal }) => request("", signal, parseDetail, "POST", JSON.stringify(input)),
   rename: ({ id, label }, { signal }) =>
     request("/" + encodeURIComponent(id), signal, parseDetail, "PATCH", JSON.stringify({ label })),
+  archive: ({ id }, { signal }) =>
+    request("/" + encodeURIComponent(id), signal, parseDetail, "PATCH", JSON.stringify({ status: "ARCHIVED" })),
 });

@@ -94,6 +94,35 @@ test("registry operations cross the native channel and use only the existing BFF
   );
 });
 
+test("archive sends only the terminal status through the native channel", async () => {
+  const archived = { ...field, status: "ARCHIVED" };
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(envelope(archived));
+
+  vi.stubGlobal("fetch", fetcher);
+  const sdk = open();
+
+  await expect(sdk.ticketFields.archive({ id: field.id })).resolves.toEqual({ ok: true, value: archived });
+
+  expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+    "/api/bff/v0/ticket-fields/field-one",
+    expect.objectContaining({
+      method: "PATCH",
+      body: JSON.stringify({ status: "ARCHIVED" }),
+      cache: "no-store",
+      signal: expect.any(AbortSignal),
+    }),
+  );
+});
+
+test.each([403, 404, 409])("archive preserves HTTP %s without exposing error details", async (status) => {
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ detail: "private detail" }, { status }));
+
+  vi.stubGlobal("fetch", fetcher);
+  const sdk = open();
+
+  await expect(sdk.ticketFields.archive({ id: field.id })).resolves.toEqual({ ok: false, status });
+});
+
 test.each([400, 401, 403, 404, 409, 422, 500])(
   "HTTP %s survives the typed boundary without the response body",
   async (status) => {

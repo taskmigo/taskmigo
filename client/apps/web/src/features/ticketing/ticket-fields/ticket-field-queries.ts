@@ -98,3 +98,35 @@ export function useRenameTicketField(saved: FieldDetails) {
 
   return mutation;
 }
+
+export function useArchiveTicketField(saved: FieldDetails) {
+  const client = useQueryClient();
+  const sdk = useSDK();
+
+  const mutation = useMutation({
+    mutationFn: async () => {
+      const updated = unwrap(await sdk.ticketFields.archive({ id: saved.id }));
+      if (
+        updated.id !== saved.id ||
+        updated.key !== saved.key ||
+        updated.dataType !== saved.dataType ||
+        updated.status !== "ARCHIVED"
+      ) {
+        throw new Error("Unexpected Ticket Field identity or status.");
+      }
+
+      return updated;
+    },
+    onMutate: async () => {
+      await client.cancelQueries({ queryKey: detailKey(saved.id), exact: true });
+    },
+    onSuccess: async (updated) => {
+      client.setQueryData(detailKey(saved.id), updated);
+      await client.invalidateQueries({ queryKey: listKey, exact: true });
+    },
+  });
+
+  useSessionFailure(mutation.error);
+
+  return mutation;
+}

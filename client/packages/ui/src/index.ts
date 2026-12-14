@@ -1,3 +1,14 @@
+export {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@taskmigo/shadcn/alert-dialog";
 export { Alert, AlertDescription, AlertTitle } from "@taskmigo/shadcn/alert";
 export { Input } from "@taskmigo/shadcn/input";
 export { Label } from "@taskmigo/shadcn/label";

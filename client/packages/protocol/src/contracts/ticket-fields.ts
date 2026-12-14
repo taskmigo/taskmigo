@@ -75,4 +75,8 @@ export const ticketFieldsContract = defineService({
     input: z.strictObject({ id: fieldId, label }),
     output: detailResult,
   },
+  archive: {
+    input: z.strictObject({ id: fieldId }),
+    output: detailResult,
+  },
 });

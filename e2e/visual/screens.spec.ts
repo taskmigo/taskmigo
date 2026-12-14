@@ -1055,6 +1055,13 @@ test("Ticket Field registration and renaming preserve identity", async ({ page, 
   await expect(page.getByText("Ticket field saved.")).toBeVisible();
   await page.reload();
   await expect(name).toHaveValue("Effort");
+  await page.getByRole("button", { name: "Archive ticket field" }).click();
+  await captureThemes(page, testInfo, "ticket-field-archive-confirmation");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.getByRole("alertdialog").getByRole("button", { name: "Archive field" }).click();
+  await expect(page.getByText("ARCHIVED", { exact: true })).toBeVisible();
+  await captureThemes(page, testInfo, "ticket-field-archived");
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/work/ticket-fields");
   await expect(page.getByRole("link", { name: "Effort", exact: true }).filter({ visible: true })).toBeVisible();
 });

@@ -149,11 +149,12 @@ try {
   await verifyCompletion(
     reactFile,
     react + "sdk.ticketFields./*caret*/\n}",
-    ["list", "get", "create", "rename"],
-    ["request", "close", "archive"],
+    ["list", "get", "create", "rename", "archive"],
+    ["request", "close", "reactivate"],
   );
 
   await verifyCompletion(kernelFile, direct + "sdk.ticketFields.get({ /*caret*/ });", ["id"], ["path", "method"]);
+  await verifyCompletion(kernelFile, direct + "sdk.ticketFields.archive({ /*caret*/ });", ["id"], ["status", "label"]);
 
   await verifyCompletion(reactFile, react + "sdk.runtime./*caret*/\n}", ["ping"], ["missing"]);
   await verifyCompletion(reactFile, react + "sdk.runtime.ping({ /*caret*/ });\n}", ["signal"], ["unknown"]);

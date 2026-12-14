@@ -142,6 +142,10 @@
         "iconLibrary": "lucide",
         "uiAlias": "@taskmigo/shadcn"
       }
+    },
+    "src/components/alert-dialog.tsx": {
+      "item": "alert-dialog",
+      "blob": "43b0ab0bb9c6c672adebf1633b5eb37817996e68"
     }
   }
 }

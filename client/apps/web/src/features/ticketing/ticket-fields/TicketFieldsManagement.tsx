@@ -5,6 +5,15 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
   Badge,
   Button,
   FormInput,
@@ -19,7 +28,7 @@ import {
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { routes, ticketFieldPath } from "#/routes.ts";
 import { ResourceListView, type ResourceDefinition } from "#/host/components/ResourceList.tsx";
 import {
@@ -31,7 +40,13 @@ import {
   type FieldDataType,
   type FieldDetails,
 } from "./ticket-field-management-model";
-import { useCreateTicketField, useRenameTicketField, useTicketField, useTicketFields } from "./ticket-field-queries";
+import {
+  useArchiveTicketField,
+  useCreateTicketField,
+  useRenameTicketField,
+  useTicketField,
+  useTicketFields,
+} from "./ticket-field-queries";
 
 const fieldDefinition = {
   title: "Ticket fields",
@@ -234,6 +249,9 @@ export function TicketFieldsManagement() {
 
 function FieldProperties({ saved }: { saved: FieldDetails }) {
   const mutation = useRenameTicketField(saved);
+  const archive = useArchiveTicketField(saved);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const archiveInFlight = useRef(false);
 
   const form = useForm({
     defaultValues: { label: saved.label },
@@ -281,7 +299,7 @@ function FieldProperties({ saved }: { saved: FieldDetails }) {
                   value={field.state.value}
                   required
                   maxLength={200}
-                  disabled={mutation.isPending}
+                  disabled={mutation.isPending || archive.isPending}
                   onBlur={field.handleBlur}
                   onChange={(event) => {
                     mutation.reset();
@@ -307,7 +325,13 @@ function FieldProperties({ saved }: { saved: FieldDetails }) {
               <Button
                 type="submit"
                 disabled={
-                  !canSubmit || submitting || mutation.isPending || label === saved.label || !validFieldLabel(label)
+                  !canSubmit ||
+                  submitting ||
+                  mutation.isPending ||
+                  archive.isPending ||
+                  archiveOpen ||
+                  label === saved.label ||
+                  !validFieldLabel(label)
                 }
               >
                 {submitting ? "Saving…" : "Save changes"}
@@ -315,7 +339,7 @@ function FieldProperties({ saved }: { saved: FieldDetails }) {
               <Button
                 type="button"
                 variant="outline"
-                disabled={label === saved.label || submitting || mutation.isPending}
+                disabled={label === saved.label || submitting || mutation.isPending || archive.isPending}
                 onClick={() => {
                   form.reset({ label: saved.label });
                   mutation.reset();
@@ -338,6 +362,61 @@ function FieldProperties({ saved }: { saved: FieldDetails }) {
           </Alert>
         )}
       </form>
+      {saved.status !== "ARCHIVED" && (
+        <AlertDialog
+          open={archiveOpen}
+          onOpenChange={(open) => {
+            if (!archiveInFlight.current) {
+              setArchiveOpen(open);
+            }
+          }}
+        >
+          <AlertDialogTrigger
+            render={<Button type="button" variant="destructive" disabled={mutation.isPending || archive.isPending} />}
+          >
+            Archive ticket field
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Archive this ticket field?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Archiving is irreversible. This field cannot be added to new Templates. Existing Tickets and Templates
+                are preserved. Unsaved name changes will not be saved.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            {archive.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Unable to archive ticket field</AlertTitle>
+                <AlertDescription>{fieldMutationFailure(archive.error)}</AlertDescription>
+              </Alert>
+            )}
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={archive.isPending}>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={archive.isPending || mutation.isPending}
+                onClick={() => {
+                  if (archiveInFlight.current) {
+                    return;
+                  }
+
+                  archiveInFlight.current = true;
+
+                  void archive
+                    .mutateAsync()
+                    .then(() => setArchiveOpen(false))
+                    .catch(() => {})
+                    .finally(() => {
+                      archiveInFlight.current = false;
+                    });
+                }}
+              >
+                {archive.isPending ? "Archiving…" : "Archive field"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
       <section className="space-y-4 rounded-lg border p-4">
         <h2 className="font-semibold">Query capabilities</h2>
         <dl className="space-y-3 text-sm">
