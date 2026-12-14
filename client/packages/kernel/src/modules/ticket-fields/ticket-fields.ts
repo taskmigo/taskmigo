@@ -1,0 +1,33 @@
+import { fieldDetailEnvelope, fieldListEnvelope, type HandlerInput, type ticketFieldsContract } from "@taskmigo/protocol";
+import type { ContractHandler, HandlerContext } from "../../define-service-handlers";
+import { http } from "../../transport/http";
+
+type Contract = typeof ticketFieldsContract;
+
+const detailSchema = fieldDetailEnvelope.transform(({ data }) => data);
+
+export class TicketFields implements ContractHandler<Contract> {
+  list(_input: HandlerInput<Contract["list"]>, { signal }: HandlerContext) {
+    return http.get("/ticket-fields", { signal, schema: fieldListEnvelope });
+  }
+
+  get({ id }: HandlerInput<Contract["get"]>, { signal }: HandlerContext) {
+    return http.get(`/ticket-fields/${encodeURIComponent(id)}`, { signal, schema: detailSchema });
+  }
+
+  create(input: HandlerInput<Contract["create"]>, { signal }: HandlerContext) {
+    return http.post("/ticket-fields", { signal, schema: detailSchema, body: input });
+  }
+
+  rename({ id, label }: HandlerInput<Contract["rename"]>, { signal }: HandlerContext) {
+    return http.patch(`/ticket-fields/${encodeURIComponent(id)}`, { signal, schema: detailSchema, body: { label } });
+  }
+
+  archive({ id }: HandlerInput<Contract["archive"]>, { signal }: HandlerContext) {
+    return http.patch(`/ticket-fields/${encodeURIComponent(id)}`, {
+      signal,
+      schema: detailSchema,
+      body: { status: "ARCHIVED" },
+    });
+  }
+}

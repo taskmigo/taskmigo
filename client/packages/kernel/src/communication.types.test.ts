@@ -1,7 +1,7 @@
 import { defineService, runtimeContract } from "@taskmigo/protocol";
 import { createClient, createContractClient, type OperationOptions, type SdkClient } from "@taskmigo/sdk";
 import { expectTypeOf, test } from "vitest";
-import { defineServiceHandlers, type ContractHandlers } from "./index";
+import { defineServiceHandlers, type ContractHandler, type ContractHandlers } from "./index";
 
 const ready = runtimeContract.ping.output;
 
@@ -47,6 +47,15 @@ export function rejectInvalidCalls(sdk: SdkClient, extended: ExtendedSdk) {
   // @ts-expect-error No-input method does not accept positional input.
   void extended.echo.values(["ready"]);
 }
+
+// @ts-expect-error A class must implement every declared operation.
+class IncompleteModule implements ContractHandler<typeof echo> {
+  first(): "ready" {
+    return "ready";
+  }
+}
+
+export { IncompleteModule };
 
 export function rejectInvalidHandlers() {
   // @ts-expect-error Missing method is a compilation failure.

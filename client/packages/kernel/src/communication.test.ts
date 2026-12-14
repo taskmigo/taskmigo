@@ -1,7 +1,7 @@
 import { createClient, createContractClient, type ClientOptions, type OperationOptions } from "@taskmigo/sdk";
 import { contracts, defineService, isBoundedPayload, protocolVersion, runtimeContract } from "@taskmigo/protocol";
 import { afterEach, expect, expectTypeOf, test } from "vitest";
-import { ticketFieldService } from "./services/ticket-fields/index";
+import { TicketFields } from "./modules/ticket-fields/ticket-fields";
 import {
   connectKernel,
   connectContractKernel,
@@ -137,7 +137,7 @@ function deferredOperation() {
   const finish: (() => void)[] = [];
 
   const handlers: KernelHandlers = {
-    ticketFields: ticketFieldService,
+    ticketFields: new TicketFields(),
     runtime: {
       ping: (_input, { signal }) =>
         new Promise((resolve) => {
@@ -338,7 +338,7 @@ test("application SDK exposes only immutable service capabilities", async () => 
   await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
 });
 
-test("service registration rejects reserved names and inherited handlers", () => {
+test("module registration rejects reserved names, ancestor methods and accessors", () => {
   const ready = runtimeContract.ping.output;
 
   expect(() => defineService({ constructor: { output: ready } })).toThrow(TypeError);
@@ -354,7 +354,45 @@ test("service registration rejects reserved names and inherited handlers", () =>
     }
   }
 
-  expect(() => connectKernel({ runtime: new InheritedHandler(), ticketFields: ticketFieldService })).toThrow(TypeError);
+  class Derived extends InheritedHandler {}
+
+  expect(() => connectKernel({ runtime: new Derived(), ticketFields: new TicketFields() })).toThrow(TypeError);
+
+  const accessor = {
+    get ping(): () => "ready" {
+      throw new Error("Accessor must not execute during registration");
+    },
+  };
+
+  expect(() => connectKernel({ runtime: accessor, ticketFields: new TicketFields() })).toThrow(TypeError);
+});
+
+test("class modules bind their receiver and expose only declared methods", async () => {
+  class RuntimeModule {
+    readonly #ready = "ready" as const;
+
+    ping() {
+      return this.#ready;
+    }
+
+    internal() {
+      throw new Error("Undeclared method must not execute");
+    }
+  }
+
+  const connection = connectKernel({ runtime: new RuntimeModule(), ticketFields: new TicketFields() });
+  const client = createClient(connection.port);
+
+  cleanup.push(connection.close, client.close);
+  await expect(client.sdk.runtime.ping()).resolves.toBe("ready");
+  expect(Object.hasOwn(client.sdk.runtime, "internal")).toBe(false);
+
+  const raw = connectKernel({ runtime: new RuntimeModule(), ticketFields: new TicketFields() });
+
+  cleanup.push(raw.close, () => raw.port.close());
+  await expect(
+    rawRequest(raw.port, { kind: "request", version: protocolVersion, id: "hidden", method: "runtime.internal", input: {} }),
+  ).resolves.toMatchObject({ ok: false, error: "UNKNOWN_METHOD" });
 });
 
 test("SDK limits outstanding calls without sending excess requests", async () => {
