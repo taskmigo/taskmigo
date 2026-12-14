@@ -109,9 +109,14 @@ function assertSequenceTextSafe(markdown) {
   for (const [, diagram] of markdown.matchAll(/^\x60{3}mermaid[ \t]*\r?\n([\s\S]*?)^\x60{3}[ \t]*$/gm)) {
     if (!diagram.trimStart().startsWith("sequenceDiagram")) continue;
     for (const line of diagram.split(/\r?\n/)) {
-      const text = line.match(/^\s*(?:Note\s+(?:over|left of|right of)\s+[^:]+|[^:]+(?:->>|-->>|->|-->|-x|--x|-\)|--\))[^:]*):\s*(.*)$/i)?.[1];
+      const text = line.match(
+        /^\s*(?:Note\s+(?:over|left of|right of)\s+[^:]+|[^:]+(?:->>|-->>|->|-->|-x|--x|-\)|--\))[^:]*):\s*(.*)$/i,
+      )?.[1];
       if (text === undefined) continue;
-      assert.ok(!text.replace(/#(?:\d+|[A-Za-z]+);/g, "").includes(";"), "Raw semicolon in Mermaid sequence text: " + line);
+      assert.ok(
+        !text.replace(/#(?:\d+|[A-Za-z]+);/g, "").includes(";"),
+        "Raw semicolon in Mermaid sequence text: " + line,
+      );
     }
   }
 }
@@ -119,7 +124,10 @@ function assertSequenceTextSafe(markdown) {
 test("architecture sequence diagrams avoid raw semicolons in messages and notes", () => {
   const fence = "\x60\x60\x60";
   const fixture = (line) => [fence + "mermaid", "sequenceDiagram", line, fence].join("\n");
-  assert.throws(() => assertSequenceTextSafe(fixture("Note over A,B: Worker survives; writes may settle")), /Raw semicolon/);
+  assert.throws(
+    () => assertSequenceTextSafe(fixture("Note over A,B: Worker survives; writes may settle")),
+    /Raw semicolon/,
+  );
   assert.throws(() => assertSequenceTextSafe(fixture("A->>B: One; two")), /Raw semicolon/);
   assert.doesNotThrow(() => assertSequenceTextSafe(fixture("Note over A,B: One#59; two")));
   assert.doesNotThrow(() => assertSequenceTextSafe(fixture("A->>B: One and two")));
