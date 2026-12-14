@@ -261,6 +261,7 @@ test.each(["sdk", "kernel"] as const)("%s shutdown waits for aborted handlers to
     await expect.poll(() => signals.every((signal) => signal.aborted)).toBe(true);
   }
   let drained = false;
+
   const shutdown = connection.shutdown().then(() => {
     drained = true;
   });

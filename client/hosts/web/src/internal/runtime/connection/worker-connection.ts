@@ -59,7 +59,10 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
       onReady(client.sdk);
     } catch {
       port.close();
-      fail();
+      // A local close also rejects the readiness ping. Preserve the shutdown handshake.
+      if (state !== "closing") {
+        fail();
+      }
     }
   }
 
