@@ -15,6 +15,7 @@ shared:
   - "!.github/pull_request_template.md"
   - "!.github/aidlc/**"
   - "!.github/docker-bake.integration.hcl"
+  - "!.github/ci/integration/**"
   - "!.github/workflows/aidlc.yaml"
   - "!.github/workflows/authorization-performance.yaml"
   - "!.github/workflows/client.yaml"
@@ -88,6 +89,7 @@ kubernetes_integration:
   - DESIGN.md
   - "!e2e/**/*.md"
   - .github/docker-bake.integration.hcl
+  - .github/ci/integration/**
   - .github/workflows/kubernetes-integration.yaml
 
 markdown:
