@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { allowedSkips, changeEvidence, checks, planFromFilters } from "./impact.mjs";
+import { allowedSkips, changeEvidence, checks, planFromFilters, requireSuccessfulVerification } from "./impact.mjs";
 
 const base = "a".repeat(40);
 const head = "b".repeat(40);
@@ -164,4 +164,27 @@ test("React Doctor blocks introduced warnings and errors through the selected Cl
   for (const result of ["failure", "cancelled", "skipped"]) {
     assert.ok(!allowedSkips({ selected }, { ...needs, client: { result } }).includes("client"));
   }
+});
+
+test("aggregate gate rejects any selected non-success and incomplete results without a report", () => {
+  const selected = ["formatting", "version", "client"];
+  const needs = Object.fromEntries(
+    checks.map((check) => [check, { result: selected.includes(check) ? "success" : "skipped" }]),
+  );
+  needs.plan = { result: "success" };
+  requireSuccessfulVerification({ selected }, needs);
+  for (const name of ["plan", ...selected]) {
+    for (const result of ["failure", "cancelled", "skipped", "unknown"]) {
+      assert.throws(
+        () => requireSuccessfulVerification({ selected }, { ...needs, [name]: { result } }),
+        /Verification did not succeed/,
+      );
+    }
+  }
+  assert.throws(() => requireSuccessfulVerification({ selected }, { ...needs, server: {} }), /Incomplete/);
+  assert.throws(
+    () => requireSuccessfulVerification({ selected }, { ...needs, server: { result: "success" } }),
+    /did not skip/,
+  );
+  assert.throws(() => requireSuccessfulVerification({ selected: ["version"] }, needs), /Invalid/);
 });

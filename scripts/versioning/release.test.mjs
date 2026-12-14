@@ -219,3 +219,42 @@ test("central CI release evidence requires every original job on the exact push 
     requiredWorkflows.length,
   );
 });
+
+test("routed CI release evidence requires a complete, unambiguous verification namespace", async () => {
+  const sha = "a".repeat(40);
+  const run = {
+    id: 123,
+    name: "CI",
+    path: ".github/workflows/ci.yaml",
+    head_sha: sha,
+    event: "push",
+    head_branch: "next",
+    status: "completed",
+    conclusion: "success",
+    run_number: 1,
+    run_attempt: 1,
+  };
+  const jobs = centralReleaseJobs.map((name) => ({
+    name: "Verification / " + name,
+    status: "completed",
+    conclusion: "success",
+  }));
+  let results = jobs;
+  const github = {
+    rest: { actions: { listJobsForWorkflowRun() {} } },
+    paginate: async () => results,
+  };
+  const repo = { owner: "taskmigo", repo: "taskmigo" };
+  const required = () => missingReleaseChecks(github, repo, [run], sha);
+  assert.deepEqual(await required(), []);
+  results = jobs.filter((job) => job.name !== "Verification / Server / Build and test");
+  assert.deepEqual(await required(), ["Verification / Server / Build and test"]);
+  results = jobs.map((job) => (job.name === "Verification / Change impact" ? { ...job, conclusion: "skipped" } : job));
+  assert.deepEqual(await required(), ["Verification / Change impact"]);
+  results = [...jobs, { name: "Change impact", status: "completed", conclusion: "success" }];
+  assert.deepEqual(await required(), ["CI job namespace"]);
+  results = [...jobs, jobs[0]];
+  assert.deepEqual(await required(), ["Verification / Change impact"]);
+  results = [{ name: "Verification", status: "completed", conclusion: "skipped" }];
+  assert.equal((await required()).length, centralReleaseJobs.length);
+});

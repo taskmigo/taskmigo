@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Isolate metadata-only pull request edits from CI verification checks while preserving base-retarget verification and release evidence.
+time: 2026-12-14T04:53:57Z

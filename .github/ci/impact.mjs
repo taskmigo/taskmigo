@@ -103,8 +103,7 @@ export function planFromFilters(evidence, outcome, outputs) {
   }
 }
 
-// alls-green owns generic result evaluation. Only this repository's exact
-// selection contract and the completeness of needs are enforced here.
+// Enforce the exact selection contract and the completeness of needs.
 export function allowedSkips(plan, needs) {
   if (!Array.isArray(plan?.selected)) throw new Error("Invalid change impact plan");
   const selected = new Set(plan.selected);
@@ -124,4 +123,14 @@ export function allowedSkips(plan, needs) {
     throw new Error("Unselected verification did not skip");
   }
   return skips;
+}
+
+export function requireSuccessfulVerification(plan, needs) {
+  allowedSkips(plan, needs);
+  const failed = ["plan", ...plan.selected].filter((name) => needs[name].result !== "success");
+  if (failed.length) {
+    throw new Error(
+      "Verification did not succeed: " + failed.map((name) => name + "=" + needs[name].result).join(", "),
+    );
+  }
 }

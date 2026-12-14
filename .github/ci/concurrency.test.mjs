@@ -2,47 +2,84 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const ci = readFileSync(new URL("../workflows/ci.yaml", import.meta.url), "utf8");
-const ignored = "github.event.action == 'edited' && github.event.changes.base == null";
-const relevant = "github.event.action != 'edited' || github.event.changes.base != null";
+const readWorkflow = (name) => readFileSync(new URL("../workflows/" + name, import.meta.url), "utf8");
+const ci = readWorkflow("ci.yaml");
+const retarget = readWorkflow("ci-retarget.yaml");
+const verification = readWorkflow("ci-verification.yaml");
 const expression = (value) => "$" + "{{ " + value + " }}";
-const ignoredPrefix = expression(ignored + " && 'Ignored / ' || ''");
+const calls = (workflow) => [...workflow.matchAll(/^\s+uses: \.\/\.github\/workflows\/([^\s]+\.ya?ml)\s*$/gm)];
+const jobs = (workflow) => [...workflow.matchAll(/^  ([a-z_-]+):\n    name: (.+)$/gm)];
 
-test("CI owns concurrency for reusable verification workflows", () => {
-  const group =
-    ignored + " && format('metadata-{0}', github.run_id) || github.event.pull_request.number || github.run_id";
-  assert.ok(ci.includes("  group: ci-" + expression(group)));
+test("real CI and retarget share supersession, metadata edits never cancel verification", () => {
+  assert.ok(ci.includes("  group: ci-" + expression("github.event.pull_request.number || github.run_id")));
+  assert.ok(ci.includes("  cancel-in-progress: " + expression("github.event_name == 'pull_request'")));
   assert.ok(
-    ci.includes("  cancel-in-progress: " + expression("github.event_name == 'pull_request' && (" + relevant + ")")),
+    retarget.includes(
+      "  group: ci-" +
+        expression(
+          "github.event.changes.base == null && format('metadata-{0}', github.run_id) || github.event.pull_request.number",
+        ),
+    ),
   );
+  assert.ok(retarget.includes("  cancel-in-progress: " + expression("github.event.changes.base != null")));
 
-  const calls = [...ci.matchAll(/^\s+uses: \.\/\.github\/workflows\/([^\s]+\.ya?ml)\s*$/gm)];
-  assert.ok(calls.length > 0, "CI must call reusable verification workflows");
+  const seen = new Set();
+  function visit(workflow) {
+    for (const [, filename] of calls(workflow)) {
+      if (seen.has(filename)) continue;
+      seen.add(filename);
+      const called = readWorkflow(filename);
+      assert.doesNotMatch(called, /^\s*["']?concurrency["']?\s*:/m, filename);
+      visit(called);
+    }
+  }
 
-  for (const [, filename] of calls) {
-    const workflow = readFileSync(new URL(`../workflows/${filename}`, import.meta.url), "utf8");
-    assert.doesNotMatch(
-      workflow,
-      /^\s*["']?concurrency["']?\s*:/m,
-      `${filename} must not compete with the caller's concurrency group`,
+  visit(ci);
+  visit(retarget);
+  assert.ok(seen.has("ci-verification.yaml"));
+  assert.equal(seen.size, 15);
+});
+
+test("metadata edits use a different workflow identity, never a newer suite for CI", () => {
+  assert.ok(ci.includes("name: CI\n"));
+  assert.ok(ci.includes("types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]"));
+  assert.ok(ci.includes("  push:\n    branches: [next]"));
+  assert.doesNotMatch(ci, /\bedited\b|github\.event\.changes\.base/);
+  assert.ok(retarget.includes("name: CI Retarget\n"));
+  assert.ok(retarget.includes("types: [edited]"));
+  assert.ok(retarget.includes("    if: " + expression("github.event.changes.base != null")));
+  assert.deepEqual(
+    jobs(ci).map(([, id, name]) => [id, name]),
+    [["verification", "Verification"]],
+  );
+  assert.deepEqual(
+    jobs(retarget).map(([, id, name]) => [id, name]),
+    [["verification", "Retarget verification"]],
+  );
+  for (const workflow of [ci, retarget]) {
+    assert.deepEqual(
+      calls(workflow).map(([, filename]) => filename),
+      ["ci-verification.yaml"],
     );
+    assert.doesNotMatch(workflow, /^    name:.*\$\{\{/m);
+    assert.doesNotMatch(workflow, /pull_request_target|workflow_dispatch/);
   }
 });
 
-test("metadata-only edits cannot cancel real CI or publish its required check names", () => {
-  assert.ok(ci.includes("types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft]"));
-  assert.ok(ci.includes("    name: " + ignoredPrefix + "Change impact\n    if: " + expression(relevant)));
-  assert.ok(
-    ci.includes("    name: " + ignoredPrefix + "CI gate\n    if: " + expression("always() && (" + relevant + ")")),
-  );
-
-  const names = [...ci.matchAll(/^    name: (.+)$/gm)].map(([, name]) => name);
-  assert.ok(names.length > 2);
-  for (const name of names) assert.ok(name.startsWith(ignoredPrefix), name);
-
-  const calls = [...ci.matchAll(/^  ([a-z_]+):\n    name: .*\n    needs: plan\n    if: (.+)$/gm)];
-  assert.equal(calls.length, names.length - 2);
-  for (const [, , condition] of calls) {
+test("both event paths retain the full fail-closed graph without duplicate reports", () => {
+  assert.ok(verification.includes("on:\n  workflow_call:"));
+  assert.doesNotMatch(verification, /github\.event\.changes\.base|Ignored \/|^    name:.*\$\{\{/m);
+  assert.equal(jobs(verification).length, 16);
+  assert.ok(verification.includes("    name: Change impact\n    runs-on:"));
+  assert.ok(verification.includes("    name: CI gate\n    if: " + expression("always()")));
+  const leaves = [...verification.matchAll(/^  ([a-z_]+):\n    name: .*\n    needs: plan\n    if: (.+)$/gm)];
+  assert.equal(leaves.length, 14);
+  for (const [, , condition] of leaves) {
     assert.ok(condition.startsWith("$" + "{{ needs.plan.result == 'success' && "));
   }
+  assert.ok(verification.includes("requireSuccessfulVerification(JSON.parse(process.env.CI_SELECTION"));
+  assert.doesNotMatch(
+    verification,
+    /core\.summary|GITHUB_STEP_SUMMARY|alls-green|revision-status\.mjs|publishRevisionStatus/,
+  );
 });

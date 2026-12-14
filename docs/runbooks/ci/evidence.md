@@ -13,7 +13,7 @@ CI is executable evidence about a specific revision and environment, not a gener
 
 ## Start with the exact revision
 
-Identify the PR head SHA, base branch, workflow run and attempt. Inspect failed jobs and their first meaningful failing step. A green result for an older head cannot certify a new push. A pending or cancelled run is not a pass. In the central CI workflow, inspect the change impact summary and CI gate: a job not selected by the plan must be skipped, and every selected job must succeed. Check the actual required checks.
+Identify the PR head SHA, base branch, workflow run and attempt. Inspect failed jobs and their first meaningful failing step. A green result for an older head cannot certify a new push. A pending or cancelled run is not a pass. In the central CI workflow, inspect the Change impact logs and CI gate: a job not selected by the plan must be skipped, and every selected job must succeed. Check the actual required checks.
 
 ## Find the diagnostic owner
 
@@ -83,7 +83,7 @@ If a failure exposes a reusable design invariant or recurring diagnostic trap, a
 
 ## Central verification
 
-The [CI orchestrator](../../../.github/workflows/ci.yaml) plans verification once and runs the reusable workflows in
+[CI](../../../.github/workflows/ci.yaml) and [CI Retarget](../../../.github/workflows/ci-retarget.yaml) invoke the same [verification graph](../../../.github/workflows/ci-verification.yaml) for relevant events under distinct workflow identities. The graph plans verification once and runs reusable workflows in
 parallel. The [path filters](../../../.github/ci/filters.yaml) preserve the previous push filters and are evaluated by
 [paths-filter](https://github.com/dorny/paths-filter) in local Git mode, avoiding the pull request API file limit.
 The [impact policy](../../../.github/ci/impact.mjs) verifies the exact range and complete file coverage, and selects
@@ -97,16 +97,10 @@ Central orchestration, release and provenance controls and unclassified paths re
 planner exercises the pinned matching action against a staged synthetic Git diff, including narrow configuration,
 mixed and unknown paths, before planning the real revision.
 
-The CI gate validates the selection and uses [alls-green](https://github.com/re-actors/alls-green) to require
-success from selected jobs. Only unselected jobs may skip. Both third-party actions are pinned to commit SHAs.
-A missing, cancelled, failed, or unexpectedly skipped selected workflow blocks the gate. Artifacts retain their existing names but are now attached to the
-central CI run; job names include their reusable workflow caller. Existing manual Qodana and issue-comment
-checkpoint entry points remain independent.
+The CI gate validates the selection and requires success from the planner and every selected job. Only unselected jobs may skip.
+A missing, cancelled, failed, or unexpectedly skipped selected workflow fails the gate. Native GitHub checks show the result; the gate does not publish an aggregate Job Summary or a custom commit status. Change Impact records its selection and reason in the step log. Artifacts retain their existing names and are attached to the verification run; job names include their reusable workflow caller. Existing manual Qodana and issue-comment checkpoint entry points remain independent.
 
-Before adopting the new check contexts, inspect classic branch protection and required status checks in GitHub
-settings. Require the always-present CI gate rather than conditional leaf jobs, and remove retired check contexts
-only after verifying the new gate on an actual pull request. No repository setting is changed by the workflow.
-The visible ruleset is not a substitute for checking classic branch protection.
+The maintainer reviews the native CI results before merge; this workflow does not configure required checks. CI Retarget uses its own suite and the actual retarget event revision; do not mistake a metadata-only skip for verification evidence. Release qualification accepts either the complete historical or routed CI push job namespace, never a mixture; CI Retarget is not release evidence.
 
 ## YAML formatting and validation
 
