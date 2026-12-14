@@ -550,6 +550,49 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     }
 
     /**
+     * Verifies that a request-level deny scoped to one Type prevents Template activation.
+     *
+     * Given: two Types and an authenticated actor with an explicit POST deny for only one Type.
+     * Expect: the denied activation returns HTTP 403 and leaves every original version unchanged;
+     * the actor can still activate a version for the other Type.
+     */
+    @Test
+    @DisplayName("should preserve Template history when activation is denied for the selected Type")
+    void shouldPreserveTemplateHistoryWhenActivationIsDenied() {
+        var denied = this.ticketTypes.create("denied-template-" + UUID.randomUUID(), "Denied", List.of());
+        var allowed = this.ticketTypes.create("allowed-template-" + UUID.randomUUID(), "Allowed", List.of());
+        var originalHistory = this.ticketTypes.listTemplates(denied.id());
+        UUID actor = systemUserId();
+        String deniedPath = "/api/v0/ticket-types/" + denied.id() + "/templates";
+        String allowedPath = "/api/v0/ticket-types/" + allowed.id() + "/templates";
+        UUID denyActivation = denyManagementMutation("POST", deniedPath);
+        this.api().users().replaceStatements(actor, List.of(denyActivation));
+
+        try {
+            String deniedRevision = """
+            {"expectedTemplateVersionId":"%s","fields":[]}
+            """.formatted(denied.currentTemplate().id());
+            assertThatThrownBy(() -> this.api().postJson(deniedPath, deniedRevision)).isInstanceOfSatisfying(
+                HttpClientErrorException.Forbidden.class,
+                exception -> assertFailure(exception, HttpStatus.FORBIDDEN, "FORBIDDEN")
+            );
+            assertThat(this.ticketTypes.get(denied.id())).isEqualTo(denied);
+            assertThat(this.ticketTypes.listTemplates(denied.id())).isEqualTo(originalHistory);
+
+            String allowedRevision = """
+            {"expectedTemplateVersionId":"%s","fields":[]}
+            """.formatted(allowed.currentTemplate().id());
+            assertThat(this.api().postStatus(allowedPath, MediaType.APPLICATION_JSON, allowedRevision)).isEqualTo(
+                HttpStatus.CREATED.value()
+            );
+            assertThat(this.ticketTypes.get(allowed.id()).currentTemplate().version()).isEqualTo(2L);
+            assertThat(this.ticketTypes.listTemplates(denied.id())).isEqualTo(originalHistory);
+        } finally {
+            this.api().users().replaceStatements(actor, List.of());
+        }
+    }
+
+    /**
      * Verifies that denied Field management requests cannot change the registry.
      *
      * Given: an authenticated System User with explicit POST and PATCH denies and an active numeric Field.

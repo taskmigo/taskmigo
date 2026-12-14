@@ -238,3 +238,88 @@ test("Template history uses a typed Ticket Type operation", async () => {
   }
   expect(new URL(request.url).pathname).toBe("/api/bff/v0/ticket-types/type-one/templates");
 });
+
+test("Template detail and activation are explicit typed SDK operations", () => {
+  const sdk = open();
+
+  expect(sdk.ticketTypes).toHaveProperty("getTemplate", expect.any(Function));
+  expect(sdk.ticketTypes).toHaveProperty("createTemplate", expect.any(Function));
+});
+
+test("Template inspection preserves field identity and activation sends the expected version and complete field rules", async () => {
+  const version = {
+    id: "template-new",
+    version: 2,
+    status: "ACTIVE",
+    activatedAt: "2026-12-14T00:00:00Z",
+    fields: [
+      {
+        fieldId: "field-one",
+        key: "description",
+        label: "Details",
+        dataType: "STRING",
+        required: true,
+        constraints: { minLength: 2, maxLength: 40 },
+      },
+    ],
+  };
+
+  const requests: { method: string; path: string; body?: unknown }[] = [];
+
+  const fetcher = vi.fn<typeof fetch>(async (request) => {
+    if (!(request instanceof Request)) {
+      throw new TypeError("Expected a native Request");
+    }
+
+    requests.push({
+      method: request.method,
+      path: new URL(request.url).pathname,
+      ...(request.body ? { body: await request.json() } : {}),
+    });
+
+    return Response.json({ success: true, data: version, meta: {} });
+  });
+
+  vi.stubGlobal("fetch", fetcher);
+  const sdk = open();
+
+  const fields = [
+    { fieldId: "field-one", label: "Details", required: true, constraints: { minLength: 2, maxLength: 40 } },
+  ];
+
+  await expect(sdk.ticketTypes.getTemplate({ id: type.id, templateVersionId: version.id })).resolves.toMatchObject({
+    ok: true,
+    value: { data: version },
+  });
+
+  await expect(
+    sdk.ticketTypes.createTemplate({ id: type.id, expectedTemplateVersionId: "template-old", fields }),
+  ).resolves.toMatchObject({ ok: true, value: { data: version } });
+
+  expect(requests).toEqual([
+    { method: "GET", path: "/api/bff/v0/ticket-types/type-one/templates/template-new" },
+    {
+      method: "POST",
+      path: "/api/bff/v0/ticket-types/type-one/templates",
+      body: { expectedTemplateVersionId: "template-old", fields },
+    },
+  ]);
+
+  await expect(sdk.ticketTypes.getTemplate({ id: type.id, templateVersionId: ".." })).rejects.toMatchObject({
+    code: "INVALID_REQUEST",
+  });
+
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
+test("stale Template activation preserves the conflict status without retry", async () => {
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({}, { status: 409 }));
+  vi.stubGlobal("fetch", fetcher);
+  const sdk = open();
+
+  await expect(
+    sdk.ticketTypes.createTemplate({ id: type.id, expectedTemplateVersionId: "template-old", fields: [] }),
+  ).resolves.toEqual({ ok: false, status: 409 });
+
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});

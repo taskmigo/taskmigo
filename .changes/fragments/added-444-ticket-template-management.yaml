@@ -1,0 +1,4 @@
+---
+kind: added
+body: Inspect immutable Ticket Template versions and configure new versions through the workspace while preserving historical Tickets.
+time: 2026-12-14T13:15:00Z

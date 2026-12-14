@@ -150,7 +150,21 @@ try {
 
   await verifyCompletion(kernelFile, direct + "sdk.runtime./*caret*/", ["ping"], ["missing"]);
   await verifyCompletion(kernelFile, direct + "sdk.users./*caret*/", ["list"], ["request"]);
-  await verifyCompletion(kernelFile, direct + "sdk.ticketTypes./*caret*/", ["listTemplates"], ["request"]);
+
+  await verifyCompletion(
+    kernelFile,
+    direct + "sdk.ticketTypes./*caret*/",
+    ["listTemplates", "getTemplate", "createTemplate"],
+    ["request"],
+  );
+
+  await verifyCompletion(
+    kernelFile,
+    direct + "sdk.ticketTypes.createTemplate({ /*caret*/ });",
+    ["id", "expectedTemplateVersionId", "fields"],
+    ["path", "method"],
+  );
+
   await verifyCompletion(kernelFile, direct + "sdk.workspace./*caret*/", ["canRead"], ["request"]);
   await verifyCompletion(kernelFile, direct + "sdk.workspace.canRead({ /*caret*/ });", ["destination"], ["path"]);
 

@@ -16,6 +16,7 @@ import {
 } from "@taskmigo/ui";
 import { useState, type FormEvent } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { type TicketType } from "#/features/ticketing/model.ts";
@@ -29,6 +30,7 @@ import {
 
 export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
   const sdk = useSDK();
+  const client = useQueryClient();
   const recoverSession = useSessionRecovery();
   const [saved, setSaved] = useState(() => resolveTicketTypeAppearance(type));
   const [color, setColor] = useState(saved.color);
@@ -70,6 +72,8 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
       setColor(appearance.color);
       setIcon(appearance.icon);
       setConfirmed(true);
+      void client.invalidateQueries({ queryKey: ["ticketTypes", type.id], exact: true });
+      void client.invalidateQueries({ queryKey: ["ticketTypes"], exact: true });
     } catch (error) {
       if (!recoverSession(error)) {
         setFailure(error instanceof Error ? error.message : "Unable to save appearance.");

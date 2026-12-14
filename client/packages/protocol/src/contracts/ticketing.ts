@@ -87,10 +87,27 @@ const ticketPatch = z.strictObject({
   customFields: customFields.optional(),
 });
 
+const templateConstraints = z.strictObject({
+  minLength: z.number().optional(),
+  maxLength: z.number().optional(),
+  minimum: z.union([z.number(), z.string()]).optional(),
+  maximum: z.union([z.number(), z.string()]).optional(),
+  options: z.array(z.string()).optional(),
+});
+
+const templateFieldInput = z.strictObject({
+  fieldId: resourceId,
+  label: z.string().optional(),
+  required: z.boolean(),
+  constraints: templateConstraints.optional(),
+});
+
+export type TemplateFieldInput = z.infer<typeof templateFieldInput>;
+
 const ticketTypeCreation = z.strictObject({
   key: z.string().min(1),
   name: z.string().min(1),
-  fields: z.array(z.strictObject({ fieldId: resourceId, required: z.boolean() })),
+  fields: z.array(templateFieldInput),
 });
 
 const ticketTypeIcon = z.enum([
@@ -132,6 +149,18 @@ export const templateHistoryEnvelope = resourceEnvelope(
   ),
 );
 
+const templateVersion = z.object({
+  id: resourceId,
+  version: z.number().int().positive(),
+  status: z.enum(["ACTIVE", "SUPERSEDED"]),
+  activatedAt: z.iso.datetime({ offset: true }),
+  supersededAt: z.iso.datetime({ offset: true }).nullish(),
+  fields: z.array(templateField.extend({ fieldId: resourceId, constraints: templateConstraints.optional() })),
+});
+
+export type TemplateVersion = z.infer<typeof templateVersion>;
+export const templateVersionEnvelope = resourceEnvelope(templateVersion);
+
 export const ticketsContract = defineService({
   list: { input: ticketListInput, output: httpResult(ticketListEnvelope) },
   get: { input: z.strictObject({ id: resourceId }), output: httpResult(ticketDetailEnvelope) },
@@ -142,6 +171,18 @@ export const ticketsContract = defineService({
 export const ticketTypesContract = defineService({
   list: { output: httpResult(ticketTypeListEnvelope) },
   listTemplates: { input: z.strictObject({ id: resourceId }), output: httpResult(templateHistoryEnvelope) },
+  getTemplate: {
+    input: z.strictObject({ id: resourceId, templateVersionId: resourceId }),
+    output: httpResult(templateVersionEnvelope),
+  },
+  createTemplate: {
+    input: z.strictObject({
+      id: resourceId,
+      expectedTemplateVersionId: resourceId,
+      fields: z.array(templateFieldInput),
+    }),
+    output: httpResult(templateVersionEnvelope),
+  },
   get: { input: z.strictObject({ id: resourceId }), output: httpResult(ticketTypeEnvelope) },
   create: { input: ticketTypeCreation, output: httpResult(ticketTypeEnvelope) },
   update: { input: z.strictObject({ id: resourceId, patch: ticketTypePatch }), output: httpResult(ticketTypeEnvelope) },

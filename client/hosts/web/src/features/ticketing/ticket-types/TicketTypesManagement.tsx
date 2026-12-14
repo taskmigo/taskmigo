@@ -15,6 +15,10 @@ import {
   SelectContent,
   SelectItem,
   SelectValue,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
 } from "@taskmigo/ui";
 import { Plus } from "lucide-react";
 import Link from "next/link";
@@ -23,18 +27,19 @@ import type { ticketTypeListEnvelope } from "@taskmigo/protocol";
 import type { z } from "zod";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { ticketTypePath } from "#/routes.ts";
+import { routes, ticketTypePath } from "#/routes.ts";
 import { useSDK } from "@taskmigo/sdk-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
-import { TicketTypeBadge } from "./TicketTypeBadge";
-import type { RegisteredField } from "#/features/ticketing/ticket-fields/ticket-field-management-model.ts";
+import { TicketTypeBadge, TicketTypeIdentityIcon } from "./TicketTypeBadge";
+import { TicketTemplateHistory } from "./TicketTemplateHistory";
+import { TicketTemplateEditor } from "./TicketTemplateEditor";
+import { serializeField, templateValid, type TemplateDraftField } from "./ticket-template-management-model";
 import { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
 import { TicketTypeAppearanceForm } from "./TicketTypeAppearanceForm";
 import {
-  createTypeInput,
   typeMutationFailure,
   typeStatus,
   typeUpdate,
@@ -69,17 +74,19 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
   const registry = useTicketFields();
   const [key, setKey] = useState("");
   const [name, setName] = useState("");
-  const [selected, setSelected] = useState<RegisteredField[]>([]);
-  const [fieldId, setFieldId] = useState("");
+  const [selected, setSelected] = useState<TemplateDraftField[]>([]);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string>();
 
-  const activeFields = registry.isSuccess ? registry.data.data.filter((field) => field.status === "ACTIVE") : [];
-  const available = activeFields.filter((field) => !selected.some((item) => item.id === field.id));
-  const options = available.map((field) => ({ value: field.id, label: field.label + " (" + field.key + ")" }));
-  const candidate = available.find((field) => field.id === fieldId);
-  const selectionsValid = selected.every((field) => activeFields.some((item) => item.id === field.id));
-  const canCreate = !!key.trim() && !!name.trim() && !registry.isPending && selectionsValid && !saving;
+  const selectionsValid = templateValid(selected, registry.data?.data ?? []);
+
+  const canCreate =
+    !!key.trim() &&
+    !!name.trim() &&
+    !registry.isPending &&
+    (selected.length === 0 || registry.isSuccess) &&
+    selectionsValid &&
+    !saving;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,13 +97,7 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
     setFailure(undefined);
     try {
       const response = unwrapSdkResult(
-        await sdk.ticketTypes.create(
-          createTypeInput(
-            key,
-            name,
-            selected.map((field) => field.id),
-          ),
-        ),
+        await sdk.ticketTypes.create({ key, name, fields: selected.map((field) => serializeField(field)) }),
       );
 
       const created = response.data;
@@ -142,94 +143,9 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
         <div className="space-y-4 rounded-lg border p-4">
           <div className="space-y-1">
             <h2 className="font-semibold">Initial template</h2>
-            <p className="text-sm text-muted-foreground">
-              Select registered fields. They use their default labels and are optional.
-            </p>
+            <p className="text-sm text-muted-foreground">Configure registered fields and their rules.</p>
           </div>
-          {registry.isPending && <p role="status">Loading ticket fields…</p>}
-          {registry.isError && (
-            <Alert variant="destructive">
-              <AlertTitle>Unable to load ticket fields</AlertTitle>
-              <AlertDescription>
-                You can retry, or create the type without fields.
-                <Button type="button" variant="outline" disabled={saving} onClick={() => void registry.refetch()}>
-                  Try again
-                </Button>
-              </AlertDescription>
-            </Alert>
-          )}
-          {registry.isSuccess && (
-            <div className="space-y-2">
-              <Label htmlFor="new-type-field">Ticket field</Label>
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="min-w-0 flex-1">
-                  <Select
-                    items={options}
-                    value={fieldId}
-                    disabled={saving || available.length === 0}
-                    onValueChange={(value) => setFieldId(value ?? "")}
-                  >
-                    <FormSelectTrigger id="new-type-field">
-                      <SelectValue placeholder="Choose a field" />
-                    </FormSelectTrigger>
-                    <SelectContent>
-                      {options.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={!candidate || saving}
-                  onClick={() => {
-                    if (candidate) {
-                      setSelected((previous) => [...previous, candidate]);
-                      setFieldId("");
-                    }
-                  }}
-                >
-                  Add field
-                </Button>
-              </div>
-              {available.length === 0 && (
-                <p className="text-sm text-muted-foreground">No more active fields available.</p>
-              )}
-            </div>
-          )}
-          {selected.length === 0 ? (
-            <p className="text-sm text-muted-foreground">An empty initial Template will be created.</p>
-          ) : (
-            <ul className="divide-y rounded-lg border">
-              {selected.map((field) => (
-                <li key={field.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
-                  <div className="min-w-0 break-words">
-                    <p className="font-medium">{field.label}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {field.key} · {field.dataType}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    aria-label={"Remove " + field.label}
-                    disabled={saving}
-                    onClick={() => setSelected((previous) => previous.filter((item) => item.id !== field.id))}
-                  >
-                    Remove
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {!selectionsValid && (
-            <p role="alert" className="text-sm text-destructive">
-              Some selected fields are unavailable. Refresh the registry or remove them before creating the type.
-            </p>
-          )}
+          <TicketTemplateEditor fields={selected} registry={registry} disabled={saving} onChange={setSelected} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit" disabled={!canCreate}>
@@ -298,6 +214,7 @@ const statuses = [
 
 function TypeSettings({ initial }: { initial: ManagedTicketType }) {
   const sdk = useSDK();
+  const client = useQueryClient();
   const recoverSession = useSessionRecovery();
   const [saved, setSaved] = useState(initial);
   const [name, setName] = useState(initial.name);
@@ -331,6 +248,8 @@ function TypeSettings({ initial }: { initial: ManagedTicketType }) {
       setName(updated.name);
       setStatus(updated.status);
       setConfirmed(true);
+      void client.invalidateQueries({ queryKey: ["ticketTypes", saved.id], exact: true });
+      void client.invalidateQueries({ queryKey: ["ticketTypes"], exact: true });
     } catch (error) {
       if (!recoverSession(error)) {
         setFailure(typeMutationFailure(error));
@@ -472,7 +391,7 @@ export function TicketTypeManagementDetails({ id }: { id: string }) {
   if (resource.isPending) {
     return <p role="status">Loading ticket type…</p>;
   }
-  if (resource.isError || !data) {
+  if (!data) {
     return (
       <Alert variant="destructive">
         <AlertTitle>Unable to load ticket type</AlertTitle>
@@ -485,5 +404,35 @@ export function TicketTypeManagementDetails({ id }: { id: string }) {
     );
   }
 
-  return <TypeSettings key={data.id} initial={data} />;
+  return (
+    <section key={data.id} className="min-w-0 space-y-5">
+      <Link className="text-sm text-muted-foreground hover:text-foreground" href={routes.ticketTypes}>
+        Ticket types
+      </Link>
+      <header className="flex items-center gap-3">
+        <TicketTypeIdentityIcon type={data} />
+        <div className="min-w-0 flex-1 space-y-1">
+          <h1 className="break-words text-2xl font-semibold tracking-tight">{data.name}</h1>
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <span className="break-all">{data.key}</span>
+            <Badge variant="secondary">{data.status === "ACTIVE" ? "Active" : "Retired"}</Badge>
+          </div>
+        </div>
+      </header>
+      <Tabs defaultValue="general">
+        <TabsList aria-label="Ticket type settings">
+          <TabsTrigger value="general">General</TabsTrigger>
+          <TabsTrigger value="templates">Templates</TabsTrigger>
+        </TabsList>
+        <TabsContent value="general" keepMounted>
+          <div className="space-y-4">
+            <TypeSettings initial={data} />
+          </div>
+        </TabsContent>
+        <TabsContent value="templates" keepMounted>
+          <TicketTemplateHistory ticketTypeId={id} />
+        </TabsContent>
+      </Tabs>
+    </section>
+  );
 }
