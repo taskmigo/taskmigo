@@ -54,7 +54,11 @@ Visual: [Type list](../design/screens/ticket-types/desktop-light.webp), [appeara
 
 ### TICKET-FIELD-UI-0001 — Field registry and Template history
 
-Settings shows a nonpaginated read-only Field list (Name, Data type, Status), including archived definitions. Type detail shows nonpaginated version history, without version detail or builder. Use aligned desktop columns, compact stacked rows and shared loading, empty and failure feedback. No individual approved Field-list screenshot exists. Field management and version inspection are tracked in [#444](https://github.com/taskmigo/taskmigo/issues/444).
+Settings shows a nonpaginated Field list ordered by Key (Name, Key, Data type, Status), including archived definitions. Select Name to inspect a Field. Create ticket field opens Properties with required Key, Name and Data type; explain that Key and Data type cannot change. Cancel creates nothing. After confirmed creation, open the Field detail. Validation follows [TICKET-FIELD-FR-0004](tickets.md#ticket-field-fr-0004--register-and-manage-fields). Failed creation retains input and explains rejected or denied changes; prevent repeated submission while pending.
+
+Field Properties displays immutable Key and Data type, confirmed Status and editable Name. Save changes updates only a changed default label; cancel discards local changes. Archived Fields can be renamed. Display supported query operators, sorting and absence capability from the registered definition. Failed saves retain input; successful saves show confirmed state. Archive management and Template version inspection remain tracked in [#444](https://github.com/taskmigo/taskmigo/issues/444); no hard deletion or reactivation is exposed.
+
+Type detail shows nonpaginated version history, without version detail or builder. Use aligned desktop columns, compact stacked rows, wrapping values and shared loading, empty and failure feedback. No individual approved Field-list screenshot exists.
 
 ## Acceptance Criteria
 

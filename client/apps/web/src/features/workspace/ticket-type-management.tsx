@@ -20,23 +20,23 @@ import { useState, type FormEvent } from "react";
 import { ticketTypePath } from "#/routes.ts";
 import { requestWorkspace } from "./api";
 import { ResourceList, resources } from "./resource-list";
+import type { RegisteredField } from "./ticket-field-management-model";
+import { useTicketFields } from "./ticket-field-queries";
 import { TicketTypeAppearanceForm } from "./ticket-type-appearance-editor";
 import {
   createTypeInput,
   managedTicketType,
-  registeredFields,
   typeMutationFailure,
   typeStatus,
   typeUpdate,
   type ManagedTicketType,
-  type RegisteredField,
   type TypeStatus,
 } from "./ticket-type-management-model";
 import { useResource } from "./use-resource";
 
 function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
   const router = useRouter();
-  const registry = useResource("ticket-fields");
+  const registry = useTicketFields();
   const [key, setKey] = useState("");
   const [name, setName] = useState("");
   const [selected, setSelected] = useState<RegisteredField[]>([]);
@@ -44,17 +44,12 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string>();
 
-  const parsed =
-    registry.current && "value" in registry.current
-      ? registeredFields.safeParse(registry.current.value.data)
-      : undefined;
-
-  const activeFields = parsed?.success ? parsed.data.filter((field) => field.status === "ACTIVE") : [];
+  const activeFields = registry.isSuccess ? registry.data.data.filter((field) => field.status === "ACTIVE") : [];
   const available = activeFields.filter((field) => !selected.some((item) => item.id === field.id));
   const options = available.map((field) => ({ value: field.id, label: field.label + " (" + field.key + ")" }));
   const candidate = available.find((field) => field.id === fieldId);
   const selectionsValid = selected.every((field) => activeFields.some((item) => item.id === field.id));
-  const canCreate = !!key.trim() && !!name.trim() && !!registry.current && selectionsValid && !saving;
+  const canCreate = !!key.trim() && !!name.trim() && !registry.isPending && selectionsValid && !saving;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -121,19 +116,19 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
               Select registered fields. They use their default labels and are optional.
             </p>
           </div>
-          {!registry.current && <p role="status">Loading ticket fields…</p>}
-          {registry.current && !parsed?.success && (
+          {registry.isPending && <p role="status">Loading ticket fields…</p>}
+          {registry.isError && (
             <Alert variant="destructive">
               <AlertTitle>Unable to load ticket fields</AlertTitle>
               <AlertDescription>
                 You can retry, or create the type without fields.
-                <Button type="button" variant="outline" disabled={saving} onClick={registry.retry}>
+                <Button type="button" variant="outline" disabled={saving} onClick={() => void registry.refetch()}>
                   Try again
                 </Button>
               </AlertDescription>
             </Alert>
           )}
-          {parsed?.success && (
+          {registry.isSuccess && (
             <div className="space-y-2">
               <Label htmlFor="new-type-field">Ticket field</Label>
               <div className="flex flex-wrap items-center gap-2">

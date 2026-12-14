@@ -16,8 +16,8 @@ import {
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { z } from "zod";
-import { ticketTypePath } from "#/routes.ts";
-import { ticketType } from "./api";
+import { ticketFieldPath, ticketTypePath } from "#/routes.ts";
+import { ticketType, type ApiEnvelope } from "./api";
 import { TicketTypeBadge } from "./ticket-type-appearance";
 import { useResource } from "./use-resource";
 
@@ -71,8 +71,10 @@ export const resources = {
     title: "Ticket fields",
     description: "Shared field definitions available to templates.",
     endpoint: "ticket-fields",
+    detailPath: ticketFieldPath,
     columns: [
       { key: "label", label: "Name" },
+      { key: "key", label: "Key" },
       { key: "dataType", label: "Data type" },
       { key: "status", label: "Status" },
     ],
@@ -134,7 +136,7 @@ function ResourceValue({
   definition: ResourceDefinition;
 }) {
   const value = display(row[column.key]);
-  if (definition.detailPath && column.key === "name" && typeof row["id"] === "string") {
+  if (definition.detailPath && (column.key === "name" || column.key === "label") && typeof row["id"] === "string") {
     const type = definition.endpoint === "ticket-types" ? ticketType.safeParse(row) : undefined;
 
     return (
@@ -150,29 +152,50 @@ function ResourceValue({
   return value;
 }
 
-export function ResourceList({
-  definition,
-  headingLevel: Heading = "h1",
-  action,
-}: {
+interface ResourceListProps {
   definition: ResourceDefinition;
   headingLevel?: "h1" | "h2";
   action?: ReactNode;
-}) {
+}
+
+export function ResourceList({ definition, ...props }: ResourceListProps) {
   const [page, setPage] = useState(1);
   const resource = useResource(definition.endpoint + (definition.paginated ? "?page=" + page + "&pageSize=20" : ""));
 
+  return (
+    <ResourceListView
+      {...props}
+      definition={definition}
+      current={resource.current}
+      retry={resource.retry}
+      pageControl={{ page, setPage }}
+    />
+  );
+}
+
+export function ResourceListView({
+  definition,
+  headingLevel: Heading = "h1",
+  action,
+  current,
+  retry,
+  pageControl,
+}: ResourceListProps & {
+  current?: { value: ApiEnvelope } | { error: string } | undefined;
+  retry: () => void;
+  pageControl?: { page: number; setPage: (update: (page: number) => number) => void };
+}) {
   const parsed =
-    resource.current && "value" in resource.current ? records.safeParse(resource.current.value.data) : undefined;
+    current && "value" in current ? records.safeParse(current.value.data) : undefined;
 
   const rows = parsed?.success ? parsed.data : [];
 
   const pagination =
-    resource.current && "value" in resource.current ? resource.current.value.meta.pagination?.offset : undefined;
+    current && "value" in current ? current.value.meta.pagination?.offset : undefined;
 
   let error = parsed && !parsed.success ? "Unexpected server response." : undefined;
-  if (resource.current && "error" in resource.current) {
-    error = resource.current.error;
+  if (current && "error" in current) {
+    error = current.error;
   }
 
   return (
@@ -191,21 +214,21 @@ export function ResourceList({
           <AlertTitle>Unable to load resource</AlertTitle>
           <AlertDescription>
             {error}
-            <Button variant="outline" onClick={resource.retry}>
+            <Button variant="outline" onClick={retry}>
               Try again
             </Button>
           </AlertDescription>
         </Alert>
       )}
-      {!error && !resource.current && (
+      {!error && !current && (
         <p role="status" className="rounded-lg border p-6 text-muted-foreground">
           Loading…
         </p>
       )}
-      {!error && resource.current && rows.length === 0 && (
+      {!error && current && rows.length === 0 && (
         <p className="rounded-lg border p-12 text-center text-muted-foreground">Nothing to show yet.</p>
       )}
-      {!error && resource.current && rows.length > 0 && (
+      {!error && current && rows.length > 0 && (
         <div className="rounded-lg border">
           <div className="hidden md:block">
             <Table>
@@ -220,7 +243,7 @@ export function ResourceList({
                 {rows.map((row, index) => (
                   <TableRow key={display(row["id"]) + ":" + index} className="h-14">
                     {definition.columns.map((column) => (
-                      <TableCell key={column.key} className="whitespace-normal">
+                      <TableCell key={column.key} className="whitespace-normal [overflow-wrap:anywhere]">
                         <ResourceValue row={row} column={column} definition={definition} />
                       </TableCell>
                     ))}
@@ -235,7 +258,7 @@ export function ResourceList({
                 {definition.columns.map((column) => (
                   <div key={column.key} className="flex justify-between gap-3 text-sm">
                     <dt className="text-muted-foreground">{column.label}</dt>
-                    <dd className="text-right">
+                    <dd className="min-w-0 text-right [overflow-wrap:anywhere]">
                       <ResourceValue row={row} column={column} definition={definition} />
                     </dd>
                   </div>
@@ -243,17 +266,17 @@ export function ResourceList({
               </dl>
             ))}
           </div>
-          {pagination && (
+          {pagination && pageControl && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t p-4 text-sm">
               <span>{pagination.totalItems} results</span>
               <div className="flex gap-2">
-                <Button variant="outline" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
+                <Button variant="outline" disabled={pageControl.page <= 1} onClick={() => pageControl.setPage((value) => value - 1)}>
                   Previous
                 </Button>
                 <Button
                   variant="outline"
-                  disabled={page >= pagination.totalPages}
-                  onClick={() => setPage((value) => value + 1)}
+                  disabled={pageControl.page >= pagination.totalPages}
+                  onClick={() => pageControl.setPage((value) => value + 1)}
                 >
                   Next
                 </Button>

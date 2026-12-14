@@ -12,18 +12,6 @@ export const managedTicketType = ticketType.extend({
 
 export type ManagedTicketType = z.infer<typeof managedTicketType>;
 
-export const registeredFields = z.array(
-  z.object({
-    id: z.string(),
-    key: z.string(),
-    label: z.string(),
-    dataType: templateField.shape.dataType,
-    status: z.enum(["ACTIVE", "ARCHIVED"]),
-  }),
-);
-
-export type RegisteredField = z.infer<typeof registeredFields>[number];
-
 export function createTypeInput(key: string, name: string, fieldIds: readonly string[]) {
   return {
     key,

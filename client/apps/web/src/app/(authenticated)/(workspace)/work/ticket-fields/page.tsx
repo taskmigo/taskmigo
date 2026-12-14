@@ -1,5 +1,5 @@
-import { SettingsResource } from "#/features/workspace/settings-resource.tsx";
+import { TicketFieldsManagement } from "#/features/workspace/ticket-field-management.tsx";
 
 export default function TicketFieldsPage() {
-  return <SettingsResource section="fields" />;
+  return <TicketFieldsManagement />;
 }
