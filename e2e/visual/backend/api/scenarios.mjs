@@ -104,13 +104,13 @@ export function createWorkspaceHandlers() {
         currentTemplate: {
           ...types[0].currentTemplate,
           id: templateId,
-          fields: fields.map((field) => ({
+          fields: fields.map((field, index) => ({
             fieldId: field.id,
             key: field.key,
-            label: field.label,
+            label: input.fields[index].label ?? field.label,
             dataType: field.dataType,
-            required: false,
-            constraints: {},
+            required: input.fields[index].required,
+            constraints: input.fields[index].constraints ?? {},
           })),
         },
       };
@@ -210,6 +210,12 @@ export function createWorkspaceHandlers() {
     http.get("/api/v0/ticket-types/:id/templates", ({ params, request }) => {
       const template = typesFor(request).find((type) => type.id === params.id)?.currentTemplate;
       return json(success(template ? [template] : []));
+    }),
+    http.get("/api/v0/ticket-types/:id/templates/:versionId", ({ params, request }) => {
+      const template = typesFor(request).find((type) => type.id === params.id)?.currentTemplate;
+      return template?.id === params.versionId
+        ? json(success(template))
+        : json({ error: "Not found" }, { status: 404 });
     }),
     http.get("/api/v0/tickets/:id", ({ params, request }) => {
       const ticket = ticketsFor(request).find((item) => item.id === params.id);

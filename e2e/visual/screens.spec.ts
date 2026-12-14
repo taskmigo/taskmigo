@@ -702,8 +702,7 @@ test("Ticket Type management previews and persists appearance", async ({ page },
   await Promise.all([
     expect(picker).toHaveAttribute("data-color-value", bugColor),
     expect(icon.locator('[data-slot="select-value"]')).toHaveText("Bug"),
-    expect(page.getByRole("heading", { name: "Templates", exact: true })).toBeVisible(),
-    expect(page.getByText("1", { exact: true }).filter({ visible: true }).first()).toBeVisible(),
+    expect(page.getByRole("tab", { name: "Templates", exact: true })).toBeVisible(),
     expect(page.getByRole("button", { name: "Reset appearance" })).toBeEnabled(),
   ]);
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
@@ -1000,8 +999,9 @@ test("Ticket Type creation, rename, retirement and reactivation preserve identit
   await page.goto(detailUrl);
   await expect(key).toHaveValue("incident");
   await expectAppearance(typeBadge(page, "Incident response"), "Incident response", "oklch(0.55 0 0)", "TICKET");
+  await page.getByRole("tab", { name: "Templates" }).click();
   await expect(page.getByRole("heading", { name: "Templates", exact: true })).toBeVisible();
-  await expect(page.getByText("1", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "View version 1" })).toBeVisible();
   await page.goto("/work/ticket-types");
   await expect(
     page.getByRole("link", { name: "Incident response", exact: true }).filter({ visible: true }),
@@ -1064,4 +1064,70 @@ test("Ticket Field registration and renaming preserve identity", async ({ page, 
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/work/ticket-fields");
   await expect(page.getByRole("link", { name: "Effort", exact: true }).filter({ visible: true })).toBeVisible();
+});
+
+test("Ticket Template detail, rules and explicit activation confirmation", async ({ page, context }, testInfo) => {
+  await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-type-management:" + testInfo.testId });
+  await signIn(page);
+  await page.goto("/work/ticket-types/00000000-0000-4000-8000-000000000100");
+  await page.getByRole("tab", { name: "Templates" }).click();
+  const version = page.getByRole("button", { name: "View version 1" });
+  await version.focus();
+  await expect(version).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Template details" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Description", exact: true })).toBeVisible();
+  await captureThemes(page, testInfo, "ticket-template-detail");
+  await page.emulateMedia({ colorScheme: "light" });
+  const create = page.getByRole("button", { name: "Create new version" });
+  await create.focus();
+  await expect(create).toBeFocused();
+  await page.keyboard.press("Enter");
+  const activate = page.getByRole("button", { name: "Review changes" });
+  await expect(activate).toBeDisabled();
+  const compact = await page.evaluate(() => !matchMedia("(min-width: 1024px)").matches);
+  if (compact) {
+    await page.getByRole("button", { name: "Edit Description" }).click();
+  }
+  await page.getByLabel("Field label").fill("Details");
+  await page.getByLabel("Minimum length").fill("20");
+  await page.getByLabel("Maximum length").fill("10");
+  if (compact) {
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+  }
+  await expect(activate).toBeDisabled();
+  if (compact) {
+    await page.getByRole("button", { name: "Edit Details" }).click();
+    await expect(page.getByLabel("Minimum length")).toHaveValue("20");
+    await expect(page.getByLabel("Maximum length")).toHaveValue("10");
+  }
+  await page.getByLabel("Maximum length").fill("200");
+  await expectControl(page.getByLabel("Field label"));
+  if (compact) {
+    await captureThemes(page, testInfo, "ticket-template-field-properties");
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+  }
+  await expect(activate).toBeEnabled();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+  await captureThemes(page, testInfo, "ticket-template-builder");
+  await page.emulateMedia({ colorScheme: "light" });
+  await activate.focus();
+  await expect(activate).toBeFocused();
+  await page.keyboard.press("Enter");
+  const confirmation = page.getByRole("alertdialog", { name: "Review template changes" });
+  await expect(confirmation.getByRole("button", { name: "Activate version 2" })).toBeVisible();
+  await expect(confirmation).toContainText("Before");
+  await expect(confirmation).toContainText("After");
+  await expect(confirmation).toContainText("Description");
+  await expect(confirmation).toContainText("Details");
+  await captureThemes(page, testInfo, "ticket-template-confirmation");
+  await page.getByRole("button", { name: "Keep editing" }).click();
+  if (compact) {
+    await page.getByRole("button", { name: "Edit Details" }).click();
+  }
+  await expect(page.getByLabel("Field label")).toHaveValue("Details");
 });
