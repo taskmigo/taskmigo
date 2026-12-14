@@ -9,9 +9,11 @@ tags:
 
 # Repository navigation
 
-Use this guide to find the owning implementation before changing code. It explains the repository layout; the [Product Specification](../index.md#product-specification) defines intended product behavior, while the [server instructions](../../server/AGENTS.md) and [contribution guide](../../CONTRIBUTING.md) define engineering constraints.
+This is a navigation guide to architecture and source ownership, not a new source of architecture rules. Use it to find the owning implementation before changing code. It explains the repository layout; the [Product Specification](../index.md#product-specification) defines intended product behavior, while the [server instructions](../../server/AGENTS.md) and [contribution guide](../../CONTRIBUTING.md) define engineering constraints.
 
-## Start with the boundary
+## Architecture map
+
+### Start with the boundary
 
 - [Client](../../client/): frontend application code and its packages and tests.
 - [Web application](../../server/apps/web/): REST adapters, OAuth endpoints, HTTP transport, and OpenAPI configuration. An HTTP-specific DTO or controller belongs here, not in a reusable feature module.
@@ -23,11 +25,17 @@ Use this guide to find the owning implementation before changing code. It explai
 - [E2E](../../e2e/): deployment-level automation, with a reusable SDK and Playwright scenarios.
 - [Helm](../../helm/) and [deployment resources](../../deploy/): application packaging and deployment.
 
+### Client ownership
+
 The client workspace contains deployable hosts under `client/hosts/` (Web and Authorization) and reusable libraries under `client/packages/`. The Web application organizes `client/hosts/web/src/` into three ownership areas. `app/` owns Next.js routes, route-only presentation, the workspace shell and composition. `features/` owns business capabilities: ticketing, identity, authorization, audit and configuration. `internal/` owns host implementation: `runtime/` provides the SDK connection, query lifecycle and browser session recovery; `server/` provides authentication and BFF; `shared/` holds Web-specific resource presentation, transitional browser resource access and navigation helpers. Features use the public SDK and only the explicitly allowed internal client helpers; server and runtime do not import each other. `packages/kernel`, `packages/protocol`, `packages/sdk` and `packages/sdk-react` implement the shared typed communication boundary. Registry operations use that boundary; host infrastructure stays independent of business UI. The existing `@taskmigo/foundation` package supplies lower-level reusable primitives. Business routes remain in the root route contract and the Next.js proxy remains at its framework-required entry. Subdivide only when ownership or complexity warrants it; keep tests beside their owner. Use explicit native `#/` imports across folders.
 
-Check [Gradle project declarations](../../server/settings.gradle.kts) for actual server module paths. Package and application ownership matters more than similar-looking class names.
+### Server ownership
 
-## Changing an API
+See [Server architecture](../../server/ARCHITECTURE.md) for normative dependency and transaction rules. Check [Gradle project declarations](../../server/settings.gradle.kts) for actual server module paths. Package and application ownership matters more than similar-looking class names.
+
+## Boundaries and source navigation
+
+### Changing an API
 
 First locate the specified requirement, the feature-owning use case, and the HTTP adapter. Follow the request through authorization, validation, domain behavior, persistence and response mapping as applicable. Identify direct consumers before changing a public contract, including the client and E2E SDK.
 
@@ -35,11 +43,13 @@ The [checked-in OpenAPI snapshot](../../server/apps/web/src/main/resources/stati
 
 If code, generated documentation and specification disagree, report the discrepancy. The generated artifact describes implementation; it does not by itself approve a requirement change.
 
-## Changing persistence
+### Changing persistence
 
 The [database module](../../server/modules/database/) owns Flyway schema migration. The current [major-version schema](../../server/modules/database/src/main/resources/db/migration/V1__schema.sql) is the place to inspect tables, constraints and indexes. Follow the contribution guide and repository rules for schema evolution and persistence APIs. Check application ownership and integration tests; do not infer a valid migration from entity classes alone.
 
-## Finding related knowledge
+## Verification and source references
+
+### Finding related knowledge
 
 For changes involving actors, scheduled work, audit transactions or async propagation, start with the [audit attribution guide](audit-attribution.md). For session lifecycle and deployment concerns, read [HTTP sessions](../runbooks/http-sessions.md). For failures after a push, use [CI evidence](../runbooks/ci/evidence.md).
 

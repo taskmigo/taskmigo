@@ -22,6 +22,10 @@ const e2eWriter = ".agents/skills/e2e-test-writer/SKILL.md";
 const componentWriter = ".agents/skills/component-specification-writer/SKILL.md";
 const componentTemplate = ".agents/skills/component-specification-writer/references/template.md";
 const componentExample = ".agents/skills/component-specification-writer/references/example.md";
+const architectureWriter = ".agents/skills/architecture-documentation-writer/SKILL.md";
+const architectureTemplate = ".agents/skills/architecture-documentation-writer/references/template.md";
+const architectureExample = ".agents/skills/architecture-documentation-writer/references/example.md";
+const architectureEvaluation = ".agents/skills/architecture-documentation-writer/references/evaluation.md";
 const required = [
   "AGENTS.md",
   "CONTRIBUTING.md",
@@ -37,6 +41,10 @@ const required = [
   e2eWriter,
   componentTemplate,
   componentExample,
+  architectureWriter,
+  architectureTemplate,
+  architectureExample,
+  architectureEvaluation,
   "docs/index.md",
   "docs/engineering/lifecycle/ai-dlc.md",
   "docs/engineering/standards/review.md",
@@ -53,7 +61,7 @@ const required = [
 test("only approved lifecycle and specification-authoring skills are tracked", () => {
   assert.deepEqual(
     files.filter((path) => /^\.agents\/skills\/.*\/SKILL\.md$/.test(path)).sort(),
-    [chat, delivery, writer, componentWriter, e2eWriter].sort(),
+    [chat, delivery, writer, componentWriter, e2eWriter, architectureWriter].sort(),
   );
   for (const path of required) {
     assert.ok(files.includes(path), "Missing policy owner: " + path);
@@ -84,6 +92,48 @@ test("component authoring has a discoverable skill and visual-first template", (
   assert.ok(read(componentTemplate).includes("## Accessibility"));
   assert.ok(read(componentTemplate).includes("## Props"));
   assert.ok(read(componentTemplate).includes("## Architecture"));
+});
+
+test("architecture authoring has a discoverable skill, template and evaluation scenarios", () => {
+  assert.ok(read("docs/index.md").includes("../" + architectureWriter));
+  assert.ok(read(architectureWriter).includes("references/template.md"));
+  assert.ok(read(architectureWriter).includes("references/example.md"));
+  assert.ok(read(architectureWriter).includes("references/evaluation.md"));
+  assert.ok(read(architectureTemplate).includes("## Boundaries"));
+  assert.ok(read(architectureTemplate).includes("## Runtime behavior"));
+  assert.ok(read(architectureTemplate).includes("## Design decisions"));
+});
+
+// A raw semicolon in sequence text is parsed as a statement separator.
+function assertSequenceTextSafe(markdown) {
+  for (const [, diagram] of markdown.matchAll(/^\x60{3}mermaid[ \t]*\r?\n([\s\S]*?)^\x60{3}[ \t]*$/gm)) {
+    if (!diagram.trimStart().startsWith("sequenceDiagram")) continue;
+    for (const line of diagram.split(/\r?\n/)) {
+      const text = line.match(
+        /^\s*(?:Note\s+(?:over|left of|right of)\s+[^:]+|[^:]+(?:->>|-->>|->|-->|-x|--x|-\)|--\))[^:]*):\s*(.*)$/i,
+      )?.[1];
+      if (text === undefined) continue;
+      assert.ok(
+        !text.replace(/#(?:\d+|[A-Za-z]+);/g, "").includes(";"),
+        "Raw semicolon in Mermaid sequence text: " + line,
+      );
+    }
+  }
+}
+
+test("architecture sequence diagrams avoid raw semicolons in messages and notes", () => {
+  const fence = "\x60\x60\x60";
+  const fixture = (line) => [fence + "mermaid", "sequenceDiagram", line, fence].join("\n");
+  assert.throws(
+    () => assertSequenceTextSafe(fixture("Note over A,B: Worker survives; writes may settle")),
+    /Raw semicolon/,
+  );
+  assert.throws(() => assertSequenceTextSafe(fixture("A->>B: One; two")), /Raw semicolon/);
+  assert.doesNotThrow(() => assertSequenceTextSafe(fixture("Note over A,B: One#59; two")));
+  assert.doesNotThrow(() => assertSequenceTextSafe(fixture("A->>B: One and two")));
+  for (const path of [architectureExample, "docs/architecture/kernel-based-modular-architecture.md"]) {
+    assertSequenceTextSafe(read(path));
+  }
 });
 
 test("active instructions and workflows do not route to retired skills", () => {

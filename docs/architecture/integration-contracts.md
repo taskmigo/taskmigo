@@ -10,9 +10,37 @@ tags:
 
 # Integration contracts
 
-Product behavior belongs to the [product documents](../index.md#product-specification). This engineering reference retains integration guarantees that cannot be recovered from a DTO or generated schema alone. The checked-in [OpenAPI snapshot](../../server/apps/web/src/main/resources/static/api/docs/openapi.yaml) owns actual HTTP routes, request/response shapes, status declarations and static operation metadata. Controllers, owner services and contract tests are the implementation evidence; do not infer product approval from generated artifacts. Historical integration labels below retain their original technical trace references; the [one-time product requirement ID mapping](https://github.com/taskmigo/taskmigo/pull/501#issuecomment-7670548730) resolves matching historical product identifiers.
+This is a cross-cutting architecture reference for transport, query, authorization and identity boundaries, not a feature contract catalog. Product behavior belongs to the [product documents](../index.md#product-specification). This engineering reference retains integration guarantees that cannot be recovered from a DTO or generated schema alone. The checked-in [OpenAPI snapshot](../../server/apps/web/src/main/resources/static/api/docs/openapi.yaml) owns actual HTTP routes, request/response shapes, status declarations and static operation metadata. Controllers, owner services and contract tests are the implementation evidence; do not infer product approval from generated artifacts. Historical integration labels below retain their original technical trace references; the [one-time product requirement ID mapping](https://github.com/taskmigo/taskmigo/pull/501#issuecomment-7670548730) resolves matching historical product identifiers.
 
-## API envelope and error semantics
+## Architecture
+
+```mermaid
+flowchart TB
+    caller["API consumer"] --> http["HTTP adapter"]
+    http --> authentication["Authentication"]
+    authentication --> requestPolicy["Request authorization"]
+    requestPolicy --> operation["Resource operation"]
+    operation --> schema["Operation query schema"]
+    operation --> objectPolicy["Object authorization"]
+    schema --> selection["Resource-owned selection"]
+    objectPolicy --> selection
+    selection --> response["HTTP response boundary"]
+```
+
+This is the logical flow for protected, queryable resource operations. Arrows represent interaction, not package dependencies or a universal controller call sequence. Non-query operations need not perform filtering or pagination.
+
+| Owner             | Responsibility                                               |
+| ----------------- | ------------------------------------------------------------ |
+| HTTP adapter      | Versioned transport, response envelope and error translation |
+| Authentication    | Verified caller identity and session/protocol trust          |
+| Authorization     | Request decisions and operation-scoped object predicates     |
+| Query             | Typed filtering and sorting under operation schemas          |
+| Resource owner    | Trusted binding, data selection and mutation semantics       |
+| Generated OpenAPI | Implemented wire shapes and static operation metadata        |
+
+## Boundaries
+
+### API envelope and error semantics
 
 API-IF-001–006, API-FR-001–005, API-DATA-001–002, API-QUAL-001–002, API-CON-001–003, API-VER-001–003.
 
@@ -32,13 +60,17 @@ The v0 envelope distinguishes success, actual HTTP status, machine message code/
 
 Typed domain failures map INVALID_INPUT, NOT_FOUND, CONFLICT, UNPROCESSABLE to 400, 404, 409, 422 respectively; they do not imply one universal machine code. The registry uses DOMAIN_BAD_REQUEST, DOMAIN_NOT_FOUND and DOMAIN_CONFLICT for its domain categories. Field validation may contain formErrors keyed by field. Missing/invalid authentication uses 401 with the configured versioned renderer, not an invented universal error code. Do not leak stack traces or turn invalid input into successful unrestricted retrieval. Verify actual status and both codes, not message text. Audit supports the user entity type only and requires unrestricted User object visibility.
 
-Resource-specific schemas and allowlists are in the generated snapshot, not duplicated here. For Ticket creation, supplied expectedTemplateVersionId protects stale forms; null custom-field entries are ignored before creation validation. A Ticket update omits unchanged fields, clears optional values with null and returns the updated projection. Detail includes its pinned Template. Type creation takes a complete fields array (including empty), returns the Type/currentTemplate; template activation takes expectedTemplateVersionId and complete field references, not inline key/type definitions. Field archive is terminal. Omitted/null label overrides resolve the registered label at activation; omitted required is false, omitted constraints empty. Type/Field/history lists are nonpaginated; registry list is ordered by key and history by ascending version. Ticket ID is filterable but not sortable. These semantics derive from [Tickets](../product/tickets.md); API tests should cover stale conflict, duplicate registration, invalid constraints, immutable identities, historical read/update and atomic activation. There is no compatibility adapter for pre-registry contracts; any legacy-data preservation needs a separately approved upgrade plan.
+Resource-specific schemas and allowlists belong to the generated snapshot and resource-owned source. Do not infer general mutation routes from an internal use case. Preserve resource-specific semantics against their authoritative contracts:
 
-Type appearance wire contract (TICKET-TYPE-FR-0002): color is opaque canonical OKLCH, lowercase function, single ASCII spaces, unitless bounded decimals with up to six fractional digits, lightness 0–1, chroma 0–0.4, hue 0 inclusive to 360 exclusive. No sign, leading zero on nonzero integer, exponent, alpha, percentages or arbitrary CSS; normalize insignificant trailing zeros. Default color is oklch(0.55 0 0). Icon values are stable case-sensitive identifiers TICKET, BUG, CHECK_SQUARE, BOOK_OPEN, FILE_TEXT, FLAG, LIGHTBULB, WRENCH, SHIELD. Omitted/null create appearance uses defaults, omitted/null update retains values, explicit defaults reset; invalid appearance fails validation atomically. No Ticket filtering/sorting by appearance.
+| Consumer               | Technical source and verification owner                                                                                                                                                                                                                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tickets and registry   | [Tickets specification](../product/tickets.md), [Ticket API integration](../../server/apps/web/src/test/java/io/taskmigo/web/api/v0/ticket/TicketApiIntegrationTest.java), [Ticket module](../../server/modules/ticket/src/main/java/io/taskmigo/ticket)                                                                                    |
+| Ticket Type appearance | [Canonical OKLCH](../../server/modules/ticket/src/main/java/io/taskmigo/ticket/type/domain/OklchColor.java), [stable icons](../../server/modules/ticket/src/main/java/io/taskmigo/ticket/type/domain/TicketTypeIcon.java), [color tests](../../server/modules/ticket/src/test/java/io/taskmigo/ticket/type/application/OklchColorTest.java) |
+| User and configuration | [People specification](../product/people.md), [User API integration](../../server/apps/web/src/test/java/io/taskmigo/web/api/v0/auth/user/UserApiIntegrationTest.java), [configuration API integration](../../server/apps/web/src/test/java/io/taskmigo/web/api/v0/configuration/ConfigurationApiIntegrationTest.java)                      |
 
-User direct-Statement replacement treats missing/null statementIds as empty, without altering Role/Group assignments. Configuration missing retention, missing user or null user preserves value; unknown properties fail. Retention accepts whole-day ISO durations including PT24H and outputs canonical `P<n>D`. See [People](../product/people.md). Do not infer general mutation routes from an internal use case.
+Stale-version conflicts, immutable resource identities, null versus omitted values, historical typing, atomic activation and appearance validation are resource-specific contract invariants; verify the owner rather than generalizing them into a universal mutation policy. No compatibility adapter exists for pre-registry contracts; legacy-data preservation needs an approved upgrade plan.
 
-## Query and policy boundary
+### Query and policy boundary
 
 [Search](../product/search.md) and [Access](../product/access.md) own business semantics. Query and Authorization consume the [embedded language](../../server/modules/internal/language/README.md) through their own restricted profiles. Operation Query Schemas own the logical paths, types, nullability, permitted operators, sortable flags and stable source identity; never infer allowlists from response properties or private persistence fields.
 
@@ -48,7 +80,7 @@ User direct-Statement replacement treats missing/null statementIds as empty, wit
 
 The generic language contract does not enlarge consumer profiles. Legacy generic requirement IDs are scoped by former module; business outcomes have their own product owners. Verify actual operation allowlists, rejected expressions, nulls-last, schema identity, authorization before pagination and generated contract parity.
 
-## Authentication integration
+### Authentication integration
 
 AUTHN-API-001–008, AUTHN-FR-002–005/009–010/012, AUTHN-DATA-001–005, AUTHN-CON-005–007, AUTHN-QUAL-003–005 and AUTHN-VER-001–008.
 
@@ -56,6 +88,21 @@ OAuth/OIDC protocol endpoints follow configured discovery metadata, not invented
 
 RSA signing uses RS256 and configured key ID; absent key fails startup when development generation is disabled. Explicit development autocreation produces a 3072-bit key, saves private PEM with owner-restricted permissions where supported, preserves existing keys. Never expose raw secrets or signing material. OAuth clients, grants, consents and session identity are persisted; see the [session runbook](../runbooks/http-sessions.md) for the actual session boundary, timeout and deletion race guards. Managed reconciliation uses declarations and secret placeholders; do not adopt unmanaged clients or re-encode unchanged matching secrets. The [migration lifecycle](migration-lifecycle.md) defines current installation-state ownership, ordering, serializable transaction, retries and first-install boundary; the former protected-system-user creation heuristic is superseded by installation_state. Preserve all-or-nothing installation, bounded transient retry (at most three attempts), independent example option, managed identity stability and post-deletion access denial. Verify protocol behavior against real metadata, redirect/PKCE checks, signing persistence, session/consent races and actual installed grants.
 
+## Runtime behavior
+
+For protected requests, authenticate the caller and resolve an operation-specific Request Authorization decision. Object Authorization consumes the same immutable snapshot; resource-owned query mapping binds trusted predicates and sort specifications before selection, counts and pagination. Invalid contexts and evaluation errors deny rather than fall back to unrestricted access. HTTP adapters translate failures at the transport boundary.
+
+## Design decisions
+
+| Choice                                  | Architectural consequence                                                                 |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Operation-owned query schemas           | Wire response fields and persistence paths do not implicitly become queryable             |
+| Shared operation authorization snapshot | Request and Object decisions use the same resolved inputs without a global compiled cache |
+| Resource-owned selection                | Authorization and filtering are applied before counts and pagination                      |
+| Generated static OpenAPI metadata       | Runtime resource availability is not inferred as a static wire contract                   |
+
 ## Evidence and verification
 
-The [server architecture](../../server/ARCHITECTURE.md), [repository navigation](repository-navigation.md), [OpenAPI CI guide](../runbooks/ci/openapi.md) and owning module tests govern how these contracts are implemented and verified. No technical requirement in this file overrides an approved business rule. Record code/contract drift and resolve with the maintainer; do not silently promote observed code into normative product behavior.
+The [server architecture](../../server/ARCHITECTURE.md), [repository navigation](repository-navigation.md), [OpenAPI CI guide](../runbooks/ci/openapi.md) and owning module tests govern how these contracts are implemented and verified. Source anchors: [response envelope](../../server/apps/web/src/main/java/io/taskmigo/web/api/v0/support/response/ApiResponse.java), [error translation](../../server/apps/web/src/main/java/io/taskmigo/web/api/v0/support/response/ApiV0ExceptionHandler.java), [query compilation](../../server/apps/web/src/main/java/io/taskmigo/web/api/support/query/ListQueryOptionsCompiler.java), [request authorization](../../server/modules/authorization/src/main/java/io/taskmigo/authorization/request/application/service/RequestAuthorizationService.java) and [effective statement resolution](../../server/modules/authorization/src/main/java/io/taskmigo/authorization/request/persistence/JpaEffectiveStatementResolver.java). Verify with [query contract tests](../../server/apps/web/src/test/java/io/taskmigo/web/api/support/query/ListQueryMultiSortContractTest.java), [authorization boundary tests](../../server/apps/web/src/test/java/io/taskmigo/web/security/objectauthorization/ObjectAuthorizationRouteIntegrationTest.java) and [OAuth integration tests](../../server/apps/web/src/test/java/io/taskmigo/web/oauth/InteractiveAuthenticationIntegrationTest.java).
+
+No technical requirement in this file overrides an approved business rule. Record code/contract drift and resolve with the maintainer; do not silently promote observed code into normative product behavior.
