@@ -23,6 +23,8 @@ Use this guide to find the owning implementation before changing code. It explai
 - [E2E](../../e2e/): deployment-level automation, with a reusable SDK and Playwright scenarios.
 - [Helm](../../helm/) and [deployment resources](../../deploy/): application packaging and deployment.
 
+The Web application organizes `client/apps/web/src/` into three ownership areas. `app/` owns Next.js routes, route-only presentation, the workspace shell and composition. `features/` owns business capabilities: ticketing, identity, authorization, audit and configuration. `kernel/` provides the application runtime (`KernelProvider`, query client), authentication and session recovery, browser BFF client and server transport, and reusable resource composition. Kernel infrastructure is independent of presentation; kernel components compose the shared UI package. The existing `@taskmigo/foundation` package supplies lower-level reusable primitives. Business routes remain in the root route contract and the Next.js proxy remains at its framework-required entry. Subdivide only when ownership or complexity warrants it; keep tests beside their owner. Use explicit native `#/` imports across folders.
+
 Check [Gradle project declarations](../../server/settings.gradle.kts) for actual server module paths. Package and application ownership matters more than similar-looking class names.
 
 ## Changing an API

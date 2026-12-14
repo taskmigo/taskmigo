@@ -1,5 +1,5 @@
-import { SettingsResource } from "#/features/workspace/settings-resource.tsx";
+import { RoleList } from "#/features/authorization/RoleList.tsx";
 
 export default function RolesPage() {
-  return <SettingsResource section="roles" />;
+  return <RoleList />;
 }

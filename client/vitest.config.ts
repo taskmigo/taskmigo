@@ -13,7 +13,7 @@ export default defineConfig({
         "packages/auth/src/**/*.ts",
         "packages/config/src/**/*.ts",
         "packages/foundation/src/**/*.ts",
-        "apps/web/src/auth/**/*.ts",
+        "apps/web/src/host/auth/runtime.ts",
         "apps/web/src/app/api/auth/**/route.ts",
       ],
       exclude: ["**/*.test.ts", "**/*.test.tsx"],

@@ -1,5 +1,5 @@
-import { ResourceList } from "#/features/workspace/resource-list.tsx";
-import { TicketTypeManagementDetails } from "#/features/workspace/ticket-type-management.tsx";
+import { ResourceList } from "#/host/components/ResourceList.tsx";
+import { TicketTypeManagementDetails } from "#/features/ticketing/ticket-types/TicketTypesManagement.tsx";
 
 export default async function TemplateHistoryPage({ params }: { params: Promise<{ ticketTypeId: string }> }) {
   const { ticketTypeId } = await params;
@@ -16,7 +16,7 @@ export default async function TemplateHistoryPage({ params }: { params: Promise<
           endpoint: "ticket-types/" + encodeURIComponent(ticketTypeId) + "/templates",
           columns: [
             { key: "version", label: "Version" },
-            { key: "status", label: "Status" },
+            { key: "status", label: "Status", presentation: "badge" },
             { key: "activatedAt", label: "Activated" },
           ],
         }}

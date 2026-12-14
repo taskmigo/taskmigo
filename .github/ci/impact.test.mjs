@@ -40,7 +40,7 @@ test("selects Shadcn provenance only for upstream inputs and preserves ordinary 
   for (const path of [
     "client/apps/web/src/page.tsx",
     "client/apps/authorization/src/main.tsx",
-    "client/packages/ui/src/components/form-controls.tsx",
+    "client/packages/ui/src/forms/FormInput.tsx",
   ]) {
     const selected = planFromFilters(evidence([path]), "success", outputs([path], { client: [path] })).selected;
     assert.ok(selected.includes("client"));

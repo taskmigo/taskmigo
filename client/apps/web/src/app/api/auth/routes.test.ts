@@ -1,4 +1,4 @@
-import { InvalidSessionError, SessionRenewalError } from "#/auth.ts";
+import { InvalidSessionError, SessionRenewalError } from "#/host/auth/index.ts";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { NextRequest } from "next/server";
 
@@ -27,8 +27,8 @@ const auth = vi.hoisted(() => {
   return { manager, sessions, transactions, context, getAuth: vi.fn(() => context) };
 });
 
-vi.mock("#/auth.ts", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("#/auth.ts")>()),
+vi.mock("#/host/auth/index.ts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("#/host/auth/index.ts")>()),
   getAuth: auth.getAuth,
 }));
 

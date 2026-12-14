@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
-import { matchesRoute, routes, signInPath, ticketPath, ticketTypePath } from "./routes";
+import { matchesRoute, routes, ticketPath, ticketTypePath } from "./routes";
+import { signInPath } from "#/host/auth/navigation.ts";
 
 test("builds canonical resource paths with encoded identifiers", () => {
   expect(ticketPath("a/b")).toBe("/work/tickets/a%2Fb");

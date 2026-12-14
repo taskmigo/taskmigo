@@ -1,4 +1,4 @@
-import { browserApiRouteHandler } from "#/extensions/browser-api/route-handler.ts";
+import { browserApiRouteHandler } from "#/host/api/server/route-handler.ts";
 
 export const runtime = "nodejs";
 

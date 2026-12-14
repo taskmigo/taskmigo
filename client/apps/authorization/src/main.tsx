@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 
 import { readLoginContext } from "./features/login/login-context";
-import { LoginScreen } from "./features/login/login-screen";
+import { LoginScreen } from "./features/login/LoginScreen";
 import "./styles.css";
 
 const root = document.querySelector<HTMLElement>("#login-root");

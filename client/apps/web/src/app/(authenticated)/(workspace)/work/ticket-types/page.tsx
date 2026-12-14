@@ -1,4 +1,4 @@
-import { TicketTypesManagement } from "#/features/workspace/ticket-type-management.tsx";
+import { TicketTypesManagement } from "#/features/ticketing/ticket-types/TicketTypesManagement.tsx";
 
 export default function TicketTypesPage() {
   return <TicketTypesManagement />;

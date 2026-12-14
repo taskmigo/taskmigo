@@ -2,9 +2,10 @@ import { linkButtonVariants, TaskmigoBrand } from "@taskmigo/ui";
 import { ArrowRight } from "lucide-react";
 import { redirect } from "next/navigation";
 
-import { getSession } from "#/auth.ts";
-import { HomeMotif } from "#/features/home/home-motif.tsx";
-import { routes, signInPath } from "#/routes.ts";
+import { getSession } from "#/host/auth/index.ts";
+import { HomeMotif } from "./_components/HomeMotif";
+import { routes } from "#/routes.ts";
+import { signInPath } from "#/host/auth/navigation.ts";
 
 export const dynamic = "force-dynamic";
 

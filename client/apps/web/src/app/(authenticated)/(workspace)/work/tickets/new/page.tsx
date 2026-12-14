@@ -1,4 +1,4 @@
-import { CreateTicket } from "#/features/workspace/create-ticket.tsx";
+import { CreateTicket } from "#/features/ticketing/tickets/CreateTicket.tsx";
 
 export default function NewTicketPage() {
   return <CreateTicket />;

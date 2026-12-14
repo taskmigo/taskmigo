@@ -1,6 +1,8 @@
+import { defaultAuthenticatedPath } from "#/host/auth/navigation.ts";
+
 export const routes = {
   home: "/",
-  overview: "/overview",
+  overview: defaultAuthenticatedPath,
   tickets: "/work/tickets",
   newTicket: "/work/tickets/new",
   ticketTypes: "/work/ticket-types",
@@ -15,10 +17,7 @@ export const routes = {
   account: "/account",
 } as const;
 
-export const returnToHeader = "x-taskmigo-return-to";
 export const ticketPath = (id: string) => routes.tickets + "/" + encodeURIComponent(id);
 export const ticketFieldPath = (id: string) => routes.ticketFields + "/" + encodeURIComponent(id);
 export const ticketTypePath = (id: string) => routes.ticketTypes + "/" + encodeURIComponent(id);
-export const signInPath = (returnTo: string = routes.overview) =>
-  "/api/auth/login?returnTo=" + encodeURIComponent(returnTo);
 export const matchesRoute = (pathname: string, route: string) => pathname === route || pathname.startsWith(route + "/");

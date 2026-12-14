@@ -1,4 +1,4 @@
-import { WorkspaceOverview } from "#/features/workspace/overview.tsx";
+import { WorkspaceOverview } from "./WorkspaceOverview";
 
 export default function WorkspacePage() {
   return <WorkspaceOverview />;

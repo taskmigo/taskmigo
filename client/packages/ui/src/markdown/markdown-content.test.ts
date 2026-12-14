@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { markdownComponents, MarkdownContent } from "./markdown-content";
+import { markdownComponents, MarkdownContent } from "./MarkdownContent";
 
 function render(source: string) {
   return renderToStaticMarkup(createElement(MarkdownContent, { value: source }));

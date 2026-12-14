@@ -1,2 +1,2 @@
-export { CredentialError } from "./credential-error";
-export { CredentialFields } from "./credential-fields";
+export { CredentialError } from "./CredentialError";
+export { CredentialFields } from "./CredentialFields";

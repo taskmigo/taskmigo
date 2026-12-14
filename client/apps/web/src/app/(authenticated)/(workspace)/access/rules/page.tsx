@@ -1,5 +1,5 @@
-import { SettingsResource } from "#/features/workspace/settings-resource.tsx";
+import { AccessRuleList } from "#/features/authorization/AccessRuleList.tsx";
 
 export default function AccessRulesPage() {
-  return <SettingsResource section="access" />;
+  return <AccessRuleList />;
 }

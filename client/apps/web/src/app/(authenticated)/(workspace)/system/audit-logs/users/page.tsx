@@ -1,5 +1,5 @@
-import { SettingsResource } from "#/features/workspace/settings-resource.tsx";
+import { UserAuditLog } from "#/features/audit/UserAuditLog.tsx";
 
 export default function UserAuditLogsPage() {
-  return <SettingsResource section="audit" />;
+  return <UserAuditLog />;
 }

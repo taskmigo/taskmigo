@@ -1,4 +1,4 @@
 "use client";
 
-export { SDKProvider } from "./sdk-provider";
+export { SdkProvider as SDKProvider } from "./SdkProvider";
 export { useSDK } from "./use-sdk";

@@ -1,1 +1,1 @@
-export { FormInput, FormSelectTrigger, formLinkVariants } from "./form-controls";
+export { FormInput, FormSelectTrigger, formLinkVariants } from "./FormInput";

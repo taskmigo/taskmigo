@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { requirePageSession } from "#/page-session.ts";
+import { requirePageSession } from "#/host/auth/page-session.ts";
 
 export const dynamic = "force-dynamic";
 

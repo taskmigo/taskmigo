@@ -1,5 +1,5 @@
-import { AccountView } from "#/components/account-view.tsx";
-import { requirePageSession } from "#/page-session.ts";
+import { AccountView } from "./AccountView";
+import { requirePageSession } from "#/host/auth/page-session.ts";
 
 export default async function AccountPage() {
   const session = await requirePageSession();

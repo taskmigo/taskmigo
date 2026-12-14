@@ -1,1 +1,1 @@
-export { TaskmigoBrand } from "./taskmigo-brand";
+export { TaskmigoBrand } from "./TaskmigoBrand";
