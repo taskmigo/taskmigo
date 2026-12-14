@@ -10,118 +10,169 @@ tags:
 
 # Kernel-based modular architecture
 
-Taskmigo is one web application with a shared shell and statically integrated business modules. Independent frontend deployments, iframes, app installation and per-app permissions are not prerequisites. The backend remains the authority for identity, authorization and business outcomes.
+Taskmigo is one web application with statically integrated business modules. A dedicated browser Worker separates
+execution from the UI, while the SDK provides a typed interface to Kernel capabilities. The backend remains the
+authority for identity, authorization and business outcomes.
 
-## Ownership and communication
+Independent frontend deployments, iframes, app installation and per-app permissions are not prerequisites. The currently registered business capability is Ticket Fields; other resources retain their existing BFF adapters.
+
+## Architecture
 
 ```text
 Browser document
-  Main thread                     Dedicated Worker
-  Business features               Kernel
-        |
-  React SDK adapter
-        |
-       SDK <--- MessageChannel ---> Dispatcher
-                                       |
-                                  Domain modules
-                                       |
-                                    HttpClient
-                                       |
-  Server                         Same-origin BFF
-                                       |
-                                     Backend
+  Main thread                        Dedicated Worker
+  Feature
+     |
+  React adapter
+     |
+    SDK <-------- MessageChannel --------> Kernel dispatcher
+                                                 |
+                                           Domain modules
+                                                 |
+                                           HTTP client
+                                                 |
+Server                                     Same-origin BFF
+                                                 |
+                                              Backend
 ```
 
-| Owner             | Responsibility                                       | Lifetime         |
-| ----------------- | ---------------------------------------------------- | ---------------- |
-| Web host          | Routing, authentication composition, document Worker | Document         |
-| SDK               | Typed public methods, correlation, local timeout     | Connection       |
-| React adapter     | Expose the host-owned SDK through context            | Provider         |
-| Protocol          | Versioned request, response and operation schemas    | Shared source    |
-| Kernel dispatcher | Validation, dispatch, cancellation, execution limits | Connection       |
-| Domain modules    | Business-specific BFF calls                          | Connection       |
-| HttpClient        | Stateless HTTP policy and response parsing           | Worker realm     |
-| Active handler    | Operation execution and capacity accounting          | Until settlement |
+The dispatcher invokes domain modules; their HTTP client calls the backend through the same-origin backend for frontend
+(BFF). Protocol defines the shared wire contract, not a runtime intermediary.
 
-Deployable hosts live in `client/hosts/`; reusable packages live in `client/packages/`. Web routes and composition live in `app/`, capabilities in `features/`, and host implementation in `internal/`. The Worker entry belongs to `internal/runtime/connection/`, not the reusable Kernel. Server-only authentication and BFF belong to `internal/server/`. Features use the public SDK, not connection or server internals. Other legacy resource clients remain on their existing BFF adapter until migrated.
+| Owner | Responsibility | Lifetime |
+| --- | --- | --- |
+| [Web host](../../client/hosts/web/src/internal/runtime/connection/) | Own Worker and authenticated connections | Document |
+| [SDK](../../client/packages/sdk/src/create-sdk.ts) | Typed calls, correlation and local deadlines | Connection |
+| [React adapter](../../client/packages/sdk-react/src/) | Expose the host-owned SDK; no transport or server state ownership | Provider |
+| [Protocol](../../client/packages/protocol/src/) | Versioned schemas and wire limits | Shared contract |
+| [Kernel](../../client/packages/kernel/src/kernel.ts) | Compose modules and attach dispatchers | Connection |
+| [HTTP client](../../client/packages/kernel/src/transport/http/) | Stateless request and response policy | Worker realm |
+| [Active handler](../../client/packages/kernel/src/transport/dispatcher.ts) | Execute an operation and retain capacity | Until settlement |
 
-Kernel, Protocol, SDK and the React adapter use package-local native Node imports (`#/*` maps to `./src/*`) with explicit source extensions. Cross-package imports use public `@taskmigo/*` exports. No TypeScript paths or bundler aliases are needed. Keep the Worker entry URL explicitly relative so the bundlers recognize its asset.
+## Boundaries
 
-## Document and connection lifecycle
+Features receive the immutable SDK API, not the host-owned connection controls. The host owns Worker startup, ports
+and teardown. Business messages use Protocol; the separate host control channel attaches and disconnects ports.
+
+Kernel modules own BFF paths and response schemas. Features cannot pass arbitrary HTTP paths or headers through
+the SDK. The BFF owns browser-session handling; backend authorization still applies to every operation.
+
+For dependency direction and package placement, see [repository navigation](repository-navigation.md) and
+[Native TypeScript](../engineering/client/native-typescript.md). The Worker entry stays in the host and its asset URL
+is explicitly relative for bundler discovery; reusable packages communicate through public exports.
+
+## Runtime behavior
+
+### Connection lifecycle
 
 ```text
-Document mount      Start or reuse the document Worker
+Document mount       Start or reuse Worker
                             |
-Authenticated host  Open a fresh MessageChannel
+Authenticated host  Transfer a fresh MessagePort
                             |
-Host -> Worker      kernel.connect + transferred port
+Worker              Attach dispatcher and modules
                             |
-Worker              Attach dispatcher and module instances
+SDK                 runtime.ping -> ready
                             |
-SDK -> Kernel       runtime.ping -> ready
+Host                Publish SDK
                             |
-Host                Publish SDK to React provider
+Disconnect          Close connection, keep Worker
                             |
-Disconnect          Close SDK and its dispatcher
-                    Cancel GET; allow issued writes to settle
-                            |
-Reconnect           New port and dispatcher, same Worker
-                            |
-Document destruction / Worker-level failure
-                    Browser destroys realm / owner resets failed Worker
+Reconnect           Fresh port and dispatcher
 ```
 
-The root layout initializes the Worker after mount. No Worker or MessagePort is created during server rendering or React render. The authenticated host uses a pure external store and publishes the SDK only after readiness succeeds. A new connection cannot consume old responses. The shared foundation `globalSingleton` keeps the document Worker, connection sequence, HTTP client and attached execution budget stable within their respective JavaScript realms.
+The Worker starts after mount, never during server rendering or React render. The host publishes an SDK only after
+readiness succeeds; the readiness probe performs no I/O. Each connection has its own correlation state, so new
+connections cannot consume old responses.
 
-The host-only control channel attaches and disconnects individual ports using a small typed message union; business traffic stays on Protocol v1. Normal disconnect does not terminate the Worker or wait for a shutdown acknowledgement. Explicit logout must leave the mounted form intact until its native POST is submitted. Subscription teardown resets the host snapshot; BFCache recovery clears the query cache and reloads the document. Worker-level errors invalidate the owner and close affected SDKs; a subsequent connection can create a replacement. Silent peer loss may only be detected by request timeout.
+Disconnect neither terminates the Worker nor waits for a shutdown acknowledgement. Unsubscription resets the
+host snapshot. Worker errors close affected connections and allow subsequent connections to create a replacement;
+silent peer loss may only be detected by a request deadline. A document reload or tab close ends the execution realm.
 
-Development uses normal framework Fast Refresh. Reload the document manually after Worker or Kernel code changes when needed. No custom HMR or revision polling is maintained.
+Normal framework Fast Refresh is used for host code. Reload the document after Worker or Kernel changes when
+needed; no custom HMR synchronization is maintained.
 
-## Public APIs and extension
+See [Worker ownership](../../client/hosts/web/src/internal/runtime/connection/document-worker.ts),
+[connection startup](../../client/hosts/web/src/internal/runtime/connection/worker-connection.ts) and
+[host connection state](../../client/hosts/web/src/internal/runtime/connection/connection.ts).
 
-Protocol owns exact-match versioning, correlation IDs, validated method input and output, and bounded plain-data wire values. The SDK derives its namespaces from those contracts. Features receive the frozen `sdk` object only, not the host-owned connection's `close()` and `onTerminated()`. React 19 `SDKProvider` and `useSDK()` expose the same instance; the adapter neither owns transport nor server/form state.
+### Cancellation and capacity
 
-To add a Kernel capability:
+| Event | GET | Already-dispatched write |
+| --- | --- | --- |
+| Cancel before HTTP dispatch | Not sent | Not sent |
+| Operation cancellation, SDK timeout or disconnect | Abort cooperatively | May complete |
+| Kernel execution deadline | Abort cooperatively | May complete |
+| Document destruction or Worker failure | May be interrupted | May be interrupted |
 
-1. Define schemas with `defineService` under Protocol `contracts/` and include the service in the explicit contract composition. Omitted input means a strict empty wire object.
-2. Implement the domain-named class under Kernel `modules/` using `ContractHandler<typeof contract>`. Handler input is schema-validated; context contains the operation signal.
-3. Instantiate the module in Kernel composition. Registration accepts declared own callable properties or direct class-prototype methods, preserves their receiver and rejects accessors or ancestor methods.
-4. Consume the inferred SDK operation from the feature. Use the existing React adapter for React consumers; no per-operation SDK wrapper is required.
-5. Cover the new contract, handler behavior, invalid input and relevant cancellation or failure cases using native-channel tests.
+Cancellation rejects the local operation and signals the handler; remote signaling is best effort and late replies
+are ignored. The HTTP client checks cancellation again at the native fetch boundary and attaches the operation signal
+only to GET. It does not automatically retry or impose an independent HTTP timeout.
 
-Object handlers and generic contract factories remain available for isolated tests. The built-in readiness method performs no I/O. The first vertical slice is `ticketFields` (list, get, create, rename, archive); archive accepts only field identity and sends the terminal status. Existing backend authorization applies to each operation.
+Neither SDK timeout nor Kernel deadline proves that a write failed or was rolled back. Check the authoritative
+outcome before retrying an uncertain mutation. The feature owns query cancellation and cache updates after confirmed writes.
 
-Public API documentation lives beside the implementation as TSDoc in Protocol, SDK, Kernel and the React adapter. Use the source definitions for exact types, defaults and signatures rather than duplicating them in this guide.
+Pending SDK calls and active handlers are bounded per connection. Attached dispatchers share a realm-wide business
+execution budget; the synchronous readiness probe bypasses only that shared budget. Saturation returns
+`RESOURCE_LIMIT`. Disconnected or cancelled handlers retain capacity until actual settlement. A hanging write may
+therefore prevent recovery even though its caller has timed out.
 
-## HTTP and cancellation
+Kernel close signals cancellation and stops dispatch. Explicit shutdown also awaits settlement; the caller owns any
+upper time bound. Neither operation is equivalent to terminating the Worker.
 
-Kernel modules directly import the realm-local stateless Ky-backed HttpClient. Modules provide BFF-relative paths, bodies and response schemas. The client owns JSON handling, status-only HTTP failure results, schema parsing, default headers, no-store caching and no automatic retries. It accepts no arbitrary feature-supplied paths or headers through the SDK. Registry hooks forward query signals and invalidate relevant query keys after confirmed writes.
+See [SDK transport](../../client/packages/sdk/src/transport/client.ts),
+[dispatcher](../../client/packages/kernel/src/transport/dispatcher.ts) and
+[HTTP policy](../../client/packages/kernel/src/transport/http/http-client.ts) for exact options and limits.
 
-| Event                                        | GET                | Already-dispatched POST, PUT, PATCH, DELETE |
-| -------------------------------------------- | ------------------ | ------------------------------------------- |
-| Pre-dispatch cancellation                    | Not sent           | Not sent                                    |
-| Operation cancellation                       | Abort              | Continue                                    |
-| SDK timeout                                  | Abort              | Continue                                    |
-| Connection disconnect                        | Abort              | Continue                                    |
-| Document reload, tab close or Worker failure | May be interrupted | May be interrupted                          |
+### Session lifecycle and security
 
-Cancellation rejects the local SDK call and signals the handler; late results are ignored. SDK timeout defaults to 5 seconds; Kernel's cooperative execution deadline defaults to 30 seconds. Neither is a guarantee of HTTP delivery or rollback. The HTTP client checks cancellation again at the native fetch boundary and passes the operation signal only to GET. Ky request and total timeouts are disabled. The backend decides whether an issued mutation succeeds, and unknown outcomes must be checked before retrying.
+Both peers enforce the exact Protocol version, validate their incoming schemas and bound plain-data payloads;
+duplicate active request IDs cannot replace the original operation. Structural limits include depth and node count,
+not exact structured-clone byte counts; browser cloning precedes receiver validation. See [wire messages](../../client/packages/protocol/src/transport/message.ts)
+and [payload limits](../../client/packages/protocol/src/transport/limits.ts). The Worker is an execution boundary, not a sandbox against same-origin code or XSS.
+Protocol validation is neither authorization nor replay prevention.
 
-`close()` stops dispatch and signals cancellation; `shutdown()` additionally awaits handler settlement, with any upper time bound owned by the caller. Neither is ordinary Worker termination.
+Logout closes the SDK and clears the query cache without unmounting the native form before submission. Restoration
+from the back-forward cache closes the connection, clears query state and reloads the document.
 
-## Limits and security
+Browser sessions bind a sealed session to a per-login marker. Login creates both, renewal updates only the sealed
+session, and logout expires both at the configured cookie path. Late renewal cannot restore a missing marker or
+authenticate a different login generation. The marker's configured lifetime is an absolute browser-login boundary;
+old cookies without a marker require sign-in, and a late response can invalidate a newer login. This does not revoke
+tokens or coordinate tabs. [#514](https://github.com/taskmigo/taskmigo/issues/514) tracks deeper authentication work.
 
-SDK pending calls and Kernel active handlers are bounded per connection (default 64, configurable to 1,024). Attached dispatchers also share a 64-business-operation realm budget. The fixed synchronous `runtime.ping` readiness probe bypasses only the shared business budget; per-connection limits still apply. Saturation returns `RESOURCE_LIMIT`. Old connections retain slots until their handlers actually settle; cancellation or a deadline alone does not release a slot. This bounds accumulation but cannot guarantee recovery from indefinitely hanging writes.
+See [session storage](../../client/hosts/web/src/internal/server/auth/browser-sessions.ts),
+[session configuration](../../client/hosts/web/src/internal/server/auth/runtime.ts),
+[logout form](../../client/hosts/web/src/internal/runtime/session/SignOutForm.tsx) and
+[query lifecycle](../../client/hosts/web/src/internal/runtime/query/QueryProvider.tsx).
 
-Payloads are validated on both peers. Protocol's conservative structural budget defaults to 256 KiB (configurable to 4 MiB), with depth and node-count limits. Use plain wire DTOs rather than class instances, cycles, accessors or unsupported values. Exact limits and supported values are defined in Protocol source. Names are validated, duplicate active IDs are ignored, and service APIs are frozen. These are defensive boundaries, not authorization or replay prevention. Browser cloning occurs before receiver validation. A separate Worker realm is not a sandbox against same-origin code or XSS.
+## Extend a capability
 
-The BFF binds the sealed browser session to a per-login marker. Login creates both; renewal updates only the sealed session; logout expires both with their configured path. A late renewal cannot recreate a missing marker or authenticate a mismatched login. The configured cookie lifetime becomes an absolute login boundary, old cookies require sign-in and a late response may invalidate a newer login. This provisional mitigation does not revoke tokens or coordinate tabs. [#514](https://github.com/taskmigo/taskmigo/issues/514) tracks the deeper authentication investigation.
+1. Declare the operation schemas in [Protocol contracts](../../client/packages/protocol/src/contracts/) and include
+   them in explicit composition. Omitted input means a strict empty wire object.
+2. Implement the typed module and register it in [Kernel composition](../../client/packages/kernel/src/kernel.ts).
+   Only declared own callable properties or direct class methods are eligible; registration preserves their receiver
+   and rejects accessors or ancestor methods.
+3. Call the inferred SDK operation from the feature. The React adapter exposes the same SDK instance; no per-operation
+   wrapper is required.
+4. Test input validation, handler behavior and applicable cancellation or failure cases across the native channel.
 
-## Verification
+The [Ticket Fields module](../../client/packages/kernel/src/modules/ticket-fields/ticket-fields.ts) and
+[its feature queries](../../client/hosts/web/src/features/ticketing/ticket-fields/ticket-field-queries.ts) illustrate
+the complete boundary. Exact API signatures and defaults belong in the public source documentation.
 
-- Native-channel tests cover contract inference, runtime validation, cancellation, timeouts, malformed responses, termination, mutation drain and shared-budget saturation/recovery.
-- Host browser tests cover real Worker/port attachment, Strict Mode, early disconnect, same-Worker reconnect, independent SDKs, failure replacement and native logout snapshot stability.
-- HTTP tests inspect native requests at dispatch and verify method, body, status, schema and GET-only abort behavior; session tests exercise late-response ordering and mutation timeout UI semantics.
-- Client CI runs typecheck, native TypeScript LSP completion (`pnpm test:sdk-dx`), unit/coverage, browser contracts and production build. Deployed flows verify real worker asset resolution and session behavior.
+## Verification and limitations
 
-Do not infer a performance improvement from moving work off the main thread. Compare startup, RPC round-trip latency, long tasks and memory under representative operations before making performance claims.
+| Evidence owner | What to inspect |
+| --- | --- |
+| [Kernel communication tests](../../client/packages/kernel/src/communication.test.ts) | Schema/version validation, correlation, cancellation, deadlines and capacity retention |
+| [Type contract tests](../../client/packages/kernel/src/communication.types.test.ts) | SDK inference and handler compatibility |
+| [Host browser tests](../../client/hosts/web/src/internal/runtime/connection/connection.browser.test.tsx) | Readiness, independent connections, same-Worker reconnect and failure replacement |
+| [HTTP tests](../../client/packages/kernel/src/transport/http/http-client.test.ts) | Native dispatch, response parsing and GET-only cancellation |
+| [Authentication runtime tests](../../client/hosts/web/src/internal/server/auth/runtime.test.ts) | Session lifecycle and response ordering |
+
+Typecheck, SDK editor-completion checks, production build and deployed integration tests complement these contracts.
+Test definitions describe coverage, not a passing result at an arbitrary revision.
+
+Worker isolation alone does not prove a performance improvement. Measure startup, round-trip latency, main-thread
+long tasks and memory under representative operations before making that claim.
