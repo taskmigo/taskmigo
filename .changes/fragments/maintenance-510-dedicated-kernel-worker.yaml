@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Execute the client Kernel in a dedicated Web Worker while preserving the existing typed SDK and MessageChannel protocol, with bounded startup, cancellation and shutdown handling.
+time: 2026-12-14T05:11:00Z

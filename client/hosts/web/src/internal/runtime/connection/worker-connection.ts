@@ -1,0 +1,97 @@
+import { createClient, type SdkClient } from "@taskmigo/sdk";
+
+const startupTimeoutMs = 10_000;
+const shutdownTimeoutMs = 1_000;
+
+export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void, onFailure: () => void) {
+  let state: "starting" | "ready" | "closing" | "closed" = "starting";
+  let client: ReturnType<typeof createClient> | undefined;
+  let shutdownTimer: ReturnType<typeof setTimeout> | undefined;
+  const startupTimer = setTimeout(fail, startupTimeoutMs);
+
+  function terminate() {
+    if (state === "closed") {
+      return;
+    }
+    state = "closed";
+    clearTimeout(startupTimer);
+    clearTimeout(shutdownTimer);
+    worker.removeEventListener("message", receive);
+    worker.removeEventListener("error", fail);
+    worker.removeEventListener("messageerror", fail);
+    try {
+      client?.close();
+    } finally {
+      worker.terminate();
+    }
+  }
+
+  function fail() {
+    if (state === "closed") {
+      return;
+    }
+    const notify = state !== "closing";
+
+    terminate();
+    if (notify) {
+      onFailure();
+    }
+  }
+
+  async function initialize(port: MessagePort) {
+    try {
+      client = createClient(port);
+      client.onTerminated(fail);
+      await client.sdk.runtime.ping();
+      if (state !== "starting") {
+        return;
+      }
+      state = "ready";
+      clearTimeout(startupTimer);
+      onReady(client.sdk);
+    } catch {
+      port.close();
+      fail();
+    }
+  }
+
+  function receive(event: MessageEvent<unknown>) {
+    const port = event.ports[0];
+
+    if (state === "starting" && !client && event.data === "kernel.connected" && port && event.ports.length === 1) {
+      void initialize(port);
+
+      return;
+    }
+    for (const extraPort of event.ports) {
+      extraPort.close();
+    }
+    if (state === "closing" && event.data === "kernel.closed") {
+      terminate();
+    } else if (state !== "closing") {
+      fail();
+    }
+  }
+
+  worker.addEventListener("message", receive);
+  worker.addEventListener("error", fail);
+  worker.addEventListener("messageerror", fail);
+
+  return {
+    close() {
+      if (state === "closed" || state === "closing") {
+        return;
+      }
+      state = "closing";
+      clearTimeout(startupTimer);
+      try {
+        // Reject callers immediately, then give the Kernel a bounded opportunity to abort work.
+        client?.close();
+        worker.postMessage("kernel.shutdown");
+        shutdownTimer = setTimeout(terminate, shutdownTimeoutMs);
+      } catch {
+        terminate();
+      }
+    },
+  };
+}

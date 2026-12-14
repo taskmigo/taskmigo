@@ -7,15 +7,18 @@ import { HostShutdownContext } from "./connection-context";
 
 export function SdkConnectionProvider({ children }: { children: ReactNode }) {
   const [connection] = useState(createHostConnection);
-  const sdk = useSyncExternalStore(connection.subscribe, connection.getSnapshot, connection.getServerSnapshot);
+  const snapshot = useSyncExternalStore(connection.subscribe, connection.getSnapshot, connection.getServerSnapshot);
 
-  if (!sdk) {
+  if (snapshot.status === "failed") {
+    return <p role="alert">Unable to connect to workspace. Refresh the page to retry.</p>;
+  }
+  if (snapshot.status === "connecting") {
     return <p role="status">Connecting workspace…</p>;
   }
 
   return (
     <HostShutdownContext value={connection.close}>
-      <SDKProvider sdk={sdk}>{children}</SDKProvider>
+      <SDKProvider sdk={snapshot.sdk}>{children}</SDKProvider>
     </HostShutdownContext>
   );
 }

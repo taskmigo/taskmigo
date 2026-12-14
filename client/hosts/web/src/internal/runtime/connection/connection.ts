@@ -1,29 +1,35 @@
 "use client";
 
-import { connectKernel } from "@taskmigo/kernel";
-import { createClient, type SdkClient } from "@taskmigo/sdk";
+import type { SdkClient } from "@taskmigo/sdk";
+import { connectWorker } from "./worker-connection";
 
-function connect() {
-  const kernel = connectKernel();
+type Snapshot =
+  | { readonly status: "connecting" }
+  | { readonly status: "ready"; readonly sdk: SdkClient }
+  | { readonly status: "failed" };
 
-  const client = createClient(kernel.port);
+const connecting: Snapshot = { status: "connecting" };
+const failed: Snapshot = { status: "failed" };
 
-  return {
-    sdk: client.sdk,
-    close() {
-      client.close();
-      kernel.close();
-    },
-  };
-}
-
-// A pure store factory: no ports are created during server rendering or React render.
+// A pure store factory: no workers or ports are created during server rendering or React render.
 export function createHostConnection() {
-  let connection: ReturnType<typeof connect> | undefined;
+  let connection: ReturnType<typeof connectWorker> | undefined;
+  let snapshot: Snapshot = connecting;
   const listeners = new Set<() => void>();
+
+  function publish(next: Snapshot) {
+    if (snapshot === next) {
+      return;
+    }
+    snapshot = next;
+    for (const listener of listeners) {
+      listener();
+    }
+  }
 
   function close() {
     connection?.close();
+    publish(connecting);
   }
 
   function restore(event: PageTransitionEvent) {
@@ -33,14 +39,22 @@ export function createHostConnection() {
   }
 
   return {
-    getSnapshot: () => connection?.sdk,
-    getServerSnapshot(): SdkClient | undefined {
-      return;
-    },
+    getSnapshot: () => snapshot,
+    getServerSnapshot: () => connecting,
     subscribe(listener: () => void) {
+      const first = listeners.size === 0;
+
       listeners.add(listener);
-      if (!connection) {
-        connection = connect();
+      if (first) {
+        try {
+          connection = connectWorker(
+            new Worker(new URL("./kernel.worker.ts", import.meta.url), { type: "module" }),
+            (sdk) => publish({ status: "ready", sdk }),
+            () => publish(failed),
+          );
+        } catch {
+          publish(failed);
+        }
         window.addEventListener("pageshow", restore);
       }
 

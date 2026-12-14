@@ -57,7 +57,7 @@ export class TransportClient {
     port.start();
   }
 
-  #shutdown(code: SdkErrorCode) {
+  #shutdown(code: SdkErrorCode, notifyTermination = false) {
     if (this.#closed) {
       return;
     }
@@ -70,7 +70,12 @@ export class TransportClient {
       request.reject(new SdkError(code));
     }
     this.#pending.clear();
+    const listeners = notifyTermination ? [...this.#terminationListeners] : [];
+
     this.#terminationListeners.clear();
+    for (const listener of listeners) {
+      listener();
+    }
   }
 
   close(): void {
@@ -87,18 +92,13 @@ export class TransportClient {
   readonly #receive = (event: MessageEvent<unknown>) => {
     const parsed = kernelMessageSchema.safeParse(event.data);
     if (!parsed.success) {
-      this.#shutdown("INVALID_RESPONSE");
+      this.#shutdown("INVALID_RESPONSE", true);
 
       return;
     }
     const message = parsed.data;
     if (message.kind === "event") {
-      const listeners = [...this.#terminationListeners];
-
-      this.#shutdown("CLOSED");
-      for (const listener of listeners) {
-        listener();
-      }
+      this.#shutdown("CLOSED", true);
 
       return;
     }
@@ -106,7 +106,7 @@ export class TransportClient {
   };
 
   readonly #receiveError = () => {
-    this.#shutdown("TRANSPORT_ERROR");
+    this.#shutdown("TRANSPORT_ERROR", true);
   };
 
   #takePending(id: string) {
