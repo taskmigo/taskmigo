@@ -15,7 +15,7 @@ import {
   type TransportLimits,
 } from "@taskmigo/protocol";
 
-import type { HandlerContext } from "../contract-handler";
+import type { HandlerContext } from "#/contract-handler.ts";
 
 export interface DispatchMethod {
   readonly contract: MethodContract;

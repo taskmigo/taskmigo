@@ -1,6 +1,6 @@
 import type { SdkClient } from "@taskmigo/sdk";
 import type { ReactNode } from "react";
-import { SdkContext } from "./sdk-context";
+import { SdkContext } from "#/sdk-context.ts";
 
 interface SdkProviderProperties {
   sdk: SdkClient;

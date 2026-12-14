@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { HttpClient } from "./http-client";
+import { HttpClient } from "#/transport/http/http-client.ts";
 
 beforeEach(() => vi.stubGlobal("location", new URL("https://taskmigo.test")));
 afterEach(() => vi.unstubAllGlobals());

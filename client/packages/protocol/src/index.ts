@@ -1,5 +1,5 @@
-export { contracts } from "./contracts/index";
-export { runtimeContract } from "./contracts/runtime";
+export { contracts } from "#/contracts/index.ts";
+export { runtimeContract } from "#/contracts/runtime.ts";
 export {
   defineService,
   validateServiceContracts,
@@ -10,15 +10,15 @@ export {
   type MethodOutput,
   type ServiceContract,
   type ServiceContracts,
-} from "./define-service";
-export * from "./transport/message";
+} from "#/define-service.ts";
+export * from "#/transport/message.ts";
 export {
   boundedInteger,
   isBoundedPayload,
   resolveTransportLimits,
   type TransportLimitOptions,
   type TransportLimits,
-} from "./transport/limits";
+} from "#/transport/limits.ts";
 export {
   fieldDataType,
   registeredField,
@@ -30,4 +30,4 @@ export {
   type FieldDataType,
   type FieldDetails,
   type RegisteredField,
-} from "./contracts/ticket-fields";
+} from "#/contracts/ticket-fields.ts";

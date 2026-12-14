@@ -1,5 +1,5 @@
 import { use } from "react";
-import { SdkContext } from "./sdk-context";
+import { SdkContext } from "#/sdk-context.ts";
 
 export function useSDK() {
   const sdk = use(SdkContext);

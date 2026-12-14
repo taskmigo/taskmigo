@@ -1,6 +1,6 @@
 import { createClient } from "@taskmigo/sdk";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { attachKernel, connectKernel } from "../../index";
+import { attachKernel, connectKernel } from "#/index.ts";
 
 const cleanups: (() => void)[] = [];
 

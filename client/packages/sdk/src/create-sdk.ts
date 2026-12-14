@@ -6,7 +6,7 @@ import {
   type MethodOutput,
   type ServiceContracts,
 } from "@taskmigo/protocol";
-import { TransportClient, type ClientOptions, type OperationOptions } from "./transport/client";
+import { TransportClient, type ClientOptions, type OperationOptions } from "#/transport/client.ts";
 
 type SdkMethod<M extends MethodContract> = "input" extends keyof M
   ? (input: MethodInput<M>, options?: OperationOptions) => Promise<MethodOutput<M>>

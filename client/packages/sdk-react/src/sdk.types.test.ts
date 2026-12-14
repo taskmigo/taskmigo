@@ -1,6 +1,6 @@
 import type { OperationOptions, SdkClient } from "@taskmigo/sdk";
 import { expectTypeOf, test } from "vitest";
-import { useSDK } from "./index";
+import { useSDK } from "#/index.ts";
 
 test("React adapter retains the exact SDK type", () => {
   expectTypeOf<ReturnType<typeof useSDK>>().toEqualTypeOf<SdkClient>();

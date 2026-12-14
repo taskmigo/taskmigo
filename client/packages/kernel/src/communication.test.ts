@@ -1,14 +1,14 @@
 import { createClient, createContractClient, type ClientOptions, type OperationOptions } from "@taskmigo/sdk";
 import { contracts, defineService, isBoundedPayload, protocolVersion, runtimeContract } from "@taskmigo/protocol";
 import { afterEach, expect, expectTypeOf, test } from "vitest";
-import { TicketFields } from "./modules/ticket-fields/ticket-fields";
+import { TicketFields } from "#/modules/ticket-fields/ticket-fields.ts";
 import {
   connectKernel,
   connectContractKernel,
   defineContractHandler,
   type KernelModules,
   type KernelOptions,
-} from "./index";
+} from "#/index.ts";
 
 const cleanup: (() => void)[] = [];
 

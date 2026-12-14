@@ -1,4 +1,4 @@
 "use client";
 
-export { SdkProvider as SDKProvider } from "./SdkProvider";
-export { useSDK } from "./use-sdk";
+export { SdkProvider as SDKProvider } from "#/SdkProvider.tsx";
+export { useSDK } from "#/use-sdk.ts";

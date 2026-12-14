@@ -18,6 +18,8 @@ The client workspace uses `hosts/` for deployable runtimes (`web` and `authoriza
 
 ## Communication
 
+Kernel, Protocol, SDK and the React adapter use package-local native Node subpath imports (`#/*` maps to `./src/*` in each package manifest), with explicit source extensions. Imports between packages use their public `@taskmigo/*` exports; no TypeScript paths or bundler aliases are required.
+
 Applications consume one shared SDK per authenticated browser runtime. The SDK and Kernel depend on the shared Protocol package; the Kernel never imports SDK implementation. The authenticated host owns one SDK connection and initializes it with its peer MessagePort. The document owns the execution environment separately. The client factory returns a host-owned connection with `sdk`, `close()` and `onTerminated()`; only the frozen service API in `sdk` is passed to Apps and the React provider. Route changes and component mounts do not create or close connections. The host disconnects the shared SDK when its authenticated subtree is torn down, including logout; a subsequent session receives a fresh connection without restarting a live document Worker.
 
 Apps are statically integrated business modules. There is no app installation, manifest, registry, per-app connection lifecycle, app or instance identity, or per-app permission policy. Existing user authorization remains enforced by the backend. Web now composes the production browser runtime in its authenticated layout. Other existing resource clients remain on their original BFF adapter until separately migrated.

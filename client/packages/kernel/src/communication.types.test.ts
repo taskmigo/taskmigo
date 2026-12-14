@@ -1,7 +1,7 @@
 import { defineService, runtimeContract } from "@taskmigo/protocol";
 import { createClient, createContractClient, type OperationOptions, type SdkClient } from "@taskmigo/sdk";
 import { expectTypeOf, test } from "vitest";
-import { defineContractHandler, type ContractHandler, type ContractHandlers } from "./index";
+import { defineContractHandler, type ContractHandler, type ContractHandlers } from "#/index.ts";
 
 const ready = runtimeContract.ping.output;
 

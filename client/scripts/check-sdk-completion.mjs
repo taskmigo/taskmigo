@@ -107,7 +107,7 @@ const reactFile = "packages/sdk-react/src/sdk-provider.browser.test.tsx";
 const direct =
   'import { createClient } from "@taskmigo/sdk";\nconst { sdk } = createClient(new MessageChannel().port1);\n';
 
-const react = 'import { useSDK } from "./index";\nfunction Example() { const sdk = useSDK();\n';
+const react = 'import { useSDK } from "#/index.ts";\nfunction Example() { const sdk = useSDK();\n';
 
 const extended = `import { createContractClient } from "@taskmigo/sdk";
 import { defineService, runtimeContract } from "@taskmigo/protocol";

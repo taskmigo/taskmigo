@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defineService } from "../define-service";
+import { defineService } from "#/define-service.ts";
 
 export const fieldDataType = z.enum(["STRING", "NUMBER", "BOOLEAN", "DATE", "DATETIME", "UUID", "ENUM"]);
 

@@ -1,8 +1,8 @@
 import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { contracts, validateServiceContracts, type ServiceContracts } from "@taskmigo/protocol";
-import type { ContractHandlers, HandlerContext } from "./contract-handler";
-import { Runtime } from "./modules/runtime/runtime";
-import { TicketFields } from "./modules/ticket-fields/ticket-fields";
+import type { ContractHandlers, HandlerContext } from "#/contract-handler.ts";
+import { Runtime } from "#/modules/runtime/runtime.ts";
+import { TicketFields } from "#/modules/ticket-fields/ticket-fields.ts";
 import {
   attachDispatcher,
   createDispatcher,
@@ -10,7 +10,7 @@ import {
   type KernelConnection,
   type KernelExecution,
   type KernelOptions,
-} from "./transport/dispatcher";
+} from "#/transport/dispatcher.ts";
 
 export type KernelModules = ContractHandlers<typeof contracts>;
 
