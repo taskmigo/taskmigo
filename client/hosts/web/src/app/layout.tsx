@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
+import { DocumentWorker } from "#/internal/runtime/connection/DocumentWorker.tsx";
 import { QueryProvider } from "#/internal/runtime/query/QueryProvider.tsx";
 import "./globals.css";
 
@@ -17,7 +18,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={GeistSans.variable} suppressHydrationWarning>
       <body>
-        <QueryProvider>{children}</QueryProvider>
+        <DocumentWorker>
+          <QueryProvider>{children}</QueryProvider>
+        </DocumentWorker>
       </body>
     </html>
   );

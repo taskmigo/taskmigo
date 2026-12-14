@@ -1,0 +1,95 @@
+import { globalSingleton } from "@taskmigo/foundation/runtime";
+import { contracts, validateServiceContracts, type ServiceContracts } from "@taskmigo/protocol";
+import type { ContractHandlers, HandlerContext } from "#/contract-handler.ts";
+import { Runtime } from "#/modules/runtime/runtime.ts";
+import { TicketFields } from "#/modules/ticket-fields/ticket-fields.ts";
+import {
+  attachDispatcher,
+  createDispatcher,
+  type DispatchMethod,
+  type KernelConnection,
+  type KernelExecution,
+  type KernelOptions,
+} from "#/transport/dispatcher.ts";
+
+/** One complete implementation of the built-in Protocol contracts. */
+export type KernelModules = ContractHandlers<typeof contracts>;
+
+const EXECUTION_BUDGET = Symbol.for("taskmigo.kernel.execution-budget");
+
+function createDefaultModules(): KernelModules {
+  return {
+    runtime: new Runtime(),
+    ticketFields: new TicketFields(),
+  };
+}
+
+function resolveMethod(implementation: object, name: string): DispatchMethod["invoke"] | undefined {
+  const own = Object.getOwnPropertyDescriptor(implementation, name);
+  if (own) {
+    return typeof own.value === "function" ? (own.value as DispatchMethod["invoke"]) : undefined;
+  }
+  // Only a method declared directly by the instance's class is eligible.
+  const prototype = Object.getPrototypeOf(implementation) as object | null;
+  if (!prototype || prototype === Object.prototype) {
+    return undefined;
+  }
+  const constructor = Object.getOwnPropertyDescriptor(prototype, "constructor")?.value;
+  if (typeof constructor !== "function" || constructor.prototype !== prototype) {
+    return undefined;
+  }
+  const descriptor = Object.getOwnPropertyDescriptor(prototype, name);
+
+  return typeof descriptor?.value === "function" ? (descriptor.value as DispatchMethod["invoke"]) : undefined;
+}
+
+function createRegistry<C extends ServiceContracts>(definitions: C, modules: ContractHandlers<NoInfer<C>>) {
+  validateServiceContracts(definitions);
+
+  const registry = new Map<string, DispatchMethod>();
+  const implementations = modules as unknown as Record<string, Record<string, DispatchMethod["invoke"]>>;
+  for (const [serviceName, service] of Object.entries(definitions as ServiceContracts)) {
+    for (const [methodName, contract] of Object.entries(service)) {
+      const implementation = implementations[serviceName];
+      if (!Object.hasOwn(implementations, serviceName) || !implementation) {
+        throw new TypeError("Missing own Kernel module: " + serviceName);
+      }
+      const invoke = resolveMethod(implementation, methodName);
+      if (!invoke) {
+        throw new TypeError("Missing declared Kernel handler: " + serviceName + "." + methodName);
+      }
+
+      // Dispatch validates the input schema before invoking the paired implementation.
+      registry.set(serviceName + "." + methodName, {
+        contract,
+        invoke: (input: unknown, context: HandlerContext) => invoke.call(implementation, input, context),
+      });
+    }
+  }
+
+  return registry;
+}
+
+/** Create an isolated native channel for an explicit contract and its matching modules. */
+export function connectContractKernel<C extends ServiceContracts>(
+  definitions: C,
+  modules: ContractHandlers<NoInfer<C>>,
+  options: KernelOptions = {},
+): KernelConnection {
+  return createDispatcher(createRegistry(definitions, modules), options);
+}
+
+/** Attach the built-in Kernel to a transferred port in the existing execution realm. */
+export function attachKernel(port: MessagePort, options: KernelOptions = {}): KernelExecution {
+  const budget = globalSingleton(EXECUTION_BUDGET, () => ({ active: 0, maxInFlight: 64 }));
+
+  return attachDispatcher(port, createRegistry(contracts, createDefaultModules()), options, budget);
+}
+
+/** Create an isolated built-in Kernel connection without a Worker. */
+export function connectKernel(
+  modules: KernelModules = createDefaultModules(),
+  options: KernelOptions = {},
+): KernelConnection {
+  return connectContractKernel(contracts, modules, options);
+}

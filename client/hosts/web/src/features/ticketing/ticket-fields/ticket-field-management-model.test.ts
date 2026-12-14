@@ -1,3 +1,4 @@
+import { SdkError } from "@taskmigo/sdk";
 import { describe, expect, it } from "vitest";
 import { WorkspaceRequestError } from "#/internal/shared/resources/workspace-api.ts";
 import {
@@ -45,6 +46,12 @@ describe("Ticket Field Registry management", () => {
     expect(fieldDetails.parse(field)).toEqual(field);
     expect(fieldDetails.safeParse({ ...field, status: "DELETED" }).success).toBe(false);
     expect(fieldDetails.safeParse({ ...field, operators: undefined }).success).toBe(false);
+  });
+
+  it("does not describe a timed-out mutation as a confirmed failure", () => {
+    expect(fieldMutationFailure(new SdkError("TIMEOUT"))).toBe(
+      "The change could not be confirmed. Review the persisted state before trying again.",
+    );
   });
 
   it("distinguishes denied, conflicting, invalid and missing fields", () => {

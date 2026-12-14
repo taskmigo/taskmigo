@@ -5,5 +5,5 @@ export {
   type ContractClient,
   type SdkClient,
   type SdkServices,
-} from "./create-sdk";
-export { SdkError, type ClientOptions, type OperationOptions, type SdkErrorCode } from "./transport/client";
+} from "#/create-sdk.ts";
+export { SdkError, type ClientOptions, type OperationOptions, type SdkErrorCode } from "#/transport/client.ts";

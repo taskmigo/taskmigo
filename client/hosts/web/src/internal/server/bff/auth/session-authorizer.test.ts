@@ -12,7 +12,7 @@ const session = {
 };
 
 const manager = { authorize: vi.fn() };
-const sessions = { read: vi.fn(), write: vi.fn(), clear: vi.fn() };
+const sessions = { read: vi.fn(), renew: vi.fn(), clear: vi.fn() };
 
 function request(): NextRequest {
   return new NextRequest("https://app.example/api/bff/v0/users");
@@ -51,13 +51,14 @@ describe("SessionBrowserApiAuthorizer", () => {
     sessions.read.mockReturnValue(session);
     manager.authorize.mockResolvedValue({ session: renewed, accessToken: "access-token" });
     const authorizer = new SessionBrowserApiAuthorizer(manager, sessions);
-    const authorization = await authorizer.authorize(request());
+    const incoming = request();
+    const authorization = await authorizer.authorize(incoming);
     const response = new NextResponse();
 
     authorization?.persist(response);
 
     expect(authorization?.accessToken).toBe("access-token");
-    expect(sessions.write).toHaveBeenCalledWith(response.cookies, renewed);
+    expect(sessions.renew).toHaveBeenCalledWith(response.cookies, incoming.cookies, renewed);
   });
 
   test("clears the browser session", () => {

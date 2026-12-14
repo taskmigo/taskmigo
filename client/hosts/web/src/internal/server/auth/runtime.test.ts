@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type { Session } from "@taskmigo/auth";
+import { NextRequest, NextResponse } from "next/server";
 
 const calls = vi.hoisted(() => ({
   config: vi.fn(),
@@ -137,17 +138,23 @@ describe("auth runtime", () => {
   test("reads valid server-component sessions and rejects invalid typed payloads", async () => {
     const runtimeModule = await import("./runtime");
     const auth = runtimeModule.getAuth();
-    let encoded = "";
+    const encoded = new Map<string, string>();
 
     const writer = {
-      set: (_name: string, value: string) => {
-        encoded = value;
+      set: (name: string, value: string) => encoded.set(name, value),
+      delete: (name: string) => encoded.delete(name),
+    };
+
+    const reader = {
+      get: (name: string) => {
+        const value = encoded.get(name);
+
+        return value === undefined ? undefined : { value };
       },
-      delete: vi.fn(),
     };
 
     auth.sessions.write(writer, session);
-    calls.headerCookies.mockResolvedValueOnce({ get: () => ({ value: encoded }) });
+    calls.headerCookies.mockResolvedValueOnce(reader);
     await expect(runtimeModule.getSession()).resolves.toEqual(session);
 
     const unnamedSession: Session = {
@@ -157,13 +164,66 @@ describe("auth runtime", () => {
     };
 
     auth.sessions.write(writer, unnamedSession);
-    calls.headerCookies.mockResolvedValueOnce({ get: () => ({ value: encoded }) });
+    calls.headerCookies.mockResolvedValueOnce(reader);
     const decoded = await runtimeModule.getSession();
     expect(decoded).toEqual(unnamedSession);
     expect(decoded && "name" in decoded.user).toBe(false);
 
     auth.sessions.write(writer, { ...session, user: { id: "" } } as Session);
-    calls.headerCookies.mockResolvedValueOnce({ get: () => ({ value: encoded }) });
+    calls.headerCookies.mockResolvedValueOnce(reader);
     await expect(runtimeModule.getSession()).resolves.toBeUndefined();
   });
+});
+
+test("late renewal cannot resurrect a logged-out login or replace the identity of a new login", async () => {
+  const { createAuth } = await import("./runtime");
+  const { sessions } = createAuth(config);
+  const jar = new Map<string, string>();
+
+  function apply(response: NextResponse) {
+    for (const cookie of response.cookies.getAll()) {
+      if (cookie.maxAge === 0 || !cookie.value) {
+        jar.delete(cookie.name);
+      } else {
+        jar.set(cookie.name, cookie.value);
+      }
+    }
+  }
+
+  function request() {
+    return new NextRequest("https://app.example/auth", {
+      headers: { cookie: [...jar].map(([name, value]) => name + "=" + value).join("; ") },
+    });
+  }
+
+  const login = new NextResponse();
+
+  sessions.write(login.cookies, session);
+  apply(login);
+  expect(sessions.read(request().cookies)).toEqual(session);
+
+  const originalRequest = request();
+  const renewed = { ...session, authorizationState: "renewed" };
+  const late = new NextResponse();
+
+  sessions.renew(late.cookies, originalRequest.cookies, renewed);
+  expect(late.cookies.getAll().map((cookie) => cookie.name)).toEqual([sessions.name]);
+  apply(late);
+  expect(sessions.read(request().cookies)).toEqual(renewed);
+
+  const logout = new NextResponse();
+
+  sessions.clear(logout.cookies);
+  apply(logout);
+  apply(late);
+  expect(sessions.read(request().cookies)).toBeUndefined();
+
+  const nextLogin = new NextResponse();
+  const other = { ...session, user: { id: "other" } };
+
+  sessions.write(nextLogin.cookies, other);
+  apply(nextLogin);
+  expect(sessions.read(request().cookies)).toEqual(other);
+  apply(late);
+  expect(sessions.read(request().cookies)).toBeUndefined();
 });

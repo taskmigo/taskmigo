@@ -15,25 +15,41 @@ import {
   type TransportLimits,
 } from "@taskmigo/protocol";
 
-import type { HandlerContext } from "../define-service-handlers";
+import type { HandlerContext } from "#/contract-handler.ts";
 
 export interface DispatchMethod {
   readonly contract: MethodContract;
   invoke(input: unknown, context: HandlerContext): unknown;
 }
 
-export interface KernelConnection {
-  readonly port: MessagePort;
+/** Owns one dispatcher and its port, not the containing Worker. */
+export interface KernelExecution {
+  /** Stop dispatch and signal cancellation; already-dispatched writes may continue. */
   close(): void;
+  /** Close the connection and await actual handler settlement; the caller owns any upper bound. */
+  shutdown(): Promise<void>;
+}
+
+/** In-process connection with an SDK-side port; useful for isolated contract tests. */
+export interface KernelConnection extends KernelExecution {
+  readonly port: MessagePort;
 }
 
 export interface KernelOptions extends TransportLimitOptions {
+  /** Cooperative handler deadline, in milliseconds. Does not undo committed writes. Defaults to 30 seconds. */
   readonly executionTimeoutMs?: number;
+}
+
+interface ExecutionBudget {
+  active: number;
+  readonly maxInFlight: number;
 }
 
 interface ActiveOperation {
   readonly controller: AbortController;
   readonly deadline: ReturnType<typeof setTimeout>;
+  readonly completion: Promise<void>;
+  readonly budget: ExecutionBudget | undefined;
 }
 
 class KernelDispatcher {
@@ -42,10 +58,16 @@ class KernelDispatcher {
   readonly #active = new Map<string, ActiveOperation>();
   readonly #limits: TransportLimits;
   readonly #executionTimeoutMs: number;
+  readonly #budget: ExecutionBudget | undefined;
   #closed = false;
-  readonly port: MessagePort;
 
-  constructor(registry: ReadonlyMap<string, DispatchMethod>, options: KernelOptions) {
+  constructor(
+    port: MessagePort,
+    registry: ReadonlyMap<string, DispatchMethod>,
+    options: KernelOptions,
+    budget?: ExecutionBudget,
+  ) {
+    this.#budget = budget;
     this.#limits = resolveTransportLimits(options);
 
     this.#executionTimeoutMs = boundedInteger(
@@ -54,14 +76,11 @@ class KernelDispatcher {
       "executionTimeoutMs",
     );
 
-    const { port1, port2 } = new MessageChannel();
-
-    this.#kernelPort = port1;
-    this.port = port2;
+    this.#kernelPort = port;
     this.#registry = registry;
-    port1.addEventListener("message", this.#receive);
-    port1.addEventListener("messageerror", this.#receiveError);
-    port1.start();
+    port.addEventListener("message", this.#receive);
+    port.addEventListener("messageerror", this.#receiveError);
+    port.start();
   }
 
   #shutdown() {
@@ -76,7 +95,6 @@ class KernelDispatcher {
       clearTimeout(operation.deadline);
       operation.controller.abort();
     }
-    this.#active.clear();
   }
 
   close(): void {
@@ -88,6 +106,13 @@ class KernelDispatcher {
     } finally {
       this.#shutdown();
     }
+  }
+
+  // Disconnect may have already aborted these operations. Keep their completion
+  // records until settlement so an explicit shutdown can still await them.
+  async shutdown(): Promise<void> {
+    this.close();
+    await Promise.allSettled([...this.#active.values()].map((operation) => operation.completion));
   }
 
   #reply(message: Response) {
@@ -142,7 +167,10 @@ class KernelDispatcher {
 
       return;
     }
-    if (this.#active.size >= this.#limits.maxInFlight) {
+    // The attached Kernel exposes a fixed, synchronous readiness probe. Keep it
+    // independent of the realm business budget; custom contracts have no shared budget.
+    const budget = method === "runtime.ping" ? undefined : this.#budget;
+    if (this.#active.size >= this.#limits.maxInFlight || (budget && budget.active >= budget.maxInFlight)) {
       this.#fail(id, "RESOURCE_LIMIT");
 
       return;
@@ -165,15 +193,26 @@ class KernelDispatcher {
       this.#fail(id, "TIMEOUT");
     }, this.#executionTimeoutMs);
 
-    const activeOperation = { controller, deadline };
+    const activeOperation: ActiveOperation = {
+      controller,
+      deadline,
+      budget,
+      completion: Promise.resolve().then(() => this.#execute(id, operation, parsedInput.data, activeOperation)),
+    };
 
+    if (budget) {
+      budget.active += 1;
+    }
     this.#active.set(id, activeOperation);
-    void this.#execute(id, operation, parsedInput.data, activeOperation);
+    void activeOperation.completion;
   };
 
   async #execute(id: string, operation: DispatchMethod, input: unknown, activeOperation: ActiveOperation) {
-    const { controller, deadline } = activeOperation;
+    const { controller, deadline, budget } = activeOperation;
     try {
+      if (controller.signal.aborted) {
+        return;
+      }
       const output = await operation.invoke(input, { signal: controller.signal });
       if (!controller.signal.aborted) {
         if (!isBoundedPayload(output, this.#limits.maxPayloadBytes)) {
@@ -198,6 +237,9 @@ class KernelDispatcher {
       clearTimeout(deadline);
       if (this.#active.get(id) === activeOperation) {
         this.#active.delete(id);
+        if (budget) {
+          budget.active -= 1;
+        }
       }
     }
   }
@@ -205,11 +247,31 @@ class KernelDispatcher {
   readonly #receiveError = () => this.close();
 }
 
+export function attachDispatcher(
+  port: MessagePort,
+  registry: ReadonlyMap<string, DispatchMethod>,
+  options: KernelOptions,
+  budget?: ExecutionBudget,
+): KernelExecution {
+  const dispatcher = new KernelDispatcher(port, registry, options, budget);
+
+  return {
+    close: () => dispatcher.close(),
+    shutdown: () => dispatcher.shutdown(),
+  };
+}
+
 export function createDispatcher(
   registry: ReadonlyMap<string, DispatchMethod>,
   options: KernelOptions,
 ): KernelConnection {
-  const dispatcher = new KernelDispatcher(registry, options);
+  const { port1, port2 } = new MessageChannel();
 
-  return { port: dispatcher.port, close: () => dispatcher.close() };
+  try {
+    return { port: port2, ...attachDispatcher(port1, registry, options) };
+  } catch (error) {
+    port1.close();
+    port2.close();
+    throw error;
+  }
 }

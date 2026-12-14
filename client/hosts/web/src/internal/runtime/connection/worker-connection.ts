@@ -1,0 +1,74 @@
+import { globalSingleton } from "@taskmigo/foundation/runtime";
+import { createClient, type SdkClient } from "@taskmigo/sdk";
+import type { WorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
+
+const CONNECTION_SEQUENCE = Symbol.for("taskmigo.document.connection-sequence");
+
+/** Construct a module Worker; the document owner controls its lifetime. */
+export function createKernelWorker() {
+  // Keep the explicit relative entry point for the Next.js and Vite worker bundlers.
+  // eslint-disable-next-line unicorn/relative-url-style
+  return new Worker(new URL("./kernel.worker.ts", import.meta.url), { type: "module" });
+}
+
+/** Connect a fresh SDK port; disconnect never terminates the shared Worker. */
+export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void, onFailure: () => void) {
+  const sequence = globalSingleton(CONNECTION_SEQUENCE, () => ({ value: 0 }));
+  const id = ++sequence.value;
+  const { port1, port2 } = new MessageChannel();
+  const client = createClient(port1);
+  let closed = false;
+
+  function close() {
+    if (closed) {
+      return;
+    }
+    closed = true;
+    worker.removeEventListener("error", fail);
+    worker.removeEventListener("messageerror", fail);
+    try {
+      client.close();
+    } catch {
+      // The SDK has already closed its local transport.
+    }
+    try {
+      // Also disconnect through the control channel, including before the Worker
+      // has attached the transferred port. Never terminate the execution realm.
+      worker.postMessage({ kind: "kernel.disconnect", id } satisfies WorkerControlMessage);
+    } catch {
+      // A failed Worker must not prevent native logout submission.
+    }
+  }
+
+  function fail() {
+    if (closed) {
+      return;
+    }
+    close();
+    onFailure();
+  }
+
+  async function initialize() {
+    try {
+      await client.sdk.runtime.ping();
+      if (!closed) {
+        onReady(client.sdk);
+      }
+    } catch {
+      fail();
+    }
+  }
+
+  worker.addEventListener("error", fail);
+  worker.addEventListener("messageerror", fail);
+  client.onTerminated(fail);
+  try {
+    worker.postMessage({ kind: "kernel.connect", id } satisfies WorkerControlMessage, [port2]);
+    void initialize();
+  } catch {
+    port2.close();
+    fail();
+  }
+
+  return { close };
+}

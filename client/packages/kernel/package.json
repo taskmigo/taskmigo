@@ -3,11 +3,16 @@
   "version": "0.1.0-SNAPSHOT",
   "private": true,
   "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
   "exports": {
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@taskmigo/protocol": "workspace:*"
+    "@taskmigo/foundation": "workspace:*",
+    "@taskmigo/protocol": "workspace:*",
+    "ky": "2.3.0"
   },
   "devDependencies": {
     "@taskmigo/sdk": "workspace:*"

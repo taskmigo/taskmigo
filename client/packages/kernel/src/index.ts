@@ -1,8 +1,8 @@
-export { connectKernel, connectContractKernel, type KernelHandlers } from "./create-kernel";
+export { attachKernel, connectKernel, connectContractKernel, type KernelModules } from "#/kernel.ts";
 export {
-  defineServiceHandlers,
+  defineContractHandler,
   type ContractHandlers,
   type HandlerContext,
-  type ServiceHandlers,
-} from "./define-service-handlers";
-export type { KernelConnection, KernelOptions } from "./transport/dispatcher";
+  type ContractHandler,
+} from "#/contract-handler.ts";
+export type { KernelConnection, KernelExecution, KernelOptions } from "#/transport/dispatcher.ts";

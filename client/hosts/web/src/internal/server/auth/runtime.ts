@@ -15,6 +15,7 @@ import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { CookieState, type CookieAttributes } from "@taskmigo/foundation/state";
 import { cookies } from "next/headers";
 import { z } from "zod";
+import { BrowserSessions } from "./browser-sessions";
 
 const AUTH_RUNTIME = Symbol.for("taskmigo.auth.runtime");
 
@@ -41,7 +42,7 @@ interface EncryptedCookieOptions {
 export interface AuthContext {
   readonly manager: AuthManager;
   readonly returnToParameter: string;
-  readonly sessions: CookieState<Session>;
+  readonly sessions: BrowserSessions;
   readonly transactions: CookieState<AuthorizationTransaction>;
 }
 
@@ -90,15 +91,17 @@ export function createAuth(config: Config): AuthContext {
   return Object.freeze({
     manager,
     returnToParameter: auth.returnToParameter,
-    sessions: encryptedCookie(
-      {
-        name: auth.sessionCookie.name,
-        secret: auth.sessionSecret,
-        version: auth.cookie.version,
-        additionalAuthenticatedData: auth.sessionCookie.additionalAuthenticatedData,
-        attributes: { ...cookieAttributes, maxAge: auth.sessionCookie.maxAge },
-      },
-      SESSION_SCHEMA,
+    sessions: new BrowserSessions(
+      encryptedCookie(
+        {
+          name: auth.sessionCookie.name,
+          secret: auth.sessionSecret,
+          version: auth.cookie.version,
+          additionalAuthenticatedData: auth.sessionCookie.additionalAuthenticatedData,
+          attributes: { ...cookieAttributes, maxAge: auth.sessionCookie.maxAge },
+        },
+        z.object({ generation: z.uuid(), session: SESSION_SCHEMA }),
+      ),
     ),
     transactions: encryptedCookie(
       {

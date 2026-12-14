@@ -1,14 +1,14 @@
 import { createClient, createContractClient, type ClientOptions, type OperationOptions } from "@taskmigo/sdk";
 import { contracts, defineService, isBoundedPayload, protocolVersion, runtimeContract } from "@taskmigo/protocol";
 import { afterEach, expect, expectTypeOf, test } from "vitest";
-import { ticketFieldService } from "./services/ticket-fields/index";
+import { TicketFields } from "#/modules/ticket-fields/ticket-fields.ts";
 import {
   connectKernel,
   connectContractKernel,
-  defineServiceHandlers,
-  type KernelHandlers,
+  defineContractHandler,
+  type KernelModules,
   type KernelOptions,
-} from "./index";
+} from "#/index.ts";
 
 const cleanup: (() => void)[] = [];
 
@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 function open(
-  handlers?: KernelHandlers,
+  handlers?: KernelModules,
   timeoutMs = 5000,
   kernelOptions: KernelOptions = {},
   clientOptions: ClientOptions = {},
@@ -136,8 +136,8 @@ function deferredOperation() {
   const signals: AbortSignal[] = [];
   const finish: (() => void)[] = [];
 
-  const handlers: KernelHandlers = {
-    ticketFields: ticketFieldService,
+  const handlers: KernelModules = {
+    ticketFields: new TicketFields(),
     runtime: {
       ping: (_input, { signal }) =>
         new Promise((resolve) => {
@@ -244,6 +244,45 @@ test.each(["sdk", "kernel"] as const)("%s closure aborts all active operations",
   finish[1]?.();
 });
 
+test.each(["sdk", "kernel"] as const)("%s shutdown waits for aborted handlers to settle", async (owner) => {
+  const { handlers, signals, finish } = deferredOperation();
+  const { connection, client, sdk } = open(handlers);
+  const first = sdk.runtime.ping();
+  const second = sdk.runtime.ping();
+
+  const rejection = Promise.all([
+    expect(first).rejects.toMatchObject({ code: "CLOSED" }),
+    expect(second).rejects.toMatchObject({ code: "CLOSED" }),
+  ]);
+
+  await expect.poll(() => signals.length).toBe(2);
+  if (owner === "sdk") {
+    client.close();
+    await expect.poll(() => signals.every((signal) => signal.aborted)).toBe(true);
+  }
+  let drained = false;
+
+  const shutdown = connection.shutdown().then(() => {
+    drained = true;
+  });
+
+  try {
+    await rejection;
+    expect(signals.every((signal) => signal.aborted)).toBe(true);
+    await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
+    expect(drained).toBe(false);
+    finish[0]?.();
+    await Promise.resolve();
+    expect(drained).toBe(false);
+  } finally {
+    finish[0]?.();
+    finish[1]?.();
+    await shutdown;
+  }
+  expect(drained).toBe(true);
+  await expect(connection.shutdown()).resolves.toBeUndefined();
+});
+
 test("additional contracts derive SDK methods and typed handlers without transport changes", async () => {
   const ready = runtimeContract.ping.output;
 
@@ -255,8 +294,8 @@ test("additional contracts derive SDK methods and typed handlers without transpo
   const definitions = { runtime: runtimeContract, echo };
 
   const handlers = {
-    runtime: defineServiceHandlers(runtimeContract, { ping: (): "ready" => "ready" }),
-    echo: defineServiceHandlers(echo, {
+    runtime: defineContractHandler(runtimeContract, { ping: (): "ready" => "ready" }),
+    echo: defineContractHandler(echo, {
       first: (input, { signal }) => {
         expectTypeOf(input).toEqualTypeOf<"ready"[]>();
         expectTypeOf(signal).toEqualTypeOf<AbortSignal>();
@@ -299,7 +338,7 @@ test("application SDK exposes only immutable service capabilities", async () => 
   await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
 });
 
-test("service registration rejects reserved names and inherited handlers", () => {
+test("module registration rejects reserved names, ancestor methods and accessors", () => {
   const ready = runtimeContract.ping.output;
 
   expect(() => defineService({ constructor: { output: ready } })).toThrow(TypeError);
@@ -315,7 +354,52 @@ test("service registration rejects reserved names and inherited handlers", () =>
     }
   }
 
-  expect(() => connectKernel({ runtime: new InheritedHandler(), ticketFields: ticketFieldService })).toThrow(TypeError);
+  class Derived extends InheritedHandler {}
+
+  expect(() => connectKernel({ runtime: new Derived(), ticketFields: new TicketFields() })).toThrow(TypeError);
+
+  const accessor = {
+    get ping(): () => "ready" {
+      throw new Error("Accessor must not execute during registration");
+    },
+  };
+
+  expect(() => connectKernel({ runtime: accessor, ticketFields: new TicketFields() })).toThrow(TypeError);
+});
+
+test("class modules bind their receiver and expose only declared methods", async () => {
+  class RuntimeModule {
+    readonly #ready = "ready" as const;
+
+    ping() {
+      return this.#ready;
+    }
+
+    internal() {
+      throw new Error("Undeclared method must not execute");
+    }
+  }
+
+  const connection = connectKernel({ runtime: new RuntimeModule(), ticketFields: new TicketFields() });
+  const client = createClient(connection.port);
+
+  cleanup.push(connection.close, client.close);
+  await expect(client.sdk.runtime.ping()).resolves.toBe("ready");
+  expect(Object.hasOwn(client.sdk.runtime, "internal")).toBe(false);
+
+  const raw = connectKernel({ runtime: new RuntimeModule(), ticketFields: new TicketFields() });
+
+  cleanup.push(raw.close, () => raw.port.close());
+
+  await expect(
+    rawRequest(raw.port, {
+      kind: "request",
+      version: protocolVersion,
+      id: "hidden",
+      method: "runtime.internal",
+      input: {},
+    }),
+  ).resolves.toMatchObject({ ok: false, error: "UNKNOWN_METHOD" });
 });
 
 test("SDK limits outstanding calls without sending excess requests", async () => {

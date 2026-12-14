@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Execute the client Kernel in a dedicated Web Worker while preserving the existing typed SDK and MessageChannel protocol, with document-scoped Worker lifetime, independent SDK connections, domain-named Kernel modules, a shared Ky-backed HTTP client GET-only HTTP cancellation after dispatch, bounded realm-wide execution and protection against late session renewal after logout.
+time: 2026-12-14T05:11:00Z

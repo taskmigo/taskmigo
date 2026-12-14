@@ -6,12 +6,13 @@ import {
   type MethodOutput,
   type ServiceContracts,
 } from "@taskmigo/protocol";
-import { TransportClient, type ClientOptions, type OperationOptions } from "./transport/client";
+import { TransportClient, type ClientOptions, type OperationOptions } from "#/transport/client.ts";
 
 type SdkMethod<M extends MethodContract> = "input" extends keyof M
   ? (input: MethodInput<M>, options?: OperationOptions) => Promise<MethodOutput<M>>
   : (options?: OperationOptions) => Promise<MethodOutput<M>>;
 
+/** Read-only namespaced API inferred from the contract schemas. */
 export type SdkServices<C extends ServiceContracts> = {
   readonly [S in keyof C]: {
     readonly [M in keyof C[S]]: SdkMethod<C[S][M]>;
@@ -20,14 +21,18 @@ export type SdkServices<C extends ServiceContracts> = {
 
 export type ContractClient<C extends ServiceContracts> = SdkServices<C>;
 
+/** Host-owned connection. Pass only `sdk` to business features. */
 export interface ClientConnection<C extends ServiceContracts> {
   readonly sdk: ContractClient<C>;
+  /** Subscribe to remote termination or transport failure; returns an unsubscribe function. */
   onTerminated(listener: () => void): () => void;
+  /** Disconnect locally and reject pending calls; does not terminate the Worker. */
   close(): void;
 }
 
 export type SdkClient = ContractClient<typeof contracts>;
 
+/** Create a typed client for explicit contracts using an existing SDK-side MessagePort. */
 export function createContractClient<C extends ServiceContracts>(
   definitions: C,
   port: MessagePort,
@@ -65,6 +70,7 @@ export function createContractClient<C extends ServiceContracts>(
   });
 }
 
+/** Create the built-in SDK. The caller owns the connection and its teardown. */
 export function createClient(port: MessagePort, options: ClientOptions = {}): ClientConnection<typeof contracts> {
   return createContractClient(contracts, port, options);
 }

@@ -2,7 +2,7 @@ import { createClient } from "@taskmigo/sdk";
 import { cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, expect, test } from "vitest";
-import { SDKProvider, useSDK } from "./index";
+import { SDKProvider, useSDK } from "#/index.ts";
 
 const connections: (() => void)[] = [];
 
