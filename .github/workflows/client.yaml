@@ -139,6 +139,8 @@ jobs:
           import "#/app/page.tsx";
           import "#/host/auth/runtime.ts";
           import "#/host/api/server/route-handler.ts";
+          import "@taskmigo/kernel";
+          import "#/host/connection.ts";
           EOF
 
           status=0
@@ -170,7 +172,7 @@ jobs:
           for line in 1 2 3 4 5 6 7; do
             require_diagnostic "$kernel_probe" "$line" 'eslint(no-restricted-imports'
           done
-          for line in 1 2 3; do
+          for line in 1 2 3 4 5; do
             require_diagnostic "$feature_probe" "$line" 'eslint(no-restricted-imports'
           done
           echo "Verified architecture and client component naming guardrail violations."

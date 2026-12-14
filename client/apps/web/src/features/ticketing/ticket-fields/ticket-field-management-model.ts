@@ -1,28 +1,14 @@
-import { z } from "zod";
 import { WorkspaceRequestError } from "#/host/api/workspace-api.ts";
-import { templateField } from "#/features/ticketing/model.ts";
 
-export const fieldDataType = templateField.shape.dataType;
-export type FieldDataType = z.infer<typeof fieldDataType>;
-
-export const registeredField = z.object({
-  id: z.string(),
-  key: z.string(),
-  label: z.string(),
-  dataType: fieldDataType,
-  status: z.enum(["ACTIVE", "ARCHIVED"]),
-});
-
-export const registeredFields = z.array(registeredField);
-export type RegisteredField = z.infer<typeof registeredField>;
-
-export const fieldDetails = registeredField.extend({
-  operators: z.array(z.string()),
-  sortable: z.boolean(),
-  nullable: z.boolean(),
-});
-
-export type FieldDetails = z.infer<typeof fieldDetails>;
+export {
+  fieldDataType,
+  registeredField,
+  registeredFields,
+  fieldDetails,
+  type FieldDataType,
+  type FieldDetails,
+  type RegisteredField,
+} from "@taskmigo/protocol";
 
 export const fieldKeyPattern = "[A-Za-z][A-Za-z0-9_]*";
 const keyValidation = new RegExp("^" + fieldKeyPattern + "$");

@@ -5,16 +5,19 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect } from "react";
 import { WorkspaceRequestError } from "#/host/api/workspace-api.ts";
 import { signInPath } from "./navigation";
+import { useHostShutdown } from "../connection-context";
 
 export function recoverExpiredSession(
   error: unknown,
   client: QueryClient,
   pathname: string,
   navigate: (url: string) => void,
+  close?: () => void,
 ) {
   if (!(error instanceof WorkspaceRequestError) || error.status !== 401) {
     return false;
   }
+  close?.();
   client.clear();
   navigate(signInPath(pathname));
 
@@ -24,10 +27,12 @@ export function recoverExpiredSession(
 export function useSessionRecovery() {
   const client = useQueryClient();
   const pathname = usePathname();
+  const close = useHostShutdown();
 
   return useCallback(
-    (error: unknown) => recoverExpiredSession(error, client, pathname, (url) => globalThis.location.replace(url)),
-    [client, pathname],
+    (error: unknown) =>
+      recoverExpiredSession(error, client, pathname, (url) => globalThis.location.replace(url), close),
+    [client, pathname, close],
   );
 }
 

@@ -16,7 +16,7 @@ type ExtendedSdk = ReturnType<typeof createContractClient<typeof definitions>>["
 
 test("public SDK signatures are inferred without widening", () => {
   expectTypeOf<ReturnType<typeof createClient>["sdk"]>().toEqualTypeOf<SdkClient>();
-  expectTypeOf<keyof SdkClient>().toEqualTypeOf<"runtime">();
+  expectTypeOf<keyof SdkClient>().toEqualTypeOf<"runtime" | "ticketFields">();
   expectTypeOf<SdkClient["runtime"]["ping"]>().toEqualTypeOf<(options?: OperationOptions) => Promise<"ready">>();
   expectTypeOf<keyof ExtendedSdk["echo"]>().toEqualTypeOf<"first" | "values">();
   expectTypeOf<ExtendedSdk["echo"]["first"]>().not.toBeAny();

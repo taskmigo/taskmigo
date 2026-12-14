@@ -135,6 +135,18 @@ importers:
       '@taskmigo/foundation':
         specifier: workspace:*
         version: link:../../packages/foundation
+      '@taskmigo/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
+      '@taskmigo/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@taskmigo/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      '@taskmigo/sdk-react':
+        specifier: workspace:*
+        version: link:../../packages/sdk-react
       '@taskmigo/ui':
         specifier: workspace:*
         version: link:../../packages/ui

@@ -11,7 +11,16 @@ const nextConfig: NextConfig = {
     TASKMIGO_BUILD_VERSION: packageJson.version,
     TASKMIGO_BUILD_REVISION: process.env["TASKMIGO_BUILD_REVISION"] ?? process.env["GITHUB_SHA"] ?? "unknown",
   },
-  transpilePackages: ["@taskmigo/auth", "@taskmigo/config", "@taskmigo/shadcn", "@taskmigo/ui"],
+  transpilePackages: [
+    "@taskmigo/auth",
+    "@taskmigo/config",
+    "@taskmigo/kernel",
+    "@taskmigo/protocol",
+    "@taskmigo/sdk",
+    "@taskmigo/sdk-react",
+    "@taskmigo/shadcn",
+    "@taskmigo/ui",
+  ],
 };
 
 export default nextConfig;

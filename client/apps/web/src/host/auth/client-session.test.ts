@@ -7,11 +7,14 @@ test("session expiry clears cached data before a document sign-in navigation", (
   const client = new QueryClient();
   client.setQueryData(["private"], "previous account");
 
+  const close = vi.fn();
+
   const navigate = vi.fn(() => {
+    expect(close).toHaveBeenCalledOnce();
     expect(client.getQueryCache().getAll()).toEqual([]);
   });
 
-  expect(recoverExpiredSession(new WorkspaceRequestError(401), client, "/work/tickets", navigate)).toBe(true);
+  expect(recoverExpiredSession(new WorkspaceRequestError(401), client, "/work/tickets", navigate, close)).toBe(true);
   expect(navigate).toHaveBeenCalledExactlyOnceWith("/api/auth/login?returnTo=%2Fwork%2Ftickets");
 });
 

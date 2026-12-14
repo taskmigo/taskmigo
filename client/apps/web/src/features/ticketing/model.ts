@@ -1,3 +1,4 @@
+import { fieldDataType } from "@taskmigo/protocol";
 import { z } from "zod";
 
 export const ticket = z.object({
@@ -12,7 +13,7 @@ export const ticket = z.object({
 export const templateField = z.object({
   key: z.string(),
   label: z.string(),
-  dataType: z.enum(["STRING", "NUMBER", "BOOLEAN", "DATE", "DATETIME", "UUID", "ENUM"]),
+  dataType: fieldDataType,
   required: z.boolean(),
   constraints: z.record(z.string(), z.unknown()).optional(),
 });

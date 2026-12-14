@@ -1736,12 +1736,7 @@
                 "message": "Host infrastructure cannot depend on application or business feature code."
               },
               {
-                "group": [
-                  "@taskmigo/ui",
-                  "@taskmigo/ui/*",
-                  "\\#/host/components/**",
-                  "**/host/components/**"
-                ],
+                "group": ["@taskmigo/ui", "@taskmigo/ui/*", "\\#/host/components/**", "**/host/components/**"],
                 "message": "Host infrastructure cannot depend on presentation components."
               }
             ]
@@ -1778,11 +1773,14 @@
                   "\\#/host/auth/runtime.ts",
                   "\\#/host/auth/index.ts",
                   "\\#/host/auth/page-session.ts",
+                  "@taskmigo/kernel",
+                  "@taskmigo/kernel/*",
+                  "\\#/host/connection.ts",
                   "@taskmigo/auth",
                   "@taskmigo/auth/*",
                   "@taskmigo/config/server"
                 ],
-                "message": "Features use kernel client contracts, not application composition or server-only internals."
+                "message": "Features use SDK capabilities, not host composition or server-only internals."
               }
             ]
           }
