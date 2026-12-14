@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Align GitHub Actions checkout references at v7.0.1 across CI workflows.
+time: 2026-12-14T04:53:00Z
