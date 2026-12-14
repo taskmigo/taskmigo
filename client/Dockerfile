@@ -10,8 +10,8 @@ COPY packages/config/package.json ./packages/config/package.json
 COPY packages/foundation/package.json ./packages/foundation/package.json
 COPY packages/shadcn/package.json ./packages/shadcn/package.json
 COPY packages/ui/package.json ./packages/ui/package.json
-COPY apps/web/package.json ./apps/web/package.json
-COPY apps/authorization/package.json ./apps/authorization/package.json
+COPY hosts/web/package.json ./hosts/web/package.json
+COPY hosts/authorization/package.json ./hosts/authorization/package.json
 RUN pnpm install --frozen-lockfile
 
 COPY . .
@@ -37,10 +37,10 @@ COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certifica
 COPY --from=build /usr/lib/libgcc_s.so.1 /usr/lib/libgcc_s.so.1
 COPY --from=build /usr/lib/libstdc++.so.6* /usr/lib/
 COPY --from=build /usr/local/bin/node /usr/local/bin/node
-COPY --from=build --chown=taskmigo:taskmigo /app/apps/web/.next/standalone ./
-COPY --from=build --chown=taskmigo:taskmigo /app/apps/web/.next/static ./apps/web/.next/static
+COPY --from=build --chown=taskmigo:taskmigo /app/hosts/web/.next/standalone ./
+COPY --from=build --chown=taskmigo:taskmigo /app/hosts/web/.next/static ./hosts/web/.next/static
 
 USER 10001:10001
 EXPOSE 3000
 
-CMD ["node", "apps/web/server.js"]
+CMD ["node", "hosts/web/server.js"]

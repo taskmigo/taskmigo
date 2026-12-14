@@ -33,11 +33,11 @@ const lockfile = await readFile(new URL("../pnpm-lock.yaml", import.meta.url), "
 if (!shadcn.dependencies["@base-ui/react"] || /(?:^|[\s'"/])(?:radix-ui@|@radix-ui\/)/m.test(lockfile)) {
   throw new Error("Base UI is required; Radix dependencies are prohibited.");
 }
-const applications = await readdir(new URL("../apps/", import.meta.url));
+const applications = await readdir(new URL("../hosts/", import.meta.url));
 
 const manifests = await Promise.all(
   applications.map(async (name) =>
-    JSON.parse(await readFile(new URL(`../apps/${name}/package.json`, import.meta.url), "utf8")),
+    JSON.parse(await readFile(new URL(`../hosts/${name}/package.json`, import.meta.url), "utf8")),
   ),
 );
 

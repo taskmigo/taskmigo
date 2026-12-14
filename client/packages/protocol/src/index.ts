@@ -19,3 +19,15 @@ export {
   type TransportLimitOptions,
   type TransportLimits,
 } from "./transport/limits";
+export {
+  fieldDataType,
+  registeredField,
+  registeredFields,
+  fieldDetails,
+  fieldListEnvelope,
+  fieldDetailEnvelope,
+  ticketFieldsContract,
+  type FieldDataType,
+  type FieldDetails,
+  type RegisteredField,
+} from "./contracts/ticket-fields";

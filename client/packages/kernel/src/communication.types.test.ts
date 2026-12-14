@@ -16,7 +16,8 @@ type ExtendedSdk = ReturnType<typeof createContractClient<typeof definitions>>["
 
 test("public SDK signatures are inferred without widening", () => {
   expectTypeOf<ReturnType<typeof createClient>["sdk"]>().toEqualTypeOf<SdkClient>();
-  expectTypeOf<keyof SdkClient>().toEqualTypeOf<"runtime">();
+  expectTypeOf<keyof SdkClient>().toEqualTypeOf<"runtime" | "ticketFields">();
+  expectTypeOf<keyof SdkClient["ticketFields"]>().toEqualTypeOf<"list" | "get" | "create" | "rename" | "archive">();
   expectTypeOf<SdkClient["runtime"]["ping"]>().toEqualTypeOf<(options?: OperationOptions) => Promise<"ready">>();
   expectTypeOf<keyof ExtendedSdk["echo"]>().toEqualTypeOf<"first" | "values">();
   expectTypeOf<ExtendedSdk["echo"]["first"]>().not.toBeAny();
@@ -35,6 +36,8 @@ export function rejectInvalidCalls(sdk: SdkClient, extended: ExtendedSdk) {
   void sdk.missing.ping();
   // @ts-expect-error Unknown method must fail compilation.
   void sdk.runtime.missing();
+  // @ts-expect-error Archive does not accept a simultaneous rename or arbitrary status.
+  void sdk.ticketFields.archive({ id: "field-one", label: "Other", status: "ACTIVE" });
   // @ts-expect-error Cancellation options must be native AbortSignal.
   void sdk.runtime.ping({ signal: "invalid" });
   // @ts-expect-error Required input may not be omitted.

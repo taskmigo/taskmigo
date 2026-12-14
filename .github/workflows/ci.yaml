@@ -32,7 +32,7 @@ jobs:
           persist-credentials: false
 
       - name: Test impact and gate contracts
-        run: node --test .github/ci/*.test.mjs
+        run: node --test .github/ci/*.test.mjs .github/ci/integration/*.test.mjs
 
       - name: Prepare change impact regression fixture
         run: node .github/ci/impact-fixture.mjs prepare

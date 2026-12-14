@@ -40,6 +40,7 @@ function filterTickets(query, source) {
 export function createWorkspaceHandlers() {
   const scopedTypes = new Map();
   const scopedTickets = new Map();
+  const scopedFields = new Map();
   const registry = [
     {
       id: types[0].currentTemplate.fields[0].fieldId,
@@ -50,6 +51,21 @@ export function createWorkspaceHandlers() {
     },
   ];
   const scopeOf = (request) => request.headers.get("x-taskmigo-visual-scenario");
+  const fieldScenario = (request) => scopeOf(request)?.startsWith("ticket-field-management:");
+  const fieldRegistry = [
+    { ...registry[0], operators: ["EQ", "NE", "CONTAINS"], sortable: true, nullable: true },
+    {
+      id: "00000000-0000-4000-8000-000000000801",
+      key: "legacy",
+      label: "Legacy reference",
+      dataType: "UUID",
+      status: "ARCHIVED",
+      operators: ["EQ", "NE"],
+      sortable: false,
+      nullable: true,
+    },
+  ];
+  const fieldsFor = (request) => scopedFields.get(scopeOf(request)) ?? fieldRegistry;
   const historical = (request) => scopeOf(request)?.startsWith("ticket-edit:");
   const typesFor = (request) => scopedTypes.get(scopeOf(request)) ?? (historical(request) ? historicalTypes : types);
   const ticketsFor = (request) =>
@@ -133,8 +149,58 @@ export function createWorkspaceHandlers() {
       return json(success(updated));
     }),
     http.get("/api/v0/ticket-fields", ({ request }) =>
-      json(success(scopeOf(request)?.startsWith("ticket-type-management:") ? registry : [])),
+      json(
+        success(
+          fieldScenario(request)
+            ? fieldsFor(request)
+            : scopeOf(request)?.startsWith("ticket-type-management:")
+              ? registry
+              : [],
+        ),
+      ),
     ),
+    http.post("/api/v0/ticket-fields", async ({ request }) => {
+      if (!fieldScenario(request))
+        return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
+      const input = await request.json();
+      const current = fieldsFor(request);
+      if (current.some((field) => field.key === input.key)) return json({ error: "Duplicate key" }, { status: 409 });
+      const created = {
+        id: "00000000-0000-4000-8000-" + String(820 + current.length).padStart(12, "0"),
+        key: input.key,
+        label: input.label,
+        dataType: input.dataType,
+        status: "ACTIVE",
+        operators: ["EQ", "NE", "GT", "LT"],
+        sortable: true,
+        nullable: true,
+      };
+      scopedFields.set(
+        scopeOf(request),
+        [...current, created].sort((a, b) => a.key.localeCompare(b.key)),
+      );
+      return json(success(created), { status: 201 });
+    }),
+    http.get("/api/v0/ticket-fields/:id", ({ params, request }) => {
+      if (!fieldScenario(request)) return;
+      const field = fieldsFor(request).find((item) => item.id === params.id);
+      return field ? json(success(field)) : json({ error: "Not found" }, { status: 404 });
+    }),
+    http.patch("/api/v0/ticket-fields/:id", async ({ params, request }) => {
+      if (!fieldScenario(request))
+        return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
+      const current = fieldsFor(request);
+      const field = current.find((item) => item.id === params.id);
+      if (!field) return json({ error: "Not found" }, { status: 404 });
+      const patch = await request.json();
+      if (patch.label === "fixture-access-denied") return json({ error: "Access denied" }, { status: 403 });
+      const updated = { ...field, label: patch.label ?? field.label, status: patch.status ?? field.status };
+      scopedFields.set(
+        scopeOf(request),
+        current.map((item) => (item.id === updated.id ? updated : item)),
+      );
+      return json(success(updated));
+    }),
     http.get("/api/v0/users", ({ request }) => json(pageOf(people, new URL(request.url).searchParams))),
     http.get("/api/v0/groups", ({ request }) => json(pageOf(groups, new URL(request.url).searchParams))),
     http.get("/api/v0/roles", ({ request }) => json(pageOf(roles, new URL(request.url).searchParams))),

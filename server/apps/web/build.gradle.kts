@@ -65,7 +65,7 @@ tasks.withType<JavaCompile>().configureEach {
 // The frontend build owns its output. Gradle only packages the completed Vite application.
 val authorizationUi = providers.gradleProperty("authorizationUiDirectory")
     .map { file(it) }
-    .orElse(rootProject.layout.projectDirectory.dir("../client/apps/authorization/dist").asFile)
+    .orElse(rootProject.layout.projectDirectory.dir("../client/hosts/authorization/dist").asFile)
 
 tasks.processResources {
     inputs.dir(authorizationUi).withPathSensitivity(PathSensitivity.RELATIVE)

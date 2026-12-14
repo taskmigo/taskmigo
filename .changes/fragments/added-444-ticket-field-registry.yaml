@@ -1,0 +1,4 @@
+---
+kind: added
+body: Register and inspect shared Ticket Fields and edit their default labels in the workspace through the shared typed Kernel and SDK while preserving immutable identities and types.
+time: 2026-12-13T12:06:00Z

@@ -521,8 +521,8 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         String key = "denied-create-" + UUID.randomUUID();
         long schemaCount = schemaCount();
         UUID actor = systemUserId();
-        UUID denyCreate = denyTypeMutation("POST", "/api/v0/ticket-types");
-        UUID denyUpdate = denyTypeMutation("PATCH", "/api/v0/ticket-types/.*");
+        UUID denyCreate = denyManagementMutation("POST", "/api/v0/ticket-types");
+        UUID denyUpdate = denyManagementMutation("PATCH", "/api/v0/ticket-types/.*");
         this.api().users().replaceStatements(actor, List.of(denyCreate, denyUpdate));
 
         try {
@@ -538,9 +538,9 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
                 assertFailure(exception, HttpStatus.FORBIDDEN, "FORBIDDEN")
             );
             String activePath = "/api/v0/ticket-types/" + active.id();
-            assertDeniedTypePatch(activePath, "{\"name\":\"Denied rename\"}");
-            assertDeniedTypePatch(activePath, "{\"status\":\"RETIRED\"}");
-            assertDeniedTypePatch("/api/v0/ticket-types/" + retired.id(), "{\"status\":\"ACTIVE\"}");
+            assertDeniedManagementPatch(activePath, "{\"name\":\"Denied rename\"}");
+            assertDeniedManagementPatch(activePath, "{\"status\":\"RETIRED\"}");
+            assertDeniedManagementPatch("/api/v0/ticket-types/" + retired.id(), "{\"status\":\"ACTIVE\"}");
             assertThat(this.ticketTypes.get(active.id())).isEqualTo(active);
             assertThat(this.ticketTypes.get(retired.id())).isEqualTo(retired);
             assertNoCreatedType(key, schemaCount);
@@ -549,19 +549,58 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         }
     }
 
-    private void assertDeniedTypePatch(String path, String body) {
+    /**
+     * Verifies that denied Field management requests cannot change the registry.
+     *
+     * Given: an authenticated System User with explicit POST and PATCH denies and an active numeric Field.
+     * Expect: registration, rename and archive return HTTP 403 FORBIDDEN with no persisted changes.
+     */
+    @Test
+    @DisplayName("should preserve Ticket Fields when management requests are denied")
+    void shouldPreserveTicketFieldsWhenManagementRequestsAreDenied() {
+        // Arrange
+        var field = this.fieldService.create("deniedField", "Original", TicketFieldType.NUMBER);
+        String key = "denied_" + UUID.randomUUID().toString().replace("-", "");
+        UUID actor = systemUserId();
+        UUID denyCreate = denyManagementMutation("POST", "/api/v0/ticket-fields");
+        UUID denyUpdate = denyManagementMutation("PATCH", "/api/v0/ticket-fields/.*");
+        this.api().users().replaceStatements(actor, List.of(denyCreate, denyUpdate));
+
+        try {
+            // Act + Assert
+            assertThatThrownBy(() ->
+                this.api().postJson(
+                    "/api/v0/ticket-fields",
+                    """
+                    {"key":"%s","label":"Denied","dataType":"NUMBER"}
+                    """.formatted(key)
+                )
+            ).isInstanceOfSatisfying(HttpClientErrorException.Forbidden.class, exception ->
+                assertFailure(exception, HttpStatus.FORBIDDEN, "FORBIDDEN")
+            );
+            String path = "/api/v0/ticket-fields/" + field.id();
+            assertDeniedManagementPatch(path, "{\"label\":\"Denied rename\"}");
+            assertDeniedManagementPatch(path, "{\"status\":\"ARCHIVED\"}");
+            assertThat(this.fieldService.get(field.id())).isEqualTo(field);
+            assertThat(this.fieldService.list()).noneMatch(value -> value.key().equals(key));
+        } finally {
+            this.api().users().replaceStatements(actor, List.of());
+        }
+    }
+
+    private void assertDeniedManagementPatch(String path, String body) {
         assertThatThrownBy(() -> this.api().patchJson(path, body)).isInstanceOfSatisfying(
             HttpClientErrorException.Forbidden.class,
             exception -> assertFailure(exception, HttpStatus.FORBIDDEN, "FORBIDDEN")
         );
     }
 
-    private UUID denyTypeMutation(String method, String path) {
+    private UUID denyManagementMutation(String method, String path) {
         return this.api()
             .statements()
             .create(
                 new CreateStatementRequest(
-                    "deny-type-" + UUID.randomUUID(),
+                    "deny-management-" + UUID.randomUUID(),
                     null,
                     "deny",
                     "request",

@@ -11,6 +11,7 @@ export default defineConfig({
       "packages/ui/src/**/*.browser.test.tsx",
       "packages/kernel/src/communication.test.ts",
       "packages/sdk-react/src/**/*.browser.test.tsx",
+      "hosts/web/src/internal/**/*.browser.test.tsx",
     ],
     setupFiles: ["./test/browser-setup.ts"],
     browser: {

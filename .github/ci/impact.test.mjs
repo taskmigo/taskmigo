@@ -26,7 +26,7 @@ function outputs(all, matched = {}) {
 }
 
 test("routes action results and always selects version and formatting", () => {
-  const path = "client/apps/web/src/page.tsx";
+  const path = "client/hosts/web/src/page.tsx";
   const result = planFromFilters(
     evidence([path]),
     "success",
@@ -38,9 +38,9 @@ test("routes action results and always selects version and formatting", () => {
 
 test("selects Shadcn provenance only for upstream inputs and preserves ordinary change routing", () => {
   for (const path of [
-    "client/apps/web/src/page.tsx",
-    "client/apps/authorization/src/main.tsx",
-    "client/packages/ui/src/components/form-controls.tsx",
+    "client/hosts/web/src/page.tsx",
+    "client/hosts/authorization/src/main.tsx",
+    "client/packages/ui/src/forms/FormInput.tsx",
   ]) {
     const selected = planFromFilters(evidence([path]), "success", outputs([path], { client: [path] })).selected;
     assert.ok(selected.includes("client"));

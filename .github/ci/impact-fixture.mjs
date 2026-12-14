@@ -13,6 +13,8 @@ const cases = {
   ".github/pull_request_template.md": ["aidlc", "markdown"],
   ".github/aidlc/knowledge_metadata.py": ["aidlc", "yaml"],
   ".github/docker-bake.integration.hcl": ["kubernetes_integration"],
+  ".github/ci/integration/task-runner.mjs": ["kubernetes_integration"],
+  ".github/ci/integration/prepare.test.mjs": ["kubernetes_integration"],
   ".github/workflows/aidlc.yaml": ["aidlc", "yaml"],
   ".github/workflows/authorization-performance.yaml": ["authorization_performance", "yaml"],
   ".github/workflows/client.yaml": ["client", "yaml"],

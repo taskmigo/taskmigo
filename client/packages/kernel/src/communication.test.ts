@@ -1,6 +1,7 @@
 import { createClient, createContractClient, type ClientOptions, type OperationOptions } from "@taskmigo/sdk";
 import { contracts, defineService, isBoundedPayload, protocolVersion, runtimeContract } from "@taskmigo/protocol";
 import { afterEach, expect, expectTypeOf, test } from "vitest";
+import { ticketFieldService } from "./services/ticket-fields/index";
 import {
   connectKernel,
   connectContractKernel,
@@ -136,6 +137,7 @@ function deferredOperation() {
   const finish: (() => void)[] = [];
 
   const handlers: KernelHandlers = {
+    ticketFields: ticketFieldService,
     runtime: {
       ping: (_input, { signal }) =>
         new Promise((resolve) => {
@@ -313,7 +315,7 @@ test("service registration rejects reserved names and inherited handlers", () =>
     }
   }
 
-  expect(() => connectKernel({ runtime: new InheritedHandler() })).toThrow(TypeError);
+  expect(() => connectKernel({ runtime: new InheritedHandler(), ticketFields: ticketFieldService })).toThrow(TypeError);
 });
 
 test("SDK limits outstanding calls without sending excess requests", async () => {

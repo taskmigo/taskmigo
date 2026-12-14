@@ -1,6 +1,7 @@
 import { contracts, validateServiceContracts, type ServiceContracts } from "@taskmigo/protocol";
 import type { ContractHandlers, HandlerContext } from "./define-service-handlers";
 import { runtimeService } from "./services/runtime/index";
+import { ticketFieldService } from "./services/ticket-fields/index";
 import {
   createDispatcher,
   type DispatchMethod,
@@ -12,6 +13,7 @@ export type KernelHandlers = ContractHandlers<typeof contracts>;
 
 const defaultHandlers: KernelHandlers = {
   runtime: runtimeService,
+  ticketFields: ticketFieldService,
 };
 
 export function connectContractKernel<C extends ServiceContracts>(

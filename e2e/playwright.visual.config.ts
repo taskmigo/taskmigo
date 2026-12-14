@@ -13,7 +13,7 @@ const webOrigin = "http://127.0.0.1:4173";
 const backendOrigin = "http://127.0.0.1:4174";
 const apiOrigin = "http://127.0.0.1:4175";
 const fixtureEnvironment = {
-  ...parseEnv(readFileSync(new URL("../client/apps/web/.env.example", import.meta.url), "utf8")),
+  ...parseEnv(readFileSync(new URL("../client/hosts/web/.env.example", import.meta.url), "utf8")),
   TM_BROWSER_HOST_NAME: webOrigin,
   TASKMIGO_API_INTERNAL_URL: apiOrigin,
   TASKMIGO_AUTH_ISSUER: backendOrigin,
@@ -48,7 +48,7 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: "pnpm --dir ../client/apps/web exec next start --hostname 127.0.0.1 --port 4173",
+      command: "pnpm --dir ../client/hosts/web exec next start --hostname 127.0.0.1 --port 4173",
       url: webOrigin,
       env: fixtureEnvironment,
       reuseExistingServer: false,
