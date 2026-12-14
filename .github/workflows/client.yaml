@@ -210,6 +210,9 @@ jobs:
       - name: Test browser component contracts
         run: pnpm test:browser --maxWorkers=2
 
+      - name: Verify document Worker development refresh
+        run: node scripts/check-worker-hmr.mjs
+
       - name: Build
         run: pnpm build
 

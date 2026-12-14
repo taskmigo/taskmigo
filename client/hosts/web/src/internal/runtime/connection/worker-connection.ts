@@ -1,6 +1,7 @@
+import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { createClient, type SdkClient } from "@taskmigo/sdk";
 
-let nextConnectionId = 0;
+const CONNECTION_SEQUENCE = Symbol.for("taskmigo.document.connection-sequence");
 
 export function createKernelWorker() {
   // Keep the explicit relative entry point for the Next.js and Vite worker bundlers.
@@ -9,7 +10,8 @@ export function createKernelWorker() {
 }
 
 export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void, onFailure: () => void) {
-  const id = ++nextConnectionId;
+  const sequence = globalSingleton(CONNECTION_SEQUENCE, () => ({ value: 0 }));
+  const id = ++sequence.value;
   const { port1, port2 } = new MessageChannel();
   const client = createClient(port1);
   let closed = false;

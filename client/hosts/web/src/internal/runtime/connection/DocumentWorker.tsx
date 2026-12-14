@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { getDocumentWorker } from "./document-worker";
+import { watchRuntimeRevision } from "./dev-runtime-refresh";
 
-export function DocumentWorker() {
+export function DocumentWorker({ children, revision }: { children: ReactNode; revision: string | undefined }) {
   useEffect(() => {
     try {
       getDocumentWorker();
@@ -13,5 +14,11 @@ export function DocumentWorker() {
     }
   }, []);
 
-  return null;
+  useEffect(() => {
+    if (process.env.NODE_ENV === "development") {
+      return watchRuntimeRevision(revision);
+    }
+  }, [revision]);
+
+  return children;
 }
