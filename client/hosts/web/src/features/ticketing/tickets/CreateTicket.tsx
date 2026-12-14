@@ -17,30 +17,34 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { z } from "zod";
+import { useSDK } from "@taskmigo/sdk-react";
 import { routes } from "#/routes.ts";
-import { requestWorkspace } from "#/internal/shared/resources/workspace-api.ts";
-import { isMarkdownDescription, ticketType } from "#/features/ticketing/model.ts";
+import { useQuery } from "@tanstack/react-query";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
+import { isMarkdownDescription } from "#/features/ticketing/model.ts";
 import { TicketFieldInputs } from "./TicketFieldInputs";
 import { readTicketCreation } from "./ticket-form-values";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
-import { useResource } from "#/internal/shared/resources/use-resource.ts";
 import { propertyGrid, TicketWorkspace } from "./TicketWorkspace";
 
 export function CreateTicket() {
-  const resource = useResource("ticket-types");
+  const sdk = useSDK();
+  const recoverSession = useSessionRecovery();
+
+  const resource = useQuery({
+    queryKey: ["ticketTypes"],
+    gcTime: 0,
+    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketTypes.list({ signal })),
+  });
+
   const router = useRouter();
   const [typeId, setTypeId] = useState("");
   const [failure, setFailure] = useState<string>();
   const [saving, setSaving] = useState(false);
 
-  const parsed =
-    resource.current && "value" in resource.current
-      ? z.array(ticketType).safeParse(resource.current.value.data)
-      : undefined;
-
-  const types = parsed?.success ? parsed.data.filter((type) => type.status === "ACTIVE" && type.currentTemplate) : [];
-  const loadFailure = resource.current && "error" in resource.current ? resource.current.error : undefined;
+  const types = resource.data?.data.filter((type) => type.status === "ACTIVE" && type.currentTemplate) ?? [];
+  const loadFailure = resource.error?.message;
   const selected = types.find((type) => type.id === typeId);
   const fields = selected?.currentTemplate?.fields ?? [];
   const hasDescription = fields.some((field) => isMarkdownDescription(field));
@@ -54,19 +58,19 @@ export function CreateTicket() {
     setSaving(true);
     setFailure(undefined);
     try {
-      await requestWorkspace("tickets", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      unwrapSdkResult(
+        await sdk.tickets.create({
           ticketTypeId: selected.id,
           expectedTemplateVersionId: selected.currentTemplate.id,
           ...readTicketCreation(form, fields),
         }),
-      });
+      );
 
       router.push(routes.tickets);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "Unable to create ticket.");
+      if (!recoverSession(error)) {
+        setFailure(error instanceof Error ? error.message : "Unable to create ticket.");
+      }
     } finally {
       setSaving(false);
     }
@@ -97,19 +101,19 @@ export function CreateTicket() {
             <AlertDescription>{failure}</AlertDescription>
           </Alert>
         )}
-        {!resource.current && <p role="status">Loading ticket types…</p>}
+        {resource.isPending && <p role="status">Loading ticket types…</p>}
         {loadFailure && (
           <Alert variant="destructive">
             <AlertTitle>Unable to load ticket types</AlertTitle>
             <AlertDescription>
               {loadFailure}
-              <Button type="button" variant="outline" className="mt-3" onClick={resource.retry}>
+              <Button type="button" variant="outline" className="mt-3" onClick={() => void resource.refetch()}>
                 Try again
               </Button>
             </AlertDescription>
           </Alert>
         )}
-        {resource.current && !loadFailure && types.length === 0 && (
+        {resource.isSuccess && !loadFailure && types.length === 0 && (
           <div className="space-y-3">
             <p>No active ticket types are available.</p>
             <Link href={routes.tickets} className={formLinkVariants("outline")}>
@@ -117,7 +121,7 @@ export function CreateTicket() {
             </Link>
           </div>
         )}
-        {resource.current && types.length > 0 && (
+        {resource.isSuccess && types.length > 0 && (
           <>
             <div className="space-y-2">
               <Label htmlFor="work-title">Title</Label>

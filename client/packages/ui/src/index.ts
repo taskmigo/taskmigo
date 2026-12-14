@@ -29,3 +29,5 @@ export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 export { MarkdownContent, MarkdownEditor } from "./markdown";
 
 export { appearanceColorStyle, ColorPicker, DEFAULT_APPEARANCE_COLOR, isAppearanceColor } from "./colors";
+
+export { DataTable, type DataTableFeatures } from "./components/data-table/DataTable";

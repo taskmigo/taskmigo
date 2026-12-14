@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineService } from "#/define-service.ts";
+import { httpResult, resourceEnvelope } from "#/contracts/resource.ts";
 
 export const fieldDataType = z.enum(["STRING", "NUMBER", "BOOLEAN", "DATE", "DATETIME", "UUID", "ENUM"]);
 
@@ -23,24 +24,10 @@ export const fieldDetails = registeredField.extend({
 
 export type FieldDetails = z.infer<typeof fieldDetails>;
 
-const meta = z.object({
-  pagination: z
-    .object({
-      offset: z.object({
-        currentPage: z.number().int().positive(),
-        pageSize: z.number().int().positive(),
-        totalItems: z.number().int().nonnegative(),
-        totalPages: z.number().int().nonnegative(),
-      }),
-    })
-    .optional(),
-});
+export const fieldListEnvelope = resourceEnvelope(registeredFields);
+export const fieldDetailEnvelope = resourceEnvelope(fieldDetails);
 
-export const fieldListEnvelope = z.object({ success: z.literal(true), data: registeredFields, meta });
-export const fieldDetailEnvelope = z.object({ success: z.literal(true), data: fieldDetails, meta });
-
-const httpFailure = z.object({ ok: z.literal(false), status: z.number().int().min(400).max(599) });
-const detailResult = z.discriminatedUnion("ok", [z.object({ ok: z.literal(true), value: fieldDetails }), httpFailure]);
+const detailResult = httpResult(fieldDetails);
 
 const fieldId = z
   .string()
@@ -54,7 +41,7 @@ const label = z
 
 export const ticketFieldsContract = defineService({
   list: {
-    output: z.discriminatedUnion("ok", [z.object({ ok: z.literal(true), value: fieldListEnvelope }), httpFailure]),
+    output: httpResult(fieldListEnvelope),
   },
   get: {
     input: z.strictObject({ id: fieldId }),

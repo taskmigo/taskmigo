@@ -21,41 +21,43 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
 import { destinations, overview, settings, type Destination } from "./navigation";
-import { requestWorkspace } from "#/internal/shared/resources/workspace-api.ts";
+import { useSDK } from "@taskmigo/sdk-react";
+import { useQuery } from "@tanstack/react-query";
+import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 
 const AccessContext = createContext<Destination[] | undefined>(undefined);
 export const useWorkspaceAccess = () => useContext(AccessContext);
 
 function useReadableDestinations() {
-  const [access, setAccess] = useState<Destination[]>();
+  const sdk = useSDK();
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const access = useQuery({
+    queryKey: ["workspace", "access"],
+    gcTime: 0,
+    queryFn: async ({ signal }) => {
+      const results = await Promise.all(
+        destinations.map(async (destination) => {
+          try {
+            const result = await sdk.workspace.canRead({ destination: destination.capability }, { signal });
 
-    Promise.all(
-      destinations.map(async (destination) => {
-        try {
-          await requestWorkspace(destination.endpoint, { signal: controller.signal });
+            return { capability: destination.capability, result };
+          } catch {
+            return;
+          }
+        }),
+      );
 
-          return destination;
-        } catch {
-          return;
-        }
-      }),
-    )
-      .then((results) => {
-        if (!controller.signal.aborted) {
-          setAccess(results.filter((item): item is Destination => item !== undefined));
-        }
-      })
-      .catch((error: unknown) => {
-        console.error("Unable to update workspace navigation access.", error);
-      });
+      if (results.some((item) => item && !item.result.ok && item.result.status === 401)) {
+        throw new SdkRequestError(401);
+      }
 
-    return () => controller.abort();
-  }, []);
+      return results.flatMap((item) => (item?.result.ok ? [item.capability] : []));
+    },
+  });
 
-  return access;
+  const readable = access.isSuccess ? new Set(access.data) : undefined;
+
+  return readable ? destinations.filter((destination) => readable.has(destination.capability)) : undefined;
 }
 
 function setAppearance(value: "system" | "light" | "dark") {

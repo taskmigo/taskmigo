@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WorkspaceRequestError } from "#/internal/shared/resources/workspace-api.ts";
+import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { createTypeInput, managedTicketType, typeMutationFailure, typeUpdate } from "./ticket-type-management-model";
 
 describe("Ticket Type management", () => {
@@ -45,7 +45,7 @@ describe("Ticket Type management", () => {
   });
 
   it("distinguishes denied and conflicting mutations", () => {
-    expect(typeMutationFailure(new WorkspaceRequestError(403))).toContain("permission");
-    expect(typeMutationFailure(new WorkspaceRequestError(409))).toContain("conflict");
+    expect(typeMutationFailure(new SdkRequestError(403))).toContain("permission");
+    expect(typeMutationFailure(new SdkRequestError(409))).toContain("conflict");
   });
 });

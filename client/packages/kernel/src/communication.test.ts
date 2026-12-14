@@ -1,7 +1,7 @@
 import { createClient, createContractClient, type ClientOptions, type OperationOptions } from "@taskmigo/sdk";
 import { contracts, defineService, isBoundedPayload, protocolVersion, runtimeContract } from "@taskmigo/protocol";
 import { afterEach, expect, expectTypeOf, test } from "vitest";
-import { TicketFields } from "#/modules/ticket-fields/ticket-fields.ts";
+import { createDefaultModules } from "#/kernel.ts";
 import {
   connectKernel,
   connectContractKernel,
@@ -137,7 +137,7 @@ function deferredOperation() {
   const finish: (() => void)[] = [];
 
   const handlers: KernelModules = {
-    ticketFields: new TicketFields(),
+    ...createDefaultModules(),
     runtime: {
       ping: (_input, { signal }) =>
         new Promise((resolve) => {
@@ -356,7 +356,7 @@ test("module registration rejects reserved names, ancestor methods and accessors
 
   class Derived extends InheritedHandler {}
 
-  expect(() => connectKernel({ runtime: new Derived(), ticketFields: new TicketFields() })).toThrow(TypeError);
+  expect(() => connectKernel({ ...createDefaultModules(), runtime: new Derived() })).toThrow(TypeError);
 
   const accessor = {
     get ping(): () => "ready" {
@@ -364,7 +364,7 @@ test("module registration rejects reserved names, ancestor methods and accessors
     },
   };
 
-  expect(() => connectKernel({ runtime: accessor, ticketFields: new TicketFields() })).toThrow(TypeError);
+  expect(() => connectKernel({ ...createDefaultModules(), runtime: accessor })).toThrow(TypeError);
 });
 
 test("class modules bind their receiver and expose only declared methods", async () => {
@@ -380,14 +380,14 @@ test("class modules bind their receiver and expose only declared methods", async
     }
   }
 
-  const connection = connectKernel({ runtime: new RuntimeModule(), ticketFields: new TicketFields() });
+  const connection = connectKernel({ ...createDefaultModules(), runtime: new RuntimeModule() });
   const client = createClient(connection.port);
 
   cleanup.push(connection.close, client.close);
   await expect(client.sdk.runtime.ping()).resolves.toBe("ready");
   expect(Object.hasOwn(client.sdk.runtime, "internal")).toBe(false);
 
-  const raw = connectKernel({ runtime: new RuntimeModule(), ticketFields: new TicketFields() });
+  const raw = connectKernel({ ...createDefaultModules(), runtime: new RuntimeModule() });
 
   cleanup.push(raw.close, () => raw.port.close());
 

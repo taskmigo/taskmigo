@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Route existing workspace business operations through typed Taskmigo SDK and Kernel contracts while preserving backend authorization, browser session ownership and Worker cancellation behavior.
+time: 2026-12-14T08:45:27Z

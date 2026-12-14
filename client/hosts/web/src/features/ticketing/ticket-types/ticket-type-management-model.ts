@@ -1,17 +1,7 @@
-import { z } from "zod";
-import { WorkspaceRequestError } from "#/internal/shared/resources/workspace-api.ts";
-import { ticketType, templateField } from "#/features/ticketing/model.ts";
+import type { ManagedTicketType, TypeStatus } from "@taskmigo/protocol";
+import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 
-export const typeStatus = z.enum(["ACTIVE", "RETIRED"]);
-export type TypeStatus = z.infer<typeof typeStatus>;
-
-export const managedTicketType = ticketType.extend({
-  key: z.string(),
-  status: typeStatus,
-  currentTemplate: z.object({ id: z.string(), fields: z.array(templateField) }),
-});
-
-export type ManagedTicketType = z.infer<typeof managedTicketType>;
+export { managedTicketType, typeStatus, type ManagedTicketType, type TypeStatus } from "@taskmigo/protocol";
 
 export function createTypeInput(key: string, name: string, fieldIds: readonly string[]) {
   return {
@@ -29,7 +19,7 @@ export function typeUpdate(saved: Pick<ManagedTicketType, "name" | "status">, na
 }
 
 export function typeMutationFailure(error: unknown) {
-  if (error instanceof WorkspaceRequestError) {
+  if (error instanceof SdkRequestError) {
     if (error.status === 409) {
       return "The changes conflict with existing data. Check the key and selected fields, then try again.";
     }

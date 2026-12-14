@@ -1,0 +1,77 @@
+import {
+  ticketCreationEnvelope,
+  ticketDetailEnvelope,
+  ticketEnvelope,
+  ticketListEnvelope,
+  ticketTypeEnvelope,
+  ticketTypeListEnvelope,
+  templateHistoryEnvelope,
+  type HandlerInput,
+  type ticketsContract,
+  type ticketTypesContract,
+} from "@taskmigo/protocol";
+import type { ContractHandler, HandlerContext } from "#/contract-handler.ts";
+import { pageQuery } from "#/modules/page-query.ts";
+import { http } from "#/transport/http/index.ts";
+
+type TicketContract = typeof ticketsContract;
+type TypeContract = typeof ticketTypesContract;
+
+/** Existing Ticket operations, including historical Template reads. */
+export class Tickets implements ContractHandler<TicketContract> {
+  list(input: HandlerInput<TicketContract["list"]>, { signal }: HandlerContext) {
+    const query = new URLSearchParams(pageQuery(input));
+    if (input.sortBy) {
+      query.set("sortBy", input.sortBy);
+    }
+    if (input.ticketTypeId) {
+      query.set("ticketTypeId", input.ticketTypeId);
+    }
+
+    const filters = [
+      input.search ? `contains(object.title, ${JSON.stringify(input.search)})` : "",
+      input.status ? `object.status == ${JSON.stringify(input.status)}` : "",
+    ].filter(Boolean);
+
+    if (filters.length > 0) {
+      query.set("filterBy", filters.join(" && "));
+    }
+
+    return http.get(`/tickets?${query}`, { signal, schema: ticketListEnvelope });
+  }
+
+  get({ id }: HandlerInput<TicketContract["get"]>, { signal }: HandlerContext) {
+    return http.get(`/tickets/${encodeURIComponent(id)}`, { signal, schema: ticketDetailEnvelope });
+  }
+
+  create(input: HandlerInput<TicketContract["create"]>, { signal }: HandlerContext) {
+    return http.post("/tickets", { signal, schema: ticketCreationEnvelope, body: input });
+  }
+
+  update({ id, patch }: HandlerInput<TicketContract["update"]>, { signal }: HandlerContext) {
+    return http.patch(`/tickets/${encodeURIComponent(id)}`, { signal, schema: ticketEnvelope, body: patch });
+  }
+}
+
+/** Existing Type settings and appearance operations. */
+export class TicketTypes implements ContractHandler<TypeContract> {
+  list(_input: HandlerInput<TypeContract["list"]>, { signal }: HandlerContext) {
+    return http.get("/ticket-types", { signal, schema: ticketTypeListEnvelope });
+  }
+
+  listTemplates({ id }: HandlerInput<TypeContract["listTemplates"]>, { signal }: HandlerContext) {
+    return http.get(`/ticket-types/${encodeURIComponent(id)}/templates`, { signal, schema: templateHistoryEnvelope });
+  }
+
+  get({ id }: HandlerInput<TypeContract["get"]>, { signal }: HandlerContext) {
+    return http.get(`/ticket-types/${encodeURIComponent(id)}`, { signal, schema: ticketTypeEnvelope });
+  }
+
+  create(input: HandlerInput<TypeContract["create"]>, { signal }: HandlerContext) {
+    return http.post("/ticket-types", { signal, schema: ticketTypeEnvelope, body: input });
+  }
+
+  update({ id, patch }: HandlerInput<TypeContract["update"]>, { signal }: HandlerContext) {
+    return http.patch(`/ticket-types/${encodeURIComponent(id)}`, { signal, schema: ticketTypeEnvelope, body: patch });
+  }
+}

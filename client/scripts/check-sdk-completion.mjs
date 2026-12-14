@@ -132,17 +132,61 @@ try {
   await verifyCompletion(
     kernelFile,
     direct + "sdk./*caret*/",
-    ["runtime", "ticketFields"],
+    [
+      "runtime",
+      "ticketFields",
+      "tickets",
+      "ticketTypes",
+      "users",
+      "groups",
+      "roles",
+      "statements",
+      "audit",
+      "configuration",
+      "workspace",
+    ],
     ["missing", "echo", "close", "onTerminated"],
   );
 
   await verifyCompletion(kernelFile, direct + "sdk.runtime./*caret*/", ["ping"], ["missing"]);
+  await verifyCompletion(kernelFile, direct + "sdk.users./*caret*/", ["list"], ["request"]);
+  await verifyCompletion(kernelFile, direct + "sdk.ticketTypes./*caret*/", ["listTemplates"], ["request"]);
+  await verifyCompletion(kernelFile, direct + "sdk.workspace./*caret*/", ["canRead"], ["request"]);
+  await verifyCompletion(kernelFile, direct + "sdk.workspace.canRead({ /*caret*/ });", ["destination"], ["path"]);
+
+  await verifyCompletion(
+    kernelFile,
+    direct + "sdk.tickets./*caret*/",
+    ["list", "get", "create", "update"],
+    ["request"],
+  );
+
+  await verifyCompletion(
+    kernelFile,
+    direct + "sdk.tickets.list({ /*caret*/ });",
+    ["page", "pageSize", "search", "status", "ticketTypeId", "sortBy"],
+    ["path", "filterBy"],
+  );
+
+  await verifyCompletion(kernelFile, direct + "sdk.users.list({ /*caret*/ });", ["page", "pageSize"], ["path"]);
   await verifyCompletion(kernelFile, direct + "sdk.runtime.ping({ /*caret*/ });", ["signal"], ["unknown"]);
 
   await verifyCompletion(
     reactFile,
     react + "sdk./*caret*/\n}",
-    ["runtime", "ticketFields"],
+    [
+      "runtime",
+      "ticketFields",
+      "tickets",
+      "ticketTypes",
+      "users",
+      "groups",
+      "roles",
+      "statements",
+      "audit",
+      "configuration",
+      "workspace",
+    ],
     ["missing", "close", "onTerminated"],
   );
 

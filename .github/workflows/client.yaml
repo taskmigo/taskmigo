@@ -144,6 +144,10 @@ jobs:
           import "#/internal/runtime/connection/connection.ts";
           import "#/internal/runtime/query/QueryProvider.tsx";
           import "#/internal/runtime/session/SignOutForm.tsx";
+          import "ky";
+          export const direct = () => fetch("/api/bff/v0/users");
+          export const directGlobal = () => globalThis.fetch("/api/bff/v0/users");
+          export const legacy = () => new XMLHttpRequest();
           EOF
 
           status=0
@@ -177,6 +181,9 @@ jobs:
           done
           for line in 1 2 3 4 5 6 7; do
             require_diagnostic "$feature_probe" "$line" 'eslint(no-restricted-imports'
+          done
+          for line in 8 9 10 11; do
+            require_diagnostic "$feature_probe" "$line" 'eslint-js(no-restricted-syntax'
           done
           status=0
           pnpm exec oxlint --format=agent "$auth_probe" > "$log" 2>&1 || status=$?

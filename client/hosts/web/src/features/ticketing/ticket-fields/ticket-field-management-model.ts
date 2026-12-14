@@ -1,4 +1,4 @@
-import { WorkspaceRequestError } from "#/internal/shared/resources/workspace-api.ts";
+import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 
 export {
   fieldDataType,
@@ -22,7 +22,7 @@ export function validFieldLabel(label: string) {
 }
 
 export function fieldMutationFailure(error: unknown) {
-  if (error instanceof WorkspaceRequestError) {
+  if (error instanceof SdkRequestError) {
     if (error.status === 409) {
       return "The changes conflict with an existing field. Check the key and try again.";
     }
