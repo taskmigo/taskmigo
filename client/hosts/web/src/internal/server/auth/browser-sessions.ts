@@ -16,6 +16,7 @@ export class BrowserSessions {
 
   constructor(session: CookieState<LoginSession>) {
     this.#session = session;
+
     this.#login = new CookieState({
       name: session.name + "_login",
       codec: { encode: (value: string) => value, decode: (value) => value },

@@ -144,6 +144,7 @@ describe("auth runtime", () => {
       set: (name: string, value: string) => encoded.set(name, value),
       delete: (name: string) => encoded.delete(name),
     };
+
     const reader = {
       get: (name: string) => {
         const value = encoded.get(name);
