@@ -81,9 +81,13 @@ sequenceDiagram
     Host->>SDK: Disconnect
     SDK->>Kernel: Signal disconnect
     Host->>Worker: Disconnect port via control channel
-    Note over Worker,Kernel: Worker survives; issued writes may settle
-    Host->>Worker: Transfer fresh port on reconnect
-    Note over SDK,Kernel: New SDK and dispatcher for the new connection
+    Note over Worker,Kernel: Worker survives and issued writes may settle
+    Host->>SDK: Create new SDK and channel on reconnect
+    Host->>Worker: Transfer fresh port
+    Worker->>Kernel: Attach new dispatcher
+    SDK->>Kernel: runtime.ping
+    Kernel-->>SDK: Ready
+    SDK-->>Host: Publish ready SDK
 ```
 
 The Worker starts after mount, never during server rendering or React render. The host publishes an SDK only after

@@ -35,7 +35,7 @@ Keep one authoritative explanation per concept. Split by ownership, audience or 
 
 ## 3. Write the smallest sufficient article
 
-Use the [canonical template](references/template.md) as a menu, not a mandatory report. Write in English. Put purpose and a useful primary diagram near the top. Keep each section focused on one question.
+Use the [canonical template](references/template.md) for consistent structure. Its required core explains scope, architecture and source ownership; include optional views only when they answer a material question. The template adapts arc42 and C4 concepts without requiring their complete document or diagram sets. Write in English. Put purpose and a useful primary diagram near the top. Keep each section focused on one question.
 
 - **Overview:** purpose, scope, architectural intent and important non-goals.
 - **Architecture:** topology and ownership. Add a responsibility table when it contributes distinct information such as lifetime, authority or dependency constraints.
@@ -58,6 +58,12 @@ Use short paragraphs, meaningful headings, explicit actors and verbs, tables for
 Use fenced `mermaid` blocks as the default for architecture diagrams in GitHub Markdown. Prefer stable Mermaid syntax supported by the target renderer. ASCII diagrams are a fallback only when Mermaid and other suitable rendered formats are unavailable; use SVG for precision or visual requirements Mermaid cannot express. Keep the Mermaid source editable in the owning document rather than duplicating it as an image.
 
 Each diagram answers one question with responsibility-based labels, meaningful directed edges and explicit runtime or trust boundaries. Group execution realms with named subgraphs, use sequence diagrams for interactions in time, and show significant alternatives only when they clarify the flow. Prefer compact diagrams, default theme colors and legible labels; avoid decorative graphics, unnecessary crossings and color-only distinctions. Verify Mermaid syntax and inspect rendered output in GitHub, including light/dark and narrow layouts where possible. Report unverified syntax or rendering explicitly.
+
+### Mermaid compatibility and verification
+
+- Follow [GitHub diagram documentation](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams) and the Mermaid version supported by GitHub. Use conservative syntax and explicit, non-reserved identifiers. Quote flowchart labels; avoid experimental diagram types and custom theme directives.
+- In sequence diagrams, do not use raw semicolons in message or note text. They are statement separators; rephrase the text or encode the punctuation as `#59;` as described in the [Mermaid sequence syntax](https://mermaid.js.org/syntax/sequenceDiagram.html).
+- Extract and parse each exact Mermaid block with a compatible Mermaid parser or CLI, then inspect rendering on GitHub. Check semantic correctness separately. Fence balance, static lint, and a visually plausible source are not parser evidence. If a parser or renderer is unavailable, record the missing evidence in the PR and do not mark the diagram verified.
 
 ## 5. Review and minimize
 
