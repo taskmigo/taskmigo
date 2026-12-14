@@ -12,20 +12,21 @@ This mixes layers, implies an unsupported performance benefit and leaves readers
 
 The web host owns a document-scoped Worker. Each authenticated connection owns a separate SDK and dispatcher. Features call the public SDK; the Worker executes operations through Kernel modules. The backend remains authoritative for authorization and mutation outcomes.
 
-```text
-Browser document
-  Main thread                 Dedicated Worker
-  Feature                     Kernel dispatcher
-     |                               |
-    SDK <---- MessageChannel ------> |
-                                     |
-                               Domain module
-                                     |
-                               HTTP client
-                                     |
-Server                         Same-origin BFF
-                                     |
-                                  Backend
+```mermaid
+flowchart TB
+    subgraph Browser["Browser document"]
+        subgraph Main["Main thread"]
+            Feature["Feature"] --> SDK["SDK"]
+        end
+        subgraph Worker["Dedicated Worker"]
+            Dispatcher["Kernel dispatcher"] --> Module["Domain module"] --> HTTP["HTTP client"]
+        end
+        SDK <-->|MessageChannel| Dispatcher
+    end
+    subgraph Server["Server"]
+        BFF["Same-origin BFF"] --> Backend["Backend"]
+    end
+    HTTP -->|HTTP| BFF
 ```
 
 | Owner | Lifetime | Responsibility |

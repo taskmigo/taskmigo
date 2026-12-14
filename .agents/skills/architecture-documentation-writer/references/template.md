@@ -17,7 +17,7 @@ tags:
 
 ## Architecture
 
-<One topology or ownership view when useful.>
+<One Mermaid flowchart with named boundaries when useful.>
 
 | Owner | Responsibility | Boundary or lifetime |
 | --- | --- | --- |
@@ -30,7 +30,8 @@ Link the owning source.>
 
 ## Runtime behavior
 
-<Representative flows, lifecycle and consequential failure semantics.>
+<Representative flows, lifecycle and consequential failure semantics.
+Use a Mermaid sequence or state diagram when it clarifies the behavior.>
 
 ## Design decisions
 

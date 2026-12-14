@@ -50,12 +50,14 @@ Use short paragraphs, meaningful headings, explicit actors and verbs, tables for
 
 | Need | Suitable view |
 | --- | --- |
-| Responsibilities and dependencies | Directed block diagram |
-| Communication across runtime boundaries | Sequence diagram |
-| Resource lifetimes and transitions | State or lifecycle diagram |
-| Deployment or trust boundaries | Grouped topology diagram |
+| Responsibilities and dependencies | Mermaid `flowchart` |
+| Communication across runtime boundaries | Mermaid `sequenceDiagram` |
+| Resource lifetimes and transitions | Mermaid `stateDiagram-v2` or `sequenceDiagram` |
+| Deployment or trust boundaries | Mermaid `flowchart` with named subgraphs |
 
-Use a format supported by the target renderer and consistent with repository conventions. Prefer editable text-based diagrams. Use SVG when necessary and supported. Each diagram answers one question with semantic labels, meaningful directed edges and explicit runtime or trust boundaries. Avoid decorative graphics, oversized diagrams, crossings and color-only distinctions. Check light/dark and narrow rendering where possible; report unverified rendering.
+Use fenced `mermaid` blocks as the default for architecture diagrams in GitHub Markdown. Prefer stable Mermaid syntax supported by the target renderer. ASCII diagrams are a fallback only when Mermaid and other suitable rendered formats are unavailable; use SVG for precision or visual requirements Mermaid cannot express. Keep the Mermaid source editable in the owning document rather than duplicating it as an image.
+
+Each diagram answers one question with responsibility-based labels, meaningful directed edges and explicit runtime or trust boundaries. Group execution realms with named subgraphs, use sequence diagrams for interactions in time, and show significant alternatives only when they clarify the flow. Prefer compact diagrams, default theme colors and legible labels; avoid decorative graphics, unnecessary crossings and color-only distinctions. Verify Mermaid syntax and inspect rendered output in GitHub, including light/dark and narrow layouts where possible. Report unverified syntax or rendering explicitly.
 
 ## 5. Review and minimize
 

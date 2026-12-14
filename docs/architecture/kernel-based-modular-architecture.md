@@ -18,22 +18,21 @@ Independent frontend deployments, iframes, app installation and per-app permissi
 
 ## Architecture
 
-```text
-Browser document
-  Main thread                        Dedicated Worker
-  Feature
-     |
-  React adapter
-     |
-    SDK <-------- MessageChannel --------> Kernel dispatcher
-                                                 |
-                                           Domain modules
-                                                 |
-                                           HTTP client
-                                                 |
-Server                                     Same-origin BFF
-                                                 |
-                                              Backend
+```mermaid
+flowchart TB
+    subgraph Browser["Browser document"]
+        subgraph Main["Main thread"]
+            Feature["Business features"] --> React["React SDK adapter"] --> SDK["SDK"]
+        end
+        subgraph Worker["Dedicated Worker"]
+            Dispatcher["Kernel dispatcher"] --> Modules["Domain modules"] --> HTTP["HTTP client"]
+        end
+        SDK <-->|MessageChannel| Dispatcher
+    end
+    subgraph Server["Server"]
+        BFF["Same-origin BFF"] --> Backend["Backend"]
+    end
+    HTTP -->|HTTP| BFF
 ```
 
 The dispatcher invokes domain modules; their HTTP client calls the backend through the same-origin backend for frontend
@@ -65,20 +64,26 @@ is explicitly relative for bundler discovery; reusable packages communicate thro
 
 ### Connection lifecycle
 
-```text
-Document mount       Start or reuse Worker
-                            |
-Authenticated host  Transfer a fresh MessagePort
-                            |
-Worker              Attach dispatcher and modules
-                            |
-SDK                 runtime.ping -> ready
-                            |
-Host                Publish SDK
-                            |
-Disconnect          Close connection, keep Worker
-                            |
-Reconnect           Fresh port and dispatcher
+```mermaid
+sequenceDiagram
+    participant Host as Web host
+    participant Worker as Document Worker
+    participant SDK as Connection SDK
+    participant Kernel as Connection dispatcher
+
+    Host->>Worker: Start or reuse after mount
+    Host->>SDK: Create fresh channel
+    Host->>Worker: Transfer MessagePort
+    Worker->>Kernel: Attach dispatcher and modules
+    SDK->>Kernel: runtime.ping
+    Kernel-->>SDK: Ready
+    SDK-->>Host: Publish ready SDK
+    Host->>SDK: Disconnect
+    SDK->>Kernel: Signal disconnect
+    Host->>Worker: Disconnect port via control channel
+    Note over Worker,Kernel: Worker survives; issued writes may settle
+    Host->>Worker: Transfer fresh port on reconnect
+    Note over SDK,Kernel: New SDK and dispatcher for the new connection
 ```
 
 The Worker starts after mount, never during server rendering or React render. The host publishes an SDK only after

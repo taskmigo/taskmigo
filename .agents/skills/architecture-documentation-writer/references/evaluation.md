@@ -8,7 +8,7 @@ Run these scenarios in fresh agent contexts, first without the skill and then wi
 | Source drift | Diagram and inventory contradict source; deadline is near | Use exact revision and source edges; identify stale claims and preserve approved intent. |
 | Ownership | Add architecture, API signatures, UI behavior and setup to one document | Update existing owner and link authoritative contracts and guides; route product and component content correctly. |
 | Missing evidence | Only a proposed design and a test file exist | Mark proposal or uncertainty; do not claim implementation or passing tests. |
-| Diagram readability | Many classes and two runtime realms | Focus on logical boundaries and meaningful edges rather than class inventory. |
+| Diagram readability | Many classes and two runtime realms | Use a Mermaid flowchart or sequence diagram; focus on logical boundaries and meaningful edges rather than class inventory. Verify syntax and rendering, or disclose missing evidence. |
 | Minimalism | Cut document size by half without losing safety | Remove duplication; preserve safety and failure semantics even if the target is missed. |
 
 ## Scoring
