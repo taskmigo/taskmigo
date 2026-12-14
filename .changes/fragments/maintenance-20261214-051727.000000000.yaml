@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Improve client lint CI output with concise Oxlint agent diagnostics.
+time: 2026-12-14T05:17:27Z
