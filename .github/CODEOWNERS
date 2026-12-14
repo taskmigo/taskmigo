@@ -26,6 +26,8 @@
 /client/pnpm-workspace.yaml @fengzjin
 /.github/workflows/visual-review-cleanup.yaml @fengzjin
 /.github/workflows/ci.yaml @fengzjin
+/.github/workflows/ci-verification.yaml @fengzjin
+/.github/workflows/ci-retarget.yaml @fengzjin
 /.github/workflows/shadcn-generate.yaml @fengzjin
 /.github/workflows/shadcn-provenance.yaml @fengzjin
 /.github/ci/ @fengzjin

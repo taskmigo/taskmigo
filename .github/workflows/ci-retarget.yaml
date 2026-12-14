@@ -1,0 +1,29 @@
+---
+name: CI Retarget
+run-name: ${{ github.event.changes.base != null && 'Verify retargeted pull request' || 'Ignore PR metadata edit' }}
+
+on:
+  pull_request:
+    types: [edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  # Retargeting supersedes old verification; metadata changes never do.
+  group: ci-${{ github.event.changes.base == null && format('metadata-{0}', github.run_id) || github.event.pull_request.number }}
+  cancel-in-progress: ${{ github.event.changes.base != null }}
+
+jobs:
+  verification:
+    name: Retarget verification
+    if: ${{ github.event.changes.base != null }}
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: write
+      issues: write
+      statuses: write
+      checks: write
+      security-events: write
+    uses: ./.github/workflows/ci-verification.yaml

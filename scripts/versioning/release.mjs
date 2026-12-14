@@ -64,7 +64,12 @@ export async function missingReleaseChecks(github, repo, runs, sha) {
     filter: "latest",
     per_page: 100,
   });
-  return centralReleaseJobs.filter((name) => {
+  // Reusable workflows namespace their job names by the static caller name.
+  // Keep historical push runs recoverable, but never combine two layouts.
+  const routed = jobs.some((job) => job.name === "Verification" || job.name.startsWith("Verification / "));
+  if (routed && jobs.some((job) => centralReleaseJobs.includes(job.name))) return ["CI job namespace"];
+  const required = routed ? centralReleaseJobs.map((name) => "Verification / " + name) : centralReleaseJobs;
+  return required.filter((name) => {
     const matches = jobs.filter((job) => job.name === name);
     return matches.length !== 1 || matches[0].status !== "completed" || matches[0].conclusion !== "success";
   });

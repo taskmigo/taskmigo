@@ -27,6 +27,8 @@ const cases = {
   ".github/workflows/yaml.yaml": ["yaml"],
   ".github/workflows/ui-visual.yaml": ["ui_visual", "yaml"],
   ".github/workflows/ci.yaml": null,
+  ".github/workflows/ci-verification.yaml": null,
+  ".github/workflows/ci-retarget.yaml": null,
   ".github/workflows/version.yaml": null,
   ".github/workflows/formatting.yaml": null,
   ".github/workflows/prepare-release.yaml": null,
