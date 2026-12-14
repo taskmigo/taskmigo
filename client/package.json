@@ -8,6 +8,13 @@
     "node": "26.7.0",
     "pnpm": "11.24.0"
   },
+  "browserslist": [
+    "chrome >= 140",
+    "edge >= 140",
+    "firefox >= 140",
+    "safari >= 18.0",
+    "ios >= 18.0"
+  ],
   "scripts": {
     "dev": "pnpm --filter @taskmigo/web dev",
     "build": "pnpm --filter @taskmigo/web build",

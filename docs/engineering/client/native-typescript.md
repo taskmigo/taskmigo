@@ -30,6 +30,12 @@ Independent and combined checks at [the migration baseline](https://github.com/t
 
 ES2022, ES2023 and ES2025 each passed on the baseline client with DOM libraries. ES2022 covers the client APIs in use, including `Object.hasOwn`, without granting newer APIs to the browser code. Bundler output targets stay with [Next.js](https://nextjs.org/docs/architecture/supported-browsers) and [Vite](https://vite.dev/config/build-options.html#build-target). Tailwind has its own [compatibility requirements](https://tailwindcss.com/docs/compatibility). The E2E target is ES2023 on Node 26. Checks that omitted DOM at each E2E target reported missing Playwright types such as `HTMLElementTagNameMap`.
 
+### Browser support policy
+
+The [Client manifest](../../../client/package.json) defines fixed minimum browser versions for both hosts: Chrome and Edge 140+, Firefox 140+, Safari 18.0+ and Safari on iOS/iPadOS 18.0+. Review these minimums every six months; dropping a supported version requires an explicit maintenance PR. Browser database updates must not change the declared minimums.
+
+Next.js reads the workspace Browserslist configuration; the [Authorization Vite config](../../../client/hosts/authorization/vite.config.ts) derives its production `build.target` from the same fixed queries. Keep the queries in the form `browser >= version` so Vite receives explicit engine targets. These targets address syntax transformation, not native API polyfills or every CSS feature. Check new runtime APIs (including Worker APIs) against the minimums and Tailwind's compatibility requirements. Existing Client CI builds both hosts and checks the target mapping; Playwright's bundled engines do not certify exact historical minimum versions. Verify runtime behavior at the minimum versions before claiming complete support. Browsers below the floor are not actively supported; no user-agent blocking or legacy bundle is introduced.
+
 ### Upstream declaration checks
 
 The E2E, Config, Foundation, Shadcn and root test projects check third-party declarations. Projects that consume the declarations below set `skipLibCheck: true`. Their own source remains checked.

@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Define fixed modern browser minimums for Web and Authorization so compatibility database updates cannot silently change the support policy.
+time: 2026-12-14T12:41:48Z
