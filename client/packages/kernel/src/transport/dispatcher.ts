@@ -16,6 +16,7 @@ import {
 } from "@taskmigo/protocol";
 
 import type { HandlerContext } from "../define-service-handlers";
+import { HttpClient } from "./http/http-client";
 
 export interface DispatchMethod {
   readonly contract: MethodContract;
@@ -42,6 +43,7 @@ class KernelDispatcher {
   readonly #kernelPort: MessagePort;
   readonly #registry: ReadonlyMap<string, DispatchMethod>;
   readonly #active = new Map<string, ActiveOperation>();
+  readonly #http = new HttpClient();
   readonly #limits: TransportLimits;
   readonly #executionTimeoutMs: number;
   #closed = false;
@@ -189,7 +191,7 @@ class KernelDispatcher {
       if (controller.signal.aborted) {
         return;
       }
-      const output = await operation.invoke(input, { signal: controller.signal });
+      const output = await operation.invoke(input, { signal: controller.signal, http: this.#http });
       if (!controller.signal.aborted) {
         if (!isBoundedPayload(output, this.#limits.maxPayloadBytes)) {
           this.#fail(id, "PAYLOAD_LIMIT");

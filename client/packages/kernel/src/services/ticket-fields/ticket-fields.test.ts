@@ -1,8 +1,10 @@
 import { createClient } from "@taskmigo/sdk";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { connectKernel } from "../../index";
 
 const cleanups: (() => void)[] = [];
+
+beforeEach(() => vi.stubGlobal("location", new URL("https://taskmigo.test")));
 
 afterEach(() => {
   for (const cleanup of cleanups.splice(0)) {
@@ -30,6 +32,14 @@ function open() {
   cleanups.push(client.close, kernel.close);
 
   return client.sdk;
+}
+
+function asRequest(input: RequestInfo | URL): Request {
+  if (!(input instanceof Request)) {
+    throw new TypeError("Expected a native Request");
+  }
+
+  return input;
 }
 
 function envelope(data: unknown) {
@@ -66,34 +76,19 @@ test("registry operations cross the native channel and use only the existing BFF
     value: { ...field, label: "Estimated hours" },
   });
 
-  expect(fetcher).toHaveBeenNthCalledWith(
-    1,
-    "/api/bff/v0/ticket-fields",
-    expect.objectContaining({ method: "GET", cache: "no-store", signal: expect.any(AbortSignal) }),
-  );
+  const requests = fetcher.mock.calls.map(([request]) => asRequest(request));
 
-  expect(fetcher).toHaveBeenNthCalledWith(
-    2,
-    "/api/bff/v0/ticket-fields/field-one",
-    expect.objectContaining({ method: "GET" }),
-  );
-
-  expect(fetcher).toHaveBeenNthCalledWith(
-    3,
-    "/api/bff/v0/ticket-fields",
-    expect.objectContaining({
-      method: "POST",
-      body: JSON.stringify({ key: "hours", label: "Hours", dataType: "NUMBER" }),
-    }),
-  );
-
-  expect(fetcher).toHaveBeenNthCalledWith(
-    4,
-    "/api/bff/v0/ticket-fields/field-one",
-    expect.objectContaining({ method: "PATCH", body: JSON.stringify({ label: "Estimated hours" }) }),
-  );
-  expect(fetcher.mock.calls[2]?.[1]?.signal).toBeUndefined();
-  expect(fetcher.mock.calls[3]?.[1]?.signal).toBeUndefined();
+  expect(requests.map((request) => [request.method, new URL(request.url).pathname])).toEqual([
+    ["GET", "/api/bff/v0/ticket-fields"],
+    ["GET", "/api/bff/v0/ticket-fields/field-one"],
+    ["POST", "/api/bff/v0/ticket-fields"],
+    ["PATCH", "/api/bff/v0/ticket-fields/field-one"],
+  ]);
+  expect(requests.every((request) => request.cache === "no-store")).toBe(true);
+  expect(requests.every((request) => request.headers.get("accept") === "application/json")).toBe(true);
+  expect(requests[2]?.headers.get("content-type")).toBe("application/json");
+  await expect(requests[2]?.json()).resolves.toEqual({ key: "hours", label: "Hours", dataType: "NUMBER" });
+  await expect(requests[3]?.json()).resolves.toEqual({ label: "Estimated hours" });
 });
 
 test("archive sends only the terminal status through the native channel", async () => {
@@ -105,15 +100,17 @@ test("archive sends only the terminal status through the native channel", async 
 
   await expect(sdk.ticketFields.archive({ id: field.id })).resolves.toEqual({ ok: true, value: archived });
 
-  expect(fetcher).toHaveBeenCalledExactlyOnceWith(
-    "/api/bff/v0/ticket-fields/field-one",
-    expect.objectContaining({
-      method: "PATCH",
-      body: JSON.stringify({ status: "ARCHIVED" }),
-      cache: "no-store",
-    }),
-  );
-  expect(fetcher.mock.calls[0]?.[1]?.signal).toBeUndefined();
+  expect(fetcher).toHaveBeenCalledOnce();
+  const request = fetcher.mock.calls[0]?.[0];
+
+  expect(request).toBeInstanceOf(Request);
+  if (!(request instanceof Request)) {
+    throw new TypeError("Expected a native Request");
+  }
+  expect(new URL(request.url).pathname).toBe("/api/bff/v0/ticket-fields/field-one");
+  expect(request.method).toBe("PATCH");
+  expect(request.cache).toBe("no-store");
+  await expect(request.json()).resolves.toEqual({ status: "ARCHIVED" });
 });
 
 test.each([403, 404, 409])("archive preserves HTTP %s without exposing error details", async (status) => {
@@ -151,8 +148,8 @@ test("invalid path segments never reach the BFF", async () => {
 test("cancellation reaches the actual BFF request signal", async () => {
   let requestSignal: AbortSignal | undefined;
 
-  const fetcher = vi.fn<typeof fetch>((_path, options) => {
-    requestSignal = options?.signal ?? undefined;
+  const fetcher = vi.fn<typeof fetch>((request) => {
+    requestSignal = asRequest(request).signal;
 
     return new Promise<Response>((_resolve, reject) => {
       requestSignal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
@@ -176,9 +173,11 @@ test.each(["cancel", "shutdown"] as const)("only GET HTTP requests abort on %s",
   const write = Promise.withResolvers<Response>();
   const response = envelope(field);
 
-  const fetcher = vi.fn<typeof fetch>((_path, options) => {
-    if (options?.method === "GET") {
-      options.signal?.addEventListener("abort", () => read.reject(new DOMException("Aborted", "AbortError")), {
+  const fetcher = vi.fn<typeof fetch>((input) => {
+    const request = asRequest(input);
+
+    if (request.method === "GET") {
+      request.signal.addEventListener("abort", () => read.reject(new DOMException("Aborted", "AbortError")), {
         once: true,
       });
 
@@ -207,11 +206,12 @@ test.each(["cancel", "shutdown"] as const)("only GET HTTP requests abort on %s",
 
   await expect.poll(() => fetcher.mock.calls.length).toBe(2);
 
-  const getOptions = fetcher.mock.calls.find(([, request]) => request?.method === "GET")?.[1];
-  const postOptions = fetcher.mock.calls.find(([, request]) => request?.method === "POST")?.[1];
+  const requests = fetcher.mock.calls.map(([request]) => asRequest(request));
+  const getRequest = requests.find((request) => request.method === "GET");
+  const postRequest = requests.find((request) => request.method === "POST");
 
-  expect(getOptions?.signal).toBeInstanceOf(AbortSignal);
-  expect(postOptions?.signal).toBeUndefined();
+  expect(getRequest?.signal.aborted).toBe(false);
+  expect(postRequest?.signal.aborted).toBe(false);
 
   let shutdown: Promise<void> | undefined;
   let drained = false;
@@ -228,7 +228,8 @@ test.each(["cancel", "shutdown"] as const)("only GET HTTP requests abort on %s",
     }
 
     await rejected;
-    await expect.poll(() => getOptions?.signal?.aborted).toBe(true);
+    await expect.poll(() => getRequest?.signal.aborted).toBe(true);
+    expect(postRequest?.signal.aborted).toBe(false);
     expect(response.bodyUsed).toBe(false);
     expect(drained).toBe(false);
   } finally {

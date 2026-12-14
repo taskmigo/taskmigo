@@ -1,7 +1,9 @@
 import type { HandlerInput, MethodOutput, ServiceContract, ServiceContracts } from "@taskmigo/protocol";
+import type { HttpClient } from "./transport/http/http-client";
 
 export interface HandlerContext {
   readonly signal: AbortSignal;
+  readonly http: HttpClient;
 }
 
 export type ServiceHandlers<S extends ServiceContract> = {
