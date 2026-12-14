@@ -31,3 +31,6 @@ export { MarkdownContent, MarkdownEditor } from "./markdown";
 export { appearanceColorStyle, ColorPicker, DEFAULT_APPEARANCE_COLOR, isAppearanceColor } from "./colors";
 
 export { DataTable, type DataTableFeatures } from "./components/data-table/DataTable";
+
+export { Tabs, TabsList, TabsTrigger, TabsContent } from "./components/tabs/Tabs";
+export { Switch } from "./components/switch/Switch";

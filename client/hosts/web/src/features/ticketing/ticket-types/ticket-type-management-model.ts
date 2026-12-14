@@ -3,14 +3,6 @@ import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 
 export { managedTicketType, typeStatus, type ManagedTicketType, type TypeStatus } from "@taskmigo/protocol";
 
-export function createTypeInput(key: string, name: string, fieldIds: readonly string[]) {
-  return {
-    key,
-    name,
-    fields: [...new Set(fieldIds)].map((fieldId) => ({ fieldId, required: false })),
-  };
-}
-
 export function typeUpdate(saved: Pick<ManagedTicketType, "name" | "status">, name: string, status: TypeStatus) {
   return {
     ...(name === saved.name ? {} : { name }),

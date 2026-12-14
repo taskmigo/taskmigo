@@ -59,3 +59,18 @@ export function TicketTypeBadge({
     </Badge>
   );
 }
+
+/** Present the resolved Type icon without duplicating the editable appearance preview. */
+export function TicketTypeIdentityIcon({ type }: { type: LabeledAppearance }) {
+  const appearance = resolveTicketTypeAppearance(type);
+  const Icon = icons[appearance.icon].component;
+
+  return (
+    <span
+      className="adaptive-color inline-flex size-11 shrink-0 items-center justify-center rounded-lg border"
+      style={appearanceColorStyle(appearance.color, "background")}
+    >
+      <Icon className="size-5" aria-hidden="true" />
+    </span>
+  );
+}

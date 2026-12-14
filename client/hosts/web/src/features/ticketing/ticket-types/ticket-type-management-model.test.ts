@@ -1,22 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
-import { createTypeInput, managedTicketType, typeMutationFailure, typeUpdate } from "./ticket-type-management-model";
+import { managedTicketType, typeMutationFailure, typeUpdate } from "./ticket-type-management-model";
 
 describe("Ticket Type management", () => {
   const saved = { name: "Task", status: "ACTIVE" } as const;
-
-  it("creates the initial Template using stable registered field identities", () => {
-    expect(createTypeInput("task", "Task", ["field-a", "field-b", "field-a"])).toEqual({
-      key: "task",
-      name: "Task",
-      fields: [
-        { fieldId: "field-a", required: false },
-        { fieldId: "field-b", required: false },
-      ],
-    });
-
-    expect(createTypeInput("empty", "Empty", []).fields).toEqual([]);
-  });
 
   it("patches only changed metadata, never identity, appearance or Template", () => {
     expect(typeUpdate(saved, "Task", "ACTIVE")).toEqual({});
