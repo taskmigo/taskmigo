@@ -24,11 +24,12 @@ import {
 import { ChevronLeft, ChevronRight, ClipboardList, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { z } from "zod";
+import { useSDK } from "@taskmigo/sdk-react";
+import { type TicketSort } from "@taskmigo/protocol";
 import { routes, ticketPath } from "#/routes.ts";
-import { ticket, ticketType } from "#/features/ticketing/model.ts";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
-import { useResource } from "#/internal/shared/resources/use-resource.ts";
+import { useQuery } from "@tanstack/react-query";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 
 const pageSize = 20;
 
@@ -36,58 +37,49 @@ const sortOptions = [
   { value: "-updatedAt", label: "Updated: newest" },
   { value: "updatedAt", label: "Updated: oldest" },
   { value: "title", label: "Title: A–Z" },
-];
+] satisfies { value: TicketSort; label: string }[];
 
 const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
 export function Tickets() {
+  const sdk = useSDK();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [typeId, setTypeId] = useState("all");
-  const [sort, setSort] = useState("-updatedAt");
+  const [sort, setSort] = useState<TicketSort>("-updatedAt");
   const [page, setPage] = useState(1);
-  const typesResource = useResource("ticket-types");
 
-  const filters = [
-    search.trim() ? `contains(object.title, ${JSON.stringify(search.trim())})` : "",
-    status.trim() ? `object.status == ${JSON.stringify(status.trim())}` : "",
-  ].filter(Boolean);
+  const typesResource = useQuery({
+    queryKey: ["ticketTypes"],
+    gcTime: 0,
+    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketTypes.list({ signal })),
+  });
 
-  const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize), sortBy: sort });
-  if (typeId !== "all") {
-    query.set("ticketTypeId", typeId);
-  }
-  if (filters.length > 0) {
-    query.set("filterBy", filters.join(" && "));
-  }
-  const resource = useResource("tickets?" + query);
+  const input = {
+    page,
+    pageSize,
+    sortBy: sort,
+    search: search.trim(),
+    status: status.trim(),
+    ...(typeId === "all" ? {} : { ticketTypeId: typeId }),
+  };
 
-  const typeData =
-    typesResource.current && "value" in typesResource.current
-      ? z.array(ticketType).safeParse(typesResource.current.value.data)
-      : undefined;
+  const resource = useQuery({
+    queryKey: ["tickets", input],
+    gcTime: 0,
+    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.tickets.list(input, { signal })),
+  });
 
-  const types = typeData?.success ? typeData.data : [];
+  const types = typesResource.isSuccess ? typesResource.data.data : [];
 
   const typeOptions = [
     { value: "all", label: "All types" },
     ...types.map((type) => ({ value: type.id, label: type.name })),
   ];
 
-  const rows =
-    resource.current && "value" in resource.current
-      ? z.array(ticket).safeParse(resource.current.value.data)
-      : undefined;
-
-  const items = rows?.success ? rows.data : [];
-
-  const pagination =
-    resource.current && "value" in resource.current ? resource.current.value.meta.pagination?.offset : undefined;
-
-  let error = rows && !rows.success ? "The server returned an unexpected ticket response." : undefined;
-  if (resource.current && "error" in resource.current) {
-    error = resource.current.error;
-  }
+  const items = resource.data?.data ?? [];
+  const pagination = resource.data?.meta.pagination?.offset;
+  const error = resource.error?.message;
   const findType = (id: string) => types.find((type) => type.id === id);
 
   return (
@@ -180,18 +172,18 @@ export function Tickets() {
             <AlertTitle>Unable to load tickets</AlertTitle>
             <AlertDescription>
               {error}
-              <Button variant="outline" className="mt-3" onClick={resource.retry}>
+              <Button variant="outline" className="mt-3" onClick={() => void resource.refetch()}>
                 Try again
               </Button>
             </AlertDescription>
           </Alert>
         )}
-        {!error && !resource.current && (
+        {!error && resource.isPending && (
           <div role="status" className="rounded-lg border p-12 text-center text-sm text-muted-foreground">
             Loading tickets…
           </div>
         )}
-        {!error && resource.current && items.length === 0 && (
+        {!error && resource.isSuccess && items.length === 0 && (
           <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-lg border p-8 text-center">
             <ClipboardList className="size-9 text-muted-foreground" />
             <h2 className="font-semibold">No tickets found</h2>
@@ -211,7 +203,7 @@ export function Tickets() {
             </Button>
           </div>
         )}
-        {!error && resource.current && items.length > 0 && (
+        {!error && resource.isSuccess && items.length > 0 && (
           <div className="overflow-hidden rounded-lg border">
             <div className="hidden lg:block">
               <Table>

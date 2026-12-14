@@ -6,6 +6,8 @@ import {
   AlertTitle,
   Badge,
   Button,
+  DataTable,
+  type DataTableFeatures,
   FormInput,
   FormSelectTrigger,
   Label,
@@ -15,45 +17,54 @@ import {
   SelectValue,
 } from "@taskmigo/ui";
 import { Plus } from "lucide-react";
+import Link from "next/link";
+import { createColumnHelper } from "@tanstack/react-table";
+import type { ticketTypeListEnvelope } from "@taskmigo/protocol";
+import type { z } from "zod";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ticketTypePath } from "#/routes.ts";
-import { requestWorkspace } from "#/internal/shared/resources/workspace-api.ts";
-import { ResourceList, type ResourceDefinition } from "#/internal/shared/resources/ResourceList.tsx";
-import { ticketType } from "#/features/ticketing/model.ts";
+import { useSDK } from "@taskmigo/sdk-react";
+import { useQuery } from "@tanstack/react-query";
+import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { TicketTypeBadge } from "./TicketTypeBadge";
 import type { RegisteredField } from "#/features/ticketing/ticket-fields/ticket-field-management-model.ts";
 import { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
 import { TicketTypeAppearanceForm } from "./TicketTypeAppearanceForm";
 import {
   createTypeInput,
-  managedTicketType,
   typeMutationFailure,
   typeStatus,
   typeUpdate,
   type ManagedTicketType,
   type TypeStatus,
 } from "./ticket-type-management-model";
-import { useResource } from "#/internal/shared/resources/use-resource.ts";
 
-const typeDefinition = {
-  title: "Ticket types",
-  description: "The types of work and their active templates.",
-  endpoint: "ticket-types",
-  detailPath: ticketTypePath,
-  renderLinkLabel: (row, fallback) => {
-    const parsed = ticketType.safeParse(row);
+type TicketTypeRow = z.infer<typeof ticketTypeListEnvelope>["data"][number];
 
-    return parsed.success ? <TicketTypeBadge type={parsed.data} /> : fallback;
-  },
-  columns: [
-    { key: "name", label: "Name", presentation: "link" },
-    { key: "key", label: "Key" },
-    { key: "status", label: "Status", presentation: "badge" },
-  ],
-} satisfies ResourceDefinition;
+const columnHelper = createColumnHelper<DataTableFeatures, TicketTypeRow>();
+
+const columns = columnHelper.columns([
+  columnHelper.accessor("name", {
+    header: "Name",
+    cell: ({ row }) => (
+      <Link className="text-primary hover:underline" href={ticketTypePath(row.original.id)}>
+        <TicketTypeBadge type={row.original} />
+      </Link>
+    ),
+  }),
+  columnHelper.accessor("key", { header: "Key", cell: ({ getValue }) => getValue() ?? "—" }),
+  columnHelper.accessor("status", {
+    header: "Status",
+    cell: ({ getValue }) => <Badge variant="secondary">{getValue()}</Badge>,
+  }),
+]);
 
 function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
+  const sdk = useSDK();
+  const recoverSession = useSessionRecovery();
   const router = useRouter();
   const registry = useTicketFields();
   const [key, setKey] = useState("");
@@ -78,22 +89,22 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
     setSaving(true);
     setFailure(undefined);
     try {
-      const response = await requestWorkspace("ticket-types", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
+      const response = unwrapSdkResult(
+        await sdk.ticketTypes.create(
           createTypeInput(
             key,
             name,
             selected.map((field) => field.id),
           ),
         ),
-      });
+      );
 
-      const created = managedTicketType.parse(response.data);
+      const created = response.data;
       router.push(ticketTypePath(created.id));
     } catch (error) {
-      setFailure(typeMutationFailure(error));
+      if (!recoverSession(error)) {
+        setFailure(typeMutationFailure(error));
+      }
       setSaving(false);
     }
   }
@@ -245,16 +256,38 @@ export function TicketTypesManagement() {
     return <CreateTypeForm onCancel={() => setCreating(false)} />;
   }
 
+  return <TicketTypeList onCreate={() => setCreating(true)} />;
+}
+
+function TicketTypeList({ onCreate }: { onCreate: () => void }) {
+  const sdk = useSDK();
+
+  const query = useQuery({
+    queryKey: ["ticketTypes"],
+    gcTime: 0,
+    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketTypes.list({ signal })),
+  });
+
   return (
-    <ResourceList
-      definition={typeDefinition}
-      action={
-        <Button onClick={() => setCreating(true)}>
-          <Plus />
-          Create ticket type
-        </Button>
-      }
-    />
+    <section className="space-y-6">
+      <ListHeading
+        title="Ticket types"
+        description="The types of work and their active templates."
+        action={
+          <Button onClick={onCreate}>
+            <Plus />
+            Create ticket type
+          </Button>
+        }
+      />
+      <DataTable
+        columns={columns}
+        data={query.data?.data}
+        loading={query.isPending}
+        error={query.error?.message}
+        onRetry={() => void query.refetch()}
+      />
+    </section>
   );
 }
 
@@ -263,7 +296,9 @@ const statuses = [
   { value: "RETIRED", label: "Retired" },
 ] satisfies { value: TypeStatus; label: string }[];
 
-function TypeSettings({ initial, endpoint }: { initial: ManagedTicketType; endpoint: string }) {
+function TypeSettings({ initial }: { initial: ManagedTicketType }) {
+  const sdk = useSDK();
+  const recoverSession = useSessionRecovery();
   const [saved, setSaved] = useState(initial);
   const [name, setName] = useState(initial.name);
   const [status, setStatus] = useState(initial.status);
@@ -288,13 +323,7 @@ function TypeSettings({ initial, endpoint }: { initial: ManagedTicketType; endpo
     setConfirming(false);
     clearFeedback();
     try {
-      const response = await requestWorkspace(endpoint, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(patch),
-      });
-
-      const updated = managedTicketType.parse(response.data);
+      const updated = unwrapSdkResult(await sdk.ticketTypes.update({ id: saved.id, patch })).data;
       if (updated.id !== saved.id || updated.key !== saved.key) {
         throw new Error("Unexpected Ticket Type identity.");
       }
@@ -303,7 +332,9 @@ function TypeSettings({ initial, endpoint }: { initial: ManagedTicketType; endpo
       setStatus(updated.status);
       setConfirmed(true);
     } catch (error) {
-      setFailure(typeMutationFailure(error));
+      if (!recoverSession(error)) {
+        setFailure(typeMutationFailure(error));
+      }
     } finally {
       setSaving(false);
     }
@@ -422,29 +453,31 @@ function TypeSettings({ initial, endpoint }: { initial: ManagedTicketType; endpo
           </Alert>
         )}
       </form>
-      <TicketTypeAppearanceForm type={saved} endpoint={endpoint} />
+      <TicketTypeAppearanceForm type={saved} />
     </>
   );
 }
 
 export function TicketTypeManagementDetails({ id }: { id: string }) {
-  const endpoint = "ticket-types/" + encodeURIComponent(id);
-  const resource = useResource(endpoint);
+  const sdk = useSDK();
 
-  const data =
-    resource.current && "value" in resource.current
-      ? managedTicketType.safeParse(resource.current.value.data)
-      : undefined;
+  const resource = useQuery({
+    queryKey: ["ticketTypes", id],
+    gcTime: 0,
+    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketTypes.get({ id }, { signal })),
+  });
 
-  if (!resource.current) {
+  const data = resource.data?.data;
+
+  if (resource.isPending) {
     return <p role="status">Loading ticket type…</p>;
   }
-  if (!data?.success) {
+  if (resource.isError || !data) {
     return (
       <Alert variant="destructive">
         <AlertTitle>Unable to load ticket type</AlertTitle>
         <AlertDescription>
-          <Button variant="outline" onClick={resource.retry}>
+          <Button variant="outline" onClick={() => void resource.refetch()}>
             Try again
           </Button>
         </AlertDescription>
@@ -452,5 +485,5 @@ export function TicketTypeManagementDetails({ id }: { id: string }) {
     );
   }
 
-  return <TypeSettings key={data.data.id} initial={data.data} endpoint={endpoint} />;
+  return <TypeSettings key={data.id} initial={data} />;
 }

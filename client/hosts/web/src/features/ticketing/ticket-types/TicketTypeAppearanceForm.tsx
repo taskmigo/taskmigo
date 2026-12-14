@@ -15,8 +15,10 @@ import {
   SelectValue,
 } from "@taskmigo/ui";
 import { useState, type FormEvent } from "react";
-import { requestWorkspace } from "#/internal/shared/resources/workspace-api.ts";
-import { ticketType, type TicketType } from "#/features/ticketing/model.ts";
+import { useSDK } from "@taskmigo/sdk-react";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
+import { type TicketType } from "#/features/ticketing/model.ts";
 import {
   defaultTicketTypeAppearance,
   isTicketTypeIcon,
@@ -25,7 +27,9 @@ import {
   ticketTypeIconOptions,
 } from "./TicketTypeBadge";
 
-export function TicketTypeAppearanceForm({ type, endpoint }: { type: TicketType; endpoint: string }) {
+export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
+  const sdk = useSDK();
+  const recoverSession = useSessionRecovery();
   const [saved, setSaved] = useState(() => resolveTicketTypeAppearance(type));
   const [color, setColor] = useState(saved.color);
   const [icon, setIcon] = useState(saved.icon);
@@ -48,16 +52,16 @@ export function TicketTypeAppearanceForm({ type, endpoint }: { type: TicketType;
     setSaving(true);
     clearFeedback();
     try {
-      const response = await requestWorkspace(endpoint, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...(color === saved.color ? {} : { color }),
-          ...(icon === saved.icon ? {} : { icon }),
+      const updated = unwrapSdkResult(
+        await sdk.ticketTypes.update({
+          id: type.id,
+          patch: {
+            ...(color === saved.color ? {} : { color }),
+            ...(icon === saved.icon ? {} : { icon }),
+          },
         }),
-      });
+      ).data;
 
-      const updated = ticketType.parse(response.data);
       if (!isAppearanceColor(updated.color ?? undefined) || !isTicketTypeIcon(updated.icon)) {
         throw new Error("The server returned unexpected appearance metadata.");
       }
@@ -67,7 +71,9 @@ export function TicketTypeAppearanceForm({ type, endpoint }: { type: TicketType;
       setIcon(appearance.icon);
       setConfirmed(true);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "Unable to save appearance.");
+      if (!recoverSession(error)) {
+        setFailure(error instanceof Error ? error.message : "Unable to save appearance.");
+      }
     } finally {
       setSaving(false);
     }

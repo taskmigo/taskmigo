@@ -1,37 +1,41 @@
 "use client";
 
 import { Alert, AlertDescription, AlertTitle, Button } from "@taskmigo/ui";
-import { z } from "zod";
-import { useResource } from "#/internal/shared/resources/use-resource.ts";
-
-const configuration = z.object({ retention: z.object({ user: z.string() }) });
+import { useSDK } from "@taskmigo/sdk-react";
+import { useQuery } from "@tanstack/react-query";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 
 export function ConfigurationView() {
-  const resource = useResource("configuration");
+  const sdk = useSDK();
 
-  const data =
-    resource.current && "value" in resource.current ? configuration.safeParse(resource.current.value.data) : undefined;
+  const resource = useQuery({
+    queryKey: ["configuration"],
+    gcTime: 0,
+    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.configuration.get({ signal })),
+  });
+
+  const data = resource.data?.data;
 
   return (
     <section className="max-w-3xl space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Configuration</h1>
-      {data?.success && (
+      {resource.isSuccess && data && (
         <div className="rounded-lg border p-5">
           <h2 className="font-medium">User retention</h2>
-          <p className="mt-2 text-sm text-muted-foreground">{data.data.retention.user}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{data.retention.user}</p>
         </div>
       )}
-      {!data?.success && resource.current && (
+      {resource.isError && (
         <Alert variant="destructive">
           <AlertTitle>Unable to load configuration</AlertTitle>
           <AlertDescription>
-            <Button variant="outline" onClick={resource.retry}>
+            <Button variant="outline" onClick={() => void resource.refetch()}>
               Try again
             </Button>
           </AlertDescription>
         </Alert>
       )}
-      {!resource.current && <p role="status">Loading…</p>}
+      {resource.isPending && <p role="status">Loading…</p>}
     </section>
   );
 }

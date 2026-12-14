@@ -13,29 +13,16 @@ import {
 } from "@taskmigo/ui";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { z } from "zod";
+import { useSDK } from "@taskmigo/sdk-react";
 import { routes } from "#/routes.ts";
-import { requestWorkspace } from "#/internal/shared/resources/workspace-api.ts";
-import {
-  isMarkdownDescription,
-  templateField,
-  ticket as ticketSchema,
-  ticketType,
-  type Ticket,
-  type TicketType,
-} from "#/features/ticketing/model.ts";
+import { useQuery } from "@tanstack/react-query";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
+import { isMarkdownDescription, type Ticket, type TicketType } from "#/features/ticketing/model.ts";
 import { TicketFieldInputs } from "./TicketFieldInputs";
 import { readTicketPatch, type TemplateField } from "./ticket-form-values";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
-import { useResource } from "#/internal/shared/resources/use-resource.ts";
 import { propertyGrid, TicketWorkspace } from "./TicketWorkspace";
-
-const detail = z
-  .object({
-    ticket: ticketSchema.extend({ templateVersionId: z.string() }),
-    template: z.object({ id: z.string(), fields: z.array(templateField) }),
-  })
-  .refine(({ ticket, template }) => ticket.templateVersionId === template.id);
 
 function TicketFieldValue({ value, markdown }: { value: unknown; markdown: boolean }) {
   if (value === undefined || value === null) {
@@ -104,35 +91,42 @@ function TicketProperties({
 }
 
 export function TicketDetail({ id }: { id: string }) {
-  const resource = useResource("tickets/" + encodeURIComponent(id));
+  const sdk = useSDK();
+
+  const resource = useQuery({
+    queryKey: ["tickets", id],
+    gcTime: 0,
+    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.tickets.get({ id }, { signal })),
+  });
+
   const [editing, setEditing] = useState(false);
-  const typesResource = useResource("ticket-types");
 
-  const types =
-    typesResource.current && "value" in typesResource.current
-      ? z.array(ticketType).safeParse(typesResource.current.value.data)
-      : undefined;
+  const typesResource = useQuery({
+    queryKey: ["ticketTypes"],
+    gcTime: 0,
+    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketTypes.list({ signal })),
+  });
 
-  const data =
-    resource.current && "value" in resource.current ? detail.safeParse(resource.current.value.data) : undefined;
+  const types = typesResource.isSuccess ? typesResource.data.data : [];
+  const data = resource.data?.data;
 
-  if (!resource.current) {
+  if (resource.isPending) {
     return <p role="status">Loading ticket…</p>;
   }
-  if (!data?.success) {
+  if (resource.isError || !data) {
     return (
       <Alert variant="destructive">
         <AlertTitle>Unable to load ticket</AlertTitle>
         <AlertDescription>
-          <Button variant="outline" onClick={resource.retry}>
+          <Button variant="outline" onClick={() => void resource.refetch()}>
             Try again
           </Button>
         </AlertDescription>
       </Alert>
     );
   }
-  const { ticket, template } = data.data;
-  const type = types?.success ? types.data.find((item) => item.id === ticket.ticketTypeId) : undefined;
+  const { ticket, template } = data;
+  const type = types.find((item) => item.id === ticket.ticketTypeId);
 
   return (
     <section aria-label="Ticket workspace" className="min-w-0 space-y-6">
@@ -148,7 +142,7 @@ export function TicketDetail({ id }: { id: string }) {
           onCancel={() => setEditing(false)}
           onSaved={() => {
             setEditing(false);
-            resource.retry();
+            void resource.refetch();
           }}
         />
       ) : (
@@ -179,6 +173,8 @@ function TicketEditor({
   onCancel: () => void;
   onSaved: () => void;
 }) {
+  const sdk = useSDK();
+  const recoverSession = useSessionRecovery();
   const [failure, setFailure] = useState<string>();
   const [saving, setSaving] = useState(false);
   const hasDescription = fields.some((field) => isMarkdownDescription(field));
@@ -199,15 +195,13 @@ function TicketEditor({
       }
       setSaving(true);
 
-      await requestWorkspace("tickets/" + encodeURIComponent(ticket.id), {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(patch),
-      });
+      unwrapSdkResult(await sdk.tickets.update({ id: ticket.id, patch }));
 
       onSaved();
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "Unable to update ticket.");
+      if (!recoverSession(error)) {
+        setFailure(error instanceof Error ? error.message : "Unable to update ticket.");
+      }
     } finally {
       setSaving(false);
     }

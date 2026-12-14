@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { createAppQueryClient } from "./query-client";
 
 describe("Application query client", () => {
@@ -20,6 +21,20 @@ describe("Application query client", () => {
     client.clear();
 
     expect(client.getQueryCache().getAll()).toEqual([]);
+  });
+
+  it("reports failed queries and mutations through the same cache-level handler", async () => {
+    const onError = vi.fn();
+    const client = createAppQueryClient(onError);
+    const error = new SdkRequestError(401);
+    const fail = (_input?: unknown) => Promise.reject(error);
+
+    await expect(client.query({ queryKey: ["private"], queryFn: fail })).rejects.toBe(error);
+    await expect(client.getMutationCache().build(client, { mutationFn: fail }).execute({})).rejects.toBe(error);
+    expect(onError).toHaveBeenCalledTimes(2);
+    expect(onError).toHaveBeenNthCalledWith(1, error, client);
+    expect(onError).toHaveBeenNthCalledWith(2, error, client);
+    client.clear();
   });
 
   it("does not retry requests automatically", () => {

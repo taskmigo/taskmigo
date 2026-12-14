@@ -1,6 +1,6 @@
 import { SdkError } from "@taskmigo/sdk";
 import { describe, expect, it } from "vitest";
-import { WorkspaceRequestError } from "#/internal/shared/resources/workspace-api.ts";
+import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import {
   fieldDataType,
   fieldDetails,
@@ -55,10 +55,10 @@ describe("Ticket Field Registry management", () => {
   });
 
   it("distinguishes denied, conflicting, invalid and missing fields", () => {
-    expect(fieldMutationFailure(new WorkspaceRequestError(403))).toContain("permission");
-    expect(fieldMutationFailure(new WorkspaceRequestError(409))).toContain("conflict");
-    expect(fieldMutationFailure(new WorkspaceRequestError(400))).toContain("rejected");
-    expect(fieldMutationFailure(new WorkspaceRequestError(404))).toContain("unavailable");
+    expect(fieldMutationFailure(new SdkRequestError(403))).toContain("permission");
+    expect(fieldMutationFailure(new SdkRequestError(409))).toContain("conflict");
+    expect(fieldMutationFailure(new SdkRequestError(400))).toContain("rejected");
+    expect(fieldMutationFailure(new SdkRequestError(404))).toContain("unavailable");
     expect(fieldMutationFailure(new Error("Unknown error"))).toContain("could not be confirmed");
   });
 });
