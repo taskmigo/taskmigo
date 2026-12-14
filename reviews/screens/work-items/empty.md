@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 10729 (Playwright)
+Changed pixels: 10185 (Playwright)
 
 [Open original capture candidate](../../../images/screens/work-items/desktop-light-empty-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 10729 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 11993 (Playwright)
+Changed pixels: 11457 (Playwright)
 
 [Open original capture candidate](../../../images/screens/work-items/large-desktop-light-empty-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 11993 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 7558 (Playwright)
+Changed pixels: 17730 (Playwright)
 
 [Open original capture candidate](../../../images/screens/work-items/mobile-light-empty-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 7558 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 9718 (Playwright)
+Changed pixels: 10157 (Playwright)
 
 [Open original capture candidate](../../../images/screens/work-items/tablet-landscape-light-empty-candidate.webp)
 
@@ -108,7 +108,7 @@ Changed pixels: 9718 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 8998 (Playwright)
+Changed pixels: 24308 (Playwright)
 
 [Open original capture candidate](../../../images/screens/work-items/tablet-portrait-light-empty-candidate.webp)
 
