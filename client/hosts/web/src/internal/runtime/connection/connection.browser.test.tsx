@@ -4,7 +4,7 @@ import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { SdkConnectionProvider } from "./SdkConnectionProvider";
 import { createHostConnection } from "./connection";
-import { connectWorker } from "./worker-connection";
+import { connectWorker, createKernelWorker } from "./worker-connection";
 
 afterEach(cleanup);
 
@@ -52,7 +52,7 @@ test("host closes before worker readiness without publishing a stale SDK", async
 });
 
 test("worker failure closes pending requests and reports termination", async () => {
-  const worker = new Worker(new URL("./kernel.worker.ts", import.meta.url), { type: "module" });
+  const worker = createKernelWorker();
   const onReady = vi.fn<(sdk: SdkClient) => void>();
   const onFailure = vi.fn();
   const connection = connectWorker(worker, onReady, onFailure);
@@ -77,7 +77,7 @@ test("worker failure closes pending requests and reports termination", async () 
 });
 
 test("worker startup failure cannot publish an SDK", () => {
-  const worker = new Worker(new URL("./kernel.worker.ts", import.meta.url), { type: "module" });
+  const worker = createKernelWorker();
   const onReady = vi.fn();
   const onFailure = vi.fn();
   const connection = connectWorker(worker, onReady, onFailure);
@@ -110,8 +110,10 @@ test("independent host runtimes do not share an SDK or shutdown", async () => {
     }
     expect(a.sdk).not.toBe(b.sdk);
     first.close();
+    expect(first.getSnapshot()).toBe(a);
     await expect(a.sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
     await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
+
     const controller = new AbortController();
     const request = b.sdk.runtime.ping({ signal: controller.signal });
     const aborted = expect(request).rejects.toMatchObject({ name: "AbortError" });

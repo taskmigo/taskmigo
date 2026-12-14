@@ -1,7 +1,13 @@
 import { createClient, type SdkClient } from "@taskmigo/sdk";
 
 const startupTimeoutMs = 10_000;
-const shutdownTimeoutMs = 1_000;
+const shutdownTimeoutMs = 1000;
+
+export function createKernelWorker() {
+  // Keep the explicit relative entry point for the Next.js and Vite worker bundlers.
+  // eslint-disable-next-line unicorn/relative-url-style
+  return new Worker(new URL("./kernel.worker.ts", import.meta.url), { type: "module" });
+}
 
 export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void, onFailure: () => void) {
   let state: "starting" | "ready" | "closing" | "closed" = "starting";

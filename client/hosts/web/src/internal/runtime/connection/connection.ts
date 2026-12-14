@@ -1,7 +1,7 @@
 "use client";
 
 import type { SdkClient } from "@taskmigo/sdk";
-import { connectWorker } from "./worker-connection";
+import { connectWorker, createKernelWorker } from "./worker-connection";
 
 type Snapshot =
   | { readonly status: "connecting" }
@@ -28,13 +28,14 @@ export function createHostConnection() {
   }
 
   function close() {
+    // Keep the current tree mounted until native form submission or navigation completes.
     connection?.close();
-    publish(connecting);
   }
 
   function restore(event: PageTransitionEvent) {
     if (event.persisted) {
       close();
+      publish(connecting);
     }
   }
 
@@ -48,7 +49,7 @@ export function createHostConnection() {
       if (first) {
         try {
           connection = connectWorker(
-            new Worker(new URL("./kernel.worker.ts", import.meta.url), { type: "module" }),
+            createKernelWorker(),
             (sdk) => publish({ status: "ready", sdk }),
             () => publish(failed),
           );
@@ -63,6 +64,7 @@ export function createHostConnection() {
         if (listeners.size === 0) {
           close();
           connection = undefined;
+          publish(connecting);
           window.removeEventListener("pageshow", restore);
         }
       };
