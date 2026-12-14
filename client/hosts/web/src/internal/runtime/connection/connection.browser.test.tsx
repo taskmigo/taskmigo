@@ -102,6 +102,7 @@ test("independent host runtimes do not share an SDK or shutdown", async () => {
       expect(first.getSnapshot().status).toBe("ready");
       expect(second.getSnapshot().status).toBe("ready");
     });
+
     const a = first.getSnapshot();
     const b = second.getSnapshot();
 
@@ -124,5 +125,63 @@ test("independent host runtimes do not share an SDK or shutdown", async () => {
   } finally {
     unsubscribeFirst();
     unsubscribeSecond();
+  }
+});
+
+test("graceful worker shutdown acknowledges cleanup without forced termination", async () => {
+  const worker = createKernelWorker();
+  const terminate = vi.spyOn(worker, "terminate");
+  const onReady = vi.fn<(sdk: SdkClient) => void>();
+  const onFailure = vi.fn();
+  const acknowledge = vi.fn();
+
+  worker.addEventListener("message", (event: MessageEvent<unknown>) => {
+    if (event.data === "kernel.closed") {
+      acknowledge();
+    }
+  });
+
+  const connection = connectWorker(worker, onReady, onFailure);
+
+  try {
+    await waitFor(() => expect(onReady).toHaveBeenCalledOnce());
+    const sdk = onReady.mock.calls[0]?.[0];
+
+    if (!sdk) {
+      throw new Error("Expected a ready SDK");
+    }
+    const pending = sdk.runtime.ping();
+    const rejected = expect(pending).rejects.toMatchObject({ code: "CLOSED" });
+
+    connection.close();
+    connection.close();
+    await rejected;
+    await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
+    await waitFor(() => expect(acknowledge).toHaveBeenCalledOnce());
+    expect(terminate).not.toHaveBeenCalled();
+    expect(onFailure).not.toHaveBeenCalled();
+  } finally {
+    connection.close();
+    worker.terminate();
+  }
+});
+
+test("unacknowledged shutdown forces worker termination", async () => {
+  const worker = createKernelWorker();
+  const terminate = vi.spyOn(worker, "terminate");
+  const onReady = vi.fn();
+  const onFailure = vi.fn();
+  const connection = connectWorker(worker, onReady, onFailure);
+
+  try {
+    await waitFor(() => expect(onReady).toHaveBeenCalledOnce());
+    vi.spyOn(worker, "postMessage").mockImplementation(() => {});
+    connection.close();
+    expect(terminate).not.toHaveBeenCalled();
+    await waitFor(() => expect(terminate).toHaveBeenCalledOnce(), { timeout: 3000 });
+    expect(onFailure).not.toHaveBeenCalled();
+  } finally {
+    connection.close();
+    worker.terminate();
   }
 });

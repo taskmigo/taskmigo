@@ -244,6 +244,44 @@ test.each(["sdk", "kernel"] as const)("%s closure aborts all active operations",
   finish[1]?.();
 });
 
+test.each(["sdk", "kernel"] as const)("%s shutdown waits for aborted handlers to settle", async (owner) => {
+  const { handlers, signals, finish } = deferredOperation();
+  const { connection, client, sdk } = open(handlers);
+  const first = sdk.runtime.ping();
+  const second = sdk.runtime.ping();
+
+  const rejection = Promise.all([
+    expect(first).rejects.toMatchObject({ code: "CLOSED" }),
+    expect(second).rejects.toMatchObject({ code: "CLOSED" }),
+  ]);
+
+  await expect.poll(() => signals.length).toBe(2);
+  if (owner === "sdk") {
+    client.close();
+    await expect.poll(() => signals.every((signal) => signal.aborted)).toBe(true);
+  }
+  let drained = false;
+  const shutdown = connection.shutdown().then(() => {
+    drained = true;
+  });
+
+  try {
+    await rejection;
+    expect(signals.every((signal) => signal.aborted)).toBe(true);
+    await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
+    expect(drained).toBe(false);
+    finish[0]?.();
+    await Promise.resolve();
+    expect(drained).toBe(false);
+  } finally {
+    finish[0]?.();
+    finish[1]?.();
+    await shutdown;
+  }
+  expect(drained).toBe(true);
+  await expect(connection.shutdown()).resolves.toBeUndefined();
+});
+
 test("additional contracts derive SDK methods and typed handlers without transport changes", async () => {
   const ready = runtimeContract.ping.output;
 

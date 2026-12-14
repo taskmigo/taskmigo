@@ -15,7 +15,7 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
   let shutdownTimer: ReturnType<typeof setTimeout> | undefined;
   const startupTimer = setTimeout(fail, startupTimeoutMs);
 
-  function terminate() {
+  function dispose(force: boolean) {
     if (state === "closed") {
       return;
     }
@@ -28,7 +28,9 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
     try {
       client?.close();
     } finally {
-      worker.terminate();
+      if (force) {
+        worker.terminate();
+      }
     }
   }
 
@@ -38,7 +40,7 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
     }
     const notify = state !== "closing";
 
-    terminate();
+    dispose(true);
     if (notify) {
       onFailure();
     }
@@ -73,7 +75,7 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
       extraPort.close();
     }
     if (state === "closing" && event.data === "kernel.closed") {
-      terminate();
+      dispose(false);
     } else if (state !== "closing") {
       fail();
     }
@@ -94,9 +96,9 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
         // Reject callers immediately, then give the Kernel a bounded opportunity to abort work.
         client?.close();
         worker.postMessage("kernel.shutdown");
-        shutdownTimer = setTimeout(terminate, shutdownTimeoutMs);
+        shutdownTimer = setTimeout(() => dispose(true), shutdownTimeoutMs);
       } catch {
-        terminate();
+        dispose(true);
       }
     },
   };

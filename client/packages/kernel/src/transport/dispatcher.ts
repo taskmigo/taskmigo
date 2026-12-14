@@ -25,6 +25,7 @@ export interface DispatchMethod {
 export interface KernelConnection {
   readonly port: MessagePort;
   close(): void;
+  shutdown(): Promise<void>;
 }
 
 export interface KernelOptions extends TransportLimitOptions {
@@ -34,6 +35,7 @@ export interface KernelOptions extends TransportLimitOptions {
 interface ActiveOperation {
   readonly controller: AbortController;
   readonly deadline: ReturnType<typeof setTimeout>;
+  readonly completion: Promise<void>;
 }
 
 class KernelDispatcher {
@@ -76,7 +78,6 @@ class KernelDispatcher {
       clearTimeout(operation.deadline);
       operation.controller.abort();
     }
-    this.#active.clear();
   }
 
   close(): void {
@@ -88,6 +89,13 @@ class KernelDispatcher {
     } finally {
       this.#shutdown();
     }
+  }
+
+  // Disconnect may have already aborted these operations. Keep their completion
+  // records until settlement so a later Worker shutdown can still drain them.
+  async shutdown(): Promise<void> {
+    this.close();
+    await Promise.allSettled([...this.#active.values()].map((operation) => operation.completion));
   }
 
   #reply(message: Response) {
@@ -165,15 +173,22 @@ class KernelDispatcher {
       this.#fail(id, "TIMEOUT");
     }, this.#executionTimeoutMs);
 
-    const activeOperation = { controller, deadline };
+    const activeOperation: ActiveOperation = {
+      controller,
+      deadline,
+      completion: Promise.resolve().then(() => this.#execute(id, operation, parsedInput.data, activeOperation)),
+    };
 
     this.#active.set(id, activeOperation);
-    void this.#execute(id, operation, parsedInput.data, activeOperation);
+    void activeOperation.completion;
   };
 
   async #execute(id: string, operation: DispatchMethod, input: unknown, activeOperation: ActiveOperation) {
     const { controller, deadline } = activeOperation;
     try {
+      if (controller.signal.aborted) {
+        return;
+      }
       const output = await operation.invoke(input, { signal: controller.signal });
       if (!controller.signal.aborted) {
         if (!isBoundedPayload(output, this.#limits.maxPayloadBytes)) {
@@ -211,5 +226,9 @@ export function createDispatcher(
 ): KernelConnection {
   const dispatcher = new KernelDispatcher(registry, options);
 
-  return { port: dispatcher.port, close: () => dispatcher.close() };
+  return {
+    port: dispatcher.port,
+    close: () => dispatcher.close(),
+    shutdown: () => dispatcher.shutdown(),
+  };
 }

@@ -9,11 +9,18 @@ const scope = globalThis as unknown as {
 
 const kernel = connectKernel();
 
+let shuttingDown = false;
+
+async function shutdown() {
+  await kernel.shutdown();
+  scope.postMessage("kernel.closed");
+  scope.close();
+}
+
 scope.addEventListener("message", (event) => {
-  if (event.data === "kernel.shutdown") {
-    kernel.close();
-    scope.postMessage("kernel.closed");
-    scope.close();
+  if (event.data === "kernel.shutdown" && !shuttingDown) {
+    shuttingDown = true;
+    void shutdown();
   }
 });
 
