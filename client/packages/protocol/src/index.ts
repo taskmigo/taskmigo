@@ -31,3 +31,46 @@ export {
   type FieldDetails,
   type RegisteredField,
 } from "#/contracts/ticket-fields.ts";
+export { offsetPage, type OffsetPage, type ResourceEnvelope } from "#/contracts/resource.ts";
+export { userListEnvelope, groupListEnvelope, usersContract, groupsContract } from "#/contracts/identity.ts";
+export {
+  roleListEnvelope,
+  statementListEnvelope,
+  rolesContract,
+  statementsContract,
+} from "#/contracts/authorization.ts";
+export {
+  userAuditLogListEnvelope,
+  configurationEnvelope,
+  auditContract,
+  configurationContract,
+} from "#/contracts/system.ts";
+export {
+  ticket,
+  ticketType,
+  templateField,
+  ticketDetail,
+  typeStatus,
+  managedTicketType,
+  ticketSort,
+  ticketListEnvelope,
+  ticketEnvelope,
+  ticketCreationEnvelope,
+  ticketDetailEnvelope,
+  ticketTypeListEnvelope,
+  ticketTypeEnvelope,
+  templateHistoryEnvelope,
+  ticketsContract,
+  ticketTypesContract,
+  type Ticket,
+  type TicketType,
+  type TicketSort,
+  type ManagedTicketType,
+  type TypeStatus,
+} from "#/contracts/ticketing.ts";
+export {
+  workspaceContract,
+  workspaceProbeEnvelope,
+  workspaceDestination,
+  type WorkspaceDestination,
+} from "#/contracts/workspace.ts";

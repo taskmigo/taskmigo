@@ -16,7 +16,21 @@ type ExtendedSdk = ReturnType<typeof createContractClient<typeof definitions>>["
 
 test("public SDK signatures are inferred without widening", () => {
   expectTypeOf<ReturnType<typeof createClient>["sdk"]>().toEqualTypeOf<SdkClient>();
-  expectTypeOf<keyof SdkClient>().toEqualTypeOf<"runtime" | "ticketFields">();
+
+  expectTypeOf<keyof SdkClient>().toEqualTypeOf<
+    | "runtime"
+    | "ticketFields"
+    | "tickets"
+    | "ticketTypes"
+    | "users"
+    | "groups"
+    | "roles"
+    | "statements"
+    | "audit"
+    | "configuration"
+    | "workspace"
+  >();
+
   expectTypeOf<keyof SdkClient["ticketFields"]>().toEqualTypeOf<"list" | "get" | "create" | "rename" | "archive">();
   expectTypeOf<SdkClient["runtime"]["ping"]>().toEqualTypeOf<(options?: OperationOptions) => Promise<"ready">>();
   expectTypeOf<keyof ExtendedSdk["echo"]>().toEqualTypeOf<"first" | "values">();
@@ -38,6 +52,16 @@ export function rejectInvalidCalls(sdk: SdkClient, extended: ExtendedSdk) {
   void sdk.runtime.missing();
   // @ts-expect-error Archive does not accept a simultaneous rename or arbitrary status.
   void sdk.ticketFields.archive({ id: "field-one", label: "Other", status: "ACTIVE" });
+  // @ts-expect-error Navigation probes accept only declared destinations.
+  void sdk.workspace.canRead({ destination: "/api/bff/v0/users" });
+  // @ts-expect-error Ticket queries cannot supply arbitrary filter expressions.
+  void sdk.tickets.list({ page: 1, pageSize: 20, filterBy: "true" });
+  // @ts-expect-error Ticket creation needs the expected Template version.
+  void sdk.tickets.create({ ticketTypeId: "type", title: "Title", status: "Open", customFields: {} });
+  // @ts-expect-error List input cannot contain an arbitrary endpoint.
+  void sdk.users.list({ page: 1, pageSize: 20, path: "/configuration" });
+  // @ts-expect-error Pagination is numeric.
+  void sdk.groups.list({ page: "1", pageSize: 20 });
   // @ts-expect-error Cancellation options must be native AbortSignal.
   void sdk.runtime.ping({ signal: "invalid" });
   // @ts-expect-error Required input may not be omitted.

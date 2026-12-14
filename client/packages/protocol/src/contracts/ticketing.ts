@@ -1,0 +1,148 @@
+import { z } from "zod";
+import { defineService } from "#/define-service.ts";
+import { fieldDataType } from "#/contracts/ticket-fields.ts";
+import { httpResult, offsetPage, resourceEnvelope } from "#/contracts/resource.ts";
+
+export const ticket = z.object({
+  id: z.string(),
+  ticketTypeId: z.string(),
+  title: z.string(),
+  status: z.string(),
+  updatedAt: z.iso.datetime({ offset: true }),
+  customFields: z.record(z.string(), z.unknown()).optional(),
+});
+
+export const templateField = z.object({
+  key: z.string(),
+  label: z.string(),
+  dataType: fieldDataType,
+  required: z.boolean(),
+  constraints: z.record(z.string(), z.unknown()).optional(),
+});
+
+const appearanceString = z
+  .unknown()
+  .transform((value) => (typeof value === "string" ? value : undefined))
+  .optional();
+
+export const ticketType = z.object({
+  id: z.string(),
+  name: z.string(),
+  status: z.string(),
+  color: appearanceString,
+  icon: appearanceString,
+  currentTemplate: z.object({ id: z.string(), fields: z.array(templateField) }).nullish(),
+});
+
+export type Ticket = z.infer<typeof ticket>;
+export type TicketType = z.infer<typeof ticketType>;
+
+export const typeStatus = z.enum(["ACTIVE", "RETIRED"]);
+
+export const managedTicketType = ticketType.extend({
+  key: z.string(),
+  status: typeStatus,
+  currentTemplate: z.object({ id: z.string(), fields: z.array(templateField) }),
+});
+
+export type ManagedTicketType = z.infer<typeof managedTicketType>;
+export type TypeStatus = z.infer<typeof typeStatus>;
+
+export const ticketDetail = z
+  .object({
+    ticket: ticket.extend({ templateVersionId: z.string() }),
+    template: z.object({ id: z.string(), fields: z.array(templateField) }),
+  })
+  .refine(({ ticket, template }) => ticket.templateVersionId === template.id);
+
+const resourceId = z
+  .string()
+  .min(1)
+  .regex(/^[A-Za-z0-9_-]+$/);
+
+const fieldValue = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+const customFields = z.record(z.string(), fieldValue);
+
+export const ticketSort = z.enum(["-updatedAt", "updatedAt", "title"]);
+export type TicketSort = z.infer<typeof ticketSort>;
+
+const ticketListInput = offsetPage.extend({
+  search: z.string().optional(),
+  status: z.string().optional(),
+  ticketTypeId: resourceId.optional(),
+  sortBy: ticketSort.optional(),
+});
+
+const ticketCreation = z.strictObject({
+  ticketTypeId: resourceId,
+  expectedTemplateVersionId: resourceId,
+  title: z.string().min(1),
+  status: z.string().min(1),
+  customFields,
+});
+
+const ticketPatch = z.strictObject({
+  title: z.string().optional(),
+  status: z.string().optional(),
+  customFields: customFields.optional(),
+});
+
+const ticketTypeCreation = z.strictObject({
+  key: z.string().min(1),
+  name: z.string().min(1),
+  fields: z.array(z.strictObject({ fieldId: resourceId, required: z.boolean() })),
+});
+
+const ticketTypeIcon = z.enum([
+  "TICKET",
+  "BUG",
+  "CHECK_SQUARE",
+  "BOOK_OPEN",
+  "FILE_TEXT",
+  "FLAG",
+  "LIGHTBULB",
+  "WRENCH",
+  "SHIELD",
+]);
+
+const ticketTypePatch = z.strictObject({
+  name: z.string().optional(),
+  status: typeStatus.optional(),
+  color: z.string().optional(),
+  icon: ticketTypeIcon.optional(),
+});
+
+// List and mutation acknowledgements do not transfer potentially large custom field values.
+const ticketSummary = ticket.omit({ customFields: true });
+
+export const ticketListEnvelope = resourceEnvelope(z.array(ticketSummary));
+export const ticketEnvelope = resourceEnvelope(ticketSummary);
+export const ticketCreationEnvelope = resourceEnvelope(z.object({ id: resourceId }));
+export const ticketDetailEnvelope = resourceEnvelope(ticketDetail);
+export const ticketTypeListEnvelope = resourceEnvelope(z.array(ticketType.extend({ key: z.string().optional() })));
+export const ticketTypeEnvelope = resourceEnvelope(managedTicketType);
+export const templateHistoryEnvelope = resourceEnvelope(
+  z.array(
+    z.object({
+      id: z.string(),
+      version: z.number().int(),
+      status: z.string(),
+      activatedAt: z.iso.datetime({ offset: true }),
+    }),
+  ),
+);
+
+export const ticketsContract = defineService({
+  list: { input: ticketListInput, output: httpResult(ticketListEnvelope) },
+  get: { input: z.strictObject({ id: resourceId }), output: httpResult(ticketDetailEnvelope) },
+  create: { input: ticketCreation, output: httpResult(ticketCreationEnvelope) },
+  update: { input: z.strictObject({ id: resourceId, patch: ticketPatch }), output: httpResult(ticketEnvelope) },
+});
+
+export const ticketTypesContract = defineService({
+  list: { output: httpResult(ticketTypeListEnvelope) },
+  listTemplates: { input: z.strictObject({ id: resourceId }), output: httpResult(templateHistoryEnvelope) },
+  get: { input: z.strictObject({ id: resourceId }), output: httpResult(ticketTypeEnvelope) },
+  create: { input: ticketTypeCreation, output: httpResult(ticketTypeEnvelope) },
+  update: { input: z.strictObject({ id: resourceId, patch: ticketTypePatch }), output: httpResult(ticketTypeEnvelope) },
+});

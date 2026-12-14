@@ -3,6 +3,11 @@ import { contracts, validateServiceContracts, type ServiceContracts } from "@tas
 import type { ContractHandlers, HandlerContext } from "#/contract-handler.ts";
 import { Runtime } from "#/modules/runtime/runtime.ts";
 import { TicketFields } from "#/modules/ticket-fields/ticket-fields.ts";
+import { Groups, Users } from "#/modules/identity/identity.ts";
+import { Roles, Statements } from "#/modules/authorization/authorization.ts";
+import { Tickets, TicketTypes } from "#/modules/ticketing/ticketing.ts";
+import { Audit, Configuration } from "#/modules/system/system.ts";
+import { Workspace } from "#/modules/workspace/workspace.ts";
 import {
   attachDispatcher,
   createDispatcher,
@@ -17,10 +22,19 @@ export type KernelModules = ContractHandlers<typeof contracts>;
 
 const EXECUTION_BUDGET = Symbol.for("taskmigo.kernel.execution-budget");
 
-function createDefaultModules(): KernelModules {
+export function createDefaultModules(): KernelModules {
   return {
     runtime: new Runtime(),
     ticketFields: new TicketFields(),
+    tickets: new Tickets(),
+    ticketTypes: new TicketTypes(),
+    users: new Users(),
+    groups: new Groups(),
+    roles: new Roles(),
+    statements: new Statements(),
+    audit: new Audit(),
+    configuration: new Configuration(),
+    workspace: new Workspace(),
   };
 }
 
