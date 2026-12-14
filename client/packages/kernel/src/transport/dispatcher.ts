@@ -15,7 +15,7 @@ import {
   type TransportLimits,
 } from "@taskmigo/protocol";
 
-import type { HandlerContext } from "../define-service-handlers";
+import type { HandlerContext } from "../contract-handler";
 
 export interface DispatchMethod {
   readonly contract: MethodContract;
@@ -35,6 +35,11 @@ export interface KernelOptions extends TransportLimitOptions {
   readonly executionTimeoutMs?: number;
 }
 
+interface ExecutionBudget {
+  active: number;
+  readonly maxInFlight: number;
+}
+
 interface ActiveOperation {
   readonly controller: AbortController;
   readonly deadline: ReturnType<typeof setTimeout>;
@@ -47,9 +52,16 @@ class KernelDispatcher {
   readonly #active = new Map<string, ActiveOperation>();
   readonly #limits: TransportLimits;
   readonly #executionTimeoutMs: number;
+  readonly #budget: ExecutionBudget | undefined;
   #closed = false;
 
-  constructor(port: MessagePort, registry: ReadonlyMap<string, DispatchMethod>, options: KernelOptions) {
+  constructor(
+    port: MessagePort,
+    registry: ReadonlyMap<string, DispatchMethod>,
+    options: KernelOptions,
+    budget?: ExecutionBudget,
+  ) {
+    this.#budget = budget;
     this.#limits = resolveTransportLimits(options);
 
     this.#executionTimeoutMs = boundedInteger(
@@ -149,7 +161,8 @@ class KernelDispatcher {
 
       return;
     }
-    if (this.#active.size >= this.#limits.maxInFlight) {
+    const budget = this.#budget;
+    if (this.#active.size >= this.#limits.maxInFlight || (budget && budget.active >= budget.maxInFlight)) {
       this.#fail(id, "RESOURCE_LIMIT");
 
       return;
@@ -178,6 +191,9 @@ class KernelDispatcher {
       completion: Promise.resolve().then(() => this.#execute(id, operation, parsedInput.data, activeOperation)),
     };
 
+    if (budget) {
+      budget.active += 1;
+    }
     this.#active.set(id, activeOperation);
     void activeOperation.completion;
   };
@@ -212,6 +228,9 @@ class KernelDispatcher {
       clearTimeout(deadline);
       if (this.#active.get(id) === activeOperation) {
         this.#active.delete(id);
+        if (this.#budget) {
+          this.#budget.active -= 1;
+        }
       }
     }
   }
@@ -223,8 +242,9 @@ export function attachDispatcher(
   port: MessagePort,
   registry: ReadonlyMap<string, DispatchMethod>,
   options: KernelOptions,
+  budget?: ExecutionBudget,
 ): KernelExecution {
-  const dispatcher = new KernelDispatcher(port, registry, options);
+  const dispatcher = new KernelDispatcher(port, registry, options, budget);
 
   return {
     close: () => dispatcher.close(),

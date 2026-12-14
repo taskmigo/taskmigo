@@ -207,6 +207,9 @@ importers:
 
   packages/kernel:
     dependencies:
+      '@taskmigo/foundation':
+        specifier: workspace:*
+        version: link:../foundation
       '@taskmigo/protocol':
         specifier: workspace:*
         version: link:../protocol

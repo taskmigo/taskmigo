@@ -1,5 +1,6 @@
+import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { contracts, validateServiceContracts, type ServiceContracts } from "@taskmigo/protocol";
-import type { ContractHandlers, HandlerContext } from "./define-service-handlers";
+import type { ContractHandlers, HandlerContext } from "./contract-handler";
 import { Runtime } from "./modules/runtime/runtime";
 import { TicketFields } from "./modules/ticket-fields/ticket-fields";
 import {
@@ -11,9 +12,11 @@ import {
   type KernelOptions,
 } from "./transport/dispatcher";
 
-export type KernelHandlers = ContractHandlers<typeof contracts>;
+export type KernelModules = ContractHandlers<typeof contracts>;
 
-function createDefaultHandlers(): KernelHandlers {
+const EXECUTION_BUDGET = Symbol.for("taskmigo.kernel.execution-budget");
+
+function createDefaultModules(): KernelModules {
   return {
     runtime: new Runtime(),
     ticketFields: new TicketFields(),
@@ -39,11 +42,11 @@ function resolveMethod(implementation: object, name: string): DispatchMethod["in
   return typeof descriptor?.value === "function" ? (descriptor.value as DispatchMethod["invoke"]) : undefined;
 }
 
-function createRegistry<C extends ServiceContracts>(definitions: C, handlers: ContractHandlers<NoInfer<C>>) {
+function createRegistry<C extends ServiceContracts>(definitions: C, modules: ContractHandlers<NoInfer<C>>) {
   validateServiceContracts(definitions);
 
   const registry = new Map<string, DispatchMethod>();
-  const implementations = handlers as unknown as Record<string, Record<string, DispatchMethod["invoke"]>>;
+  const implementations = modules as unknown as Record<string, Record<string, DispatchMethod["invoke"]>>;
   for (const [serviceName, service] of Object.entries(definitions as ServiceContracts)) {
     for (const [methodName, contract] of Object.entries(service)) {
       const implementation = implementations[serviceName];
@@ -68,19 +71,21 @@ function createRegistry<C extends ServiceContracts>(definitions: C, handlers: Co
 
 export function connectContractKernel<C extends ServiceContracts>(
   definitions: C,
-  handlers: ContractHandlers<NoInfer<C>>,
+  modules: ContractHandlers<NoInfer<C>>,
   options: KernelOptions = {},
 ): KernelConnection {
-  return createDispatcher(createRegistry(definitions, handlers), options);
+  return createDispatcher(createRegistry(definitions, modules), options);
 }
 
 export function attachKernel(port: MessagePort, options: KernelOptions = {}): KernelExecution {
-  return attachDispatcher(port, createRegistry(contracts, createDefaultHandlers()), options);
+  const budget = globalSingleton(EXECUTION_BUDGET, () => ({ active: 0, maxInFlight: 64 }));
+
+  return attachDispatcher(port, createRegistry(contracts, createDefaultModules()), options, budget);
 }
 
 export function connectKernel(
-  handlers: KernelHandlers = createDefaultHandlers(),
+  modules: KernelModules = createDefaultModules(),
   options: KernelOptions = {},
 ): KernelConnection {
-  return connectContractKernel(contracts, handlers, options);
+  return connectContractKernel(contracts, modules, options);
 }

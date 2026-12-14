@@ -15,7 +15,7 @@ export type ContractHandlers<C extends ServiceContracts> = {
   [S in keyof C]: ContractHandler<C[S]>;
 };
 
-export function defineServiceHandlers<S extends ServiceContract>(
+export function defineContractHandler<S extends ServiceContract>(
   _contract: S,
   handlers: ContractHandler<NoInfer<S>>,
 ): ContractHandler<S> {

@@ -5,8 +5,8 @@ import { TicketFields } from "./modules/ticket-fields/ticket-fields";
 import {
   connectKernel,
   connectContractKernel,
-  defineServiceHandlers,
-  type KernelHandlers,
+  defineContractHandler,
+  type KernelModules,
   type KernelOptions,
 } from "./index";
 
@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 function open(
-  handlers?: KernelHandlers,
+  handlers?: KernelModules,
   timeoutMs = 5000,
   kernelOptions: KernelOptions = {},
   clientOptions: ClientOptions = {},
@@ -136,7 +136,7 @@ function deferredOperation() {
   const signals: AbortSignal[] = [];
   const finish: (() => void)[] = [];
 
-  const handlers: KernelHandlers = {
+  const handlers: KernelModules = {
     ticketFields: new TicketFields(),
     runtime: {
       ping: (_input, { signal }) =>
@@ -294,8 +294,8 @@ test("additional contracts derive SDK methods and typed handlers without transpo
   const definitions = { runtime: runtimeContract, echo };
 
   const handlers = {
-    runtime: defineServiceHandlers(runtimeContract, { ping: (): "ready" => "ready" }),
-    echo: defineServiceHandlers(echo, {
+    runtime: defineContractHandler(runtimeContract, { ping: (): "ready" => "ready" }),
+    echo: defineContractHandler(echo, {
       first: (input, { signal }) => {
         expectTypeOf(input).toEqualTypeOf<"ready"[]>();
         expectTypeOf(signal).toEqualTypeOf<AbortSignal>();

@@ -239,3 +239,44 @@ test.each(["cancel", "disconnect"] as const)("only GET HTTP requests abort on %s
   await kernel.shutdown();
   expect(fetcher).toHaveBeenCalledTimes(2);
 });
+
+test("draining mutations keep their realm-wide capacity until settlement", async () => {
+  const pendingResponse = Promise.withResolvers<void>();
+
+  const fetcher = vi.fn<typeof fetch>(async () => {
+    await pendingResponse.promise;
+
+    return envelope(field);
+  });
+
+  vi.stubGlobal("fetch", fetcher);
+  const firstPorts = new MessageChannel();
+  const first = attachKernel(firstPorts.port2);
+  const firstClient = createClient(firstPorts.port1, { timeoutMs: 30_000 });
+  const nextPorts = new MessageChannel();
+  const next = attachKernel(nextPorts.port2);
+  const nextClient = createClient(nextPorts.port1);
+
+  cleanups.push(firstClient.close, first.close, nextClient.close, next.close);
+
+  const pending = Array.from({ length: 64 }, () =>
+    firstClient.sdk.ticketFields.create({ key: field.key, label: field.label, dataType: "NUMBER" }),
+  );
+
+  const rejected = Promise.allSettled(pending);
+
+  try {
+    await expect.poll(() => fetcher.mock.calls.length).toBe(64);
+    firstClient.close();
+
+    await expect(nextClient.sdk.runtime.ping()).rejects.toMatchObject({ code: "RESOURCE_LIMIT" });
+    expect(fetcher).toHaveBeenCalledTimes(64);
+    expect(fetcher.mock.calls.every(([request]) => !asRequest(request).signal.aborted)).toBe(true);
+  } finally {
+    pendingResponse.resolve();
+    await rejected;
+    await first.shutdown();
+  }
+
+  await expect(nextClient.sdk.runtime.ping()).resolves.toBe("ready");
+});

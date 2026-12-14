@@ -22,7 +22,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const current = await manager.renew(session);
     const response = noStore(NextResponse.json({ authenticated: true, user: current.user }));
     if (current !== session) {
-      sessions.write(response.cookies, current);
+      sessions.renew(response.cookies, request.cookies, current);
     }
 
     return response;

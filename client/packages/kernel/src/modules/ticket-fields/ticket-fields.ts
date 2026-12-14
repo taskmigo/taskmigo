@@ -4,7 +4,7 @@ import {
   type HandlerInput,
   type ticketFieldsContract,
 } from "@taskmigo/protocol";
-import type { ContractHandler, HandlerContext } from "../../define-service-handlers";
+import type { ContractHandler, HandlerContext } from "../../contract-handler";
 import { http } from "../../transport/http";
 
 type Contract = typeof ticketFieldsContract;

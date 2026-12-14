@@ -13,6 +13,7 @@ const auth = vi.hoisted(() => {
   const sessions = {
     read: vi.fn(),
     write: vi.fn(),
+    renew: vi.fn(),
     clear: vi.fn(),
   };
 
@@ -189,6 +190,7 @@ describe("session route", () => {
     expect(response.headers.get("cache-control")).toBe("no-store");
     await expect(response.json()).resolves.toEqual({ authenticated: true, user: session.user });
     expect(auth.sessions.write).not.toHaveBeenCalled();
+    expect(auth.sessions.renew).not.toHaveBeenCalled();
   });
 
   test("persists and returns a renewed session", async () => {
@@ -196,11 +198,13 @@ describe("session route", () => {
     auth.sessions.read.mockReturnValue(session);
     auth.manager.renew.mockResolvedValue(renewed);
 
-    const response = await sessionEndpoint(request("/api/auth/session"));
+    const incoming = request("/api/auth/session");
+    const response = await sessionEndpoint(incoming);
 
     expect(response.headers.get("cache-control")).toBe("no-store");
     await expect(response.json()).resolves.toEqual({ authenticated: true, user: renewed.user });
-    expect(auth.sessions.write).toHaveBeenCalledWith(response.cookies, renewed);
+    expect(auth.sessions.renew).toHaveBeenCalledWith(response.cookies, incoming.cookies, renewed);
+    expect(auth.sessions.write).not.toHaveBeenCalled();
   });
 
   test("clears a terminally invalid session that cannot be renewed", async () => {

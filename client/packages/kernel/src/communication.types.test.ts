@@ -1,7 +1,7 @@
 import { defineService, runtimeContract } from "@taskmigo/protocol";
 import { createClient, createContractClient, type OperationOptions, type SdkClient } from "@taskmigo/sdk";
 import { expectTypeOf, test } from "vitest";
-import { defineServiceHandlers, type ContractHandler, type ContractHandlers } from "./index";
+import { defineContractHandler, type ContractHandler, type ContractHandlers } from "./index";
 
 const ready = runtimeContract.ping.output;
 
@@ -59,13 +59,13 @@ export { IncompleteModule };
 
 export function rejectInvalidHandlers() {
   // @ts-expect-error Missing method is a compilation failure.
-  defineServiceHandlers(echo, { first: () => "ready" });
+  defineContractHandler(echo, { first: () => "ready" });
   // @ts-expect-error Extra method is a compilation failure.
-  defineServiceHandlers(runtimeContract, { ping: () => "ready", extra: () => "ready" });
+  defineContractHandler(runtimeContract, { ping: () => "ready", extra: () => "ready" });
   // @ts-expect-error Handler output must match the declared schema.
-  defineServiceHandlers(runtimeContract, { ping: () => 123 });
+  defineContractHandler(runtimeContract, { ping: () => 123 });
   // @ts-expect-error Handler input must match the validated schema.
-  defineServiceHandlers(echo, { first: (_input: number) => "ready", values: () => ["ready"] });
+  defineContractHandler(echo, { first: (_input: number) => "ready", values: () => ["ready"] });
   // @ts-expect-error Every declared service needs a handler map.
   const incomplete: ContractHandlers<typeof definitions> = { runtime: { ping: () => "ready" } };
 
