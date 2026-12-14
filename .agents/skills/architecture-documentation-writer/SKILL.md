@@ -1,0 +1,76 @@
+---
+name: architecture-documentation-writer
+description: Use when writing, revising or reviewing architecture documentation, subsystem overviews, module boundaries, dependency diagrams, runtime lifecycles, integration contracts or architectural decisions, especially when documentation is bloated, stale or hard to navigate.
+---
+
+# Architecture documentation writer
+
+Explain the architecture a developer needs to understand, change and operate safely. Source owns implemented facts; documentation retains context, boundaries, non-obvious invariants and rationale that source alone does not communicate efficiently.
+
+Apply the [delivery policy](../taskmigo-delivery/SKILL.md), [knowledge maintenance](../../../docs/engineering/standards/knowledge-maintenance.md) and [review standards](../../../docs/engineering/standards/review.md). Start from the [knowledge index](../../../docs/index.md). This is an authoring technique, not a lifecycle, policy authority or approval gate.
+
+## 1. Choose the owner and view
+
+Find the existing document before creating another. Select the smallest view that answers the reader's questions.
+
+| Reader's question | Owner or view |
+| --- | --- |
+| Where does this subsystem fit? | Architecture overview and boundary diagram |
+| Who owns state, execution, dependencies or authority? | Subsystem architecture |
+| What happens on a request, reconnect or failure? | Runtime flow in the owning architecture |
+| Why was this design chosen? | Rationale in the owning architecture; separate decision record for an independently significant decision |
+| How do I extend or operate it? | Developer guide or runbook, linked from architecture |
+| What are exact signatures, defaults, inventories or schemas? | Source, code documentation, configuration or generated contracts |
+| What should the product do? | [Product Specification writer](../product-specification-writer/SKILL.md) |
+| How is a reusable UI component designed? | [Component Specification writer](../component-specification-writer/SKILL.md) |
+
+Keep one authoritative explanation per concept. Split by ownership, audience or retrieval need, not arbitrary length.
+
+## 2. Trace source before drafting
+
+- Identify the target revision, scope, entry points, public exports, dependency edges, composition roots, direct consumers, state owners, configuration and relevant tests. Trace both sides of important boundaries.
+- Use approved designs to establish intent, not prove implementation. Distinguish current implementation, approved but unimplemented intent and proposals. Report discrepancies in the owning issue or PR rather than treating defects as architectural rules.
+- Gather evidence for relevant lifetimes, failure handling, cancellation, authorization and data ownership. Test source establishes intended coverage; only real revision-matched execution establishes a passing result. Architectural patterns alone do not prove performance, security or reliability.
+- Map material claims to owning files or contracts. Use stable relative links for navigation and immutable revisions in review evidence where required. If evidence is unavailable, narrow the claim or explicitly identify the uncertainty. Never invent components, edges, rationale or test results.
+
+## 3. Write the smallest sufficient article
+
+Use the [canonical template](references/template.md) as a menu, not a mandatory report. Write in English. Put purpose and a useful primary diagram near the top. Keep each section focused on one question.
+
+- **Overview:** purpose, scope, architectural intent and important non-goals.
+- **Architecture:** topology and ownership. Add a responsibility table when it contributes distinct information such as lifetime, authority or dependency constraints.
+- **Boundaries:** public contracts, dependency direction, trust and state ownership. Explain consequences of crossing a boundary; link exact APIs.
+- **Runtime behavior:** representative flows, transitions and consequential failures. Distinguish resource lifetimes. Explain cancellation, timeout, retry and shutdown guarantees, including unknown outcomes.
+- **Design decisions:** non-obvious rationale, credible alternatives, trade-offs and enduring limitations. Link approved records when available.
+- **Source references:** a short path to implementation, contracts, tests and related guides. Link near claims when more useful.
+
+Use short paragraphs, meaningful headings, explicit actors and verbs, tables for comparisons and numbered steps for ordered flows. Define terms at first use. Remove generic benefits, repeated summaries, empty sections, change histories and details readily retrievable from source. Keep existing OKF metadata and knowledge navigation; Git owns history.
+
+## 4. Draw useful diagrams
+
+| Need | Suitable view |
+| --- | --- |
+| Responsibilities and dependencies | Directed block diagram |
+| Communication across runtime boundaries | Sequence diagram |
+| Resource lifetimes and transitions | State or lifecycle diagram |
+| Deployment or trust boundaries | Grouped topology diagram |
+
+Use a format supported by the target renderer and consistent with repository conventions. Prefer editable text-based diagrams. Use SVG when necessary and supported. Each diagram answers one question with semantic labels, meaningful directed edges and explicit runtime or trust boundaries. Avoid decorative graphics, oversized diagrams, crossings and color-only distinctions. Check light/dark and narrow rendering where possible; report unverified rendering.
+
+## 5. Review and minimize
+
+| Check | Passing condition |
+| --- | --- |
+| Accuracy | Material claims and diagram edges have evidence; proposals are distinct from implementation |
+| Boundaries | Relevant owners, dependencies, authority and lifetimes are clear |
+| Runtime | Normal and important failure semantics are understandable |
+| Rationale | Non-obvious decisions explain why and their limits |
+| Navigation | Links resolve to authoritative artifacts |
+| Economy | No duplicated contracts, unnecessary sections, inventories or generic filler |
+| Presentation | Useful diagrams, readable tables, consistent terms and valid metadata |
+
+Delete sentences that do not help readers understand a boundary, make a decision, avoid a failure or find an authoritative source. Preserve safety invariants and limitations even when they take more space. Fewer words are not inherently better.
+
+Report changed owners, evidence checked, discrepancies and unverified claims or rendering in the existing issue or PR. Follow repository verification and approval rules. A self-review is not independent evidence.
+
+See the [illustrative example](references/example.md) and [evaluation scenarios](references/evaluation.md).

@@ -22,6 +22,10 @@ const e2eWriter = ".agents/skills/e2e-test-writer/SKILL.md";
 const componentWriter = ".agents/skills/component-specification-writer/SKILL.md";
 const componentTemplate = ".agents/skills/component-specification-writer/references/template.md";
 const componentExample = ".agents/skills/component-specification-writer/references/example.md";
+const architectureWriter = ".agents/skills/architecture-documentation-writer/SKILL.md";
+const architectureTemplate = ".agents/skills/architecture-documentation-writer/references/template.md";
+const architectureExample = ".agents/skills/architecture-documentation-writer/references/example.md";
+const architectureEvaluation = ".agents/skills/architecture-documentation-writer/references/evaluation.md";
 const required = [
   "AGENTS.md",
   "CONTRIBUTING.md",
@@ -37,6 +41,10 @@ const required = [
   e2eWriter,
   componentTemplate,
   componentExample,
+  architectureWriter,
+  architectureTemplate,
+  architectureExample,
+  architectureEvaluation,
   "docs/index.md",
   "docs/engineering/lifecycle/ai-dlc.md",
   "docs/engineering/standards/review.md",
@@ -53,7 +61,7 @@ const required = [
 test("only approved lifecycle and specification-authoring skills are tracked", () => {
   assert.deepEqual(
     files.filter((path) => /^\.agents\/skills\/.*\/SKILL\.md$/.test(path)).sort(),
-    [chat, delivery, writer, componentWriter, e2eWriter].sort(),
+    [chat, delivery, writer, componentWriter, e2eWriter, architectureWriter].sort(),
   );
   for (const path of required) {
     assert.ok(files.includes(path), "Missing policy owner: " + path);
@@ -84,6 +92,16 @@ test("component authoring has a discoverable skill and visual-first template", (
   assert.ok(read(componentTemplate).includes("## Accessibility"));
   assert.ok(read(componentTemplate).includes("## Props"));
   assert.ok(read(componentTemplate).includes("## Architecture"));
+});
+
+test("architecture authoring has a discoverable skill, template and evaluation scenarios", () => {
+  assert.ok(read("docs/index.md").includes("../" + architectureWriter));
+  assert.ok(read(architectureWriter).includes("references/template.md"));
+  assert.ok(read(architectureWriter).includes("references/example.md"));
+  assert.ok(read(architectureWriter).includes("references/evaluation.md"));
+  assert.ok(read(architectureTemplate).includes("## Boundaries"));
+  assert.ok(read(architectureTemplate).includes("## Runtime behavior"));
+  assert.ok(read(architectureTemplate).includes("## Design decisions"));
 });
 
 test("active instructions and workflows do not route to retired skills", () => {
