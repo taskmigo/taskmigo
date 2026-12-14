@@ -50,6 +50,7 @@ export class HttpClient {
     signal.throwIfAborted();
 
     const url = new URL("/api/bff/v0" + path, globalThis.location.origin);
+
     const response = await this.#client(url, {
       method,
       ...(body === undefined ? {} : { json: body }),

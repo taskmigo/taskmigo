@@ -1,27 +1,33 @@
-import { connectKernel } from "@taskmigo/kernel";
+import { attachKernel, type KernelExecution } from "@taskmigo/kernel";
 
-// The host owns deployment and the Kernel remains independent of its execution realm.
 const scope = globalThis as unknown as {
-  postMessage(message: unknown, transfer?: Transferable[]): void;
   addEventListener(type: "message", listener: (event: MessageEvent<unknown>) => void): void;
-  close(): void;
 };
 
-const kernel = connectKernel();
-
-let shuttingDown = false;
-
-async function shutdown() {
-  await kernel.shutdown();
-  scope.postMessage("kernel.closed");
-  scope.close();
-}
+const connections = new Map<number, KernelExecution>();
 
 scope.addEventListener("message", (event) => {
-  if (event.data === "kernel.shutdown" && !shuttingDown) {
-    shuttingDown = true;
-    void shutdown();
+  const message = event.data;
+  if (typeof message === "object" && message !== null && "kind" in message && "id" in message) {
+    const { kind, id } = message;
+    if (typeof id === "number" && Number.isSafeInteger(id) && id > 0) {
+      if (kind === "kernel.connect" && event.ports.length === 1 && !connections.has(id)) {
+        const port = event.ports[0];
+        if (port) {
+          connections.set(id, attachKernel(port));
+
+          return;
+        }
+      }
+      if (kind === "kernel.disconnect") {
+        const connection = connections.get(id);
+
+        connections.delete(id);
+        connection?.close();
+      }
+    }
+  }
+  for (const port of event.ports) {
+    port.close();
   }
 });
-
-scope.postMessage("kernel.connected", [kernel.port]);

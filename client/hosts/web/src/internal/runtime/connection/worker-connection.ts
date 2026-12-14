@@ -1,7 +1,6 @@
 import { createClient, type SdkClient } from "@taskmigo/sdk";
 
-const startupTimeoutMs = 10_000;
-const shutdownTimeoutMs = 1000;
+let nextConnectionId = 0;
 
 export function createKernelWorker() {
   // Keep the explicit relative entry point for the Next.js and Vite worker bundlers.
@@ -10,99 +9,61 @@ export function createKernelWorker() {
 }
 
 export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void, onFailure: () => void) {
-  let state: "starting" | "ready" | "closing" | "closed" = "starting";
-  let client: ReturnType<typeof createClient> | undefined;
-  let shutdownTimer: ReturnType<typeof setTimeout> | undefined;
-  const startupTimer = setTimeout(fail, startupTimeoutMs);
+  const id = ++nextConnectionId;
+  const { port1, port2 } = new MessageChannel();
+  const client = createClient(port1);
+  let closed = false;
 
-  function dispose(force: boolean) {
-    if (state === "closed") {
+  function close() {
+    if (closed) {
       return;
     }
-    state = "closed";
-    clearTimeout(startupTimer);
-    clearTimeout(shutdownTimer);
-    worker.removeEventListener("message", receive);
+    closed = true;
     worker.removeEventListener("error", fail);
     worker.removeEventListener("messageerror", fail);
     try {
-      client?.close();
-    } finally {
-      if (force) {
-        worker.terminate();
-      }
+      client.close();
+    } catch {
+      // The SDK has already closed its local transport.
+    }
+    try {
+      // Also disconnect through the control channel, including before the Worker
+      // has attached the transferred port. Never terminate the execution realm.
+      worker.postMessage({ kind: "kernel.disconnect", id });
+    } catch {
+      // A failed Worker must not prevent native logout submission.
     }
   }
 
   function fail() {
-    if (state === "closed") {
+    if (closed) {
       return;
     }
-    const notify = state !== "closing";
-
-    dispose(true);
-    if (notify) {
-      onFailure();
-    }
+    close();
+    onFailure();
   }
 
-  async function initialize(port: MessagePort) {
+  async function initialize() {
     try {
-      client = createClient(port);
-      client.onTerminated(fail);
       await client.sdk.runtime.ping();
-      if (state !== "starting") {
-        return;
+      if (!closed) {
+        onReady(client.sdk);
       }
-      state = "ready";
-      clearTimeout(startupTimer);
-      onReady(client.sdk);
     } catch {
-      port.close();
-      // A local close also rejects the readiness ping. Preserve the shutdown handshake.
-      if (state !== "closing") {
-        fail();
-      }
-    }
-  }
-
-  function receive(event: MessageEvent<unknown>) {
-    const port = event.ports[0];
-
-    if (state === "starting" && !client && event.data === "kernel.connected" && port && event.ports.length === 1) {
-      void initialize(port);
-
-      return;
-    }
-    for (const extraPort of event.ports) {
-      extraPort.close();
-    }
-    if (state === "closing" && event.data === "kernel.closed") {
-      dispose(false);
-    } else if (state !== "closing") {
       fail();
     }
   }
 
-  worker.addEventListener("message", receive);
   worker.addEventListener("error", fail);
   worker.addEventListener("messageerror", fail);
+  client.onTerminated(fail);
+  try {
+    worker.postMessage({ kind: "kernel.connect", id }, [port2]);
+    void initialize();
+  } catch {
+    port2.close();
+    fail();
+  }
 
-  return {
-    close() {
-      if (state === "closed" || state === "closing") {
-        return;
-      }
-      state = "closing";
-      clearTimeout(startupTimer);
-      try {
-        // Reject callers immediately, then give the Kernel a bounded opportunity to abort work.
-        client?.close();
-        worker.postMessage("kernel.shutdown");
-        shutdownTimer = setTimeout(() => dispose(true), shutdownTimeoutMs);
-      } catch {
-        dispose(true);
-      }
-    },
-  };
+  return { close };
 }

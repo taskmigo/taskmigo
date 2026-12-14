@@ -1,6 +1,6 @@
 import { createClient } from "@taskmigo/sdk";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { connectKernel } from "../../index";
+import { attachKernel, connectKernel } from "../../index";
 
 const cleanups: (() => void)[] = [];
 
@@ -84,6 +84,7 @@ test("registry operations cross the native channel and use only the existing BFF
     ["POST", "/api/bff/v0/ticket-fields"],
     ["PATCH", "/api/bff/v0/ticket-fields/field-one"],
   ]);
+
   expect(requests.every((request) => request.cache === "no-store")).toBe(true);
   expect(requests.every((request) => request.headers.get("accept") === "application/json")).toBe(true);
   expect(requests[2]?.headers.get("content-type")).toBe("application/json");
@@ -168,7 +169,7 @@ test("cancellation reaches the actual BFF request signal", async () => {
   await expect.poll(() => requestSignal?.aborted).toBe(true);
 });
 
-test.each(["cancel", "shutdown"] as const)("only GET HTTP requests abort on %s", async (action) => {
+test.each(["cancel", "disconnect"] as const)("only GET HTTP requests abort on %s", async (action) => {
   const read = Promise.withResolvers<Response>();
   const write = Promise.withResolvers<Response>();
   const response = envelope(field);
@@ -188,8 +189,9 @@ test.each(["cancel", "shutdown"] as const)("only GET HTTP requests abort on %s",
   });
 
   vi.stubGlobal("fetch", fetcher);
-  const kernel = connectKernel();
-  const client = createClient(kernel.port);
+  const { port1, port2 } = new MessageChannel();
+  const kernel = attachKernel(port2);
+  const client = createClient(port1);
   const controller = new AbortController();
 
   cleanups.push(client.close, kernel.close);
@@ -213,32 +215,27 @@ test.each(["cancel", "shutdown"] as const)("only GET HTTP requests abort on %s",
   expect(getRequest?.signal.aborted).toBe(false);
   expect(postRequest?.signal.aborted).toBe(false);
 
-  let shutdown: Promise<void> | undefined;
-  let drained = false;
-
   try {
     if (action === "cancel") {
       controller.abort();
     } else {
       client.close();
 
-      shutdown = kernel.shutdown().then(() => {
-        drained = true;
-      });
+      // A new connection can operate while the old mutation remains in flight.
+      const next = open();
+
+      await expect(next.runtime.ping()).resolves.toBe("ready");
     }
 
     await rejected;
     await expect.poll(() => getRequest?.signal.aborted).toBe(true);
     expect(postRequest?.signal.aborted).toBe(false);
     expect(response.bodyUsed).toBe(false);
-    expect(drained).toBe(false);
   } finally {
     write.resolve(response);
   }
+
   await expect.poll(() => response.bodyUsed).toBe(true);
-  await shutdown;
+  await kernel.shutdown();
   expect(fetcher).toHaveBeenCalledTimes(2);
-  if (action === "shutdown") {
-    expect(drained).toBe(true);
-  }
 });

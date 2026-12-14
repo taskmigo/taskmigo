@@ -22,10 +22,13 @@ export interface DispatchMethod {
   invoke(input: unknown, context: HandlerContext): unknown;
 }
 
-export interface KernelConnection {
-  readonly port: MessagePort;
+export interface KernelExecution {
   close(): void;
   shutdown(): Promise<void>;
+}
+
+export interface KernelConnection extends KernelExecution {
+  readonly port: MessagePort;
 }
 
 export interface KernelOptions extends TransportLimitOptions {
@@ -45,9 +48,8 @@ class KernelDispatcher {
   readonly #limits: TransportLimits;
   readonly #executionTimeoutMs: number;
   #closed = false;
-  readonly port: MessagePort;
 
-  constructor(registry: ReadonlyMap<string, DispatchMethod>, options: KernelOptions) {
+  constructor(port: MessagePort, registry: ReadonlyMap<string, DispatchMethod>, options: KernelOptions) {
     this.#limits = resolveTransportLimits(options);
 
     this.#executionTimeoutMs = boundedInteger(
@@ -56,14 +58,11 @@ class KernelDispatcher {
       "executionTimeoutMs",
     );
 
-    const { port1, port2 } = new MessageChannel();
-
-    this.#kernelPort = port1;
-    this.port = port2;
+    this.#kernelPort = port;
     this.#registry = registry;
-    port1.addEventListener("message", this.#receive);
-    port1.addEventListener("messageerror", this.#receiveError);
-    port1.start();
+    port.addEventListener("message", this.#receive);
+    port.addEventListener("messageerror", this.#receiveError);
+    port.start();
   }
 
   #shutdown() {
@@ -92,7 +91,7 @@ class KernelDispatcher {
   }
 
   // Disconnect may have already aborted these operations. Keep their completion
-  // records until settlement so a later Worker shutdown can still drain them.
+  // records until settlement so an explicit shutdown can still await them.
   async shutdown(): Promise<void> {
     this.close();
     await Promise.allSettled([...this.#active.values()].map((operation) => operation.completion));
@@ -220,15 +219,30 @@ class KernelDispatcher {
   readonly #receiveError = () => this.close();
 }
 
+export function attachDispatcher(
+  port: MessagePort,
+  registry: ReadonlyMap<string, DispatchMethod>,
+  options: KernelOptions,
+): KernelExecution {
+  const dispatcher = new KernelDispatcher(port, registry, options);
+
+  return {
+    close: () => dispatcher.close(),
+    shutdown: () => dispatcher.shutdown(),
+  };
+}
+
 export function createDispatcher(
   registry: ReadonlyMap<string, DispatchMethod>,
   options: KernelOptions,
 ): KernelConnection {
-  const dispatcher = new KernelDispatcher(registry, options);
+  const { port1, port2 } = new MessageChannel();
 
-  return {
-    port: dispatcher.port,
-    close: () => dispatcher.close(),
-    shutdown: () => dispatcher.shutdown(),
-  };
+  try {
+    return { port: port2, ...attachDispatcher(port1, registry, options) };
+  } catch (error) {
+    port1.close();
+    port2.close();
+    throw error;
+  }
 }

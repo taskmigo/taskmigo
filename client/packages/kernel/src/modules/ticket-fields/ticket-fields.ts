@@ -1,4 +1,9 @@
-import { fieldDetailEnvelope, fieldListEnvelope, type HandlerInput, type ticketFieldsContract } from "@taskmigo/protocol";
+import {
+  fieldDetailEnvelope,
+  fieldListEnvelope,
+  type HandlerInput,
+  type ticketFieldsContract,
+} from "@taskmigo/protocol";
 import type { ContractHandler, HandlerContext } from "../../define-service-handlers";
 import { http } from "../../transport/http";
 

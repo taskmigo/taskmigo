@@ -9,6 +9,7 @@ const methods = ["get", "post", "put", "patch", "delete"] as const;
 
 test.each(methods)("%s forwards cancellation only for GET", async (method) => {
   const response = Promise.withResolvers<Response>();
+
   const fetcher = vi.fn<typeof fetch>((input) => {
     if (!(input instanceof Request)) {
       throw new TypeError("Expected a native Request");
@@ -53,9 +54,11 @@ test.each(methods)("pre-aborted %s never dispatches", async (method) => {
 
   vi.stubGlobal("fetch", fetcher);
   controller.abort();
+
   await expect(client[method]("/example", { signal: controller.signal, schema })).rejects.toMatchObject({
     name: "AbortError",
   });
+
   expect(fetcher).not.toHaveBeenCalled();
 });
 
@@ -90,5 +93,6 @@ test("rejects an invalid successful response using the supplied schema", async (
   await expect(client.get("/example", { signal: new AbortController().signal, schema: invalid })).rejects.toThrow(
     "Invalid response",
   );
+
   expect(fetcher).toHaveBeenCalledOnce();
 });

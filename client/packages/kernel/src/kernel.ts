@@ -3,9 +3,11 @@ import type { ContractHandlers, HandlerContext } from "./define-service-handlers
 import { Runtime } from "./modules/runtime/runtime";
 import { TicketFields } from "./modules/ticket-fields/ticket-fields";
 import {
+  attachDispatcher,
   createDispatcher,
   type DispatchMethod,
   type KernelConnection,
+  type KernelExecution,
   type KernelOptions,
 } from "./transport/dispatcher";
 
@@ -37,11 +39,7 @@ function resolveMethod(implementation: object, name: string): DispatchMethod["in
   return typeof descriptor?.value === "function" ? (descriptor.value as DispatchMethod["invoke"]) : undefined;
 }
 
-export function connectContractKernel<C extends ServiceContracts>(
-  definitions: C,
-  handlers: ContractHandlers<NoInfer<C>>,
-  options: KernelOptions = {},
-): KernelConnection {
+function createRegistry<C extends ServiceContracts>(definitions: C, handlers: ContractHandlers<NoInfer<C>>) {
   validateServiceContracts(definitions);
 
   const registry = new Map<string, DispatchMethod>();
@@ -65,7 +63,19 @@ export function connectContractKernel<C extends ServiceContracts>(
     }
   }
 
-  return createDispatcher(registry, options);
+  return registry;
+}
+
+export function connectContractKernel<C extends ServiceContracts>(
+  definitions: C,
+  handlers: ContractHandlers<NoInfer<C>>,
+  options: KernelOptions = {},
+): KernelConnection {
+  return createDispatcher(createRegistry(definitions, handlers), options);
+}
+
+export function attachKernel(port: MessagePort, options: KernelOptions = {}): KernelExecution {
+  return attachDispatcher(port, createRegistry(contracts, createDefaultHandlers()), options);
 }
 
 export function connectKernel(

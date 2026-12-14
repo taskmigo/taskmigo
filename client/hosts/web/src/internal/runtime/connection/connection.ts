@@ -1,7 +1,8 @@
 "use client";
 
 import type { SdkClient } from "@taskmigo/sdk";
-import { connectWorker, createKernelWorker } from "./worker-connection";
+import { getDocumentWorker } from "./document-worker";
+import { connectWorker } from "./worker-connection";
 
 type Snapshot =
   | { readonly status: "connecting" }
@@ -49,7 +50,7 @@ export function createHostConnection() {
       if (first) {
         try {
           connection = connectWorker(
-            createKernelWorker(),
+            getDocumentWorker(),
             (sdk) => publish({ status: "ready", sdk }),
             () => publish(failed),
           );

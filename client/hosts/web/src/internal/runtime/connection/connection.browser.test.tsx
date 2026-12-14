@@ -4,9 +4,13 @@ import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { SdkConnectionProvider } from "./SdkConnectionProvider";
 import { createHostConnection } from "./connection";
+import { getDocumentWorker } from "./document-worker";
 import { connectWorker, createKernelWorker } from "./worker-connection";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 test("host connection is absent before subscription", () => {
   const host = createHostConnection();
@@ -73,6 +77,7 @@ test("worker failure closes pending requests and reports termination", async () 
     await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
   } finally {
     connection.close();
+    worker.terminate();
   }
 });
 
@@ -88,10 +93,13 @@ test("worker startup failure cannot publish an SDK", () => {
     expect(onReady).not.toHaveBeenCalled();
   } finally {
     connection.close();
+    worker.terminate();
   }
 });
 
-test("independent host runtimes do not share an SDK or shutdown", async () => {
+test("connections in one document share the Worker but not the SDK or cancellation", async () => {
+  const worker = getDocumentWorker();
+  const terminate = vi.spyOn(worker, "terminate");
   const first = createHostConnection();
   const second = createHostConnection();
   const unsubscribeFirst = first.subscribe(() => {});
@@ -122,66 +130,81 @@ test("independent host runtimes do not share an SDK or shutdown", async () => {
     controller.abort();
     await aborted;
     await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
+    expect(getDocumentWorker()).toBe(worker);
+    expect(terminate).not.toHaveBeenCalled();
   } finally {
     unsubscribeFirst();
     unsubscribeSecond();
   }
 });
 
-test("graceful worker shutdown acknowledges cleanup without forced termination", async () => {
-  const worker = createKernelWorker();
+test("disconnect and reconnect retain the same document Worker", async () => {
+  const worker = getDocumentWorker();
   const terminate = vi.spyOn(worker, "terminate");
-  const onReady = vi.fn<(sdk: SdkClient) => void>();
-  const onFailure = vi.fn();
-  const acknowledge = vi.fn();
+  const host = createHostConnection();
+  const first = host.subscribe(() => {});
 
-  worker.addEventListener("message", (event: MessageEvent<unknown>) => {
-    if (event.data === "kernel.closed") {
-      acknowledge();
-    }
-  });
-
-  const connection = connectWorker(worker, onReady, onFailure);
+  let previous: SdkClient | undefined;
 
   try {
-    await waitFor(() => expect(onReady).toHaveBeenCalledOnce());
-    const sdk = onReady.mock.calls[0]?.[0];
+    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
 
-    if (!sdk) {
+    const a = host.getSnapshot();
+
+    if (a.status !== "ready") {
       throw new Error("Expected a ready SDK");
     }
-    const pending = sdk.runtime.ping();
+    previous = a.sdk;
+    const pending = previous.runtime.ping();
     const rejected = expect(pending).rejects.toMatchObject({ code: "CLOSED" });
 
-    connection.close();
-    connection.close();
+    host.close();
+    host.close();
     await rejected;
-    await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
-    await waitFor(() => expect(acknowledge).toHaveBeenCalledOnce());
-    expect(terminate).not.toHaveBeenCalled();
-    expect(onFailure).not.toHaveBeenCalled();
   } finally {
-    connection.close();
-    worker.terminate();
+    first();
+  }
+  const second = host.subscribe(() => {});
+
+  try {
+    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
+
+    const b = host.getSnapshot();
+
+    if (b.status !== "ready") {
+      throw new Error("Expected a fresh SDK");
+    }
+    expect(b.sdk).not.toBe(previous);
+    await expect(previous?.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
+    await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
+    expect(getDocumentWorker()).toBe(worker);
+    expect(terminate).not.toHaveBeenCalled();
+  } finally {
+    second();
   }
 });
 
-test("unacknowledged shutdown forces worker termination", async () => {
-  const worker = createKernelWorker();
+test("a document Worker failure permits a later connection to create a replacement", async () => {
+  const worker = getDocumentWorker();
   const terminate = vi.spyOn(worker, "terminate");
-  const onReady = vi.fn();
-  const onFailure = vi.fn();
-  const connection = connectWorker(worker, onReady, onFailure);
+  const host = createHostConnection();
+  const first = host.subscribe(() => {});
 
   try {
-    await waitFor(() => expect(onReady).toHaveBeenCalledOnce());
-    vi.spyOn(worker, "postMessage").mockImplementation(() => {});
-    connection.close();
-    expect(terminate).not.toHaveBeenCalled();
-    await waitFor(() => expect(terminate).toHaveBeenCalledOnce(), { timeout: 3000 });
-    expect(onFailure).not.toHaveBeenCalled();
+    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
+
+    worker.dispatchEvent(new Event("error"));
+    expect(terminate).toHaveBeenCalledOnce();
+    expect(host.getSnapshot().status).toBe("failed");
   } finally {
-    connection.close();
-    worker.terminate();
+    first();
+  }
+  const second = host.subscribe(() => {});
+
+  try {
+    expect(getDocumentWorker()).not.toBe(worker);
+    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
+  } finally {
+    second();
   }
 });

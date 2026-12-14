@@ -390,8 +390,15 @@ test("class modules bind their receiver and expose only declared methods", async
   const raw = connectKernel({ runtime: new RuntimeModule(), ticketFields: new TicketFields() });
 
   cleanup.push(raw.close, () => raw.port.close());
+
   await expect(
-    rawRequest(raw.port, { kind: "request", version: protocolVersion, id: "hidden", method: "runtime.internal", input: {} }),
+    rawRequest(raw.port, {
+      kind: "request",
+      version: protocolVersion,
+      id: "hidden",
+      method: "runtime.internal",
+      input: {},
+    }),
   ).resolves.toMatchObject({ ok: false, error: "UNKNOWN_METHOD" });
 });
 
