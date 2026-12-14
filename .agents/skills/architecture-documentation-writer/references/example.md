@@ -29,11 +29,11 @@ flowchart TB
     HTTP -->|HTTP| BFF
 ```
 
-| Owner | Lifetime | Responsibility |
-| --- | --- | --- |
-| Web host | Document | Own the Worker and replace failed instances |
-| SDK / dispatcher | Connection | Correlate requests and isolate replies |
-| Active handler | Until settlement | Execute operations and retain capacity while active |
+| Owner            | Lifetime         | Responsibility                                      |
+| ---------------- | ---------------- | --------------------------------------------------- |
+| Web host         | Document         | Own the Worker and replace failed instances         |
+| SDK / dispatcher | Connection       | Correlate requests and isolate replies              |
+| Active handler   | Until settlement | Execute operations and retain capacity while active |
 
 Disconnect closes the connection, not the Worker. Cancellation can abort an issued GET but does not abort an already-dispatched mutation merely because the SDK disconnected. Reconnect creates a fresh connection whose responses cannot satisfy old requests. Document reload can interrupt in-flight work; resolve uncertain mutation outcomes before retrying.
 
@@ -41,4 +41,4 @@ This separates connection lifetime from execution lifetime. It does not establis
 
 ## Why this is better
 
-The diagram establishes the boundary, the table adds ownership and lifetimes, and prose explains failure consequences without repeating every arrow. Exact types and limits belong in source. Real architecture documentation must preserve other material invariants and link the implementation and test owners.
+The diagram establishes the boundary, the table adds ownership and lifetimes, and prose explains failure consequences without repeating every arrow. The same explanation remains relevant if another feature adopts the SDK. Feature-specific workflows and business rules do not belong here. Exact types and limits belong in source. Real architecture documentation must preserve other material invariants and link the implementation and test owners.

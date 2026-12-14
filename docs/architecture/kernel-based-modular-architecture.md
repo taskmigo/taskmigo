@@ -10,9 +10,9 @@ tags:
 
 # Kernel-based modular architecture
 
-Taskmigo is a single web application with statically integrated business modules. A document-scoped dedicated Worker runs Kernel operations outside the UI thread. Features consume a typed SDK without owning its transport.
+Taskmigo is one web application with statically integrated business modules. Its client execution architecture separates feature presentation from Kernel operations through a typed SDK and a dedicated Worker.
 
-The backend remains authoritative for identity, authorization and mutation outcomes. The architecture does not require separate frontend deployments, iframes, app installation or per-app permissions. Ticket Fields is the current business capability on this path; other resources retain their existing BFF adapters.
+Three invariants define this boundary: the Worker belongs to the browser document, not an authenticated connection; the host owns transport and features consume capabilities; the backend owns identity, authorization and mutation outcomes. Separate frontend deployments, iframes, app installation and per-app permissions are not required. This document describes the Kernel path, not individual feature behavior.
 
 ## Architecture
 
@@ -29,8 +29,7 @@ flowchart TB
             dispatcher --> modules["Domain modules"] --> httpClient["HTTP client"]
         end
         host -->|Worker control| control
-        sdk -->|Request and cancellation| dispatcher
-        dispatcher -->|Response and event| sdk
+        sdk <-->|MessageChannel| dispatcher
     end
     subgraph serverSide["Server"]
         bff["Same-origin BFF"] --> backend["Backend"]
@@ -38,7 +37,7 @@ flowchart TB
     httpClient -->|HTTP| bff
 ```
 
-The Worker control channel manages connections; the native MessageChannel carries business requests, replies, cancellation and termination events. Protocol is the shared wire contract, not an additional runtime component. The backend for frontend (BFF) handles browser sessions and forwards authorized requests.
+Arrows show communication or invocation, except the explicitly labeled ownership edge. Worker control manages ports; MessageChannel carries requests, replies, cancellation and termination events. Protocol is the shared wire contract, not an additional runtime component. The backend for frontend (BFF) handles browser sessions and forwards authorized requests.
 
 | Owner                                                               | Responsibility                                                          | Lifetime         |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------- |
@@ -52,6 +51,7 @@ The Worker control channel manages connections; the native MessageChannel carrie
 
 ## Boundaries
 
+- SDK and Kernel depend on Protocol, not one another in production. The React adapter depends on SDK; reusable packages use public exports. The web host owns composition and the Worker entry.
 - Features receive a frozen SDK API, not the connection's close or termination controls. The React adapter owns neither transport nor server or form state.
 - Kernel modules select BFF paths and response schemas. Features cannot pass arbitrary HTTP paths or headers through the SDK.
 - Both peers validate incoming schemas and enforce exact Protocol version matching. Bounded plain-data payloads have structural, depth and node-count limits. Duplicate active IDs cannot replace the original request; service and method names are validated.
@@ -59,11 +59,11 @@ The Worker control channel manages connections; the native MessageChannel carrie
 
 See [wire messages](../../client/packages/protocol/src/transport/message.ts), [payload limits](../../client/packages/protocol/src/transport/limits.ts) and [service definitions](../../client/packages/protocol/src/define-service.ts).
 
-### Extend a capability
+### Contract extensibility
 
-Define and compose schemas in [Protocol contracts](../../client/packages/protocol/src/contracts/); a no-input operation uses an empty wire object. Implement a typed module and register it in Kernel composition. Registration binds the receiver and accepts only declared own callable properties or direct class methods, not accessors or ancestor methods. Consume the inferred SDK operation through the React adapter without adding per-operation wrappers. Test contracts, handler behavior, validation and relevant cancellation across the native channel.
+[Protocol contracts](../../client/packages/protocol/src/contracts/) are composed explicitly; no-input operations use a strict empty wire object. Kernel implements typed contracts and registers only declared own callables or direct class methods, preserving the receiver and rejecting accessors or ancestor methods. The SDK infers operations without per-operation wrappers, code generation or transport changes. This invariant applies to every consumer.
 
-The [Ticket Fields module](../../client/packages/kernel/src/modules/ticket-fields/ticket-fields.ts) and [feature queries](../../client/hosts/web/src/features/ticketing/ticket-fields/ticket-field-queries.ts) illustrate this path. Exact signatures and defaults live in source.
+The [Ticket Fields module](../../client/packages/kernel/src/modules/ticket-fields/ticket-fields.ts) and [feature queries](../../client/hosts/web/src/features/ticketing/ticket-fields/ticket-field-queries.ts) illustrate the current business consumer; other resources retain existing BFF adapters. Their feature behavior is outside this document's scope.
 
 ## Runtime behavior
 
@@ -123,15 +123,15 @@ Source owners: [session storage](../../client/hosts/web/src/internal/server/auth
 
 ## Design decisions
 
-| Choice                                               | Rationale                                                                           | Trade-off or limitation                           |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Dedicated Worker rather than UI-thread execution     | Separate Kernel execution from rendering                                            | Adds message cloning and RPC overhead             |
-| Document lifetime rather than connection lifetime    | Reconnect without destroying the execution realm                                    | Issued writes can outlive a connection            |
-| Native MessageChannel and shared schemas             | Isolate connection traffic and derive SDK and handler contracts from one definition | Both peers require compatible Protocol versions   |
-| GET-only abort after dispatch                        | Avoid treating local cancellation as rollback of a mutation                         | Writes can retain execution slots after timeout   |
-| Framework Fast Refresh rather than custom Worker HMR | Avoid a second synchronization mechanism                                            | Reload after Worker or Kernel changes when needed |
+| Choice                                               | Rationale                                                                           | Trade-off or limitation                             |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Dedicated Worker rather than UI-thread execution     | Separate Kernel execution from rendering                                            | Adds message cloning and RPC overhead               |
+| Document lifetime rather than connection lifetime    | Reconnect without destroying the execution realm                                    | Issued writes can outlive a connection              |
+| Native MessageChannel and shared schemas             | Isolate connection traffic and derive SDK and handler contracts from one definition | Both peers must use the exact same Protocol version |
+| GET-only abort after dispatch                        | Avoid treating local cancellation as rollback of a mutation                         | Writes can retain execution slots after timeout     |
+| Framework Fast Refresh rather than custom Worker HMR | Avoid a second synchronization mechanism                                            | Reload after Worker or Kernel changes when needed   |
 
-These are implementation consequences and design constraints, not measured performance benefits. Compare startup, round-trip latency, main-thread long tasks and memory before claiming a performance improvement.
+The modular communication design and off-thread execution intent are recorded in [#503](https://github.com/taskmigo/taskmigo/issues/503) and [#510](https://github.com/taskmigo/taskmigo/issues/510). The table explains current design consequences; it does not claim that every alternative was historically evaluated. Compare startup, round-trip latency, main-thread long tasks and memory before claiming a performance improvement.
 
 The Worker entry stays in the web host with an explicit relative asset URL for bundler discovery. See [repository navigation](repository-navigation.md) and [Native TypeScript](../engineering/client/native-typescript.md) for package boundaries and imports.
 
@@ -143,6 +143,6 @@ The Worker entry stays in the web host with an explicit relative asset URL for b
 | [Type contracts](../../client/packages/kernel/src/communication.types.test.ts)                     | SDK inference and handler compatibility                                                    |
 | [Host browser](../../client/hosts/web/src/internal/runtime/connection/connection.browser.test.tsx) | Readiness, independent connections, same-Worker reconnect and failure replacement          |
 | [HTTP](../../client/packages/kernel/src/transport/http/http-client.test.ts)                        | Native dispatch, schema parsing and GET-only abort                                         |
-| [Authentication runtime](../../client/hosts/web/src/internal/server/auth/runtime.test.ts)          | Session response ordering and login isolation                                              |
+| [Authentication runtime](../../client/hosts/web/src/internal/server/auth/runtime.test.ts)          | Session response ordering and generation matching                                          |
 
 Typechecking, SDK editor-completion checks, production builds and deployed browser flows complement these tests. Test definitions identify verification owners, not a passing execution result.
