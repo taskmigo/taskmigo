@@ -6,6 +6,7 @@ import {
   ticketTypeEnvelope,
   ticketTypeListEnvelope,
   templateHistoryEnvelope,
+  templateVersionEnvelope,
   type HandlerInput,
   type ticketsContract,
   type ticketTypesContract,
@@ -61,6 +62,21 @@ export class TicketTypes implements ContractHandler<TypeContract> {
 
   listTemplates({ id }: HandlerInput<TypeContract["listTemplates"]>, { signal }: HandlerContext) {
     return http.get(`/ticket-types/${encodeURIComponent(id)}/templates`, { signal, schema: templateHistoryEnvelope });
+  }
+
+  getTemplate({ id, templateVersionId }: HandlerInput<TypeContract["getTemplate"]>, { signal }: HandlerContext) {
+    return http.get(`/ticket-types/${encodeURIComponent(id)}/templates/${encodeURIComponent(templateVersionId)}`, {
+      signal,
+      schema: templateVersionEnvelope,
+    });
+  }
+
+  createTemplate({ id, ...body }: HandlerInput<TypeContract["createTemplate"]>, { signal }: HandlerContext) {
+    return http.post(`/ticket-types/${encodeURIComponent(id)}/templates`, {
+      signal,
+      schema: templateVersionEnvelope,
+      body,
+    });
   }
 
   get({ id }: HandlerInput<TypeContract["get"]>, { signal }: HandlerContext) {
