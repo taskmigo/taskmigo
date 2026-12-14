@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Align the Client TypeScript target and standard library with ES2025 while retaining existing browser build targets.
+time: 2026-12-14T11:07:10Z
