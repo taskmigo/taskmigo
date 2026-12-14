@@ -21,8 +21,8 @@
 /server/Dockerfile @fengzjin
 /.github/docker-bake.integration.hcl @fengzjin
 /.github/workflows/server.yaml @fengzjin
-/client/apps/authorization/ @fengzjin
-/client/apps/web/package.json @fengzjin
+/client/hosts/authorization/ @fengzjin
+/client/hosts/web/package.json @fengzjin
 /client/pnpm-workspace.yaml @fengzjin
 /.github/workflows/visual-review-cleanup.yaml @fengzjin
 /.github/workflows/ci.yaml @fengzjin

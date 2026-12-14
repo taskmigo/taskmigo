@@ -114,7 +114,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const app = createAuthorizationFixture({
     issuer: "http://127.0.0.1:4174",
     webOrigin: "http://127.0.0.1:4173",
-    assetDirectory: fileURLToPath(new URL("../../../../client/apps/authorization/dist/", import.meta.url)),
+    assetDirectory: fileURLToPath(new URL("../../../../client/hosts/authorization/dist/", import.meta.url)),
     networkLogPath: process.env.VISUAL_OIDC_NETWORK_LOG,
   });
   app.listen(4174, "127.0.0.1");

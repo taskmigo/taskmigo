@@ -10,7 +10,7 @@ import { createNetworkLog } from "./network-log.mjs";
 import { renderContext } from "./server.mjs";
 
 test("renders only server-owned context into the actual production HTML shell", () => {
-  const html = readFileSync(new URL("../../../../client/apps/authorization/index.html", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../../../../client/hosts/authorization/index.html", import.meta.url), "utf8");
   for (const failed of [false, true]) {
     const rendered = renderContext(html, "synthetic-interaction", failed);
     assert.match(rendered, /name="_csrf" content="synthetic-interaction"/);

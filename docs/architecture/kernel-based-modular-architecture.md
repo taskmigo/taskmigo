@@ -14,7 +14,7 @@ Taskmigo is a unified web application with a shared shell, navigation and busine
 
 ## Ownership
 
-The target layout reserves `platform/` for deployable hosts and composition, `apps/` for business modules, and `packages/` for reusable capabilities. The existing application layout has not yet migrated to this target. The Platform owns hosting, routing and the application shell. Apps own business UI and logic, the SDK owns the public system-service client, Protocol owns versioned contracts, and Kernel owns runtime services. This boundary is independent of deployment topology.
+The client workspace uses `hosts/` for deployable runtimes (`web` and `authorization`) and `packages/` for reusable capabilities. The Web host owns hosting, routing and the application shell; business modules live in its `src/features/`. The SDK owns the public system-service client, Protocol owns versioned contracts, and Kernel owns runtime services. This boundary is independent of deployment topology; no separate `apps/` or `platform/` workspace is needed.
 
 ## Communication
 
@@ -46,7 +46,7 @@ Implement the corresponding Kernel service in `services/` with `defineServiceHan
 
 ## Web composition and registry migration
 
-The current Web layout retains `apps/web/src/app/` for routes, `features/` for business UI and `host/` for session, query lifecycle, BFF transport and shared application presentation. There is no application-local Kernel. The authenticated layout uses a host-owned external store to establish one connection after browser mount, with a hydration-safe loading state; subscription teardown closes it. Logout, 401 recovery and BFCache restoration close the connection before document navigation. Query cache clearing and BFF authentication remain in their existing owners. This does not implement cross-tab session coordination.
+The current Web layout retains `hosts/web/src/app/` for routes, `features/` for business UI and `internal/` for host implementation. Its `runtime/` owns browser connection, query lifecycle and session recovery; `server/` owns server-only authentication and BFF; `shared/` owns reusable Web resource presentation, transitional browser resource access and neutral authentication navigation. Features may use shared resources and session recovery, not server or connection internals. There is no application-local Kernel. The authenticated layout uses a host-owned external store to establish one connection after browser mount, with a hydration-safe loading state; subscription teardown closes it. Logout, 401 recovery and BFCache restoration close the connection before document navigation. Query cache clearing and BFF authentication remain in their existing owners. This does not implement cross-tab session coordination.
 
 Registry hooks use the React SDK adapter with TanStack Query, forwarding query AbortSignal and invalidating the same query keys after confirmed writes. Kernel's registry service calls only the same-origin Ticket Field BFF routes; it cannot accept arbitrary paths or request headers from an App. A typed result carries successful DTOs or an HTTP status, preserving the current conflict, validation and authorization UX without serializing arbitrary server error bodies. The backend remains the authorization authority. Ticket Type field selection reuses the same registry query. Other legacy feature requests are unchanged.
 

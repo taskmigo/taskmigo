@@ -124,8 +124,8 @@ server:
   - server/**
   - client/packages/shadcn/**
   - client/packages/ui/**
-  - client/apps/authorization/**
-  - client/apps/web/package.json
+  - client/hosts/authorization/**
+  - client/hosts/web/package.json
   - client/tsconfig.base.json
   - client/tsconfig.react.json
   - client/package.json

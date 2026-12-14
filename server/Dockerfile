@@ -16,8 +16,8 @@ COPY --from=ui_source packages/config/package.json ./packages/config/package.jso
 COPY --from=ui_source packages/foundation/package.json ./packages/foundation/package.json
 COPY --from=ui_source packages/shadcn/package.json ./packages/shadcn/package.json
 COPY --from=ui_source packages/ui/package.json ./packages/ui/package.json
-COPY --from=ui_source apps/web/package.json ./apps/web/package.json
-COPY --from=ui_source apps/authorization/package.json ./apps/authorization/package.json
+COPY --from=ui_source hosts/web/package.json ./hosts/web/package.json
+COPY --from=ui_source hosts/authorization/package.json ./hosts/authorization/package.json
 RUN pnpm install --frozen-lockfile
 
 COPY --from=ui_source tsconfig.base.json tsconfig.react.json ./
@@ -25,8 +25,8 @@ COPY --from=ui_source packages/shadcn/src ./packages/shadcn/src
 COPY --from=ui_source packages/shadcn/upstream.json packages/shadcn/tsconfig.json ./packages/shadcn/
 COPY --from=ui_source packages/ui/tsconfig.json ./packages/ui/
 COPY --from=ui_source packages/ui/src ./packages/ui/src
-COPY --from=ui_source apps/authorization/src ./apps/authorization/src
-COPY --from=ui_source apps/authorization/index.html apps/authorization/vite.config.ts apps/authorization/tsconfig.json ./apps/authorization/
+COPY --from=ui_source hosts/authorization/src ./hosts/authorization/src
+COPY --from=ui_source hosts/authorization/index.html hosts/authorization/vite.config.ts hosts/authorization/tsconfig.json ./hosts/authorization/
 RUN pnpm --filter @taskmigo/authorization build
 
 FROM eclipse-temurin:26.0.2_10-jdk-noble@sha256:00123cb1834b68c2957bd93506cf7011c38bcdca2d122dd2b1ecbf4ea056cae8 AS compile
@@ -77,7 +77,7 @@ COPY benchmarks/authorization/src benchmarks/authorization/src
 COPY apps/migration/src apps/migration/src
 COPY apps/web/src apps/web/src
 COPY apps/worker/src apps/worker/src
-COPY --from=ui-build /client/apps/authorization/dist /workspace/authorization-ui
+COPY --from=ui-build /client/hosts/authorization/dist /workspace/authorization-ui
 
 # Cache revision-independent compilation and resolved runtime dependencies.
 # Only the exact-revision package below reaches runtime images.

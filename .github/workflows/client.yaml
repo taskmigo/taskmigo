@@ -91,12 +91,12 @@ jobs:
       - name: Verify lint architecture guardrails
         run: |
           set -euo pipefail
-          probe=apps/web/src/app/oxlint-guard-probe.tsx
+          probe=hosts/web/src/app/oxlint-guard-probe.tsx
           auth_probe=packages/auth/src/oxlint-guard-probe.ts
-          authorization_naming_probe=apps/authorization/src/features/login/naming-guard-probe.tsx
+          authorization_naming_probe=hosts/authorization/src/features/login/naming-guard-probe.tsx
           ui_naming_probe=packages/ui/src/forms/naming-guard-probe.tsx
-          kernel_probe=apps/web/src/host/api/kernel-guard-probe.ts
-          feature_probe=apps/web/src/features/ticketing/kernel-guard-probe.ts
+          kernel_probe=hosts/web/src/internal/server/bff/kernel-guard-probe.ts
+          feature_probe=hosts/web/src/features/ticketing/kernel-guard-probe.ts
           test ! -e "$probe" && test ! -e "$auth_probe"
           test ! -e "$authorization_naming_probe" && test ! -e "$ui_naming_probe" && test ! -e "$kernel_probe" && test ! -e "$feature_probe"
           log=$(mktemp)
@@ -104,7 +104,7 @@ jobs:
           cat > "$probe" <<'EOF'
           import { Button } from "@taskmigo/shadcn";
           import "@taskmigo/auth/openid-client";
-          import "#/host/auth/runtime.ts";
+          import "#/internal/server/auth/runtime.ts";
           class GuardProbe {
             private field = 1;
             private method() { return this.field; }
@@ -127,20 +127,23 @@ jobs:
 
           cat > "$kernel_probe" <<'EOF'
           import "#/features/ticketing/model.ts";
-          import "../../features/ticketing/model";
+          import "../../../features/ticketing/model";
           import "#/app/_layouts/workspace/navigation.ts";
           import "#/app/page.tsx";
-          import "#/host/components/ResourceList.tsx";
+          import "#/internal/shared/resources/ResourceList.tsx";
           import "#/routes.ts";
           import "@taskmigo/ui";
+          import "#/internal/runtime/connection/connection.ts";
           EOF
 
           cat > "$feature_probe" <<'EOF'
           import "#/app/page.tsx";
-          import "#/host/auth/runtime.ts";
-          import "#/host/api/server/route-handler.ts";
+          import "#/internal/server/auth/runtime.ts";
+          import "#/internal/server/bff/route-handler.ts";
           import "@taskmigo/kernel";
-          import "#/host/connection.ts";
+          import "#/internal/runtime/connection/connection.ts";
+          import "#/internal/runtime/query/QueryProvider.tsx";
+          import "#/internal/runtime/session/SignOutForm.tsx";
           EOF
 
           status=0
@@ -169,10 +172,10 @@ jobs:
             require_diagnostic "$naming_probe" 1 'unicorn(filename-case'
             require_diagnostic "$naming_probe" 3 'react(jsx-pascal-case'
           done
-          for line in 1 2 3 4 5 6 7; do
+          for line in 1 2 3 4 5 6 7 8; do
             require_diagnostic "$kernel_probe" "$line" 'eslint(no-restricted-imports'
           done
-          for line in 1 2 3 4 5; do
+          for line in 1 2 3 4 5 6 7; do
             require_diagnostic "$feature_probe" "$line" 'eslint(no-restricted-imports'
           done
           echo "Verified architecture and client component naming guardrail violations."

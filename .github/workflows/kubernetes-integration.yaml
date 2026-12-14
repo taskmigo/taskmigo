@@ -37,11 +37,11 @@ jobs:
             const presentationOnly = (path) =>
               path === "DESIGN.md" ||
               path === "client/AGENTS.md" ||
-              path === "client/apps/web/src/app/globals.css" ||
+              path === "client/hosts/web/src/app/globals.css" ||
               path === "e2e/playwright.visual.config.ts" ||
               path === ".github/workflows/ui-visual.yaml" ||
               [
-                "client/apps/web/src/components/",
+                "client/hosts/web/src/components/",
                 "docs/design/",
                 ".changes/fragments/",
                 "e2e/visual/",

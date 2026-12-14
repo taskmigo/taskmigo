@@ -13,7 +13,7 @@
   },
   "settings": {
     "next": {
-      "rootDir": "apps/web/"
+      "rootDir": "hosts/web/"
     },
     "react": {
       "version": "19.2.0"
@@ -259,9 +259,9 @@
       "excludeFiles": [
         "**/*.test.{jsx,tsx}",
         "**/*.spec.{jsx,tsx}",
-        "apps/authorization/src/main.tsx",
+        "hosts/authorization/src/main.tsx",
         "packages/shadcn/**",
-        "apps/web/src/app/**/{page,layout,template,loading,error,global-error,not-found,global-not-found,default,forbidden,unauthorized}.tsx"
+        "hosts/web/src/app/**/{page,layout,template,loading,error,global-error,not-found,global-not-found,default,forbidden,unauthorized}.tsx"
       ],
       "rules": {
         "unicorn/filename-case": [
@@ -1480,7 +1480,12 @@
       }
     },
     {
-      "files": ["packages/auth/src/**/*.{ts,tsx}", "apps/web/src/host/auth/**/*.{ts,tsx}"],
+      "files": [
+        "packages/auth/src/**/*.{ts,tsx}",
+        "hosts/web/src/internal/server/auth/**/*.{ts,tsx}",
+        "hosts/web/src/internal/runtime/session/**/*.{ts,tsx}",
+        "hosts/web/src/internal/shared/auth-navigation.ts"
+      ],
       "rules": {
         "no-restricted-properties": [
           "error",
@@ -1493,27 +1498,27 @@
       }
     },
     {
-      "files": ["apps/web/src/app/**/*.{ts,tsx}"],
+      "files": ["hosts/web/src/app/**/*.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "paths": [
               {
-                "name": "#/host/auth/runtime.ts",
-                "message": "Import authentication through #/host/auth/index.ts; runtime internals are composition-only."
+                "name": "#/internal/server/auth/runtime.ts",
+                "message": "Import authentication through #/internal/server/auth/index.ts; runtime internals are composition-only."
               },
               {
                 "name": "@taskmigo/auth",
-                "message": "Application code must use the #/host/auth/index.ts facade."
+                "message": "Application code must use the #/internal/server/auth/index.ts facade."
               },
               {
                 "name": "@taskmigo/auth/openid-client",
-                "message": "Application code must use the #/host/auth/index.ts facade."
+                "message": "Application code must use the #/internal/server/auth/index.ts facade."
               },
               {
                 "name": "@taskmigo/config/server",
-                "message": "Application code must use the #/host/auth/index.ts facade instead of auth configuration internals."
+                "message": "Application code must use the #/internal/server/auth/index.ts facade instead of auth configuration internals."
               }
             ],
             "patterns": [
@@ -1530,8 +1535,13 @@
                 "message": "Applications must use the @taskmigo/ui public API."
               },
               {
-                "group": ["\\#/host/auth/runtime", "\\#/host/auth/runtime.ts", "**/auth/runtime", "**/auth/runtime.ts"],
-                "message": "Import authentication through #/host/auth/index.ts; runtime internals are composition-only."
+                "group": [
+                  "\\#/internal/server/auth/runtime",
+                  "\\#/internal/server/auth/runtime.ts",
+                  "**/auth/runtime",
+                  "**/auth/runtime.ts"
+                ],
+                "message": "Import authentication through #/internal/server/auth/index.ts; runtime internals are composition-only."
               }
             ]
           }
@@ -1539,7 +1549,7 @@
       }
     },
     {
-      "files": ["apps/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
+      "files": ["hosts/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -1561,7 +1571,7 @@
           }
         ]
       },
-      "excludeFiles": ["apps/web/src/app/**", "packages/ui/**", "packages/shadcn/**"]
+      "excludeFiles": ["hosts/web/src/app/**", "packages/ui/**", "packages/shadcn/**"]
     },
     {
       "files": ["packages/protocol/src/**/*.{ts,tsx}"],
@@ -1576,7 +1586,7 @@
                   "**/sdk/**",
                   "**/sdk-react/**",
                   "**/kernel/**",
-                  "**/apps/**",
+                  "**/hosts/**",
                   "react",
                   "react/*",
                   "next",
@@ -1612,7 +1622,7 @@
                   "**/sdk/**",
                   "**/sdk-react/**",
                   "**/kernel/**",
-                  "**/apps/**",
+                  "**/hosts/**",
                   "**/shadcn/**",
                   "react",
                   "react/*",
@@ -1649,7 +1659,7 @@
                   "@taskmigo/shadcn/*",
                   "**/kernel/**",
                   "**/protocol/**",
-                  "**/apps/**",
+                  "**/hosts/**",
                   "**/shadcn/**",
                   "next",
                   "next/*",
@@ -1666,7 +1676,7 @@
       }
     },
     {
-      "files": ["apps/web/src/host/**/*.{ts,tsx}"],
+      "files": ["hosts/web/src/internal/**/*.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -1703,8 +1713,8 @@
       }
     },
     {
-      "files": ["apps/web/src/host/**/*.{ts,tsx}"],
-      "excludeFiles": ["apps/web/src/host/components/**"],
+      "files": ["hosts/web/src/internal/**/*.{ts,tsx}"],
+      "excludeFiles": ["hosts/web/src/internal/shared/resources/{ResourceList.tsx,resource-list.test.ts}"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -1736,7 +1746,12 @@
                 "message": "Host infrastructure cannot depend on application or business feature code."
               },
               {
-                "group": ["@taskmigo/ui", "@taskmigo/ui/*", "\\#/host/components/**", "**/host/components/**"],
+                "group": [
+                  "@taskmigo/ui",
+                  "@taskmigo/ui/*",
+                  "\\#/internal/shared/resources/ResourceList*",
+                  "**/internal/shared/resources/ResourceList*"
+                ],
                 "message": "Host infrastructure cannot depend on presentation components."
               }
             ]
@@ -1745,7 +1760,118 @@
       }
     },
     {
-      "files": ["apps/web/src/features/**/*.{ts,tsx}"],
+      "files": ["hosts/web/src/internal/server/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@taskmigo/shadcn",
+                  "@taskmigo/shadcn/*",
+                  "**/shadcn/**",
+                  "@base-ui/react",
+                  "@base-ui/react/*",
+                  "radix-ui",
+                  "@radix-ui/*"
+                ],
+                "message": "Use the @taskmigo/ui public API for host compositions."
+              },
+              {
+                "group": [
+                  "\\#/app/**",
+                  "\\#/features/**",
+                  "\\#/routes.ts",
+                  "\\#/proxy.ts",
+                  "**/app/**",
+                  "**/features/**",
+                  "**/routes",
+                  "**/routes.ts"
+                ],
+                "message": "Host infrastructure cannot depend on application or business feature code."
+              },
+              {
+                "group": [
+                  "@taskmigo/ui",
+                  "@taskmigo/ui/*",
+                  "\\#/internal/shared/resources/ResourceList*",
+                  "**/internal/shared/resources/ResourceList*"
+                ],
+                "message": "Host infrastructure cannot depend on presentation components."
+              },
+              {
+                "group": [
+                  "\\#/internal/runtime/**",
+                  "**/internal/runtime/**",
+                  "\\#/internal/shared/resources/**",
+                  "**/internal/shared/resources/**",
+                  "@taskmigo/sdk-react"
+                ],
+                "message": "Server infrastructure cannot depend on browser runtime or transitional browser resources."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["hosts/web/src/internal/runtime/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@taskmigo/shadcn",
+                  "@taskmigo/shadcn/*",
+                  "**/shadcn/**",
+                  "@base-ui/react",
+                  "@base-ui/react/*",
+                  "radix-ui",
+                  "@radix-ui/*"
+                ],
+                "message": "Use the @taskmigo/ui public API for host compositions."
+              },
+              {
+                "group": [
+                  "\\#/app/**",
+                  "\\#/features/**",
+                  "\\#/routes.ts",
+                  "\\#/proxy.ts",
+                  "**/app/**",
+                  "**/features/**",
+                  "**/routes",
+                  "**/routes.ts"
+                ],
+                "message": "Host infrastructure cannot depend on application or business feature code."
+              },
+              {
+                "group": [
+                  "@taskmigo/ui",
+                  "@taskmigo/ui/*",
+                  "\\#/internal/shared/resources/ResourceList*",
+                  "**/internal/shared/resources/ResourceList*"
+                ],
+                "message": "Host infrastructure cannot depend on presentation components."
+              },
+              {
+                "group": [
+                  "\\#/internal/server/**",
+                  "**/internal/server/**",
+                  "@taskmigo/auth/openid-client",
+                  "@taskmigo/config/server"
+                ],
+                "message": "Browser runtime cannot depend on server-only internals."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["hosts/web/src/features/**/*.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -1767,15 +1893,20 @@
                 "group": [
                   "\\#/app/**",
                   "**/app/**",
-                  "\\#/host/api/server/**",
-                  "**/host/api/server/**",
-                  "\\#/host/auth/runtime",
-                  "\\#/host/auth/runtime.ts",
-                  "\\#/host/auth/index.ts",
-                  "\\#/host/auth/page-session.ts",
+                  "\\#/internal/server/**",
+                  "**/internal/server/**",
+                  "\\#/internal/server/auth/runtime",
+                  "\\#/internal/server/auth/runtime.ts",
+                  "\\#/internal/server/auth/index.ts",
+                  "\\#/internal/server/auth/page-session.ts",
                   "@taskmigo/kernel",
                   "@taskmigo/kernel/*",
-                  "\\#/host/connection.ts",
+                  "\\#/internal/runtime/connection/**",
+                  "**/internal/runtime/connection/**",
+                  "\\#/internal/runtime/query/**",
+                  "**/internal/runtime/query/**",
+                  "\\#/internal/runtime/session/SignOutForm.tsx",
+                  "**/internal/runtime/session/SignOutForm*",
                   "@taskmigo/auth",
                   "@taskmigo/auth/*",
                   "@taskmigo/config/server"
@@ -1804,7 +1935,7 @@
       }
     },
     {
-      "files": ["apps/**/*.{ts,tsx}", "packages/ui/**/*.{ts,tsx}"],
+      "files": ["hosts/**/*.{ts,tsx}", "packages/ui/**/*.{ts,tsx}"],
       "rules": {
         "eslint-js/no-restricted-syntax": [
           2,

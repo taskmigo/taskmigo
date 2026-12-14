@@ -2,10 +2,10 @@
   "files": [],
   "references": [
     {
-      "path": "apps/web"
+      "path": "hosts/web"
     },
     {
-      "path": "apps/authorization"
+      "path": "hosts/authorization"
     },
     {
       "path": "packages/auth"
