@@ -48,7 +48,12 @@ function envelope(data: unknown) {
 
 test("registry operations cross the native channel and use only the existing BFF routes", async () => {
   const bodies: unknown[] = [];
-  const responses = [envelope([field]), envelope(field), envelope(field), envelope({ ...field, label: "Estimated hours" })];
+  const responses = [
+    envelope([field]),
+    envelope(field),
+    envelope(field),
+    envelope({ ...field, label: "Estimated hours" }),
+  ];
 
   const fetcher = vi.fn<typeof fetch>(async (input) => {
     const request = asRequest(input);
