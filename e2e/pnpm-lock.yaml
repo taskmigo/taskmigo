@@ -1,3 +1,180 @@
+---
+lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    configDependencies: {}
+    packageManagerDependencies:
+      pnpm:
+        specifier: 12.29.0
+        version: 12.29.0
+
+packages:
+
+  '@pnpm/exe.android-arm64@12.29.0':
+    resolution: {integrity: sha512-ZmPIJSxTwkYLwBTkxkv41jKaNUFL9+0u1rTSrYs+PJo+WJGYQ58LJhMZhaqFWmItcf+yczBevOAVb/FfNPe2Yw==}
+    cpu: [arm64]
+    os: [android]
+
+  '@pnpm/exe.android-x64@12.29.0':
+    resolution: {integrity: sha512-GmerSw4ZcDDwWLBovWyx9G/BW+NqMTa1a0c5shkbga/8ONTlL0zdR0cDeFoP24u2TFq8KehAEmYdyAf8W+BZNA==}
+    cpu: [x64]
+    os: [android]
+
+  '@pnpm/exe.darwin-arm64@12.29.0':
+    resolution: {integrity: sha512-TORKHG9GItCv7/14kQ6zZXSn/bygexOmhQGQnGHNVMjOZnIGO//3tgyXFJGYUhsVCst9F3JllzvWfFikxpE9HA==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@pnpm/exe.darwin-x64@12.29.0':
+    resolution: {integrity: sha512-/zm+wzVr5L3KUXobSRf7o2XKKxwF4wuD+b0XiuvvU2vRvRi8QsBgDr1YBkZekaHzl879Rnmqa1KJOxcriby0eA==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@pnpm/exe.freebsd-x64@12.29.0':
+    resolution: {integrity: sha512-XhKuxemgNKnVofGv/p0CLD16h6pCxwYmueBYEU4perAa7aGLlMlXb8LiuXozH1rDEg0TdHu1hUSGH38sX/NHsQ==}
+    cpu: [x64]
+    os: [freebsd]
+
+  '@pnpm/exe.linux-arm64-musl@12.29.0':
+    resolution: {integrity: sha512-QLxTQdIv48YhEDVpqjjWPO1DHOalo0mHKf64yxwFpItf0M1oJS9+DdGj2OKB6g65ZIB9RAsImV4rOl66Zm/VqQ==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@pnpm/exe.linux-arm64@12.29.0':
+    resolution: {integrity: sha512-tejnXtwjwGTI/vmQU5oX5ixkL0EWtLh0Hdi2o+ULaMNxMHMX4nYmV6WXOI4btYxHpC1bz3vx9XhVl4urDg5I3g==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-loong64@12.29.0':
+    resolution: {integrity: sha512-Ygo4BKonDop7DmVHOsR6WAdMQbZRGAGbfKByn1GCdpH6F34rDUnsWgife3T4llhy4eNcDMp7KDgkhs3qve+rfw==}
+    cpu: [loong64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-ppc64@12.29.0':
+    resolution: {integrity: sha512-wVfbR0Tydxj2Fpa/Cc3jQl0slz3FnPhjzuQ36qLgG1fgNLw5T4kfGjjJenXjZuJMXSKDyJM62TlFQ6aBMtoQ9g==}
+    cpu: [ppc64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-riscv64@12.29.0':
+    resolution: {integrity: sha512-NSR1TLEBufeEyMay1wJFJHcYEcUUxsmN9rtItggiXRKRf2bVI5OxEL7K+QG2PCY7vPc5Nie6Rg6AsHlw9wExnQ==}
+    cpu: [riscv64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-s390x@12.29.0':
+    resolution: {integrity: sha512-w6q9l2BTxBw1GlhYFHES8bxD8PvAFMb9EUH9ZlTkl39jowuKsOhW1buvLCGbj1U8V1mpHQ3hARG10OnxIu4n6g==}
+    cpu: [s390x]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-x64-musl@12.29.0':
+    resolution: {integrity: sha512-zUBAx9QItglXuR1ds6BYCNi/K+jYzIshfOUZca8wrbarVv9l6dsck7YDTV5Lu/I5slG5+N83wo7txij9azzdnQ==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@pnpm/exe.linux-x64@12.29.0':
+    resolution: {integrity: sha512-mDruKCmsGUqjfdPn8UuE8f/AyzOnM4jOOcV+biMlUwTZ2JnmZJ2z0Jn0aszNxaMiBR7np8qKvUq+hp+zHYbTQQ==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.netbsd-x64@12.29.0':
+    resolution: {integrity: sha512-kDApgDB2yTTGVbF8JvjdKA+hBSMLrJHImYhRoHoIgvGJw5AZ5SyVImXV3ulZxncYnUTF6390UfO5DG9Yp7seCg==}
+    cpu: [x64]
+    os: [netbsd]
+
+  '@pnpm/exe.win32-arm64@12.29.0':
+    resolution: {integrity: sha512-R5Hdr1GMPRQX6gkpYEjkkLZWCJobRKu0hfmQ+F3Fk9wlc3WXBRXYlr9w7eE7/QCAIUOIyO/UW9p8hhlzYOXiHg==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@pnpm/exe.win32-x64@12.29.0':
+    resolution: {integrity: sha512-5tZodpAuQ2IDOP3sCDBJwjeq9C0y0vycMOoAUdQzX1urqIcusSRaDy4rwooBLyXZPDbN/0z71kqLTgLfJ9k0MQ==}
+    cpu: [x64]
+    os: [win32]
+
+  pnpm@12.29.0:
+    resolution: {integrity: sha512-3q6a4pKKUXx0tiL0aCmoYSZcAk2KJvCQDVUaiU8CaVG4w6i/oJzM2hUtNUra4p/eozZn9nrWsZwHlFClI5oocQ==}
+    engines: {node: '>=18'}
+    hasBin: true
+
+snapshots:
+
+  '@pnpm/exe.android-arm64@12.29.0':
+    optional: true
+
+  '@pnpm/exe.android-x64@12.29.0':
+    optional: true
+
+  '@pnpm/exe.darwin-arm64@12.29.0':
+    optional: true
+
+  '@pnpm/exe.darwin-x64@12.29.0':
+    optional: true
+
+  '@pnpm/exe.freebsd-x64@12.29.0':
+    optional: true
+
+  '@pnpm/exe.linux-arm64-musl@12.29.0':
+    optional: true
+
+  '@pnpm/exe.linux-arm64@12.29.0':
+    optional: true
+
+  '@pnpm/exe.linux-loong64@12.29.0':
+    optional: true
+
+  '@pnpm/exe.linux-ppc64@12.29.0':
+    optional: true
+
+  '@pnpm/exe.linux-riscv64@12.29.0':
+    optional: true
+
+  '@pnpm/exe.linux-s390x@12.29.0':
+    optional: true
+
+  '@pnpm/exe.linux-x64-musl@12.29.0':
+    optional: true
+
+  '@pnpm/exe.linux-x64@12.29.0':
+    optional: true
+
+  '@pnpm/exe.netbsd-x64@12.29.0':
+    optional: true
+
+  '@pnpm/exe.win32-arm64@12.29.0':
+    optional: true
+
+  '@pnpm/exe.win32-x64@12.29.0':
+    optional: true
+
+  pnpm@12.29.0:
+    optionalDependencies:
+      '@pnpm/exe.android-arm64': 12.29.0
+      '@pnpm/exe.android-x64': 12.29.0
+      '@pnpm/exe.darwin-arm64': 12.29.0
+      '@pnpm/exe.darwin-x64': 12.29.0
+      '@pnpm/exe.freebsd-x64': 12.29.0
+      '@pnpm/exe.linux-arm64': 12.29.0
+      '@pnpm/exe.linux-arm64-musl': 12.29.0
+      '@pnpm/exe.linux-loong64': 12.29.0
+      '@pnpm/exe.linux-ppc64': 12.29.0
+      '@pnpm/exe.linux-riscv64': 12.29.0
+      '@pnpm/exe.linux-s390x': 12.29.0
+      '@pnpm/exe.linux-x64': 12.29.0
+      '@pnpm/exe.linux-x64-musl': 12.29.0
+      '@pnpm/exe.netbsd-x64': 12.29.0
+      '@pnpm/exe.win32-arm64': 12.29.0
+      '@pnpm/exe.win32-x64': 12.29.0
+
+---
 lockfileVersion: '9.0'
 
 settings:
@@ -10,10 +187,10 @@ importers:
     devDependencies:
       '@msw/serve':
         specifier: 0.11.0
-        version: 0.11.0(express@5.2.1(supports-color@10.2.2))(msw@3.0.9(@types/node@26.6.11)(supports-color@10.2.2)(typescript@7.0.2))
+        version: 0.11.0(express@5.2.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2))
       '@msw/source':
         specifier: 0.7.0
-        version: 0.7.0(msw@3.0.9(@types/node@26.6.11)(supports-color@10.2.2)(typescript@7.0.2))(supports-color@10.2.2)
+        version: 0.7.0(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2))
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
@@ -22,16 +199,16 @@ importers:
         version: 26.6.11
       express:
         specifier: 5.2.1
-        version: 5.2.1(supports-color@10.2.2)
+        version: 5.2.1
       msw:
         specifier: 3.0.9
-        version: 3.0.9(@types/node@26.6.11)(supports-color@10.2.2)(typescript@7.0.2)
+        version: 3.0.9(@types/node@26.6.11)(typescript@7.0.2)
       oidc-provider:
         specifier: 9.16.0
-        version: 9.16.0(supports-color@10.2.2)
+        version: 9.16.0
       orval:
         specifier: 8.52.0
-        version: 8.52.0(@faker-js/faker@8.4.1)(msw@3.0.9(@types/node@26.6.11)(supports-color@10.2.2)(typescript@7.0.2))(zod@4.6.5)
+        version: 8.52.0(@faker-js/faker@8.4.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2))(zod@4.6.5)
       sharp:
         specifier: 0.35.3
         version: 0.35.3(@types/node@26.6.11)
@@ -1566,10 +1743,6 @@ packages:
     resolution: {integrity: sha512-aulFJcD6YK8V1G7iRB5tigAP4TsHBZZrOV8pjV++zdUwmeV8uzbY7yn6h9MswN62adStNZFuCIx4haBnRuMDaw==}
     engines: {node: '>=18'}
 
-  supports-color@10.2.2:
-    resolution: {integrity: sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g==}
-    engines: {node: '>=18'}
-
   tagged-tag@1.0.0:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
     engines: {node: '>=20'}
@@ -1919,23 +2092,23 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.11
 
-  '@msw/serve@0.11.0(express@5.2.1(supports-color@10.2.2))(msw@3.0.9(@types/node@26.6.11)(supports-color@10.2.2)(typescript@7.0.2))':
+  '@msw/serve@0.11.0(express@5.2.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2))':
     dependencies:
-      msw: 3.0.9(@types/node@26.6.11)(supports-color@10.2.2)(typescript@7.0.2)
+      msw: 3.0.9(@types/node@26.6.11)(typescript@7.0.2)
       ws: 8.23.1
     optionalDependencies:
-      express: 5.2.1(supports-color@10.2.2)
+      express: 5.2.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@msw/source@0.7.0(msw@3.0.9(@types/node@26.6.11)(supports-color@10.2.2)(typescript@7.0.2))(supports-color@10.2.2)':
+  '@msw/source@0.7.0(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2))':
     dependencies:
-      '@mswjs/interceptors': 0.45.15(supports-color@10.2.2)
+      '@mswjs/interceptors': 0.45.15
       '@stoplight/json': 3.21.7
       '@types/har-format': 1.2.16
       '@yellow-ticket/seed-json-schema': 0.1.8
-      msw: 3.0.9(@types/node@26.6.11)(supports-color@10.2.2)(typescript@7.0.2)
+      msw: 3.0.9(@types/node@26.6.11)(typescript@7.0.2)
       openapi-types: 12.1.3
       outvariant: 1.4.3
       yaml: 2.9.1
@@ -1944,11 +2117,11 @@ snapshots:
 
   '@msw/url@0.1.3': {}
 
-  '@mswjs/interceptors@0.45.15(supports-color@10.2.2)':
+  '@mswjs/interceptors@0.45.15':
     dependencies:
       '@open-draft/until': 3.0.1
       '@types/debug': 4.1.13
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3
       is-node-process: 1.2.0
       outvariant: 1.4.3
       rettime: 0.11.13
@@ -2018,12 +2191,12 @@ snapshots:
       - '@faker-js/faker'
       - zod
 
-  '@orval/mock@8.52.0(@faker-js/faker@8.4.1)(msw@3.0.9(@types/node@26.6.11)(supports-color@10.2.2)(typescript@7.0.2))':
+  '@orval/mock@8.52.0(@faker-js/faker@8.4.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2))':
     dependencies:
       '@orval/core': 8.52.0(@faker-js/faker@8.4.1)
     optionalDependencies:
       '@faker-js/faker': 8.4.1
-      msw: 3.0.9(@types/node@26.6.11)(supports-color@10.2.2)(typescript@7.0.2)
+      msw: 3.0.9(@types/node@26.6.11)(typescript@7.0.2)
     transitivePeerDependencies:
       - '@modelcontextprotocol/server'
 
@@ -2166,7 +2339,7 @@ snapshots:
       '@scalar/types': 0.35.0
       ajv: 8.20.0
       ajv-draft-04: 1.0.0(ajv@8.20.0)
-      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-formats: 3.0.1
       yaml: 2.9.1
 
   '@scalar/openapi-parser@0.29.34':
@@ -2329,8 +2502,8 @@ snapshots:
     optionalDependencies:
       ajv: 8.20.0
 
-  ajv-formats@3.0.1(ajv@8.20.0):
-    optionalDependencies:
+  ajv-formats@3.0.1:
+    dependencies:
       ajv: 8.20.0
 
   ajv@8.20.0:
@@ -2346,11 +2519,11 @@ snapshots:
 
   argparse@2.0.1: {}
 
-  body-parser@2.4.0(supports-color@10.2.2):
+  body-parser@2.4.0:
     dependencies:
       bytes: 3.1.2
       content-type: 2.1.0
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3
       http-errors: 2.0.1
       iconv-lite: 0.7.3
       on-finished: 2.4.2
@@ -2413,11 +2586,9 @@ snapshots:
       shebang-command: 2.0.0
       which: 2.0.2
 
-  debug@4.4.3(supports-color@10.2.2):
+  debug@4.4.3:
     dependencies:
       ms: 2.1.3
-    optionalDependencies:
-      supports-color: 10.2.2
 
   deep-equal@1.0.1: {}
 
@@ -2518,20 +2689,20 @@ snapshots:
       strip-final-newline: 4.0.0
       yoctocolors: 2.2.0
 
-  express@5.2.1(supports-color@10.2.2):
+  express@5.2.1:
     dependencies:
       accepts: 2.0.0
-      body-parser: 2.4.0(supports-color@10.2.2)
+      body-parser: 2.4.0
       content-disposition: 1.1.0
       content-type: 1.0.5
       cookie: 0.7.2
       cookie-signature: 1.2.2
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3
       depd: 2.0.0
       encodeurl: 2.0.3
       escape-html: 1.0.3
       etag: 1.8.1
-      finalhandler: 2.1.1(supports-color@10.2.2)
+      finalhandler: 2.1.1
       fresh: 2.0.0
       http-errors: 2.0.1
       merge-descriptors: 2.0.0
@@ -2542,9 +2713,9 @@ snapshots:
       proxy-addr: 2.0.8
       qs: 6.17.1
       range-parser: 1.3.0
-      router: 2.3.0(supports-color@10.2.2)
-      send: 1.2.1(supports-color@10.2.2)
-      serve-static: 2.2.1(supports-color@10.2.2)
+      router: 2.3.0
+      send: 1.2.1
+      serve-static: 2.2.1
       statuses: 2.0.2
       type-is: 2.1.0
       vary: 1.1.2
@@ -2573,9 +2744,9 @@ snapshots:
     dependencies:
       is-unicode-supported: 2.1.0
 
-  finalhandler@2.1.1(supports-color@10.2.2):
+  finalhandler@2.1.1:
     dependencies:
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3
       encodeurl: 2.0.3
       escape-html: 1.0.3
       on-finished: 2.4.2
@@ -2746,11 +2917,11 @@ snapshots:
 
   ms@2.1.3: {}
 
-  msw@3.0.9(@types/node@26.6.11)(supports-color@10.2.2)(typescript@7.0.2):
+  msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2):
     dependencies:
       '@inquirer/confirm': 6.4.2(@types/node@26.6.11)
       '@msw/url': 0.1.3
-      '@mswjs/interceptors': 0.45.15(supports-color@10.2.2)
+      '@mswjs/interceptors': 0.45.15
       cookie: 2.0.2
       headers-polyfill: 5.0.1
       is-node-process: 1.2.0
@@ -2783,9 +2954,9 @@ snapshots:
 
   object-inspect@1.14.0: {}
 
-  oidc-provider@9.16.0(supports-color@10.2.2):
+  oidc-provider@9.16.0:
     dependencies:
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3
       jose: 6.3.1
       koa: 3.3.0
     transitivePeerDependencies:
@@ -2801,7 +2972,7 @@ snapshots:
 
   openapi-types@12.1.3: {}
 
-  orval@8.52.0(@faker-js/faker@8.4.1)(msw@3.0.9(@types/node@26.6.11)(supports-color@10.2.2)(typescript@7.0.2))(zod@4.6.5):
+  orval@8.52.0(@faker-js/faker@8.4.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2))(zod@4.6.5):
     dependencies:
       '@commander-js/extra-typings': 15.1.0(commander@15.1.0)
       '@orval/angular': 8.52.0(@faker-js/faker@8.4.1)
@@ -2811,7 +2982,7 @@ snapshots:
       '@orval/fetch': 8.52.0(@faker-js/faker@8.4.1)
       '@orval/hono': 8.52.0(@faker-js/faker@8.4.1)(zod@4.6.5)
       '@orval/mcp': 8.52.0(@faker-js/faker@8.4.1)(zod@4.6.5)
-      '@orval/mock': 8.52.0(@faker-js/faker@8.4.1)(msw@3.0.9(@types/node@26.6.11)(supports-color@10.2.2)(typescript@7.0.2))
+      '@orval/mock': 8.52.0(@faker-js/faker@8.4.1)(msw@3.0.9(@types/node@26.6.11)(typescript@7.0.2))
       '@orval/pinia-colada': 8.52.0(@faker-js/faker@8.4.1)
       '@orval/query': 8.52.0(@faker-js/faker@8.4.1)
       '@orval/solid-start': 8.52.0(@faker-js/faker@8.4.1)
@@ -2929,9 +3100,9 @@ snapshots:
 
   rettime@0.11.13: {}
 
-  router@2.3.0(supports-color@10.2.2):
+  router@2.3.0:
     dependencies:
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3
       depd: 2.0.0
       is-promise: 4.0.0
       parseurl: 1.3.3
@@ -2945,9 +3116,9 @@ snapshots:
 
   semver@7.8.6: {}
 
-  send@1.2.1(supports-color@10.2.2):
+  send@1.2.1:
     dependencies:
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3
       encodeurl: 2.0.3
       escape-html: 1.0.3
       etag: 1.8.1
@@ -2961,12 +3132,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  serve-static@2.2.1(supports-color@10.2.2):
+  serve-static@2.2.1:
     dependencies:
       encodeurl: 2.0.3
       escape-html: 1.0.3
       parseurl: 1.3.3
-      send: 1.2.1(supports-color@10.2.2)
+      send: 1.2.1
     transitivePeerDependencies:
       - supports-color
 
@@ -3065,9 +3236,6 @@ snapshots:
       ansi-regex: 6.6.0
 
   strip-final-newline@4.0.0: {}
-
-  supports-color@10.2.2:
-    optional: true
 
   tagged-tag@1.0.0: {}
 

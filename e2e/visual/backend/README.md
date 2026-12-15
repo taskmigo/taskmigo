@@ -2,6 +2,22 @@
 
 Mock the backend, never the application. Playwright starts the normal production Next.js build on port 4173, a test-only OIDC provider on 4174, and an MSW HTTP server on 4175. All listen on loopback only.
 
+The WebServer runs `.next/standalone/hosts/web/server.js`, matching the monorepo layout used by `client/Dockerfile`.
+Next.js does not include `.next/static` in the standalone output by default; the visual startup copies it into the nested
+application directory before launching the server. The fixture environment and loopback ports remain unchanged. Capture,
+verification and selective reproduction use the same Playwright configuration. See the [Next.js standalone output guide](https://nextjs.org/docs/app/api-reference/config/next-config-js/output).
+
+The runtime advisory in [issue #530](https://github.com/taskmigo/taskmigo/issues/530) is separate from standalone startup:
+[oidc-provider 9.16.0](https://github.com/panva/node-oidc-provider/blob/v9.16.0/lib/index.js) and
+[9.16.1](https://github.com/panva/node-oidc-provider/blob/v9.16.1/lib/index.js) both require an LTS release marker.
+[Node 26.7.0](https://github.com/nodejs/node/blob/v26.7.0/src/node_version.h) lacks that marker, whereas
+[26.15.0](https://github.com/nodejs/node/releases/tag/v26.15.0) is an LTS release. The shared mise pin, package engines and production
+Docker Node image now target this LTS release. Verify the actual runtime and both startup advisories in visual CI;
+do not suppress the advisory or introduce a fixture-only runtime.
+The production Client image copies the Node binary and its required shared libraries, including `libatomic.so.1`,
+from the pinned Alpine Node build stage. Its final non-root stage runs `node --version` at build time so missing
+runtime libraries fail the image build rather than the Kubernetes startup probe.
+
 - `auth/`: oidc-provider owns discovery, authorization, PKCE, tokens, JWKS, sessions and RP-initiated logout. The Express adapter serves the real Vite artifact and renders only the three server-owned context attributes. Synthetic credentials are preview / preview. First-party consent is completed by the fixture, not by duplicating a production screen.
 - `api/`: @msw/source reads the existing OpenAPI 3.1 snapshot and @msw/serve serves its generated handlers. Overrides are prepended for explicit scenarios. The same handler factory can be used by MSW Node tests. Unknown endpoints return 404.
 - `pnpm run mock:types`: Orval generates models and operation response types directly from the same committed contract. The generated directory is ignored and refreshed before typecheck; it is not a separately maintained contract. Fixtures consume type-only imports, not the generated HTTP client. The operation manifest ties the ticket list fixture to its GET route and HTTP 200 payload.

@@ -4,11 +4,11 @@
 # Without the context, copying the required manifests fails rather than using stale assets.
 FROM scratch AS ui_source
 
-FROM node:26.7.0-alpine3.24@sha256:aadf416b2cdce311a8811ba3f0608a61b77dbf997500e2eafe781b51f6a0b019 AS ui-build
+FROM node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS ui-build
 
 WORKDIR /client
 
-RUN npm install --global pnpm@11.24.0
+RUN npm install --global pnpm@12.29.0
 
 COPY --from=ui_source package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --from=ui_source packages/auth/package.json ./packages/auth/package.json

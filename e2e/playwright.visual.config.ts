@@ -49,9 +49,11 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: "pnpm --dir ../client/hosts/web exec next start --hostname 127.0.0.1 --port 4173",
+      // Match the production Docker image layout, including Next.js static assets.
+      command: "cp -R .next/static .next/standalone/hosts/web/.next/ && exec node .next/standalone/hosts/web/server.js",
+      cwd: fileURLToPath(new URL("../client/hosts/web/", import.meta.url)),
       url: webOrigin,
-      env: fixtureEnvironment,
+      env: { ...fixtureEnvironment, HOSTNAME: "127.0.0.1", PORT: "4173" },
       reuseExistingServer: false,
       timeout: 60_000,
     },

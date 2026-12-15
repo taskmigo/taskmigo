@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Run visual capture against the production Next.js standalone server and align the shared Node.js and pnpm toolchain with supported stable releases.
+time: 2026-12-15T15:08:00Z
