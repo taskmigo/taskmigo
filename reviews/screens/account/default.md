@@ -6,41 +6,61 @@
 
 ## desktop-light
 
-**🔴 Not captured**
+**⚪ Unverified**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+[Open original capture candidate](../../../images/screens/account/desktop-light-candidate.webp)
+
+[![After](../../../images/screens/account/desktop-light-candidate.webp)](../../../images/screens/account/desktop-light-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## large-desktop-light
 
-**🔴 Not captured**
+**⚪ Unverified**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+[Open original capture candidate](../../../images/screens/account/large-desktop-light-candidate.webp)
+
+[![After](../../../images/screens/account/large-desktop-light-candidate.webp)](../../../images/screens/account/large-desktop-light-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## mobile-light
 
-**🔴 Not captured**
+**⚪ Unverified**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+[Open original capture candidate](../../../images/screens/account/mobile-light-candidate.webp)
+
+[![After](../../../images/screens/account/mobile-light-candidate.webp)](../../../images/screens/account/mobile-light-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-landscape-light
 
-**🔴 Not captured**
+**⚪ Unverified**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+[Open original capture candidate](../../../images/screens/account/tablet-landscape-light-candidate.webp)
+
+[![After](../../../images/screens/account/tablet-landscape-light-candidate.webp)](../../../images/screens/account/tablet-landscape-light-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-portrait-light
 
-**🔴 Not captured**
+**⚪ Unverified**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+[Open original capture candidate](../../../images/screens/account/tablet-portrait-light-candidate.webp)
+
+[![After](../../../images/screens/account/tablet-portrait-light-candidate.webp)](../../../images/screens/account/tablet-portrait-light-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
