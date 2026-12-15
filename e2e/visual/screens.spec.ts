@@ -50,11 +50,7 @@ async function captureThemes(page: Page, testInfo: TestInfo, screen: string) {
   await captureScreenshot(page, ["screens", screen, testInfo.project.name + ".webp"], true);
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "dark" }));
   await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
-  await captureScreenshot(
-    page,
-    ["screens", screen, testInfo.project.name.replace(/-light$/, "-dark") + ".webp"],
-    true,
-  );
+  await captureScreenshot(page, ["screens", screen, testInfo.project.name.replace(/-light$/, "-dark") + ".webp"], true);
 }
 
 async function expectEditorModeLayout(panel: Locator) {
@@ -246,11 +242,7 @@ test("Login", async ({ page }, testInfo) => {
   await captureScreenshot(page, ["screens", "login", `${testInfo.project.name}.webp`], true);
 
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "dark" }));
-  await captureScreenshot(page, [
-    "screens",
-    "login",
-    `${testInfo.project.name.replace(/-light$/, "-dark")}.webp`,
-  ]);
+  await captureScreenshot(page, ["screens", "login", `${testInfo.project.name.replace(/-light$/, "-dark")}.webp`]);
 
   // Probe the production endpoint while the real OAuth transaction is active.
   const cookiesBefore = await page.context().cookies();

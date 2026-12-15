@@ -128,3 +128,7 @@ Use three workers and test-level scheduling for the browserless comparator in CI
 ## Selective failure reproduction trial
 
 Record exact native screenshot keys on owning capture tests. Select each uniquely identified failed snapshot owner once through Playwright's public test-list option, then validate the actual reproduction report inventory. Unknown or duplicate owners, non-snapshot failures, incomplete reports and unconfirmed selection fall back to full reproduction. The original full-suite command remains available. No comparison failure is overridden; candidates and approved baselines remain immutable. Every selected scenario retains all interactions and screenshots. Test selection against actual native JSON reports and the test-list CLI using an isolated browserless fixture in the regular fixture regression suite. Real intentional-mismatch parity remains required before accepting the performance trial.
+
+## Second trial: run 49450085947
+
+All 65 capture tests and 281 comparison tests passed, preserving 280 exact screenshots. Capture elapsed 154.156s (previous trial 163.7s; next reference 140.7s), comparison 5.1s. Capture test span 146.007s; worker slot accumulated durations 138.504s, 93.601s and 144.432s. Native JSON reporter and exact nested test selection regression passed. Formatting alone failed; apply the canonical CI patch. Capture is still slower than next, so this is not acceptance evidence. Real intentional-mismatch reproduction remains unverified.

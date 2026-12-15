@@ -106,16 +106,12 @@ test.describe("Workspace", () => {
     );
     function nativeReport(name, args = []) {
       const reportPath = join(root, name + ".json");
-      const result = spawnSync(
-        process.execPath,
-        [cli, "test", "--config", config, "--reporter=json", ...args],
-        {
-          cwd: root,
-          env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_FILE: reportPath },
-          encoding: "utf8",
-          timeout: 60_000,
-        },
-      );
+      const result = spawnSync(process.execPath, [cli, "test", "--config", config, "--reporter=json", ...args], {
+        cwd: root,
+        env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_FILE: reportPath },
+        encoding: "utf8",
+        timeout: 60_000,
+      });
       assert.equal(result.status, 0, result.error?.message ?? result.stderr ?? result.stdout);
       return JSON.parse(readFileSync(reportPath, "utf8"));
     }
