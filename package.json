@@ -1,10 +1,10 @@
 {
   "name": "taskmigo",
   "private": true,
-  "packageManager": "pnpm@11.24.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": "26.15.0",
-    "pnpm": "11.24.0"
+    "pnpm": "12.29.0"
   },
   "scripts": {
     "format:check": "oxfmt --check \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,json5,yaml,yml,md,mdx,css,scss,less,html,htm,graphql,gql}\" && prettier \"**/*.java\" --check",

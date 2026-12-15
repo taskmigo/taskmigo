@@ -2,7 +2,7 @@ FROM node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965
 
 WORKDIR /app
 
-RUN npm install --global pnpm@11.24.0
+RUN npm install --global pnpm@12.29.0
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/auth/package.json ./packages/auth/package.json
