@@ -28,10 +28,11 @@ function inventory(root) {
   return names;
 }
 
-const names = [...new Set([...inventory(baselineDirectory), ...inventory(candidateDirectory)])].sort();
+const candidates = inventory(candidateDirectory);
+const names = [...new Set([...inventory(baselineDirectory), ...candidates])].sort();
 
 test("candidate inventory is not empty", () => {
-  expect(names.length).toBeGreaterThan(0);
+  expect(candidates.length).toBeGreaterThan(0);
 });
 
 for (const name of names) {

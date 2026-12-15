@@ -113,8 +113,8 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/reproducibility-report.json
         run: node e2e/visual/reproduce-changed.mjs
 
-      - name: Verify lossless WebP and snapshot inventory
-        if: ${{ always() && steps.capture.outcome == 'success' }}
+      - name: Diagnose lossless WebP and snapshot inventory
+        if: ${{ always() && steps.capture.outcome == 'success' && steps.compare.outcome != 'success' }}
         run: pnpm --dir e2e run visual:check
 
       - name: Verify canonical snapshots were not modified

@@ -41,8 +41,8 @@ async function captureScreenshot(target: Page | Locator, name: string[], soft = 
   }
 }
 
+// Callers prepare the light state; fail rather than silently masking an incorrect theme.
 async function captureThemes(page: Page, testInfo: TestInfo, screen: string) {
-  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -187,9 +187,6 @@ test("Home", async ({ page }, testInfo) => {
   await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
   await test.step("Navigate page", () => page.goto("/"));
   await expect(page.getByRole("heading", { name: "Work, made clear.", exact: true })).toBeVisible();
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-  });
   await captureThemes(page, testInfo, "home");
 });
 
@@ -367,10 +364,9 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   await option.click();
   await expect(submit).toBeEnabled();
   await expectAppearance(type.locator("[data-ticket-type-badge]"), "Bug", bugColor, "BUG");
-  for (const colorScheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme });
-    await expectTicketWorkspaceLayout(page);
-  }
+  await expectTicketWorkspaceLayout(page);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expectTicketWorkspaceLayout(page);
   await page.emulateMedia({ colorScheme: "light" });
   const visualInput = page.locator("[data-lexical-editor]");
   await expect(visualInput).toHaveCSS("min-height", "160px");
@@ -979,10 +975,11 @@ test("Ticket Template detail, rules and explicit activation confirmation", async
     await page.getByRole("button", { name: "Done", exact: true }).click();
   }
   await expect(activate).toBeEnabled();
-  for (const colorScheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  }
+  // The draft is already light in both compact and wide layouts.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.emulateMedia({ colorScheme: "dark" });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.emulateMedia({ colorScheme: "light" });
   await captureThemes(page, testInfo, "ticket-template-builder");
   await page.emulateMedia({ colorScheme: "light" });
   await activate.focus();
