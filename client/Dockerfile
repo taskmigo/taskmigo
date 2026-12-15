@@ -34,6 +34,7 @@ RUN addgroup -S -g 10001 taskmigo \
     && adduser -S -D -H -u 10001 -G taskmigo taskmigo
 
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=build /usr/lib/libatomic.so.1* /usr/lib/
 COPY --from=build /usr/lib/libgcc_s.so.1 /usr/lib/libgcc_s.so.1
 COPY --from=build /usr/lib/libstdc++.so.6* /usr/lib/
 COPY --from=build /usr/local/bin/node /usr/local/bin/node
@@ -41,6 +42,7 @@ COPY --from=build --chown=taskmigo:taskmigo /app/hosts/web/.next/standalone ./
 COPY --from=build --chown=taskmigo:taskmigo /app/hosts/web/.next/static ./hosts/web/.next/static
 
 USER 10001:10001
+RUN node --version
 EXPOSE 3000
 
 CMD ["node", "hosts/web/server.js"]

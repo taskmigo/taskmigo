@@ -14,6 +14,9 @@ The runtime advisory in [issue #530](https://github.com/taskmigo/taskmigo/issues
 [26.15.0](https://github.com/nodejs/node/releases/tag/v26.15.0) is an LTS release. The shared mise pin, package engines and production
 Docker Node image now target this LTS release. Verify the actual runtime and both startup advisories in visual CI;
 do not suppress the advisory or introduce a fixture-only runtime.
+The production Client image copies the Node binary and its required shared libraries, including `libatomic.so.1`,
+from the pinned Alpine Node build stage. Its final non-root stage runs `node --version` at build time so missing
+runtime libraries fail the image build rather than the Kubernetes startup probe.
 
 - `auth/`: oidc-provider owns discovery, authorization, PKCE, tokens, JWKS, sessions and RP-initiated logout. The Express adapter serves the real Vite artifact and renders only the three server-owned context attributes. Synthetic credentials are preview / preview. First-party consent is completed by the fixture, not by duplicating a production screen.
 - `api/`: @msw/source reads the existing OpenAPI 3.1 snapshot and @msw/serve serves its generated handlers. Overrides are prepended for explicit scenarios. The same handler factory can be used by MSW Node tests. Unknown endpoints return 404.
