@@ -48,7 +48,7 @@ jobs:
       - name: Install client dependencies
         run: pnpm --dir client install --frozen-lockfile
 
-      - name: Build production applications and validate visual fixtures concurrently
+      - name: Build applications and prepare visual environment
         shell: bash
         run: |
           set -euo pipefail
@@ -63,8 +63,8 @@ jobs:
           }
 
           validate_fixtures() {
-            timed "Playwright dependency installation" pnpm --dir e2e install --frozen-lockfile || return "$?"
-            timed "Visual fixture typecheck" pnpm --dir e2e run typecheck
+            timed "E2E dependency installation" pnpm --dir e2e install --frozen-lockfile || return "$?"
+            timed "Generate mock API types and typecheck E2E" pnpm --dir e2e run typecheck
           }
 
           started="$SECONDS"
@@ -80,7 +80,7 @@ jobs:
           printf '::group::Production browser application builds\n'
           cat "$RUNNER_TEMP/visual-build.log"
           printf '::endgroup::\n'
-          printf '::group::Visual fixture setup and validation\n'
+          printf '::group::E2E dependency setup and typecheck\n'
           cat "$RUNNER_TEMP/visual-fixtures.log"
           printf '::endgroup::\n'
           printf 'Concurrent setup: %ss (build exit %s, fixtures exit %s)\n' "$((SECONDS - started))" "$build_status" "$fixtures_status"
@@ -88,7 +88,7 @@ jobs:
             exit 1
           fi
 
-      - name: Verify visual infrastructure
+      - name: Test visual infrastructure
         run: pnpm --dir e2e run visual:check:test
 
       - name: Verify adaptive color contrast across browser engines
@@ -96,20 +96,20 @@ jobs:
           HOME: /root
         run: pnpm --dir e2e run visual:colors
 
-      - name: Capture candidates
+      - name: Capture candidate screenshots
         id: capture
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/capture-report.json
           VISUAL_OUTPUT_DIR: ./visual-results/capture-results
         run: node e2e/visual/profiling/profile-capture.mjs
 
-      - name: Compare approved baselines without browser
+      - name: Compare candidates against approved baselines
         id: compare
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/report.json
         run: pnpm --dir e2e run visual:compare --reporter=list,json
 
-      - name: Diagnose candidate reproducibility
+      - name: Reproduce changed screenshots
         if: ${{ !cancelled() && steps.capture.outcome == 'success' && steps.compare.outcome == 'failure' }}
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/reproducibility-report.json
@@ -128,7 +128,7 @@ jobs:
             exit 1
           fi
 
-      - name: Generate visual review outlines
+      - name: Highlight screenshot differences
         if: ${{ !cancelled() && steps.compare.outcome == 'failure' }}
         run: node e2e/visual/review-highlight.mjs e2e/visual-results
 
