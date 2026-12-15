@@ -13,7 +13,7 @@
   },
   "devDependencies": {
     "@commitlint/cli": "20.3.0",
-    "@commitlint/config-conventional": "20.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "@commitlint/lint": "20.5.3",
     "@commitlint/load": "20.5.3",
     "conventional-changelog-conventionalcommits": "9.1.0",
