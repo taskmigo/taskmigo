@@ -290,7 +290,9 @@ test("Workspace overview and settings", async ({ page }, testInfo) => {
 });
 
 test("Ticket list, empty and error states", async ({ page }, testInfo) => {
-  await signIn(page, "/work/tickets");
+  await signIn(page);
+  await page.getByRole("link", { name: "Browse tickets" }).click();
+  await expect(page).toHaveURL("http://127.0.0.1:4173/work/tickets");
   await expect(page.getByRole("heading", { name: "Tickets", exact: true })).toBeVisible();
   await expect(
     page.getByRole("link", { name: /^Login error message is difficult to understand/ }).filter({ visible: true }),
