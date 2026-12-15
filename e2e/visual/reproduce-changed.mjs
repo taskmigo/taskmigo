@@ -97,41 +97,48 @@ export function reproducedSelection(report, selection) {
   }
 }
 
+// Reuse the same selection and fallback orchestration in real parity verification.
+export function reproduceChanged(capture, comparison, reproduce) {
+  const selection = selectReproduction(capture, comparison);
+  if (selection) {
+    console.log(`Reproducing ${selection.lines.length} owning visual tests.`);
+    const result = reproduce(selection);
+    if (reproducedSelection(result.report, selection)) return result;
+    console.warn("Selected reproduction inventory was not confirmed; running complete diagnostics.");
+  } else {
+    console.log("Snapshot ownership could not be established; running complete diagnostics.");
+  }
+  return reproduce(null);
+}
+
 function run() {
   const e2e = fileURLToPath(new URL("../", import.meta.url));
   const evidence = join(e2e, "visual-results");
   const list = join(evidence, "reproduction-test-list.txt");
   const report = join(evidence, "reproducibility-report.json");
-  const read = (name) => JSON.parse(readFileSync(join(evidence, name), "utf8"));
-  let selection;
-  try {
-    selection = selectReproduction(read("capture-report.json"), read("report.json"));
-  } catch {
-    selection = null;
-  }
-  function reproduce(args = []) {
+  const read = (name) => {
+    try {
+      return JSON.parse(readFileSync(join(evidence, name), "utf8"));
+    } catch {
+      return null;
+    }
+  };
+  const result = reproduceChanged(read("capture-report.json"), read("report.json"), (selection) => {
     rmSync(report, { force: true });
-    const result = spawnSync("pnpm", ["run", "visual:reproduce", "--reporter=list,json", ...args], {
+    rmSync(list, { force: true });
+    const args = ["run", "visual:reproduce", "--reporter=list,json"];
+    if (selection) {
+      writeFileSync(list, selection.lines.join("\n") + "\n");
+      args.push("--test-list", list);
+    }
+    const child = spawnSync("pnpm", args, {
       cwd: e2e,
       env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_FILE: report },
       stdio: "inherit",
     });
-    return result.status ?? 1;
-  }
-  if (selection) {
-    writeFileSync(list, selection.lines.join("\n") + "\n");
-    console.log(`Reproducing ${selection.lines.length} owning visual tests.`);
-    const status = reproduce(["--test-list", list]);
-    try {
-      if (reproducedSelection(read("reproducibility-report.json"), selection)) return status;
-    } catch {
-      // Fall back when selection cannot be verified against native execution.
-    }
-    console.warn("Selected reproduction inventory was not confirmed; running complete diagnostics.");
-  } else {
-    console.log("Snapshot ownership could not be established; running complete diagnostics.");
-  }
-  return reproduce();
+    return { status: child.status ?? 1, report: read("reproducibility-report.json") };
+  });
+  return result.status;
 }
 
 if (import.meta.main) process.exitCode = run();

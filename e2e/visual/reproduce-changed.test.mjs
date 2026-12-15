@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { reproducedSelection, selectReproduction } from "./reproduce-changed.mjs";
+import { reproduceChanged, reproducedSelection, selectReproduction } from "./reproduce-changed.mjs";
 
 function entry(title, project, snapshots = [], failed = false) {
   return {
@@ -127,4 +127,29 @@ test.describe("Workspace", () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("reproduction preserves native failure status and falls back when selection is unconfirmed", () => {
+  const capture = report([home, mobile]);
+  const comparison = report([mismatch("screens/home/desktop-light.webp")]);
+  const failed = { ...home, tests: [{ ...home.tests[0], status: "unexpected", results: [{ status: "failed" }] }] };
+  const failure = { status: 1, report: report([failed]) };
+  assert.equal(
+    reproduceChanged(capture, comparison, (selection) => {
+      assert.ok(selection);
+      return failure;
+    }),
+    failure,
+  );
+
+  const calls = [];
+  const complete = { status: 0, report: capture };
+  const result = reproduceChanged(capture, comparison, (selection) => {
+    calls.push(selection);
+    return selection ? { status: 1, report: report([mobile]) } : complete;
+  });
+  assert.equal(result, complete);
+  assert.equal(calls.length, 2);
+  assert.ok(calls[0]);
+  assert.equal(calls[1], null);
 });

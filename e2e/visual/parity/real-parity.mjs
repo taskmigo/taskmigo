@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
 
+import { reproduceChanged } from "../reproduce-changed.mjs";
 import { prepare } from "../review-report.mjs";
 
 const e2e = fileURLToPath(new URL("../../", import.meta.url));
@@ -67,14 +68,14 @@ async function changeOnePixel(path) {
   writeFileSync(path, changed);
 }
 
-function run(name, config, baselineDirectory) {
+function run(name, config, baselineDirectory, args = []) {
   const output = join(evidence, name);
   mkdirSync(output, { recursive: true });
   const reportPath = join(output, "report.json");
   const started = performance.now();
   const result = spawnSync(
     process.execPath,
-    [cli, "test", "--config", config, "--update-snapshots=none", "--reporter=list,json"],
+    [cli, "test", "--config", config, "--update-snapshots=none", "--reporter=list,json", ...args],
     {
       cwd: e2e,
       env: {
@@ -93,7 +94,7 @@ function run(name, config, baselineDirectory) {
   assert.equal(result.error, undefined);
   const report = JSON.parse(readFileSync(reportPath, "utf8"));
   assert.equal(report.errors.length, 0, JSON.stringify(report.errors));
-  return { output, status: result.status, stats: report.stats, seconds: (performance.now() - started) / 1000 };
+  return { output, status: result.status, report, stats: report.stats, seconds: (performance.now() - started) / 1000 };
 }
 
 function review(run, baselines, expected) {
@@ -155,25 +156,50 @@ try {
   rmSync(join(baselines, missingBaseline + ".webp"));
   const perturbed = fingerprint(baselines);
 
+  const capture = JSON.parse(readFileSync(join(e2e, "visual-results", "capture-report.json"), "utf8"));
+  assert.equal(capture.errors.length, 0);
+  assert.equal(capture.stats.unexpected, 0);
+  assert.equal(capture.stats.flaky, 0);
+  assert.equal(capture.stats.skipped, 0);
   const native = run("native", nativeConfig, baselines);
   const offline = run("browserless", offlineConfig, baselines);
   assert.equal(native.status, 1);
   assert.equal(offline.status, 1);
   assert.equal(native.stats.unexpected, 3);
-  assert.equal(native.stats.expected, 47);
+  assert.equal(native.stats.expected, capture.stats.expected - 3);
   assert.equal(offline.stats.unexpected, 3);
   assert.equal(offline.stats.expected, count - 2);
   assert.deepEqual(review(native, baselines, count), review(offline, baselines, count));
   assert.deepEqual(fingerprint(baselines), perturbed);
 
-  const reproduction = run("reproduction", nativeConfig, candidates);
+  const reproduction = reproduceChanged(capture, offline.report, (selection) => {
+    assert.ok(selection, "Real mismatch must select exact native owners without falling back");
+    assert.deepEqual(selection.lines, [
+      "[desktop-light] › screens.spec.ts › Home",
+      "[large-desktop-light] › screens.spec.ts › Home",
+      "[tablet-landscape-light] › screens.spec.ts › Home",
+    ]);
+    const list = join(root, "selection.txt");
+    writeFileSync(list, selection.lines.join("\n") + "\n");
+    return run("reproduction", nativeConfig, candidates, ["--test-list", list]);
+  });
   assert.equal(reproduction.status, 0);
-  assert.equal(reproduction.stats.expected, 50);
+  assert.equal(reproduction.stats.expected, 3);
+
+  // Corrupt only the disposable report, not the canonical capture evidence.
+  const incomplete = { ...capture, errors: [{ message: "Synthetic incomplete capture report" }] };
+  const fallback = reproduceChanged(incomplete, offline.report, (selection) => {
+    assert.equal(selection, null, "Incomplete evidence must invoke full reproduction");
+    return run("fallback", nativeConfig, candidates);
+  });
+  assert.equal(fallback.status, 0);
+  assert.equal(fallback.stats.expected, capture.stats.expected);
   const summary = {
     snapshots: count,
     native: { seconds: native.seconds, stats: native.stats },
     browserless: { seconds: offline.seconds, stats: offline.stats },
     reproduction: { seconds: reproduction.seconds, stats: reproduction.stats },
+    fallback: { seconds: fallback.seconds, stats: fallback.stats },
     changed: [changedPixel, changedDimensions],
     missing: missingBaseline,
   };
