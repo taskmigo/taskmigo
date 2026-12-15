@@ -170,16 +170,19 @@ async function expectFilterLayout(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
 
-async function signIn(page: Page) {
+async function signIn(page: Page, destination = "/overview") {
   await test.step("Authenticate workspace", async () => {
-    // The protected route starts the same real OAuth flow without rendering Home first.
-    await test.step("Navigate page", () => page.goto("/overview"));
+    // The protected destination starts real OAuth and preserves its return path.
+    await test.step("Navigate page", () => page.goto(destination));
+    await expect(page).toHaveURL("http://127.0.0.1:4174/login");
     await page.getByLabel("Username").fill("preview");
     await page.getByLabel("Password").fill("preview");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL("http://127.0.0.1:4173/overview");
-    await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
+    await expect(page).toHaveURL("http://127.0.0.1:4173" + destination);
+    if (destination === "/overview") {
+      await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
+    }
   });
 }
 
@@ -287,9 +290,7 @@ test("Workspace overview and settings", async ({ page }, testInfo) => {
 });
 
 test("Ticket list, empty and error states", async ({ page }, testInfo) => {
-  await signIn(page);
-  await page.getByRole("link", { name: "Browse tickets" }).click();
-  await expect(page).toHaveURL("http://127.0.0.1:4173/work/tickets");
+  await signIn(page, "/work/tickets");
   await expect(page.getByRole("heading", { name: "Tickets", exact: true })).toBeVisible();
   await expect(
     page.getByRole("link", { name: /^Login error message is difficult to understand/ }).filter({ visible: true }),
@@ -333,8 +334,7 @@ test("Ticket list, empty and error states", async ({ page }, testInfo) => {
 });
 
 test("Create ticket form controls", async ({ page }, testInfo) => {
-  await signIn(page);
-  await test.step("Navigate page", () => page.goto("/work/tickets/new"));
+  await signIn(page, "/work/tickets/new");
   await expect(page.getByRole("heading", { name: "Create ticket", exact: true })).toBeVisible();
   const type = page.getByLabel("Ticket type");
   const title = page.getByLabel("Title", { exact: true });
@@ -519,8 +519,7 @@ async function expectTicketWorkspaceLayout(page: Page, shortDescription = false)
 
 test("Ticket detail shows the current Ticket Type appearance", async ({ page }, testInfo) => {
   await page.context().setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-edit:" + testInfo.testId });
-  await signIn(page);
-  await test.step("Navigate page", () => page.goto("/work/tickets/00000000-0000-4000-8000-000000000300"));
+  await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
   await expect(page.getByRole("heading", { name: "Login error message is difficult to understand" })).toBeVisible();
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
   const readOnlyDescription = page.getByRole("region", { name: "Ticket description" });
@@ -661,8 +660,7 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
 });
 
 test("Ticket Type management previews appearance", async ({ page }, testInfo) => {
-  await signIn(page);
-  await test.step("Navigate page", () => page.goto("/work/ticket-types"));
+  await signIn(page, "/work/ticket-types");
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
   await captureThemes(page, testInfo, "ticket-types");
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
@@ -833,8 +831,7 @@ test("Workspace navigation and account menu", async ({ page }, testInfo) => {
 
 test("Ticket Type creation and retirement confirmation", async ({ page, context }, testInfo) => {
   await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-type-management:" + testInfo.testId });
-  await signIn(page);
-  await page.goto("/work/ticket-types");
+  await signIn(page, "/work/ticket-types");
   const create = page.getByRole("button", { name: "Create ticket type" });
   await create.click();
   await page.getByLabel("Key", { exact: true }).fill("cancelled");
@@ -879,8 +876,7 @@ test("Ticket Type creation and retirement confirmation", async ({ page, context 
 
 test("Ticket Field registration and renaming preserve identity", async ({ page, context }, testInfo) => {
   await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-field-management:" + testInfo.testId });
-  await signIn(page);
-  await page.goto("/work/ticket-fields");
+  await signIn(page, "/work/ticket-fields");
   await expect(page.getByRole("link", { name: "Legacy reference" }).filter({ visible: true })).toBeVisible();
   await captureThemes(page, testInfo, "ticket-fields");
   await page.emulateMedia({ colorScheme: "light" });
@@ -934,8 +930,7 @@ test("Ticket Field registration and renaming preserve identity", async ({ page, 
 
 test("Ticket Template detail, rules and explicit activation confirmation", async ({ page, context }, testInfo) => {
   await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-type-management:" + testInfo.testId });
-  await signIn(page);
-  await page.goto("/work/ticket-types/00000000-0000-4000-8000-000000000100");
+  await signIn(page, "/work/ticket-types/00000000-0000-4000-8000-000000000100");
   await page.getByRole("tab", { name: "Templates" }).click();
   const version = page.getByRole("button", { name: "View version 1" });
   await version.focus();
