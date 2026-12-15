@@ -6,81 +6,101 @@
 
 ## desktop-dark
 
-**🔴 Not captured**
+**🔵 New**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+[Open original capture candidate](../../../images/screens/ticket-query-completion/desktop-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-completion/desktop-dark-actual.webp)](../../../images/screens/ticket-query-completion/desktop-dark-actual.webp)
 
 ---
 
 ## desktop-light
 
-**🔴 Not captured**
+**🔵 New**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+[Open original capture candidate](../../../images/screens/ticket-query-completion/desktop-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-completion/desktop-light-actual.webp)](../../../images/screens/ticket-query-completion/desktop-light-actual.webp)
 
 ---
 
 ## large-desktop-dark
 
-**🔴 Not captured**
+**🔵 New**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+[Open original capture candidate](../../../images/screens/ticket-query-completion/large-desktop-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-completion/large-desktop-dark-actual.webp)](../../../images/screens/ticket-query-completion/large-desktop-dark-actual.webp)
 
 ---
 
 ## large-desktop-light
 
-**🔴 Not captured**
+**🔵 New**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+[Open original capture candidate](../../../images/screens/ticket-query-completion/large-desktop-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-completion/large-desktop-light-actual.webp)](../../../images/screens/ticket-query-completion/large-desktop-light-actual.webp)
 
 ---
 
 ## mobile-dark
 
-**🔴 Not captured**
+**🔵 New**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+[Open original capture candidate](../../../images/screens/ticket-query-completion/mobile-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-completion/mobile-dark-actual.webp)](../../../images/screens/ticket-query-completion/mobile-dark-actual.webp)
 
 ---
 
 ## mobile-light
 
-**🔴 Not captured**
+**🔵 New**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+[Open original capture candidate](../../../images/screens/ticket-query-completion/mobile-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-completion/mobile-light-actual.webp)](../../../images/screens/ticket-query-completion/mobile-light-actual.webp)
 
 ---
 
 ## tablet-landscape-dark
 
-**🔴 Not captured**
+**🔵 New**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+[Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-landscape-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-completion/tablet-landscape-dark-actual.webp)](../../../images/screens/ticket-query-completion/tablet-landscape-dark-actual.webp)
 
 ---
 
 ## tablet-landscape-light
 
-**🔴 Not captured**
+**🔵 New**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+[Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-landscape-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-completion/tablet-landscape-light-actual.webp)](../../../images/screens/ticket-query-completion/tablet-landscape-light-actual.webp)
 
 ---
 
 ## tablet-portrait-dark
 
-**🔴 Not captured**
+**🔵 New**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+[Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-portrait-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-completion/tablet-portrait-dark-actual.webp)](../../../images/screens/ticket-query-completion/tablet-portrait-dark-actual.webp)
 
 ---
 
 ## tablet-portrait-light
 
-**🔴 Not captured**
+**🔵 New**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+[Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-portrait-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-completion/tablet-portrait-light-actual.webp)](../../../images/screens/ticket-query-completion/tablet-portrait-light-actual.webp)
 
 ---
 

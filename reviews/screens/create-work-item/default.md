@@ -6,121 +6,81 @@
 
 ## desktop-dark
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/create-work-item/desktop-dark-candidate.webp)
-
-[![After](../../../images/screens/create-work-item/desktop-dark-candidate.webp)](../../../images/screens/create-work-item/desktop-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## desktop-light
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/create-work-item/desktop-light-candidate.webp)
-
-[![After](../../../images/screens/create-work-item/desktop-light-candidate.webp)](../../../images/screens/create-work-item/desktop-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-dark
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/create-work-item/large-desktop-dark-candidate.webp)
-
-[![After](../../../images/screens/create-work-item/large-desktop-dark-candidate.webp)](../../../images/screens/create-work-item/large-desktop-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/create-work-item/large-desktop-light-candidate.webp)
-
-[![After](../../../images/screens/create-work-item/large-desktop-light-candidate.webp)](../../../images/screens/create-work-item/large-desktop-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-dark
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/create-work-item/mobile-dark-candidate.webp)
-
-[![After](../../../images/screens/create-work-item/mobile-dark-candidate.webp)](../../../images/screens/create-work-item/mobile-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/create-work-item/mobile-light-candidate.webp)
-
-[![After](../../../images/screens/create-work-item/mobile-light-candidate.webp)](../../../images/screens/create-work-item/mobile-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-dark
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/create-work-item/tablet-landscape-dark-candidate.webp)
-
-[![After](../../../images/screens/create-work-item/tablet-landscape-dark-candidate.webp)](../../../images/screens/create-work-item/tablet-landscape-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-light
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/create-work-item/tablet-landscape-light-candidate.webp)
-
-[![After](../../../images/screens/create-work-item/tablet-landscape-light-candidate.webp)](../../../images/screens/create-work-item/tablet-landscape-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-dark
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/create-work-item/tablet-portrait-dark-candidate.webp)
-
-[![After](../../../images/screens/create-work-item/tablet-portrait-dark-candidate.webp)](../../../images/screens/create-work-item/tablet-portrait-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-light
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/create-work-item/tablet-portrait-light-candidate.webp)
-
-[![After](../../../images/screens/create-work-item/tablet-portrait-light-candidate.webp)](../../../images/screens/create-work-item/tablet-portrait-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
