@@ -6,9 +6,9 @@
 
 ## mobile-light-navigation
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 ---
 
