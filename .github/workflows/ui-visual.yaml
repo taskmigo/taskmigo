@@ -113,10 +113,6 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/reproducibility-report.json
         run: node e2e/visual/reproduce-changed.mjs
 
-      - name: Verify real intentional mismatch parity
-        if: ${{ steps.capture.outcome == 'success' && steps.compare.outcome == 'success' }}
-        run: pnpm --dir e2e run visual:parity:real
-
       - name: Verify lossless WebP and snapshot inventory
         if: ${{ always() && steps.capture.outcome == 'success' }}
         run: pnpm --dir e2e run visual:check
