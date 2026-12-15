@@ -164,8 +164,8 @@ async function expectFilterLayout(page: Page) {
 
 async function signIn(page: Page) {
   await test.step("Authenticate workspace", async () => {
-    await test.step("Navigate page", () => page.goto("/"));
-    await page.getByRole("link", { name: "Sign in", exact: true }).click();
+    // The protected route starts the same real OAuth flow without rendering Home first.
+    await test.step("Navigate page", () => page.goto("/overview"));
     await page.getByLabel("Username").fill("preview");
     await page.getByLabel("Password").fill("preview");
     await page.getByRole("button", { name: "Sign in" }).click();
