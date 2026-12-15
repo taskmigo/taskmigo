@@ -64,8 +64,7 @@ jobs:
 
           validate_fixtures() {
             timed "Playwright dependency installation" pnpm --dir e2e install --frozen-lockfile || return "$?"
-            timed "Visual fixture typecheck" pnpm --dir e2e run typecheck || return "$?"
-            timed "Visual fixture regressions" pnpm --dir e2e run visual:check:test
+            timed "Visual fixture typecheck" pnpm --dir e2e run typecheck
           }
 
           started="$SECONDS"
@@ -88,6 +87,9 @@ jobs:
           if (( build_status != 0 || fixtures_status != 0 )); then
             exit 1
           fi
+
+      - name: Verify visual infrastructure
+        run: pnpm --dir e2e run visual:check:test
 
       - name: Verify adaptive color contrast across browser engines
         env:
