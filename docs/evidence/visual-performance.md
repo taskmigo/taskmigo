@@ -120,3 +120,7 @@ Group related computed CSS values into a single locator evaluation, retry the wh
 ## Avoid redundant landing-page rendering
 
 The shared workspace sign-in helper previously rendered Home and clicked its sign-in link in each of 45 workspace tests. Start at the protected overview route instead: the production authentication boundary redirects through the same real OIDC transaction, provider and callback. Keep unique fresh browser contexts, scenario-scoped fixture state, credentials, landing URL and workspace readiness assertions. Dedicated Home, Login, Login error and Account tests remain unchanged. No cookies, tokens, session injection, storage-state sharing or production code changes. Compare authentication and capture timings and exact screenshots; retain the full flow if redirect behavior or parity differs.
+
+## Browserless comparison scheduling trial
+
+Use three workers and test-level scheduling for the browserless comparator in CI; keep serial local execution. Comparison cases read independent snapshot pairs using Playwright's native matcher. Preserve all comparison cases, zero tolerances, lossless validation, failure attachments, report layout and immutable baselines. PR #529 run 49448117492 passed 281 comparisons in 5.1 seconds, versus 7.6 seconds for the same inventory on next. This is one observation; benchmark matching and intentionally mismatched inventories separately before accepting the trial.
