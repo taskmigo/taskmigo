@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Run visual capture against the production Next.js standalone server layout with its static assets.
+time: 2026-12-15T15:08:00Z
