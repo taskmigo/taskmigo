@@ -6,41 +6,41 @@
 
 ## desktop-light-account-menu
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 ---
 
 ## large-desktop-light-account-menu
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 ---
 
 ## mobile-light-account-menu
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 ---
 
 ## tablet-landscape-light-account-menu
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 ---
 
 ## tablet-portrait-light-account-menu
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture did not run. Inspect the preceding setup steps.
 
 ---
 
