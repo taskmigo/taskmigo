@@ -11,8 +11,9 @@ The runtime advisory in [issue #530](https://github.com/taskmigo/taskmigo/issues
 [oidc-provider 9.16.0](https://github.com/panva/node-oidc-provider/blob/v9.16.0/lib/index.js) and
 [9.16.1](https://github.com/panva/node-oidc-provider/blob/v9.16.1/lib/index.js) both require an LTS release marker.
 [Node 26.7.0](https://github.com/nodejs/node/blob/v26.7.0/src/node_version.h) lacks that marker, whereas
-[26.15.0](https://github.com/nodejs/node/releases/tag/v26.15.0) is an LTS release. Keep the shared toolchain and production
-runtime aligned; a repository-wide runtime update requires separate approval and verification. Do not suppress the advisory.
+[26.15.0](https://github.com/nodejs/node/releases/tag/v26.15.0) is an LTS release. The shared mise pin, package engines and production
+Docker Node image now target this LTS release. Verify the actual runtime and both startup advisories in visual CI;
+do not suppress the advisory or introduce a fixture-only runtime.
 
 - `auth/`: oidc-provider owns discovery, authorization, PKCE, tokens, JWKS, sessions and RP-initiated logout. The Express adapter serves the real Vite artifact and renders only the three server-owned context attributes. Synthetic credentials are preview / preview. First-party consent is completed by the fixture, not by duplicating a production screen.
 - `api/`: @msw/source reads the existing OpenAPI 3.1 snapshot and @msw/serve serves its generated handlers. Overrides are prepended for explicit scenarios. The same handler factory can be used by MSW Node tests. Unknown endpoints return 404.

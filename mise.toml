@@ -1,7 +1,7 @@
 min_version = "2026.11.9"
 
 [tools]
-node = "26.7.0"
+node = "26.15.0"
 pnpm = "11.24.0"
 changie = "1.26.0"
 java = "temurin-26"
