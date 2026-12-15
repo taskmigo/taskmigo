@@ -6,141 +6,271 @@
 
 ## desktop-dark
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
 Actual editor and read-only views of the same editable Markdown fixture, measured in the current browser and theme. The full GFM screenshot includes additional read-only content.
 
-Style measurements unavailable; inspect the capture evidence.
+| Element | CSS property | Lexical editor | Streamdown |
+| --- | --- | --- | --- |
+| a | font-weight | 400 | 500 |
+| p code | font-size | 16px | 14px |
+| p code | line-height | 24px | 20px |
+| p code | background-color | rgba(0, 0, 0, 0) | rgb(39, 39, 42) |
+| p code | border-radius | 0px | 4px |
+| p code | padding-left | 0px | 6px |
+| code block | background-color | rgb(39, 39, 42) | rgba(0, 0, 0, 0) |
+| code block | border-top-width | 1px | 0px |
+| code block | border-left-width | 1px | 0px |
+| code block | border-radius | 8px | 0px |
+| code block | padding-left | 12px | 0px |
+| code block | overflow-x | auto | visible |
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## desktop-light
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
 Actual editor and read-only views of the same editable Markdown fixture, measured in the current browser and theme. The full GFM screenshot includes additional read-only content.
 
-Style measurements unavailable; inspect the capture evidence.
+| Element | CSS property | Lexical editor | Streamdown |
+| --- | --- | --- | --- |
+| a | font-weight | 400 | 500 |
+| p code | font-size | 16px | 14px |
+| p code | line-height | 24px | 20px |
+| p code | background-color | rgba(0, 0, 0, 0) | rgb(244, 244, 245) |
+| p code | border-radius | 0px | 4px |
+| p code | padding-left | 0px | 6px |
+| code block | background-color | rgb(244, 244, 245) | rgba(0, 0, 0, 0) |
+| code block | border-top-width | 1px | 0px |
+| code block | border-left-width | 1px | 0px |
+| code block | border-radius | 8px | 0px |
+| code block | padding-left | 12px | 0px |
+| code block | overflow-x | auto | visible |
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-dark
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
 Actual editor and read-only views of the same editable Markdown fixture, measured in the current browser and theme. The full GFM screenshot includes additional read-only content.
 
-Style measurements unavailable; inspect the capture evidence.
+| Element | CSS property | Lexical editor | Streamdown |
+| --- | --- | --- | --- |
+| a | font-weight | 400 | 500 |
+| p code | font-size | 16px | 14px |
+| p code | line-height | 24px | 20px |
+| p code | background-color | rgba(0, 0, 0, 0) | rgb(39, 39, 42) |
+| p code | border-radius | 0px | 4px |
+| p code | padding-left | 0px | 6px |
+| code block | background-color | rgb(39, 39, 42) | rgba(0, 0, 0, 0) |
+| code block | border-top-width | 1px | 0px |
+| code block | border-left-width | 1px | 0px |
+| code block | border-radius | 8px | 0px |
+| code block | padding-left | 12px | 0px |
+| code block | overflow-x | auto | visible |
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
 Actual editor and read-only views of the same editable Markdown fixture, measured in the current browser and theme. The full GFM screenshot includes additional read-only content.
 
-Style measurements unavailable; inspect the capture evidence.
+| Element | CSS property | Lexical editor | Streamdown |
+| --- | --- | --- | --- |
+| a | font-weight | 400 | 500 |
+| p code | font-size | 16px | 14px |
+| p code | line-height | 24px | 20px |
+| p code | background-color | rgba(0, 0, 0, 0) | rgb(244, 244, 245) |
+| p code | border-radius | 0px | 4px |
+| p code | padding-left | 0px | 6px |
+| code block | background-color | rgb(244, 244, 245) | rgba(0, 0, 0, 0) |
+| code block | border-top-width | 1px | 0px |
+| code block | border-left-width | 1px | 0px |
+| code block | border-radius | 8px | 0px |
+| code block | padding-left | 12px | 0px |
+| code block | overflow-x | auto | visible |
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-dark
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
 Actual editor and read-only views of the same editable Markdown fixture, measured in the current browser and theme. The full GFM screenshot includes additional read-only content.
 
-Style measurements unavailable; inspect the capture evidence.
+| Element | CSS property | Lexical editor | Streamdown |
+| --- | --- | --- | --- |
+| a | font-weight | 400 | 500 |
+| p code | font-size | 16px | 14px |
+| p code | line-height | 24px | 20px |
+| p code | background-color | rgba(0, 0, 0, 0) | rgb(39, 39, 42) |
+| p code | border-radius | 0px | 4px |
+| p code | padding-left | 0px | 6px |
+| code block | background-color | rgb(39, 39, 42) | rgba(0, 0, 0, 0) |
+| code block | border-top-width | 1px | 0px |
+| code block | border-left-width | 1px | 0px |
+| code block | border-radius | 8px | 0px |
+| code block | padding-left | 12px | 0px |
+| code block | overflow-x | auto | visible |
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
 Actual editor and read-only views of the same editable Markdown fixture, measured in the current browser and theme. The full GFM screenshot includes additional read-only content.
 
-Style measurements unavailable; inspect the capture evidence.
+| Element | CSS property | Lexical editor | Streamdown |
+| --- | --- | --- | --- |
+| a | font-weight | 400 | 500 |
+| p code | font-size | 16px | 14px |
+| p code | line-height | 24px | 20px |
+| p code | background-color | rgba(0, 0, 0, 0) | rgb(244, 244, 245) |
+| p code | border-radius | 0px | 4px |
+| p code | padding-left | 0px | 6px |
+| code block | background-color | rgb(244, 244, 245) | rgba(0, 0, 0, 0) |
+| code block | border-top-width | 1px | 0px |
+| code block | border-left-width | 1px | 0px |
+| code block | border-radius | 8px | 0px |
+| code block | padding-left | 12px | 0px |
+| code block | overflow-x | auto | visible |
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-dark
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
 Actual editor and read-only views of the same editable Markdown fixture, measured in the current browser and theme. The full GFM screenshot includes additional read-only content.
 
-Style measurements unavailable; inspect the capture evidence.
+| Element | CSS property | Lexical editor | Streamdown |
+| --- | --- | --- | --- |
+| a | font-weight | 400 | 500 |
+| p code | font-size | 16px | 14px |
+| p code | line-height | 24px | 20px |
+| p code | background-color | rgba(0, 0, 0, 0) | rgb(39, 39, 42) |
+| p code | border-radius | 0px | 4px |
+| p code | padding-left | 0px | 6px |
+| code block | background-color | rgb(39, 39, 42) | rgba(0, 0, 0, 0) |
+| code block | border-top-width | 1px | 0px |
+| code block | border-left-width | 1px | 0px |
+| code block | border-radius | 8px | 0px |
+| code block | padding-left | 12px | 0px |
+| code block | overflow-x | auto | visible |
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-light
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
 Actual editor and read-only views of the same editable Markdown fixture, measured in the current browser and theme. The full GFM screenshot includes additional read-only content.
 
-Style measurements unavailable; inspect the capture evidence.
+| Element | CSS property | Lexical editor | Streamdown |
+| --- | --- | --- | --- |
+| a | font-weight | 400 | 500 |
+| p code | font-size | 16px | 14px |
+| p code | line-height | 24px | 20px |
+| p code | background-color | rgba(0, 0, 0, 0) | rgb(244, 244, 245) |
+| p code | border-radius | 0px | 4px |
+| p code | padding-left | 0px | 6px |
+| code block | background-color | rgb(244, 244, 245) | rgba(0, 0, 0, 0) |
+| code block | border-top-width | 1px | 0px |
+| code block | border-left-width | 1px | 0px |
+| code block | border-radius | 8px | 0px |
+| code block | padding-left | 12px | 0px |
+| code block | overflow-x | auto | visible |
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-dark
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
 Actual editor and read-only views of the same editable Markdown fixture, measured in the current browser and theme. The full GFM screenshot includes additional read-only content.
 
-Style measurements unavailable; inspect the capture evidence.
+| Element | CSS property | Lexical editor | Streamdown |
+| --- | --- | --- | --- |
+| a | font-weight | 400 | 500 |
+| p code | font-size | 16px | 14px |
+| p code | line-height | 24px | 20px |
+| p code | background-color | rgba(0, 0, 0, 0) | rgb(39, 39, 42) |
+| p code | border-radius | 0px | 4px |
+| p code | padding-left | 0px | 6px |
+| code block | background-color | rgb(39, 39, 42) | rgba(0, 0, 0, 0) |
+| code block | border-top-width | 1px | 0px |
+| code block | border-left-width | 1px | 0px |
+| code block | border-radius | 8px | 0px |
+| code block | padding-left | 12px | 0px |
+| code block | overflow-x | auto | visible |
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-light
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
 Actual editor and read-only views of the same editable Markdown fixture, measured in the current browser and theme. The full GFM screenshot includes additional read-only content.
 
-Style measurements unavailable; inspect the capture evidence.
+| Element | CSS property | Lexical editor | Streamdown |
+| --- | --- | --- | --- |
+| a | font-weight | 400 | 500 |
+| p code | font-size | 16px | 14px |
+| p code | line-height | 24px | 20px |
+| p code | background-color | rgba(0, 0, 0, 0) | rgb(244, 244, 245) |
+| p code | border-radius | 0px | 4px |
+| p code | padding-left | 0px | 6px |
+| code block | background-color | rgb(244, 244, 245) | rgba(0, 0, 0, 0) |
+| code block | border-top-width | 1px | 0px |
+| code block | border-left-width | 1px | 0px |
+| code block | border-radius | 8px | 0px |
+| code block | padding-left | 12px | 0px |
+| code block | overflow-x | auto | visible |
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
