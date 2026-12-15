@@ -10,9 +10,7 @@
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/desktop-dark-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/desktop-dark-candidate.webp)](../../../images/screens/ticket-query-analysis/desktop-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+[![After](../../../images/screens/ticket-query-analysis/desktop-dark-actual.webp)](../../../images/screens/ticket-query-analysis/desktop-dark-actual.webp)
 
 ---
 
@@ -22,9 +20,7 @@ Candidate captured; comparison did not establish its result. This is not an appr
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/desktop-light-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/desktop-light-candidate.webp)](../../../images/screens/ticket-query-analysis/desktop-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+[![After](../../../images/screens/ticket-query-analysis/desktop-light-actual.webp)](../../../images/screens/ticket-query-analysis/desktop-light-actual.webp)
 
 ---
 
@@ -34,9 +30,7 @@ Candidate captured; comparison did not establish its result. This is not an appr
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/large-desktop-dark-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/large-desktop-dark-candidate.webp)](../../../images/screens/ticket-query-analysis/large-desktop-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+[![After](../../../images/screens/ticket-query-analysis/large-desktop-dark-actual.webp)](../../../images/screens/ticket-query-analysis/large-desktop-dark-actual.webp)
 
 ---
 
@@ -46,9 +40,7 @@ Candidate captured; comparison did not establish its result. This is not an appr
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/large-desktop-light-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/large-desktop-light-candidate.webp)](../../../images/screens/ticket-query-analysis/large-desktop-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+[![After](../../../images/screens/ticket-query-analysis/large-desktop-light-actual.webp)](../../../images/screens/ticket-query-analysis/large-desktop-light-actual.webp)
 
 ---
 
@@ -58,9 +50,7 @@ Candidate captured; comparison did not establish its result. This is not an appr
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/mobile-dark-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/mobile-dark-candidate.webp)](../../../images/screens/ticket-query-analysis/mobile-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+[![After](../../../images/screens/ticket-query-analysis/mobile-dark-actual.webp)](../../../images/screens/ticket-query-analysis/mobile-dark-actual.webp)
 
 ---
 
@@ -70,9 +60,7 @@ Candidate captured; comparison did not establish its result. This is not an appr
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/mobile-light-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/mobile-light-candidate.webp)](../../../images/screens/ticket-query-analysis/mobile-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+[![After](../../../images/screens/ticket-query-analysis/mobile-light-actual.webp)](../../../images/screens/ticket-query-analysis/mobile-light-actual.webp)
 
 ---
 
@@ -82,9 +70,7 @@ Candidate captured; comparison did not establish its result. This is not an appr
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-candidate.webp)](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+[![After](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-actual.webp)](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-actual.webp)
 
 ---
 
@@ -94,9 +80,7 @@ Candidate captured; comparison did not establish its result. This is not an appr
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-landscape-light-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/tablet-landscape-light-candidate.webp)](../../../images/screens/ticket-query-analysis/tablet-landscape-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+[![After](../../../images/screens/ticket-query-analysis/tablet-landscape-light-actual.webp)](../../../images/screens/ticket-query-analysis/tablet-landscape-light-actual.webp)
 
 ---
 
@@ -106,9 +90,7 @@ Candidate captured; comparison did not establish its result. This is not an appr
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-candidate.webp)](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+[![After](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-actual.webp)](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-actual.webp)
 
 ---
 
@@ -118,9 +100,7 @@ Candidate captured; comparison did not establish its result. This is not an appr
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-portrait-light-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/tablet-portrait-light-candidate.webp)](../../../images/screens/ticket-query-analysis/tablet-portrait-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+[![After](../../../images/screens/ticket-query-analysis/tablet-portrait-light-actual.webp)](../../../images/screens/ticket-query-analysis/tablet-portrait-light-actual.webp)
 
 ---
 

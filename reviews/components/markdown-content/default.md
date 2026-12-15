@@ -6,9 +6,7 @@
 
 ## desktop-dark
 
-**⚪ Unverified**
-
-[Open original capture candidate](../../../images/components/markdown-content/desktop-dark-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -29,17 +27,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/components/markdown-content/desktop-dark-candidate.webp)](../../../images/components/markdown-content/desktop-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## desktop-light
 
-**⚪ Unverified**
-
-[Open original capture candidate](../../../images/components/markdown-content/desktop-light-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -60,17 +54,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/components/markdown-content/desktop-light-candidate.webp)](../../../images/components/markdown-content/desktop-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-dark
 
-**⚪ Unverified**
-
-[Open original capture candidate](../../../images/components/markdown-content/large-desktop-dark-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -91,17 +81,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/components/markdown-content/large-desktop-dark-candidate.webp)](../../../images/components/markdown-content/large-desktop-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light
 
-**⚪ Unverified**
-
-[Open original capture candidate](../../../images/components/markdown-content/large-desktop-light-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -122,17 +108,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/components/markdown-content/large-desktop-light-candidate.webp)](../../../images/components/markdown-content/large-desktop-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-dark
 
-**⚪ Unverified**
-
-[Open original capture candidate](../../../images/components/markdown-content/mobile-dark-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -153,17 +135,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/components/markdown-content/mobile-dark-candidate.webp)](../../../images/components/markdown-content/mobile-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light
 
-**⚪ Unverified**
-
-[Open original capture candidate](../../../images/components/markdown-content/mobile-light-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -184,17 +162,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/components/markdown-content/mobile-light-candidate.webp)](../../../images/components/markdown-content/mobile-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-dark
 
-**⚪ Unverified**
-
-[Open original capture candidate](../../../images/components/markdown-content/tablet-landscape-dark-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -215,17 +189,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/components/markdown-content/tablet-landscape-dark-candidate.webp)](../../../images/components/markdown-content/tablet-landscape-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-light
 
-**⚪ Unverified**
-
-[Open original capture candidate](../../../images/components/markdown-content/tablet-landscape-light-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -246,17 +216,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/components/markdown-content/tablet-landscape-light-candidate.webp)](../../../images/components/markdown-content/tablet-landscape-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-dark
 
-**⚪ Unverified**
-
-[Open original capture candidate](../../../images/components/markdown-content/tablet-portrait-dark-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -277,17 +243,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/components/markdown-content/tablet-portrait-dark-candidate.webp)](../../../images/components/markdown-content/tablet-portrait-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-light
 
-**⚪ Unverified**
-
-[Open original capture candidate](../../../images/components/markdown-content/tablet-portrait-light-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -308,9 +270,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/components/markdown-content/tablet-portrait-light-candidate.webp)](../../../images/components/markdown-content/tablet-portrait-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
