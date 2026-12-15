@@ -80,14 +80,32 @@ async function expectEditorModeLayout(panel: Locator) {
   }
 }
 
+// Read related computed styles in a single browser round-trip and retry the full observation.
+async function expectComputedStyles(locator: Locator, styles: Record<string, string>) {
+  const properties = Object.keys(styles);
+  await expect
+    .poll(() =>
+      locator.evaluateAll((elements, names) => {
+        return elements.map((element) => {
+          const computed = getComputedStyle(element);
+          return Object.fromEntries(names.map((name) => [name, computed.getPropertyValue(name)]));
+        });
+      }, properties),
+    )
+    .toEqual([styles]);
+}
+
 async function expectMarkdownEditorFocus(page: Page, input: Locator) {
   const panel = page.locator("[data-markdown-editor]");
   await expect(input).toBeFocused();
-  for (const side of ["top", "right", "bottom", "left"]) {
-    await expect(panel).toHaveCSS(`border-${side}-width`, "1px");
-  }
-  await expect(panel).toHaveCSS("border-top-left-radius", "8px");
-  await expect(panel).toHaveCSS("border-bottom-left-radius", "8px");
+  await expectComputedStyles(panel, {
+    "border-top-width": "1px",
+    "border-right-width": "1px",
+    "border-bottom-width": "1px",
+    "border-left-width": "1px",
+    "border-top-left-radius": "8px",
+    "border-bottom-left-radius": "8px",
+  });
   await expect(panel.getByRole("group", { name: "Editor mode" }).locator("..")).toHaveCSS("border-bottom-width", "1px");
   await expect(panel).toHaveCSS("box-shadow", /0px 0px 0px 2px/);
   await expect(input).not.toHaveCSS("box-shadow", /0px 0px 0px [1-9]\d*px/);
@@ -96,11 +114,13 @@ async function expectMarkdownEditorFocus(page: Page, input: Locator) {
 async function expectControl(control: Locator, leadingIcon = false) {
   await expect(control).toBeVisible();
   const coarsePointer = await control.evaluate(() => matchMedia("(pointer: coarse)").matches);
-  await expect(control).toHaveCSS("height", coarsePointer ? "44px" : "36px");
-  await expect(control).toHaveCSS("border-top-left-radius", "6px");
-  await expect(control).toHaveCSS("font-size", "14px");
-  await expect(control).toHaveCSS("padding-left", leadingIcon ? "36px" : "12px");
-  await expect(control).toHaveCSS("padding-right", "12px");
+  await expectComputedStyles(control, {
+    height: coarsePointer ? "44px" : "36px",
+    "border-top-left-radius": "6px",
+    "font-size": "14px",
+    "padding-left": leadingIcon ? "36px" : "12px",
+    "padding-right": "12px",
+  });
 }
 
 async function controlBounds(control: Locator) {
@@ -456,12 +476,10 @@ async function expectTicketWorkspaceLayout(page: Page, shortDescription = false)
   expect(cardColor).not.toBe("rgba(0, 0, 0, 0)");
   const editorCard = description.locator("[data-markdown-editor]");
   const descriptionCard = (await editorCard.count()) ? editorCard : description;
-  await expect(descriptionCard).toHaveCSS("background-color", cardColor);
-  await expect(descriptionCard).toHaveCSS("border-top-width", "1px");
+  await expectComputedStyles(descriptionCard, { "background-color": cardColor, "border-top-width": "1px" });
   if (await editorCard.count()) {
     await expectEditorModeLayout(editorCard);
-    await expect(description).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(description).toHaveCSS("border-top-width", "0px");
+    await expectComputedStyles(description, { "background-color": "rgba(0, 0, 0, 0)", "border-top-width": "0px" });
     const [outer, inner] = await Promise.all([controlBounds(description), controlBounds(editorCard)]);
     expect(Math.abs(outer.x - inner.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(outer.y - inner.y)).toBeLessThanOrEqual(1);

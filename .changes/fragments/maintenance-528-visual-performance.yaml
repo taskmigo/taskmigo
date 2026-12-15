@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Reduce visual verification latency while preserving screenshot coverage and review evidence.
+time: 2026-12-15T02:30:00Z
