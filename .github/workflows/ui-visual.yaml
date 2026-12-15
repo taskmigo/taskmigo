@@ -111,7 +111,7 @@ jobs:
         if: ${{ !cancelled() && steps.capture.outcome == 'success' && steps.compare.outcome == 'failure' }}
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/reproducibility-report.json
-        run: pnpm --dir e2e run visual:reproduce --reporter=list,json
+        run: node e2e/visual/reproduce-changed.mjs
 
       - name: Verify lossless WebP and snapshot inventory
         if: ${{ always() && steps.capture.outcome == 'success' }}

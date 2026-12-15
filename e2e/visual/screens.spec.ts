@@ -31,18 +31,30 @@ async function expectAppearance(badge: Locator, name: string, color: string, ico
   ]);
 }
 
+// Record the exact snapshot key alongside its owning native Playwright test.
+async function captureScreenshot(target: Page | Locator, name: string[], soft = false) {
+  test.info().annotations.push({ type: "visual-snapshot", description: name.join("/") });
+  if (soft) {
+    await expect.soft(target).toHaveScreenshot(name);
+  } else {
+    await expect(target).toHaveScreenshot(name);
+  }
+}
+
 async function captureThemes(page: Page, testInfo: TestInfo, screen: string) {
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-  await expect.soft(page).toHaveScreenshot(["screens", screen, testInfo.project.name + ".webp"]);
+  await captureScreenshot(page, ["screens", screen, testInfo.project.name + ".webp"], true);
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "dark" }));
   await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
-  await expect
-    .soft(page)
-    .toHaveScreenshot(["screens", screen, testInfo.project.name.replace(/-light$/, "-dark") + ".webp"]);
+  await captureScreenshot(
+    page,
+    ["screens", screen, testInfo.project.name.replace(/-light$/, "-dark") + ".webp"],
+    true,
+  );
 }
 
 async function expectEditorModeLayout(panel: Locator) {
@@ -202,7 +214,7 @@ test("Account", async ({ page }, testInfo) => {
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-  await expect.soft(page).toHaveScreenshot(["screens", "account", `${testInfo.project.name}.webp`]);
+  await captureScreenshot(page, ["screens", "account", `${testInfo.project.name}.webp`], true);
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("http://127.0.0.1:4173/");
   await expect(page.getByRole("heading", { name: "Work, made clear.", exact: true })).toBeVisible();
@@ -231,10 +243,10 @@ test("Login", async ({ page }, testInfo) => {
     await document.fonts.ready;
   });
   // Report both existing theme snapshots even when the light comparison fails.
-  await expect.soft(page).toHaveScreenshot(["screens", "login", `${testInfo.project.name}.webp`]);
+  await captureScreenshot(page, ["screens", "login", `${testInfo.project.name}.webp`], true);
 
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "dark" }));
-  await expect(page).toHaveScreenshot([
+  await captureScreenshot(page, [
     "screens",
     "login",
     `${testInfo.project.name.replace(/-light$/, "-dark")}.webp`,
@@ -271,7 +283,7 @@ test("Login error", async ({ page }, testInfo) => {
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-  await expect(page).toHaveScreenshot(["screens", "login", `${testInfo.project.name}-error.webp`]);
+  await captureScreenshot(page, ["screens", "login", `${testInfo.project.name}-error.webp`]);
 });
 
 test("Workspace overview and settings", async ({ page }, testInfo) => {
@@ -308,10 +320,10 @@ test("Ticket list, empty and error states", async ({ page }, testInfo) => {
   const search = page.getByLabel("Search by title");
   await search.fill("not-found-fixture");
   await expect(page.getByRole("heading", { name: "No tickets found" })).toBeVisible();
-  await expect.soft(page).toHaveScreenshot(["screens", "work-items", testInfo.project.name + "-empty.webp"]);
+  await captureScreenshot(page, ["screens", "work-items", testInfo.project.name + "-empty.webp"], true);
   await search.fill("fixture-service-unavailable");
   await expect(page.getByRole("alert").filter({ hasText: "Unable to load tickets" })).toBeVisible();
-  await expect.soft(page).toHaveScreenshot(["screens", "work-items", testInfo.project.name + "-error.webp"]);
+  await captureScreenshot(page, ["screens", "work-items", testInfo.project.name + "-error.webp"], true);
   await search.fill("");
   await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
   const type = page.getByRole("combobox", { name: "Ticket type" });
@@ -616,7 +628,7 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
     await expectTicketWorkspaceLayout(page);
     editorStyles.set(colorScheme, await readMarkdownStyles(visualDocument));
     const variant = testInfo.project.name.replace(/-light$/, "-" + colorScheme);
-    await expect.soft(description).toHaveScreenshot(["components", "markdown-editor", variant + ".webp"]);
+    await captureScreenshot(description, ["components", "markdown-editor", variant + ".webp"], true);
     await page.evaluate(() => window.scrollTo(0, 0));
   }
   await page.emulateMedia({ colorScheme: "light" });
@@ -644,7 +656,7 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
     await expectMarkdownStyling(description);
     await expectTicketWorkspaceLayout(page);
     const variant = testInfo.project.name.replace(/-light$/, "-" + colorScheme);
-    await expect.soft(description).toHaveScreenshot(["components", "markdown-content", variant + ".webp"]);
+    await captureScreenshot(description, ["components", "markdown-content", variant + ".webp"], true);
     await page.evaluate(() => window.scrollTo(0, 0));
   }
   await page.emulateMedia({ colorScheme: "light" });
@@ -939,14 +951,14 @@ test("Workspace navigation and account menu", async ({ page }, testInfo) => {
     const drawer = page.getByRole("dialog");
     await navigation.click();
     await expect(drawer).toBeVisible();
-    await expect.soft(page).toHaveScreenshot(["screens", "workspace", "mobile-light-navigation.webp"]);
+    await captureScreenshot(page, ["screens", "workspace", "mobile-light-navigation.webp"], true);
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
     await expect(navigation).toBeFocused();
   }
   await page.getByRole("button", { name: "Account menu" }).filter({ visible: true }).click();
   await expect(page.getByRole("link", { name: "My account", exact: true })).toBeVisible();
-  await expect.soft(page).toHaveScreenshot(["screens", "workspace", testInfo.project.name + "-account-menu.webp"]);
+  await captureScreenshot(page, ["screens", "workspace", testInfo.project.name + "-account-menu.webp"], true);
 });
 
 test("Ticket Type creation, rename, retirement and reactivation preserve identity and Template", async ({

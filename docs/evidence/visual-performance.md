@@ -124,3 +124,7 @@ The shared workspace sign-in helper previously rendered Home and clicked its sig
 ## Browserless comparison scheduling trial
 
 Use three workers and test-level scheduling for the browserless comparator in CI; keep serial local execution. Comparison cases read independent snapshot pairs using Playwright's native matcher. Preserve all comparison cases, zero tolerances, lossless validation, failure attachments, report layout and immutable baselines. PR #529 run 49448117492 passed 281 comparisons in 5.1 seconds, versus 7.6 seconds for the same inventory on next. This is one observation; benchmark matching and intentionally mismatched inventories separately before accepting the trial.
+
+## Selective failure reproduction trial
+
+Record exact native screenshot keys on owning capture tests. Select each uniquely identified failed snapshot owner once through Playwright's public test-list option, then validate the actual reproduction report inventory. Unknown or duplicate owners, non-snapshot failures, incomplete reports and unconfirmed selection fall back to full reproduction. The original full-suite command remains available. No comparison failure is overridden; candidates and approved baselines remain immutable. Every selected scenario retains all interactions and screenshots. Test selection against actual native JSON reports and the test-list CLI using an isolated browserless fixture in the regular fixture regression suite. Real intentional-mismatch parity remains required before accepting the performance trial.
