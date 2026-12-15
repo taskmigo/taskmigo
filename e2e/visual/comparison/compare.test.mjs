@@ -34,6 +34,8 @@ test("browserless native comparison preserves failures, attachments and baseline
       ["missing-baseline.webp", undefined, original],
       ["missing-candidate.webp", original, undefined],
       ["invalid.webp", original, Buffer.from("not a WebP")],
+      ["invalid-baseline.webp", Buffer.from("not a WebP"), original],
+      ["lossy.webp", original, await sharp(original).webp({ lossless: false }).toBuffer()],
       ["extra.txt", undefined, Buffer.from("unregistered")],
     ];
     for (const [name, baseline, candidate] of cases) {
@@ -136,6 +138,33 @@ function assertOutcome(run, name, status) {
   assert.equal(outcome.status, status, name);
   return outcome;
 }
+
+test("comparison requires a nonempty candidate inventory and accepts complete matching lossless pairs", async () => {
+  const root = mkdtempSync(join(tmpdir(), "taskmigo-visual-inventory-"));
+  try {
+    const baselines = join(root, "baselines");
+    const candidates = join(root, "candidates");
+    for (const directory of [baselines, candidates]) mkdirSync(join(directory, "screens"), { recursive: true });
+    const original = await image();
+    const name = "screens/match.webp";
+    writeFileSync(join(baselines, name), original);
+    const empty = runComparison(root, "empty", baselines, candidates);
+    assert.equal(empty.status, 1);
+    assertOutcome(empty, "candidate inventory is not empty", "failed");
+    assertOutcome(empty, name, "failed");
+
+    writeFileSync(join(candidates, name), original);
+    const matching = runComparison(root, "matching", baselines, candidates);
+    assert.equal(matching.status, 0);
+    assert.equal(matching.specs.length, 2);
+    assertOutcome(matching, "candidate inventory is not empty", "passed");
+    assertOutcome(matching, name, "passed");
+    assert.deepEqual(readFileSync(join(baselines, name)), original);
+    assert.deepEqual(readFileSync(join(candidates, name)), original);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test("native browser and browserless verification agree on stable synthetic failures", async () => {
   const root = mkdtempSync(join(tmpdir(), "taskmigo-visual-parity-"));

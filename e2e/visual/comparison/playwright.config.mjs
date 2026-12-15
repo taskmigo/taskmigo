@@ -13,7 +13,8 @@ export default defineConfig({
   updateSnapshots: "none",
   forbidOnly: true,
   retries: 0,
-  workers: 1,
+  fullyParallel: Boolean(process.env.CI),
+  workers: process.env.CI ? 3 : 1,
   reporter: "list",
   expect: {
     toMatchSnapshot: { threshold: 0, maxDiffPixels: 0 },

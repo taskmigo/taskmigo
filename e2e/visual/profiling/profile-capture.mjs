@@ -66,7 +66,14 @@ timer.unref();
 
 const child = spawn(
   "pnpm",
-  ["--dir", "e2e", "run", "visual:capture", "--reporter=list,json,./visual/profiling/profile-reporter.mjs"],
+  [
+    "--dir",
+    "e2e",
+    "run",
+    "visual:capture",
+    "--quiet",
+    "--reporter=failures,json,./visual/profiling/profile-reporter.mjs",
+  ],
   {
     cwd: root,
     env: { ...process.env, VISUAL_PROFILE_STARTED_AT: String(Date.now()) },

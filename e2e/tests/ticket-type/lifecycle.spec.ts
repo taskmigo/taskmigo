@@ -139,7 +139,20 @@ test.describe("Lifecycle", () => {
         await readType("ACTIVE");
       });
 
+      await test.step("When the manager dismisses retirement and discards the edit", async () => {
+        await page.getByRole("button", { name: "Keep editing" }).click();
+        await page.getByRole("button", { name: "Cancel", exact: true }).click();
+      });
+
+      await test.step("Then retirement is canceled without changing persisted metadata", async () => {
+        await expect(page.getByRole("button", { name: "Save changes", exact: true })).toBeDisabled();
+        await readType("ACTIVE");
+      });
+
       await test.step("When the manager confirms retirement", async () => {
+        await page.getByLabel("Status", { exact: true }).click();
+        await page.getByRole("option", { name: "Retired", exact: true }).click();
+        await page.getByRole("button", { name: "Save changes", exact: true }).click();
         await page.getByRole("button", { name: "Confirm retirement" }).click();
       });
 
@@ -148,6 +161,7 @@ test.describe("Lifecycle", () => {
         await page.reload();
         await expect(page.getByText("New Tickets cannot use a retired Type.")).toBeVisible();
         await readType("RETIRED");
+        await expect(page.getByLabel("Name", { exact: true })).toHaveValue(renamed);
 
         await page.goto("/work/tickets/new");
         await page.getByLabel("Ticket type", { exact: true }).click();
@@ -223,6 +237,24 @@ test.describe("Lifecycle", () => {
       await test.step("Then the Type is active with its unchanged Template", async () => {
         await expect(page.getByText("Ticket type saved.", { exact: true })).toBeVisible();
         await readType("ACTIVE");
+        await expect(page.getByText("New Tickets cannot use a retired Type.")).toHaveCount(0);
+        await page.goto(typePage);
+        await expect(page.getByLabel("Key", { exact: true })).toHaveValue(key);
+        const badge = page.locator("[data-ticket-type-badge]").filter({ hasText: renamed, visible: true }).first();
+        await expect(badge).toHaveText(renamed);
+        await expect(badge).toHaveAttribute("data-ticket-type-icon", type.icon);
+        await expect
+          .poll(() =>
+            badge.evaluate((element) =>
+              element instanceof HTMLElement ? element.style.getPropertyValue("--x-appearance-color") : "",
+            ),
+          )
+          .toBe(type.color);
+        await page.getByRole("tab", { name: "Templates" }).click();
+        await expect(page.getByRole("heading", { name: "Templates", exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: "View version 1" })).toBeVisible();
+        await page.goto("/work/ticket-types");
+        await expect(page.getByRole("link", { name: renamed, exact: true }).filter({ visible: true })).toBeVisible();
       });
 
       const accepted = await test.step("When another Ticket is created with the reactivated Type", async () => {
