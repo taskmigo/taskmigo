@@ -6,126 +6,61 @@
 
 ## desktop-light-empty
 
-**🟠 Changed**
-
-Changed pixels: 10181 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/work-items/desktop-light-empty-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/work-items/desktop-light-empty-highlighted.png)](../../../images/screens/work-items/desktop-light-empty-actual.webp)
+[![After](../../../images/screens/work-items/desktop-light-empty-candidate.webp)](../../../images/screens/work-items/desktop-light-empty-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/work-items/desktop-light-empty-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/work-items/desktop-light-empty-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## large-desktop-light-empty
 
-**🟠 Changed**
-
-Changed pixels: 11456 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/work-items/large-desktop-light-empty-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/work-items/large-desktop-light-empty-highlighted.png)](../../../images/screens/work-items/large-desktop-light-empty-actual.webp)
+[![After](../../../images/screens/work-items/large-desktop-light-empty-candidate.webp)](../../../images/screens/work-items/large-desktop-light-empty-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/work-items/large-desktop-light-empty-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/work-items/large-desktop-light-empty-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## mobile-light-empty
 
-**🟠 Changed**
-
-Changed pixels: 17900 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/work-items/mobile-light-empty-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/work-items/mobile-light-empty-highlighted.png)](../../../images/screens/work-items/mobile-light-empty-actual.webp)
+[![After](../../../images/screens/work-items/mobile-light-empty-candidate.webp)](../../../images/screens/work-items/mobile-light-empty-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/work-items/mobile-light-empty-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/work-items/mobile-light-empty-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-landscape-light-empty
 
-**🟠 Changed**
-
-Changed pixels: 10152 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/work-items/tablet-landscape-light-empty-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/work-items/tablet-landscape-light-empty-highlighted.png)](../../../images/screens/work-items/tablet-landscape-light-empty-actual.webp)
+[![After](../../../images/screens/work-items/tablet-landscape-light-empty-candidate.webp)](../../../images/screens/work-items/tablet-landscape-light-empty-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/work-items/tablet-landscape-light-empty-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/work-items/tablet-landscape-light-empty-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-portrait-light-empty
 
-**🟠 Changed**
-
-Changed pixels: 24303 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/work-items/tablet-portrait-light-empty-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/work-items/tablet-portrait-light-empty-highlighted.png)](../../../images/screens/work-items/tablet-portrait-light-empty-actual.webp)
+[![After](../../../images/screens/work-items/tablet-portrait-light-empty-candidate.webp)](../../../images/screens/work-items/tablet-portrait-light-empty-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/work-items/tablet-portrait-light-empty-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/work-items/tablet-portrait-light-empty-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
