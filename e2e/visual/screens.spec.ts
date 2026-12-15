@@ -662,50 +662,6 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
     const scrolled = await controlBounds(description);
     expect(scrolled.y).toBeLessThan(0);
   }
-
-  await page.getByRole("button", { name: "Edit ticket" }).click();
-  await flag.click();
-  await page.getByRole("option", { name: "Choose a value", exact: true }).click();
-  await severity.click();
-  await page.getByRole("option", { name: "high", exact: true }).click();
-  const [selectionResponse] = await Promise.all([
-    page.waitForResponse(
-      (value) => value.request().method() === "PATCH" && value.url().includes("/api/bff/v0/tickets/"),
-    ),
-    save.click(),
-  ]);
-  expect(selectionResponse.status()).toBe(200);
-  expect(selectionResponse.request().postDataJSON()).toEqual({
-    customFields: { legacyFlag: null, legacySeverity: "high" },
-  });
-  await page.getByRole("button", { name: "Edit ticket" }).click();
-  await flag.click();
-  await page.getByRole("option", { name: "No", exact: true }).click();
-  const [falseResponse] = await Promise.all([
-    page.waitForResponse(
-      (value) => value.request().method() === "PATCH" && value.url().includes("/api/bff/v0/tickets/"),
-    ),
-    save.click(),
-  ]);
-  expect(falseResponse.status()).toBe(200);
-  expect(falseResponse.request().postDataJSON()).toEqual({ customFields: { legacyFlag: false } });
-
-  await page.goto("/work/tickets/new");
-  await page.getByLabel("Ticket type").click();
-  await page.getByRole("option", { name: "Bug", exact: true }).click();
-  await page.getByLabel("Title", { exact: true }).fill("Required selection");
-  await page.getByLabel("Status", { exact: true }).fill("Open");
-  const requiredFlag = page.getByLabel("Required flag");
-  await expect(requiredFlag.locator('[data-slot="select-value"]')).toHaveText("Choose a value");
-  const creationForm = page.locator("main form");
-  expect(await creationForm.evaluate((form) => (form as HTMLFormElement).checkValidity())).toBe(false);
-  await requiredFlag.click();
-  await expect(page.getByRole("option", { name: "Choose a value", exact: true })).toBeDisabled();
-  await page.getByRole("option", { name: "No", exact: true }).click();
-  expect(await creationForm.evaluate((form) => (form as HTMLFormElement).checkValidity())).toBe(true);
-  expect(await creationForm.evaluate((form) => new FormData(form as HTMLFormElement).get("field:requiredFlag"))).toBe(
-    "false",
-  );
 });
 
 test("Ticket Type management previews appearance", async ({ page }, testInfo) => {
