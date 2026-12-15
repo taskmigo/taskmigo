@@ -152,6 +152,14 @@ test.describe("Registration and default label", () => {
           status: "ARCHIVED",
           label: "Effort",
         });
+        await page.goto("/work/ticket-fields");
+        await expect(
+          page
+            .getByRole("link", { name: "Effort", exact: true })
+            .and(page.locator(`a[href="/work/ticket-fields/${field.id}"]`))
+            .filter({ visible: true }),
+        ).toBeVisible();
+        await page.goto("/work/ticket-fields/" + field.id);
         await name.fill("Archived effort");
         await page.getByRole("button", { name: "Save changes", exact: true }).click();
       });

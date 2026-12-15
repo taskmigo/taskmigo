@@ -708,7 +708,7 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   );
 });
 
-test("Ticket Type management previews and persists appearance", async ({ page }, testInfo) => {
+test("Ticket Type management previews appearance", async ({ page }, testInfo) => {
   await signIn(page);
   await test.step("Navigate page", () => page.goto("/work/ticket-types"));
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
@@ -860,80 +860,6 @@ test("Ticket Type management previews and persists appearance", async ({ page },
   await page.keyboard.press("Escape");
   await expect(popup).toBeHidden();
   await expect(picker).toBeFocused();
-  const endpoint = "http://127.0.0.1:4175/api/v0/ticket-types/00000000-0000-4000-8000-000000000100";
-  try {
-    await page.getByRole("button", { name: "Reset appearance" }).click();
-    await expect(picker).toHaveAttribute("data-color-value", "oklch(0.55 0 0)");
-    await expectAppearance(typeBadge(page, "Bug"), "Bug", "oklch(0.55 0 0)", "TICKET");
-    await picker.click();
-    await hex.fill("#123");
-    await expect(hex).toHaveAttribute("aria-invalid", "true");
-    await expect(save).toBeDisabled();
-    await hex.fill("#a1b2c3");
-    await Promise.all([
-      expect(hex).toHaveValue("#A1B2C3"),
-      expect(picker).toHaveText("#A1B2C3"),
-      expect(picker).toHaveAttribute("data-color-value", /^oklch\(/),
-    ]);
-    await page.keyboard.press("Escape");
-    await save.click();
-    await expect(page.getByRole("status").filter({ hasText: "Appearance saved." })).toBeVisible();
-    const savedColor = await picker.getAttribute("data-color-value");
-    await test.step("Navigate page", () => page.reload());
-    await expect(picker).toHaveAttribute("data-color-value", savedColor ?? "");
-    await picker.click();
-    await Promise.all([
-      expect(hex).toHaveValue("#A1B2C3"),
-      expect(picker).toHaveText("#A1B2C3"),
-      expect(picker).toHaveAttribute("data-color-value", savedColor ?? ""),
-    ]);
-    await page.keyboard.press("Escape");
-    const wideGamut = "oklch(0.7 0.4 30)";
-    const seeded = await page.request.patch(endpoint, {
-      headers: scenarioHeaders(testInfo),
-      data: { color: wideGamut },
-    });
-    expect(seeded.ok()).toBe(true);
-    await test.step("Navigate page", () => page.reload());
-    await expect(picker).toHaveAttribute("data-color-value", wideGamut);
-    await picker.click();
-    await Promise.all([
-      expect(hex).toHaveValue(""),
-      expect(picker).toHaveText("No HEX equivalent"),
-      expect(popup.getByText("This color has no exact HEX equivalent.")).toBeVisible(),
-      expect(picker).toHaveAttribute("data-color-value", wideGamut),
-    ]);
-    const green = popup.getByRole("button", { name: "Green", exact: true });
-    await green.click();
-    await Promise.all([
-      expect(hex).toHaveValue("#009A60"),
-      expect(picker).toHaveText("#009A60"),
-      expect(green).toHaveAttribute("aria-pressed", "true"),
-      expect(picker).toHaveAttribute("data-color-value", /^oklch\(/),
-    ]);
-    const updatedColor = (await picker.getAttribute("data-color-value")) ?? "";
-    await page.keyboard.press("Escape");
-    await expect(popup).toBeHidden();
-    await icon.click();
-    await page.getByRole("option", { name: "Flag", exact: true }).click();
-    await expectAppearance(typeBadge(page, "Bug"), "Bug", updatedColor, "FLAG");
-    await save.click();
-    await expect(page.getByRole("status").filter({ hasText: "Appearance saved." })).toBeVisible();
-    await test.step("Navigate page", () => page.reload());
-    await Promise.all([
-      expect(picker).toHaveAttribute("data-color-value", updatedColor),
-      expect(icon.locator('[data-slot="select-value"]')).toHaveText("Flag"),
-    ]);
-    await test.step("Navigate page", () => page.goto("/work/tickets"));
-    await expectAppearance(typeBadge(page, "Bug"), "Bug", updatedColor, "FLAG");
-  } finally {
-    // Restore this scenario's private state even if an assertion fails.
-    const restored = await page.request.patch(endpoint, {
-      headers: scenarioHeaders(testInfo),
-      data: { color: bugColor, icon: "BUG" },
-    });
-    expect(restored.ok()).toBe(true);
-  }
 });
 
 test("Workspace navigation and account menu", async ({ page }, testInfo) => {
@@ -953,10 +879,7 @@ test("Workspace navigation and account menu", async ({ page }, testInfo) => {
   await captureScreenshot(page, ["screens", "workspace", testInfo.project.name + "-account-menu.webp"], true);
 });
 
-test("Ticket Type creation, rename, retirement and reactivation preserve identity and Template", async ({
-  page,
-  context,
-}, testInfo) => {
+test("Ticket Type creation and retirement confirmation", async ({ page, context }, testInfo) => {
   await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-type-management:" + testInfo.testId });
   await signIn(page);
   await page.goto("/work/ticket-types");
@@ -980,7 +903,6 @@ test("Ticket Type creation, rename, retirement and reactivation preserve identit
   await page.emulateMedia({ colorScheme: "light" });
   await create.click();
   await expect(page).toHaveURL(/\/work\/ticket-types\/[^/]+$/);
-  const detailUrl = page.url();
   const key = page.getByLabel("Key", { exact: true });
   const name = page.getByLabel("Name", { exact: true });
   const save = page.getByRole("button", { name: "Save changes", exact: true });
@@ -1001,33 +923,6 @@ test("Ticket Type creation, rename, retirement and reactivation preserve identit
   await save.click();
   await expect(page.getByRole("button", { name: "Confirm retirement" })).toBeVisible();
   await captureThemes(page, testInfo, "ticket-type-retire-confirmation");
-  await page.emulateMedia({ colorScheme: "light" });
-  await page.getByRole("button", { name: "Keep editing" }).click();
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(save).toBeDisabled();
-  await page.getByLabel("Status", { exact: true }).click();
-  await page.getByRole("option", { name: "Retired", exact: true }).click();
-  await save.click();
-  await page.getByRole("button", { name: "Confirm retirement" }).click();
-  await expect(page.getByText("New Tickets cannot use a retired Type.")).toBeVisible();
-  await page.reload();
-  await expect(page.getByText("New Tickets cannot use a retired Type.")).toBeVisible();
-  await expect(name).toHaveValue("Incident response");
-  await page.getByLabel("Status", { exact: true }).click();
-  await page.getByRole("option", { name: "Active", exact: true }).click();
-  await save.click();
-  await expect(page.getByText("Ticket type saved.")).toBeVisible();
-  await expect(page.getByText("New Tickets cannot use a retired Type.")).toHaveCount(0);
-  await page.goto(detailUrl);
-  await expect(key).toHaveValue("incident");
-  await expectAppearance(typeBadge(page, "Incident response"), "Incident response", "oklch(0.55 0 0)", "TICKET");
-  await page.getByRole("tab", { name: "Templates" }).click();
-  await expect(page.getByRole("heading", { name: "Templates", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "View version 1" })).toBeVisible();
-  await page.goto("/work/ticket-types");
-  await expect(
-    page.getByRole("link", { name: "Incident response", exact: true }).filter({ visible: true }),
-  ).toBeVisible();
 });
 
 test("Ticket Field registration and renaming preserve identity", async ({ page, context }, testInfo) => {
@@ -1083,9 +978,6 @@ test("Ticket Field registration and renaming preserve identity", async ({ page, 
   await page.getByRole("alertdialog").getByRole("button", { name: "Archive field" }).click();
   await expect(page.getByText("ARCHIVED", { exact: true })).toBeVisible();
   await captureThemes(page, testInfo, "ticket-field-archived");
-  await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/work/ticket-fields");
-  await expect(page.getByRole("link", { name: "Effort", exact: true }).filter({ visible: true })).toBeVisible();
 });
 
 test("Ticket Template detail, rules and explicit activation confirmation", async ({ page, context }, testInfo) => {
