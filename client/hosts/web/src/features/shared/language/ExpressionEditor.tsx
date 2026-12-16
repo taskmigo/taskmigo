@@ -1,14 +1,11 @@
 "use client";
 
 import { Alert, AlertDescription, AlertTitle, Badge, Button, CodeEditor, Label } from "@taskmigo/ui";
-import type { LanguageContext, LanguageNode } from "@taskmigo/protocol";
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSDK } from "@taskmigo/sdk-react";
+import type { LanguageNode } from "@taskmigo/protocol";
 import { CircleCheck } from "lucide-react";
-import { useId, useMemo, useState } from "react";
-import { validateSyntax } from "@taskmigo/language";
-import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { useId, useMemo } from "react";
 import { highlightExpression } from "./expression-highlight";
+import type { useExpressionAnalysis } from "./use-expression-analysis";
 
 function LogicalNode({ node }: { node: LanguageNode }) {
   if (node.children.length === 0) {
@@ -42,78 +39,16 @@ function LogicalNode({ node }: { node: LanguageNode }) {
   );
 }
 
-async function waitForTyping(signal: AbortSignal) {
-  signal.throwIfAborted();
-  const { promise, resolve, reject } = Promise.withResolvers<void>();
-  const timer = globalThis.setTimeout(resolve, 220);
-  const abort = () => reject(signal.reason);
-  signal.addEventListener("abort", abort, { once: true });
-  try {
-    await promise;
-  } finally {
-    globalThis.clearTimeout(timer);
-    signal.removeEventListener("abort", abort);
-  }
-}
-
-/** Source and cursor identify the exact server analysis; superseded work is cancellable. */
-export function useExpressionAnalysis(context: LanguageContext, initialSource: string, enabled = true) {
-  const sdk = useSDK();
-  const [source, setSource] = useState(initialSource);
-  const [caret, setCaret] = useState(initialSource.length);
-
-  const queryClient = useQueryClient();
-
-  function optionsFor(value: string, cursor: number) {
-    return queryOptions({
-      queryKey: ["languageAnalysis", context, value, cursor],
-      gcTime: 0,
-      staleTime: 1000,
-      retry: false,
-      queryFn: async ({ signal }) => {
-        if (value !== initialSource || cursor !== initialSource.length) {
-          await waitForTyping(signal);
-        }
-        signal.throwIfAborted();
-
-        return unwrapSdkResult(await sdk.language.analyze({ context, source: value, cursor }, { signal })).data;
-      },
-    });
-  }
-
-  const analysis = useQuery({ ...optionsFor(source, caret), enabled });
-
-  async function complete(value: string, cursor: number) {
-    if (!enabled) {
-      return [];
-    }
-
-    // The query observer and completion source share one exact-snapshot request.
-    const result = await queryClient.query(optionsFor(value, cursor));
-
-    return result.completions;
-  }
-
-  const current = enabled && analysis.isSuccess && !analysis.isFetching ? analysis.data : undefined;
-
-  function changeSource(value: string, cursor: number) {
-    setSource(value);
-    setCaret(cursor);
-  }
-
-  return { source, caret, changeSource, analysis, current, complete };
-}
-
 type ExpressionModel = ReturnType<typeof useExpressionAnalysis>;
 
 export function ExpressionPreview({ model }: { model: ExpressionModel }) {
-  const { source, analysis, current } = model;
+  const { source, checking, current } = model;
   const tree = current?.tree;
 
   let previewStatus = "Preview unavailable. Your expression is preserved.";
   if (!source.trim()) {
     previewStatus = "No expression.";
-  } else if (analysis.isFetching) {
+  } else if (checking) {
     previewStatus = "Checking expression…";
   }
 
@@ -130,7 +65,7 @@ export function ExpressionPreview({ model }: { model: ExpressionModel }) {
 }
 
 export function ExpressionFields({ model }: { model: ExpressionModel }) {
-  const fields = model.current?.fields ?? [];
+  const { fields } = model;
 
   return (
     <section aria-label="Supported fields and operators" className="space-y-2 text-xs">
@@ -162,10 +97,9 @@ export function ExpressionEditor({
   placeholder?: string;
   invalid?: boolean;
 }) {
-  const { source, caret, analysis, current, complete } = model;
+  const { source, caret, checking, current, complete, completionScope, localDiagnostics, error, retry } = model;
   const editorId = useId();
   const hintId = useId();
-  const localDiagnostics = useMemo(() => validateSyntax(source), [source]);
 
   const diagnostics = useMemo(() => {
     if (!current) {
@@ -206,7 +140,7 @@ export function ExpressionEditor({
       const from = start + span.startColumn;
       const to = end + span.endColumn;
 
-      return from < to ? [{ from, to, severity: "error" as const, message: diagnostic.message }] : [];
+      return from <= to ? [{ from, to, severity: "error" as const, message: diagnostic.message }] : [];
     });
   }, [current, source, localDiagnostics]);
 
@@ -215,7 +149,7 @@ export function ExpressionEditor({
   if (!current && localDiagnostics.length > 0) {
     status = "Invalid expression";
     statusColor = "text-destructive";
-  } else if (analysis.isFetching) {
+  } else if (checking) {
     status = "Checking expression…";
   } else if (current) {
     status = current.valid ? "Valid expression" : "Invalid expression";
@@ -224,12 +158,12 @@ export function ExpressionEditor({
 
   return (
     <div className="space-y-2">
-      {analysis.isError && (
+      {error && (
         <Alert variant="destructive">
           <AlertTitle>Query analysis unavailable</AlertTitle>
           <AlertDescription>
-            <p>Your draft is preserved. {analysis.error.message}</p>
-            <Button type="button" variant="outline" onClick={() => void analysis.refetch()}>
+            <p>Your draft is preserved. {error.message}</p>
+            <Button type="button" variant="outline" onClick={retry}>
               Retry analysis
             </Button>
           </AlertDescription>
@@ -248,6 +182,7 @@ export function ExpressionEditor({
             cursor={caret}
             highlight={highlightExpression}
             diagnostics={diagnostics}
+            completionScope={completionScope}
             complete={complete}
             onChange={onChange}
           />
@@ -257,17 +192,19 @@ export function ExpressionEditor({
           {status}
         </p>
       </div>
-      {(current?.diagnostics.length ?? localDiagnostics.length) > 0 && (
-        <div aria-label="Expression diagnostics" className="space-y-1 text-xs text-destructive">
-          <p>{current?.diagnostics[0]?.message ?? localDiagnostics[0]?.message}</p>
-          {current?.diagnostics
-            .slice(1)
-            .filter((diagnostic) => !diagnostic.span)
-            .map((diagnostic, index) => (
-              <p key={index + ":" + diagnostic.category}>{diagnostic.message}</p>
-            ))}
-        </div>
-      )}
+      <div className="h-8 overflow-y-auto">
+        {(current?.diagnostics.length ?? localDiagnostics.length) > 0 && (
+          <div aria-label="Expression diagnostics" className="space-y-1 break-all text-xs text-destructive">
+            <p>{current?.diagnostics[0]?.message ?? localDiagnostics[0]?.message}</p>
+            {current?.diagnostics
+              .slice(1)
+              .filter((diagnostic) => !diagnostic.span)
+              .map((diagnostic, index) => (
+                <p key={index + ":" + diagnostic.category}>{diagnostic.message}</p>
+              ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

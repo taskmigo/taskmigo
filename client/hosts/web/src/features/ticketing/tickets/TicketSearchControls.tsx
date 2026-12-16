@@ -21,12 +21,9 @@ import {
   TabsTrigger,
 } from "@taskmigo/ui";
 import type { LanguageField, TicketSortRule, TicketType } from "@taskmigo/protocol";
-import {
-  ExpressionEditor,
-  ExpressionFields,
-  ExpressionPreview,
-  useExpressionAnalysis,
-} from "#/features/shared/language/ExpressionEditor.tsx";
+import { ExpressionEditor, ExpressionFields, ExpressionPreview } from "#/features/shared/language/ExpressionEditor.tsx";
+import { useExpressionAnalysis } from "#/features/shared/language/use-expression-analysis.ts";
+import { useLanguageSchema } from "#/features/shared/language/use-language-schema.ts";
 import {
   ArrowDown,
   ArrowDownUp,
@@ -424,7 +421,7 @@ function SortDraftForm({
   onApply: (sorts: TicketSortRule[]) => Promise<void>;
   onCancel: () => void;
 }) {
-  const editor = useExpressionAnalysis("tickets.list", "");
+  const schema = useLanguageSchema("tickets.list");
   const nextDraftId = useRef(0);
 
   const [sorts, setSorts] = useState<SortDraft[]>(() =>
@@ -435,12 +432,13 @@ function SortDraftForm({
   );
 
   const [failure, setFailure] = useState(false);
-  const fields = editor.current?.fields ?? [];
+  const fields = schema.isSuccess ? (schema.data?.fields ?? []) : [];
 
   const defaultSort =
     sorts.length === 0 || (sorts.length === 1 && sorts[0]?.field === "updatedAt" && sorts[0].direction === "desc");
 
-  const valid = defaultSort || (editor.current !== undefined && validSorts(sorts, fields));
+  const valid =
+    defaultSort || (schema.isSuccess && schema.data !== null && !schema.isFetching && validSorts(sorts, fields));
 
   function updateSort(id: string, update: Partial<SortDraft>) {
     setSorts((previous) => previous.map((sort) => (sort.id === id ? { ...sort, ...update } : sort)));
@@ -463,17 +461,17 @@ function SortDraftForm({
 
   return (
     <form aria-label="Ticket sorting" className="space-y-3" onSubmit={(event) => void submit(event)}>
-      {editor.analysis.isError && (
+      {(schema.isError || schema.data === null) && (
         <Alert variant="destructive">
           <AlertTitle>Sort fields unavailable</AlertTitle>
           <AlertDescription>
-            <Button type="button" variant="outline" onClick={() => void editor.analysis.refetch()}>
+            <Button type="button" variant="outline" onClick={() => void schema.refetch()}>
               Retry analysis
             </Button>
           </AlertDescription>
         </Alert>
       )}
-      {editor.analysis.isFetching && (
+      {schema.isFetching && (
         <p role="status" className="text-xs text-muted-foreground">
           Loading sort fields…
         </p>
@@ -558,11 +556,13 @@ function SortDraftForm({
                     </Button>
                   </div>
                 )}
-                {editor.current && !fields.some((field) => field.path === sort.field && field.sortable) && (
-                  <p className="text-xs text-destructive" role="alert">
-                    {sort.field ? "Selected sort field is unavailable: " + sort.field : "Choose a sortable field."}
-                  </p>
-                )}
+                {schema.isSuccess &&
+                  schema.data !== null &&
+                  !fields.some((field) => field.path === sort.field && field.sortable) && (
+                    <p className="text-xs text-destructive" role="alert">
+                      {sort.field ? "Selected sort field is unavailable: " + sort.field : "Choose a sortable field."}
+                    </p>
+                  )}
               </div>
             );
           })}

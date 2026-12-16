@@ -32,7 +32,10 @@ test("public SDK signatures are inferred without widening", () => {
     | "workspace"
   >();
 
-  expectTypeOf<keyof SdkClient["language"]>().toEqualTypeOf<"analyze">();
+  expectTypeOf<keyof SdkClient["language"]>().toEqualTypeOf<
+    "analyze" | "schema" | "openLocalSession" | "sendLocalMessage" | "receiveLocalMessage" | "disposeLocalSession"
+  >();
+
   expectTypeOf<keyof SdkClient["ticketFields"]>().toEqualTypeOf<"list" | "get" | "create" | "rename" | "archive">();
   expectTypeOf<SdkClient["runtime"]["ping"]>().toEqualTypeOf<(options?: OperationOptions) => Promise<"ready">>();
   expectTypeOf<keyof ExtendedSdk["echo"]>().toEqualTypeOf<"first" | "values">();

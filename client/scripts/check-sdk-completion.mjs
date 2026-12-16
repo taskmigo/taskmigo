@@ -186,9 +186,11 @@ try {
   await verifyCompletion(
     kernelFile,
     direct + "sdk.language.analyze({ /*caret*/ });",
-    ["context", "source", "cursor"],
-    ["path", "method"],
+    ["context", "source"],
+    ["cursor", "path", "method"],
   );
+
+  await verifyCompletion(kernelFile, direct + "sdk.language.schema({ /*caret*/ });", ["context"], ["source", "cursor"]);
 
   await verifyCompletion(kernelFile, direct + "sdk.users.list({ /*caret*/ });", ["page", "pageSize"], ["path"]);
   await verifyCompletion(kernelFile, direct + "sdk.runtime.ping({ /*caret*/ });", ["signal"], ["unknown"]);

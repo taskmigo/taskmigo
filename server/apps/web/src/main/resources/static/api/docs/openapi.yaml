@@ -1967,6 +1967,57 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/language/schema:
+    get:
+      tags:
+      - Language
+      summary: Describe the effective Query Schema for an authorized list operation
+      operationId: schema
+      parameters:
+      - name: context
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseQueryLanguageSchemaBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/audit/{entityType}/logs:
     get:
       tags:
@@ -2724,11 +2775,6 @@ components:
           type: string
           maxLength: 16000
           minLength: 0
-        cursor:
-          type: integer
-          format: int32
-          maximum: 16000
-          minimum: 0
       required:
       - context
       - source
@@ -2763,21 +2809,6 @@ components:
       - meta
       - statusCode
       - success
-    Completion:
-      type: object
-      properties:
-        label:
-          type: string
-        detail:
-          type: string
-        insertText:
-          type: string
-        start:
-          type: integer
-          format: int32
-        end:
-          type: integer
-          format: int32
     Diagnostic:
       type: object
       properties:
@@ -2787,36 +2818,13 @@ components:
           type: string
         span:
           $ref: "#/components/schemas/Span"
-    Field:
-      type: object
-      properties:
-        path:
-          type: string
-        reference:
-          type: string
-        valueType:
-          type: string
-        nullable:
-          type: boolean
-        sortable:
-          type: boolean
-        operators:
-          type: array
-          items:
-            type: string
     FilterAnalysis:
       type: object
       properties:
+        schemaRevision:
+          type: string
         valid:
           type: boolean
-        fields:
-          type: array
-          items:
-            $ref: "#/components/schemas/Field"
-        completions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Completion"
         diagnostics:
           type: array
           items:
@@ -3468,6 +3476,63 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/RoleInfo"
+    ApiResponseQueryLanguageSchemaBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/QueryLanguageSchema"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    Field:
+      type: object
+      properties:
+        path:
+          type: string
+        reference:
+          type: string
+        valueType:
+          type: string
+        nullable:
+          type: boolean
+        sortable:
+          type: boolean
+        operators:
+          type: array
+          items:
+            type: string
+    QueryLanguageSchema:
+      type: object
+      properties:
+        revision:
+          type: string
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/Field"
     ApiResponseListGroupInfoOffsetMeta:
       type: object
       properties:

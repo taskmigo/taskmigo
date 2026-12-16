@@ -8,15 +8,14 @@ import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.query.FilterAnalysis;
 import io.taskmigo.query.FilterByCompiler;
-import io.taskmigo.query.FilterByException;
+import io.taskmigo.query.QueryLanguageSchema;
 import io.taskmigo.web.api.support.query.QueryRequestContextResolver;
+import io.taskmigo.web.api.support.query.ResolvedQueryRequestContext;
 import io.taskmigo.web.api.v0.support.response.ApiResponse;
 import io.taskmigo.web.api.v0.support.response.ApiResponseFactory;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonErrors;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -28,9 +27,11 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -72,6 +73,21 @@ class LanguageController {
         this.responses = responses;
     }
 
+    @GetMapping("/language/schema")
+    @Operation(summary = "Describe the effective Query Schema for an authorized list operation")
+    @ResponseStatus(HttpStatus.OK)
+    ResponseEntity<ApiResponse<QueryLanguageSchema, ApiResponse.BasicMeta>> schema(
+        @RequestParam String context,
+        JwtAuthenticationToken authentication
+    ) {
+        var resolved = this.authorizedContext(context, authentication);
+        return this.responses.ok(
+            this.filters.describeSchema(resolved.schema(), resolved.queryContext()),
+            "language.schema",
+            "Query schema resolved"
+        );
+    }
+
     @PostMapping(value = "/language/analyze", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Analyze an expression against an authorized list Query Schema")
     @OpenApiUnsupportedMediaType
@@ -80,12 +96,21 @@ class LanguageController {
         @Valid @RequestBody AnalysisRequest request,
         JwtAuthenticationToken authentication
     ) {
-        String route = QUERY_ROUTES.get(request.context());
+        var resolved = this.authorizedContext(request.context(), authentication);
+        return this.responses.ok(
+            this.filters.analyze(resolved.schema(), resolved.queryContext(), request.source()),
+            "language.analyzed",
+            "Expression analyzed"
+        );
+    }
+
+    private ResolvedQueryRequestContext authorizedContext(String context, JwtAuthenticationToken authentication) {
+        String route = QUERY_ROUTES.get(context);
         if (route == null) {
             throw new AccessDeniedException("Unsupported or unauthorized language context");
         }
 
-        // The security filter has already authorized this POST and authenticated an active principal.
+        // The security filter has already authorized the language endpoint and authenticated an active principal.
         // Independently require the target list permission before resolving or disclosing its fields.
         var token = authentication.getToken();
         UUID actor = UUID.fromString(Objects.requireNonNull(token.getClaimAsString("user_id")));
@@ -97,22 +122,9 @@ class LanguageController {
         if (!decision.granted()) {
             throw new AccessDeniedException("Unsupported or unauthorized language context");
         }
-        if (request.cursor() > request.source().length()) {
-            throw new FilterByException("Cursor is outside the expression");
-        }
-
-        var context = this.contexts.resolveOperation(request.context());
-        return this.responses.ok(
-            this.filters.analyze(context.schema(), context.queryContext(), request.source(), request.cursor()),
-            "language.analyzed",
-            "Expression analyzed"
-        );
+        return this.contexts.resolveOperation(context);
     }
 
     @Schema(name = "LanguageAnalysisRequest")
-    record AnalysisRequest(
-        @NotBlank @Size(max = 100) String context,
-        @NotNull @Size(max = 16000) String source,
-        @Min(0) @Max(16000) int cursor
-    ) {}
+    record AnalysisRequest(@NotBlank @Size(max = 100) String context, @NotNull @Size(max = 16000) String source) {}
 }

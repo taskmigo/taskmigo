@@ -5,6 +5,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Discover the nested Worker's dependencies before the suites start to avoid a test-run reload.
+  optimizeDeps: { include: ["@taskmigo/language > antlr4", "vscode-languageserver/browser"] },
   test: {
     reporters: process.env["GITHUB_ACTIONS"] === "true" ? ["agent", "github-actions"] : ["agent"],
     include: [

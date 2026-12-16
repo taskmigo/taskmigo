@@ -47,4 +47,4 @@ export function tokenize(source: string): LexicalToken[] {
   return segments;
 }
 
-export { validateSyntax } from "#/syntax-validation.ts";
+export { checkSyntax, validateSyntax, type SyntaxDiagnostic } from "#/syntax-validation.ts";

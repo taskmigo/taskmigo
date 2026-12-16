@@ -7,7 +7,14 @@ import type { Decoration, EditorView, ViewUpdate } from "@codemirror/view";
 import { lazy, Suspense, useLayoutEffect, useRef } from "react";
 
 type HighlightToken = { value: string; className?: string };
-type Completion = { label: string; detail: string; insertText: string; start: number; end: number };
+type Completion = {
+  label: string;
+  detail: string;
+  insertText: string;
+  start: number;
+  end: number;
+  isCurrent?: () => boolean;
+};
 
 type CodeEditorProperties = {
   value: string;
@@ -19,7 +26,8 @@ type CodeEditorProperties = {
   placeholder?: string | undefined;
   highlight: (source: string) => readonly HighlightToken[];
   diagnostics?: readonly Diagnostic[];
-  complete: (source: string, cursor: number) => Promise<readonly Completion[]>;
+  completionScope?: object | undefined;
+  complete: (source: string, cursor: number, signal: AbortSignal) => Promise<readonly Completion[]>;
   onChange: (source: string, cursor: number) => void;
 };
 
@@ -94,20 +102,20 @@ function completionSource(
       return noCompletion;
     }
 
-    let cancelled = false;
+    const controller = new AbortController();
 
     context.addEventListener(
       "abort",
       () => {
-        cancelled = true;
+        controller.abort();
       },
       { onDocChange: true },
     );
 
-    // The host owns request sharing and cancellation, not the editor.
-    const candidates = await complete(source, cursor).catch(() => []);
+    // Cancel the request when CodeMirror discards this completion context.
+    const candidates = await complete(source, cursor, controller.signal).catch(() => []);
     if (
-      cancelled ||
+      controller.signal.aborted ||
       context.aborted ||
       context.view?.composing ||
       (context.view &&
@@ -120,6 +128,7 @@ function completionSource(
 
     const options = candidates.filter(
       (candidate) =>
+        candidate.isCurrent?.() !== false &&
         candidate.start >= 0 &&
         candidate.start <= cursor &&
         cursor <= candidate.end &&
@@ -139,8 +148,9 @@ function completionSource(
         label: candidate.label,
         detail: candidate.detail,
         apply(view, completion) {
-          // A response can outlive its popup or document; never apply stale offsets.
+          // A response can outlive its authorization or document; check both at selection time.
           if (
+            candidate.isCurrent?.() === false ||
             view.state.doc.toString() !== source ||
             view.state.selection.main.head !== cursor ||
             !view.state.selection.main.empty ||
@@ -184,12 +194,14 @@ function CodeEditorSurface({
   placeholder,
   highlight,
   diagnostics,
+  completionScope,
   complete,
   onChange,
 }: CodeEditorProperties & { runtime: CodeMirrorRuntime }) {
   const parent = useRef<HTMLDivElement>(null);
   const editor = useRef<{ view: EditorView; accessibility: Compartment } | undefined>(undefined);
   const latest = useRef({ value, cursor, invalid, complete, onChange });
+  const previousCompletionScope = useRef(completionScope);
 
   useLayoutEffect(() => {
     latest.current = { value, cursor, invalid, complete, onChange };
@@ -225,7 +237,11 @@ function CodeEditorSurface({
           syntaxHighlighting(runtime, highlight),
           autocompletion({
             override: [
-              completionSource(runtime, (source, cursor) => latest.current.complete(source, cursor), maxLength),
+              completionSource(
+                runtime,
+                (source, cursor, signal) => latest.current.complete(source, cursor, signal),
+                maxLength,
+              ),
             ],
             activateOnTyping: true,
             activateOnTypingDelay: 150,
@@ -300,6 +316,16 @@ function CodeEditorSurface({
       });
     }
   }, [runtime, labelledBy, describedBy, invalid]);
+
+  useLayoutEffect(() => {
+    const previous = previousCompletionScope.current;
+    previousCompletionScope.current = completionScope;
+
+    const view = editor.current?.view;
+    if (view && previous !== undefined && previous !== completionScope) {
+      runtime.autocomplete.closeCompletion(view);
+    }
+  }, [runtime, completionScope]);
 
   useLayoutEffect(() => {
     const view = editor.current?.view;

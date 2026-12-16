@@ -417,6 +417,7 @@ test("Ticket advanced expression diagnostics and logical tree", async ({ page },
   if (await popup.isVisible()) {
     await editor.press("Escape");
   }
+  await editor.blur();
   const preview = page.getByRole("button", { name: "Logical preview" });
   await expect(preview).toHaveAttribute("aria-expanded", "false");
   await preview.click();

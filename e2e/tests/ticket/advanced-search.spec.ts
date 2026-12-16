@@ -1,4 +1,5 @@
 import { expect, test } from "#/sdk";
+import type { Request } from "@playwright/test";
 
 test.describe("Advanced search", () => {
   test(
@@ -84,13 +85,57 @@ test.describe("Advanced search", () => {
       });
 
       const expression = `contains(object.title, "${key}") && object.status == "Open" && (object.${fieldKey} >= 2 || object.${fieldKey} == null)`;
-      await test.step("When the user corrects the expression and selects prioritized sorting", async () => {
+      await test.step("When the user corrects the expression", async () => {
         await editor.fill("object.unknownField == 1");
         await editor.fill(expression);
         await expect(page.getByText("Valid expression", { exact: true })).toBeVisible();
         if (await page.getByRole("listbox").isVisible()) {
           await editor.press("Escape");
         }
+      });
+
+      await test.step("Then caret movement and warm completion stay local while the exact draft remains valid", async () => {
+        const remoteCalls: string[] = [];
+
+        function recordLanguageRequest(request: Request) {
+          const { pathname } = new URL(request.url());
+          if (pathname.startsWith("/api/bff/v0/language/")) {
+            remoteCalls.push(pathname);
+          }
+        }
+
+        page.on("request", recordLanguageRequest);
+        try {
+          const prefix = "contains(object.ti";
+          await editor.press("Control+Home");
+          for (const _character of prefix) {
+            await editor.press("ArrowRight");
+          }
+          await expect
+            .poll(() =>
+              editor.evaluate((element) => {
+                const selection = element.ownerDocument.getSelection();
+                if (!selection?.anchorNode || !element.contains(selection.anchorNode)) {
+                  return "";
+                }
+                const range = element.ownerDocument.createRange();
+                range.selectNodeContents(element);
+                range.setEnd(selection.anchorNode, selection.anchorOffset);
+                return range.toString();
+              }),
+            )
+            .toBe(prefix);
+          await editor.press("Control+Space");
+          await expect(page.getByRole("option", { name: /object\.title\s*STRING/ })).toBeVisible();
+          await editor.press("Escape");
+          await expect(apply).toBeEnabled();
+          expect(remoteCalls).toEqual([]);
+        } finally {
+          page.off("request", recordLanguageRequest);
+        }
+      });
+
+      await test.step("When the user applies the current expression and selects prioritized sorting", async () => {
         await page.getByRole("button", { name: "Logical preview" }).click();
         await expect(page.getByRole("region", { name: "Logical tree" })).toContainText("Match any condition");
         await expect(apply).toBeEnabled();
@@ -136,6 +181,7 @@ test.describe("Advanced search", () => {
         await page.getByRole("button", { name: "Cancel", exact: true }).click();
         await expect(page.getByText("Showing 1–2 of 2 tickets")).toBeVisible();
       });
+
     },
   );
 });

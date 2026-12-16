@@ -170,3 +170,52 @@ test("renders and clears source-located diagnostics", async () => {
 
   await vi.waitFor(() => expect(container.querySelector(".cm-lintRange-error")).toBeNull());
 });
+
+test("rejects a visible completion when its authorization is revoked before selection", async () => {
+  const changed = vi.fn();
+  const source = "object.est";
+  let permitted = true;
+
+  render(
+    <>
+      <span id="editor-label">Expression</span>
+      <span id="editor-hint">Hint</span>
+      <CodeEditor
+        labelledBy="editor-label"
+        describedBy="editor-hint"
+        maxLength={16_000}
+        value={source}
+        cursor={source.length}
+        highlight={highlight}
+        onChange={changed}
+        complete={async () => [
+          {
+            label: "object.estimate",
+            detail: "NUMBER",
+            insertText: "object.estimate",
+            start: 0,
+            end: source.length,
+            isCurrent: () => permitted,
+          },
+        ]}
+      />
+    </>,
+  );
+
+  const input = page.getByRole("textbox", { name: "Expression" });
+
+  await expect.element(input).toBeVisible();
+  (input.element() as HTMLElement).focus();
+
+  const option = page.getByRole("option", { name: /object\.estimate/ });
+
+  await expect.element(option).toBeVisible();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(option).toHaveAttribute("aria-selected", "true");
+
+  permitted = false;
+  await userEvent.keyboard("{Enter}");
+
+  expect(changed).not.toHaveBeenCalled();
+  await expect.element(input).toHaveTextContent(source);
+});

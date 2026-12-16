@@ -59,6 +59,7 @@ class KernelDispatcher {
   readonly #limits: TransportLimits;
   readonly #executionTimeoutMs: number;
   readonly #budget: ExecutionBudget | undefined;
+  readonly #onClose: (() => void) | undefined;
   #closed = false;
 
   constructor(
@@ -66,7 +67,9 @@ class KernelDispatcher {
     registry: ReadonlyMap<string, DispatchMethod>,
     options: KernelOptions,
     budget?: ExecutionBudget,
+    onClose?: () => void,
   ) {
+    this.#onClose = onClose;
     this.#budget = budget;
     this.#limits = resolveTransportLimits(options);
 
@@ -95,6 +98,7 @@ class KernelDispatcher {
       clearTimeout(operation.deadline);
       operation.controller.abort();
     }
+    this.#onClose?.();
   }
 
   close(): void {
@@ -252,8 +256,9 @@ export function attachDispatcher(
   registry: ReadonlyMap<string, DispatchMethod>,
   options: KernelOptions,
   budget?: ExecutionBudget,
+  onClose?: () => void,
 ): KernelExecution {
-  const dispatcher = new KernelDispatcher(port, registry, options, budget);
+  const dispatcher = new KernelDispatcher(port, registry, options, budget, onClose);
 
   return {
     close: () => dispatcher.close(),

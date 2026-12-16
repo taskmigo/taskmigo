@@ -105,7 +105,7 @@ See [Worker ownership](../../client/hosts/web/src/internal/runtime/connection/do
 | Kernel execution deadline               | Abort cooperatively | Continue independently   |
 | Document destruction or Worker failure  | May be interrupted  | May be interrupted       |
 
-The SDK rejects cancelled calls locally and ignores late replies. Remote signaling is best effort. The HTTP client checks cancellation at the native fetch boundary and forwards the operation signal only to GET; HTTP has no automatic retries or independent timeout.
+The SDK rejects cancelled calls locally and ignores late replies. Remote signaling is best effort. The HTTP client checks cancellation at the native fetch boundary and forwards the operation signal to GET and explicitly read-only POST operations; HTTP has no automatic retries or independent timeout.
 
 **A timeout or disconnect does not prove that a mutation failed or rolled back.** Check the backend outcome before retrying. Features own query cancellation and cache updates after confirmed writes.
 
@@ -122,6 +122,29 @@ A backend 401 result from a business operation is mapped to a status-bearing hos
 The BFF binds a sealed session to a per-login marker. Login creates both, renewal updates only the sealed session, and logout expires both at the configured cookie path. Late renewal cannot recreate a missing marker or authenticate a different login generation. The marker lifetime is an absolute browser-login boundary. Old cookies without the marker require sign-in; a late response can invalidate a newer login. This provisional mitigation neither revokes tokens nor coordinates tabs. See [#514](https://github.com/taskmigo/taskmigo/issues/514).
 
 Source owners: [session storage](../../client/hosts/web/src/internal/server/auth/browser-sessions.ts), [session configuration](../../client/hosts/web/src/internal/server/auth/runtime.ts), [logout form](../../client/hosts/web/src/internal/runtime/session/SignOutForm.tsx) and [query lifecycle](../../client/hosts/web/src/internal/runtime/query/QueryProvider.tsx).
+
+### Local language sessions
+
+```mermaid
+flowchart TB
+    editor["CodeMirror editor"] --> sdk["SDK language operations"]
+    subgraph parent["Document Kernel Worker"]
+        sessions["Connection-owned sessions"]
+        http["BFF transport"]
+    end
+    sdk <-->|"Bounded SDK requests"| sessions
+    sessions <-->|"Session MessagePort and LSP"| child["Nested language Worker"]
+    sdk -->|"Schema and analysis"| http
+    http --> backend["Authorized backend Query Schema"]
+```
+
+The host injects the child Worker factory into Kernel using a static Next.js asset URL. Kernel starts the child on the first session and shares it across connection-owned sessions. Each session has its own MessagePort, document URI, draft version and schema. The child receives field capabilities and source snapshots through LSP. Authentication and HTTP remain in the existing Kernel and BFF path.
+
+The [session contract](../../client/packages/protocol/src/contracts/language-session.ts) validates each bounded JSON-RPC message. SDK send and cancellable receive calls carry LSP within the existing plain-data transport. A receive waits for one message or returns an empty result after its deadline. The [Kernel owner](../../client/packages/kernel/src/modules/language/local-language-worker.ts) bounds session count and buffering, closes a connection's sessions on disconnect and resets the child on a worker-wide error or startup timeout with no remaining sessions. A timed-out startup closes only its own session while other sessions remain active. Session IDs use cryptographically random UUID v4 values without requiring the secure-context randomUUID API. A subsequent session can start a fresh child. Document teardown ends both Worker realms.
+
+The child uses UTF-16 full synchronization and the generated ANTLR parser. Diagnostics include a document version, and the editor drops reports for an older version. A parser resource limit leaves syntax unverified. The authorized schema endpoint returns an effective field list and deterministic revision without compiling a draft. Source changes can trigger authoritative analysis, while cursor movement only requests local completion. The editor enables Apply for an authoritative result matching the current source and schema revision. List execution independently validates the expression and authorizes the result.
+
+[Browser integration](../../client/hosts/web/src/internal/runtime/connection/nested-language-worker.browser.test.tsx) exercises the real Kernel entry, nested Worker, session isolation and Unicode diagnostics. [Advanced search E2E](../../e2e/tests/ticket/advanced-search.spec.ts) exercises authorized schema, caret completion and server validation through the deployed route.
 
 ## Design decisions
 

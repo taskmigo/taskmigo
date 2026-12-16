@@ -2,11 +2,14 @@ import { CharStream, CommonTokenStream, ErrorListener, type Recognizer, Token } 
 import EmbeddedLanguageLexer from "./generated/EmbeddedLanguageLexer.js";
 import EmbeddedLanguageParser from "./generated/EmbeddedLanguageParser.js";
 
-type SyntaxDiagnostic = { from: number; to: number; severity: "error"; message: string };
+export type SyntaxDiagnostic = { from: number; to: number; severity: "error"; message: string };
 
 /** Advisory syntax checks only. The server owns semantic validity and resource limits. */
-export function validateSyntax(source: string): SyntaxDiagnostic[] {
-  if (!source.trim() || source.length > 16_000) {
+export function checkSyntax(source: string): SyntaxDiagnostic[] | undefined {
+  if (source.length > 16_000) {
+    return;
+  }
+  if (!source.trim()) {
     return [];
   }
 
@@ -86,7 +89,7 @@ export function validateSyntax(source: string): SyntaxDiagnostic[] {
 
     unary = kind === "NOT" || kind === "PLUS" || kind === "MINUS" ? unary + 1 : 0;
     if (count > 4096 || depth > 40 || unary > 40) {
-      return [];
+      return;
     }
   }
 
@@ -116,8 +119,13 @@ export function validateSyntax(source: string): SyntaxDiagnostic[] {
     }
 
     // A browser resource limit must not become a false syntax or semantic verdict.
-    return [];
+    return;
   }
 
   return diagnostics;
+}
+
+/** Diagnostics for consumers that do not need to distinguish resource limits. */
+export function validateSyntax(source: string): SyntaxDiagnostic[] {
+  return checkSyntax(source) ?? [];
 }

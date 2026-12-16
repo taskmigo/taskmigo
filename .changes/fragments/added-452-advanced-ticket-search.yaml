@@ -1,4 +1,4 @@
 ---
 kind: added
-body: Search and customize Ticket lists using independent Filter, Sort and Columns popovers, server-validated expressions, field suggestions and logical preview.
+body: Search and customize Ticket lists using independent Filter, Sort and Columns popovers, local field suggestions and syntax diagnostics, server-validated expressions and logical preview.
 time: 2026-12-14T15:48:50Z

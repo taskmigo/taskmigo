@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { httpResult, resourceEnvelope } from "#/contracts/resource.ts";
+import { languageMessage } from "#/contracts/language-session.ts";
 import { defineService } from "#/define-service.ts";
 
 const field = z.object({
@@ -10,16 +11,6 @@ const field = z.object({
   sortable: z.boolean(),
   operators: z.array(z.string()),
 });
-
-const completion = z
-  .object({
-    label: z.string(),
-    detail: z.string(),
-    insertText: z.string(),
-    start: z.number().int().nonnegative(),
-    end: z.number().int().nonnegative(),
-  })
-  .refine(({ start, end }) => start <= end);
 
 const diagnostic = z.object({
   category: z.string(),
@@ -53,26 +44,30 @@ export const languageContext = z.enum([
 ]);
 export type LanguageContext = z.infer<typeof languageContext>;
 
-const languageAnalysisInput = z
-  .strictObject({
-    context: languageContext,
-    source: z.string().max(16_000),
-    cursor: z.number().int().nonnegative(),
-  })
-  .refine(({ source, cursor }) => cursor <= source.length);
+const contextInput = z.strictObject({ context: languageContext });
+const revision = z.string().regex(/^[a-f0-9]{64}$/);
 
 const analysis = z.object({
+  schemaRevision: revision,
   valid: z.boolean(),
-  fields: z.array(field),
-  completions: z.array(completion),
   diagnostics: z.array(diagnostic),
   tree: node.nullish(),
 });
 
 export type LanguageField = z.infer<typeof field>;
-export type LanguageCompletion = z.infer<typeof completion>;
 export const languageAnalysisEnvelope = resourceEnvelope(analysis);
+export const languageSchemaEnvelope = resourceEnvelope(z.object({ revision, fields: z.array(field) }));
+
+const session = z.strictObject({ session: z.uuid() });
 
 export const languageContract = defineService({
-  analyze: { input: languageAnalysisInput, output: httpResult(languageAnalysisEnvelope) },
+  schema: { input: contextInput, output: httpResult(languageSchemaEnvelope) },
+  analyze: {
+    input: contextInput.extend({ source: z.string().max(16_000) }),
+    output: httpResult(languageAnalysisEnvelope),
+  },
+  openLocalSession: { output: session },
+  sendLocalMessage: { input: session.extend({ message: languageMessage }), output: z.undefined() },
+  receiveLocalMessage: { input: session, output: languageMessage.optional() },
+  disposeLocalSession: { input: session, output: z.undefined() },
 });

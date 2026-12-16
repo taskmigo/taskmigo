@@ -87,7 +87,11 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     void shouldAuthorizeAnalysisAndConjoinIndependentFilters() {
         // Arrange
         String path = "/api/v0/language/analyze";
-        String request = "{\"context\":\"tickets.list\",\"source\":\"object.title ==\",\"cursor\":15}";
+        String schemaPath = "/api/v0/language/schema";
+        String ticketSchemaPath = schemaPath + "?context=tickets.list";
+        String request = """
+        {"context":"tickets.list","source":"object.title =="}
+        """;
         UUID actor = systemUserId();
         UUID typeId = typeWithFields("analysis-" + UUID.randomUUID(), List.of());
         this.tickets.create(typeId, "Matching open", "OPEN", Map.of(), actor, null);
@@ -97,17 +101,25 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(this.api().postStatus(path, MediaType.APPLICATION_JSON, request)).isEqualTo(200);
         var ticketAnalysis = parse(this.api().postJsonResponse(path, request)).path("data");
         assertThat(ticketAnalysis.path("valid").asBoolean()).isFalse();
-        assertThat(ticketAnalysis.path("fields").toString()).contains("object.title").doesNotContain("object.username");
-        String userRequest = "{\"context\":\"identity.users.list\",\"source\":\"object.username\",\"cursor\":15}";
-        var userAnalysis = parse(this.api().postJsonResponse(path, userRequest)).path("data");
-        assertThat(userAnalysis.path("fields").toString()).contains("object.username").doesNotContain("object.title");
+        var ticketSchema = parse(this.api().get(ticketSchemaPath)).path("data");
+        assertThat(ticketSchema.path("fields").toString()).contains("object.title").doesNotContain("object.username");
+        assertThat(ticketAnalysis.path("schemaRevision").asText()).isEqualTo(ticketSchema.path("revision").asText());
+        assertThat(ticketAnalysis.has("completions")).isFalse();
+        String userRequest = """
+        {"context":"identity.users.list","source":"object.username"}
+        """;
+        var userSchema = parse(this.api().get(schemaPath + "?context=identity.users.list")).path("data");
+        assertThat(userSchema.path("fields").toString()).contains("object.username").doesNotContain("object.title");
         assertThat(
             this.api().postStatus(
                 path,
                 MediaType.APPLICATION_JSON,
-                "{\"context\":\"tickets.read\",\"source\":\"true\",\"cursor\":4}"
+                """
+                {"context":"tickets.read","source":"true"}
+                """
             )
         ).isEqualTo(403);
+        assertThat(this.api().getStatus(schemaPath + "?context=tickets.read")).isEqualTo(403);
         assertThat(
             this.api().get(
                 "/api/v0/tickets?ticketTypeId=" +
@@ -122,6 +134,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         this.api().users().replaceStatements(actor, List.of(denyList));
         try {
             assertThat(this.api().postStatus(path, MediaType.APPLICATION_JSON, request)).isEqualTo(403);
+            assertThat(this.api().getStatus(ticketSchemaPath)).isEqualTo(403);
             assertThat(this.api().postStatus(path, MediaType.APPLICATION_JSON, userRequest)).isEqualTo(200);
         } finally {
             this.api().users().replaceStatements(actor, List.of());
@@ -135,6 +148,15 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
                 exception -> assertFailure(exception, HttpStatus.FORBIDDEN, "FORBIDDEN")
             );
             assertThat(this.api().get("/api/v0/tickets?ticketTypeId=" + typeId)).contains("Matching open");
+        } finally {
+            this.api().users().replaceStatements(actor, List.of());
+        }
+
+        UUID denySchema = denyManagementMutation("GET", schemaPath);
+        this.api().users().replaceStatements(actor, List.of(denySchema));
+        try {
+            assertThat(this.api().getStatus(ticketSchemaPath)).isEqualTo(403);
+            assertThat(this.api().postStatus(path, MediaType.APPLICATION_JSON, request)).isEqualTo(200);
         } finally {
             this.api().users().replaceStatements(actor, List.of());
         }

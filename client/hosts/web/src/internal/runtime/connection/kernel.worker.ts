@@ -1,9 +1,15 @@
-import { attachKernel, type KernelExecution } from "@taskmigo/kernel";
+import { attachKernel, LocalLanguageWorker, type KernelExecution } from "@taskmigo/kernel";
 import { isWorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
 
 const scope = globalThis as unknown as {
   addEventListener(type: "message", listener: (event: MessageEvent<unknown>) => void): void;
 };
+
+const language = new LocalLanguageWorker(
+  // Static worker entry point for Next.js and Vite.
+  // eslint-disable-next-line unicorn/relative-url-style
+  () => new Worker(new URL("./language.worker.ts", import.meta.url), { type: "module" }),
+);
 
 const connections = new Map<number, KernelExecution>();
 
@@ -13,7 +19,7 @@ scope.addEventListener("message", (event) => {
     if (kind === "kernel.connect" && event.ports.length === 1 && !connections.has(id)) {
       const port = event.ports[0];
       if (port) {
-        connections.set(id, attachKernel(port));
+        connections.set(id, attachKernel(port, {}, language));
 
         return;
       }

@@ -22,24 +22,12 @@ function open() {
   return client.sdk;
 }
 
-test("analysis sends even incomplete expressions to the backend and preserves its diagnostics and completions", async () => {
+test("analysis sends even incomplete expressions to the backend and preserves its authoritative revision and diagnostics", async () => {
   const expression = "object.sc";
 
   const analysis = {
     valid: false,
-    fields: [
-      {
-        path: "score",
-        reference: "object.score",
-        valueType: "NUMBER",
-        nullable: true,
-        sortable: true,
-        operators: ["==", ">="],
-      },
-    ],
-    completions: [
-      { label: "object.score", detail: "NUMBER", insertText: "object.score", start: 0, end: expression.length },
-    ],
+    schemaRevision: "a".repeat(64),
     diagnostics: [
       {
         category: "BindingError",
@@ -56,7 +44,7 @@ test("analysis sends even incomplete expressions to the backend and preserves it
 
     expect(new URL(request.url).pathname).toBe("/api/bff/v0/language/analyze");
     expect(request.method).toBe("POST");
-    expect(await request.json()).toEqual({ context: "tickets.list", source: expression, cursor: expression.length });
+    expect(await request.json()).toEqual({ context: "tickets.list", source: expression });
 
     return Response.json({ success: true, data: analysis, meta: {} });
   });
@@ -64,11 +52,36 @@ test("analysis sends even incomplete expressions to the backend and preserves it
   vi.stubGlobal("fetch", fetcher);
   const sdk = open();
 
-  await expect(
-    sdk.language.analyze({ context: "tickets.list", source: expression, cursor: expression.length }),
-  ).resolves.toMatchObject({
+  await expect(sdk.language.analyze({ context: "tickets.list", source: expression })).resolves.toMatchObject({
     ok: true,
     value: { data: analysis },
+  });
+
+  expect(fetcher).toHaveBeenCalledOnce();
+});
+
+test("schema retrieval is an authorized list read with no draft compilation request", async () => {
+  const schema = { revision: "b".repeat(64), fields: [] };
+
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async (request) => {
+    if (!(request instanceof Request)) {
+      throw new TypeError("Expected a native Request");
+    }
+
+    expect(request.method).toBe("GET");
+    expect(new URL(request.url).pathname).toBe("/api/bff/v0/language/schema");
+    expect(new URL(request.url).searchParams.get("context")).toBe("tickets.list");
+    expect(request.bodyUsed).toBe(false);
+
+    return Response.json({ success: true, data: schema, meta: {} });
+  });
+
+  vi.stubGlobal("fetch", fetcher);
+  const sdk = open();
+
+  await expect(sdk.language.schema({ context: "tickets.list" })).resolves.toMatchObject({
+    ok: true,
+    value: { data: schema },
   });
 
   expect(fetcher).toHaveBeenCalledOnce();

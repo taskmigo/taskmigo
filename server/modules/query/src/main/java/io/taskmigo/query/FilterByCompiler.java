@@ -82,26 +82,27 @@ public class FilterByCompiler {
         return this.compileTyped(schema, QueryFieldContext.empty(), source);
     }
 
+    /// Describes the effective registered fields without compiling a draft or querying resource rows.
+    public QueryLanguageSchema describeSchema(QuerySchemaView schema, QueryFieldContext context) {
+        return new QueryLanguageSchema(
+            FilterAssistance.revision(schema, context),
+            FilterAssistance.fields(schema, context)
+        );
+    }
+
     /// Checks the same expression and effective schema as list execution without evaluating resource rows.
-    public FilterAnalysis analyze(QuerySchemaView schema, QueryFieldContext context, String source, int cursor) {
-        List<FilterAnalysis.Field> fields = FilterAssistance.fields(schema, context);
+    public FilterAnalysis analyze(QuerySchemaView schema, QueryFieldContext context, String source) {
+        String revision = FilterAssistance.revision(schema, context);
         try {
             QueryPredicate<?> predicate = this.compile(schema, context, source);
             return new FilterAnalysis(
+                revision,
                 true,
-                fields,
-                FilterAssistance.complete(source, cursor, fields, true),
                 List.of(),
                 FilterAssistance.tree(QueryPredicateFactory.model(predicate).expression())
             );
         } catch (FilterByException exception) {
-            return new FilterAnalysis(
-                false,
-                fields,
-                FilterAssistance.complete(source, cursor, fields, false),
-                FilterAssistance.diagnostics(exception, source),
-                null
-            );
+            return new FilterAnalysis(revision, false, FilterAssistance.diagnostics(exception, source), null);
         }
     }
 

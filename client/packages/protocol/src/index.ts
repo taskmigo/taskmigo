@@ -81,10 +81,12 @@ export {
 
 export {
   languageAnalysisEnvelope,
+  languageSchemaEnvelope,
   languageContract,
   languageContext,
   type LanguageContext,
   type LanguageField,
-  type LanguageCompletion,
   type LanguageNode,
 } from "#/contracts/language.ts";
+
+export { languageMessage, type LanguageMessage } from "#/contracts/language-session.ts";
