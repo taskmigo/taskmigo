@@ -125,6 +125,7 @@ server:
   - mise.lock
   - server/**
   - client/packages/shadcn/**
+  - client/packages/language/**
   - client/packages/ui/**
   - client/hosts/authorization/**
   - client/hosts/web/package.json

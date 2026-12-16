@@ -192,6 +192,109 @@ class FilterByCompilerTest {
         assertThat(leftIdentity).isNotEqualTo(rightIdentity);
     }
 
+    @Test
+    @DisplayName("uses the same compiler and effective schema for query analysis and execution")
+    void shouldAnalyzeAgainstTheExecutionSchema() {
+        // Arrange
+        var fields = List.of(
+            new QueryFieldDescriptor(
+                QueryPath.of("score"),
+                TypeDescriptor.of(Integer.class),
+                true,
+                Set.of(QueryOperator.EQ, QueryOperator.GTE),
+                true
+            ),
+            new QueryFieldDescriptor(
+                QueryPath.of("flag"),
+                TypeDescriptor.of(Boolean.class),
+                true,
+                Set.of(QueryOperator.EQ),
+                false
+            )
+        );
+        var schema = schema("tickets.list", fields);
+        var compiler = new FilterByCompiler();
+        var context = QueryFieldContext.empty();
+
+        // Act
+        String valid = "object.score >= 5 && (object.flag == false || object.score == 0)";
+        var result = compiler.analyze(schema, context, valid, valid.length());
+
+        // Assert
+        assertThat(result.valid()).isTrue();
+        assertThat(result.diagnostics()).isEmpty();
+        assertThat(result.tree()).isNotNull();
+        assertThat(result.tree().kind()).isEqualTo("AND");
+        assertThat(result.tree().children()).hasSize(2);
+        assertThat(result.tree().children().getLast().kind()).isEqualTo("OR");
+        assertThat(result.fields()).extracting(FilterAnalysis.Field::path).containsExactly("flag", "score");
+        assertThat(result.fields().getLast().operators()).containsExactly("==", ">=");
+        assertThat(result.completions()).extracting(FilterAnalysis.Completion::label).contains("&&", "||");
+        assertThat(compiler.compile(schema, context, valid)).isNotNull();
+
+        for (String invalid : List.of("object.unknown == 1", "object.score >= \"five\"", "object.flag >= true", "(")) {
+            var rejected = compiler.analyze(schema, context, invalid, invalid.length());
+            assertThat(rejected.valid()).isFalse();
+            assertThat(rejected.tree()).isNull();
+            assertThat(rejected.diagnostics()).isNotEmpty();
+            assertThatThrownBy(() -> compiler.compile(schema, context, invalid)).isInstanceOf(FilterByException.class);
+        }
+    }
+
+    @Test
+    @DisplayName("offers only field-supported completions at the requested cursor")
+    void shouldCompleteFieldAndOperatorsWithoutAcceptingIncompleteExpressions() {
+        // Arrange
+        var schema = schema(
+            "tickets.list",
+            List.of(
+                new QueryFieldDescriptor(
+                    QueryPath.of("score"),
+                    TypeDescriptor.of(Integer.class),
+                    true,
+                    Set.of(QueryOperator.EQ, QueryOperator.GTE),
+                    true
+                )
+            )
+        );
+        var compiler = new FilterByCompiler();
+        var context = QueryFieldContext.empty();
+
+        // Act + Assert
+        var prefix = compiler.analyze(schema, context, "object.sc", 9);
+        assertThat(prefix.valid()).isFalse();
+        assertThat(prefix.completions()).containsExactly(
+            new FilterAnalysis.Completion("object.score", "NUMBER", "object.score", 0, 9)
+        );
+        String field = "object.score ";
+        var operators = compiler.analyze(schema, context, field, field.length());
+        assertThat(operators.valid()).isFalse();
+        assertThat(operators.completions()).extracting(FilterAnalysis.Completion::label).containsExactly("==", ">=");
+        String quoted = "\"object.sc";
+        assertThat(compiler.analyze(schema, context, quoted, quoted.length()).completions()).isEmpty();
+        String comment = "// object.sc";
+        assertThat(compiler.analyze(schema, context, comment, comment.length()).completions()).isEmpty();
+        String otherRoot = "notobject.sc";
+        assertThat(compiler.analyze(schema, context, otherRoot, otherRoot.length()).completions()).isEmpty();
+        String partialOperator = "object.score >";
+        assertThat(
+            compiler.analyze(schema, context, partialOperator, partialOperator.length()).completions()
+        ).containsExactly(new FilterAnalysis.Completion(">=", "NUMBER", ">= ", 13, 14));
+    }
+
+    @Test
+    @DisplayName("reports diagnostic columns in editor UTF-16 units")
+    void shouldLocateDiagnosticAfterSupplementaryCharacter() {
+        var schema = schema("tickets.list", List.of());
+        String source = "/*🐱*/ object.unknown == 1";
+        var result = new FilterByCompiler().analyze(schema, QueryFieldContext.empty(), source, source.length());
+
+        assertThat(result.valid()).isFalse();
+        var span = result.diagnostics().getFirst().span();
+        assertThat(span).isNotNull();
+        assertThat(span.startColumn()).isEqualTo(source.indexOf("object"));
+    }
+
     private static QuerySchemaView schema(String operation, Collection<QueryFieldDescriptor> fields) {
         List<QueryFieldDescriptor> declared = List.copyOf(fields);
         return new QuerySchemaView() {

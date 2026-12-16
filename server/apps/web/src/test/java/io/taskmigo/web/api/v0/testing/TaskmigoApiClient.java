@@ -132,6 +132,19 @@ public final class TaskmigoApiClient {
         this.client.post().uri(path).contentType(MediaType.APPLICATION_JSON).body(json).retrieve().toBodilessEntity();
     }
 
+    /// Returns the response body from an authenticated JSON POST.
+    public String postJsonResponse(String path, String json) {
+        return Objects.requireNonNull(
+            this.client
+                .post()
+                .uri(path)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(json)
+                .retrieve()
+                .body(String.class)
+        );
+    }
+
     /// Sends an authenticated PATCH request with caller-supplied JSON.
     ///
     /// Typed request records intentionally model valid inputs. This helper lets HTTP integration tests exercise

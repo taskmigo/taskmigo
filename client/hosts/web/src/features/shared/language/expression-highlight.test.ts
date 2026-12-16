@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { highlightExpression } from "./expression-highlight";
+
+describe("expression presentation tokens", () => {
+  it.each([
+    'object.status == "Open" && (object.estimate >= 5 || object.estimate == null)',
+    'contains(object.title, "未完成")',
+    '"🐱" && object.estimate >= 5',
+    "object.🐱title",
+    'object.title == "unfinished',
+    "// object.foo == 5\nobject.score >= 1.2e-3",
+    '"unfinished',
+    "object.",
+    "<script>alert(1)</script>\n\n",
+    "",
+  ])("reconstructs the exact draft: %s", (source) => {
+    expect(
+      highlightExpression(source)
+        .map((token) => token.value)
+        .join(""),
+    ).toBe(source);
+  });
+
+  it("colors references, literals, operators and calls without claiming validity", () => {
+    const tokens = highlightExpression('contains(object.title, "Open") && object.score >= 5 || null');
+    const colored = tokens.filter((token) => token.className).map(({ value, className }) => [value, className]);
+
+    expect(colored).toEqual([
+      ["contains", "function"],
+      ["object.title", "property"],
+      ['"Open"', "string"],
+      ["&&", "keyword"],
+      ["object.score", "property"],
+      [">=", "operator"],
+      ["5", "number"],
+      ["||", "keyword"],
+      ["null", "literal"],
+    ]);
+  });
+
+  it("does not color apparent code inside strings or comments", () => {
+    expect(highlightExpression('// object.score >= 5\n"object.title"').filter((token) => token.className)).toEqual([
+      { value: "// object.score >= 5", className: "comment" },
+      { value: '"object.title"', className: "string" },
+    ]);
+  });
+});

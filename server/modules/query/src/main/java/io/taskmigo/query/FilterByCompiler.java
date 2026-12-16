@@ -82,6 +82,29 @@ public class FilterByCompiler {
         return this.compileTyped(schema, QueryFieldContext.empty(), source);
     }
 
+    /// Checks the same expression and effective schema as list execution without evaluating resource rows.
+    public FilterAnalysis analyze(QuerySchemaView schema, QueryFieldContext context, String source, int cursor) {
+        List<FilterAnalysis.Field> fields = FilterAssistance.fields(schema, context);
+        try {
+            QueryPredicate<?> predicate = this.compile(schema, context, source);
+            return new FilterAnalysis(
+                true,
+                fields,
+                FilterAssistance.complete(source, cursor, fields, true),
+                List.of(),
+                FilterAssistance.tree(QueryPredicateFactory.model(predicate).expression())
+            );
+        } catch (FilterByException exception) {
+            return new FilterAnalysis(
+                false,
+                fields,
+                FilterAssistance.complete(source, cursor, fields, false),
+                FilterAssistance.diagnostics(exception, source),
+                null
+            );
+        }
+    }
+
     private static EnvironmentSchema environment(QuerySchemaView schema, QueryFieldContext context) {
         return environment("query-filter:" + schema.identity(context), schema.operation(), schema.fields(context));
     }

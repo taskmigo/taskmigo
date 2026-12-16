@@ -1,0 +1,15 @@
+{
+  "name": "@taskmigo/language",
+  "version": "0.1.0-SNAPSHOT",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "antlr4": "4.13.2"
+  }
+}

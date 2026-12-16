@@ -137,6 +137,9 @@ test("planned inventory contains all ten open color picker variants and no dupli
   assert.equal(new Set(planned).size, planned.length);
   assert.equal(planned.filter((key) => key.startsWith("screens/ticket-type-color-picker/")).length, 10);
   assert.equal(planned.filter((key) => key.startsWith("screens/account/")).length, 5);
+  for (const screen of ["ticket-query-completion", "ticket-query-analysis", "ticket-query-invalid"]) {
+    assert.equal(planned.filter((key) => key.startsWith("screens/" + screen + "/")).length, 10);
+  }
 });
 
 test("no-capture runs still publish navigation without invented images", () => {

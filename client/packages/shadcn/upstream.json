@@ -146,6 +146,10 @@
     "src/components/alert-dialog.tsx": {
       "item": "alert-dialog",
       "blob": "43b0ab0bb9c6c672adebf1633b5eb37817996e68"
+    },
+    "src/components/checkbox.tsx": {
+      "item": "checkbox",
+      "blob": "a34963a303b5ae9fb35951418cc9f9c26c55c04f"
     }
   }
 }

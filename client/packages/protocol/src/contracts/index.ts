@@ -1,4 +1,5 @@
 import { runtimeContract } from "#/contracts/runtime.ts";
+import { languageContract } from "#/contracts/language.ts";
 import { ticketFieldsContract } from "#/contracts/ticket-fields.ts";
 import { groupsContract, usersContract } from "#/contracts/identity.ts";
 import { rolesContract, statementsContract } from "#/contracts/authorization.ts";
@@ -10,6 +11,7 @@ import { workspaceContract } from "#/contracts/workspace.ts";
 
 export const contracts = Object.freeze({
   runtime: runtimeContract,
+  language: languageContract,
   ticketFields: ticketFieldsContract,
   tickets: ticketsContract,
   ticketTypes: ticketTypesContract,

@@ -106,9 +106,10 @@ class TicketController {
     ResponseEntity<ApiResponse<List<Response>, ApiResponse.OffsetMeta>> list(
         @ParameterObject @Valid OffsetPageRequest pagination,
         @RequestParam(required = false) @Nullable UUID ticketTypeId,
-        @ParameterObject @Valid ListQueryOptions query
+        @ParameterObject @Valid ListQueryOptions query,
+        @RequestParam(required = false) @Nullable String quickFilterBy
     ) {
-        ListQuerySpec<TicketInfo> filter = this.queryResolver.resolve(query);
+        ListQuerySpec<TicketInfo> filter = this.queryResolver.resolve(query, quickFilterBy);
         ResolvedObjectAuthorization<TicketInfo> authorization = this.objectAuthorization.resolve();
         OffsetPage<TicketInfo> page = this.tickets.list(
             pagination.getPage(),

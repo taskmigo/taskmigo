@@ -15,8 +15,107 @@ import {
 
 const json = HttpResponse.json;
 
+// Deterministic analysis responses for visual scenarios, not a second query compiler.
+const visualQueryFields = [
+  {
+    path: "updatedAt",
+    reference: "object.updatedAt",
+    valueType: "INSTANT",
+    nullable: false,
+    sortable: true,
+    operators: ["==", "!=", ">", ">=", "<", "<="],
+  },
+  {
+    path: "title",
+    reference: "object.title",
+    valueType: "STRING",
+    nullable: false,
+    sortable: true,
+    operators: ["==", "!=", "contains"],
+  },
+  {
+    path: "status",
+    reference: "object.status",
+    valueType: "STRING",
+    nullable: false,
+    sortable: true,
+    operators: ["==", "!=", "contains"],
+  },
+  {
+    path: "estimate",
+    reference: "object.estimate",
+    valueType: "NUMBER",
+    nullable: true,
+    sortable: true,
+    operators: ["==", "!=", ">", ">=", "<", "<="],
+  },
+  {
+    path: "legacy",
+    reference: "object.legacy",
+    valueType: "UUID",
+    nullable: true,
+    sortable: false,
+    operators: ["==", "!="],
+  },
+];
+
+function visualQueryAnalysis(expression, cursor) {
+  const leaf = (label) => ({ kind: "CONDITION", label, children: [] });
+  const result = { valid: false, fields: visualQueryFields, completions: [], diagnostics: [], tree: null };
+  if (expression === "") {
+    result.valid = true;
+    result.tree = leaf("Always matches");
+  } else if (expression === 'object.status == "Open" && (object.estimate >= 5 || object.estimate == null)') {
+    result.valid = true;
+    result.tree = {
+      kind: "AND",
+      label: "AND",
+      children: [
+        leaf('object.status == "Open"'),
+        { kind: "OR", label: "OR", children: [leaf("object.estimate >= 5"), leaf("object.estimate == null")] },
+      ],
+    };
+  } else {
+    result.diagnostics = [
+      {
+        category: "SyntaxError",
+        message: "Complete the expression.",
+        span: { startLine: 1, startColumn: cursor, endLine: 1, endColumn: cursor },
+      },
+    ];
+    if (expression.endsWith("object.est") && cursor === expression.length) {
+      result.completions = [
+        {
+          label: "object.estimate",
+          detail: "NUMBER",
+          insertText: "object.estimate",
+          start: cursor - "object.est".length,
+          end: cursor,
+        },
+      ];
+    } else if (expression.endsWith("object.estimate") && cursor === expression.length) {
+      result.completions = visualQueryFields[3].operators.map((operator) => ({
+        label: operator,
+        detail: "NUMBER",
+        insertText: " " + operator + " ",
+        start: cursor,
+        end: cursor,
+      }));
+    } else if (expression === 'object.estimate >= "five"') {
+      result.diagnostics = [
+        {
+          category: "TypeError",
+          message: "Expected a numeric value.",
+          span: { startLine: 1, startColumn: 19, endLine: 1, endColumn: 25 },
+        },
+      ];
+    }
+  }
+  return result;
+}
+
 function filterTickets(query, source) {
-  const filter = query.get("filterBy") ?? "";
+  const filter = query.get("quickFilterBy") ?? query.get("filterBy") ?? "";
   const title = filter.match(/contains\(object\.title, ("(?:[^"\\]|\\.)*")\)/)?.[1];
   const status = filter.match(/object\.status == ("(?:[^"\\]|\\.)*")/)?.[1];
   const type = query.get("ticketTypeId");
@@ -73,6 +172,11 @@ export function createWorkspaceHandlers() {
 
   return [
     http.get("/api/v0/tickets", ({ request }) => filterTickets(new URL(request.url).searchParams, ticketsFor(request))),
+    http.post("/api/v0/language/analyze", async ({ request }) => {
+      const { context, source, cursor } = await request.json();
+      if (context !== "tickets.list") return json({ error: "Unsupported visual context" }, { status: 403 });
+      return json(success(visualQueryAnalysis(source, cursor)));
+    }),
     http.get("/api/v0/ticket-types", ({ request }) => json(success(typesFor(request)))),
     http.post("/api/v0/ticket-types", async ({ request }) => {
       const scope = scopeOf(request);

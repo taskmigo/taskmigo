@@ -15,7 +15,8 @@
     "./popover": "./src/components/popover.tsx",
     "./select": "./src/components/select.tsx",
     "./textarea": "./src/components/textarea.tsx",
-    "./alert-dialog": "./src/components/alert-dialog.tsx"
+    "./alert-dialog": "./src/components/alert-dialog.tsx",
+    "./checkbox": "./src/components/checkbox.tsx"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

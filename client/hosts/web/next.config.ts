@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
     "@taskmigo/auth",
     "@taskmigo/config",
     "@taskmigo/kernel",
+    "@taskmigo/language",
     "@taskmigo/protocol",
     "@taskmigo/sdk",
     "@taskmigo/sdk-react",

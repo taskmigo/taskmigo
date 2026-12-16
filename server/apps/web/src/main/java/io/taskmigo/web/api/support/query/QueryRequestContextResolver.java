@@ -46,19 +46,24 @@ public final class QueryRequestContextResolver {
             throw new IllegalStateException("current handler must declare @QueryOperation");
         }
 
+        ResolvedQueryRequestContext resolved = this.resolveOperation(operation.value());
+        this.request.setAttribute(ATTRIBUTE, resolved);
+        return resolved;
+    }
+
+    /// Resolves an explicitly selected, already authorized server-owned Query operation.
+    public ResolvedQueryRequestContext resolveOperation(String operation) {
         List<QuerySchemaView> matches = this.schemas
             .stream()
-            .filter(candidate -> candidate.operation().equals(operation.value()))
+            .filter(candidate -> candidate.operation().equals(operation))
             .toList();
         if (matches.size() != 1) {
             throw new IllegalStateException(
-                "Expected exactly one Query Schema for operation " + operation.value() + ", found " + matches.size()
+                "Expected exactly one Query Schema for operation " + operation + ", found " + matches.size()
             );
         }
 
-        QueryFieldContext queryContext = this.contexts.resolve(operation.value(), new ServletWebRequest(this.request));
-        ResolvedQueryRequestContext resolved = new ResolvedQueryRequestContext(matches.getFirst(), queryContext);
-        this.request.setAttribute(ATTRIBUTE, resolved);
-        return resolved;
+        QueryFieldContext queryContext = this.contexts.resolve(operation, new ServletWebRequest(this.request));
+        return new ResolvedQueryRequestContext(matches.getFirst(), queryContext);
     }
 }

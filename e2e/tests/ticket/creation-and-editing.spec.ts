@@ -41,7 +41,9 @@ test.describe("Creation and editing", () => {
       const detailUrl = await test.step("Then the created Ticket is available in the workspace", async () => {
         expect(created.status()).toBe(201);
         await expect(page).toHaveURL(/\/work\/tickets$/);
+        await page.getByRole("button", { name: "Filter", exact: true }).click();
         await page.getByLabel("Search by title").fill(original);
+        await page.getByRole("button", { name: "Apply filters" }).click();
         await page.getByRole("link", { name: original, exact: true }).click();
         await expect(page.getByRole("heading", { name: original })).toBeVisible();
         await expect(page.getByRole("button", { name: "Edit ticket" })).toBeVisible();

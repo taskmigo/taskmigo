@@ -142,7 +142,9 @@ test.describe("Submission recovery", () => {
         await page.reload();
         await expect(page.getByRole("heading", { name: "Create ticket", exact: true })).toBeVisible();
         await page.getByRole("link", { name: "← Tickets", exact: true }).click();
+        await page.getByRole("button", { name: "Filter", exact: true }).click();
         await page.getByLabel("Search by title").fill(fixture.title);
+        await page.getByRole("button", { name: "Apply filters" }).click();
       });
 
       await test.step("Then the new execution realm reads the already committed Ticket", async () => {
@@ -195,7 +197,9 @@ test.describe("Submission recovery", () => {
         await test.step("Then the new document reads the existing Ticket without replaying creation", async () => {
           await expect(page.getByRole("heading", { name: "Create ticket", exact: true })).toBeVisible();
           await page.getByRole("link", { name: "← Tickets", exact: true }).click();
+          await page.getByRole("button", { name: "Filter", exact: true }).click();
           await page.getByLabel("Search by title").fill(fixture.title);
+          await page.getByRole("button", { name: "Apply filters" }).click();
           await page.getByRole("link", { name: fixture.title, exact: true }).click();
           await expect(page.getByRole("heading", { name: fixture.title, exact: true })).toBeVisible();
           await expect(page).toHaveURL(new RegExp("/work/tickets/" + committedIds[0] + "$"));

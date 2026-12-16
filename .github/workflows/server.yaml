@@ -30,6 +30,49 @@ jobs:
           cache_key_prefix: mise-java-node-pnpm
           working_directory: client
 
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock', 'server/**/*.gradle*', 'server/gradle/libs.versions.toml', 'server/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Verify generated browser language
+        id: verify-client-lexer
+        run: |
+          ./gradlew --daemon --console=plain :modules:internal:language:generateClientLexer
+          generated=modules/internal/language/build/generated-client-lexer
+          committed=../client/packages/language/src/generated
+          runtime=$(node -p 'require("../client/packages/language/package.json").dependencies.antlr4')
+          changed=false
+          for file in EmbeddedLanguageLexer.js EmbeddedLanguageParser.js; do
+            grep -F "by ANTLR $runtime" "$generated/$file"
+            git hash-object "$generated/$file"
+            if ! cmp -s "$generated/$file" "$committed/$file"; then
+              changed=true
+            fi
+          done
+          if [ "$changed" = false ]; then
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "::error::Generated browser language differs from the committed artifacts."
+          exit 1
+
+      - name: Upload generated browser language
+        if: ${{ failure() && steps.verify-client-lexer.outputs.changed == 'true' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: generated-client-lexer-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            server/modules/internal/language/build/generated-client-lexer/EmbeddedLanguageLexer.js
+            server/modules/internal/language/build/generated-client-lexer/EmbeddedLanguageParser.js
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Resolve pnpm store
         id: pnpm-store
         working-directory: client
@@ -50,16 +93,6 @@ jobs:
       - name: Build authorization UI
         working-directory: client
         run: pnpm build:authorization
-
-      - name: Cache Gradle dependencies
-        uses: actions/cache@v6.1.0
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock', 'server/**/*.gradle*', 'server/gradle/libs.versions.toml', 'server/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            gradle-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Cache Gradle task outputs
         uses: actions/cache@v6.1.0

@@ -15,6 +15,9 @@ const screenUrls = new Map([
   ["workspace", "/overview"],
   // Historical snapshot keys retain the approved Before images across the terminology change.
   ["work-items", "/work/tickets"],
+  ["ticket-query-completion", "/work/tickets"],
+  ["ticket-query-analysis", "/work/tickets"],
+  ["ticket-query-invalid", "/work/tickets"],
   ["create-work-item", "/work/tickets/new"],
   ["settings", "/settings"],
   ["ticket-type-selection", "/work/tickets/new"],
@@ -43,6 +46,9 @@ const viewports = [
 const snapshotKey = /^(?:screens|components)\/[a-z0-9-]+\/[a-z0-9-]+$/;
 const themes = ["light", "dark"];
 const stateLabels = new Map([
+  ["ticket-query-completion", "Operator autocomplete"],
+  ["ticket-query-analysis", "Validated query and logical tree"],
+  ["ticket-query-invalid", "Invalid query diagnostics"],
   ["ticket-type-selection", "Type selector open"],
   ["ticket-edit", "Edit ticket"],
   ["markdown-slash-menu", "Markdown slash commands"],

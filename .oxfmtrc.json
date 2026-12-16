@@ -15,6 +15,8 @@
     "helm/**/templates/**/*.yaml",
     "server/apps/web/src/main/resources/static/api/docs/openapi.yaml",
     "client/packages/shadcn/src/components/",
+    "client/packages/language/src/generated/EmbeddedLanguageLexer.js",
+    "client/packages/language/src/generated/EmbeddedLanguageParser.js",
     "**/dist/",
     "client/coverage/",
     "**/*.java"

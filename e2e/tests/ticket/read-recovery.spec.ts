@@ -34,7 +34,7 @@ async function createTickets(taskmigo: Taskmigo) {
 
 test.describe("Read recovery", () => {
   test(
-    "keeps the latest search results when an earlier read is delayed",
+    "preserves applied results and serializes filter submissions during a delayed read",
     { annotation: { type: "requirement", description: "TICKET-UI-0001" } },
     async ({ taskmigo }) => {
       test.setTimeout(90_000);
@@ -54,7 +54,7 @@ test.describe("Read recovery", () => {
         url.searchParams.get("filterBy") === `contains(object.title, "${fixture.first}")`;
 
       try {
-        await test.step("When the first search response is held and the user enters a second search", async () => {
+        await test.step("When the first filter response is held after Apply", async () => {
           await context.route(match, async (route) => {
             const response = await route.fetch({ maxRetries: 0 });
             expect(response.status()).toBe(200);
@@ -64,21 +64,38 @@ test.describe("Read recovery", () => {
             await route.fulfill({ response });
           });
 
-          const search = page.getByLabel("Search by title");
-          await search.fill(fixture.first);
+          await page.getByRole("button", { name: "Filter", exact: true }).click();
+          await page.getByLabel("Search by title").fill(fixture.first);
+          await page.getByRole("button", { name: "Apply filters" }).click();
           await expect.poll(() => captured).toBe(true);
-          await search.fill(fixture.second);
+        });
+
+        await test.step("Then the pending filter preserves the previous results and prevents another submission", async () => {
+          await expect(page.getByLabel("Search by title")).toBeDisabled();
+          await expect(page.getByRole("button", { name: "Apply filters" })).toBeDisabled();
+          await expect(page.getByRole("link", { name: fixture.first, exact: true })).toBeVisible();
           await expect(page.getByRole("link", { name: fixture.second, exact: true })).toBeVisible();
         });
 
-        await test.step("Then the delayed read cannot replace the latest results", async () => {
+        await test.step("When the first read completes and the user applies the second filter", async () => {
           release();
           await context.unrouteAll({ behavior: "wait" });
-          await expect(page.getByLabel("Search by title")).toHaveValue(fixture.second);
+          await expect(page.getByRole("link", { name: fixture.first, exact: true })).toBeVisible();
+          await expect(page.getByRole("link", { name: fixture.second, exact: true })).toHaveCount(0);
+          await page.getByRole("button", { name: "Filter (1)", exact: true }).click();
+          await expect(page.getByLabel("Search by title")).toHaveValue(fixture.first);
+          await page.getByLabel("Search by title").fill(fixture.second);
+          await page.getByRole("button", { name: "Apply filters" }).click();
+        });
+
+        await test.step("Then only the latest applied filter determines the results", async () => {
           await expect(page.getByRole("link", { name: fixture.second, exact: true })).toBeVisible();
           await expect(page.getByRole("link", { name: fixture.first, exact: true })).toHaveCount(0);
           await expect(page.getByText("Unable to load tickets", { exact: true })).toHaveCount(0);
           await expect(page.getByText("Showing 1–1 of 1 tickets", { exact: true })).toBeVisible();
+          await page.getByRole("button", { name: "Filter (1)", exact: true }).click();
+          await expect(page.getByLabel("Search by title")).toHaveValue(fixture.second);
+          await page.getByRole("button", { name: "Cancel", exact: true }).click();
         });
       } finally {
         release();

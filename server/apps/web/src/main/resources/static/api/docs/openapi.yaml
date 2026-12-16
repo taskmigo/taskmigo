@@ -286,6 +286,13 @@ paths:
         - status
         - title
         - updatedAt
+      - name: quickFilterBy
+        in: query
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
       responses:
         "200":
           description: OK
@@ -1061,6 +1068,59 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/language/analyze:
+    post:
+      tags:
+      - Language
+      summary: Analyze an expression against an authorized list Query Schema
+      operationId: analyze
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LanguageAnalysisRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseFilterAnalysisBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
         "415":
           description: Unsupported Media Type
         "422":
@@ -2653,6 +2713,142 @@ components:
       required:
       - code
       - displayName
+    LanguageAnalysisRequest:
+      type: object
+      properties:
+        context:
+          type: string
+          maxLength: 100
+          minLength: 0
+        source:
+          type: string
+          maxLength: 16000
+          minLength: 0
+        cursor:
+          type: integer
+          format: int32
+          maximum: 16000
+          minimum: 0
+      required:
+      - context
+      - source
+    ApiResponseFilterAnalysisBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/FilterAnalysis"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    Completion:
+      type: object
+      properties:
+        label:
+          type: string
+        detail:
+          type: string
+        insertText:
+          type: string
+        start:
+          type: integer
+          format: int32
+        end:
+          type: integer
+          format: int32
+    Diagnostic:
+      type: object
+      properties:
+        category:
+          type: string
+        message:
+          type: string
+        span:
+          $ref: "#/components/schemas/Span"
+    Field:
+      type: object
+      properties:
+        path:
+          type: string
+        reference:
+          type: string
+        valueType:
+          type: string
+        nullable:
+          type: boolean
+        sortable:
+          type: boolean
+        operators:
+          type: array
+          items:
+            type: string
+    FilterAnalysis:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/Field"
+        completions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Completion"
+        diagnostics:
+          type: array
+          items:
+            $ref: "#/components/schemas/Diagnostic"
+        tree:
+          $ref: "#/components/schemas/Node"
+    Node:
+      type: object
+      properties:
+        kind:
+          type: string
+        label:
+          type: string
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/Node"
+    Span:
+      type: object
+      properties:
+        startLine:
+          type: integer
+          format: int32
+        startColumn:
+          type: integer
+          format: int32
+        endLine:
+          type: integer
+          format: int32
+        endColumn:
+          type: integer
+          format: int32
     CreateGroupRequest:
       type: object
       properties:

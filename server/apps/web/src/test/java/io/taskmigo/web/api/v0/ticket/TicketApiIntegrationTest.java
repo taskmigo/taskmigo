@@ -83,6 +83,64 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     }
 
     @Test
+    @DisplayName("query analysis is authorized independently and quick filters cannot be escaped by advanced OR")
+    void shouldAuthorizeAnalysisAndConjoinIndependentFilters() {
+        // Arrange
+        String path = "/api/v0/language/analyze";
+        String request = "{\"context\":\"tickets.list\",\"source\":\"object.title ==\",\"cursor\":15}";
+        UUID actor = systemUserId();
+        UUID typeId = typeWithFields("analysis-" + UUID.randomUUID(), List.of());
+        this.tickets.create(typeId, "Matching open", "OPEN", Map.of(), actor, null);
+        this.tickets.create(typeId, "Excluded closed", "CLOSED", Map.of(), actor, null);
+
+        // Act + Assert
+        assertThat(this.api().postStatus(path, MediaType.APPLICATION_JSON, request)).isEqualTo(200);
+        var ticketAnalysis = parse(this.api().postJsonResponse(path, request)).path("data");
+        assertThat(ticketAnalysis.path("valid").asBoolean()).isFalse();
+        assertThat(ticketAnalysis.path("fields").toString()).contains("object.title").doesNotContain("object.username");
+        String userRequest = "{\"context\":\"identity.users.list\",\"source\":\"object.username\",\"cursor\":15}";
+        var userAnalysis = parse(this.api().postJsonResponse(path, userRequest)).path("data");
+        assertThat(userAnalysis.path("fields").toString()).contains("object.username").doesNotContain("object.title");
+        assertThat(
+            this.api().postStatus(
+                path,
+                MediaType.APPLICATION_JSON,
+                "{\"context\":\"tickets.read\",\"source\":\"true\",\"cursor\":4}"
+            )
+        ).isEqualTo(403);
+        assertThat(
+            this.api().get(
+                "/api/v0/tickets?ticketTypeId=" +
+                    typeId +
+                    "&filterBy=true || false&quickFilterBy=object.status == \"OPEN\""
+            )
+        )
+            .contains("Matching open")
+            .doesNotContain("Excluded closed");
+
+        UUID denyList = denyManagementMutation("GET", "/api/v0/tickets");
+        this.api().users().replaceStatements(actor, List.of(denyList));
+        try {
+            assertThat(this.api().postStatus(path, MediaType.APPLICATION_JSON, request)).isEqualTo(403);
+            assertThat(this.api().postStatus(path, MediaType.APPLICATION_JSON, userRequest)).isEqualTo(200);
+        } finally {
+            this.api().users().replaceStatements(actor, List.of());
+        }
+
+        UUID deny = denyManagementMutation("POST", path);
+        this.api().users().replaceStatements(actor, List.of(deny));
+        try {
+            assertThatThrownBy(() -> this.api().postJson(path, request)).isInstanceOfSatisfying(
+                HttpClientErrorException.Forbidden.class,
+                exception -> assertFailure(exception, HttpStatus.FORBIDDEN, "FORBIDDEN")
+            );
+            assertThat(this.api().get("/api/v0/tickets?ticketTypeId=" + typeId)).contains("Matching open");
+        } finally {
+            this.api().users().replaceStatements(actor, List.of());
+        }
+    }
+
+    @Test
     @DisplayName("Ticket PATCH null removes an optional custom value while preserving the historical schema")
     void shouldRemoveOptionalCustomValueThroughHttpPatch() {
         UUID actor = systemUserId();

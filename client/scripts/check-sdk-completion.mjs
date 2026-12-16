@@ -134,6 +134,7 @@ try {
     direct + "sdk./*caret*/",
     [
       "runtime",
+      "language",
       "ticketFields",
       "tickets",
       "ticketTypes",
@@ -178,8 +179,15 @@ try {
   await verifyCompletion(
     kernelFile,
     direct + "sdk.tickets.list({ /*caret*/ });",
-    ["page", "pageSize", "search", "status", "ticketTypeId", "sortBy"],
+    ["page", "pageSize", "search", "status", "ticketTypeId", "sortBy", "expression", "sorts"],
     ["path", "filterBy"],
+  );
+
+  await verifyCompletion(
+    kernelFile,
+    direct + "sdk.language.analyze({ /*caret*/ });",
+    ["context", "source", "cursor"],
+    ["path", "method"],
   );
 
   await verifyCompletion(kernelFile, direct + "sdk.users.list({ /*caret*/ });", ["page", "pageSize"], ["path"]);
@@ -190,6 +198,7 @@ try {
     react + "sdk./*caret*/\n}",
     [
       "runtime",
+      "language",
       "ticketFields",
       "tickets",
       "ticketTypes",

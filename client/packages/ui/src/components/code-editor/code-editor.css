@@ -1,0 +1,129 @@
+/* CodeMirror owns the editable DOM, selection, scroll and completion placement. */
+.x-code-editor {
+  --x-syntax-property: var(--primary);
+  --x-syntax-string: var(--x-success);
+  --x-syntax-number: light-dark(#92400e, #fcd34d);
+  --x-syntax-keyword: light-dark(#7e22ce, #d8b4fe);
+  --x-syntax-comment: var(--muted-foreground);
+  --x-syntax-operator: var(--foreground);
+  --x-syntax-function: light-dark(#1d4ed8, #bfdbfe);
+  border: 1px solid var(--input);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.x-code-editor:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: -1px;
+}
+
+.x-code-editor:has([aria-invalid="true"]) {
+  border-color: var(--destructive);
+}
+
+.x-code-editor .cm-editor {
+  min-height: 6rem;
+  max-height: 10rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.x-code-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.x-code-editor .cm-editor .cm-scroller {
+  font-family: var(--font-mono, monospace);
+  overflow: auto;
+}
+
+.x-code-editor .cm-editor .cm-content {
+  min-height: 5.875rem;
+  padding: 0.5rem;
+  caret-color: var(--foreground);
+  font-variant-ligatures: none;
+}
+
+.x-code-editor .cm-editor .cm-line {
+  padding: 0;
+}
+
+.x-code-editor .cm-placeholder {
+  color: var(--muted-foreground);
+}
+
+.x-code-editor .cm-editor .cm-tooltip {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+  z-index: 50;
+}
+
+.x-code-editor .cm-editor .cm-tooltip-autocomplete > ul {
+  font-family: var(--font-mono, monospace);
+  max-width: min(24rem, calc(100vw - 2rem));
+}
+
+.x-code-editor .cm-editor .cm-tooltip-autocomplete > ul > li {
+  padding: 0.375rem 0.5rem;
+  white-space: nowrap;
+}
+
+.x-code-editor .cm-editor .cm-tooltip-autocomplete > ul > li[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.x-code-editor .cm-completionDetail {
+  color: var(--muted-foreground);
+  font-style: normal;
+}
+
+.x-code-editor .cm-editor .x-syntax-property {
+  color: var(--x-syntax-property);
+}
+
+.x-code-editor .cm-editor .x-syntax-string {
+  color: var(--x-syntax-string);
+}
+
+.x-code-editor .cm-editor .x-syntax-number {
+  color: var(--x-syntax-number);
+}
+
+.x-code-editor .cm-editor .x-syntax-keyword,
+.x-code-editor .cm-editor .x-syntax-literal {
+  color: var(--x-syntax-keyword);
+}
+
+.x-code-editor .cm-editor .x-syntax-comment {
+  color: var(--x-syntax-comment);
+}
+
+.x-code-editor .cm-editor .x-syntax-function {
+  color: var(--x-syntax-function);
+}
+
+.x-code-editor .cm-editor .x-syntax-operator {
+  color: var(--x-syntax-operator);
+}
+
+@media (pointer: coarse) {
+  .x-code-editor .cm-editor {
+    font-size: 1rem;
+  }
+
+  .x-code-editor .cm-editor .cm-tooltip-autocomplete > ul > li {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+@media (forced-colors: active) {
+  .x-code-editor .cm-editor .cm-content span {
+    color: CanvasText;
+  }
+}

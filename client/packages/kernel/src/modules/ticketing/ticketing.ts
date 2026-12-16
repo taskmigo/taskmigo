@@ -25,6 +25,9 @@ export class Tickets implements ContractHandler<TicketContract> {
     if (input.sortBy) {
       query.set("sortBy", input.sortBy);
     }
+    for (const rule of input.sorts ?? []) {
+      query.append("sortBy", (rule.direction === "desc" ? "-" : "") + rule.field);
+    }
     if (input.ticketTypeId) {
       query.set("ticketTypeId", input.ticketTypeId);
     }
@@ -34,7 +37,12 @@ export class Tickets implements ContractHandler<TicketContract> {
       input.status ? `object.status == ${JSON.stringify(input.status)}` : "",
     ].filter(Boolean);
 
-    if (filters.length > 0) {
+    if (input.expression?.trim()) {
+      query.set("filterBy", input.expression);
+      if (filters.length > 0) {
+        query.set("quickFilterBy", filters.join(" && "));
+      }
+    } else if (filters.length > 0) {
       query.set("filterBy", filters.join(" && "));
     }
 

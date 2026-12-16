@@ -1,7 +1,5 @@
 grammar EmbeddedLanguage;
 
-@header { package io.taskmigo.language.antlr; }
-
 program: statement* EOF;
 expressionSource: expression EOF;
 statement: constDecl | ifStatement | returnStatement;

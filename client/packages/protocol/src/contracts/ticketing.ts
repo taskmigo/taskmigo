@@ -64,14 +64,31 @@ const fieldValue = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 const customFields = z.record(z.string(), fieldValue);
 
 export const ticketSort = z.enum(["-updatedAt", "updatedAt", "title"]);
+
 export type TicketSort = z.infer<typeof ticketSort>;
 
-const ticketListInput = offsetPage.extend({
-  search: z.string().optional(),
-  status: z.string().optional(),
-  ticketTypeId: resourceId.optional(),
-  sortBy: ticketSort.optional(),
+const queryFieldKey = z.string().min(1).max(200);
+
+const ticketSortRule = z.strictObject({
+  field: queryFieldKey,
+  direction: z.enum(["asc", "desc"]),
 });
+
+export type TicketSortRule = z.infer<typeof ticketSortRule>;
+
+const ticketListInput = offsetPage
+  .extend({
+    search: z.string().optional(),
+    status: z.string().optional(),
+    ticketTypeId: resourceId.optional(),
+    sortBy: ticketSort.optional(),
+    expression: z.string().max(16_000).optional(),
+    sorts: z.array(ticketSortRule).min(1).optional(),
+  })
+  .refine(
+    ({ sortBy, sorts }) => !sorts || (!sortBy && new Set(sorts.map((rule) => rule.field)).size === sorts.length),
+    { message: "Provide one sort mode without duplicate fields." },
+  );
 
 const ticketCreation = z.strictObject({
   ticketTypeId: resourceId,

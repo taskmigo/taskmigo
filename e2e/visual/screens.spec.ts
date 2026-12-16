@@ -139,34 +139,19 @@ async function controlBounds(control: Locator) {
 }
 
 async function expectFilterLayout(page: Page) {
-  const search = page.getByLabel("Search by title");
-  const type = page.getByLabel("Ticket type");
-  const status = page.getByLabel("Filter status");
-  const sort = page.getByLabel("Sort tickets");
-  await expectControl(search, true);
-  for (const control of [type, status, sort, page.getByRole("link", { name: "Create ticket" })]) {
+  const controls = ["Filter", "Sort", "Columns"].map((name) => page.getByRole("button", { name, exact: true }));
+  for (const control of controls) {
     await expectControl(control);
   }
-  const [a, b, c, d] = await Promise.all([
-    controlBounds(search),
-    controlBounds(type),
-    controlBounds(status),
-    controlBounds(sort),
-  ]);
-  if (await page.evaluate(() => matchMedia("(min-width: 64rem)").matches)) {
-    for (const item of [b, c, d]) expect(Math.abs(item.y - a.y)).toBeLessThanOrEqual(1);
-    expect(Math.abs(b.x - a.x - a.width - 8)).toBeLessThanOrEqual(1);
-    expect(Math.abs(c.x - b.x - b.width - 8)).toBeLessThanOrEqual(1);
-    expect(Math.abs(d.x - c.x - c.width - 8)).toBeLessThanOrEqual(1);
-  } else {
-    expect(Math.abs(b.y - a.y - a.height - 8)).toBeLessThanOrEqual(1);
-    expect(Math.abs(b.y - c.y)).toBeLessThanOrEqual(1);
-    expect(Math.abs(b.width - c.width)).toBeLessThanOrEqual(1);
-    expect(Math.abs(c.x - b.x - b.width - 8)).toBeLessThanOrEqual(1);
-    expect(Math.abs(d.y - b.y - b.height - 8)).toBeLessThanOrEqual(1);
-    expect(Math.abs(a.x - d.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(a.width - d.width)).toBeLessThanOrEqual(1);
+  const bounds = await Promise.all(controls.map((control) => controlBounds(control)));
+  expect(Math.max(...bounds.map((item) => item.y)) - Math.min(...bounds.map((item) => item.y))).toBeLessThanOrEqual(1);
+  if (await page.evaluate(() => matchMedia("(width < 40rem)").matches)) {
+    expect(
+      Math.max(...bounds.map((item) => item.width)) - Math.min(...bounds.map((item) => item.width)),
+    ).toBeLessThanOrEqual(1);
   }
+  await expectControl(page.getByRole("link", { name: "Create ticket" }));
+  await expect(page.getByLabel("Search by title")).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
 
@@ -290,8 +275,7 @@ test("Workspace overview and settings", async ({ page }, testInfo) => {
 });
 
 test("Ticket list, empty and error states", async ({ page }, testInfo) => {
-  await signIn(page);
-  await page.getByRole("link", { name: "Browse tickets" }).click();
+  await signIn(page, "/work/tickets");
   await expect(page).toHaveURL("http://127.0.0.1:4173/work/tickets");
   await expect(page.getByRole("heading", { name: "Tickets", exact: true })).toBeVisible();
   await expect(
@@ -309,30 +293,154 @@ test("Ticket list, empty and error states", async ({ page }, testInfo) => {
   await expect.poll(() => bug.evaluate((element) => getComputedStyle(element).color)).not.toBe(lightColor);
   await expectFilterLayout(page);
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  const filter = page.getByRole("button", { name: /^Filter(?: \(\d+\))?$/ });
   const search = page.getByLabel("Search by title");
+  const apply = page.getByRole("button", { name: "Apply filters" });
+  await filter.click();
+  await captureThemes(page, testInfo, "ticket-filter-basic");
+  await page.emulateMedia({ colorScheme: "light" });
   await search.fill("not-found-fixture");
+  await apply.click();
   await expect(page.getByRole("heading", { name: "No tickets found" })).toBeVisible();
   await captureScreenshot(page, ["screens", "work-items", testInfo.project.name + "-empty.webp"], true);
+  await filter.click();
   await search.fill("fixture-service-unavailable");
-  await expect(page.getByRole("alert").filter({ hasText: "Unable to load tickets" })).toBeVisible();
+  await apply.click();
+  await expect(page.getByRole("alert").filter({ hasText: "Unable to apply filter" })).toBeVisible();
   await captureScreenshot(page, ["screens", "work-items", testInfo.project.name + "-error.webp"], true);
   await search.fill("");
+  await apply.click();
   await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
+  await filter.click();
   const type = page.getByRole("combobox", { name: "Ticket type" });
   await expect(type.locator('[data-slot="select-value"]')).toHaveText("All types");
-  await type.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("listbox")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("listbox")).toBeHidden();
-  await expect(type).toBeFocused();
   await type.click();
   await page.getByRole("option", { name: "Bug", exact: true }).click();
   await expect(type.locator('[data-slot="select-value"]')).toHaveText("Bug");
-  const sort = page.getByRole("combobox", { name: "Sort tickets" });
-  await sort.click();
-  await page.getByRole("option", { name: "Title: A–Z", exact: true }).click();
-  await expect(sort.locator('[data-slot="select-value"]')).toHaveText("Title: A–Z");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Sort", exact: true }).click();
+  await page.getByLabel("Sort field 1").click();
+  await page.getByRole("option", { name: "title · STRING", exact: true }).click();
+  const direction = page.getByRole("button", { name: "Sort direction 1: Descending", exact: true });
+  await direction.click();
+  await expect(page.getByRole("button", { name: "Sort direction 1: Ascending", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Apply sorting" })).toBeEnabled();
+  const sortField = page.getByLabel("Sort field 1");
+  const sortDirection = page.getByRole("button", { name: "Sort direction 1: Ascending", exact: true });
+  const [fieldBounds, directionBounds] = await Promise.all([controlBounds(sortField), controlBounds(sortDirection)]);
+  expect(
+    Math.abs(fieldBounds.y + fieldBounds.height / 2 - directionBounds.y - directionBounds.height / 2),
+  ).toBeLessThanOrEqual(2);
+  await captureThemes(page, testInfo, "ticket-sort");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Columns", exact: true }).click();
+  const titleColumn = page.getByRole("checkbox", { name: "Title (always visible)", exact: true });
+  const statusColumn = page.getByRole("checkbox", { name: "Status", exact: true });
+  await expect(titleColumn).toBeChecked();
+  await expect(titleColumn).toBeDisabled();
+  const columnsPopup = page.getByRole("dialog", { name: "Visible columns" });
+  await expect(columnsPopup.getByRole("heading", { name: "Columns", exact: true })).toBeVisible();
+  await expect(columnsPopup.getByText("4 of 4 visible", { exact: true })).toBeVisible();
+  await expect(columnsPopup.getByRole("checkbox")).toHaveCount(4);
+  await expect
+    .poll(() =>
+      columnsPopup.evaluate((popup) => {
+        // Read every coordinate in one layout snapshot; sequential reads can sample different animation frames.
+        const elements = [...popup.querySelectorAll('h2 svg, [data-slot="checkbox"], p')];
+        const positions = elements.map((element) => element.getBoundingClientRect().x);
+        if (positions.length !== 6) {
+          throw new Error("Expected the heading icon, four checkboxes and footer");
+        }
+
+        return Math.max(...positions) - Math.min(...positions);
+      }),
+    )
+    .toBeLessThanOrEqual(1);
+  await statusColumn.focus();
+  await statusColumn.press("Space");
+  await expect(statusColumn).not.toBeChecked();
+  await expect(page.getByText("3 of 4 visible")).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Status", exact: true })).toHaveCount(0);
+  await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  await captureThemes(page, testInfo, "ticket-columns");
+  await page.reload();
+  await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
+  await page.getByRole("button", { name: "Columns", exact: true }).click();
+  await expect(statusColumn).not.toBeChecked();
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(statusColumn).toBeChecked();
+  await expect(titleColumn).toBeChecked();
+  await expect(page.getByText("4 of 4 visible")).toBeVisible();
+  await page.getByRole("button", { name: "Columns", exact: true }).click();
+});
+
+test("Ticket advanced expression diagnostics and logical tree", async ({ page }, testInfo) => {
+  await signIn(page, "/work/tickets");
+  await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
+  await page.getByRole("button", { name: "Filter", exact: true }).click();
+  await page.getByRole("tab", { name: "Expression", exact: true }).click();
+  const editor = page.getByLabel("Filter expression", { exact: true });
+  const apply = page.getByRole("button", { name: "Apply filters" });
+  const prefix = 'object.status == "Open" &&\n';
+  await editor.fill(prefix + "object.est");
+  await expect(editor.locator(".x-syntax-property").first()).toHaveText("object.status");
+  await expect(editor.locator(".x-syntax-string")).toHaveText('"Open"');
+  await expect(editor).toHaveJSProperty("innerText", prefix + "object.est");
+  const candidate = page.getByRole("option", { name: /object\.estimate\s*NUMBER/ });
+  await expect(candidate).toBeVisible();
+  const popup = page.getByRole("listbox");
+  await expect(popup).toBeVisible();
+  const before = await editor.boundingBox();
+  const applyBefore = await apply.boundingBox();
+  await editor.press("Escape");
+  await expect(popup).toBeHidden();
+  expect(await editor.boundingBox()).toEqual(before);
+  expect(await apply.boundingBox()).toEqual(applyBefore);
+  await editor.press("End");
+  await editor.press("Backspace");
+  await editor.press("t");
+  await expect(candidate).toBeVisible();
+  await editor.press("ArrowDown");
+  await expect(candidate).toHaveAttribute("aria-selected", "true");
+  await editor.press("Enter");
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveJSProperty("innerText", prefix + "object.estimate");
+  await expect(page.getByRole("option", { name: />=\s*NUMBER/ })).toBeVisible();
+  await expect(apply).toBeDisabled();
+  await captureThemes(page, testInfo, "ticket-query-completion");
+  await editor.press("Escape");
+  await expect(page.getByRole("option", { name: />=\s*NUMBER/ })).toBeHidden();
+
+  await editor.fill('object.status == "Open" && (object.estimate >= 5 || object.estimate == null)');
+  await expect(page.getByText("Valid expression", { exact: true })).toBeVisible();
+  if (await popup.isVisible()) {
+    await editor.press("Escape");
+  }
+  const preview = page.getByRole("button", { name: "Logical preview" });
+  await expect(preview).toHaveAttribute("aria-expanded", "false");
+  await preview.click();
+  const tree = page.getByRole("region", { name: "Logical tree" });
+  await expect(tree).toContainText("Match all conditions");
+  await expect(tree).toContainText("Match any condition");
+  await expect(apply).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  await captureThemes(page, testInfo, "ticket-query-analysis");
+  await page.getByRole("button", { name: "Fields", exact: true }).click();
+  await expect(page.getByLabel("Supported fields and operators")).toContainText("object.estimate");
+  await page.getByRole("button", { name: "Fields", exact: true }).click();
+
+  await editor.fill('object.estimate >= "five"');
+  await expect(page.getByText("Invalid expression", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Expression diagnostics")).toContainText("Expected a numeric value.");
+  await expect(editor.locator(".cm-lintRange-error")).toHaveText('"five"');
+  await expect(apply).toBeDisabled();
+  await editor.blur();
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  await captureThemes(page, testInfo, "ticket-query-invalid");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
 });
 
 test("Create ticket form controls", async ({ page }, testInfo) => {
