@@ -48,6 +48,7 @@ export function Tickets({ userId }: { userId: string }) {
   const [applied, setApplied] = useState<TicketSearch>({ filter: emptyFilter, sorts: [] });
   const [panel, setPanel] = useState<"filter" | "sort" | "columns">();
   const [applying, setApplying] = useState(false);
+  const [clearFailed, setClearFailed] = useState(false);
   const columns = useTicketColumns(userId);
   const visibleColumns = new Set(columns.visible);
 
@@ -79,6 +80,7 @@ export function Tickets({ userId }: { userId: string }) {
   });
 
   async function applySearch(next: TicketSearch) {
+    setClearFailed(false);
     setApplying(true);
     try {
       const nextInput = listInput(next, 1);
@@ -143,17 +145,23 @@ export function Tickets({ userId }: { userId: string }) {
               </Button>
             </div>
           ) : (
-            <Button
-              variant="outline"
-              disabled={applying}
-              onClick={() => {
-                setApplied((previous) => ({ ...previous, filter: emptyFilter }));
-                setPanel(undefined);
-                setPage(1);
-              }}
-            >
-              Clear filters
-            </Button>
+            <>
+              {clearFailed && (
+                <Alert variant="destructive">
+                  <AlertTitle>Unable to clear filters</AlertTitle>
+                  <AlertDescription>Your applied filters are unchanged. Try again.</AlertDescription>
+                </Alert>
+              )}
+              <Button
+                variant="outline"
+                disabled={applying}
+                onClick={() => {
+                  void applySearch({ ...applied, filter: emptyFilter }).catch(() => setClearFailed(true));
+                }}
+              >
+                Clear filters
+              </Button>
+            </>
           )}
         </div>
       )}
