@@ -160,6 +160,32 @@ test("renders and clears source-located diagnostics", async () => {
   await expect.element(page.getByRole("textbox", { name: "Expression" })).toBeVisible();
   await vi.waitFor(() => expect(container.querySelector(".cm-lintRange-error")?.textContent).toBe('"five"'));
 
+  const underline = page.getByText('"five"', { exact: true });
+  await underline.hover();
+  await expect.element(page.getByText("Expected a numeric value.", { exact: true })).toBeVisible();
+
+  await page.getByText("Hint", { exact: true }).hover();
+  await expect.element(page.getByText("Expected a numeric value.", { exact: true })).not.toBeInTheDocument();
+
+  // Dispatch a touch pointer event at the real rendered diagnostic range.
+  const mark = container.querySelector(".cm-lintRange-error");
+  if (!(mark instanceof HTMLElement)) {
+    throw new TypeError("Diagnostic range is missing");
+  }
+
+  const bounds = mark.getBoundingClientRect();
+
+  mark.dispatchEvent(
+    new PointerEvent("pointerup", {
+      bubbles: true,
+      pointerType: "touch",
+      clientX: bounds.x + bounds.width / 2,
+      clientY: bounds.y + bounds.height / 2,
+    }),
+  );
+
+  await expect.element(page.getByRole("tooltip").getByText("Expected a numeric value.", { exact: true })).toBeVisible();
+
   rerender(
     <>
       <span id="editor-label">Expression</span>
@@ -169,6 +195,7 @@ test("renders and clears source-located diagnostics", async () => {
   );
 
   await vi.waitFor(() => expect(container.querySelector(".cm-lintRange-error")).toBeNull());
+  await expect.element(page.getByText("Expected a numeric value.", { exact: true })).not.toBeInTheDocument();
 });
 
 test("rejects a visible completion when its authorization is revoked before selection", async () => {

@@ -61,6 +61,11 @@
   z-index: 50;
 }
 
+.x-code-editor .cm-editor .cm-tooltip-lint {
+  max-width: min(24rem, calc(100vw - 2rem));
+  overflow-wrap: anywhere;
+}
+
 .x-code-editor .cm-editor .cm-tooltip-autocomplete > ul {
   font-family: var(--font-mono, monospace);
   max-width: min(24rem, calc(100vw - 2rem));

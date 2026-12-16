@@ -64,7 +64,8 @@ const visualSchemaRevision = "a".repeat(64);
 function visualQueryAnalysis(expression) {
   const leaf = (label) => ({ kind: "CONDITION", label, children: [] });
   const result = { schemaRevision: visualSchemaRevision, valid: false, diagnostics: [], tree: null };
-  const cursor = expression.length;
+  const lines = expression.split("\n");
+  const cursor = lines.at(-1).length;
   if (expression === "") {
     result.valid = true;
     result.tree = leaf("Always matches");
@@ -83,7 +84,7 @@ function visualQueryAnalysis(expression) {
       {
         category: "SyntaxError",
         message: "Complete the expression.",
-        span: { startLine: 1, startColumn: cursor, endLine: 1, endColumn: cursor },
+        span: { startLine: lines.length, startColumn: cursor, endLine: lines.length, endColumn: cursor },
       },
     ];
     if (expression === 'object.estimate >= "five"') {

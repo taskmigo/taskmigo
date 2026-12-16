@@ -78,8 +78,8 @@ test.describe("Advanced search", () => {
       });
 
       await test.step("Then server diagnostics disable Apply and the existing authorized results remain", async () => {
-        await expect(page.getByText("Invalid expression", { exact: true })).toBeVisible();
-        await expect(page.getByLabel("Expression diagnostics")).toBeVisible();
+        await expect(page.getByRole("status", { name: "Invalid expression" })).toBeVisible();
+        await expect(editor.locator(".cm-lintRange-error")).toBeVisible();
         await expect(apply).toBeDisabled();
         await expect(page.getByText("Showing 1–3 of 3 tickets")).toBeVisible();
       });
@@ -88,7 +88,7 @@ test.describe("Advanced search", () => {
       await test.step("When the user corrects the expression", async () => {
         await editor.fill("object.unknownField == 1");
         await editor.fill(expression);
-        await expect(page.getByText("Valid expression", { exact: true })).toBeVisible();
+        await expect(page.getByRole("status", { name: "Valid expression" })).toBeVisible();
         if (await page.getByRole("listbox").isVisible()) {
           await editor.press("Escape");
         }
@@ -136,8 +136,7 @@ test.describe("Advanced search", () => {
       });
 
       await test.step("When the user applies the current expression and selects prioritized sorting", async () => {
-        await page.getByRole("button", { name: "Logical preview" }).click();
-        await expect(page.getByRole("region", { name: "Logical tree" })).toContainText("Match any condition");
+        await expect(page.getByRole("region", { name: "Logical tree" }).getByText("OR", { exact: true })).toBeVisible();
         await expect(apply).toBeEnabled();
         await apply.click();
         await expect(page.getByText("Showing 1–2 of 2 tickets")).toBeVisible();
@@ -177,7 +176,7 @@ test.describe("Advanced search", () => {
         await page.getByRole("tab", { name: "Expression", exact: true }).click();
         await expect(editor).toHaveJSProperty("innerText", expression);
         await editor.fill("false");
-        await expect(page.getByText("Valid expression", { exact: true })).toBeVisible();
+        await expect(page.getByRole("status", { name: "Valid expression" })).toBeVisible();
         await page.getByRole("button", { name: "Cancel", exact: true }).click();
         await expect(page.getByText("Showing 1–2 of 2 tickets")).toBeVisible();
       });
@@ -185,7 +184,7 @@ test.describe("Advanced search", () => {
       await test.step("When the user applies a match-none expression and clearing it encounters a network failure", async () => {
         await page.getByRole("button", { name: "Filter (1)", exact: true }).click();
         await editor.fill("false");
-        await expect(page.getByText("Valid expression", { exact: true })).toBeVisible();
+        await expect(page.getByRole("status", { name: "Valid expression" })).toBeVisible();
         await apply.click();
         await expect(page.getByText("No tickets found", { exact: true })).toBeVisible();
 

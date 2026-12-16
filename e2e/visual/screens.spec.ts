@@ -391,6 +391,7 @@ test("Ticket advanced expression diagnostics and logical tree", async ({ page },
   await expect(candidate).toBeVisible();
   const popup = page.getByRole("listbox");
   await expect(popup).toBeVisible();
+  await expect(page.getByRole("status", { name: "Invalid expression" })).toBeVisible();
   const before = await editor.boundingBox();
   const applyBefore = await apply.boundingBox();
   await editor.press("Escape");
@@ -408,36 +409,35 @@ test("Ticket advanced expression diagnostics and logical tree", async ({ page },
   await expect(editor).toHaveJSProperty("innerText", prefix + "object.estimate");
   await expect(page.getByRole("option", { name: />=\s*NUMBER/ })).toBeVisible();
   await expect(apply).toBeDisabled();
+  await expect(page.getByRole("status", { name: "Invalid expression" })).toBeVisible();
   await captureThemes(page, testInfo, "ticket-query-completion");
   await editor.press("Escape");
   await expect(page.getByRole("option", { name: />=\s*NUMBER/ })).toBeHidden();
 
   await editor.fill('object.status == "Open" && (object.estimate >= 5 || object.estimate == null)');
-  await expect(page.getByText("Valid expression", { exact: true })).toBeVisible();
-  if (await popup.isVisible()) {
-    await editor.press("Escape");
-  }
+  await expect(page.getByRole("status", { name: "Valid expression" })).toBeVisible();
   await editor.blur();
-  const preview = page.getByRole("button", { name: "Logical preview" });
-  await expect(preview).toHaveAttribute("aria-expanded", "false");
-  await preview.click();
+  await expect(popup).toBeHidden();
+  await page.mouse.move(0, 0);
   const tree = page.getByRole("region", { name: "Logical tree" });
-  await expect(tree).toContainText("Match all conditions");
-  await expect(tree).toContainText("Match any condition");
+  await expect(tree.getByText("AND", { exact: true })).toBeVisible();
+  await expect(tree.getByText("OR", { exact: true })).toBeVisible();
+  await expect(tree.getByText("Match all conditions")).toHaveCount(0);
+  await expect(tree.getByText("Match any condition")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Logical preview" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Fields", exact: true })).toHaveCount(0);
   await expect(apply).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await captureThemes(page, testInfo, "ticket-query-analysis");
-  await page.getByRole("button", { name: "Fields", exact: true }).click();
-  await expect(page.getByLabel("Supported fields and operators")).toContainText("object.estimate");
-  await page.getByRole("button", { name: "Fields", exact: true }).click();
 
   await editor.fill('object.estimate >= "five"');
-  await expect(page.getByText("Invalid expression", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Expression diagnostics")).toContainText("Expected a numeric value.");
+  await expect(page.getByRole("status", { name: "Invalid expression" })).toBeVisible();
   await expect(editor.locator(".cm-lintRange-error")).toHaveText('"five"');
   await expect(apply).toBeDisabled();
   await editor.blur();
+  await expect(popup).toBeHidden();
+  await page.mouse.move(0, 0);
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await captureThemes(page, testInfo, "ticket-query-invalid");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();

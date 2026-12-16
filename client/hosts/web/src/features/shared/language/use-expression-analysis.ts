@@ -23,6 +23,7 @@ async function waitForTyping(signal: AbortSignal) {
 }
 
 type LocalDiagnostics = Parameters<Parameters<typeof LocalLanguageClient.open>[1]>[0];
+const emptyDiagnostics: NonNullable<LocalDiagnostics["entries"]> = [];
 
 function useLocalLanguage(context: LanguageContext, enabled: boolean) {
   const { language } = useSDK();
@@ -250,7 +251,7 @@ export function useExpressionAnalysis(context: LanguageContext, initialSource: s
     current,
     complete,
     completionScope: metadata,
-    localDiagnostics: localDiagnostics ?? [],
+    localDiagnostics: localDiagnostics ?? emptyDiagnostics,
     fields: metadata?.fields ?? [],
     checking: analysis.isFetching || (enabled && schema.isFetching),
     error: schema.error ?? (schema.data === null ? schemaAccessDenied : analysis.error),

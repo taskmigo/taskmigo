@@ -3,7 +3,7 @@
 import type { CompletionSource } from "@codemirror/autocomplete";
 import type { Diagnostic } from "@codemirror/lint";
 import type { Compartment, Range, Text } from "@codemirror/state";
-import type { Decoration, EditorView, ViewUpdate } from "@codemirror/view";
+import type { Decoration, EditorView, Tooltip, ViewUpdate } from "@codemirror/view";
 import { lazy, Suspense, useLayoutEffect, useRef } from "react";
 
 type HighlightToken = { value: string; className?: string };
@@ -40,7 +40,15 @@ async function loadCodeMirror() {
     import("@codemirror/lint"),
   ]);
 
-  return { state, view, autocomplete, commands, lint, externalUpdate: state.Annotation.define<boolean>() };
+  return {
+    state,
+    view,
+    autocomplete,
+    commands,
+    lint,
+    externalUpdate: state.Annotation.define<boolean>(),
+    tappedDiagnostic: state.StateEffect.define<Tooltip | false>(),
+  };
 }
 
 type CodeMirrorRuntime = Awaited<ReturnType<typeof loadCodeMirror>>;
@@ -172,6 +180,107 @@ function completionSource(
   };
 }
 
+/** Native lint hover is available for mouse users; touch opens an anchored CodeMirror tooltip. */
+function touchDiagnostics(runtime: CodeMirrorRuntime) {
+  const { tappedDiagnostic } = runtime;
+
+  const field = runtime.state.StateField.define<Tooltip | false>({
+    create: () => false,
+    update(value, transaction) {
+      if (transaction.docChanged) {
+        return false;
+      }
+
+      for (const effect of transaction.effects) {
+        if (effect.is(tappedDiagnostic)) {
+          return effect.value;
+        }
+      }
+
+      return value;
+    },
+    provide: (state) =>
+      runtime.view.showTooltip.computeN([state], (editorState) => {
+        const tooltip = editorState.field(state);
+
+        return tooltip ? [tooltip] : [];
+      }),
+  });
+
+  function dismiss(view: EditorView) {
+    if (!view.state.field(field)) {
+      return false;
+    }
+
+    view.dispatch({ effects: tappedDiagnostic.of(false) });
+
+    return true;
+  }
+
+  return [
+    field,
+    runtime.state.Prec.highest(runtime.view.keymap.of([{ key: "Escape", run: dismiss, stopPropagation: true }])),
+    runtime.view.EditorView.domEventHandlers({
+      pointerup(event, view) {
+        if (event.pointerType !== "touch" && event.pointerType !== "pen") {
+          return;
+        }
+
+        const position = view.posAtCoords({ x: event.clientX, y: event.clientY });
+        if (
+          position === null ||
+          !(event.target instanceof Element) ||
+          !event.target.closest(".cm-lintRange-error, .cm-lintPoint-error")
+        ) {
+          dismiss(view);
+
+          return;
+        }
+
+        const messages: string[] = [];
+
+        runtime.lint.forEachDiagnostic(view.state, (diagnostic, from, to) => {
+          if (from <= position && position <= to && diagnostic.severity === "error") {
+            messages.push(diagnostic.message);
+          }
+        });
+
+        if (messages.length === 0) {
+          dismiss(view);
+
+          return;
+        }
+
+        runtime.autocomplete.closeCompletion(view);
+
+        view.dispatch({
+          effects: tappedDiagnostic.of({
+            pos: position,
+            above: true,
+            create() {
+              const dom = document.createElement("div");
+              dom.className = "cm-tooltip-lint";
+              dom.setAttribute("role", "tooltip");
+
+              for (const message of messages) {
+                const item = document.createElement("div");
+                item.className = "cm-diagnostic cm-diagnostic-error";
+                item.textContent = message;
+                dom.append(item);
+              }
+
+              return { dom };
+            },
+          }),
+        });
+      },
+      blur(_event, view) {
+        dismiss(view);
+      },
+    }),
+  ];
+}
+
 function attributes(runtime: CodeMirrorRuntime, labelledBy: string, describedBy: string, invalid: boolean) {
   return runtime.view.EditorView.contentAttributes.of({
     "aria-labelledby": labelledBy,
@@ -235,6 +344,7 @@ function CodeEditorSurface({
           keymap.of([...completionKeymap, ...defaultKeymap, ...historyKeymap]),
           editorPlaceholder(placeholder ?? ""),
           syntaxHighlighting(runtime, highlight),
+          touchDiagnostics(runtime),
           autocompletion({
             override: [
               completionSource(
@@ -330,6 +440,7 @@ function CodeEditorSurface({
   useLayoutEffect(() => {
     const view = editor.current?.view;
     if (view && view.state.doc.toString() === value) {
+      view.dispatch({ effects: runtime.tappedDiagnostic.of(false) });
       view.dispatch(runtime.lint.setDiagnostics(view.state, diagnostics ?? []));
     }
   }, [runtime, value, diagnostics]);

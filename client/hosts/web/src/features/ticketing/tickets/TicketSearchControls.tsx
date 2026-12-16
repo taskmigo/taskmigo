@@ -21,7 +21,7 @@ import {
   TabsTrigger,
 } from "@taskmigo/ui";
 import type { LanguageField, TicketSortRule, TicketType } from "@taskmigo/protocol";
-import { ExpressionEditor, ExpressionFields, ExpressionPreview } from "#/features/shared/language/ExpressionEditor.tsx";
+import { ExpressionEditor, ExpressionPreview } from "#/features/shared/language/ExpressionEditor.tsx";
 import { useExpressionAnalysis } from "#/features/shared/language/use-expression-analysis.ts";
 import { useLanguageSchema } from "#/features/shared/language/use-language-schema.ts";
 import {
@@ -237,7 +237,6 @@ function FilterDraft({
   const [draft, setDraft] = useState(applied);
   const editor = useExpressionAnalysis("tickets.list", applied.expression, draft.mode === "expression");
   const [failure, setFailure] = useState(false);
-  const [reference, setReference] = useState<"fields" | "preview">();
   const titleId = useId();
   const statusId = useId();
 
@@ -270,7 +269,6 @@ function FilterDraft({
           onValueChange={(value) => {
             if (value === "basic" || value === "expression") {
               setDraft((previous) => ({ ...previous, mode: value }));
-              setReference(undefined);
             }
           }}
         >
@@ -339,31 +337,9 @@ function FilterDraft({
           </TabsContent>
           <TabsContent value="expression" className="space-y-2.5 pt-2.5">
             <ExpressionEditor model={editor} onChange={editor.changeSource} placeholder={'object.status == "Open"'} />
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                aria-expanded={reference === "fields"}
-                onClick={() => setReference((previous) => (previous === "fields" ? undefined : "fields"))}
-              >
-                Fields
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                aria-expanded={reference === "preview"}
-                onClick={() => setReference((previous) => (previous === "preview" ? undefined : "preview"))}
-              >
-                Logical preview
-              </Button>
+            <div className="min-w-0 border-t px-2">
+              <ExpressionPreview model={editor} />
             </div>
-            {reference && (
-              <div className="min-w-0 border-t pt-2">
-                {reference === "fields" ? <ExpressionFields model={editor} /> : <ExpressionPreview model={editor} />}
-              </div>
-            )}
           </TabsContent>
         </Tabs>
       </fieldset>

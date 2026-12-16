@@ -2,7 +2,7 @@
 
 import { Alert, AlertDescription, AlertTitle, Badge, Button, CodeEditor, Label } from "@taskmigo/ui";
 import type { LanguageNode } from "@taskmigo/protocol";
-import { CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { useId, useMemo } from "react";
 import { highlightExpression } from "./expression-highlight";
 import type { useExpressionAnalysis } from "./use-expression-analysis";
@@ -17,15 +17,11 @@ function LogicalNode({ node }: { node: LanguageNode }) {
   }
 
   return (
-    <div className="min-w-0 space-y-1">
+    <div className="min-w-0 space-y-2">
       <div className="flex flex-wrap items-center gap-1.5">
         <Badge variant={node.kind === "AND" ? "default" : "secondary"}>{node.label}</Badge>
-        <span className="text-xs text-muted-foreground">
-          {node.kind === "AND" && "Match all conditions"}
-          {node.kind === "OR" && "Match any condition"}
-        </span>
       </div>
-      <ul className="ml-2 space-y-1 border-l border-primary/40 pl-3">
+      <ul className="ml-2 space-y-2 border-l border-primary/40 pl-3">
         {node.children.map((child, index) => (
           <li
             key={index + ":" + child.kind}
@@ -43,45 +39,25 @@ type ExpressionModel = ReturnType<typeof useExpressionAnalysis>;
 
 export function ExpressionPreview({ model }: { model: ExpressionModel }) {
   const { source, checking, current } = model;
-  const tree = current?.tree;
+  const tree = current?.valid ? current.tree : undefined;
 
   let previewStatus = "Preview unavailable. Your expression is preserved.";
   if (!source.trim()) {
     previewStatus = "No expression.";
+  } else if (current?.valid === false || model.localDiagnostics.length > 0) {
+    previewStatus = "Preview unavailable for invalid expression.";
   } else if (checking) {
     previewStatus = "Checking expression…";
   }
 
   return (
-    <section aria-label="Logical tree" className="min-w-0 space-y-2">
+    <section aria-label="Logical tree" className="min-w-0 space-y-3 py-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">Query preview</h3>
         <span className="text-xs text-muted-foreground">Read-only</span>
       </div>
       {tree && source.trim() && <LogicalNode node={tree} />}
       {(!tree || !source.trim()) && <p className="text-sm text-muted-foreground">{previewStatus}</p>}
-    </section>
-  );
-}
-
-export function ExpressionFields({ model }: { model: ExpressionModel }) {
-  const { fields } = model;
-
-  return (
-    <section aria-label="Supported fields and operators" className="space-y-2 text-xs">
-      <p className="text-muted-foreground">Fields and operators supplied by the server.</p>
-      {fields.length === 0 && <p className="text-muted-foreground">No field information available.</p>}
-      {fields.map((field) => (
-        <div key={field.path} className="space-y-1 border-b py-1.5">
-          <code className="break-all font-medium text-primary">{field.reference}</code>
-          <p className="text-muted-foreground">
-            {field.valueType}
-            {field.nullable ? " · Nullable" : ""}
-            {field.sortable ? " · Sortable" : ""}
-          </p>
-          <p className="break-all">{field.operators.join(" · ")}</p>
-        </div>
-      ))}
     </section>
   );
 }
@@ -101,10 +77,12 @@ export function ExpressionEditor({
   const editorId = useId();
   const hintId = useId();
 
-  const diagnostics = useMemo(() => {
+  const { diagnostics, unlocated } = useMemo(() => {
     if (!current) {
-      return localDiagnostics;
+      return { diagnostics: localDiagnostics, unlocated: [] };
     }
+
+    const unlocated: (typeof current.diagnostics)[number][] = [];
 
     const lines = source.split("\n");
     const offsets = [0];
@@ -114,9 +92,11 @@ export function ExpressionEditor({
       offsets.push(offset);
     }
 
-    return current.diagnostics.flatMap((diagnostic) => {
+    const diagnostics = current.diagnostics.flatMap((diagnostic) => {
       const span = diagnostic.span;
       if (!span) {
+        unlocated.push(diagnostic);
+
         return [];
       }
 
@@ -134,14 +114,24 @@ export function ExpressionEditor({
         span.startColumn > first.length ||
         span.endColumn > last.length
       ) {
+        unlocated.push(diagnostic);
+
         return [];
       }
 
       const from = start + span.startColumn;
       const to = end + span.endColumn;
 
-      return from <= to ? [{ from, to, severity: "error" as const, message: diagnostic.message }] : [];
+      if (from > to) {
+        unlocated.push(diagnostic);
+
+        return [];
+      }
+
+      return [{ from, to, severity: "error" as const, message: diagnostic.message }];
     });
+
+    return { diagnostics, unlocated };
   }, [current, source, localDiagnostics]);
 
   let status = "Expression not validated";
@@ -149,12 +139,19 @@ export function ExpressionEditor({
   if (!current && localDiagnostics.length > 0) {
     status = "Invalid expression";
     statusColor = "text-destructive";
+  } else if (error) {
+    status = "Expression validation unavailable";
+    statusColor = "text-destructive";
   } else if (checking) {
     status = "Checking expression…";
   } else if (current) {
     status = current.valid ? "Valid expression" : "Invalid expression";
     statusColor = current.valid ? "text-x-success" : "text-destructive";
   }
+
+  const messages =
+    current?.diagnostics.map((diagnostic) => diagnostic.message) ??
+    localDiagnostics.map((diagnostic) => diagnostic.message);
 
   return (
     <div className="space-y-2">
@@ -171,7 +168,17 @@ export function ExpressionEditor({
       )}
       <div className="min-w-0 space-y-2">
         <div className="min-w-0 space-y-1">
-          <Label id={editorId}>Filter expression</Label>
+          <div className="flex items-center gap-2">
+            <Label id={editorId}>Filter expression</Label>
+            <span role="status" aria-label={status} title={status} className={statusColor}>
+              {current?.valid && <CircleCheck className="size-4" aria-hidden="true" />}
+              {(status === "Invalid expression" || error) && <CircleAlert className="size-4" aria-hidden="true" />}
+              {status === "Checking expression…" && source.trim() && (
+                <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+              )}
+              <span className="sr-only">{status}</span>
+            </span>
+          </div>
           <CodeEditor
             labelledBy={editorId}
             describedBy={hintId}
@@ -187,21 +194,14 @@ export function ExpressionEditor({
             onChange={onChange}
           />
         </div>
-        <p id={hintId} role="status" className={"flex items-center gap-1.5 text-xs font-medium " + statusColor}>
-          {current?.valid && <CircleCheck className="size-3.5" aria-hidden="true" />}
-          {status}
+        <p id={hintId} className="sr-only">
+          {status} {messages.join(" ")}
         </p>
-      </div>
-      <div className="h-8 overflow-y-auto">
-        {(current?.diagnostics.length ?? localDiagnostics.length) > 0 && (
+        {unlocated.length > 0 && (
           <div aria-label="Expression diagnostics" className="space-y-1 break-all text-xs text-destructive">
-            <p>{current?.diagnostics[0]?.message ?? localDiagnostics[0]?.message}</p>
-            {current?.diagnostics
-              .slice(1)
-              .filter((diagnostic) => !diagnostic.span)
-              .map((diagnostic, index) => (
-                <p key={index + ":" + diagnostic.category}>{diagnostic.message}</p>
-              ))}
+            {unlocated.map((diagnostic, index) => (
+              <p key={index + ":" + diagnostic.category}>{diagnostic.message}</p>
+            ))}
           </div>
         )}
       </div>
