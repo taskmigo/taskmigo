@@ -1,0 +1,133 @@
+import { expect, test, type Taskmigo } from "#/sdk";
+
+async function createTickets(taskmigo: Taskmigo) {
+  const { api } = taskmigo;
+  const key = "read_" + crypto.randomUUID().replaceAll("-", "_");
+  const first = key + "_first";
+  const second = key + "_second";
+  const ticketsUrl = new URL("v0/tickets", api.browserApiBaseUrl).href;
+  const typesUrl = new URL("v0/ticket-types", api.browserApiBaseUrl).href;
+  const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
+
+  await taskmigo.signIn();
+  const createdType = await api.request.post(typesUrl, { headers, data: { key, name: key, fields: [] } });
+  expect(createdType.status()).toBe(201);
+  const { data: type } = await createdType.json();
+
+  const ids: string[] = [];
+  for (const title of [first, second]) {
+    const created = await api.request.post(ticketsUrl, {
+      headers,
+      data: {
+        ticketTypeId: type.id,
+        expectedTemplateVersionId: type.currentTemplate.id,
+        title,
+        status: "Open",
+      },
+    });
+    expect(created.status()).toBe(201);
+    ids.push((await created.json()).data.id);
+  }
+
+  return { first, second, ticketsUrl, firstId: ids[0] };
+}
+
+test.describe("Read recovery", () => {
+  test(
+    "keeps the latest search results when an earlier read is delayed",
+    { annotation: { type: "requirement", description: "TICKET-UI-0001" } },
+    async ({ taskmigo }) => {
+      test.setTimeout(90_000);
+      const { page, context } = taskmigo;
+      const fixture = await test.step("Given two Tickets with distinct searchable titles", async () => {
+        const fixture = await createTickets(taskmigo);
+        await page.goto("/work/tickets");
+        await expect(page.getByRole("link", { name: fixture.first, exact: true })).toBeVisible();
+        await expect(page.getByRole("link", { name: fixture.second, exact: true })).toBeVisible();
+        return fixture;
+      });
+
+      const { promise: held, resolve: release } = Promise.withResolvers<void>();
+      let captured = false;
+      const match = (url: URL) =>
+        url.origin + url.pathname === fixture.ticketsUrl &&
+        url.searchParams.get("filterBy") === `contains(object.title, "${fixture.first}")`;
+
+      try {
+        await test.step("When the first search response is held and the user enters a second search", async () => {
+          await context.route(match, async (route) => {
+            const response = await route.fetch({ maxRetries: 0 });
+            expect(response.status()).toBe(200);
+            expect((await response.json()).data).toEqual([expect.objectContaining({ title: fixture.first })]);
+            captured = true;
+            await held;
+            await route.fulfill({ response });
+          });
+
+          const search = page.getByLabel("Search by title");
+          await search.fill(fixture.first);
+          await expect.poll(() => captured).toBe(true);
+          await search.fill(fixture.second);
+          await expect(page.getByRole("link", { name: fixture.second, exact: true })).toBeVisible();
+        });
+
+        await test.step("Then the delayed read cannot replace the latest results", async () => {
+          release();
+          await context.unrouteAll({ behavior: "wait" });
+          await expect(page.getByLabel("Search by title")).toHaveValue(fixture.second);
+          await expect(page.getByRole("link", { name: fixture.second, exact: true })).toBeVisible();
+          await expect(page.getByRole("link", { name: fixture.first, exact: true })).toHaveCount(0);
+          await expect(page.getByText("Unable to load tickets", { exact: true })).toHaveCount(0);
+          await expect(page.getByText("Showing 1–1 of 1 tickets", { exact: true })).toBeVisible();
+        });
+      } finally {
+        release();
+        await context.unrouteAll({ behavior: "wait" });
+      }
+    },
+  );
+
+  test(
+    "recovers a failed Ticket detail read through explicit retry",
+    { annotation: { type: "requirement", description: "TICKET-UI-0003" } },
+    async ({ taskmigo }) => {
+      test.setTimeout(90_000);
+      const { page, context } = taskmigo;
+      const fixture = await test.step("Given an authenticated user and a persisted Ticket", async () =>
+        createTickets(taskmigo));
+
+      const detailUrl = fixture.ticketsUrl + "/" + fixture.firstId;
+      let failures = 0;
+      await test.step("When the Ticket detail request returns HTTP 503", async () => {
+        await context.route(detailUrl, async (route) => {
+          failures++;
+          await route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
+        });
+        try {
+          await page.goto("/work/tickets/" + fixture.firstId);
+          await expect(page.getByText("Unable to load ticket", { exact: true })).toBeVisible();
+          await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible();
+        } finally {
+          await context.unroute(detailUrl);
+        }
+      });
+
+      await test.step("Then the failed read is not represented as a loaded Ticket", async () => {
+        expect(failures).toBe(1);
+        await expect(page.getByRole("heading", { name: fixture.first, exact: true })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Edit ticket", exact: true })).toHaveCount(0);
+      });
+
+      await test.step("When the user explicitly retries after service recovery", async () => {
+        await page.getByRole("button", { name: "Try again", exact: true }).click();
+      });
+
+      await test.step("Then the original Ticket is displayed in read-only mode", async () => {
+        await expect(page.getByRole("heading", { name: fixture.first, exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Edit ticket", exact: true })).toBeVisible();
+        await expect(page.getByText("Unable to load ticket", { exact: true })).toHaveCount(0);
+        await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
+      });
+    },
+  );
+});

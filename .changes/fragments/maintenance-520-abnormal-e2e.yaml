@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Add deployed abnormal scenarios for stale Ticket creation, competing Template activations and duplicate Field registrations, atomic Ticket edit rejection, no-op updates, mutations after sign-out, failed submission recovery, repeated submission protection and recovery after a committed response is lost, delayed reads and explicit detail-read recovery, Markdown safety, invalid queries and numeric and pagination boundaries, historical Template integrity, missing-value ordering and invalid User assignments, seven Field type validation, empty-text semantics and Group registration integrity, retained User immutability, invalid retention settings and reload during pending creation, browser origin enforcement, denied-edit feedback and stale-tab Save recovery.
+time: 2026-12-14T10:39:00Z
