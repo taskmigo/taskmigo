@@ -13,5 +13,12 @@
     "noPropertyAccessFromIndexSignature": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["playwright.config.ts", "playwright.visual.config.ts", "sdk/**/*.ts", "tests/**/*.ts", "visual/**/*.ts"]
+  "include": [
+    "playwright.config.ts",
+    "playwright.visual.config.ts",
+    "playwright.render-profile.config.ts",
+    "sdk/**/*.ts",
+    "tests/**/*.ts",
+    "visual/**/*.ts"
+  ]
 }

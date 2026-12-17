@@ -1,4 +1,7 @@
 ---
+# The normal E2E workspace owns only its root package.
+packages: []
+
 # sharp loads a native image processing library.
 # MSW is used only on the server; no service worker bootstrap is required.
 allowBuilds:
