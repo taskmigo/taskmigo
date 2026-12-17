@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="460" viewBox="0 0 720 460" role="img" aria-labelledby="title desc">
+  <title id="title">CredentialError dimension and layout blueprint</title>
+  <desc id="desc">Width and height: Fluid width; intrinsic height grows with wrapped text.. Spacing and radius: Inherited from the shared Alert primitive.. Interaction bounds: No interactive target or fixed overlay.. Dark theme schematic, not measured geometry.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5 0 7Z" fill="#c4b5fd"/></marker>
+  </defs>
+  <rect width="720" height="460" rx="12" fill="#18181b"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">CredentialError / Dimension and layout blueprint</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13" font-weight="400">Dark theme · specified constraints · CSS px</text>
+    <rect x="176" y="114" width="368" height="84" rx="8" fill="#202023" stroke="#3f3f46"/>
+    <text x="192" y="140" fill="#fca5a5" fill-opacity=".9" font-size="14" font-weight="400">Unable to sign in. Check your username</text>
+    <text x="192" y="160" fill="#fca5a5" fill-opacity=".9" font-size="14" font-weight="400">and password and try again.</text>
+    <path d="M176 114V96M544 114V96" fill="none" stroke="#a78bfa" stroke-dasharray="4 4"/>
+    <path d="M178 96H542" fill="none" stroke="#c4b5fd" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="360" y="89" fill="#c4b5fd" font-size="12" font-weight="400" text-anchor="middle">Fluid width</text>
+    <path d="M544 114H571M544 198H571M566 118V194" fill="none" stroke="#c4b5fd" stroke-dasharray="4 4"/>
+    <text x="176" y="221" fill="#a1a1aa" font-size="13" font-weight="400">Height follows content; no fixed height</text>
+    <path d="M28 248H692" fill="none" stroke="#3f3f46"/>
+    <text x="28" y="281" fill="#fafafa" font-size="15" font-weight="600">Width and height</text>
+    <text x="28" y="302" fill="#a1a1aa" font-size="13" font-weight="400">Fluid width; intrinsic height grows with</text>
+    <text x="28" y="320" fill="#a1a1aa" font-size="13" font-weight="400">wrapped text.</text>
+    <text x="368" y="281" fill="#fafafa" font-size="15" font-weight="600">Spacing and radius</text>
+    <text x="368" y="302" fill="#a1a1aa" font-size="13" font-weight="400">Inherited from the shared Alert primitive.</text>
+    <text x="28" y="357" fill="#fafafa" font-size="15" font-weight="600">Interaction bounds</text>
+    <text x="28" y="378" fill="#a1a1aa" font-size="13" font-weight="400">No interactive target or fixed overlay.</text>
+    <path d="M28 422H692" fill="none" stroke="#3f3f46"/>
+    <text x="28" y="443" fill="#a1a1aa" font-size="13" font-weight="400">Logical regions and specified constraints; schematic, not a screenshot.</text>
+  </g>
+</svg>

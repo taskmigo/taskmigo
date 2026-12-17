@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="462" viewBox="0 0 720 462" role="img" aria-labelledby="title desc">
+  <title id="title">TaskmigoBrand dimension and layout blueprint</title>
+  <desc id="desc">Mark: 36 × 36px; 6px internal padding; 8px radius.. Wordmark: 20px semibold type with tight tracking; 10px gap.. Layout: Intrinsic inline width, centered on the cross axis; no hit target.. Dark theme schematic, not measured geometry.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5 0 7Z" fill="#c4b5fd"/></marker>
+  </defs>
+  <rect width="720" height="462" rx="12" fill="#18181b"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">TaskmigoBrand / Dimension and layout blueprint</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13" font-weight="400">Dark theme · specified constraints · CSS px</text>
+    <rect x="260" y="116" width="36" height="36" rx="8" fill="#a5b4fc" stroke="#a5b4fc"/>
+    <path d="M267 134l5 5 13-13M279 138l3 3 8-8" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round"/>
+    <text x="306" y="141" fill="#fafafa" font-size="20" font-weight="600">Taskmigo</text>
+    <path d="M260 116H221M260 152H221" fill="none" stroke="#a78bfa" stroke-dasharray="4 4"/>
+    <path d="M221 118V150" fill="none" stroke="#c4b5fd" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="212" y="138" fill="#c4b5fd" font-size="12" font-weight="400" text-anchor="end">36 px</text>
+    <path d="M260 116V99M296 116V99" fill="none" stroke="#a78bfa" stroke-dasharray="4 4"/>
+    <path d="M262 99H294" fill="none" stroke="#c4b5fd" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="278" y="92" fill="#c4b5fd" font-size="12" font-weight="400" text-anchor="middle">36 px</text>
+    <path d="M296 152V177M306 152V177" fill="none" stroke="#a78bfa" stroke-dasharray="4 4"/>
+    <path d="M298 177H304" fill="none" stroke="#c4b5fd" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="301" y="170" fill="#c4b5fd" font-size="12" font-weight="400" text-anchor="middle">10 px gap</text>
+    <text x="260" y="215" fill="#a1a1aa" font-size="13" font-weight="400">Intrinsic inline width · centered</text>
+    <path d="M28 244H692" fill="none" stroke="#3f3f46"/>
+    <text x="28" y="277" fill="#fafafa" font-size="15" font-weight="600">Mark</text>
+    <text x="28" y="298" fill="#a1a1aa" font-size="13" font-weight="400">36 × 36px; 6px internal padding; 8px radius.</text>
+    <text x="368" y="277" fill="#fafafa" font-size="15" font-weight="600">Wordmark</text>
+    <text x="368" y="298" fill="#a1a1aa" font-size="13" font-weight="400">20px semibold type with tight tracking; 10px</text>
+    <text x="368" y="316" fill="#a1a1aa" font-size="13" font-weight="400">gap.</text>
+    <text x="28" y="353" fill="#fafafa" font-size="15" font-weight="600">Layout</text>
+    <text x="28" y="374" fill="#a1a1aa" font-size="13" font-weight="400">Intrinsic inline width, centered on the cross</text>
+    <text x="28" y="392" fill="#a1a1aa" font-size="13" font-weight="400">axis; no hit target.</text>
+    <path d="M28 424H692" fill="none" stroke="#3f3f46"/>
+    <text x="28" y="445" fill="#a1a1aa" font-size="13" font-weight="400">Logical regions and specified constraints; schematic, not a screenshot.</text>
+  </g>
+</svg>

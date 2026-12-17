@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="794" viewBox="0 0 720 794" role="img" aria-labelledby="title desc">
+  <title id="title">ColorPicker color mapping</title>
+  <desc id="desc">Trigger · normal: --background (light) --input / 30% (dark); draft color (runtime) (custom); --border (light) --input (dark); inherit (value); --muted-foreground. Swatch border: --border. Hover, focus and invalid follow outline Button.. Popover · preset palette: --popover; --foreground / 10%; preset color (custom) (custom); --muted-foreground; white / black check preset-defined (custom). Popup text: --popover-foreground. Invalid draft uses the neutral appearance fallback.. Custom picker and HEX field: saturation / hue external · runtime; --destructive / 50% dark --destructive (light); picker pointer (external); --destructive / 40% dark --destructive / 20% light; --destructive (custom). Valid help: --muted-foreground. Field focus follows FormInput.. Preview · independently themed surfaces: --background; --foreground; --background; --foreground. Border: --border (outer theme). Preview content is consumer-owned.. Token values are defined in Default Theme Tokens.</desc>
+  <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#C4B5FD"/></marker><marker id="custom" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#FDBA74"/></marker></defs>
+  <rect x="0" y="0" width="720" height="794" rx="12" fill="#18181B" stroke="none"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="24" y="31" fill="#FAFAFA" font-size="20" font-weight="600" text-anchor="start">ColorPicker / Color mapping</text>
+    <text x="24" y="52" fill="#A1A1AA" font-size="12" font-weight="400" text-anchor="start">Dark theme · semantic callouts · schematic</text>
+    <g transform="translate(0 68)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Trigger · normal</text>
+    <rect x="248" y="52" width="224" height="36" rx="6" fill="#18181B" stroke="#71717A"/>
+    <rect x="249" y="53" width="222" height="34" rx="5" fill="#71717A" stroke="none" fill-opacity=".3"/>
+    <rect x="259" y="60" width="20" height="20" rx="4" fill="#615FFF" stroke="#3F3F46"/>
+    <text x="289" y="74" fill="#FAFAFA" font-size="12" font-weight="400" text-anchor="start">Selected color</text>
+    <text x="453" y="75" fill="#A1A1AA" font-size="16" font-weight="400" text-anchor="start">⌄</text>
+    <text x="24" y="43" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--background (light)</text>
+    <text x="24" y="58" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--input / 30% (dark)</text>
+    <path d="M220 39H234L250 54" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="86" fill="#FDBA74" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">draft color (runtime)</text>
+    <path d="M220 82H234L267 67" fill="none" stroke="#FDBA74" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#custom)"/>
+    <text x="24" y="112" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--border (light)</text>
+    <text x="24" y="127" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--input (dark)</text>
+    <path d="M220 108H234L248 85" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="49" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">inherit (value)</text>
+    <path d="M504 45H492L328 70" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="94" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--muted-foreground</text>
+    <path d="M504 90H492L454 73" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="136" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Swatch border: --border. Hover, focus and invalid follow outline Button.</text>
+    </g>
+    <g transform="translate(0 213)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Popover · preset palette</text>
+    <rect x="248" y="40" width="224" height="113" rx="6" fill="#202023" stroke="#3F3F46"/>
+    <rect x="248" y="40" width="224" height="113" rx="6" fill="none" stroke="#FAFAFA" stroke-opacity=".1"/>
+    <text x="260" y="58" fill="#A1A1AA" font-size="11" font-weight="500" text-anchor="start">Preset colors</text>
+    <rect x="260" y="68" width="21" height="21" rx="3" fill="#FB2C36" stroke="none"/>
+    <rect x="285" y="68" width="21" height="21" rx="3" fill="#FF6900" stroke="none"/>
+    <rect x="310" y="68" width="21" height="21" rx="3" fill="#FE9A00" stroke="none"/>
+    <rect x="335" y="68" width="21" height="21" rx="3" fill="#F0B100" stroke="none"/>
+    <rect x="360" y="68" width="21" height="21" rx="3" fill="#7CCF00" stroke="none"/>
+    <rect x="385" y="68" width="21" height="21" rx="3" fill="#009A60" stroke="none"/>
+    <rect x="410" y="68" width="21" height="21" rx="3" fill="#00BBA7" stroke="none"/>
+    <rect x="435" y="68" width="21" height="21" rx="3" fill="#00B8DB" stroke="none"/>
+    <rect x="260" y="96" width="21" height="21" rx="3" fill="#2B7FFF" stroke="none"/>
+    <rect x="285" y="96" width="21" height="21" rx="3" fill="#615FFF" stroke="none"/>
+    <rect x="310" y="96" width="21" height="21" rx="3" fill="#AD46FF" stroke="none"/>
+    <rect x="335" y="96" width="21" height="21" rx="3" fill="#F6339A" stroke="none"/>
+    <rect x="360" y="96" width="21" height="21" rx="3" fill="#FF2056" stroke="none"/>
+    <rect x="385" y="96" width="21" height="21" rx="3" fill="#AEAEAE" stroke="none"/>
+    <rect x="410" y="96" width="21" height="21" rx="3" fill="#717171" stroke="none"/>
+    <rect x="435" y="96" width="21" height="21" rx="3" fill="#2E2E2E" stroke="none"/>
+    <text x="296" y="112" fill="#FFFFFF" font-size="14" font-weight="600" text-anchor="middle">✓</text>
+    <text x="24" y="44" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--popover</text>
+    <path d="M220 40H234L254 45" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="80" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--foreground / 10%</text>
+    <path d="M220 76H234L248 100" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="125" fill="#FDBA74" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">preset color (custom)</text>
+    <path d="M220 121H234L271 81" fill="none" stroke="#FDBA74" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#custom)"/>
+    <text x="520" y="58" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--muted-foreground</text>
+    <path d="M504 54H492L326 57" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="110" fill="#FDBA74" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">white / black check</text>
+    <text x="520" y="125" fill="#FDBA74" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">preset-defined</text>
+    <path d="M504 106H492L296 107" fill="none" stroke="#FDBA74" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#custom)"/>
+    <text x="24" y="166" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Popup text: --popover-foreground. Invalid draft uses the neutral appearance fallback.</text>
+    </g>
+    <g transform="translate(0 388)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Custom picker and HEX field</text>
+    <defs>
+    <linearGradient id="sat">
+    <stop stop-color="#FFFFFF"/>
+    <stop offset="1" stop-color="#615FFF"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+    <stop stop-color="#000000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <linearGradient id="hue">
+    <stop stop-color="#FF0000"/>
+    <stop offset=".17" stop-color="#FFFF00"/>
+    <stop offset=".34" stop-color="#00FF00"/>
+    <stop offset=".5" stop-color="#00FFFF"/>
+    <stop offset=".67" stop-color="#0000FF"/>
+    <stop offset=".84" stop-color="#FF00FF"/>
+    <stop offset="1" stop-color="#FF0000"/>
+    </linearGradient>
+    </defs>
+    <rect x="248" y="38" width="224" height="61" rx="6" fill="url(#sat)" stroke="none"/>
+    <rect x="248" y="38" width="224" height="61" rx="6" fill="url(#shade)" stroke="none"/>
+    <circle cx="402" cy="55" r="7" fill="#615FFF" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="248" y="106" width="224" height="13" rx="6" fill="url(#hue)" stroke="none"/>
+    <text x="248" y="141" fill="#FAFAFA" font-size="12" font-weight="500" text-anchor="start">HEX</text>
+    <rect x="245" y="146" width="230" height="40" rx="9" fill="none" stroke="#FCA5A5" stroke-width="3" stroke-opacity=".4"/>
+    <rect x="248" y="149" width="224" height="34" rx="6" fill="#18181B" stroke="none"/>
+    <rect x="249" y="150" width="222" height="32" rx="5" fill="#71717A" stroke="none" fill-opacity=".3"/>
+    <rect x="248" y="149" width="224" height="34" rx="6" fill="none" stroke="#FCA5A5" stroke-opacity=".5"/>
+    <text x="260" y="170" fill="#FAFAFA" font-size="13" font-weight="400" text-anchor="start">Invalid color</text>
+    <text x="248" y="199" fill="#FCA5A5" font-size="11" font-weight="400" text-anchor="start">Enter six HEX digits after #.</text>
+    <text x="24" y="48" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">saturation / hue</text>
+    <text x="24" y="63" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">external · runtime</text>
+    <path d="M220 44H234L263 58" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="157" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive / 50% dark</text>
+    <text x="24" y="172" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive (light)</text>
+    <path d="M220 153H234L248 157" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="78" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">picker pointer (external)</text>
+    <path d="M504 74H492L402 55" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="155" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive / 40% dark</text>
+    <text x="520" y="170" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive / 20% light</text>
+    <path d="M504 151H492L475 166" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="198" fill="#FDBA74" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--destructive</text>
+    <path d="M504 194H492L387 197" fill="none" stroke="#FDBA74" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#custom)"/>
+    <text x="24" y="214" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Valid help: --muted-foreground. Field focus follows FormInput.</text>
+    </g>
+    <g transform="translate(0 611)">
+    <path d="M24 0H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="22" fill="#FAFAFA" font-size="13" font-weight="600" text-anchor="start">Preview · independently themed surfaces</text>
+    <rect x="248" y="46" width="108" height="68" rx="6" fill="#FFFFFF" stroke="#3F3F46"/>
+    <rect x="364" y="46" width="108" height="68" rx="6" fill="#18181B" stroke="#3F3F46"/>
+    <text x="260" y="64" fill="#18181B" font-size="11" font-weight="400" text-anchor="start">Light mode</text>
+    <text x="375" y="64" fill="#FAFAFA" font-size="11" font-weight="400" text-anchor="start">Dark mode</text>
+    <rect x="263" y="77" width="78" height="20" rx="4" fill="#EDEBFF" stroke="#615FFF"/>
+    <rect x="378" y="77" width="78" height="20" rx="4" fill="#30304D" stroke="#615FFF"/>
+    <text x="24" y="53" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--background</text>
+    <path d="M220 49H234L250 48" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="94" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--foreground</text>
+    <path d="M220 90H234L278 63" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="52" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--background</text>
+    <path d="M504 48H492L471 49" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="520" y="94" fill="#C4B5FD" font-size="11.5" font-weight="500" text-anchor="start" font-family="ui-monospace, monospace">--foreground</text>
+    <path d="M504 90H492L403 63" fill="none" stroke="#C4B5FD" stroke-width="1.1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="24" y="136" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Border: --border (outer theme). Preview content is consumer-owned.</text>
+    </g>
+    <path d="M24 756H696" fill="none" stroke="#3F3F46"/>
+    <text x="24" y="776" fill="#C4B5FD" font-size="11" font-weight="400" text-anchor="start">Standard / inherited</text>
+    <text x="235" y="776" fill="#FDBA74" font-size="11" font-weight="400" text-anchor="start">Taskmigo custom</text>
+    <text x="449" y="776" fill="#A1A1AA" font-size="11" font-weight="400" text-anchor="start">Runtime / external as labeled</text>
+  </g>
+</svg>

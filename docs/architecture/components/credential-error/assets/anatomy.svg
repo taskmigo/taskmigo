@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="390" viewBox="0 0 720 390" role="img" aria-labelledby="title desc">
+  <title id="title">CredentialError visual anatomy</title>
+  <desc id="desc">Alert boundary: Destructive semantic feedback, not an interactive control.. Message: Generic sign-in failure and actionable retry guidance.. Dark theme schematic, not measured geometry.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5 0 7Z" fill="#c4b5fd"/></marker>
+  </defs>
+  <rect width="720" height="390" rx="12" fill="#18181b"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">CredentialError / Visual anatomy</text>
+    <text x="28" y="56" fill="#a1a1aa" font-size="13" font-weight="400">Dark theme · illustrative state · schematic</text>
+    <rect x="176" y="114" width="368" height="84" rx="8" fill="#202023" stroke="#3f3f46"/>
+    <text x="192" y="140" fill="#fca5a5" fill-opacity=".9" font-size="14" font-weight="400">Unable to sign in. Check your username</text>
+    <text x="192" y="160" fill="#fca5a5" fill-opacity=".9" font-size="14" font-weight="400">and password and try again.</text>
+    <path d="M83 95H105L176 126" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="176" cy="126" r="3" fill="#e0e7ff"/>
+    <circle cx="83" cy="95" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="83" y="99.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <path d="M626 205H604L400 143" fill="none" stroke="#a1a1aa" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <circle cx="400" cy="143" r="3" fill="#e0e7ff"/>
+    <circle cx="626" cy="205" r="13" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="626" y="209.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <path d="M28 248H692" fill="none" stroke="#3f3f46"/>
+    <circle cx="42" cy="276" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="42" y="280.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">1</text>
+    <text x="64" y="281" fill="#fafafa" font-size="15" font-weight="600">Alert boundary</text>
+    <text x="64" y="302" fill="#a1a1aa" font-size="13" font-weight="400">Destructive semantic feedback, not an</text>
+    <text x="64" y="320" fill="#a1a1aa" font-size="13" font-weight="400">interactive control.</text>
+    <circle cx="382" cy="276" r="12" fill="#27272a" stroke="#a5b4fc" stroke-width="1.5"/>
+    <text x="382" y="280.5" fill="#e0e7ff" font-size="13" font-weight="600" text-anchor="middle">2</text>
+    <text x="404" y="281" fill="#fafafa" font-size="15" font-weight="600">Message</text>
+    <text x="404" y="302" fill="#a1a1aa" font-size="13" font-weight="400">Generic sign-in failure and actionable</text>
+    <text x="404" y="320" fill="#a1a1aa" font-size="13" font-weight="400">retry guidance.</text>
+    <path d="M28 352H692" fill="none" stroke="#3f3f46"/>
+    <text x="28" y="373" fill="#a1a1aa" font-size="13" font-weight="400">Logical regions and specified constraints; schematic, not a screenshot.</text>
+  </g>
+</svg>

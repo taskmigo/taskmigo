@@ -49,6 +49,15 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 
 - [UI design system](../DESIGN.md): visual tokens, components, accessibility and responsive layout.
 - [Button component specification](architecture/components/button/README.md): public Button and internal primitive boundaries, dimensions, semantics and state ownership.
+- [FormInput component specification](architecture/components/form-input/README.md)
+- [FormSelectTrigger component specification](architecture/components/form-select-trigger/README.md)
+- [CredentialFields component specification](architecture/components/credential-fields/README.md)
+- [CredentialError component specification](architecture/components/credential-error/README.md)
+- [TaskmigoBrand component specification](architecture/components/taskmigo-brand/README.md)
+- [ColorPicker component specification](architecture/components/color-picker/README.md)
+- [MarkdownEditor component specification](architecture/components/markdown-editor/README.md)
+- [MarkdownContent component specification](architecture/components/markdown-content/README.md)
+- [Shared UI package](../client/packages/ui/README.md): public exports, unchanged primitives and integration guidance. See the [required component mapping](../DESIGN.md#required-component-mapping) for choosing Alert, Badge, Card, Input, Label, Popover, Select, Sheet and Table.
 - [UI testing and visual baseline approval](design/README.md): component testing, real screenshots, and independent review.
 - [Migration lifecycle](architecture/migration-lifecycle.md): choose the correct extension point for managed and first-install data.
 - [Server architecture](../server/ARCHITECTURE.md): dependency direction and technical ownership.

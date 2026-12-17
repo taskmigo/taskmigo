@@ -16,7 +16,6 @@ colors:
     accent: "#EEF2FF"
     accent-foreground: "#3730A3"
     destructive: "#B91C1C"
-    destructive-foreground: "#FFFFFF"
     success: "#166534"
     success-surface: "#DCFCE7"
     warning: "#92400E"
@@ -37,7 +36,6 @@ colors:
     accent: "#312E81"
     accent-foreground: "#E0E7FF"
     destructive: "#FCA5A5"
-    destructive-foreground: "#18181B"
     success: "#86EFAC"
     success-surface: "#14532D"
     warning: "#FCD34D"
@@ -133,8 +131,7 @@ components:
     rounded: "{rounded.md}"
     height: "{spacing.control}"
   button-destructive:
-    backgroundColor: "{colors.light.destructive}"
-    textColor: "{colors.light.destructive-foreground}"
+    textColor: "{colors.light.destructive}"
     rounded: "{rounded.md}"
     height: "{spacing.control}"
   input:
@@ -203,7 +200,17 @@ Map matching light and dark roles to shadcn CSS variables; all components consum
 
 For the primary action hover color, mix the primary color in OKLab with 10% of the theme's foreground color. Use the same formula in both themes for a subtle change in emphasis that adapts to the semantic palette. The hover HEX values above are rounded sRGB reference swatches for this derived color. Preserve the primary foreground and verify at least 4.5:1 text contrast in both normal and hover states.
 
+Destructive Button inherits Shadcn color behavior: `--destructive` text and icon, a 10% light or 20% dark tinted background, increasing to 20% light or 30% dark on hover. The shared Button focus indicator retains its full-opacity `--ring` override across variants for keyboard visibility. The destructive background is composited over the actual surrounding surface rather than represented as a fixed metadata color.
+
 Configurable appearance uses one persisted opaque OKLCH color independent of theme. Compose shared Shadcn badges with the `adaptive-color` CSS class and `appearanceColorStyle` public helper, selecting the actual surrounding semantic surface. Native `color-mix(in oklab, ...)`, relative OKLCH and `light-dark()` derive the opaque 12% tint, foreground (lightness 0.35 in light and 0.85 in dark, chroma capped at 0.12), and 60% foreground border. Browsers own color conversion and gamut mapping; no runtime color arithmetic or React theme hook is needed. Verify actual rendered pixels on Chromium, Firefox and WebKit against at least 4.5:1 text contrast and 3:1 meaningful boundary contrast on supported semantic surfaces. Keep a readable label and icon, never render arbitrary CSS or use the raw stored color as text. Invalid or missing appearance uses the neutral default `oklch(0.55 0 0)`. Existing semantic theme tokens remain unchanged.
+
+### Default theme tokens
+
+![Default theme tokens: shared CSS color variables, their Light and Dark reference swatches, semantic roles and the derived primary hover formula.](docs/design/assets/default-theme-tokens.svg)
+
+The shared [theme stylesheet](client/packages/ui/src/theme.css) defines the runtime CSS variables. The semantic roles in the design metadata above map `surface` to `--card`, `input-border` to `--input`, and `focus` to `--ring`. The fixed backing variables `--x-background-light`, `--x-foreground-light`, `--x-background-dark` and `--x-foreground-dark` hold the respective background and foreground values in the figure; preview surfaces switch those aliases without replacing the entire theme. Status roles in the design metadata are design guidance, not additional global runtime CSS variables.
+
+Component specifications annotate the actual color-bearing regions with CSS variable names. Standard and inherited mappings use neutral callouts; amber identifies Taskmigo-specific overrides or custom color behavior. Component figures do not repeat the token palette or reference HEX values. Opacity and component-specific color rules remain next to their callouts; shared formulas are defined here.
 
 ## Typography
 

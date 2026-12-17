@@ -19,7 +19,7 @@
     <g opacity="1"><rect x="465" y="241" width="180" height="36" rx="6" fill="#18181b" stroke="none"/><text x="555" y="263.9" fill="#fafafa" font-size="14" font-weight="500" text-anchor="middle">Go back</text></g>
     <text x="32" y="312" fill="#fafafa" font-size="14" font-weight="600" text-anchor="start">destructive</text>
     <text x="32" y="330" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">Destructive action</text>
-    <g opacity="1"><rect x="465" y="296" width="180" height="36" rx="6" fill="#fca5a5" stroke="none"/><text x="555" y="318.9" fill="#18181b" font-size="14" font-weight="500" text-anchor="middle">Delete</text></g>
+    <g opacity="1"><rect x="465" y="296" width="180" height="36" rx="6" fill="#fca5a5" fill-opacity=".2" stroke="none"/><text x="555" y="318.9" fill="#fca5a5" font-size="14" font-weight="500" text-anchor="middle">Delete</text></g>
     <text x="32" y="367" fill="#fafafa" font-size="14" font-weight="600" text-anchor="start">link</text>
     <text x="32" y="385" fill="#a1a1aa" font-size="12" font-weight="400" text-anchor="start">Text-style action</text>
     <g opacity="1"><rect x="465" y="351" width="180" height="36" rx="6" fill="#18181b" stroke="none"/><text x="555" y="373.9" fill="#a5b4fc" font-size="14" font-weight="500" text-anchor="middle">Learn more</text></g>
