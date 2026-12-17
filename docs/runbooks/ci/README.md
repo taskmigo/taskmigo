@@ -11,405 +11,96 @@ tags:
 
 Use this workflow for PR implementation, CI triage, and final verification.
 
-The goal is not to "watch CI." The goal is to extract the earliest actionable failure, fix all currently known failures together, and minimize expensive or redundant GitHub operations.
+Goal: find the earliest actionable failure, fix all known failures together, and avoid redundant GitHub operations.
 
-## Native AI-DLC integration
-
-When a native AI-DLC workflow is running, let its scheduled Build and Test and CI Pipeline stages own generic build/test planning and pipeline orchestration. Reuse current, matching execution evidence without producing duplicate stage artifacts or running a second generic lifecycle. This runbook owns Taskmigo's GitHub PR metadata, connector mutation discipline, actual current-head CI triage and canonical artifact recovery; native stage completion does not certify GitHub checks or permit merging. For Chat and connector-only work, follow this runbook directly. Never assume a native capability ran merely because the active profile can schedule it.
+In native AI-DLC, its build and pipeline stages own planning and orchestration; this runbook still owns PR metadata, current-head triage and artifact recovery. Stage completion does not certify GitHub checks or permit merging. Never assume a native capability ran because a profile can schedule it.
 
 ## Bug-fix reproduction gate
 
-Before changing production code for a reported bug, establish whether the defect still exists on the latest target base branch.
+Before changing production code for a bug:
 
-1. **Re-anchor to the latest base revision.**
-   - Read the current target branch (normally `next`) and record its exact SHA.
-   - Treat the issue's original reviewed/reported SHA as historical evidence only.
-   - Do not start from an old feature branch or stale issue snapshot when deciding whether a fix is still required.
-
-2. **Reproduce before fixing.**
-   - Reproduce the reported behavior against the exact latest-base SHA before making production changes.
-   - Prefer an automated regression test, existing executable test, request, benchmark, or deterministic log/trace that exercises the real failure boundary.
-   - When the issue already describes a measurable invariant (for example query count, status code, race behavior, or persistence state), encode that invariant directly in the reproduction.
-   - Reading suspicious code is useful evidence but is not, by itself, a completed reproduction when the behavior can be executed.
-   - When the reproduction test is a valid long-term regression test, keep it in the final fix rather than treating it as disposable scaffolding.
-   - If local execution is unavailable and PR-triggered CI is the only practical way to execute the reproducer, one temporary draft/reproducer push is acceptable. Capture the failure evidence, then complete root-cause analysis, impact scanning, implementation, self-review, and preflight **before the next push**. Do not use remote CI as an interactive test runner for every implementation idea.
-
-3. **Branch based on the reproduction result.**
-   - **If the bug reproduces:** capture the failing evidence first, then investigate root cause and modify production code. The regression test should fail before the fix and pass after it.
-   - **If the bug does not reproduce:** do not add a speculative or redundant production fix. Compare the issue's reviewed/reported SHA with the latest base, inspect the commits and pull requests that changed the affected behavior, and identify the PR that resolved the defect when evidence supports one.
-   - If a prior PR already fixed the bug, update or close the issue with the reproducer result and the fixing PR reference instead of opening another implementation PR.
-   - If the bug no longer reproduces but the fixing PR cannot be identified confidently, report that uncertainty explicitly; do not invent attribution.
-
-4. **Preserve evidence in the bug-fix record.**
-   - State the exact latest-base SHA used for reproduction in the issue/PR RCA when it materially helps reviewers.
-   - For already-fixed bugs, link the fixing PR/commit and explain which changed invariant makes the old reproducer pass.
-   - For still-reproducible bugs, keep the pre-fix failure evidence distinct from post-fix verification so a green final pipeline is not mistaken for proof that the original defect was reproduced.
+1. Record the exact current SHA of the target branch (normally `next`). The issue's reported SHA and old branches are history only.
+2. Reproduce on that SHA with a test, request, benchmark or deterministic trace at the real failure boundary; encode measurable invariants (query count, status, race, persisted state). Reading code is not reproduction. Without local execution, one temporary draft reproducer push is allowed; then finish analysis, implementation and preflight before the next push.
+3. If it reproduces, capture the failure first; the regression test fails before and passes after, and stays in the fix.
+4. If not, add no speculative fix. Find the change that fixed it, then update or close the issue with the evidence and fixing PR, or state that attribution is uncertain.
+5. State the reproduction SHA in the issue or PR when useful, and keep pre-fix failure evidence separate from post-fix verification.
 
 ## CI concurrency ownership
 
-The CI and CI Retarget entry points share a single per-PR verification concurrency group; pushes use their run ID. CI subscribes to ordinary PR changes and pushes to next, never metadata edits. CI Retarget owns edited events and calls the same reusable verification graph only when changes.base is present. Metadata-only events use a separate run-specific group and skip the distinct Retarget verification caller; their check suites cannot supersede the CI workflow's suite. Reusable verification workflows must not declare their own workflow-level or job-level concurrency, including transitive calls.
+CI and CI Retarget share one per-PR verification concurrency group; pushes use their run ID. CI handles PR changes and pushes to `next`, never metadata edits. CI Retarget owns `edited` events and calls the same verification graph only when `changes.base` is present; metadata-only events use a separate group and skip that caller. Reusable verification workflows declare no workflow- or job-level concurrency, including transitive calls: called workflows inherit the caller's `github.workflow` name and group names are case-insensitive. The Change impact concurrency test rejects added declarations. Keep workflow identities separate, not just job names (incidents [#507](https://github.com/taskmigo/taskmigo/issues/507), [#488](https://github.com/taskmigo/taskmigo/issues/488)).
 
-Incident [#507](https://github.com/taskmigo/taskmigo/issues/507): metadata-only [CI #631](https://github.com/taskmigo/taskmigo/actions/runs/49214917299) produced 16 skipped checks. The first repair reduced that to one but [CI #643](https://github.com/taskmigo/taskmigo/actions/runs/49216116535) still displaced the real CI suite in the PR Overview. Keep separate workflow identities, not only separate job names.
-
-The shared CI gate validates the complete Change Impact selection and succeeds only when the planner and every selected workflow succeed; only unselected jobs may skip. Inspect the native GitHub job results and planner logs rather than a duplicate aggregate Job Summary or custom commit status. CI does not configure required checks or branch protection. The gate is verification evidence, not a merge-enforcement policy.
-
-A called workflow inherits the caller's `github.workflow` name, and concurrency groups are case-insensitive. In [incident #488](https://github.com/taskmigo/taskmigo/issues/488), Mise resolved to the same group as CI and could cancel its own caller; [run 49049123754](https://github.com/taskmigo/taskmigo/actions/runs/49049123754) completed Change impact but cancelled selected jobs during setup. The Change impact concurrency test rejects additional concurrency declarations in the reusable workflows called by CI. Keep the required CI gate intact.
+`CI gate` succeeds only when the planner and every selected workflow succeed; only unselected jobs may skip. Read native job results and planner logs, not aggregate summaries or custom statuses. CI does not configure required checks or branch protection: the gate is evidence, not merge enforcement. Keep it intact.
 
 ## Core rules
 
-1. **Anchor every CI decision to the current PR head SHA.**
-   - Read the PR head SHA before checking workflow state.
-   - Fetch workflow runs for that SHA.
-   - After every push, re-read the head SHA and discard conclusions from older SHAs.
-   - Never declare a PR green from runs attached to an earlier commit.
+### Evidence
 
-2. **Query from cheapest/smallest signal to most expensive signal.**
-   - PR head SHA -> workflow runs -> jobs -> steps -> failing-job log/artifact.
-   - Do not fetch the full PR diff merely to check CI status.
-   - Do not download logs for successful or still-running jobs.
-   - Do not dump large API responses into agent context; project only the fields needed for the current decision.
+- Anchor every decision to the current PR head SHA; re-read it after each push and discard older conclusions. Never call a PR green from an earlier commit.
+- Query cheap to expensive: head SHA, runs, jobs, steps, failing log or artifact. Project only needed fields. No full diffs or issue histories for status, no logs of successful or running jobs.
+- A completed failure is actionable while slower jobs run. Collect all failures of that SHA before editing.
+- After a timeout or oversized response, use a narrower call; retry the identical call at most once, only for a likely transient.
 
-3. **Fail fast on completed failures.**
-   - A failed fast job is immediately actionable even while slower jobs are still running.
-   - Investigate all completed failures visible in the same snapshot before editing code.
-   - Do not wait for Kubernetes/E2E/performance jobs to finish before fixing an already-failed formatting, compilation, static-analysis, or unit-test job.
+### Commit ownership
 
-4. **Batch fixes and implementation discoveries without crossing problem boundaries.**
-   - Collect every currently known failure from the same head SHA.
-   - Before pushing, also complete the bounded self-review and direct-consumer/adapter impact scan for the selected change.
-   - Here, **problem** means one independently reviewable defect, finding, behavioral gap, or coherent repair concern. It does **not** mean a GitHub Issue ticket.
-   - A single GitHub Issue may describe multiple independent problems. When those problems can be reviewed and understood independently, preserve them as separate final commits even though one PR closes one ticket.
-   - Preserve a one-to-one final-history boundary: **one problem = one final commit, and one final commit = one problem**.
-   - Keep implementation, regression tests, formatting, and CI/review repairs for the same problem together in that problem's final commit.
-   - **Rewrite the owning problem commit when CI exposes a defect in it.** Do not append a standalone `fix pipeline`, `fix CI`, `format`, or similar repair commit when the failure was caused by an existing problem commit. Amend/recreate that problem commit with the repair included; if it is not the tip commit, replay its descendant problem commits unchanged on top of the corrected commit.
-   - The final review history must not preserve both a known-broken problem commit and a later commit whose only purpose is to repair that breakage. Reviewers should see the corrected problem commit as if it had been implemented correctly in the first place.
-   - A standalone pipeline/CI commit is appropriate only when the pipeline infrastructure itself is the independent problem being intentionally changed, not when CI merely detects a defect in product/test code owned by another problem.
-   - Never combine independent problems into one commit merely because they were reported in the same GitHub Issue or fixed in the same PR.
-   - Never split one coherent problem into artificial commits such as "production code", "tests", "formatting", or "review fixes"; those pieces are not independently meaningful repairs.
-   - If a change cannot be assigned cleanly to one problem, do not hide that ambiguity in a broad commit; first identify the actual repair boundary.
-   - Defer adjacent improvements that are not required to solve the current problem or prevent a regression introduced by its fix.
-   - Run the smallest relevant local checks when a local workspace is available.
-   - Push once per coherent problem update, then start a fresh SHA-anchored CI cycle.
-   - Avoid one-failure/one-commit loops and one-self-review-finding/one-push loops inside the same problem unless later failures were genuinely hidden by earlier execution evidence.
+- A **problem** is one independently reviewable defect or repair concern, not an issue ticket. One problem = one final commit, including its tests, formatting and CI or review repairs.
+- When CI finds a defect in a problem commit, rewrite that commit and replay later ones. No `fix CI` or `format` commits, unless pipeline infrastructure is itself the problem.
+- Never merge independent problems into one commit, or split one into production, tests and fixes. If a change fits no single problem, find the repair boundary first. Defer adjacent improvements.
+- Run the smallest relevant local checks and push once per coherent problem update.
 
-5. **Never busy-wait for CI.**
-   - Do not use long blocking wait/sleep operations.
-   - Do not repeatedly request the same in-progress status with no intervening work or new signal.
-   - If only in-progress checks remain, use the current turn for useful work: code review, diff inspection, PR documentation, or validation of already-completed jobs.
-   - If there is nothing actionable, report the exact current status rather than spinning on GitHub.
+### Anti-stall budgets
 
-6. **Treat tool timeout as a query-design problem first.**
-   - After an expensive request times out or returns an oversized/truncated payload, do not immediately repeat the same request.
-   - Switch to a narrower endpoint or smaller resource.
-   - Retry the identical expensive operation at most once, and only when there is evidence the failure was transient.
+- One status snapshot per head SHA after a push; a second in the same turn only after useful other work or a user request. Never two consecutive status-only queries. No sleeps or busy-waiting; if nothing is actionable, report status and stop.
+- At most two automatic CI repair pushes after the initial push in one user turn, then report the blocker.
+- Never poll runs of an old SHA.
+- Before re-running CI, decide whether the failure is deterministic; retry only the flaky job when supported.
 
-7. **Use hard anti-stall budgets, not judgment alone.**
-   - For one head SHA, take at most one immediate workflow-summary snapshot after a push.
-   - A second snapshot in the same user turn is allowed only after useful non-polling work has occurred or the user explicitly asks for fresh status.
-   - Never issue two consecutive status-only queries that can return the same in-progress state.
-   - Perform at most two automatic CI repair pushes after the initial implementation push in one user turn. If the current SHA is still not green after those repair cycles, stop tool activity and report the exact blocker/status instead of continuing to spin.
-   - Once a new head SHA exists, do not poll workflow runs or jobs from an older SHA. Old completed logs may be consulted only if they were already known to contain a concrete diagnostic that still applies; they are never current-state evidence.
+### Maintainer CI confirmation
 
-8. **Bound GitHub connector mutation batches.**
-   - Never create one GitHub blob per file in an unbounded loop for a multi-file change.
-   - Prefer one `create_tree` operation with inline file content for a focused multi-file edit.
-   - If the payload is too large, chain a small number of tree updates and create one final commit for the current problem/change unit.
-   - Keep a single Code Mode orchestration block to roughly 10 awaited GitHub connector calls or fewer. If more operations are genuinely needed, split them into intentional batches with a checkpoint between batches.
-   - Do not print raw large API payloads into context. Parse and project only the fields or error window needed for the next decision.
+When the maintainer says all required checks passed for the current PR, stop polling and finalize bookkeeping. This is a maintainer override: record that the evidence is their confirmation, only what they confirmed, with no invented run IDs or results. Re-query only if asked, the head changed, evidence conflicts, or another task needs run data.
 
-9. **Treat explicit maintainer CI updates as stop signals.**
-   - If the maintainer explicitly says all required pipeline/checks have passed for the current PR, stop automated CI polling immediately.
-   - Do not issue another status-only workflow/run/job query merely to reconfirm the maintainer's update.
-   - Process the interruption before any further CI calls: update PR verification/checklists or tracking state that can now be completed, then report the resulting state.
-   - Re-query CI only when the maintainer explicitly asks for independent verification, the PR head changed after the maintainer's update, existing evidence directly conflicts with the update, or exact run data is required for a different concrete task.
-   - A maintainer update does not authorize inventing details such as run ids, timestamps, or per-job results. Record only the state they actually confirmed.
+### PR body
 
-10. **Document a reviewer-friendly root cause analysis for every bug fix.**
-    - Once the defect is understood and fixed, update the pull request with a detailed Root Cause Analysis before finalization.
-    - Write for a reviewer who understands the product/domain but may not know the affected implementation. Do not require prior knowledge of Taskmigo package structure, class names, or internal execution order.
-    - Start with **reviewer context**: in 2–4 sentences, explain the affected behavior, why the relevant subsystem exists, and any term the failure story depends on. Introduce implementation names only after their responsibility is clear.
-    - When useful, show one concrete input, policy, request, state transition, or configuration that reproduces the defect so the rest of the RCA has a shared example.
-    - Explain the **failure mechanism in causal order**, from trigger to user-visible symptom. Prefer numbered steps when the defect crosses multiple components or phases. At every step, say both what the component was expected to guarantee and why the defect was allowed to continue.
-    - Identify the **root cause** as the missing/incorrect contract, assumption, state transition, validation boundary, ownership rule, or interaction that made the failure possible. Do not merely rename the final exception or symptom.
-    - Explain the **escape and detection gaps**: why existing tests, review assumptions, validation, static analysis, observability, or specification did not catch the defect. Do not use "human error" as a sufficient explanation.
-    - Explain the **solution and prevention**: what invariant the fix establishes, why that invariant addresses the cause instead of one failing example, and what regression test or guardrail protects it.
-    - Cite source evidence when it materially helps the reviewer verify a claim. Prefer direct links to the relevant production code and regression tests using immutable GitHub permalinks pinned to the **full fixed commit SHA**, for example `https://github.com/taskmigo/taskmigo/blob/<40-char-fixed-sha>/path/to/File.java#L10-L25`. Never use a moving branch such as `next` for RCA code evidence. If later edits change cited code, refresh the permalink to a fixed commit that contains the final cited implementation.
-    - Historical/pre-fix links may be added when they are necessary to demonstrate the old behavior, but they supplement rather than replace fixed-commit evidence for the implemented correction.
-    - Consider a small Mermaid diagram when the failure path crosses several components, layers, asynchronous steps, or state transitions and prose alone is harder to scan. Use responsibility-first labels, keep the graph focused on the causal path, and make the surrounding prose sufficient without the diagram. Do not add Mermaid for a simple one-step defect merely for decoration.
-    - Base the analysis on direct evidence from the implementation, failing behavior, tests, logs, and issue or incident context. Do not infer the cause from commit messages or repeat the Summary/Changes sections as analysis.
-    - If evidence is insufficient to establish part of the analysis, state what is unknown and what evidence is missing instead of speculating.
-    - Revisit the Root Cause Analysis after every material repair that changes the diagnosis, the failure path, or cited code so the PR never carries a stale explanation or stale permalink.
+- Build Summary and Changes from the diff. Follow the [PR template](../../../.github/pull_request_template.md), which also owns the Root Cause Analysis requirements. Update it after the implementation stabilizes and after any repair that changes the diagnosis or cited code.
+- Before replacing a body, capture closing directives (`close(s/d)`, `fix(es/ed)`, `resolve(s/d)`, all issues, keeping `owner/repo#n` form). Reinsert them after the Summary, re-read and repair any loss. A plain mention does not close an issue. Remove one only if no longer true or on request.
 
-11. **Preserve machine-actionable PR metadata across title/body rewrites.**
-    - Before replacing or substantially rebuilding an existing PR body, read the current PR body and capture machine-actionable directives that are still semantically valid.
-    - Treat metadata preservation separately from content generation: Summary, Changes, RCA, and other prose must still be rebuilt from the actual diff/evidence when required, but the old body remains authoritative for existing GitHub directives that would otherwise be lost.
-    - At minimum, capture issue-closing directives using GitHub-supported closing keywords such as `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, and `resolved`, including every referenced issue.
-    - Preserve the exact issue relationship unless the implementation no longer closes that issue, the maintainer explicitly asks to remove/change it, or the issue reference is proven stale.
-    - When rebuilding the body from a PR template, reinsert valid closing directives in a stable visible location, preferably at the end of the Summary or as a standalone line immediately after it.
-    - After every PR body update, re-read the PR and verify that every expected closing directive is still present. If a directive was accidentally dropped, repair the PR body immediately before doing further PR bookkeeping.
-    - Do not treat a plain cross-reference, linked/connected issue relationship, or mention such as `#123` as equivalent to a closing directive. A PR merged into the repository default branch only auto-closes the issue when GitHub receives a valid closing keyword relationship (or the issue is closed separately).
-    - For cross-repository issues, preserve the fully qualified `owner/repository#number` form when that was the original relationship.
+### Change freeze
 
-12. **Use a change freeze before the final CI cycle.**
-    - After the implementation is functionally complete, perform one bounded self-review and one complete direct-impact scan before the final implementation push.
-    - Search for consumers of changed public contracts: enums, interfaces, DTOs, schemas, adapters, persistence binders, serializers, switch statements, generated artifacts, and tests.
-    - Classify discoveries as blockers/required integration gaps versus adjacent improvements. Only the first category belongs in the current PR after the freeze.
-    - Apply deterministic formatting before the push when possible.
-    - Rewrite/finalize the PR body after the implementation has stabilized, not after every intermediate mutation.
-    - Once the final CI cycle starts, do not expand scope because of a new internal code-quality idea. Change the head only for a concrete CI failure, a discovered blocker/required integration gap, a maintainer request, or material new external evidence.
+After the implementation works, do one self-review and one direct-consumer scan, then freeze. Afterwards change the head only for a CI failure, blocker, required integration gap, maintainer request or material new evidence.
 
 ## Pre-CI preflight
 
-Before opening a PR or starting the final implementation CI cycle when no local build runner is available:
+Before the PR or final CI cycle, especially without a local runner:
 
-1. Search for references to removed, renamed, or extended classes, packages, methods, enums, interfaces, schema contracts, and persistence adapters.
-2. For a changed public or cross-module contract, inspect every direct consumer category that can make the change incomplete: switch statements, serializers, persistence binders, translators/visitors, generated artifacts, API documentation, and tests.
-3. Inspect compile-sensitive call sites changed by the refactor, especially method references, generic functional interfaces, Spring Data derived-query names, constructor injection, and moved package imports.
-4. Confirm that new application/domain packages do not violate the repository architecture rules already visible in tests or `AGENTS.md`.
-5. Run the bounded post-implementation self-review now. Resolve blockers and required integration gaps in one batch; defer adjacent improvements.
-6. Apply the mandatory Generated Artifact Impact Check in the [delivery policy](../../../.agents/skills/taskmigo-delivery/SKILL.md); generate applicable outputs before the final CI cycle when execution is available, or record the pending canonical CI generation explicitly before an evidence-collection push. Apply deterministic formatter output when available before the push rather than using CI as the formatter.
-7. For multi-file connector edits, verify the final branch tree/ref points to the intended commit before creating or updating the PR.
-8. Finalize or substantially rewrite the PR body only after the implementation and cited fixed SHA have stabilized.
-9. Do not claim local validation when only static inspection was possible; CI remains the execution evidence.
+1. Search references to removed, renamed or extended symbols and schema contracts.
+2. Check direct consumers of changed contracts: switches, serializers, persistence binders, translators, generated artifacts, API docs, tests.
+3. Check compile-sensitive sites: method references, generic functional interfaces, derived query names, constructor injection, moved imports.
+4. Check new packages against architecture rules.
+5. Apply formatter output instead of using CI as formatter.
+6. Do not claim local validation for static inspection.
 
-This preflight does not replace CI. Its purpose is to eliminate obvious compile/reference mistakes before starting an expensive workflow cycle.
+## CI triage
 
-## CI triage procedure
+1. Capture PR, base, head branch and head SHA.
+2. List that SHA's runs (id, name, status, conclusion). Sort into actionable (failed, timed out, unexpectedly cancelled), done and pending.
+3. For each actionable run: failed jobs, their steps, first meaningful failing step, then a small error window from the log only if needed. Gather all causes before editing.
+4. Use the fast path below. After pushing, start again from step 1; run no new design work while CI is pending.
 
-### Step 1: Establish the current revision
+| Check            | Fast path                                                                                                                                                                                                |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Formatting       | [Patch artifact](#formatting-patch-artifact) from the exact head before any manual edit                                                                                                                  |
+| Markdown / YAML  | Read file, line and rule; fix all reported files at once                                                                                                                                                 |
+| Server / Java    | [Gradle log](#gradle-log-artifact) or [OpenAPI snapshot](#openapi-snapshot-artifact). Identify the category (compile, Checkstyle, NullAway, test, architecture, packaging) and fix that diagnostic first |
+| Qodana           | [Results artifact](#qodana-results-artifact), rules below                                                                                                                                                |
+| Kubernetes / E2E | Find the stage (setup, deploy, readiness, Helm, browser, upload); prefer the report artifact; do not delay earlier fixes                                                                                 |
+| Performance      | Read the threshold result; separate infrastructure failure from regression                                                                                                                               |
 
-Capture:
+**Qodana:** the failed run's results JSON is primary; no job-summary payload exists. An empty array means no findings; missing results suggest tooling failure. Classify bootstrap, import, classpath, cache and report failures apart from findings; group by rule and cause; fix systemic causes at their owner. Never change workflow, profile, threshold, exclusions, suppressions or uploads, connect Qodana Cloud, or rerun to extract diagnostics or pass CI. Code scanning and SARIF are secondary: success does not prove zero findings, and aggregate counts do not give file or line. If only counts exist, fix only when rule semantics and counts strongly match the diff. For a supplied run URL, inspect it first and label it historical if older. For nullability, check `@NullMarked`, `@Nullable`, overrides, generics, test helpers and package moves; restore the contract.
 
-- PR number.
-- Base branch.
-- Current head branch.
-- Current head SHA.
-
-All following CI results must match that SHA.
-
-If the PR changed while you were working, restart CI triage from the new SHA.
-
-### Step 2: Fetch workflow-run summaries
-
-Fetch workflow runs associated with the current head SHA. Keep only compact fields such as:
-
-- Workflow/run id.
-- Workflow name.
-- Status.
-- Conclusion.
-- Head SHA.
-- URL when useful.
-
-Do not fetch full logs here.
-
-Classify runs into:
-
-- **Actionable:** completed with failure, timed out, or cancelled unexpectedly.
-- **Done:** completed successfully or intentionally skipped.
-- **Pending:** queued or in progress.
-
-Investigate Actionable first.
-
-### Step 3: Drill into each failed run
-
-For each failed run:
-
-1. Fetch its jobs.
-2. Select only failed/timed-out/cancelled jobs.
-3. Fetch step summaries for those jobs.
-4. Locate the first meaningful failing step.
-5. Fetch that job's log only if the step summary does not already identify the fix.
-6. Extract a small error-focused window instead of retaining the entire log in context.
-
-When several workflows fail, gather the root cause from all of them before changing code.
-
-### Step 4: Use check-specific fast paths
-
-#### Formatting
-
-Follow the [formatting patch procedure](#formatting-patch-artifact) below. Use canonical exact-head evidence before any manual repair.
-
-#### Markdown / YAML
-
-- Read the reported file and line/rule first.
-- Fix all reported files in the same pass.
-- Avoid fetching unrelated workflow logs.
-
-#### Server / Java
-
-Follow the [Gradle log procedure](#gradle-log-artifact) for failed Gradle builds and the [OpenAPI snapshot procedure](#openapi-snapshot-artifact) for stale generated contracts.
-
-Triage the failing step category before opening large logs:
-
-- Compilation / type checking.
-- Checkstyle.
-- NullAway/null-safety.
-- Unit/integration test.
-- Architecture test.
-- Build/package failure.
-
-Fix the concrete compiler/static-analysis diagnostic first. Do not infer a broader failure until it is resolved.
-
-#### Qodana
-
-Follow the [Qodana results procedure](#qodana-results-artifact). Failed-run results JSON is the primary file-based evidence; do not expect a job-summary payload from the current workflow. Classify bootstrap, project import, classpath, cache and report-generation failures separately from source findings. Group findings by rule and shared cause before editing. Fix systemic tooling or dependency problems at the owning boundary rather than suppressing findings. Do not weaken profiles, thresholds, exclusions or suppressions to pass CI. Code scanning is secondary; a successful SARIF upload is not proof of zero findings. Do not infer exact source locations from aggregate counts.
-
-If the user supplies an Actions run URL, inspect that run first and distinguish historical evidence from current-head evidence. An empty results array means no source findings were reported; missing results may indicate a tool/bootstrap failure. When the artifact is unavailable, use the exact-run job/step diagnostics and uploaded code-scanning SARIF as secondary evidence. If only aggregate inspection counts are accessible, inspect matching patterns in the current diff and fix only when inspection semantics and counts strongly support the diagnosis; otherwise report the missing locations. Do not add diagnostic uploads, enable upload-result, connect Qodana Cloud or rerun expensive tools merely to recover already-available evidence.
-
-For nullability findings, inspect enclosing/package `@NullMarked`, `@Nullable`, method overrides and generic contracts, anonymous/test helpers, and package moves before changing behavior. Restore the intended contract rather than adding suppressions or unrelated defensive behavior. Address all supported new findings in the same batch.
-
-#### Kubernetes / E2E
-
-- Inspect job steps first to determine whether failure is setup, deploy, readiness, Helm/integration, browser test, or report upload.
-- Prefer the generated test/report artifact when the test runner completed.
-- Do not block earlier fixes on this typically slower workflow.
-
-#### Performance
-
-- Inspect the benchmark/test threshold result and the concrete regression first.
-- Distinguish infrastructure/setup failure from an actual performance threshold failure.
-
-## After a fix is pushed
-
-Before pushing a CI-driven repair, assign the failure to its owning problem commit. Rewrite that commit and replay later problem commits when necessary; do not add a repair-only commit to final history unless CI infrastructure itself is the problem.
-
-1. Re-read the PR and capture the **new head SHA**.
-2. Forget old run ids as authoritative state.
-3. Do not query old in-progress runs again just to see how they finish.
-4. Fetch workflow runs for the new SHA once they exist.
-5. Apply the same fail-fast triage.
-6. If the new SHA has only pending runs and there is no useful non-polling work left, report the pending state and stop.
-7. Do not use the pending interval to reopen design exploration that already passed the change freeze. Useful work is limited to evidence/documentation already required by the current change, not discovering optional new scope.
-
-A new commit invalidates every previous current-state conclusion. Old completed diagnostics are historical evidence only.
-
-## Local workspace and network failures
-
-A local clone/build is useful only when the environment supports it.
-
-If a local Git operation fails because the runtime cannot resolve or reach GitHub:
-
-- Do not repeatedly retry clone/fetch with the same network path.
-- Continue repository reads/writes through the available GitHub connector/API.
-- Use remote CI as execution evidence when local execution is unavailable.
-- Be explicit about which verification was remote vs local.
-
-Do not turn an environment networking problem into a repository debugging task.
-
-## GitHub mutation hygiene
-
-- Prefer a separate focused branch for unrelated process/tooling changes rather than appending them to a feature PR.
-- Do not send fork-only PR fields for a same-repository PR. In particular, omit `maintainer_can_modify` unless the operation is actually cross-repository and the API requires it.
-- Do not run concurrent writes against the same file path.
-- Before updating an existing file, fetch its current blob SHA.
-- After a write, use the returned commit/blob SHA for any immediately subsequent sequential update.
-- For many-file changes, prefer tree-level writes with inline content over per-file blob creation loops.
-- When a connector/API operation fails because the orchestration itself is too large, reduce the batch size or switch primitives; do not replay the same oversized orchestration.
+If local Git cannot reach GitHub, do not retry it: use `gh api` and remote CI, and say which verification was remote.
 
 ## Pull request finalization
 
-Do not finalize the PR description from stale evidence.
-
-Before marking pipeline verification complete, use either a final current-head CI snapshot or an explicit maintainer confirmation that all required checks passed for the current PR.
-
-When using CI as the evidence:
-
-1. Confirm the PR head SHA.
-2. Confirm every required check for that SHA is complete and successful.
-3. Confirm there are no hidden failed jobs inside a superficially successful workflow.
-4. Re-check mergeability if that matters to the task.
-5. Update the PR verification/checklist only after this final snapshot.
-
-When the maintainer explicitly confirms all required checks passed:
-
-- Treat that update as current-state evidence for the PR unless the head changes afterward.
-- Do not poll again solely to reproduce the same green status.
-- Update only the verification facts the maintainer actually confirmed.
-
-When using the repository PR template:
-
-- Build Summary/Changes from the actual code/diff, not commit messages.
-- Before replacing an existing PR body, capture valid machine-actionable directives such as `Closes #123`; after the update, re-read the PR and verify those directives were preserved.
-- Use pinned specification tags when applicable.
-- Record concrete verification evidence.
-- Do not mark "all required pipeline checks pass" while any required check is still pending.
-
-## Context and payload discipline
-
-Large GitHub payloads can slow the agent and truncate useful context.
-
-Avoid:
-
-- Full PR diff fetches for status-only questions.
-- Full issue/PR comment history when one known bot summary is sufficient.
-- Logs for successful jobs.
-- Logs for every job in a failed run.
-- Printing raw workflow-run/job objects into the conversation.
-
-Prefer compact projections. Conceptually:
-
-```text
-runs: id, name, status, conclusion, head_sha
-jobs: id, name, status, conclusion
-steps: name, status, conclusion
-log: only an error-focused excerpt when needed
-```
-
-If a response is truncated, immediately switch to smaller targeted calls rather than asking for the same oversized payload again.
-
-## Anti-patterns
-
-Do **not**:
-
-- Poll the entire PR repeatedly while CI is running.
-- Poll an old SHA after a new commit has been pushed.
-- Issue consecutive status-only requests with no new signal between them.
-- Exceed the per-turn repair budget trying to force a green pipeline in one response.
-- Create dozens of blobs/tool calls in one orchestration block when one or a few tree writes can represent the same change.
-- Wait for the slowest job before inspecting an already-failed fast job.
-- Keep checking workflow runs from an old SHA after a push.
-- Fix only the first failure when several completed jobs already expose independent failures.
-- Re-run CI before determining whether the failure is deterministic code/configuration.
-- Re-run all jobs when only one flaky job needs a retry and a targeted retry is supported.
-- Fetch full logs before checking job/step summaries.
-- Modify a Qodana workflow, threshold, profile, suppressions, or artifact settings solely to extract diagnostics from a failing Qodana run.
-- Treat a successful GitHub Code Scanning upload/check as proof that the Qodana Action had no findings.
-- Claim exact Qodana file/line locations when only aggregate inspection/count evidence is available.
-- Retry a known-broken local Git/network operation several times.
-- Update the PR checklist to green before final-head verification or explicit maintainer confirmation.
-- Continue polling after the maintainer has explicitly confirmed all required checks passed, unless a documented exception requires fresh CI data.
-- Ignore a maintainer interruption and finish an already-started polling loop before processing the new status.
-- Assume an API mutation option is valid for both same-repository and fork PRs.
-- Rebuild an existing PR body from the template without preserving and verifying still-valid issue-closing directives.
-- Run a full adversarial self-review after every repository mutation or CI status change.
-- Push a new SHA for each internally discovered cleanup or code-quality idea.
-- Squash distinct problem commits together. Clean temporary/mechanical history only within each owning problem, preserving one final reviewable commit per independently reviewable problem.
-- Leave a known-broken problem commit in final history and append a later `fix pipeline`/format/checkstyle/CI-repair commit. Rewrite the owning problem commit instead, replaying later problem commits if necessary.
-- Rewrite immutable RCA permalinks after every intermediate commit instead of waiting for a stable fixed SHA.
-- Use PR-triggered CI as an interactive implementation loop when one preflight can expose the same direct consumers or integration gaps.
-
-## Decision loop
-
-Use this loop until the current interaction has no further actionable work:
-
-```text
-scope frozen + coherent implementation pushed
-    -> current PR head SHA
-    -> maintainer explicitly confirms all required checks passed?
-        yes -> stop polling -> finalize supported PR/tracking bookkeeping -> report state
-        no  -> compact workflow-run snapshot
-            -> any completed failures?
-                yes -> failed jobs -> failed steps -> minimal logs -> collect all causes
-                     -> fix as one batch -> targeted validation -> push
-                     -> re-anchor to new SHA
-                no  -> any useful work while checks run?
-                        yes -> do it, then take one fresh snapshot if state may have changed
-                        no  -> report exact pending state; do not busy-wait
-            -> all required checks successful on current SHA
-                -> final PR verification + mergeability check
-```
-
-Optimize for **time to first actionable diagnosis**, not time spent observing the pipeline.
+Mark verification complete only with a final current-head snapshot (every required check complete and successful, no hidden failed jobs, mergeability if relevant) or an explicit maintainer confirmation. Never tick "all required pipeline checks pass" while one is pending.
 
 ## Formatting patch artifact
 

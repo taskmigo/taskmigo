@@ -7,7 +7,7 @@ description: Use when writing, revising or reviewing architecture documentation,
 
 Explain the architecture a developer needs to understand, change and operate safely. Source owns implemented facts; documentation retains context, boundaries, non-obvious invariants and rationale that source alone does not communicate efficiently.
 
-Apply the [delivery policy](../taskmigo-delivery/SKILL.md), [knowledge maintenance](../../../docs/engineering/standards/knowledge-maintenance.md) and [review standards](../../../docs/engineering/standards/review.md). Start from the [knowledge index](../../../docs/index.md). This is an authoring technique, not a lifecycle, policy authority or approval gate.
+Follow the [knowledge format](../../../docs/engineering/README.md#knowledge-format). Start from the [knowledge index](../../../docs/index.md). This is an authoring technique, not a lifecycle, policy authority or approval gate.
 
 ## 1. Establish architectural scope
 

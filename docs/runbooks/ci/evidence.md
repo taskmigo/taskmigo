@@ -60,12 +60,8 @@ build failures can therefore prevent the artifact from existing. Resolve those b
 verification reports drift, use the exact-head `generated-openapi-<run_id>-<run_attempt>` artifact and follow the
 [OpenAPI snapshot procedure](README.md#openapi-snapshot-artifact). Replace the tracked
 snapshot exactly, verify the resulting diff and blob bytes, and re-run required verification on the synchronized head.
-Do not fabricate output, reuse an older run's artifact, or skip verification. A connector-only session may still need
+Do not fabricate output, reuse an older run's artifact, or skip verification. A session without a local workspace may still need
 a second CI cycle; the improvement is that the dependency is planned and handled at the earliest actionable point.
-
-The [Generated Artifact Impact Check](../../../.agents/skills/taskmigo-delivery/SKILL.md#generated-artifact-impact-check-mandatory)
-is a delivery policy and is recorded in the PR checklist. Existing executable CI checks remain the verification
-authority.
 
 ## Example: formatter reports unrelated files
 

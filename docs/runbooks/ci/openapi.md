@@ -19,7 +19,6 @@ Use the generated OpenAPI artifact as the canonical repair source when the Serve
 4. Download the artifact and extract `openapi.yaml`.
 5. Replace `server/apps/web/src/main/resources/static/api/docs/openapi.yaml` with the artifact file exactly.
    - With a local workspace, copy the extracted file over the checked-in snapshot.
-   - With connector-only access, use the extracted artifact content as one complete file replacement.
 6. Verify the replacement did not introduce unrelated edits, then update the owning problem commit and use the next `Server` run as verification.
 7. Use the job-log diff or regenerate locally only when the current-head artifact is missing, failed to upload, or cannot be read.
 

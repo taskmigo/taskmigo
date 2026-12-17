@@ -19,7 +19,6 @@ Use the Formatting workflow's generated patch artifact as the canonical repair s
 4. Download the artifact and extract `formatting.patch`.
 5. **Apply the whole patch instead of manually fixing files.**
    - With a local workspace, run `git apply --check formatting.patch` and then `git apply formatting.patch`.
-   - With connector-only repository access, treat the artifact patch as the exact change set and apply it in one focused tree-level mutation rather than reconstructing formatter output file by file.
 6. Verify the resulting diff contains only the formatter changes represented by the artifact, then push the owning problem commit and use the next `Formatting` run as verification.
 7. Use the `Formatting patch for AI agents` log section only when the artifact is missing, failed to upload, or cannot be read.
 

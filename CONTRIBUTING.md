@@ -22,11 +22,17 @@ To update tool versions, edit the root `mise.toml` and run `mise lock` (use `mis
 
 ## AI-driven development
 
-For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md), the [AI-DLC guide](docs/engineering/lifecycle/ai-dlc.md) and the shared [delivery policy](.agents/skills/taskmigo-delivery/SKILL.md). Native AI-DLC owns the generic lifecycle; connector-only agents automatically use the [Chat adapter](.agents/skills/aidlc-chat/SKILL.md). Scoped repository rules, specifications, maintainer approval and required verification remain binding.
+For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md). Taskmigo uses the upstream [AWS AI-DLC](https://awslabs.github.io/aidlc-workflows/) engine, only in Claude Code, for the whole lifecycle. Repository rules, specifications and required verification remain binding.
+
+The release is pinned in [`.aidlc-version`](.aidlc-version), and the Claude Code projection (`.claude/`, `aidlc/` memory and the managed `.gitignore` block) is committed. Run `task aidlc:install` (or `bash scripts/aidlc-install.sh`) to install the pinned release after its provenance is verified; use the same script in a cloud environment's setup script. Then start Claude Code, approve the project hooks, fully restart it, and run `/aidlc --doctor`. Put project rules in `aidlc/spaces/default/memory/project.md`, not in generated `.claude/` files.
+
+Claude Code sessions use [RTK](https://github.com/rtk-ai/rtk) (Rust Token Killer, Apache-2.0 `oss` edition) to cut token usage: a committed `PreToolUse` hook in `.claude/settings.json` rewrites noisy shell commands into compact output. The release is pinned in [`.rtk-version`](.rtk-version). Run `task rtk:install` (or `bash scripts/rtk-install.sh`) once, and in a cloud environment's setup script, then restart Claude Code. The installer checks the archive against the release's SHA-256 list; upstream publishes no signature. Without `rtk` on `PATH` the hook does nothing and commands run unchanged. Use `rtk bypass <command>` when exact, unfiltered output is needed, for example when diagnosing a CI failure. Do not run `rtk init`: it edits the committed `CLAUDE.md`. To update the pin, review the upstream release, change `.rtk-version`, and run `task rtk:install`.
+
+To update the pin, review the upstream release, change `.aidlc-version`, run `task aidlc:install` and `task aidlc:claude`, and commit the regenerated projection with the pin. CI regenerates the projection and fails on any difference.
 
 ## Engineering knowledge
 
-Use the [engineering knowledge index](docs/index.md) to find relevant developer guides. Review knowledge impact for every non-trivial task, including useful discoveries and mistakes. Update the owning document within approved scope, or explain why no update is necessary. Follow the [knowledge maintenance guide](docs/engineering/standards/knowledge-maintenance.md); keep human-readable knowledge and evidence in the repository rather than private agent memory.
+Use the [engineering knowledge index](docs/index.md) to find relevant developer guides. Keep human-readable knowledge and evidence in the repository rather than private agent memory.
 
 ## Change quality
 

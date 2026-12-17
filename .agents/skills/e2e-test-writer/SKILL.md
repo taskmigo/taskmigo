@@ -5,7 +5,7 @@ description: Design, write, refactor or review Taskmigo deployed end-to-end test
 
 # E2E test writer
 
-Apply [Taskmigo delivery policy](../taskmigo-delivery/SKILL.md), including its Business Requirement Coverage Check, and the [E2E guide](../../../e2e/README.md). This skill owns E2E authoring and review, not delivery orchestration.
+Apply the [E2E guide](../../../e2e/README.md). This skill owns E2E authoring and review, not delivery orchestration.
 
 ## Discover and design
 
