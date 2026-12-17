@@ -62,6 +62,8 @@ tasks:
           --set-string gateway.clientHost=taskmigo.internal.com \
           --set-string gateway.webHost=taskmigo.internal.com \
           >/dev/null
+        {{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+          | grep -A1 'name: KEEP_ALIVE_TIMEOUT' | grep -q 'value: "3605000"'
 
   kubernetes:cluster:ready:
     desc: Wait until the selected Minikube profile is ready

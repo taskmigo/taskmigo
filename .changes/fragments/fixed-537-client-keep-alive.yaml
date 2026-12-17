@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Stop intermittent Gateway 503 responses caused by the browser client closing idle connections that the proxy was about to reuse.
+time: 2026-12-17T08:30:00Z
