@@ -211,6 +211,8 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
     pageTitle = "Settings";
   } else if (matchesRoute(pathname, routes.tickets)) {
     pageTitle = "Tickets";
+  } else if (matchesRoute(pathname, routes.people)) {
+    pageTitle = "People";
   } else if (pathname === routes.account) {
     pageTitle = "My account";
   }

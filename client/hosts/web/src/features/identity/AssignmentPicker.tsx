@@ -1,0 +1,171 @@
+"use client";
+
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useSDK } from "@taskmigo/sdk-react";
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Checkbox,
+  FormInput,
+  Label,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@taskmigo/ui";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+
+export type Choice = { id: string; displayName: string; code: string };
+export type AssignmentKind = "groups" | "roles";
+
+const pageSize = 10;
+
+/** Pick Groups or Roles. The draft survives searching and paging and is only kept on Done. */
+export function AssignmentPicker({
+  kind,
+  selected,
+  open,
+  onOpenChange,
+  onDone,
+}: {
+  kind: AssignmentKind;
+  selected: readonly Choice[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onDone: (next: Choice[]) => void;
+}) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="gap-3 p-4">
+        {/* Remount per opening so Cancel and Escape discard every draft change. */}
+        {open && <PickerBody kind={kind} selected={selected} onCancel={() => onOpenChange(false)} onDone={onDone} />}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function PickerBody({
+  kind,
+  selected,
+  onCancel,
+  onDone,
+}: {
+  kind: AssignmentKind;
+  selected: readonly Choice[];
+  onCancel: () => void;
+  onDone: (next: Choice[]) => void;
+}) {
+  const sdk = useSDK();
+  const [draft, setDraft] = useState<Choice[]>([...selected]);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const noun = kind === "groups" ? "Groups" : "Roles";
+
+  const query = useQuery({
+    queryKey: ["assignable", kind, search, page],
+    gcTime: 0,
+    queryFn: async ({ signal }) =>
+      unwrapSdkResult(await sdk[kind].list({ page, pageSize, ...(search.trim() && { search }) }, { signal })),
+  });
+
+  const items = (query.data?.data ?? []).flatMap((item) =>
+    item.id ? [{ id: item.id, displayName: item.displayName ?? item.code ?? item.id, code: item.code ?? "" }] : [],
+  );
+
+  const totalPages = query.data?.meta.pagination?.offset?.totalPages ?? 1;
+
+  function toggle(choice: Choice, on: boolean) {
+    setDraft((current) =>
+      on
+        ? [...current.filter((item) => item.id !== choice.id), choice]
+        : current.filter((item) => item.id !== choice.id),
+    );
+  }
+
+  return (
+    <>
+      <SheetHeader className="p-0">
+        <SheetTitle>Add {noun.toLowerCase()}</SheetTitle>
+        <SheetDescription>Choose {noun.toLowerCase()} for the new person.</SheetDescription>
+      </SheetHeader>
+      <div className="flex flex-wrap gap-1" aria-label={"Selected " + noun.toLowerCase()}>
+        {draft.map((choice) => (
+          <Badge key={choice.id} variant="secondary">
+            {choice.displayName}
+          </Badge>
+        ))}
+      </div>
+      <FormInput
+        aria-label={"Search " + noun.toLowerCase()}
+        placeholder="Search by name or code"
+        value={search}
+        onChange={(event) => {
+          setSearch(event.target.value);
+          setPage(1);
+        }}
+      />
+      {query.error && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            {query.error.message}
+            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => void query.refetch()}>
+              Try again
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+      {query.isPending && <p role="status">Loading…</p>}
+      {query.isSuccess && items.length === 0 && (
+        <p className="text-sm text-muted-foreground">No {noun.toLowerCase()} found.</p>
+      )}
+      <ul className="min-h-0 flex-1 overflow-y-auto">
+        {items.map((choice) => (
+          <li key={choice.id}>
+            <Label className="min-h-8 cursor-pointer gap-2 rounded-md hover:bg-accent pointer-coarse:min-h-11">
+              <Checkbox
+                checked={draft.some((item) => item.id === choice.id)}
+                onCheckedChange={(on) => toggle(choice, on)}
+              />
+              <span className="break-words">{choice.displayName}</span>
+              <span className="ml-auto text-xs text-muted-foreground">{choice.code}</span>
+            </Label>
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-center justify-between gap-2 text-sm">
+        <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+          Previous
+        </Button>
+        <span>
+          Page {page} of {Math.max(totalPages, 1)}
+        </span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={page >= totalPages}
+          onClick={() => setPage(page + 1)}
+        >
+          Next
+        </Button>
+      </div>
+      <div className="flex items-center justify-between gap-2 border-t pt-3">
+        <p className="text-sm" aria-live="polite">
+          {draft.length} selected
+        </p>
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="button" onClick={() => onDone(draft)}>
+            Done
+          </Button>
+        </div>
+      </div>
+    </>
+  );
+}

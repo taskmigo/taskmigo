@@ -1,0 +1,236 @@
+"use client";
+
+import { useForm } from "@tanstack/react-form";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Plus, X } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle, Badge, Button, FormInput, formLinkVariants, Label } from "@taskmigo/ui";
+import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
+import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
+import { routes } from "#/routes.ts";
+import { AssignmentPicker, type AssignmentKind, type Choice } from "./AssignmentPicker.tsx";
+import { useCreatePerson } from "./people-queries.ts";
+import { registrationBody, registrationComplete } from "./registration-form.ts";
+
+/** An expired session redirects to sign-in instead of showing an error. */
+function expiredSession(error: unknown) {
+  return error instanceof SdkRequestError && error.status === 401;
+}
+
+function failureMessage(error: unknown) {
+  if (error instanceof SdkRequestError && error.status === 409) {
+    return "That username or email is already in use.";
+  }
+  if (error instanceof SdkRequestError && error.status === 400) {
+    return "Check the entered details. A selected Group or Role may no longer exist.";
+  }
+
+  return error instanceof Error ? error.message : "Unable to add person.";
+}
+
+function Assignments({
+  kind,
+  label,
+  items,
+  disabled,
+  onRemove,
+  onAdd,
+}: {
+  kind: AssignmentKind;
+  label: string;
+  items: readonly Choice[];
+  disabled: boolean;
+  onRemove: (id: string) => void;
+  onAdd: () => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium">
+        {label} ({items.length})
+      </p>
+      <ul className="flex flex-wrap gap-2" aria-label={label}>
+        {items.map((item) => (
+          <li key={item.id}>
+            <Badge variant="secondary" className="max-w-full gap-1 break-words whitespace-normal">
+              {item.displayName}
+              <button
+                type="button"
+                className="inline-flex size-5 items-center justify-center pointer-coarse:size-11"
+                aria-label={"Remove " + item.displayName}
+                disabled={disabled}
+                onClick={() => onRemove(item.id)}
+              >
+                <X className="size-3" />
+              </button>
+            </Badge>
+          </li>
+        ))}
+      </ul>
+      <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={onAdd} data-kind={kind}>
+        <Plus />
+        Add {label.toLowerCase()}
+      </Button>
+    </div>
+  );
+}
+
+export function CreatePerson() {
+  const router = useRouter();
+  const recoverSession = useSessionRecovery();
+  const mutation = useCreatePerson();
+  const [picking, setPicking] = useState<AssignmentKind>();
+
+  const defaultValues: {
+    firstName: string;
+    lastName: string;
+    username: string;
+    email: string;
+    groups: Choice[];
+    roles: Choice[];
+  } = {
+    firstName: "",
+    lastName: "",
+    username: "",
+    email: "",
+    groups: [],
+    roles: [],
+  };
+
+  const form = useForm({
+    defaultValues,
+    validators: { onChange: ({ value }) => (registrationComplete(value) ? undefined : "Required fields are missing.") },
+    onSubmit: async ({ value }) => {
+      try {
+        await mutation.mutateAsync(registrationBody(value));
+        router.push(routes.people);
+      } catch (error) {
+        // The mutation keeps the error and the form keeps every entered value.
+        recoverSession(error);
+      }
+    },
+  });
+
+  const text = (name: "firstName" | "lastName" | "username" | "email", label: string, required: boolean) => (
+    <form.Field name={name}>
+      {(field) => (
+        <div className="space-y-2">
+          <Label htmlFor={"person-" + name}>
+            {label}
+            {required && <span className="text-destructive"> *</span>}
+          </Label>
+          <FormInput
+            id={"person-" + name}
+            type={name === "email" ? "email" : "text"}
+            value={field.state.value}
+            required={required}
+            autoComplete="off"
+            disabled={mutation.isPending}
+            onBlur={field.handleBlur}
+            onChange={(event) => {
+              mutation.reset();
+              field.handleChange(event.target.value);
+            }}
+          />
+        </div>
+      )}
+    </form.Field>
+  );
+
+  const failure = mutation.isError && !expiredSession(mutation.error) ? failureMessage(mutation.error) : undefined;
+
+  return (
+    <section aria-label="Add person" className="min-w-0 space-y-6">
+      <Link href={routes.people} className={formLinkVariants("ghost")}>
+        ← People
+      </Link>
+      {/* react-doctor-disable-next-line react-doctor/no-prevent-default */}
+      <form
+        className="max-w-xl space-y-4"
+        onSubmit={(event) => {
+          // TanStack Form owns submission; the browser must not also submit the form.
+          event.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <h1 className="text-2xl font-semibold tracking-tight">Add person</h1>
+        <p className="text-sm text-muted-foreground">
+          Adding a person does not create sign-in credentials. They cannot sign in until credentials are set up
+          separately.
+        </p>
+        {failure && (
+          <Alert variant="destructive">
+            <AlertTitle>Unable to add person</AlertTitle>
+            <AlertDescription>{failure}</AlertDescription>
+          </Alert>
+        )}
+        {text("firstName", "First name", true)}
+        {text("lastName", "Last name", true)}
+        {text("username", "Username", true)}
+        {text("email", "Email", false)}
+        <form.Field name="groups">
+          {(field) => (
+            <Assignments
+              kind="groups"
+              label="Groups"
+              items={field.state.value}
+              disabled={mutation.isPending}
+              onRemove={(id) => field.handleChange(field.state.value.filter((item) => item.id !== id))}
+              onAdd={() => setPicking("groups")}
+            />
+          )}
+        </form.Field>
+        <form.Field name="roles">
+          {(field) => (
+            <Assignments
+              kind="roles"
+              label="Roles"
+              items={field.state.value}
+              disabled={mutation.isPending}
+              onRemove={(id) => field.handleChange(field.state.value.filter((item) => item.id !== id))}
+              onAdd={() => setPicking("roles")}
+            />
+          )}
+        </form.Field>
+        <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
+          {([canSubmit, submitting]) => (
+            <div className="flex flex-wrap justify-end gap-2">
+              <Link href={routes.people} className={formLinkVariants("outline")}>
+                Cancel
+              </Link>
+              <Button type="submit" disabled={!canSubmit || submitting || mutation.isPending}>
+                {submitting || mutation.isPending ? "Adding…" : "Add person"}
+              </Button>
+            </div>
+          )}
+        </form.Subscribe>
+      </form>
+      <form.Field name="groups">
+        {(groups) => (
+          <form.Field name="roles">
+            {(roles) => (
+              <AssignmentPicker
+                kind={picking ?? "groups"}
+                selected={picking === "roles" ? roles.state.value : groups.state.value}
+                open={picking !== undefined}
+                onOpenChange={(open) => {
+                  if (!open) {
+                    setPicking(undefined);
+                  }
+                }}
+                onDone={(next) => {
+                  if (picking === "roles") {
+                    roles.handleChange(next);
+                  } else {
+                    groups.handleChange(next);
+                  }
+                  setPicking(undefined);
+                }}
+              />
+            )}
+          </form.Field>
+        )}
+      </form.Field>
+    </section>
+  );
+}
