@@ -22,7 +22,11 @@ To update tool versions, edit the root `mise.toml` and run `mise lock` (use `mis
 
 ## AI-driven development
 
-For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md), the [AI-DLC guide](docs/engineering/lifecycle/ai-dlc.md) and the shared [delivery policy](.agents/skills/taskmigo-delivery/SKILL.md). Native AI-DLC owns the generic lifecycle. Scoped repository rules, specifications, maintainer approval and required verification remain binding.
+For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md) and the shared [delivery policy](.agents/skills/taskmigo-delivery/SKILL.md). Taskmigo runs the upstream [AI-DLC](https://awslabs.github.io/aidlc-workflows/) engine only in Claude Code, and native AI-DLC owns the generic lifecycle. Scoped repository rules, specifications, maintainer approval and required verification remain binding.
+
+The release is pinned in [`.aidlc-version`](.aidlc-version), and the Claude Code projection (`.claude/`, `aidlc/` memory and the managed `.gitignore` block) is committed. Run `task aidlc:install` (or `bash scripts/aidlc-install.sh`) to install the pinned release after its provenance is verified; use the same script in a cloud environment's setup script. Then start Claude Code, approve the project hooks, fully restart it, and run `/aidlc --doctor`. Put project rules in `aidlc/spaces/default/memory/project.md`, not in generated `.claude/` files.
+
+To update the pin, review the upstream release, change `.aidlc-version`, run `task aidlc:install` and `task aidlc:claude`, and commit the regenerated projection with the pin. CI regenerates the projection and fails on any difference.
 
 ## Engineering knowledge
 

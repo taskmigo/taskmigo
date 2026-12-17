@@ -59,7 +59,7 @@ Each finding states evidence, trigger, impact, the invariant to restore and conf
 
 Stop mutation and escalate when a decision needs fresh approval, requirements or evidence conflict, the root cause stays unresolved after bounded investigation, a targeted repair does not fix the same mechanism within the budget, or expertise, tooling or evidence is unavailable. Never weaken a gate, widen scope or guess to continue; routine deterministic in-scope repairs remain allowed.
 
-Reassess [execution risk](../lifecycle/ai-dlc.md#execution-risk). Record in the issue or intent: unit, revision, risk, approved scope, invariant, evidence links, attempts, needed decision or capability, remaining work. Resume only with evidence, capability and approval. Never claim a model switch or completion.
+Reassess [execution risk](../../../.agents/skills/taskmigo-delivery/SKILL.md#execution-risk). Record in the issue or intent: unit, revision, risk, approved scope, invariant, evidence links, attempts, needed decision or capability, remaining work. Resume only with evidence, capability and approval. Never claim a model switch or completion.
 
 ## Output
 

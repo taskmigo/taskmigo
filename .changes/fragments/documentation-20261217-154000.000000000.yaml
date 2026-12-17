@@ -1,0 +1,4 @@
+---
+kind: documentation
+body: Remove the AI-DLC lifecycle guides and move their repository-specific execution-risk rule into the delivery policy and the setup steps into CONTRIBUTING.
+time: 2026-12-17T15:40:00Z

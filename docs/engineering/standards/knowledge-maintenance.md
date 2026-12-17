@@ -63,7 +63,7 @@ Before writing, check the authoritative source: link to it if it recovers the fa
 
 ## OKF knowledge metadata
 
-The active bundle starts at [docs/index.md](../../index.md) ([Open Knowledge Format v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)), with one navigation entry point. Every active docs concept has frontmatter `type`, `title`, `description` and lowercase kebab-case `tags`. Types: Product Specification, UI Specification, Design System, Architecture, Engineering Standard, Runbook, Evidence. The root index carries bundle metadata only. `docs/archive`, assets and instructions outside the bundle are not concepts; root DESIGN.md keeps its own format.
+The active bundle starts at [docs/index.md](../../index.md) ([Open Knowledge Format v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)), with one navigation entry point. Every active docs concept has frontmatter `type`, `title`, `description` and lowercase kebab-case `tags`. Types: Product Specification, UI Specification, Design System, Architecture, Engineering Standard, Runbook, Evidence. The root index carries bundle metadata only. Assets and instructions outside the bundle are not concepts; root DESIGN.md keeps its own format.
 
 Keep descriptions short. Use `resource` and `sources` only for real provenance; add `generated` or `verified` only with real attestation, never from a CI pass. No version, date, status, author or log fields. Links outside docs are external to OKF consumers. CI validates structure, not meaning.
 

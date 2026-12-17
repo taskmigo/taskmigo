@@ -77,6 +77,4 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 
 The [Product Specification](#product-specification) defines business intent and observable experience. Source, tests and configuration establish implementation facts; generated OpenAPI defines the implemented wire shape. Technical constraints belong to the owning engineering documents. Do not infer approval from implementation or copy derivable details into product documents. Follow the [repository instructions](../AGENTS.md).
 
-[Historical design and implementation plans](archive/) can explain earlier decisions, but are not necessarily current. Verify a historical claim against the current implementation before relying on it.
-
 When adding or moving an article, update the relevant index. Keep the most useful entry points here rather than listing every internal document.

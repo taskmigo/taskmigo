@@ -9,7 +9,7 @@ tags:
 
 # Engineering
 
-- Start a change with [AI-DLC](lifecycle/ai-dlc.md) or [native setup](lifecycle/native-setup.md).
+- Start a change with the [AI-DLC setup and delivery policy](../../CONTRIBUTING.md#ai-driven-development).
 - Review [design decisions](standards/design-workflow.md), [implementation](standards/review.md), [knowledge](standards/knowledge-maintenance.md) and [releases](standards/versioning.md).
 - Check [server tests](server/testing.md), [Java documentation](server/java-documentation.md), [regular expressions](server/regular-expressions.md) or [TypeScript](client/native-typescript.md).
 

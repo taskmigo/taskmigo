@@ -5,7 +5,7 @@ description: Use when doing non-trivial Taskmigo engineering work, including rev
 
 # Taskmigo delivery policy
 
-AI-DLC owns the generic lifecycle; this skill adds repository obligations and routes to their owners. Read applicable AGENTS.md and CONTRIBUTING.md. Choose the smallest risk-appropriate upstream [profile](../../../docs/engineering/lifecycle/ai-dlc.md#choose-a-workflow). Do not duplicate native artifacts, advance gates manually or synthesize native evidence; reuse equivalent evidence for the same revision.
+AI-DLC owns the generic lifecycle; this skill adds repository obligations and routes to their owners. Read applicable AGENTS.md and CONTRIBUTING.md. Choose the smallest risk-appropriate upstream [profile](https://awslabs.github.io/aidlc-workflows/guide/workflow-profiles/). Do not duplicate native artifacts, advance gates manually or synthesize native evidence; reuse equivalent evidence for the same revision.
 
 ## Read by trigger
 
@@ -13,7 +13,7 @@ Read every row that applies, and only those. Read the linked section fully.
 
 | When | Read |
 | --- | --- |
-| Starting any non-trivial task | [Execution risk](../../../docs/engineering/lifecycle/ai-dlc.md#execution-risk), [knowledge and incidents](../../../docs/engineering/standards/knowledge-maintenance.md) |
+| Starting any non-trivial task | [Execution risk](#execution-risk), [knowledge and incidents](../../../docs/engineering/standards/knowledge-maintenance.md) |
 | Design, implementation or review | [Review standards](../../../docs/engineering/standards/review.md) |
 | Design crossing components or runtime boundaries, or with real trade-offs | [Design workflow](../../../docs/engineering/standards/design-workflow.md) |
 | PR, bug fix or CI | [CI runbook](../../../docs/runbooks/ci/README.md) |
@@ -33,9 +33,23 @@ Read every row that applies, and only those. Read the linked section fully.
 - Before the final push, freeze scope and complete the direct-consumer preflight, bounded review and knowledge review. Tests prove changed invariants and important failures. Run checks sequentially.
 - **Done:** required GitHub checks pass on the actual PR head and PR metadata and issue links are accurate. Failed or pending means incomplete: fix known related failures in bounded batches, or report exact evidence and next action without claiming Ready. Do not merge or deploy without explicit authorization.
 
+## Execution risk
+
+Classify each non-trivial task or unit, independently of profile, harness, vendor or model. It is not an approval, a stage or permission to skip verification.
+
+| Risk                         | Criteria                                                                                                                                                                                              |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1 — Deterministic execution | A known procedure, bounded owner and expected outcome, with deterministic verification and no material design decision.                                                                               |
+| R2 — Bounded reasoning       | An approved requirement and stable contracts, with scoped implementation or diagnosis requiring source and test analysis.                                                                             |
+| R3 — Critical reasoning      | A material unresolved design decision, security or authorization change, architecture boundary, transaction or concurrency semantics, conflicting requirements, or unresolved cross-subsystem impact. |
+
+Check R3 first. If risk or evidence cannot be established, treat it as R3 and resolve before editing. R1 needs all its criteria; otherwise R2. File count and labels do not prove low risk. Reassess when scope or evidence changes. After an R3 decision is approved, its bounded units may be R1 or R2; the decision and required review still bind.
+
+Match capability to risk and observed evidence; a model name or setting is not proof. If unavailable, [escalate](../../../docs/engineering/standards/review.md#escalation): never lower risk or bypass a gate. Record risk and rationale in the existing plan or intent.
+
 ## Scoped task context and implementation units
 
-During inception, record in the existing issue, plan or native intent: outcome, reviewed revision, scope and non-goals, [risk](../../../docs/engineering/lifecycle/ai-dlc.md#execution-risk) with rationale, and verification. Add what applies: requirement IDs, source owners and direct consumers, invariants, exact approved proposal, historical incidents, generated inputs and outputs, open decisions. Link sources instead of copying. Read-only questions need no record.
+During inception, record in the existing issue, plan or native intent: outcome, reviewed revision, scope and non-goals, [risk](#execution-risk) with rationale, and verification. Add what applies: requirement IDs, source owners and direct consumers, invariants, exact approved proposal, historical incidents, generated inputs and outputs, open decisions. Link sources instead of copying. Read-only questions need no record.
 
 Split work too broad for bounded implementation into units with outcome, owner, dependencies, risk, verification and stop conditions. Keep coupled changes together; a unit need not be a commit or PR. Resolve material decisions before dependent units run. A unit is complete only with its evidence and no open critical decision; record pending generation or integration checks. Unit completion is not Ready. At handoff keep the current unit, revision, dependencies and next action. When stuck, use [escalation](../../../docs/engineering/standards/review.md#escalation).
 

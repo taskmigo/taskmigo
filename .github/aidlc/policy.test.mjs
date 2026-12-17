@@ -46,7 +46,6 @@ const required = [
   architectureExample,
   architectureEvaluation,
   "docs/index.md",
-  "docs/engineering/lifecycle/ai-dlc.md",
   "docs/engineering/standards/review.md",
   "docs/runbooks/ci/README.md",
   "docs/runbooks/ci/evidence.md",
@@ -198,8 +197,7 @@ test("product requirements are integrated into the existing knowledge index", ()
     "server/AGENTS.md",
     delivery,
     "docs/index.md",
-    "docs/engineering/lifecycle/ai-dlc.md",
-    "docs/engineering/standards/knowledge-maintenance.md",
+      "docs/engineering/standards/knowledge-maintenance.md",
     ".github/pull_request_template.md",
     "docs/architecture/repository-navigation.md",
   ]) {
