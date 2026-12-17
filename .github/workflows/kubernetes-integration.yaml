@@ -189,6 +189,42 @@ jobs:
 
           pnpm --dir e2e test 2>&1 | tee "${RUNNER_TEMP}/taskmigo-playwright.log"
 
+      - name: Retain gateway access log
+        if: ${{ failure() && steps.browser-e2e.outcome == 'failure' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          selector="gateway.envoyproxy.io/owning-gateway-name=$GATEWAY_NAME,gateway.envoyproxy.io/owning-gateway-namespace=$NAMESPACE"
+          log="${RUNNER_TEMP}/taskmigo-gateway-access.jsonl"
+          # Keep listed fields only and drop query strings: they can carry OAuth codes and state.
+          minikube -p "$PROFILE" kubectl -- -n envoy-gateway-system logs \
+            -l "$selector" -c envoy --prefix=false --tail=-1 \
+            | node --input-type=module -e '
+                import { createInterface } from "node:readline";
+
+                const fields = [
+                  "start_time", "method", "protocol", "response_code", "response_flags", "response_code_details",
+                  "connection_termination_details", "upstream_transport_failure_reason", "duration",
+                  "upstream_cluster", "upstream_host", "upstream_local_address", "route_name", "x-request-id",
+                ];
+                for await (const line of createInterface({ input: process.stdin })) {
+                  let entry;
+                  try {
+                    entry = JSON.parse(line);
+                  } catch {
+                    continue;
+                  }
+                  if (!entry?.start_time) continue;
+                  const record = Object.fromEntries(fields.map((field) => [field, entry[field]]));
+                  record.path = entry["x-envoy-origin-path"]?.split("?")[0];
+                  console.log(JSON.stringify(record));
+                }
+              ' > "$log"
+          if [ ! -s "$log" ]; then
+            echo "::warning::No gateway access log records retained"
+          fi
+
       - name: Kubernetes failure diagnostics
         if: ${{ failure() && steps.mise.outcome == 'success' }}
         run: task kubernetes:diagnostics
@@ -200,6 +236,7 @@ jobs:
           name: playwright-report
           path: |
             ${{ runner.temp }}/taskmigo-playwright.log
+            ${{ runner.temp }}/taskmigo-gateway-access.jsonl
             e2e/playwright-report
             e2e/playwright-results.json
             e2e/test-results
