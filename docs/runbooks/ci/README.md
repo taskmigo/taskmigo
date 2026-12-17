@@ -13,7 +13,7 @@ Use this workflow for PR implementation, CI triage, and final verification.
 
 Goal: find the earliest actionable failure, fix all known failures together, and avoid redundant GitHub operations.
 
-In native AI-DLC, its build and pipeline stages own planning and orchestration; this runbook still owns PR metadata, connector mutations, current-head triage and artifact recovery. Stage completion does not certify GitHub checks or permit merging. Never assume a native capability ran because a profile can schedule it.
+In native AI-DLC, its build and pipeline stages own planning and orchestration; this runbook still owns PR metadata, current-head triage and artifact recovery. Stage completion does not certify GitHub checks or permit merging. Never assume a native capability ran because a profile can schedule it.
 
 ## Bug-fix reproduction gate
 
@@ -54,14 +54,6 @@ CI and CI Retarget share one per-PR verification concurrency group; pushes use t
 - Never poll runs of an old SHA.
 - Before re-running CI, decide whether the failure is deterministic; retry only the flaky job when supported.
 
-### Connector mutations
-
-- Prefer one `create_tree` with inline content; never one blob per file in an unbounded loop. Large changes: a few chained trees, one final commit.
-- About 10 awaited connector calls per Code Mode block; checkpoint between batches. Do not replay an oversized orchestration.
-- No concurrent writes to one path. Fetch the blob SHA before updating and use the returned SHA next.
-- Do not send fork-only fields such as `maintainer_can_modify` on same-repository PRs.
-- Put unrelated tooling changes on a separate branch.
-
 ### Maintainer CI confirmation
 
 When the maintainer says all required checks passed for the current PR, stop polling and finalize bookkeeping. This is a maintainer override: record that the evidence is their confirmation, only what they confirmed, with no invented run IDs or results. Re-query only if asked, the head changed, evidence conflicts, or another task needs run data.
@@ -84,7 +76,6 @@ Before the PR or final CI cycle, especially without a local runner:
 3. Check compile-sensitive sites: method references, generic functional interfaces, derived query names, constructor injection, moved imports.
 4. Check new packages against architecture rules.
 5. Run the [self-review](../../engineering/standards/review.md#self-review-before-finalizing) and the [Generated Artifact Impact Check](../../../.agents/skills/taskmigo-delivery/SKILL.md#generated-artifact-impact-check-mandatory); apply formatter output instead of using CI as formatter.
-6. For connector edits, verify the branch ref points to the intended commit.
 7. Do not claim local validation for static inspection.
 
 ## CI triage
@@ -105,7 +96,7 @@ Before the PR or final CI cycle, especially without a local runner:
 
 **Qodana:** the failed run's results JSON is primary; no job-summary payload exists. An empty array means no findings; missing results suggest tooling failure. Classify bootstrap, import, classpath, cache and report failures apart from findings; group by rule and cause; fix systemic causes at their owner. Never change workflow, profile, threshold, exclusions, suppressions or uploads, connect Qodana Cloud, or rerun to extract diagnostics or pass CI. Code scanning and SARIF are secondary: success does not prove zero findings, and aggregate counts do not give file or line. If only counts exist, fix only when rule semantics and counts strongly match the diff. For a supplied run URL, inspect it first and label it historical if older. For nullability, check `@NullMarked`, `@Nullable`, overrides, generics, test helpers and package moves; restore the contract.
 
-If local Git cannot reach GitHub, do not retry it: use the connector and remote CI, and say which verification was remote.
+If local Git cannot reach GitHub, do not retry it: use `gh api` and remote CI, and say which verification was remote.
 
 ## Pull request finalization
 

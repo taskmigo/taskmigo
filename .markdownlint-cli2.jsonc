@@ -1,4 +1,5 @@
 {
+  "ignores": [".claude/**", "aidlc/**"],
   "config": {
     "MD013": false,
     "MD025": {

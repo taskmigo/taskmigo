@@ -14,9 +14,7 @@ description: Product and engineering knowledge for Taskmigo.
 | Server build failed               | [Guide](runbooks/ci/gradle.md)                                                                |
 | REST schema drift                 | [Guide](runbooks/ci/openapi.md)                                                               |
 | Qodana fails after cache restore  | [Guide](runbooks/ci/qodana.md)                                                                |
-| Resume work or check approval     | [Guide](../.agents/skills/aidlc-chat/SKILL.md)                                                |
 | PR head changed                   | [Guide](runbooks/ci/evidence.md)                                                              |
-| Bulk connector edits              | [Guide](runbooks/github-connector.md)                                                         |
 | Change a Flyway schema            | [Guide](architecture/migration-lifecycle.md)                                                  |
 | Version or Changie failure        | [Guide](engineering/standards/versioning.md)                                                  |
 | Change an architecture boundary   | [Guide](engineering/standards/design-workflow.md)                                             |
@@ -67,7 +65,6 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 
 - [HTTP sessions](runbooks/http-sessions.md): deployment, persistence, and session lifecycle.
 - [CI runbook](runbooks/ci/README.md): PR delivery, current-head diagnostics, canonical CI artifacts and commit ownership.
-- [Connector runbook](runbooks/github-connector.md): atomic remote refactors, mutation budgets and leases.
 - [Reading CI evidence](runbooks/ci/evidence.md): distinguish source errors from tooling failures, locate useful artifacts, and verify the right revision.
 - [Helm deployment reference](../helm/taskmigo/README.md): chart usage and configuration.
 

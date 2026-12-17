@@ -1,11 +1,11 @@
 ---
 name: taskmigo-delivery
-description: Use when doing non-trivial Taskmigo engineering work, including review, research, CI repair and delivery. Use inside native AI-DLC, or together with aidlc-chat in connector-only Chat.
+description: Use when doing non-trivial Taskmigo engineering work, including review, research, CI repair and delivery. Use inside native AI-DLC in Claude Code.
 ---
 
 # Taskmigo delivery policy
 
-AI-DLC owns the generic lifecycle; this skill adds repository obligations and routes to their owners. Read applicable AGENTS.md and CONTRIBUTING.md. Choose the smallest risk-appropriate upstream [profile](../../../docs/engineering/lifecycle/ai-dlc.md#choose-a-workflow). Do not duplicate native artifacts, advance gates manually or synthesize native evidence; reuse equivalent evidence for the same revision. Chat also applies [aidlc-chat](../aidlc-chat/SKILL.md).
+AI-DLC owns the generic lifecycle; this skill adds repository obligations and routes to their owners. Read applicable AGENTS.md and CONTRIBUTING.md. Choose the smallest risk-appropriate upstream [profile](../../../docs/engineering/lifecycle/ai-dlc.md#choose-a-workflow). Do not duplicate native artifacts, advance gates manually or synthesize native evidence; reuse equivalent evidence for the same revision.
 
 ## Read by trigger
 
@@ -17,7 +17,6 @@ Read every row that applies, and only those. Read the linked section fully.
 | Design, implementation or review | [Review standards](../../../docs/engineering/standards/review.md) |
 | Design crossing components or runtime boundaries, or with real trade-offs | [Design workflow](../../../docs/engineering/standards/design-workflow.md) |
 | PR, bug fix or CI | [CI runbook](../../../docs/runbooks/ci/README.md) |
-| Broad connector-only mutation | [Connector runbook](../../../docs/runbooks/github-connector.md) |
 | Server test or Javadoc | [Server instructions](../../../server/AGENTS.md) and linked standards |
 | Business behavior or UI/UX | [Product Specification](../../../docs/index.md#product-specification) |
 | Authoring or changing product requirements | [product-specification-writer](../product-specification-writer/SKILL.md) |
@@ -69,7 +68,7 @@ Applies to every new, changed or migrated frontend test, including visual suites
 
 ## Generated Artifact Impact Check (mandatory)
 
-Applies to native AI-DLC and Chat, including profiles without a planning or build stage.
+Applies to every AI-DLC profile, including those without a planning or build stage.
 
 1. **Plan:** list affected generated outputs, generators, CI checks and dependency order from the changed source and its consumers. REST contract changes include DTOs, validation, error contracts, response schemas, query metadata, security and OpenAPI configuration, not only routes. Check generated SDKs or indexes only where they exist; review hand-written specs, config docs and clients separately.
 2. **Generate:** run the canonical generator after source changes and before the final push, upstream first. Review the diff, commit exact outputs with their owning problem commit and verify. Unchanged output needs evidence that generation ran.
@@ -80,4 +79,4 @@ OpenAPI: [CI evidence guide](../../../docs/runbooks/ci/evidence.md) and [snapsho
 
 ## State and evidence
 
-Use upstream intent state or the Chat checkpoint, not a second state machine. Reference issue, specification revision, PR and evidence. Preserve approvals and audit records; never backdate them or copy logs, credentials, personal data or unrelated code. Review generated artifacts before committing. On handoff, reload scope, approval, head and evidence.
+Use upstream intent state, not a second state machine. Reference issue, specification revision, PR and evidence. Preserve approvals and audit records; never backdate them or copy logs, credentials, personal data or unrelated code. Review generated artifacts before committing. On handoff, reload scope, approval, head and evidence.

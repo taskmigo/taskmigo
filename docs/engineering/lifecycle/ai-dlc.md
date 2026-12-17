@@ -11,17 +11,13 @@ tags:
 
 Taskmigo uses the upstream [AWS AI-DLC engine](https://github.com/awslabs/aidlc-workflows), pinned in [`.aidlc-version`](../../../.aidlc-version) (currently [v2.11.5](https://github.com/awslabs/aidlc-workflows/tree/v2.11.5)). It is a development tool, not an application dependency. Native AI-DLC owns profiles, planning, human approval, independent review, testing strategy, construction and learning when scheduled; the repository does not vendor or reimplement it.
 
-## ChatGPT Chat (no CLI required)
-
-Chat is a first-class workflow, not a native harness: use [`aidlc-chat`](../../../.agents/skills/aidlc-chat/SKILL.md) with a normal request such as `Implement issue #123`. It needs repository access through a GitHub connection.
-
 ## Native setup
 
-See [Native setup](native-setup.md). Start with `/aidlc bugfix Investigate issue #123. Apply the Taskmigo delivery skill.` in Copilot, or `$aidlc` in Codex.
+See [Native setup](native-setup.md). Start with `/aidlc bugfix Investigate issue #123. Apply the Taskmigo delivery skill.` in Claude Code.
 
 ## Choose a workflow
 
-Use the [upstream profiles](https://awslabs.github.io/aidlc-workflows/guide/workflow-profiles/); Chat treats them as risk guidance.
+Use the [upstream profiles](https://awslabs.github.io/aidlc-workflows/guide/workflow-profiles/).
 
 | Work                                   | Starting profile                        |
 | -------------------------------------- | --------------------------------------- |
@@ -62,7 +58,7 @@ Inception: intent, acceptance criteria, design, approval. Construction: approved
 | Source and tests               | Implementation branch                                                                  |
 | Review evidence                | Pull request                                                                           |
 | Required verification          | GitHub Actions for the current head SHA                                                |
-| Resume state and audit         | Upstream intent or issue checkpoints                                                   |
+| Resume state and audit         | Upstream intent records                                                                |
 | Durable rules                  | Instructions, standards, runbooks, deterministic checks                                |
 
 Resume an existing intent: re-read scope, branch, head and evidence. A changed head invalidates verification; material design changes need fresh approval.
@@ -77,6 +73,6 @@ Keep generated harness runtime and local configuration out of product PRs: check
 
 AI-DLC CI verifies release provenance, projects each supported harness into a disposable checkout and checks repository files are preserved. It does not call a model, grant hook trust or run a lifecycle.
 
-Before treating this rollout as complete, pilot Chat and both native harnesses: start a bugfix, approve, reject and revise a material change, resume in a fresh session, verify the final head. Confirm the agent cannot approve for the maintainer; in Chat, confirm an old approval is not trusted and a stale head cannot advance. Record outcomes and missing hooks in the tracking issue.
+Before treating this rollout as complete, pilot the Claude Code harness: start a bugfix, approve, reject and revise a material change, resume in a fresh session, verify the final head. Confirm the agent cannot approve for the maintainer. Record outcomes and missing hooks in the tracking issue.
 
 Upgrade the pin in a focused PR and rerun checks. Preview with `aidlc config --dry-run`, use the upstream pin and refresh commands, do not edit the generated engine, and keep product CI requirements.

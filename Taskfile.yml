@@ -18,16 +18,15 @@ tasks:
     cmds:
       - task: kubernetes:deploy
 
-  aidlc:copilot:
-    desc: Configure the pinned AI-DLC release for GitHub Copilot in this checkout
+  aidlc:install:
+    desc: Install the AI-DLC release pinned in .aidlc-version after verifying its provenance
     cmds:
-      - aidlc config --harness copilot --mcp none --download
-      - aidlc doctor
+      - bash scripts/aidlc-install.sh
 
-  aidlc:codex:
-    desc: Configure the pinned AI-DLC release for Codex in this checkout
+  aidlc:claude:
+    desc: Refresh the committed AI-DLC projection for Claude Code from the pinned release
     cmds:
-      - aidlc config --harness codex --mcp none --download
+      - aidlc config --harness claude --mcp none --download
       - aidlc doctor
 
   kubernetes:validate:

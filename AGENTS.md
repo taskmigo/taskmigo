@@ -6,7 +6,7 @@ Instructions for AI agents and automated contributors.
 
 - Read this file before repository work. Discover applicable AGENTS.md and CONTRIBUTING.md from the root down to every file being changed. More specific rules take precedence on conflict; otherwise rules are cumulative.
 - For non-trivial work, follow the [Taskmigo delivery policy](.agents/skills/taskmigo-delivery/SKILL.md) and read only the rows of its trigger table that apply.
-- Lifecycle: in a native harness follow the upstream [AI-DLC](docs/engineering/lifecycle/ai-dlc.md) directive; in ChatGPT Chat or connector-only mode also use the [Chat adapter](.agents/skills/aidlc-chat/SKILL.md), announcing each repository skill before applying it. Never simulate native hooks or run another lifecycle.
+- Lifecycle: follow the upstream [AI-DLC](docs/engineering/lifecycle/ai-dlc.md) directive in Claude Code (`/aidlc`). Never simulate native hooks or run another lifecycle.
 - Keep agent guidance focused on decisions and invariants not already enforced by executable checks. Use CI, lint configuration and tests as the source of truth for automated constraints; do not duplicate their rules in agent instructions.
 - Repository rules, explicit maintainer approval and required verification remain binding even when a native profile omits a stage. Do not treat historical plans or generated engine records as policy.
 

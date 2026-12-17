@@ -1,7 +1,7 @@
 ---
 type: Runbook
 title: "Native setup"
-description: "Configure and verify the pinned native AI-DLC harness."
+description: "Install the pinned AI-DLC release and use its committed Claude Code projection."
 tags:
   - ai-dlc
   - setup
@@ -9,40 +9,34 @@ tags:
 
 # Native setup
 
-Install the native AI-DLC command using the pinned release from the
-[upstream releases](https://github.com/awslabs/aidlc-workflows/releases). Follow the
-[verified installation instructions](https://awslabs.github.io/aidlc-workflows/guide/18-install-and-lifecycle/#project-pins-and-ci)
-for your operating system; do not install an unreviewed latest release. Install GitHub Copilot or Codex separately.
-Run the following commands from the repository root after installation.
+Taskmigo runs AI-DLC only in [Claude Code](https://code.claude.com/docs). The Claude Code projection (`.claude/`, the
+`aidlc/` workspace records and the managed `.gitignore` block) is committed, so a fresh clone needs only the pinned
+`aidlc` command. The release is pinned in [`.aidlc-version`](../../../.aidlc-version); do not install an unreviewed latest
+release.
 
-For GitHub Copilot (CLI or VS Code):
-
-```sh
-task aidlc:copilot
-```
-
-For Codex CLI:
+Run the following commands from the repository root:
 
 ```sh
-task aidlc:codex
+task aidlc:install
 ```
 
-Without Task, run the equivalent commands:
+The task runs [`scripts/aidlc-install.sh`](../../../scripts/aidlc-install.sh), which downloads the pinned release and verifies
+its GitHub provenance attestation before installing it. It requires the GitHub CLI and network access to the GitHub
+release and Sigstore hosts. Without Task, run `bash scripts/aidlc-install.sh`. In a disposable cloud session or
+container, run the same script from the environment's setup script so every session starts with the pinned release.
 
-```sh
-aidlc config --harness copilot --mcp none --download
-aidlc doctor
-```
+Start Claude Code in the repository, approve the project hooks when prompted, then fully restart Claude Code; `/clear` is
+not enough. Run `/aidlc --doctor` before starting a workflow. Do not bypass hook trust, approval, sandbox or repository
+verification controls to make the doctor pass. Keep provider credentials in user settings, not the repository, and use your
+existing model provider; this integration does not require Amazon Bedrock or add MCP servers.
 
-Use `--harness codex` instead for Codex. Configure only one of these harnesses per checkout: their upstream-managed
-root instruction blocks are incompatible. Use independent clones for the two harnesses; do not force an incompatible
-configuration. The upstream runtime is generated locally, not vendored into Taskmigo.
+## Updating the pin
 
-Read the [Copilot](https://awslabs.github.io/aidlc-workflows/guide/harnesses/copilot/) or
-[Codex](https://awslabs.github.io/aidlc-workflows/guide/harnesses/codex-cli/) guide for supported host versions and
-hook trust. For Copilot CLI, trust the project folder; for VS Code, trust the workspace and enable chat hooks. For
-Codex, inspect and trust the generated project hooks. Keep provider credentials in user settings, not the repository.
-Use your existing model provider; this integration does not require Amazon Bedrock or add MCP servers.
+1. Change `.aidlc-version` after reviewing the upstream release.
+2. Run `task aidlc:install`, then `task aidlc:claude` to regenerate the projection.
+3. Commit the regenerated `.claude/`, `aidlc/` and `.gitignore` changes together with the new pin. CI regenerates the
+   projection from the pinned release and fails when the committed files differ.
 
-Run the host-level doctor (`/aidlc --doctor` in Copilot or `$aidlc --doctor` in Codex) before starting. Do not
-bypass hook trust, approval, sandbox, or repository verification controls to make the doctor pass.
+Commit the `aidlc/` workspace records (memory, knowledge and intent records) as upstream describes; the managed
+`.gitignore` block already excludes per-user cursors and machine-local runtime files. Do not edit generated `.claude/`
+files by hand: put project rules in `aidlc/spaces/default/memory/project.md` instead.

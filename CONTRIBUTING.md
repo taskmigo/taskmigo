@@ -22,7 +22,7 @@ To update tool versions, edit the root `mise.toml` and run `mise lock` (use `mis
 
 ## AI-driven development
 
-For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md), the [AI-DLC guide](docs/engineering/lifecycle/ai-dlc.md) and the shared [delivery policy](.agents/skills/taskmigo-delivery/SKILL.md). Native AI-DLC owns the generic lifecycle; connector-only agents automatically use the [Chat adapter](.agents/skills/aidlc-chat/SKILL.md). Scoped repository rules, specifications, maintainer approval and required verification remain binding.
+For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md), the [AI-DLC guide](docs/engineering/lifecycle/ai-dlc.md) and the shared [delivery policy](.agents/skills/taskmigo-delivery/SKILL.md). Native AI-DLC owns the generic lifecycle. Scoped repository rules, specifications, maintainer approval and required verification remain binding.
 
 ## Engineering knowledge
 
