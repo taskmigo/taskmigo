@@ -26,6 +26,8 @@ For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md).
 
 The release is pinned in [`.aidlc-version`](.aidlc-version), and the Claude Code projection (`.claude/`, `aidlc/` memory and the managed `.gitignore` block) is committed. Run `task aidlc:install` (or `bash scripts/aidlc-install.sh`) to install the pinned release after its provenance is verified; use the same script in a cloud environment's setup script. Then start Claude Code, approve the project hooks, fully restart it, and run `/aidlc --doctor`. Put project rules in `aidlc/spaces/default/memory/project.md`, not in generated `.claude/` files.
 
+Claude Code sessions use [RTK](https://github.com/rtk-ai/rtk) (Rust Token Killer, Apache-2.0 `oss` edition) to cut token usage: a committed `PreToolUse` hook in `.claude/settings.json` rewrites noisy shell commands into compact output. The release is pinned in [`.rtk-version`](.rtk-version). Run `task rtk:install` (or `bash scripts/rtk-install.sh`) once, and in a cloud environment's setup script, then restart Claude Code. The installer checks the archive against the release's SHA-256 list; upstream publishes no signature. Without `rtk` on `PATH` the hook does nothing and commands run unchanged. Use `rtk bypass <command>` when exact, unfiltered output is needed, for example when diagnosing a CI failure. Do not run `rtk init`: it edits the committed `CLAUDE.md`. To update the pin, review the upstream release, change `.rtk-version`, and run `task rtk:install`.
+
 To update the pin, review the upstream release, change `.aidlc-version`, run `task aidlc:install` and `task aidlc:claude`, and commit the regenerated projection with the pin. CI regenerates the projection and fails on any difference.
 
 ## Engineering knowledge

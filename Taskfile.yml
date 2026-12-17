@@ -23,6 +23,11 @@ tasks:
     cmds:
       - bash scripts/aidlc-install.sh
 
+  rtk:install:
+    desc: Install the RTK release pinned in .rtk-version (token-saving Claude Code hook) after verifying its checksum
+    cmds:
+      - bash scripts/rtk-install.sh
+
   aidlc:claude:
     desc: Refresh the committed AI-DLC projection for Claude Code from the pinned release
     cmds:
