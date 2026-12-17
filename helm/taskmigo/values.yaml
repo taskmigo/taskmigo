@@ -85,6 +85,8 @@ client:
     tag: ""
     pullPolicy: IfNotPresent
   publicUrl: ""
+  # Milliseconds. Must exceed the upstream idle timeout of the proxy in front of the client (Envoy defaults to 1h).
+  keepAliveTimeout: 3605000
   service:
     type: ClusterIP
     port: 3000

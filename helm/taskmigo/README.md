@@ -23,6 +23,13 @@ The default Secret name is `taskmigo-secrets` and the chart expects these keys:
 | `auth-client-secret`   | Browser OAuth client migration and browser runtime                      |
 | `auth-session-secret`  | Client session encryption; must be at least 32 characters               |
 
+## Client keep-alive timeout
+
+A proxy that reuses connections to the client must close an idle connection before the client does. Otherwise a request
+can be sent on a connection the client is closing, which the proxy reports as `503`. `client.keepAliveTimeout`
+(milliseconds, default `3605000`) keeps the client open longer than Envoy's default 1h upstream idle timeout. Raise it
+if your proxy holds idle upstream connections longer.
+
 ## Install
 
 Create the Secret outside Helm so upgrades never rotate credentials implicitly:
