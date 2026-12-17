@@ -1,6 +1,6 @@
-import type { LanguageField, TicketSortRule } from "@taskmigo/protocol";
+import type { TicketSortRule } from "@taskmigo/protocol";
 
-export type SortDraft = TicketSortRule & { id: string };
+export { validSorts, type SortDraft } from "#/features/shared/list/sort-model.ts";
 
 export type TicketFilter = {
   mode: "basic" | "expression";
@@ -41,11 +41,4 @@ export function filterInput(filter: TicketFilter) {
     status: filter.status.trim(),
     ...(filter.typeId === "all" ? {} : { ticketTypeId: filter.typeId }),
   };
-}
-
-export function validSorts(sorts: readonly SortDraft[], fields: readonly LanguageField[]) {
-  return (
-    new Set(sorts.map((sort) => sort.field)).size === sorts.length &&
-    sorts.every((sort) => fields.some((field) => field.path === sort.field && field.sortable))
-  );
 }
