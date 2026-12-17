@@ -79,13 +79,6 @@ public class WebDatabaseTestConfiguration {
             "/api/v0/tickets/.*",
             "true"
         );
-        UUID userStatementMutation = objectStatement(
-            authorization,
-            "system_user_statement_mutation",
-            "PATCH",
-            "/api/v0/users/.*/statements",
-            "object.status != \"RETAINED\" && object.status != \"TOMBSTONE\""
-        );
         UUID userDelete = objectStatement(
             authorization,
             "system_user_delete",
@@ -108,7 +101,6 @@ public class WebDatabaseTestConfiguration {
                     ticketListAccess,
                     ticketReadAccess,
                     ticketUpdateAccess,
-                    userStatementMutation,
                     userDelete
                 )
             )

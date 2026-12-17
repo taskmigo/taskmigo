@@ -2,7 +2,9 @@ package io.taskmigo.web.api.v0.auth.authorization;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
+import io.taskmigo.web.api.v0.testing.DirectStatements;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateStatementRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateUserRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementApiTarget;
@@ -17,6 +19,12 @@ import tools.jackson.databind.json.JsonMapper;
 
 class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
 
+    private final SubjectGrantAssignmentService grants;
+
+    AuthorizationApiIntegrationTest(SubjectGrantAssignmentService grants) {
+        this.grants = grants;
+    }
+
     /**
      * Verifies that a matching Request DENY overrides the system User's existing Request ALLOW through the HTTP layer.
      *
@@ -28,9 +36,9 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
     void shouldDenyRequestWhenMatchingDenyOverridesExistingAllow() {
         // Arrange
         UUID systemUserId = this.systemUserId();
-        this.api().users().replaceStatements(systemUserId, List.of());
+        DirectStatements.replace(this.grants, systemUserId, List.of());
         UUID deny = this.createStatement("request-deny", "deny", "request", "return true;");
-        this.api().users().replaceStatements(systemUserId, List.of(deny));
+        DirectStatements.replace(this.grants, systemUserId, List.of(deny));
 
         try {
             // Act
@@ -39,7 +47,7 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
             // Assert
             assertThat(status).isEqualTo(403);
         } finally {
-            this.api().users().replaceStatements(systemUserId, List.of());
+            DirectStatements.replace(this.grants, systemUserId, List.of());
         }
     }
 
@@ -54,14 +62,14 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
     void shouldAllowRequestWhenDenyPolicyDoesNotMatch() {
         // Arrange
         UUID systemUserId = this.systemUserId();
-        this.api().users().replaceStatements(systemUserId, List.of());
+        DirectStatements.replace(this.grants, systemUserId, List.of());
         UUID deny = this.createStatement(
             "request-non-matching-deny",
             "deny",
             "request",
             "return request.method == \"POST\";"
         );
-        this.api().users().replaceStatements(systemUserId, List.of(deny));
+        DirectStatements.replace(this.grants, systemUserId, List.of(deny));
 
         try {
             // Act
@@ -70,7 +78,7 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
             // Assert
             assertThat(status).isEqualTo(200);
         } finally {
-            this.api().users().replaceStatements(systemUserId, List.of());
+            DirectStatements.replace(this.grants, systemUserId, List.of());
         }
     }
 
@@ -85,7 +93,7 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
     void shouldFilterObjectsBeforePaginationWhenObjectDenyRestrictsVisibility() {
         // Arrange
         UUID systemUserId = this.systemUserId();
-        this.api().users().replaceStatements(systemUserId, List.of());
+        DirectStatements.replace(this.grants, systemUserId, List.of());
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         String hiddenUsername = "phase1-hidden-" + suffix;
         String visibleUsername = "phase1-visible-" + suffix;
@@ -97,7 +105,7 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
             "object",
             "object.username != " + quoted(visibleUsername)
         );
-        this.api().users().replaceStatements(systemUserId, List.of(deny));
+        DirectStatements.replace(this.grants, systemUserId, List.of(deny));
 
         try {
             // Act
@@ -112,7 +120,7 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
             assertThat(response.path("data").size()).isEqualTo(1);
             assertThat(response.path("data").get(0).path("username").asString()).isEqualTo(visibleUsername);
         } finally {
-            this.api().users().replaceStatements(systemUserId, List.of());
+            DirectStatements.replace(this.grants, systemUserId, List.of());
         }
     }
 
@@ -127,14 +135,14 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
     void shouldFailClosedWhenObjectPolicyUsesProgramControlFlow() {
         // Arrange
         UUID systemUserId = this.systemUserId();
-        this.api().users().replaceStatements(systemUserId, List.of());
+        DirectStatements.replace(this.grants, systemUserId, List.of());
         UUID conditional = this.createStatement(
             "object-conditional",
             "deny",
             "object",
             "if (object.username == \"system\") { return false; } else { return true; }"
         );
-        this.api().users().replaceStatements(systemUserId, List.of(conditional));
+        DirectStatements.replace(this.grants, systemUserId, List.of(conditional));
 
         try {
             // Act
@@ -143,7 +151,7 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
             // Assert
             assertThat(status).isEqualTo(403);
         } finally {
-            this.api().users().replaceStatements(systemUserId, List.of());
+            DirectStatements.replace(this.grants, systemUserId, List.of());
         }
     }
 

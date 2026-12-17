@@ -40,50 +40,46 @@ class ObjectAuthorizationRouteIntegrationTest extends ApiIntegrationTestSupport 
     }
 
     @Test
-    @DisplayName("compiles the managed User statement mutation policy against the runtime operation route")
-    void shouldCompileUserStatementMutationPolicyAgainstRuntimeOperationRoute() {
-        String target = "/api/v0/users/.*/statements";
+    @DisplayName("compiles the managed User self-delete policy against the runtime operation route")
+    void shouldCompileUserSelfDeletePolicyAgainstRuntimeOperationRoute() {
+        String target = "/api/v0/users/.*";
         StatementTargetPathMatcher matcher = StatementTargetPathMatcher.compile(target);
 
-        assertThat(this.resolver.applicable("PATCH", matcher))
+        assertThat(this.resolver.applicable("DELETE", matcher))
             .extracting(QuerySchemaView::operation)
-            .containsExactly("identity.users.update-statements");
+            .containsExactly("identity.users.delete");
 
         StatementInfo denyRetained = new StatementInfo(
             UUID.randomUUID(),
-            "user_statement_mutation_deny_retained",
+            "user_delete_deny_self",
             null,
             Effect.DENY,
             Scope.OBJECT,
-            new TargetInfo(new ApiInfo("PATCH", target)),
-            "object.status == \"RETAINED\""
+            new TargetInfo(new ApiInfo("DELETE", target)),
+            "object.id == principal.id"
         );
         StatementArtifactFactory factory = new StatementArtifactFactory(this.resolver);
 
         assertThatCode(() ->
-            factory.build(
-                List.of(new EffectiveStatement(denyRetained)),
-                "PATCH",
-                "/api/v0/users/" + UUID.randomUUID() + "/statements"
-            )
+            factory.build(List.of(new EffectiveStatement(denyRetained)), "DELETE", "/api/v0/users/" + UUID.randomUUID())
         ).doesNotThrowAnyException();
     }
 
     @Test
-    @DisplayName("compiles every effective System User statement for a User statement mutation request")
-    void shouldCompileEveryEffectiveSystemStatementForUserStatementMutation() {
+    @DisplayName("compiles every effective System User statement for a User delete request")
+    void shouldCompileEveryEffectiveSystemStatementForUserDelete() {
         UUID systemUserId = this.users.findForAuthentication("system").orElseThrow().id();
-        String requestPath = "/api/v0/users/" + UUID.randomUUID() + "/statements";
+        String requestPath = "/api/v0/users/" + UUID.randomUUID();
         StatementArtifactFactory factory = new StatementArtifactFactory(this.resolver);
         List<EffectiveStatement> effective = this.statements.resolve(systemUserId);
 
         assertThat(effective).isNotEmpty();
         for (EffectiveStatement statement : effective) {
-            assertThatCode(() -> factory.build(List.of(statement), "PATCH", requestPath))
+            assertThatCode(() -> factory.build(List.of(statement), "DELETE", requestPath))
                 .as("effective Statement %s", statement.statement().code())
                 .doesNotThrowAnyException();
         }
-        assertThatCode(() -> factory.build(effective, "PATCH", requestPath))
+        assertThatCode(() -> factory.build(effective, "DELETE", requestPath))
             .as("complete effective Statement set")
             .doesNotThrowAnyException();
     }

@@ -1305,72 +1305,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-  /api/v0/users/{userId}/statements:
-    patch:
-      tags:
-      - User
-      summary: Replace a user's direct statements
-      operationId: setStatements
-      parameters:
-      - name: userId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ReplaceUserStatementsRequest"
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "400":
-          description: Bad Request
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "401":
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "403":
-          description: Forbidden
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "404":
-          description: Not Found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "406":
-          description: Not Acceptable
-        "415":
-          description: Unsupported Media Type
-        "422":
-          description: Unprocessable Content
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "500":
-          description: Internal Server Error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/tickets/{ticketId}:
     get:
       tags:
@@ -1751,7 +1685,7 @@ paths:
       tags:
       - Role
       summary: Replace a role's direct statements
-      operationId: setStatements_1
+      operationId: setStatements
       parameters:
       - name: roleId
         in: path
@@ -2883,15 +2817,6 @@ components:
       required:
       - code
       - displayName
-    ReplaceUserStatementsRequest:
-      type: object
-      properties:
-        statementIds:
-          type: array
-          items:
-            type: string
-            format: uuid
-          uniqueItems: true
     UpdateTicketRequest:
       type: object
       properties:

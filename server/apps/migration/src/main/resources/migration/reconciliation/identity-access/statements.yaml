@@ -109,28 +109,6 @@
   policy: object.id == principal.id
   absent: false
 
-- code: user_statement_mutation_object_allow
-  description: Allows authorized operators to target direct User statement mutations.
-  effect: allow
-  scope: object
-  target:
-    api:
-      method: PATCH
-      path: /api/v0/users/.*/statements
-  policy: true
-  absent: false
-
-- code: user_statement_mutation_deny_retained
-  description: Prevents direct statement mutation of retained Users.
-  effect: deny
-  scope: object
-  target:
-    api:
-      method: PATCH
-      path: /api/v0/users/.*/statements
-  policy: object.status == "RETAINED"
-  absent: false
-
 - code: ticket_update_object_allow
   description: Allows System Operator and Administrator to update Ticket objects.
   effect: allow

@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
+import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
+import io.taskmigo.web.api.v0.testing.DirectStatements;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateRoleRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateStatementRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateUserRequest;
@@ -23,13 +25,19 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private final EffectiveStatementResolver statementResolver;
     private final JdbcTemplate jdbc;
+    private final SubjectGrantAssignmentService grants;
 
     @LocalServerPort
     private int port;
 
-    StatementApiIntegrationTest(EffectiveStatementResolver statementResolver, JdbcTemplate jdbc) {
+    StatementApiIntegrationTest(
+        EffectiveStatementResolver statementResolver,
+        JdbcTemplate jdbc,
+        SubjectGrantAssignmentService grants
+    ) {
         this.statementResolver = statementResolver;
         this.jdbc = jdbc;
+        this.grants = grants;
     }
 
     /**
@@ -178,7 +186,7 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
                     Set.of()
                 )
             );
-        this.api().users().replaceStatements(user, Set.of(statement));
+        DirectStatements.replace(this.grants, user, Set.of(statement));
         assertThat(this.statementResolver.resolve(user))
             .extracting(effective -> effective.statement().id())
             .contains(statement);

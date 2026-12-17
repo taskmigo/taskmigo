@@ -299,14 +299,6 @@ public final class TaskmigoApiClient {
         public void delete(UUID userId) {
             TaskmigoApiClient.this.delete("/api/v0/users/" + userId);
         }
-
-        /// Replaces the complete set of Statements directly assigned to a User.
-        public void replaceStatements(UUID userId, Collection<UUID> statementIds) {
-            TaskmigoApiClient.this.patch(
-                "/api/v0/users/" + userId + "/statements",
-                new ReplaceStatementsRequest(statementIds)
-            );
-        }
     }
 
     /// Manages Statements through the public HTTP API.
