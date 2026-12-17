@@ -17,7 +17,7 @@ Chat is a first-class workflow, not a native harness: use [`aidlc-chat`](../../.
 
 ## Native setup
 
-See [Native setup](native-setup.md). Start with `/aidlc bugfix Investigate issue #123. Apply the Taskmigo delivery skill.` in Copilot, or `$aidlc` in Codex.
+See [Native setup](native-setup.md). Start with `/aidlc bugfix Investigate issue #123. Apply the Taskmigo delivery skill.` in Copilot or Claude Code, or `$aidlc` in Codex.
 
 ## Choose a workflow
 
@@ -77,6 +77,6 @@ Keep generated harness runtime and local configuration out of product PRs: check
 
 AI-DLC CI verifies release provenance, projects each supported harness into a disposable checkout and checks repository files are preserved. It does not call a model, grant hook trust or run a lifecycle.
 
-Before treating this rollout as complete, pilot Chat and both native harnesses: start a bugfix, approve, reject and revise a material change, resume in a fresh session, verify the final head. Confirm the agent cannot approve for the maintainer; in Chat, confirm an old approval is not trusted and a stale head cannot advance. Record outcomes and missing hooks in the tracking issue.
+Before treating this rollout as complete, pilot Chat and each native harness: start a bugfix, approve, reject and revise a material change, resume in a fresh session, verify the final head. Confirm the agent cannot approve for the maintainer; in Chat, confirm an old approval is not trusted and a stale head cannot advance. Record outcomes and missing hooks in the tracking issue.
 
 Upgrade the pin in a focused PR and rerun checks. Preview with `aidlc config --dry-run`, use the upstream pin and refresh commands, do not edit the generated engine, and keep product CI requirements.

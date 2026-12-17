@@ -30,6 +30,12 @@ tasks:
       - aidlc config --harness codex --mcp none --download
       - aidlc doctor
 
+  aidlc:claude:
+    desc: Configure the pinned AI-DLC release for Claude Code in this checkout
+    cmds:
+      - aidlc config --harness claude --mcp none --download
+      - aidlc doctor
+
   kubernetes:validate:
     desc: Lint and render every supported Taskmigo chart configuration
     preconditions:
