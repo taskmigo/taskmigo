@@ -6,101 +6,149 @@
 
 ## desktop-dark
 
-**🔵 New**
+**🟠 Changed**
+
+Changed pixels: 29 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/desktop-dark-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/desktop-dark-actual.webp)](../../../images/screens/ticket-query-analysis/desktop-dark-actual.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/desktop-dark-highlighted.png)](../../../images/screens/ticket-query-analysis/desktop-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/desktop-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/desktop-dark-diff.png)
+
+</details>
 
 ---
 
 ## desktop-light
 
-**🔵 New**
+**🟠 Changed**
+
+Changed pixels: 29 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/desktop-light-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/desktop-light-actual.webp)](../../../images/screens/ticket-query-analysis/desktop-light-actual.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/desktop-light-highlighted.png)](../../../images/screens/ticket-query-analysis/desktop-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/desktop-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/desktop-light-diff.png)
+
+</details>
 
 ---
 
 ## large-desktop-dark
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-analysis/large-desktop-dark-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-analysis/large-desktop-dark-actual.webp)](../../../images/screens/ticket-query-analysis/large-desktop-dark-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-analysis/large-desktop-light-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-analysis/large-desktop-light-actual.webp)](../../../images/screens/ticket-query-analysis/large-desktop-light-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-dark
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-analysis/mobile-dark-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-analysis/mobile-dark-actual.webp)](../../../images/screens/ticket-query-analysis/mobile-dark-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-analysis/mobile-light-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-analysis/mobile-light-actual.webp)](../../../images/screens/ticket-query-analysis/mobile-light-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-dark
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-actual.webp)](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-light
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-landscape-light-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-analysis/tablet-landscape-light-actual.webp)](../../../images/screens/ticket-query-analysis/tablet-landscape-light-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-dark
 
-**🔵 New**
+**🟠 Changed**
+
+Changed pixels: 35 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-actual.webp)](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-actual.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/tablet-portrait-dark-highlighted.png)](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-diff.png)
+
+</details>
 
 ---
 
 ## tablet-portrait-light
 
-**🔵 New**
+**🟠 Changed**
+
+Changed pixels: 27 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-portrait-light-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/tablet-portrait-light-actual.webp)](../../../images/screens/ticket-query-analysis/tablet-portrait-light-actual.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/tablet-portrait-light-highlighted.png)](../../../images/screens/ticket-query-analysis/tablet-portrait-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/tablet-portrait-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/tablet-portrait-light-diff.png)
+
+</details>
 
 ---
 
