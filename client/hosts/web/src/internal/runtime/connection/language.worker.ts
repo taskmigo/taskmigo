@@ -1,0 +1,165 @@
+import {
+  BrowserMessageReader,
+  BrowserMessageWriter,
+  createConnection,
+  DiagnosticSeverity,
+  PositionEncodingKind,
+  TextDocumentSyncKind,
+} from "vscode-languageserver/browser";
+import { checkSyntax } from "@taskmigo/language";
+import type { LanguageField } from "@taskmigo/protocol";
+import { completeExpression } from "#/internal/runtime/language/complete-expression.ts";
+import { offsetAt, positionAt } from "#/internal/runtime/language/positions.ts";
+
+const scope = globalThis as unknown as {
+  addEventListener(type: "message", callback: (event: MessageEvent<unknown>) => void): void;
+};
+
+const sessions = new Map<string, () => void>();
+
+function open(port: MessagePort, uri: string, done: () => void) {
+  const connection = createConnection(new BrowserMessageReader(port), new BrowserMessageWriter(port));
+  let document: { text: string; version: number; valid: boolean } | undefined;
+  let fields: readonly LanguageField[] = [];
+
+  function dispose() {
+    connection.dispose();
+    port.close();
+    done();
+  }
+
+  function update(text: string, version: number) {
+    const diagnostics = checkSyntax(text);
+
+    document = { text, version, valid: diagnostics?.length === 0 };
+    if (!diagnostics) {
+      void connection.sendNotification("taskmigo/syntaxUnavailable", { uri, version });
+
+      return;
+    }
+
+    void connection.sendDiagnostics({
+      uri,
+      version,
+      diagnostics: diagnostics.map(({ from, to, message }) => ({
+        message,
+        severity: DiagnosticSeverity.Error,
+        range: { start: positionAt(text, from), end: positionAt(text, to) },
+      })),
+    });
+  }
+
+  // Acknowledge dispatch, not arrival at the port. The Kernel bounds the backlog until a handler starts.
+  const consumed = () => port.postMessage("consumed");
+
+  connection.onInitialize(() => {
+    consumed();
+
+    return {
+      capabilities: {
+        positionEncoding: PositionEncodingKind.UTF16,
+        textDocumentSync: { openClose: true, change: TextDocumentSyncKind.Full },
+        completionProvider: { triggerCharacters: [".", "=", "!", "<", ">"] },
+      },
+    };
+  });
+
+  connection.onInitialized(consumed);
+
+  connection.onDidOpenTextDocument(({ textDocument }) => {
+    consumed();
+    if (!document && textDocument.uri === uri) {
+      update(textDocument.text, textDocument.version);
+    }
+  });
+
+  connection.onDidChangeTextDocument(({ textDocument, contentChanges }) => {
+    consumed();
+    const [change] = contentChanges;
+    if (
+      document &&
+      textDocument.uri === uri &&
+      textDocument.version > document.version &&
+      change &&
+      contentChanges.length === 1 &&
+      !("range" in change)
+    ) {
+      update(change.text, textDocument.version);
+    }
+  });
+
+  connection.onDidCloseTextDocument(({ textDocument }) => {
+    consumed();
+    if (textDocument.uri === uri) {
+      document = undefined;
+      fields = [];
+    }
+  });
+
+  connection.onDidChangeConfiguration(({ settings }: { settings: { fields?: readonly LanguageField[] } }) => {
+    consumed();
+    fields = settings.fields ?? [];
+  });
+
+  connection.onCompletion(({ textDocument, position }, token) => {
+    consumed();
+    if (textDocument.uri !== uri || !document || token.isCancellationRequested) {
+      return [];
+    }
+
+    const cursor = offsetAt(document.text, position);
+
+    return cursor === undefined ? [] : completeExpression(document.text, cursor, fields, document.valid);
+  });
+
+  connection.onShutdown(() => {
+    consumed();
+    document = undefined;
+    fields = [];
+  });
+
+  connection.onExit(() => {
+    consumed();
+    dispose();
+  });
+
+  connection.listen();
+  // JSON-RPC handles these control notifications internally, outside the registered language handlers.
+
+  port.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
+    if (
+      data &&
+      typeof data === "object" &&
+      "method" in data &&
+      (data.method === "$/cancelRequest" || data.method === "$/setTrace")
+    ) {
+      consumed();
+    }
+  });
+
+  port.start();
+  port.postMessage("ready");
+
+  return dispose;
+}
+
+scope.addEventListener("message", ({ data, ports }) => {
+  if (!data || typeof data !== "object" || !("id" in data) || typeof data.id !== "string" || !("kind" in data)) {
+    return;
+  }
+
+  const { id } = data;
+  if (data.kind === "dispose") {
+    sessions.get(id)?.();
+
+    return;
+  }
+
+  const [port] = ports;
+  if (data.kind === "open" && port && !sessions.has(id)) {
+    sessions.set(
+      id,
+      open(port, "taskmigo://language/" + id, () => sessions.delete(id)),
+    );
+  }
+});

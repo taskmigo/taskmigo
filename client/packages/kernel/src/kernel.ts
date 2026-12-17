@@ -2,6 +2,8 @@ import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { contracts, validateServiceContracts, type ServiceContracts } from "@taskmigo/protocol";
 import type { ContractHandlers, HandlerContext } from "#/contract-handler.ts";
 import { Runtime } from "#/modules/runtime/runtime.ts";
+import type { LocalLanguageWorker } from "#/modules/language/local-language-worker.ts";
+import { Language } from "#/modules/language/language.ts";
 import { TicketFields } from "#/modules/ticket-fields/ticket-fields.ts";
 import { Groups, Users } from "#/modules/identity/identity.ts";
 import { Roles, Statements } from "#/modules/authorization/authorization.ts";
@@ -22,9 +24,10 @@ export type KernelModules = ContractHandlers<typeof contracts>;
 
 const EXECUTION_BUDGET = Symbol.for("taskmigo.kernel.execution-budget");
 
-export function createDefaultModules(): KernelModules {
+export function createDefaultModules(language = new Language()): KernelModules {
   return {
     runtime: new Runtime(),
+    language,
     ticketFields: new TicketFields(),
     tickets: new Tickets(),
     ticketTypes: new TicketTypes(),
@@ -94,10 +97,18 @@ export function connectContractKernel<C extends ServiceContracts>(
 }
 
 /** Attach the built-in Kernel to a transferred port in the existing execution realm. */
-export function attachKernel(port: MessagePort, options: KernelOptions = {}): KernelExecution {
+export function attachKernel(
+  port: MessagePort,
+  options: KernelOptions = {},
+  localLanguage?: LocalLanguageWorker,
+): KernelExecution {
   const budget = globalSingleton(EXECUTION_BUDGET, () => ({ active: 0, maxInFlight: 64 }));
 
-  return attachDispatcher(port, createRegistry(contracts, createDefaultModules()), options, budget);
+  const language = new Language(localLanguage);
+
+  return attachDispatcher(port, createRegistry(contracts, createDefaultModules(language)), options, budget, () =>
+    language.disconnect(),
+  );
 }
 
 /** Create an isolated built-in Kernel connection without a Worker. */

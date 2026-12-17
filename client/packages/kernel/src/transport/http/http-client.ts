@@ -14,8 +14,8 @@ interface HttpMutationOptions<T> extends HttpOptions<T> {
 
 /**
  * Stateless same-origin BFF transport shared by Kernel modules in one realm.
- * Cancellation is checked before dispatch for every method; only GET receives
- * the operation signal after dispatch. Writes are never automatically retried.
+ * Cancellation is checked before dispatch for every method. GET and explicitly
+ * read-only POST queries receive the operation signal after dispatch; writes do not.
  */
 export class HttpClient {
   readonly #client = ky.create({
@@ -35,6 +35,11 @@ export class HttpClient {
     return this.#request("POST", path, options);
   }
 
+  /** POST body transport for a read-only, non-mutating query. */
+  postQuery<T>(path: `/${string}`, options: HttpMutationOptions<T>) {
+    return this.#request("POST", path, options, true);
+  }
+
   put<T>(path: `/${string}`, options: HttpMutationOptions<T>) {
     return this.#request("PUT", path, options);
   }
@@ -51,6 +56,7 @@ export class HttpClient {
     method: HttpMethod,
     path: `/${string}`,
     { signal, schema, body }: HttpMutationOptions<T>,
+    cancellable = method === "GET",
   ): Promise<HttpResult<T>> {
     signal.throwIfAborted();
 
@@ -59,9 +65,9 @@ export class HttpClient {
     const response = await this.#client(url, {
       method,
       ...(body === undefined ? {} : { json: body }),
-      ...(method === "GET" ? { signal } : {}),
+      ...(cancellable ? { signal } : {}),
       // Ky prepares requests asynchronously. Check again at actual dispatch,
-      // but never attach the operation signal to a non-GET HTTP request.
+      // but never attach the operation signal to a mutating HTTP request.
       fetch: (request, options) => {
         signal.throwIfAborted();
 

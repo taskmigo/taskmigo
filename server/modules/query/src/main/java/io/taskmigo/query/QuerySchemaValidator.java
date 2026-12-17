@@ -1,7 +1,13 @@
 package io.taskmigo.query;
 
 import io.taskmigo.query.model.QueryExpression;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.Arrays;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 /// Validates symbolic object paths and operators against an explicit Query Schema allow-list.
 final class QuerySchemaValidator {
@@ -61,8 +67,37 @@ final class QuerySchemaValidator {
             if (!field.nullable()) {
                 throw invalid("null comparison is not valid for non-nullable query path " + field.path().text());
             }
-        } else if (isOrdering(operator) && !isOrderable(field.type())) {
-            throw invalid("ordering is not supported for query path " + field.path().text());
+        } else {
+            if (isOrdering(operator) && !isOrderable(field.type())) {
+                throw invalid("ordering is not supported for query path " + field.path().text());
+            }
+            validateLiteral(field, literal.value());
+        }
+    }
+
+    // These string-backed values are converted by the persistence binder; reject invalid values before execution.
+    private static void validateLiteral(QueryFieldDescriptor field, Object value) {
+        Class<?> type = field.type().rawType();
+        if (!(value instanceof String text)) {
+            return;
+        }
+        try {
+            if (type == UUID.class) {
+                UUID.fromString(text);
+            } else if (type == LocalDate.class) {
+                LocalDate.parse(text);
+            } else if (type == Instant.class) {
+                Instant.parse(text);
+            } else if (
+                type.isEnum() &&
+                Arrays.stream(Objects.requireNonNull(type.getEnumConstants())).noneMatch(constant ->
+                    ((Enum<?>) constant).name().equals(text)
+                )
+            ) {
+                throw new IllegalArgumentException("Unknown enum value");
+            }
+        } catch (IllegalArgumentException | DateTimeParseException exception) {
+            throw invalid("Invalid literal value for query path " + field.path().text());
         }
     }
 

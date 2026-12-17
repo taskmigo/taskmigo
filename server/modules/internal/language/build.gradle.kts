@@ -6,7 +6,27 @@ plugins {
 }
 
 tasks.generateGrammarSource {
-    arguments.add("-visitor")
+    arguments.addAll(listOf("-visitor", "-package", "io.taskmigo.language.antlr"))
+}
+
+// Both targets use the same grammar and the ANTLR version catalog.
+val clientGrammar = layout.projectDirectory.file(
+    "src/main/antlr/io/taskmigo/language/antlr/EmbeddedLanguage.g4",
+)
+val clientLexerOutput = layout.buildDirectory.dir("generated-client-lexer")
+
+tasks.register<JavaExec>("generateClientLexer") {
+    group = "generation"
+    description = "Generate the browser lexer and parser from the canonical grammar"
+    classpath = configurations.antlr.get()
+    mainClass.set("org.antlr.v4.Tool")
+    workingDir(clientGrammar.asFile.parentFile)
+    inputs.file(clientGrammar)
+    outputs.dir(clientLexerOutput)
+    args(
+        "-Dlanguage=JavaScript", "-no-listener", "-no-visitor", "-Xexact-output-dir",
+        "-o", clientLexerOutput.get().asFile.absolutePath, clientGrammar.asFile.name,
+    )
 }
 
 spotless {

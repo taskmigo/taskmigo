@@ -68,6 +68,7 @@ export {
   type Ticket,
   type TicketType,
   type TicketSort,
+  type TicketSortRule,
   type ManagedTicketType,
   type TypeStatus,
 } from "#/contracts/ticketing.ts";
@@ -77,3 +78,15 @@ export {
   workspaceDestination,
   type WorkspaceDestination,
 } from "#/contracts/workspace.ts";
+
+export {
+  languageAnalysisEnvelope,
+  languageSchemaEnvelope,
+  languageContract,
+  languageContext,
+  type LanguageContext,
+  type LanguageField,
+  type LanguageNode,
+} from "#/contracts/language.ts";
+
+export { languageMessage, type LanguageMessage } from "#/contracts/language-session.ts";

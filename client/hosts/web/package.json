@@ -12,6 +12,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@codemirror/lsp-client": "6.3.2",
     "@tanstack/react-form": "1.33.6",
     "@tanstack/react-query": "5.108.7",
     "@tanstack/react-table": "9.3.1",
@@ -19,6 +20,7 @@
     "@taskmigo/config": "workspace:*",
     "@taskmigo/foundation": "workspace:*",
     "@taskmigo/kernel": "workspace:*",
+    "@taskmigo/language": "workspace:*",
     "@taskmigo/protocol": "workspace:*",
     "@taskmigo/sdk": "workspace:*",
     "@taskmigo/sdk-react": "workspace:*",
@@ -29,6 +31,8 @@
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "server-only": "0.0.1",
+    "vscode-languageserver": "11.0.2",
+    "vscode-languageserver-protocol": "3.18.7",
     "zod": "4.4.3"
   },
   "devDependencies": {

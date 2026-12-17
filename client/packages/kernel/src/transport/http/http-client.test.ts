@@ -5,9 +5,9 @@ beforeEach(() => vi.stubGlobal("location", new URL("https://taskmigo.test")));
 afterEach(() => vi.unstubAllGlobals());
 
 const schema = { parse: (value: unknown) => value };
-const methods = ["get", "post", "put", "patch", "delete"] as const;
+const methods = ["get", "postQuery", "post", "put", "patch", "delete"] as const;
 
-test.each(methods)("%s forwards cancellation only for GET", async (method) => {
+test.each(methods)("%s forwards cancellation only for read-only requests", async (method) => {
   const response = Promise.withResolvers<Response>();
 
   const fetcher = vi.fn<typeof fetch>((input) => {
@@ -28,10 +28,11 @@ test.each(methods)("%s forwards cancellation only for GET", async (method) => {
   const client = new HttpClient();
   const pending = client[method]("/example", { signal: controller.signal, schema });
 
-  const settled =
-    method === "get"
-      ? expect(pending).rejects.toMatchObject({ name: "AbortError" })
-      : expect(pending).resolves.toEqual({ ok: true, value: {} });
+  const readOnly = method === "get" || method === "postQuery";
+
+  const settled = readOnly
+    ? expect(pending).rejects.toMatchObject({ name: "AbortError" })
+    : expect(pending).resolves.toEqual({ ok: true, value: {} });
 
   await expect.poll(() => fetcher.mock.calls.length).toBe(1);
 
@@ -41,7 +42,8 @@ test.each(methods)("%s forwards cancellation only for GET", async (method) => {
     throw new TypeError("Expected a native Request");
   }
   controller.abort();
-  expect(request.signal.aborted).toBe(method === "get");
+
+  expect(request.signal.aborted).toBe(readOnly);
   response.resolve(Response.json({}));
   await settled;
   expect(fetcher).toHaveBeenCalledOnce();

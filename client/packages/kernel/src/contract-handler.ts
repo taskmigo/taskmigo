@@ -2,7 +2,7 @@ import type { HandlerInput, MethodOutput, ServiceContract, ServiceContracts } fr
 
 /** Per-operation context; modules must not retain it as session state. */
 export interface HandlerContext {
-  /** Cooperative cancellation; HTTP transport applies GET-only cancellation after dispatch. */
+  /** Cooperative cancellation; only read-only HTTP operations are cancellable after dispatch. */
   readonly signal: AbortSignal;
 }
 

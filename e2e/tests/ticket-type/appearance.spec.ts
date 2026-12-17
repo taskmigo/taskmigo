@@ -155,7 +155,9 @@ test.describe("Appearance", () => {
         expect(detail.status()).toBe(200);
         expect((await detail.json()).data).toMatchObject({ ticket, template: type.currentTemplate });
         await page.goto("/work/tickets");
+        await page.getByRole("button", { name: "Filter", exact: true }).click();
         await page.getByLabel("Search by title").fill(title);
+        await page.getByRole("button", { name: "Apply filters" }).click();
         await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
         await expectBadge(updatedColor, "FLAG");
       });

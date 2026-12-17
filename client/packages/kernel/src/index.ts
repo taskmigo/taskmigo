@@ -6,3 +6,4 @@ export {
   type ContractHandler,
 } from "#/contract-handler.ts";
 export type { KernelConnection, KernelExecution, KernelOptions } from "#/transport/dispatcher.ts";
+export { LocalLanguageWorker } from "#/modules/language/local-language-worker.ts";

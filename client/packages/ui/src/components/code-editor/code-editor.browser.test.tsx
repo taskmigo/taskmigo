@@ -1,0 +1,248 @@
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { CodeEditor } from "./CodeEditor";
+
+afterEach(cleanup);
+
+const highlight = (source: string) => [{ value: source, className: "property" }];
+const complete = async () => [];
+
+test("renders syntax in the editable DOM and preserves source on external reset", async () => {
+  const changed = vi.fn();
+
+  const properties = {
+    labelledBy: "editor-label",
+    describedBy: "editor-hint",
+    maxLength: 16_000,
+    highlight,
+    complete,
+    onChange: changed,
+  };
+
+  const source = 'object.title == "<tag>"  \n';
+
+  const { container, rerender } = render(
+    <>
+      <span id="editor-label">Expression</span>
+      <span id="editor-hint">Hint</span>
+      <CodeEditor {...properties} value={source} cursor={source.length} />
+    </>,
+  );
+
+  const input = page.getByRole("textbox", { name: "Expression" });
+  await expect.element(input).toBeVisible();
+  expect(container.querySelector("textarea")).toBeNull();
+  expect(container.querySelector("tag")).toBeNull();
+  expect(container.querySelector(".cm-content .x-syntax-property")?.textContent).toBe('object.title == "<tag>"  ');
+
+  rerender(
+    <>
+      <span id="editor-label">Expression</span>
+      <span id="editor-hint">Hint</span>
+      <CodeEditor {...properties} value="" cursor={0} invalid />
+    </>,
+  );
+
+  await expect.element(input).toHaveAttribute("aria-invalid", "true");
+  expect(changed).not.toHaveBeenCalled();
+});
+
+test("inserts the server replacement with native CodeMirror keyboard completion", async () => {
+  const changed = vi.fn();
+  const source = "object.est";
+
+  render(
+    <>
+      <span id="editor-label">Expression</span>
+      <span id="editor-hint">Hint</span>
+      <CodeEditor
+        labelledBy="editor-label"
+        describedBy="editor-hint"
+        maxLength={16_000}
+        value={source}
+        cursor={source.length}
+        highlight={highlight}
+        onChange={changed}
+        complete={async (value, cursor) =>
+          value === source && cursor === source.length
+            ? [{ label: "object.estimate", detail: "NUMBER", insertText: "object.estimate", start: 0, end: cursor }]
+            : []
+        }
+      />
+    </>,
+  );
+
+  const input = page.getByRole("textbox", { name: "Expression" });
+  await expect.element(input).toBeVisible();
+  (input.element() as HTMLElement).focus();
+  const option = page.getByRole("option", { name: /object\.estimate/ });
+  await expect.element(option).toBeVisible();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(option).toHaveAttribute("aria-selected", "true");
+  await userEvent.keyboard("{Enter}");
+  expect(changed).toHaveBeenLastCalledWith("object.estimate", 15);
+});
+
+test("discards late completion results after the draft changes", async () => {
+  const pending =
+    Promise.withResolvers<
+      readonly { label: string; detail: string; insertText: string; start: number; end: number }[]
+    >();
+
+  const source = "object.est";
+  const completion = vi.fn((value: string) => (value === source ? pending.promise : Promise.resolve([])));
+
+  const properties = {
+    labelledBy: "editor-label",
+    describedBy: "editor-hint",
+    maxLength: 16_000,
+    highlight,
+    complete: completion,
+    onChange: vi.fn(),
+  };
+
+  const { rerender } = render(
+    <>
+      <span id="editor-label">Expression</span>
+      <span id="editor-hint">Hint</span>
+      <CodeEditor {...properties} value={source} cursor={source.length} />
+    </>,
+  );
+
+  const input = page.getByRole("textbox", { name: "Expression" });
+  await expect.element(input).toBeVisible();
+  (input.element() as HTMLElement).focus();
+  await vi.waitFor(() => expect(completion).toHaveBeenCalled());
+
+  rerender(
+    <>
+      <span id="editor-label">Expression</span>
+      <span id="editor-hint">Hint</span>
+      <CodeEditor {...properties} value="false" cursor={5} />
+    </>,
+  );
+
+  pending.resolve([
+    { label: "object.estimate", detail: "NUMBER", insertText: "object.estimate", start: 0, end: source.length },
+  ]);
+
+  await pending.promise;
+  await expect.element(page.getByRole("option", { name: /object\.estimate/ })).not.toBeInTheDocument();
+  expect(properties.onChange).not.toHaveBeenCalled();
+});
+
+test("renders and clears source-located diagnostics", async () => {
+  const source = 'object.estimate >= "five"';
+
+  const properties = {
+    labelledBy: "editor-label",
+    describedBy: "editor-hint",
+    maxLength: 16_000,
+    highlight,
+    complete,
+    onChange: vi.fn(),
+  };
+
+  const { container, rerender } = render(
+    <>
+      <span id="editor-label">Expression</span>
+      <span id="editor-hint">Hint</span>
+      <CodeEditor
+        {...properties}
+        value={source}
+        cursor={source.length}
+        diagnostics={[{ from: 19, to: 25, severity: "error", message: "Expected a numeric value." }]}
+      />
+    </>,
+  );
+
+  await expect.element(page.getByRole("textbox", { name: "Expression" })).toBeVisible();
+  await vi.waitFor(() => expect(container.querySelector(".cm-lintRange-error")?.textContent).toBe('"five"'));
+
+  const underline = page.getByText('"five"', { exact: true });
+  await underline.hover();
+  await expect.element(page.getByText("Expected a numeric value.", { exact: true })).toBeVisible();
+
+  await page.getByText("Hint", { exact: true }).hover();
+  await expect.element(page.getByText("Expected a numeric value.", { exact: true })).not.toBeInTheDocument();
+
+  // Dispatch a touch pointer event at the real rendered diagnostic range.
+  const mark = container.querySelector(".cm-lintRange-error");
+  if (!(mark instanceof HTMLElement)) {
+    throw new TypeError("Diagnostic range is missing");
+  }
+
+  const bounds = mark.getBoundingClientRect();
+
+  mark.dispatchEvent(
+    new PointerEvent("pointerup", {
+      bubbles: true,
+      pointerType: "touch",
+      clientX: bounds.x + bounds.width / 2,
+      clientY: bounds.y + bounds.height / 2,
+    }),
+  );
+
+  await expect.element(page.getByRole("tooltip").getByText("Expected a numeric value.", { exact: true })).toBeVisible();
+
+  rerender(
+    <>
+      <span id="editor-label">Expression</span>
+      <span id="editor-hint">Hint</span>
+      <CodeEditor {...properties} value="true" cursor={4} diagnostics={[]} />
+    </>,
+  );
+
+  await vi.waitFor(() => expect(container.querySelector(".cm-lintRange-error")).toBeNull());
+  await expect.element(page.getByText("Expected a numeric value.", { exact: true })).not.toBeInTheDocument();
+});
+
+test("rejects a visible completion when its authorization is revoked before selection", async () => {
+  const changed = vi.fn();
+  const source = "object.est";
+  let permitted = true;
+
+  render(
+    <>
+      <span id="editor-label">Expression</span>
+      <span id="editor-hint">Hint</span>
+      <CodeEditor
+        labelledBy="editor-label"
+        describedBy="editor-hint"
+        maxLength={16_000}
+        value={source}
+        cursor={source.length}
+        highlight={highlight}
+        onChange={changed}
+        complete={async () => [
+          {
+            label: "object.estimate",
+            detail: "NUMBER",
+            insertText: "object.estimate",
+            start: 0,
+            end: source.length,
+            isCurrent: () => permitted,
+          },
+        ]}
+      />
+    </>,
+  );
+
+  const input = page.getByRole("textbox", { name: "Expression" });
+
+  await expect.element(input).toBeVisible();
+  (input.element() as HTMLElement).focus();
+
+  const option = page.getByRole("option", { name: /object\.estimate/ });
+
+  await expect.element(option).toBeVisible();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(option).toHaveAttribute("aria-selected", "true");
+
+  permitted = false;
+  await userEvent.keyboard("{Enter}");
+
+  expect(changed).not.toHaveBeenCalled();
+  await expect.element(input).toHaveTextContent(source);
+});

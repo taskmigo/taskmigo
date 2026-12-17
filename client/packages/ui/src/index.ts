@@ -11,7 +11,10 @@ export {
 } from "@taskmigo/shadcn/alert-dialog";
 export { Alert, AlertDescription, AlertTitle } from "@taskmigo/shadcn/alert";
 export { Input } from "@taskmigo/shadcn/input";
+export { Textarea } from "@taskmigo/shadcn/textarea";
+export { CodeEditor } from "./components/code-editor/CodeEditor";
 export { Label } from "@taskmigo/shadcn/label";
+export { Checkbox } from "@taskmigo/shadcn/checkbox";
 
 export { CredentialError, CredentialFields } from "./credentials";
 export { Button, type ButtonSize, buttonVariants, linkButtonVariants } from "./components/button";

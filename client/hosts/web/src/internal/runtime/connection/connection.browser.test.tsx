@@ -184,7 +184,7 @@ test("disconnect and reconnect retain the same document Worker", async () => {
   }
 });
 
-test("a document Worker failure permits a later connection to create a replacement", async () => {
+test("a document Worker failure permits a later connection to create a replacement", { timeout: 10_000 }, async () => {
   const worker = getDocumentWorker();
   const terminate = vi.spyOn(worker, "terminate");
   const host = createHostConnection();
@@ -203,7 +203,14 @@ test("a document Worker failure permits a later connection to create a replaceme
 
   try {
     expect(getDocumentWorker()).not.toBe(worker);
-    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
+    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"), { timeout: 5000 });
+
+    const snapshot = host.getSnapshot();
+
+    if (snapshot.status !== "ready") {
+      throw new Error("Expected a ready replacement SDK");
+    }
+    await expect(snapshot.sdk.runtime.ping()).resolves.toBe("ready");
   } finally {
     second();
   }

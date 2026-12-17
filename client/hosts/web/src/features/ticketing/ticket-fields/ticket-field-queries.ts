@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSDK } from "@taskmigo/sdk-react";
+import { languageSchemaKey } from "#/features/shared/language/use-language-schema.ts";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import type { FieldDataType, FieldDetails } from "./ticket-field-management-model";
 
@@ -46,6 +47,7 @@ export function useCreateTicketField() {
       unwrapSdkResult(await sdk.ticketFields.create(input)),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: listKey, exact: true });
+      await client.invalidateQueries({ queryKey: languageSchemaKey("tickets.list", sdk.language), exact: true });
     },
   });
 }
@@ -69,6 +71,7 @@ export function useRenameTicketField(saved: FieldDetails) {
     onSuccess: async (updated) => {
       client.setQueryData(detailKey(saved.id), updated);
       await client.invalidateQueries({ queryKey: listKey, exact: true });
+      await client.invalidateQueries({ queryKey: languageSchemaKey("tickets.list", sdk.language), exact: true });
     },
   });
 }
@@ -97,6 +100,7 @@ export function useArchiveTicketField(saved: FieldDetails) {
     onSuccess: async (updated) => {
       client.setQueryData(detailKey(saved.id), updated);
       await client.invalidateQueries({ queryKey: listKey, exact: true });
+      await client.invalidateQueries({ queryKey: languageSchemaKey("tickets.list", sdk.language), exact: true });
     },
   });
 }

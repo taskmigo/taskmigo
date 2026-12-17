@@ -787,7 +787,7 @@ final class LanguageCompilerVisitor {
             token.getLine(),
             token.getCharPositionInLine(),
             token.getLine(),
-            token.getCharPositionInLine() + token.getText().length()
+            token.getCharPositionInLine() + tokenLength(token)
         );
     }
 
@@ -796,7 +796,7 @@ final class LanguageCompilerVisitor {
             start.getLine(),
             start.getCharPositionInLine(),
             end.getLine(),
-            end.getCharPositionInLine() + end.getText().length()
+            end.getCharPositionInLine() + tokenLength(end)
         );
     }
 
@@ -810,6 +810,14 @@ final class LanguageCompilerVisitor {
             end.endLine(),
             end.endColumn()
         );
+    }
+
+    private static int tokenLength(Token token) {
+        if (token.getType() == Token.EOF) {
+            return 0;
+        }
+        String text = token.getText();
+        return text.codePointCount(0, text.length());
     }
 
     private static LanguageDiagnostic.SourceSpan unknown() {

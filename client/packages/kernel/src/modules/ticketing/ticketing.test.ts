@@ -323,3 +323,61 @@ test("stale Template activation preserves the conflict status without retry", as
 
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+test("preserves nested expression source separately from quick filters", async () => {
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ success: true, data: [], meta: {} }));
+  vi.stubGlobal("fetch", fetcher);
+  const sdk = open();
+  const expression = String.raw`object.score >= 0 || (object.flag == false && object.description == "a\" || true") // final`;
+
+  await expect(
+    sdk.tickets.list({
+      page: 2,
+      pageSize: 20,
+      ticketTypeId: "type-one",
+      search: "quoted",
+      status: "Open",
+      expression,
+      sorts: [
+        { field: "score", direction: "desc" },
+        { field: "title", direction: "asc" },
+      ],
+    }),
+  ).resolves.toMatchObject({ ok: true });
+
+  const request = fetcher.mock.calls[0]?.[0];
+  if (!(request instanceof Request)) {
+    throw new TypeError("Expected a native Request");
+  }
+
+  const parameters = new URL(request.url).searchParams;
+  expect(parameters.getAll("sortBy")).toEqual(["-score", "title"]);
+  expect(parameters.get("ticketTypeId")).toBe("type-one");
+  expect(parameters.get("page")).toBe("2");
+
+  expect(parameters.get("filterBy")).toBe(expression);
+  expect(parameters.get("quickFilterBy")).toBe('contains(object.title, "quoted") && object.status == "Open"');
+});
+
+test("rejects ambiguous sorting before sending HTTP", async () => {
+  const fetcher = vi.fn<typeof fetch>();
+  vi.stubGlobal("fetch", fetcher);
+  const sdk = open();
+  const page = { page: 1, pageSize: 20 };
+
+  await expect(
+    sdk.tickets.list({
+      ...page,
+      sorts: [
+        { field: "score", direction: "asc" },
+        { field: "score", direction: "desc" },
+      ],
+    }),
+  ).rejects.toMatchObject({ code: "INVALID_REQUEST" });
+
+  await expect(
+    sdk.tickets.list({ ...page, sortBy: "title", sorts: [{ field: "score", direction: "asc" }] }),
+  ).rejects.toMatchObject({ code: "INVALID_REQUEST" });
+
+  expect(fetcher).not.toHaveBeenCalled();
+});

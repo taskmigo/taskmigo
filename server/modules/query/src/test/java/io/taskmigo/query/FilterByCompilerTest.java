@@ -192,6 +192,72 @@ class FilterByCompilerTest {
         assertThat(leftIdentity).isNotEqualTo(rightIdentity);
     }
 
+    @Test
+    @DisplayName("uses the same compiler and effective schema for query analysis and execution")
+    void shouldAnalyzeAgainstTheExecutionSchema() {
+        // Arrange
+        var fields = List.of(
+            new QueryFieldDescriptor(
+                QueryPath.of("score"),
+                TypeDescriptor.of(Integer.class),
+                true,
+                Set.of(QueryOperator.EQ, QueryOperator.GTE),
+                true
+            ),
+            new QueryFieldDescriptor(
+                QueryPath.of("flag"),
+                TypeDescriptor.of(Boolean.class),
+                true,
+                Set.of(QueryOperator.EQ),
+                false
+            )
+        );
+        var schema = schema("tickets.list", fields);
+        var compiler = new FilterByCompiler();
+        var context = QueryFieldContext.empty();
+
+        // Act
+        String valid = "object.score >= 5 && (object.flag == false || object.score == 0)";
+        var result = compiler.analyze(schema, context, valid);
+
+        // Assert
+        assertThat(result.valid()).isTrue();
+        assertThat(result.diagnostics()).isEmpty();
+        assertThat(result.tree()).isNotNull();
+        assertThat(result.tree().kind()).isEqualTo("AND");
+        assertThat(result.tree().children()).hasSize(2);
+        assertThat(result.tree().children().getLast().kind()).isEqualTo("OR");
+        var effective = compiler.describeSchema(schema, context);
+        assertThat(effective.fields()).extracting(QueryLanguageSchema.Field::path).containsExactly("flag", "score");
+        assertThat(effective.fields().getLast().operators()).containsExactly("==", ">=");
+        assertThat(result.schemaRevision()).isEqualTo(effective.revision());
+        assertThat(compiler.describeSchema(schema("tickets.list", List.of()), context).revision()).isNotEqualTo(
+            effective.revision()
+        );
+        assertThat(compiler.compile(schema, context, valid)).isNotNull();
+
+        for (String invalid : List.of("object.unknown == 1", "object.score >= \"five\"", "object.flag >= true", "(")) {
+            var rejected = compiler.analyze(schema, context, invalid);
+            assertThat(rejected.valid()).isFalse();
+            assertThat(rejected.tree()).isNull();
+            assertThat(rejected.diagnostics()).isNotEmpty();
+            assertThatThrownBy(() -> compiler.compile(schema, context, invalid)).isInstanceOf(FilterByException.class);
+        }
+    }
+
+    @Test
+    @DisplayName("reports diagnostic columns in editor UTF-16 units")
+    void shouldLocateDiagnosticAfterSupplementaryCharacter() {
+        var schema = schema("tickets.list", List.of());
+        String source = "/*🐱*/ object.unknown == 1";
+        var result = new FilterByCompiler().analyze(schema, QueryFieldContext.empty(), source);
+
+        assertThat(result.valid()).isFalse();
+        var span = result.diagnostics().getFirst().span();
+        assertThat(span).isNotNull();
+        assertThat(span.startColumn()).isEqualTo(source.indexOf("object"));
+    }
+
     private static QuerySchemaView schema(String operation, Collection<QueryFieldDescriptor> fields) {
         List<QueryFieldDescriptor> declared = List.copyOf(fields);
         return new QuerySchemaView() {
