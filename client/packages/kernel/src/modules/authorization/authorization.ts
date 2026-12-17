@@ -1,6 +1,7 @@
 import {
   roleListEnvelope,
   statementListEnvelope,
+  type HandlerInput,
   type OffsetPage,
   type rolesContract,
   type statementsContract,
@@ -8,11 +9,18 @@ import {
 import type { ContractHandler, HandlerContext } from "#/contract-handler.ts";
 import { http } from "#/transport/http/index.ts";
 import { pageQuery } from "#/modules/page-query.ts";
+import { assignableFilter } from "#/modules/identity/identity-query.ts";
 
 /** Existing authorized roles read operations. */
 export class Roles implements ContractHandler<typeof rolesContract> {
-  list(input: OffsetPage, { signal }: HandlerContext) {
-    return http.get(`/roles?${pageQuery(input)}`, { signal, schema: roleListEnvelope });
+  list(input: HandlerInput<(typeof rolesContract)["list"]>, { signal }: HandlerContext) {
+    const query = new URLSearchParams(pageQuery(input));
+    const filterBy = assignableFilter(input.search);
+    if (filterBy) {
+      query.set("filterBy", filterBy);
+    }
+
+    return http.get(`/roles?${query}`, { signal, schema: roleListEnvelope });
   }
 }
 

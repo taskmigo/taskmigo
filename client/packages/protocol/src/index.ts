@@ -32,7 +32,15 @@ export {
   type RegisteredField,
 } from "#/contracts/ticket-fields.ts";
 export { offsetPage, type OffsetPage, type ResourceEnvelope } from "#/contracts/resource.ts";
-export { userListEnvelope, groupListEnvelope, usersContract, groupsContract } from "#/contracts/identity.ts";
+export {
+  userListEnvelope,
+  userCreationEnvelope,
+  userDeletionEnvelope,
+  groupListEnvelope,
+  usersContract,
+  groupsContract,
+  type SortRule,
+} from "#/contracts/identity.ts";
 export {
   roleListEnvelope,
   statementListEnvelope,
