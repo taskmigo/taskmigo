@@ -11,11 +11,12 @@ import {
   Checkbox,
   FormInput,
   Label,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@taskmigo/ui";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 
@@ -39,12 +40,12 @@ export function AssignmentPicker({
   onDone: (next: Choice[]) => void;
 }) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="gap-3 p-4">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-3 overflow-y-auto">
         {/* Remount per opening so Cancel and Escape discard every draft change. */}
         {open && <PickerBody kind={kind} selected={selected} onCancel={() => onOpenChange(false)} onDone={onDone} />}
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -88,10 +89,10 @@ function PickerBody({
 
   return (
     <>
-      <SheetHeader className="p-0">
-        <SheetTitle>Add {noun.toLowerCase()}</SheetTitle>
-        <SheetDescription>Choose {noun.toLowerCase()} for the new person.</SheetDescription>
-      </SheetHeader>
+      <DialogHeader>
+        <DialogTitle>Add {noun.toLowerCase()}</DialogTitle>
+        <DialogDescription>Choose {noun.toLowerCase()} for the new person.</DialogDescription>
+      </DialogHeader>
       <div className="flex flex-wrap gap-1" aria-label={"Selected " + noun.toLowerCase()}>
         {draft.map((choice) => (
           <Badge key={choice.id} variant="secondary">
@@ -125,7 +126,7 @@ function PickerBody({
       <ul className="min-h-0 flex-1 overflow-y-auto">
         {items.map((choice) => (
           <li key={choice.id}>
-            <Label className="min-h-8 cursor-pointer gap-2 rounded-md hover:bg-accent pointer-coarse:min-h-11">
+            <Label className="min-h-8 cursor-pointer gap-2 rounded-md px-2 py-1 hover:bg-accent pointer-coarse:min-h-11">
               <Checkbox
                 checked={draft.some((item) => item.id === choice.id)}
                 onCheckedChange={(on) => toggle(choice, on)}
@@ -153,7 +154,7 @@ function PickerBody({
           Next
         </Button>
       </div>
-      <div className="flex items-center justify-between gap-2 border-t pt-3">
+      <DialogFooter className="items-center sm:justify-between">
         <p className="text-sm" aria-live="polite">
           {draft.length} selected
         </p>
@@ -165,7 +166,7 @@ function PickerBody({
             Done
           </Button>
         </div>
-      </div>
+      </DialogFooter>
     </>
   );
 }

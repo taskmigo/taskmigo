@@ -150,6 +150,10 @@
     "src/components/checkbox.tsx": {
       "item": "checkbox",
       "blob": "a34963a303b5ae9fb35951418cc9f9c26c55c04f"
+    },
+    "src/components/dialog.tsx": {
+      "item": "dialog",
+      "blob": "5757e0f2ff016ed39e083b37d4d7690e55b3338c"
     }
   }
 }

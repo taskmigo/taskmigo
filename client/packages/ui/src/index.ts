@@ -9,6 +9,16 @@ export {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@taskmigo/shadcn/alert-dialog";
+export {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@taskmigo/shadcn/dialog";
 export { Alert, AlertDescription, AlertTitle } from "@taskmigo/shadcn/alert";
 export { Input } from "@taskmigo/shadcn/input";
 export { Textarea } from "@taskmigo/shadcn/textarea";
