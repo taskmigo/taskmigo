@@ -21,7 +21,7 @@ jobs:
           globs: "**/*.md"
 
       - name: Set up mise
-        uses: jdx/mise-action@v5.5.0
+        uses: jdx/mise-action@v5.6.1
         env:
           MISE_ENABLE_TOOLS: node,pnpm
         with:
