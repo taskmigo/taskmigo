@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Browser tests no longer reload mid-run on a cold Vite cache because the kernel Worker's `ky` dependency is pre-bundled up front, which removes an intermittent Firefox Worker startup timeout in the connection tests.
+time: 2026-12-17T08:00:00Z
