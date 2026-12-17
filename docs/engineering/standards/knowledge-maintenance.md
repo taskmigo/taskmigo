@@ -35,6 +35,22 @@ Keep only knowledge with a plausible future use. Do not preserve routine status 
 
 Review is mandatory for non-trivial delivery, but new documentation is conditional. If nothing reusable changed, record a brief reason; do not generate filler. Knowledge maintenance does not bypass approval or reopen frozen implementation scope. If a new lesson is unrelated or discovered after the final CI cycle starts, record it for a focused follow-up rather than repeatedly restarting CI.
 
+## Progressive context retrieval
+
+Start with the applicable mandatory instructions, lifecycle, repository skills and knowledge index. Read required
+guidance fully; reduce unnecessary retrieval, not mandatory context. Then resolve the task-specific evidence in order:
+
+1. Locate the current issue or intent, exact proposal, reviewed revision, scope and affected requirements.
+2. Locate the owning architecture, source, contracts and direct consumers. Follow references to canonical evidence.
+3. Locate relevant verification owners, generated artifacts, CI routing and historical incidents by failure mechanism.
+4. Expand discovery whenever a boundary, risk or contradiction remains unresolved.
+
+Use the narrowest useful CI evidence (head, run, job, step, then artifact or log) and read archive material only when
+it informs the current decision. Avoid repeated full reads of unchanged sources where the exact applicable evidence
+is already available, but revalidate changed revisions. Do not substitute summaries for normative sources or impose a
+context budget that prevents discovering affected consumers. Record concise references in existing task artifacts;
+do not maintain a separate retrieval service, knowledge copy or per-task memory file.
+
 ## Incident-driven regression prevention
 
 Apply this check to non-trivial delivery in Chat and native AI-DLC. An incident is a defect, regression, or failed

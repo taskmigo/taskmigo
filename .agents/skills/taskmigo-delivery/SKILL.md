@@ -28,6 +28,28 @@ AI-DLC owns the generic lifecycle. This bridge routes repository-specific obliga
 - Before final push, freeze scope and complete direct-consumer preflight, bounded review and knowledge review. Tests must prove changed invariants and important failure cases. Run applicable checks sequentially.
 - Verify required GitHub checks on the actual PR head and keep PR metadata and issue links accurate. Failed or pending checks mean incomplete; act on all known related failures in bounded batches. If no actionable work remains or a tool limitation blocks verification, report exact evidence and next action; do not claim Ready. Do not merge/deploy without explicit authorization.
 
+## Scoped task context and implementation units
+
+During inception, use the [execution risk classification](../../../docs/engineering/lifecycle/ai-dlc.md#execution-risk)
+and assemble a concise Task Context Pack within the existing issue, approved plan or native intent. Reuse matching
+native artifacts and link canonical sources rather than duplicating content. Read-only questions need no separate
+pack or issue. Apply [progressive retrieval](../../../docs/engineering/standards/knowledge-maintenance.md#progressive-context-retrieval).
+
+Record the outcome, reviewed revision, scope and non-goals, risk and rationale, and verification needed. Include
+applicable requirement IDs, source owners and direct consumers, architecture invariants, exact approved proposal,
+historical incidents, generated artifact inputs/outputs and unresolved decisions. Omit inapplicable detail; do not
+omit mandatory discovery or verification. Keep references current when the scope or execution revision changes.
+
+When a task is too broad for bounded implementation, decompose its existing plan into units with an outcome, owner,
+dependencies, execution risk, verification and stop conditions. Reuse native units when available. Keep coupled
+changes together where required for correctness and follow the existing problem-scoped commit policy; a unit need
+not be a commit or PR. Resolve and approve material decisions before dependent units execute.
+
+A unit is complete only when its outcome and applicable evidence are established and no unresolved critical decision
+remains. Record pending canonical generation or integrated verification explicitly; unit completion is not Ready.
+At handoff, retain the current unit, revision, dependencies and next action in the existing plan or intent. Use the
+[escalation protocol](../../../docs/engineering/standards/review.md#escalation) when execution cannot safely continue.
+
 ## Repository communication
 
 Write GitHub issues, pull requests, comments and documentation as standalone professional repository artifacts. State requirements, decisions, rationale, evidence, acceptance and verification directly. Do not mention AI assistants, conversation platforms, private discussions, prompts or conversation history as the source of a requirement or decision. Preserve required structured checkpoints, truthful approval provenance and human-authored records; do not claim a delegated comment is independent human approval. Disclose material execution and verification limitations without unnecessary platform narration.

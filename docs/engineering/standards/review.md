@@ -136,6 +136,21 @@ Stop when:
 
 Do not continue debating merely to produce more text.
 
+## Escalation
+
+Use the existing contradiction reset, scope freeze and loop limits. Do not create another retry budget. Stop mutation
+and escalate when a material decision requires fresh approval, requirements or source evidence conflict, the root cause
+remains unresolved after bounded investigation, a targeted repair does not resolve the same failure mechanism within
+the existing loop limit, or required expertise, tooling or evidence is unavailable. Never weaken a quality gate,
+broaden scope or repeat speculative edits to continue. Routine in-scope deterministic repairs remain allowed.
+
+Reassess [execution risk](../lifecycle/ai-dlc.md#execution-risk) and distinguish a decision blocker from a capability
+or external verification blocker. Record the task/unit, current revision, risk, approved scope, expected invariant,
+observed evidence, attempted repairs and outcomes, required decision or capability, and remaining work in the existing
+issue or native intent. Link exact evidence, not copied logs. Preserve the current coherent state and existing approval
+provenance. Resume only with sufficient evidence, appropriate capability and required approval. If the capability is
+unavailable, report the blocker to the maintainer; do not claim a model switch or completion.
+
 ## Code-review finding quality
 
 A code-review finding should contain enough evidence to be actionable.
