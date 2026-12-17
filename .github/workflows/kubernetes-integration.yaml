@@ -187,6 +187,95 @@ jobs:
           export NO_PROXY="${NO_PROXY:+${NO_PROXY},}${public_host}"
           export no_proxy="${no_proxy:+${no_proxy},}${public_host}"
 
+          evidence="${RUNNER_TEMP}/taskmigo-gateway-transport"
+          mkdir -p "$evidence"
+          gateway_selector="gateway.envoyproxy.io/owning-gateway-name=$GATEWAY_NAME,gateway.envoyproxy.io/owning-gateway-namespace=$NAMESPACE"
+          gateway_pod="$(minikube -p "$PROFILE" kubectl -- -n envoy-gateway-system get pods \
+            -l "$gateway_selector" -o jsonpath='{.items[0].metadata.name}' || true)"
+
+          capture_transport_stats() {
+            local phase="$1"
+            if ! curl --fail --silent --show-error --max-time 3 --get \
+              --data-urlencode 'format=json' \
+              --data-urlencode 'filter=taskmigo-client.*(upstream_cx_destroy_remote_with_active_rq|upstream_cx_destroy_local_with_active_rq|upstream_cx_connect_fail|upstream_cx_idle_timeout|upstream_rq_retry|upstream_rq_503|upstream_rq_rx_reset|upstream_rq_pending_overflow)' \
+              http://127.0.0.1:19090/stats > "$evidence/$phase.json"; then
+              rm -f "$evidence/$phase.json"
+              echo "::warning::Gateway transport counters unavailable ($phase)"
+            fi
+          }
+
+          if [ -n "$gateway_pod" ]; then
+            minikube -p "$PROFILE" kubectl -- -n envoy-gateway-system port-forward \
+              --address 127.0.0.1 "pod/$gateway_pod" 19090:19000 > "$evidence/port-forward.log" 2>&1 &
+            gateway_forward_pid=$!
+            trap 'status=$?; capture_transport_stats after; kill "$gateway_forward_pid" 2>/dev/null || true; exit "$status"' EXIT
+
+            if curl --fail --silent --show-error --retry 4 --retry-connrefused --retry-delay 1 --max-time 2 \
+              http://127.0.0.1:19090/ready >/dev/null; then
+              capture_transport_stats before
+              if ! curl --fail --silent --show-error --max-time 5 http://127.0.0.1:19090/config_dump \
+                | node --input-type=module -e '
+                    import { readFileSync } from "node:fs";
+
+                    const { configs } = JSON.parse(readFileSync(0, "utf8"));
+                    for (const config of configs) {
+                      for (const { cluster } of config.dynamic_active_clusters ?? []) {
+                        if (!cluster.name?.includes("/taskmigo-client/")) continue;
+                        const options = cluster.typed_extension_protocol_options?.["envoy.extensions.upstreams.http.v3.HttpProtocolOptions"];
+                        console.log(JSON.stringify({
+                          name: cluster.name,
+                          idleTimeout: options?.common_http_protocol_options?.idle_timeout ?? null,
+                        }));
+                      }
+                    }
+                  ' > "$evidence/client-clusters.jsonl"; then
+                rm -f "$evidence/client-clusters.jsonl"
+                echo "::warning::Gateway effective client idle timeout unavailable"
+              fi
+            else
+              echo "::warning::Gateway admin endpoint unavailable"
+            fi
+          else
+            echo "::warning::Gateway proxy pod unavailable for transport diagnostics"
+          fi
+
+          if ! minikube -p "$PROFILE" kubectl -- -n "$NAMESPACE" exec deployment/taskmigo-client -- \
+            node --input-type=module -e '
+              import { createConnection } from "node:net";
+              import { performance } from "node:perf_hooks";
+
+              const socket = createConnection({ host: "taskmigo-client", port: 3000 });
+              let headers = "";
+              let receivedAt;
+              let status;
+              let keepAlive = null;
+              const finish = (event) => {
+                console.log(JSON.stringify({
+                  status, keepAlive, event,
+                  idleMs: receivedAt === undefined ? null : Math.round(performance.now() - receivedAt),
+                }));
+                socket.destroy();
+              };
+              socket.setTimeout(15000, () => finish("timeout"));
+              socket.on("connect", () => socket.write("HEAD / HTTP/1.1\r\nHost: taskmigo-client\r\nConnection: keep-alive\r\n\r\n"));
+              socket.on("data", (chunk) => {
+                if (receivedAt !== undefined) return;
+                headers += chunk.toString("latin1");
+                if (!headers.includes("\r\n\r\n")) return;
+                receivedAt = performance.now();
+                status = Number(headers.match(/^HTTP\/1\.[01] (\d{3})/)?.[1]);
+                keepAlive = headers.match(/\r\nkeep-alive: ([^\r\n]+)/i)?.[1] ?? null;
+              });
+              socket.on("end", () => finish("server-fin"));
+              socket.on("error", (error) => {
+                console.error("Client idle probe failed:", error.code ?? error.name);
+                process.exitCode = 1;
+              });
+            ' > "$evidence/client-keep-alive.json"; then
+            rm -f "$evidence/client-keep-alive.json"
+            echo "::warning::Client keep-alive probe unavailable"
+          fi
+
           date -u +%Y-%m-%dT%H:%M:%SZ > "${RUNNER_TEMP}/taskmigo-e2e-start"
           pnpm --dir e2e test 2>&1 | tee "${RUNNER_TEMP}/taskmigo-playwright.log"
 
@@ -195,30 +284,40 @@ jobs:
         run: task kubernetes:diagnostics
 
       - name: Retain static asset gateway diagnostics
-        if: ${{ failure() && steps.browser-e2e.outcome == 'failure' }}
+        if: ${{ !cancelled() && (steps.browser-e2e.outcome == 'success' || steps.browser-e2e.outcome == 'failure') }}
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
           since="$(cat "${RUNNER_TEMP}/taskmigo-e2e-start")"
           selector="gateway.envoyproxy.io/owning-gateway-name=$GATEWAY_NAME,gateway.envoyproxy.io/owning-gateway-namespace=$NAMESPACE"
           minikube -p "$PROFILE" kubectl -- -n envoy-gateway-system logs \
-            -l "$selector" --all-containers --since-time="$since" --tail=-1 \
+            -l "$selector" -c envoy --prefix=false --since-time="$since" --tail=-1 \
             | node --input-type=module -e '
                 import { createInterface } from "node:readline";
 
                 for await (const line of createInterface({ input: process.stdin })) {
                   let entry;
                   try {
-                    entry = JSON.parse(line);
+                    entry = JSON.parse(line.slice(line.indexOf("{")));
                   } catch {
                     continue;
                   }
-                  const path = typeof entry.path === "string" ? entry.path.split("?")[0] : "";
+                  const rawPath = entry.path ?? entry.request_path ?? entry["x-envoy-origin-path"] ?? entry[":path"];
+                  const path = typeof rawPath === "string" ? rawPath.split("?")[0] : "";
                   if (!path.startsWith("/_next/static/")) continue;
-                  const { start_time, response_code, response_flags, response_code_details, upstream_transport_failure_reason } = entry;
-                  console.log(JSON.stringify({ start_time, path, response_code, response_flags, response_code_details, upstream_transport_failure_reason }));
+                  const { start_time, method, response_code, response_flags, response_code_details, upstream_transport_failure_reason } = entry;
+                  console.log(JSON.stringify({ start_time, method, path, response_code, response_flags, response_code_details, upstream_transport_failure_reason }));
                 }
               ' > "${RUNNER_TEMP}/taskmigo-static-asset-gateway.jsonl"
+          if [ ! -s "${RUNNER_TEMP}/taskmigo-static-asset-gateway.jsonl" ]; then
+            echo "::warning::No static asset access-log records retained"
+          fi
+
+      - name: Verify isolated static asset transport recovery
+        if: ${{ !cancelled() && steps.browser-e2e.outcome == 'success' }}
+        timeout-minutes: 7
+        run: node .github/ci/integration/transport-probe.mjs
 
       - name: Upload Playwright report
         if: ${{ always() && steps.mise.outcome == 'success' }}
@@ -228,6 +327,7 @@ jobs:
           path: |
             ${{ runner.temp }}/taskmigo-playwright.log
             ${{ runner.temp }}/taskmigo-static-asset-gateway.jsonl
+            ${{ runner.temp }}/taskmigo-gateway-transport
             e2e/playwright-report
             e2e/playwright-results.json
             e2e/test-results
