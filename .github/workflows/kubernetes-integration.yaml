@@ -187,11 +187,38 @@ jobs:
           export NO_PROXY="${NO_PROXY:+${NO_PROXY},}${public_host}"
           export no_proxy="${no_proxy:+${no_proxy},}${public_host}"
 
+          date -u +%Y-%m-%dT%H:%M:%SZ > "${RUNNER_TEMP}/taskmigo-e2e-start"
           pnpm --dir e2e test 2>&1 | tee "${RUNNER_TEMP}/taskmigo-playwright.log"
 
       - name: Kubernetes failure diagnostics
         if: ${{ failure() && steps.mise.outcome == 'success' }}
         run: task kubernetes:diagnostics
+
+      - name: Retain static asset gateway diagnostics
+        if: ${{ failure() && steps.browser-e2e.outcome == 'failure' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          since="$(cat "${RUNNER_TEMP}/taskmigo-e2e-start")"
+          selector="gateway.envoyproxy.io/owning-gateway-name=$GATEWAY_NAME,gateway.envoyproxy.io/owning-gateway-namespace=$NAMESPACE"
+          minikube -p "$PROFILE" kubectl -- -n envoy-gateway-system logs \
+            -l "$selector" --all-containers --since-time="$since" --tail=-1 \
+            | node --input-type=module -e '
+                import { createInterface } from "node:readline";
+
+                for await (const line of createInterface({ input: process.stdin })) {
+                  let entry;
+                  try {
+                    entry = JSON.parse(line);
+                  } catch {
+                    continue;
+                  }
+                  const path = typeof entry.path === "string" ? entry.path.split("?")[0] : "";
+                  if (!path.startsWith("/_next/static/")) continue;
+                  const { start_time, response_code, response_flags, response_code_details, upstream_transport_failure_reason } = entry;
+                  console.log(JSON.stringify({ start_time, path, response_code, response_flags, response_code_details, upstream_transport_failure_reason }));
+                }
+              ' > "${RUNNER_TEMP}/taskmigo-static-asset-gateway.jsonl"
 
       - name: Upload Playwright report
         if: ${{ always() && steps.mise.outcome == 'success' }}
@@ -200,6 +227,7 @@ jobs:
           name: playwright-report
           path: |
             ${{ runner.temp }}/taskmigo-playwright.log
+            ${{ runner.temp }}/taskmigo-static-asset-gateway.jsonl
             e2e/playwright-report
             e2e/playwright-results.json
             e2e/test-results

@@ -61,6 +61,7 @@ tasks:
           --set gateway.className=test-gateway-class \
           --set-string gateway.clientHost=taskmigo.internal.com \
           --set-string gateway.webHost=taskmigo.internal.com \
+          --set gateway.retryStaticAssets=true \
           >/dev/null
 
   kubernetes:cluster:ready:
@@ -272,6 +273,7 @@ tasks:
           --set-string 'gateway.addresses[0].value={{.MINIKUBE_IP}}' \
           --set-string gateway.clientHost={{.PUBLIC_HOST}} \
           --set-string gateway.webHost={{.PUBLIC_HOST}} \
+          --set gateway.retryStaticAssets=true \
           --set tests.enabled=true
 
   kubernetes:workloads:ready:
@@ -311,6 +313,24 @@ tasks:
           --for='jsonpath={.status.parents[0].conditions[?(@.type=="Accepted")].status}=True' \
           httproute/{{.RELEASE}}-web \
           --timeout=120s
+
+        {{.KUBECTL}} -n "{{.NAMESPACE}}" get httproute "{{.RELEASE}}-client" "{{.RELEASE}}-web" -o json | node --input-type=module -e '
+          import { deepStrictEqual, equal } from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+
+          const { items } = JSON.parse(readFileSync(0, "utf8"));
+          const rules = items.flatMap((route) =>
+            route.spec.rules.filter((rule) => rule.retry).map((rule) => ({ route, rule })),
+          );
+          equal(rules.length, 1, "Only one static asset rule may retry");
+          const [{ route, rule }] = rules;
+          equal(route.metadata.name, "{{.RELEASE}}-client");
+          deepStrictEqual(rule.matches, [{ method: "GET", path: { type: "PathPrefix", value: "/_next/static" } }]);
+          equal(rule.retry.attempts, 1);
+          deepStrictEqual(rule.retry.codes, [503]);
+          equal(rule.backendRefs.length, 1);
+          equal(rule.backendRefs[0].name, "{{.RELEASE}}-client");
+        '
 
         migration_versions="$({{.KUBECTL}} -n "{{.NAMESPACE}}" exec deployment/postgresql -- \
           psql -U taskmigo -d taskmigo -Atc \

@@ -144,6 +144,12 @@ gateway:
 
 For a cross-namespace shared Gateway, its listeners must allow routes from the Taskmigo release namespace. Keep `client.publicUrl`, `web.publicUrl`, and `client.auth.issuer` aligned with the public Gateway URLs.
 
+For controllers supporting HTTPRoute retry codes and connection errors, set `gateway.retryStaticAssets=true` to recover
+one transient HTTP 503 or connection failure while fetching a Next.js static asset. The rule matches only GET requests
+under `/_next/static`; authentication, API, other page requests, and mutations retain their existing routing and retry
+behavior. The option is disabled by default for compatibility with other Gateway controllers. Minikube enables it with
+its pinned Envoy Gateway and validates the admitted HTTPRoute before running the browser suite.
+
 ## Test
 
 The chart includes an optional Helm test pod. With `tests.enabled=true`, it validates OIDC discovery, the unauthenticated API contract, and the single browser client.

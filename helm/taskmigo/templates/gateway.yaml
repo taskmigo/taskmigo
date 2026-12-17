@@ -74,6 +74,20 @@ spec:
         - name: {{ include "taskmigo.fullname" . }}-client
           port: {{ .Values.client.service.port }}
     {{- end }}
+    {{- if .Values.gateway.retryStaticAssets }}
+    - matches:
+        - method: GET
+          path:
+            type: PathPrefix
+            value: /_next/static
+      retry:
+        attempts: 1
+        codes:
+          - 503
+      backendRefs:
+        - name: {{ include "taskmigo.fullname" . }}-client
+          port: {{ .Values.client.service.port }}
+    {{- end }}
     - backendRefs:
         - name: {{ include "taskmigo.fullname" . }}-client
           port: {{ .Values.client.service.port }}

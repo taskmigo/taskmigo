@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Recover a transient Gateway failure while fetching browser static assets in supported deployments, without retrying authentication or API mutations.
+time: 2026-12-17T03:44:19Z

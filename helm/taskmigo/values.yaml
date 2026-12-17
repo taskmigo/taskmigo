@@ -124,6 +124,7 @@ gateway:
   className: ""
   addresses: []
   annotations: {}
+  retryStaticAssets: false
   clientHost: taskmigo.internal.com
   webHost: taskmigo.internal.com
   listeners:
