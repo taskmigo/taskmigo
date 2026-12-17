@@ -67,6 +67,29 @@ For native execution, start in Copilot chat:
 In Codex, use `$aidlc` instead. Replace the example issue number with the actual issue. Ask the agent to use
 [`taskmigo-delivery`](../../../.agents/skills/taskmigo-delivery/SKILL.md) for repository-specific delivery policy.
 
+## Execution risk
+
+Classify each non-trivial task and, when decomposed, each implementation unit by its required reasoning and risk.
+Execution risk is independent of the upstream workflow profile, harness, model vendor and model name. It is not an
+approval, lifecycle stage, or permission to skip verification.
+
+| Risk                         | Criteria                                                                                                                                                                                              |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1 — Deterministic execution | A known procedure, bounded owner and expected outcome, with deterministic verification and no material design decision.                                                                               |
+| R2 — Bounded reasoning       | An approved requirement and stable contracts, with scoped implementation or diagnosis requiring source and test analysis.                                                                             |
+| R3 — Critical reasoning      | A material unresolved design decision, security or authorization change, architecture boundary, transaction or concurrency semantics, conflicting requirements, or unresolved cross-subsystem impact. |
+
+Check R3 conditions first. If material risk or the necessary evidence cannot be established, treat execution as R3
+and resolve the uncertainty before editing. Otherwise use R1 only when all its criteria hold, and R2 for bounded
+reasoning. File count and task labels are not sufficient evidence of low risk. Reassess on material scope or evidence
+changes. After an R3 decision is explicitly approved, its bounded execution units may qualify as R1 or R2; the
+original critical decision and required review remain binding.
+
+Select execution capability appropriate for the risk and observed evidence. If it is unavailable, follow the
+[escalation protocol](../standards/review.md#escalation); never lower risk or bypass a gate to fit the available capability.
+A model name or reasoning setting is not proof of competence. Record risk and its concise rationale in the existing
+plan or intent, not in a new state schema.
+
 ## Delivery and evidence
 
 Inception establishes intent, acceptance criteria, design and approval. Construction implements the approved scope,
