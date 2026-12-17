@@ -1,6 +1,6 @@
 # Product Specification template
 
-Use English and a capability-first structure. Omit sections that do not apply; a UI companion does not repeat business requirements owned by its capability. The [OKF metadata policy](../../../../docs/engineering/standards/knowledge-maintenance.md#okf-knowledge-metadata) governs frontmatter. Use compact paragraphs and tables when they carry the same information.
+Use English and a capability-first structure. Omit sections that do not apply; a UI companion does not repeat business requirements owned by its capability. The [OKF metadata policy](../../../../docs/engineering/README.md#knowledge-format) governs frontmatter. Use compact paragraphs and tables when they carry the same information.
 
 ```markdown
 ---

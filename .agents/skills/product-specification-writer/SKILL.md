@@ -5,7 +5,7 @@ description: Write, revise, review, reconcile or extend Taskmigo Product Specifi
 
 # Product Specification writer
 
-Own business and UI requirement quality, not delivery orchestration. Apply [taskmigo-delivery](../taskmigo-delivery/SKILL.md) and the existing approval lifecycle. Use the [canonical template](references/template.md), [product index](../../../docs/index.md#product-specification), [knowledge metadata policy](../../../docs/engineering/standards/knowledge-maintenance.md#okf-knowledge-metadata), [design system](../../../DESIGN.md) and [visual review policy](../../../docs/design/README.md). Read only the affected capabilities and relevant evidence; this is not a second lifecycle or approval authority.
+Own business and UI requirement quality, not delivery orchestration. Follow the AI-DLC approval lifecycle. Use the [canonical template](references/template.md), [product index](../../../docs/index.md#product-specification), [knowledge metadata policy](../../../docs/engineering/README.md#knowledge-format), [design system](../../../DESIGN.md) and [visual review policy](../../../docs/design/README.md). Read only the affected capabilities and relevant evidence; this is not a second lifecycle or approval authority.
 
 ## 1. Discover and reconcile
 
@@ -37,6 +37,6 @@ Review the draft against the evidence, correct every actionable deficiency and r
 
 ## 4. Track and validate
 
-- Reuse or create focused issues for confirmed gaps and unresolved business decisions. Include pinned evidence, requirement IDs, classification, acceptance or decision question, scope exclusions and dependencies. Separate defects from unapproved feature proposals. Follow the [repository communication rule](../taskmigo-delivery/SKILL.md#repository-communication); record the decision itself, not the discussion platform or private deliberation.
+- Reuse or create focused issues for confirmed gaps and unresolved business decisions. Include pinned evidence, requirement IDs, classification, acceptance or decision question, scope exclusions and dependencies. Separate defects from unapproved feature proposals. Record the decision itself, not the discussion platform or private deliberation.
 - Update the owning specification, implementation and regression evidence in the same PR for approved product changes. For review-only work, report findings and tracking without modifying integrated requirements to imply undelivered features.
-- Run existing knowledge metadata, Markdown, identifier/link and applicable product verification checks. Review direct consumers and generated-artifact impact through taskmigo-delivery. Report actual checks and outstanding limitations. No extra pipeline, release, duplicate index or parallel lifecycle.
+- Run existing knowledge metadata, Markdown, identifier/link and applicable product verification checks. Review direct consumers and generated-artifact impact. Report actual checks and outstanding limitations. No extra pipeline, release, duplicate index or parallel lifecycle.

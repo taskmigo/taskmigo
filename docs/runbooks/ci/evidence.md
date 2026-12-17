@@ -63,10 +63,6 @@ snapshot exactly, verify the resulting diff and blob bytes, and re-run required 
 Do not fabricate output, reuse an older run's artifact, or skip verification. A session without a local workspace may still need
 a second CI cycle; the improvement is that the dependency is planned and handled at the earliest actionable point.
 
-The [Generated Artifact Impact Check](../../../.agents/skills/taskmigo-delivery/SKILL.md#generated-artifact-impact-check-mandatory)
-is a delivery policy and is recorded in the PR checklist. Existing executable CI checks remain the verification
-authority.
-
 ## Example: formatter reports unrelated files
 
 Repository-wide formatting checks can report a file outside the intended change. Before applying a repair, inspect the emitted patch and compare the affected preimages with the base branch. If the same preimage already exists on the base branch, the formatting difference was not introduced by this PR.

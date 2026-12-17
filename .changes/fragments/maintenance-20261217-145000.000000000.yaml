@@ -1,4 +1,0 @@
----
-kind: maintenance
-body: Support only Claude Code for AI-DLC, commit its generated projection with a CI drift check, and remove the Copilot, Codex and ChatGPT Chat workflows.
-time: 2026-12-17T14:50:00Z

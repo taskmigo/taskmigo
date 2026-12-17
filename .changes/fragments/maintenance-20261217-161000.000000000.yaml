@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: "Use only AWS AI-DLC with Claude Code: commit its pinned projection with a CI drift check, remove the Copilot, Codex and ChatGPT Chat workflows, the custom delivery process and archived plans, shorten the remaining agent instructions, and add a pinned RTK token-saving hook for Claude Code."
+time: 2026-12-17T16:10:00Z

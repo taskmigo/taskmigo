@@ -75,8 +75,8 @@ Before the PR or final CI cycle, especially without a local runner:
 2. Check direct consumers of changed contracts: switches, serializers, persistence binders, translators, generated artifacts, API docs, tests.
 3. Check compile-sensitive sites: method references, generic functional interfaces, derived query names, constructor injection, moved imports.
 4. Check new packages against architecture rules.
-5. Run the [self-review](../../engineering/standards/review.md#self-review-before-finalizing) and the [Generated Artifact Impact Check](../../../.agents/skills/taskmigo-delivery/SKILL.md#generated-artifact-impact-check-mandatory); apply formatter output instead of using CI as formatter.
-7. Do not claim local validation for static inspection.
+5. Apply formatter output instead of using CI as formatter.
+6. Do not claim local validation for static inspection.
 
 ## CI triage
 

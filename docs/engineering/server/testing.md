@@ -34,7 +34,7 @@ If it's unclear which one a request needs, ask the user rather than guessing —
 
 ## Business failure and HTTP contract testing
 
-Apply the [Business Requirement Coverage Check](../../../.agents/skills/taskmigo-delivery/SKILL.md#business-requirement-coverage-check) when selecting server scenarios. In particular:
+When selecting server scenarios, in particular:
 
 - Expected business failures crossing an application boundary must use typed, transport-neutral domain errors with an explicit failure category. Domain predicates may express eligibility; the application service can translate the result into the appropriate typed failure. Reuse the existing domain exception mapping rather than adding HTTP dependencies to domain or application code. Do not classify expected business failures by exception message text or convert unexpected internal failures into client errors.
 - For each affected success or failure that has an HTTP contract, exercise the real relevant HTTP boundary, including security, validation, exception translation and serialization when applicable. Assert the expected HTTP status, stable machine-readable error code and response envelope or fields defined by the contract. A generic exception assertion, a database rejection, an OpenAPI response declaration or a mocked browser response does not prove the actual HTTP result.

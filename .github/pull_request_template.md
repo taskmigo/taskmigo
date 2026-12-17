@@ -62,9 +62,6 @@ Schema migrations, API contract, security and performance risks, or "None". Do n
 - [ ] For bug fixes, the RCA is understandable without prior internal knowledge and uses fixed-commit code evidence and Mermaid visualization where they materially improve clarity.
 - [ ] Tests and documentation are updated where applicable.
 - [ ] Exactly one new Changie fragment summarizes the ordinary PR's changes and impact, or the Release PR contains generated cumulative release notes; inherited fragments remain unchanged.
-- [ ] Generated Artifact Impact Check is complete: affected outputs are synchronized and verified with canonical evidence, or non-applicability is justified. Record pending generation in the linked issue/intent; do not check this box while generation or verification is pending.
-- [ ] Engineering knowledge impact is reviewed; relevant guides are linked in Changes, or a concise no-change reason is recorded.
-- [ ] Applicable historical incidents and regression scenarios are reviewed; owner tests/CI or concrete manual evidence verify them, or an explicit scoped maintainer-approved deferral is linked. Record a concise reason when no relevant incident applies.
 - [ ] Each non-merge commit owns one independently reviewable problem, includes its related verification/artifacts, and has a specific, accurate Conventional Commit message. Temporary repairs are folded into the owning commit.
 - [ ] The change follows the contribution guidelines.
 - [ ] All required pipeline checks pass.

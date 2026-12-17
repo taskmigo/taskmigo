@@ -12,9 +12,8 @@
 ## Way of Working
 
 - **Integration branch**: next
-- Taskmigo repository rules live in `AGENTS.md`. For non-trivial work follow `.agents/skills/taskmigo-delivery/SKILL.md` and read only the rows of its "Read by trigger" table that apply.
+- Taskmigo repository rules live in `AGENTS.md` and `CONTRIBUTING.md`; the AWS AI-DLC lifecycle drives the work.
 - Product behavior comes from the Product Specification (`docs/index.md#product-specification`); technical rules come from `docs/engineering/`. Do not copy either into this file.
-- Maintainer approval is required before implementing new product behavior, architecture boundaries, security invariants or mandatory engineering policy.
 
 ## Walking Skeleton
 

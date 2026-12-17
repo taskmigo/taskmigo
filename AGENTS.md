@@ -5,7 +5,6 @@ Instructions for AI agents and automated contributors.
 ## Start here
 
 - Read this file before repository work. Discover applicable AGENTS.md and CONTRIBUTING.md from the root down to every file being changed. More specific rules take precedence on conflict; otherwise rules are cumulative.
-- For non-trivial work, follow the [Taskmigo delivery policy](.agents/skills/taskmigo-delivery/SKILL.md) and read only the rows of its trigger table that apply.
 - Lifecycle: follow the upstream [AI-DLC](https://awslabs.github.io/aidlc-workflows/) directive in Claude Code (`/aidlc`). Never simulate native hooks or run another lifecycle.
 - Keep agent guidance focused on decisions and invariants not already enforced by executable checks. Use CI, lint configuration and tests as the source of truth for automated constraints; do not duplicate their rules in agent instructions.
 - Repository rules, explicit maintainer approval and required verification remain binding even when a native profile omits a stage. Do not treat historical plans or generated engine records as policy.
@@ -18,4 +17,4 @@ Instructions for AI agents and automated contributors.
 - Follow [CONTRIBUTING.md](CONTRIBUTING.md) for persistence, verification, contribution and PR requirements. Read the applicable contribution guidance and [.github/pull_request_template.md](.github/pull_request_template.md) from the target branch before creating/updating a PR. Keep title, body and checklist current and mark only satisfied items.
 - Run required verification sequentially. Required local and current-head CI checks must pass before work is complete. Follow the CI runbook to diagnose current failures, batch fixes, and reverify; report an external blocker or pending evidence explicitly without claiming completion.
 
-See [loop control and readability](docs/engineering/standards/review.md#loop-control-and-readability) when editing loops.
+When editing loops, choose control flow for readability: `continue` and `break` are not banned. Use obvious early guards and exits near their conditions; avoid scattered, deeply nested or labeled jumps (extract a helper instead). Remove redundant `UnnecessaryContinue` and `UnnecessaryBreak` findings without adding flags or nesting.

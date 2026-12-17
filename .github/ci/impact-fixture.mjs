@@ -44,7 +44,6 @@ const cases = {
     "ui_visual",
     "yaml",
   ],
-  "docs/evidence/agent-evaluation.md": ["aidlc", "markdown", "yaml"],
   ".github/workflows/aidlc.yaml": ["aidlc", "yaml"],
   ".github/workflows/authorization-performance.yaml": ["authorization_performance", "yaml"],
   ".github/workflows/client.yaml": ["client", "yaml"],
