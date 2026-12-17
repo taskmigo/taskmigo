@@ -31,6 +31,8 @@ const colors = new Map<string, string>([
   ["SLASH", "operator"],
   ["PERCENT", "operator"],
   ["NOT", "operator"],
+  ["LPAREN", "operator"],
+  ["RPAREN", "operator"],
   ["STRING", "string"],
   ["NUMBER", "number"],
   ["IDENT", "property"],

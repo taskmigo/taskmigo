@@ -27,8 +27,10 @@ describe("expression presentation tokens", () => {
 
     expect(colored).toEqual([
       ["contains", "function"],
+      ["(", "operator"],
       ["object.title", "property"],
       ['"Open"', "string"],
+      [")", "operator"],
       ["&&", "keyword"],
       ["object.score", "property"],
       [">=", "operator"],
