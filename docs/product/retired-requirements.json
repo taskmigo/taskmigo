@@ -59,6 +59,18 @@
       "reason": "Legacy decision-log capability was withdrawn in the existing Access control specification.",
       "issue": 500,
       "replacedBy": []
+    },
+    {
+      "id": "USER-FR-0003",
+      "reason": "Direct Statements on Users are no longer managed; access is granted through Roles and Groups.",
+      "issue": 447,
+      "replacedBy": []
+    },
+    {
+      "id": "USER-FR-0007",
+      "reason": "Direct Statements on Users are no longer managed; access is granted through Roles and Groups.",
+      "issue": 447,
+      "replacedBy": []
     }
   ]
 }
