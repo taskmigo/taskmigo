@@ -6,51 +6,17 @@
 
 ## desktop-dark
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 29 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-query-analysis/desktop-dark-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-query-analysis/desktop-dark-highlighted.png)](../../../images/screens/ticket-query-analysis/desktop-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-query-analysis/desktop-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-query-analysis/desktop-dark-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## desktop-light
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 29 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-query-analysis/desktop-light-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-query-analysis/desktop-light-highlighted.png)](../../../images/screens/ticket-query-analysis/desktop-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-query-analysis/desktop-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-query-analysis/desktop-light-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
