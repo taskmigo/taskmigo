@@ -6,61 +6,41 @@
 
 ## desktop-light-account-menu
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/workspace/desktop-light-account-menu-candidate.webp)
-
-[![After](../../../images/screens/workspace/desktop-light-account-menu-candidate.webp)](../../../images/screens/workspace/desktop-light-account-menu-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light-account-menu
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/workspace/large-desktop-light-account-menu-candidate.webp)
-
-[![After](../../../images/screens/workspace/large-desktop-light-account-menu-candidate.webp)](../../../images/screens/workspace/large-desktop-light-account-menu-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light-account-menu
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/workspace/mobile-light-account-menu-candidate.webp)
-
-[![After](../../../images/screens/workspace/mobile-light-account-menu-candidate.webp)](../../../images/screens/workspace/mobile-light-account-menu-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-light-account-menu
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/workspace/tablet-landscape-light-account-menu-candidate.webp)
-
-[![After](../../../images/screens/workspace/tablet-landscape-light-account-menu-candidate.webp)](../../../images/screens/workspace/tablet-landscape-light-account-menu-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-light-account-menu
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/workspace/tablet-portrait-light-account-menu-candidate.webp)
-
-[![After](../../../images/screens/workspace/tablet-portrait-light-account-menu-candidate.webp)](../../../images/screens/workspace/tablet-portrait-light-account-menu-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 

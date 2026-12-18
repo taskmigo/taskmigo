@@ -6,121 +6,251 @@
 
 ## desktop-dark
 
-**⚪ Unverified**
+**🟠 Changed**
+
+Changed pixels: 8982 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/desktop-dark-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/desktop-dark-candidate.webp)](../../../images/screens/ticket-query-analysis/desktop-dark-candidate.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/desktop-dark-highlighted.png)](../../../images/screens/ticket-query-analysis/desktop-dark-actual.webp)
 
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/desktop-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/desktop-dark-diff.png)
+
+</details>
 
 ---
 
 ## desktop-light
 
-**⚪ Unverified**
+**🟠 Changed**
+
+Changed pixels: 4972 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/desktop-light-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/desktop-light-candidate.webp)](../../../images/screens/ticket-query-analysis/desktop-light-candidate.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/desktop-light-highlighted.png)](../../../images/screens/ticket-query-analysis/desktop-light-actual.webp)
 
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/desktop-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/desktop-light-diff.png)
+
+</details>
 
 ---
 
 ## large-desktop-dark
 
-**⚪ Unverified**
+**🟠 Changed**
+
+Changed pixels: 8983 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/large-desktop-dark-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/large-desktop-dark-candidate.webp)](../../../images/screens/ticket-query-analysis/large-desktop-dark-candidate.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/large-desktop-dark-highlighted.png)](../../../images/screens/ticket-query-analysis/large-desktop-dark-actual.webp)
 
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/large-desktop-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/large-desktop-dark-diff.png)
+
+</details>
 
 ---
 
 ## large-desktop-light
 
-**⚪ Unverified**
+**🟠 Changed**
+
+Changed pixels: 4972 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/large-desktop-light-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/large-desktop-light-candidate.webp)](../../../images/screens/ticket-query-analysis/large-desktop-light-candidate.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/large-desktop-light-highlighted.png)](../../../images/screens/ticket-query-analysis/large-desktop-light-actual.webp)
 
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/large-desktop-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/large-desktop-light-diff.png)
+
+</details>
 
 ---
 
 ## mobile-dark
 
-**⚪ Unverified**
+**🟠 Changed**
+
+Changed pixels: 16817 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/mobile-dark-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/mobile-dark-candidate.webp)](../../../images/screens/ticket-query-analysis/mobile-dark-candidate.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/mobile-dark-highlighted.png)](../../../images/screens/ticket-query-analysis/mobile-dark-actual.webp)
 
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/mobile-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/mobile-dark-diff.png)
+
+</details>
 
 ---
 
 ## mobile-light
 
-**⚪ Unverified**
+**🟠 Changed**
+
+Changed pixels: 12183 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/mobile-light-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/mobile-light-candidate.webp)](../../../images/screens/ticket-query-analysis/mobile-light-candidate.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/mobile-light-highlighted.png)](../../../images/screens/ticket-query-analysis/mobile-light-actual.webp)
 
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/mobile-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/mobile-light-diff.png)
+
+</details>
 
 ---
 
 ## tablet-landscape-dark
 
-**⚪ Unverified**
+**🟠 Changed**
+
+Changed pixels: 7128 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-candidate.webp)](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-candidate.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/tablet-landscape-dark-highlighted.png)](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-actual.webp)
 
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-diff.png)
+
+</details>
 
 ---
 
 ## tablet-landscape-light
 
-**⚪ Unverified**
+**🟠 Changed**
+
+Changed pixels: 4916 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-landscape-light-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/tablet-landscape-light-candidate.webp)](../../../images/screens/ticket-query-analysis/tablet-landscape-light-candidate.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/tablet-landscape-light-highlighted.png)](../../../images/screens/ticket-query-analysis/tablet-landscape-light-actual.webp)
 
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/tablet-landscape-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/tablet-landscape-light-diff.png)
+
+</details>
 
 ---
 
 ## tablet-portrait-dark
 
-**⚪ Unverified**
+**🟠 Changed**
+
+Changed pixels: 7131 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-candidate.webp)](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-candidate.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/tablet-portrait-dark-highlighted.png)](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-actual.webp)
 
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-diff.png)
+
+</details>
 
 ---
 
 ## tablet-portrait-light
 
-**⚪ Unverified**
+**🟠 Changed**
+
+Changed pixels: 4919 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-portrait-light-candidate.webp)
 
-[![After](../../../images/screens/ticket-query-analysis/tablet-portrait-light-candidate.webp)](../../../images/screens/ticket-query-analysis/tablet-portrait-light-candidate.webp)
+[![After](../../../images/diagnostics/screens/ticket-query-analysis/tablet-portrait-light-highlighted.png)](../../../images/screens/ticket-query-analysis/tablet-portrait-light-actual.webp)
 
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-analysis/tablet-portrait-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-analysis/tablet-portrait-light-diff.png)
+
+</details>
 
 ---
 

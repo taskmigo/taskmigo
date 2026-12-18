@@ -6,97 +6,81 @@
 
 ## desktop-dark
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## desktop-light
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-dark
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-dark
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-dark
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-invalid/tablet-landscape-dark-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-invalid/tablet-landscape-dark-candidate.webp)](../../../images/screens/ticket-query-invalid/tablet-landscape-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-light
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-invalid/tablet-landscape-light-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-invalid/tablet-landscape-light-candidate.webp)](../../../images/screens/ticket-query-invalid/tablet-landscape-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-dark
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-invalid/tablet-portrait-dark-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-invalid/tablet-portrait-dark-candidate.webp)](../../../images/screens/ticket-query-invalid/tablet-portrait-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-light
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-invalid/tablet-portrait-light-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-invalid/tablet-portrait-light-candidate.webp)](../../../images/screens/ticket-query-invalid/tablet-portrait-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
