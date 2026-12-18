@@ -1,6 +1,7 @@
 "use client";
 
-import { Alert, AlertDescription, AlertTitle, Tabs, TabsContent, TabsList, TabsTrigger } from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@taskmigo/ui/Tabs";
 import type { LanguageContext } from "@taskmigo/protocol";
 import { ExpressionEditor, ExpressionPreview } from "#/features/shared/language/ExpressionEditor.tsx";
 import { useExpressionAnalysis } from "#/features/shared/language/use-expression-analysis.ts";

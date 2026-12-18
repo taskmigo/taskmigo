@@ -1,19 +1,10 @@
 "use client";
 
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Button,
-  formLinkVariants,
-  FormInput,
-  FormSelectTrigger,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-} from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Button } from "@taskmigo/ui/Button";
+import { formLinkVariants, FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
+import { Label } from "@taskmigo/ui/Label";
+import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";

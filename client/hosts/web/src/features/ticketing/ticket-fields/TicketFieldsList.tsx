@@ -2,7 +2,9 @@
 
 import { createColumnHelper } from "@tanstack/react-table";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
-import { Badge, Button, DataTable, type DataTableFeatures } from "@taskmigo/ui";
+import { Badge } from "@taskmigo/ui/Badge";
+import { Button } from "@taskmigo/ui/Button";
+import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { ticketFieldPath } from "#/routes.ts";

@@ -1,25 +1,13 @@
 "use client";
 
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  DataTable,
-  type DataTableFeatures,
-  FormInput,
-  FormSelectTrigger,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Badge } from "@taskmigo/ui/Badge";
+import { Button } from "@taskmigo/ui/Button";
+import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
+import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
+import { Label } from "@taskmigo/ui/Label";
+import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@taskmigo/ui/Tabs";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { createColumnHelper } from "@tanstack/react-table";

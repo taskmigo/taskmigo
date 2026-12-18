@@ -1,16 +1,11 @@
 "use client";
 
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  FormInput,
-  Label,
-  formLinkVariants,
-  MarkdownContent,
-} from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Badge } from "@taskmigo/ui/Badge";
+import { Button } from "@taskmigo/ui/Button";
+import { FormInput, formLinkVariants } from "@taskmigo/ui/Form";
+import { Label } from "@taskmigo/ui/Label";
+import { MarkdownContent } from "@taskmigo/ui/Markdown";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useSDK } from "@taskmigo/sdk-react";

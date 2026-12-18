@@ -1,6 +1,8 @@
 "use client";
 
-import { Alert, AlertDescription, AlertTitle, Button, formLinkVariants } from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Button } from "@taskmigo/ui/Button";
+import { formLinkVariants } from "@taskmigo/ui/Form";
 import Link from "next/link";
 import { routes } from "#/routes.ts";
 import { TicketFieldProperties } from "./TicketFieldProperties";

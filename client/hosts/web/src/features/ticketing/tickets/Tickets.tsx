@@ -1,20 +1,10 @@
 "use client";
 
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  formLinkVariants,
-  linkButtonVariants,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Badge } from "@taskmigo/ui/Badge";
+import { Button, linkButtonVariants } from "@taskmigo/ui/Button";
+import { formLinkVariants } from "@taskmigo/ui/Form";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@taskmigo/ui/Table";
 import { ChevronLeft, ChevronRight, ClipboardList, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";

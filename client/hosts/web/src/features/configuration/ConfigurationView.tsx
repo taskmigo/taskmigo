@@ -1,6 +1,7 @@
 "use client";
 
-import { Alert, AlertDescription, AlertTitle, Button } from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Button } from "@taskmigo/ui/Button";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";

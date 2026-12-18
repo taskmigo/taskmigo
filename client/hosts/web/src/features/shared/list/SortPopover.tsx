@@ -1,16 +1,9 @@
 "use client";
 
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Button,
-  FormSelectTrigger,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-} from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Button } from "@taskmigo/ui/Button";
+import { FormSelectTrigger } from "@taskmigo/ui/Form";
+import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import type { LanguageContext, LanguageField, SortRule } from "@taskmigo/protocol";
 import { useLanguageSchema } from "#/features/shared/language/use-language-schema.ts";
 import { ArrowDown, ArrowDownWideNarrow, ArrowUp, ArrowUpNarrowWide, Plus, X } from "lucide-react";

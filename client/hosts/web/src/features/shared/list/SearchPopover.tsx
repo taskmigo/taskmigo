@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui";
+import { Button } from "@taskmigo/ui/Button";
+import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui/Popover";
 import { ArrowDownUp, ListFilter, X } from "lucide-react";
 import type { ReactNode } from "react";
 

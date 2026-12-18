@@ -6,7 +6,7 @@ import { createColumnHelper, type PaginationState } from "@tanstack/react-table"
 import type { z } from "zod";
 import type { userAuditLogListEnvelope } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
-import { DataTable, type DataTableFeatures } from "@taskmigo/ui";
+import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 

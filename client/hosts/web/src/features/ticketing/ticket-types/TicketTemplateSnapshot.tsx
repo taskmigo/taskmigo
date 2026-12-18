@@ -1,5 +1,5 @@
 import type { TemplateVersion } from "@taskmigo/protocol";
-import { Badge } from "@taskmigo/ui";
+import { Badge } from "@taskmigo/ui/Badge";
 
 /** Read a resolved snapshot without relying on the current Field registry. */
 export function TicketTemplateSnapshot({ template }: { template: TemplateVersion }) {

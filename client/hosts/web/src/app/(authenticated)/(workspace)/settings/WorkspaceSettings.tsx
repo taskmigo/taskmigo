@@ -1,6 +1,6 @@
 "use client";
 
-import { linkButtonVariants } from "@taskmigo/ui";
+import { linkButtonVariants } from "@taskmigo/ui/Button";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { routes } from "#/routes.ts";

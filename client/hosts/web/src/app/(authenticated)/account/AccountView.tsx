@@ -1,4 +1,6 @@
-import { Button, Card, CardContent, CardHeader, CardTitle, linkButtonVariants, TaskmigoBrand } from "@taskmigo/ui";
+import { Button, linkButtonVariants } from "@taskmigo/ui/Button";
+import { Card, CardContent, CardHeader, CardTitle } from "@taskmigo/ui/Card";
+import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
 import Link from "next/link";
 
 import { routes } from "#/routes.ts";

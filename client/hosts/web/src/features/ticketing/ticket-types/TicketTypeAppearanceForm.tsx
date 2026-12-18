@@ -1,19 +1,12 @@
 "use client";
 
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  ColorPicker,
-  Button,
-  FormSelectTrigger,
-  isAppearanceColor,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-} from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Button } from "@taskmigo/ui/Button";
+import { FormSelectTrigger } from "@taskmigo/ui/Form";
+import { isAppearanceColor } from "@taskmigo/ui/AppearanceColor";
+import { Label } from "@taskmigo/ui/Label";
+import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
+import { ColorPicker } from "@taskmigo/ui/ColorPicker";
 import { useState, type FormEvent } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQueryClient } from "@tanstack/react-query";

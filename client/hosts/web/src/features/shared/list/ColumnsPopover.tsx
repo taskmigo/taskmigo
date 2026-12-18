@@ -1,6 +1,9 @@
 "use client";
 
-import { Button, Checkbox, Label, Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui";
+import { Button } from "@taskmigo/ui/Button";
+import { Checkbox } from "@taskmigo/ui/Checkbox";
+import { Label } from "@taskmigo/ui/Label";
+import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui/Popover";
 import { Columns3, Lock, X } from "lucide-react";
 import { useId } from "react";
 import type { ColumnsModel } from "./use-columns.ts";

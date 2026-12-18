@@ -1,4 +1,5 @@
-import { linkButtonVariants, TaskmigoBrand } from "@taskmigo/ui";
+import { linkButtonVariants } from "@taskmigo/ui/Button";
+import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
 import { ArrowRight } from "lucide-react";
 import { redirect } from "next/navigation";
 

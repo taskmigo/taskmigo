@@ -9,8 +9,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  Button,
-} from "@taskmigo/ui";
+} from "@taskmigo/ui/AlertDialog";
+import { Button } from "@taskmigo/ui/Button";
 import { useDeletePeople } from "./people-queries.ts";
 
 type Person = { id?: string | null | undefined; displayName?: string | null | undefined };

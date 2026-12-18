@@ -1,6 +1,10 @@
 "use client";
 
-import { Alert, AlertDescription, AlertTitle, Badge, Button, CodeEditor, Label } from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Badge } from "@taskmigo/ui/Badge";
+import { Button } from "@taskmigo/ui/Button";
+import { Label } from "@taskmigo/ui/Label";
+import { CodeEditor } from "@taskmigo/ui/CodeEditor";
 import type { LanguageNode } from "@taskmigo/protocol";
 import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { useId, useMemo } from "react";

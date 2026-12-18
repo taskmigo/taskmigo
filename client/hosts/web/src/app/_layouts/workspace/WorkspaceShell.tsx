@@ -1,19 +1,9 @@
 "use client";
 
-import {
-  Button,
-  linkButtonVariants,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-  TaskmigoBrand,
-} from "@taskmigo/ui";
+import { Button, linkButtonVariants } from "@taskmigo/ui/Button";
+import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui/Popover";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@taskmigo/ui/Sheet";
+import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
 import { ChevronRight, LogOut, Menu, Monitor, Moon, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";

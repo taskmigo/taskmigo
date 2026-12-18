@@ -1,10 +1,8 @@
 "use client";
 
 import { useForm } from "@tanstack/react-form";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -14,11 +12,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-  Badge,
-  Button,
-  FormInput,
-  Label,
-} from "@taskmigo/ui";
+} from "@taskmigo/ui/AlertDialog";
+import { Badge } from "@taskmigo/ui/Badge";
+import { Button } from "@taskmigo/ui/Button";
+import { FormInput } from "@taskmigo/ui/Form";
+import { Label } from "@taskmigo/ui/Label";
 import { useRef, useState } from "react";
 import { fieldMutationFailure, validFieldLabel, type FieldDetails } from "./ticket-field-management-model";
 import { useArchiveTicketField, useRenameTicketField } from "./ticket-field-queries";

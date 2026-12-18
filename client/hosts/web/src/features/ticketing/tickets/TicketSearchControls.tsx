@@ -1,6 +1,8 @@
 "use client";
 
-import { FormInput, FormSelectTrigger, Label, Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui";
+import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
+import { Label } from "@taskmigo/ui/Label";
+import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import type { TicketSortRule, TicketType } from "@taskmigo/protocol";
 import { ExpressionFilter } from "#/features/shared/list/ExpressionFilter.tsx";
 import { SearchPopover, type SearchPopoverProperties } from "#/features/shared/list/SearchPopover.tsx";

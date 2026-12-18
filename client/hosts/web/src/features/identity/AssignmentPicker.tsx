@@ -3,21 +3,13 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSDK } from "@taskmigo/sdk-react";
-import {
-  Alert,
-  AlertDescription,
-  Badge,
-  Button,
-  Checkbox,
-  FormInput,
-  Label,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@taskmigo/ui";
+import { Alert, AlertDescription } from "@taskmigo/ui/Alert";
+import { Badge } from "@taskmigo/ui/Badge";
+import { Button } from "@taskmigo/ui/Button";
+import { Checkbox } from "@taskmigo/ui/Checkbox";
+import { FormInput } from "@taskmigo/ui/Form";
+import { Label } from "@taskmigo/ui/Label";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@taskmigo/ui/Dialog";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 
 export type Choice = { id: string; displayName: string; code: string };
