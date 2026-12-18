@@ -6,11 +6,7 @@
 
 ## desktop-dark
 
-**🟠 Changed**
-
-Changed pixels: 35 (Playwright)
-
-[Open original capture candidate](../../../images/components/markdown-content/desktop-dark-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -31,30 +27,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/diagnostics/components/markdown-content/desktop-dark-highlighted.png)](../../../images/components/markdown-content/desktop-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/components/markdown-content/desktop-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/components/markdown-content/desktop-dark-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## desktop-light
 
-**🟠 Changed**
-
-Changed pixels: 32 (Playwright)
-
-[Open original capture candidate](../../../images/components/markdown-content/desktop-light-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -75,30 +54,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/diagnostics/components/markdown-content/desktop-light-highlighted.png)](../../../images/components/markdown-content/desktop-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/components/markdown-content/desktop-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/components/markdown-content/desktop-light-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-dark
 
-**🟠 Changed**
-
-Changed pixels: 35 (Playwright)
-
-[Open original capture candidate](../../../images/components/markdown-content/large-desktop-dark-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -119,30 +81,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/diagnostics/components/markdown-content/large-desktop-dark-highlighted.png)](../../../images/components/markdown-content/large-desktop-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/components/markdown-content/large-desktop-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/components/markdown-content/large-desktop-dark-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light
 
-**🟠 Changed**
-
-Changed pixels: 32 (Playwright)
-
-[Open original capture candidate](../../../images/components/markdown-content/large-desktop-light-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -163,30 +108,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/diagnostics/components/markdown-content/large-desktop-light-highlighted.png)](../../../images/components/markdown-content/large-desktop-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/components/markdown-content/large-desktop-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/components/markdown-content/large-desktop-light-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-dark
 
-**🟠 Changed**
-
-Changed pixels: 35 (Playwright)
-
-[Open original capture candidate](../../../images/components/markdown-content/mobile-dark-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -207,30 +135,13 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/diagnostics/components/markdown-content/mobile-dark-highlighted.png)](../../../images/components/markdown-content/mobile-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/components/markdown-content/mobile-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/components/markdown-content/mobile-dark-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light
 
-**🟠 Changed**
-
-Changed pixels: 32 (Playwright)
-
-[Open original capture candidate](../../../images/components/markdown-content/mobile-light-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -251,20 +162,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/diagnostics/components/markdown-content/mobile-light-highlighted.png)](../../../images/components/markdown-content/mobile-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/components/markdown-content/mobile-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/components/markdown-content/mobile-light-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
@@ -272,7 +170,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 
 **🟠 Changed**
 
-Changed pixels: 35 (Playwright)
+Changed pixels: 5 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-content/tablet-landscape-dark-candidate.webp)
 
@@ -316,7 +214,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 
 **🟠 Changed**
 
-Changed pixels: 32 (Playwright)
+Changed pixels: 3 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-content/tablet-landscape-light-candidate.webp)
 
@@ -360,7 +258,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 
 **🟠 Changed**
 
-Changed pixels: 35 (Playwright)
+Changed pixels: 1 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-content/tablet-portrait-dark-candidate.webp)
 
@@ -402,11 +300,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 
 ## tablet-portrait-light
 
-**🟠 Changed**
-
-Changed pixels: 32 (Playwright)
-
-[Open original capture candidate](../../../images/components/markdown-content/tablet-portrait-light-candidate.webp)
+**🟢 Unchanged**
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -427,20 +321,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-[![After](../../../images/diagnostics/components/markdown-content/tablet-portrait-light-highlighted.png)](../../../images/components/markdown-content/tablet-portrait-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/components/markdown-content/tablet-portrait-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/components/markdown-content/tablet-portrait-light-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
