@@ -6,17 +6,51 @@
 
 ## desktop-light-empty
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 365 (Playwright)
+
+[Open original capture candidate](../../../images/screens/work-items/desktop-light-empty-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/work-items/desktop-light-empty-highlighted.png)](../../../images/screens/work-items/desktop-light-empty-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/work-items/desktop-light-empty-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/work-items/desktop-light-empty-diff.png)
+
+</details>
 
 ---
 
 ## large-desktop-light-empty
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 365 (Playwright)
+
+[Open original capture candidate](../../../images/screens/work-items/large-desktop-light-empty-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/work-items/large-desktop-light-empty-highlighted.png)](../../../images/screens/work-items/large-desktop-light-empty-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/work-items/large-desktop-light-empty-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/work-items/large-desktop-light-empty-diff.png)
+
+</details>
 
 ---
 
@@ -30,17 +64,51 @@ No visual difference. The candidate exists; the compact page intentionally omits
 
 ## tablet-landscape-light-empty
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 365 (Playwright)
+
+[Open original capture candidate](../../../images/screens/work-items/tablet-landscape-light-empty-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/work-items/tablet-landscape-light-empty-highlighted.png)](../../../images/screens/work-items/tablet-landscape-light-empty-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/work-items/tablet-landscape-light-empty-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/work-items/tablet-landscape-light-empty-diff.png)
+
+</details>
 
 ---
 
 ## tablet-portrait-light-empty
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 365 (Playwright)
+
+[Open original capture candidate](../../../images/screens/work-items/tablet-portrait-light-empty-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/work-items/tablet-portrait-light-empty-highlighted.png)](../../../images/screens/work-items/tablet-portrait-light-empty-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/work-items/tablet-portrait-light-empty-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/work-items/tablet-portrait-light-empty-diff.png)
+
+</details>
 
 ---
 

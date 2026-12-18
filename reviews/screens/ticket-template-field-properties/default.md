@@ -6,33 +6,101 @@
 
 ## mobile-dark
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 5049 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-template-field-properties/mobile-dark-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/ticket-template-field-properties/mobile-dark-highlighted.png)](../../../images/screens/ticket-template-field-properties/mobile-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-template-field-properties/mobile-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-template-field-properties/mobile-dark-diff.png)
+
+</details>
 
 ---
 
 ## mobile-light
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 5013 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-template-field-properties/mobile-light-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/ticket-template-field-properties/mobile-light-highlighted.png)](../../../images/screens/ticket-template-field-properties/mobile-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-template-field-properties/mobile-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-template-field-properties/mobile-light-diff.png)
+
+</details>
 
 ---
 
 ## tablet-portrait-dark
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 5394 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-template-field-properties/tablet-portrait-dark-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/ticket-template-field-properties/tablet-portrait-dark-highlighted.png)](../../../images/screens/ticket-template-field-properties/tablet-portrait-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-template-field-properties/tablet-portrait-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-template-field-properties/tablet-portrait-dark-diff.png)
+
+</details>
 
 ---
 
 ## tablet-portrait-light
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 5416 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-template-field-properties/tablet-portrait-light-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/ticket-template-field-properties/tablet-portrait-light-highlighted.png)](../../../images/screens/ticket-template-field-properties/tablet-portrait-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-template-field-properties/tablet-portrait-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-template-field-properties/tablet-portrait-light-diff.png)
+
+</details>
 
 ---
 

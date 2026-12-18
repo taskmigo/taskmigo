@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 127538 (Playwright)
+Changed pixels: 4637 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-assignment-picker/desktop-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 127538 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 122097 (Playwright)
+Changed pixels: 4691 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-assignment-picker/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 122097 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 172656 (Playwright)
+Changed pixels: 4637 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-assignment-picker/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 172656 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 161804 (Playwright)
+Changed pixels: 4691 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-assignment-picker/large-desktop-light-candidate.webp)
 
@@ -108,7 +108,7 @@ Changed pixels: 161804 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 56970 (Playwright)
+Changed pixels: 4255 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-assignment-picker/mobile-dark-candidate.webp)
 
@@ -133,7 +133,7 @@ Changed pixels: 56970 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 56116 (Playwright)
+Changed pixels: 4230 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-assignment-picker/mobile-light-candidate.webp)
 
@@ -158,7 +158,7 @@ Changed pixels: 56116 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 120673 (Playwright)
+Changed pixels: 4637 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-assignment-picker/tablet-landscape-dark-candidate.webp)
 
@@ -183,7 +183,7 @@ Changed pixels: 120673 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 116500 (Playwright)
+Changed pixels: 4691 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-assignment-picker/tablet-landscape-light-candidate.webp)
 
@@ -208,7 +208,7 @@ Changed pixels: 116500 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 168057 (Playwright)
+Changed pixels: 4637 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-assignment-picker/tablet-portrait-dark-candidate.webp)
 
@@ -233,7 +233,7 @@ Changed pixels: 168057 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 159024 (Playwright)
+Changed pixels: 4691 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-assignment-picker/tablet-portrait-light-candidate.webp)
 

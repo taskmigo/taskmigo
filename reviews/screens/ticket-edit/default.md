@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 251756 (Playwright)
+Changed pixels: 489 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-edit/desktop-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 251756 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 173569 (Playwright)
+Changed pixels: 455 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-edit/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 173569 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 318208 (Playwright)
+Changed pixels: 489 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-edit/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 318208 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 215398 (Playwright)
+Changed pixels: 455 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-edit/large-desktop-light-candidate.webp)
 
@@ -108,7 +108,7 @@ Changed pixels: 215398 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 130656 (Playwright)
+Changed pixels: 425 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-edit/mobile-dark-candidate.webp)
 
@@ -133,7 +133,7 @@ Changed pixels: 130656 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 72883 (Playwright)
+Changed pixels: 398 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-edit/mobile-light-candidate.webp)
 
@@ -158,7 +158,7 @@ Changed pixels: 72883 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 294771 (Playwright)
+Changed pixels: 489 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-edit/tablet-landscape-dark-candidate.webp)
 
@@ -183,7 +183,7 @@ Changed pixels: 294771 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 173028 (Playwright)
+Changed pixels: 455 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-edit/tablet-landscape-light-candidate.webp)
 
@@ -208,7 +208,7 @@ Changed pixels: 173028 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 281785 (Playwright)
+Changed pixels: 489 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-edit/tablet-portrait-dark-candidate.webp)
 
@@ -233,7 +233,7 @@ Changed pixels: 281785 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 186341 (Playwright)
+Changed pixels: 455 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-edit/tablet-portrait-light-candidate.webp)
 

@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 111261 (Playwright)
+Changed pixels: 783 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-create/desktop-light-error-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 111261 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 111266 (Playwright)
+Changed pixels: 783 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-create/large-desktop-light-error-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 111266 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 69039 (Playwright)
+Changed pixels: 740 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-create/mobile-light-error-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 69039 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 123070 (Playwright)
+Changed pixels: 783 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-create/tablet-landscape-light-error-candidate.webp)
 
@@ -108,7 +108,7 @@ Changed pixels: 123070 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 123145 (Playwright)
+Changed pixels: 783 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-create/tablet-portrait-light-error-candidate.webp)
 

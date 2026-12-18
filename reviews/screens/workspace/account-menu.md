@@ -6,17 +6,51 @@
 
 ## desktop-light-account-menu
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 438 (Playwright)
+
+[Open original capture candidate](../../../images/screens/workspace/desktop-light-account-menu-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/workspace/desktop-light-account-menu-highlighted.png)](../../../images/screens/workspace/desktop-light-account-menu-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/workspace/desktop-light-account-menu-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/workspace/desktop-light-account-menu-diff.png)
+
+</details>
 
 ---
 
 ## large-desktop-light-account-menu
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 438 (Playwright)
+
+[Open original capture candidate](../../../images/screens/workspace/large-desktop-light-account-menu-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/workspace/large-desktop-light-account-menu-highlighted.png)](../../../images/screens/workspace/large-desktop-light-account-menu-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/workspace/large-desktop-light-account-menu-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/workspace/large-desktop-light-account-menu-diff.png)
+
+</details>
 
 ---
 
@@ -30,17 +64,51 @@ No visual difference. The candidate exists; the compact page intentionally omits
 
 ## tablet-landscape-light-account-menu
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 438 (Playwright)
+
+[Open original capture candidate](../../../images/screens/workspace/tablet-landscape-light-account-menu-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/workspace/tablet-landscape-light-account-menu-highlighted.png)](../../../images/screens/workspace/tablet-landscape-light-account-menu-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/workspace/tablet-landscape-light-account-menu-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/workspace/tablet-landscape-light-account-menu-diff.png)
+
+</details>
 
 ---
 
 ## tablet-portrait-light-account-menu
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 438 (Playwright)
+
+[Open original capture candidate](../../../images/screens/workspace/tablet-portrait-light-account-menu-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/workspace/tablet-portrait-light-account-menu-highlighted.png)](../../../images/screens/workspace/tablet-portrait-light-account-menu-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/workspace/tablet-portrait-light-account-menu-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/workspace/tablet-portrait-light-account-menu-diff.png)
+
+</details>
 
 ---
 
