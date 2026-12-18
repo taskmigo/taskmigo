@@ -6,41 +6,61 @@
 
 ## desktop-light-error
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/person-create/desktop-light-error-candidate.webp)
+
+[![After](../../../images/screens/person-create/desktop-light-error-candidate.webp)](../../../images/screens/person-create/desktop-light-error-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## large-desktop-light-error
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/person-create/large-desktop-light-error-candidate.webp)
+
+[![After](../../../images/screens/person-create/large-desktop-light-error-candidate.webp)](../../../images/screens/person-create/large-desktop-light-error-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## mobile-light-error
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/person-create/mobile-light-error-candidate.webp)
+
+[![After](../../../images/screens/person-create/mobile-light-error-candidate.webp)](../../../images/screens/person-create/mobile-light-error-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-landscape-light-error
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/person-create/tablet-landscape-light-error-candidate.webp)
+
+[![After](../../../images/screens/person-create/tablet-landscape-light-error-candidate.webp)](../../../images/screens/person-create/tablet-landscape-light-error-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-portrait-light-error
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/person-create/tablet-portrait-light-error-candidate.webp)
+
+[![After](../../../images/screens/person-create/tablet-portrait-light-error-candidate.webp)](../../../images/screens/person-create/tablet-portrait-light-error-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 

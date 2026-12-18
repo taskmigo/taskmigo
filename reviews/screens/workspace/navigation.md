@@ -6,9 +6,13 @@
 
 ## mobile-light-navigation
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/workspace/mobile-light-navigation-candidate.webp)
+
+[![After](../../../images/screens/workspace/mobile-light-navigation-candidate.webp)](../../../images/screens/workspace/mobile-light-navigation-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
