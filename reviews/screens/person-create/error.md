@@ -6,126 +6,41 @@
 
 ## desktop-light-error
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 393 (Playwright)
-
-[Open original capture candidate](../../../images/screens/person-create/desktop-light-error-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/person-create/desktop-light-error-highlighted.png)](../../../images/screens/person-create/desktop-light-error-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/person-create/desktop-light-error-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/person-create/desktop-light-error-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light-error
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 393 (Playwright)
-
-[Open original capture candidate](../../../images/screens/person-create/large-desktop-light-error-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/person-create/large-desktop-light-error-highlighted.png)](../../../images/screens/person-create/large-desktop-light-error-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/person-create/large-desktop-light-error-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/person-create/large-desktop-light-error-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light-error
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 393 (Playwright)
-
-[Open original capture candidate](../../../images/screens/person-create/mobile-light-error-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/person-create/mobile-light-error-highlighted.png)](../../../images/screens/person-create/mobile-light-error-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/person-create/mobile-light-error-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/person-create/mobile-light-error-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-light-error
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 393 (Playwright)
-
-[Open original capture candidate](../../../images/screens/person-create/tablet-landscape-light-error-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/person-create/tablet-landscape-light-error-highlighted.png)](../../../images/screens/person-create/tablet-landscape-light-error-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/person-create/tablet-landscape-light-error-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/person-create/tablet-landscape-light-error-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-light-error
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 393 (Playwright)
-
-[Open original capture candidate](../../../images/screens/person-create/tablet-portrait-light-error-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/person-create/tablet-portrait-light-error-highlighted.png)](../../../images/screens/person-create/tablet-portrait-light-error-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/person-create/tablet-portrait-light-error-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/person-create/tablet-portrait-light-error-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
