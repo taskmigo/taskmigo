@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 830 (Playwright)
+Changed pixels: 219516 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-builder/desktop-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 830 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 761 (Playwright)
+Changed pixels: 100806 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-builder/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 761 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 830 (Playwright)
+Changed pixels: 262885 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-builder/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 830 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 761 (Playwright)
+Changed pixels: 119383 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-builder/large-desktop-light-candidate.webp)
 
@@ -158,7 +158,7 @@ Changed pixels: 751 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 830 (Playwright)
+Changed pixels: 158134 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-builder/tablet-landscape-dark-candidate.webp)
 
@@ -183,7 +183,7 @@ Changed pixels: 830 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 761 (Playwright)
+Changed pixels: 77324 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-builder/tablet-landscape-light-candidate.webp)
 
@@ -208,7 +208,7 @@ Changed pixels: 761 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 830 (Playwright)
+Changed pixels: 137701 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-builder/tablet-portrait-dark-candidate.webp)
 
@@ -233,7 +233,7 @@ Changed pixels: 830 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 761 (Playwright)
+Changed pixels: 79210 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-builder/tablet-portrait-light-candidate.webp)
 

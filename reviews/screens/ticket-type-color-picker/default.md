@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 830 (Playwright)
+Changed pixels: 241531 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-color-picker/desktop-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 830 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 761 (Playwright)
+Changed pixels: 142514 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-color-picker/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 761 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 830 (Playwright)
+Changed pixels: 285776 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-color-picker/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 830 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 761 (Playwright)
+Changed pixels: 157369 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-color-picker/large-desktop-light-candidate.webp)
 
@@ -108,7 +108,7 @@ Changed pixels: 761 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 805 (Playwright)
+Changed pixels: 149353 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-color-picker/mobile-dark-candidate.webp)
 
@@ -133,7 +133,7 @@ Changed pixels: 805 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 751 (Playwright)
+Changed pixels: 111844 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-color-picker/mobile-light-candidate.webp)
 
@@ -158,7 +158,7 @@ Changed pixels: 751 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 32 (Playwright)
+Changed pixels: 460061 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-color-picker/tablet-landscape-dark-candidate.webp)
 
@@ -183,7 +183,7 @@ Changed pixels: 32 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 28 (Playwright)
+Changed pixels: 237983 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-color-picker/tablet-landscape-light-candidate.webp)
 
@@ -206,17 +206,51 @@ Changed pixels: 28 (Playwright)
 
 ## tablet-portrait-dark
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 116807 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-type-color-picker/tablet-portrait-dark-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/ticket-type-color-picker/tablet-portrait-dark-highlighted.png)](../../../images/screens/ticket-type-color-picker/tablet-portrait-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-type-color-picker/tablet-portrait-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-type-color-picker/tablet-portrait-dark-diff.png)
+
+</details>
 
 ---
 
 ## tablet-portrait-light
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 61345 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-type-color-picker/tablet-portrait-light-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/ticket-type-color-picker/tablet-portrait-light-highlighted.png)](../../../images/screens/ticket-type-color-picker/tablet-portrait-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-type-color-picker/tablet-portrait-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-type-color-picker/tablet-portrait-light-diff.png)
+
+</details>
 
 ---
 

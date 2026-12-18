@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 5394 (Playwright)
+Changed pixels: 323549 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/desktop-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 5394 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5416 (Playwright)
+Changed pixels: 321044 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 5416 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5394 (Playwright)
+Changed pixels: 430965 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 5394 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5416 (Playwright)
+Changed pixels: 435833 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/large-desktop-light-candidate.webp)
 
@@ -158,7 +158,7 @@ Changed pixels: 5013 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5394 (Playwright)
+Changed pixels: 230054 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/tablet-landscape-dark-candidate.webp)
 
@@ -183,7 +183,7 @@ Changed pixels: 5394 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5416 (Playwright)
+Changed pixels: 216089 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/tablet-landscape-light-candidate.webp)
 
@@ -208,7 +208,7 @@ Changed pixels: 5416 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5394 (Playwright)
+Changed pixels: 145355 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/tablet-portrait-dark-candidate.webp)
 
@@ -233,7 +233,7 @@ Changed pixels: 5394 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5416 (Playwright)
+Changed pixels: 147955 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/tablet-portrait-light-candidate.webp)
 

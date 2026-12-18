@@ -58,7 +58,7 @@ Changed pixels: 5013 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5394 (Playwright)
+Changed pixels: 275425 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-field-properties/tablet-portrait-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 5394 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5416 (Playwright)
+Changed pixels: 279631 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-field-properties/tablet-portrait-light-candidate.webp)
 
