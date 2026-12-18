@@ -6,17 +6,51 @@
 
 ## desktop-light-error
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 44578 (Playwright)
+
+[Open original capture candidate](../../../images/screens/person-create/desktop-light-error-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/person-create/desktop-light-error-highlighted.png)](../../../images/screens/person-create/desktop-light-error-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/person-create/desktop-light-error-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/person-create/desktop-light-error-diff.png)
+
+</details>
 
 ---
 
 ## large-desktop-light-error
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 44579 (Playwright)
+
+[Open original capture candidate](../../../images/screens/person-create/large-desktop-light-error-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/person-create/large-desktop-light-error-highlighted.png)](../../../images/screens/person-create/large-desktop-light-error-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/person-create/large-desktop-light-error-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/person-create/large-desktop-light-error-diff.png)
+
+</details>
 
 ---
 
@@ -24,7 +58,7 @@ No visual difference. The candidate exists; the compact page intentionally omits
 
 **🟠 Changed**
 
-Changed pixels: 36778 (Playwright)
+Changed pixels: 24483 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-create/mobile-light-error-candidate.webp)
 
@@ -49,7 +83,7 @@ Changed pixels: 36778 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 50333 (Playwright)
+Changed pixels: 41723 (Playwright)
 
 [Open original capture candidate](../../../images/screens/person-create/tablet-landscape-light-error-candidate.webp)
 
@@ -72,9 +106,26 @@ Changed pixels: 50333 (Playwright)
 
 ## tablet-portrait-light-error
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 46872 (Playwright)
+
+[Open original capture candidate](../../../images/screens/person-create/tablet-portrait-light-error-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/person-create/tablet-portrait-light-error-highlighted.png)](../../../images/screens/person-create/tablet-portrait-light-error-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/person-create/tablet-portrait-light-error-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/person-create/tablet-portrait-light-error-diff.png)
+
+</details>
 
 ---
 
