@@ -6,251 +6,121 @@
 
 ## desktop-dark
 
-**🟠 Changed**
-
-Changed pixels: 146687 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/people/desktop-dark-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/desktop-dark-highlighted.png)](../../../images/screens/people/desktop-dark-actual.webp)
+[![After](../../../images/screens/people/desktop-dark-candidate.webp)](../../../images/screens/people/desktop-dark-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/desktop-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/desktop-dark-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## desktop-light
 
-**🟠 Changed**
-
-Changed pixels: 116413 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/people/desktop-light-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/desktop-light-highlighted.png)](../../../images/screens/people/desktop-light-actual.webp)
+[![After](../../../images/screens/people/desktop-light-candidate.webp)](../../../images/screens/people/desktop-light-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/desktop-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/desktop-light-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## large-desktop-dark
 
-**🟠 Changed**
-
-Changed pixels: 169846 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/people/large-desktop-dark-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/large-desktop-dark-highlighted.png)](../../../images/screens/people/large-desktop-dark-actual.webp)
+[![After](../../../images/screens/people/large-desktop-dark-candidate.webp)](../../../images/screens/people/large-desktop-dark-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/large-desktop-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/large-desktop-dark-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## large-desktop-light
 
-**🟠 Changed**
-
-Changed pixels: 140281 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/people/large-desktop-light-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/large-desktop-light-highlighted.png)](../../../images/screens/people/large-desktop-light-actual.webp)
+[![After](../../../images/screens/people/large-desktop-light-candidate.webp)](../../../images/screens/people/large-desktop-light-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/large-desktop-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/large-desktop-light-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## mobile-dark
 
-**🟠 Changed**
-
-Changed pixels: 78029 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/people/mobile-dark-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/mobile-dark-highlighted.png)](../../../images/screens/people/mobile-dark-actual.webp)
+[![After](../../../images/screens/people/mobile-dark-candidate.webp)](../../../images/screens/people/mobile-dark-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/mobile-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/mobile-dark-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## mobile-light
 
-**🟠 Changed**
-
-Changed pixels: 49523 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/people/mobile-light-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/mobile-light-highlighted.png)](../../../images/screens/people/mobile-light-actual.webp)
+[![After](../../../images/screens/people/mobile-light-candidate.webp)](../../../images/screens/people/mobile-light-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/mobile-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/mobile-light-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-landscape-dark
 
-**🟠 Changed**
-
-Changed pixels: 136343 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/people/tablet-landscape-dark-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/tablet-landscape-dark-highlighted.png)](../../../images/screens/people/tablet-landscape-dark-actual.webp)
+[![After](../../../images/screens/people/tablet-landscape-dark-candidate.webp)](../../../images/screens/people/tablet-landscape-dark-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/tablet-landscape-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/tablet-landscape-dark-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-landscape-light
 
-**🟠 Changed**
-
-Changed pixels: 97812 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/people/tablet-landscape-light-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/tablet-landscape-light-highlighted.png)](../../../images/screens/people/tablet-landscape-light-actual.webp)
+[![After](../../../images/screens/people/tablet-landscape-light-candidate.webp)](../../../images/screens/people/tablet-landscape-light-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/tablet-landscape-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/tablet-landscape-light-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-portrait-dark
 
-**🟠 Changed**
-
-Changed pixels: 111466 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/people/tablet-portrait-dark-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/tablet-portrait-dark-highlighted.png)](../../../images/screens/people/tablet-portrait-dark-actual.webp)
+[![After](../../../images/screens/people/tablet-portrait-dark-candidate.webp)](../../../images/screens/people/tablet-portrait-dark-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/tablet-portrait-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/tablet-portrait-dark-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-portrait-light
 
-**🟠 Changed**
-
-Changed pixels: 74635 (Playwright)
+**⚪ Unverified**
 
 [Open original capture candidate](../../../images/screens/people/tablet-portrait-light-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/tablet-portrait-light-highlighted.png)](../../../images/screens/people/tablet-portrait-light-actual.webp)
+[![After](../../../images/screens/people/tablet-portrait-light-candidate.webp)](../../../images/screens/people/tablet-portrait-light-candidate.webp)
 
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/tablet-portrait-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/tablet-portrait-light-diff.png)
-
-</details>
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 

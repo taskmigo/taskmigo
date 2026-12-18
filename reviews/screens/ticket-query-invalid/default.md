@@ -6,81 +6,113 @@
 
 ## desktop-dark
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/ticket-query-invalid/desktop-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-invalid/desktop-dark-candidate.webp)](../../../images/screens/ticket-query-invalid/desktop-dark-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## desktop-light
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/ticket-query-invalid/desktop-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-invalid/desktop-light-candidate.webp)](../../../images/screens/ticket-query-invalid/desktop-light-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## large-desktop-dark
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/ticket-query-invalid/large-desktop-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-invalid/large-desktop-dark-candidate.webp)](../../../images/screens/ticket-query-invalid/large-desktop-dark-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## large-desktop-light
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/ticket-query-invalid/large-desktop-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-invalid/large-desktop-light-candidate.webp)](../../../images/screens/ticket-query-invalid/large-desktop-light-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## mobile-dark
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/ticket-query-invalid/mobile-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-invalid/mobile-dark-candidate.webp)](../../../images/screens/ticket-query-invalid/mobile-dark-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## mobile-light
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/ticket-query-invalid/mobile-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-invalid/mobile-light-candidate.webp)](../../../images/screens/ticket-query-invalid/mobile-light-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-landscape-dark
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
 ## tablet-landscape-light
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
 ## tablet-portrait-dark
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/ticket-query-invalid/tablet-portrait-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-invalid/tablet-portrait-dark-candidate.webp)](../../../images/screens/ticket-query-invalid/tablet-portrait-dark-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-portrait-light
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/ticket-query-invalid/tablet-portrait-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-query-invalid/tablet-portrait-light-candidate.webp)](../../../images/screens/ticket-query-invalid/tablet-portrait-light-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
