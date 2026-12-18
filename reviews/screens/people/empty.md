@@ -6,51 +6,41 @@
 
 ## desktop-light-empty
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/people/desktop-light-empty-candidate.webp)
-
-[![After](../../../images/screens/people/desktop-light-empty-actual.webp)](../../../images/screens/people/desktop-light-empty-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light-empty
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/people/large-desktop-light-empty-candidate.webp)
-
-[![After](../../../images/screens/people/large-desktop-light-empty-actual.webp)](../../../images/screens/people/large-desktop-light-empty-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light-empty
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/people/mobile-light-empty-candidate.webp)
-
-[![After](../../../images/screens/people/mobile-light-empty-actual.webp)](../../../images/screens/people/mobile-light-empty-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-light-empty
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/people/tablet-landscape-light-empty-candidate.webp)
-
-[![After](../../../images/screens/people/tablet-landscape-light-empty-actual.webp)](../../../images/screens/people/tablet-landscape-light-empty-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-light-empty
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/people/tablet-portrait-light-empty-candidate.webp)
-
-[![After](../../../images/screens/people/tablet-portrait-light-empty-actual.webp)](../../../images/screens/people/tablet-portrait-light-empty-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
