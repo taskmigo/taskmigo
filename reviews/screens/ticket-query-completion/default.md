@@ -6,121 +6,81 @@
 
 ## desktop-dark
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-completion/desktop-dark-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-completion/desktop-dark-candidate.webp)](../../../images/screens/ticket-query-completion/desktop-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## desktop-light
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-completion/desktop-light-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-completion/desktop-light-candidate.webp)](../../../images/screens/ticket-query-completion/desktop-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-dark
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-completion/large-desktop-dark-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-completion/large-desktop-dark-candidate.webp)](../../../images/screens/ticket-query-completion/large-desktop-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-completion/large-desktop-light-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-completion/large-desktop-light-candidate.webp)](../../../images/screens/ticket-query-completion/large-desktop-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-dark
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-completion/mobile-dark-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-completion/mobile-dark-candidate.webp)](../../../images/screens/ticket-query-completion/mobile-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-completion/mobile-light-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-completion/mobile-light-candidate.webp)](../../../images/screens/ticket-query-completion/mobile-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-dark
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-landscape-dark-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-completion/tablet-landscape-dark-candidate.webp)](../../../images/screens/ticket-query-completion/tablet-landscape-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-light
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-landscape-light-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-completion/tablet-landscape-light-candidate.webp)](../../../images/screens/ticket-query-completion/tablet-landscape-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-dark
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-portrait-dark-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-completion/tablet-portrait-dark-candidate.webp)](../../../images/screens/ticket-query-completion/tablet-portrait-dark-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-light
 
-**⚪ Unverified**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-portrait-light-candidate.webp)
-
-[![After](../../../images/screens/ticket-query-completion/tablet-portrait-light-candidate.webp)](../../../images/screens/ticket-query-completion/tablet-portrait-light-candidate.webp)
-
-Candidate captured; comparison did not establish its result. This is not an approved visual result.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
