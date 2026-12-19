@@ -1,4 +1,4 @@
-# screens/person-create
+# /team/people/new
 
 **State:** error · **Screen key:** `person-create`
 

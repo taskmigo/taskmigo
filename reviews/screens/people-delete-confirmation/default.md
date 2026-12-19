@@ -1,6 +1,6 @@
-# screens/people-delete-confirmation
+# /team/people
 
-**State:** Default · **Screen key:** `people-delete-confirmation`
+**State:** Confirm deletion · **Screen key:** `people-delete-confirmation`
 
 [Back to overview](../../../README.md)
 

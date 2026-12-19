@@ -1,6 +1,6 @@
-# screens/people-filter
+# /team/people
 
-**State:** Default · **Screen key:** `people-filter`
+**State:** Basic filter · **Screen key:** `people-filter`
 
 [Back to overview](../../../README.md)
 

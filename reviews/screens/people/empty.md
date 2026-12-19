@@ -1,4 +1,4 @@
-# screens/people
+# /team/people
 
 **State:** empty · **Screen key:** `people`
 

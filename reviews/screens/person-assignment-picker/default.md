@@ -1,6 +1,6 @@
-# screens/person-assignment-picker
+# /team/people/new
 
-**State:** Default · **Screen key:** `person-assignment-picker`
+**State:** Group and Role picker · **Screen key:** `person-assignment-picker`
 
 [Back to overview](../../../README.md)
 

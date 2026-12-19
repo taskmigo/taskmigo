@@ -1,4 +1,4 @@
-# screens/person-create
+# /team/people/new
 
 **State:** Default · **Screen key:** `person-create`
 
