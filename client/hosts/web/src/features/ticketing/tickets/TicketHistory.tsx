@@ -86,7 +86,7 @@ export function TicketHistory({ ticketId, fields }: { ticketId: string; fields: 
   }
 
   return (
-    <section aria-label={t("label")} className="space-y-3">
+    <div className="space-y-3">
       <h2 className="font-semibold">{t("title")}</h2>
       {body}
       {total > 1 && (
@@ -99,7 +99,7 @@ export function TicketHistory({ ticketId, fields }: { ticketId: string; fields: 
           }}
         />
       )}
-    </section>
+    </div>
   );
 }
 
