@@ -49,14 +49,35 @@ export interface AuthManagerOptions {
   clock?: Clock;
 }
 
+// The auth manager is a process-wide singleton, but the framework may evaluate this module more than once (separate
+// route bundles, hot reloads). A plain `instanceof` then fails across copies, so classification uses shared brands.
+const SESSION_RENEWAL_BRAND = Symbol.for("taskmigo.auth.SessionRenewalError");
+const INVALID_SESSION_BRAND = Symbol.for("taskmigo.auth.InvalidSessionError");
+
+function hasBrand(value: unknown, brand: symbol): boolean {
+  return typeof value === "object" && value !== null && Reflect.get(value, brand) === true;
+}
+
 export class SessionRenewalError extends Error {
+  readonly [SESSION_RENEWAL_BRAND] = true;
+
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = new.target.name;
   }
+
+  static override [Symbol.hasInstance](value: unknown): boolean {
+    return hasBrand(value, SESSION_RENEWAL_BRAND);
+  }
 }
 
-export class InvalidSessionError extends SessionRenewalError {}
+export class InvalidSessionError extends SessionRenewalError {
+  readonly [INVALID_SESSION_BRAND] = true;
+
+  static override [Symbol.hasInstance](value: unknown): boolean {
+    return hasBrand(value, INVALID_SESSION_BRAND);
+  }
+}
 
 export class DefaultAuthManager implements AuthManager {
   readonly #client: AuthorizationClient;
