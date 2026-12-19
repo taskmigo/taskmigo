@@ -234,3 +234,6 @@ jobs:
 
       - name: Build authorization application
         run: pnpm build:authorization
+
+      - name: Smoke test development servers
+        run: pnpm test:dev
