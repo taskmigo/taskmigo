@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Upgrade springdoc-openapi from 3.2.1 to 3.3.0 for Spring Boot 4.2 support and OpenAPI schema generation fixes.
+time: 2026-12-19T11:12:00Z
