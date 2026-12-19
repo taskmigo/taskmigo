@@ -1,0 +1,327 @@
+---
+type: Runbook
+title: "Run Taskmigo locally on Windows (WSL2)"
+description: "Set up WSL2, Docker and mise, then run Taskmigo on Minikube or from source."
+tags:
+  - local-development
+  - windows
+  - wsl2
+---
+
+# Run Taskmigo locally on Windows (WSL2)
+
+This guide takes a Windows machine with WSL2 and Docker to a running Taskmigo stack. It covers two ways to run the
+application:
+
+- **Option A: Minikube (full stack).** Builds the real container images and deploys them with Helm, exactly like CI.
+  Use it to check a change end to end or to run the E2E suite.
+- **Option B: Development mode.** Runs PostgreSQL in Docker Compose and the server and client directly from source.
+  Use it for day-to-day coding with fast restarts.
+
+The [contribution guide](../../CONTRIBUTING.md) stays the source of truth for tool versions and required checks. This page
+only adds the Windows and WSL2 specifics.
+
+## Prerequisites
+
+This guide assumes you already have:
+
+- A WSL2 Linux distribution, such as Ubuntu, with systemd enabled.
+- Docker with Compose and Buildx working from inside that distribution, through Docker Desktop's WSL integration or
+  Docker Engine installed in WSL. Check with `docker compose version` and `docker buildx version`.
+- Enough memory for WSL: at least 8GB for Option B and 12GB or more for Option A, set in `%UserProfile%\.wslconfig`.
+
+## 1. Install the base packages and mise
+
+In Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install -y git curl unzip build-essential ca-certificates
+curl https://mise.run | sh
+echo 'eval "$(~/.local/bin/mise activate bash)"' >> ~/.bashrc
+exec bash
+mise --version
+```
+
+[`mise.toml`](../../mise.toml) sets a minimum mise version. Run `mise self-update` if yours is older.
+
+mise installs every pinned tool for the repository: Java (Temurin), Node.js, pnpm, Task, Helm, Minikube and Changie.
+Do not install these with `apt`, `nvm` or SDKMAN, because a different version on `PATH` can shadow the pinned one.
+
+## 2. Clone the repository into the Linux file system
+
+Clone under your Linux home directory, **not** under `/mnt/c/...`. Builds on the Windows drive are many times slower,
+and file watching for the Next.js dev server is unreliable there.
+
+```bash
+mkdir -p ~/src && cd ~/src
+git config --global core.autocrlf input
+git clone https://github.com/taskmigo/taskmigo.git
+cd taskmigo
+```
+
+`core.autocrlf input` keeps shell scripts and `gradlew` with Unix line endings. If you see `/bin/bash^M: bad
+interpreter`, line endings were converted. Fix the setting and clone again.
+
+To edit in VS Code on Windows, install the **WSL** extension and run `code .` from the repository in Ubuntu.
+
+## 3. Install the toolchain and root dependencies
+
+Review [`mise.toml`](../../mise.toml) before trusting it, then run from the repository root:
+
+```bash
+mise trust
+mise install --locked
+pnpm install --frozen-lockfile
+mise ls --current
+```
+
+The root, `client/` and `e2e/` folders are separate pnpm workspaces, each with its own lockfile. Install the client
+workspace now, since both options need it:
+
+```bash
+(cd client && pnpm install --frozen-lockfile)
+```
+
+## Option A: Run the full stack on Minikube
+
+The [`Taskfile.yml`](../../Taskfile.yml) does the deployment work, but it expects a running Minikube profile.
+
+### A1. Start Minikube
+
+```bash
+minikube start --driver=docker --cpus=4 --memory=8g
+```
+
+### A2. Build and deploy
+
+```bash
+task kubernetes:deploy
+```
+
+This builds the `migration`, `web`, `worker` and `client` images with Docker Buildx, loads them into Minikube, creates
+the `taskmigo-local` namespace, local credentials and PostgreSQL, installs Envoy Gateway, installs the Helm chart and
+verifies the deployment. The first run downloads a lot and can take 15 minutes or more.
+
+When it finishes, it prints the endpoints and the `system` user's password, for example:
+
+```text
+URL:      http://taskmigo.internal.com
+API docs: http://taskmigo.internal.com/api/docs
+Host entry: 192.168.49.2 taskmigo.internal.com
+Username: system
+Password: taskmigo
+```
+
+Print them again at any time with `task kubernetes:info`.
+
+### A3. Open Taskmigo from a Windows browser
+
+With the Docker driver, the Minikube IP (such as `192.168.49.2`) only exists inside WSL, so a Windows browser cannot
+reach it. Forward the gateway to the WSL loopback address instead. WSL2 then exposes it on Windows `localhost`.
+
+The OAuth issuer and redirect URIs use `http://taskmigo.internal.com` on port 80, so the forward has to listen on port 80.
+Allow unprivileged processes to bind it, then start the forward in its own terminal:
+
+```bash
+sudo sysctl -w net.ipv4.ip_unprivileged_port_start=80
+
+ENVOY_SERVICE="$(minikube kubectl -- -n envoy-gateway-system get service \
+  -l gateway.envoyproxy.io/owning-gateway-name=taskmigo-local \
+  -o jsonpath='{.items[0].metadata.name}')"
+minikube kubectl -- -n envoy-gateway-system port-forward --address 127.0.0.1 "service/$ENVOY_SERVICE" 80:80
+```
+
+Then, on Windows, open Notepad **as Administrator**, edit `C:\Windows\System32\drivers\etc\hosts` and add:
+
+```text
+127.0.0.1 taskmigo.internal.com
+```
+
+Open <http://taskmigo.internal.com> in a Windows browser and sign in as `system`.
+
+To use a browser inside WSL instead (for example through WSLg or Playwright), add
+`<minikube ip> taskmigo.internal.com` to `/etc/hosts` in Ubuntu. No port forward is needed in that case.
+
+### A4. Iterate, test and clean up
+
+```bash
+task kubernetes:deploy     # rebuild and redeploy after a change
+task kubernetes:test       # run the Helm integration tests
+task kubernetes:diagnostics  # dump resources and logs after a failure
+task kubernetes:reset      # remove Taskmigo but keep the Minikube profile
+minikube delete            # remove the whole cluster
+```
+
+To run the E2E suite against this deployment, follow the [E2E guide](../../e2e/README.md) with
+`E2E_BASE_URL=http://taskmigo.internal.com`, `E2E_AUTH_ORIGIN=http://taskmigo.internal.com`, `E2E_USERNAME=system`
+and the password from `task kubernetes:info`.
+
+## Option B: Run from source in development mode
+
+In this mode everything listens on `localhost`, and WSL2 forwards those ports to Windows automatically:
+
+| Process                   | Address                 |
+| ------------------------- | ----------------------- |
+| PostgreSQL (Compose)      | `localhost:5432`        |
+| Server `web` (API, OAuth) | `http://localhost:8080` |
+| Client (Next.js)          | `http://localhost:3000` |
+
+Pick local secrets once and reuse them in every terminal. The values below are examples for a local machine only:
+
+```bash
+export TM_SYSTEM_PASSWORD=taskmigo
+export TM_BROWSER_CLIENT_SECRET=taskmigo-local-browser-secret
+export TM_BROWSER_HOST_NAME=http://localhost:3000
+```
+
+### B1. Start PostgreSQL
+
+From the repository root:
+
+```bash
+docker compose up -d postgres
+docker compose ps
+```
+
+[`compose.yaml`](../../compose.yaml) creates the `taskmigo` database, user and password, which match the server defaults
+in `application-database.yaml`. Override them with `TASKMIGO_DATABASE_URL`, `TASKMIGO_DATABASE_USERNAME` and
+`TASKMIGO_DATABASE_PASSWORD` if you use another database.
+
+### B2. Build the sign-in page
+
+The `web` server packages the React sign-in page from `client/hosts/authorization/dist`, and its build fails without it:
+
+```bash
+(cd client && pnpm build:authorization)
+```
+
+Rebuild it whenever you change `client/hosts/authorization/` or the packages it uses.
+
+### B3. Run the database migration
+
+The migration application owns the Flyway schema and the installation data: the `system` user, the browser OAuth
+client and the optional first Ticket. Run it before the first start of `web`, and again after pulling schema changes:
+
+```bash
+cd server
+./gradlew --no-daemon :apps:migration:bootRun
+```
+
+It exits after it finishes. `TM_SYSTEM_PASSWORD` is only an initial password: later runs keep the stored hash. Set
+`TM_INIT_FIRST_TICKET=false` before the first run to skip the example Ticket.
+
+### B4. Start the server
+
+In a new terminal, from `server/`:
+
+```bash
+export SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER=http://localhost:8080
+export TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE=true
+./gradlew :apps:web:bootRun
+```
+
+The first start creates an OAuth signing key under `server/apps/web/data/`, which Git ignores. The API reference is at
+<http://localhost:8080/api/docs>.
+
+The background `worker` application is optional for most UI work. Start it in another terminal with
+`./gradlew :apps:worker:bootRun` when you need it.
+
+### B5. Start the client
+
+Create `client/hosts/web/.env.local` (Git ignores `.env*` files). The client validates every variable at startup.
+These values mirror the Helm chart defaults in [`helm/taskmigo/values.yaml`](../../helm/taskmigo/values.yaml):
+
+```dotenv
+TM_BROWSER_HOST_NAME=http://localhost:3000
+TASKMIGO_API_INTERNAL_URL=http://localhost:8080
+TASKMIGO_AUTH_ISSUER=http://localhost:8080
+TASKMIGO_AUTH_CLIENT_ID=browser
+# Must equal TM_BROWSER_CLIENT_SECRET from the migration step
+TASKMIGO_AUTH_CLIENT_SECRET=taskmigo-local-browser-secret
+# At least 32 characters
+TASKMIGO_AUTH_SESSION_SECRET=taskmigo-local-session-secret-0123456789abcdef
+TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS=true
+TASKMIGO_AUTH_SCOPE=openid profile
+TASKMIGO_AUTH_OIDC_STATE_VERSION=v1
+TASKMIGO_AUTH_CALLBACK_PATH=/api/auth/callback
+TASKMIGO_AUTH_POST_LOGOUT_REDIRECT_PATH=/
+TASKMIGO_AUTH_DEFAULT_RETURN_TO=/account
+TASKMIGO_AUTH_RETURN_TO_PARAMETER=returnTo
+TASKMIGO_AUTH_REFRESH_SKEW_MILLISECONDS=30000
+TASKMIGO_AUTH_COOKIE_VERSION=v1
+TASKMIGO_AUTH_COOKIE_HTTP_ONLY=true
+TASKMIGO_AUTH_COOKIE_SAME_SITE=lax
+TASKMIGO_AUTH_COOKIE_SECURE=false
+TASKMIGO_AUTH_COOKIE_PATH=/
+TASKMIGO_AUTH_SESSION_COOKIE_NAME=taskmigo_session
+TASKMIGO_AUTH_SESSION_COOKIE_AAD=taskmigo-client:session:v1
+TASKMIGO_AUTH_SESSION_MAX_AGE_SECONDS=28800
+TASKMIGO_AUTH_TRANSACTION_COOKIE_NAME=taskmigo_auth_transaction
+TASKMIGO_AUTH_TRANSACTION_COOKIE_AAD=taskmigo-client:transaction:v1
+TASKMIGO_AUTH_TRANSACTION_MAX_AGE_SECONDS=600
+```
+
+Then start the dev server:
+
+```bash
+cd client
+pnpm dev
+```
+
+### B6. Verify
+
+Open <http://localhost:3000> in a Windows browser. Signing in redirects to the server's login page on `localhost:8080`;
+use `system` and your `TM_SYSTEM_PASSWORD`. After sign-in you land on `/account`.
+
+Quick checks from Ubuntu:
+
+```bash
+curl -fsS http://localhost:8080/.well-known/openid-configuration | head -c 200; echo
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/api/v0/permissions   # expect 401
+curl -fsS -o /dev/null -w '%{http_code}\n' http://localhost:3000/                  # expect 200
+```
+
+### B7. Debug in VS Code
+
+[`.vscode/launch.json`](../../.vscode/launch.json) has launch configurations for the migration, web and worker
+applications. Open the repository through the VS Code WSL extension and install the Java extensions inside WSL. The
+migration configuration does not set `TM_SYSTEM_PASSWORD`, `TM_BROWSER_CLIENT_SECRET` or `TM_BROWSER_HOST_NAME`, so
+export them before you start VS Code or add them to the configuration's `env`.
+
+### B8. Stop and reset
+
+```bash
+docker compose down        # stop PostgreSQL and keep the data
+docker compose down -v     # also delete the database volume, for a fresh installation
+```
+
+After `down -v`, run the migration again before starting `web`.
+
+## Run the checks before a pull request
+
+These commands come from [CONTRIBUTING.md](../../CONTRIBUTING.md#verification). Run them one at a time, not in parallel:
+
+```bash
+pnpm run format:check                       # repository root
+(cd server && ./gradlew --no-daemon build)  # needs Docker for Testcontainers
+(cd client && pnpm lint && pnpm typecheck && pnpm test)
+```
+
+## Troubleshooting
+
+| Symptom                                                               | Fix                                                                                                                                                                                       |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mise` uses the wrong Java or Node version                            | Run `mise ls --current`. Remove other versions from `PATH` (`nvm`, SDKMAN, `apt` packages), or prefix commands with `mise exec --`.                                                       |
+| `/bin/bash^M: bad interpreter` or `./gradlew: not found`              | The clone has Windows line endings. Set `git config --global core.autocrlf input` and clone again inside the Linux file system.                                                           |
+| Builds are very slow, or the dev server misses file changes           | The repository is under `/mnt/c`. Move it to `~/src`.                                                                                                                                     |
+| `Build @taskmigo/authorization before packaging the web application.` | Run `pnpm build:authorization` in `client/` (step B2).                                                                                                                                    |
+| `web` fails with a Hibernate schema validation error                  | The schema is missing or out of date. Run the migration (step B3). For a clean start, `docker compose down -v` first.                                                                     |
+| Port `5432` is already in use                                         | Another PostgreSQL runs on Windows or in WSL. Stop it, or change the published port in a local Compose override and set `TASKMIGO_DATABASE_URL` to match.                                 |
+| The client exits with a Zod configuration error                       | A variable in `client/hosts/web/.env.local` is missing or invalid. `TASKMIGO_AUTH_SESSION_SECRET` must be at least 32 characters.                                                         |
+| Sign-in fails with `invalid_client` or a redirect URI error           | `TASKMIGO_AUTH_CLIENT_SECRET` must equal `TM_BROWSER_CLIENT_SECRET`, and `TM_BROWSER_HOST_NAME` must be `http://localhost:3000` when the migration runs. Fix the values and run it again. |
+| Sign-in fails with an issuer mismatch                                 | `TASKMIGO_AUTH_ISSUER` and `SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER` must both be `http://localhost:8080`.                                                                      |
+| Windows browser cannot open `localhost:3000` or `localhost:8080`      | Run `wsl --update`. If it still fails, check that the process listens on `0.0.0.0` or `127.0.0.1`, or try `networkingMode=mirrored` in `.wslconfig`.                                      |
+| `taskmigo.internal.com` does not load on Windows (Option A)           | Keep the port forward from step A3 running and check the Windows `hosts` entry points to `127.0.0.1`.                                                                                     |
+| `task kubernetes:deploy` fails or Minikube pods are `OOMKilled`       | Give WSL and Minikube more memory (`.wslconfig` and `minikube start --memory`). Run `task kubernetes:diagnostics` for logs.                                                               |
+| Minikube cannot pull images behind a corporate proxy or VPN           | Pass `--docker-env HTTPS_PROXY=...` to `minikube start`, or disconnect the VPN for the first deployment.                                                                                  |
