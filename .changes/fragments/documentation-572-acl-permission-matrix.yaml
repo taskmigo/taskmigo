@@ -1,0 +1,4 @@
+---
+kind: documentation
+body: Document the ACL permission matrix for the installed Roles, operation scopes and conditional access decisions without changing authorization behavior.
+time: 2026-12-19T17:52:21Z
