@@ -18,8 +18,9 @@ import { Alert, AlertDescription, AlertTitle } from "@taskmigo/shadcn/alert";
 import { Checkbox } from "@taskmigo/shadcn/checkbox";
 import { Label } from "@taskmigo/shadcn/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/shadcn/popover";
-import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/shadcn/select";
+import { Select, SelectItem, SelectValue } from "@taskmigo/shadcn/select";
 import { FormInput, FormSelectTrigger } from "../../forms";
+import { SelectContent } from "../select/SelectContent";
 import { Button } from "../button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../tabs/Tabs";
 import {
