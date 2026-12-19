@@ -28,6 +28,7 @@
     "formatter:fix": "oxfmt --config ../.oxfmtrc.json .",
     "check:shadcn": "node scripts/check-shadcn.mjs",
     "test:browser": "vitest run --config vitest.browser.config.ts",
+    "test:dev": "node scripts/check-development.mjs",
     "test:sdk-dx": "node scripts/check-sdk-completion.mjs"
   },
   "devDependencies": {
