@@ -1,4 +1,4 @@
 ---
 kind: added
-body: Ticket creation and effective updates are now recorded in the audit log with the initiating actor and the changed values. Viewing Ticket history will follow separately.
+body: Ticket creation and effective updates are now recorded in the audit log, and the Ticket creator and System Operator can read a Ticket history through the API. The history view will follow separately.
 time: 2026-12-19T17:55:00Z
