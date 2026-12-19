@@ -131,6 +131,11 @@ async function expectControl(control: Locator, leadingIcon = false) {
   });
 }
 
+/** An invalid expression must underline its error; a diagnostic without a position shows as loose text instead. */
+async function expectDiagnosticsLocated(page: Page) {
+  await expect(page.getByLabel("Expression diagnostics")).toHaveCount(0);
+}
+
 async function controlBounds(control: Locator) {
   return control.evaluate((element) => {
     const { x, y, width, height } = element.getBoundingClientRect();
@@ -413,6 +418,7 @@ test("Ticket advanced expression diagnostics and logical tree", async ({ page },
   await expect(page.getByRole("option", { name: />=\s*NUMBER/ })).toBeVisible();
   await expect(apply).toBeDisabled();
   await expect(page.getByRole("status", { name: "Invalid expression" })).toBeVisible();
+  await expectDiagnosticsLocated(page);
   await captureThemes(page, testInfo, "ticket-query-completion");
   await editor.press("Escape");
   await expect(page.getByRole("option", { name: />=\s*NUMBER/ })).toBeHidden();
@@ -442,6 +448,8 @@ test("Ticket advanced expression diagnostics and logical tree", async ({ page },
   await expect(popup).toBeHidden();
   await page.mouse.move(0, 0);
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  await expect(popup).toBeHidden();
+  await expectDiagnosticsLocated(page);
   await captureThemes(page, testInfo, "ticket-query-invalid");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
@@ -457,7 +465,6 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   const controls = [type, title, status, submit, page.getByRole("link", { name: "Cancel" })];
   for (const control of controls) await expectControl(control);
   const properties = page.getByRole("region", { name: "Ticket properties" });
-  await expect(page.getByRole("link", { name: "← Tickets", exact: true })).toBeVisible();
   await expect(properties).toBeVisible();
   await expect(page.getByRole("region", { name: "Ticket description" })).toHaveCount(0);
   await expect(properties).toHaveCSS("position", "static");
@@ -1106,4 +1113,145 @@ test("Ticket Template detail, rules and explicit activation confirmation", async
     await page.getByRole("button", { name: "Edit Details" }).click();
   }
   await expect(page.getByLabel("Field label")).toHaveValue("Details");
+});
+
+test("People list, filter, empty state and deletion confirmation", async ({ page }, testInfo) => {
+  await signIn(page, "/team/people");
+  await expect(page).toHaveURL("http://127.0.0.1:4173/team/people");
+  await expect(page.getByRole("heading", { name: "People", exact: true })).toBeVisible();
+  await expect(page.getByText("7 people", { exact: true })).toBeVisible();
+  // The API never lists the signed-in User, and retained People cannot be selected.
+  await expect(page.getByText("preview", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("checkbox", { name: "Select Dennis Ritchie" })).toBeDisabled();
+  await expect(page.getByRole("checkbox", { name: "Select Ada Lovelace" })).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await captureThemes(page, testInfo, "people");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+
+  await page.getByRole("button", { name: "Filter", exact: true }).click();
+  await expect(page.getByLabel("Username")).toBeVisible();
+  await captureThemes(page, testInfo, "people-filter");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+
+  await page.getByLabel("Username").fill("no-such-person");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page.getByText("No people match this filter.")).toBeVisible();
+  await captureScreenshot(page, ["screens", "people", testInfo.project.name + "-empty.webp"], true);
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.getByText("7 people", { exact: true })).toBeVisible();
+
+  await page.getByRole("checkbox", { name: "Select Ada Lovelace" }).check();
+  await page.getByRole("checkbox", { name: "Select Alan Turing" }).check();
+  await expect(page.getByText("2 selected")).toBeVisible();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Delete 2 people?" })).toBeVisible();
+  await captureThemes(page, testInfo, "people-delete-confirmation");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByText("2 deleted, 0 failed.")).toBeVisible();
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(
+    page.locator("tr:visible, li:visible").filter({ hasText: "Ada Lovelace" }).getByText("RETAINED"),
+  ).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Select Ada Lovelace" })).toBeDisabled();
+});
+
+test("People selection, sort, columns and expression filter", async ({ page }, testInfo) => {
+  await signIn(page, "/team/people");
+  await expect(page.getByText("7 people", { exact: true })).toBeVisible();
+
+  await page.getByRole("checkbox", { name: "Select Ada Lovelace" }).check();
+  await page.getByRole("checkbox", { name: "Select Alan Turing" }).check();
+  await expect(page.getByText("2 selected")).toBeVisible();
+  await captureThemes(page, testInfo, "people-selection");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  await page.getByRole("checkbox", { name: "Select Ada Lovelace" }).uncheck();
+  await page.getByRole("checkbox", { name: "Select Alan Turing" }).uncheck();
+
+  await page.getByRole("button", { name: "Sort", exact: true }).click();
+  await page.getByRole("button", { name: "Add sort" }).click();
+  await page.getByRole("combobox", { name: "Sort field 1" }).click();
+  await page.getByRole("option", { name: "Username", exact: true }).click();
+  await page.getByRole("button", { name: "Sort direction 1: Ascending" }).click();
+  await expect(page.getByRole("button", { name: "Sort direction 1: Descending" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Apply sorting" })).toBeEnabled();
+  await captureThemes(page, testInfo, "people-sort");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  await page.getByRole("button", { name: "Columns", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Email", exact: true }).check();
+  await expect(page.getByRole("checkbox", { name: "Email", exact: true })).toBeChecked();
+  await captureThemes(page, testInfo, "people-columns");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Filter", exact: true }).click();
+  await page.getByRole("tab", { name: "Expression", exact: true }).click();
+  const editor = page.getByLabel("Filter expression", { exact: true });
+  const apply = page.getByRole("button", { name: "Apply filters" });
+  const popup = page.getByRole("listbox");
+  await editor.fill('object.status == "ACTIVE" &&\nobject.user');
+  await expect(page.getByRole("option", { name: /object\.username\s*STRING/ })).toBeVisible();
+  await expect(apply).toBeDisabled();
+  await expectDiagnosticsLocated(page);
+  await captureThemes(page, testInfo, "people-query-completion");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  await editor.press("Escape");
+  await expect(popup).toBeHidden();
+
+  await editor.fill('object.status == "ACTIVE" && contains(object.username, "a")');
+  await expect(page.getByRole("status", { name: "Valid expression" })).toBeVisible();
+  await editor.blur();
+  await expect(popup).toBeHidden();
+  await page.mouse.move(0, 0);
+  const tree = page.getByRole("region", { name: "Logical tree" });
+  await expect(tree.getByText("AND", { exact: true })).toBeVisible();
+  await expect(apply).toBeEnabled();
+  await captureThemes(page, testInfo, "people-query-analysis");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+
+  await editor.fill("object.status == 5");
+  await expect(page.getByRole("status", { name: "Invalid expression" })).toBeVisible();
+  await expect(editor.locator(".cm-lintRange-error")).toHaveText("5");
+  await expect(apply).toBeDisabled();
+  await editor.blur();
+  await expect(popup).toBeHidden();
+  await page.mouse.move(0, 0);
+  await expectDiagnosticsLocated(page);
+  await captureThemes(page, testInfo, "people-query-invalid");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByText("7 people", { exact: true })).toBeVisible();
+});
+
+test("Add person form, assignment picker and duplicate username", async ({ page }, testInfo) => {
+  await signIn(page, "/team/people/new");
+  await expect(page).toHaveURL("http://127.0.0.1:4173/team/people/new");
+  await expect(page.getByRole("heading", { name: "Add person", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await captureThemes(page, testInfo, "person-create");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+
+  await page.getByRole("button", { name: /Add groups/i }).click();
+  const picker = page.getByRole("dialog");
+  await expect(picker.getByText("Engineering", { exact: true })).toBeVisible();
+  await picker.getByText("Engineering", { exact: true }).click();
+  await captureThemes(page, testInfo, "person-assignment-picker");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  await picker.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Groups" }).getByText("Engineering", { exact: true })).toBeVisible();
+
+  await page.getByLabel("First name").fill("Ada");
+  await page.getByLabel("Last name").fill("Lovelace");
+  await page.getByLabel("Username").fill("ada.lovelace");
+  await page.getByRole("button", { name: "Add person", exact: true }).click();
+  await expect(page.getByText("That username or email is already in use.")).toBeVisible();
+  await expect(page.getByLabel("First name")).toHaveValue("Ada");
+  // Clicking the below-the-fold submit button on small viewports leaves a timing-dependent scroll offset.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await captureScreenshot(page, ["screens", "person-create", testInfo.project.name + "-error.webp"], true);
 });

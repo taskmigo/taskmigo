@@ -96,3 +96,90 @@ test("actual OpenAPI source and deterministic workspace fixtures coexist", async
     await new Promise((resolve) => overridden.close(resolve));
   }
 });
+
+test("People fixtures filter, sort, scope mutations and never list the signed-in User", async () => {
+  const server = createServer(...(await createApiHandlers()));
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const origin = "http://127.0.0.1:" + server.address().port;
+  const scope = { "x-taskmigo-visual-scenario": "people-a" };
+  const users = async (query = "", headers = {}) =>
+    (await (await fetch(origin + "/api/v0/users" + query, { headers })).json()).data;
+  try {
+    const all = await users();
+    assert.equal(all.length, 7);
+    assert.equal(
+      all.some((item) => item.username === "preview"),
+      false,
+    );
+    const filter = (expression) => "?filterBy=" + encodeURIComponent(expression);
+    assert.deepEqual(
+      (await users(filter('contains(object.lastName, "lo") && object.status == "ACTIVE"'))).map(
+        (item) => item.username,
+      ),
+      ["ada.lovelace"],
+    );
+    assert.deepEqual((await users("?sortBy=-username&sortBy=firstName")).map((item) => item.username).slice(0, 2), [
+      "margaret.hamilton",
+      "linus.torvalds",
+    ]);
+    const invalid = await fetch(
+      origin + "/api/v0/users" + filter('contains(object.username, "fixture-invalid-search")'),
+    );
+    assert.equal(invalid.status, 400);
+
+    const create = (headers) =>
+      fetch(origin + "/api/v0/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...headers },
+        body: JSON.stringify({ username: "new.person", firstName: "New", lastName: "Person" }),
+      });
+    assert.equal((await create({})).status, 400);
+    assert.equal((await create(scope)).status, 201);
+    assert.equal((await create(scope)).status, 409);
+    assert.equal((await users("", scope)).length, 8);
+    assert.equal((await users()).length, 7);
+
+    const ada = all.find((item) => item.username === "ada.lovelace");
+    const removed = await fetch(origin + "/api/v0/users/" + ada.id, { method: "DELETE", headers: scope });
+    assert.equal(removed.status, 200);
+    assert.equal((await removed.json()).success, true);
+    assert.equal((await users("", scope)).find((item) => item.id === ada.id).status, "RETAINED");
+    assert.equal((await users()).find((item) => item.id === ada.id).status, "ACTIVE");
+
+    const roles = (
+      await (
+        await fetch(origin + "/api/v0/roles?filterBy=" + encodeURIComponent('contains(object.displayName, "dev")'))
+      ).json()
+    ).data;
+    assert.deepEqual(
+      roles.map((item) => item.code),
+      ["DEVELOPER"],
+    );
+
+    const schema = (context) => fetch(origin + "/api/v0/language/schema?context=" + context);
+    assert.equal((await schema("other.list")).status, 403);
+    const peopleFields = (await (await schema("identity.users.list")).json()).data.fields.map((field) => field.path);
+    assert.deepEqual(peopleFields, ["username", "firstName", "lastName", "displayName", "status"]);
+    const analyze = async (source) =>
+      (
+        await (
+          await fetch(origin + "/api/v0/language/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ context: "identity.users.list", source }),
+          })
+        ).json()
+      ).data;
+    assert.equal((await analyze("")).tree.label, "Always matches");
+    const analysed = await analyze('object.status == "ACTIVE" && contains(object.username, "a")');
+    assert.equal(analysed.valid, true);
+    assert.equal(analysed.tree.children.length, 2);
+    const typeError = (await analyze("object.status == 5")).diagnostics[0];
+    assert.equal(typeError.category, "TypeError");
+    // Columns are zero-based and must stay inside the line, or the editor shows the message unlocated.
+    assert.deepEqual([typeError.span.startColumn, typeError.span.endColumn], [17, 18]);
+    assert.equal((await analyze("object.status ==")).diagnostics[0].category, "SyntaxError");
+  } finally {
+    server.close();
+  }
+});

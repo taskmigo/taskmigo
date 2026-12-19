@@ -28,6 +28,17 @@ const screenUrls = new Map([
   ["ticket-template-confirmation", "/work/ticket-types/[ticketTypeId]"],
   ["ticket-template-detail", "/work/ticket-types/[ticketTypeId]"],
   ["ticket-template-field-properties", "/work/ticket-types/[ticketTypeId]"],
+  ["people", "/team/people"],
+  ["people-filter", "/team/people"],
+  ["people-selection", "/team/people"],
+  ["people-sort", "/team/people"],
+  ["people-columns", "/team/people"],
+  ["people-query-completion", "/team/people"],
+  ["people-query-analysis", "/team/people"],
+  ["people-query-invalid", "/team/people"],
+  ["people-delete-confirmation", "/team/people"],
+  ["person-create", "/team/people/new"],
+  ["person-assignment-picker", "/team/people/new"],
   ["ticket-type-selection", "/work/tickets/new"],
   ["ticket-detail", "/work/tickets/[ticketId]"],
   ["ticket-edit", "/work/tickets/[ticketId]"],
@@ -61,6 +72,15 @@ const stateLabels = new Map([
   ["ticket-template-confirmation", "Confirm template changes"],
   ["ticket-template-detail", "Template detail"],
   ["ticket-template-field-properties", "Template field properties"],
+  ["people-filter", "Basic filter"],
+  ["people-selection", "Rows selected"],
+  ["people-sort", "Sort"],
+  ["people-columns", "Visible columns"],
+  ["people-query-completion", "Operator autocomplete"],
+  ["people-query-analysis", "Validated query and logical tree"],
+  ["people-query-invalid", "Invalid query diagnostics"],
+  ["people-delete-confirmation", "Confirm deletion"],
+  ["person-assignment-picker", "Group and Role picker"],
   ["ticket-query-completion", "Operator autocomplete"],
   ["ticket-query-analysis", "Validated query and logical tree"],
   ["ticket-query-invalid", "Invalid query diagnostics"],
@@ -104,6 +124,14 @@ export function plannedScreens() {
     light.map((variant) => variant + "-account-menu"),
   );
   add("workspace", ["mobile-light-navigation"]);
+  add(
+    "people",
+    light.map((variant) => variant + "-empty"),
+  );
+  add(
+    "person-create",
+    light.map((variant) => variant + "-error"),
+  );
   for (const variant of both) {
     result.push("components/markdown-content/" + variant, "components/markdown-editor/" + variant);
   }
