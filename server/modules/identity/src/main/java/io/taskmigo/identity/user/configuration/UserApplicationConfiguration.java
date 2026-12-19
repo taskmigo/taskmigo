@@ -9,6 +9,7 @@ import io.taskmigo.identity.membership.application.api.MembershipService;
 import io.taskmigo.identity.membership.application.internal.MembershipCleanupService;
 import io.taskmigo.identity.user.application.DefaultUserCommandService;
 import io.taskmigo.identity.user.application.DefaultUserDeletionLifecycleService;
+import io.taskmigo.identity.user.application.DefaultUserLanguageService;
 import io.taskmigo.identity.user.application.DefaultUserRetentionService;
 import io.taskmigo.identity.user.application.DefaultUserService;
 import io.taskmigo.identity.user.application.DefaultUserSessionLifecycleService;
@@ -16,10 +17,12 @@ import io.taskmigo.identity.user.application.DefaultUserTombstoneService;
 import io.taskmigo.identity.user.application.UserAccessRevocationService;
 import io.taskmigo.identity.user.application.UserAuditScrubber;
 import io.taskmigo.identity.user.application.UserCommandRepository;
+import io.taskmigo.identity.user.application.UserLanguageRepository;
 import io.taskmigo.identity.user.application.UserQueryRepository;
 import io.taskmigo.identity.user.application.UserRegistrationApplicationService;
 import io.taskmigo.identity.user.application.UserRetentionBatchService;
 import io.taskmigo.identity.user.application.UserSessionStore;
+import io.taskmigo.identity.user.application.api.UserLanguageService;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.identity.user.application.api.UserRetentionService;
 import io.taskmigo.identity.user.application.api.UserService;
@@ -68,6 +71,11 @@ class UserApplicationConfiguration {
     @Bean
     UserCommandService defaultUserCommandService(UserCommandRepository users) {
         return new DefaultUserCommandService(users);
+    }
+
+    @Bean
+    UserLanguageService userLanguageService(UserLanguageRepository languages) {
+        return new DefaultUserLanguageService(languages);
     }
 
     @Bean
