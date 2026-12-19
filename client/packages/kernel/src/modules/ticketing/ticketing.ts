@@ -2,6 +2,7 @@ import {
   ticketCreationEnvelope,
   ticketDetailEnvelope,
   ticketEnvelope,
+  ticketHistoryEnvelope,
   ticketListEnvelope,
   ticketTypeEnvelope,
   ticketTypeListEnvelope,
@@ -51,6 +52,13 @@ export class Tickets implements ContractHandler<TicketContract> {
 
   get({ id }: HandlerInput<TicketContract["get"]>, { signal }: HandlerContext) {
     return http.get(`/tickets/${encodeURIComponent(id)}`, { signal, schema: ticketDetailEnvelope });
+  }
+
+  history({ id, ...page }: HandlerInput<TicketContract["history"]>, { signal }: HandlerContext) {
+    return http.get(`/tickets/${encodeURIComponent(id)}/history?${pageQuery(page)}`, {
+      signal,
+      schema: ticketHistoryEnvelope,
+    });
   }
 
   create(input: HandlerInput<TicketContract["create"]>, { signal }: HandlerContext) {

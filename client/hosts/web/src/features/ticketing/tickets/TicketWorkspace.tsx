@@ -4,10 +4,12 @@ import type { ReactNode } from "react";
 export function TicketWorkspace({
   description,
   properties,
+  history,
   editableDescription = false,
 }: {
   description: ReactNode;
   properties: ReactNode;
+  history?: ReactNode;
   editableDescription?: boolean;
 }) {
   const t = useTranslations("tickets.workspace");
@@ -33,6 +35,14 @@ export function TicketWorkspace({
           className={(editableDescription ? "min-w-0" : panel) + " xl:col-span-2 xl:col-start-1 xl:row-start-1"}
         >
           {description}
+        </section>
+      )}
+      {history && (
+        <section
+          aria-label={t("historyLabel")}
+          className={panel + " xl:col-span-2 xl:col-start-1" + (description ? " xl:row-start-2" : "")}
+        >
+          {history}
         </section>
       )}
     </div>
