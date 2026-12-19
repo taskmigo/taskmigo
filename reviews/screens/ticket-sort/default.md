@@ -38,51 +38,17 @@ No visual difference. The candidate exists; the compact page intentionally omits
 
 ## mobile-dark
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 163228 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-sort/mobile-dark-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-sort/mobile-dark-highlighted.png)](../../../images/screens/ticket-sort/mobile-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-sort/mobile-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-sort/mobile-dark-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 69341 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-sort/mobile-light-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-sort/mobile-light-highlighted.png)](../../../images/screens/ticket-sort/mobile-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-sort/mobile-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-sort/mobile-light-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
