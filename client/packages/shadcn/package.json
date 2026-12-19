@@ -19,7 +19,8 @@
     "./checkbox": "./src/components/checkbox.tsx",
     "./dialog": "./src/components/dialog.tsx",
     "./breadcrumb": "./src/components/breadcrumb.tsx",
-    "./pagination": "./src/components/pagination.tsx"
+    "./pagination": "./src/components/pagination.tsx",
+    "./skeleton": "./src/components/skeleton.tsx"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

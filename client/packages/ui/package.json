@@ -18,6 +18,7 @@
     "./Popover": "./src/entries/popover.ts",
     "./Select": "./src/entries/select.ts",
     "./Sheet": "./src/entries/sheet.ts",
+    "./Skeleton": "./src/entries/skeleton.ts",
     "./Table": "./src/entries/table.ts",
     "./Button": "./src/entries/button.ts",
     "./Form": "./src/entries/form.ts",
