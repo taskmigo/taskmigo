@@ -4,13 +4,13 @@
 
 Open the first section. Each page shows its key states side by side (Before and After), and links to every variant.
 
-1. [People](sections/people.md) — 🔵 120 New
-2. [Tickets list](sections/tickets-list.md) — 🟠 80 Changed
-3. [Create and edit tickets](sections/create-and-edit-tickets.md) — 🟠 50 Changed
-4. [Ticket types and templates](sections/ticket-types-and-templates.md) — 🟠 84 Changed
-5. [Ticket fields](sections/ticket-fields.md) — 🟠 50 Changed
-6. [Workspace shell and account](sections/workspace-shell-and-account.md) — 🟠 20 Changed
-7. [Shared components](sections/shared-components.md) — 🟠 12 Changed
+1. [People](reviews/sections/people.md) — 🔵 120 New
+2. [Tickets list](reviews/sections/tickets-list.md) — 🟠 80 Changed
+3. [Create and edit tickets](reviews/sections/create-and-edit-tickets.md) — 🟠 50 Changed
+4. [Ticket types and templates](reviews/sections/ticket-types-and-templates.md) — 🟠 84 Changed
+5. [Ticket fields](reviews/sections/ticket-fields.md) — 🟠 50 Changed
+6. [Workspace shell and account](reviews/sections/workspace-shell-and-account.md) — 🟠 20 Changed
+7. [Shared components](reviews/sections/shared-components.md) — 🟠 12 Changed
 
 **Not captured: 0 · Missing: 0 · Changed: 296 · New: 120 · Unverified: 0 · Unchanged: 44**
 

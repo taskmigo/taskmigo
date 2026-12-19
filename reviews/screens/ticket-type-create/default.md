@@ -158,7 +158,7 @@ Changed pixels: 77415 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 591 (Playwright)
+Changed pixels: 265210 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-create/tablet-landscape-dark-candidate.webp)
 
@@ -183,7 +183,7 @@ Changed pixels: 591 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 573 (Playwright)
+Changed pixels: 98469 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-create/tablet-landscape-light-candidate.webp)
 
