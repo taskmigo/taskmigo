@@ -6,51 +6,17 @@
 
 ## desktop-dark
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 5 (Playwright)
-
-[Open original capture candidate](../../../images/screens/people-query-analysis/desktop-dark-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/people-query-analysis/desktop-dark-highlighted.png)](../../../images/screens/people-query-analysis/desktop-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people-query-analysis/desktop-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people-query-analysis/desktop-dark-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## desktop-light
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 5 (Playwright)
-
-[Open original capture candidate](../../../images/screens/people-query-analysis/desktop-light-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/people-query-analysis/desktop-light-highlighted.png)](../../../images/screens/people-query-analysis/desktop-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people-query-analysis/desktop-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people-query-analysis/desktop-light-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
@@ -72,17 +38,51 @@ No visual difference. The candidate exists; the compact page intentionally omits
 
 ## mobile-dark
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 18 (Playwright)
+
+[Open original capture candidate](../../../images/screens/people-query-analysis/mobile-dark-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/people-query-analysis/mobile-dark-highlighted.png)](../../../images/screens/people-query-analysis/mobile-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/people-query-analysis/mobile-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/people-query-analysis/mobile-dark-diff.png)
+
+</details>
 
 ---
 
 ## mobile-light
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 18 (Playwright)
+
+[Open original capture candidate](../../../images/screens/people-query-analysis/mobile-light-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/people-query-analysis/mobile-light-highlighted.png)](../../../images/screens/people-query-analysis/mobile-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/people-query-analysis/mobile-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/people-query-analysis/mobile-light-diff.png)
+
+</details>
 
 ---
 
@@ -90,7 +90,7 @@ No visual difference. The candidate exists; the compact page intentionally omits
 
 **🟠 Changed**
 
-Changed pixels: 5 (Playwright)
+Changed pixels: 18 (Playwright)
 
 [Open original capture candidate](../../../images/screens/people-query-analysis/tablet-landscape-dark-candidate.webp)
 
@@ -115,7 +115,7 @@ Changed pixels: 5 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5 (Playwright)
+Changed pixels: 18 (Playwright)
 
 [Open original capture candidate](../../../images/screens/people-query-analysis/tablet-landscape-light-candidate.webp)
 
@@ -138,17 +138,51 @@ Changed pixels: 5 (Playwright)
 
 ## tablet-portrait-dark
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 18 (Playwright)
+
+[Open original capture candidate](../../../images/screens/people-query-analysis/tablet-portrait-dark-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/people-query-analysis/tablet-portrait-dark-highlighted.png)](../../../images/screens/people-query-analysis/tablet-portrait-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/people-query-analysis/tablet-portrait-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/people-query-analysis/tablet-portrait-dark-diff.png)
+
+</details>
 
 ---
 
 ## tablet-portrait-light
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 18 (Playwright)
+
+[Open original capture candidate](../../../images/screens/people-query-analysis/tablet-portrait-light-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/people-query-analysis/tablet-portrait-light-highlighted.png)](../../../images/screens/people-query-analysis/tablet-portrait-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/people-query-analysis/tablet-portrait-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/people-query-analysis/tablet-portrait-light-diff.png)
+
+</details>
 
 ---
 
