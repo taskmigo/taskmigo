@@ -162,6 +162,10 @@
     "src/components/pagination.tsx": {
       "item": "pagination",
       "blob": "0f77470a33de22bf371212606bca4ca06ee5766e"
+    },
+    "src/components/skeleton.tsx": {
+      "item": "skeleton",
+      "blob": "b7f61b3aa51edcfcce89bb38fb161fc251cf983c"
     }
   }
 }

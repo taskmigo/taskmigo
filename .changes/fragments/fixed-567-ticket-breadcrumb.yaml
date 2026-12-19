@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Show the saved ticket title in the breadcrumb and a skeleton while the title is loading.
+time: 2026-12-19T16:20:00Z

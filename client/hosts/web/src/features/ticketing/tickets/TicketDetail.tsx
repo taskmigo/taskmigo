@@ -7,7 +7,7 @@ import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { MarkdownContent } from "@taskmigo/ui/Markdown";
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
@@ -85,7 +85,13 @@ function TicketProperties({
   );
 }
 
-export function TicketDetail({ id }: { id: string }) {
+export function TicketDetail({
+  id,
+  renderTitle,
+}: {
+  id: string;
+  renderTitle?: (state: { title?: string; loading: boolean }) => ReactNode;
+}) {
   const t = useTranslations("tickets.detail");
   const sdk = useSDK();
 
@@ -107,18 +113,26 @@ export function TicketDetail({ id }: { id: string }) {
   const data = resource.data?.data;
 
   if (resource.isPending) {
-    return <p role="status">{t("loading")}</p>;
+    return (
+      <>
+        {renderTitle?.({ loading: true })}
+        <p role="status">{t("loading")}</p>
+      </>
+    );
   }
   if (resource.isError || !data) {
     return (
-      <Alert variant="destructive">
-        <AlertTitle>{t("loadFailed")}</AlertTitle>
-        <AlertDescription>
-          <Button variant="outline" onClick={() => void resource.refetch()}>
-            {t("retry")}
-          </Button>
-        </AlertDescription>
-      </Alert>
+      <>
+        {renderTitle?.({ loading: false })}
+        <Alert variant="destructive">
+          <AlertTitle>{t("loadFailed")}</AlertTitle>
+          <AlertDescription>
+            <Button variant="outline" onClick={() => void resource.refetch()}>
+              {t("retry")}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </>
     );
   }
   const { ticket, template } = data;
@@ -126,6 +140,7 @@ export function TicketDetail({ id }: { id: string }) {
 
   return (
     <section aria-label={t("workspace")} className="min-w-0 space-y-6">
+      {renderTitle?.({ title: ticket.title, loading: false })}
       {editing ? (
         <TicketEditor
           key={ticket.id}

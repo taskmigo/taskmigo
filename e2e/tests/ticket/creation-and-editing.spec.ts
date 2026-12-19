@@ -8,6 +8,7 @@ test.describe("Creation and editing", () => {
         { type: "requirement", description: "TICKET-FR-0004" },
         { type: "requirement", description: "TICKET-FR-0006" },
         { type: "requirement", description: "TICKET-UI-0004" },
+        { type: "requirement", description: "TICKET-UI-0003" },
       ],
     },
     async ({ taskmigo }) => {
@@ -46,6 +47,7 @@ test.describe("Creation and editing", () => {
         await page.getByRole("button", { name: "Apply filters" }).click();
         await page.getByRole("link", { name: original, exact: true }).click();
         await expect(page.getByRole("heading", { name: original })).toBeVisible();
+        await expect(page.getByRole("navigation", { name: "breadcrumb" })).toContainText(original);
         await expect(page.getByRole("button", { name: "Edit ticket" })).toBeVisible();
         await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
         await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
@@ -57,6 +59,7 @@ test.describe("Creation and editing", () => {
       await test.step("When the editor cancels an unsaved title change", async () => {
         await page.getByRole("button", { name: "Edit ticket" }).click();
         await page.getByLabel("Title", { exact: true }).fill("Cancelled title");
+        await expect(page.getByRole("navigation", { name: "breadcrumb" })).toContainText(original);
         await page.getByRole("button", { name: "Cancel" }).click();
       });
 
@@ -84,6 +87,7 @@ test.describe("Creation and editing", () => {
         expect(updated.status()).toBe(200);
         expect(updated.request().postDataJSON()).toEqual({ title: changed, customFields: { description: null } });
         await expect(page.getByRole("heading", { name: changed })).toBeVisible();
+        await expect(page.getByRole("navigation", { name: "breadcrumb" })).toContainText(changed);
         await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
       });
 

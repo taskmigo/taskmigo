@@ -1,14 +1,7 @@
-import { routes } from "#/routes.ts";
-import { PageTitle } from "#/app/_layouts/workspace/PageTitle.tsx";
-import { TicketDetail } from "#/features/ticketing/tickets/TicketDetail.tsx";
+import { TicketPageContent } from "./TicketPageContent";
 
 export default async function TicketPage({ params }: { params: Promise<{ ticketId: string }> }) {
   const { ticketId } = await params;
 
-  return (
-    <>
-      <PageTitle parents={[{ page: "tickets", href: routes.tickets }]} page="ticket" />
-      <TicketDetail id={ticketId} />
-    </>
-  );
+  return <TicketPageContent id={ticketId} />;
 }
