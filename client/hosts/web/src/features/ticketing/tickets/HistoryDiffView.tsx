@@ -1,11 +1,9 @@
 "use client";
 
-import { unifiedMergeView } from "@codemirror/merge";
-import { EditorState } from "@codemirror/state";
-import { EditorView, highlightTrailingWhitespace, highlightWhitespace } from "@codemirror/view";
+import type { Extension } from "@codemirror/state";
 import { useEffect, useRef } from "react";
 
-const theme = EditorView.theme({
+const themeSpec = {
   "&": { backgroundColor: "transparent", color: "inherit", fontSize: "0.875rem" },
   ".cm-scroller": { fontFamily: "var(--font-mono, ui-monospace, monospace)", lineHeight: "1.5rem" },
   ".cm-content": { padding: "0" },
@@ -37,7 +35,7 @@ const theme = EditorView.theme({
   ".cm-collapsedLines:before, .cm-collapsedLines:after": { content: "none" },
   "&.cm-focused": { outline: "2px solid var(--ring)" },
   ".cm-highlightSpace:before": { color: "var(--muted-foreground)" },
-});
+};
 
 /** Read-only unified diff of two texts; unchanged runs fold and expand on demand. */
 export function HistoryDiffView({
@@ -57,34 +55,50 @@ export function HistoryDiffView({
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!host.current) {
-      return;
-    }
+    let disposed = false;
+    let destroy: (() => void) | undefined;
 
-    const view = new EditorView({
-      parent: host.current,
-      state: EditorState.create({
-        doc: after,
-        extensions: [
-          EditorState.readOnly.of(true),
-          EditorView.editable.of(false),
-          EditorView.lineWrapping,
-          EditorView.contentAttributes.of({ "aria-label": label, tabindex: "0" }),
-          EditorState.phrases.of({ "$ unchanged lines": unchangedLines, "$ more lines": unchangedLines }),
-          unifiedMergeView({
-            original: before,
-            mergeControls: false,
-            gutter: false,
-            highlightChanges: true,
-            collapseUnchanged: { margin: 3, minSize: 3 },
-          }),
-          ...(showWhitespace ? [highlightWhitespace(), highlightTrailingWhitespace()] : []),
-          theme,
-        ],
-      }),
-    });
+    // CodeMirror is only needed once a long change is opened, so it loads on demand.
+    void (async () => {
+      const [{ unifiedMergeView }, { EditorState }, { EditorView, highlightTrailingWhitespace, highlightWhitespace }] =
+        await Promise.all([import("@codemirror/merge"), import("@codemirror/state"), import("@codemirror/view")]);
 
-    return () => view.destroy();
+      if (disposed || !host.current) {
+        return;
+      }
+
+      const whitespace: Extension[] = showWhitespace ? [highlightWhitespace(), highlightTrailingWhitespace()] : [];
+
+      const view = new EditorView({
+        parent: host.current,
+        state: EditorState.create({
+          doc: after,
+          extensions: [
+            EditorState.readOnly.of(true),
+            EditorView.editable.of(false),
+            EditorView.lineWrapping,
+            EditorView.contentAttributes.of({ "aria-label": label, tabindex: "0" }),
+            EditorState.phrases.of({ "$ unchanged lines": unchangedLines, "$ more lines": unchangedLines }),
+            unifiedMergeView({
+              original: before,
+              mergeControls: false,
+              gutter: false,
+              highlightChanges: true,
+              collapseUnchanged: { margin: 3, minSize: 3 },
+            }),
+            ...whitespace,
+            EditorView.theme(themeSpec),
+          ],
+        }),
+      });
+
+      destroy = () => view.destroy();
+    })();
+
+    return () => {
+      disposed = true;
+      destroy?.();
+    };
   }, [before, after, label, unchangedLines, showWhitespace]);
 
   return <div ref={host} className="max-w-full overflow-hidden rounded-md border bg-card" />;

@@ -644,12 +644,14 @@ async function expectTicketWorkspaceLayout(page: Page, shortDescription = false)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
 
-async function captureHistory(page: Page, testInfo: TestInfo, screen: string, eventIndex: number) {
+async function captureHistory(page: Page, testInfo: TestInfo, screen: string, eventIndex: number, diffs: number) {
   // The sticky workspace bar would cover the top of a region taller than the viewport.
   await page.addStyleTag({ content: "header.sticky { position: static !important; }" });
   const history = page.getByRole("region", { name: "Ticket history" });
   await history.getByRole("button", { expanded: false }).nth(eventIndex).click();
   await expect(history.getByRole("button", { expanded: true })).toHaveCount(1);
+  // The diff editor loads on demand.
+  await expect(history.locator(".cm-editor")).toHaveCount(diffs);
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
@@ -670,11 +672,11 @@ test("Ticket history shows multi-field, long text and edge value changes", async
   const history = page.getByRole("region", { name: "Ticket history" });
   await expect(history.getByRole("navigation", { name: "History pages" })).toBeVisible();
   await history.scrollIntoViewIfNeeded();
-  await captureHistory(page, testInfo, "ticket-history", 0);
+  await captureHistory(page, testInfo, "ticket-history", 0, 0);
   await history.getByRole("button", { expanded: true }).click();
-  await captureHistory(page, testInfo, "ticket-history-long-text", 1);
+  await captureHistory(page, testInfo, "ticket-history-long-text", 1, 1);
   await history.getByRole("button", { expanded: true }).click();
-  await captureHistory(page, testInfo, "ticket-history-edge-values", 2);
+  await captureHistory(page, testInfo, "ticket-history-edge-values", 2, 1);
 });
 
 test("Ticket detail shows the current Ticket Type appearance", async ({ page }, testInfo) => {
