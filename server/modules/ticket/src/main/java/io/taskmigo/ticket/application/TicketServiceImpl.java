@@ -1,5 +1,9 @@
 package io.taskmigo.ticket.application;
 
+import io.taskmigo.audit.application.record.AuditRecorder;
+import io.taskmigo.audit.model.AuditChange;
+import io.taskmigo.audit.model.AuditChanges;
+import io.taskmigo.audit.model.AuditOperation;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.eav.schema.application.EavSchemaService;
 import io.taskmigo.eav.schema.application.EavSchemaVersionInfo;
@@ -21,6 +25,7 @@ import io.taskmigo.ticket.type.domain.TicketType;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -32,11 +37,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class TicketServiceImpl implements TicketService {
 
+    static final String AUDIT_ENTITY_TYPE = "ticket";
+    static final String CUSTOM_FIELD_PREFIX = "customFields.";
+
     private final TicketTypeRepository ticketTypes;
     private final EavSchemaService schemas;
     private final EavInstanceService instances;
     private final TicketRepository tickets;
     private final TicketQueryRepository queries;
+    private final AuditRecorder audits;
     private final Clock clock;
 
     public TicketServiceImpl(
@@ -45,6 +54,7 @@ public class TicketServiceImpl implements TicketService {
         EavInstanceService instances,
         TicketRepository tickets,
         TicketQueryRepository queries,
+        AuditRecorder audits,
         Clock clock
     ) {
         this.ticketTypes = Objects.requireNonNull(ticketTypes);
@@ -52,6 +62,7 @@ public class TicketServiceImpl implements TicketService {
         this.instances = Objects.requireNonNull(instances);
         this.tickets = Objects.requireNonNull(tickets);
         this.queries = Objects.requireNonNull(queries);
+        this.audits = Objects.requireNonNull(audits);
         this.clock = Objects.requireNonNull(clock);
     }
 
@@ -97,6 +108,9 @@ public class TicketServiceImpl implements TicketService {
 
         UUID id = UUID.randomUUID();
         this.tickets.save(Ticket.create(id, type.id(), instance.id(), title, status, actorId, this.now()));
+        this.audits.record(AUDIT_ENTITY_TYPE, id, AuditOperation.CREATE, () ->
+            creationChanges(type.id(), instance, title, status)
+        );
         return id;
     }
 
@@ -155,8 +169,9 @@ public class TicketServiceImpl implements TicketService {
         requireNonBlank(title, "Ticket title");
         requireNonBlank(status, "Ticket status");
 
+        EavInstanceView before = this.instances.get(ticket.schemaInstanceId());
         EavInstancePatchResult result = patch.customFields().isEmpty()
-            ? new EavInstancePatchResult(this.instances.get(ticket.schemaInstanceId()), false)
+            ? new EavInstancePatchResult(before, false)
             : this.instances.patch(ticket.schemaInstanceId(), patch.customFields());
         EavInstanceView instance = result.instance();
         requireOwnedInstance(type, instance);
@@ -168,7 +183,51 @@ public class TicketServiceImpl implements TicketService {
         Instant updatedAt = now.isAfter(ticket.updatedAt()) ? now : ticket.updatedAt().plusMillis(1);
         Ticket updated = ticket.updateCommonFields(title, status, updatedAt);
         this.tickets.save(updated);
+        this.audits.record(AUDIT_ENTITY_TYPE, ticketId, AuditOperation.UPDATE, () ->
+            updateChanges(ticket, updated, before, instance)
+        );
         return toInfo(updated, instance);
+    }
+
+    /// Creation records the original Type and Template plus every initial value; absent values are omitted.
+    private static List<AuditChange> creationChanges(
+        UUID ticketTypeId,
+        EavInstanceView instance,
+        String title,
+        String status
+    ) {
+        AuditChanges changes = AuditChanges.builder()
+            .changed("ticketTypeId", null, ticketTypeId.toString())
+            .changed("templateVersionId", null, instance.schemaVersionId().toString())
+            .changed("title", null, title)
+            .changed("status", null, status);
+        instance.values().entrySet().stream()
+            .sorted(Map.Entry.comparingByKey())
+            .forEach(entry -> changes.changed(CUSTOM_FIELD_PREFIX + entry.getKey(), null, entry.getValue()));
+        return changes.build();
+    }
+
+    /// Update records only effective changes; an absent value (null) is distinct from "", 0 and false.
+    private static List<AuditChange> updateChanges(
+        Ticket before,
+        Ticket after,
+        EavInstanceView beforeInstance,
+        EavInstanceView afterInstance
+    ) {
+        AuditChanges changes = AuditChanges.builder()
+            .changed("title", before.title(), after.title())
+            .changed("status", before.status(), after.status());
+        List<String> keys = new ArrayList<>(beforeInstance.values().keySet());
+        afterInstance.values().keySet().stream().filter(key -> !keys.contains(key)).forEach(keys::add);
+        keys.sort(String::compareTo);
+        for (String key : keys) {
+            changes.changed(
+                CUSTOM_FIELD_PREFIX + key,
+                beforeInstance.values().get(key),
+                afterInstance.values().get(key)
+            );
+        }
+        return changes.build();
     }
 
     private Ticket requireAuthorized(

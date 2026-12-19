@@ -19,13 +19,21 @@ Audited actions retain the responsible actor. Only a user authorized for audit h
 
 ## Business Rules
 
-- **AUDIT-FR-0010:** Recording depends on audit capability being enabled. When enabled, missing responsible actor context or append failure prevents successful audited mutation. Do not represent disabled auditing as successful recording. Current audited User actions include creation, direct-Statement changes, retention/deletion and managed User provisioning; do not infer complete Ticket, Field or Type audit coverage from the generic recording model.
+- **AUDIT-FR-0010:** Recording depends on audit capability being enabled. When enabled, missing responsible actor context or append failure prevents successful audited mutation. Do not represent disabled auditing as successful recording. Current audited User actions include creation, direct-Statement changes, retention/deletion and managed User provisioning; Ticket creation and update are audited as described in AUDIT-FR-0011; do not infer Field or Type audit coverage from the generic recording model.
 
 ## Functional Requirements
 
 ### AUDIT-FR-0004 — Record an auditable change
 
 - **AUDIT-FR-0004, AUDIT-FR-0005, AUDIT-FR-0006, AUDIT-BR-0004, AUDIT-BR-0005, AUDIT-BR-0001, AUDIT-BR-0002:** When audit is enabled, relevant business change and event succeed or fail together. Preserve stable event identity, audited entity type/identity, actor identity, occurrence time and immutable ordered field changes. Event identity and historical relationships survive later privacy scrubbing (AUDIT-FR-0005). Record the actual changed operation once (Create, Update or Delete), not inferred from differences; unchanged operations do not create events. The responsible actor is the initiating User or a named logical SYSTEM identity for independent system work, not automatically the application that performs the work. Logical SYSTEM actors are distinct from the protected System User account: they have stable identity but no login credentials or grants. Record executor and cause separately when available; retain the initiating actor across delegated work. No client can declare itself a trusted system actor. Sensitive changes show the affected field but never prior/new values, including in stored history. A sensitive change containing either value is invalid (AUDIT-FR-0006).
+
+### AUDIT-FR-0011 — Record Ticket creation and updates
+
+- **AUDIT-FR-0011:** When audit is enabled, each successful Ticket creation records exactly one Create event for the Ticket's stable identity with its original Type and Template version, initial title, status and every supplied custom value. Each successful, effective Ticket update records exactly one Update event containing only the changed title, status and custom values, each with before and after values; an omitted field is unchanged. A cleared or never-set optional value is absent and is distinct from empty text, zero and No. Custom values are identified by their stable Field key, which is never reused. Invalid, unauthorized, failed or unchanged requests record nothing. The event and the Ticket change commit or fail together (AUDIT-AC-0001), the actor is the initiating User, and no Ticket field is currently sensitive. Existing Tickets are not backfilled, and Ticket deletion, comments, attachments and Type, Field or Template changes are not audited here.
+
+### AUDIT-FR-0012 — Browse Ticket audit history
+
+- **AUDIT-FR-0012:** Approved, not yet available in the workspace. Only the System Operator and the specific Ticket's creator, and only while they can view that Ticket, may view its history; administrators and other users who can read or edit the Ticket cannot. Denied requests disclose no events, values, metadata or counts. History is newest first with numbered page pagination; the Ticket detail shows it below Description with one expanded event at a time, a unified diff for long text and a concise before → after for short values. See [#569](https://github.com/taskmigo/taskmigo/issues/569).
 
 ### AUDIT-FR-0007 — Anonymize historical identity
 

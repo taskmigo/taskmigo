@@ -1,5 +1,6 @@
 package io.taskmigo.ticket.configuration;
 
+import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.eav.schema.application.EavSchemaService;
 import io.taskmigo.eav.value.application.EavInstanceService;
 import io.taskmigo.ticket.application.TicketQueryFieldCatalog;
@@ -45,8 +46,9 @@ class TicketConfiguration {
         EavSchemaService schemas,
         EavInstanceService instances,
         TicketRepository tickets,
-        TicketQueryRepository queries
+        TicketQueryRepository queries,
+        AuditRecorder audits
     ) {
-        return new TicketServiceImpl(ticketTypes, schemas, instances, tickets, queries, Clock.systemUTC());
+        return new TicketServiceImpl(ticketTypes, schemas, instances, tickets, queries, audits, Clock.systemUTC());
     }
 }
