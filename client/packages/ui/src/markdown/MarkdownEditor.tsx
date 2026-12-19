@@ -82,14 +82,14 @@ function VisualDocument({
             {labels.placeholder}
           </div>
         }
-        className="min-h-40 min-w-0 flex-1 space-y-4 p-4 text-base leading-6 break-words outline-none sm:p-5"
+        className="min-h-40 min-w-0 space-y-4 p-4 text-base leading-6 break-words outline-none sm:p-5"
       />
     ),
     [label, labels.placeholder],
   );
 
   return (
-    <div className="relative flex min-w-0 flex-1 flex-col">
+    <div className="relative min-w-0 flex-1">
       <LexicalExtensionComposer extension={extension} contentEditable={contentEditable}>
         <MarkdownCommandControls />
         <MarkdownSlashCommands />

@@ -491,6 +491,12 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme: "light" });
   const visualInput = page.locator("[data-lexical-editor]");
   await expect(visualInput).toHaveCSS("min-height", "160px");
+  await expect(visualInput.locator("..")).not.toHaveCSS("display", /^(inline-)?flex$/);
+  await visualInput.click();
+  await expect(visualInput).toBeFocused();
+  await title.click();
+  await expect(title).toBeFocused();
+  await expect(visualInput).not.toBeFocused();
   const shortVisualHeight = (await controlBounds(visualInput)).height;
   await page.getByRole("button", { name: "Markdown", exact: true }).click();
   const markdownInput = page.getByLabel("Description", { exact: true });
