@@ -1,6 +1,6 @@
-# screens/ticket-template-field-properties
+# /work/ticket-types/[ticketTypeId]
 
-**State:** Default · **Screen key:** `ticket-template-field-properties`
+**State:** Template field properties · **Screen key:** `ticket-template-field-properties`
 
 [Back to overview](../../../README.md)
 
