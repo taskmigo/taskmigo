@@ -6,7 +6,11 @@
   "exports": {
     "./runtime": "./src/runtime.ts",
     "./state": "./src/state.ts",
+    "./text": "./src/text.ts",
     "./url": "./src/url.ts",
     "./node/sealed-value": "./src/node/sealed-value.ts"
+  },
+  "dependencies": {
+    "unicode-segmenter": "0.17.3"
   }
 }

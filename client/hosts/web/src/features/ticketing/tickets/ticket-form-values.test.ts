@@ -95,6 +95,18 @@ describe("Ticket form serialization", () => {
     );
   });
 
+  // Regression test for taskmigo/taskmigo#560: ten emoji must fit a ten-character limit.
+  it("counts emoji as single characters against the maximum length", () => {
+    const form = existingForm();
+    form.set("field:description", "\u{1F923}".repeat(10));
+
+    const constrained = fields.map((field) =>
+      field.key === "description" ? { ...field, constraints: { maxLength: 10 } } : field,
+    );
+
+    expect(() => readTicketPatch(form, constrained, original)).not.toThrow();
+  });
+
   it("does not accept a missing rendered input as a clear operation", () => {
     const form = existingForm();
     const incomplete = new FormData();

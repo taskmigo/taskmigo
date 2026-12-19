@@ -1,3 +1,4 @@
+import { countCharacters } from "@taskmigo/foundation/text";
 import type { z } from "zod";
 import type { templateField, Ticket } from "#/features/ticketing/model.ts";
 
@@ -112,10 +113,11 @@ function readFields(form: FormData, fields: TemplateField[], original?: Ticket):
       if (field.dataType === "STRING") {
         const minimum = field.constraints?.["minLength"];
         const maximum = field.constraints?.["maxLength"];
-        if (typeof minimum === "number" && raw.length < minimum) {
+        const length = countCharacters(raw);
+        if (typeof minimum === "number" && length < minimum) {
           throw new Error(field.label + " must contain at least " + minimum + " characters.");
         }
-        if (typeof maximum === "number" && raw.length > maximum) {
+        if (typeof maximum === "number" && length > maximum) {
           throw new Error(field.label + " must contain at most " + maximum + " characters.");
         }
       }

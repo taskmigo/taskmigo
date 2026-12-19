@@ -404,7 +404,11 @@ importers:
         specifier: 4.4.3
         version: 4.4.3
 
-  packages/foundation: {}
+  packages/foundation:
+    dependencies:
+      unicode-segmenter:
+        specifier: 0.17.3
+        version: 0.17.3
 
   packages/kernel:
     dependencies:
@@ -514,6 +518,9 @@ importers:
       '@tanstack/react-table':
         specifier: 9.3.1
         version: 9.3.1(@types/react@19.1.12)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@taskmigo/foundation':
+        specifier: workspace:*
+        version: link:../foundation
       '@taskmigo/shadcn':
         specifier: workspace:*
         version: link:../shadcn
@@ -4527,6 +4534,9 @@ packages:
   undici@8.10.0:
     resolution: {integrity: sha512-HvltHd7avK13QIw/oLe4qoOLyoVSoafqJ2jYOrtMRBkbYT31eiBQ8O0ehRKZiEZCMEyLFQNIADpgCWC5fALvYQ==}
     engines: {node: '>=22.19.0'}
+
+  unicode-segmenter@0.17.3:
+    resolution: {integrity: sha512-hKZwqBjJDmqNrq1+LjDxck1qLzJFcLLJM2Xq92ORRHOuau6GSHeELmn+uyk6zNH1CK9mogrUJGP9WJCJUQXMAw==}
 
   unicorn-magic@0.3.0:
     resolution: {integrity: sha512-+QBBXBCvifc56fsbuxZQ6Sic3wqqc3WWaqxs58gvJrcOuN83HGTCwz3oS5phzU9LthRNE9VrJCFCLUgHeeFnfA==}
@@ -9067,6 +9077,8 @@ snapshots:
   undici@7.30.5: {}
 
   undici@8.10.0: {}
+
+  unicode-segmenter@0.17.3: {}
 
   unicorn-magic@0.3.0: {}
 

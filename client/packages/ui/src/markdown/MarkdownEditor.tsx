@@ -13,6 +13,7 @@ import { useMemo, useState } from "react";
 import { CodeXml, Eye } from "lucide-react";
 import { Button } from "../components/button";
 import { Textarea } from "@taskmigo/shadcn/textarea";
+import { countCharacters } from "@taskmigo/foundation/text";
 import { $exportMarkdown, $importMarkdown, canRoundTripMarkdown, markdownNodes } from "./markdown-document";
 import { MarkdownCommandControls, MarkdownSlashCommands } from "./MarkdownCommandControls";
 
@@ -137,7 +138,7 @@ export function MarkdownEditor({
             className="text-xs break-words text-muted-foreground tabular-nums sm:border-l sm:pl-3"
             data-markdown-character-count
           >
-            {[...value].length} characters
+            {countCharacters(value)} characters
           </span>
         </div>
         <div
