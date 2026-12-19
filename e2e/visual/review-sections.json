@@ -1,0 +1,30 @@
+[
+  {
+    "title": "People",
+    "screens": ["people*", "person-*"]
+  },
+  {
+    "title": "Tickets list",
+    "screens": ["work-items", "ticket-filter-basic", "ticket-sort", "ticket-columns", "ticket-query-*"]
+  },
+  {
+    "title": "Create and edit tickets",
+    "screens": ["create-work-item", "ticket-detail", "ticket-edit", "ticket-type-selection", "markdown-slash-menu"]
+  },
+  {
+    "title": "Ticket types and templates",
+    "screens": ["ticket-types", "ticket-type-*", "ticket-template-*"]
+  },
+  {
+    "title": "Ticket fields",
+    "screens": ["ticket-fields", "ticket-field-*"]
+  },
+  {
+    "title": "Workspace shell and account",
+    "screens": ["workspace", "settings", "account", "home", "login"]
+  },
+  {
+    "title": "Shared components",
+    "screens": ["components/*"]
+  }
+]
