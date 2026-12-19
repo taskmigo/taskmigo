@@ -33,7 +33,7 @@ Audited actions retain the responsible actor. Only a user authorized for audit h
 
 ### AUDIT-FR-0012 — Browse Ticket audit history
 
-- **AUDIT-FR-0012:** Approved, not yet available in the workspace. Only the System Operator and the specific Ticket's creator, and only while they can view that Ticket, may view its history; administrators and other users who can read or edit the Ticket cannot. Denied requests disclose no events, values, metadata or counts. History is newest first with numbered page pagination; the Ticket detail shows it below Description with one expanded event at a time, a unified diff for long text and a concise before → after for short values. See [#569](https://github.com/taskmigo/taskmigo/issues/569).
+- **AUDIT-FR-0012:** Only the System Operator and the specific Ticket's creator, and only while they can view that Ticket, may view its history; administrators and other users who can read or edit the Ticket cannot. The rule is enforced by installed Statements and on every direct request, before pagination; a denied or unknown Ticket returns the same not-found result and discloses no events, values, metadata or counts. History is newest first, paginated, and each event shows the operation, actor, time and field changes. The Ticket history API is available; the workspace presentation (below Description, one expanded event at a time, numbered pagination, a unified diff for long text and a concise before → after for short values) is not yet available. See [#569](https://github.com/taskmigo/taskmigo/issues/569).
 
 ### AUDIT-FR-0007 — Anonymize historical identity
 
