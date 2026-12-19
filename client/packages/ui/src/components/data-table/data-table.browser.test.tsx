@@ -30,16 +30,29 @@ function PagedTable() {
 test("native manual pagination requests the next page and preserves server rows", async () => {
   render(<PagedTable />);
 
-  const previous = page.getByRole("button", { name: "Previous" });
-  const next = page.getByRole("button", { name: "Next" });
+  const previous = page.getByRole("button", { name: "Go to previous page" });
+  const next = page.getByRole("button", { name: "Go to next page" });
 
-  await expect.element(previous).toBeDisabled();
+  await expect.element(previous).toHaveAttribute("aria-disabled", "true");
   await expect.element(page.getByRole("cell", { name: "Server page 1" })).toBeVisible();
   await next.click();
   await expect.element(page.getByRole("cell", { name: "Server page 2" })).toBeVisible();
   await next.click();
   await expect.element(page.getByRole("cell", { name: "Server page 3" })).toBeVisible();
-  await expect.element(next).toBeDisabled();
+  await expect.element(next).toHaveAttribute("aria-disabled", "true");
   await previous.click();
   await expect.element(page.getByRole("cell", { name: "Server page 2" })).toBeVisible();
+});
+
+test("rows per page re-pages from the first page and keeps the chosen size available", async () => {
+  render(<PagedTable />);
+
+  await page.getByRole("button", { name: "Go to next page" }).click();
+  await expect.element(page.getByRole("cell", { name: "Server page 2" })).toBeVisible();
+  await page.getByRole("combobox", { name: "Rows per page" }).click();
+  await page.getByRole("option", { name: "50" }).click();
+
+  await expect.element(page.getByRole("cell", { name: "Server page 1" })).toBeVisible();
+  await expect.element(page.getByRole("combobox", { name: "Rows per page" })).toHaveTextContent("50");
+  await expect.element(page.getByRole("button", { name: "Go to next page" })).toHaveAttribute("aria-disabled", "true");
 });

@@ -17,12 +17,12 @@ import {
   type SortingState,
   type ColumnVisibilityState,
 } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/shadcn/alert";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@taskmigo/shadcn/table";
 import { cn } from "cn";
 import { Button } from "../button";
+import { DataTablePager, type Pager } from "./DataTablePager";
 import { columnMeta, type DefaultSort, type SortFieldsModel, type ToolbarColumn } from "./data-table-model";
 import { DataTableToolbar, type DataTableSearch, type ExpressionFilterSlot } from "./DataTableToolbar";
 
@@ -96,25 +96,20 @@ interface DataTableProperties<TData extends RowData> {
   renderCard?: (row: Row<DataTableFeatures, TData>) => ReactNode;
 }
 
-interface Pager {
-  previousPage: () => void;
-  nextPage: () => void;
-  getCanPreviousPage: () => boolean;
-  getCanNextPage: () => boolean;
-}
-
 function CardFooter({
   first,
   last,
   total,
   itemLabel,
   pager,
+  pageSize,
 }: {
   first: number;
   last: number;
   total: number;
   itemLabel: string | undefined;
   pager: Pager;
+  pageSize: number | undefined;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-2 text-sm text-muted-foreground">
@@ -122,16 +117,7 @@ function CardFooter({
         Showing {first}–{last} of {total}
         {itemLabel ? " " + itemLabel : ""}
       </span>
-      <div className="flex gap-2">
-        <Button variant="outline" size="sm" onClick={() => pager.previousPage()} disabled={!pager.getCanPreviousPage()}>
-          <ChevronLeft />
-          Previous
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => pager.nextPage()} disabled={!pager.getCanNextPage()}>
-          Next
-          <ChevronRight />
-        </Button>
-      </div>
+      <DataTablePager pager={pager} pageSize={pageSize} />
     </div>
   );
 }
@@ -219,16 +205,11 @@ function Rows<TData extends RowData>({ table, card }: { table: TableApi<TData>; 
   );
 }
 
-function PlainFooter({ total, pager }: { total: number; pager: Pager }) {
+function PlainFooter({ total, pager, pageSize }: { total: number; pager: Pager; pageSize: number | undefined }) {
   return (
     <div className="flex flex-wrap items-center justify-end gap-2 py-4">
       <div className="mr-auto text-sm text-muted-foreground">{total} results</div>
-      <Button variant="outline" size="sm" onClick={() => pager.previousPage()} disabled={!pager.getCanPreviousPage()}>
-        Previous
-      </Button>
-      <Button variant="outline" size="sm" onClick={() => pager.nextPage()} disabled={!pager.getCanNextPage()}>
-        Next
-      </Button>
+      <DataTablePager pager={pager} pageSize={pageSize} />
     </div>
   );
 }
@@ -269,6 +250,7 @@ function CardLayout<TData extends RowData>({
           total={table.getRowCount()}
           itemLabel={itemLabel}
           pager={table}
+          pageSize={pagination?.pageSize}
         />
       )}
     </div>
@@ -334,7 +316,7 @@ function Content<TData extends RowData>({
       <div className="overflow-hidden rounded-md border">
         <Rows table={table} card={false} />
       </div>
-      {paged && <PlainFooter total={table.getRowCount()} pager={table} />}
+      {paged && <PlainFooter total={table.getRowCount()} pager={table} pageSize={pagination?.pageSize} />}
     </div>
   );
 }

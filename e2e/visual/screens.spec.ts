@@ -325,6 +325,9 @@ test("Ticket list, empty and error states", async ({ page }, testInfo) => {
   await direction.click();
   await expect(page.getByRole("button", { name: "Sort direction 1: Ascending", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Apply sorting" })).toBeEnabled();
+  // Opening the popover on a narrow viewport may scroll the page; capture from the top for a stable frame.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   const sortField = page.getByLabel("Sort field 1");
   const sortDirection = page.getByRole("button", { name: "Sort direction 1: Ascending", exact: true });
   const [fieldBounds, directionBounds] = await Promise.all([controlBounds(sortField), controlBounds(sortDirection)]);

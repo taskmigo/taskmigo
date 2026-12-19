@@ -34,10 +34,10 @@ import { selectableIds } from "./people-selection.ts";
 
 const peopleExpression = expressionFilter("identity.users.list", 'object.status == "ACTIVE"');
 
-function listInput(search: PeopleSearch, page: number) {
+function listInput(search: PeopleSearch, page: number, pageSize: number) {
   return {
     page,
-    pageSize: 20,
+    pageSize,
     ...filterInput(search),
     ...(search.sorting.length > 0 && { sorts: sortRules(search.sorting) }),
   };
@@ -54,7 +54,7 @@ export function PeopleList({ userId }: { userId: string }) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [deleting, setDeleting] = useState(false);
 
-  const input = listInput(applied, pagination.pageIndex + 1);
+  const input = listInput(applied, pagination.pageIndex + 1, pagination.pageSize);
 
   const query = useQuery({
     queryKey: ["users", input],
@@ -64,7 +64,7 @@ export function PeopleList({ userId }: { userId: string }) {
 
   /** The new search is confirmed by the server before it replaces the applied one. */
   async function applySearch(patch: Partial<PeopleSearch>) {
-    const nextInput = listInput({ ...applied, ...patch }, 1);
+    const nextInput = listInput({ ...applied, ...patch }, 1, pagination.pageSize);
 
     await queryClient.query({
       queryKey: ["users", nextInput],

@@ -30,10 +30,10 @@ import {
   type TicketSearch,
 } from "./ticket-search-model";
 
-const pageSize = 20;
+const defaultPageSize = 20;
 const ticketExpression = expressionFilter("tickets.list", 'object.status == "Open"');
 
-function listInput(query: TicketSearch, currentPage: number) {
+function listInput(query: TicketSearch, currentPage: number, pageSize: number) {
   return {
     page: currentPage,
     pageSize,
@@ -46,7 +46,7 @@ export function Tickets({ userId }: { userId: string }) {
   const sdk = useSDK();
   const queryClient = useQueryClient();
   const [applied, setApplied] = useState<TicketSearch>(emptySearch);
-  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize });
+  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: defaultPageSize });
   const [clearFailed, setClearFailed] = useState(false);
   const [clearing, setClearing] = useState(false);
 
@@ -70,7 +70,7 @@ export function Tickets({ userId }: { userId: string }) {
   const types = typesResource.isSuccess ? typesResource.data.data : [];
   const columns = useTicketColumns(types);
 
-  const input = listInput(applied, pagination.pageIndex + 1);
+  const input = listInput(applied, pagination.pageIndex + 1, pagination.pageSize);
 
   const resource = useQuery({
     queryKey: ["tickets", input],
@@ -82,7 +82,7 @@ export function Tickets({ userId }: { userId: string }) {
   /** The new search is confirmed by the server before it replaces the applied one. */
   async function applySearch(patch: Partial<TicketSearch>) {
     setClearFailed(false);
-    const nextInput = listInput({ ...applied, ...patch }, 1);
+    const nextInput = listInput({ ...applied, ...patch }, 1, pagination.pageSize);
 
     await queryClient.query({
       queryKey: ["tickets", nextInput],
