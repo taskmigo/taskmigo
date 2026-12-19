@@ -644,16 +644,33 @@ async function expectTicketWorkspaceLayout(page: Page, shortDescription = false)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
 
-test("Ticket history shows an expanded long text change", async ({ page }, testInfo) => {
+async function captureHistory(page: Page, testInfo: TestInfo, screen: string, eventIndex: number) {
+  const history = page.getByRole("region", { name: "Ticket history" });
+  await history.getByRole("button", { expanded: false }).nth(eventIndex).click();
+  await expect(history.getByRole("button", { expanded: true })).toHaveCount(1);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  const name = ["screens", screen, testInfo.project.name + ".webp"];
+  await captureScreenshot(history, name, true);
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "dark" }));
+  await captureScreenshot(
+    history,
+    ["screens", screen, testInfo.project.name.replace(/-light$/, "-dark") + ".webp"],
+    true,
+  );
+  await page.emulateMedia({ colorScheme: "light" });
+}
+
+test("Ticket history shows long text, value kinds and pagination", async ({ page }, testInfo) => {
   await page.context().setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-edit:" + testInfo.testId });
   await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
   const history = page.getByRole("region", { name: "Ticket history" });
-  const newest = history.getByRole("button", { expanded: false }).first();
-  await newest.scrollIntoViewIfNeeded();
-  await newest.click();
-  await expect(history.getByRole("button", { expanded: true })).toHaveCount(1);
-  await expect(history.getByText("Browser: Firefox").first()).toBeVisible();
-  await captureThemes(page, testInfo, "ticket-history");
+  await expect(history.getByRole("navigation", { name: "History pages" })).toBeVisible();
+  await history.scrollIntoViewIfNeeded();
+  await captureHistory(page, testInfo, "ticket-history", 1);
+  await history.getByRole("button", { expanded: true }).click();
+  await captureHistory(page, testInfo, "ticket-history-long-text", 0);
 });
 
 test("Ticket detail shows the current Ticket Type appearance", async ({ page }, testInfo) => {

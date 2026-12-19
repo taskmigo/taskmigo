@@ -513,6 +513,25 @@ export function createWorkspaceHandlers() {
       const searchParams = new URL(request.url).searchParams;
       const events = [
         {
+          id: "00000000-0000-4000-8000-000000000a04",
+          operation: "UPDATE",
+          actor: { id: "00000000-0000-4000-8000-000000000003", username: "visual.operator", type: "user" },
+          occurredAt: "2026-01-04T08:00:00Z",
+          changes: [
+            { field: "status", before: "open", after: "in_progress", sensitive: false },
+            { field: "customFields.legacy_estimate", before: 0, after: 5, sensitive: false },
+            { field: "customFields.external_reference", after: "TKT-1042", sensitive: false },
+            { field: "customFields.summary", before: "Needs triage", after: "", sensitive: false },
+            { field: "customFields.access_token", before: "hidden", after: "hidden", sensitive: true },
+            {
+              field: "customFields.checklist",
+              before: "- confirm\n- reproduce\n- fix",
+              after: "- confirm\n- reproduce\n- fix\n",
+              sensitive: false,
+            },
+          ],
+        },
+        {
           id: "00000000-0000-4000-8000-000000000a03",
           operation: "UPDATE",
           actor: { id: "00000000-0000-4000-8000-000000000002", username: "visual.reviewer", type: "user" },
@@ -546,6 +565,15 @@ export function createWorkspaceHandlers() {
           ],
         },
       ];
+      for (let day = 5; day < 14; day++) {
+        events.push({
+          id: `00000000-0000-4000-8000-0000000001${String(day).padStart(2, "0")}`,
+          operation: "UPDATE",
+          actor: { id: "00000000-0000-4000-8000-000000000001", username: "visual.owner", type: "user" },
+          occurredAt: `2025-12-${String(31 - day).padStart(2, "0")}T10:00:00Z`,
+          changes: [{ field: "title", before: `Draft ${day}`, after: `Draft ${day + 1}`, sensitive: false }],
+        });
+      }
       return json(pageOf(events, searchParams));
     }),
     http.patch("/api/v0/tickets/:id", async ({ params, request }) => {

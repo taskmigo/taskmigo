@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { ChevronDown, ChevronsUpDown } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { TicketHistoryChange, TicketHistoryEvent } from "@taskmigo/protocol";
@@ -22,6 +23,12 @@ import {
 
 const pageSize = 10;
 const customFieldPrefix = "customFields.";
+
+const operationStyle = {
+  CREATE: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  UPDATE: "bg-primary/10 text-primary",
+  DELETE: "bg-red-500/15 text-red-700 dark:text-red-300",
+} as const;
 
 /** Authorized per-Ticket history: newest first, numbered pages, one expanded event at a time. */
 export function TicketHistory({ ticketId, fields }: { ticketId: string; fields: TemplateField[] }) {
@@ -159,24 +166,33 @@ function HistoryEvent({
   const panelId = `history-${event.id}`;
 
   return (
-    <li className="min-w-0 rounded-lg border bg-card text-card-foreground">
+    <li className="min-w-0 overflow-hidden rounded-lg border bg-card text-card-foreground">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-lg p-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="flex w-full items-center gap-3 p-3 text-left hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
       >
-        <span className="min-w-0 font-medium break-words">
-          {t(`operation.${event.operation}`)} · {event.actor.username}
-        </span>
-        <span className="text-sm text-muted-foreground">
-          {format.dateTime(new Date(event.occurredAt), { dateStyle: "medium", timeStyle: "short" })} ·{" "}
-          {t("changeCount", { count: event.changes.length })}
+        <ChevronDown
+          aria-hidden
+          className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`}
+        />
+        <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <span className="flex min-w-0 items-center gap-2">
+            <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-medium ${operationStyle[event.operation]}`}>
+              {t(`operation.${event.operation}`)}
+            </span>
+            <span className="min-w-0 font-medium break-words">{event.actor.username}</span>
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {format.dateTime(new Date(event.occurredAt), { dateStyle: "medium", timeStyle: "short" })} ·{" "}
+            {t("changeCount", { count: event.changes.length })}
+          </span>
         </span>
       </button>
       {open && (
-        <div id={panelId} className="space-y-4 border-t p-3">
+        <div id={panelId} className="space-y-5 border-t bg-muted/20 p-4">
           {event.changes.map((change) => (
             <HistoryChange key={change.field} change={change} fields={fields} />
           ))}
@@ -196,17 +212,23 @@ function HistoryChange({ change, fields }: { change: TicketHistoryChange; fields
     body = <TextChange before={change.before} after={change.after} />;
   } else {
     body = (
-      <p className="flex flex-wrap items-baseline gap-2 break-words">
-        <ValueText value={describeValue(change.before)} />
-        <span aria-label={t("changedTo")}>→</span>
-        <ValueText value={describeValue(change.after)} />
+      <p className="flex flex-wrap items-center gap-2 break-words">
+        <span className="min-w-0 rounded-md bg-red-500/10 px-2 py-0.5">
+          <ValueText value={describeValue(change.before)} />
+        </span>
+        <span aria-label={t("changedTo")} className="text-muted-foreground">
+          →
+        </span>
+        <span className="min-w-0 rounded-md bg-emerald-500/10 px-2 py-0.5">
+          <ValueText value={describeValue(change.after)} />
+        </span>
       </p>
     );
   }
 
   return (
     <div className="min-w-0 space-y-1">
-      <h3 className="text-sm font-medium break-words text-muted-foreground">{label}</h3>
+      <h3 className="text-xs font-semibold tracking-wide break-words text-muted-foreground uppercase">{label}</h3>
       {body}
     </div>
   );
@@ -218,7 +240,17 @@ function fieldLabel(field: string, fields: TemplateField[], common: (key: "title
   }
   const key = field.startsWith(customFieldPrefix) ? field.slice(customFieldPrefix.length) : field;
 
-  return fields.find((candidate) => candidate.key === key)?.label ?? key;
+  return fields.find((candidate) => candidate.key === key)?.label ?? humanize(key);
+}
+
+function humanize(key: string) {
+  const words = key
+    .replaceAll(/[_.-]+/g, " ")
+    .replaceAll(/([a-z])([A-Z])/g, "$1 $2")
+    .trim()
+    .toLowerCase();
+
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 function ValueText({ value }: { value: HistoryValue }) {
@@ -249,7 +281,7 @@ function TextChange({ before, after }: { before: unknown; after: unknown }) {
       {diff.kind === "diff" && !complete && (
         <>
           {diff.whitespaceOnly && <p className="text-sm text-muted-foreground">{t("whitespaceOnly")}</p>}
-          <div className="max-w-full overflow-x-hidden rounded-md border bg-muted/30 font-mono text-sm">
+          <div className="max-w-full overflow-x-hidden rounded-md border bg-card font-mono text-sm leading-6">
             {diff.segments.map((segment) => (
               <Segment key={segment.start} segment={segment} />
             ))}
@@ -257,14 +289,14 @@ function TextChange({ before, after }: { before: unknown; after: unknown }) {
         </>
       )}
       {(diff.kind === "too-large" || complete) && (
-        <div className="space-y-2">
-          {diff.kind === "too-large" && <p className="text-sm text-muted-foreground">{t("tooLarge")}</p>}
+        <div className="grid gap-3 md:grid-cols-2">
+          {diff.kind === "too-large" && <p className="text-sm text-muted-foreground md:col-span-2">{t("tooLarge")}</p>}
           <FullValue label={t("before")} value={beforeValue} />
           <FullValue label={t("after")} value={afterValue} />
         </div>
       )}
       {diff.kind === "diff" && (
-        <Button variant="outline" onClick={() => setComplete((current) => !current)}>
+        <Button variant="outline" size="sm" onClick={() => setComplete((current) => !current)}>
           {complete ? t("showDiff") : t("showComplete")}
         </Button>
       )}
@@ -289,7 +321,13 @@ function Segment({ segment }: { segment: DiffSegment }) {
   const [revealed, setRevealed] = useState(false);
   if (segment.kind === "collapsed" && !revealed) {
     return (
-      <Button variant="ghost" className="w-full justify-start" onClick={() => setRevealed(true)}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="h-8 w-full justify-start gap-2 rounded-none border-y bg-muted/60 font-sans text-muted-foreground"
+        onClick={() => setRevealed(true)}
+      >
+        <ChevronsUpDown aria-hidden className="size-4" />
         {t("unchanged", { count: segment.lines.length })}
       </Button>
     );
@@ -315,7 +353,7 @@ function Line({ line }: { line: DiffLine }) {
   const sign = { equal: " ", add: "+", remove: "−" }[line.type];
 
   return (
-    <div className={`flex gap-2 px-2 ${lineStyle[line.type]}`}>
+    <div className={`flex gap-2 px-3 ${lineStyle[line.type]}`}>
       <span aria-hidden className="select-none">
         {sign}
       </span>
