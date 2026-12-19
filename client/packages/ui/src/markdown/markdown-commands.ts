@@ -210,8 +210,13 @@ export function $runMarkdownCommand(editor: LexicalEditor, id: string) {
   return true;
 }
 
-export function searchMarkdownCommands(query: string, commands: readonly MarkdownCommand[] = markdownCommands) {
+/// Matches the command id and its displayed name; `labelOf` supplies a translated name.
+export function searchMarkdownCommands(
+  query: string,
+  commands: readonly MarkdownCommand[] = markdownCommands,
+  labelOf: (command: MarkdownCommand) => string = (command) => command.label,
+) {
   const needle = query.trim().toLowerCase();
 
-  return commands.filter((command) => (command.label + " " + command.id).toLowerCase().includes(needle));
+  return commands.filter((command) => (labelOf(command) + " " + command.id).toLowerCase().includes(needle));
 }

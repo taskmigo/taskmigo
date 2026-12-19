@@ -22,6 +22,8 @@ import { Alert, AlertDescription, AlertTitle } from "@taskmigo/shadcn/alert";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@taskmigo/shadcn/table";
 import { cn } from "cn";
 import { Button } from "../button";
+import { useUiLabels } from "../../labels/UiLabels";
+import type { UiLabels } from "../../labels/labels";
 import { DataTablePager, type Pager } from "./DataTablePager";
 import { columnMeta, type DefaultSort, type SortFieldsModel, type ToolbarColumn } from "./data-table-model";
 import { DataTableToolbar, type DataTableSearch, type ExpressionFilterSlot } from "./DataTableToolbar";
@@ -111,12 +113,11 @@ function CardFooter({
   pager: Pager;
   pageSize: number | undefined;
 }) {
+  const labels = useUiLabels();
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-2 text-sm text-muted-foreground">
-      <span>
-        Showing {first}–{last} of {total}
-        {itemLabel ? " " + itemLabel : ""}
-      </span>
+      <span>{labels.dataTable.showing(first, last, total, itemLabel)}</span>
       <DataTablePager pager={pager} pageSize={pageSize} />
     </div>
   );
@@ -157,10 +158,12 @@ function visibilityOf(columns: readonly ToolbarColumn[], visible: readonly strin
 }
 
 function EmptyRow({ span }: { span: number }) {
+  const labels = useUiLabels();
+
   return (
     <TableRow>
       <TableCell colSpan={span} className="h-24 text-center">
-        No results.
+        {labels.dataTable.noResults}
       </TableCell>
     </TableRow>
   );
@@ -274,15 +277,17 @@ function Content<TData extends RowData>({
   paged: boolean;
   renderCard: ((row: Row<DataTableFeatures, TData>) => ReactNode) | undefined;
 }) {
+  const labels = useUiLabels();
+
   if (status?.error) {
     return (
       <Alert variant="destructive">
-        <AlertTitle>{"Unable to load " + (subject?.plural ?? "resource")}</AlertTitle>
+        <AlertTitle>{labels.dataTable.unableToLoad(subject?.plural)}</AlertTitle>
         <AlertDescription>
           {status.error}
           {status.retry && (
             <Button variant="outline" onClick={status.retry}>
-              Try again
+              {labels.dataTable.tryAgain}
             </Button>
           )}
         </AlertDescription>
@@ -292,7 +297,7 @@ function Content<TData extends RowData>({
   if (status?.loading) {
     return (
       <p role="status" className="rounded-lg border p-6 text-muted-foreground">
-        {subject ? "Loading " + subject.plural + "…" : "Loading…"}
+        {labels.dataTable.loading(subject?.plural)}
       </p>
     );
   }
@@ -321,8 +326,8 @@ function Content<TData extends RowData>({
   );
 }
 
-function countText(total: number, subject: DataTableSubject) {
-  return total + " " + (total === 1 ? (subject.singular ?? subject.plural) : subject.plural);
+function countText(total: number, subject: DataTableSubject, labels: UiLabels) {
+  return labels.dataTable.count(total, total === 1 ? (subject.singular ?? subject.plural) : subject.plural);
 }
 
 /** Shadcn Table composition with native TanStack Table state and server-side paging, sorting, filtering and columns. */
@@ -340,6 +345,8 @@ export function DataTable<TData extends RowData>({
   empty,
   renderCard,
 }: DataTableProperties<TData>) {
+  const labels = useUiLabels();
+
   const filterOnly = columns.flatMap((column) => {
     const id = column.id ?? ("accessorKey" in column ? String(column.accessorKey) : undefined);
 
@@ -373,7 +380,7 @@ export function DataTable<TData extends RowData>({
     <DataTableToolbar
       columns={toolbarColumns}
       subject={subject?.plural ?? "rows"}
-      count={subject && rowCount !== undefined ? countText(rowCount, subject) : undefined}
+      count={subject && rowCount !== undefined ? countText(rowCount, subject, labels) : undefined}
       sorting={state?.sorting}
       columnFilters={state?.columnFilters}
       globalFilter={state?.globalFilter}

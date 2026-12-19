@@ -12,6 +12,7 @@ import {
   Lock,
   Plus,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/shadcn/alert";
@@ -20,6 +21,7 @@ import { Label } from "@taskmigo/shadcn/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/shadcn/popover";
 import { Select, SelectItem, SelectValue } from "@taskmigo/shadcn/select";
 import { FormInput, FormSelectTrigger } from "../../forms";
+import { useUiLabels } from "../../labels/UiLabels";
 import { SelectContent } from "../select/SelectContent";
 import { Button } from "../button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../tabs/Tabs";
@@ -135,12 +137,13 @@ function FilterMenu({
   expression: ExpressionFilterSlot | undefined;
 }) {
   const { panel, applying, change, commit } = panels;
+  const labels = useUiLabels().dataTable;
 
   return (
     <MenuShell
-      name="Filter"
-      icon={<ListFilter />}
-      label={"Filter " + subject}
+      kind="filter"
+      icon={ListFilter}
+      label={labels.filterSubject(subject)}
       count={globalFilter ? 1 : columnFilters.length}
       open={panel === "filter"}
       applying={applying}
@@ -148,7 +151,7 @@ function FilterMenu({
     >
       <FilterForm
         columns={columns}
-        formLabel={subject + " filters"}
+        formLabel={labels.filterForm(subject)}
         applied={{ columnFilters, globalFilter: globalFilter ?? "" }}
         expression={expression}
         applying={applying}
@@ -175,6 +178,7 @@ function SortMenu({
   sortFields: SortFieldsModel | undefined;
 }) {
   const { panel, applying, change, commit } = panels;
+  const labels = useUiLabels().dataTable;
 
   const model = sortFields ?? {
     fields: columns.map(({ id, label }) => ({ id, label })),
@@ -184,9 +188,9 @@ function SortMenu({
 
   return (
     <MenuShell
-      name="Sort"
-      icon={<ArrowDownUp />}
-      label={"Sort " + subject}
+      kind="sort"
+      icon={ArrowDownUp}
+      label={labels.sortSubject(subject)}
       count={sorting.length}
       open={panel === "sort"}
       applying={applying}
@@ -194,7 +198,7 @@ function SortMenu({
     >
       <SortForm
         model={model}
-        formLabel={subject + " sorting"}
+        formLabel={labels.sortForm(subject)}
         applied={sorting}
         defaultSort={defaultSort}
         applying={applying}
@@ -221,6 +225,7 @@ export function DataTableToolbar(properties: DataTableToolbarProperties) {
   } = properties;
 
   const panels = usePanels(onCommit);
+  const labels = useUiLabels().dataTable;
   const filterable = columns.filter((column) => column.filter);
   const sortable = columns.filter((column) => column.canSort);
   const filtering = onCommit !== undefined && columnFilters !== undefined && (filterable.length > 0 || expression);
@@ -235,7 +240,7 @@ export function DataTableToolbar(properties: DataTableToolbarProperties) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       {Boolean(count) && <p className="text-sm text-muted-foreground">{count}</p>}
-      <div className="grid grid-cols-3 gap-2 sm:order-2 sm:flex" role="group" aria-label={subject + " list controls"}>
+      <div className="grid grid-cols-3 gap-2 sm:order-2 sm:flex" role="group" aria-label={labels.listControls(subject)}>
         {filtering && (
           <FilterMenu
             panels={panels}
@@ -272,8 +277,8 @@ export function DataTableToolbar(properties: DataTableToolbarProperties) {
 }
 
 function MenuShell({
-  name,
-  icon,
+  kind,
+  icon: Icon,
   label,
   count,
   open,
@@ -281,8 +286,8 @@ function MenuShell({
   onOpenChange,
   children,
 }: {
-  name: "Filter" | "Sort";
-  icon: ReactNode;
+  kind: "filter" | "sort";
+  icon: LucideIcon;
   label: string;
   count: number;
   open: boolean;
@@ -290,19 +295,15 @@ function MenuShell({
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }) {
+  const labels = useUiLabels().dataTable;
+  const name = kind === "filter" ? labels.filter : labels.sort;
+
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
-        render={
-          <Button
-            type="button"
-            variant={open || count > 0 ? "secondary" : "outline"}
-            className="w-full sm:w-auto"
-            disabled={applying}
-          />
-        }
+        render={<Button type="button" variant="outline" className="w-full sm:w-auto" disabled={applying} />}
       >
-        <span className="text-primary max-[400px]:hidden [&_svg]:size-4">{icon}</span>
+        <Icon />
         {name + (count > 0 ? " (" + count + ")" : "")}
       </PopoverTrigger>
       <PopoverContent
@@ -312,7 +313,7 @@ function MenuShell({
       >
         <div className="flex shrink-0 items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <span className="text-primary [&_svg]:size-4">{icon}</span>
+            <Icon className="size-4 text-primary" />
             {name}
           </h2>
           <Button
@@ -320,7 +321,7 @@ function MenuShell({
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label={"Close " + name.toLowerCase()}
+            aria-label={kind === "filter" ? labels.closeFilter : labels.closeSort}
             disabled={applying}
             onClick={() => onOpenChange(false)}
           >
@@ -346,17 +347,19 @@ function DraftActions({
   cancel: () => void;
   label: string;
 }) {
+  const labels = useUiLabels().dataTable;
+
   return (
     <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t pt-2">
       <Button type="button" size="sm" variant="ghost" disabled={applying} onClick={reset}>
-        Reset
+        {labels.reset}
       </Button>
       <div className="ml-auto flex gap-2">
         <Button type="button" size="sm" variant="outline" disabled={applying} onClick={cancel}>
-          Cancel
+          {labels.cancel}
         </Button>
         <Button type="submit" size="sm" aria-label={label} disabled={applying || !valid}>
-          {applying ? "Applying…" : "Apply"}
+          {applying ? labels.applying : labels.apply}
         </Button>
       </div>
     </div>
@@ -378,44 +381,36 @@ function ColumnsMenu({
   onOpenChange: (open: boolean) => void;
   onChange: (visible: readonly string[]) => void;
 }) {
+  const labels = useUiLabels().dataTable;
   const id = useId();
   const locked = columns.filter((column) => !column.canHide);
   const optional = columns.filter((column) => column.canHide);
   const visible = optional.filter((column) => column.visible).map((column) => column.id);
-  const defaultSet = new Set(defaults);
-  const changed = visible.length !== defaults.length || visible.some((name) => !defaultSet.has(name));
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
-        render={
-          <Button
-            type="button"
-            variant={open || changed ? "secondary" : "outline"}
-            className="w-full sm:w-auto"
-            disabled={disabled}
-          />
-        }
+        render={<Button type="button" variant="outline" className="w-full sm:w-auto" disabled={disabled} />}
       >
-        <Columns3 className="text-primary max-[400px]:hidden" />
-        Columns
+        <Columns3 />
+        {labels.columns}
       </PopoverTrigger>
       <PopoverContent
-        aria-label="Visible columns"
+        aria-label={labels.visibleColumns}
         align="end"
         className="max-h-(--available-height) w-64 max-w-[calc(100vw-2rem)] gap-1 overflow-y-auto p-3"
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <Columns3 className="size-4 text-primary" />
-            Columns
+            {labels.columns}
           </h2>
           <Button
             type="button"
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label="Close columns"
+            aria-label={labels.closeColumns}
             onClick={() => onOpenChange(false)}
           >
             <X />
@@ -427,7 +422,7 @@ function ColumnsMenu({
             htmlFor={id + column.id}
             className="min-h-8 gap-2 rounded-md text-muted-foreground pointer-coarse:min-h-11"
           >
-            <Checkbox id={id + column.id} checked disabled aria-label={column.label + " (always visible)"} />
+            <Checkbox id={id + column.id} checked disabled aria-label={labels.alwaysVisible(column.label)} />
             <span>{column.label}</span>
             <span className="ml-auto flex w-8 shrink-0 items-center justify-center pointer-coarse:w-11">
               <Lock className="size-3.5" aria-hidden="true" />
@@ -454,10 +449,10 @@ function ColumnsMenu({
         ))}
         <div className="mt-1 flex items-center justify-between gap-2 border-t pt-1">
           <p className="text-xs text-muted-foreground">
-            {visible.length + locked.length} of {columns.length} visible
+            {labels.visibleCount(visible.length + locked.length, columns.length)}
           </p>
           <Button type="button" variant="ghost" size="sm" onClick={() => onChange(defaults)}>
-            Reset
+            {labels.reset}
           </Button>
         </div>
       </PopoverContent>
@@ -482,6 +477,7 @@ function FilterForm({
   onApply: (patch: DataTableSearch) => Promise<void>;
   onCancel: () => void;
 }) {
+  const labels = useUiLabels().dataTable;
   const id = useId();
   const [mode, setMode] = useState<"basic" | "expression">(applied.globalFilter ? "expression" : "basic");
   const [draft, setDraft] = useState<FilterDraft>(() => filtersToDraft(applied.columnFilters));
@@ -546,7 +542,7 @@ function FilterForm({
         <FormInput
           id={id + column.id}
           {...(filter?.kind === "text" && filter.ariaLabel ? { "aria-label": filter.ariaLabel } : {})}
-          placeholder={filter?.kind === "text" ? (filter.placeholder ?? "Contains…") : "Contains…"}
+          placeholder={filter?.kind === "text" ? (filter.placeholder ?? labels.contains) : labels.contains}
           value={value}
           onChange={(event) => set(event.target.value)}
         />
@@ -561,10 +557,10 @@ function FilterForm({
           <Tabs value={mode} onValueChange={(value) => setMode(value === "expression" ? "expression" : "basic")}>
             <TabsList appearance="segmented">
               <TabsTrigger className="flex-1" value="basic">
-                Basic
+                {labels.basic}
               </TabsTrigger>
               <TabsTrigger className="flex-1" value="expression">
-                {expression.label ?? "Expression"}
+                {expression.label ?? labels.expression}
               </TabsTrigger>
             </TabsList>
             <TabsContent value="basic" className="space-y-2.5 pt-2.5">
@@ -580,16 +576,14 @@ function FilterForm({
       </fieldset>
       {failure && (
         <Alert variant="destructive">
-          <AlertTitle>Unable to apply filter</AlertTitle>
-          <AlertDescription>
-            Search could not be confirmed. Your applied search is unchanged. Try again.
-          </AlertDescription>
+          <AlertTitle>{labels.filterFailedTitle}</AlertTitle>
+          <AlertDescription>{labels.filterFailedDescription}</AlertDescription>
         </Alert>
       )}
       <DraftActions
         applying={applying}
         valid={valid}
-        label="Apply filters"
+        label={labels.applyFilters}
         cancel={onCancel}
         reset={() => {
           setDraft({});
@@ -619,6 +613,7 @@ function SortForm({
   onApply: (sorting: SortingState) => Promise<void>;
   onCancel: () => void;
 }) {
+  const labels = useUiLabels().dataTable;
   const nextKey = useRef(0);
   const [draft, setDraft] = useState<SortDraft[]>(() => initialSortDraft(applied, defaultSort));
   const [failure, setFailure] = useState(false);
@@ -652,24 +647,24 @@ function SortForm({
     <form aria-label={formLabel} className="space-y-3" onSubmit={(event) => void submit(event)}>
       {model.state === "unavailable" && (
         <Alert variant="destructive">
-          <AlertTitle>Sort fields unavailable</AlertTitle>
+          <AlertTitle>{labels.sortUnavailableTitle}</AlertTitle>
           <AlertDescription>
             <Button type="button" variant="outline" onClick={model.retry}>
-              Retry analysis
+              {labels.retryAnalysis}
             </Button>
           </AlertDescription>
         </Alert>
       )}
       {model.state === "loading" && (
         <p role="status" className="text-xs text-muted-foreground">
-          Loading sort fields…
+          {labels.loadingSortFields}
         </p>
       )}
       <fieldset disabled={applying} className="min-w-0">
-        <section aria-label="Advanced sorting" className="space-y-2">
-          <p className="text-xs text-muted-foreground">Sort by field in order of priority.</p>
+        <section aria-label={labels.advancedSorting} className="space-y-2">
+          <p className="text-xs text-muted-foreground">{labels.sortHint}</p>
           {draft.length === 0 && (
-            <p className="text-sm text-muted-foreground">{defaultSort?.description ?? "Default order."}</p>
+            <p className="text-sm text-muted-foreground">{defaultSort?.description ?? labels.defaultOrder}</p>
           )}
           {draft.map((sort, index) => {
             const number = index + 1;
@@ -688,8 +683,8 @@ function SortForm({
                       value={sort.id}
                       onValueChange={(next) => update(sort.key, { id: next ?? "" })}
                     >
-                      <FormSelectTrigger aria-label={"Sort field " + number}>
-                        <SelectValue placeholder="Select field" />
+                      <FormSelectTrigger aria-label={labels.sortField(number)}>
+                        <SelectValue placeholder={labels.selectField} />
                       </FormSelectTrigger>
                       <SelectContent>
                         {options.map((field) => (
@@ -705,8 +700,8 @@ function SortForm({
                     variant="secondary"
                     size="sm"
                     iconOnly
-                    aria-label={"Sort direction " + number + ": " + (sort.desc ? "Descending" : "Ascending")}
-                    title={sort.desc ? "Descending — switch to ascending" : "Ascending — switch to descending"}
+                    aria-label={labels.sortDirection(number, sort.desc)}
+                    title={labels.sortDirectionTitle(sort.desc)}
                     onClick={() => update(sort.key, { desc: !sort.desc })}
                   >
                     {sort.desc ? (
@@ -720,7 +715,7 @@ function SortForm({
                     variant="ghost"
                     size="sm"
                     iconOnly
-                    aria-label={"Remove sort " + number}
+                    aria-label={labels.removeSort(number)}
                     onClick={() => setDraft((previous) => previous.filter((item) => item.key !== sort.key))}
                   >
                     <X />
@@ -728,13 +723,13 @@ function SortForm({
                 </div>
                 {draft.length > 1 && (
                   <div className="flex items-center justify-end gap-1">
-                    <span className="mr-auto text-xs text-muted-foreground">Priority {number}</span>
+                    <span className="mr-auto text-xs text-muted-foreground">{labels.priority(number)}</span>
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       iconOnly
-                      aria-label={"Move sort " + number + " up"}
+                      aria-label={labels.moveUp(number)}
                       disabled={index === 0}
                       onClick={() => setDraft((previous) => moveSort(previous, sort.key, -1))}
                     >
@@ -745,7 +740,7 @@ function SortForm({
                       variant="ghost"
                       size="sm"
                       iconOnly
-                      aria-label={"Move sort " + number + " down"}
+                      aria-label={labels.moveDown(number)}
                       disabled={index === draft.length - 1}
                       onClick={() => setDraft((previous) => moveSort(previous, sort.key, 1))}
                     >
@@ -755,7 +750,7 @@ function SortForm({
                 )}
                 {ready && !idSet.has(sort.id) && (
                   <p className="text-xs text-destructive" role="alert">
-                    {sort.id ? "Selected sort field is unavailable: " + sort.id : "Choose a sortable field."}
+                    {sort.id ? labels.fieldUnavailable(sort.id) : labels.chooseSortable}
                   </p>
                 )}
               </div>
@@ -773,20 +768,20 @@ function SortForm({
             }}
           >
             <Plus />
-            Add sort
+            {labels.addSort}
           </Button>
         </section>
       </fieldset>
       {failure && (
         <Alert variant="destructive">
-          <AlertTitle>Unable to apply sorting</AlertTitle>
-          <AlertDescription>Your applied sorting is unchanged. Try again.</AlertDescription>
+          <AlertTitle>{labels.sortFailedTitle}</AlertTitle>
+          <AlertDescription>{labels.sortFailedDescription}</AlertDescription>
         </Alert>
       )}
       <DraftActions
         applying={applying}
         valid={valid}
-        label="Apply sorting"
+        label={labels.applySorting}
         cancel={onCancel}
         reset={() => {
           setDraft(initialSortDraft([], defaultSort));

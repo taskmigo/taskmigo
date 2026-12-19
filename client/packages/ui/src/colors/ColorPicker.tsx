@@ -10,6 +10,7 @@ import { DEFAULT_APPEARANCE_COLOR, isAppearanceColor } from "./appearance-color"
 import { appearanceColorToHex, changeAppearanceHex } from "./appearance-color-conversion";
 import { appearancePresets } from "./color-picker-model";
 import { Button } from "../components/button";
+import { useUiLabels } from "../labels/UiLabels";
 import { FormInput } from "../forms/FormInput";
 
 interface ColorPickerProperties {
@@ -22,6 +23,7 @@ interface ColorPickerProperties {
 
 /** Controlled draft color; selection never persists until the owning form submits. */
 export function ColorPicker({ id, value, onChange, disabled = false, preview }: ColorPickerProperties) {
+  const labels = useUiLabels().colorPicker;
   const fieldId = useId();
   const valid = isAppearanceColor(value);
   const color = valid ? value : DEFAULT_APPEARANCE_COLOR;
@@ -46,9 +48,7 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
       >
         <span className="flex min-w-0 items-center gap-2">
           <span aria-hidden="true" className="size-5 shrink-0 rounded-sm border" style={{ backgroundColor: color }} />
-          <span className="truncate tabular-nums">
-            {valid ? (hex?.toUpperCase() ?? "No HEX equivalent") : "Invalid color"}
-          </span>
+          <span className="truncate tabular-nums">{valid ? (hex?.toUpperCase() ?? labels.noHex) : labels.invalid}</span>
         </span>
         <ChevronDown aria-hidden="true" className="text-muted-foreground" />
       </PopoverTrigger>
@@ -56,9 +56,9 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
         align="start"
         className="w-80 max-w-[calc(100vw-2rem)] max-h-(--available-height) overflow-y-auto"
       >
-        <PopoverTitle>Choose color</PopoverTitle>
+        <PopoverTitle>{labels.choose}</PopoverTitle>
         <div className="space-y-2">
-          <p className="text-xs font-medium text-muted-foreground">Preset colors</p>
+          <p className="text-xs font-medium text-muted-foreground">{labels.presets}</p>
           <div
             data-color-palette=""
             className="grid w-full grid-cols-[repeat(8,1.5rem)] justify-between gap-1 pointer-coarse:grid-cols-[repeat(auto-fill,2.75rem)]"
@@ -71,8 +71,8 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
                 size="xs"
                 iconOnly
                 className="relative border-0 p-0"
-                aria-label={item.label}
-                title={item.label}
+                aria-label={labels.presetName(item.label)}
+                title={labels.presetName(item.label)}
                 aria-pressed={valid && preset === item}
                 disabled={disabled}
                 onClick={() => onChange(changeAppearanceHex(value, item.hex))}
@@ -96,7 +96,7 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
           </div>
         </div>
         <div className="space-y-2">
-          <p className="text-xs font-medium text-muted-foreground">Custom color</p>
+          <p className="text-xs font-medium text-muted-foreground">{labels.custom}</p>
           <div data-color-area="" className="color-picker-area" inert={disabled}>
             <HexColorPicker
               color={hex ?? preset?.hex ?? "#808080"}
@@ -107,13 +107,9 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
               }}
             />
           </div>
-          {wideGamut && (
-            <p className="text-xs text-muted-foreground">
-              This color has no exact HEX equivalent. Choose a new color to replace it.
-            </p>
-          )}
+          {wideGamut && <p className="text-xs text-muted-foreground">{labels.wideGamut}</p>}
           <div className="space-y-1">
-            <Label htmlFor={fieldId + "-hex"}>HEX</Label>
+            <Label htmlFor={fieldId + "-hex"}>{labels.hex}</Label>
             <FormInput
               id={fieldId + "-hex"}
               value={valid ? (hex?.toUpperCase() ?? "") : value}
@@ -134,18 +130,18 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
               id={fieldId + "-hex-help"}
               className={valid ? "text-xs text-muted-foreground" : "text-xs text-destructive"}
             >
-              {valid ? "Enter a six-digit HEX color or choose a color above." : "Enter six HEX digits after #."}
+              {valid ? labels.hexHelp : labels.hexInvalid}
             </p>
           </div>
         </div>
         {preview && (
           <div className="grid grid-cols-2 gap-2 border-t pt-3">
             <div data-color-preview="light" className="space-y-2 rounded-md border bg-background p-2 text-foreground">
-              <p className="text-xs">Light mode</p>
+              <p className="text-xs">{labels.lightMode}</p>
               {preview}
             </div>
             <div data-color-preview="dark" className="space-y-2 rounded-md border bg-background p-2 text-foreground">
-              <p className="text-xs">Dark mode</p>
+              <p className="text-xs">{labels.darkMode}</p>
               {preview}
             </div>
           </div>

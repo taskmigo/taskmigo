@@ -7,6 +7,7 @@ import {
 } from "@taskmigo/shadcn/pagination";
 import { Select, SelectItem, SelectTrigger, SelectValue } from "@taskmigo/shadcn/select";
 import { cn } from "cn";
+import { useUiLabels } from "../../labels/UiLabels";
 import { SelectContent } from "../select/SelectContent";
 
 export interface Pager {
@@ -30,6 +31,7 @@ export function DataTablePager({
   pageSize: number | undefined;
   className?: string;
 }) {
+  const labels = useUiLabels().pagination;
   const canPrevious = pager.getCanPreviousPage();
   const canNext = pager.getCanNextPage();
 
@@ -42,7 +44,7 @@ export function DataTablePager({
     <div className={cn("flex items-center gap-4", className)}>
       {pageSize !== undefined && (
         <div className="flex items-center gap-2 text-sm text-foreground">
-          <span id="data-table-page-size">Rows per page</span>
+          <span id="data-table-page-size">{labels.rowsPerPage}</span>
           <Select
             items={sizes.map((size) => ({ value: size, label: String(size) }))}
             value={pageSize}
@@ -65,11 +67,13 @@ export function DataTablePager({
           </Select>
         </div>
       )}
-      <Pagination className="mx-0 w-auto">
+      <Pagination aria-label={labels.label} className="mx-0 w-auto">
         <PaginationContent>
           <PaginationItem>
             <PaginationPrevious
               href="#"
+              text={labels.previous}
+              aria-label={labels.previousPage}
               aria-disabled={!canPrevious}
               tabIndex={canPrevious ? undefined : -1}
               className={canPrevious ? undefined : unavailable}
@@ -84,6 +88,8 @@ export function DataTablePager({
           <PaginationItem>
             <PaginationNext
               href="#"
+              text={labels.next}
+              aria-label={labels.nextPage}
               aria-disabled={!canNext}
               tabIndex={canNext ? undefined : -1}
               className={canNext ? undefined : unavailable}

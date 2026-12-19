@@ -20,6 +20,7 @@ import { Ellipsis } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../components/button";
+import { useUiLabels } from "../labels/UiLabels";
 import { Input } from "@taskmigo/shadcn/input";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@taskmigo/shadcn/popover";
 import {
@@ -36,6 +37,7 @@ class SlashOption extends MenuOption {
 }
 
 export function MarkdownSlashCommands() {
+  const labels = useUiLabels().markdown;
   const [editor] = useLexicalComposerContext();
   const [query, setQuery] = useState("");
 
@@ -62,8 +64,9 @@ export function MarkdownSlashCommands() {
       searchMarkdownCommands(
         query,
         markdownCommands.filter((command) => command.group === "block"),
+        (command) => labels.command(command.id, command.label),
       ).map((command) => new SlashOption(command)),
-    [query],
+    [query, labels],
   );
 
   return (
@@ -107,7 +110,7 @@ export function MarkdownSlashCommands() {
                       onMouseEnter={() => setHighlightedIndex(index)}
                       onClick={() => selectOptionAndCleanUp(entry)}
                     >
-                      {entry.command.label}
+                      {labels.command(entry.command.id, entry.command.label)}
                     </Button>
                   </div>
                 ))}
@@ -129,6 +132,7 @@ interface SelectionAnchor {
 }
 
 export function MarkdownCommandControls() {
+  const labels = useUiLabels().markdown;
   const [editor] = useLexicalComposerContext();
   const savedSelection = useRef<RangeSelection>(undefined);
   const [available, setAvailable] = useState<string[]>([]);
@@ -212,7 +216,7 @@ export function MarkdownCommandControls() {
 
   const availableIds = new Set(available);
   const commands = markdownCommands.filter((command) => availableIds.has(command.id));
-  const menu = searchMarkdownCommands(query, commands);
+  const menu = searchMarkdownCommands(query, commands, (command) => labels.command(command.id, command.label));
   const formats = commands.filter((command) => command.group === "format");
 
   return (
@@ -238,12 +242,12 @@ export function MarkdownCommandControls() {
               className="isolate z-50 data-[anchor-hidden]:invisible"
             >
               <PopoverPrimitive.Popup
-                aria-label="Markdown selection commands"
+                aria-label={labels.selectionCommands}
                 initialFocus={false}
                 finalFocus={false}
                 className="max-h-(--available-height) w-max max-w-[calc(100vw-1rem)] overflow-y-auto rounded-md border bg-popover text-popover-foreground shadow-md outline-hidden"
               >
-                <div role="group" aria-label="Selection formatting" className="flex flex-wrap p-1">
+                <div role="group" aria-label={labels.selectionFormatting} className="flex flex-wrap p-1">
                   {formats.map((command) => (
                     <Button
                       key={command.id}
@@ -254,7 +258,7 @@ export function MarkdownCommandControls() {
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => run(command.id)}
                     >
-                      {command.label}
+                      {labels.command(command.id, command.label)}
                     </Button>
                   ))}
                   <Popover
@@ -272,7 +276,7 @@ export function MarkdownCommandControls() {
                           variant="ghost"
                           size="sm"
                           iconOnly
-                          aria-label="Block commands"
+                          aria-label={labels.blockCommands}
                           className="max-md:size-11 pointer-coarse:size-11"
                           onMouseDown={(event) => event.preventDefault()}
                         />
@@ -281,19 +285,17 @@ export function MarkdownCommandControls() {
                       <Ellipsis aria-hidden="true" />
                     </PopoverTrigger>
                     <PopoverContent align="start" className="gap-2" finalFocus={false}>
-                      <PopoverTitle>Markdown commands</PopoverTitle>
+                      <PopoverTitle>{labels.commandsTitle}</PopoverTitle>
                       <Input
-                        aria-label="Search Markdown commands"
-                        placeholder="Search commands"
+                        aria-label={labels.searchCommands}
+                        placeholder={labels.searchPlaceholder}
                         value={query}
                         onChange={(event) => setQuery(event.target.value)}
                       />
                       <div className="max-h-64 overflow-y-auto">
                         {menu.length === 0 && (
                           <p className="px-2 py-1 text-sm text-muted-foreground">
-                            {commands.length > 0
-                              ? "No matching commands."
-                              : "Place the cursor in a block to see available commands."}
+                            {commands.length > 0 ? labels.noMatchingCommands : labels.noAvailableCommands}
                           </p>
                         )}
                         {menu.map((command) => (
@@ -304,7 +306,7 @@ export function MarkdownCommandControls() {
                             className="w-full justify-start max-md:h-11 pointer-coarse:h-11"
                             onClick={() => run(command.id)}
                           >
-                            {command.label}
+                            {labels.command(command.id, command.label)}
                           </Button>
                         ))}
                       </div>

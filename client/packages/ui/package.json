@@ -30,6 +30,7 @@
     "./CodeEditor": "./src/entries/code-editor.ts",
     "./ColorPicker": "./src/entries/color-picker.ts",
     "./Markdown": "./src/entries/markdown.ts",
+    "./Labels": "./src/entries/labels.ts",
     "./theme.css": "./src/theme.css"
   },
   "dependencies": {
@@ -39,6 +40,8 @@
     "@codemirror/lint": "6.8.4",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.3",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/noto-sans-jp": "5.3.2",
     "@lexical/code": "0.54.0",
     "@lexical/link": "0.54.0",
     "@lexical/list": "0.54.0",
