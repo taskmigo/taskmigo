@@ -4,6 +4,7 @@ import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import { MarkdownEditor } from "@taskmigo/ui/Markdown";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { isMarkdownDescription } from "#/features/ticketing/model.ts";
 import { enumOptions, fieldInputValue, type TemplateField } from "./ticket-form-values";
@@ -40,9 +41,9 @@ function rangeConstraint(field: TemplateField, name: string) {
   return typeof value === "number" || typeof value === "string" ? fieldInputValue(field, value) : undefined;
 }
 
-function optionLabel(field: TemplateField, option: string) {
+function optionLabel(field: TemplateField, option: string, t: ReturnType<typeof useTranslations<"tickets.fields">>) {
   if (field.dataType === "BOOLEAN") {
-    return option === "true" ? "Yes" : "No";
+    return option === "true" ? t("yes") : t("no");
   }
 
   return option;
@@ -78,6 +79,8 @@ export function TicketFieldInputs({
   markdown?: boolean;
   disabled?: boolean;
 }) {
+  const t = useTranslations("tickets.fields");
+
   return fields
     .filter((field) => isMarkdownDescription(field) === markdown)
     .map((field) => {
@@ -95,8 +98,8 @@ export function TicketFieldInputs({
           {selection ? (
             <Select
               items={[
-                { value: "", label: "Choose a value" },
-                ...options.map((option) => ({ value: option, label: optionLabel(field, option) })),
+                { value: "", label: t("chooseValue") },
+                ...options.map((option) => ({ value: option, label: optionLabel(field, option, t) })),
               ]}
               name={name}
               required={field.required}
@@ -104,15 +107,15 @@ export function TicketFieldInputs({
               disabled={disabled}
             >
               <FormSelectTrigger id={name}>
-                <SelectValue placeholder="Choose a value" />
+                <SelectValue placeholder={t("chooseValue")} />
               </FormSelectTrigger>
               <SelectContent>
                 <SelectItem value="" disabled={field.required}>
-                  Choose a value
+                  {t("chooseValue")}
                 </SelectItem>
                 {options.map((option) => (
                   <SelectItem key={option} value={option}>
-                    {optionLabel(field, option)}
+                    {optionLabel(field, option, t)}
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -5,6 +5,7 @@ import type { Diagnostic } from "@codemirror/lint";
 import type { Compartment, Range, Text } from "@codemirror/state";
 import type { Decoration, EditorView, Tooltip, ViewUpdate } from "@codemirror/view";
 import { lazy, Suspense, useLayoutEffect, useRef } from "react";
+import { useUiLabels } from "../../labels/UiLabels";
 
 type HighlightToken = { value: string; className?: string };
 type Completion = {
@@ -461,11 +462,13 @@ const LazyCodeEditor = lazy(async () => {
 
 /** A controlled, on-demand code surface with host-owned completion and lexical semantics. */
 export function CodeEditor(properties: CodeEditorProperties) {
+  const labels = useUiLabels().codeEditor;
+
   return (
     <Suspense
       fallback={
         <div role="status" className="min-h-24 rounded-md border p-2 text-sm text-muted-foreground">
-          Loading editor…
+          {labels.loading}
         </div>
       }
     >

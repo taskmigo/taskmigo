@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import type { TemplateVersion } from "@taskmigo/protocol";
@@ -31,48 +32,48 @@ import {
 } from "./ticket-template-management-model";
 
 function ChangeSummary({ base, fields }: { base: TemplateVersion; fields: TemplateDraftField[] }) {
+  const t = useTranslations("ticketTypes.activation");
+  const types = useTranslations("ticketFields.dataTypes");
   const original = base.fields.map((field) => draftFromSnapshot(field));
   const changes = templateChanges(original, fields);
 
   const entries = [
-    ...changes.added.map((field) => ({ field, before: undefined, after: field, kind: "Added" })),
+    ...changes.added.map((field) => ({ field, before: undefined, after: field, kind: "added" as const })),
     ...changes.changed.map((field) => ({
       field,
       before: original.find((item) => item.fieldId === field.fieldId),
       after: field,
-      kind: "Modified",
+      kind: "modified" as const,
     })),
-    ...changes.removed.map((field) => ({ field, before: field, after: undefined, kind: "Removed" })),
+    ...changes.removed.map((field) => ({ field, before: field, after: undefined, kind: "removed" as const })),
   ];
 
   return (
     <section className="min-w-0 space-y-3">
-      <h4 className="text-sm font-semibold">Changes from version {base.version}</h4>
-      {entries.length === 0 && <p className="text-sm text-muted-foreground">No valid changes.</p>}
+      <h4 className="text-sm font-semibold">{t("changesFrom", { version: base.version })}</h4>
+      {entries.length === 0 && <p className="text-sm text-muted-foreground">{t("noChanges")}</p>}
       {entries.map(({ field, before, after, kind }) => (
         <div key={field.fieldId} className="min-w-0 space-y-2 rounded-md border p-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={kind === "Modified" ? "outline" : "secondary"}>{kind}</Badge>
+            <Badge variant={kind === "modified" ? "outline" : "secondary"}>{t(`kind.${kind}`)}</Badge>
             <p className="min-w-0 break-words text-sm font-medium">{field.label || field.key}</p>
           </div>
           <p className="break-all text-xs text-muted-foreground">
-            {field.key} · {field.dataType}
+            {field.key} · {types(field.dataType)}
           </p>
-          {after && fieldError(after) && (
-            <p className="text-sm text-destructive">Correct the invalid draft rules before activation.</p>
-          )}
+          {after && fieldError(after) && <p className="text-sm text-destructive">{t("correctRules")}</p>}
           <dl className="space-y-2">
             {fieldDifferences(before, after).map((difference) => (
-              <div key={difference.label} className="space-y-1 text-sm">
-                <dt className="text-xs text-muted-foreground">{difference.label}</dt>
+              <div key={difference.property} className="space-y-1 text-sm">
+                <dt className="text-xs text-muted-foreground">{t(`property.${difference.property}`)}</dt>
                 <dd className="grid min-w-0 grid-cols-2 gap-2">
                   <span className="break-all rounded bg-muted p-2">
-                    <span className="block text-xs text-muted-foreground">Before</span>
-                    {difference.before}
+                    <span className="block text-xs text-muted-foreground">{t("before")}</span>
+                    {differenceValue(difference.before, t)}
                   </span>
                   <span className="break-all rounded border p-2">
-                    <span className="block text-xs text-muted-foreground">After</span>
-                    {difference.after}
+                    <span className="block text-xs text-muted-foreground">{t("after")}</span>
+                    {differenceValue(difference.after, t)}
                   </span>
                 </dd>
               </div>
@@ -82,6 +83,11 @@ function ChangeSummary({ base, fields }: { base: TemplateVersion; fields: Templa
       ))}
     </section>
   );
+}
+
+/** The model reports a Required value as `yes` or `no`; every other value is shown as it is. */
+function differenceValue(value: string, t: ReturnType<typeof useTranslations<"ticketTypes.activation">>) {
+  return value === "yes" || value === "no" ? t(value) : value;
 }
 
 /** Activate a new version from an explicitly reviewed base; never overwrite a stale snapshot. */
@@ -96,6 +102,7 @@ export function TicketTemplateActivation({
   onCancel: () => void;
   onActivated: (id: string) => void;
 }) {
+  const t = useTranslations("ticketTypes.activation");
   const sdk = useSDK();
   const recoverSession = useSessionRecovery();
   const registry = useTicketFields();
@@ -140,7 +147,7 @@ export function TicketTemplateActivation({
       await registry.refetch();
     } catch (error) {
       if (!recoverSession(error)) {
-        setFailure("Unable to confirm the current version. Refresh again before activating.");
+        setFailure(t("refreshFailed"));
       }
     } finally {
       lock.current = false;
@@ -172,17 +179,13 @@ export function TicketTemplateActivation({
     } catch (error) {
       if (!recoverSession(error)) {
         if (error instanceof SdkRequestError && error.status === 403) {
-          setFailure("You do not have permission to activate a Template.");
+          setFailure(t("forbidden"));
         } else if (error instanceof SdkRequestError && (error.status === 400 || error.status === 422)) {
-          setFailure("The server rejected these field rules. Review the values and try again.");
+          setFailure(t("rejected"));
         } else {
           setNeedsReview(true);
 
-          setFailure(
-            error instanceof SdkRequestError && error.status === 409
-              ? "Activation conflicts with the current Template or Field registry. Your draft is preserved."
-              : "The activation could not be confirmed. Refresh persisted state before trying again.",
-          );
+          setFailure(error instanceof SdkRequestError && error.status === 409 ? t("conflict") : t("unconfirmed"));
         }
       }
     } finally {
@@ -196,34 +199,29 @@ export function TicketTemplateActivation({
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-1">
           <h3 id="template-activation-heading" className="font-semibold">
-            Create new version
+            {t("createVersion")}
           </h3>
-          <p className="text-sm text-muted-foreground">
-            Based on version {base.version} · Existing Tickets retain their original Template.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("basedOn", { version: base.version })}</p>
         </div>
-        <Badge variant="secondary">Unsaved</Badge>
+        <Badge variant="secondary">{t("unsaved")}</Badge>
       </header>
       {failure && (
         <Alert variant="destructive">
-          <AlertTitle>Unable to activate template</AlertTitle>
+          <AlertTitle>{t("failed")}</AlertTitle>
           <AlertDescription>{failure}</AlertDescription>
         </Alert>
       )}
       {needsReview && (
         <div className="space-y-3 rounded-lg border p-3">
-          <p role="alert">Review the latest active version before activating this draft.</p>
+          <p role="alert">{t("reviewLatest")}</p>
           <Button variant="outline" disabled={pending} onClick={() => void refresh()}>
-            {pending ? "Refreshing…" : "Refresh current version"}
+            {pending ? t("refreshing") : t("refresh")}
           </Button>
           {latest && <TicketTemplateSnapshot template={latest} />}
           {latest && (
             <>
               <ChangeSummary base={latest} fields={fields} />
-              <p className="text-sm text-muted-foreground">
-                Reconcile your draft below. Using this base will retain your draft; it will not merge fields
-                automatically.
-              </p>
+              <p className="text-sm text-muted-foreground">{t("reconcile")}</p>
               <Button
                 disabled={pending}
                 onClick={() => {
@@ -233,7 +231,7 @@ export function TicketTemplateActivation({
                   setFailure(undefined);
                 }}
               >
-                Use reviewed version as base
+                {t("useAsBase")}
               </Button>
             </>
           )}
@@ -242,31 +240,34 @@ export function TicketTemplateActivation({
       <TicketTemplateEditor fields={fields} registry={registry} disabled={pending || confirming} onChange={setFields} />
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <div className="min-w-0 text-sm text-muted-foreground">
-          {changes.added.length} added · {changes.changed.length} modified · {changes.removed.length} removed
+          {t("summary", {
+            added: changes.added.length,
+            modified: changes.changed.length,
+            removed: changes.removed.length,
+          })}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" disabled={pending} onClick={onCancel}>
-            Cancel
+            {t("cancel")}
           </Button>
           <Button disabled={!canActivate} onClick={() => setConfirming(true)}>
-            {pending ? "Working…" : "Review changes"}
+            {pending ? t("working") : t("reviewChanges")}
           </Button>
         </div>
       </footer>
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Review template changes</AlertDialogTitle>
+            <AlertDialogTitle>{t("reviewTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Version {base.version} → Version {base.version + 1}. Previous versions and existing Tickets remain
-              unchanged.
+              {t("reviewDescription", { from: base.version, to: base.version + 1 })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <ChangeSummary base={base} fields={fields} />
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogCancel>{t("keepEditing")}</AlertDialogCancel>
             <Button disabled={!canActivate} onClick={() => void activate()}>
-              Activate version {base.version + 1}
+              {t("activate", { version: base.version + 1 })}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

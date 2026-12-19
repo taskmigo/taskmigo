@@ -6,6 +6,7 @@ import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
 import io.taskmigo.identity.user.SystemUser;
+import io.taskmigo.identity.user.application.api.UserLanguageService;
 import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.web.security.session.UserSessionPrincipal;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -17,6 +18,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.core.oidc.endpoint.OidcParameterNames;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
@@ -71,8 +73,12 @@ class AuthorizationServerConfiguration {
     }
 
     @Bean
-    OAuth2TokenCustomizer<JwtEncodingContext> principalClaims(UserService userService) {
+    OAuth2TokenCustomizer<JwtEncodingContext> principalClaims(UserService userService, UserLanguageService languages) {
         return context -> {
+            if (new OAuth2TokenType(OidcParameterNames.ID_TOKEN).equals(context.getTokenType())) {
+                localeClaim(context, userService, languages);
+                return;
+            }
             if (!OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
                 return;
             }
@@ -103,5 +109,24 @@ class AuthorizationServerConfiguration {
                     context.getClaims().claim("principal_username", user.username());
                 });
         };
+    }
+
+    /// Reports the language a User chose on their account as the standard OIDC `locale` claim. A User who follows the
+    /// sign-in provider gets no claim, so the web application falls back to the browser's language.
+    private static void localeClaim(
+        JwtEncodingContext context,
+        UserService userService,
+        UserLanguageService languages
+    ) {
+        var authorization = context.getAuthorization();
+        if (authorization == null) {
+            return;
+        }
+        userService
+            .findForAuthentication(authorization.getPrincipalName())
+            .filter(user -> user.active())
+            .map(user -> languages.find(user.id()))
+            .filter(language -> !UserLanguageService.PROVIDER.equals(language))
+            .ifPresent(language -> context.getClaims().claim("locale", language));
     }
 }

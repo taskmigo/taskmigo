@@ -4,7 +4,7 @@ import { UserAuditLog } from "#/features/audit/UserAuditLog.tsx";
 export default function UserAuditLogsPage() {
   return (
     <>
-      <PageTitle>Audit history</PageTitle>
+      <PageTitle page="auditHistory" />
       <UserAuditLog />
     </>
   );

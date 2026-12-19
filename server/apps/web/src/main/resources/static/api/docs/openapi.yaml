@@ -7,6 +7,103 @@ info:
 security:
 - taskmigoOAuth: []
 paths:
+  /api/v0/me/language:
+    get:
+      tags:
+      - User
+      summary: Get the signed-in user's language
+      operationId: get
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseUserLanguageBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    put:
+      tags:
+      - User
+      summary: Set the signed-in user's language
+      operationId: set
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetUserLanguageRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseUserLanguageBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/users:
     get:
       tags:
@@ -1433,7 +1530,7 @@ paths:
       tags:
       - Ticket Type
       summary: Get a Ticket Type
-      operationId: get
+      operationId: get_1
       parameters:
       - name: ticketTypeId
         in: path
@@ -1556,7 +1653,7 @@ paths:
       tags:
       - Ticket Field
       summary: Get a registered Ticket field
-      operationId: get_1
+      operationId: get_2
       parameters:
       - name: fieldId
         in: path
@@ -1745,7 +1842,7 @@ paths:
       tags:
       - Configuration
       summary: Get application configuration
-      operationId: get_2
+      operationId: get_3
       responses:
         "200":
           description: OK
@@ -2228,6 +2325,60 @@ components:
       required:
       - code
       - text
+    SetUserLanguageRequest:
+      type: object
+      properties:
+        language:
+          type: string
+          enum:
+          - provider
+          - en
+          - vi
+          - ja
+          pattern: provider|en|vi|ja
+      required:
+      - language
+    ApiResponseUserLanguageBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/UserLanguage"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    UserLanguage:
+      type: object
+      properties:
+        language:
+          type: string
+          enum:
+          - provider
+          - en
+          - vi
+          - ja
     CreateUserRequest:
       type: object
       properties:

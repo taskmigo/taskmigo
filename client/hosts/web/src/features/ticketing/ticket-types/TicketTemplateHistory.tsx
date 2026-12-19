@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,6 +26,7 @@ function VersionPanel({
   onClose: () => void;
   onActivated: (id: string) => void;
 }) {
+  const t = useTranslations("ticketTypes.history");
   const sdk = useSDK();
 
   const query = useQuery({
@@ -57,20 +59,20 @@ function VersionPanel({
   return (
     <section className="min-w-0 space-y-4 rounded-lg border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{selection.mode === "edit" ? "Create new version" : "Template details"}</h3>
+        <h3 className="font-semibold">{selection.mode === "edit" ? t("createVersion") : t("details")}</h3>
         {selection.mode === "edit" && (
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("cancel")}
           </Button>
         )}
       </div>
-      {query.isPending && <p role="status">Loading template…</p>}
+      {query.isPending && <p role="status">{t("loadingTemplate")}</p>}
       {query.isError && (
         <Alert variant="destructive">
-          <AlertTitle>Unable to load template</AlertTitle>
+          <AlertTitle>{t("loadTemplateFailed")}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" onClick={() => void query.refetch()}>
-              Try again
+              {t("retry")}
             </Button>
           </AlertDescription>
         </Alert>
@@ -82,6 +84,7 @@ function VersionPanel({
 
 /** Inspect immutable versions side by side with their history; edit a full snapshot separately. */
 export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }) {
+  const t = useTranslations("ticketTypes.history");
   const sdk = useSDK();
   const client = useQueryClient();
   const [selection, setSelection] = useState<Selection>();
@@ -111,12 +114,8 @@ export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }
     <section className="min-w-0 space-y-4">
       <ListHeading
         headingLevel="h2"
-        title="Templates"
-        description={
-          active
-            ? "Active version " + active.version + ". Previous versions remain immutable."
-            : "Template versions for this Ticket Type."
-        }
+        title={t("title")}
+        description={active ? t("activeDescription", { version: active.version }) : t("description")}
         action={
           !editing && (
             <Button
@@ -129,42 +128,42 @@ export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }
               }}
             >
               <Plus />
-              Create new version
+              {t("createVersion")}
             </Button>
           )
         }
       />
       {confirmed && (
         <p role="status" className="text-sm">
-          Template activated.
+          {t("activated")}
         </p>
       )}
-      {query.isPending && <p role="status">Loading versions…</p>}
+      {query.isPending && <p role="status">{t("loadingVersions")}</p>}
       {query.isError && (
         <Alert variant="destructive">
-          <AlertTitle>Unable to load template history</AlertTitle>
+          <AlertTitle>{t("loadHistoryFailed")}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" onClick={() => void query.refetch()}>
-              Try again
+              {t("retry")}
             </Button>
           </AlertDescription>
         </Alert>
       )}
-      {query.isSuccess && versions.length === 0 && <p className="text-sm text-muted-foreground">No versions.</p>}
+      {query.isSuccess && versions.length === 0 && <p className="text-sm text-muted-foreground">{t("noVersions")}</p>}
       <div className={editing ? "min-w-0" : "grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(220px,280px)]"}>
         {!editing && versions.length > 0 && (
           <aside
             className="min-w-0 space-y-2 rounded-lg border p-3 lg:col-start-2 lg:row-start-1"
-            aria-label="Version history"
+            aria-label={t("versionHistory")}
           >
-            <h3 className="text-sm font-semibold">Version history</h3>
+            <h3 className="text-sm font-semibold">{t("versionHistory")}</h3>
             <div className="max-h-80 space-y-1 overflow-y-auto">
               {versions.toReversed().map((version) => (
                 <Button
                   key={version.id}
                   type="button"
                   variant="ghost"
-                  aria-label={"View version " + version.version}
+                  aria-label={t("viewVersion", { version: version.version })}
                   aria-pressed={current?.id === version.id}
                   className="h-auto min-h-12 w-full justify-start whitespace-normal px-2 py-2 text-left aria-pressed:bg-muted"
                   onClick={() => {
@@ -173,12 +172,12 @@ export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }
                   }}
                 >
                   <span className="min-w-0 flex-1 space-y-1">
-                    <span className="block font-medium">Version {version.version}</span>
+                    <span className="block font-medium">{t("version", { version: version.version })}</span>
                     <span className="block break-words text-xs text-muted-foreground">
                       {version.activatedAt.slice(0, 10)}
                     </span>
                   </span>
-                  <Badge variant="secondary">{version.status === "ACTIVE" ? "Active" : "Superseded"}</Badge>
+                  <Badge variant="secondary">{version.status === "ACTIVE" ? t("active") : t("superseded")}</Badge>
                   <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
                 </Button>
               ))}

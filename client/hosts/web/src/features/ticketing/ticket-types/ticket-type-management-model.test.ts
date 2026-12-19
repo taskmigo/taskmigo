@@ -32,7 +32,7 @@ describe("Ticket Type management", () => {
   });
 
   it("distinguishes denied and conflicting mutations", () => {
-    expect(typeMutationFailure(new SdkRequestError(403))).toContain("permission");
-    expect(typeMutationFailure(new SdkRequestError(409))).toContain("conflict");
+    expect(typeMutationFailure(new SdkRequestError(403))).toBe("forbidden");
+    expect(typeMutationFailure(new SdkRequestError(409))).toBe("conflict");
   });
 });

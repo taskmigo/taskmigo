@@ -22,8 +22,12 @@ const AUTH_RUNTIME = Symbol.for("taskmigo.auth.runtime");
 const TRANSACTION_SCHEMA = z.object({ state: z.string().min(1), returnTo: z.string().min(1) });
 
 const USER_SCHEMA = z
-  .object({ id: z.string().min(1), name: z.string().min(1).optional() })
-  .transform(({ id, name }): User => (name === undefined ? { id } : { id, name }));
+  .object({ id: z.string().min(1), name: z.string().min(1).optional(), locale: z.string().min(1).optional() })
+  .transform(({ id, name, locale }): User => ({
+    id,
+    ...(name === undefined ? {} : { name }),
+    ...(locale === undefined ? {} : { locale }),
+  }));
 
 const SESSION_SCHEMA = z.object({
   user: USER_SCHEMA,

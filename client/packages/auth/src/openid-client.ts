@@ -101,7 +101,11 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
     }
 
     return this.#createSession(tokens, {
-      user: OpenIdAuthorizationClient.#user(subject, OpenIdAuthorizationClient.#claimString(claims, "name")),
+      user: OpenIdAuthorizationClient.#user(
+        subject,
+        OpenIdAuthorizationClient.#claimString(claims, "name"),
+        OpenIdAuthorizationClient.#claimString(claims, "locale"),
+      ),
       refreshToken: tokens.refresh_token,
       idToken: tokens.id_token,
     });
@@ -130,6 +134,7 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
       user: OpenIdAuthorizationClient.#user(
         OpenIdAuthorizationClient.#claimString(claims, "sub") ?? session.user.id,
         OpenIdAuthorizationClient.#claimString(claims, "name") ?? session.user.name,
+        OpenIdAuthorizationClient.#claimString(claims, "locale") ?? session.user.locale,
       ),
       refreshToken: tokens.refresh_token ?? previous.refreshToken,
       idToken: tokens.id_token ?? previous.idToken,
@@ -205,7 +210,7 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
     return Date.now() + expiresIn * 1000;
   }
 
-  static #claimString(claims: unknown, name: "sub" | "name"): string | undefined {
+  static #claimString(claims: unknown, name: "sub" | "name" | "locale"): string | undefined {
     if (typeof claims !== "object" || claims === null || !Object.hasOwn(claims, name)) {
       return;
     }
@@ -214,8 +219,12 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
     return typeof value === "string" && value.length > 0 ? value : undefined;
   }
 
-  static #user(id: string, name: string | undefined): User {
-    return name === undefined ? { id } : { id, name };
+  static #user(id: string, name: string | undefined, locale: string | undefined): User {
+    return {
+      id,
+      ...(name === undefined ? {} : { name }),
+      ...(locale === undefined ? {} : { locale }),
+    };
   }
 
   static #developmentDiscoveryOptions(): client.DiscoveryRequestOptions {

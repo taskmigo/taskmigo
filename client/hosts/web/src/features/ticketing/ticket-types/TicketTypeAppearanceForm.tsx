@@ -7,6 +7,7 @@ import { isAppearanceColor } from "@taskmigo/ui/AppearanceColor";
 import { Label } from "@taskmigo/ui/Label";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import { ColorPicker } from "@taskmigo/ui/ColorPicker";
+import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -18,10 +19,12 @@ import {
   isTicketTypeIcon,
   resolveTicketTypeAppearance,
   TicketTypeBadge,
-  ticketTypeIconOptions,
+  ticketTypeIcons,
 } from "./TicketTypeBadge";
 
 export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
+  const t = useTranslations("ticketTypes.appearance");
+  const icons = useTranslations("ticketTypes.icons");
   const sdk = useSDK();
   const client = useQueryClient();
   const recoverSession = useSessionRecovery();
@@ -69,7 +72,7 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
       void client.invalidateQueries({ queryKey: ["ticketTypes"], exact: true });
     } catch (error) {
       if (!recoverSession(error)) {
-        setFailure(error instanceof Error ? error.message : "Unable to save appearance.");
+        setFailure(error instanceof Error ? error.message : t("failed"));
       }
     } finally {
       setSaving(false);
@@ -79,12 +82,12 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
   return (
     <form className="space-y-4 rounded-lg border p-4" onSubmit={submit}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">Appearance</h2>
+        <h2 className="font-semibold">{t("title")}</h2>
         <TicketTypeBadge type={{ name: type.name, color, icon }} />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-2">
-          <Label htmlFor="appearance-color">Color</Label>
+          <Label htmlFor="appearance-color">{t("color")}</Label>
           <ColorPicker
             id="appearance-color"
             value={color}
@@ -95,12 +98,12 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
               clearFeedback();
             }}
           />
-          {!valid && <p className="text-xs text-destructive">Choose a valid HEX color.</p>}
+          {!valid && <p className="text-xs text-destructive">{t("invalidColor")}</p>}
         </div>
         <div className="min-w-0 space-y-2">
-          <Label htmlFor="appearance-icon">Icon</Label>
+          <Label htmlFor="appearance-icon">{t("icon")}</Label>
           <Select
-            items={ticketTypeIconOptions}
+            items={ticketTypeIcons.map((value) => ({ value, label: icons(value) }))}
             value={icon}
             disabled={saving}
             onValueChange={(value) => {
@@ -114,9 +117,9 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
               <SelectValue />
             </FormSelectTrigger>
             <SelectContent>
-              {ticketTypeIconOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
+              {ticketTypeIcons.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {icons(option)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -125,7 +128,7 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" disabled={!valid || !changed || saving}>
-          {saving ? "Saving…" : "Save appearance"}
+          {saving ? t("saving") : t("save")}
         </Button>
         <Button
           type="button"
@@ -139,17 +142,17 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
             clearFeedback();
           }}
         >
-          Reset appearance
+          {t("reset")}
         </Button>
       </div>
       {confirmed && (
         <p role="status" className="text-sm">
-          Appearance saved.
+          {t("saved")}
         </p>
       )}
       {failure && (
         <Alert variant="destructive">
-          <AlertTitle>Unable to save appearance</AlertTitle>
+          <AlertTitle>{t("failed")}</AlertTitle>
           <AlertDescription>{failure}</AlertDescription>
         </Alert>
       )}

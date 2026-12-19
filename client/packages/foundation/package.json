@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./locale": "./src/locale.ts",
     "./runtime": "./src/runtime.ts",
     "./state": "./src/state.ts",
     "./text": "./src/text.ts",

@@ -1,5 +1,7 @@
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/noto-sans-jp";
 @import "shadcn/tailwind.css";
 @import "./colors/adaptive-color.css";
 @import "./colors/color-picker.css";
@@ -90,7 +92,7 @@
 }
 
 @theme inline {
-  --font-sans: "Geist Sans", system-ui, sans-serif;
+  --font-sans: var(--font-body);
   --font-heading: var(--font-sans);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -127,4 +129,13 @@
   body {
     @apply bg-background text-foreground font-sans;
   }
+}
+
+/* Inter for English and Vietnamese; Noto Sans JP for Japanese, with Inter for any Latin text inside it. */
+:root {
+  --font-body: "Inter Variable", system-ui, sans-serif;
+}
+
+:root:lang(ja) {
+  --font-body: "Noto Sans JP Variable", "Inter Variable", system-ui, sans-serif;
 }

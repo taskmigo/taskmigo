@@ -10,18 +10,18 @@ export function typeUpdate(saved: Pick<ManagedTicketType, "name" | "status">, na
   };
 }
 
-export function typeMutationFailure(error: unknown) {
+export function typeMutationFailure(error: unknown): "conflict" | "forbidden" | "rejected" | "unconfirmed" {
   if (error instanceof SdkRequestError) {
     if (error.status === 409) {
-      return "The changes conflict with existing data. Check the key and selected fields, then try again.";
+      return "conflict";
     }
     if (error.status === 403) {
-      return "You do not have permission to make this change.";
+      return "forbidden";
     }
     if (error.status === 400 || error.status === 422) {
-      return "The server rejected the submitted values. Review the form and try again.";
+      return "rejected";
     }
   }
 
-  return "The change could not be confirmed. Review the persisted state before trying again.";
+  return "unconfirmed";
 }

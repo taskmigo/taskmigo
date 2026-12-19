@@ -969,6 +969,9 @@ test("Ticket Type creation and retirement confirmation", async ({ page, context 
   await page.getByRole("option", { name: "Description (description)" }).click();
   await page.getByRole("button", { name: "Add field" }).click();
   await expect(page.getByRole("button", { name: "Remove Description" })).toBeVisible();
+  // Adding a field may scroll the page; capture from the top for a stable frame.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await captureThemes(page, testInfo, "ticket-type-create");
   await page.emulateMedia({ colorScheme: "light" });
   await create.click();

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   AlertDialog,
@@ -15,12 +16,12 @@ import { useDeletePeople } from "./people-queries.ts";
 
 type Person = { id?: string | null | undefined; displayName?: string | null | undefined };
 
-function failureReason(status: number | undefined) {
+function failureReason(status: number | undefined): "unavailable" | "incomplete" | "failed" {
   if (status === 403 || status === 404) {
-    return "not allowed or no longer available";
+    return "unavailable";
   }
 
-  return status === undefined ? "request did not complete" : "request failed";
+  return status === undefined ? "incomplete" : "failed";
 }
 
 export function DeletePeopleDialog({
@@ -35,6 +36,7 @@ export function DeletePeopleDialog({
   /** Called after every attempt with the ids that could not be deleted. */
   onSettled: (failedIds: string[]) => void;
 }) {
+  const t = useTranslations("people.delete");
   const mutation = useDeletePeople();
   const running = mutation.isPending;
   const report = mutation.data;
@@ -42,7 +44,7 @@ export function DeletePeopleDialog({
   const [snapshot, setSnapshot] = useState<readonly Person[]>([]);
 
   const listed = report ? snapshot : people;
-  const nameOf = (id: string) => listed.find((person) => person.id === id)?.displayName ?? "Unknown person";
+  const nameOf = (id: string) => listed.find((person) => person.id === id)?.displayName ?? t("unknownPerson");
 
   function close(next: boolean) {
     if (running) {
@@ -71,52 +73,44 @@ export function DeletePeopleDialog({
         {report ? (
           <>
             <AlertDialogHeader>
-              <AlertDialogTitle>
-                {report.failed.length === 0 ? "People deleted" : "Some people were not deleted"}
-              </AlertDialogTitle>
+              <AlertDialogTitle>{report.failed.length === 0 ? t("doneTitle") : t("partialTitle")}</AlertDialogTitle>
               <AlertDialogDescription>
-                {report.deleted.length} deleted, {report.failed.length} failed.
+                {t("summary", { deleted: report.deleted.length, failed: report.failed.length })}
               </AlertDialogDescription>
             </AlertDialogHeader>
             {report.failed.length > 0 && (
-              <ul className="max-h-48 list-disc space-y-1 overflow-y-auto pl-5 text-sm" aria-label="Failed deletions">
+              <ul className="max-h-48 list-disc space-y-1 overflow-y-auto pl-5 text-sm" aria-label={t("failedList")}>
                 {report.failed.map((failure) => (
                   <li key={failure.id}>
-                    {nameOf(failure.id)}: {failureReason(failure.status)}
+                    {nameOf(failure.id)}: {t(`reason.${failureReason(failure.status)}`)}
                   </li>
                 ))}
               </ul>
             )}
             <AlertDialogFooter>
-              <AlertDialogCancel>Close</AlertDialogCancel>
+              <AlertDialogCancel>{t("close")}</AlertDialogCancel>
             </AlertDialogFooter>
           </>
         ) : (
           <>
             <AlertDialogHeader>
-              <AlertDialogTitle>
-                Delete {people.length} {people.length === 1 ? "person" : "people"}?
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                They lose access immediately and cannot be restored. Identifying data is erased after the configured
-                retention period, or immediately when none is configured. Deleting is not atomic: if a deletion fails,
-                the others still continue.
-              </AlertDialogDescription>
+              <AlertDialogTitle>{t("confirmTitle", { count: people.length })}</AlertDialogTitle>
+              <AlertDialogDescription>{t("confirmDescription")}</AlertDialogDescription>
             </AlertDialogHeader>
-            <ul className="max-h-48 list-disc space-y-1 overflow-y-auto pl-5 text-sm" aria-label="People to delete">
+            <ul className="max-h-48 list-disc space-y-1 overflow-y-auto pl-5 text-sm" aria-label={t("list")}>
               {people.map((person) => (
-                <li key={person.id}>{person.displayName ?? "Unknown person"}</li>
+                <li key={person.id}>{person.displayName ?? t("unknownPerson")}</li>
               ))}
             </ul>
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={running}>Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={running}>{t("cancel")}</AlertDialogCancel>
               <Button
                 type="button"
                 variant="destructive"
                 disabled={running || people.length === 0}
                 onClick={() => void confirm()}
               >
-                {running ? "Deleting…" : "Delete"}
+                {running ? t("deleting") : t("delete")}
               </Button>
             </AlertDialogFooter>
           </>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createColumnHelper, type PaginationState } from "@tanstack/react-table";
 import type { z } from "zod";
@@ -10,23 +11,31 @@ import { Badge } from "@taskmigo/ui/Badge";
 import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 type Statement = z.infer<typeof statementListEnvelope>["data"][number];
 
 const columnHelper = createColumnHelper<DataTableFeatures, Statement>();
 
-const columns = columnHelper.columns([
-  columnHelper.accessor("code", { header: "Rule", cell: ({ getValue }) => getValue() ?? "—" }),
-  columnHelper.accessor("description", { header: "Description", cell: ({ getValue }) => getValue() ?? "—" }),
-  columnHelper.accessor("effect", {
-    header: "Effect",
-    cell: ({ getValue }) => <Badge variant="secondary">{getValue() ?? "—"}</Badge>,
-  }),
-  columnHelper.accessor("scope", { header: "Scope", cell: ({ getValue }) => getValue() ?? "—" }),
-]);
-
 export function AccessRuleList() {
+  const t = useTranslations("accessRules");
+
+  const columns = useMemo(
+    () =>
+      columnHelper.columns([
+        columnHelper.accessor("code", { header: t("rule"), cell: ({ getValue }) => getValue() ?? "—" }),
+        columnHelper.accessor("description", { header: t("description"), cell: ({ getValue }) => getValue() ?? "—" }),
+        columnHelper.accessor("effect", {
+          header: t("effect"),
+          cell: ({ getValue }) => <Badge variant="secondary">{getValue() ?? "—"}</Badge>,
+        }),
+        columnHelper.accessor("scope", { header: t("scope"), cell: ({ getValue }) => getValue() ?? "—" }),
+      ]),
+    [t],
+  );
+
   const sdk = useSDK();
+  const errorText = useErrorText();
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 20 });
 
   const query = useQuery({
@@ -42,11 +51,11 @@ export function AccessRuleList() {
 
   return (
     <section className="space-y-6">
-      <ListHeading title="Access rules" description="Authorization statements defined for this workspace." />
+      <ListHeading title={t("title")} description={t("subtitle")} />
       <DataTable
         columns={columns}
         data={query.data?.data}
-        status={{ loading: query.isPending, error: query.error?.message, retry: () => void query.refetch() }}
+        status={{ loading: query.isPending, error: errorText(query.error), retry: () => void query.refetch() }}
         state={{ pagination }}
         onPaginationChange={setPagination}
         rowCount={rowCount}

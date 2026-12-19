@@ -4,7 +4,7 @@ import { WorkspaceOverview } from "./WorkspaceOverview";
 export default function WorkspacePage() {
   return (
     <>
-      <PageTitle>Overview</PageTitle>
+      <PageTitle page="overview" />
       <WorkspaceOverview />
     </>
   );

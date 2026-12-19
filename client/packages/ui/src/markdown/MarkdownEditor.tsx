@@ -12,6 +12,7 @@ import { defineExtension, type EditorThemeClasses } from "lexical";
 import { useMemo, useState } from "react";
 import { CodeXml, Eye } from "lucide-react";
 import { Button } from "../components/button";
+import { useUiLabels } from "../labels/UiLabels";
 import { Textarea } from "@taskmigo/shadcn/textarea";
 import { countCharacters } from "@taskmigo/foundation/text";
 import { $exportMarkdown, $importMarkdown, canRoundTripMarkdown, markdownNodes } from "./markdown-document";
@@ -54,6 +55,8 @@ function VisualDocument({
   label: string;
   onChange: (value: string) => void;
 }) {
+  const labels = useUiLabels().markdown;
+
   const [extension] = useState(() =>
     defineExtension({
       name: "taskmigo/markdown",
@@ -73,16 +76,16 @@ function VisualDocument({
       <ContentEditable
         data-markdown-input
         aria-label={label}
-        aria-placeholder="Write something, or type / for commands..."
+        aria-placeholder={labels.placeholder}
         placeholder={
           <div className="pointer-events-none absolute inset-x-4 top-4 text-base leading-6 text-muted-foreground sm:inset-x-5 sm:top-5">
-            Write something, or type / for commands...
+            {labels.placeholder}
           </div>
         }
         className="min-h-40 min-w-0 flex-1 space-y-4 p-4 text-base leading-6 break-words outline-none sm:p-5"
       />
     ),
-    [label],
+    [label, labels.placeholder],
   );
 
   return (
@@ -110,6 +113,7 @@ export function MarkdownEditor({
   label: string;
   required?: boolean;
 }) {
+  const labels = useUiLabels().markdown;
   const [mode, setMode] = useState<"visual" | "markdown">(() => (canRoundTripMarkdown(value) ? "visual" : "markdown"));
   const [blocked, setBlocked] = useState(false);
 
@@ -138,12 +142,12 @@ export function MarkdownEditor({
             className="text-xs break-words text-muted-foreground tabular-nums sm:border-l sm:pl-3"
             data-markdown-character-count
           >
-            {countCharacters(value)} characters
+            {labels.characters(countCharacters(value))}
           </span>
         </div>
         <div
           role="group"
-          aria-label="Editor mode"
+          aria-label={labels.editorMode}
           className="ml-auto flex shrink-0 items-center gap-1 sm:rounded-md sm:bg-muted sm:p-1"
         >
           <Button
@@ -151,21 +155,21 @@ export function MarkdownEditor({
             size="sm"
             className="max-sm:size-11 max-sm:p-0 max-md:h-11 pointer-coarse:h-11"
             variant={mode === "visual" ? "default" : "ghost"}
-            aria-label="Visual"
-            title="Visual"
+            aria-label={labels.visual}
+            title={labels.visual}
             aria-pressed={mode === "visual"}
             onClick={selectVisual}
           >
             <Eye aria-hidden="true" />
-            <span className="hidden min-w-0 truncate sm:inline">Visual</span>
+            <span className="hidden min-w-0 truncate sm:inline">{labels.visual}</span>
           </Button>
           <Button
             type="button"
             size="sm"
             className="max-sm:size-11 max-sm:p-0 max-md:h-11 pointer-coarse:h-11"
             variant={mode === "markdown" ? "default" : "ghost"}
-            aria-label="Markdown"
-            title="Markdown"
+            aria-label={labels.markdown}
+            title={labels.markdown}
             aria-pressed={mode === "markdown"}
             onClick={() => {
               setBlocked(false);
@@ -173,13 +177,13 @@ export function MarkdownEditor({
             }}
           >
             <CodeXml aria-hidden="true" />
-            <span className="hidden min-w-0 truncate sm:inline">Markdown</span>
+            <span className="hidden min-w-0 truncate sm:inline">{labels.markdown}</span>
           </Button>
         </div>
       </div>
       {blocked && (
         <p role="status" className="border-b px-4 py-2 text-sm text-muted-foreground">
-          This Markdown cannot be converted without changing its source. Continue in Markdown mode.
+          {labels.cannotConvert}
         </p>
       )}
       {mode === "visual" ? (
@@ -189,7 +193,7 @@ export function MarkdownEditor({
           data-markdown-input
           aria-label={label}
           value={value}
-          placeholder="Write in Markdown..."
+          placeholder={labels.markdownPlaceholder}
           aria-required={required}
           onChange={(event) => onChange(event.target.value)}
           className="min-h-40 flex-1 resize-none rounded-none rounded-b-lg border-0 bg-transparent p-4 font-mono text-base leading-6 shadow-none focus-visible:ring-0 sm:p-5 md:text-base dark:bg-transparent"

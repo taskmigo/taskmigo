@@ -3,6 +3,7 @@ import { SDKProvider } from "@taskmigo/sdk-react";
 import { cleanup, render } from "@testing-library/react";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
+import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { AssignmentPicker, type Choice } from "./AssignmentPicker.tsx";
 
 afterEach(cleanup);
@@ -45,11 +46,13 @@ function open(selected: Choice[] = []) {
   const onOpenChange = vi.fn();
 
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <SDKProvider sdk={sdk}>
-        <AssignmentPicker kind="groups" selected={selected} open onOpenChange={onOpenChange} onDone={onDone} />
-      </SDKProvider>
-    </QueryClientProvider>,
+    <IntlTestProvider>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <SDKProvider sdk={sdk}>
+          <AssignmentPicker kind="groups" selected={selected} open onOpenChange={onOpenChange} onDone={onDone} />
+        </SDKProvider>
+      </QueryClientProvider>
+    </IntlTestProvider>,
   );
 
   return { onDone, onOpenChange, list };

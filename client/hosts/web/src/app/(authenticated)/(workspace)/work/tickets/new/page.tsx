@@ -5,7 +5,7 @@ import { CreateTicket } from "#/features/ticketing/tickets/CreateTicket.tsx";
 export default function NewTicketPage() {
   return (
     <>
-      <PageTitle parents={[{ title: "Tickets", href: routes.tickets }]}>Create ticket</PageTitle>
+      <PageTitle parents={[{ page: "tickets", href: routes.tickets }]} page="createTicket" />
       <CreateTicket />
     </>
   );

@@ -2,25 +2,29 @@
 
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
+import { useTranslations } from "next-intl";
 import { TicketFieldProperties } from "./TicketFieldProperties";
 import { useTicketField } from "./ticket-field-queries";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 export function TicketFieldDetails({ id }: { id: string }) {
+  const t = useTranslations("ticketFields.details");
   const query = useTicketField(id);
+  const errorText = useErrorText();
 
   return (
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Ticket field</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
       </div>
-      {query.isPending && <p role="status">Loading ticket field…</p>}
+      {query.isPending && <p role="status">{t("loading")}</p>}
       {query.isError && (
         <Alert variant="destructive">
-          <AlertTitle>Unable to load ticket field</AlertTitle>
+          <AlertTitle>{t("loadFailed")}</AlertTitle>
           <AlertDescription>
-            {query.error.message}
+            {errorText(query.error)}
             <Button variant="outline" onClick={() => void query.refetch()}>
-              Try again
+              {t("retry")}
             </Button>
           </AlertDescription>
         </Alert>

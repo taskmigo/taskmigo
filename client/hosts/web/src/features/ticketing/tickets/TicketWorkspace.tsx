@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 export function TicketWorkspace({
@@ -9,12 +10,13 @@ export function TicketWorkspace({
   properties: ReactNode;
   editableDescription?: boolean;
 }) {
+  const t = useTranslations("tickets.workspace");
   const panel = "min-w-0 rounded-lg border bg-card p-4 text-card-foreground sm:p-5";
 
   return (
     <div className={description ? "grid gap-6 xl:grid-cols-3" : "space-y-6"}>
       <section
-        aria-label="Ticket properties"
+        aria-label={t("propertiesLabel")}
         className={
           description
             ? panel +
@@ -22,12 +24,12 @@ export function TicketWorkspace({
             : panel
         }
       >
-        <h2 className="mb-4 font-semibold">Properties</h2>
+        <h2 className="mb-4 font-semibold">{t("properties")}</h2>
         {properties}
       </section>
       {description && (
         <section
-          aria-label="Ticket description"
+          aria-label={t("descriptionLabel")}
           className={(editableDescription ? "min-w-0" : panel) + " xl:col-span-2 xl:col-start-1 xl:row-start-1"}
         >
           {description}

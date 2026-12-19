@@ -67,27 +67,30 @@ function validBound(type: FieldDataType, value: string): boolean {
   return false;
 }
 
-export function fieldError(field: TemplateDraftField): string | undefined {
+/** Why a draft field is invalid; the interface translates each reason. */
+export type FieldErrorReason = "label" | "bounds" | "order" | "optionsBlank" | "optionsUnique";
+
+export function fieldError(field: TemplateDraftField): FieldErrorReason | undefined {
   if (!field.label.trim()) {
-    return "Enter a field label.";
+    return "label";
   }
   if (!validBound(field.dataType, field.minimum) || !validBound(field.dataType, field.maximum)) {
-    return "Enter valid bounds for this field type.";
+    return "bounds";
   }
   if (field.minimum && field.maximum) {
     const numeric = field.dataType === "NUMBER" || field.dataType === "STRING";
     const minimum = numeric ? Number(field.minimum) : Date.parse(field.minimum);
     const maximum = numeric ? Number(field.maximum) : Date.parse(field.maximum);
     if (minimum > maximum) {
-      return "Minimum cannot exceed maximum.";
+      return "order";
     }
   }
   if (field.options.length > 0) {
     if (field.dataType !== "ENUM" || field.options.some((option) => !option.value.trim())) {
-      return "Enter nonblank enum options.";
+      return "optionsBlank";
     }
     if (new Set(field.options.map((option) => option.value)).size !== field.options.length) {
-      return "Enum options must be unique.";
+      return "optionsUnique";
     }
   }
 
@@ -155,28 +158,37 @@ export function templateChanges(base: readonly TemplateDraftField[], draft: read
 }
 
 /** Property-level differences use serialized rules, not transient inspector IDs. */
+export type DifferenceProperty =
+  | "label"
+  | "required"
+  | "minimumLength"
+  | "maximumLength"
+  | "minimum"
+  | "maximum"
+  | "allowedOptions";
+
 export function fieldDifferences(before: TemplateDraftField | undefined, after?: TemplateDraftField) {
   const original = before && !fieldError(before) ? serializeField(before) : undefined;
   const updated = after && !fieldError(after) ? serializeField(after) : undefined;
 
-  const entries = [
-    { label: "Label", before: before?.label, after: after?.label },
+  const entries: { property: DifferenceProperty; before: unknown; after: unknown }[] = [
+    { property: "label", before: before?.label, after: after?.label },
     {
-      label: "Required",
-      before: before && (before.required ? "Yes" : "No"),
-      after: after && (after.required ? "Yes" : "No"),
+      property: "required",
+      before: before && (before.required ? "yes" : "no"),
+      after: after && (after.required ? "yes" : "no"),
     },
-    { label: "Minimum length", before: original?.constraints?.minLength, after: updated?.constraints?.minLength },
-    { label: "Maximum length", before: original?.constraints?.maxLength, after: updated?.constraints?.maxLength },
-    { label: "Minimum", before: original?.constraints?.minimum, after: updated?.constraints?.minimum },
-    { label: "Maximum", before: original?.constraints?.maximum, after: updated?.constraints?.maximum },
-    { label: "Allowed options", before: original?.constraints?.options, after: updated?.constraints?.options },
+    { property: "minimumLength", before: original?.constraints?.minLength, after: updated?.constraints?.minLength },
+    { property: "maximumLength", before: original?.constraints?.maxLength, after: updated?.constraints?.maxLength },
+    { property: "minimum", before: original?.constraints?.minimum, after: updated?.constraints?.minimum },
+    { property: "maximum", before: original?.constraints?.maximum, after: updated?.constraints?.maximum },
+    { property: "allowedOptions", before: original?.constraints?.options, after: updated?.constraints?.options },
   ];
 
   return entries
     .filter((entry) => JSON.stringify(entry.before) !== JSON.stringify(entry.after))
     .map((entry) => ({
-      label: entry.label,
+      property: entry.property,
       before: Array.isArray(entry.before) ? JSON.stringify(entry.before) : String(entry.before ?? "—"),
       after: Array.isArray(entry.after) ? JSON.stringify(entry.after) : String(entry.after ?? "—"),
     }));

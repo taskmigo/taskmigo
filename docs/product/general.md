@@ -6,6 +6,7 @@ tags:
   - general
   - text
   - unicode
+  - language
 ---
 
 # General requirements
@@ -24,6 +25,10 @@ Every user who enters or reads text in Taskmigo. These requirements add no permi
 
 Taskmigo supports Unicode 17.0 for all text that users enter. A character is what a person perceives as one character, as defined by the Unicode 17.0 extended grapheme cluster rules, so an emoji, an accented letter, a flag or a joined emoji sequence is one character. Every minimum or maximum text length and every character count shown to users measures text this way.
 
+### GENERAL-FR-0002 — Display in the user's language
+
+Taskmigo displays its interface in English, Vietnamese or Japanese. Each user has a language setting that is either Follow sign-in provider or one specific language. With Follow sign-in provider, Taskmigo uses the language the sign-in provider reports for the user when it is one of the three supported languages; otherwise it uses the language the user's browser prefers, and English when that is not supported either. A specific language always applies, whatever the provider or browser reports. The setting belongs to the account, so it applies on every device the user signs in from. It changes only interface text, dates and numbers. Data that users or administrators entered, such as Ticket titles and Ticket Field names, is shown as entered and never translated.
+
 ## Acceptance Criteria
 
 ### GENERAL-AC-0001 — Count user-perceived characters
@@ -33,3 +38,27 @@ Taskmigo supports Unicode 17.0 for all text that users enter. A character is wha
 **When** a user saves a value of ten emoji such as 🤣,
 
 **Then** the value is accepted, and an eleventh emoji is rejected without modifying the stored data.
+
+### GENERAL-AC-0002 — Follow the sign-in provider
+
+**Given** a user whose language setting is Follow sign-in provider and whose provider reports Japanese,
+
+**When** the user opens any screen,
+
+**Then** the interface is shown in Japanese, and if the provider later reports an unsupported language the interface falls back to the browser's preferred language, then English.
+
+### GENERAL-AC-0003 — Override with a specific language
+
+**Given** a user whose provider reports Japanese,
+
+**When** the user chooses Vietnamese in Account,
+
+**Then** every screen is shown in Vietnamese from the next page on every device the user signs in from, until the user chooses another setting.
+
+### GENERAL-AC-0004 — Keep entered data as entered
+
+**Given** a Ticket titled in English and a user viewing Taskmigo in Vietnamese,
+
+**When** the user opens the Ticket,
+
+**Then** the interface text is Vietnamese and the Ticket title is unchanged.

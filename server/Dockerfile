@@ -23,6 +23,7 @@ RUN pnpm install --frozen-lockfile
 COPY --from=ui_source tsconfig.base.json tsconfig.react.json ./
 COPY --from=ui_source packages/shadcn/src ./packages/shadcn/src
 COPY --from=ui_source packages/shadcn/upstream.json packages/shadcn/tsconfig.json ./packages/shadcn/
+COPY --from=ui_source packages/foundation/src ./packages/foundation/src
 COPY --from=ui_source packages/ui/tsconfig.json ./packages/ui/
 COPY --from=ui_source packages/ui/src ./packages/ui/src
 COPY --from=ui_source hosts/authorization/src ./hosts/authorization/src

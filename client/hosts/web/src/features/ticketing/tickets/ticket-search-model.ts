@@ -12,7 +12,7 @@ export type TicketSearch = {
 export const emptySearch: TicketSearch = { columnFilters: [], globalFilter: "", sorting: [] };
 
 /** Server order when nothing is applied. */
-export const defaultSort = { id: "updatedAt", desc: true, description: "Default: Updated, newest first." } as const;
+export const defaultSort = { id: "updatedAt", desc: true } as const;
 
 export const optionalColumns = ["Status", "Type", "Updated"] as const;
 export type TicketColumn = (typeof optionalColumns)[number];

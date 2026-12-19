@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import io.taskmigo.authorization.request.AuthorizationContext;
@@ -21,6 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
@@ -77,6 +79,40 @@ class RequestAuthorizationManagerTest {
             new AuthorizationRequest("GET", "/api/v0/users/target/statements", Map.of("userId", "target"))
         );
         verify(request).setAttribute(AuthorizationContext.ATTRIBUTE, authorizationContext);
+    }
+
+    /**
+     * Verifies that a signed-in User can always manage their own language without a Statement.
+     *
+     * Given: a valid user JWT requesting the self-service language path and no granting Statement.
+     * Expect: the request is granted without consulting Request Authorization.
+     */
+    @Test
+    @Tag("requirement:GENERAL-AC-0003")
+    @DisplayName("grants the language self-service path to signed-in users")
+    void shouldGrantLanguagePathWhenPrincipalIsUser() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getRequestURI()).thenReturn("/api/v0/me/language");
+        RequestAuthorizationContext context = new RequestAuthorizationContext(request, Map.of());
+        RequestAuthorization authorization = mock(RequestAuthorization.class);
+        Jwt jwt = Jwt.withTokenValue("token")
+            .header("alg", "none")
+            .claim("principal_type", "user")
+            .claim("user_id", userId.toString())
+            .build();
+        JwtAuthenticationToken authentication = new JwtAuthenticationToken(jwt, List.of());
+        UserService users = mock(UserService.class);
+        when(users.require(userId)).thenReturn(new UserInfo(userId, "alice", "Alice", "User", Set.of(), "Alice User"));
+        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users);
+
+        // Act
+        AuthorizationDecision decision = manager.authorize(() -> authentication, context);
+
+        // Assert
+        assertThat(decision.isGranted()).isTrue();
+        verifyNoInteractions(authorization);
     }
 
     /**
