@@ -1,6 +1,6 @@
-# screens/ticket-template-builder
+# /work/ticket-types/[ticketTypeId]
 
-**State:** Default · **Screen key:** `ticket-template-builder`
+**State:** Template builder · **Screen key:** `ticket-template-builder`
 
 [Back to overview](../../../README.md)
 

@@ -1,8 +1,40 @@
-# screens/ticket-template-field-properties
+# /work/ticket-types/[ticketTypeId]
 
-**State:** Default · **Screen key:** `ticket-template-field-properties`
+**State:** Template field properties · **Screen key:** `ticket-template-field-properties`
 
 [Back to overview](../../../README.md)
+
+## desktop-dark
+
+**🔴 Missing**
+
+No screenshot available: capture completed, but the expected candidate file is missing. Inspect the capture inventory.
+
+---
+
+## desktop-light
+
+**🔴 Missing**
+
+No screenshot available: capture completed, but the expected candidate file is missing. Inspect the capture inventory.
+
+---
+
+## large-desktop-dark
+
+**🔴 Missing**
+
+No screenshot available: capture completed, but the expected candidate file is missing. Inspect the capture inventory.
+
+---
+
+## large-desktop-light
+
+**🔴 Missing**
+
+No screenshot available: capture completed, but the expected candidate file is missing. Inspect the capture inventory.
+
+---
 
 ## mobile-dark
 
@@ -51,6 +83,22 @@ Changed pixels: 5049 (Playwright)
 ![Diff](../../../images/screens/ticket-template-field-properties/mobile-light-diff.png)
 
 </details>
+
+---
+
+## tablet-landscape-dark
+
+**🔴 Missing**
+
+No screenshot available: capture completed, but the expected candidate file is missing. Inspect the capture inventory.
+
+---
+
+## tablet-landscape-light
+
+**🔴 Missing**
+
+No screenshot available: capture completed, but the expected candidate file is missing. Inspect the capture inventory.
 
 ---
 
