@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 6613 (Playwright)
+Changed pixels: 7998 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/desktop-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 6613 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5042 (Playwright)
+Changed pixels: 1639 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 5042 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 6989 (Playwright)
+Changed pixels: 7271 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 6989 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5676 (Playwright)
+Changed pixels: 1637 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/large-desktop-light-candidate.webp)
 
@@ -158,7 +158,7 @@ Changed pixels: 42346 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 2631 (Playwright)
+Changed pixels: 11825 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-landscape-dark-candidate.webp)
 
@@ -183,7 +183,7 @@ Changed pixels: 2631 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 1272 (Playwright)
+Changed pixels: 4318 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-landscape-light-candidate.webp)
 
@@ -208,7 +208,7 @@ Changed pixels: 1272 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 2629 (Playwright)
+Changed pixels: 11199 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-portrait-dark-candidate.webp)
 
@@ -233,7 +233,7 @@ Changed pixels: 2629 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 1269 (Playwright)
+Changed pixels: 3960 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-analysis/tablet-portrait-light-candidate.webp)
 

@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 15806 (Playwright)
+Changed pixels: 17190 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-filter-basic/desktop-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 15806 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 14188 (Playwright)
+Changed pixels: 10810 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-filter-basic/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 14188 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 16182 (Playwright)
+Changed pixels: 16463 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-filter-basic/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 16182 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 14820 (Playwright)
+Changed pixels: 10806 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-filter-basic/large-desktop-light-candidate.webp)
 
@@ -158,7 +158,7 @@ Changed pixels: 39608 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 11539 (Playwright)
+Changed pixels: 20733 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-filter-basic/tablet-landscape-dark-candidate.webp)
 
@@ -183,7 +183,7 @@ Changed pixels: 11539 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 10418 (Playwright)
+Changed pixels: 13464 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-filter-basic/tablet-landscape-light-candidate.webp)
 
@@ -208,7 +208,7 @@ Changed pixels: 10418 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 11599 (Playwright)
+Changed pixels: 20169 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-filter-basic/tablet-portrait-dark-candidate.webp)
 
@@ -233,7 +233,7 @@ Changed pixels: 11599 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 10432 (Playwright)
+Changed pixels: 13123 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-filter-basic/tablet-portrait-light-candidate.webp)
 

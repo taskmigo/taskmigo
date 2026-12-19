@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 6892 (Playwright)
+Changed pixels: 8276 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/desktop-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 6892 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5031 (Playwright)
+Changed pixels: 1653 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 5031 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 7268 (Playwright)
+Changed pixels: 7549 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 7268 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5665 (Playwright)
+Changed pixels: 1651 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/large-desktop-light-candidate.webp)
 
@@ -158,7 +158,7 @@ Changed pixels: 47563 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 2633 (Playwright)
+Changed pixels: 11827 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-landscape-dark-candidate.webp)
 
@@ -183,7 +183,7 @@ Changed pixels: 2633 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 1268 (Playwright)
+Changed pixels: 4314 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-landscape-light-candidate.webp)
 
@@ -208,7 +208,7 @@ Changed pixels: 1268 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 2629 (Playwright)
+Changed pixels: 11199 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-portrait-dark-candidate.webp)
 
@@ -233,7 +233,7 @@ Changed pixels: 2629 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 1269 (Playwright)
+Changed pixels: 3960 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-portrait-light-candidate.webp)
 
