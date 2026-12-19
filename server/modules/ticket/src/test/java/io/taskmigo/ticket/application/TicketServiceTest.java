@@ -264,8 +264,9 @@ class TicketServiceTest {
             Clock.fixed(NOW, ZoneOffset.UTC)
         );
 
-        assertThatThrownBy(() -> failing.create(typeId, "T", "OPEN", Map.of(), UUID.randomUUID(), null))
-            .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> failing.create(typeId, "T", "OPEN", Map.of(), UUID.randomUUID(), null)).isInstanceOf(
+            IllegalStateException.class
+        );
     }
 
     private record RecordedAudit(

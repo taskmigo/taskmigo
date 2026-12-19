@@ -201,7 +201,10 @@ public class TicketServiceImpl implements TicketService {
             .changed("templateVersionId", null, instance.schemaVersionId().toString())
             .changed("title", null, title)
             .changed("status", null, status);
-        instance.values().entrySet().stream()
+        instance
+            .values()
+            .entrySet()
+            .stream()
             .sorted(Map.Entry.comparingByKey())
             .forEach(entry -> changes.changed(CUSTOM_FIELD_PREFIX + entry.getKey(), null, entry.getValue()));
         return changes.build();
@@ -218,7 +221,12 @@ public class TicketServiceImpl implements TicketService {
             .changed("title", before.title(), after.title())
             .changed("status", before.status(), after.status());
         List<String> keys = new ArrayList<>(beforeInstance.values().keySet());
-        afterInstance.values().keySet().stream().filter(key -> !keys.contains(key)).forEach(keys::add);
+        afterInstance
+            .values()
+            .keySet()
+            .stream()
+            .filter(key -> !keys.contains(key))
+            .forEach(keys::add);
         keys.sort(String::compareTo);
         for (String key : keys) {
             changes.changed(
