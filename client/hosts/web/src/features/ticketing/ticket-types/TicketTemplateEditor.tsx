@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState, useSyncExternalStore } from "react";
 import { ChevronRight, Plus, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
@@ -24,22 +25,23 @@ function FieldRules({
   disabled: boolean;
   onChange: (field: TemplateDraftField) => void;
 }) {
+  const t = useTranslations("ticketTypes.editor");
   const id = useId();
-  const error = fieldError(field);
+  const reason = fieldError(field);
+  const error = reason && t(`errors.${reason}`);
 
-  const boundsInvalid =
-    error === "Enter valid bounds for this field type." || error === "Minimum cannot exceed maximum.";
+  const boundsInvalid = reason === "bounds" || reason === "order";
 
-  const optionsInvalid = error === "Enter nonblank enum options." || error === "Enum options must be unique.";
+  const optionsInvalid = reason === "optionsBlank" || reason === "optionsUnique";
   const hasBounds = ["STRING", "NUMBER", "DATE", "DATETIME"].includes(field.dataType);
   const boundType = field.dataType === "DATE" ? "date" : "text";
-  const boundHint = field.dataType === "DATETIME" ? "ISO instant, e.g. 2026-12-14T12:00:00Z" : undefined;
+  const boundHint = field.dataType === "DATETIME" ? t("isoHint") : undefined;
 
   return (
     <div className="space-y-3">
       <div className="grid gap-3">
         <div className="min-w-0 space-y-2">
-          <Label htmlFor={id + "-label"}>Field label</Label>
+          <Label htmlFor={id + "-label"}>{t("fieldLabel")}</Label>
           <FormInput
             id={id + "-label"}
             aria-invalid={!field.label.trim()}
@@ -51,8 +53,8 @@ function FieldRules({
         </div>
         <div className="flex min-w-0 items-center justify-between gap-2 rounded-md border p-3">
           <div className="space-y-1">
-            <Label id={id + "-required"}>Required</Label>
-            <p className="text-xs text-muted-foreground">Require a value in this version.</p>
+            <Label id={id + "-required"}>{t("required")}</Label>
+            <p className="text-xs text-muted-foreground">{t("requiredHelp")}</p>
           </div>
           <Switch
             aria-labelledby={id + "-required"}
@@ -64,7 +66,7 @@ function FieldRules({
         {hasBounds && (
           <>
             <div className="min-w-0 space-y-2">
-              <Label htmlFor={id + "-min"}>{field.dataType === "STRING" ? "Minimum length" : "Minimum"}</Label>
+              <Label htmlFor={id + "-min"}>{field.dataType === "STRING" ? t("minimumLength") : t("minimum")}</Label>
               <FormInput
                 id={id + "-min"}
                 aria-invalid={boundsInvalid}
@@ -77,7 +79,7 @@ function FieldRules({
               />
             </div>
             <div className="min-w-0 space-y-2">
-              <Label htmlFor={id + "-max"}>{field.dataType === "STRING" ? "Maximum length" : "Maximum"}</Label>
+              <Label htmlFor={id + "-max"}>{field.dataType === "STRING" ? t("maximumLength") : t("maximum")}</Label>
               <FormInput
                 id={id + "-max"}
                 aria-invalid={boundsInvalid}
@@ -94,14 +96,12 @@ function FieldRules({
       </div>
       {field.dataType === "ENUM" && (
         <div className="space-y-2">
-          <p className="text-sm font-medium">Allowed options</p>
-          {field.options.length === 0 && (
-            <p className="text-sm text-muted-foreground">Without options, no value can be accepted.</p>
-          )}
+          <p className="text-sm font-medium">{t("allowedOptions")}</p>
+          {field.options.length === 0 && <p className="text-sm text-muted-foreground">{t("noOptions")}</p>}
           {field.options.map((option, index) => (
             <div key={option.id} className="flex flex-wrap items-end gap-2">
               <div className="min-w-0 flex-1 space-y-2">
-                <Label htmlFor={id + "-option-" + option.id}>Option {index + 1}</Label>
+                <Label htmlFor={id + "-option-" + option.id}>{t("option", { number: index + 1 })}</Label>
                 <FormInput
                   id={id + "-option-" + option.id}
                   aria-invalid={optionsInvalid}
@@ -126,7 +126,7 @@ function FieldRules({
                   onChange({ ...field, options: field.options.filter((previous) => previous.id !== option.id) })
                 }
               >
-                Remove option {index + 1}
+                {t("removeOption", { number: index + 1 })}
               </Button>
             </div>
           ))}
@@ -136,7 +136,7 @@ function FieldRules({
             disabled={disabled}
             onClick={() => onChange({ ...field, options: [...field.options, { id: crypto.randomUUID(), value: "" }] })}
           >
-            Add option
+            {t("addOption")}
           </Button>
         </div>
       )}
@@ -178,6 +178,8 @@ export function TicketTemplateEditor({
   disabled: boolean;
   onChange: (fields: TemplateDraftField[]) => void;
 }) {
+  const t = useTranslations("ticketTypes.editor");
+  const types = useTranslations("ticketFields.dataTypes");
   const [fieldId, setFieldId] = useState("");
   const [filter, setFilter] = useState("");
   const [selectedId, setSelectedId] = useState("");
@@ -202,28 +204,28 @@ export function TicketTemplateEditor({
 
   return (
     <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <section className="min-w-0 space-y-3" aria-label="Template fields">
+      <section className="min-w-0 space-y-3" aria-label={t("templateFields")}>
         <div className="flex items-center justify-between gap-2">
-          <h4 className="font-medium">Template fields</h4>
+          <h4 className="font-medium">{t("templateFields")}</h4>
           <Badge variant="secondary">{fields.length}</Badge>
         </div>
-        {registry.isPending && <p role="status">Loading ticket fields…</p>}
+        {registry.isPending && <p role="status">{t("loadingFields")}</p>}
         {registry.isError && (
           <Alert variant="destructive">
-            <AlertTitle>Unable to load ticket fields</AlertTitle>
+            <AlertTitle>{t("loadFieldsFailed")}</AlertTitle>
             <AlertDescription>
               <Button type="button" variant="outline" disabled={disabled} onClick={() => void registry.refetch()}>
-                Try again
+                {t("retry")}
               </Button>
             </AlertDescription>
           </Alert>
         )}
         {registry.isSuccess && (
           <div className="space-y-2 rounded-lg border p-3">
-            <Label htmlFor={pickerId + "-search"}>Find registered field</Label>
+            <Label htmlFor={pickerId + "-search"}>{t("findField")}</Label>
             <FormInput
               id={pickerId + "-search"}
-              placeholder="Search by label or key"
+              placeholder={t("searchPlaceholder")}
               value={filter}
               disabled={disabled || available.length === 0}
               onChange={(event) => {
@@ -236,7 +238,7 @@ export function TicketTemplateEditor({
                 }
               }}
             />
-            <Label htmlFor={pickerId}>Ticket field</Label>
+            <Label htmlFor={pickerId}>{t("ticketField")}</Label>
             <div className="flex flex-wrap items-center gap-2">
               <div className="min-w-0 flex-1">
                 <Select
@@ -246,7 +248,7 @@ export function TicketTemplateEditor({
                   onValueChange={(value) => setFieldId(value ?? "")}
                 >
                   <FormSelectTrigger id={pickerId}>
-                    <SelectValue placeholder="Choose a field" />
+                    <SelectValue placeholder={t("chooseField")} />
                   </FormSelectTrigger>
                   <SelectContent>
                     {options.map((option) => (
@@ -271,30 +273,27 @@ export function TicketTemplateEditor({
                 }}
               >
                 <Plus />
-                Add field
+                {t("addField")}
               </Button>
             </div>
-            {available.length === 0 && (
-              <p className="text-xs text-muted-foreground">No more active fields available.</p>
-            )}
+            {available.length === 0 && <p className="text-xs text-muted-foreground">{t("noMoreFields")}</p>}
             {available.length > 0 && matching.length === 0 && (
               <p role="status" className="text-xs text-muted-foreground">
-                No matching fields.
+                {t("noMatchingFields")}
               </p>
             )}
           </div>
         )}
         {fields.length === 0 && (
-          <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-            An empty Template will be created.
-          </p>
+          <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{t("emptyTemplate")}</p>
         )}
         <ul className="max-h-[32rem] space-y-2 overflow-y-auto">
           {fields.map((field) => {
             const unavailable =
               registry.isSuccess && !registered.some((item) => item.id === field.fieldId && item.status === "ACTIVE");
 
-            const error = fieldError(field);
+            const reason = fieldError(field);
+            const error = reason && t(`errors.${reason}`);
 
             return (
               <li key={field.fieldId} className="min-w-0 rounded-lg border p-2">
@@ -302,7 +301,7 @@ export function TicketTemplateEditor({
                   <Button
                     type="button"
                     variant="ghost"
-                    aria-label={"Edit " + (field.label || field.key)}
+                    aria-label={t("edit", { name: field.label || field.key })}
                     aria-pressed={selected?.fieldId === field.fieldId}
                     disabled={disabled}
                     className="h-auto min-h-12 min-w-0 flex-1 justify-start whitespace-normal px-2 py-2 text-left aria-pressed:bg-muted"
@@ -316,17 +315,17 @@ export function TicketTemplateEditor({
                     <span className="min-w-0 flex-1 space-y-1">
                       <span className="block break-words font-medium">{field.label || field.key}</span>
                       <span className="block break-all text-xs text-muted-foreground">
-                        {field.key} · {field.dataType}
+                        {field.key} · {types(field.dataType)}
                       </span>
                     </span>
-                    {field.required && <Badge variant="secondary">Required</Badge>}
+                    {field.required && <Badge variant="secondary">{t("required")}</Badge>}
                     <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
                   </Button>
                   <Button
                     type="button"
                     variant="ghost"
                     iconOnly
-                    aria-label={"Remove " + (field.label || field.key)}
+                    aria-label={t("remove", { name: field.label || field.key })}
                     disabled={disabled}
                     onClick={() => onChange(fields.filter((item) => item.fieldId !== field.fieldId))}
                   >
@@ -335,7 +334,7 @@ export function TicketTemplateEditor({
                 </div>
                 {unavailable && (
                   <p role="alert" className="px-2 text-xs text-destructive">
-                    <Badge variant="secondary">Unavailable</Badge> Remove before activation.
+                    <Badge variant="secondary">{t("unavailable")}</Badge> {t("removeBeforeActivation")}
                   </p>
                 )}
                 {error && <p className="px-2 text-xs text-destructive">{error}</p>}
@@ -345,33 +344,33 @@ export function TicketTemplateEditor({
         </ul>
       </section>
       {wide ? (
-        <section className="min-w-0 space-y-3 self-start rounded-lg border p-4" aria-label="Field properties">
-          <h4 className="font-medium">Field properties</h4>
+        <section className="min-w-0 space-y-3 self-start rounded-lg border p-4" aria-label={t("fieldProperties")}>
+          <h4 className="font-medium">{t("fieldProperties")}</h4>
           {selected ? (
             <>
               <p className="break-all text-sm text-muted-foreground">
-                {selected.key} · {selected.dataType}
+                {selected.key} · {types(selected.dataType)}
               </p>
               <FieldRules key={selected.fieldId} field={selected} disabled={disabled} onChange={update} />
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">Select or add a field to configure its rules.</p>
+            <p className="text-sm text-muted-foreground">{t("selectField")}</p>
           )}
         </section>
       ) : (
         <Sheet open={sheetOpen && !!selected && !disabled} onOpenChange={setSheetOpen}>
           <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-xl">
             <SheetHeader>
-              <SheetTitle>Field properties</SheetTitle>
+              <SheetTitle>{t("fieldProperties")}</SheetTitle>
               <SheetDescription className="break-all">
-                {selected?.key} · {selected?.dataType}
+                {selected?.key} · {selected ? types(selected.dataType) : ""}
               </SheetDescription>
             </SheetHeader>
             {selected && (
               <div className="space-y-4 px-4 pb-4">
                 <FieldRules key={selected.fieldId} field={selected} disabled={disabled} onChange={update} />
                 <Button type="button" className="w-full" onClick={() => setSheetOpen(false)}>
-                  Done
+                  {t("done")}
                 </Button>
               </div>
             )}

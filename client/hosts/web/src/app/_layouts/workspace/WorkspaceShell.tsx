@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
 import { LogOut, Menu, Monitor, Moon, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
@@ -61,6 +62,7 @@ function setAppearance(value: "system" | "light" | "dark") {
 }
 
 function AccountMenu({ name, compact = false }: { name: string; compact?: boolean }) {
+  const t = useTranslations("shell");
   const [open, setOpen] = useState(false);
 
   const choose = (value: "system" | "light" | "dark") => {
@@ -71,7 +73,7 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        aria-label="Account menu"
+        aria-label={t("accountMenu")}
         render={
           <Button
             variant="ghost"
@@ -104,7 +106,7 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
         side={compact ? "bottom" : "top"}
         align={compact ? "end" : "start"}
         className="w-60 space-y-1 p-2"
-        aria-label="My account"
+        aria-label={t("myAccount")}
       >
         <p className="px-2 py-2 text-sm font-medium">{name}</p>
         <Link
@@ -112,21 +114,21 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
           className={linkButtonVariants("ghost", "w-full justify-start")}
           onClick={() => setOpen(false)}
         >
-          <UserRound /> My account
+          <UserRound /> {t("myAccount")}
         </Link>
-        <p className="border-t px-2 pt-3 text-xs font-medium text-muted-foreground">Appearance</p>
+        <p className="border-t px-2 pt-3 text-xs font-medium text-muted-foreground">{t("appearance")}</p>
         <Button variant="ghost" className="w-full justify-start" onClick={() => choose("system")}>
-          <Monitor /> System
+          <Monitor /> {t("appearanceSystem")}
         </Button>
         <Button variant="ghost" className="w-full justify-start" onClick={() => choose("light")}>
-          <Sun /> Light
+          <Sun /> {t("appearanceLight")}
         </Button>
         <Button variant="ghost" className="w-full justify-start" onClick={() => choose("dark")}>
-          <Moon /> Dark
+          <Moon /> {t("appearanceDark")}
         </Button>
         <SignOutForm className="border-t pt-1">
           <Button type="submit" variant="ghost" className="w-full justify-start">
-            <LogOut /> Sign out
+            <LogOut /> {t("signOut")}
           </Button>
         </SignOutForm>
       </PopoverContent>
@@ -135,11 +137,13 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
 }
 
 function Navigation({ close }: { close?: () => void }) {
+  const t = useTranslations("shell");
   const pathname = usePathname();
   const access = useWorkspaceAccess() ?? [];
   const settingsAvailable = access.some((item) => "group" in item);
 
   const link = (item: typeof overview | typeof settings | Destination) => {
+    const title = t(`nav.${item.label}`);
     const selected = item.href === routes.settings ? isSettingsRoute(pathname) : matchesRoute(pathname, item.href);
 
     return (
@@ -147,8 +151,8 @@ function Navigation({ close }: { close?: () => void }) {
         key={item.href}
         href={item.href}
         aria-current={selected ? "page" : undefined}
-        title={item.title}
-        aria-label={item.title}
+        title={title}
+        aria-label={title}
         className={linkButtonVariants(
           selected ? "secondary" : "ghost",
           `h-11 w-full justify-start gap-3 px-3 md:max-lg:justify-center md:max-lg:px-0 lg:group-data-[compact=true]/shell:justify-center lg:group-data-[compact=true]/shell:px-0 ${selected ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`,
@@ -156,21 +160,21 @@ function Navigation({ close }: { close?: () => void }) {
         {...(close ? { onClick: close } : {})}
       >
         <item.icon className="size-5 shrink-0" />
-        <span className="md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">{item.title}</span>
+        <span className="md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">{title}</span>
       </Link>
     );
   };
 
   return (
-    <nav aria-label="Workspace navigation" className="flex flex-col gap-1">
+    <nav aria-label={t("workspaceNavigation")} className="flex flex-col gap-1">
       <p className="px-3 py-2 text-xs font-semibold text-muted-foreground md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
-        Workspace
+        {t("workspace")}
       </p>
       {link(overview)}
       {access.filter((item) => item.href === routes.tickets).map((item) => link(item))}
       {access.some((item) => item.href === routes.people || item.href === routes.groups) && (
         <p className="mt-4 px-3 py-2 text-xs font-semibold text-muted-foreground md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
-          Team
+          {t("team")}
         </p>
       )}
       {access.filter((item) => item.href === routes.people || item.href === routes.groups).map((item) => link(item))}
@@ -180,6 +184,7 @@ function Navigation({ close }: { close?: () => void }) {
 }
 
 export function WorkspaceShell({ name, children }: { name: string; children: ReactNode }) {
+  const t = useTranslations("shell");
   const access = useReadableDestinations();
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -220,7 +225,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
           <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b bg-background px-4 md:h-14 md:px-6">
             <Sheet open={drawer} onOpenChange={setDrawer}>
               <SheetTrigger
-                aria-label="Open navigation"
+                aria-label={t("openNavigation")}
                 render={<Button variant="ghost" size="md" iconOnly className="size-11 md:hidden" />}
               >
                 <Menu />
@@ -230,7 +235,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
                   <SheetTitle>
                     <TaskmigoBrand />
                   </SheetTitle>
-                  <SheetDescription>Workspace navigation</SheetDescription>
+                  <SheetDescription>{t("workspaceNavigation")}</SheetDescription>
                 </SheetHeader>
                 <Navigation close={() => setDrawer(false)} />
                 <div className="mt-auto">
@@ -243,12 +248,12 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
               size="md"
               iconOnly
               className="hidden lg:inline-flex"
-              aria-label="Toggle sidebar"
+              aria-label={t("toggleSidebar")}
               onClick={() => setCollapsed((value) => !value)}
             >
               <PanelLeft />
             </Button>
-            <Breadcrumb className="min-w-0">
+            <Breadcrumb aria-label={t("breadcrumb")} className="min-w-0">
               <BreadcrumbList ref={titleReference} className="flex-nowrap sm:gap-2" />
             </Breadcrumb>
             <div className="ml-auto md:hidden">
@@ -259,7 +264,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
               size="md"
               iconOnly
               className="ml-auto hidden md:inline-flex"
-              aria-label="Toggle appearance"
+              aria-label={t("toggleAppearance")}
               onClick={() => {
                 const dark =
                   document.documentElement.classList.contains("dark") ||

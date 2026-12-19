@@ -1,6 +1,7 @@
 "use client";
 
 import { useForm } from "@tanstack/react-form";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -22,20 +23,21 @@ function expiredSession(error: unknown) {
   return error instanceof SdkRequestError && error.status === 401;
 }
 
-function failureMessage(error: unknown) {
+function failureMessage(error: unknown, t: ReturnType<typeof useTranslations<"people.create">>) {
   if (error instanceof SdkRequestError && error.status === 409) {
-    return "That username or email is already in use.";
+    return t("conflict");
   }
   if (error instanceof SdkRequestError && error.status === 400) {
-    return "Check the entered details. A selected Group or Role may no longer exist.";
+    return t("invalid");
   }
 
-  return error instanceof Error ? error.message : "Unable to add person.";
+  return error instanceof Error ? error.message : t("failed");
 }
 
 function Assignments({
   kind,
   label,
+  addLabel,
   items,
   disabled,
   onRemove,
@@ -43,11 +45,14 @@ function Assignments({
 }: {
   kind: AssignmentKind;
   label: string;
+  addLabel: string;
   items: readonly Choice[];
   disabled: boolean;
   onRemove: (id: string) => void;
   onAdd: () => void;
 }) {
+  const t = useTranslations("people.create");
+
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium">
@@ -61,7 +66,7 @@ function Assignments({
               <button
                 type="button"
                 className="inline-flex size-5 items-center justify-center pointer-coarse:size-11"
-                aria-label={"Remove " + item.displayName}
+                aria-label={t("remove", { name: item.displayName })}
                 disabled={disabled}
                 onClick={() => onRemove(item.id)}
               >
@@ -73,13 +78,14 @@ function Assignments({
       </ul>
       <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={onAdd} data-kind={kind}>
         <Plus />
-        Add {label.toLowerCase()}
+        {addLabel}
       </Button>
     </div>
   );
 }
 
 export function CreatePerson() {
+  const t = useTranslations("people.create");
   const router = useRouter();
   const recoverSession = useSessionRecovery();
   const mutation = useCreatePerson();
@@ -103,7 +109,7 @@ export function CreatePerson() {
 
   const form = useForm({
     defaultValues,
-    validators: { onChange: ({ value }) => (registrationComplete(value) ? undefined : "Required fields are missing.") },
+    validators: { onChange: ({ value }) => (registrationComplete(value) ? undefined : t("requiredMissing")) },
     onSubmit: async ({ value }) => {
       try {
         await mutation.mutateAsync(registrationBody(value));
@@ -141,10 +147,10 @@ export function CreatePerson() {
     </form.Field>
   );
 
-  const failure = mutation.isError && !expiredSession(mutation.error) ? failureMessage(mutation.error) : undefined;
+  const failure = mutation.isError && !expiredSession(mutation.error) ? failureMessage(mutation.error, t) : undefined;
 
   return (
-    <section aria-label="Add person" className="min-w-0 space-y-6">
+    <section aria-label={t("title")} className="min-w-0 space-y-6">
       {/* react-doctor-disable-next-line react-doctor/no-prevent-default */}
       <form
         className="grid max-w-6xl gap-6 lg:grid-cols-2 lg:items-start"
@@ -155,34 +161,32 @@ export function CreatePerson() {
         }}
       >
         <div className="space-y-2 lg:col-span-2">
-          <h1 className="text-2xl font-semibold tracking-tight">Add person</h1>
-          <p className="text-sm text-muted-foreground">
-            Adding a person does not create sign-in credentials. They cannot sign in until credentials are set up
-            separately.
-          </p>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("credentialsNote")}</p>
         </div>
         {failure && (
           <Alert variant="destructive" className="lg:col-span-2">
-            <AlertTitle>Unable to add person</AlertTitle>
+            <AlertTitle>{t("failed")}</AlertTitle>
             <AlertDescription>{failure}</AlertDescription>
           </Alert>
         )}
         <fieldset className="rounded-lg border p-4 sm:p-6" disabled={mutation.isPending}>
-          <legend className="px-1 text-sm font-semibold">Profile</legend>
+          <legend className="px-1 text-sm font-semibold">{t("profile")}</legend>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {text("firstName", "First name", true)}
-            {text("lastName", "Last name", true)}
-            {text("username", "Username", true)}
-            {text("email", "Email", false)}
+            {text("firstName", t("firstName"), true)}
+            {text("lastName", t("lastName"), true)}
+            {text("username", t("username"), true)}
+            {text("email", t("email"), false)}
           </div>
         </fieldset>
         <fieldset className="grid gap-6 rounded-lg border p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-1 xl:grid-cols-2">
-          <legend className="px-1 text-sm font-semibold">Access</legend>
+          <legend className="px-1 text-sm font-semibold">{t("access")}</legend>
           <form.Field name="groups">
             {(field) => (
               <Assignments
                 kind="groups"
-                label="Groups"
+                label={t("groups")}
+                addLabel={t("addGroups")}
                 items={field.state.value}
                 disabled={mutation.isPending}
                 onRemove={(id) => field.handleChange(field.state.value.filter((item) => item.id !== id))}
@@ -194,7 +198,8 @@ export function CreatePerson() {
             {(field) => (
               <Assignments
                 kind="roles"
-                label="Roles"
+                label={t("roles")}
+                addLabel={t("addRoles")}
                 items={field.state.value}
                 disabled={mutation.isPending}
                 onRemove={(id) => field.handleChange(field.state.value.filter((item) => item.id !== id))}
@@ -207,10 +212,10 @@ export function CreatePerson() {
           {([canSubmit, submitting]) => (
             <div className="flex flex-wrap justify-end gap-2 lg:col-span-2">
               <Link href={routes.people} className={formLinkVariants("outline")}>
-                Cancel
+                {t("cancel")}
               </Link>
               <Button type="submit" disabled={!canSubmit || submitting || mutation.isPending}>
-                {submitting || mutation.isPending ? "Adding…" : "Add person"}
+                {submitting || mutation.isPending ? t("adding") : t("title")}
               </Button>
             </div>
           )}

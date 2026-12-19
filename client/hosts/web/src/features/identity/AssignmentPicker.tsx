@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -18,6 +19,7 @@ import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@taskmigo/ui/Dialog";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 export type Choice = { id: string; displayName: string; code: string };
 export type AssignmentKind = "groups" | "roles";
@@ -59,11 +61,12 @@ function PickerBody({
   onCancel: () => void;
   onDone: (next: Choice[]) => void;
 }) {
+  const t = useTranslations("people.picker");
   const sdk = useSDK();
+  const errorText = useErrorText();
   const [draft, setDraft] = useState<Choice[]>([...selected]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const noun = kind === "groups" ? "Groups" : "Roles";
 
   const query = useQuery({
     queryKey: ["assignable", kind, search, page],
@@ -89,10 +92,10 @@ function PickerBody({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Add {noun.toLowerCase()}</DialogTitle>
-        <DialogDescription>Choose {noun.toLowerCase()} for the new person.</DialogDescription>
+        <DialogTitle>{t(`${kind}.title`)}</DialogTitle>
+        <DialogDescription>{t(`${kind}.description`)}</DialogDescription>
       </DialogHeader>
-      <div className="flex flex-wrap gap-1" aria-label={"Selected " + noun.toLowerCase()}>
+      <div className="flex flex-wrap gap-1" aria-label={t(`${kind}.selected`)}>
         {draft.map((choice) => (
           <Badge key={choice.id} variant="secondary">
             {choice.displayName}
@@ -100,8 +103,8 @@ function PickerBody({
         ))}
       </div>
       <FormInput
-        aria-label={"Search " + noun.toLowerCase()}
-        placeholder="Search by name or code"
+        aria-label={t(`${kind}.search`)}
+        placeholder={t("searchPlaceholder")}
         value={search}
         onChange={(event) => {
           setSearch(event.target.value);
@@ -111,17 +114,15 @@ function PickerBody({
       {query.error && (
         <Alert variant="destructive">
           <AlertDescription>
-            {query.error.message}
+            {errorText(query.error)}
             <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => void query.refetch()}>
-              Try again
+              {t("retry")}
             </Button>
           </AlertDescription>
         </Alert>
       )}
-      {query.isPending && <p role="status">Loading…</p>}
-      {query.isSuccess && items.length === 0 && (
-        <p className="text-sm text-muted-foreground">No {noun.toLowerCase()} found.</p>
-      )}
+      {query.isPending && <p role="status">{t("loading")}</p>}
+      {query.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{t(`${kind}.none`)}</p>}
       <ul className="min-h-0 flex-1 overflow-y-auto">
         {items.map((choice) => (
           <li key={choice.id}>
@@ -137,9 +138,7 @@ function PickerBody({
         ))}
       </ul>
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span>
-          Page {page} of {Math.max(totalPages, 1)}
-        </span>
+        <span>{t("page", { page, total: Math.max(totalPages, 1) })}</span>
         <Pagination className="mx-0 w-auto">
           <PaginationContent>
             <PaginationItem>
@@ -175,14 +174,14 @@ function PickerBody({
       </div>
       <DialogFooter className="items-center sm:justify-between">
         <p className="text-sm" aria-live="polite">
-          {draft.length} selected
+          {t("count", { count: draft.length })}
         </p>
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            {t("cancel")}
           </Button>
           <Button type="button" onClick={() => onDone(draft)}>
-            Done
+            {t("done")}
           </Button>
         </div>
       </DialogFooter>

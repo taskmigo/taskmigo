@@ -3,35 +3,37 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@taskmigo/ui/Card";
 import { linkButtonVariants } from "@taskmigo/ui/Button";
 import { ArrowRight, ClipboardList, Settings, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { routes } from "#/routes.ts";
 import { useWorkspaceAccess } from "#/app/_layouts/workspace/WorkspaceShell.tsx";
 
 export function WorkspaceOverview() {
+  const t = useTranslations("overview");
   const access = useWorkspaceAccess();
 
   const cards = [
     {
-      title: "Tickets",
-      description: "Find, create and track tickets across your workspace.",
+      title: t("tickets.title"),
+      description: t("tickets.description"),
       href: routes.tickets,
-      action: "Browse tickets",
+      action: t("tickets.action"),
       icon: ClipboardList,
       available: access?.some((item) => item.href === routes.tickets),
     },
     {
-      title: "Team",
-      description: "Find people and understand how your team is organized.",
+      title: t("team.title"),
+      description: t("team.description"),
       href: access?.some((item) => item.href === routes.people) ? routes.people : routes.groups,
-      action: "Explore team",
+      action: t("team.action"),
       icon: Users,
       available: access?.some((item) => item.href === routes.people || item.href === routes.groups),
     },
     {
-      title: "Workspace settings",
-      description: "Configure ticket types, fields, access and application settings.",
+      title: t("settings.title"),
+      description: t("settings.description"),
       href: routes.settings,
-      action: "Open settings",
+      action: t("settings.action"),
       icon: Settings,
       available: access?.some((item) => "group" in item),
     },
@@ -40,8 +42,8 @@ export function WorkspaceOverview() {
   return (
     <section className="space-y-8">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Your workspace</h1>
-        <p className="text-sm text-muted-foreground">Everything you need to move work forward.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("heading")}</h1>
+        <p className="text-sm text-muted-foreground">{t("subheading")}</p>
       </div>
       <div className="grid gap-4 lg:grid-cols-3" aria-busy={!access}>
         {cards
@@ -66,12 +68,10 @@ export function WorkspaceOverview() {
       </div>
       {!access && (
         <p role="status" className="text-sm text-muted-foreground">
-          Loading workspace…
+          {t("loading")}
         </p>
       )}
-      {access?.length === 0 && (
-        <p className="text-sm text-muted-foreground">No workspace resources are available to your account.</p>
-      )}
+      {access?.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
     </section>
   );
 }

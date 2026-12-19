@@ -1,25 +1,27 @@
 import { appearanceColorStyle, DEFAULT_APPEARANCE_COLOR, isAppearanceColor } from "@taskmigo/ui/AppearanceColor";
 import { Badge } from "@taskmigo/ui/Badge";
 import { BookOpen, Bug, FileText, Flag, Lightbulb, Shield, SquareCheck, Ticket, Wrench } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { TicketType } from "#/features/ticketing/model.ts";
 
 const icons = {
-  TICKET: { label: "Ticket", component: Ticket },
-  BUG: { label: "Bug", component: Bug },
-  CHECK_SQUARE: { label: "Check square", component: SquareCheck },
-  BOOK_OPEN: { label: "Book", component: BookOpen },
-  FILE_TEXT: { label: "Document", component: FileText },
-  FLAG: { label: "Flag", component: Flag },
-  LIGHTBULB: { label: "Lightbulb", component: Lightbulb },
-  WRENCH: { label: "Wrench", component: Wrench },
-  SHIELD: { label: "Shield", component: Shield },
+  TICKET: { component: Ticket },
+  BUG: { component: Bug },
+  CHECK_SQUARE: { component: SquareCheck },
+  BOOK_OPEN: { component: BookOpen },
+  FILE_TEXT: { component: FileText },
+  FLAG: { component: Flag },
+  LIGHTBULB: { component: Lightbulb },
+  WRENCH: { component: Wrench },
+  SHIELD: { component: Shield },
 };
 
 export type TicketTypeIcon = keyof typeof icons;
 type Appearance = Pick<TicketType, "color" | "icon">;
 type LabeledAppearance = Pick<TicketType, "name" | "color" | "icon">;
 
-export const ticketTypeIconOptions = Object.entries(icons).map(([value, { label }]) => ({ value, label }));
+/** Icon identifiers; the interface names each one in the `ticketTypes.icons` messages. */
+export const ticketTypeIcons = Object.keys(icons) as TicketTypeIcon[];
 export const defaultTicketTypeAppearance = { color: DEFAULT_APPEARANCE_COLOR, icon: "TICKET" } as const;
 
 export function isTicketTypeIcon(value: string | undefined): value is TicketTypeIcon {
@@ -43,20 +45,22 @@ export function TicketTypeBadge({
   type: LabeledAppearance | undefined;
   surface?: "background" | "card" | "popover";
 }) {
+  const t = useTranslations("ticketTypes");
   const appearance = resolveTicketTypeAppearance(type);
   const Icon = icons[appearance.icon].component;
+  const name = type?.name ?? t("unknownType");
 
   return (
     <Badge
       variant="outline"
       className="adaptive-color max-w-full min-w-0 rounded-md"
-      title={type?.name ?? "Unknown type"}
+      title={name}
       style={appearanceColorStyle(appearance.color, surface)}
       data-ticket-type-badge=""
       data-ticket-type-icon={appearance.icon}
     >
       <Icon aria-hidden="true" data-icon="inline-start" />
-      <span className="min-w-0 truncate">{type?.name ?? "Unknown type"}</span>
+      <span className="min-w-0 truncate">{name}</span>
     </Badge>
   );
 }

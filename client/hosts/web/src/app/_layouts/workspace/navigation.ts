@@ -14,55 +14,55 @@ import {
 import { matchesRoute, routes } from "#/routes.ts";
 
 export const destinations = [
-  { title: "Tickets", href: routes.tickets, capability: "tickets", icon: ClipboardList },
-  { title: "People", href: routes.people, capability: "users", icon: Users },
-  { title: "Groups", href: routes.groups, capability: "groups", icon: UsersRound },
+  { label: "tickets", href: routes.tickets, capability: "tickets", icon: ClipboardList },
+  { label: "people", href: routes.people, capability: "users", icon: Users },
+  { label: "groups", href: routes.groups, capability: "groups", icon: UsersRound },
   {
-    title: "Ticket types",
+    label: "ticketTypes",
     href: routes.ticketTypes,
     capability: "ticketTypes",
     icon: Layers,
-    group: "Ticket management",
+    group: "ticketManagement",
   },
   {
-    title: "Ticket fields",
+    label: "ticketFields",
     href: routes.ticketFields,
     capability: "ticketFields",
     icon: FileText,
-    group: "Ticket management",
+    group: "ticketManagement",
   },
   {
-    title: "Roles",
+    label: "roles",
     href: routes.roles,
     capability: "roles",
     icon: ShieldCheck,
-    group: "People & access",
+    group: "peopleAccess",
   },
   {
-    title: "Access rules",
+    label: "accessRules",
     href: routes.accessRules,
     capability: "statements",
     icon: ShieldCheck,
-    group: "People & access",
+    group: "peopleAccess",
   },
   {
-    title: "Configuration",
+    label: "configuration",
     href: routes.configuration,
     capability: "configuration",
     icon: SlidersHorizontal,
-    group: "System",
+    group: "system",
   },
   {
-    title: "Audit history",
+    label: "auditHistory",
     href: routes.userAuditLogs,
     capability: "audit",
     icon: History,
-    group: "System",
+    group: "system",
   },
 ] as const;
 
-export const overview = { title: "Overview", href: routes.overview, icon: House };
-export const settings = { title: "Settings", href: routes.settings, icon: Settings };
+export const overview = { label: "overview", href: routes.overview, icon: House } as const;
+export const settings = { label: "settings", href: routes.settings, icon: Settings } as const;
 
 export function isSettingsRoute(pathname: string) {
   return (
@@ -71,3 +71,4 @@ export function isSettingsRoute(pathname: string) {
 }
 
 export type Destination = (typeof destinations)[number];
+export type SettingsDestination = Extract<Destination, { group: string }>;

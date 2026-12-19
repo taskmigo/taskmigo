@@ -3,6 +3,7 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { SdkConnectionProvider } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
+import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { createHostConnection } from "#/internal/runtime/connection/connection.ts";
 import { getDocumentWorker } from "#/internal/runtime/connection/document-worker.ts";
 import { connectWorker, createKernelWorker } from "#/internal/runtime/connection/worker-connection.ts";
@@ -20,7 +21,14 @@ test("host connection is absent before subscription", () => {
 });
 
 test("authenticated host retains the SDK across rerenders and closes it at unmount", async () => {
-  const hook = renderHook(() => useSDK(), { wrapper: SdkConnectionProvider, reactStrictMode: true });
+  const hook = renderHook(() => useSDK(), {
+    wrapper: ({ children }) => (
+      <IntlTestProvider>
+        <SdkConnectionProvider>{children}</SdkConnectionProvider>
+      </IntlTestProvider>
+    ),
+    reactStrictMode: true,
+  });
 
   await waitFor(() => expect(hook.result.current?.runtime).toBeDefined());
 

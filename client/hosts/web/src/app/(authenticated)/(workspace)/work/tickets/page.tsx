@@ -7,7 +7,7 @@ export default async function TicketsPage() {
 
   return (
     <>
-      <PageTitle>Tickets</PageTitle>
+      <PageTitle page="tickets" />
       <Tickets key={session.user.id} userId={session.user.id} />
     </>
   );

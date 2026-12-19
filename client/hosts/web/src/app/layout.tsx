@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
+import { UiLabelsBridge } from "#/app/_layouts/UiLabelsBridge.tsx";
 import { DocumentWorker } from "#/internal/runtime/connection/DocumentWorker.tsx";
 import "./globals.css";
 
@@ -13,11 +15,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const locale = await getLocale();
+
   return (
-    <html lang="en" className={GeistSans.variable} suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body>
-        <DocumentWorker>{children}</DocumentWorker>
+        <NextIntlClientProvider>
+          <UiLabelsBridge>
+            <DocumentWorker>{children}</DocumentWorker>
+          </UiLabelsBridge>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

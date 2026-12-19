@@ -4,7 +4,7 @@ import { ConfigurationView } from "#/features/configuration/ConfigurationView.ts
 export default function ConfigurationPage() {
   return (
     <>
-      <PageTitle>Configuration</PageTitle>
+      <PageTitle page="configuration" />
       <ConfigurationView />
     </>
   );

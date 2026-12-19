@@ -17,11 +17,16 @@ import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
 import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { fieldMutationFailure, validFieldLabel, type FieldDetails } from "./ticket-field-management-model";
 import { useArchiveTicketField, useRenameTicketField } from "./ticket-field-queries";
 
 export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
+  const t = useTranslations("ticketFields.properties");
+  const types = useTranslations("ticketFields.dataTypes");
+  const statusLabels = useTranslations("ticketFields.status");
+  const failures = useTranslations("ticketFields.failure");
   const mutation = useRenameTicketField(saved);
   const archive = useArchiveTicketField(saved);
   const [archiveOpen, setArchiveOpen] = useState(false);
@@ -30,7 +35,7 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
   const form = useForm({
     defaultValues: { label: saved.label },
     validators: {
-      onChange: ({ value }) => (validFieldLabel(value.label) ? undefined : "Enter a nonblank name."),
+      onChange: ({ value }) => (validFieldLabel(value.label) ? undefined : t("nameRequired")),
     },
     onSubmit: async ({ value, formApi }) => {
       if (value.label === saved.label) {
@@ -56,18 +61,18 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
         }}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold">Properties</h2>
-          <Badge variant="secondary">{saved.status}</Badge>
+          <h2 className="font-semibold">{t("title")}</h2>
+          <Badge variant="secondary">{statusLabels(saved.status)}</Badge>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="min-w-0 space-y-2">
-            <Label htmlFor="field-key">Key</Label>
+            <Label htmlFor="field-key">{t("key")}</Label>
             <FormInput id="field-key" value={saved.key} readOnly />
           </div>
           <form.Field name="label">
             {(field) => (
               <div className="min-w-0 space-y-2">
-                <Label htmlFor="field-name">Name</Label>
+                <Label htmlFor="field-name">{t("name")}</Label>
                 <FormInput
                   id="field-name"
                   value={field.state.value}
@@ -84,15 +89,11 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
             )}
           </form.Field>
           <div className="min-w-0 space-y-2">
-            <Label htmlFor="field-data-type">Data type</Label>
-            <FormInput id="field-data-type" value={saved.dataType} readOnly />
+            <Label htmlFor="field-data-type">{t("dataType")}</Label>
+            <FormInput id="field-data-type" value={types(saved.dataType)} readOnly />
           </div>
         </div>
-        {saved.status === "ARCHIVED" && (
-          <p className="text-sm text-muted-foreground">
-            Archived Fields cannot be added to new Templates. Existing Templates and Tickets are preserved.
-          </p>
-        )}
+        {saved.status === "ARCHIVED" && <p className="text-sm text-muted-foreground">{t("archivedNote")}</p>}
         <form.Subscribe selector={(state) => [state.values.label, state.canSubmit, state.isSubmitting] as const}>
           {([label, canSubmit, submitting]) => (
             <div className="flex flex-wrap items-center gap-2">
@@ -108,7 +109,7 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
                   !validFieldLabel(label)
                 }
               >
-                {submitting ? "Saving…" : "Save changes"}
+                {submitting ? t("saving") : t("save")}
               </Button>
               <Button
                 type="button"
@@ -119,20 +120,20 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
                   mutation.reset();
                 }}
               >
-                Cancel
+                {t("cancel")}
               </Button>
             </div>
           )}
         </form.Subscribe>
         {mutation.isSuccess && (
           <p role="status" className="text-sm">
-            Ticket field saved.
+            {t("saved")}
           </p>
         )}
         {mutation.isError && (
           <Alert variant="destructive">
-            <AlertTitle>Unable to save ticket field</AlertTitle>
-            <AlertDescription>{fieldMutationFailure(mutation.error)}</AlertDescription>
+            <AlertTitle>{t("saveFailed")}</AlertTitle>
+            <AlertDescription>{failures(fieldMutationFailure(mutation.error))}</AlertDescription>
           </Alert>
         )}
       </form>
@@ -148,24 +149,21 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
           <AlertDialogTrigger
             render={<Button type="button" variant="destructive" disabled={mutation.isPending || archive.isPending} />}
           >
-            Archive ticket field
+            {t("archive")}
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Archive this ticket field?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Archiving is irreversible. This field cannot be added to new Templates. Existing Tickets and Templates
-                are preserved. Unsaved name changes will not be saved.
-              </AlertDialogDescription>
+              <AlertDialogTitle>{t("archiveTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>{t("archiveDescription")}</AlertDialogDescription>
             </AlertDialogHeader>
             {archive.isError && (
               <Alert variant="destructive">
-                <AlertTitle>Unable to archive ticket field</AlertTitle>
-                <AlertDescription>{fieldMutationFailure(archive.error)}</AlertDescription>
+                <AlertTitle>{t("archiveFailed")}</AlertTitle>
+                <AlertDescription>{failures(fieldMutationFailure(archive.error))}</AlertDescription>
               </Alert>
             )}
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={archive.isPending}>Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={archive.isPending}>{t("cancel")}</AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
                 disabled={archive.isPending || mutation.isPending}
@@ -185,26 +183,26 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
                     });
                 }}
               >
-                {archive.isPending ? "Archiving…" : "Archive field"}
+                {archive.isPending ? t("archiving") : t("archiveConfirm")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
       )}
       <section className="space-y-4 rounded-lg border p-4">
-        <h2 className="font-semibold">Query capabilities</h2>
+        <h2 className="font-semibold">{t("capabilities")}</h2>
         <dl className="space-y-3 text-sm">
           <div className="space-y-1">
-            <dt className="text-muted-foreground">Operators</dt>
-            <dd className="break-words">{saved.operators.join(", ") || "None"}</dd>
+            <dt className="text-muted-foreground">{t("operators")}</dt>
+            <dd className="break-words">{saved.operators.join(", ") || t("none")}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Sortable</dt>
-            <dd>{saved.sortable ? "Yes" : "No"}</dd>
+            <dt className="text-muted-foreground">{t("sortable")}</dt>
+            <dd>{saved.sortable ? t("yes") : t("no")}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Nullable</dt>
-            <dd>{saved.nullable ? "Yes" : "No"}</dd>
+            <dt className="text-muted-foreground">{t("nullable")}</dt>
+            <dd>{saved.nullable ? t("yes") : t("no")}</dd>
           </div>
         </dl>
       </section>

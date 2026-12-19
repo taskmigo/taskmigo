@@ -61,16 +61,14 @@ describe("Ticket Field Registry management", () => {
   );
 
   it("does not describe a timed-out mutation as a confirmed failure", () => {
-    expect(fieldMutationFailure(new SdkError("TIMEOUT"))).toBe(
-      "The change could not be confirmed. Review the persisted state before trying again.",
-    );
+    expect(fieldMutationFailure(new SdkError("TIMEOUT"))).toBe("unconfirmed");
   });
 
   it("distinguishes denied, conflicting, invalid and missing fields", () => {
-    expect(fieldMutationFailure(new SdkRequestError(403))).toContain("permission");
-    expect(fieldMutationFailure(new SdkRequestError(409))).toContain("conflict");
-    expect(fieldMutationFailure(new SdkRequestError(400))).toContain("rejected");
-    expect(fieldMutationFailure(new SdkRequestError(404))).toContain("unavailable");
-    expect(fieldMutationFailure(new Error("Unknown error"))).toContain("could not be confirmed");
+    expect(fieldMutationFailure(new SdkRequestError(403))).toBe("forbidden");
+    expect(fieldMutationFailure(new SdkRequestError(409))).toBe("conflict");
+    expect(fieldMutationFailure(new SdkRequestError(400))).toBe("rejected");
+    expect(fieldMutationFailure(new SdkRequestError(404))).toBe("missing");
+    expect(fieldMutationFailure(new Error("Unknown error"))).toBe("unconfirmed");
   });
 });

@@ -4,6 +4,8 @@ import type { z } from "zod";
 import type { userListEnvelope } from "@taskmigo/protocol";
 import { Badge } from "@taskmigo/ui/Badge";
 import { Checkbox } from "@taskmigo/ui/Checkbox";
+import { useTranslations } from "next-intl";
+import { knownMessage } from "#/internal/shared/known-message.ts";
 
 export type Person = z.infer<typeof userListEnvelope>["data"][number];
 
@@ -34,9 +36,11 @@ function statusVariant(status: string | null | undefined) {
 }
 
 export function StatusBadge({ status }: { status: string | null | undefined }) {
+  const t = useTranslations("people.status");
+
   return (
     <Badge variant={statusVariant(status)} className="rounded-md">
-      {status ?? "—"}
+      {status ? knownMessage(t, status) : "—"}
     </Badge>
   );
 }
@@ -50,12 +54,13 @@ export interface RowSelection {
 }
 
 export function RowCheckbox({ person, selection }: { person: Person; selection: RowSelection }) {
+  const t = useTranslations("people.list");
   const { id, displayName } = person;
   const locked = !id || !selection.selectable.has(id);
 
   return (
     <Checkbox
-      aria-label={"Select " + (displayName ?? "person")}
+      aria-label={t("select", { name: displayName ?? t("person") })}
       checked={!locked && selection.selected.has(id)}
       disabled={locked || selection.disabled}
       onCheckedChange={(next) => {

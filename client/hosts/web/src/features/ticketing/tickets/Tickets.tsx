@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PaginationState } from "@tanstack/react-table";
 import { ChevronRight, ClipboardList, Plus } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -15,7 +16,7 @@ import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { expressionFilter } from "#/features/shared/list/ExpressionFilterField.tsx";
 import { useColumns } from "#/features/shared/list/use-columns.ts";
 import { useSchemaSortFields } from "#/features/shared/list/use-sort-fields.ts";
-import { date, useTicketColumns } from "./TicketColumns";
+import { useTicketColumns } from "./TicketColumns";
 import { EmptyPage, NoTickets } from "./TicketsEmpty";
 import {
   columnIds,
@@ -29,6 +30,7 @@ import {
   type TicketColumn,
   type TicketSearch,
 } from "./ticket-search-model";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 const defaultPageSize = 20;
 const ticketExpression = expressionFilter("tickets.list", 'object.status == "Open"');
@@ -43,7 +45,10 @@ function listInput(query: TicketSearch, currentPage: number, pageSize: number) {
 }
 
 export function Tickets({ userId }: { userId: string }) {
+  const t = useTranslations("tickets.list");
+  const format = useFormatter();
   const sdk = useSDK();
+  const errorText = useErrorText();
   const queryClient = useQueryClient();
   const [applied, setApplied] = useState<TicketSearch>(emptySearch);
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: defaultPageSize });
@@ -128,19 +133,19 @@ export function Tickets({ userId }: { userId: string }) {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Tickets</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         {types.some((type) => type.status === "ACTIVE" && type.currentTemplate) && (
           <Link href={routes.newTicket} className={formLinkVariants()}>
             <Plus />
-            Create ticket
+            {t("create")}
           </Link>
         )}
       </div>
       <DataTable
         columns={columns}
         data={rows}
-        subject={{ plural: "tickets" }}
-        status={{ loading: resource.isPending, error: resource.error?.message, retry: () => void resource.refetch() }}
+        subject={{ plural: t("subjectPlural") }}
+        status={{ loading: resource.isPending, error: errorText(resource.error), retry: () => void resource.refetch() }}
         state={{
           pagination,
           sorting: applied.sorting,
@@ -158,7 +163,7 @@ export function Tickets({ userId }: { userId: string }) {
         }}
         toolbar={{
           defaultVisible: optionalColumns.map((name) => columnIds[name]),
-          defaultSort,
+          defaultSort: { ...defaultSort, description: t("defaultSort") },
           sortFields,
           expression: ticketExpression,
         }}
@@ -176,7 +181,8 @@ export function Tickets({ userId }: { userId: string }) {
                     </Badge>
                   )}
                   {shown.has("Type") && <TicketTypeBadge type={findType(item.ticketTypeId)} />}
-                  {shown.has("Updated") && date.format(new Date(item.updatedAt))}
+                  {shown.has("Updated") &&
+                    format.dateTime(new Date(item.updatedAt), { dateStyle: "medium", timeZone: "UTC" })}
                 </div>
               )}
             </div>

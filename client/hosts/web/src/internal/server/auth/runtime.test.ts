@@ -168,6 +168,13 @@ describe("auth runtime", () => {
     const decoded = await runtimeModule.getSession();
     expect(decoded).toEqual(unnamedSession);
     expect(decoded && "name" in decoded.user).toBe(false);
+    expect(decoded && "locale" in decoded.user).toBe(false);
+
+    const localizedSession: Session = { ...session, user: { id: "developer", name: "Developer", locale: "ja" } };
+
+    auth.sessions.write(writer, localizedSession);
+    calls.headerCookies.mockResolvedValueOnce(reader);
+    await expect(runtimeModule.getSession()).resolves.toEqual(localizedSession);
 
     auth.sessions.write(writer, { ...session, user: { id: "" } } as Session);
     calls.headerCookies.mockResolvedValueOnce(reader);

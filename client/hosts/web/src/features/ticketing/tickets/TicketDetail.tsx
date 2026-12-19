@@ -6,6 +6,7 @@ import { Button } from "@taskmigo/ui/Button";
 import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { MarkdownContent } from "@taskmigo/ui/Markdown";
+import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
@@ -37,6 +38,7 @@ function TicketProperties({
   type: TicketType | undefined;
   fields: TemplateField[];
 }) {
+  const t = useTranslations("tickets.detail");
   const description = fields.find((field) => isMarkdownDescription(field));
 
   return (
@@ -54,13 +56,13 @@ function TicketProperties({
       properties={
         <dl className={propertyGrid(Boolean(description))}>
           <div className="min-w-0">
-            <dt className="text-sm text-muted-foreground">Ticket type</dt>
+            <dt className="text-sm text-muted-foreground">{t("ticketType")}</dt>
             <dd className="mt-1">
               <TicketTypeBadge type={type} surface="card" />
             </dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-sm text-muted-foreground">Status</dt>
+            <dt className="text-sm text-muted-foreground">{t("status")}</dt>
             <dd className="mt-1 break-words">
               <Badge variant="secondary" className="h-auto min-h-5 max-w-full break-words whitespace-normal">
                 {ticket.status}
@@ -84,6 +86,7 @@ function TicketProperties({
 }
 
 export function TicketDetail({ id }: { id: string }) {
+  const t = useTranslations("tickets.detail");
   const sdk = useSDK();
 
   const resource = useQuery({
@@ -104,15 +107,15 @@ export function TicketDetail({ id }: { id: string }) {
   const data = resource.data?.data;
 
   if (resource.isPending) {
-    return <p role="status">Loading ticket…</p>;
+    return <p role="status">{t("loading")}</p>;
   }
   if (resource.isError || !data) {
     return (
       <Alert variant="destructive">
-        <AlertTitle>Unable to load ticket</AlertTitle>
+        <AlertTitle>{t("loadFailed")}</AlertTitle>
         <AlertDescription>
           <Button variant="outline" onClick={() => void resource.refetch()}>
-            Try again
+            {t("retry")}
           </Button>
         </AlertDescription>
       </Alert>
@@ -122,7 +125,7 @@ export function TicketDetail({ id }: { id: string }) {
   const type = types.find((item) => item.id === ticket.ticketTypeId);
 
   return (
-    <section aria-label="Ticket workspace" className="min-w-0 space-y-6">
+    <section aria-label={t("workspace")} className="min-w-0 space-y-6">
       {editing ? (
         <TicketEditor
           key={ticket.id}
@@ -140,7 +143,7 @@ export function TicketDetail({ id }: { id: string }) {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h1 className="min-w-0 flex-1 text-2xl font-semibold tracking-tight break-words">{ticket.title}</h1>
             <Button type="button" onClick={() => setEditing(true)}>
-              Edit ticket
+              {t("edit")}
             </Button>
           </div>
           <TicketProperties ticket={ticket} type={type} fields={template.fields} />
@@ -163,6 +166,7 @@ function TicketEditor({
   onCancel: () => void;
   onSaved: () => void;
 }) {
+  const t = useTranslations("tickets.detail");
   const sdk = useSDK();
   const recoverSession = useSessionRecovery();
   const [failure, setFailure] = useState<string>();
@@ -190,7 +194,7 @@ function TicketEditor({
       onSaved();
     } catch (error) {
       if (!recoverSession(error)) {
-        setFailure(error instanceof Error ? error.message : "Unable to update ticket.");
+        setFailure(error instanceof Error ? error.message : t("updateFailed"));
       }
     } finally {
       setSaving(false);
@@ -200,24 +204,24 @@ function TicketEditor({
   return (
     <form className="space-y-4" onSubmit={submit}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Edit ticket</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("edit")}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
-            Cancel
+            {t("cancel")}
           </Button>
           <Button type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Save changes"}
+            {saving ? t("saving") : t("save")}
           </Button>
         </div>
       </div>
       {failure && (
         <Alert variant="destructive">
-          <AlertTitle>Unable to update ticket</AlertTitle>
+          <AlertTitle>{t("updateFailed")}</AlertTitle>
           <AlertDescription>{failure}</AlertDescription>
         </Alert>
       )}
       <div className="space-y-2">
-        <Label htmlFor="work-title">Title</Label>
+        <Label htmlFor="work-title">{t("titleLabel")}</Label>
         <FormInput id="work-title" name="title" defaultValue={ticket.title} required disabled={saving} />
       </div>
       <TicketWorkspace
@@ -230,11 +234,11 @@ function TicketEditor({
         properties={
           <div className={propertyGrid(hasDescription)}>
             <div className="min-w-0 space-y-2">
-              <p className="text-sm font-medium">Ticket type</p>
+              <p className="text-sm font-medium">{t("ticketType")}</p>
               <TicketTypeBadge type={type} surface="card" />
             </div>
             <div className="min-w-0 space-y-2">
-              <Label htmlFor="work-status">Status</Label>
+              <Label htmlFor="work-status">{t("status")}</Label>
               <FormInput id="work-status" name="status" defaultValue={ticket.status} required disabled={saving} />
             </div>
             <TicketFieldInputs fields={fields} values={ticket.customFields} disabled={saving} />

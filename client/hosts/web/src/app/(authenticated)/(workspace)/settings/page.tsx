@@ -4,7 +4,7 @@ import { WorkspaceSettings } from "./WorkspaceSettings";
 export default function SettingsPage() {
   return (
     <>
-      <PageTitle>Settings</PageTitle>
+      <PageTitle page="settings" />
       <WorkspaceSettings />
     </>
   );

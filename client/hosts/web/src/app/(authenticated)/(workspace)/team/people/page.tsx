@@ -7,7 +7,7 @@ export default async function PeoplePage() {
 
   return (
     <>
-      <PageTitle>People</PageTitle>
+      <PageTitle page="people" />
       <PeopleList key={session.user.id} userId={session.user.id} />
     </>
   );

@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PaginationState } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Button } from "@taskmigo/ui/Button";
@@ -31,6 +32,7 @@ import {
   type PeopleSearch,
 } from "./people-search-model.ts";
 import { selectableIds } from "./people-selection.ts";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 const peopleExpression = expressionFilter("identity.users.list", 'object.status == "ACTIVE"');
 
@@ -44,7 +46,9 @@ function listInput(search: PeopleSearch, page: number, pageSize: number) {
 }
 
 export function PeopleList({ userId }: { userId: string }) {
+  const t = useTranslations("people.list");
   const sdk = useSDK();
+  const errorText = useErrorText();
   const queryClient = useQueryClient();
   const [applied, setApplied] = useState<PeopleSearch>(emptySearch);
   const columnModel = useColumns<PeopleColumn>("taskmigo:people-columns:v1:" + userId, optionalColumns, defaultColumns);
@@ -142,33 +146,33 @@ export function PeopleList({ userId }: { userId: string }) {
   return (
     <section className="space-y-4">
       <ListHeading
-        title="People"
-        description="People in your workspace."
+        title={t("title")}
+        description={t("description")}
         action={
           <Link href={routes.newPerson} className={formLinkVariants()}>
             <Plus />
-            Add person
+            {t("add")}
           </Link>
         }
       />
       {checked.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Selected people">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("selectedGroup")}>
           <p className="mr-auto text-sm" aria-live="polite">
-            {checked.length} selected
+            {t("selected", { count: checked.length })}
           </p>
           <Button type="button" variant="ghost" size="sm" disabled={deleting} onClick={() => setSelected(new Set())}>
-            Clear
+            {t("clear")}
           </Button>
           <Button type="button" variant="destructive" size="sm" onClick={() => setDeleting(true)}>
-            Delete
+            {t("delete")}
           </Button>
         </div>
       )}
       <DataTable
         columns={columns}
         data={rows}
-        subject={{ plural: "people", singular: "person" }}
-        status={{ loading: query.isPending, error: query.error?.message, retry: () => void query.refetch() }}
+        subject={{ plural: t("subjectPlural"), singular: t("person") }}
+        status={{ loading: query.isPending, error: errorText(query.error), retry: () => void query.refetch() }}
         state={{
           pagination,
           sorting: applied.sorting,

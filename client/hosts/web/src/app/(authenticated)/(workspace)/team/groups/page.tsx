@@ -4,7 +4,7 @@ import { GroupList } from "#/features/identity/GroupList.tsx";
 export default function GroupsPage() {
   return (
     <>
-      <PageTitle>Groups</PageTitle>
+      <PageTitle page="groups" />
       <GroupList />
     </>
   );

@@ -4,7 +4,7 @@ import { TicketTypesManagement } from "#/features/ticketing/ticket-types/TicketT
 export default function TicketTypesPage() {
   return (
     <>
-      <PageTitle>Ticket types</PageTitle>
+      <PageTitle page="ticketTypes" />
       <TicketTypesManagement />
     </>
   );

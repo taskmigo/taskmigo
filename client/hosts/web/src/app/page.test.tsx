@@ -3,8 +3,10 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 
+import { englishTranslator } from "#/test/intl.ts";
 import Home from "./page";
 
+vi.mock("next-intl/server", () => ({ getTranslations: (namespace: string) => englishTranslator(namespace) }));
 vi.mock("#/internal/server/auth/index.ts", () => ({ getSession: vi.fn(() => Promise.resolve()) }));
 
 test("renders the signed-out Taskmigo home page", async () => {

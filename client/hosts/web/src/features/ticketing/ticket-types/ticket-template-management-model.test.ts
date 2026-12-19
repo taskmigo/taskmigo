@@ -110,9 +110,9 @@ describe("Ticket Template draft", () => {
     const field = { ...draftFromRegistry(registry), minimum: "1.0" };
 
     expect(fieldDifferences(field, { ...field, label: "Effort", required: true, minimum: "1", maximum: "5" })).toEqual([
-      { label: "Label", before: "Estimate", after: "Effort" },
-      { label: "Required", before: "No", after: "Yes" },
-      { label: "Maximum", before: "—", after: "5" },
+      { property: "label", before: "Estimate", after: "Effort" },
+      { property: "required", before: "no", after: "yes" },
+      { property: "maximum", before: "—", after: "5" },
     ]);
   });
 
@@ -124,9 +124,9 @@ describe("Ticket Template draft", () => {
     };
 
     expect(fieldDifferences(undefined, field)).toEqual([
-      { label: "Label", before: "—", after: "Estimate" },
-      { label: "Required", before: "—", after: "Yes" },
-      { label: "Allowed options", before: "—", after: '["a,b"]' },
+      { property: "label", before: "—", after: "Estimate" },
+      { property: "required", before: "—", after: "yes" },
+      { property: "allowedOptions", before: "—", after: '["a,b"]' },
     ]);
 
     expect(fieldDifferences(field, { ...field, options: [{ id: "2", value: "a,b" }] })).toEqual([]);
@@ -139,12 +139,12 @@ describe("Ticket Template draft", () => {
           { id: "3", value: "b" },
         ],
       }),
-    ).toEqual([{ label: "Allowed options", before: '["a,b"]', after: '["a","b"]' }]);
+    ).toEqual([{ property: "allowedOptions", before: '["a,b"]', after: '["a","b"]' }]);
 
     expect(fieldDifferences(field)).toEqual([
-      { label: "Label", before: "Estimate", after: "—" },
-      { label: "Required", before: "Yes", after: "—" },
-      { label: "Allowed options", before: '["a,b"]', after: "—" },
+      { property: "label", before: "Estimate", after: "—" },
+      { property: "required", before: "yes", after: "—" },
+      { property: "allowedOptions", before: '["a,b"]', after: "—" },
     ]);
   });
 });

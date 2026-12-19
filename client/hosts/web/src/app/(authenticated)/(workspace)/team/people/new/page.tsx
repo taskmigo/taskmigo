@@ -5,7 +5,7 @@ import { CreatePerson } from "#/features/identity/CreatePerson.tsx";
 export default function NewPersonPage() {
   return (
     <>
-      <PageTitle parents={[{ title: "People", href: routes.people }]}>Add person</PageTitle>
+      <PageTitle parents={[{ page: "people", href: routes.people }]} page="addPerson" />
       <CreatePerson />
     </>
   );

@@ -7,7 +7,7 @@ export default async function TicketPage({ params }: { params: Promise<{ ticketI
 
   return (
     <>
-      <PageTitle parents={[{ title: "Tickets", href: routes.tickets }]}>Ticket</PageTitle>
+      <PageTitle parents={[{ page: "tickets", href: routes.tickets }]} page="ticket" />
       <TicketDetail id={ticketId} />
     </>
   );

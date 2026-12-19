@@ -4,7 +4,7 @@ import { TicketFieldsManagement } from "#/features/ticketing/ticket-fields/Ticke
 export default function TicketFieldsPage() {
   return (
     <>
-      <PageTitle>Ticket fields</PageTitle>
+      <PageTitle page="ticketFields" />
       <TicketFieldsManagement />
     </>
   );
