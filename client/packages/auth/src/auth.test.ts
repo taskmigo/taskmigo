@@ -198,6 +198,21 @@ describe("DefaultAuthManager", () => {
     await expect(auth.renew(current)).rejects.toBe(failure);
   });
 
+  test(
+    "recognizes renewal errors created by another module copy",
+    { meta: { issue: ["taskmigo/taskmigo#563"] } },
+    () => {
+      const foreign = new Error("refresh token expired");
+      Object.defineProperty(foreign, Symbol.for("taskmigo.auth.SessionRenewalError"), { value: true });
+      Object.defineProperty(foreign, Symbol.for("taskmigo.auth.InvalidSessionError"), { value: true });
+
+      expect(foreign).toBeInstanceOf(InvalidSessionError);
+      expect(foreign).toBeInstanceOf(SessionRenewalError);
+      expect(new SessionRenewalError("transient")).not.toBeInstanceOf(InvalidSessionError);
+      expect(new Error("plain")).not.toBeInstanceOf(SessionRenewalError);
+    },
+  );
+
   test("classifies non-terminal client renewal failures as transient", async () => {
     const { client, manager: auth } = manager();
     const current = { ...activeSession, expiresAt: now };
