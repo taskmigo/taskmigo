@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, AlertDescription, AlertTitle, Badge, Button } from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Badge } from "@taskmigo/ui/Badge";
+import { Button } from "@taskmigo/ui/Button";
 import { ChevronRight, Plus } from "lucide-react";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";

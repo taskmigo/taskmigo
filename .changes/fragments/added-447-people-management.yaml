@@ -1,0 +1,4 @@
+---
+kind: added
+body: Authorized managers can add people with explicitly chosen Groups and Roles and delete several people at once from the People screen. Nobody can delete the account they are signed in with, and People registration does not create sign-in credentials. People can be filtered, sorted and shown with chosen columns. The `PATCH /api/v0/users/{id}/statements` endpoint is removed; Users receive access through Roles and Groups.
+time: 2026-12-17T12:00:00Z

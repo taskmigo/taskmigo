@@ -3,10 +3,8 @@
 import { useRef, useState } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import type { TemplateVersion } from "@taskmigo/protocol";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContent,
@@ -14,9 +12,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  Badge,
-  Button,
-} from "@taskmigo/ui";
+} from "@taskmigo/ui/AlertDialog";
+import { Badge } from "@taskmigo/ui/Badge";
+import { Button } from "@taskmigo/ui/Button";
 import { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";

@@ -1,15 +1,9 @@
 "use client";
 
-import {
-  FormInput,
-  FormSelectTrigger,
-  Label,
-  MarkdownEditor,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-} from "@taskmigo/ui";
+import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
+import { Label } from "@taskmigo/ui/Label";
+import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
+import { MarkdownEditor } from "@taskmigo/ui/Markdown";
 import { useState } from "react";
 import { isMarkdownDescription } from "#/features/ticketing/model.ts";
 import { enumOptions, fieldInputValue, type TemplateField } from "./ticket-form-values";

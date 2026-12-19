@@ -54,6 +54,17 @@
   policy: object.username == "system"
   absent: false
 
+- code: user_list_hide_self
+  description: Hides the signed-in User from the users API so People never lists the account in use.
+  effect: deny
+  scope: object
+  target:
+    api:
+      method: GET
+      path: /api/v0/users
+  policy: object.id == principal.id
+  absent: false
+
 - code: user_delete_object_allow
   description: Allows authorized operators to target User deletion objects.
   effect: allow
@@ -87,26 +98,15 @@
   policy: object.username == "system"
   absent: false
 
-- code: user_statement_mutation_object_allow
-  description: Allows authorized operators to target direct User statement mutations.
-  effect: allow
-  scope: object
-  target:
-    api:
-      method: PATCH
-      path: /api/v0/users/.*/statements
-  policy: true
-  absent: false
-
-- code: user_statement_mutation_deny_retained
-  description: Prevents direct statement mutation of retained Users.
+- code: user_delete_deny_self
+  description: Prevents a User from deleting the account they are signed in with.
   effect: deny
   scope: object
   target:
     api:
-      method: PATCH
-      path: /api/v0/users/.*/statements
-  policy: object.status == "RETAINED"
+      method: DELETE
+      path: /api/v0/users/.*
+  policy: object.id == principal.id
   absent: false
 
 - code: ticket_update_object_allow

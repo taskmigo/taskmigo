@@ -141,7 +141,7 @@ test.describe("Submission recovery", () => {
       await test.step("When the editor reloads and opens the Ticket list without repeating the write", async () => {
         await page.reload();
         await expect(page.getByRole("heading", { name: "Create ticket", exact: true })).toBeVisible();
-        await page.getByRole("link", { name: "← Tickets", exact: true }).click();
+        await page.getByRole("link", { name: "Cancel", exact: true }).click();
         await page.getByRole("button", { name: "Filter", exact: true }).click();
         await page.getByLabel("Search by title").fill(fixture.title);
         await page.getByRole("button", { name: "Apply filters" }).click();
@@ -196,7 +196,7 @@ test.describe("Submission recovery", () => {
 
         await test.step("Then the new document reads the existing Ticket without replaying creation", async () => {
           await expect(page.getByRole("heading", { name: "Create ticket", exact: true })).toBeVisible();
-          await page.getByRole("link", { name: "← Tickets", exact: true }).click();
+          await page.getByRole("link", { name: "Cancel", exact: true }).click();
           await page.getByRole("button", { name: "Filter", exact: true }).click();
           await page.getByLabel("Search by title").fill(fixture.title);
           await page.getByRole("button", { name: "Apply filters" }).click();

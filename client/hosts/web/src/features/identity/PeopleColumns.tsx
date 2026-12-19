@@ -1,0 +1,94 @@
+"use client";
+
+import { createColumnHelper } from "@tanstack/react-table";
+import { useMemo } from "react";
+import { Checkbox } from "@taskmigo/ui/Checkbox";
+import type { DataTableFeatures } from "@taskmigo/ui/DataTable";
+import { PersonAvatar, RowCheckbox, StatusBadge, type Person, type RowSelection } from "./PersonParts.tsx";
+import { statuses } from "./people-search-model.ts";
+
+const columnHelper = createColumnHelper<DataTableFeatures, Person>();
+
+export interface PageSelection {
+  allChecked: boolean;
+  someChecked: boolean;
+  onToggleAll: (checked: boolean) => void;
+}
+
+/** Every column exists for filtering and sorting; the viewer's choice only hides the optional ones. */
+export function usePeopleColumns(row: RowSelection, page: PageSelection & { selectableCount: number }) {
+  const { allChecked, someChecked, onToggleAll, selectableCount } = page;
+  const { disabled } = row;
+
+  return useMemo(
+    () =>
+      columnHelper.columns([
+        columnHelper.display({
+          id: "select",
+          header: () => (
+            <Checkbox
+              aria-label="Select all people on this page"
+              checked={allChecked}
+              indeterminate={someChecked && !allChecked}
+              disabled={selectableCount === 0 || disabled}
+              onCheckedChange={onToggleAll}
+            />
+          ),
+          cell: ({ row: tableRow }) => <RowCheckbox person={tableRow.original} selection={row} />,
+        }),
+        columnHelper.accessor("displayName", {
+          header: "Name",
+          enableHiding: false,
+          enableSorting: false,
+          meta: { label: "Name" },
+          cell: ({ row: tableRow, getValue }) => (
+            <span className="flex items-center gap-3 font-medium">
+              <PersonAvatar person={tableRow.original} />
+              {getValue() ?? "—"}
+            </span>
+          ),
+        }),
+        // The server filters and sorts first and last names separately; they are never shown as columns.
+        columnHelper.accessor("firstName", {
+          header: "First name",
+          meta: { label: "First name", filterOnly: true, filter: { kind: "text" } },
+        }),
+        columnHelper.accessor("lastName", {
+          header: "Last name",
+          meta: { label: "Last name", filterOnly: true, filter: { kind: "text" } },
+        }),
+        columnHelper.accessor("username", {
+          header: "Username",
+          meta: { label: "Username", filter: { kind: "text" } },
+          cell: ({ getValue }) => getValue() ?? "—",
+        }),
+        columnHelper.accessor((person) => person.emails?.join(", "), {
+          id: "emails",
+          header: "Email",
+          enableSorting: false,
+          meta: { label: "Email" },
+          cell: ({ getValue }) => getValue() || "—",
+        }),
+        columnHelper.accessor("status", {
+          header: "Status",
+          meta: {
+            label: "Status",
+            filter: {
+              kind: "select",
+              anyLabel: "Any status",
+              options: statuses.map((status) => ({ value: status, label: status })),
+            },
+          },
+          cell: ({ getValue }) => <StatusBadge status={getValue()} />,
+        }),
+        columnHelper.accessor("retainedAt", {
+          header: "Retained at",
+          meta: { label: "Retained at" },
+          cell: ({ getValue }) => getValue() ?? "—",
+        }),
+      ]),
+    // `row` is rebuilt every render; its parts below are what the cells depend on.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    [allChecked, someChecked, onToggleAll, selectableCount, disabled, row.selected, row.selectable, row.onToggle],
+  );
+}

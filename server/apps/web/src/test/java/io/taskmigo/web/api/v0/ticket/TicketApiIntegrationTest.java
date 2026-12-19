@@ -3,6 +3,7 @@ package io.taskmigo.web.api.v0.ticket;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.ticket.field.application.api.TicketFieldStatus;
@@ -11,6 +12,7 @@ import io.taskmigo.ticket.type.application.api.TicketFieldSpec;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import io.taskmigo.ticket.type.domain.TicketTypeStatus;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
+import io.taskmigo.web.api.v0.testing.DirectStatements;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateStatementRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementApiTarget;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementTarget;
@@ -33,17 +35,20 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     private final TicketFieldService fieldService;
     private final TicketService tickets;
     private final JdbcTemplate jdbc;
+    private final SubjectGrantAssignmentService grants;
 
     TicketApiIntegrationTest(
         TicketTypeService ticketTypes,
         TicketFieldService fieldService,
         TicketService tickets,
-        JdbcTemplate jdbc
+        JdbcTemplate jdbc,
+        SubjectGrantAssignmentService grants
     ) {
         this.ticketTypes = ticketTypes;
         this.fieldService = fieldService;
         this.tickets = tickets;
         this.jdbc = jdbc;
+        this.grants = grants;
     }
 
     @Test
@@ -131,17 +136,17 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             .doesNotContain("Excluded closed");
 
         UUID denyList = denyManagementMutation("GET", "/api/v0/tickets");
-        this.api().users().replaceStatements(actor, List.of(denyList));
+        DirectStatements.replace(this.grants, actor, List.of(denyList));
         try {
             assertThat(this.api().postStatus(path, MediaType.APPLICATION_JSON, request)).isEqualTo(403);
             assertThat(this.api().getStatus(ticketSchemaPath)).isEqualTo(403);
             assertThat(this.api().postStatus(path, MediaType.APPLICATION_JSON, userRequest)).isEqualTo(200);
         } finally {
-            this.api().users().replaceStatements(actor, List.of());
+            DirectStatements.replace(this.grants, actor, List.of());
         }
 
         UUID deny = denyManagementMutation("POST", path);
-        this.api().users().replaceStatements(actor, List.of(deny));
+        DirectStatements.replace(this.grants, actor, List.of(deny));
         try {
             assertThatThrownBy(() -> this.api().postJson(path, request)).isInstanceOfSatisfying(
                 HttpClientErrorException.Forbidden.class,
@@ -149,16 +154,16 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             );
             assertThat(this.api().get("/api/v0/tickets?ticketTypeId=" + typeId)).contains("Matching open");
         } finally {
-            this.api().users().replaceStatements(actor, List.of());
+            DirectStatements.replace(this.grants, actor, List.of());
         }
 
         UUID denySchema = denyManagementMutation("GET", schemaPath);
-        this.api().users().replaceStatements(actor, List.of(denySchema));
+        DirectStatements.replace(this.grants, actor, List.of(denySchema));
         try {
             assertThat(this.api().getStatus(ticketSchemaPath)).isEqualTo(403);
             assertThat(this.api().postStatus(path, MediaType.APPLICATION_JSON, request)).isEqualTo(200);
         } finally {
-            this.api().users().replaceStatements(actor, List.of());
+            DirectStatements.replace(this.grants, actor, List.of());
         }
     }
 
@@ -603,7 +608,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         UUID actor = systemUserId();
         UUID denyCreate = denyManagementMutation("POST", "/api/v0/ticket-types");
         UUID denyUpdate = denyManagementMutation("PATCH", "/api/v0/ticket-types/.*");
-        this.api().users().replaceStatements(actor, List.of(denyCreate, denyUpdate));
+        DirectStatements.replace(this.grants, actor, List.of(denyCreate, denyUpdate));
 
         try {
             // Act + Assert
@@ -625,7 +630,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             assertThat(this.ticketTypes.get(retired.id())).isEqualTo(retired);
             assertNoCreatedType(key, schemaCount);
         } finally {
-            this.api().users().replaceStatements(actor, List.of());
+            DirectStatements.replace(this.grants, actor, List.of());
         }
     }
 
@@ -646,7 +651,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         String deniedPath = "/api/v0/ticket-types/" + denied.id() + "/templates";
         String allowedPath = "/api/v0/ticket-types/" + allowed.id() + "/templates";
         UUID denyActivation = denyManagementMutation("POST", deniedPath);
-        this.api().users().replaceStatements(actor, List.of(denyActivation));
+        DirectStatements.replace(this.grants, actor, List.of(denyActivation));
 
         try {
             String deniedRevision = """
@@ -668,7 +673,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             assertThat(this.ticketTypes.get(allowed.id()).currentTemplate().version()).isEqualTo(2L);
             assertThat(this.ticketTypes.listTemplates(denied.id())).isEqualTo(originalHistory);
         } finally {
-            this.api().users().replaceStatements(actor, List.of());
+            DirectStatements.replace(this.grants, actor, List.of());
         }
     }
 
@@ -687,7 +692,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         UUID actor = systemUserId();
         UUID denyCreate = denyManagementMutation("POST", "/api/v0/ticket-fields");
         UUID denyUpdate = denyManagementMutation("PATCH", "/api/v0/ticket-fields/.*");
-        this.api().users().replaceStatements(actor, List.of(denyCreate, denyUpdate));
+        DirectStatements.replace(this.grants, actor, List.of(denyCreate, denyUpdate));
 
         try {
             // Act + Assert
@@ -707,7 +712,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             assertThat(this.fieldService.get(field.id())).isEqualTo(field);
             assertThat(this.fieldService.list()).noneMatch(value -> value.key().equals(key));
         } finally {
-            this.api().users().replaceStatements(actor, List.of());
+            DirectStatements.replace(this.grants, actor, List.of());
         }
     }
 

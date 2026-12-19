@@ -12,8 +12,9 @@ import io.taskmigo.authorization.request.application.resolution.EffectiveStateme
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.application.api.StatementService;
+import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
+import io.taskmigo.identity.authorization.IdentitySubjects;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
-import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import java.time.Instant;
 import java.util.List;
@@ -28,7 +29,7 @@ class StatementTimestampIntegrationTest extends ApiIntegrationTestSupport {
     private final AuthorizationProvisioningService provisioning;
     private final StatementRepository statementRepository;
     private final UserRegistrationService registrations;
-    private final UserService users;
+    private final SubjectGrantAssignmentService grants;
     private final EffectiveStatementResolver resolver;
 
     StatementTimestampIntegrationTest(
@@ -36,14 +37,14 @@ class StatementTimestampIntegrationTest extends ApiIntegrationTestSupport {
         AuthorizationProvisioningService provisioning,
         StatementRepository statementRepository,
         UserRegistrationService registrations,
-        UserService users,
+        SubjectGrantAssignmentService grants,
         EffectiveStatementResolver resolver
     ) {
         this.statements = statements;
         this.provisioning = provisioning;
         this.statementRepository = statementRepository;
         this.registrations = registrations;
-        this.users = users;
+        this.grants = grants;
         this.resolver = resolver;
     }
 
@@ -91,7 +92,7 @@ class StatementTimestampIntegrationTest extends ApiIntegrationTestSupport {
                 AuditExecutor.test("web-test"),
                 AuditCause.test("assign-statement")
             ),
-            () -> this.users.setStatements(userId, List.of(statementId))
+            () -> this.grants.setStatements(IdentitySubjects.user(userId), Set.copyOf(List.of(statementId)))
         );
         StatementEntity created = this.statementRepository.findById(statementId).orElseThrow();
         Instant createdAt = created.createdAt();

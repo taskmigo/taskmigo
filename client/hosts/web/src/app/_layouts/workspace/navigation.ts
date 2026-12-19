@@ -11,7 +11,7 @@ import {
   UsersRound,
 } from "lucide-react";
 
-import { routes } from "#/routes.ts";
+import { matchesRoute, routes } from "#/routes.ts";
 
 export const destinations = [
   { title: "Tickets", href: routes.tickets, capability: "tickets", icon: ClipboardList },
@@ -63,5 +63,11 @@ export const destinations = [
 
 export const overview = { title: "Overview", href: routes.overview, icon: House };
 export const settings = { title: "Settings", href: routes.settings, icon: Settings };
+
+export function isSettingsRoute(pathname: string) {
+  return (
+    pathname === settings.href || destinations.some((item) => "group" in item && matchesRoute(pathname, item.href))
+  );
+}
 
 export type Destination = (typeof destinations)[number];

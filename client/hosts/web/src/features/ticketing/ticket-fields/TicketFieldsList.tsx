@@ -2,7 +2,9 @@
 
 import { createColumnHelper } from "@tanstack/react-table";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
-import { Badge, Button, DataTable, type DataTableFeatures } from "@taskmigo/ui";
+import { Badge } from "@taskmigo/ui/Badge";
+import { Button } from "@taskmigo/ui/Button";
+import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { ticketFieldPath } from "#/routes.ts";
@@ -46,9 +48,7 @@ export function TicketFieldsList({ onCreate }: { onCreate: () => void }) {
       <DataTable
         columns={columns}
         data={query.data?.data}
-        loading={query.isPending}
-        error={query.error?.message}
-        onRetry={() => void query.refetch()}
+        status={{ loading: query.isPending, error: query.error?.message, retry: () => void query.refetch() }}
       />
     </section>
   );

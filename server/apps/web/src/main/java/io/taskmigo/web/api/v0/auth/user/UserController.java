@@ -44,7 +44,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -115,29 +114,6 @@ class UserController {
         ResolvedObjectAuthorization<UserInfo> authorization = this.objectAuthorization.resolve();
         AuditContexts.run(context(authentication, request), () -> this.users.delete(userId, authorization.predicate()));
         return this.responses.ok("resource.user.deleted", "User deleted");
-    }
-
-    @PatchMapping(value = "/users/{userId}/statements", consumes = MediaType.APPLICATION_JSON_VALUE)
-    @QueryOperation("identity.users.update-statements")
-    @Operation(summary = "Replace a user's direct statements")
-    @OpenApiNotFound
-    @OpenApiUnsupportedMediaType
-    @ResponseStatus(HttpStatus.OK)
-    ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> setStatements(
-        @PathVariable UUID userId,
-        @Valid @RequestBody StatementAssignmentRequest request,
-        JwtAuthenticationToken authentication,
-        HttpServletRequest httpRequest
-    ) {
-        ResolvedObjectAuthorization<UserInfo> authorization = this.objectAuthorization.resolve();
-        AuditContexts.run(context(authentication, httpRequest), () ->
-            this.users.setStatements(
-                userId,
-                request.statementIds() == null ? Set.of() : request.statementIds(),
-                authorization.predicate()
-            )
-        );
-        return this.responses.ok("resource.user.statements.updated", "User statements updated");
     }
 
     @PostMapping(value = "/users", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -213,7 +189,4 @@ class UserController {
         @Nullable Set<@NotNull UUID> roleIds,
         @Nullable Set<@NotNull UUID> groupIds
     ) {}
-
-    @Schema(name = "ReplaceUserStatementsRequest")
-    record StatementAssignmentRequest(@Nullable Set<@NotNull UUID> statementIds) {}
 }

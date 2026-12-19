@@ -29,6 +29,7 @@ describe("expression presentation tokens", () => {
       ["contains", "function"],
       ["(", "operator"],
       ["object.title", "property"],
+      [",", "operator"],
       ['"Open"', "string"],
       [")", "operator"],
       ["&&", "keyword"],
@@ -38,6 +39,21 @@ describe("expression presentation tokens", () => {
       ["||", "keyword"],
       ["null", "literal"],
     ]);
+  });
+
+  it("styles every punctuation token so no visible text is left unstyled between decorations", () => {
+    const source = 'contains(object.username, "a") && [1; 2] || {null}';
+
+    const unstyled = highlightExpression(source)
+      .filter((token) => token.className === undefined)
+      .map((token) => token.value);
+
+    expect(unstyled.every((value) => value.trim() === "")).toBe(true);
+
+    expect(highlightExpression(source).find((token) => token.value === ",")).toEqual({
+      value: ",",
+      className: "operator",
+    });
   });
 
   it("does not color apparent code inside strings or comments", () => {

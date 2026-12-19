@@ -193,6 +193,25 @@ export function pageOf<T>(data: T[], query: URLSearchParams) {
   };
 }
 
+const person = (
+  number: number,
+  firstName: string,
+  lastName: string,
+  username: string,
+  status: NonNullable<UserInfo["status"]>,
+  retainedAt?: string,
+): UserInfo => ({
+  id: id(number),
+  username,
+  firstName,
+  lastName,
+  displayName: firstName + " " + lastName,
+  status,
+  ...(retainedAt ? { retainedAt } : {}),
+});
+
+/** The signed-in User first, then the directory. The real API never lists the signed-in User. */
+export const signedInUserId = userId;
 export const people = [
   {
     id: userId,
@@ -202,6 +221,13 @@ export const people = [
     displayName: "Preview User",
     status: "ACTIVE",
   },
+  person(601, "Ada", "Lovelace", "ada.lovelace", "ACTIVE"),
+  person(602, "Alan", "Turing", "alan.turing", "ACTIVE"),
+  person(603, "Barbara", "Liskov", "barbara.liskov", "ACTIVE"),
+  person(604, "Dennis", "Ritchie", "dennis.ritchie", "RETAINED", "2026-12-01T09:00:00Z"),
+  person(605, "Grace", "Hopper", "grace.hopper", "SUSPENDED"),
+  person(606, "Linus", "Torvalds", "linus.torvalds", "DISABLED"),
+  person(607, "Margaret", "Hamilton", "margaret.hamilton", "ACTIVE"),
 ] satisfies UserInfo[];
 export const groups = [
   {
@@ -211,7 +237,11 @@ export const groups = [
     description: "Cross-functional product team",
     children: [],
   },
+  { id: id(403), code: "ENGINEERING", displayName: "Engineering", description: "Builds the product", children: [] },
+  { id: id(404), code: "SUPPORT", displayName: "Customer support", description: "Helps customers", children: [] },
 ] satisfies GroupInfo[];
 export const roles = [
   { id: id(402), code: "MEMBER", displayName: "Member", description: "Workspace member", children: [] },
+  { id: id(405), code: "DEVELOPER", displayName: "Developer", description: "Works on tickets", children: [] },
+  { id: id(406), code: "REVIEWER", displayName: "Reviewer", description: "Reviews changes", children: [] },
 ] satisfies RoleInfo[];

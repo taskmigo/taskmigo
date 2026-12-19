@@ -162,7 +162,7 @@ class AuditTransactionIntegrationTest {
     /**
      * Verifies that a User mutation and its audit record are committed synchronously as one operation.
      *
-     * Given: an existing User whose direct Statement assignment changes.
+     * Given: an existing User whose direct Role assignment changes.
      * Expect: the assignment and final audit row both exist when the service call returns.
      */
     @Test
@@ -170,13 +170,13 @@ class AuditTransactionIntegrationTest {
     void shouldCommitAuditWithUserMutationWhenAuditPersistenceSucceeds() {
         // Arrange
         UUID userId = this.insertUser();
-        UUID statementId = this.insertStatement();
+        UUID roleId = this.insertRole();
         UUID actorId = UUID.randomUUID();
 
         // Act
         AuditContexts.run(
-            AuditContext.user(actorId, "operator", AuditExecutor.test("web-test"), AuditCause.test("statement-update")),
-            () -> this.users.setStatements(userId, Set.of(statementId))
+            AuditContext.user(actorId, "operator", AuditExecutor.test("web-test"), AuditCause.test("role-update")),
+            () -> this.users.setRoles(userId, Set.of(roleId))
         );
 
         // Assert
@@ -198,8 +198,8 @@ class AuditTransactionIntegrationTest {
                 Timestamp occurredAt = (Timestamp) Objects.requireNonNull(row.get("occurred_at"));
                 assertThat(occurredAt.toInstant().getNano() % 1_000_000).isZero();
                 assertThat(Objects.requireNonNull(row.get("changes_json")).toString()).contains(
-                    "statementIds",
-                    statementId.toString()
+                    "roleIds",
+                    roleId.toString()
                 );
             });
     }
@@ -246,15 +246,15 @@ class AuditTransactionIntegrationTest {
     /**
      * Verifies that an audit persistence failure aborts the owning User mutation.
      *
-     * Given: PostgreSQL rejects insertion into audit_logs during a real Statement mutation.
-     * Expect: the service fails and the Statement assignment is rolled back with the audit write.
+     * Given: PostgreSQL rejects insertion into audit_logs during a real Role mutation.
+     * Expect: the service fails and the Role assignment is rolled back with the audit write.
      */
     @Test
     @DisplayName("rolls back user mutation when synchronous audit persistence fails")
     void shouldRollBackUserMutationWhenAuditPersistenceFails() {
         // Arrange
         UUID userId = this.insertUser();
-        UUID statementId = this.insertStatement();
+        UUID roleId = this.insertRole();
         this.installAuditInsertFailure();
 
         try {
@@ -264,9 +264,9 @@ class AuditTransactionIntegrationTest {
                     AuditContext.system(
                         "integration-fixture",
                         AuditExecutor.test("web-test"),
-                        AuditCause.test("statement-rollback")
+                        AuditCause.test("role-rollback")
                     ),
-                    () -> this.users.setStatements(userId, Set.of(statementId))
+                    () -> this.users.setRoles(userId, Set.of(roleId))
                 )
             ).isInstanceOf(RuntimeException.class);
             assertThat(this.bindingCount(userId)).isZero();
@@ -342,7 +342,7 @@ class AuditTransactionIntegrationTest {
     /**
      * Verifies that an unchanged User operation creates no misleading audit record.
      *
-     * Given: an existing User with no direct Statements and a request for the same empty set.
+     * Given: an existing User with no direct Roles and a request for the same empty set.
      * Expect: the service returns successfully without appending an audit row.
      */
     @Test
@@ -352,7 +352,7 @@ class AuditTransactionIntegrationTest {
         UUID userId = this.insertUser();
 
         // Act
-        this.users.setStatements(userId, Set.of());
+        this.users.setRoles(userId, Set.of());
 
         // Assert
         assertThat(this.auditCount(userId)).isZero();
@@ -370,8 +370,8 @@ class AuditTransactionIntegrationTest {
         // Arrange
         UUID firstUser = this.insertUser();
         UUID secondUser = this.insertUser();
-        UUID firstStatement = this.insertStatement();
-        UUID secondStatement = this.insertStatement();
+        UUID firstRole = this.insertRole();
+        UUID secondRole = this.insertRole();
         CountDownLatch locked = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
 
@@ -384,9 +384,9 @@ class AuditTransactionIntegrationTest {
                     AuditContext.system(
                         "integration-fixture",
                         AuditExecutor.test("web-test"),
-                        AuditCause.test("blocking-statement-mutation")
+                        AuditCause.test("blocking-role-mutation")
                     ),
-                    () -> this.users.setStatements(firstUser, Set.of(firstStatement))
+                    () -> this.users.setRoles(firstUser, Set.of(firstRole))
                 )
             );
             Future<?> independentMutation = executor.submit(() ->
@@ -394,9 +394,9 @@ class AuditTransactionIntegrationTest {
                     AuditContext.system(
                         "integration-fixture",
                         AuditExecutor.test("web-test"),
-                        AuditCause.test("independent-statement-mutation")
+                        AuditCause.test("independent-role-mutation")
                     ),
-                    () -> this.users.setStatements(secondUser, Set.of(secondStatement))
+                    () -> this.users.setRoles(secondUser, Set.of(secondRole))
                 )
             );
 
@@ -447,12 +447,12 @@ class AuditTransactionIntegrationTest {
         return id;
     }
 
-    private UUID insertStatement() {
+    private UUID insertRole() {
         UUID id = UUID.randomUUID();
         this.jdbc.update(
             """
-            insert into statements (id, code, effect, scope, method, path, policy)
-            values (?, ?, 'ALLOW', 'REQUEST', 'GET', '/api/v0/users', 'return true;')
+            insert into roles (id, code, display_name)
+            values (?, ?, 'Audit role')
             """,
             id,
             "audit_" + id.toString().replace("-", "")
@@ -463,7 +463,7 @@ class AuditTransactionIntegrationTest {
     private int bindingCount(UUID userId) {
         return Objects.requireNonNull(
             this.jdbc.queryForObject(
-                "select count(*) from subject_statement_bindings where subject_type = 'identity:user' and subject_id = ?",
+                "select count(*) from subject_role_bindings where subject_type = 'identity:user' and subject_id = ?",
                 Integer.class,
                 userId
             )

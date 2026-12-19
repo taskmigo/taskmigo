@@ -1,4 +1,5 @@
-import { appearanceColorStyle, Badge, DEFAULT_APPEARANCE_COLOR, isAppearanceColor } from "@taskmigo/ui";
+import { appearanceColorStyle, DEFAULT_APPEARANCE_COLOR, isAppearanceColor } from "@taskmigo/ui/AppearanceColor";
+import { Badge } from "@taskmigo/ui/Badge";
 import { BookOpen, Bug, FileText, Flag, Lightbulb, Shield, SquareCheck, Ticket, Wrench } from "lucide-react";
 import type { TicketType } from "#/features/ticketing/model.ts";
 

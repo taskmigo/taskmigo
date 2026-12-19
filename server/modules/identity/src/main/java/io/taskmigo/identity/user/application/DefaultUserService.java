@@ -7,8 +7,6 @@ import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
-import io.taskmigo.foundation.DomainException;
-import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.authorization.IdentitySubjects;
 import io.taskmigo.identity.user.AuthenticationInfo;
@@ -98,23 +96,6 @@ public class DefaultUserService implements UserService {
     }
 
     @Override
-    public void setStatements(UUID userId, Collection<UUID> statementIds) {
-        this.requireMutable(this.requireLocked(userId));
-        this.replaceStatements(userId, statementIds);
-    }
-
-    @Override
-    public void setStatements(
-        UUID userId,
-        Collection<UUID> statementIds,
-        ObjectAuthorizationPredicate<UserInfo> authorization
-    ) {
-        User target = this.requireAuthorizedStatementTarget(userId, authorization);
-        this.requireMutable(target);
-        this.replaceStatements(userId, statementIds);
-    }
-
-    @Override
     public void setRoles(UUID userId, Collection<UUID> roleIds) {
         this.requireMutable(this.requireLocked(userId));
         SubjectRef subject = IdentitySubjects.user(userId);
@@ -142,36 +123,6 @@ public class DefaultUserService implements UserService {
         return this.users
             .findForDelete(userId, authorization)
             .orElseThrow(() -> new UserException(UserException.Type.NOT_FOUND, "User not found"));
-    }
-
-    private User requireAuthorizedStatementTarget(UUID userId, ObjectAuthorizationPredicate<UserInfo> authorization) {
-        return this.users
-            .findForStatementUpdate(userId, authorization)
-            .orElseThrow(() -> new UserException(UserException.Type.NOT_FOUND, "User not found"));
-    }
-
-    private void replaceStatements(UUID userId, Collection<UUID> statementIds) {
-        SubjectRef subject = IdentitySubjects.user(userId);
-        Set<UUID> before = this.grantQueries.statementIds(subject);
-        Set<UUID> after = Set.copyOf(statementIds);
-        if (before.equals(after)) {
-            return;
-        }
-
-        try {
-            this.grantAssignments.setStatements(subject, after);
-        } catch (DomainException exception) {
-            if (exception.type() != DomainFailureType.INVALID_INPUT) {
-                throw exception;
-            }
-            String message = exception.getMessage();
-            throw new UserException(
-                UserException.Type.UNPROCESSABLE,
-                message == null ? "Statement assignment is invalid" : message,
-                exception
-            );
-        }
-        this.append(userId, UserAuditChanges.visible("statementIds", ordered(before), ordered(after)));
     }
 
     private void append(UUID userId, AuditChange change) {

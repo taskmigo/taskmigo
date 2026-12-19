@@ -1,26 +1,18 @@
 "use client";
 
-import {
-  Button,
-  linkButtonVariants,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-  TaskmigoBrand,
-} from "@taskmigo/ui";
-import { ChevronRight, LogOut, Menu, Monitor, Moon, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-react";
+import { Breadcrumb, BreadcrumbList } from "@taskmigo/ui/Breadcrumb";
+import { Button, linkButtonVariants } from "@taskmigo/ui/Button";
+import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui/Popover";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@taskmigo/ui/Sheet";
+import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
+import { LogOut, Menu, Monitor, Moon, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
-import { destinations, overview, settings, type Destination } from "./navigation";
+import { BreadcrumbSlot } from "./PageTitle";
+import { destinations, isSettingsRoute, overview, settings, type Destination } from "./navigation";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
@@ -142,12 +134,6 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
   );
 }
 
-function isSettingsRoute(pathname: string) {
-  return (
-    pathname === routes.settings || destinations.some((item) => "group" in item && matchesRoute(pathname, item.href))
-  );
-}
-
 function Navigation({ close }: { close?: () => void }) {
   const pathname = usePathname();
   const access = useWorkspaceAccess() ?? [];
@@ -195,9 +181,10 @@ function Navigation({ close }: { close?: () => void }) {
 
 export function WorkspaceShell({ name, children }: { name: string; children: ReactNode }) {
   const access = useReadableDestinations();
-  const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const [titleSlot, setTitleSlot] = useState<HTMLOListElement>();
+  const titleReference = useCallback((element: HTMLOListElement | null) => setTitleSlot(element ?? undefined), []);
 
   useEffect(() => {
     const value = localStorage.getItem("taskmigo-appearance");
@@ -205,15 +192,6 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
       setAppearance(value);
     }
   }, []);
-
-  let pageTitle = destinations.find((item) => item.href === pathname)?.title ?? "Overview";
-  if (isSettingsRoute(pathname)) {
-    pageTitle = "Settings";
-  } else if (matchesRoute(pathname, routes.tickets)) {
-    pageTitle = "Tickets";
-  } else if (pathname === routes.account) {
-    pageTitle = "My account";
-  }
 
   return (
     <AccessContext.Provider value={access}>
@@ -270,9 +248,9 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
             >
               <PanelLeft />
             </Button>
-            <span className="hidden text-sm text-muted-foreground sm:inline">Workspace</span>
-            <ChevronRight className="hidden size-3 text-muted-foreground sm:inline" />
-            <span className="text-sm font-medium">{pageTitle}</span>
+            <Breadcrumb className="min-w-0">
+              <BreadcrumbList ref={titleReference} className="flex-nowrap sm:gap-2" />
+            </Breadcrumb>
             <div className="ml-auto md:hidden">
               <AccountMenu name={name} compact />
             </div>
@@ -294,7 +272,9 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
               <Sun />
             </Button>
           </header>
-          <main className="mx-auto w-full max-w-screen-2xl p-4 md:p-6 lg:p-8">{children}</main>
+          <main className="mx-auto w-full max-w-screen-2xl p-4 md:p-6 lg:p-8">
+            <BreadcrumbSlot value={titleSlot}>{children}</BreadcrumbSlot>
+          </main>
         </div>
       </div>
     </AccessContext.Provider>

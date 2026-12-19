@@ -1,25 +1,13 @@
 "use client";
 
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  DataTable,
-  type DataTableFeatures,
-  FormInput,
-  FormSelectTrigger,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Badge } from "@taskmigo/ui/Badge";
+import { Button } from "@taskmigo/ui/Button";
+import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
+import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
+import { Label } from "@taskmigo/ui/Label";
+import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@taskmigo/ui/Tabs";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { createColumnHelper } from "@tanstack/react-table";
@@ -27,7 +15,7 @@ import type { ticketTypeListEnvelope } from "@taskmigo/protocol";
 import type { z } from "zod";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { routes, ticketTypePath } from "#/routes.ts";
+import { ticketTypePath } from "#/routes.ts";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
@@ -199,9 +187,7 @@ function TicketTypeList({ onCreate }: { onCreate: () => void }) {
       <DataTable
         columns={columns}
         data={query.data?.data}
-        loading={query.isPending}
-        error={query.error?.message}
-        onRetry={() => void query.refetch()}
+        status={{ loading: query.isPending, error: query.error?.message, retry: () => void query.refetch() }}
       />
     </section>
   );
@@ -406,9 +392,6 @@ export function TicketTypeManagementDetails({ id }: { id: string }) {
 
   return (
     <section key={data.id} className="min-w-0 space-y-5">
-      <Link className="text-sm text-muted-foreground hover:text-foreground" href={routes.ticketTypes}>
-        Ticket types
-      </Link>
       <header className="flex items-center gap-3">
         <TicketTypeIdentityIcon type={data} />
         <div className="min-w-0 flex-1 space-y-1">

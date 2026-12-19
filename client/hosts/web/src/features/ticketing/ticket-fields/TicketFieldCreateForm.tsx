@@ -1,19 +1,11 @@
 "use client";
 
 import { useForm } from "@tanstack/react-form";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Button,
-  FormInput,
-  FormSelectTrigger,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-} from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Button } from "@taskmigo/ui/Button";
+import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
+import { Label } from "@taskmigo/ui/Label";
+import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import { useRouter } from "next/navigation";
 import { ticketFieldPath } from "#/routes.ts";
 import {

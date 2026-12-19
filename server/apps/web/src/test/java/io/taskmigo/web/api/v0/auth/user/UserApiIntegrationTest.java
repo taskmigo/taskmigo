@@ -12,7 +12,9 @@ import io.taskmigo.authorization.request.application.resolution.EffectiveStateme
 import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.application.api.RoleService;
 import io.taskmigo.authorization.statement.StatementInfo;
+import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectRoleQueryService;
+import io.taskmigo.identity.authorization.IdentitySubjects;
 import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
@@ -37,6 +39,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
     private final RoleService access;
     private final GroupService groups;
     private final UserService users;
+    private final SubjectGrantAssignmentService grants;
     private final EffectiveStatementResolver statementResolver;
     private final SubjectRoleQueryService effectiveRoles;
     private final JdbcTemplate jdbc;
@@ -45,6 +48,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
         RoleService access,
         GroupService groups,
         UserService users,
+        SubjectGrantAssignmentService grants,
         EffectiveStatementResolver statementResolver,
         SubjectRoleQueryService effectiveRoles,
         JdbcTemplate jdbc
@@ -52,6 +56,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
         this.access = access;
         this.groups = groups;
         this.users = users;
+        this.grants = grants;
         this.statementResolver = statementResolver;
         this.effectiveRoles = effectiveRoles;
         this.jdbc = jdbc;
@@ -290,7 +295,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
                 AuditExecutor.test("web-test"),
                 AuditCause.test("assign-statements")
             ),
-            () -> this.users.setStatements(user, List.of(directStatement, sharedStatement))
+            () -> this.grants.setStatements(IdentitySubjects.user(user), Set.of(directStatement, sharedStatement))
         );
 
         // Act
@@ -361,102 +366,12 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(afterRepeatedDelete.retainedAt()).isEqualTo(retained.retainedAt());
     }
 
-    /**
-     * Verifies retained User statement mutation is hidden by the persisted Object Authorization policy.
-     *
-     * Given: an active User transitioned to RETAINED and a valid direct Statement.
-     * Expect: PATCH statements returns HTTP 404 and no direct Statement binding is created.
-     */
-    @Test
-    @DisplayName("hides statement mutation target for a retained user")
-    void shouldReturnNotFoundForRetainedUserStatementMutationThroughPolicy() {
-        // Arrange
-        UUID userId = this.create("retained-statements-" + UUID.randomUUID(), Set.of(), Set.of());
-        UUID statementId = this.createStatement("retained-statement-" + UUID.randomUUID());
-        this.api().users().delete(userId);
-
-        // Act + Assert
-        assertThatThrownBy(() -> this.api().users().replaceStatements(userId, List.of(statementId))).isInstanceOf(
-            HttpClientErrorException.NotFound.class
-        );
-        assertThat(
-            this.jdbc.queryForObject(
-                "select count(*) from subject_statement_bindings where subject_type = ? and subject_id = ?",
-                Integer.class,
-                "identity:user",
-                userId
-            )
-        ).isZero();
-    }
-
     private UUID create(String username, Collection<UUID> roleIds, Collection<UUID> groupIds) {
         return this.api()
             .users()
             .create(
                 new CreateUserRequest(username, Set.of(username + "@example.com"), "Test", "User", roleIds, groupIds)
             );
-    }
-
-    @Test
-    @DisplayName("replaces a user's direct statements")
-    void shouldReplaceUserStatementsWhenAssignmentsAreProvided() {
-        UUID user = this.create("statement-user", Set.of(), Set.of());
-        UUID first = this.createStatement("user-first-" + UUID.randomUUID());
-        UUID second = this.createStatement("user-second-" + UUID.randomUUID());
-
-        this.api()
-            .users()
-            .replaceStatements(user, List.of(first, second, first));
-
-        assertThat(
-            this.jdbc.queryForList(
-                "select statement_id from subject_statement_bindings where subject_type = ? and subject_id = ? order by statement_id",
-                UUID.class,
-                "identity:user",
-                user
-            )
-        ).containsExactlyInAnyOrder(first, second);
-    }
-
-    /**
-     * Given: Object Authorization resolves an active User but the requested Statement does not exist.
-     * Expect: PATCH statements returns HTTP 422 because semantic validation runs after authorized resolution.
-     */
-    @Test
-    @DisplayName("returns unprocessable content for an unknown statement on an authorized user")
-    void shouldReturnUnprocessableContentWhenStatementAssignmentIsUnknown() {
-        // Arrange
-        UUID user = this.create("invalid-statement-user-" + UUID.randomUUID(), Set.of(), Set.of());
-        UUID unknownStatement = UUID.randomUUID();
-
-        // Act + Assert
-        assertThatThrownBy(() ->
-            this.api().users().replaceStatements(user, List.of(unknownStatement))
-        ).isInstanceOfSatisfying(HttpClientErrorException.UnprocessableContent.class, exception ->
-            assertThat(exception.getResponseBodyAsString()).contains("One or more Statements do not exist")
-        );
-    }
-
-    @Test
-    @DisplayName("rejects statements for an unknown user")
-    void shouldRejectUserStatementsWhenUserIsUnknown() {
-        UUID statement = this.createStatement("unknown-user-" + UUID.randomUUID());
-        UUID unknownUser = UUID.randomUUID();
-
-        assertThatThrownBy(() ->
-            this.api().users().replaceStatements(unknownUser, List.of(statement))
-        ).isInstanceOfSatisfying(HttpClientErrorException.NotFound.class, exception ->
-            assertThat(exception.getResponseBodyAsString()).contains("User not found")
-        );
-
-        assertThat(
-            this.jdbc.queryForObject(
-                "select count(*) from subject_statement_bindings where subject_type = ? and subject_id = ?",
-                Integer.class,
-                "identity:user",
-                unknownUser
-            )
-        ).isZero();
     }
 
     private UUID createStatement(String name) {

@@ -1,4 +1,5 @@
-import { CredentialError, CredentialFields, TaskmigoBrand } from "@taskmigo/ui";
+import { CredentialError, CredentialFields } from "@taskmigo/ui/Credentials";
+import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
 
 import { ClarityMotif } from "./ClarityMotif";
 import type { LoginContext } from "./login-context";

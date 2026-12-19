@@ -16,7 +16,7 @@ People represent workspace identities; Groups organize them in a hierarchy. Auth
 
 ## Actors and Permissions
 
-Authorized managers register Users and Groups, configure retention and replace eligible direct grants. Visibility and mutation restrictions follow [Access control](access.md). The protected System User is never deletable.
+Authorized managers register Users and Groups, configure retention and manage access through Roles and Groups. Visibility and mutation restrictions follow [Access control](access.md). The protected System User is never deletable.
 
 ## Business Model
 
@@ -28,7 +28,9 @@ Users retain stable identity through their lifecycle. Groups can contain child G
 
 ### Deletion and privacy
 
-**USER-RETENTION-FR-0002, USER-RETENTION-FR-0003, USER-RETENTION-FR-0004, USER-RETENTION-FR-0005, USER-RETENTION-FR-0006, USER-RETENTION-FR-0007, USER-RETENTION-BR-0001, USER-RETENTION-BR-0002, USER-RETENTION-BR-0003, USER-RETENTION-BR-0004, USER-RETENTION-BR-0005, USER-RETENTION-BR-0006, USER-RETENTION-BR-0007:** The protected System User cannot be deleted regardless of permission. Ordinary deletion, access revocation and required audit succeed or fail together. Zero-day retention immediately produces TOMBSTONE, without synthetic RETAINED state or retention date. Positive duration sets RETAINED, records initial retention time, revokes direct Role/Statement grants, memberships and sessions, and retains identifying profile data during retention. RETAINED and TOMBSTONE are not editable; repeated deletion and direct grant replacement for a retained User fail.
+**USER-BR-0003:** A User cannot delete the account they are signed in with. This applies to every route to deletion, not only the screen.
+
+**USER-RETENTION-FR-0002, USER-RETENTION-FR-0003, USER-RETENTION-FR-0004, USER-RETENTION-FR-0005, USER-RETENTION-FR-0006, USER-RETENTION-FR-0007, USER-RETENTION-BR-0001, USER-RETENTION-BR-0002, USER-RETENTION-BR-0003, USER-RETENTION-BR-0004, USER-RETENTION-BR-0005, USER-RETENTION-BR-0006, USER-RETENTION-BR-0007:** The protected System User cannot be deleted regardless of permission. Ordinary deletion, access revocation and required audit succeed or fail together. Zero-day retention immediately produces TOMBSTONE, without synthetic RETAINED state or retention date. Positive duration sets RETAINED, records initial retention time, revokes existing direct grants, memberships and sessions, and retains identifying profile data during retention. RETAINED and TOMBSTONE are not editable; repeated deletion of a retained User fails.
 
 **USER-RETENTION-FR-0010, USER-RETENTION-BR-0009, USER-RETENTION-BR-0010, USER-RETENTION-BR-0011, USER-RETENTION-BR-0012:** At expiration, terminal TOMBSTONE erases username, names, emails and credentials and removes remaining access, while retaining stable identity and lifecycle dates and preserving Ticket/Audit relationships. Scrub identifying historical values under [Audit](audit.md). Revoked access cannot be recreated by stale or concurrent sign-in/session changes (USER-RETENTION-FR-0010, USER-RETENTION-BR-0009, USER-RETENTION-BR-0010, USER-RETENTION-BR-0011, USER-RETENTION-BR-0012).
 
@@ -58,15 +60,15 @@ Automatic Global membership is an approved pending change tracked in [#453](http
 
 - **GROUP-FR-0002, GROUP-FR-0001, GROUP-BR-0001:** An authorized manager creates a Group with stable identity, unique nonblank code, nonblank display name, optional description and optional child Groups and Roles. Parent-to-child relationships are directed and acyclic. Unknown references, duplicate code or invalid hierarchy prevent creation and partial assignments. Authorized lists expose the hierarchy.
 
-### USER-FR-0007 — Replace direct Statements
-
-- **USER-FR-0007, USER-FR-0003:** An authorized manager replaces an eligible User's complete direct Statement set with valid existing Statements. An empty replacement removes direct Statements only; Role and Group associations and inherited grants remain unchanged. Unknown references or an ineligible target prevent any change. No generic profile/status edit, Group edit/delete, User restore or new status-transition operation is promised.
-
-## User Experience
-
 ### USER-UI-0001 — People
 
-Team > People displays display name, username and state in a paginated list. Existing view is read-only with 20 entries per page, result count and Previous/Next. Use aligned desktop columns, compact stacked rows, readable state labels and clear loading/empty/error/denied states with retry. Registration, deletion and direct-grant management are not exposed here; their screen designs are tracked in [#447](https://github.com/taskmigo/taskmigo/issues/447).
+Team > People displays display name, username and state in a paginated list of 20 entries with result count and Previous/Next. Use aligned desktop columns, compact stacked rows, readable state labels and clear loading/empty/error/denied states with retry.
+
+Authorized managers add a person from **Add person**: first name, last name and username are required, one email is optional, and Groups and Roles are chosen explicitly from searchable pickers whose selection survives searching and paging. The form states that registration creates no sign-in credentials. Server validation is authoritative: a failure keeps everything entered and shows the reason, and success returns to the list.
+
+Rows have checkboxes and a select-page checkbox. Retained People cannot be selected. The signed-in person is never listed, so the account in use cannot be chosen for deletion. With a selection, the count area shows the number selected, **Clear** and **Delete**, the only delete action. Selection covers the visible page and clears when the page changes. Confirmation lists the names and states that access is lost immediately, that there is no restore and that identifying data is erased after the retention period. Deletion is not atomic: each failure is reported by name while the rest continue, and failed people stay selected.
+
+Filter, sort and columns follow the Tickets list. Filter is **Basic** (first name, last name and username contain; status equals; all combined) or **Expression**, and only the applied mode filters. Sort accepts several fields in priority order; the default is identity order, and display name and email are not sortable. Columns always show Name and optionally Username, Email, Status and Retained at, defaulting to Name, Username and Status, remembered per viewer. A search the server rejects leaves the applied search unchanged, and an empty result offers Clear filters. Users have no direct Statement management; access comes from Roles and Groups.
 
 ### GROUP-UI-0001 — Groups
 

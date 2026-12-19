@@ -52,16 +52,16 @@ test.describe("Retention integrity", () => {
         return { user: data, events };
       });
 
-      await test.step("When another deletion and direct Statement replacement are attempted", async () => {
+      await test.step("When another deletion is attempted and the removed direct Statement route is called", async () => {
         const deleted = await api.request.delete(usersUrl + "/" + id, { headers });
-        const updated = await api.request.patch(usersUrl + "/" + id + "/statements", {
+        expect(deleted.status()).toBe(404);
+        expect(await deleted.json()).toMatchObject({ success: false, statusCode: 404, data: null });
+
+        const removed = await api.request.patch(usersUrl + "/" + id + "/statements", {
           headers,
           data: { statementIds: [] },
         });
-        for (const response of [deleted, updated]) {
-          expect(response.status()).toBe(404);
-          expect(await response.json()).toMatchObject({ success: false, statusCode: 404, data: null });
-        }
+        expect(removed.status()).toBe(404);
       });
 
       await test.step("Then the retained identity and its original audit events remain unchanged", async () => {

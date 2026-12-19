@@ -8,6 +8,7 @@ export const routes = {
   ticketTypes: "/work/ticket-types",
   ticketFields: "/work/ticket-fields",
   people: "/team/people",
+  newPerson: "/team/people/new",
   groups: "/team/groups",
   roles: "/access/roles",
   accessRules: "/access/rules",

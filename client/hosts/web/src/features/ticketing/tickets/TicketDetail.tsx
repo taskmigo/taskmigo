@@ -1,20 +1,13 @@
 "use client";
 
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  FormInput,
-  Label,
-  formLinkVariants,
-  MarkdownContent,
-} from "@taskmigo/ui";
-import Link from "next/link";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Badge } from "@taskmigo/ui/Badge";
+import { Button } from "@taskmigo/ui/Button";
+import { FormInput } from "@taskmigo/ui/Form";
+import { Label } from "@taskmigo/ui/Label";
+import { MarkdownContent } from "@taskmigo/ui/Markdown";
 import { useState, type FormEvent } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
-import { routes } from "#/routes.ts";
 import { useQuery } from "@tanstack/react-query";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
@@ -130,9 +123,6 @@ export function TicketDetail({ id }: { id: string }) {
 
   return (
     <section aria-label="Ticket workspace" className="min-w-0 space-y-6">
-      <Link href={routes.tickets} className={formLinkVariants("ghost")}>
-        ← Tickets
-      </Link>
       {editing ? (
         <TicketEditor
           key={ticket.id}

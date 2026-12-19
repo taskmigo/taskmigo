@@ -1,153 +1,95 @@
 "use client";
 
-import { Button, Checkbox, Label, Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui";
-import { Columns3, Lock, X } from "lucide-react";
-import { useId, useState, useSyncExternalStore } from "react";
+import { createColumnHelper } from "@tanstack/react-table";
+import { ChevronRight, ClipboardList } from "lucide-react";
+import Link from "next/link";
+import { useMemo } from "react";
+import type { Ticket, TicketType } from "@taskmigo/protocol";
+import { Badge } from "@taskmigo/ui/Badge";
+import { linkButtonVariants } from "@taskmigo/ui/Button";
+import type { DataTableFeatures } from "@taskmigo/ui/DataTable";
+import { ticketPath } from "#/routes.ts";
+import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
 
-const columnNames = ["Status", "Type", "Updated"] as const;
-type OptionalColumn = (typeof columnNames)[number];
-const defaultSnapshot = JSON.stringify(columnNames);
-const changeEvent = "taskmigo:ticket-columns";
+const columnHelper = createColumnHelper<DataTableFeatures, Ticket>();
 
-function subscribe(notify: () => void) {
-  globalThis.addEventListener("storage", notify);
-  globalThis.addEventListener(changeEvent, notify);
+export const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
-  return () => {
-    globalThis.removeEventListener("storage", notify);
-    globalThis.removeEventListener(changeEvent, notify);
-  };
-}
+/** Columns filter and sort on the server; the viewer's choice only hides the optional ones. */
+export function useTicketColumns(types: readonly TicketType[]) {
+  return useMemo(() => {
+    const findType = (id: string) => types.find((type) => type.id === id);
 
-function readSnapshot(key: string) {
-  try {
-    return globalThis.localStorage.getItem(key) ?? defaultSnapshot;
-  } catch {
-    return defaultSnapshot;
-  }
-}
-
-function decode(snapshot: string): OptionalColumn[] {
-  try {
-    const value: unknown = JSON.parse(snapshot);
-    if (Array.isArray(value)) {
-      return columnNames.filter((column) => value.includes(column));
-    }
-  } catch {
-    // Corrupt or obsolete preferences restore the default columns.
-  }
-
-  return [...columnNames];
-}
-
-export function useTicketColumns(userId: string) {
-  const key = "taskmigo:ticket-columns:v1:" + userId;
-
-  const snapshot = useSyncExternalStore(
-    subscribe,
-    () => readSnapshot(key),
-    () => defaultSnapshot,
-  );
-
-  const [fallback, setFallback] = useState<string>();
-  const visible = decode(fallback ?? snapshot);
-
-  function update(next: readonly OptionalColumn[]) {
-    const value = JSON.stringify(next);
-    try {
-      globalThis.localStorage.setItem(key, value);
-      setFallback(undefined);
-      globalThis.dispatchEvent(new Event(changeEvent));
-    } catch {
-      setFallback(value);
-    }
-  }
-
-  return { visible, update };
-}
-
-export function TicketColumns({
-  model,
-  open,
-  disabled,
-  onOpenChange,
-}: {
-  model: ReturnType<typeof useTicketColumns>;
-  open: boolean;
-  disabled: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const id = useId();
-
-  return (
-    <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger
-        render={
-          <Button
-            type="button"
-            variant={open || model.visible.length !== columnNames.length ? "secondary" : "outline"}
-            className="w-full sm:w-auto"
-            disabled={disabled}
-          />
-        }
-      >
-        <Columns3 className="text-primary max-[400px]:hidden" />
-        Columns
-      </PopoverTrigger>
-      <PopoverContent
-        aria-label="Visible columns"
-        align="end"
-        className="max-h-(--available-height) w-64 max-w-[calc(100vw-2rem)] gap-1 overflow-y-auto p-3"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <Columns3 className="size-4 text-primary" />
-            Columns
-          </h2>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            iconOnly
-            aria-label="Close columns"
-            onClick={() => onOpenChange(false)}
+    return columnHelper.columns([
+      columnHelper.accessor("title", {
+        header: "Title",
+        enableHiding: false,
+        enableSorting: false,
+        meta: {
+          label: "Title",
+          filter: { kind: "text", ariaLabel: "Search by title", label: "Search by title" },
+          cellClassName: "max-w-sm whitespace-normal font-medium",
+        },
+        cell: ({ row, getValue }) => (
+          <Link className="flex items-center gap-3 hover:text-primary" href={ticketPath(row.original.id)}>
+            <ClipboardList className="size-4 shrink-0 text-muted-foreground" />
+            {getValue()}
+          </Link>
+        ),
+      }),
+      columnHelper.accessor("status", {
+        header: "Status",
+        enableSorting: false,
+        meta: {
+          label: "Status",
+          filter: { kind: "text", placeholder: "Any status", ariaLabel: "Filter status", label: "Status" },
+        },
+        cell: ({ getValue }) => (
+          <Badge variant="secondary" className="rounded-md">
+            {getValue()}
+          </Badge>
+        ),
+      }),
+      columnHelper.accessor("ticketTypeId", {
+        header: "Type",
+        enableSorting: false,
+        meta: {
+          label: "Type",
+          filter: {
+            kind: "select",
+            anyLabel: "All types",
+            ariaLabel: "Ticket type",
+            label: "Ticket type",
+            options: types.map((type) => ({
+              value: type.id,
+              label: type.name,
+              node: <TicketTypeBadge type={type} />,
+              itemNode: <TicketTypeBadge type={type} surface="popover" />,
+            })),
+          },
+        },
+        cell: ({ getValue }) => <TicketTypeBadge type={findType(getValue())} />,
+      }),
+      columnHelper.accessor("updatedAt", {
+        header: "Updated",
+        enableSorting: false,
+        meta: { label: "Updated", cellClassName: "text-muted-foreground" },
+        cell: ({ getValue }) => date.format(new Date(getValue())),
+      }),
+      columnHelper.display({
+        id: "open",
+        header: () => <span className="sr-only">Open</span>,
+        enableHiding: false,
+        cell: ({ row }) => (
+          <Link
+            href={ticketPath(row.original.id)}
+            aria-label={"Open " + row.original.title}
+            className={linkButtonVariants("ghost", undefined, "md", true)}
           >
-            <X />
-          </Button>
-        </div>
-        <Label
-          htmlFor={id + "-title"}
-          className="min-h-8 gap-2 rounded-md text-muted-foreground pointer-coarse:min-h-11"
-        >
-          <Checkbox id={id + "-title"} checked disabled aria-label="Title (always visible)" />
-          <span>Title</span>
-          <span className="ml-auto flex w-8 shrink-0 items-center justify-center pointer-coarse:w-11">
-            <Lock className="size-3.5" aria-hidden="true" />
-          </span>
-        </Label>
-        {columnNames.map((column) => (
-          <Label
-            key={column}
-            htmlFor={id + column}
-            className="min-h-8 cursor-pointer gap-2 rounded-md hover:bg-accent pointer-coarse:min-h-11"
-          >
-            <Checkbox
-              id={id + column}
-              checked={model.visible.includes(column)}
-              onCheckedChange={(checked) =>
-                model.update(columnNames.filter((name) => (name === column ? checked : model.visible.includes(name))))
-              }
-            />
-            <span>{column}</span>
-          </Label>
-        ))}
-        <div className="mt-1 flex items-center justify-between gap-2 border-t pt-1">
-          <p className="text-xs text-muted-foreground">{model.visible.length + 1} of 4 visible</p>
-          <Button type="button" variant="ghost" size="sm" onClick={() => model.update(columnNames)}>
-            Reset
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
+            <ChevronRight />
+          </Link>
+        ),
+      }),
+    ]);
+  }, [types]);
 }

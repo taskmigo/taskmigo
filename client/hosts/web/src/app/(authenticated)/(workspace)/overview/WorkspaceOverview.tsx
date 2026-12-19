@@ -1,6 +1,7 @@
 "use client";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, linkButtonVariants } from "@taskmigo/ui";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@taskmigo/ui/Card";
+import { linkButtonVariants } from "@taskmigo/ui/Button";
 import { ArrowRight, ClipboardList, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { routes } from "#/routes.ts";

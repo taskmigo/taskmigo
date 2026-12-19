@@ -2,26 +2,14 @@
 
 import { useId, useState, useSyncExternalStore } from "react";
 import { ChevronRight, Plus, X } from "lucide-react";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  FormInput,
-  FormSelectTrigger,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  Switch,
-} from "@taskmigo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Badge } from "@taskmigo/ui/Badge";
+import { Button } from "@taskmigo/ui/Button";
+import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
+import { Label } from "@taskmigo/ui/Label";
+import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@taskmigo/ui/Sheet";
+import { Switch } from "@taskmigo/ui/Switch";
 import { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
 import { draftFromRegistry, fieldError, type TemplateDraftField } from "./ticket-template-management-model";
 

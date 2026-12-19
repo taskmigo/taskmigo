@@ -6,7 +6,7 @@ import { createColumnHelper, type PaginationState } from "@tanstack/react-table"
 import type { z } from "zod";
 import type { roleListEnvelope } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
-import { DataTable, type DataTableFeatures } from "@taskmigo/ui";
+import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 
@@ -41,9 +41,7 @@ export function RoleList() {
       <DataTable
         columns={columns}
         data={query.data?.data}
-        loading={query.isPending}
-        error={query.error?.message}
-        onRetry={() => void query.refetch()}
+        status={{ loading: query.isPending, error: query.error?.message, retry: () => void query.refetch() }}
         state={{ pagination }}
         onPaginationChange={setPagination}
         rowCount={rowCount}

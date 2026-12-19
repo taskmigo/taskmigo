@@ -11,15 +11,15 @@ tags:
 
 ## Overview
 
-Authorized managers configure Statements, Roles and direct grants to Users and Groups. A Statement is a stable uniquely coded rule with optional description, Allow or Deny effect, action target and nonblank condition. Roles group grants and may inherit child Roles; Groups contribute effective subjects. Access depends on effective rules, not the name of a Role.
+Authorized managers configure Statements and Roles. A Statement is a stable uniquely coded rule with optional description, Allow or Deny effect, action target and nonblank condition. Roles group grants and may inherit child Roles; Groups contribute effective subjects. Access depends on effective rules, not the name of a Role.
 
 ## Actors and Permissions
 
-Authorized managers create and manage Statements and Roles and replace eligible direct grants. Every actor is subject to effective permission decisions; no Role name bypasses a deny.
+Authorized managers create and manage Statements and Roles and replace a Role's direct Statements. Every actor is subject to effective permission decisions; no Role name bypasses a deny.
 
 ## Business Model
 
-A Statement describes a unique code, effect, scope, action target and condition. A Role has stable identity, unique code, display name, optional description, direct Statements and optional child Roles. A User may receive grants directly, through Roles or through Groups; the effective grant set includes reachable assignments without counting duplicates as additional privileges.
+A Statement describes a unique code, effect, scope, action target and condition. A Role has stable identity, unique code, display name, optional description, direct Statements and optional child Roles. A User receives access through Roles and Groups, and existing direct grants remain effective; the effective grant set includes reachable assignments without counting duplicates as additional privileges.
 
 ## Business Rules
 
@@ -34,13 +34,13 @@ A Statement describes a unique code, effect, scope, action target and condition.
 
 The default managed roles are Basic User, System Operator and Administrator. These are ordinary policy-controlled Roles, not bypass identities. The Global Group has Basic User; the protected System User has System Operator and belongs to Global; admin has Administrator and belongs to Global. Basic User has no configured Statements of its own. Its description is not evidence of any particular allowed operation. See [User registration](people.md#user-fr-0004--register-a-user) for current initial membership and the pending default-Global change.
 
-System Operator and Administrator have broad action grants and read visibility through their configured rules, subject to explicit denies, target-specific mutation rules and business invariants. The installed Administrator rule excludes System User from the People collection; System Operator can see that account. Both may update Tickets under the installed rules, but neither may delete the protected System User or repeat retained-user deletion or change retained-user direct Statements. Other object mutations require their applicable allow rules; do not infer blanket permission from a role name.
+System Operator and Administrator have broad action grants and read visibility through their configured rules, subject to explicit denies, target-specific mutation rules and business invariants. The installed Administrator rule excludes System User from the People collection; System Operator can see that account. Both roles also hide the signed-in User from the People collection. Both may update Tickets under the installed rules, but neither may delete the protected System User or repeat retained-user deletion. Other object mutations require their applicable allow rules; do not infer blanket permission from a role name.
 
 ## Functional Requirements
 
-### AUTHORIZATION-FR-0009 — Manage Statements, Roles and direct grants
+### AUTHORIZATION-FR-0009 — Manage Statements and Roles
 
-**AUTHORIZATION-FR-0001, AUTHORIZATION-FR-0002, AUTHORIZATION-FR-0003, AUTHORIZATION-FR-0004, AUTHORIZATION-FR-0005:** Authorized managers create, list and delete Statements; create and list Roles with child relationships; replace a Role's direct Statements or an eligible User's direct Statements. A new Role requires a unique code and nonblank display name. Unknown child references and duplicate codes prevent creation; unknown Statement references leave the previous assignment set intact. Empty replacement removes direct grants without changing inheritance or other relationships. Deleting a Statement removes its assignments, not its associated Roles or Users. Reject unauthorized mutations, cycles and invalid targets/conditions at their applicable structural or evaluation boundary. See [search](search.md). No generic Role detail/edit/delete or independent authorization-decision ledger is promised.
+**AUTHORIZATION-FR-0001, AUTHORIZATION-FR-0002, AUTHORIZATION-FR-0003, AUTHORIZATION-FR-0004, AUTHORIZATION-FR-0005:** Authorized managers create, list and delete Statements; create and list Roles with child relationships; replace a Role's direct Statements. A new Role requires a unique code and nonblank display name. Unknown child references and duplicate codes prevent creation; unknown Statement references leave the previous assignment set intact. Empty replacement removes direct grants without changing inheritance or other relationships. Deleting a Statement removes its assignments, not its associated Roles or Users. Reject unauthorized mutations, cycles and invalid targets/conditions at their applicable structural or evaluation boundary. See [search](search.md). No generic Role detail/edit/delete or independent authorization-decision ledger is promised.
 
 ## User Experience
 

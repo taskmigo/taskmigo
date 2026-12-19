@@ -6,8 +6,10 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
+import io.taskmigo.web.api.v0.testing.DirectStatements;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateGroupRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateRoleRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateStatementRequest;
@@ -30,10 +32,16 @@ class UserDeletionLifecycleIntegrationTest extends ApiIntegrationTestSupport {
 
     private final JdbcTemplate jdbc;
     private final IdentityProvisioningService provisioning;
+    private final SubjectGrantAssignmentService grants;
 
-    UserDeletionLifecycleIntegrationTest(JdbcTemplate jdbc, IdentityProvisioningService provisioning) {
+    UserDeletionLifecycleIntegrationTest(
+        JdbcTemplate jdbc,
+        IdentityProvisioningService provisioning,
+        SubjectGrantAssignmentService grants
+    ) {
         this.jdbc = jdbc;
         this.provisioning = provisioning;
+        this.grants = grants;
     }
 
     @BeforeEach
@@ -221,7 +229,7 @@ class UserDeletionLifecycleIntegrationTest extends ApiIntegrationTestSupport {
                     )
                     .id()
         );
-        this.api().users().replaceStatements(userId, Set.of(statementId));
+        DirectStatements.replace(this.grants, userId, Set.of(statementId));
         return new ManagedUser(userId, username, email, roleId, groupId, statementId);
     }
 

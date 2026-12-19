@@ -33,12 +33,6 @@ public interface UserService {
     }
 
     Set<UUID> roleIds(UUID userId);
-    void setStatements(UUID userId, Collection<UUID> statementIds);
-    void setStatements(
-        UUID userId,
-        Collection<UUID> statementIds,
-        ObjectAuthorizationPredicate<UserInfo> authorization
-    );
     void setRoles(UUID userId, Collection<UUID> roleIds);
     void delete(UUID userId, ObjectAuthorizationPredicate<UserInfo> authorization);
 }

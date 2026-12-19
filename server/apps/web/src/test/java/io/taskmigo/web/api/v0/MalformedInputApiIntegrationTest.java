@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateRoleRequest;
-import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateUserRequest;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -120,43 +119,6 @@ class MalformedInputApiIntegrationTest extends ApiIntegrationTestSupport {
         // Act + Assert
         assertThatThrownBy(() ->
             this.api().patchJson("/api/v0/roles/" + roleId + "/statements", body)
-        ).isInstanceOfSatisfying(HttpClientErrorException.UnprocessableContent.class, exception ->
-            assertThat(exception.getResponseBodyAsString())
-                .contains("\"code\":\"VALIDATION_ERROR\"")
-                .contains("statementIds")
-        );
-    }
-
-    /**
-     * Verifies that direct User-to-Statement assignment validates collection elements before application logic.
-     *
-     * Given: an existing User and a replacement payload containing statementIds = [null].
-     * Expect: the API returns HTTP 422 and the null identifier never reaches assignment services.
-     */
-    @Test
-    @DisplayName("rejects a null Statement id in direct User assignments")
-    void shouldReturnUnprocessableContentWhenUserStatementAssignmentContainsNullUuid() {
-        // Arrange
-        String username = "null-statement-" + UUID.randomUUID().toString().replace("-", "");
-        UUID userId = this.api()
-            .users()
-            .create(
-                new CreateUserRequest(
-                    username,
-                    Set.of(username + "@example.com"),
-                    "Null",
-                    "Statement",
-                    Set.of(),
-                    Set.of()
-                )
-            );
-        String body = """
-        {"statementIds":[null]}
-        """;
-
-        // Act + Assert
-        assertThatThrownBy(() ->
-            this.api().patchJson("/api/v0/users/" + userId + "/statements", body)
         ).isInstanceOfSatisfying(HttpClientErrorException.UnprocessableContent.class, exception ->
             assertThat(exception.getResponseBodyAsString())
                 .contains("\"code\":\"VALIDATION_ERROR\"")
