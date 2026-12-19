@@ -645,6 +645,8 @@ async function expectTicketWorkspaceLayout(page: Page, shortDescription = false)
 }
 
 async function captureHistory(page: Page, testInfo: TestInfo, screen: string, eventIndex: number) {
+  // The sticky workspace bar would cover the top of a region taller than the viewport.
+  await page.addStyleTag({ content: "header.sticky { position: static !important; }" });
   const history = page.getByRole("region", { name: "Ticket history" });
   await history.getByRole("button", { expanded: false }).nth(eventIndex).click();
   await expect(history.getByRole("button", { expanded: true })).toHaveCount(1);

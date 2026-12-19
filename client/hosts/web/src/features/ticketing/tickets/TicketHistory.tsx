@@ -243,6 +243,11 @@ function fieldLabel(field: string, fields: TemplateField[], common: (key: "title
   return fields.find((candidate) => candidate.key === key)?.label ?? humanize(key);
 }
 
+/** Makes whitespace-only edits discoverable: spaces, tabs and the line end become visible marks. */
+function visibleWhitespace(text: string) {
+  return `${text.replaceAll(" ", "·").replaceAll("\t", "→")}↵`;
+}
+
 function humanize(key: string) {
   const words = key
     .replaceAll(/[_.-]+/g, " ")
@@ -283,7 +288,7 @@ function TextChange({ before, after }: { before: unknown; after: unknown }) {
           {diff.whitespaceOnly && <p className="text-sm text-muted-foreground">{t("whitespaceOnly")}</p>}
           <div className="max-w-full overflow-x-hidden rounded-md border bg-card font-mono text-sm leading-6">
             {diff.segments.map((segment) => (
-              <Segment key={segment.start} segment={segment} />
+              <Segment key={segment.start} segment={segment} showWhitespace={diff.whitespaceOnly} />
             ))}
           </div>
         </>
@@ -316,7 +321,7 @@ function FullValue({ label, value }: { label: string; value: HistoryValue }) {
   );
 }
 
-function Segment({ segment }: { segment: DiffSegment }) {
+function Segment({ segment, showWhitespace }: { segment: DiffSegment; showWhitespace: boolean }) {
   const t = useTranslations("tickets.history");
   const [revealed, setRevealed] = useState(false);
   if (segment.kind === "collapsed" && !revealed) {
@@ -336,7 +341,7 @@ function Segment({ segment }: { segment: DiffSegment }) {
   return (
     <>
       {segment.lines.map((line) => (
-        <Line key={line.position} line={line} />
+        <Line key={line.position} line={line} showWhitespace={showWhitespace} />
       ))}
     </>
   );
@@ -348,7 +353,7 @@ const lineStyle = {
   remove: "bg-red-500/15",
 } as const;
 
-function Line({ line }: { line: DiffLine }) {
+function Line({ line, showWhitespace }: { line: DiffLine; showWhitespace: boolean }) {
   const t = useTranslations("tickets.history");
   const sign = { equal: " ", add: "+", remove: "−" }[line.type];
 
@@ -358,7 +363,7 @@ function Line({ line }: { line: DiffLine }) {
         {sign}
       </span>
       {line.type !== "equal" && <span className="sr-only">{t(line.type === "add" ? "added" : "removed")}</span>}
-      <span className="min-w-0 break-words whitespace-pre-wrap">{line.text || " "}</span>
+      <span className="min-w-0 break-words whitespace-pre-wrap">{showWhitespace ? visibleWhitespace(line.text) : line.text || " "}</span>
     </div>
   );
 }
