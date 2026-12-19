@@ -17,7 +17,6 @@ function workflowScript(file, step) {
     .join("\n");
 }
 
-const publish = workflowScript("ui-visual.yaml", "Publish visual review pages and summary");
 const cleanup = workflowScript(
   "visual-review-cleanup.yaml",
   "Remove closed and expired screenshot-only review branches",
@@ -75,45 +74,50 @@ function fixture(run) {
       assert.equal(result.status, expectedStatus, result.stdout + result.stderr);
     };
     const ref = "refs/heads/visual-review/pr-42";
+    // Publication itself is covered by review-publish.test.mjs; here we only seed review refs.
+    const seed = (name, parent) => {
+      const tree = spawnSync("git", ["--git-dir", remote, "mktree"], { encoding: "utf8", input: "" }).stdout.trim();
+      const commit = spawnSync(
+        "git",
+        ["--git-dir", remote, "commit-tree", tree, ...(parent ? ["-p", parent] : []), "-m", "seed"],
+        {
+          encoding: "utf8",
+          env: {
+            ...process.env,
+            GIT_AUTHOR_NAME: "t",
+            GIT_AUTHOR_EMAIL: "t@t",
+            GIT_COMMITTER_NAME: "t",
+            GIT_COMMITTER_EMAIL: "t@t",
+          },
+        },
+      ).stdout.trim();
+      git("--git-dir", remote, "update-ref", name, commit);
+      return commit;
+    };
     const refs = () => git("--git-dir", remote, "for-each-ref", "--format=%(refname)");
     const tip = (name = ref) => git("--git-dir", remote, "rev-parse", name);
-    run({ execute, git, remote, ref, refs, tip });
+    run({ execute, git, remote, ref, refs, tip, seed });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 }
 
-test("reuses a PR ref, retains immutable reports and skips stale or closed publication", () => {
-  fixture(({ execute, git, remote, ref, refs, tip }) => {
-    execute(publish);
-    const first = tip();
-    execute(publish);
-    const second = tip();
-    assert.notEqual(first, second);
-    assert.equal(refs(), ref);
-    assert.equal(git("--git-dir", remote, "rev-parse", second + "^"), first);
-    assert.equal(git("--git-dir", remote, "show", first + ":README.md"), "1");
-    execute(publish, { LIVE_SHA: "b".repeat(40) });
-    execute(publish, { PR_STATE: "closed" });
-    assert.equal(tip(), second);
+test("closed-PR cleanup removes only closed review refs and tolerates an already removed ref", () => {
+  fixture(({ execute, ref, refs, tip, seed }) => {
+    const first = seed(ref);
+    const second = seed(ref, first);
     execute(cleanup, { PR_STATE: "open" });
     assert.equal(tip(), second);
     execute(cleanup, { PR_STATE: "closed" });
     assert.equal(refs(), "");
     execute(cleanup, { PR_STATE: "closed" });
-    execute(publish, { PR_STATE_AFTER_PUSH: "closed" });
-    assert.equal(refs(), "");
-    execute(publish);
-    assert.equal(refs(), ref);
   });
 });
 
 test("scheduled cleanup preserves active refs, expires legacy refs and rejects stale leases", () => {
-  fixture(({ execute, git, remote, ref, refs, tip }) => {
-    execute(publish);
-    const first = tip();
-    execute(publish);
-    const second = tip();
+  fixture(({ execute, git, remote, ref, refs, tip, seed }) => {
+    const first = seed(ref);
+    const second = seed(ref, first);
     const legacy = "refs/heads/visual-review/100-1";
     git("--git-dir", remote, "update-ref", legacy, first);
     const old = "2000-01-01T00:00:00Z";
@@ -135,4 +139,19 @@ test("successful visual verification skips branch publication but retains artifa
   const job = source.split("  publish-review:\n")[1];
   assert.match(job, /needs\.visual\.result != 'success'/);
   assert.match(source.split("  publish-review:\n")[0], /name: Upload visual review evidence/);
+});
+
+test("the publication step runs the script with the evidence, output and baseline paths and the job env it reads", () => {
+  const source = readFileSync(new URL("../../.github/workflows/ui-visual.yaml", import.meta.url), "utf8");
+  const job = source.split("  publish-review:\n")[1];
+  assert.match(
+    job,
+    /run: node e2e\/visual\/review-publish\.mjs "\$RUNNER_TEMP\/visual-evidence" "\$RUNNER_TEMP\/visual-publication" docs\/design/,
+  );
+  const script = readFileSync(new URL("./review-publish.mjs", import.meta.url), "utf8");
+  const read = new Set([...script.matchAll(/env\.([A-Z_]+)/g)].map((match) => match[1]));
+  const provided = new Set(["GITHUB_REPOSITORY", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_STEP_SUMMARY"]);
+  for (const name of read) {
+    assert.ok(provided.has(name) || new RegExp("      " + name + ":").test(job), name + " is read but not set");
+  }
 });

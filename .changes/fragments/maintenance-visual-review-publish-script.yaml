@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Move UI Visual review publication from an inline workflow script into a tested Node script, keeping the read-only capture job and the separate write-scoped publication job.
+time: 2026-12-19T04:30:00Z
