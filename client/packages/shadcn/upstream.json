@@ -158,6 +158,10 @@
     "src/components/breadcrumb.tsx": {
       "item": "breadcrumb",
       "blob": "e8109bef5d626c9894e114b236df0c3bceec147d"
+    },
+    "src/components/pagination.tsx": {
+      "item": "pagination",
+      "blob": "0f77470a33de22bf371212606bca4ca06ee5766e"
     }
   }
 }

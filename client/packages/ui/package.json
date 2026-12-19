@@ -14,6 +14,7 @@
     "./Checkbox": "./src/entries/checkbox.ts",
     "./Badge": "./src/entries/badge.ts",
     "./Card": "./src/entries/card.ts",
+    "./Pagination": "./src/entries/pagination.ts",
     "./Popover": "./src/entries/popover.ts",
     "./Select": "./src/entries/select.ts",
     "./Sheet": "./src/entries/sheet.ts",

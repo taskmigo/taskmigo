@@ -59,7 +59,7 @@ test("selection survives searching and paging, and a new search returns to page 
   const { onDone } = open();
 
   await userEvent.click(page.getByRole("checkbox", { name: /Group 0/ }));
-  await userEvent.click(page.getByRole("button", { name: "Next" }));
+  await userEvent.click(page.getByRole("button", { name: "Go to next page" }));
   await expect.element(page.getByText("Page 2 of 2")).toBeVisible();
   await userEvent.click(page.getByRole("checkbox", { name: /Special 11/ }));
   await expect.element(page.getByText("2 selected")).toBeVisible();
