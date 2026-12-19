@@ -82,30 +82,37 @@ describe("Ticket form serialization", () => {
     expect(() => readTicketPatch(form, fields, original)).toThrow("Severity must be a declared option.");
   });
 
-  it("validates Markdown length without relying on native input attributes", () => {
-    const form = existingForm();
-    form.set("field:description", "x");
+  it(
+    "validates Markdown length without relying on native input attributes",
+    { meta: { requirement: ["TICKET-FIELD-BR-0002", "TICKET-UI-0002"] } },
+    () => {
+      const form = existingForm();
+      form.set("field:description", "x");
 
-    const constrained = fields.map((field) =>
-      field.key === "description" ? { ...field, constraints: { minLength: 3 } } : field,
-    );
+      const constrained = fields.map((field) =>
+        field.key === "description" ? { ...field, constraints: { minLength: 3 } } : field,
+      );
 
-    expect(() => readTicketPatch(form, constrained, original)).toThrow(
-      "Description must contain at least 3 characters.",
-    );
-  });
+      expect(() => readTicketPatch(form, constrained, original)).toThrow(
+        "Description must contain at least 3 characters.",
+      );
+    },
+  );
 
-  // Regression test for taskmigo/taskmigo#560: ten emoji must fit a ten-character limit.
-  it("counts emoji as single characters against the maximum length", () => {
-    const form = existingForm();
-    form.set("field:description", "\u{1F923}".repeat(10));
+  it(
+    "counts emoji as single characters against the maximum length",
+    { meta: { requirement: ["GENERAL-AC-0001"], issue: ["taskmigo/taskmigo#560"] } },
+    () => {
+      const form = existingForm();
+      form.set("field:description", "\u{1F923}".repeat(10));
 
-    const constrained = fields.map((field) =>
-      field.key === "description" ? { ...field, constraints: { maxLength: 10 } } : field,
-    );
+      const constrained = fields.map((field) =>
+        field.key === "description" ? { ...field, constraints: { maxLength: 10 } } : field,
+      );
 
-    expect(() => readTicketPatch(form, constrained, original)).not.toThrow();
-  });
+      expect(() => readTicketPatch(form, constrained, original)).not.toThrow();
+    },
+  );
 
   it("does not accept a missing rendered input as a clear operation", () => {
     const form = existingForm();

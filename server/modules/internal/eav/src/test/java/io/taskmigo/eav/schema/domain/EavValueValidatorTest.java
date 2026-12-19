@@ -27,6 +27,7 @@ class EavValueValidatorTest {
     }
 
     @Test
+    @Tag("requirement:TICKET-FIELD-BR-0002")
     @DisplayName("validates STRING minimum and maximum length constraints")
     void shouldValidateStringLengthConstraints() {
         EavFieldDefinition field = field(EavDataType.STRING, false, Map.of("minLength", 2, "maxLength", 4));
@@ -38,7 +39,8 @@ class EavValueValidatorTest {
 
     /// Regression test for taskmigo/taskmigo#560: ten emoji must fit a ten-character limit.
     @Test
-    @Tag("bug-560")
+    @Tag("requirement:GENERAL-AC-0001")
+    @Tag("issue:560")
     @DisplayName("counts emoji and other multi-code-unit characters as one character against STRING length limits")
     void shouldCountUserPerceivedCharactersAgainstStringLengthLimits() {
         EavFieldDefinition field = field(EavDataType.STRING, false, Map.of("maxLength", 10));

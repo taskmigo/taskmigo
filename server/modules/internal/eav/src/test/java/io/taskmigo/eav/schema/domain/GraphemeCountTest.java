@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Named;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -61,6 +62,8 @@ class GraphemeCountTest {
         return cases.stream();
     }
 
+    @Tag("requirement:GENERAL-FR-0001")
+    @Tag("issue:560")
     @DisplayName("agrees with the official Unicode 17.0.0 grapheme break test case")
     @ParameterizedTest(name = "{0}")
     @MethodSource("conformanceCases")

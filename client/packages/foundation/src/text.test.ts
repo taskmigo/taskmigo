@@ -43,7 +43,11 @@ describe("countCharacters against Unicode GraphemeBreakTest", () => {
     expect(conformance.length).toBeGreaterThan(700);
   });
 
-  it.each(conformance)("$name", ({ text, expected }) => {
-    expect(countCharacters(text)).toBe(expected);
-  });
+  it.each(conformance)(
+    "$name",
+    { meta: { requirement: ["GENERAL-FR-0001"], issue: ["taskmigo/taskmigo#560"] } },
+    ({ text, expected }) => {
+      expect(countCharacters(text)).toBe(expected);
+    },
+  );
 });
