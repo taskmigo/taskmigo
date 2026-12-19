@@ -29,6 +29,7 @@ description: Product and engineering knowledge for Taskmigo.
 
 Start with the affected capability. These documents define approved business behavior and user experience, not coding or API implementation. Read business rules as integrated intent. Screen requirements describe the merged workspace; server support does not establish UI availability. Future approved designs belong to their issue until implementation, requirements and verification land in the same PR. Surface observed defects without making them new rules. Follow the [Product Specification writer](../.agents/skills/product-specification-writer/SKILL.md) and its canonical template. Requirement IDs use full business capability names, BR/FR/UI/AC and a four-digit sequence. Identities are immutable; the one-time normalization is recorded in [PR #501](https://github.com/taskmigo/taskmigo/pull/501#issuecomment-7670548730). Withdrawn identities are reserved in the [retirement registry](product/retired-requirements.json).
 
+- [General requirements](product/general.md): cross-cutting rules such as Unicode 17.0 text and character counting.
 - [Workspace, authentication and installation](product/workspace.md): Home, sign-in, navigation, account, settings and first-install behavior.
 - [People, groups and retention](product/people.md): identity, team relationships and privacy.
 - [Access control](product/access.md): permissions, Roles, Statements and authorized resource visibility.
