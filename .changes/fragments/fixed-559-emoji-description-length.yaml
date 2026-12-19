@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Count user-perceived characters (grapheme clusters) when validating ticket text field length on the client and the server, so a 10-emoji description no longer exceeds a 10-character limit.
+time: 2026-12-19T12:20:00Z

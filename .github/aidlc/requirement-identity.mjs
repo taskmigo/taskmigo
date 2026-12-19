@@ -7,6 +7,7 @@ const capabilities = new Set([
   "AUDIT",
   "AUTHENTICATION",
   "AUTHORIZATION",
+  "GENERAL",
   "GROUP",
   "INSTALLATION",
   "QUERY",

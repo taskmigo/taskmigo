@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class EavValueValidatorTest {
@@ -26,6 +27,7 @@ class EavValueValidatorTest {
     }
 
     @Test
+    @Tag("requirement:TICKET-FIELD-BR-0002")
     @DisplayName("validates STRING minimum and maximum length constraints")
     void shouldValidateStringLengthConstraints() {
         EavFieldDefinition field = field(EavDataType.STRING, false, Map.of("minLength", 2, "maxLength", 4));
@@ -33,6 +35,21 @@ class EavValueValidatorTest {
         assertThat(this.validator.validate(field, "abc")).contains(new EavValue.StringValue("abc"));
         assertThatThrownBy(() -> this.validator.validate(field, "a")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> this.validator.validate(field, "abcde")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /// Regression test for taskmigo/taskmigo#560: ten emoji must fit a ten-character limit.
+    @Test
+    @Tag("requirement:GENERAL-AC-0001")
+    @Tag("issue:560")
+    @DisplayName("counts emoji and other multi-code-unit characters as one character against STRING length limits")
+    void shouldCountUserPerceivedCharactersAgainstStringLengthLimits() {
+        EavFieldDefinition field = field(EavDataType.STRING, false, Map.of("maxLength", 10));
+        String tenEmoji = "\uD83E\uDD23".repeat(10);
+
+        assertThat(this.validator.validate(field, tenEmoji)).contains(new EavValue.StringValue(tenEmoji));
+        assertThatThrownBy(() -> this.validator.validate(field, tenEmoji + "\uD83E\uDD23")).isInstanceOf(
+            IllegalArgumentException.class
+        );
     }
 
     @Test

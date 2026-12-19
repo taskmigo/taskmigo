@@ -42,10 +42,11 @@ public final class EavValueValidator {
         }
         Integer minimum = EavFieldDefinition.integerConstraint(field.constraints(), "minLength");
         Integer maximum = EavFieldDefinition.integerConstraint(field.constraints(), "maxLength");
-        if (minimum != null && value.length() < minimum) {
+        int length = GraphemeCount.of(value);
+        if (minimum != null && length < minimum) {
             throw new IllegalArgumentException("EAV field '" + field.key() + "' is shorter than minLength");
         }
-        if (maximum != null && value.length() > maximum) {
+        if (maximum != null && length > maximum) {
             throw new IllegalArgumentException("EAV field '" + field.key() + "' exceeds maxLength");
         }
         return new EavValue.StringValue(value);
