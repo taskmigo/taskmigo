@@ -26,15 +26,16 @@ Exclude Git operations, formatting noise, lockfile updates, temporary debugging,
 
 <!--
 Required for bug, defect or regression fixes; otherwise `N/A — this pull request does not fix a defect.`
-Readable by someone who knows the domain but not the code (name classes only after their responsibility):
-1. Reviewer context (2-4 sentences): behavior, why the boundary exists, terms; a concrete failing input when useful.
-2. Root cause: the missing or wrong contract, invariant or assumption, not the symptom.
-3. Failure mechanism: trigger to symptom in causal order; what each boundary should have guaranteed.
-4. Escape and detection gaps: the missing test, check, review assumption, observability or spec. "Human error" is not enough.
-5. Solution and prevention: invariant established, why it addresses the cause, guarding tests, related incidents with trigger and negative case, or manual check or maintainer-approved deferral.
-Cite code with permalinks pinned to the full fixed commit SHA (never `next`, `main` or the PR branch); refresh if cited code changes. Pre-fix links may supplement.
-Add a small Mermaid diagram, with responsibility-first labels, only when a multi-component or async failure is hard to follow; prose must stand alone.
-Use evidence from code, failures, tests, logs and issues; state unknowns; keep it current. Do not infer causes from commit messages or restate Summary and Changes.
+Write for a reviewer who knows the product but has never seen this code. If they cannot explain the bug back to you after one read, rewrite it.
+Rules: plain words, short sentences, one idea per paragraph. Define a term the first time. Name a class or file only after saying what it is responsible for. No unexplained jargon, acronyms or internal nicknames. State what you verified and what is only inferred; never present a guess as fact.
+Use exactly these five numbered parts, in this order:
+1. **Context** (2-4 sentences): what the feature should do, why this boundary exists, and one concrete failing example (input, action, expected result, actual result).
+2. **Root cause**: the single wrong or missing assumption, contract or invariant, in one or two sentences. Not the symptom, not the fix.
+3. **Failure mechanism**: the chain from trigger to symptom in causal order, naming what each step should have guaranteed. Add a small Mermaid sequence or flow diagram when more than one component or an async step is involved; the prose must still stand alone.
+4. **Why it escaped**: the missing test, check, review assumption, logging or specification. "Human error" is not enough.
+5. **Solution and prevention**: the invariant now guaranteed, why that removes the cause rather than hiding the symptom, and which test guards it. Link the bug issue.
+Cite code with permalinks pinned to the full fixed commit SHA (never `next`, `main` or the PR branch); refresh them when cited code changes. Pre-fix links may supplement.
+Evidence comes from code, failures, tests, logs and issues. State unknowns explicitly. Do not infer causes from commit messages or repeat Summary and Changes.
 -->
 
 ## Verification
@@ -59,7 +60,7 @@ Schema migrations, API contract, security and performance risks, or "None". Do n
 - [ ] The PR title and description reflect the current changes and follow the PR template whenever this pull request is created or updated.
 - [ ] The pull request is focused and contains no unrelated changes.
 - [ ] Applicable in-repository product requirements and IDs are linked at the reviewed revision, and approved changes are included with implementation and tests, or `N/A` is justified.
-- [ ] For bug fixes, the RCA is understandable without prior internal knowledge and uses fixed-commit code evidence and Mermaid visualization where they materially improve clarity.
+- [ ] For bug fixes, the RCA follows the five numbered parts, a reviewer unfamiliar with the code can explain the bug back after one read, and it uses fixed-commit code evidence and Mermaid visualization where they materially improve clarity.
 - [ ] Tests and documentation are updated where applicable.
 - [ ] Exactly one new Changie fragment summarizes the ordinary PR's changes and impact, or the Release PR contains generated cumulative release notes; inherited fragments remain unchanged.
 - [ ] Each non-merge commit owns one independently reviewable problem, includes its related verification/artifacts, and has a specific, accurate Conventional Commit message. Temporary repairs are folded into the owning commit.
