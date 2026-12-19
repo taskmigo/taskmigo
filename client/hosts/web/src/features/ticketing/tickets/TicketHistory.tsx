@@ -355,7 +355,7 @@ const lineStyle = {
 
 function Line({ line, showWhitespace }: { line: DiffLine; showWhitespace: boolean }) {
   const t = useTranslations("tickets.history");
-  const sign = { equal: "\u00a0", add: "+", remove: "−" }[line.type];
+  const sign = { equal: "\u00A0", add: "+", remove: "−" }[line.type];
 
   return (
     <div className={`flex gap-2 px-3 ${lineStyle[line.type]}`}>
