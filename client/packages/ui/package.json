@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./AlertDialog": "./src/entries/alert-dialog.ts",
+    "./Breadcrumb": "./src/entries/breadcrumb.ts",
     "./Dialog": "./src/entries/dialog.ts",
     "./Alert": "./src/entries/alert.ts",
     "./Input": "./src/entries/input.ts",

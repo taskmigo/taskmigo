@@ -154,6 +154,10 @@
     "src/components/dialog.tsx": {
       "item": "dialog",
       "blob": "5757e0f2ff016ed39e083b37d4d7690e55b3338c"
+    },
+    "src/components/breadcrumb.tsx": {
+      "item": "breadcrumb",
+      "blob": "e8109bef5d626c9894e114b236df0c3bceec147d"
     }
   }
 }
