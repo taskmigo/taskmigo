@@ -8,6 +8,10 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
+import io.taskmigo.audit.context.AuditCause;
+import io.taskmigo.audit.context.AuditContext;
+import io.taskmigo.audit.context.AuditContexts;
+import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorization;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
@@ -522,11 +526,15 @@ class FirstTicketAtomicInstallationIntegrationTest {
             .orElseThrow();
         var context = this.fields.snapshot();
         var predicate = this.objectAuthorization.<TicketInfo>authorize(decision.context(), schema, context);
-        var updated = this.tickets.update(
-            ticketId,
-            new TicketPatch("Edited by " + username, null, Map.of()),
-            predicate,
-            context
+        var updated = AuditContexts.call(
+            AuditContext.system("test", AuditExecutor.test("migration-test"), AuditCause.job("ticket-update")),
+            () ->
+                this.tickets.update(
+                    ticketId,
+                    new TicketPatch("Edited by " + username, null, Map.of()),
+                    predicate,
+                    context
+                )
         );
         assertThat(updated.title()).isEqualTo("Edited by " + username);
     }

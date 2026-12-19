@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import org.assertj.core.groups.Tuple;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -210,12 +211,12 @@ class TicketServiceTest {
         assertThat(this.audits.getFirst().changes())
             .extracting(AuditChange::field, AuditChange::before, AuditChange::after)
             .containsExactlyInAnyOrder(
-                org.assertj.core.groups.Tuple.tuple("ticketTypeId", null, typeId.toString()),
-                org.assertj.core.groups.Tuple.tuple("templateVersionId", null, v1.id().toString()),
-                org.assertj.core.groups.Tuple.tuple("title", null, "First"),
-                org.assertj.core.groups.Tuple.tuple("status", null, "OPEN"),
-                org.assertj.core.groups.Tuple.tuple("customFields.summary", null, "s"),
-                org.assertj.core.groups.Tuple.tuple("customFields.note", null, "")
+                Tuple.tuple("ticketTypeId", null, typeId.toString()),
+                Tuple.tuple("templateVersionId", null, v1.id().toString()),
+                Tuple.tuple("title", null, "First"),
+                Tuple.tuple("status", null, "OPEN"),
+                Tuple.tuple("customFields.summary", null, "s"),
+                Tuple.tuple("customFields.note", null, "")
             );
 
         this.audits.clear();
@@ -238,8 +239,8 @@ class TicketServiceTest {
         assertThat(this.audits.getFirst().changes())
             .extracting(AuditChange::field, AuditChange::before, AuditChange::after)
             .containsExactlyInAnyOrder(
-                org.assertj.core.groups.Tuple.tuple("title", "First", "Second"),
-                org.assertj.core.groups.Tuple.tuple("customFields.note", "", null)
+                Tuple.tuple("title", "First", "Second"),
+                Tuple.tuple("customFields.note", "", null)
             );
     }
 

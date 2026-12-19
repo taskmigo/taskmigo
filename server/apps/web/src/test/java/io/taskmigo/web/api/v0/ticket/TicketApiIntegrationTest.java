@@ -3,6 +3,10 @@ package io.taskmigo.web.api.v0.ticket;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.audit.context.AuditCause;
+import io.taskmigo.audit.context.AuditContext;
+import io.taskmigo.audit.context.AuditContexts;
+import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
@@ -20,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -73,8 +78,8 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             "api-query-" + UUID.randomUUID(),
             List.of(field("score", "Score", TicketFieldType.NUMBER, true))
         );
-        this.tickets.create(typeId, "Low score", "OPEN", Map.of("score", 1), actor, null);
-        this.tickets.create(typeId, "High score", "OPEN", Map.of("score", 3), actor, null);
+        this.seedTicket(typeId, "Low score", "OPEN", Map.of("score", 1), actor, null);
+        this.seedTicket(typeId, "High score", "OPEN", Map.of("score", 3), actor, null);
 
         String body = this.api().get(
             "/api/v0/tickets?ticketTypeId=" + typeId + "&filterBy=object.score >= 2&sortBy=-score"
@@ -99,8 +104,8 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         """;
         UUID actor = systemUserId();
         UUID typeId = typeWithFields("analysis-" + UUID.randomUUID(), List.of());
-        this.tickets.create(typeId, "Matching open", "OPEN", Map.of(), actor, null);
-        this.tickets.create(typeId, "Excluded closed", "CLOSED", Map.of(), actor, null);
+        this.seedTicket(typeId, "Matching open", "OPEN", Map.of(), actor, null);
+        this.seedTicket(typeId, "Excluded closed", "CLOSED", Map.of(), actor, null);
 
         // Act + Assert
         assertThat(this.api().postStatus(path, MediaType.APPLICATION_JSON, request)).isEqualTo(200);
@@ -175,7 +180,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             "api-patch-" + UUID.randomUUID(),
             List.of(field("note", "Note", TicketFieldType.STRING, false))
         );
-        UUID ticketId = this.tickets.create(typeId, "Patch me", "OPEN", Map.of("note", "remove me"), actor, null);
+        UUID ticketId = this.seedTicket(typeId, "Patch me", "OPEN", Map.of("note", "remove me"), actor, null);
 
         this.api().patchJson("/api/v0/tickets/" + ticketId, "{\"customFields\":{\"note\":null}}");
         String body = this.api().get("/api/v0/tickets/" + ticketId);
@@ -321,7 +326,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             .findFirst()
             .orElseThrow();
         UUID previous = type.currentTemplate().id();
-        UUID ticketId = this.tickets.create(
+        UUID ticketId = this.seedTicket(
             type.id(),
             "Historical",
             "OPEN",
@@ -773,6 +778,20 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     private UUID systemUserId() {
         return Objects.requireNonNull(
             this.jdbc.queryForObject("SELECT id FROM users WHERE username = 'system'", UUID.class)
+        );
+    }
+
+    private UUID seedTicket(
+        UUID typeId,
+        String title,
+        String status,
+        Map<String, ?> customFields,
+        UUID actor,
+        @Nullable UUID expectedTemplateVersionId
+    ) {
+        return AuditContexts.call(
+            AuditContext.system("test", AuditExecutor.test("web-test"), AuditCause.job("seed-ticket")),
+            () -> this.tickets.create(typeId, title, status, customFields, actor, expectedTemplateVersionId)
         );
     }
 }

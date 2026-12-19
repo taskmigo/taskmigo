@@ -3,6 +3,10 @@ package io.taskmigo.web.api.v0.ticket;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.taskmigo.audit.context.AuditCause;
+import io.taskmigo.audit.context.AuditContext;
+import io.taskmigo.audit.context.AuditContexts;
+import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryOperation;
@@ -21,6 +25,7 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonError
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -81,15 +86,18 @@ class TicketController {
     @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<ApiResponse<Map<String, UUID>, ApiResponse.BasicMeta>> create(
         @Valid @RequestBody CreateRequest request,
-        JwtAuthenticationToken authentication
+        JwtAuthenticationToken authentication,
+        HttpServletRequest httpRequest
     ) {
-        UUID id = this.tickets.create(
-            request.ticketTypeId(),
-            request.title(),
-            request.status(),
-            createFields(request.customFields()),
-            actorId(authentication),
-            request.expectedTemplateVersionId()
+        UUID id = AuditContexts.call(auditContext(authentication, httpRequest), () ->
+            this.tickets.create(
+                request.ticketTypeId(),
+                request.title(),
+                request.status(),
+                createFields(request.customFields()),
+                actorId(authentication),
+                request.expectedTemplateVersionId()
+            )
         );
         return this.responses.created(
             URI.create("/api/v0/tickets/" + id),
@@ -152,15 +160,19 @@ class TicketController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<Response, ApiResponse.BasicMeta>> update(
         @PathVariable UUID ticketId,
-        @Valid @RequestBody UpdateRequest request
+        @Valid @RequestBody UpdateRequest request,
+        JwtAuthenticationToken authentication,
+        HttpServletRequest httpRequest
     ) {
         ResolvedObjectAuthorization<TicketInfo> authorization = this.objectAuthorization.resolve();
         Map<String, @Nullable Object> customFields = request.customFields() == null ? Map.of() : request.customFields();
-        TicketInfo updated = this.tickets.update(
-            ticketId,
-            new TicketPatch(request.title(), request.status(), customFields),
-            authorization.predicate(),
-            authorization.queryContext()
+        TicketInfo updated = AuditContexts.call(auditContext(authentication, httpRequest), () ->
+            this.tickets.update(
+                ticketId,
+                new TicketPatch(request.title(), request.status(), customFields),
+                authorization.predicate(),
+                authorization.queryContext()
+            )
         );
         return this.responses.ok(Response.from(updated), "resource.ticket.updated", "Ticket updated");
     }
@@ -177,6 +189,16 @@ class TicketController {
             }
         });
         return Map.copyOf(values);
+    }
+
+    private static AuditContext auditContext(JwtAuthenticationToken authentication, HttpServletRequest request) {
+        String username = authentication.getToken().getClaimAsString("principal_username");
+        return AuditContext.user(
+            actorId(authentication),
+            username == null ? authentication.getName() : username,
+            AuditExecutor.web("web"),
+            AuditCause.request(request.getRequestId())
+        );
     }
 
     private static UUID actorId(JwtAuthenticationToken authentication) {

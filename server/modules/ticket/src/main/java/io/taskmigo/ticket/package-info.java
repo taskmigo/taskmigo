@@ -2,6 +2,8 @@
 @ApplicationModule(
     allowedDependencies = {
         "foundation",
+        "audit :: record",
+        "audit :: model",
         "query",
         "query :: model",
         "jpaquery",
