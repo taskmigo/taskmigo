@@ -509,6 +509,29 @@ export function createWorkspaceHandlers() {
       const template = ticket?.templateVersionId === historicalTemplate.id ? historicalTemplate : current;
       return ticket && template ? json(success({ ticket, template })) : json({ error: "Not found" }, { status: 404 });
     }),
+    http.get("/api/v0/tickets/:id/history", ({ request }) => {
+      const searchParams = new URL(request.url).searchParams;
+      const events = [
+        {
+          id: "00000000-0000-4000-8000-000000000a02",
+          operation: "UPDATE",
+          actor: { id: "00000000-0000-4000-8000-000000000001", username: "visual.owner", type: "user" },
+          occurredAt: "2026-01-02T09:30:00Z",
+          changes: [{ field: "title", before: "Initial title", after: "Visual fixture ticket", sensitive: false }],
+        },
+        {
+          id: "00000000-0000-4000-8000-000000000a01",
+          operation: "CREATE",
+          actor: { id: "00000000-0000-4000-8000-000000000001", username: "visual.owner", type: "user" },
+          occurredAt: "2026-01-01T09:00:00Z",
+          changes: [
+            { field: "title", before: undefined, after: "Initial title", sensitive: false },
+            { field: "status", before: undefined, after: "open", sensitive: false },
+          ],
+        },
+      ];
+      return json(pageOf(events, searchParams));
+    }),
     http.patch("/api/v0/tickets/:id", async ({ params, request }) => {
       const scope = scopeOf(request);
       if (!scope) {
