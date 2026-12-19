@@ -1,6 +1,8 @@
 import { tokenize } from "@taskmigo/language";
 
 // Color policy only. The generated lexer, not this map, recognizes syntax.
+// Every visible punctuation token is styled explicitly: an unstyled text run between two syntax decorations is not
+// reliably painted in the foreground color and can pick up the neighbouring decoration's color in some captures.
 const colors = new Map<string, string>([
   ["CONST", "keyword"],
   ["IF", "keyword"],
@@ -33,6 +35,12 @@ const colors = new Map<string, string>([
   ["NOT", "operator"],
   ["LPAREN", "operator"],
   ["RPAREN", "operator"],
+  ["LBRACE", "operator"],
+  ["RBRACE", "operator"],
+  ["LBRACKET", "operator"],
+  ["RBRACKET", "operator"],
+  ["COMMA", "operator"],
+  ["SEMICOLON", "operator"],
   ["STRING", "string"],
   ["NUMBER", "number"],
   ["IDENT", "property"],
