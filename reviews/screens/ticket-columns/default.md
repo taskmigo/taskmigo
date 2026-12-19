@@ -1,6 +1,6 @@
-# screens/ticket-columns
+# /work/tickets
 
-**State:** Default · **Screen key:** `ticket-columns`
+**State:** Visible columns · **Screen key:** `ticket-columns`
 
 [Back to overview](../../../README.md)
 

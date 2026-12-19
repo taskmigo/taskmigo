@@ -1,6 +1,6 @@
-# screens/ticket-filter-basic
+# /work/tickets
 
-**State:** Default · **Screen key:** `ticket-filter-basic`
+**State:** Basic filter · **Screen key:** `ticket-filter-basic`
 
 [Back to overview](../../../README.md)
 

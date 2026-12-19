@@ -1,6 +1,6 @@
-# screens/ticket-sort
+# /work/tickets
 
-**State:** Default · **Screen key:** `ticket-sort`
+**State:** Sort · **Screen key:** `ticket-sort`
 
 [Back to overview](../../../README.md)
 

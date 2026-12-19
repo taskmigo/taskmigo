@@ -1,6 +1,6 @@
-# screens/ticket-template-confirmation
+# /work/ticket-types/[ticketTypeId]
 
-**State:** Default · **Screen key:** `ticket-template-confirmation`
+**State:** Confirm template changes · **Screen key:** `ticket-template-confirmation`
 
 [Back to overview](../../../README.md)
 
