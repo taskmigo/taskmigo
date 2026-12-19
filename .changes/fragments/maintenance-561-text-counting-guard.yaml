@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Block Intl.Segmenter in client code and BreakIterator outside GraphemeCount on the server so text length limits cannot drift from Unicode 17.0 grapheme counting.
+time: 2026-12-19T14:10:00Z

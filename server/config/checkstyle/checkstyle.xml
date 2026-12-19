@@ -8,6 +8,12 @@
 
     <module name="SuppressWarningsFilter"/>
 
+    <!-- GraphemeCount is the only place allowed to use the JDK break iterator. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="BreakIteratorUsage"/>
+        <property name="files" value="[\\/]GraphemeCount\.java$"/>
+    </module>
+
     <!-- Reject tab characters in source files. -->
     <module name="FileTabCharacter"/>
 
@@ -117,6 +123,16 @@
             <message
                 key="matchxpath.match"
                 value="org.springframework.data.jpa.repository.Query is forbidden. Do not use @Query; use repository method derivation, Specifications, or another composable persistence API instead."
+            />
+        </module>
+
+        <!-- Text length limits must count Unicode 17.0 grapheme clusters through GraphemeCount (GENERAL-FR-0001). -->
+        <module name="MatchXpath">
+            <property name="id" value="BreakIteratorUsage"/>
+            <property name="query" value="//IDENT[@text='BreakIterator']"/>
+            <message
+                key="matchxpath.match"
+                value="BreakIterator is forbidden outside GraphemeCount. Count user text with GraphemeCount.of so limits follow Unicode 17.0 (GENERAL-FR-0001)."
             />
         </module>
 

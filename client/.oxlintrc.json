@@ -1479,6 +1479,14 @@
           {
             "selector": "TSParameterProperty[accessibility='private']",
             "message": "Use an ECMAScript #private field instead of a TypeScript private parameter property."
+          },
+          {
+            "selector": "MemberExpression[object.name='Intl'][property.name='Segmenter']",
+            "message": "Count text with countCharacters from @taskmigo/foundation/text; Intl.Segmenter follows the runtime's Unicode version, not Unicode 17.0 (GENERAL-FR-0001)."
+          },
+          {
+            "selector": "MemberExpression[object.property.name='Intl'][property.name='Segmenter']",
+            "message": "Count text with countCharacters from @taskmigo/foundation/text; Intl.Segmenter follows the runtime's Unicode version, not Unicode 17.0 (GENERAL-FR-0001)."
           }
         ]
       }
@@ -1958,6 +1966,14 @@
           {
             "selector": "TSParameterProperty[accessibility='private']",
             "message": "Use an ECMAScript #private field instead of a TypeScript private parameter property."
+          },
+          {
+            "selector": "MemberExpression[object.name='Intl'][property.name='Segmenter']",
+            "message": "Count text with countCharacters from @taskmigo/foundation/text; Intl.Segmenter follows the runtime's Unicode version, not Unicode 17.0 (GENERAL-FR-0001)."
+          },
+          {
+            "selector": "MemberExpression[object.property.name='Intl'][property.name='Segmenter']",
+            "message": "Count text with countCharacters from @taskmigo/foundation/text; Intl.Segmenter follows the runtime's Unicode version, not Unicode 17.0 (GENERAL-FR-0001)."
           }
         ]
       }
@@ -1987,6 +2003,14 @@
           {
             "selector": "TSParameterProperty[accessibility='private']",
             "message": "Use an ECMAScript #private field instead of a TypeScript private parameter property."
+          },
+          {
+            "selector": "MemberExpression[object.name='Intl'][property.name='Segmenter']",
+            "message": "Count text with countCharacters from @taskmigo/foundation/text; Intl.Segmenter follows the runtime's Unicode version, not Unicode 17.0 (GENERAL-FR-0001)."
+          },
+          {
+            "selector": "MemberExpression[object.property.name='Intl'][property.name='Segmenter']",
+            "message": "Count text with countCharacters from @taskmigo/foundation/text; Intl.Segmenter follows the runtime's Unicode version, not Unicode 17.0 (GENERAL-FR-0001)."
           },
           {
             "selector": "CallExpression[callee.name='fetch']",
