@@ -26,6 +26,7 @@ import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -186,6 +187,50 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         String body = this.api().get("/api/v0/tickets/" + ticketId);
 
         assertThat(body).contains("Patch me").doesNotContain("remove me").contains("template").contains("\"note\"");
+    }
+
+    @Test
+    @Tag("requirement:AUDIT-FR-0011")
+    @Tag("requirement:AUDIT-FR-0012")
+    @Tag("issue:569")
+    @DisplayName("Ticket history lists creation and update events newest first with before and after values")
+    void shouldListTicketHistoryNewestFirst() {
+        UUID typeId = typeWithFields(
+            "api-history-" + UUID.randomUUID(),
+            List.of(field("note", "Note", TicketFieldType.STRING, false))
+        );
+        String body = """
+        {"ticketTypeId": "%s", "title": "History me", "status": "OPEN", "customFields": {"note": "first"}}
+        """.formatted(typeId);
+        this.api().postStatus("/api/v0/tickets", MediaType.APPLICATION_JSON, body);
+        String listed = this.api().get("/api/v0/tickets?ticketTypeId=" + typeId);
+        String ticketId = JsonMapper.builder().build().readTree(listed).path("data").path(0).path("id").asString();
+        this.api().patchJson("/api/v0/tickets/" + ticketId, "{\"title\":\"Renamed\",\"customFields\":{\"note\":null}}");
+
+        JsonNode events = JsonMapper.builder()
+            .build()
+            .readTree(this.api().get("/api/v0/tickets/" + ticketId + "/history"))
+            .path("data");
+
+        assertThat(events).hasSize(2);
+        assertThat(events.path(0).path("operation").asString()).isEqualTo("UPDATE");
+        assertThat(events.path(1).path("operation").asString()).isEqualTo("CREATE");
+        assertThat(events.path(0).path("changes").toString())
+            .contains("\"field\":\"title\"", "\"before\":\"History me\"", "\"after\":\"Renamed\"")
+            .contains("\"field\":\"customFields.note\"", "\"before\":\"first\"", "\"after\":null");
+    }
+
+    @Test
+    @Tag("requirement:AUDIT-FR-0012")
+    @Tag("issue:569")
+    @DisplayName("Ticket history of an unknown Ticket returns the not-found contract")
+    void shouldReturnNotFoundForUnknownTicketHistory() {
+        UUID missing = UUID.randomUUID();
+
+        assertThatThrownBy(() -> this.api().get("/api/v0/tickets/" + missing + "/history")).isInstanceOfSatisfying(
+            HttpClientErrorException.NotFound.class,
+            exception -> assertThat(exception.getResponseBodyAsString()).contains("\"code\":\"NOT_FOUND\"")
+        );
     }
 
     @Test

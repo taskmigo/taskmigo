@@ -270,6 +270,40 @@ class TicketServiceTest {
         );
     }
 
+    @Test
+    @Tag("requirement:AUDIT-FR-0012")
+    @Tag("issue:569")
+    @DisplayName("history access requires both the Ticket read and the history decision")
+    void shouldRequireReadAndHistoryDecisionsForHistoryAccess() {
+        UUID definitionId = this.schemas.createDefinition("ticket-type:history-access", "History access");
+        UUID typeId = UUID.randomUUID();
+        this.ticketTypes.save(TicketType.active(typeId, "history-access", "History access", definitionId, NOW));
+        this.schemas.publishWithFields(definitionId, this.schemas.createDraft(definitionId).id(), List.of());
+        UUID ticketId = this.service.create(typeId, "T", "OPEN", Map.of(), UUID.randomUUID(), null);
+        ObjectAuthorizationPredicate<TicketInfo> deny = new ObjectAuthorizationPredicate<>() {
+            @Override
+            public boolean isAlwaysTrue() {
+                return false;
+            }
+
+            @Override
+            public boolean isAlwaysFalse() {
+                return true;
+            }
+        };
+
+        this.service.requireHistoryAccess(ticketId, ALLOW_ALL, ALLOW_ALL, QueryFieldContext.empty());
+        assertThatThrownBy(() ->
+            this.service.requireHistoryAccess(ticketId, deny, ALLOW_ALL, QueryFieldContext.empty())
+        ).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() ->
+            this.service.requireHistoryAccess(ticketId, ALLOW_ALL, deny, QueryFieldContext.empty())
+        ).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() ->
+            this.service.requireHistoryAccess(UUID.randomUUID(), ALLOW_ALL, ALLOW_ALL, QueryFieldContext.empty())
+        ).isInstanceOf(IllegalArgumentException.class);
+    }
+
     private record RecordedAudit(
         String entityType,
         String entityId,

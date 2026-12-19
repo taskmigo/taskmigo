@@ -153,6 +153,18 @@ public class TicketServiceImpl implements TicketService {
         return toInfo(ticket, instance);
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public void requireHistoryAccess(
+        UUID ticketId,
+        ObjectAuthorizationPredicate<TicketInfo> readAuthorization,
+        ObjectAuthorizationPredicate<TicketInfo> historyAuthorization,
+        QueryFieldContext context
+    ) {
+        this.requireAuthorized(ticketId, readAuthorization, context);
+        this.requireAuthorized(ticketId, historyAuthorization, context);
+    }
+
     @Override
     public TicketInfo update(
         UUID ticketId,

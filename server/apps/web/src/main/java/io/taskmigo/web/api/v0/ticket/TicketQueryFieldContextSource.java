@@ -12,7 +12,12 @@ import org.springframework.web.context.request.NativeWebRequest;
 @Component
 final class TicketQueryFieldContextSource implements QueryFieldContextSource {
 
-    private static final Set<String> OPERATIONS = Set.of("tickets.list", "tickets.read", "tickets.update");
+    private static final Set<String> OPERATIONS = Set.of(
+        "tickets.list",
+        "tickets.read",
+        "tickets.update",
+        "tickets.history"
+    );
 
     private final TicketQueryFieldContexts fields;
 

@@ -28,7 +28,15 @@ public final class ObjectAuthorizationResolver {
     }
 
     public <Q> ResolvedObjectAuthorization<Q> resolve() {
-        ResolvedQueryRequestContext queryContext = this.queryContexts.resolve();
+        return this.resolve(this.queryContexts.resolve());
+    }
+
+    /// Resolves Object Authorization for another server-owned Query operation within the current request.
+    public <Q> ResolvedObjectAuthorization<Q> resolveOperation(String operation) {
+        return this.resolve(this.queryContexts.resolveOperation(operation));
+    }
+
+    private <Q> ResolvedObjectAuthorization<Q> resolve(ResolvedQueryRequestContext queryContext) {
         Object value = this.request.getAttribute(AuthorizationContext.ATTRIBUTE);
         if (!(value instanceof AuthorizationContext context)) {
             throw new IllegalStateException("authorization context is missing for object access");

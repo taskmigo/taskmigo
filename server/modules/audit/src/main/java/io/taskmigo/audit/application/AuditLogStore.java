@@ -11,5 +11,7 @@ public interface AuditLogStore {
 
     OffsetPage<AuditLog> list(String entityType, int page, int pageSize);
 
+    OffsetPage<AuditLog> listForEntity(String entityType, String entityId, int page, int pageSize);
+
     void scrubUser(UUID userId);
 }

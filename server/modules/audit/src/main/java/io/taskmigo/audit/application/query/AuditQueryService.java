@@ -12,4 +12,15 @@ public interface AuditQueryService {
     /// @param pageSize requested page size
     /// @return matching audit records
     OffsetPage<AuditLog> list(String entityType, int page, int pageSize);
+
+    /// Returns one newest-first page of events for a single audited entity.
+    ///
+    /// The caller must authorize access to that entity before calling; this method applies no permission check.
+    ///
+    /// @param entityType supported entity type route value
+    /// @param entityId identity of the audited entity
+    /// @param page one-based page number
+    /// @param pageSize requested page size
+    /// @return matching audit records
+    OffsetPage<AuditLog> listForEntity(String entityType, String entityId, int page, int pageSize);
 }

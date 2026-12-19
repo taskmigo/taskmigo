@@ -29,6 +29,18 @@ public interface TicketService {
 
     TicketInfo read(UUID ticketId, ObjectAuthorizationPredicate<TicketInfo> authorization, QueryFieldContext context);
 
+    /// Verifies that the caller may view one Ticket's history, without revealing why access was denied.
+    ///
+    /// Both the Ticket read decision and the history decision must permit the Ticket.
+    ///
+    /// @throws IllegalArgumentException when the Ticket is unknown or either decision denies it
+    void requireHistoryAccess(
+        UUID ticketId,
+        ObjectAuthorizationPredicate<TicketInfo> readAuthorization,
+        ObjectAuthorizationPredicate<TicketInfo> historyAuthorization,
+        QueryFieldContext context
+    );
+
     TicketInfo update(
         UUID ticketId,
         TicketPatch patch,
