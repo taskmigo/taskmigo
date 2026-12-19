@@ -109,10 +109,12 @@ jobs:
           ui_naming_probe=packages/ui/src/forms/naming-guard-probe.tsx
           kernel_probe=hosts/web/src/internal/server/bff/kernel-guard-probe.ts
           feature_probe=hosts/web/src/features/ticketing/kernel-guard-probe.ts
+          segmenter_probe=packages/foundation/src/segmenter-guard-probe.ts
+          test ! -e "$segmenter_probe"
           test ! -e "$probe" && test ! -e "$auth_probe"
           test ! -e "$authorization_naming_probe" && test ! -e "$ui_naming_probe" && test ! -e "$kernel_probe" && test ! -e "$feature_probe"
           log=$(mktemp)
-          trap 'rm -f "$probe" "$auth_probe" "$authorization_naming_probe" "$ui_naming_probe" "$kernel_probe" "$feature_probe" "$log"' EXIT
+          trap 'rm -f "$probe" "$auth_probe" "$authorization_naming_probe" "$ui_naming_probe" "$kernel_probe" "$feature_probe" "$segmenter_probe" "$log"' EXIT
           cat > "$probe" <<'EOF'
           import { Button } from "@taskmigo/shadcn";
           import "@taskmigo/auth/openid-client";
@@ -124,6 +126,13 @@ jobs:
           }
           export function Probe() { return <Button asChild />; }
           export { GuardProbe };
+          export const segmenter = new Intl.Segmenter();
+          export const globalSegmenter = new globalThis.Intl.Segmenter();
+          EOF
+
+          cat > "$segmenter_probe" <<'EOF'
+          export const segmenter = new Intl.Segmenter();
+          export const globalSegmenter = new globalThis.Intl.Segmenter();
           EOF
           cat > "$auth_probe" <<'EOF'
           export const value = process.env.PROBE;
@@ -160,10 +169,12 @@ jobs:
           export const direct = () => fetch("/api/bff/v0/users");
           export const directGlobal = () => globalThis.fetch("/api/bff/v0/users");
           export const legacy = () => new XMLHttpRequest();
+          export const segmenter = new Intl.Segmenter();
+          export const globalSegmenter = new globalThis.Intl.Segmenter();
           EOF
 
           status=0
-          pnpm exec oxlint --format github "$probe" "$auth_probe" "$authorization_naming_probe" "$ui_naming_probe" "$kernel_probe" "$feature_probe" > "$log" 2>&1 || status=$?
+          pnpm exec oxlint --format github "$probe" "$auth_probe" "$authorization_naming_probe" "$ui_naming_probe" "$kernel_probe" "$feature_probe" "$segmenter_probe" > "$log" 2>&1 || status=$?
           # Avoid interpreting expected negative-case diagnostics as CI annotations.
           sed 's/^::error /Expected diagnostic: /' "$log"
           test "$status" -eq 1
@@ -179,8 +190,11 @@ jobs:
           for line in 1 2 3; do
             require_diagnostic "$probe" "$line" 'eslint(no-restricted-imports'
           done
-          for line in 5 6 7 9; do
+          for line in 5 6 7 9 11 12; do
             require_diagnostic "$probe" "$line" 'eslint-js(no-restricted-syntax'
+          done
+          for line in 1 2; do
+            require_diagnostic "$segmenter_probe" "$line" 'eslint-js(no-restricted-syntax'
           done
           require_diagnostic "$auth_probe" 1 'eslint(no-restricted-properties'
           require_diagnostic "$probe" 1 'unicorn(filename-case'
@@ -194,7 +208,7 @@ jobs:
           for line in 1 2 3 4 5 6 7; do
             require_diagnostic "$feature_probe" "$line" 'eslint(no-restricted-imports'
           done
-          for line in 8 9 10 11; do
+          for line in 8 9 10 11 12 13; do
             require_diagnostic "$feature_probe" "$line" 'eslint-js(no-restricted-syntax'
           done
           status=0
