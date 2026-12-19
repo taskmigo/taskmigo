@@ -520,8 +520,10 @@ export function createWorkspaceHandlers() {
           changes: [
             {
               field: "customFields.note",
-              before: "Steps:\n1. Open the sign-in page\n2. Enter a wrong password\n3. Submit\n\nExpected: a clear message\nActual: generic error\nBrowser: Firefox\nBuild: 1.4.0\nNotes: reproducible",
-              after: "Steps:\n1. Open the sign-in page\n2. Enter a wrong password\n3. Submit\n\nExpected: a clear message\nActual: the message says only \"Error\"\nBrowser: Firefox\nBuild: 1.4.0\nNotes: reproducible every time",
+              before:
+                "Steps:\n1. Open the sign-in page\n2. Enter a wrong password\n3. Submit\n\nExpected: a clear message\nActual: generic error\nBrowser: Firefox\nBuild: 1.4.0\nNotes: reproducible",
+              after:
+                'Steps:\n1. Open the sign-in page\n2. Enter a wrong password\n3. Submit\n\nExpected: a clear message\nActual: the message says only "Error"\nBrowser: Firefox\nBuild: 1.4.0\nNotes: reproducible every time',
               sensitive: false,
             },
           ],
