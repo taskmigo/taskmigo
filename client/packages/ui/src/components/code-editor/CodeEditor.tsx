@@ -126,6 +126,7 @@ function completionSource(
       controller.signal.aborted ||
       context.aborted ||
       context.view?.composing ||
+      context.view?.hasFocus === false ||
       (context.view &&
         (context.view.state.doc !== context.state.doc ||
           context.view.state.selection.main.head !== cursor ||
