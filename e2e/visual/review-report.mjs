@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { stripVTControlCharacters } from "node:util";
 
 import { isLosslessWebp } from "./lossless-webp.mjs";
+import { buildSections, loadSectionManifest } from "./review-sections.mjs";
 
 const imagePath = /^(?:screens|components)\/[a-z0-9-]+\/[a-z0-9-]+-(?:actual|expected|diff)\.webp$/;
 
@@ -20,6 +21,13 @@ const screenUrls = new Map([
   ["ticket-query-invalid", "/work/tickets"],
   ["create-work-item", "/work/tickets/new"],
   ["settings", "/settings"],
+  ["ticket-filter-basic", "/work/tickets"],
+  ["ticket-sort", "/work/tickets"],
+  ["ticket-columns", "/work/tickets"],
+  ["ticket-template-builder", "/work/ticket-types/[ticketTypeId]"],
+  ["ticket-template-confirmation", "/work/ticket-types/[ticketTypeId]"],
+  ["ticket-template-detail", "/work/ticket-types/[ticketTypeId]"],
+  ["ticket-template-field-properties", "/work/ticket-types/[ticketTypeId]"],
   ["ticket-type-selection", "/work/tickets/new"],
   ["ticket-detail", "/work/tickets/[ticketId]"],
   ["ticket-edit", "/work/tickets/[ticketId]"],
@@ -46,6 +54,13 @@ const viewports = [
 const snapshotKey = /^(?:screens|components)\/[a-z0-9-]+\/[a-z0-9-]+$/;
 const themes = ["light", "dark"];
 const stateLabels = new Map([
+  ["ticket-filter-basic", "Basic filter"],
+  ["ticket-sort", "Sort"],
+  ["ticket-columns", "Visible columns"],
+  ["ticket-template-builder", "Template builder"],
+  ["ticket-template-confirmation", "Confirm template changes"],
+  ["ticket-template-detail", "Template detail"],
+  ["ticket-template-field-properties", "Template field properties"],
   ["ticket-query-completion", "Operator autocomplete"],
   ["ticket-query-analysis", "Validated query and logical tree"],
   ["ticket-query-invalid", "Invalid query diagnostics"],
@@ -71,7 +86,11 @@ export function plannedScreens() {
   };
   const light = viewports.map(([name]) => name + "-light");
   const both = viewports.flatMap(([name]) => themes.map((theme) => name + "-" + theme));
-  for (const screen of screenUrls.keys()) add(screen, screen === "account" ? light : both);
+  const compact = both.filter((variant) => /^(?:tablet-portrait|mobile)-/.test(variant));
+  for (const screen of screenUrls.keys()) {
+    // The template field editor opens inline on wide viewports; its own capture exists only on compact ones.
+    add(screen, screen === "account" ? light : screen === "ticket-template-field-properties" ? compact : both);
+  }
   add(
     "login",
     light.map((variant) => variant + "-error"),
@@ -311,7 +330,7 @@ function screenshotExplanation(row, metadata) {
 export function prepare(
   evidence,
   output,
-  { canonical, planned = plannedScreens(), capture = "", comparison = "" } = {},
+  { canonical, planned = plannedScreens(), capture = "", comparison = "", sections = loadSectionManifest() } = {},
 ) {
   for (const outcome of [capture, comparison]) {
     assert(["success", "failure", "skipped", "cancelled", ""].includes(outcome), "Invalid visual outcome");
@@ -420,6 +439,10 @@ export function prepare(
     captureDiagnostics: captureDiagnostics(evidence, capture),
     stats: report.stats ?? null,
     inventory,
+    sections: buildSections(
+      inventory.map((row) => ({ ...row, ...describeKey(row.key) })),
+      sections,
+    ),
   };
   writeReviewPages(metadata, output);
   writeFileSync(join(output, "report.json"), JSON.stringify(metadata, null, 2));
@@ -452,9 +475,51 @@ function reviewGroups(metadata) {
   });
 }
 
-function dashboard(metadata, link) {
+function sectionRows(metadata, section) {
+  const byKey = new Map(metadata.inventory.map((row) => [row.key, row]));
+
+  return section.keys.map((key) => ({ ...byKey.get(key), ...describeKey(key) }));
+}
+
+function statusSummary(rows) {
+  return ["Not captured", "Missing", "New", "Changed", "Unverified"]
+    .map((status) => [status, rows.filter((row) => row.status === status).length])
+    .filter(([, count]) => count > 0)
+    .map(([status, count]) => marks.get(status) + " " + count + " " + status)
+    .join(" · ");
+}
+
+function startHere(metadata, link) {
+  const sections = metadata.sections ?? [];
+  if (sections.length === 0) return ["**Nothing to review:** every screenshot matches its approved baseline.", ""];
+  const lines = [
+    "### Review in this order",
+    "",
+    "Open the first section. Each page shows its key states side by side (Before and After), and links to every variant.",
+    "",
+  ];
+  sections.forEach((section, index) => {
+    const rows = sectionRows(metadata, section);
+    lines.push(
+      index +
+        1 +
+        ". [" +
+        section.title +
+        "](" +
+        link("reviews/sections/" + section.slug + ".md") +
+        ") — " +
+        statusSummary(rows),
+    );
+  });
+  lines.push("");
+
+  return lines;
+}
+
+function dashboard(metadata, link, { matrix = true } = {}) {
   const counts = statuses.map((status) => metadata.inventory.filter((row) => row.status === status).length);
   const lines = [
+    ...startHere(metadata, link),
     "**" + statuses.map((status, index) => status + ": " + counts[index]).join(" · ") + "**",
     "",
     "Capture: **" + (metadata.capture || "not run") + "** · Comparison: **" + (metadata.comparison || "not run") + "**",
@@ -463,11 +528,20 @@ function dashboard(metadata, link) {
     "",
     "🔴 Missing / Not captured · 🟠 Changed · 🔵 New · ⚪ Unverified · 🟢 Unchanged · — Not planned",
     "",
+  ];
+  if (!matrix) {
+    lines.push("Open the review sections above; the full route and viewport matrix is in the overview page.", "");
+    return lines.join("\n");
+  }
+  lines.push(
+    "<details>",
+    "<summary>All screenshots by route and viewport</summary>",
+    "",
     "L = Light, D = Dark. Select a status to jump directly to that screenshot; select the screen to open its review page.",
     "",
     "| Screen / state | " + viewports.map(([, label]) => label).join(" | ") + " | Other |",
     "| --- | " + viewports.map(() => "---").join(" | ") + " | --- |",
-  ];
+  );
   const cell = (row, prefix) =>
     row
       ? "[" + prefix + ": " + marks.get(row.status) + " " + row.status + "](" + link(row.page, row.variant) + ")"
@@ -491,6 +565,8 @@ function dashboard(metadata, link) {
     lines.push("| [" + name + "](" + link(group.page) + ") | " + [...columns, other || "—"].join(" | ") + " |");
   }
   lines.push(
+    "",
+    "</details>",
     "",
     "Unverified means a candidate exists but comparison did not establish its result. No screenshot is automatically approved.",
     "",
@@ -533,7 +609,108 @@ function markdownStyleDifferences(evidence, variant) {
   }
 }
 
+const keyViewport = "desktop";
+const keyTheme = "light";
+
+/** One block per screen state, represented by its desktop light capture, shown Before next to After. */
+function keyStates(rows) {
+  const states = new Map();
+  for (const row of rows) {
+    const id = row.screen + "/" + (row.variant.replace(/^.*?-(?:light|dark)-?/, "") || "default");
+    const current = states.get(id);
+    const rank = (candidate) =>
+      (candidate.images.actual || candidate.candidate ? 0 : 4) +
+      (candidate.viewport === keyViewport ? 0 : 2) +
+      (candidate.theme === keyTheme ? 0 : 1);
+    if (!current || rank(row) < rank(current)) states.set(id, row);
+  }
+
+  return [...states.values()];
+}
+
+function writeSectionPages(metadata, output) {
+  for (const section of metadata.sections ?? []) {
+    const rows = sectionRows(metadata, section);
+    const image = (path) => "../../" + path;
+    const lines = [
+      "# " + section.title,
+      "",
+      "[Back to review order](../../README.md)",
+      "",
+      "**" + rows.length + " screenshots to review:** " + statusSummary(rows),
+      "",
+      "Each state below is its desktop light capture. Every other viewport and theme is listed under *All variants*.",
+      "",
+    ];
+    for (const row of keyStates(rows)) {
+      lines.push(
+        "## " + row.url + " · " + row.label,
+        "",
+        "**" + marks.get(row.status) + " " + row.status + "** · `" + row.variant + "`",
+        "",
+      );
+      const before = row.images.expected;
+      const after = row.highlighted ?? row.images.actual ?? row.candidate;
+      if (before && after) {
+        lines.push(
+          "| Before | After |",
+          "| --- | --- |",
+          "| ![Before](" + image(before) + ") | ![After](" + image(after) + ") |",
+          "",
+        );
+      } else if (after) {
+        lines.push("![After](" + image(after) + ")", "");
+      } else {
+        lines.push(screenshotExplanation(row, metadata) || "No screenshot is available for this state.", "");
+      }
+      lines.push("[Full evidence for this screenshot](../../" + row.page + "#" + row.variant + ")", "");
+    }
+    lines.push("<details>", "<summary>All variants (" + rows.length + ")</summary>", "");
+    lines.push(
+      "| Screen / state | " + viewports.map(([, label]) => label).join(" | ") + " | Other |",
+      "| --- | " + viewports.map(() => "---").join(" | ") + " | --- |",
+    );
+    const groups = new Map();
+    for (const row of rows) groups.set(row.page, [...(groups.get(row.page) ?? []), row]);
+    const cell = (row, prefix) =>
+      row ? "[" + prefix + ": " + marks.get(row.status) + "](../../" + row.page + "#" + row.variant + ")" : "—";
+    for (const [page, members] of groups) {
+      const [first] = members;
+      const columns = viewports.map(([viewport]) =>
+        themes
+          .map((theme) =>
+            cell(
+              members.find((row) => row.viewport === viewport && row.theme === theme),
+              theme === "light" ? "L" : "D",
+            ),
+          )
+          .join(" · "),
+      );
+      const other = members
+        .filter((row) => !row.viewport)
+        .map((row) => cell(row, row.variant))
+        .join(" · ");
+      lines.push(
+        "| [" +
+          first.url +
+          " · " +
+          first.label +
+          "](../../" +
+          page +
+          ") | " +
+          [...columns, other || "—"].join(" | ") +
+          " |",
+      );
+    }
+    lines.push("", "</details>", "");
+    const destination = join(output, "reviews", "sections", section.slug + ".md");
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, lines.join("\n"));
+  }
+}
+
 function writeReviewPages(metadata, output) {
+  writeSectionPages(metadata, output);
   writeFileSync(
     join(output, "README.md"),
     "# Visual review\n\n" + dashboard(metadata, (path, variant) => path + (variant ? "#" + variant : "")),
@@ -633,7 +810,7 @@ export function renderSummary(metadata, { repository, sourceSha, runId, attempt,
     "",
     "**Captured screenshots:** " + metadata.captured + " / " + metadata.inventory.length,
     "",
-    dashboard(metadata, (path, variant) => root + path + (variant ? "#" + variant : "")),
+    dashboard(metadata, (path, variant) => root + path + (variant ? "#" + variant : ""), { matrix: false }),
   ].join("\n");
 }
 

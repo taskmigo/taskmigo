@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 
 import { plannedScreens, prepare, renderSummary } from "./review-report.mjs";
@@ -71,11 +71,39 @@ test("publishes compact inventory and separate exact candidate, comparison and d
     assert.deepEqual(readFileSync(join(output, rows.get(changed).highlighted)), png);
     assert.equal(rows.get(unchanged).candidate, undefined);
     const summary = renderSummary(metadata, environment);
-    assert.match(summary, /ticket-type-color-picker\/default\.md#mobile-light/);
-    assert.match(summary, /\/work\/ticket-types\/\[ticketTypeId\]/);
+    assert.match(summary, /### Review in this order/);
+    assert.match(
+      summary,
+      /1\. \[Workspace shell and account\]\(.*reviews\/sections\/workspace-shell-and-account\.md\) — 🔴 1 Missing · 🟠 1 Changed/,
+    );
+    assert.match(
+      summary,
+      /2\. \[Ticket types and templates\]\(.*reviews\/sections\/ticket-types-and-templates\.md\) — 🔵 1 New/,
+    );
+    assert.doesNotMatch(summary, /Screen \/ state/);
+    const overview = readFileSync(join(output, "README.md"), "utf8");
+    assert.match(overview, /ticket-type-color-picker\/default\.md#mobile-light/);
+    assert.match(overview, /\/work\/ticket-types\/\[ticketTypeId\]/);
+    assert.match(overview, /<summary>All screenshots by route and viewport<\/summary>/);
     assert.match(summary, /Changed: 1/);
     assert.match(summary, /Unchanged: 1/);
     assert.doesNotMatch(summary, /!\[|<details>/);
+    const section = readFileSync(join(output, "reviews/sections/workspace-shell-and-account.md"), "utf8");
+    assert.match(section, /# Workspace shell and account/);
+    assert.match(section, /\| Before \| After \|/);
+    assert.match(section, /!\[Before\]\(\.\.\/\.\.\/images\/screens\/login\/mobile-light-expected\.webp\)/);
+    assert.match(
+      section,
+      /!\[After\]\(\.\.\/\.\.\/images\/diagnostics\/screens\/login\/mobile-light-highlighted\.png\)/,
+    );
+    assert.match(section, /<summary>All variants \(2\)<\/summary>/);
+    // Only README.md, reviews/ and images/ are published, so every relative link must stay inside them.
+    for (const path of ["README.md", "reviews/sections/workspace-shell-and-account.md"]) {
+      const content = readFileSync(join(output, path), "utf8");
+      for (const [, target] of content.matchAll(/\]\((?!https?:)([^)#]+)/g)) {
+        assert(existsSync(resolve(output, dirname(path), target)), path + " links to a missing file: " + target);
+      }
+    }
     const page = readFileSync(join(output, "reviews/screens/login/default.md"), "utf8");
     assert.match(page, /## mobile-light/);
     assert.match(page, /Changed pixels: 1/);
@@ -110,8 +138,13 @@ test("partial capture shows missing planned screens and never labels unverified 
     const summary = renderSummary(metadata, { ...environment, comparison: "skipped" });
     assert.match(summary, /Not captured: 1/);
     assert.match(summary, /Unverified: 1/);
-    assert.match(summary, /Color picker open/);
-    assert.match(summary, /default\.md#desktop-light/);
+    assert.match(
+      summary,
+      /Ticket types and templates\]\(.*reviews\/sections\/ticket-types-and-templates\.md\) — 🔴 1 Not captured/,
+    );
+    const overview = readFileSync(join(output, "README.md"), "utf8");
+    assert.match(overview, /Color picker open/);
+    assert.match(overview, /default\.md#desktop-light/);
   });
 });
 
