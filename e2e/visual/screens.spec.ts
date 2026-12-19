@@ -664,15 +664,17 @@ async function captureHistory(page: Page, testInfo: TestInfo, screen: string, ev
   await page.emulateMedia({ colorScheme: "light" });
 }
 
-test("Ticket history shows long text, value kinds and pagination", async ({ page }, testInfo) => {
+test("Ticket history shows multi-field, long text and edge value changes", async ({ page }, testInfo) => {
   await page.context().setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-edit:" + testInfo.testId });
   await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
   const history = page.getByRole("region", { name: "Ticket history" });
   await expect(history.getByRole("navigation", { name: "History pages" })).toBeVisible();
   await history.scrollIntoViewIfNeeded();
-  await captureHistory(page, testInfo, "ticket-history", 1);
+  await captureHistory(page, testInfo, "ticket-history", 0);
   await history.getByRole("button", { expanded: true }).click();
-  await captureHistory(page, testInfo, "ticket-history-long-text", 0);
+  await captureHistory(page, testInfo, "ticket-history-long-text", 1);
+  await history.getByRole("button", { expanded: true }).click();
+  await captureHistory(page, testInfo, "ticket-history-edge-values", 2);
 });
 
 test("Ticket detail shows the current Ticket Type appearance", async ({ page }, testInfo) => {

@@ -355,11 +355,11 @@ const lineStyle = {
 
 function Line({ line, showWhitespace }: { line: DiffLine; showWhitespace: boolean }) {
   const t = useTranslations("tickets.history");
-  const sign = { equal: " ", add: "+", remove: "−" }[line.type];
+  const sign = { equal: "\u00a0", add: "+", remove: "−" }[line.type];
 
   return (
     <div className={`flex gap-2 px-3 ${lineStyle[line.type]}`}>
-      <span aria-hidden className="select-none">
+      <span aria-hidden className="w-3 shrink-0 text-center select-none">
         {sign}
       </span>
       {line.type !== "equal" && <span className="sr-only">{t(line.type === "add" ? "added" : "removed")}</span>}
