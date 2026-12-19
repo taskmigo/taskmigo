@@ -6,51 +6,41 @@
 
 ## desktop-light-error
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/person-create/desktop-light-error-candidate.webp)
-
-[![After](../../../images/screens/person-create/desktop-light-error-actual.webp)](../../../images/screens/person-create/desktop-light-error-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light-error
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/person-create/large-desktop-light-error-candidate.webp)
-
-[![After](../../../images/screens/person-create/large-desktop-light-error-actual.webp)](../../../images/screens/person-create/large-desktop-light-error-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light-error
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/person-create/mobile-light-error-candidate.webp)
-
-[![After](../../../images/screens/person-create/mobile-light-error-actual.webp)](../../../images/screens/person-create/mobile-light-error-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-light-error
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/person-create/tablet-landscape-light-error-candidate.webp)
-
-[![After](../../../images/screens/person-create/tablet-landscape-light-error-actual.webp)](../../../images/screens/person-create/tablet-landscape-light-error-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-light-error
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/person-create/tablet-portrait-light-error-candidate.webp)
-
-[![After](../../../images/screens/person-create/tablet-portrait-light-error-actual.webp)](../../../images/screens/person-create/tablet-portrait-light-error-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
