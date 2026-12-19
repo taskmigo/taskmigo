@@ -6,109 +6,51 @@
 
 ## desktop-light-empty
 
-**🟠 Changed**
-
-Changed pixels: 375 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/people/desktop-light-empty-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/desktop-light-empty-highlighted.png)](../../../images/screens/people/desktop-light-empty-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/desktop-light-empty-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/desktop-light-empty-diff.png)
-
-</details>
+[![After](../../../images/screens/people/desktop-light-empty-actual.webp)](../../../images/screens/people/desktop-light-empty-actual.webp)
 
 ---
 
 ## large-desktop-light-empty
 
-**🟠 Changed**
-
-Changed pixels: 375 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/people/large-desktop-light-empty-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/large-desktop-light-empty-highlighted.png)](../../../images/screens/people/large-desktop-light-empty-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/large-desktop-light-empty-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/large-desktop-light-empty-diff.png)
-
-</details>
+[![After](../../../images/screens/people/large-desktop-light-empty-actual.webp)](../../../images/screens/people/large-desktop-light-empty-actual.webp)
 
 ---
 
 ## mobile-light-empty
 
-**🟢 Unchanged**
+**🔵 New**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/people/mobile-light-empty-candidate.webp)
+
+[![After](../../../images/screens/people/mobile-light-empty-actual.webp)](../../../images/screens/people/mobile-light-empty-actual.webp)
 
 ---
 
 ## tablet-landscape-light-empty
 
-**🟠 Changed**
-
-Changed pixels: 375 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/people/tablet-landscape-light-empty-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/tablet-landscape-light-empty-highlighted.png)](../../../images/screens/people/tablet-landscape-light-empty-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/tablet-landscape-light-empty-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/tablet-landscape-light-empty-diff.png)
-
-</details>
+[![After](../../../images/screens/people/tablet-landscape-light-empty-actual.webp)](../../../images/screens/people/tablet-landscape-light-empty-actual.webp)
 
 ---
 
 ## tablet-portrait-light-empty
 
-**🟠 Changed**
-
-Changed pixels: 375 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/people/tablet-portrait-light-empty-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people/tablet-portrait-light-empty-highlighted.png)](../../../images/screens/people/tablet-portrait-light-empty-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people/tablet-portrait-light-empty-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people/tablet-portrait-light-empty-diff.png)
-
-</details>
+[![After](../../../images/screens/people/tablet-portrait-light-empty-actual.webp)](../../../images/screens/people/tablet-portrait-light-empty-actual.webp)
 
 ---
 

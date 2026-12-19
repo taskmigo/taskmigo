@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 368 (Playwright)
+Changed pixels: 6892 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/desktop-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 368 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 365 (Playwright)
+Changed pixels: 5031 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 365 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 368 (Playwright)
+Changed pixels: 7268 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 368 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 365 (Playwright)
+Changed pixels: 5665 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/large-desktop-light-candidate.webp)
 
@@ -106,17 +106,51 @@ Changed pixels: 365 (Playwright)
 
 ## mobile-dark
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 84459 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-query-completion/mobile-dark-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/ticket-query-completion/mobile-dark-highlighted.png)](../../../images/screens/ticket-query-completion/mobile-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-completion/mobile-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-completion/mobile-dark-diff.png)
+
+</details>
 
 ---
 
 ## mobile-light
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 47563 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-query-completion/mobile-light-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/ticket-query-completion/mobile-light-highlighted.png)](../../../images/screens/ticket-query-completion/mobile-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-query-completion/mobile-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-query-completion/mobile-light-diff.png)
+
+</details>
 
 ---
 
@@ -124,7 +158,7 @@ No visual difference. The candidate exists; the compact page intentionally omits
 
 **🟠 Changed**
 
-Changed pixels: 368 (Playwright)
+Changed pixels: 2633 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-landscape-dark-candidate.webp)
 
@@ -149,7 +183,7 @@ Changed pixels: 368 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 365 (Playwright)
+Changed pixels: 1268 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-landscape-light-candidate.webp)
 
@@ -174,7 +208,7 @@ Changed pixels: 365 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 368 (Playwright)
+Changed pixels: 2629 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-portrait-dark-candidate.webp)
 
@@ -199,7 +233,7 @@ Changed pixels: 368 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 365 (Playwright)
+Changed pixels: 1269 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-query-completion/tablet-portrait-light-candidate.webp)
 

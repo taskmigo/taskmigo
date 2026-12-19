@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 203483 (Playwright)
+Changed pixels: 203517 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-retire-confirmation/desktop-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 203483 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 73161 (Playwright)
+Changed pixels: 73211 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-retire-confirmation/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 73161 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 248827 (Playwright)
+Changed pixels: 248861 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-retire-confirmation/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 248827 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 82166 (Playwright)
+Changed pixels: 82216 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-retire-confirmation/large-desktop-light-candidate.webp)
 
@@ -108,7 +108,7 @@ Changed pixels: 82166 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 100720 (Playwright)
+Changed pixels: 100743 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-retire-confirmation/mobile-dark-candidate.webp)
 
@@ -133,7 +133,7 @@ Changed pixels: 100720 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 43361 (Playwright)
+Changed pixels: 43386 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-retire-confirmation/mobile-light-candidate.webp)
 
@@ -158,7 +158,7 @@ Changed pixels: 43361 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 169813 (Playwright)
+Changed pixels: 169847 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-retire-confirmation/tablet-landscape-dark-candidate.webp)
 
@@ -183,7 +183,7 @@ Changed pixels: 169813 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 64968 (Playwright)
+Changed pixels: 65018 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-retire-confirmation/tablet-landscape-light-candidate.webp)
 
@@ -208,7 +208,7 @@ Changed pixels: 64968 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 182408 (Playwright)
+Changed pixels: 182442 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-retire-confirmation/tablet-portrait-dark-candidate.webp)
 
@@ -233,7 +233,7 @@ Changed pixels: 182408 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 65456 (Playwright)
+Changed pixels: 65506 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-retire-confirmation/tablet-portrait-light-candidate.webp)
 

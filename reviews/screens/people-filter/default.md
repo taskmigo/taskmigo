@@ -6,217 +6,101 @@
 
 ## desktop-dark
 
-**🟠 Changed**
-
-Changed pixels: 386 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/people-filter/desktop-dark-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people-filter/desktop-dark-highlighted.png)](../../../images/screens/people-filter/desktop-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people-filter/desktop-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people-filter/desktop-dark-diff.png)
-
-</details>
+[![After](../../../images/screens/people-filter/desktop-dark-actual.webp)](../../../images/screens/people-filter/desktop-dark-actual.webp)
 
 ---
 
 ## desktop-light
 
-**🟠 Changed**
-
-Changed pixels: 375 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/people-filter/desktop-light-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people-filter/desktop-light-highlighted.png)](../../../images/screens/people-filter/desktop-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people-filter/desktop-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people-filter/desktop-light-diff.png)
-
-</details>
+[![After](../../../images/screens/people-filter/desktop-light-actual.webp)](../../../images/screens/people-filter/desktop-light-actual.webp)
 
 ---
 
 ## large-desktop-dark
 
-**🟠 Changed**
-
-Changed pixels: 386 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/people-filter/large-desktop-dark-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people-filter/large-desktop-dark-highlighted.png)](../../../images/screens/people-filter/large-desktop-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people-filter/large-desktop-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people-filter/large-desktop-dark-diff.png)
-
-</details>
+[![After](../../../images/screens/people-filter/large-desktop-dark-actual.webp)](../../../images/screens/people-filter/large-desktop-dark-actual.webp)
 
 ---
 
 ## large-desktop-light
 
-**🟠 Changed**
-
-Changed pixels: 375 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/people-filter/large-desktop-light-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people-filter/large-desktop-light-highlighted.png)](../../../images/screens/people-filter/large-desktop-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people-filter/large-desktop-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people-filter/large-desktop-light-diff.png)
-
-</details>
+[![After](../../../images/screens/people-filter/large-desktop-light-actual.webp)](../../../images/screens/people-filter/large-desktop-light-actual.webp)
 
 ---
 
 ## mobile-dark
 
-**🟢 Unchanged**
+**🔵 New**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/people-filter/mobile-dark-candidate.webp)
+
+[![After](../../../images/screens/people-filter/mobile-dark-actual.webp)](../../../images/screens/people-filter/mobile-dark-actual.webp)
 
 ---
 
 ## mobile-light
 
-**🟢 Unchanged**
+**🔵 New**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/people-filter/mobile-light-candidate.webp)
+
+[![After](../../../images/screens/people-filter/mobile-light-actual.webp)](../../../images/screens/people-filter/mobile-light-actual.webp)
 
 ---
 
 ## tablet-landscape-dark
 
-**🟠 Changed**
-
-Changed pixels: 386 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/people-filter/tablet-landscape-dark-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people-filter/tablet-landscape-dark-highlighted.png)](../../../images/screens/people-filter/tablet-landscape-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people-filter/tablet-landscape-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people-filter/tablet-landscape-dark-diff.png)
-
-</details>
+[![After](../../../images/screens/people-filter/tablet-landscape-dark-actual.webp)](../../../images/screens/people-filter/tablet-landscape-dark-actual.webp)
 
 ---
 
 ## tablet-landscape-light
 
-**🟠 Changed**
-
-Changed pixels: 375 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/people-filter/tablet-landscape-light-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people-filter/tablet-landscape-light-highlighted.png)](../../../images/screens/people-filter/tablet-landscape-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people-filter/tablet-landscape-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people-filter/tablet-landscape-light-diff.png)
-
-</details>
+[![After](../../../images/screens/people-filter/tablet-landscape-light-actual.webp)](../../../images/screens/people-filter/tablet-landscape-light-actual.webp)
 
 ---
 
 ## tablet-portrait-dark
 
-**🟠 Changed**
-
-Changed pixels: 386 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/people-filter/tablet-portrait-dark-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people-filter/tablet-portrait-dark-highlighted.png)](../../../images/screens/people-filter/tablet-portrait-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people-filter/tablet-portrait-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people-filter/tablet-portrait-dark-diff.png)
-
-</details>
+[![After](../../../images/screens/people-filter/tablet-portrait-dark-actual.webp)](../../../images/screens/people-filter/tablet-portrait-dark-actual.webp)
 
 ---
 
 ## tablet-portrait-light
 
-**🟠 Changed**
-
-Changed pixels: 375 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/people-filter/tablet-portrait-light-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/people-filter/tablet-portrait-light-highlighted.png)](../../../images/screens/people-filter/tablet-portrait-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/people-filter/tablet-portrait-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/people-filter/tablet-portrait-light-diff.png)
-
-</details>
+[![After](../../../images/screens/people-filter/tablet-portrait-light-actual.webp)](../../../images/screens/people-filter/tablet-portrait-light-actual.webp)
 
 ---
 

@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 625 (Playwright)
+Changed pixels: 599 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-field-create/desktop-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 625 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 608 (Playwright)
+Changed pixels: 586 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-field-create/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 608 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 625 (Playwright)
+Changed pixels: 599 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-field-create/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 625 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 608 (Playwright)
+Changed pixels: 586 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-field-create/large-desktop-light-candidate.webp)
 
@@ -106,17 +106,51 @@ Changed pixels: 608 (Playwright)
 
 ## mobile-dark
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 544 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-field-create/mobile-dark-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/ticket-field-create/mobile-dark-highlighted.png)](../../../images/screens/ticket-field-create/mobile-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-field-create/mobile-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-field-create/mobile-dark-diff.png)
+
+</details>
 
 ---
 
 ## mobile-light
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 525 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-field-create/mobile-light-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/ticket-field-create/mobile-light-highlighted.png)](../../../images/screens/ticket-field-create/mobile-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-field-create/mobile-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-field-create/mobile-light-diff.png)
+
+</details>
 
 ---
 
@@ -124,7 +158,7 @@ No visual difference. The candidate exists; the compact page intentionally omits
 
 **🟠 Changed**
 
-Changed pixels: 625 (Playwright)
+Changed pixels: 599 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-field-create/tablet-landscape-dark-candidate.webp)
 
@@ -149,7 +183,7 @@ Changed pixels: 625 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 608 (Playwright)
+Changed pixels: 586 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-field-create/tablet-landscape-light-candidate.webp)
 
@@ -174,7 +208,7 @@ Changed pixels: 608 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 625 (Playwright)
+Changed pixels: 599 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-field-create/tablet-portrait-dark-candidate.webp)
 
@@ -199,7 +233,7 @@ Changed pixels: 625 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 608 (Playwright)
+Changed pixels: 586 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-field-create/tablet-portrait-light-candidate.webp)
 

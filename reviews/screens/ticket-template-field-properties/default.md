@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 5049 (Playwright)
+Changed pixels: 5046 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-field-properties/mobile-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 5049 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5013 (Playwright)
+Changed pixels: 5049 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-field-properties/mobile-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 5013 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 275425 (Playwright)
+Changed pixels: 275380 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-field-properties/tablet-portrait-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 275425 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 279631 (Playwright)
+Changed pixels: 279611 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-field-properties/tablet-portrait-light-candidate.webp)
 

@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 489 (Playwright)
+Changed pixels: 530 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-content/desktop-dark-candidate.webp)
 
@@ -52,7 +52,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 
 **🟠 Changed**
 
-Changed pixels: 455 (Playwright)
+Changed pixels: 487 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-content/desktop-light-candidate.webp)
 
@@ -96,7 +96,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 
 **🟠 Changed**
 
-Changed pixels: 489 (Playwright)
+Changed pixels: 530 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-content/large-desktop-dark-candidate.webp)
 
@@ -140,7 +140,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 
 **🟠 Changed**
 
-Changed pixels: 455 (Playwright)
+Changed pixels: 487 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-content/large-desktop-light-candidate.webp)
 
@@ -184,7 +184,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 
 **🟠 Changed**
 
-Changed pixels: 425 (Playwright)
+Changed pixels: 449 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-content/mobile-dark-candidate.webp)
 
@@ -228,7 +228,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 
 **🟠 Changed**
 
-Changed pixels: 398 (Playwright)
+Changed pixels: 425 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-content/mobile-light-candidate.webp)
 
@@ -272,7 +272,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 
 **🟠 Changed**
 
-Changed pixels: 489 (Playwright)
+Changed pixels: 535 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-content/tablet-landscape-dark-candidate.webp)
 
@@ -316,7 +316,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 
 **🟠 Changed**
 
-Changed pixels: 455 (Playwright)
+Changed pixels: 490 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-content/tablet-landscape-light-candidate.webp)
 
@@ -360,7 +360,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 
 **🟠 Changed**
 
-Changed pixels: 489 (Playwright)
+Changed pixels: 531 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-content/tablet-portrait-dark-candidate.webp)
 
@@ -404,7 +404,7 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 
 **🟠 Changed**
 
-Changed pixels: 455 (Playwright)
+Changed pixels: 487 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-content/tablet-portrait-light-candidate.webp)
 

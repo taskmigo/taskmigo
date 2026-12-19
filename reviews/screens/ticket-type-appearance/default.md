@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 187884 (Playwright)
+Changed pixels: 187918 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-appearance/desktop-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 187884 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 57625 (Playwright)
+Changed pixels: 57675 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-appearance/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 57625 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 232127 (Playwright)
+Changed pixels: 232161 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-appearance/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 232127 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 65527 (Playwright)
+Changed pixels: 65577 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-appearance/large-desktop-light-candidate.webp)
 
@@ -108,7 +108,7 @@ Changed pixels: 65527 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 108699 (Playwright)
+Changed pixels: 108722 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-appearance/mobile-dark-candidate.webp)
 
@@ -133,7 +133,7 @@ Changed pixels: 108699 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 34501 (Playwright)
+Changed pixels: 34526 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-appearance/mobile-light-candidate.webp)
 
@@ -158,7 +158,7 @@ Changed pixels: 34501 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 155051 (Playwright)
+Changed pixels: 155085 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-appearance/tablet-landscape-dark-candidate.webp)
 
@@ -183,7 +183,7 @@ Changed pixels: 155051 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 51284 (Playwright)
+Changed pixels: 51334 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-appearance/tablet-landscape-light-candidate.webp)
 
@@ -208,7 +208,7 @@ Changed pixels: 51284 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 166750 (Playwright)
+Changed pixels: 166784 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-appearance/tablet-portrait-dark-candidate.webp)
 
@@ -233,7 +233,7 @@ Changed pixels: 166750 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 51054 (Playwright)
+Changed pixels: 51104 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-type-appearance/tablet-portrait-light-candidate.webp)
 

@@ -6,126 +6,51 @@
 
 ## desktop-light-error
 
-**🟠 Changed**
-
-Changed pixels: 783 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/person-create/desktop-light-error-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/person-create/desktop-light-error-highlighted.png)](../../../images/screens/person-create/desktop-light-error-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/person-create/desktop-light-error-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/person-create/desktop-light-error-diff.png)
-
-</details>
+[![After](../../../images/screens/person-create/desktop-light-error-actual.webp)](../../../images/screens/person-create/desktop-light-error-actual.webp)
 
 ---
 
 ## large-desktop-light-error
 
-**🟠 Changed**
-
-Changed pixels: 783 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/person-create/large-desktop-light-error-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/person-create/large-desktop-light-error-highlighted.png)](../../../images/screens/person-create/large-desktop-light-error-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/person-create/large-desktop-light-error-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/person-create/large-desktop-light-error-diff.png)
-
-</details>
+[![After](../../../images/screens/person-create/large-desktop-light-error-actual.webp)](../../../images/screens/person-create/large-desktop-light-error-actual.webp)
 
 ---
 
 ## mobile-light-error
 
-**🟠 Changed**
-
-Changed pixels: 740 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/person-create/mobile-light-error-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/person-create/mobile-light-error-highlighted.png)](../../../images/screens/person-create/mobile-light-error-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/person-create/mobile-light-error-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/person-create/mobile-light-error-diff.png)
-
-</details>
+[![After](../../../images/screens/person-create/mobile-light-error-actual.webp)](../../../images/screens/person-create/mobile-light-error-actual.webp)
 
 ---
 
 ## tablet-landscape-light-error
 
-**🟠 Changed**
-
-Changed pixels: 783 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/person-create/tablet-landscape-light-error-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/person-create/tablet-landscape-light-error-highlighted.png)](../../../images/screens/person-create/tablet-landscape-light-error-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/person-create/tablet-landscape-light-error-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/person-create/tablet-landscape-light-error-diff.png)
-
-</details>
+[![After](../../../images/screens/person-create/tablet-landscape-light-error-actual.webp)](../../../images/screens/person-create/tablet-landscape-light-error-actual.webp)
 
 ---
 
 ## tablet-portrait-light-error
 
-**🟠 Changed**
-
-Changed pixels: 783 (Playwright)
+**🔵 New**
 
 [Open original capture candidate](../../../images/screens/person-create/tablet-portrait-light-error-candidate.webp)
 
-[![After](../../../images/diagnostics/screens/person-create/tablet-portrait-light-error-highlighted.png)](../../../images/screens/person-create/tablet-portrait-light-error-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/person-create/tablet-portrait-light-error-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/person-create/tablet-portrait-light-error-diff.png)
-
-</details>
+[![After](../../../images/screens/person-create/tablet-portrait-light-error-actual.webp)](../../../images/screens/person-create/tablet-portrait-light-error-actual.webp)
 
 ---
 

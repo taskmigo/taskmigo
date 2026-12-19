@@ -8,7 +8,7 @@
 
 **🟠 Changed**
 
-Changed pixels: 323549 (Playwright)
+Changed pixels: 323504 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/desktop-dark-candidate.webp)
 
@@ -33,7 +33,7 @@ Changed pixels: 323549 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 321044 (Playwright)
+Changed pixels: 321024 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 321044 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 430965 (Playwright)
+Changed pixels: 430920 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 430965 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 435833 (Playwright)
+Changed pixels: 435813 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/large-desktop-light-candidate.webp)
 
@@ -108,7 +108,7 @@ Changed pixels: 435833 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5049 (Playwright)
+Changed pixels: 5046 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/mobile-dark-candidate.webp)
 
@@ -133,7 +133,7 @@ Changed pixels: 5049 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 5013 (Playwright)
+Changed pixels: 5049 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/mobile-light-candidate.webp)
 
@@ -158,7 +158,7 @@ Changed pixels: 5013 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 230054 (Playwright)
+Changed pixels: 230009 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/tablet-landscape-dark-candidate.webp)
 
@@ -183,7 +183,7 @@ Changed pixels: 230054 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 216089 (Playwright)
+Changed pixels: 216069 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/tablet-landscape-light-candidate.webp)
 
@@ -208,7 +208,7 @@ Changed pixels: 216089 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 145355 (Playwright)
+Changed pixels: 145310 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/tablet-portrait-dark-candidate.webp)
 
@@ -233,7 +233,7 @@ Changed pixels: 145355 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 147955 (Playwright)
+Changed pixels: 147935 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-template-confirmation/tablet-portrait-light-candidate.webp)
 

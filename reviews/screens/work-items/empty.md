@@ -56,9 +56,26 @@ Changed pixels: 365 (Playwright)
 
 ## mobile-light-empty
 
-**🟢 Unchanged**
+**🟠 Changed**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+Changed pixels: 7774 (Playwright)
+
+[Open original capture candidate](../../../images/screens/work-items/mobile-light-empty-candidate.webp)
+
+[![After](../../../images/diagnostics/screens/work-items/mobile-light-empty-highlighted.png)](../../../images/screens/work-items/mobile-light-empty-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/work-items/mobile-light-empty-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/work-items/mobile-light-empty-diff.png)
+
+</details>
 
 ---
 
