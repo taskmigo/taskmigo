@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: The authorization production build no longer emits the Vite native config loader warning or the Node.js DEP0205 deprecation warning.
+time: 2026-12-19T11:45:00Z
