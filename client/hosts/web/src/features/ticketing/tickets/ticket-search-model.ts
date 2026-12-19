@@ -1,44 +1,55 @@
+import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
 import type { TicketSortRule } from "@taskmigo/protocol";
 
-export { validSorts, type SortDraft } from "#/features/shared/list/sort-model.ts";
-
-export type TicketFilter = {
-  mode: "basic" | "expression";
-  title: string;
-  status: string;
-  typeId: string;
-  expression: string;
-};
-
 export type TicketSearch = {
-  filter: TicketFilter;
-  sorts: TicketSortRule[];
+  /** Basic criteria by column id. They are kept while an expression is applied but do not filter then. */
+  columnFilters: ColumnFiltersState;
+  /** A server query expression; when present it is the only criterion. */
+  globalFilter: string;
+  sorting: SortingState;
 };
 
-export const emptyFilter: TicketFilter = {
-  mode: "basic",
-  title: "",
-  status: "",
-  typeId: "all",
-  expression: "",
-};
+export const emptySearch: TicketSearch = { columnFilters: [], globalFilter: "", sorting: [] };
 
-export function filterCount(filter: TicketFilter) {
-  if (filter.mode === "expression") {
-    return Number(Boolean(filter.expression.trim()));
-  }
+/** Server order when nothing is applied. */
+export const defaultSort = { id: "updatedAt", desc: true, description: "Default: Updated, newest first." } as const;
 
-  return Number(Boolean(filter.title.trim())) + Number(Boolean(filter.status.trim())) + Number(filter.typeId !== "all");
+export const optionalColumns = ["Status", "Type", "Updated"] as const;
+export type TicketColumn = (typeof optionalColumns)[number];
+
+/** Column ids behind each stored optional column name. */
+export const columnIds: Record<TicketColumn, string> = { Status: "status", Type: "ticketTypeId", Updated: "updatedAt" };
+
+export function visibilityOf(columns: readonly TicketColumn[]) {
+  const shown = new Set<string>(columns);
+
+  return Object.fromEntries(optionalColumns.map((name) => [columnIds[name], shown.has(name)]));
 }
 
-export function filterInput(filter: TicketFilter) {
-  if (filter.mode === "expression") {
-    return { expression: filter.expression };
+export function namesOf(visible: readonly string[]) {
+  return optionalColumns.filter((name) => visible.includes(columnIds[name]));
+}
+
+function criterion(filters: ColumnFiltersState, id: string) {
+  const value = filters.find((filter) => filter.id === id)?.value;
+
+  return typeof value === "string" ? value.trim() : "";
+}
+
+export function filterInput({ columnFilters, globalFilter }: Pick<TicketSearch, "columnFilters" | "globalFilter">) {
+  if (globalFilter) {
+    return { expression: globalFilter };
   }
 
+  const ticketTypeId = criterion(columnFilters, "ticketTypeId");
+
   return {
-    search: filter.title.trim(),
-    status: filter.status.trim(),
-    ...(filter.typeId === "all" ? {} : { ticketTypeId: filter.typeId }),
+    search: criterion(columnFilters, "title"),
+    status: criterion(columnFilters, "status"),
+    ...(ticketTypeId ? { ticketTypeId } : {}),
   };
+}
+
+export function sortRules(sorting: SortingState): TicketSortRule[] {
+  return sorting.map(({ id, desc }) => ({ field: id, direction: desc ? "desc" : "asc" }));
 }

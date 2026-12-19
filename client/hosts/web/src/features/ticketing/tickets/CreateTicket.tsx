@@ -69,9 +69,6 @@ export function CreateTicket() {
 
   return (
     <section aria-label="Ticket workspace" className="min-w-0 space-y-6">
-      <Link href={routes.tickets} className={formLinkVariants("ghost")}>
-        ← Tickets
-      </Link>
       <form className="space-y-4" onSubmit={submit}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Create ticket</h1>

@@ -145,60 +145,67 @@ export function CreatePerson() {
 
   return (
     <section aria-label="Add person" className="min-w-0 space-y-6">
-      <Link href={routes.people} className={formLinkVariants("ghost")}>
-        ← People
-      </Link>
       {/* react-doctor-disable-next-line react-doctor/no-prevent-default */}
       <form
-        className="max-w-xl space-y-4"
+        className="grid max-w-6xl gap-6 lg:grid-cols-2 lg:items-start"
         onSubmit={(event) => {
           // TanStack Form owns submission; the browser must not also submit the form.
           event.preventDefault();
           void form.handleSubmit();
         }}
       >
-        <h1 className="text-2xl font-semibold tracking-tight">Add person</h1>
-        <p className="text-sm text-muted-foreground">
-          Adding a person does not create sign-in credentials. They cannot sign in until credentials are set up
-          separately.
-        </p>
+        <div className="space-y-2 lg:col-span-2">
+          <h1 className="text-2xl font-semibold tracking-tight">Add person</h1>
+          <p className="text-sm text-muted-foreground">
+            Adding a person does not create sign-in credentials. They cannot sign in until credentials are set up
+            separately.
+          </p>
+        </div>
         {failure && (
-          <Alert variant="destructive">
+          <Alert variant="destructive" className="lg:col-span-2">
             <AlertTitle>Unable to add person</AlertTitle>
             <AlertDescription>{failure}</AlertDescription>
           </Alert>
         )}
-        {text("firstName", "First name", true)}
-        {text("lastName", "Last name", true)}
-        {text("username", "Username", true)}
-        {text("email", "Email", false)}
-        <form.Field name="groups">
-          {(field) => (
-            <Assignments
-              kind="groups"
-              label="Groups"
-              items={field.state.value}
-              disabled={mutation.isPending}
-              onRemove={(id) => field.handleChange(field.state.value.filter((item) => item.id !== id))}
-              onAdd={() => setPicking("groups")}
-            />
-          )}
-        </form.Field>
-        <form.Field name="roles">
-          {(field) => (
-            <Assignments
-              kind="roles"
-              label="Roles"
-              items={field.state.value}
-              disabled={mutation.isPending}
-              onRemove={(id) => field.handleChange(field.state.value.filter((item) => item.id !== id))}
-              onAdd={() => setPicking("roles")}
-            />
-          )}
-        </form.Field>
+        <fieldset className="rounded-lg border p-4 sm:p-6" disabled={mutation.isPending}>
+          <legend className="px-1 text-sm font-semibold">Profile</legend>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            {text("firstName", "First name", true)}
+            {text("lastName", "Last name", true)}
+            {text("username", "Username", true)}
+            {text("email", "Email", false)}
+          </div>
+        </fieldset>
+        <fieldset className="grid gap-6 rounded-lg border p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-1 xl:grid-cols-2">
+          <legend className="px-1 text-sm font-semibold">Access</legend>
+          <form.Field name="groups">
+            {(field) => (
+              <Assignments
+                kind="groups"
+                label="Groups"
+                items={field.state.value}
+                disabled={mutation.isPending}
+                onRemove={(id) => field.handleChange(field.state.value.filter((item) => item.id !== id))}
+                onAdd={() => setPicking("groups")}
+              />
+            )}
+          </form.Field>
+          <form.Field name="roles">
+            {(field) => (
+              <Assignments
+                kind="roles"
+                label="Roles"
+                items={field.state.value}
+                disabled={mutation.isPending}
+                onRemove={(id) => field.handleChange(field.state.value.filter((item) => item.id !== id))}
+                onAdd={() => setPicking("roles")}
+              />
+            )}
+          </form.Field>
+        </fieldset>
         <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
           {([canSubmit, submitting]) => (
-            <div className="flex flex-wrap justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2 lg:col-span-2">
               <Link href={routes.people} className={formLinkVariants("outline")}>
                 Cancel
               </Link>

@@ -47,7 +47,7 @@ test.describe("People list search", () => {
         await page.getByRole("button", { name: "Sort", exact: true }).click();
         await page.getByRole("button", { name: "Add sort" }).click();
         await page.getByRole("combobox", { name: "Sort field 1" }).click();
-        await page.getByRole("option", { name: /^username/ }).click();
+        await page.getByRole("option", { name: "Username", exact: true }).click();
         await page.getByRole("button", { name: "Sort direction 1: Ascending" }).click();
         await page.getByRole("button", { name: "Apply sorting" }).click();
         const usernames = page.getByRole("cell", { name: new RegExp("^" + key) });

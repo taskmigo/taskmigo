@@ -1,57 +1,57 @@
+import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
 import type { SortRule } from "@taskmigo/protocol";
 
-export type PeopleFilter = {
-  mode: "basic" | "expression";
-  firstName: string;
-  lastName: string;
-  username: string;
-  /** Empty means any status. */
-  status: string;
-  expression: string;
-};
-
 export type PeopleSearch = {
-  filter: PeopleFilter;
-  sorts: SortRule[];
+  columnFilters: ColumnFiltersState;
+  /** A server query expression; when present it replaces the basic column filters. */
+  globalFilter: string;
+  sorting: SortingState;
 };
 
-export const emptyFilter: PeopleFilter = {
-  mode: "basic",
-  firstName: "",
-  lastName: "",
-  username: "",
-  status: "",
-  expression: "",
+export const emptySearch: PeopleSearch = { columnFilters: [], globalFilter: "", sorting: [] };
+
+export const statuses = ["ACTIVE", "SUSPENDED", "DISABLED", "RETAINED"] as const;
+
+/** The stored column names stay stable so saved preferences keep working. */
+export const optionalColumns = ["Username", "Email", "Status", "Retained at"] as const;
+export type PeopleColumn = (typeof optionalColumns)[number];
+export const defaultColumns: readonly PeopleColumn[] = ["Username", "Status"];
+
+/** Column ids behind each stored optional column name. */
+export const columnIds: Record<PeopleColumn, string> = {
+  Username: "username",
+  Email: "emails",
+  Status: "status",
+  "Retained at": "retainedAt",
 };
 
-export const emptySearch: PeopleSearch = { filter: emptyFilter, sorts: [] };
-
-/** Only the applied mode filters, so the count reflects the applied mode alone. */
-export function filterCount(filter: PeopleFilter) {
-  if (filter.mode === "expression") {
-    return Number(Boolean(filter.expression.trim()));
+export function filterInput({ columnFilters, globalFilter }: Pick<PeopleSearch, "columnFilters" | "globalFilter">) {
+  const expression = globalFilter.trim();
+  if (expression) {
+    return { expression };
   }
 
-  return [filter.firstName, filter.lastName, filter.username, filter.status].filter((value) => value.trim()).length;
-}
+  const basic = Object.fromEntries(
+    columnFilters.flatMap(({ id, value }) => {
+      const text = typeof value === "string" ? value.trim() : "";
 
-export function filterInput(filter: PeopleFilter) {
-  if (filter.mode === "expression") {
-    return filter.expression.trim() ? { expression: filter.expression } : {};
-  }
-
-  const basic = {
-    ...(filter.firstName.trim() && { firstName: filter.firstName.trim() }),
-    ...(filter.lastName.trim() && { lastName: filter.lastName.trim() }),
-    ...(filter.username.trim() && { username: filter.username.trim() }),
-    ...(filter.status && { status: filter.status }),
-  };
+      return text ? [[id, text]] : [];
+    }),
+  );
 
   return Object.keys(basic).length > 0 ? { basic } : {};
 }
 
-export const statuses = ["ACTIVE", "SUSPENDED", "DISABLED", "RETAINED"] as const;
+export function sortRules(sorting: SortingState): SortRule[] {
+  return sorting.map(({ id, desc }) => ({ field: id, direction: desc ? "desc" : "asc" }));
+}
 
-export const optionalColumns = ["Username", "Email", "Status", "Retained at"] as const;
-export type PeopleColumn = (typeof optionalColumns)[number];
-export const defaultColumns: readonly PeopleColumn[] = ["Username", "Status"];
+export function visibilityOf(columns: readonly PeopleColumn[]) {
+  const shown = new Set<string>(columns);
+
+  return Object.fromEntries(optionalColumns.map((name) => [columnIds[name], shown.has(name)]));
+}
+
+export function namesOf(visible: readonly string[]) {
+  return optionalColumns.filter((name) => visible.includes(columnIds[name]));
+}

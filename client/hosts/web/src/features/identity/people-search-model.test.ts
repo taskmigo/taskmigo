@@ -1,23 +1,47 @@
 import { expect, test } from "vitest";
-import { emptyFilter, filterCount, filterInput } from "./people-search-model.ts";
+import { filterInput, namesOf, sortRules, visibilityOf } from "./people-search-model.ts";
 
 test("basic filters send only trimmed non-empty fields", () => {
-  const filter = { ...emptyFilter, firstName: " Ada ", username: "  ", status: "ACTIVE" };
+  const columnFilters = [
+    { id: "firstName", value: " Ada " },
+    { id: "username", value: "  " },
+    { id: "status", value: "ACTIVE" },
+    { id: "lastName", value: 3 },
+  ];
 
-  expect(filterCount(filter)).toBe(2);
-  expect(filterInput(filter)).toEqual({ basic: { firstName: "Ada", status: "ACTIVE" } });
+  expect(filterInput({ columnFilters, globalFilter: "" })).toEqual({ basic: { firstName: "Ada", status: "ACTIVE" } });
+  expect(filterInput({ columnFilters: [], globalFilter: "" })).toEqual({});
 });
 
-test("only the applied mode filters", () => {
-  const filter = {
-    ...emptyFilter,
-    mode: "expression" as const,
-    firstName: "Ada",
-    expression: 'object.status == "ACTIVE"',
-  };
+test("an applied expression replaces the basic filters", () => {
+  const columnFilters = [{ id: "firstName", value: "Ada" }];
 
-  expect(filterCount(filter)).toBe(1);
-  expect(filterInput(filter)).toEqual({ expression: 'object.status == "ACTIVE"' });
-  expect(filterInput({ ...filter, expression: " " })).toEqual({});
-  expect(filterInput({ ...emptyFilter, firstName: "Ada", mode: "basic" })).toEqual({ basic: { firstName: "Ada" } });
+  expect(filterInput({ columnFilters, globalFilter: ' object.status == "ACTIVE" ' })).toEqual({
+    expression: 'object.status == "ACTIVE"',
+  });
+
+  expect(filterInput({ columnFilters, globalFilter: " " })).toEqual({ basic: { firstName: "Ada" } });
+});
+
+test("sorting columns become ordered server sort rules", () => {
+  expect(
+    sortRules([
+      { id: "username", desc: true },
+      { id: "status", desc: false },
+    ]),
+  ).toEqual([
+    { field: "username", direction: "desc" },
+    { field: "status", direction: "asc" },
+  ]);
+});
+
+test("stored column names map to column visibility and back", () => {
+  expect(visibilityOf(["Username", "Retained at"])).toEqual({
+    username: true,
+    emails: false,
+    status: false,
+    retainedAt: true,
+  });
+
+  expect(namesOf(["retainedAt", "username"])).toEqual(["Username", "Retained at"]);
 });

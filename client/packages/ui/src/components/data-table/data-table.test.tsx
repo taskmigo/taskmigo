@@ -41,10 +41,10 @@ test("renders typed columns and custom cells once in the Shadcn table", () => {
 });
 
 test("renders loading, error and empty states without stale records", () => {
-  const loading = renderToStaticMarkup(<DataTable columns={columns} data={data} loading />);
+  const loading = renderToStaticMarkup(<DataTable columns={columns} data={data} status={{ loading: true }} />);
 
   const error = renderToStaticMarkup(
-    <DataTable columns={columns} data={data} error="Access denied" onRetry={() => {}} />,
+    <DataTable columns={columns} data={data} status={{ error: "Access denied", retry: () => {} }} />,
   );
 
   const empty = renderToStaticMarkup(<DataTable columns={columns} data={[]} />);
@@ -56,4 +56,57 @@ test("renders loading, error and empty states without stale records", () => {
   expect(error).not.toContain("Example record");
   expect(empty).toContain("No results.");
   expect(empty).toContain("<table");
+});
+
+test("card layout frames the table, reports the visible range and lists rows with the card renderer", () => {
+  const markup = renderToStaticMarkup(
+    <DataTable
+      columns={columns}
+      data={data}
+      renderCard={({ original }) => <span data-example-card="">{original.name}</span>}
+      state={{ pagination: { pageIndex: 1, pageSize: 1 } }}
+      onPaginationChange={() => {}}
+      rowCount={41}
+    />,
+  );
+
+  expect(markup).toContain("Showing 2–2 of 41");
+  expect(markup.match(/data-example-card/g)).toHaveLength(1);
+  expect(markup).toContain("lg:hidden");
+});
+
+test("card layout without pagination state starts at the first row", () => {
+  const markup = renderToStaticMarkup(
+    <DataTable columns={columns} data={data} renderCard={() => <span />} rowCount={1} />,
+  );
+
+  expect(markup).toContain("Showing 1–1 of 1");
+});
+
+test("card layout shows an empty message without rows", () => {
+  const markup = renderToStaticMarkup(<DataTable columns={columns} data={[]} renderCard={() => <span />} />);
+
+  expect(markup).toContain("No results.");
+  expect(markup).not.toContain("Showing");
+});
+
+test("the subject names the load states and the card total", () => {
+  const subject = { plural: "tickets" };
+
+  const loading = renderToStaticMarkup(
+    <DataTable columns={columns} data={data} subject={subject} status={{ loading: true }} />,
+  );
+
+  const error = renderToStaticMarkup(
+    <DataTable columns={columns} data={data} subject={subject} status={{ error: "Denied" }} />,
+  );
+
+  const total = renderToStaticMarkup(
+    <DataTable columns={columns} data={data} subject={subject} renderCard={() => <span />} rowCount={3} />,
+  );
+
+  expect(loading).toContain("Loading tickets…");
+  expect(error).toContain("Unable to load tickets");
+  expect(error).not.toContain("Try again");
+  expect(total).toContain("Showing 1–1 of 3 tickets");
 });

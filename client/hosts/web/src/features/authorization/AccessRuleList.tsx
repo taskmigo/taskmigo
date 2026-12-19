@@ -46,9 +46,7 @@ export function AccessRuleList() {
       <DataTable
         columns={columns}
         data={query.data?.data}
-        loading={query.isPending}
-        error={query.error?.message}
-        onRetry={() => void query.refetch()}
+        status={{ loading: query.isPending, error: query.error?.message, retry: () => void query.refetch() }}
         state={{ pagination }}
         onPaginationChange={setPagination}
         rowCount={rowCount}
