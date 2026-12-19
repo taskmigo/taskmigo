@@ -513,6 +513,20 @@ export function createWorkspaceHandlers() {
       const searchParams = new URL(request.url).searchParams;
       const events = [
         {
+          id: "00000000-0000-4000-8000-000000000a03",
+          operation: "UPDATE",
+          actor: { id: "00000000-0000-4000-8000-000000000002", username: "visual.reviewer", type: "user" },
+          occurredAt: "2026-01-03T14:15:00Z",
+          changes: [
+            {
+              field: "customFields.note",
+              before: "Steps:\n1. Open the sign-in page\n2. Enter a wrong password\n3. Submit\n\nExpected: a clear message\nActual: generic error\nBrowser: Firefox\nBuild: 1.4.0\nNotes: reproducible",
+              after: "Steps:\n1. Open the sign-in page\n2. Enter a wrong password\n3. Submit\n\nExpected: a clear message\nActual: the message says only \"Error\"\nBrowser: Firefox\nBuild: 1.4.0\nNotes: reproducible every time",
+              sensitive: false,
+            },
+          ],
+        },
+        {
           id: "00000000-0000-4000-8000-000000000a02",
           operation: "UPDATE",
           actor: { id: "00000000-0000-4000-8000-000000000001", username: "visual.owner", type: "user" },

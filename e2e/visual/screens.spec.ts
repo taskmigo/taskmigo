@@ -644,6 +644,18 @@ async function expectTicketWorkspaceLayout(page: Page, shortDescription = false)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
 
+test("Ticket history shows an expanded long text change", async ({ page }, testInfo) => {
+  await page.context().setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-edit:" + testInfo.testId });
+  await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
+  const history = page.getByRole("region", { name: "Ticket history" });
+  const newest = history.getByRole("button", { expanded: false }).first();
+  await newest.scrollIntoViewIfNeeded();
+  await newest.click();
+  await expect(history.getByRole("button", { expanded: true })).toHaveCount(1);
+  await expect(history.getByText("Browser: Firefox").first()).toBeVisible();
+  await captureThemes(page, testInfo, "ticket-history");
+});
+
 test("Ticket detail shows the current Ticket Type appearance", async ({ page }, testInfo) => {
   await page.context().setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-edit:" + testInfo.testId });
   await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");

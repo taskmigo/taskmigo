@@ -9,7 +9,7 @@
   },
   {
     "title": "Create and edit tickets",
-    "screens": ["create-work-item", "ticket-detail", "ticket-edit", "ticket-type-selection", "markdown-slash-menu"]
+    "screens": ["create-work-item", "ticket-detail", "ticket-history", "ticket-edit", "ticket-type-selection", "markdown-slash-menu"]
   },
   {
     "title": "Ticket types and templates",
