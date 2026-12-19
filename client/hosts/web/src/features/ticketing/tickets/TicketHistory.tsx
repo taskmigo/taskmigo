@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, ChevronsUpDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { TicketHistoryChange, TicketHistoryEvent } from "@taskmigo/protocol";
@@ -11,15 +11,8 @@ import { Button } from "@taskmigo/ui/Button";
 import { Pagination, PaginationContent, PaginationItem } from "@taskmigo/ui/Pagination";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import type { TemplateField } from "./ticket-form-values";
-import {
-  describeValue,
-  diffText,
-  isLongText,
-  pageItems,
-  type DiffLine,
-  type DiffSegment,
-  type HistoryValue,
-} from "./ticket-history-model";
+import { HistoryDiffView } from "./HistoryDiffView";
+import { compareText, describeValue, isLongText, pageItems, type HistoryValue } from "./ticket-history-model";
 
 const pageSize = 10;
 const customFieldPrefix = "customFields.";
@@ -209,7 +202,7 @@ function HistoryChange({ change, fields }: { change: TicketHistoryChange; fields
   if (change.sensitive) {
     body = <p className="text-muted-foreground">{t("sensitive")}</p>;
   } else if (isLongText(change)) {
-    body = <TextChange before={change.before} after={change.after} />;
+    body = <TextChange before={change.before} after={change.after} label={label} />;
   } else {
     body = (
       <p className="flex flex-wrap items-center gap-2 break-words">
@@ -243,11 +236,6 @@ function fieldLabel(field: string, fields: TemplateField[], common: (key: "title
   return fields.find((candidate) => candidate.key === key)?.label ?? humanize(key);
 }
 
-/** Makes whitespace-only edits discoverable: spaces, tabs and the line end become visible marks. */
-function visibleWhitespace(text: string) {
-  return `${text.replaceAll(" ", "·").replaceAll("\t", "→")}↵`;
-}
-
 function humanize(key: string) {
   const words = key
     .replaceAll(/[_.-]+/g, " ")
@@ -270,37 +258,41 @@ function ValueText({ value }: { value: HistoryValue }) {
   return <span className="min-w-0 break-words">{value.text}</span>;
 }
 
-function TextChange({ before, after }: { before: unknown; after: unknown }) {
+function TextChange({ before, after, label }: { before: unknown; after: unknown; label: string }) {
   const t = useTranslations("tickets.history");
   const [complete, setComplete] = useState(false);
   const beforeValue = describeValue(before);
   const afterValue = describeValue(after);
 
-  const diff = diffText(
+  const comparison = compareText(
     beforeValue.kind === "text" ? beforeValue.text : "",
     afterValue.kind === "text" ? afterValue.text : "",
   );
 
   return (
     <div className="space-y-2">
-      {diff.kind === "diff" && !complete && (
+      {comparison.kind === "diff" && !complete && (
         <>
-          {diff.whitespaceOnly && <p className="text-sm text-muted-foreground">{t("whitespaceOnly")}</p>}
-          <div className="max-w-full overflow-x-hidden rounded-md border bg-card font-mono text-sm leading-6">
-            {diff.segments.map((segment) => (
-              <Segment key={segment.start} segment={segment} showWhitespace={diff.whitespaceOnly} />
-            ))}
-          </div>
+          {comparison.whitespaceOnly && <p className="text-sm text-muted-foreground">{t("whitespaceOnly")}</p>}
+          <HistoryDiffView
+            before={beforeValue.kind === "text" ? beforeValue.text : ""}
+            after={afterValue.kind === "text" ? afterValue.text : ""}
+            label={t("diffLabel", { field: label })}
+            unchangedLines={t("unchanged", { count: "$" })}
+            showWhitespace={comparison.whitespaceOnly}
+          />
         </>
       )}
-      {(diff.kind === "too-large" || complete) && (
+      {(comparison.kind === "too-large" || complete) && (
         <div className="grid gap-3 md:grid-cols-2">
-          {diff.kind === "too-large" && <p className="text-sm text-muted-foreground md:col-span-2">{t("tooLarge")}</p>}
+          {comparison.kind === "too-large" && (
+            <p className="text-sm text-muted-foreground md:col-span-2">{t("tooLarge")}</p>
+          )}
           <FullValue label={t("before")} value={beforeValue} />
           <FullValue label={t("after")} value={afterValue} />
         </div>
       )}
-      {diff.kind === "diff" && (
+      {comparison.kind === "diff" && (
         <Button variant="outline" size="sm" onClick={() => setComplete((current) => !current)}>
           {complete ? t("showDiff") : t("showComplete")}
         </Button>
@@ -317,55 +309,6 @@ function FullValue({ label, value }: { label: string; value: HistoryValue }) {
         {value.kind === "text" ? value.text : ""}
       </pre>
       {value.kind !== "text" && <ValueText value={value} />}
-    </div>
-  );
-}
-
-function Segment({ segment, showWhitespace }: { segment: DiffSegment; showWhitespace: boolean }) {
-  const t = useTranslations("tickets.history");
-  const [revealed, setRevealed] = useState(false);
-  if (segment.kind === "collapsed" && !revealed) {
-    return (
-      <Button
-        variant="ghost"
-        size="sm"
-        className="h-8 w-full justify-start gap-2 rounded-none border-y bg-muted/60 font-sans text-muted-foreground"
-        onClick={() => setRevealed(true)}
-      >
-        <ChevronsUpDown aria-hidden className="size-4" />
-        {t("unchanged", { count: segment.lines.length })}
-      </Button>
-    );
-  }
-
-  return (
-    <>
-      {segment.lines.map((line) => (
-        <Line key={line.position} line={line} showWhitespace={showWhitespace} />
-      ))}
-    </>
-  );
-}
-
-const lineStyle = {
-  equal: "",
-  add: "bg-emerald-500/15",
-  remove: "bg-red-500/15",
-} as const;
-
-function Line({ line, showWhitespace }: { line: DiffLine; showWhitespace: boolean }) {
-  const t = useTranslations("tickets.history");
-  const sign = { equal: "\u00A0", add: "+", remove: "−" }[line.type];
-
-  return (
-    <div className={`flex gap-2 px-3 ${lineStyle[line.type]}`}>
-      <span aria-hidden className="w-3 shrink-0 text-center select-none">
-        {sign}
-      </span>
-      {line.type !== "equal" && <span className="sr-only">{t(line.type === "add" ? "added" : "removed")}</span>}
-      <span className="min-w-0 break-words whitespace-pre-wrap">
-        {showWhitespace ? visibleWhitespace(line.text) : line.text || " "}
-      </span>
     </div>
   );
 }

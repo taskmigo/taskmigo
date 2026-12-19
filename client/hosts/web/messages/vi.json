@@ -349,8 +349,7 @@
       "showComplete": "Xem giá trị đầy đủ",
       "showDiff": "Xem thay đổi",
       "unchanged": "Hiện các dòng không đổi ({count})",
-      "added": "Đã thêm",
-      "removed": "Đã xóa"
+      "diffLabel": "Thay đổi của {field}"
     }
   },
   "ticketFields": {

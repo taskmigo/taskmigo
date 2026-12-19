@@ -349,8 +349,7 @@
       "showComplete": "Show complete values",
       "showDiff": "Show changes",
       "unchanged": "Show unchanged lines ({count})",
-      "added": "Added",
-      "removed": "Removed"
+      "diffLabel": "Changes to {field}"
     }
   },
   "ticketFields": {

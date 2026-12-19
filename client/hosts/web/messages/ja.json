@@ -349,8 +349,7 @@
       "showComplete": "完全な値を表示",
       "showDiff": "変更を表示",
       "unchanged": "変更のない行を表示 ({count})",
-      "added": "追加",
-      "removed": "削除"
+      "diffLabel": "{field} の変更"
     }
   },
   "ticketFields": {
