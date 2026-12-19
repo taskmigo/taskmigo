@@ -24,7 +24,11 @@ export function isLongText(change: Pick<TicketHistoryChange, "before" | "after">
 }
 
 export type DiffLine = { type: "equal" | "add" | "remove"; text: string };
-export type DiffSegment = { kind: "lines"; lines: DiffLine[] } | { kind: "collapsed"; lines: DiffLine[] };
+/** A line with its stable position in the full diff, used as a render key. */
+export type PositionedLine = DiffLine & { position: number };
+export type DiffSegment =
+  | { kind: "lines"; start: number; lines: PositionedLine[] }
+  | { kind: "collapsed"; start: number; lines: PositionedLine[] };
 export type TextDiff = { kind: "diff"; segments: DiffSegment[]; whitespaceOnly: boolean } | { kind: "too-large" };
 
 /** Upper bound on compared line pairs; larger inputs fall back to the complete before and after values. */
@@ -107,7 +111,12 @@ function collapse(ops: DiffLine[]): DiffSegment[] {
     while (index < ops.length && keep[index] === visible) {
       index++;
     }
-    segments.push({ kind: visible ? "lines" : "collapsed", lines: ops.slice(start, index) });
+
+    segments.push({
+      kind: visible ? "lines" : "collapsed",
+      start,
+      lines: ops.slice(start, index).map((line, offset) => ({ ...line, position: start + offset })),
+    });
   }
 
   return segments;

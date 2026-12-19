@@ -42,7 +42,7 @@ describe("ticket history model", () => {
 
       const changed = diff.segments.flatMap((segment) => segment.lines).filter((line) => line.type !== "equal");
 
-      expect(changed).toEqual([
+      expect(changed.map(({ type, text }) => ({ type, text }))).toEqual([
         { type: "remove", text: "line 10" },
         { type: "add", text: "changed 10" },
       ]);
@@ -77,9 +77,10 @@ describe("ticket history model", () => {
         segments: [
           {
             kind: "lines",
+            start: 0,
             lines: [
-              { type: "add", text: "a" },
-              { type: "add", text: "b" },
+              { type: "add", text: "a", position: 0 },
+              { type: "add", text: "b", position: 1 },
             ],
           },
         ],

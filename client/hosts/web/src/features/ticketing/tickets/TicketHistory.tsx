@@ -115,8 +115,8 @@ function HistoryPagination({
             {t("previous")}
           </Button>
         </PaginationItem>
-        {pageItems(current, total).map((item, index) => (
-          <PaginationItem key={item === "gap" ? `gap-${index}` : item}>
+        {pageItems(current, total).map((item, index, items) => (
+          <PaginationItem key={item === "gap" ? `gap-after-${items[index - 1]}` : item}>
             {item === "gap" ? (
               <span aria-hidden className="px-2 text-muted-foreground">
                 …
@@ -250,8 +250,8 @@ function TextChange({ before, after }: { before: unknown; after: unknown }) {
         <>
           {diff.whitespaceOnly && <p className="text-sm text-muted-foreground">{t("whitespaceOnly")}</p>}
           <div className="max-w-full overflow-x-hidden rounded-md border bg-muted/30 font-mono text-sm">
-            {diff.segments.map((segment, index) => (
-              <Segment key={index} segment={segment} />
+            {diff.segments.map((segment) => (
+              <Segment key={segment.start} segment={segment} />
             ))}
           </div>
         </>
@@ -297,8 +297,8 @@ function Segment({ segment }: { segment: DiffSegment }) {
 
   return (
     <>
-      {segment.lines.map((line, index) => (
-        <Line key={index} line={line} />
+      {segment.lines.map((line) => (
+        <Line key={line.position} line={line} />
       ))}
     </>
   );
