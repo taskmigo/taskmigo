@@ -48,7 +48,7 @@ Present Taskmigo brand, Work, made clear. and clear Sign in action. Neutral spac
 
 ### AUTHENTICATION-UI-0001 — Sign in
 
-Focused form with labeled username/password, primary Sign in, visible focus and safe error feedback. Wide screens pair form and brand/vision panel; compact hides secondary panel. Respect both themes and touch usability. No unsupported social sign-in/registration. [Desktop](../design/screens/login/desktop-light.webp), [dark](../design/screens/login/desktop-dark.webp), [mobile](../design/screens/login/mobile-light.webp).
+Focused form, shown in the language the sign-in provider or browser prefers, with labeled username/password, primary Sign in, visible focus and safe error feedback. Wide screens pair form and brand/vision panel; compact hides secondary panel. Respect both themes and touch usability. No unsupported social sign-in/registration. [Desktop](../design/screens/login/desktop-light.webp), [dark](../design/screens/login/desktop-dark.webp), [mobile](../design/screens/login/mobile-light.webp).
 
 ### WORKSPACE-UI-0002 — Workspace shell
 
@@ -60,7 +60,7 @@ Show relevant destinations for Tickets, Team and Settings rather than fabricated
 
 ### WORKSPACE-UI-0004 — Account
 
-Present a centered Account card, Signed in as the current account name, Sign out action and Workspace return link in the header. No profile/password editing implied. [Account reference](../design/screens/account/desktop-light.webp).
+Present a centered Account card, Signed in as the current account name, Language setting (Follow sign-in provider, English, Tiếng Việt or 日本語; see [GENERAL-FR-0002](general.md#general-fr-0002--display-in-the-users-language)), Sign out action and Workspace return link in the header. No profile/password editing implied. [Account reference](../design/screens/account/desktop-light.webp).
 
 ### WORKSPACE-UI-0005 — Settings
 
