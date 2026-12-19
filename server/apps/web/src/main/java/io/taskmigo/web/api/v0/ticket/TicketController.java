@@ -170,8 +170,7 @@ class TicketController {
         @ParameterObject @Valid OffsetPageRequest pagination
     ) {
         ResolvedObjectAuthorization<TicketInfo> history = this.objectAuthorization.resolve();
-        ResolvedObjectAuthorization<TicketInfo> read = this.objectAuthorization.resolveOperation("tickets.read");
-        this.tickets.requireHistoryAccess(ticketId, read.predicate(), history.predicate(), history.queryContext());
+        this.tickets.requireHistoryAccess(ticketId, history.predicate(), history.queryContext());
         OffsetPage<AuditLog> page = this.audits.listForEntity(
             "ticket",
             ticketId.toString(),

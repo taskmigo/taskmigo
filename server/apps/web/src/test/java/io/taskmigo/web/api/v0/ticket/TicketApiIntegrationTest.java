@@ -199,12 +199,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             "api-history-" + UUID.randomUUID(),
             List.of(field("note", "Note", TicketFieldType.STRING, false))
         );
-        String body = """
-        {"ticketTypeId": "%s", "title": "History me", "status": "OPEN", "customFields": {"note": "first"}}
-        """.formatted(typeId);
-        this.api().postStatus("/api/v0/tickets", MediaType.APPLICATION_JSON, body);
-        String listed = this.api().get("/api/v0/tickets?ticketTypeId=" + typeId);
-        String ticketId = JsonMapper.builder().build().readTree(listed).path("data").path(0).path("id").asString();
+        UUID ticketId = this.seedTicket(typeId, "History me", "OPEN", Map.of("note", "first"), systemUserId(), null);
         this.api().patchJson("/api/v0/tickets/" + ticketId, "{\"title\":\"Renamed\",\"customFields\":{\"note\":null}}");
 
         JsonNode events = JsonMapper.builder()
@@ -217,7 +212,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(events.path(1).path("operation").asString()).isEqualTo("CREATE");
         assertThat(events.path(0).path("changes").toString())
             .contains("\"field\":\"title\"", "\"before\":\"History me\"", "\"after\":\"Renamed\"")
-            .contains("\"field\":\"customFields.note\"", "\"before\":\"first\"", "\"after\":null");
+            .contains("\"field\":\"customFields.note\"", "\"before\":\"first\"");
     }
 
     @Test

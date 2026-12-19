@@ -31,12 +31,9 @@ public interface TicketService {
 
     /// Verifies that the caller may view one Ticket's history, without revealing why access was denied.
     ///
-    /// Both the Ticket read decision and the history decision must permit the Ticket.
-    ///
-    /// @throws IllegalArgumentException when the Ticket is unknown or either decision denies it
+    /// @throws IllegalArgumentException when the Ticket is unknown or the history decision denies it
     void requireHistoryAccess(
         UUID ticketId,
-        ObjectAuthorizationPredicate<TicketInfo> readAuthorization,
         ObjectAuthorizationPredicate<TicketInfo> historyAuthorization,
         QueryFieldContext context
     );

@@ -273,8 +273,8 @@ class TicketServiceTest {
     @Test
     @Tag("requirement:AUDIT-FR-0012")
     @Tag("issue:569")
-    @DisplayName("history access requires both the Ticket read and the history decision")
-    void shouldRequireReadAndHistoryDecisionsForHistoryAccess() {
+    @DisplayName("history access requires an existing Ticket the history decision permits")
+    void shouldRequireHistoryDecisionForHistoryAccess() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:history-access", "History access");
         UUID typeId = UUID.randomUUID();
         this.ticketTypes.save(TicketType.active(typeId, "history-access", "History access", definitionId, NOW));
@@ -292,15 +292,12 @@ class TicketServiceTest {
             }
         };
 
-        this.service.requireHistoryAccess(ticketId, ALLOW_ALL, ALLOW_ALL, QueryFieldContext.empty());
+        this.service.requireHistoryAccess(ticketId, ALLOW_ALL, QueryFieldContext.empty());
         assertThatThrownBy(() ->
-            this.service.requireHistoryAccess(ticketId, deny, ALLOW_ALL, QueryFieldContext.empty())
+            this.service.requireHistoryAccess(ticketId, deny, QueryFieldContext.empty())
         ).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() ->
-            this.service.requireHistoryAccess(ticketId, ALLOW_ALL, deny, QueryFieldContext.empty())
-        ).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() ->
-            this.service.requireHistoryAccess(UUID.randomUUID(), ALLOW_ALL, ALLOW_ALL, QueryFieldContext.empty())
+            this.service.requireHistoryAccess(UUID.randomUUID(), ALLOW_ALL, QueryFieldContext.empty())
         ).isInstanceOf(IllegalArgumentException.class);
     }
 

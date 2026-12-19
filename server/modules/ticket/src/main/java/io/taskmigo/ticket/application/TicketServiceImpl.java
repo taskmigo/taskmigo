@@ -157,11 +157,9 @@ public class TicketServiceImpl implements TicketService {
     @Override
     public void requireHistoryAccess(
         UUID ticketId,
-        ObjectAuthorizationPredicate<TicketInfo> readAuthorization,
         ObjectAuthorizationPredicate<TicketInfo> historyAuthorization,
         QueryFieldContext context
     ) {
-        this.requireAuthorized(ticketId, readAuthorization, context);
         this.requireAuthorized(ticketId, historyAuthorization, context);
     }
 

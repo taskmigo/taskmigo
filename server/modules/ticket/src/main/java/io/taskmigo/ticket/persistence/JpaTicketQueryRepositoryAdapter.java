@@ -28,23 +28,28 @@ class JpaTicketQueryRepositoryAdapter implements TicketQueryRepository {
     private final ListTicketsQuerySchema listSchema;
     private final ReadTicketQuerySchema readSchema;
     private final UpdateTicketQuerySchema updateSchema;
+    private final TicketHistoryQuerySchema historySchema;
     private final JpaObjectAuthorizationPredicateBinder<TicketInfo, TicketEntity> listAuthorizationBinder;
     private final JpaObjectAuthorizationPredicateBinder<TicketInfo, TicketEntity> readAuthorizationBinder;
     private final JpaObjectAuthorizationPredicateBinder<TicketInfo, TicketEntity> updateAuthorizationBinder;
+    private final JpaObjectAuthorizationPredicateBinder<TicketInfo, TicketEntity> historyAuthorizationBinder;
 
     JpaTicketQueryRepositoryAdapter(
         JpaTicketRepository repository,
         ListTicketsQuerySchema listSchema,
         ReadTicketQuerySchema readSchema,
-        UpdateTicketQuerySchema updateSchema
+        UpdateTicketQuerySchema updateSchema,
+        TicketHistoryQuerySchema historySchema
     ) {
         this.repository = Objects.requireNonNull(repository);
         this.listSchema = Objects.requireNonNull(listSchema);
         this.readSchema = Objects.requireNonNull(readSchema);
         this.updateSchema = Objects.requireNonNull(updateSchema);
+        this.historySchema = Objects.requireNonNull(historySchema);
         this.listAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(TicketInfo.class, listSchema);
         this.readAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(TicketInfo.class, readSchema);
         this.updateAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(TicketInfo.class, updateSchema);
+        this.historyAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(TicketInfo.class, historySchema);
     }
 
     @Override
@@ -122,8 +127,11 @@ class JpaTicketQueryRepositoryAdapter implements TicketQueryRepository {
         if (model.schemaIdentity().equals(this.updateSchema.identity(context))) {
             return this.updateAuthorizationBinder.bind(authorization, context);
         }
+        if (model.schemaIdentity().equals(this.historySchema.identity(context))) {
+            return this.historyAuthorizationBinder.bind(authorization, context);
+        }
         throw new IllegalArgumentException(
-            "Ticket Object Authorization Predicate schema identity does not match read/update"
+            "Ticket Object Authorization Predicate schema identity does not match read/update/history"
         );
     }
 

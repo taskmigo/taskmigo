@@ -10,9 +10,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 interface JpaAuditLogRepository extends JpaRepository<AuditLogEntity, UUID> {
     Page<AuditLogEntity> findAllByEntityType(String entityType, Pageable pageable);
 
-    Page<AuditLogEntity> findAllByEntityTypeAndEntityId(String entityType, String entityId, Pageable pageable);
-
     List<AuditLogEntity> findAllByActorIdAndActorType(UUID actorId, AuditActor.Type actorType);
 
     List<AuditLogEntity> findAllByEntityTypeAndEntityId(String entityType, String entityId);
+
+    Page<AuditLogEntity> findAllByEntityTypeAndEntityId(String entityType, String entityId, Pageable pageable);
 }
