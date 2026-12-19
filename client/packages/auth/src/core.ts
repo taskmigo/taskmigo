@@ -7,6 +7,8 @@ export { AuthNavigation, type AuthNavigationOptions } from "./navigation";
 export interface User {
   id: string;
   name?: string;
+  /// The `locale` claim reported by the sign-in provider, if any.
+  locale?: string;
 }
 
 export interface Session {

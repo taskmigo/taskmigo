@@ -265,6 +265,31 @@ describe("OpenIdAuthorizationClient", () => {
     await expect(instance.renew(current)).rejects.toBe(failure);
   });
 
+  test(
+    "carries the provider's locale claim into the session user and keeps it across renewals",
+    { meta: { requirement: ["GENERAL-AC-0002"] } },
+    async () => {
+      const instance = await createClient();
+      const state = await authorizedState(instance);
+
+      oidc.authorizationCodeGrant.mockResolvedValueOnce(
+        tokens({ claims: { sub: "developer", name: "Developer", locale: "ja-JP" } }),
+      );
+
+      const session = await instance.complete(new URL("https://app.example/callback?code=code&state=state"), state);
+      expect(session.user).toEqual({ id: "developer", name: "Developer", locale: "ja-JP" });
+
+      oidc.refreshTokenGrant.mockResolvedValueOnce(tokens({ claims: { sub: "developer", name: "Developer" } }));
+      await expect(instance.renew(session)).resolves.toMatchObject({ user: { locale: "ja-JP" } });
+
+      oidc.refreshTokenGrant.mockResolvedValueOnce(
+        tokens({ claims: { sub: "developer", name: "Developer", locale: "vi" } }),
+      );
+
+      await expect(instance.renew(session)).resolves.toMatchObject({ user: { locale: "vi" } });
+    },
+  );
+
   test("adopts renewed identity and replacement refresh/id tokens", async () => {
     const instance = await createClient();
     const current = await createSession(instance);

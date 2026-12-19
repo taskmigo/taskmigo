@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { isLocale, isLocalePreference, matchAcceptLanguage, matchLocale, resolveLocale } from "./locale";
+
+describe("resolveLocale", () => {
+  it(
+    "uses a specific preference over the provider and the browser",
+    { meta: { requirement: ["GENERAL-AC-0003"] } },
+    () => {
+      expect(resolveLocale({ preference: "vi", provider: "ja", acceptLanguage: "en" })).toBe("vi");
+    },
+  );
+
+  it(
+    "follows the provider when the preference follows the provider",
+    { meta: { requirement: ["GENERAL-AC-0002"] } },
+    () => {
+      expect(resolveLocale({ preference: "provider", provider: "ja-JP", acceptLanguage: "vi" })).toBe("ja");
+    },
+  );
+
+  it(
+    "falls back to the browser and then English when the provider language is unsupported",
+    { meta: { requirement: ["GENERAL-AC-0002"] } },
+    () => {
+      expect(resolveLocale({ provider: "fr", acceptLanguage: "de;q=0.5, vi;q=0.8" })).toBe("vi");
+      expect(resolveLocale({ provider: "fr", acceptLanguage: "de" })).toBe("en");
+      expect(resolveLocale({})).toBe("en");
+    },
+  );
+});
+
+describe("tag matching", () => {
+  it("maps regional tags to supported languages", { meta: { requirement: ["GENERAL-FR-0002"] } }, () => {
+    expect(matchLocale("vi_VN")).toBe("vi");
+    expect(matchLocale("JA-jp")).toBe("ja");
+    expect(matchLocale("zh-CN")).toBeUndefined();
+  });
+
+  it(
+    "orders Accept-Language by quality and ignores zero quality",
+    { meta: { requirement: ["GENERAL-FR-0002"] } },
+    () => {
+      expect(matchAcceptLanguage("en;q=0, ja;q=0.4, vi;q=0.9")).toBe("vi");
+      expect(matchAcceptLanguage("ja, vi")).toBe("ja");
+    },
+  );
+});
+
+describe("stored values", () => {
+  it(
+    "accepts only supported languages and the provider setting",
+    { meta: { requirement: ["GENERAL-FR-0002"] } },
+    () => {
+      expect(isLocale("vi")).toBe(true);
+      expect(isLocale("provider")).toBe(false);
+      expect(isLocale(42)).toBe(false);
+      expect(isLocalePreference("provider")).toBe(true);
+      expect(isLocalePreference("ja")).toBe(true);
+      expect(isLocalePreference("fr")).toBe(false);
+    },
+  );
+});
