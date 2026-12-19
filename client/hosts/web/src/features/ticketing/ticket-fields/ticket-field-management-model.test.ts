@@ -15,38 +15,50 @@ describe("Ticket Field Registry management", () => {
     expect(fieldDataType.safeParse("TEXT").success).toBe(false);
   });
 
-  it("validates the case-sensitive key without normalization", () => {
-    for (const key of ["a", "estimatedHours", "Priority_2", "A".repeat(200)]) {
-      expect(validFieldKey(key)).toBe(true);
-    }
-    for (const key of ["", "_priority", "2priority", "priority-key", "priority ", "é", "A".repeat(201)]) {
-      expect(validFieldKey(key)).toBe(false);
-    }
-  });
+  it(
+    "validates the case-sensitive key without normalization",
+    { meta: { requirement: ["TICKET-FIELD-FR-0004", "TICKET-FIELD-BR-0003", "TICKET-FIELD-BR-0001"] } },
+    () => {
+      for (const key of ["a", "estimatedHours", "Priority_2", "A".repeat(200)]) {
+        expect(validFieldKey(key)).toBe(true);
+      }
+      for (const key of ["", "_priority", "2priority", "priority-key", "priority ", "é", "A".repeat(201)]) {
+        expect(validFieldKey(key)).toBe(false);
+      }
+    },
+  );
 
-  it("requires a nonblank label of at most 200 characters", () => {
-    expect(validFieldLabel("Ước lượng")).toBe(true);
-    expect(validFieldLabel("a".repeat(200))).toBe(true);
-    expect(validFieldLabel(" ")).toBe(false);
-    expect(validFieldLabel("a".repeat(201))).toBe(false);
-  });
+  it(
+    "requires a nonblank label of at most 200 characters",
+    { meta: { requirement: ["TICKET-FIELD-FR-0004", "TICKET-FIELD-BR-0003", "TICKET-FIELD-BR-0001"] } },
+    () => {
+      expect(validFieldLabel("Ước lượng")).toBe(true);
+      expect(validFieldLabel("a".repeat(200))).toBe(true);
+      expect(validFieldLabel(" ")).toBe(false);
+      expect(validFieldLabel("a".repeat(201))).toBe(false);
+    },
+  );
 
-  it("parses archived field details without discarding query capabilities", () => {
-    const field = {
-      id: "field-id",
-      key: "hours",
-      label: "Hours",
-      dataType: "NUMBER",
-      status: "ARCHIVED",
-      operators: ["EQ"],
-      sortable: true,
-      nullable: true,
-    };
+  it(
+    "parses archived field details without discarding query capabilities",
+    { meta: { requirement: ["TICKET-FIELD-FR-0001", "TICKET-FIELD-FR-0002", "TICKET-FIELD-FR-0003"] } },
+    () => {
+      const field = {
+        id: "field-id",
+        key: "hours",
+        label: "Hours",
+        dataType: "NUMBER",
+        status: "ARCHIVED",
+        operators: ["EQ"],
+        sortable: true,
+        nullable: true,
+      };
 
-    expect(fieldDetails.parse(field)).toEqual(field);
-    expect(fieldDetails.safeParse({ ...field, status: "DELETED" }).success).toBe(false);
-    expect(fieldDetails.safeParse({ ...field, operators: undefined }).success).toBe(false);
-  });
+      expect(fieldDetails.parse(field)).toEqual(field);
+      expect(fieldDetails.safeParse({ ...field, status: "DELETED" }).success).toBe(false);
+      expect(fieldDetails.safeParse({ ...field, operators: undefined }).success).toBe(false);
+    },
+  );
 
   it("does not describe a timed-out mutation as a confirmed failure", () => {
     expect(fieldMutationFailure(new SdkError("TIMEOUT"))).toBe(

@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Tag the Ticket Field registry and Ticket list client unit tests with the Product Specification requirement IDs they verify.
+time: 2026-12-19T14:20:00Z
