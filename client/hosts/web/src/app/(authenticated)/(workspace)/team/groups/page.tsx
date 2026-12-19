@@ -1,5 +1,11 @@
+import { PageTitle } from "#/app/_layouts/workspace/PageTitle.tsx";
 import { GroupList } from "#/features/identity/GroupList.tsx";
 
 export default function GroupsPage() {
-  return <GroupList />;
+  return (
+    <>
+      <PageTitle>Groups</PageTitle>
+      <GroupList />
+    </>
+  );
 }
