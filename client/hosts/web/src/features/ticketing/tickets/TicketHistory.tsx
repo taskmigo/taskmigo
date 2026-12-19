@@ -363,7 +363,9 @@ function Line({ line, showWhitespace }: { line: DiffLine; showWhitespace: boolea
         {sign}
       </span>
       {line.type !== "equal" && <span className="sr-only">{t(line.type === "add" ? "added" : "removed")}</span>}
-      <span className="min-w-0 break-words whitespace-pre-wrap">{showWhitespace ? visibleWhitespace(line.text) : line.text || " "}</span>
+      <span className="min-w-0 break-words whitespace-pre-wrap">
+        {showWhitespace ? visibleWhitespace(line.text) : line.text || " "}
+      </span>
     </div>
   );
 }
