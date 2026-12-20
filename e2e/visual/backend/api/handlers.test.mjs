@@ -146,6 +146,30 @@ test("People fixtures filter, sort, scope mutations and never list the signed-in
     assert.equal((await users("", scope)).find((item) => item.id === ada.id).status, "RETAINED");
     assert.equal((await users()).find((item) => item.id === ada.id).status, "ACTIVE");
 
+    const bob = all.find((item) => item.username !== "ada.lovelace");
+    const patched = await fetch(origin + "/api/v0/users/" + bob.id, {
+      method: "PATCH",
+      headers: { ...scope, "content-type": "application/json" },
+      body: JSON.stringify({ lastName: "King" }),
+    });
+    assert.equal(patched.status, 200);
+    assert.equal((await users("", scope)).find((item) => item.id === bob.id).displayName, bob.firstName + " King");
+    assert.equal((await users()).find((item) => item.id === bob.id).lastName, bob.lastName);
+    assert.equal(
+      (await fetch(origin + "/api/v0/users/" + ada.id, { method: "PATCH", headers: scope, body: "{}" })).status,
+      404,
+    );
+
+    const detail = await (await fetch(origin + "/api/v0/users/" + ada.id)).json();
+    assert.deepEqual(detail.data.emails, ["ada.lovelace@example.com"]);
+    const statements = await (await fetch(origin + "/api/v0/users/" + ada.id + "/effective-statements")).json();
+    assert.equal(statements.data.statements.length, 6);
+    assert.deepEqual(
+      statements.data.statements.map((item) => item.code),
+      statements.data.statements.map((item) => item.code).toSorted(),
+    );
+    assert.equal((await fetch(origin + "/api/v0/users/00000000-0000-4000-8000-000000000999")).status, 404);
+
     const roles = (
       await (
         await fetch(origin + "/api/v0/roles?filterBy=" + encodeURIComponent('contains(object.displayName, "dev")'))

@@ -116,6 +116,122 @@ const peopleQueryFields = ["username", "firstName", "lastName", "displayName", "
 
 const visualSchemaRevision = "a".repeat(64);
 
+// Display fields only, one row per Statement, ordered by code like the server.
+// Direct assignments kept apart from inherited ones, each inherited entry naming where it comes from.
+function accessReference({ id, code, displayName }) {
+  return { id, code, displayName };
+}
+
+function inherited(item, ...sources) {
+  return {
+    ...accessReference(item),
+    via: sources.map(({ kind, ...source }) => ({ kind, id: source.id, displayName: source.displayName })),
+  };
+}
+
+// A person with many, long-named assignments, to show the lists hold up with real-world volume.
+function crowdedAccess() {
+  const make = (prefix, names) =>
+    names.map((displayName, index) => ({
+      id: `00000000-0000-4000-8000-${prefix}${String(index).padStart(8, "0")}`,
+      code: displayName.toUpperCase().replaceAll(/[^A-Z]+/g, "_"),
+      displayName,
+    }));
+  const assignedGroups = make("9100", [
+    "Engineering",
+    "Platform reliability and on-call rotation for the payments and settlement services",
+    "Customer support (EMEA, tier 2 escalations)",
+    "Security champions",
+    "Data science",
+    "Finance operations",
+    "Mobile engineering (iOS and Android)",
+    "Design systems guild",
+    "Release managers",
+    "Internal tools",
+    "Quality assurance",
+    "Technical writers",
+    "Partner integrations",
+    "Executive staff briefing recipients",
+  ]);
+  const childGroups = make("9101", [
+    "Backend services",
+    "Frontend web",
+    "Infrastructure as code reviewers",
+    "Incident commanders",
+    "Support tier 1",
+    "Support tier 3",
+    "Pen-test reviewers",
+    "Analytics engineering",
+    "Accounts payable",
+    "Accounts receivable",
+    "iOS releases",
+    "Android releases",
+    "Design tokens maintainers",
+    "Hotfix approvers",
+    "Docs reviewers",
+    "Integration partners (read only)",
+  ]);
+  const assignedRoles = make("9200", [
+    "Developer",
+    "Reviewer with permission to approve changes to the production deployment pipeline",
+    "Incident responder",
+    "Billing viewer",
+    "Support agent",
+    "Ticket administrator",
+  ]);
+  const childRoles = make("9201", [
+    "Member",
+    "Ticket reader",
+    "Ticket commenter",
+    "Report viewer",
+    "Audit log reader",
+    "Deployment observer",
+    "Customer data (masked)",
+    "Knowledge base editor",
+  ]);
+  const source = (kind, item) => ({ kind, id: item.id, displayName: item.displayName });
+  const inheritedGroups = childGroups.map((item, index) => ({
+    ...accessReference(item),
+    via:
+      index % 5 === 0
+        ? [0, 1, 2].map((at) => source("GROUP", assignedGroups[at]))
+        : [source("GROUP", assignedGroups[index % assignedGroups.length])],
+  }));
+  const inheritedRoles = childRoles.map((item, index) => ({
+    ...accessReference(item),
+    via:
+      index % 3 === 0
+        ? [source("ROLE", assignedRoles[1]), source("GROUP", assignedGroups[3])]
+        : [source("ROLE", assignedRoles[index % assignedRoles.length])],
+  }));
+
+  return {
+    groups: { assigned: assignedGroups.map(accessReference), inherited: inheritedGroups },
+    roles: { assigned: assignedRoles.map(accessReference), inherited: inheritedRoles },
+  };
+}
+
+const effectiveStatements = [
+  { code: "legacy_export_request" },
+  { code: "ticket_create_request", description: "Lets a person create Tickets." },
+  {
+    code: "ticket_history_object_creator",
+    description: "Allows only the creator of a Ticket to view its history.",
+  },
+  {
+    code: "ticket_update_object_allow",
+    description: "Allows System Operator and Administrator to update Ticket objects.",
+  },
+  {
+    code: "user_delete_deny_self",
+    description: "Prevents a User from deleting the account they are signed in with.",
+  },
+  {
+    code: "user_list_hide_self",
+    description: "Hides the signed-in User from the users API so People never lists the account in use.",
+  },
+];
+
 const peopleExpressionSource = 'object.status == "ACTIVE" && contains(object.username, "a")';
 
 // Deterministic analysis for the People expression screens, like visualQueryAnalysis for Tickets.
@@ -287,6 +403,8 @@ export function createWorkspaceHandlers() {
       status: "ACTIVE",
     },
   ];
+  const pick = (source, keys) =>
+    Object.fromEntries(keys.filter((key) => key in source).map((key) => [key, source[key]]));
   const scopeOf = (request) => request.headers.get("x-taskmigo-visual-scenario");
   const fieldScenario = (request) => scopeOf(request)?.startsWith("ticket-field-management:");
   const fieldRegistry = [
@@ -473,6 +591,51 @@ export function createWorkspaceHandlers() {
       };
       scopedPeople.set(scope, [...current, created]);
       return json(success({ id: created.id }), { status: 201 });
+    }),
+    http.get("/api/v0/users/:id/effective-statements", ({ params, request }) => {
+      if (!peopleFor(request).some((item) => item.id === params.id))
+        return json({ error: "Not found" }, { status: 404 });
+      return json(success({ statements: effectiveStatements }));
+    }),
+    http.get("/api/v0/users/:id", ({ params, request }) => {
+      const person = peopleFor(request).find((item) => item.id === params.id);
+      if (!person) return json({ error: "Not found" }, { status: 404 });
+      return json(
+        success({
+          emails: [person.username + "@example.com"],
+          ...person,
+          ...(String(params.id).endsWith("605")
+            ? crowdedAccess()
+            : {
+                groups: {
+                  assigned: [accessReference(groups[1]), accessReference(groups[0])],
+                  inherited: [inherited(groups[2], { kind: "GROUP", ...groups[1] }, { kind: "GROUP", ...groups[0] })],
+                },
+                roles: {
+                  assigned: [accessReference(roles[1])],
+                  inherited: [
+                    inherited(roles[0], { kind: "ROLE", ...roles[1] }),
+                    inherited(roles[2], { kind: "GROUP", ...groups[1] }),
+                  ],
+                },
+              }),
+        }),
+      );
+    }),
+    http.patch("/api/v0/users/:id", async ({ params, request }) => {
+      const scope = scopeOf(request);
+      if (!scope) return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
+      const current = peopleFor(request);
+      const target = current.find((item) => item.id === params.id);
+      if (!target || target.status === "RETAINED") return json({ error: "Not found" }, { status: 404 });
+      const changes = await request.json();
+      const updated = { ...target, ...pick(changes, ["firstName", "lastName", "emails"]) };
+      updated.displayName = updated.firstName + " " + updated.lastName;
+      scopedPeople.set(
+        scope,
+        current.map((item) => (item === target ? updated : item)),
+      );
+      return json({ ...success(null), data: undefined });
     }),
     http.delete("/api/v0/users/:id", ({ params, request }) => {
       const scope = scopeOf(request);
