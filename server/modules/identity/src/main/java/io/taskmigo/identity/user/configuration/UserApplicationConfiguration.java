@@ -7,6 +7,7 @@ import io.taskmigo.identity.configuration.application.api.ConfigurationService;
 import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.membership.application.api.MembershipService;
 import io.taskmigo.identity.membership.application.internal.MembershipCleanupService;
+import io.taskmigo.identity.user.application.DefaultTimeZoneService;
 import io.taskmigo.identity.user.application.DefaultUserCommandService;
 import io.taskmigo.identity.user.application.DefaultUserDeletionLifecycleService;
 import io.taskmigo.identity.user.application.DefaultUserLanguageService;
@@ -24,6 +25,7 @@ import io.taskmigo.identity.user.application.UserRegistrationApplicationService;
 import io.taskmigo.identity.user.application.UserRetentionBatchService;
 import io.taskmigo.identity.user.application.UserSessionStore;
 import io.taskmigo.identity.user.application.UserTimeZoneRepository;
+import io.taskmigo.identity.user.application.api.TimeZoneService;
 import io.taskmigo.identity.user.application.api.UserLanguageService;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.identity.user.application.api.UserRetentionService;
@@ -84,6 +86,11 @@ class UserApplicationConfiguration {
     @Bean
     UserTimeZoneService userTimeZoneService(UserTimeZoneRepository timeZones) {
         return new DefaultUserTimeZoneService(timeZones);
+    }
+
+    @Bean
+    TimeZoneService timeZoneService(UserTimeZoneService preferences, UserService users) {
+        return new DefaultTimeZoneService(preferences, users, Clock.systemUTC());
     }
 
     @Bean

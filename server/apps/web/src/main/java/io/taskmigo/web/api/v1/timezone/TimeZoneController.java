@@ -2,17 +2,13 @@ package io.taskmigo.web.api.v1.timezone;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.taskmigo.identity.user.SystemUser;
-import io.taskmigo.identity.user.TimeZoneRules;
-import io.taskmigo.identity.user.application.api.UserService;
-import io.taskmigo.identity.user.application.api.UserTimeZoneService;
+import io.taskmigo.identity.user.application.api.TimeZoneService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -35,134 +31,62 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Time zone")
 class TimeZoneController {
 
-    private final UserTimeZoneService preferences;
+    private final TimeZoneService timeZones;
 
-    private final UserService users;
-
-    TimeZoneController(UserTimeZoneService preferences, UserService users) {
-        this.preferences = preferences;
-        this.users = users;
+    TimeZoneController(TimeZoneService timeZones) {
+        this.timeZones = timeZones;
     }
 
     @GetMapping("/timezones")
-    @Operation(summary = "List supported time zones at a common reference instant")
+    @Operation(operationId = "listTimeZones", summary = "List supported time zones at a common reference instant")
     ResponseEntity<Catalog> catalog() {
-        Instant reference = Instant.now();
-        List<TimeZone> zones = TimeZoneRules.ids()
-            .stream()
-            .map(id -> entry(id, reference))
-            .toList();
-        return noStore(new Catalog(TimeZoneRules.version(), reference, zones));
+        return noStore(Catalog.from(this.timeZones.catalog()));
     }
 
     @GetMapping("/me/timezone")
-    @Operation(summary = "Get the signed-in user's time zone preference")
+    @Operation(operationId = "getTimeZonePreference", summary = "Get the signed-in user's time zone preference")
     ResponseEntity<Preference> get(JwtAuthenticationToken authentication) {
-        UUID id = userId(authentication);
-        boolean editable = !SystemUser.USERNAME.equals(this.users.require(id).username());
-        return noStore(preference(editable ? this.preferences.find(id) : TimeZoneRules.DEFAULT_ID, editable));
+        return noStore(Preference.from(this.timeZones.preference(userId(authentication))));
     }
 
     @PutMapping(value = "/me/timezone", consumes = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Set the signed-in user's time zone preference")
+    @Operation(operationId = "setTimeZonePreference", summary = "Set the signed-in user's time zone preference")
     ResponseEntity<Preference> set(@RequestBody SetPreference request, JwtAuthenticationToken authentication) {
         String id = request.timeZone();
-        if (id == null || !TimeZoneRules.supports(id)) {
+        if (id == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).cacheControl(CacheControl.noStore()).build();
         }
-        this.preferences.set(userId(authentication), id);
-        return noStore(preference(id, true));
+        try {
+            return noStore(Preference.from(this.timeZones.setPreference(userId(authentication), id)));
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).cacheControl(CacheControl.noStore()).build();
+        }
     }
 
     @PostMapping(value = "/timezones/convert", consumes = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Resolve a batch of instant, local time and calendar day values")
+    @Operation(
+        operationId = "convertTimeZones",
+        summary = "Resolve a batch of instant, local time and calendar day values"
+    )
     ResponseEntity<Conversion> convert(@Valid @RequestBody ConversionRequest request) {
         String id = request.timeZone();
-        if (id == null || !TimeZoneRules.supports(id)) {
+        if (id == null) {
             return ResponseEntity.badRequest().build();
         }
-        List<Instant> instants = request.instants() == null ? List.of() : request.instants();
-        List<LocalDateTime> locals = request.localTimes() == null ? List.of() : request.localTimes();
-        List<LocalDate> dates = request.dates() == null ? List.of() : request.dates();
-        if (instants.size() + locals.size() + dates.size() > 500) {
-            return ResponseEntity.badRequest().build();
-        }
-        var zone = TimeZoneRules.require(id);
         try {
             return noStore(
-                new Conversion(
-                    TimeZoneRules.version(),
-                    instants
-                        .stream()
-                        .map(instant ->
-                            new InstantValue(
-                                instant,
-                                LocalDateTime.ofInstant(instant, zone),
-                                offsetText(TimeZoneRules.offset(id, instant))
-                            )
-                        )
-                        .toList(),
-                    locals
-                        .stream()
-                        .map(local ->
-                            new LocalValue(
-                                local,
-                                TimeZoneRules.validOffsets(id, local)
-                                    .stream()
-                                    .map(offset ->
-                                        new Occurrence(offsetText(offset), TimeZoneRules.resolve(id, local, offset))
-                                    )
-                                    .toList()
-                            )
-                        )
-                        .toList(),
-                    dates
-                        .stream()
-                        .map(date ->
-                            new DayValue(
-                                date,
-                                TimeZoneRules.dayStart(id, date),
-                                TimeZoneRules.dayStart(id, date.plusDays(1)),
-                                offsetText(TimeZoneRules.offset(id, TimeZoneRules.dayStart(id, date))),
-                                offsetText(TimeZoneRules.offset(id, TimeZoneRules.dayStart(id, date.plusDays(1))))
-                            )
-                        )
-                        .toList()
+                Conversion.from(
+                    this.timeZones.convert(
+                        id,
+                        request.instants() == null ? List.of() : request.instants(),
+                        request.localTimes() == null ? List.of() : request.localTimes(),
+                        request.dates() == null ? List.of() : request.dates()
+                    )
                 )
             );
-        } catch (DateTimeException exception) {
+        } catch (IllegalArgumentException | DateTimeException exception) {
             return ResponseEntity.badRequest().build();
         }
-    }
-
-    private static Preference preference(String stored, boolean editable) {
-        String effective = TimeZoneRules.supports(stored) ? stored : TimeZoneRules.DEFAULT_ID;
-        Instant reference = Instant.now();
-        return new Preference(
-            stored,
-            effective,
-            !stored.equals(effective),
-            editable,
-            TimeZoneRules.version(),
-            reference,
-            offsetText(TimeZoneRules.offset(effective, reference)),
-            LocalDateTime.ofInstant(reference, TimeZoneRules.require(effective))
-        );
-    }
-
-    private static TimeZone entry(String id, Instant instant) {
-        var rules = TimeZoneRules.require(id).getRules();
-        return new TimeZone(
-            id,
-            offsetText(rules.getOffset(instant)),
-            offsetText(rules.getStandardOffset(instant)),
-            rules.isDaylightSavings(instant),
-            rules.isFixedOffset()
-        );
-    }
-
-    private static String offsetText(ZoneOffset offset) {
-        return offset.equals(ZoneOffset.UTC) ? "+00:00" : offset.getId();
     }
 
     private static UUID userId(JwtAuthenticationToken authentication) {
@@ -173,9 +97,27 @@ class TimeZoneController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(value);
     }
 
-    record Catalog(String tzdbVersion, Instant referenceInstant, List<TimeZone> timezones) {}
+    record Catalog(String tzdbVersion, Instant referenceInstant, List<TimeZone> timezones) {
+        static Catalog from(TimeZoneService.Catalog result) {
+            return new Catalog(
+                result.tzdbVersion(),
+                result.referenceInstant(),
+                result.timezones().stream().map(TimeZone::from).toList()
+            );
+        }
+    }
 
-    record TimeZone(String id, String offset, String standardOffset, boolean daylightSaving, boolean fixedOffset) {}
+    record TimeZone(String id, String offset, String standardOffset, boolean daylightSaving, boolean fixedOffset) {
+        static TimeZone from(TimeZoneService.TimeZone result) {
+            return new TimeZone(
+                result.id(),
+                result.offset(),
+                result.standardOffset(),
+                result.daylightSaving(),
+                result.fixedOffset()
+            );
+        }
+    }
 
     record Preference(
         String timeZone,
@@ -186,7 +128,20 @@ class TimeZoneController {
         Instant referenceInstant,
         String offset,
         LocalDateTime localTime
-    ) {}
+    ) {
+        static Preference from(TimeZoneService.Preference result) {
+            return new Preference(
+                result.timeZone(),
+                result.effectiveTimeZone(),
+                result.unavailable(),
+                result.editable(),
+                result.tzdbVersion(),
+                result.referenceInstant(),
+                result.offset(),
+                result.localTime()
+            );
+        }
+    }
 
     record SetPreference(@Nullable String timeZone) {}
 
@@ -202,13 +157,44 @@ class TimeZoneController {
         List<InstantValue> instants,
         List<LocalValue> localTimes,
         List<DayValue> dates
-    ) {}
+    ) {
+        static Conversion from(TimeZoneService.Conversion result) {
+            return new Conversion(
+                result.tzdbVersion(),
+                result.instants().stream().map(InstantValue::from).toList(),
+                result.localTimes().stream().map(LocalValue::from).toList(),
+                result.dates().stream().map(DayValue::from).toList()
+            );
+        }
+    }
 
-    record InstantValue(Instant instant, LocalDateTime localTime, String offset) {}
+    record InstantValue(Instant instant, LocalDateTime localTime, String offset) {
+        static InstantValue from(TimeZoneService.InstantValue result) {
+            return new InstantValue(result.instant(), result.localTime(), result.offset());
+        }
+    }
 
-    record LocalValue(LocalDateTime localTime, List<Occurrence> occurrences) {}
+    record LocalValue(LocalDateTime localTime, List<Occurrence> occurrences) {
+        static LocalValue from(TimeZoneService.LocalValue result) {
+            return new LocalValue(result.localTime(), result.occurrences().stream().map(Occurrence::from).toList());
+        }
+    }
 
-    record Occurrence(String offset, Instant instant) {}
+    record Occurrence(String offset, Instant instant) {
+        static Occurrence from(TimeZoneService.Occurrence result) {
+            return new Occurrence(result.offset(), result.instant());
+        }
+    }
 
-    record DayValue(LocalDate date, Instant start, Instant endExclusive, String startOffset, String endOffset) {}
+    record DayValue(LocalDate date, Instant start, Instant endExclusive, String startOffset, String endOffset) {
+        static DayValue from(TimeZoneService.DayValue result) {
+            return new DayValue(
+                result.date(),
+                result.start(),
+                result.endExclusive(),
+                result.startOffset(),
+                result.endOffset()
+            );
+        }
+    }
 }

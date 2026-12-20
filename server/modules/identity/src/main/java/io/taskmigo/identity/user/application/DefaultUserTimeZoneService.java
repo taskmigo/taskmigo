@@ -1,7 +1,7 @@
 package io.taskmigo.identity.user.application;
 
-import io.taskmigo.identity.user.TimeZoneRules;
 import io.taskmigo.identity.user.application.api.UserTimeZoneService;
+import io.taskmigo.identity.user.domain.TimeZoneRules;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 

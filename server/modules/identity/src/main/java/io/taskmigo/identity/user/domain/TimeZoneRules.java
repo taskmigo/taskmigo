@@ -1,4 +1,4 @@
-package io.taskmigo.identity.user;
+package io.taskmigo.identity.user.domain;
 
 import java.time.Instant;
 import java.time.LocalDate;
