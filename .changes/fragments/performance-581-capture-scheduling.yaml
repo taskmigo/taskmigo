@@ -1,4 +1,4 @@
 ---
 kind: performance
-body: Trial balanced scheduling of visual capture tests in CI without changing screenshot coverage or baseline approval.
+body: Balance visual capture scheduling and reduce redundant authentication and behavior checks while preserving screenshot coverage and baseline approval.
 time: 2026-12-20T04:31:00Z
