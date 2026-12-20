@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Remove AWS AI-DLC (committed Claude Code projection, pinned release installer and drift check), keeping the RTK hook and the repository policy checks.
+time: 2026-12-20T01:55:00Z
