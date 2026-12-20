@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Name the Kernel and Language Web Workers to make browser debugging and memory profiling easier.
+time: 2026-12-20T11:55:00Z

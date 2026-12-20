@@ -8,7 +8,7 @@ const CONNECTION_SEQUENCE = Symbol.for("taskmigo.document.connection-sequence");
 export function createKernelWorker() {
   // Keep the explicit relative entry point for the Next.js and Vite worker bundlers.
   // eslint-disable-next-line unicorn/relative-url-style
-  return new Worker(new URL("./kernel.worker.ts", import.meta.url), { type: "module" });
+  return new Worker(new URL("./kernel.worker.ts", import.meta.url), { type: "module", name: "Kernel" });
 }
 
 /** Connect a fresh SDK port; disconnect never terminates the shared Worker. */
