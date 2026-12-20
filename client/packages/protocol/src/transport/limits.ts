@@ -25,7 +25,7 @@ export function resolveTransportLimits(options: TransportLimitOptions): Transpor
 }
 
 /** Check plain-data shape and a conservative structural budget, not exact structured-clone bytes. */
-export function isBoundedPayload(input: unknown, maxBytes: number): boolean {
+function checkPayload(input: unknown, maxBytes: number, optional?: { omitted: boolean }): boolean {
   let remaining = maxBytes;
   let nodes = 0;
   const ancestors = new WeakSet<object>();
@@ -44,7 +44,7 @@ export function isBoundedPayload(input: unknown, maxBytes: number): boolean {
     if (typeof value === "number") {
       return Number.isFinite(value);
     }
-    if (value === undefined || typeof value === "boolean" || (typeof value === "object" && !value)) {
+    if (typeof value === "boolean" || (typeof value === "object" && !value)) {
       return true;
     }
     if (typeof value !== "object" || ancestors.has(value)) {
@@ -62,10 +62,22 @@ export function isBoundedPayload(input: unknown, maxBytes: number): boolean {
       }
     }
     ancestors.add(value);
-    for (const key of Object.keys(value)) {
+    const keys = Object.keys(value);
+    if (Array.isArray(value) && keys.length !== value.length) {
+      return false;
+    }
+    for (const [index, key] of keys.entries()) {
+      if (Array.isArray(value) && String(index) !== key) {
+        return false;
+      }
       remaining -= key.length * 2;
       const property = Object.getOwnPropertyDescriptor(value, key);
-      if (remaining < 0 || !property || !Object.hasOwn(property, "value") || !visit(property.value, depth + 1)) {
+      if (remaining < 0 || !property || !Object.hasOwn(property, "value")) {
+        return false;
+      }
+      if (property.value === undefined && optional && !Array.isArray(value)) {
+        optional.omitted = true;
+      } else if (!visit(property.value, depth + 1)) {
         return false;
       }
     }
@@ -79,4 +91,33 @@ export function isBoundedPayload(input: unknown, maxBytes: number): boolean {
   } catch {
     return false;
   }
+}
+
+export function isBoundedPayload(input: unknown, maxBytes: number) {
+  return checkPayload(input, maxBytes);
+}
+
+// Only walk again when a caller explicitly supplied an absent optional field.
+function omitAbsent(input: unknown): unknown {
+  if (Array.isArray(input)) {
+    return input.map((item: unknown) => omitAbsent(item));
+  }
+  if (input && typeof input === "object") {
+    return Object.fromEntries(
+      Object.entries(input)
+        .filter(([, value]) => value !== undefined)
+        .map(([key, value]) => [key, omitAbsent(value)]),
+    );
+  }
+
+  return input;
+}
+
+export function wirePayload(input: unknown, maxBytes: number) {
+  const state = { omitted: false };
+  if (!checkPayload(input, maxBytes, state)) {
+    return;
+  }
+
+  return state.omitted ? omitAbsent(input) : input;
 }

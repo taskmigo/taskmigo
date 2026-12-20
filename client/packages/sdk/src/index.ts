@@ -1,4 +1,5 @@
 export {
+  subscribeLocalSession,
   createClient,
   createContractClient,
   type ClientConnection,

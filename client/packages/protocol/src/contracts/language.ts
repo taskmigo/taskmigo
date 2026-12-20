@@ -68,6 +68,5 @@ export const languageContract = defineService({
   },
   openLocalSession: { output: session },
   sendLocalMessage: { input: session.extend({ message: languageMessage }), output: z.undefined() },
-  receiveLocalMessage: { input: session, output: languageMessage.optional() },
   disposeLocalSession: { input: session, output: z.undefined() },
 });

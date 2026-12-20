@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Standardize browser Worker communication on JSON-RPC 2.0, push local language updates without idle polling and add opt-in development tracing.
+time: 2026-12-20T17:34:21.397412745Z

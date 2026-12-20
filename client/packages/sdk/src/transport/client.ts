@@ -1,8 +1,14 @@
 import {
+  createTrace,
+  type TraceOptions,
+  type RpcTrace,
+  type LanguageMessage,
+  wirePayload,
   isBoundedPayload,
   kernelMessageSchema,
+  notification,
   resolveTransportLimits,
-  protocolVersion,
+  contractVersion,
   type MethodContract,
   type MethodInput,
   type MethodOutput,
@@ -22,7 +28,10 @@ export class SdkError extends Error {
   }
 }
 
+export type Listener = (message: LanguageMessage | null) => void;
 interface PendingRequest {
+  readonly method: string;
+  readonly started: number | undefined;
   resolve(response: Response): void;
   reject(error: Error): void;
   cleanup(): void;
@@ -34,18 +43,37 @@ export interface OperationOptions {
   readonly signal?: AbortSignal;
 }
 
-export interface ClientOptions extends TransportLimitOptions {
+export interface ClientOptions extends TransportLimitOptions, TraceOptions {
   /** Local response deadline in milliseconds (default 5000); not an HTTP deadline. */
   readonly timeoutMs?: number;
 }
 
 /** Owns request correlation, bounded pending calls and the SDK endpoint of a native channel. */
 export class TransportClient {
+  readonly #trace: RpcTrace;
   readonly #port: MessagePort;
   readonly #timeoutMs: number;
   readonly #limits: TransportLimits;
   readonly #pending = new Map<string, PendingRequest>();
   readonly #terminationListeners = new Set<() => void>();
+  readonly #subscriptions = new Map<string, Listener>();
+  subscribe(session: string, listener: Listener, signal: AbortSignal) {
+    signal.throwIfAborted();
+    if (this.#closed || this.#subscriptions.size >= 4 || this.#subscriptions.has(session)) {
+      throw new SdkError("RESOURCE_LIMIT");
+    }
+    this.#subscriptions.set(session, listener);
+
+    signal.addEventListener(
+      "abort",
+      () => {
+        if (this.#subscriptions.get(session) === listener) {
+          this.#subscriptions.delete(session);
+        }
+      },
+      { once: true },
+    );
+  }
   #sequence = 0;
   #closed = false;
 
@@ -55,6 +83,8 @@ export class TransportClient {
       throw new RangeError("timeoutMs must be a positive finite timer duration");
     }
     this.#limits = resolveTransportLimits(options);
+    this.#trace = createTrace(options.debug, "Main", options.connection ?? 0);
+    this.#trace?.("open");
     this.#port = port;
     this.#timeoutMs = timeoutMs;
     port.addEventListener("message", this.#receive);
@@ -66,6 +96,7 @@ export class TransportClient {
     if (this.#closed) {
       return;
     }
+    this.#trace?.("close", undefined, undefined, code === "CLOSED" ? "ok" : code);
     this.#closed = true;
     this.#port.removeEventListener("message", this.#receive);
     this.#port.removeEventListener("messageerror", this.#receiveError);
@@ -75,6 +106,11 @@ export class TransportClient {
       request.reject(new SdkError(code));
     }
     this.#pending.clear();
+    for (const listener of this.#subscriptions.values()) {
+      // oxlint-disable-next-line unicorn/no-null -- JSON-RPC requires an explicit null value.
+      listener(null);
+    }
+    this.#subscriptions.clear();
     const listeners = notifyTermination ? [...this.#terminationListeners] : [];
 
     this.#terminationListeners.clear();
@@ -88,13 +124,21 @@ export class TransportClient {
       return;
     }
     try {
-      this.#port.postMessage({ kind: "event", version: protocolVersion, event: "runtime.disconnect" });
+      this.#port.postMessage(notification("runtime.disconnect"));
     } finally {
       this.#shutdown("CLOSED");
     }
   }
 
   readonly #receive = (event: MessageEvent<unknown>) => {
+    if (event.ports.length > 0) {
+      for (const port of event.ports) {
+        port.close();
+      }
+      this.#shutdown("INVALID_RESPONSE", true);
+
+      return;
+    }
     const parsed = kernelMessageSchema.safeParse(event.data);
     if (!parsed.success) {
       this.#shutdown("INVALID_RESPONSE", true);
@@ -102,12 +146,44 @@ export class TransportClient {
       return;
     }
     const message = parsed.data;
-    if (message.kind === "event") {
+    if ("params" in message) {
+      const { session, message: payload } = message.params;
+      this.#trace?.("receive", message.method);
+      const listener = this.#subscriptions.get(session);
+      if (listener) {
+        if (payload === null) {
+          this.#subscriptions.delete(session);
+        }
+        listener(payload);
+        if (payload && !this.#closed) {
+          this.#port.postMessage({ ...notification("language.ack"), params: { session } });
+        }
+      }
+
+      return;
+    }
+    if ("method" in message) {
       this.#shutdown("CLOSED", true);
 
       return;
     }
-    this.#takePending(message.id)?.resolve(message);
+    if (typeof message.id === "string") {
+      const pending = this.#takePending(message.id);
+
+      const outcome = pending ? "ok" : "late";
+
+      this.#trace?.(
+        "receive.response",
+        pending?.method,
+        message.id,
+        "error" in message ? message.error.message : outcome,
+        pending?.started,
+        undefined,
+        "result" in message ? message.result : undefined,
+      );
+
+      pending?.resolve(message);
+    }
   };
 
   readonly #receiveError = () => {
@@ -129,9 +205,18 @@ export class TransportClient {
     if (!request) {
       return;
     }
+
+    this.#trace?.(
+      "send.cancel",
+      request.method,
+      id,
+      error instanceof SdkError ? error.code : "CANCELLED",
+      request.started,
+    );
+
     request.reject(error);
     try {
-      this.#port.postMessage({ kind: "cancel", version: protocolVersion, id });
+      this.#port.postMessage({ jsonrpc: "2.0", method: "$/cancelRequest", params: { id } });
     } catch {
       // Cancellation is best effort if the transport has already failed.
     }
@@ -153,7 +238,8 @@ export class TransportClient {
     if (this.#pending.size >= this.#limits.maxInFlight) {
       return Promise.reject(new SdkError("RESOURCE_LIMIT"));
     }
-    if (!isBoundedPayload(input, this.#limits.maxPayloadBytes)) {
+    const payload = wirePayload(input, this.#limits.maxPayloadBytes);
+    if (payload === undefined) {
       return Promise.reject(new SdkError("PAYLOAD_LIMIT"));
     }
     this.#sequence += 1;
@@ -165,14 +251,18 @@ export class TransportClient {
       const timeout = setTimeout(() => this.#cancel(id, new SdkError("TIMEOUT")), this.#timeoutMs);
 
       this.#pending.set(id, {
+        method,
+        started: this.#trace ? performance.now() : undefined,
         cleanup() {
           clearTimeout(timeout);
           signal?.removeEventListener("abort", abort);
         },
         reject,
         resolve: (response) => {
-          if (!response.ok) {
-            reject(new SdkError(response.error));
+          if ("error" in response) {
+            reject(
+              new SdkError(response.error.message === "INVALID_PARAMS" ? "INVALID_REQUEST" : response.error.message),
+            );
 
             return;
           }
@@ -181,10 +271,15 @@ export class TransportClient {
 
             return;
           }
-          const output = contract.output.safeParse(response.result);
+
+          const output = contract.output.safeParse(
+            response.result === null && contract.output.type === "undefined" ? undefined : response.result,
+          );
+
           if (output.success) {
             resolve(output.data as MethodOutput<M>);
           } else {
+            this.#trace?.("output", method, id, "INVALID_RESPONSE");
             reject(new SdkError("INVALID_RESPONSE"));
           }
         },
@@ -192,8 +287,10 @@ export class TransportClient {
 
       signal?.addEventListener("abort", abort, { once: true });
       try {
-        this.#port.postMessage({ kind: "request", version: protocolVersion, id, method, input });
-      } catch {
+        this.#trace?.("send", method, id);
+        this.#port.postMessage({ jsonrpc: "2.0", id, method, params: { version: contractVersion, input: payload } });
+      } catch (error) {
+        this.#trace?.("send", method, id, "TRANSPORT_ERROR", undefined, error);
         this.#takePending(id)?.reject(new SdkError("TRANSPORT_ERROR"));
       }
     });

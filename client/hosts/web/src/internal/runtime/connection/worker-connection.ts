@@ -1,3 +1,4 @@
+import { createTrace, hostTrace } from "@taskmigo/protocol";
 import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { createClient, type SdkClient } from "@taskmigo/sdk";
 import type { WorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
@@ -16,7 +17,9 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
   const sequence = globalSingleton(CONNECTION_SEQUENCE, () => ({ value: 0 }));
   const id = ++sequence.value;
   const { port1, port2 } = new MessageChannel();
-  const client = createClient(port1);
+  const debug = hostTrace();
+  const trace = createTrace(debug, "Main", id);
+  const client = createClient(port1, { connection: id, debug });
   let closed = false;
 
   function close() {
@@ -34,7 +37,11 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
     try {
       // Also disconnect through the control channel, including before the Worker
       // has attached the transferred port. Never terminate the execution realm.
-      worker.postMessage({ kind: "kernel.disconnect", id } satisfies WorkerControlMessage);
+      worker.postMessage({
+        jsonrpc: "2.0",
+        method: "kernel.disconnect",
+        params: { id },
+      } satisfies WorkerControlMessage);
     } catch {
       // A failed Worker must not prevent native logout submission.
     }
@@ -44,6 +51,7 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
     if (closed) {
       return;
     }
+    trace?.("close", "kernel.connect", undefined, "WORKER_FAILURE");
     close();
     onFailure();
   }
@@ -63,7 +71,15 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
   worker.addEventListener("messageerror", fail);
   client.onTerminated(fail);
   try {
-    worker.postMessage({ kind: "kernel.connect", id } satisfies WorkerControlMessage, [port2]);
+    worker.postMessage(
+      {
+        jsonrpc: "2.0",
+        method: "kernel.connect",
+        params: { id, ...(debug ? { debug } : {}) },
+      } satisfies WorkerControlMessage,
+      [port2],
+    );
+
     void initialize();
   } catch {
     port2.close();

@@ -1,10 +1,18 @@
 import {
   boundedInteger,
+  createTrace,
+  type TraceOptions,
+  type RpcTrace,
+  languageAck,
+  failure,
+  notification,
+  parametersSchema,
   cancelSchema,
   disconnectSchema,
   emptyInputSchema,
+  wirePayload,
   isBoundedPayload,
-  protocolVersion,
+  contractVersion,
   requestIdSchema,
   requestSchema,
   resolveTransportLimits,
@@ -15,6 +23,7 @@ import {
   type TransportLimits,
 } from "@taskmigo/protocol";
 
+import { httpTraces, type OperationTrace } from "#/transport/http/trace.ts";
 import type { HandlerContext } from "#/contract-handler.ts";
 
 export interface DispatchMethod {
@@ -35,7 +44,7 @@ export interface KernelConnection extends KernelExecution {
   readonly port: MessagePort;
 }
 
-export interface KernelOptions extends TransportLimitOptions {
+export interface KernelOptions extends TransportLimitOptions, TraceOptions {
   /** Cooperative handler deadline, in milliseconds. Does not undo committed writes. Defaults to 30 seconds. */
   readonly executionTimeoutMs?: number;
 }
@@ -46,20 +55,28 @@ interface ExecutionBudget {
 }
 
 interface ActiveOperation {
+  readonly cancel: () => void;
   readonly controller: AbortController;
   readonly deadline: ReturnType<typeof setTimeout>;
   readonly completion: Promise<void>;
   readonly budget: ExecutionBudget | undefined;
 }
 
+// oxlint-disable-next-line unicorn/no-null -- JSON-RPC uses null for unknown IDs and void results.
+const wireNull = null;
+
+type Id = string | number;
+type Reply = (message: Response) => void;
 class KernelDispatcher {
+  readonly #trace: RpcTrace;
   readonly #kernelPort: MessagePort;
   readonly #registry: ReadonlyMap<string, DispatchMethod>;
-  readonly #active = new Map<string, ActiveOperation>();
+  readonly #active = new Map<Id | symbol, ActiveOperation>();
   readonly #limits: TransportLimits;
   readonly #executionTimeoutMs: number;
   readonly #budget: ExecutionBudget | undefined;
   readonly #onClose: (() => void) | undefined;
+  readonly #ack: ((session: string) => void) | undefined;
   #closed = false;
 
   constructor(
@@ -68,8 +85,12 @@ class KernelDispatcher {
     options: KernelOptions,
     budget?: ExecutionBudget,
     onClose?: () => void,
+    ack?: (session: string) => void,
   ) {
     this.#onClose = onClose;
+    this.#ack = ack;
+    this.#trace = createTrace(options.debug, "Kernel", options.connection ?? 0);
+    this.#trace?.("open");
     this.#budget = budget;
     this.#limits = resolveTransportLimits(options);
 
@@ -90,6 +111,7 @@ class KernelDispatcher {
     if (this.#closed) {
       return;
     }
+    this.#trace?.("close");
     this.#closed = true;
     this.#kernelPort.removeEventListener("message", this.#receive);
     this.#kernelPort.removeEventListener("messageerror", this.#receiveError);
@@ -106,7 +128,7 @@ class KernelDispatcher {
       return;
     }
     try {
-      this.#kernelPort.postMessage({ kind: "event", version: protocolVersion, event: "runtime.terminated" });
+      this.#kernelPort.postMessage(notification("runtime.terminated"));
     } finally {
       this.#shutdown();
     }
@@ -119,55 +141,130 @@ class KernelDispatcher {
     await Promise.allSettled([...this.#active.values()].map((operation) => operation.completion));
   }
 
-  #reply(message: Response) {
-    if (!this.#closed) {
-      this.#kernelPort.postMessage(message);
-    }
-  }
-
-  #fail(id: string, error: RemoteError) {
-    this.#reply({ kind: "response", version: protocolVersion, id, ok: false, error });
-  }
-
   readonly #receive = (event: MessageEvent<unknown>) => {
-    if (disconnectSchema.safeParse(event.data).success) {
-      this.#shutdown();
+    const data = event.data;
 
-      return;
-    }
-    const cancellation = cancelSchema.safeParse(event.data);
-    if (cancellation.success) {
-      const { id } = cancellation.data;
-      const operation = this.#active.get(id);
-      if (operation) {
-        clearTimeout(operation.deadline);
-        operation.controller.abort();
+    const send = (message?: Response | Response[]) => {
+      if (message && !this.#closed) {
+        this.#kernelPort.postMessage(message);
+      }
+    };
+
+    if (event.ports.length > 0) {
+      for (const port of event.ports) {
+        port.close();
       }
 
+      send(failure(wireNull, "INVALID_REQUEST"));
+
       return;
     }
-    const parsed = requestSchema.safeParse(event.data);
+    if (!Array.isArray(data)) {
+      this.#dispatch(data, send);
+
+      return;
+    }
+    if (data.length === 0) {
+      send(failure(wireNull, "INVALID_REQUEST"));
+
+      return;
+    }
+    if (data.length > 16 || !isBoundedPayload(data, this.#limits.maxPayloadBytes)) {
+      send(failure(wireNull, "PAYLOAD_LIMIT"));
+
+      return;
+    }
+    const responses: Response[] = [];
+    let remaining = data.length;
+
+    const complete = (response?: Response) => {
+      if (response) {
+        // Bound the aggregate retained results independently of request size.
+        responses.push(response);
+        if ("result" in response && !isBoundedPayload(responses, this.#limits.maxPayloadBytes)) {
+          responses[responses.length - 1] = failure(response.id, "PAYLOAD_LIMIT");
+        }
+      }
+      remaining--;
+      if (!remaining && responses.length > 0) {
+        send(responses);
+      }
+    };
+
+    for (const item of data) {
+      this.#dispatch(item, complete);
+    }
+  };
+
+  #dispatch(data: unknown, complete: (response?: Response) => void) {
+    if (this.#closed) {
+      return;
+    }
+    const parsed = requestSchema.safeParse(data);
     if (!parsed.success) {
-      const correlation = requestIdSchema.safeParse(event.data);
-      if (correlation.success && !this.#active.has(correlation.data.id)) {
-        this.#fail(correlation.data.id, "INVALID_REQUEST");
-      }
+      this.#trace?.("receive", undefined, undefined, "INVALID_REQUEST");
+
+      const id = requestIdSchema.safeParse(data).data?.id ?? wireNull;
+      complete(id !== null && this.#active.has(id) ? undefined : failure(id, "INVALID_REQUEST"));
 
       return;
     }
-    const { id, version, method, input } = parsed.data;
-    if (this.#active.has(id)) {
-      // A duplicate ID must not interfere with its original operation.
-      return;
-    }
-    if (version !== protocolVersion) {
-      this.#fail(id, "UNSUPPORTED_VERSION");
-
-      return;
-    }
+    const { id, method, params } = parsed.data;
     const operation = this.#registry.get(method);
+    const known = operation ? method : undefined;
+    const started = this.#trace ? performance.now() : undefined;
+    this.#trace?.("receive", known, id);
+    if (id !== undefined && this.#active.has(id)) {
+      complete();
+
+      return;
+    }
+    if (id === undefined) {
+      complete();
+      if (disconnectSchema.safeParse(data).success) {
+        this.#shutdown();
+
+        return;
+      }
+      const ack = languageAck.safeParse(data);
+      if (ack.success) {
+        this.#ack?.(ack.data.params.session);
+
+        return;
+      }
+      const cancellation = cancelSchema.safeParse(data);
+      if (cancellation.success) {
+        this.#trace?.("receive.cancel", method, cancellation.data.params.id, "CANCELLED");
+        this.#active.get(cancellation.data.params.id)?.cancel();
+
+        return;
+      }
+    }
+
+    const reply: Reply = (message) => {
+      if (id !== undefined) {
+        this.#trace?.("send.response", known, id, "error" in message ? message.error.message : "ok", started);
+        complete(message);
+      }
+    };
+
+    const fail = (error: RemoteError) => reply(failure(id ?? wireNull, error));
+    const parameters = parametersSchema.safeParse(params);
+    if (!parameters.success) {
+      fail(operation ? "INVALID_PARAMS" : "UNKNOWN_METHOD");
+
+      return;
+    }
+    const { version, input } = parameters.data;
+    const key = id ?? Symbol();
+    if (version !== contractVersion) {
+      fail("UNSUPPORTED_VERSION");
+
+      return;
+    }
+
     if (!operation) {
-      this.#fail(id, "UNKNOWN_METHOD");
+      fail("UNKNOWN_METHOD");
 
       return;
     }
@@ -175,69 +272,111 @@ class KernelDispatcher {
     // independent of the realm business budget; custom contracts have no shared budget.
     const budget = method === "runtime.ping" ? undefined : this.#budget;
     if (this.#active.size >= this.#limits.maxInFlight || (budget && budget.active >= budget.maxInFlight)) {
-      this.#fail(id, "RESOURCE_LIMIT");
+      fail("RESOURCE_LIMIT");
 
       return;
     }
     if (!isBoundedPayload(input, this.#limits.maxPayloadBytes)) {
-      this.#fail(id, "PAYLOAD_LIMIT");
+      fail("PAYLOAD_LIMIT");
 
       return;
     }
     const parsedInput = (operation.contract.input ?? emptyInputSchema).safeParse(input);
     if (!parsedInput.success) {
-      this.#fail(id, "INVALID_REQUEST");
+      this.#trace?.("input", method, id, "INVALID_PARAMS", started, parsedInput.error);
+      fail("INVALID_PARAMS");
 
       return;
     }
     const controller = new AbortController();
 
+    const trace = this.#trace;
+
+    const report = trace
+      ? (phase: string, outcome?: string, cause?: unknown) => trace(phase, method, id, outcome, started, cause)
+      : undefined;
+
+    if (report) {
+      httpTraces.set(controller.signal, report);
+    }
+
     const deadline = setTimeout(() => {
+      report?.("deadline", "TIMEOUT");
       controller.abort();
-      this.#fail(id, "TIMEOUT");
+      fail("TIMEOUT");
     }, this.#executionTimeoutMs);
 
     const activeOperation: ActiveOperation = {
+      cancel: () => {
+        if (!controller.signal.aborted) {
+          clearTimeout(deadline);
+          controller.abort();
+          fail("CANCELLED");
+        }
+      },
       controller,
       deadline,
       budget,
-      completion: Promise.resolve().then(() => this.#execute(id, operation, parsedInput.data, activeOperation)),
+      completion: Promise.resolve().then(() =>
+        this.#execute(key, operation, parsedInput.data, activeOperation, reply, fail, report),
+      ),
     };
 
     if (budget) {
       budget.active += 1;
     }
-    this.#active.set(id, activeOperation);
+    this.#active.set(key, activeOperation);
     void activeOperation.completion;
-  };
+  }
 
-  async #execute(id: string, operation: DispatchMethod, input: unknown, activeOperation: ActiveOperation) {
+  async #execute(
+    id: Id | symbol,
+    operation: DispatchMethod,
+    input: unknown,
+    activeOperation: ActiveOperation,
+    reply: Reply,
+    fail: (error: RemoteError) => void,
+    report: OperationTrace | undefined,
+  ) {
+    let phase = "handler";
+    let outcome = "ok";
     const { controller, deadline, budget } = activeOperation;
     try {
       if (controller.signal.aborted) {
         return;
       }
+      report?.("start");
       const output = await operation.invoke(input, { signal: controller.signal });
+      phase = "output";
       if (!controller.signal.aborted) {
-        if (!isBoundedPayload(output, this.#limits.maxPayloadBytes)) {
-          this.#fail(id, "PAYLOAD_LIMIT");
+        if (output !== undefined && wirePayload(output, this.#limits.maxPayloadBytes) === undefined) {
+          outcome = "PAYLOAD_LIMIT";
+          fail("PAYLOAD_LIMIT");
 
           return;
         }
-        const result = operation.contract.output.parse(output);
-        if (!isBoundedPayload(result, this.#limits.maxPayloadBytes)) {
-          this.#fail(id, "PAYLOAD_LIMIT");
+        const parsed = operation.contract.output.parse(output);
+
+        const result = wirePayload(parsed ?? wireNull, this.#limits.maxPayloadBytes);
+        if (result === undefined) {
+          outcome = "PAYLOAD_LIMIT";
+          fail("PAYLOAD_LIMIT");
 
           return;
         }
 
-        this.#reply({ kind: "response", version: protocolVersion, id, ok: true, result });
+        if (typeof id !== "symbol") {
+          reply({ jsonrpc: "2.0", id, result });
+        }
       }
-    } catch {
+    } catch (error) {
+      outcome = "INTERNAL_ERROR";
+      report?.(phase, outcome, error);
       if (!controller.signal.aborted) {
-        this.#fail(id, "INTERNAL_ERROR");
+        fail("INTERNAL_ERROR");
       }
     } finally {
+      report?.("settled", controller.signal.aborted ? "aborted" : outcome);
       clearTimeout(deadline);
       if (this.#active.get(id) === activeOperation) {
         this.#active.delete(id);
@@ -248,7 +387,10 @@ class KernelDispatcher {
     }
   }
 
-  readonly #receiveError = () => this.close();
+  readonly #receiveError = () => {
+    this.#trace?.("receive", undefined, undefined, "TRANSPORT_ERROR");
+    this.close();
+  };
 }
 
 export function attachDispatcher(
@@ -257,8 +399,9 @@ export function attachDispatcher(
   options: KernelOptions,
   budget?: ExecutionBudget,
   onClose?: () => void,
+  ack?: (session: string) => void,
 ): KernelExecution {
-  const dispatcher = new KernelDispatcher(port, registry, options, budget, onClose);
+  const dispatcher = new KernelDispatcher(port, registry, options, budget, onClose, ack);
 
   return {
     close: () => dispatcher.close(),

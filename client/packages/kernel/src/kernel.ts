@@ -1,5 +1,5 @@
 import { globalSingleton } from "@taskmigo/foundation/runtime";
-import { contracts, validateServiceContracts, type ServiceContracts } from "@taskmigo/protocol";
+import { notification, contracts, validateServiceContracts, type ServiceContracts } from "@taskmigo/protocol";
 import type { ContractHandlers, HandlerContext } from "#/contract-handler.ts";
 import { AccountSettings } from "#/modules/account-settings/account-settings.ts";
 import { Runtime } from "#/modules/runtime/runtime.ts";
@@ -106,10 +106,19 @@ export function attachKernel(
 ): KernelExecution {
   const budget = globalSingleton(EXECUTION_BUDGET, () => ({ active: 0, maxInFlight: 64 }));
 
-  const language = new Language(localLanguage);
+  const language = new Language(
+    localLanguage,
+    (session, message) => port.postMessage({ ...notification("language.message"), params: { session, message } }),
+    options,
+  );
 
-  return attachDispatcher(port, createRegistry(contracts, createDefaultModules(language)), options, budget, () =>
-    language.disconnect(),
+  return attachDispatcher(
+    port,
+    createRegistry(contracts, createDefaultModules(language)),
+    options,
+    budget,
+    () => language.disconnect(),
+    (session) => language.acknowledge(session),
   );
 }
 

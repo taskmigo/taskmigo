@@ -1,9 +1,17 @@
-import { languageMessage, type LanguageMessage } from "@taskmigo/protocol";
+import {
+  createTrace,
+  type TraceOptions,
+  notification,
+  notice,
+  languageMessage,
+  type LanguageMessage,
+} from "@taskmigo/protocol";
 
 const CONNECTION_SESSION_LIMIT = 4;
 const WORKER_SESSION_LIMIT = 16;
 const MESSAGE_QUEUE_LIMIT = 16;
-const POLL_TIMEOUT_MS = 2500;
+const ready = notice("language.ready");
+const consumed = notice("language.consumed");
 const STARTUP_TIMEOUT_MS = 3000;
 const CONSUMPTION_TIMEOUT_MS = 3000;
 
@@ -20,21 +28,30 @@ function createSessionId() {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
 
-type PendingRead = { resolve: (value: LanguageMessage | undefined) => void; reject: (reason: Error) => void };
+export type LanguageListener = (session: string, message: LanguageMessage | null) => void;
 
 class LocalSession {
-  readonly #buffer: LanguageMessage[] = [];
+  readonly #notify: (message: LanguageMessage | null) => void;
+  readonly #trace: ReturnType<typeof createTrace>;
   readonly #port: MessagePort;
   readonly #release: () => void;
   readonly #ready = Promise.withResolvers<void>();
   readonly #deadline: ReturnType<typeof setTimeout>;
-  #pending: PendingRead | undefined;
+  #outstanding = 0;
   #unconsumed = 0;
   #consumptionDeadline: ReturnType<typeof setTimeout> | undefined;
   #closed = false;
   #initialized = false;
 
-  constructor(port: MessagePort, release: () => void, startupFailed: () => void) {
+  constructor(
+    port: MessagePort,
+    release: () => void,
+    startupFailed: () => void,
+    notify: (message: LanguageMessage | null) => void,
+    trace: ReturnType<typeof createTrace>,
+  ) {
+    this.#trace = trace;
+    this.#notify = notify;
     this.#port = port;
     this.#release = release;
     this.#deadline = setTimeout(startupFailed, STARTUP_TIMEOUT_MS);
@@ -50,7 +67,8 @@ class LocalSession {
   readonly #onError = () => this.close();
 
   readonly #onMessage = ({ data }: MessageEvent<unknown>) => {
-    if (!this.#initialized && data === "ready") {
+    if (!this.#initialized && ready.safeParse(data).success) {
+      this.#trace?.("ready");
       this.#initialized = true;
       clearTimeout(this.#deadline);
       this.#ready.resolve();
@@ -58,7 +76,7 @@ class LocalSession {
       return;
     }
 
-    if (this.#initialized && data === "consumed") {
+    if (this.#initialized && consumed.safeParse(data).success) {
       if (this.#unconsumed === 0) {
         this.close();
 
@@ -76,22 +94,23 @@ class LocalSession {
 
       return;
     }
-    if (this.#pending) {
-      const pending = this.#pending;
-
-      this.#pending = undefined;
-      pending.resolve(parsed.data);
-
-      return;
-    }
-    if (this.#buffer.length === MESSAGE_QUEUE_LIMIT) {
+    if (this.#outstanding >= MESSAGE_QUEUE_LIMIT) {
       this.close();
 
       return;
     }
-
-    this.#buffer.push(parsed.data);
+    this.#outstanding++;
+    this.#notify(parsed.data);
   };
+
+  acknowledge() {
+    if (this.#outstanding === 0) {
+      this.close();
+
+      return;
+    }
+    this.#outstanding--;
+  }
 
   #trackConsumption() {
     clearTimeout(this.#consumptionDeadline);
@@ -116,6 +135,7 @@ class LocalSession {
     }
 
     try {
+      this.#trace?.("send", "method" in message ? message.method : undefined, message.id);
       this.#port.postMessage(message);
     } catch (error) {
       this.close();
@@ -123,42 +143,8 @@ class LocalSession {
     }
   }
 
-  async receive(signal: AbortSignal): Promise<LanguageMessage | undefined> {
-    signal.throwIfAborted();
-    if (this.#closed || this.#pending) {
-      throw new Error("Local language session cannot receive a message");
-    }
-
-    const queued = this.#buffer.shift();
-    if (queued) {
-      return queued;
-    }
-
-    const read = Promise.withResolvers<LanguageMessage | undefined>();
-
-    const timeout = setTimeout(() => {
-      this.#pending = undefined;
-      // The poll has no message when its wait expires.
-      // eslint-disable-next-line unicorn/no-useless-undefined
-      read.resolve(undefined);
-    }, POLL_TIMEOUT_MS);
-
-    const cancel = () => {
-      this.#pending = undefined;
-      read.reject(new Error("Local language receive cancelled"));
-    };
-
-    this.#pending = read;
-    signal.addEventListener("abort", cancel, { once: true });
-    try {
-      return await read.promise;
-    } finally {
-      clearTimeout(timeout);
-      signal.removeEventListener("abort", cancel);
-    }
-  }
-
-  close() {
+  close(reason = "ok") {
+    this.#trace?.("close", undefined, undefined, reason);
     if (this.#closed) {
       return;
     }
@@ -168,14 +154,14 @@ class LocalSession {
     this.#port.removeEventListener("message", this.#onMessage);
     this.#port.removeEventListener("messageerror", this.#onError);
     this.#port.close();
-    this.#buffer.length = 0;
 
     const error = new Error("Local language session is closed");
-    if (!this.#initialized) {
+    if (this.#initialized) {
+      // oxlint-disable-next-line unicorn/no-null -- JSON-RPC requires an explicit null value.
+      this.#notify(null);
+    } else {
       this.#ready.reject(error);
     }
-    this.#pending?.reject(error);
-    this.#pending = undefined;
     this.#release();
   }
 }
@@ -217,12 +203,12 @@ export class LocalLanguageWorker {
     this.#worker = undefined;
     worker.terminate();
     for (const session of this.#sessions.values()) {
-      session.close();
+      session.close("WORKER_FAILURE");
     }
   }
 
   /** Each SDK connection receives its own session lookup and teardown. */
-  connect() {
+  connect(notify?: LanguageListener, { debug, connection = 0 }: TraceOptions = {}) {
     const sessions = new Map<string, LocalSession>();
     let closed = false;
 
@@ -234,6 +220,8 @@ export class LocalLanguageWorker {
         }
 
         const id = createSessionId();
+        const trace = createTrace(debug, "Kernel", connection, id);
+        trace?.("open");
         const worker = this.#getWorker();
         const { port1, port2 } = new MessageChannel();
 
@@ -243,16 +231,23 @@ export class LocalLanguageWorker {
             sessions.delete(id);
             this.#sessions.delete(id);
             if (this.#worker === worker) {
-              worker.postMessage({ kind: "dispose", id });
+              worker.postMessage({ ...notification("language.dispose"), params: { id } });
             }
           },
           () => {
-            session.close();
+            session.close("TIMEOUT");
             // Recycle a stalled child only if no other sessions depend on it.
             if (this.#sessions.size === 0) {
               this.#stop(worker);
             }
           },
+          (message) => {
+            if (!closed) {
+              trace?.("receive", message && "method" in message ? message.method : undefined, message?.id);
+              notify?.(id, message);
+            }
+          },
+          trace,
         );
 
         const abort = () => session.close();
@@ -263,7 +258,10 @@ export class LocalLanguageWorker {
         try {
           const ready = session.ready();
           try {
-            worker.postMessage({ kind: "open", id }, [port2]);
+            worker.postMessage(
+              { ...notification("language.open"), params: { id, connection, ...(debug ? { debug } : {}) } },
+              [port2],
+            );
           } catch {
             port2.close();
             session.close();
@@ -285,6 +283,7 @@ export class LocalLanguageWorker {
 
         return session;
       },
+      acknowledge: (id: string) => sessions.get(id)?.acknowledge(),
       dispose: (id: string) => sessions.get(id)?.close(),
       close: () => {
         closed = true;

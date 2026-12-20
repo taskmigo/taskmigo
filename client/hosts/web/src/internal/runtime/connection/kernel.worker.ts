@@ -15,16 +15,20 @@ const connections = new Map<number, KernelExecution>();
 
 scope.addEventListener("message", (event) => {
   if (isWorkerControlMessage(event.data)) {
-    const { kind, id } = event.data;
-    if (kind === "kernel.connect" && event.ports.length === 1 && !connections.has(id)) {
+    const {
+      method,
+      params: { id, debug },
+    } = event.data;
+
+    if (method === "kernel.connect" && event.ports.length === 1 && !connections.has(id)) {
       const port = event.ports[0];
       if (port) {
-        connections.set(id, attachKernel(port, {}, language));
+        connections.set(id, attachKernel(port, { connection: id, debug }, language));
 
         return;
       }
     }
-    if (kind === "kernel.disconnect" && event.ports.length === 0) {
+    if (method === "kernel.disconnect" && event.ports.length === 0) {
       const connection = connections.get(id);
 
       connections.delete(id);

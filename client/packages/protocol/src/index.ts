@@ -14,6 +14,7 @@ export {
 export * from "#/transport/message.ts";
 export {
   boundedInteger,
+  wirePayload,
   isBoundedPayload,
   resolveTransportLimits,
   type TransportLimitOptions,
@@ -115,3 +116,4 @@ export {
   type AccountSettings,
   type AccountSettingsChange,
 } from "#/contracts/account-settings.ts";
+export * from "#/transport/worker.ts";

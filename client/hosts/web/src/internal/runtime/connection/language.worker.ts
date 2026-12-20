@@ -8,6 +8,7 @@ import {
 } from "vscode-languageserver/browser";
 import { checkSyntax } from "@taskmigo/language";
 import type { LanguageField } from "@taskmigo/protocol";
+import { createTrace, type RpcTrace, notification, isLanguageControl } from "@taskmigo/protocol/worker";
 import { completeExpression } from "#/internal/runtime/language/complete-expression.ts";
 import { offsetAt, positionAt } from "#/internal/runtime/language/positions.ts";
 
@@ -17,12 +18,30 @@ const scope = globalThis as unknown as {
 
 const sessions = new Map<string, () => void>();
 
-function open(port: MessagePort, uri: string, done: () => void) {
-  const connection = createConnection(new BrowserMessageReader(port), new BrowserMessageWriter(port));
+function open(port: MessagePort, uri: string, done: () => void, trace: RpcTrace) {
+  trace?.("open");
+  if (trace) {
+    port.addEventListener("message", ({ data }: MessageEvent<{ method?: string; id?: number }>) =>
+      trace("receive", data?.method, data?.id),
+    );
+  }
+  const writer = new BrowserMessageWriter(port);
+  if (trace) {
+    const write = writer.write.bind(writer);
+
+    writer.write = (message) => {
+      const { method, id } = message as { method?: string; id?: number };
+      trace(method ? "send" : "send.response", method, id, "error" in message ? "failure" : "ok");
+
+      return write(message);
+    };
+  }
+  const connection = createConnection(new BrowserMessageReader(port), writer);
   let document: { text: string; version: number; valid: boolean } | undefined;
   let fields: readonly LanguageField[] = [];
 
   function dispose() {
+    trace?.("close");
     connection.dispose();
     port.close();
     done();
@@ -50,7 +69,10 @@ function open(port: MessagePort, uri: string, done: () => void) {
   }
 
   // Acknowledge dispatch, not arrival at the port. The Kernel bounds the backlog until a handler starts.
-  const consumed = () => port.postMessage("consumed");
+  const consumed = () => {
+    trace?.("start");
+    port.postMessage(notification("language.consumed"));
+  };
 
   connection.onInitialize(() => {
     consumed();
@@ -138,28 +160,40 @@ function open(port: MessagePort, uri: string, done: () => void) {
   });
 
   port.start();
-  port.postMessage("ready");
+  trace?.("ready");
+  port.postMessage(notification("language.ready"));
 
   return dispose;
 }
 
 scope.addEventListener("message", ({ data, ports }) => {
-  if (!data || typeof data !== "object" || !("id" in data) || typeof data.id !== "string" || !("kind" in data)) {
-    return;
+  if (isLanguageControl(data)) {
+    const {
+      method,
+      params: { id, debug, connection },
+    } = data;
+
+    if (method === "language.dispose" && ports.length === 0) {
+      sessions.get(id)?.();
+
+      return;
+    }
+    const [port] = ports;
+    if (method === "language.open" && port && ports.length === 1 && !sessions.has(id) && sessions.size < 16) {
+      sessions.set(
+        id,
+        open(
+          port,
+          "taskmigo://language/" + id,
+          () => sessions.delete(id),
+          createTrace(debug, "Language", connection ?? 0, id),
+        ),
+      );
+
+      return;
+    }
   }
-
-  const { id } = data;
-  if (data.kind === "dispose") {
-    sessions.get(id)?.();
-
-    return;
-  }
-
-  const [port] = ports;
-  if (data.kind === "open" && port && !sessions.has(id)) {
-    sessions.set(
-      id,
-      open(port, "taskmigo://language/" + id, () => sessions.delete(id)),
-    );
+  for (const port of ports) {
+    port.close();
   }
 });

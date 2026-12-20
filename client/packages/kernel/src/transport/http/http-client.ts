@@ -1,3 +1,4 @@
+import { httpTraces } from "#/transport/http/trace.ts";
 import ky from "ky";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -60,27 +61,38 @@ export class HttpClient {
   ): Promise<HttpResult<T>> {
     signal.throwIfAborted();
 
-    const url = new URL("/api/bff/v0" + path, globalThis.location.origin);
+    const report = httpTraces.get(signal);
+    let phase = "http.dispatch";
+    try {
+      const url = new URL("/api/bff/v0" + path, globalThis.location.origin);
 
-    const response = await this.#client(url, {
-      method,
-      ...(body === undefined ? {} : { json: body }),
-      ...(cancellable ? { signal } : {}),
-      // Ky prepares requests asynchronously. Check again at actual dispatch,
-      // but never attach the operation signal to a mutating HTTP request.
-      fetch: (request, options) => {
-        signal.throwIfAborted();
+      const response = await this.#client(url, {
+        method,
+        ...(body === undefined ? {} : { json: body }),
+        ...(cancellable ? { signal } : {}),
+        // Ky prepares requests asynchronously. Check again at actual dispatch,
+        // but never attach the operation signal to a mutating HTTP request.
+        fetch: (request, options) => {
+          signal.throwIfAborted();
 
-        return globalThis.fetch(request, options);
-      },
-    });
+          report?.(phase);
 
-    if (!response.ok) {
-      await response.text();
+          return globalThis.fetch(request, options);
+        },
+      });
 
-      return { ok: false, status: response.status };
+      phase = "http.validation";
+      report?.("http.response", response.ok ? "ok" : String(response.status));
+      if (!response.ok) {
+        await response.text();
+
+        return { ok: false, status: response.status };
+      }
+
+      return { ok: true, value: schema.parse(await response.json()) };
+    } catch (error) {
+      report?.(phase, signal.aborted ? "aborted" : "failure", error);
+      throw error;
     }
-
-    return { ok: true, value: schema.parse(await response.json()) };
   }
 }

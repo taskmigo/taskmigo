@@ -1,6 +1,6 @@
 import type { LSPClient } from "@codemirror/lsp-client";
 import { languageMessage, type LanguageField } from "@taskmigo/protocol";
-import type { SdkClient } from "@taskmigo/sdk";
+import { subscribeLocalSession, type SdkClient } from "@taskmigo/sdk";
 import {
   type CompletionItem,
   type CompletionParams,
@@ -71,7 +71,7 @@ export class LocalLanguageClient {
 
     client.connect({
       send: (message) => connection.#send(message),
-      subscribe: (listener) => void connection.#receive(listener),
+      subscribe: (listener) => connection.#receive(listener),
       unsubscribe: () => connection.#lifetime.abort(),
     });
 
@@ -110,21 +110,24 @@ export class LocalLanguageClient {
       .finally(() => this.#queued--);
   }
 
-  async #receive(listener: (message: string) => void) {
-    const { signal } = this.#lifetime;
+  #receive(listener: (message: string) => void) {
+    subscribeLocalSession(
+      this.#sdk,
+      this.#id.session,
+      (message) => {
+        if (!message) {
+          this.#fail();
 
-    try {
-      while (!signal.aborted) {
-        // Kernel accepts only one pending receive per session; preserve message order.
-        // react-doctor-disable-next-line react-doctor/async-await-in-loop
-        const message = await this.#sdk.receiveLocalMessage(this.#id, { signal });
-        if (message && !signal.aborted) {
-          listener(JSON.stringify(message));
+          return;
         }
-      }
-    } catch {
-      this.#fail();
-    }
+        try {
+          listener(JSON.stringify(message));
+        } catch {
+          this.#fail();
+        }
+      },
+      this.#lifetime.signal,
+    );
   }
 
   #fail() {
@@ -261,6 +264,7 @@ export class LocalLanguageClient {
       return;
     }
     this.#closed = true;
+    this.#lifetime.abort();
     this.#client.disconnect();
     void this.#sdk.disposeLocalSession(this.#id).catch(() => {});
   }

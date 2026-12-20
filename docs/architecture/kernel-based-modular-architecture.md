@@ -59,6 +59,62 @@ Arrows show communication or invocation, except the explicitly labeled ownership
 
 See [wire messages](../../client/packages/protocol/src/transport/message.ts), [payload limits](../../client/packages/protocol/src/transport/limits.ts) and [service definitions](../../client/packages/protocol/src/define-service.ts).
 
+### JSON-RPC binding
+
+All Worker links carry [JSON-RPC 2.0](https://www.jsonrpc.org/specification) objects through structured clone. The business port uses a small adapter because the SDK already owns typed contracts, quotas and deadlines. The VS Code JSON-RPC stack stays on the LSP endpoint, where it also implements cancellation and language lifecycle. Using its connection on every port would still require the business admission checks, transfer validation and write lifetime policy.
+
+For example, the readiness request and reply are two messages.
+
+```json
+{ "jsonrpc": "2.0", "id": "1", "method": "runtime.ping", "params": { "version": 2, "input": {} } }
+```
+
+```json
+{ "jsonrpc": "2.0", "id": "1", "result": "ready" }
+```
+
+- The JSON-RPC version is fixed. The independent application revision in `params.version` must equal `contractVersion` on every call. Readiness checks this before the host publishes the SDK. IDs are bounded strings or safe integers scoped to one connection. SDK IDs are decimal strings. Missing IDs mean notifications. The dispatcher never answers a notification. Active duplicates cannot take over the original reply.
+- Use JSON data only. Optional undefined object properties are omitted. Sparse arrays, undefined elements, cycles and non-finite numbers fail the payload check. A void result travels as `null` and becomes undefined only for a declared undefined output. A nullable schema retains null.
+- Only `kernel.connect` and `language.open` transfer exactly one native port in `event.ports[0]`. The notification parameters identify the connection or session. Disposal and disconnect carry no ports. Unaccepted attachments are closed. The dedicated LSP port carries native LSP messages alongside `language.ready` and `language.consumed` notifications.
+- On the business port a batch contains 1–16 entries. Check the entire structural budget before executing any member. Each operation uses ordinary connection and realm admission, with no waiting queue. The dispatcher collects replies by ID, bounds retained results, sends one array and suppresses empty replies. Empty arrays yield an invalid request. Oversized batches yield a single payload error with unknown ID. SDK methods issue individual calls.
+- Standard errors are invalid request (-32600), method missing (-32601), invalid parameters (-32602) and internal failure (-32603). Structured clone has no JSON text parse stage. The SDK preserves its public INVALID_REQUEST classification for invalid arguments. Unsupported revision (-32001), capacity (-32002), payload (-32003), execution timeout (-32004) and cancellation (-32800) are extensions. HTTP failure status remains a business result.
+- `$/cancelRequest` carries the original ID in parameters. The original call can receive a cancellation error. No acknowledgement is sent for the notification itself. `runtime.disconnect` and `runtime.terminated` end the connection from opposite sides. Host control also sends `kernel.disconnect` to release the connection map entry.
+
+To add an operation, declare its input and output in a service with `defineService`, implement the matching module method and register the module in the composition. For example, a method named `count` with `{ output: z.number().int() }` in the tickets service exposes `sdk.tickets.count()`. The transport supplies the empty input and validates the returned integer. For a new push event, declare a strict notification schema in Protocol, add it to the receiving union and bind a typed, bounded subscription to the owning connection. Keep port access inside the transport.
+
+### Debugging Worker calls
+
+In a development tab, enable Verbose output in the DevTools Console, include Worker contexts and run the following before reloading.
+
+```js
+sessionStorage.setItem(
+  "taskmigo.rpc",
+  JSON.stringify({ level: "verbose", contexts: ["Main", "Kernel"], method: "tickets.*" }),
+);
+location.reload();
+```
+
+Filter the Console for `[rpc]`. Match Main send to Kernel receive by connection and ID, then inspect handler start, HTTP dispatch, response validation, settlement and the return direction. A reconnect may reuse an ID on a new connection. For LSP remove both filters and match the session UUID and LSP ID between Kernel and Language. The first failing phase distinguishes input, handler, HTTP and output failures. A timeout or cancellation does not confirm rollback. Check authoritative state before repeating a write.
+
+Levels are `off` (default), `error`, `lifecycle`, `message` and `verbose` (including HTTP phases). The host propagates settings at connection and session creation. Production disables tracing. Metadata excludes paths, bodies, headers, exception messages and stack URLs. Only a fixed readiness result can appear with `preview: true`. Remove the key with `sessionStorage.removeItem("taskmigo.rpc")` and reload to disable tracing.
+
+### Migration measurements
+
+A local comparison used the issue baseline 96e820fa and the implementation on top of ae088676. Vite 8.2.2 built the connection entry in ES library mode and its two Worker assets. Playwright Chromium 159 loaded these over loopback with tracing off. Times are samples from a shared machine and do not establish a speedup.
+
+| Measurement                                                                              |    Before |     After |
+| ---------------------------------------------------------------------------------------- | --------: | --------: |
+| Connection entry, gzip                                                                   |  26.84 kB |  27.76 kB |
+| Kernel asset, uncompressed                                                               | 125.98 kB | 129.20 kB |
+| Language asset, uncompressed                                                             | 338.11 kB | 339.42 kB |
+| Median create to ready, seven fresh Workers                                              |   46.0 ms |   38.3 ms |
+| Median of seven 500-ping mean round trips                                                |  129.4 µs |   93.2 µs |
+| Median change to diagnostics, 30 edits with 4096 leading spaces                          |    1.3 ms |    1.4 ms |
+| Business port frames sent / received during initialize through first diagnostics         |     5 / 5 |     5 / 6 |
+| Business port frames sent / received over 5.3 seconds idle including starting the reader |     3 / 3 |     0 / 0 |
+
+The traffic probe counted MessagePort frames and acknowledged pushed diagnostics. Active counts depend on where acknowledgements land relative to the sampling boundary. A preliminary child bundle grew to 421.32 kB when it imported the business schema graph. Keeping control validation in the lightweight Worker entry removed most of that cost. These measurements do not isolate main-thread CPU or allocations.
+
 ### Contract extensibility
 
 [Protocol contracts](../../client/packages/protocol/src/contracts/) are composed explicitly; no-input operations use a strict empty wire object. Kernel implements typed contracts and registers only declared own callables or direct class methods, preserving the receiver and rejecting accessors or ancestor methods. The SDK infers operations without per-operation wrappers, code generation or transport changes. This invariant applies to every consumer.
@@ -140,7 +196,7 @@ flowchart TB
 
 The host injects the child Worker factory into Kernel using a static Next.js asset URL. Kernel starts the child on the first session and shares it across connection-owned sessions. Each session has its own MessagePort, document URI, draft version and schema. The child receives field capabilities and source snapshots through LSP. Authentication and HTTP remain in the existing Kernel and BFF path.
 
-The [session contract](../../client/packages/protocol/src/contracts/language-session.ts) validates each bounded JSON-RPC message. SDK send and cancellable receive calls carry LSP within the existing plain-data transport. A receive waits for one message or returns an empty result after its deadline. The [Kernel owner](../../client/packages/kernel/src/modules/language/local-language-worker.ts) bounds session count and buffering, closes a connection's sessions on disconnect and resets the child on a worker-wide error or startup timeout with no remaining sessions. A timed-out startup closes only its own session while other sessions remain active. Session IDs use cryptographically random UUID v4 values without requiring the secure-context randomUUID API. A subsequent session can start a fresh child. Document teardown ends both Worker realms.
+The [session contract](../../client/packages/protocol/src/contracts/language-session.ts) validates each bounded JSON-RPC message. The shared business port routes LSP by session using the typed send operation and pushed `language.message` notifications. A null message ends the subscription. The SDK sends `language.ack` after delivery. The Kernel closes an overflowing session after 16 outstanding messages in either direction. There is no idle receive loop. The [Kernel owner](../../client/packages/kernel/src/modules/language/local-language-worker.ts) bounds session count and buffering, closes a connection's sessions on disconnect and resets the child on a worker-wide error or startup timeout with no remaining sessions. A timed-out startup closes only its own session while other sessions remain active. Session IDs use cryptographically random UUID v4 values without requiring the secure-context randomUUID API. A subsequent session can start a fresh child. Document teardown ends both Worker realms.
 
 The child uses UTF-16 full synchronization and the generated ANTLR parser. Diagnostics include a document version, and the editor drops reports for an older version. A parser resource limit leaves syntax unverified. The authorized schema endpoint returns an effective field list and deterministic revision without compiling a draft. Source changes can trigger authoritative analysis, while cursor movement only requests local completion. The editor enables Apply for an authoritative result matching the current source and schema revision. List execution independently validates the expression and authorizes the result.
 
@@ -153,7 +209,7 @@ The child uses UTF-16 full synchronization and the generated ANTLR parser. Diagn
 | Dedicated Worker rather than UI-thread execution     | Separate Kernel execution from rendering                                            | Adds message cloning and RPC overhead               |
 | Document lifetime rather than connection lifetime    | Reconnect without destroying the execution realm                                    | Issued writes can outlive a connection              |
 | Native MessageChannel and shared schemas             | Isolate connection traffic and derive SDK and handler contracts from one definition | Both peers must use the exact same Protocol version |
-| GET-only abort after dispatch                        | Avoid treating local cancellation as rollback of a mutation                         | Writes can retain execution slots after timeout     |
+| Read-only abort after dispatch                       | Avoid treating local cancellation as rollback of a mutation                         | Writes can retain execution slots after timeout     |
 | Framework Fast Refresh rather than custom Worker HMR | Avoid a second synchronization mechanism                                            | Reload after Worker or Kernel changes when needed   |
 
 The modular communication design and off-thread execution intent are recorded in [#503](https://github.com/taskmigo/taskmigo/issues/503) and [#510](https://github.com/taskmigo/taskmigo/issues/510). The table explains current design consequences; it does not claim that every alternative was historically evaluated. Compare startup, round-trip latency, main-thread long tasks and memory before claiming a performance improvement.
@@ -167,7 +223,7 @@ The Worker entry stays in the web host with an explicit relative asset URL for b
 | [Kernel communication](../../client/packages/kernel/src/communication.test.ts)                     | Schema and version validation, correlation, deadlines, cancellation and capacity retention |
 | [Type contracts](../../client/packages/kernel/src/communication.types.test.ts)                     | SDK inference and handler compatibility                                                    |
 | [Host browser](../../client/hosts/web/src/internal/runtime/connection/connection.browser.test.tsx) | Readiness, independent connections, same-Worker reconnect and failure replacement          |
-| [HTTP](../../client/packages/kernel/src/transport/http/http-client.test.ts)                        | Native dispatch, schema parsing and GET-only abort                                         |
+| [HTTP](../../client/packages/kernel/src/transport/http/http-client.test.ts)                        | Native dispatch, schema parsing and Read-only abort                                        |
 | [Authentication runtime](../../client/hosts/web/src/internal/server/auth/runtime.test.ts)          | Session response ordering and generation matching                                          |
 
 [Resource reads](../../client/packages/kernel/src/modules/system/resource-reads.test.ts), [Ticketing](../../client/packages/kernel/src/modules/ticketing/ticketing.test.ts), and [workspace probes](../../client/packages/kernel/src/modules/workspace/workspace.test.ts) cover domain paths, status, projection and mutation payloads through the native channel. Typechecking, SDK editor-completion checks, production builds and deployed browser flows complement these tests. Test definitions identify verification owners, not a passing execution result.
