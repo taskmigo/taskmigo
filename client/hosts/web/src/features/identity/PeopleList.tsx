@@ -149,7 +149,7 @@ export function PeopleList({ userId }: { userId: string }) {
         title={t("title")}
         description={t("description")}
         action={
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2">
             <Button
               type="button"
               variant="outline"
