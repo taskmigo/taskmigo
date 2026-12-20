@@ -1,6 +1,7 @@
 import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { contracts, validateServiceContracts, type ServiceContracts } from "@taskmigo/protocol";
 import type { ContractHandlers, HandlerContext } from "#/contract-handler.ts";
+import { AccountSettings } from "#/modules/account-settings/account-settings.ts";
 import { Runtime } from "#/modules/runtime/runtime.ts";
 import type { LocalLanguageWorker } from "#/modules/language/local-language-worker.ts";
 import { Language } from "#/modules/language/language.ts";
@@ -27,6 +28,7 @@ const EXECUTION_BUDGET = Symbol.for("taskmigo.kernel.execution-budget");
 export function createDefaultModules(language = new Language()): KernelModules {
   return {
     runtime: new Runtime(),
+    accountSettings: new AccountSettings(),
     language,
     ticketFields: new TicketFields(),
     tickets: new Tickets(),

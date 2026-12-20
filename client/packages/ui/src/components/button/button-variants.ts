@@ -8,7 +8,9 @@ const touchTarget = "pointer-coarse:min-h-11 pointer-coarse:min-w-11";
 const textLayout =
   "min-w-0 max-w-full shrink [&>span:not([aria-hidden=true])]:min-w-0 [&>span:not([aria-hidden=true])]:truncate";
 
-const focusIndicator = "focus-visible:ring-ring dark:focus-visible:ring-ring";
+// A thin, fully opaque ring keeps the 3:1 contrast required for focus without the heavy default halo.
+const focusIndicator =
+  "focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring dark:focus-visible:ring-ring";
 
 export type ButtonVariant = NonNullable<ComponentProps<typeof ShadcnButton>["variant"]>;
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
@@ -42,6 +44,11 @@ export function resolveButtonVariant(variant: ComponentProps<typeof ShadcnButton
 
   if (variant === undefined || variant === "default") {
     return "hover:bg-x-primary-hover";
+  }
+
+  // Quiet actions must stay visible on the tinted canvas, where the muted surface matches the background.
+  if (variant === "ghost") {
+    return "hover:bg-foreground/10 aria-expanded:bg-foreground/10 dark:hover:bg-foreground/10 dark:aria-expanded:bg-foreground/10";
   }
 
   return "";

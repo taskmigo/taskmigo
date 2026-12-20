@@ -6,24 +6,15 @@ import { ContentCard } from "@taskmigo/ui/ContentCard";
 import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui/Popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@taskmigo/ui/Sheet";
 import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
-import { LogOut, Menu, Monitor, Moon, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-react";
+import { LogOut, Menu, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
-import { saveAccountSettings, type ThemeColor } from "#/internal/runtime/settings/account-settings.ts";
-import { themeColorPreference } from "./theme-color";
-import { localPreference } from "./local-preference";
+import { DisplayPreferences } from "./DisplayPreferences";
+import { animateThemeChange, setAppearance, themeColorPreference, usePreference } from "./display-preferences";
 import { BreadcrumbSlot } from "./PageTitle";
 import { destinations, isSettingsRoute, overview, settings, type Destination } from "./navigation";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -65,88 +56,7 @@ function useReadableDestinations() {
   return readable ? destinations.filter((destination) => readable.has(destination.capability)) : undefined;
 }
 
-type Appearance = "system" | "light" | "dark";
-
-function usePreference<Value extends string>(preference: ReturnType<typeof localPreference<Value>>) {
-  return useSyncExternalStore(preference.subscribe, preference.read, () => preference.fallback);
-}
-
-const appearancePreference = localPreference<Appearance>("taskmigo-appearance", "system", ["system", "light", "dark"]);
-
-/** Lets colors fade while the theme changes, without keeping transitions on every element. */
-function animateThemeChange() {
-  const root = document.documentElement;
-
-  root.dataset["themeAnimating"] = "";
-
-  globalThis.setTimeout(() => {
-    delete root.dataset["themeAnimating"];
-  }, 300);
-}
-
-function setAppearance(value: Appearance) {
-  animateThemeChange();
-  document.documentElement.classList.remove("light", "dark");
-  if (value !== "system") {
-    document.documentElement.classList.add(value);
-  }
-  appearancePreference.store(value);
-}
-
-/** Applies the choice at once and keeps it on the account. */
-function setThemeColor(themeColor: ThemeColor) {
-  themeColorPreference.store(themeColor);
-  void saveAccountSettings({ themeColor }).catch(() => false);
-}
-
-const themeColors = [
-  { value: "indigo", label: "themeColorIndigo", swatch: "linear-gradient(135deg, #4f46e5 50%, #a5b4fc 50%)" },
-  { value: "blue", label: "themeColorBlue", swatch: "linear-gradient(135deg, #0000ff 50%, #4f8bff 50%)" },
-] as const;
-
-function PreferenceRow({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
-  return (
-    <div className={`flex items-center justify-between gap-3 ${className ?? ""}`}>
-      <span className="text-sm text-muted-foreground">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-/** A compact icon-only choice between a few values. */
-function Segment<Value extends string>({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: Value;
-  onChange: (value: Value) => void;
-  options: readonly { value: Value; label: string; icon: typeof Sun }[];
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex gap-0.5 rounded-lg bg-muted p-0.5">
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-label={option.label}
-          title={option.label}
-          aria-pressed={value === option.value}
-          className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-ring"
-          onClick={() => onChange(option.value)}
-        >
-          <option.icon className="size-4" />
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function AccountMenu({ name, compact = false }: { name: string; compact?: boolean }) {
-  const themeColor = usePreference(themeColorPreference);
-  const appearance = usePreference(appearancePreference);
   const t = useTranslations("shell");
   const [open, setOpen] = useState(false);
 
@@ -196,36 +106,7 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
         >
           <UserRound /> {t("myAccount")}
         </Link>
-        <div className="space-y-2 border-t px-2 py-3">
-          <PreferenceRow label={t("appearance")}>
-            <Segment
-              label={t("appearance")}
-              value={appearance}
-              onChange={setAppearance}
-              options={[
-                { value: "system", label: t("appearanceSystem"), icon: Monitor },
-                { value: "light", label: t("appearanceLight"), icon: Sun },
-                { value: "dark", label: t("appearanceDark"), icon: Moon },
-              ]}
-            />
-          </PreferenceRow>
-          <PreferenceRow label={t("themeColor")}>
-            <div role="group" aria-label={t("themeColor")} className="flex items-center gap-2">
-              {themeColors.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-label={t(option.label)}
-                  title={t(option.label)}
-                  aria-pressed={themeColor === option.value}
-                  className="size-6 rounded-full outline-offset-2 transition-shadow aria-pressed:ring-2 aria-pressed:ring-foreground/70 aria-pressed:ring-offset-2 aria-pressed:ring-offset-popover focus-visible:outline-2 focus-visible:outline-ring"
-                  style={{ background: option.swatch }}
-                  onClick={() => setThemeColor(option.value)}
-                />
-              ))}
-            </div>
-          </PreferenceRow>
-        </div>
+        <DisplayPreferences />
         <SignOutForm className="border-t pt-1">
           <Button type="submit" variant="ghost" className="w-full justify-start">
             <LogOut /> {t("signOut")}
@@ -255,7 +136,7 @@ function Navigation({ close }: { close?: () => void }) {
         aria-label={title}
         className={linkButtonVariants(
           selected ? "secondary" : "ghost",
-          `h-11 w-full justify-start gap-3 px-3 focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring/40 dark:focus-visible:ring-ring/40 md:max-lg:justify-center md:max-lg:px-0 lg:group-data-[compact=true]/shell:justify-center lg:group-data-[compact=true]/shell:px-0 ${selected ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-foreground/10 hover:text-foreground"}`,
+          `h-11 w-full justify-start gap-3 px-3 md:max-lg:justify-center md:max-lg:px-0 lg:group-data-[compact=true]/shell:justify-center lg:group-data-[compact=true]/shell:px-0 ${selected ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`,
         )}
         {...(close ? { onClick: close } : {})}
       >
@@ -358,7 +239,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
               variant="ghost"
               size="md"
               iconOnly
-              className="hidden hover:bg-foreground/10 lg:inline-flex"
+              className="hidden lg:inline-flex"
               aria-label={t("toggleSidebar")}
               onClick={() => setCollapsed((value) => !value)}
             >
@@ -374,7 +255,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
               variant="ghost"
               size="md"
               iconOnly
-              className="ml-auto hidden hover:bg-foreground/10 md:inline-flex"
+              className="ml-auto hidden md:inline-flex"
               aria-label={t("toggleAppearance")}
               onClick={() => {
                 const dark =

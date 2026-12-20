@@ -1,3 +1,4 @@
+import { accountSettingsContract } from "#/contracts/account-settings.ts";
 import { runtimeContract } from "#/contracts/runtime.ts";
 import { languageContract } from "#/contracts/language.ts";
 import { ticketFieldsContract } from "#/contracts/ticket-fields.ts";
@@ -11,6 +12,7 @@ import { workspaceContract } from "#/contracts/workspace.ts";
 
 export const contracts = Object.freeze({
   runtime: runtimeContract,
+  accountSettings: accountSettingsContract,
   language: languageContract,
   ticketFields: ticketFieldsContract,
   tickets: ticketsContract,
