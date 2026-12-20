@@ -29,6 +29,10 @@ Taskmigo supports Unicode 17.0 for all text that users enter. A character is wha
 
 Taskmigo displays its interface in English, Vietnamese or Japanese. Each user has a language setting that is either Follow sign-in provider or one specific language. With Follow sign-in provider, Taskmigo uses the language the sign-in provider reports for the user when it is one of the three supported languages; otherwise it uses the language the user's browser prefers, and English when that is not supported either. A specific language always applies, whatever the provider or browser reports. The setting belongs to the account, so it applies on every device the user signs in from. It changes only interface text, dates and numbers. Data that users or administrators entered, such as Ticket titles and Ticket Field names, is shown as entered and never translated.
 
+### GENERAL-FR-0003 — Keep display preferences on the account
+
+Each user has a theme color, Indigo or Blue, and a page width, Container or Fluid. Indigo and Container apply until the user chooses otherwise. The preferences belong to the account, so they apply on every device the user signs in from. They change only how screens look, never what a user may see or do, and every signed-in user manages their own.
+
 ## Acceptance Criteria
 
 ### GENERAL-AC-0001 — Count user-perceived characters
@@ -62,3 +66,11 @@ Taskmigo displays its interface in English, Vietnamese or Japanese. Each user ha
 **When** the user opens the Ticket,
 
 **Then** the interface text is Vietnamese and the Ticket title is unchanged.
+
+### GENERAL-AC-0005 — Follow display preferences across devices
+
+**Given** a user who chose the Blue theme color and the Fluid page width on one device,
+
+**When** the user signs in on another device,
+
+**Then** screens use Blue and the full page width there until the user chooses otherwise.
