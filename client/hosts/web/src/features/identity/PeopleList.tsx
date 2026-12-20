@@ -149,25 +149,26 @@ export function PeopleList({ userId }: { userId: string }) {
         title={t("title")}
         description={t("description")}
         action={
-          <Link href={routes.newPerson} className={formLinkVariants()}>
-            <Plus />
-            {t("add")}
-          </Link>
+          <div className="ml-auto flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className={
+                "h-9 min-h-9 gap-2 px-3 text-sm pointer-coarse:min-h-11" +
+                (checked.length > 0 ? " border-destructive text-destructive hover:bg-destructive/10" : "")
+              }
+              disabled={checked.length === 0 || deleting}
+              onClick={() => setDeleting(true)}
+            >
+              {t("delete")}
+            </Button>
+            <Link href={routes.newPerson} className={formLinkVariants()}>
+              <Plus />
+              {t("add")}
+            </Link>
+          </div>
         }
       />
-      {checked.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("selectedGroup")}>
-          <p className="mr-auto text-sm" aria-live="polite">
-            {t("selected", { count: checked.length })}
-          </p>
-          <Button type="button" variant="ghost" size="sm" disabled={deleting} onClick={() => setSelected(new Set())}>
-            {t("clear")}
-          </Button>
-          <Button type="button" variant="destructive" size="sm" onClick={() => setDeleting(true)}>
-            {t("delete")}
-          </Button>
-        </div>
-      )}
       <DataTable
         columns={columns}
         data={rows}
@@ -196,6 +197,22 @@ export function PeopleList({ userId }: { userId: string }) {
           expression: peopleExpression,
         }}
         empty={emptyState}
+        footerStart={
+          <div className="flex items-center gap-2" role="group" aria-label={t("selectedGroup")}>
+            <span aria-live="polite">{t("selected", { count: checked.length })}</span>
+            {checked.length > 0 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={deleting}
+                onClick={() => setSelected(new Set())}
+              >
+                {t("clear")}
+              </Button>
+            )}
+          </div>
+        }
         renderCard={({ original: person }) => (
           <PersonCard
             person={person}

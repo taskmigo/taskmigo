@@ -110,3 +110,18 @@ test("the subject names the load states and the card total", () => {
   expect(error).not.toContain("Try again");
   expect(total).toContain("Showing 1–1 of 3 tickets");
 });
+
+test("renders footer start content in the table and card footers", { meta: { requirement: ["USER-UI-0002"] } }, () => {
+  const footerStart = <span data-selection="">1 selected</span>;
+
+  const table = renderToStaticMarkup(
+    <DataTable columns={columns} data={data} rowCount={1} footerStart={footerStart} />,
+  );
+
+  const card = renderToStaticMarkup(
+    <DataTable columns={columns} data={data} rowCount={1} renderCard={() => <span />} footerStart={footerStart} />,
+  );
+
+  expect(table.match(/data-selection=""/g)).toHaveLength(1);
+  expect(card.match(/data-selection=""/g)).toHaveLength(1);
+});
