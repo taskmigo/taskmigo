@@ -79,6 +79,18 @@
   }
 }
 
+[data-color-preview="light"] {
+  color-scheme: light;
+  --background: var(--x-background-light);
+  --foreground: var(--x-foreground-light);
+}
+
+[data-color-preview="dark"] {
+  color-scheme: dark;
+  --background: var(--x-background-dark);
+  --foreground: var(--x-foreground-dark);
+}
+
 :root[data-theme-color="blue"] {
   --primary: #0000ff;
   --ring: #0000ff;
@@ -107,18 +119,6 @@
       stroke 250ms ease,
       box-shadow 250ms ease !important;
   }
-}
-
-[data-color-preview="light"] {
-  color-scheme: light;
-  --background: var(--x-background-light);
-  --foreground: var(--x-foreground-light);
-}
-
-[data-color-preview="dark"] {
-  color-scheme: dark;
-  --background: var(--x-background-dark);
-  --foreground: var(--x-foreground-dark);
 }
 
 @theme inline {
