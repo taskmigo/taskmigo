@@ -2,12 +2,10 @@
 
 import type { AccountSettings } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
-import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
-import { Tabs, TabsList, TabsTrigger } from "@taskmigo/ui/Tabs";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
-import { FormSelectTrigger } from "@taskmigo/ui/Form";
 import {
   appearancePreference,
   setAppearance,
@@ -16,14 +14,16 @@ import {
   type Appearance,
 } from "./display-preferences";
 
-const swatches = {
-  indigo: "linear-gradient(135deg, #4f46e5 50%, #a5b4fc 50%)",
-  blue: "linear-gradient(135deg, #0000ff 50%, #4f8bff 50%)",
-} as const satisfies Record<AccountSettings["themeColor"], string>;
+type ThemeColor = AccountSettings["themeColor"];
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+const themeColors = [
+  { value: "indigo", label: "themeColorIndigo", swatch: "linear-gradient(135deg, #4f46e5 50%, #a5b4fc 50%)" },
+  { value: "blue", label: "themeColorBlue", swatch: "linear-gradient(135deg, #0000ff 50%, #4f8bff 50%)" },
+] as const satisfies readonly { value: ThemeColor; label: string; swatch: string }[];
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="space-y-1.5">
+    <div className="flex items-center justify-between gap-3">
       <span className="text-sm text-muted-foreground">{label}</span>
       {children}
     </div>
@@ -43,61 +43,43 @@ export function DisplayPreferences() {
     { value: "dark", label: t("appearanceDark"), icon: Moon },
   ] as const satisfies readonly { value: Appearance; label: string; icon: typeof Sun }[];
 
-  const colors = (["indigo", "blue"] as const).map((value) => ({
-    value,
-    label: t(value === "indigo" ? "themeColorIndigo" : "themeColorBlue"),
-  }));
-
   return (
-    <div className="space-y-3 border-t px-2 py-3">
+    <div className="space-y-2 border-t px-2 py-3">
       <Row label={t("appearance")}>
-        <Tabs value={appearance} onValueChange={(value) => setAppearance(value as Appearance)}>
-          <TabsList appearance="segmented" aria-label={t("appearance")} className="w-full">
-            {appearances.map((item) => (
-              <TabsTrigger
-                key={item.value}
-                value={item.value}
-                aria-label={item.label}
-                title={item.label}
-                className="flex-1"
-              >
-                <item.icon className="size-4" />
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <div role="group" aria-label={t("appearance")} className="flex gap-0.5 rounded-lg bg-muted p-0.5">
+          {appearances.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              aria-label={item.label}
+              title={item.label}
+              aria-pressed={appearance === item.value}
+              className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-ring"
+              onClick={() => setAppearance(item.value)}
+            >
+              <item.icon className="size-4" />
+            </button>
+          ))}
+        </div>
       </Row>
       <Row label={t("themeColor")}>
-        <Select
-          items={colors}
-          value={themeColor}
-          onValueChange={(value) => {
-            if (value) {
-              const next = value as AccountSettings["themeColor"];
-
-              themeColorPreference.store(next);
-              void sdk.accountSettings.change({ themeColor: next }).catch(() => {});
-            }
-          }}
-        >
-          <FormSelectTrigger aria-label={t("themeColor")} className="w-full">
-            <SelectValue />
-          </FormSelectTrigger>
-          <SelectContent>
-            {colors.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                <span className="flex items-center gap-2">
-                  <span
-                    className="size-3 shrink-0 rounded-full"
-                    style={{ background: swatches[item.value] }}
-                    aria-hidden="true"
-                  />
-                  {item.label}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div role="group" aria-label={t("themeColor")} className="flex items-center gap-2">
+          {themeColors.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-label={t(option.label)}
+              title={t(option.label)}
+              aria-pressed={themeColor === option.value}
+              className="size-6 rounded-full outline-offset-2 transition-shadow aria-pressed:ring-2 aria-pressed:ring-foreground/70 aria-pressed:ring-offset-2 aria-pressed:ring-offset-popover focus-visible:outline-2 focus-visible:outline-ring"
+              style={{ background: option.swatch }}
+              onClick={() => {
+                themeColorPreference.store(option.value);
+                void sdk.accountSettings.change({ themeColor: option.value }).catch(() => {});
+              }}
+            />
+          ))}
+        </div>
       </Row>
     </div>
   );
