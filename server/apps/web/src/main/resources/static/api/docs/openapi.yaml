@@ -1402,6 +1402,192 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/users/{userId}:
+    get:
+      tags:
+      - User
+      summary: Get a user
+      operationId: readUser
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseUserDetailBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    delete:
+      tags:
+      - User
+      summary: Delete a user
+      operationId: delete
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    patch:
+      tags:
+      - User
+      summary: Update a user
+      operationId: update
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/tickets/{ticketId}:
     get:
       tags:
@@ -1464,7 +1650,7 @@ paths:
       tags:
       - Ticket
       summary: Update a Ticket
-      operationId: update
+      operationId: update_1
       parameters:
       - name: ticketId
         in: path
@@ -1587,7 +1773,7 @@ paths:
       tags:
       - Ticket Type
       summary: Update a Ticket Type
-      operationId: update_1
+      operationId: update_2
       parameters:
       - name: ticketTypeId
         in: path
@@ -1710,7 +1896,7 @@ paths:
       tags:
       - Ticket Field
       summary: Update a Ticket field label or archive it
-      operationId: update_2
+      operationId: update_3
       parameters:
       - name: fieldId
         in: path
@@ -1886,7 +2072,7 @@ paths:
       tags:
       - Configuration
       summary: Update application configuration
-      operationId: update_3
+      operationId: update_4
       requestBody:
         content:
           application/json:
@@ -1922,6 +2108,64 @@ paths:
           description: Not Acceptable
         "415":
           description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/users/{userId}/effective-statements:
+    get:
+      tags:
+      - User
+      summary: List a user's effective statements
+      operationId: listEffectiveStatements
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseEffectiveStatementsBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
         "422":
           description: Unprocessable Content
           content:
@@ -2182,64 +2426,6 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "403":
           description: Forbidden
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "406":
-          description: Not Acceptable
-        "422":
-          description: Unprocessable Content
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "500":
-          description: Internal Server Error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-  /api/v0/users/{userId}:
-    delete:
-      tags:
-      - User
-      summary: Delete a user
-      operationId: delete
-      parameters:
-      - name: userId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "400":
-          description: Bad Request
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "401":
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "403":
-          description: Forbidden
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "404":
-          description: Not Found
           content:
             application/json:
               schema:
@@ -3047,6 +3233,34 @@ components:
       required:
       - code
       - displayName
+    UpdateUserRequest:
+      type: object
+      description: Changes to a user. Omitted fields stay as they are; a present Role
+        or Group list replaces the current assignments.
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        emails:
+          type: array
+          items:
+            type: string
+            format: email
+            minLength: 1
+          uniqueItems: true
+        roleIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+        groupIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
     UpdateTicketRequest:
       type: object
       properties:
@@ -3337,6 +3551,168 @@ components:
         retainedAt:
           type: string
           format: date-time
+    AccessInherited:
+      type: object
+      description: A Group or Role the User only has through another assignment.
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        displayName:
+          type: string
+        via:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessVia"
+    AccessReference:
+      type: object
+      description: A Group or Role the User is assigned directly.
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        displayName:
+          type: string
+    AccessSet:
+      type: object
+      description: "Direct assignments, kept apart from what is only inherited."
+      properties:
+        assigned:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessReference"
+        inherited:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessInherited"
+    AccessVia:
+      type: object
+      description: A directly assigned Group or Role that leads to this inherited
+        entry.
+      properties:
+        kind:
+          type: string
+          enum:
+          - GROUP
+          - ROLE
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+    ApiResponseUserDetailBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/UserDetail"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    UserDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        emails:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+        displayName:
+          type: string
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+          - DISABLED
+          - RETAINED
+        retainedAt:
+          type: string
+          format: date-time
+        groups:
+          $ref: "#/components/schemas/AccessSet"
+        roles:
+          $ref: "#/components/schemas/AccessSet"
+    ApiResponseEffectiveStatementsBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/EffectiveStatements"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    EffectiveStatementItem:
+      type: object
+      properties:
+        code:
+          type: string
+        description:
+          type: string
+    EffectiveStatements:
+      type: object
+      properties:
+        statements:
+          type: array
+          items:
+            $ref: "#/components/schemas/EffectiveStatementItem"
     ApiResponseListTicketInfoOffsetMeta:
       type: object
       properties:

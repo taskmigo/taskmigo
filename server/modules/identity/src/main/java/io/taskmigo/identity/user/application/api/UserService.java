@@ -15,6 +15,12 @@ import java.util.UUID;
 public interface UserService {
     UserInfo require(UUID id);
     Optional<UserInfo> find(UUID id);
+    /// Returns one User the caller's Object Authorization allows reading, or fails with NOT_FOUND without disclosure.
+    UserInfo read(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
+
+    /// Requires that the caller's Object Authorization lets it read the Effective Statements of this User.
+    void requireEffectiveStatementsTarget(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
+
     Optional<AuthenticationInfo> findForAuthentication(String username);
     OffsetPage<UserInfo> list(
         int page,

@@ -1,6 +1,7 @@
 package io.taskmigo.identity.group.configuration;
 
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
+import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import io.taskmigo.identity.group.application.DefaultGroupCommandService;
 import io.taskmigo.identity.group.application.DefaultGroupService;
 import io.taskmigo.identity.group.application.GroupCommandRepository;
@@ -24,8 +25,9 @@ class GroupApplicationConfiguration {
         GroupCommandService commands,
         GroupQueryRepository groups,
         GroupHierarchyRepository hierarchies,
-        SubjectGrantAssignmentService grantAssignments
+        SubjectGrantAssignmentService grantAssignments,
+        SubjectGrantQueryService grantQueries
     ) {
-        return new DefaultGroupService(commands, groups, hierarchies, grantAssignments);
+        return new DefaultGroupService(commands, groups, hierarchies, grantAssignments, grantQueries);
     }
 }

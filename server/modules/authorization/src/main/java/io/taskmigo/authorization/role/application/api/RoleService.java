@@ -19,6 +19,10 @@ public interface RoleService {
         @Nullable Collection<UUID> childRoleIds
     );
     void requireRoles(Collection<UUID> ids);
+
+    /// Returns the named Roles only, without their descendants, ordered by display name.
+    List<RoleInfo> rolesByIds(Collection<UUID> ids);
+
     OffsetPage<RoleInfo> listRoles(
         int page,
         int perPage,

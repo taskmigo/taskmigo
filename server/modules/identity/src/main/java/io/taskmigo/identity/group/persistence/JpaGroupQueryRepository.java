@@ -49,6 +49,11 @@ public class JpaGroupQueryRepository implements GroupQueryRepository {
     }
 
     @Override
+    public List<GroupInfo> findByIds(Collection<UUID> ids) {
+        return this.groups.findDistinctByIdIn(ids).stream().map(JpaGroupQueryRepository::info).toList();
+    }
+
+    @Override
     public OffsetPage<GroupInfo> list(
         int page,
         int perPage,

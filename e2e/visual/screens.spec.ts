@@ -51,6 +51,12 @@ async function captureScreenshot(target: Page | Locator, name: string[], soft = 
 }
 
 // Callers prepare the light state; fail rather than silently masking an incorrect theme.
+/** Opening a popover near the fold can scroll the page by a few pixels on small viewports; capture from the top. */
+async function scrollToTop(page: Page) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+}
+
 async function captureThemes(page: Page, testInfo: TestInfo, screen: string) {
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
   await page.evaluate(async () => {
@@ -1241,6 +1247,7 @@ test("People selection, sort, columns and expression filter", async ({ page }, t
   await page.getByRole("button", { name: "Sort direction 1: Ascending" }).click();
   await expect(page.getByRole("button", { name: "Sort direction 1: Descending" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Apply sorting" })).toBeEnabled();
+  await scrollToTop(page);
   await captureThemes(page, testInfo, "people-sort");
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -1248,6 +1255,7 @@ test("People selection, sort, columns and expression filter", async ({ page }, t
   await page.getByRole("button", { name: "Columns", exact: true }).click();
   await page.getByRole("checkbox", { name: "Email", exact: true }).check();
   await expect(page.getByRole("checkbox", { name: "Email", exact: true })).toBeChecked();
+  await scrollToTop(page);
   await captureThemes(page, testInfo, "people-columns");
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await page.keyboard.press("Escape");
@@ -1292,6 +1300,113 @@ test("People selection, sort, columns and expression filter", async ({ page }, t
   await expect(page.getByText("7 people", { exact: true })).toBeVisible();
 });
 
+test("People details with Effective Statements and an unavailable person", async ({ page }, testInfo) => {
+  await signIn(page, "/team/people");
+  await expect(page.getByText("7 people", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Ada Lovelace" }).click();
+  await expect(page).toHaveURL("http://127.0.0.1:4173/team/people/00000000-0000-4000-8000-000000000601");
+  await expect(page.getByRole("heading", { name: "Ada Lovelace", level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect(page.getByRole("button", { name: "Effective Statements", expanded: false })).toBeVisible();
+  await captureThemes(page, testInfo, "person-details");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  // Assigned entries come first, then inherited ones, each naming where it comes from.
+  const access = page.getByRole("region", { name: "Access", exact: true });
+  await expect(access.getByText("via group Engineering", { exact: true }).first()).toBeVisible();
+  // A tall card scrolls under the sticky header on phones, so hide it just for these captures.
+  const hideHeader = await page.addStyleTag({ content: "header { visibility: hidden !important; }" });
+  await captureScreenshot(access, ["screens", "person-details-access", testInfo.project.name + ".webp"], true);
+  await access.getByRole("tab", { name: /Roles/ }).click();
+  await expect(access.getByText("via role Developer", { exact: true }).locator("visible=true")).toBeVisible();
+  await captureScreenshot(access, ["screens", "person-details-access-roles", testInfo.project.name + ".webp"], true);
+  await hideHeader.evaluate((element) => (element as Element).remove());
+  await page.getByRole("button", { name: "Effective Statements" }).click();
+  await expect(page.getByText("ticket_create_request", { exact: true }).locator("visible=true")).toBeVisible();
+  await expect(page.getByText("legacy_export_request", { exact: true }).locator("visible=true")).toBeVisible();
+  // Capture the opened card itself, so the sticky header never cuts it off.
+  const statements = page.getByRole("region", { name: "Effective Statements" });
+  await expect(statements.getByText("Showing 1–6 of 6 statements")).toBeVisible();
+  const statementsName = ["screens", "person-details-statements"];
+  await captureScreenshot(statements, [...statementsName, testInfo.project.name + ".webp"], true);
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "dark" }));
+  await captureScreenshot(
+    statements,
+    [...statementsName, testInfo.project.name.replace(/-light$/, "-dark") + ".webp"],
+    true,
+  );
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+
+  await page.goto("/team/people/00000000-0000-4000-8000-000000000999");
+  await expect(page.getByText("This person is not available")).toBeVisible();
+  await captureScreenshot(page, ["screens", "person-details", testInfo.project.name + "-unavailable.webp"], true);
+});
+
+test("Edit person", async ({ page }, testInfo) => {
+  await page.context().setExtraHTTPHeaders(scenarioHeaders(testInfo));
+  await signIn(page, "/team/people/00000000-0000-4000-8000-000000000601/edit");
+  await expect(page.getByRole("heading", { name: "Edit Ada Lovelace", level: 1 })).toBeVisible();
+  await expect(page.getByLabel("First name")).toHaveValue("Ada");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await captureThemes(page, testInfo, "person-edit");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+
+  await page.getByRole("button", { name: /Add groups/i }).click();
+  const picker = page.getByRole("dialog");
+  await expect(picker.getByText("Customer support", { exact: true })).toBeVisible();
+  await picker.getByText("Customer support", { exact: true }).click();
+  await captureScreenshot(page, ["screens", "person-edit-picker", testInfo.project.name + ".webp"], true);
+  await picker.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.getByText("Customer support", { exact: true }).locator("visible=true").first()).toBeVisible();
+  await captureScreenshot(page, ["screens", "person-edit-picked", testInfo.project.name + ".webp"], true);
+
+  // Removing an existing assignment keeps it in place, struck through, until the change is saved or undone.
+  // The card is taller than a phone, so hide the sticky header while capturing it.
+  const hideHeaders = await page.addStyleTag({ content: "header { visibility: hidden !important; }" });
+  const accessCard = page.getByRole("region", { name: "Access", exact: true });
+  const visible = (selector: string) => page.locator(selector).locator("visible=true");
+  await page.getByRole("button", { name: "Remove Product team" }).click();
+  await expect(visible(`li[data-state="removed"]`)).toHaveCount(1);
+  // Customer support is also inherited through Engineering, so it survives.
+  await expect(visible(`li[data-state="lost"]`)).toHaveCount(0);
+  await captureScreenshot(accessCard, ["screens", "person-edit-removals", testInfo.project.name + ".webp"], true);
+  await page.getByRole("button", { name: "Remove Engineering" }).click();
+  await page.getByRole("button", { name: "Remove Developer" }).click();
+  await expect(visible(`li[data-state="lost"]`)).toHaveCount(3);
+  await captureScreenshot(accessCard, ["screens", "person-edit-inherited-lost", testInfo.project.name + ".webp"], true);
+
+  // Saving lists every change in a dialog so the person confirms them before anything is written.
+  await hideHeaders.evaluate((element) => (element as Element).remove());
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByLabel("Last name").fill("King");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("dialog").getByText("Confirm changes")).toBeVisible();
+  await captureScreenshot(page, ["screens", "person-edit-confirm", testInfo.project.name + ".webp"], true);
+
+  // Confirming saves through the API and returns to the details page in view mode with the new values.
+  await page.getByRole("button", { name: "Confirm and save" }).click();
+  await expect(page).toHaveURL("http://127.0.0.1:4173/team/people/00000000-0000-4000-8000-000000000601");
+  await expect(page.getByRole("heading", { name: "Ada King", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Edit" })).toBeVisible();
+});
+
+test("Crowded person details and edit", async ({ page }, testInfo) => {
+  await signIn(page, "/team/people/00000000-0000-4000-8000-000000000605");
+  await expect(page.getByRole("heading", { name: "Grace Hopper", level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const access = page.getByRole("region", { name: "Access", exact: true });
+  await page.addStyleTag({ content: "header { visibility: hidden !important; }" });
+  await captureScreenshot(access, ["screens", "person-details-crowded", testInfo.project.name + ".webp"], true);
+
+  await page.goto("/team/people/00000000-0000-4000-8000-000000000605/edit");
+  await expect(page.getByRole("heading", { name: "Edit Grace Hopper", level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Remove Security champions" }).click();
+  await page.getByRole("button", { name: "Remove Data science" }).click();
+  await page.getByPlaceholder("Search groups and roles").fill("support");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await captureScreenshot(page, ["screens", "person-edit-crowded", testInfo.project.name + ".webp"], true);
+});
+
 test("Add person form, assignment picker and duplicate username", async ({ page }, testInfo) => {
   await signIn(page, "/team/people/new");
   await expect(page).toHaveURL("http://127.0.0.1:4173/team/people/new");
@@ -1307,7 +1422,7 @@ test("Add person form, assignment picker and duplicate username", async ({ page 
   await captureThemes(page, testInfo, "person-assignment-picker");
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await picker.getByRole("button", { name: "Done", exact: true }).click();
-  await expect(page.getByRole("list", { name: "Groups" }).getByText("Engineering", { exact: true })).toBeVisible();
+  await expect(page.locator('li[data-kind="group"]').getByText("Engineering", { exact: true })).toBeVisible();
 
   await page.getByLabel("First name").fill("Ada");
   await page.getByLabel("Last name").fill("Lovelace");

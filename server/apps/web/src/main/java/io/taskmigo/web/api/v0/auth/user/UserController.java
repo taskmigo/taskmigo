@@ -11,6 +11,7 @@ import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.identity.user.application.api.UserUpdateService;
 import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryOperation;
 import io.taskmigo.web.api.support.objectauthorization.ObjectAuthorizationResolver;
@@ -44,6 +45,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -58,20 +60,26 @@ import org.springframework.web.bind.annotation.RestController;
 class UserController {
 
     private final UserService users;
+    private final UserAccessAssembler access;
     private final UserRegistrationService registrations;
+    private final UserUpdateService updates;
     private final ListQueryResolver queryResolver;
     private final ObjectAuthorizationResolver objectAuthorization;
     private final ApiResponseFactory responses;
 
     UserController(
         UserService users,
+        UserAccessAssembler access,
         UserRegistrationService registrations,
+        UserUpdateService updates,
         ListQueryResolver queryResolver,
         ObjectAuthorizationResolver objectAuthorization,
         ApiResponseFactory responses
     ) {
         this.users = users;
+        this.access = access;
         this.registrations = registrations;
+        this.updates = updates;
         this.queryResolver = queryResolver;
         this.objectAuthorization = objectAuthorization;
         this.responses = responses;
@@ -99,6 +107,46 @@ class UserController {
             "resource.user.listed",
             "Users listed"
         );
+    }
+
+    @GetMapping("/users/{userId}")
+    @QueryOperation("identity.users.read")
+    @Operation(summary = "Get a user", operationId = "readUser")
+    @OpenApiNotFound
+    @ResponseStatus(HttpStatus.OK)
+    ResponseEntity<ApiResponse<Detail, ApiResponse.BasicMeta>> read(@PathVariable UUID userId) {
+        ResolvedObjectAuthorization<UserInfo> authorization = this.objectAuthorization.resolve();
+        UserInfo user = this.users.read(userId, authorization.predicate());
+        UserAccessAssembler.Result access = this.access.assemble(userId);
+        return this.responses.ok(Detail.from(user, access.groups(), access.roles()), "resource.user.read", "User read");
+    }
+
+    @PatchMapping(value = "/users/{userId}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @QueryOperation("identity.users.update")
+    @Operation(summary = "Update a user")
+    @OpenApiNotFound
+    @OpenApiConflict
+    @OpenApiUnsupportedMediaType
+    @ResponseStatus(HttpStatus.OK)
+    ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> update(
+        @PathVariable UUID userId,
+        @Valid @RequestBody UpdateRequest request,
+        JwtAuthenticationToken authentication,
+        HttpServletRequest httpRequest
+    ) {
+        ResolvedObjectAuthorization<UserInfo> authorization = this.objectAuthorization.resolve();
+        AuditContexts.run(context(authentication, httpRequest), () ->
+            this.updates.update(
+                userId,
+                authorization.predicate(),
+                request.emails(),
+                request.firstName(),
+                request.lastName(),
+                request.roleIds(),
+                request.groupIds()
+            )
+        );
+        return this.responses.ok("resource.user.updated", "User updated");
     }
 
     @DeleteMapping("/users/{userId}")
@@ -180,12 +228,65 @@ class UserController {
         }
     }
 
+    @Schema(name = "AccessReference", description = "A Group or Role the User is assigned directly.")
+    record Reference(UUID id, String code, String displayName) {}
+
+    @Schema(name = "AccessVia", description = "A directly assigned Group or Role that leads to this inherited entry.")
+    record Via(@Schema(allowableValues = { "GROUP", "ROLE" }) String kind, UUID id, String displayName) {}
+
+    @Schema(name = "AccessInherited", description = "A Group or Role the User only has through another assignment.")
+    record Inherited(UUID id, String code, String displayName, List<Via> via) {}
+
+    @Schema(name = "AccessSet", description = "Direct assignments, kept apart from what is only inherited.")
+    record Access(List<Reference> assigned, List<Inherited> inherited) {}
+
+    @Schema(name = "UserDetail")
+    record Detail(
+        UUID id,
+        String username,
+        String firstName,
+        String lastName,
+        Set<String> emails,
+        String displayName,
+        @Schema(allowableValues = { "ACTIVE", "SUSPENDED", "DISABLED", "RETAINED" }) String status,
+        @Nullable Instant retainedAt,
+        Access groups,
+        Access roles
+    ) {
+        static Detail from(UserInfo user, Access groups, Access roles) {
+            return new Detail(
+                user.id(),
+                user.username(),
+                user.firstName(),
+                user.lastName(),
+                user.emails(),
+                user.displayName(),
+                user.status().name(),
+                user.retainedAt(),
+                groups,
+                roles
+            );
+        }
+    }
+
     @Schema(name = "CreateUserRequest")
     record Request(
         @NotBlank @Nullable String username,
         @Nullable Set<@Email @NotBlank String> emails,
         @NotBlank @Nullable String firstName,
         @NotBlank @Nullable String lastName,
+        @Nullable Set<@NotNull UUID> roleIds,
+        @Nullable Set<@NotNull UUID> groupIds
+    ) {}
+
+    @Schema(
+        name = "UpdateUserRequest",
+        description = "Changes to a user. Omitted fields stay as they are; a present Role or Group list replaces the current assignments."
+    )
+    record UpdateRequest(
+        @Nullable String firstName,
+        @Nullable String lastName,
+        @Nullable Set<@Email @NotBlank String> emails,
         @Nullable Set<@NotNull UUID> roleIds,
         @Nullable Set<@NotNull UUID> groupIds
     ) {}

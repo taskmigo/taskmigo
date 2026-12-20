@@ -1,0 +1,4 @@
+---
+kind: added
+body: Add a People details page opened from the list name, with an Effective Statements section for System Operators, and an Edit person page that saves a person's profile, Groups and Roles after a confirmation.
+time: 2026-12-20T03:00:00Z

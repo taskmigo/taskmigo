@@ -102,6 +102,31 @@ test("create sends the registration body and delete targets one User", async () 
   expect(requests().map((url) => url.pathname)).toEqual(["/api/bff/v0/users", `/api/bff/v0/users/${id}`]);
 });
 
+test(
+  "update patches one escaped User id with only the changed fields",
+  { meta: { requirement: ["USER-FR-0008"] } },
+  async () => {
+    const sent: { method: string; body: unknown }[] = [];
+
+    const { sdk, requests } = open((request) => {
+      sent.push({ method: request.method, body: undefined });
+
+      void request
+        .clone()
+        .json()
+        .then((body) => (sent[0]!.body = body));
+
+      return Response.json({ success: true, meta: {} });
+    });
+
+    await expect(sdk.users.update({ id, lastName: "King", groupIds: [id] })).resolves.toMatchObject({ ok: true });
+
+    expect(requests().map((url) => url.pathname)).toEqual([`/api/bff/v0/users/${id}`]);
+    expect(sent[0]?.method).toBe("PATCH");
+    await vi.waitFor(() => expect(sent[0]?.body).toEqual({ lastName: "King", groupIds: [id] }));
+  },
+);
+
 test("failed create and delete report the HTTP status", async () => {
   const { sdk } = open(() => new Response("{}", { status: 409 }));
 
@@ -111,4 +136,38 @@ test("failed create and delete report the HTTP status", async () => {
   });
 
   await expect(sdk.users.delete({ id })).resolves.toEqual({ ok: false, status: 409 });
+});
+
+test(
+  "details and effective Statements are read for one escaped User id",
+  { meta: { requirement: ["USER-UI-0003", "USER-UI-0004"] } },
+  async () => {
+    const { sdk, requests } = open((request) =>
+      request.url.endsWith("/effective-statements")
+        ? Response.json({
+            success: true,
+            data: { statements: [{ code: "read_all" }] },
+            meta: {},
+          })
+        : Response.json({ success: true, data: { id, displayName: "Ada Lovelace", status: "ACTIVE" }, meta: {} }),
+    );
+
+    await expect(sdk.users.get({ id })).resolves.toMatchObject({ ok: true, value: { data: { id } } });
+
+    await expect(sdk.users.effectiveStatements({ id })).resolves.toMatchObject({
+      ok: true,
+      value: { data: { statements: [{ code: "read_all" }] } },
+    });
+
+    expect(requests().map((url) => url.pathname)).toEqual([
+      `/api/bff/v0/users/${id}`,
+      `/api/bff/v0/users/${id}/effective-statements`,
+    ]);
+  },
+);
+
+test("denied effective Statements report the HTTP status", { meta: { requirement: ["USER-UI-0004"] } }, async () => {
+  const { sdk } = open(() => new Response("{}", { status: 403 }));
+
+  await expect(sdk.users.effectiveStatements({ id })).resolves.toEqual({ ok: false, status: 403 });
 });

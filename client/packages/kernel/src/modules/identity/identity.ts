@@ -1,7 +1,10 @@
 import {
   userListEnvelope,
+  userDetailEnvelope,
+  effectiveStatementsEnvelope,
   userCreationEnvelope,
   userDeletionEnvelope,
+  userUpdateEnvelope,
   groupListEnvelope,
   type HandlerInput,
   type usersContract,
@@ -14,7 +17,7 @@ import { assignableFilter, userFilter, userSortQuery } from "./identity-query.ts
 
 type UserContract = typeof usersContract;
 
-/** People operations: search, registration and deletion. */
+/** People operations: search, details, effective Statements, registration, update and deletion. */
 export class Users implements ContractHandler<UserContract> {
   list(input: HandlerInput<UserContract["list"]>, { signal }: HandlerContext) {
     const query = new URLSearchParams(pageQuery(input));
@@ -29,8 +32,23 @@ export class Users implements ContractHandler<UserContract> {
     return http.get(`/users?${query}`, { signal, schema: userListEnvelope });
   }
 
+  get({ id }: HandlerInput<UserContract["get"]>, { signal }: HandlerContext) {
+    return http.get(`/users/${encodeURIComponent(id)}`, { signal, schema: userDetailEnvelope });
+  }
+
+  effectiveStatements({ id }: HandlerInput<UserContract["effectiveStatements"]>, { signal }: HandlerContext) {
+    return http.get(`/users/${encodeURIComponent(id)}/effective-statements`, {
+      signal,
+      schema: effectiveStatementsEnvelope,
+    });
+  }
+
   create(input: HandlerInput<UserContract["create"]>, { signal }: HandlerContext) {
     return http.post("/users", { signal, schema: userCreationEnvelope, body: input });
+  }
+
+  update({ id, ...changes }: HandlerInput<UserContract["update"]>, { signal }: HandlerContext) {
+    return http.patch(`/users/${encodeURIComponent(id)}`, { signal, schema: userUpdateEnvelope, body: changes });
   }
 
   delete({ id }: HandlerInput<UserContract["delete"]>, { signal }: HandlerContext) {

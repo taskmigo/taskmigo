@@ -14,6 +14,9 @@ import java.util.UUID;
 public interface UserQueryRepository {
     Optional<UserInfo> find(UUID id);
     Optional<User> findForDelete(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
+    Optional<User> findForUpdate(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
+    Optional<UserInfo> findForRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
+    Optional<UserInfo> findForEffectiveStatements(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
     Optional<AuthenticationInfo> findForAuthentication(String username);
     boolean exists(UUID id);
     OffsetPage<UserInfo> list(

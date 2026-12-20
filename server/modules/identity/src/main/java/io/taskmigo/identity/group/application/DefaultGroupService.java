@@ -2,6 +2,7 @@ package io.taskmigo.identity.group.application;
 
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
+import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.authorization.IdentitySubjects;
 import io.taskmigo.identity.group.GroupException;
@@ -13,6 +14,8 @@ import io.taskmigo.identity.group.domain.hierarchy.GroupHierarchy;
 import io.taskmigo.identity.group.domain.hierarchy.GroupHierarchyException;
 import io.taskmigo.query.ListQuerySpec;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -26,17 +29,20 @@ public class DefaultGroupService implements GroupService {
     private final GroupQueryRepository groups;
     private final GroupHierarchyRepository hierarchies;
     private final SubjectGrantAssignmentService grantAssignments;
+    private final SubjectGrantQueryService grantQueries;
 
     public DefaultGroupService(
         GroupCommandService commands,
         GroupQueryRepository groups,
         GroupHierarchyRepository hierarchies,
-        SubjectGrantAssignmentService grantAssignments
+        SubjectGrantAssignmentService grantAssignments,
+        SubjectGrantQueryService grantQueries
     ) {
         this.commands = commands;
         this.groups = groups;
         this.hierarchies = hierarchies;
         this.grantAssignments = grantAssignments;
+        this.grantQueries = grantQueries;
     }
 
     @Transactional(readOnly = true)
@@ -95,6 +101,19 @@ public class DefaultGroupService implements GroupService {
         }
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public List<GroupInfo> groupsByIds(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return this.groups
+            .findByIds(Set.copyOf(ids))
+            .stream()
+            .sorted(Comparator.comparing(GroupInfo::displayName).thenComparing(GroupInfo::id))
+            .toList();
+    }
+
     @Override
     public void setChildGroups(UUID parentGroupId, Collection<UUID> childGroupIds) {
         Set<UUID> requestedIds = Set.copyOf(childGroupIds);
@@ -110,6 +129,13 @@ public class DefaultGroupService implements GroupService {
         }
 
         this.hierarchies.replaceChildren(parentGroupId, requestedIds, requested);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Set<UUID> roleIds(UUID groupId) {
+        this.requireGroup(groupId);
+        return this.grantQueries.roleIds(IdentitySubjects.group(groupId));
     }
 
     @Override

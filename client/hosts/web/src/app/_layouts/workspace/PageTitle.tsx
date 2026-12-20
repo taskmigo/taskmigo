@@ -18,6 +18,7 @@ export type PageName =
   | "people"
   | "accessRules"
   | "addPerson"
+  | "person"
   | "settings"
   | "roles"
   | "ticketType"

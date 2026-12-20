@@ -65,7 +65,23 @@ public class DefaultUserService implements UserService {
         return this.users.find(id).orElseThrow(() -> new UserException(UserException.Type.NOT_FOUND, "User not found"));
     }
 
-    @Transactional(readOnly = true)
+    // Not read-only: the User repository locks the row (FOR NO KEY UPDATE), which PostgreSQL rejects in read-only mode.
+    @Override
+    public UserInfo read(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
+        return this.users.findForRead(id, authorization).orElseThrow(DefaultUserService::notFound);
+    }
+
+    @Override
+    public void requireEffectiveStatementsTarget(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
+        if (this.users.findForEffectiveStatements(id, authorization).isEmpty()) {
+            throw notFound();
+        }
+    }
+
+    private static UserException notFound() {
+        return new UserException(UserException.Type.NOT_FOUND, "User not found");
+    }
+
     @Override
     public Optional<UserInfo> find(UUID id) {
         return this.users.find(id);

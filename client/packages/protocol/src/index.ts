@@ -34,8 +34,14 @@ export {
 export { offsetPage, type OffsetPage, type ResourceEnvelope } from "#/contracts/resource.ts";
 export {
   userListEnvelope,
+  userDetailEnvelope,
+  type AccessReference,
+  type AccessInherited,
+  type AccessSet,
+  effectiveStatementsEnvelope,
   userCreationEnvelope,
   userDeletionEnvelope,
+  userUpdateEnvelope,
   groupListEnvelope,
   usersContract,
   groupsContract,

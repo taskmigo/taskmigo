@@ -4,8 +4,11 @@ import type { z } from "zod";
 import type { userListEnvelope } from "@taskmigo/protocol";
 import { Badge } from "@taskmigo/ui/Badge";
 import { Checkbox } from "@taskmigo/ui/Checkbox";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { knownMessage } from "#/internal/shared/known-message.ts";
+import { personPath } from "#/routes.ts";
 
 export type Person = z.infer<typeof userListEnvelope>["data"][number];
 
@@ -16,11 +19,11 @@ function initials(person: Person) {
   return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "")).toUpperCase();
 }
 
-export function PersonAvatar({ person }: { person: Person }) {
+export function PersonAvatar({ person, className }: { person: Person; className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
+      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary ${className ?? "size-8 text-xs"}`}
     >
       {initials(person)}
     </span>
@@ -39,9 +42,25 @@ export function StatusBadge({ status }: { status: string | null | undefined }) {
   const t = useTranslations("people.status");
 
   return (
-    <Badge variant={statusVariant(status)} className="rounded-md">
+    <Badge
+      variant={statusVariant(status)}
+      className={`rounded-md ${status === "ACTIVE" ? "bg-x-success/10 text-x-success" : ""}`}
+    >
       {status ? knownMessage(t, status) : "—"}
     </Badge>
+  );
+}
+
+/** Opens the person's details; the row checkbox stays a separate control, so selecting never navigates. */
+export function PersonLink({ person, children }: { person: Person; children: ReactNode }) {
+  if (!person.id) {
+    return children;
+  }
+
+  return (
+    <Link href={personPath(person.id)} className="min-w-0 truncate rounded-sm hover:underline focus-visible:underline">
+      {children}
+    </Link>
   );
 }
 
@@ -89,7 +108,9 @@ export function PersonCard({
       <RowCheckbox person={person} selection={selection} />
       <PersonAvatar person={person} />
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{person.displayName ?? "—"}</p>
+        <p className="truncate font-medium">
+          <PersonLink person={person}>{person.displayName ?? "—"}</PersonLink>
+        </p>
         <p className="truncate text-xs text-muted-foreground">
           {showEmail && person.emails?.length ? person.emails.join(", ") : (person.username ?? "—")}
         </p>
