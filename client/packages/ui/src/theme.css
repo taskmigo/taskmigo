@@ -98,10 +98,10 @@
   --accent-foreground: #0000b3;
 
   @variant dark {
-    --primary: #5b7cff;
-    --ring: #5b7cff;
-    --accent: #172046;
-    --accent-foreground: #dfe3ff;
+    --primary: #4f8bff;
+    --ring: #4f8bff;
+    --accent: #12306b;
+    --accent-foreground: #d6e6ff;
   }
 }
 

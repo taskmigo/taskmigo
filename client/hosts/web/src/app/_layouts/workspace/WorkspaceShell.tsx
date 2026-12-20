@@ -32,6 +32,12 @@ import {
 } from "react";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
+import {
+  fetchAccountDisplay,
+  saveAccountDisplay,
+  type PageWidth,
+  type ThemeColor,
+} from "#/internal/runtime/display/account-display.ts";
 import { localPreference } from "./local-preference";
 import { BreadcrumbSlot } from "./PageTitle";
 import { destinations, isSettingsRoute, overview, settings, type Destination } from "./navigation";
@@ -74,14 +80,14 @@ function useReadableDestinations() {
   return readable ? destinations.filter((destination) => readable.has(destination.capability)) : undefined;
 }
 
-type PageWidth = "container" | "fluid";
-type ThemeColor = "indigo" | "blue";
+type Appearance = "system" | "light" | "dark";
 
 function usePreference<Value extends string>(preference: ReturnType<typeof localPreference<Value>>) {
   return useSyncExternalStore(preference.subscribe, preference.read, () => preference.fallback);
 }
 
 const pageWidthPreference = localPreference<PageWidth>("taskmigo-page-width", "container", ["container", "fluid"]);
+const appearancePreference = localPreference<Appearance>("taskmigo-appearance", "system", ["system", "light", "dark"]);
 const themeColorPreference = localPreference<ThemeColor>("taskmigo-theme-color", "indigo", ["indigo", "blue"]);
 
 /** Lets colors fade while the theme changes, without keeping transitions on every element. */
@@ -95,25 +101,78 @@ function animateThemeChange() {
   }, 300);
 }
 
-function setAppearance(value: "system" | "light" | "dark") {
+function setAppearance(value: Appearance) {
   animateThemeChange();
   document.documentElement.classList.remove("light", "dark");
   if (value !== "system") {
     document.documentElement.classList.add(value);
   }
-  localStorage.setItem("taskmigo-appearance", value);
+  appearancePreference.store(value);
+}
+
+/** Applies a display choice at once and keeps it on the account; the browser copy only speeds up first paint. */
+function setDisplay(change: { themeColor?: ThemeColor; pageWidth?: PageWidth }) {
+  const display = {
+    themeColor: change.themeColor ?? themeColorPreference.read(),
+    pageWidth: change.pageWidth ?? pageWidthPreference.read(),
+  };
+
+  themeColorPreference.store(display.themeColor);
+  pageWidthPreference.store(display.pageWidth);
+  void saveAccountDisplay(display).catch(() => false);
+}
+
+const themeColors = [
+  { value: "indigo", label: "themeColorIndigo", swatch: "linear-gradient(135deg, #4f46e5 50%, #a5b4fc 50%)" },
+  { value: "blue", label: "themeColorBlue", swatch: "linear-gradient(135deg, #0000ff 50%, #4f8bff 50%)" },
+] as const;
+
+function PreferenceRow({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <div className={`flex items-center justify-between gap-3 ${className ?? ""}`}>
+      <span className="text-sm text-muted-foreground">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+/** A compact icon-only choice between a few values. */
+function Segment<Value extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: Value;
+  onChange: (value: Value) => void;
+  options: readonly { value: Value; label: string; icon: typeof Sun }[];
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex gap-0.5 rounded-lg bg-muted p-0.5">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-label={option.label}
+          title={option.label}
+          aria-pressed={value === option.value}
+          className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-ring"
+          onClick={() => onChange(option.value)}
+        >
+          <option.icon className="size-4" />
+        </button>
+      ))}
+    </div>
+  );
 }
 
 function AccountMenu({ name, compact = false }: { name: string; compact?: boolean }) {
   const pageWidth = usePreference(pageWidthPreference);
   const themeColor = usePreference(themeColorPreference);
+  const appearance = usePreference(appearancePreference);
   const t = useTranslations("shell");
   const [open, setOpen] = useState(false);
-
-  const choose = (value: "system" | "light" | "dark") => {
-    setAppearance(value);
-    setOpen(false);
-  };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -161,54 +220,47 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
         >
           <UserRound /> {t("myAccount")}
         </Link>
-        <p className="border-t px-2 pt-3 text-xs font-medium text-muted-foreground">{t("appearance")}</p>
-        <Button variant="ghost" className="w-full justify-start" onClick={() => choose("system")}>
-          <Monitor /> {t("appearanceSystem")}
-        </Button>
-        <Button variant="ghost" className="w-full justify-start" onClick={() => choose("light")}>
-          <Sun /> {t("appearanceLight")}
-        </Button>
-        <Button variant="ghost" className="w-full justify-start" onClick={() => choose("dark")}>
-          <Moon /> {t("appearanceDark")}
-        </Button>
-        <p className="hidden border-t px-2 pt-3 text-xs font-medium text-muted-foreground lg:block">
-          {t("layoutWidth")}
-        </p>
-        <Button
-          variant="ghost"
-          aria-pressed={pageWidth === "container"}
-          className="hidden w-full justify-start aria-pressed:bg-muted lg:inline-flex"
-          onClick={() => pageWidthPreference.store("container")}
-        >
-          <Minimize2 /> {t("layoutContainer")}
-        </Button>
-        <Button
-          variant="ghost"
-          aria-pressed={pageWidth === "fluid"}
-          className="hidden w-full justify-start aria-pressed:bg-muted lg:inline-flex"
-          onClick={() => pageWidthPreference.store("fluid")}
-        >
-          <Maximize2 /> {t("layoutFluid")}
-        </Button>
-        <p className="border-t px-2 pt-3 text-xs font-medium text-muted-foreground">{t("themeColor")}</p>
-        <Button
-          variant="ghost"
-          aria-pressed={themeColor === "indigo"}
-          className="w-full justify-start aria-pressed:bg-muted"
-          onClick={() => themeColorPreference.store("indigo")}
-        >
-          <span aria-hidden="true" className="size-3 rounded-full bg-[#4f46e5] dark:bg-[#a5b4fc]" />
-          {t("themeColorIndigo")}
-        </Button>
-        <Button
-          variant="ghost"
-          aria-pressed={themeColor === "blue"}
-          className="w-full justify-start aria-pressed:bg-muted"
-          onClick={() => themeColorPreference.store("blue")}
-        >
-          <span aria-hidden="true" className="size-3 rounded-full bg-[#2563eb] dark:bg-[#93c5fd]" />
-          {t("themeColorBlue")}
-        </Button>
+        <div className="space-y-2 border-t px-2 py-3">
+          <PreferenceRow label={t("appearance")}>
+            <Segment
+              label={t("appearance")}
+              value={appearance}
+              onChange={setAppearance}
+              options={[
+                { value: "system", label: t("appearanceSystem"), icon: Monitor },
+                { value: "light", label: t("appearanceLight"), icon: Sun },
+                { value: "dark", label: t("appearanceDark"), icon: Moon },
+              ]}
+            />
+          </PreferenceRow>
+          <PreferenceRow label={t("layoutWidth")} className="hidden lg:flex">
+            <Segment
+              label={t("layoutWidth")}
+              value={pageWidth}
+              onChange={(pageWidth) => setDisplay({ pageWidth })}
+              options={[
+                { value: "container", label: t("layoutContainer"), icon: Minimize2 },
+                { value: "fluid", label: t("layoutFluid"), icon: Maximize2 },
+              ]}
+            />
+          </PreferenceRow>
+          <PreferenceRow label={t("themeColor")}>
+            <div role="group" aria-label={t("themeColor")} className="flex items-center gap-2">
+              {themeColors.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-label={t(option.label)}
+                  title={t(option.label)}
+                  aria-pressed={themeColor === option.value}
+                  className="size-6 rounded-full outline-offset-2 transition-shadow aria-pressed:ring-2 aria-pressed:ring-foreground/70 aria-pressed:ring-offset-2 aria-pressed:ring-offset-popover focus-visible:outline-2 focus-visible:outline-ring"
+                  style={{ background: option.swatch }}
+                  onClick={() => setDisplay({ themeColor: option.value })}
+                />
+              ))}
+            </div>
+          </PreferenceRow>
+        </div>
         <SignOutForm className="border-t pt-1">
           <Button type="submit" variant="ghost" className="w-full justify-start">
             <LogOut /> {t("signOut")}
@@ -285,6 +337,21 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
     }
     root.dataset["themeColor"] = themeColor;
   }, [themeColor]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchAccountDisplay(controller.signal)
+      .then((display) => {
+        if (display) {
+          themeColorPreference.store(display.themeColor);
+          pageWidthPreference.store(display.pageWidth);
+        }
+      })
+      .catch(() => {});
+
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const value = localStorage.getItem("taskmigo-appearance");
