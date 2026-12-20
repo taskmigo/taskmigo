@@ -10,23 +10,21 @@ import org.springframework.stereotype.Repository;
 @Repository
 class JpaUserDisplayStore implements UserDisplayRepository {
 
-    private final JpaUserDisplayRepository displays;
+    private final JpaUserSettingsRepository settings;
 
-    JpaUserDisplayStore(JpaUserDisplayRepository displays) {
-        this.displays = displays;
+    JpaUserDisplayStore(JpaUserSettingsRepository settings) {
+        this.settings = settings;
     }
 
     @Override
     public Optional<UserDisplay> find(UUID userId) {
-        return this.displays.findById(userId).map(entity -> new UserDisplay(entity.themeColor()));
+        return this.settings.findById(userId).map(entity -> new UserDisplay(entity.themeColor()));
     }
 
     @Override
     public void save(UUID userId, UserDisplay display) {
-        UserDisplayEntity entity = this.displays
-            .findById(userId)
-            .orElseGet(() -> new UserDisplayEntity(userId, display.themeColor()));
-        entity.update(display.themeColor());
-        this.displays.save(entity);
+        UserSettingsEntity entity = this.settings.findById(userId).orElseGet(() -> new UserSettingsEntity(userId));
+        entity.themeColor(display.themeColor());
+        this.settings.save(entity);
     }
 }

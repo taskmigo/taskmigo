@@ -9,23 +9,21 @@ import org.springframework.stereotype.Repository;
 @Repository
 class JpaUserLanguageStore implements UserLanguageRepository {
 
-    private final JpaUserLanguageRepository languages;
+    private final JpaUserSettingsRepository settings;
 
-    JpaUserLanguageStore(JpaUserLanguageRepository languages) {
-        this.languages = languages;
+    JpaUserLanguageStore(JpaUserSettingsRepository settings) {
+        this.settings = settings;
     }
 
     @Override
     public Optional<String> find(UUID userId) {
-        return this.languages.findById(userId).map(UserLanguageEntity::language);
+        return this.settings.findById(userId).map(UserSettingsEntity::language);
     }
 
     @Override
     public void save(UUID userId, String language) {
-        UserLanguageEntity entity = this.languages
-            .findById(userId)
-            .orElseGet(() -> new UserLanguageEntity(userId, language));
+        UserSettingsEntity entity = this.settings.findById(userId).orElseGet(() -> new UserSettingsEntity(userId));
         entity.language(language);
-        this.languages.save(entity);
+        this.settings.save(entity);
     }
 }

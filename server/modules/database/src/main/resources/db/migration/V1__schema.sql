@@ -25,16 +25,12 @@ CREATE TABLE users (
     )
 );
 
-CREATE TABLE user_language_preferences (
+CREATE TABLE user_settings (
     user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    language VARCHAR(16) NOT NULL,
-    CONSTRAINT ck_user_language_preferences_language CHECK (language IN ('provider', 'en', 'vi', 'ja'))
-);
-
-CREATE TABLE user_display_preferences (
-    user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    theme_color VARCHAR(16) NOT NULL,
-    CONSTRAINT ck_user_display_preferences_theme_color CHECK (theme_color IN ('indigo', 'blue'))
+    language VARCHAR(16) NOT NULL DEFAULT 'provider',
+    theme_color VARCHAR(16) NOT NULL DEFAULT 'indigo',
+    CONSTRAINT ck_user_settings_language CHECK (language IN ('provider', 'en', 'vi', 'ja')),
+    CONSTRAINT ck_user_settings_theme_color CHECK (theme_color IN ('indigo', 'blue'))
 );
 
 CREATE TABLE user_emails (
