@@ -206,7 +206,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
           <div className="mb-2 hidden h-14 items-center justify-center lg:group-data-[compact=true]/shell:flex">
             <ClipboardMark />
           </div>
-          <div className="flex-1 overflow-y-auto">
+          <div className="-mx-1 -my-1 flex-1 overflow-y-auto px-1 py-1">
             <Navigation />
           </div>
           <div className="mt-3 border-t pt-3">
