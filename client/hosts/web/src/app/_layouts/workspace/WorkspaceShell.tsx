@@ -279,15 +279,15 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
       <div className="flex min-h-dvh">
         <aside
           data-compact={collapsed}
-          className="group/shell sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-card p-3 md:flex md:w-14 md:max-lg:p-1 lg:w-64 lg:data-[compact=true]:w-14 lg:data-[compact=true]:p-1"
+          className="group/shell sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-card px-3 pb-3 md:flex md:w-14 md:max-lg:px-1 md:max-lg:pb-1 lg:w-64 lg:data-[compact=true]:w-14 lg:data-[compact=true]:px-1 lg:data-[compact=true]:pb-1"
         >
-          <div className="mb-6 hidden px-2 py-2 lg:block lg:group-data-[compact=true]/shell:hidden">
+          <div className="mb-2 hidden h-14 items-center px-2 lg:flex lg:group-data-[compact=true]/shell:hidden">
             <TaskmigoBrand />
           </div>
-          <div className="mb-6 flex justify-center lg:hidden">
+          <div className="mb-2 flex h-14 items-center justify-center lg:hidden">
             <ClipboardMark />
           </div>
-          <div className="mb-6 hidden justify-center lg:group-data-[compact=true]/shell:flex">
+          <div className="mb-2 hidden h-14 items-center justify-center lg:group-data-[compact=true]/shell:flex">
             <ClipboardMark />
           </div>
           <div className="flex-1 overflow-y-auto">
