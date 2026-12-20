@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Browser component tests no longer fail intermittently in Firefox when the first kernel Worker starts while the dev server is busy.
+time: 2026-12-20T13:10:00Z
