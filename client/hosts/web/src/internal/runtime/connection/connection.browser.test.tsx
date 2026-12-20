@@ -1,12 +1,46 @@
 import type { SdkClient } from "@taskmigo/sdk";
 import { useSDK } from "@taskmigo/sdk-react";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, onTestFailed, test, vi } from "vitest";
 import { SdkConnectionProvider } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { createHostConnection } from "#/internal/runtime/connection/connection.ts";
 import { getDocumentWorker } from "#/internal/runtime/connection/document-worker.ts";
 import { connectWorker, createKernelWorker } from "#/internal/runtime/connection/worker-connection.ts";
+
+let coldStartMs: number | undefined;
+
+/** Environment evidence for taskmigo/taskmigo#543, printed only when a test in this file fails. */
+function describeEnvironment() {
+  const navigationType = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)
+    ?.type;
+
+  const slowest = performance
+    .getEntriesByType("resource")
+    .toSorted((a, b) => b.duration - a.duration)
+    .slice(0, 8)
+    .map((entry) => `${Math.round(entry.duration)}ms @${Math.round(entry.startTime)} ${entry.name}`);
+
+  return JSON.stringify(
+    {
+      userAgent: navigator.userAgent,
+      hardwareConcurrency: navigator.hardwareConcurrency,
+      visibility: document.visibilityState,
+      pageAgeMs: Math.round(performance.now()),
+      navigationType,
+      workerColdStartMs: coldStartMs,
+      slowestDocumentResources: slowest,
+    },
+    undefined,
+    2,
+  );
+}
+
+beforeEach(() => {
+  onTestFailed(() => {
+    console.error(`Worker diagnostics (taskmigo/taskmigo#543):\n${describeEnvironment()}`);
+  });
+});
 
 /**
  * The dev server transforms and serves the Worker's module graph on first use, and Firefox loads it with
@@ -33,8 +67,8 @@ beforeAll(async () => {
 
   try {
     await ready.promise;
-    // Startup time per browser is the evidence for taskmigo/taskmigo#543.
-    console.info(`kernel Worker cold start: ${Math.round(performance.now() - started)} ms`);
+    coldStartMs = Math.round(performance.now() - started);
+    console.info(`kernel Worker cold start: ${coldStartMs} ms`);
   } finally {
     clearTimeout(timer);
     connection.close();
