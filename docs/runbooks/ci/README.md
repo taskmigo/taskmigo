@@ -13,8 +13,6 @@ Use this workflow for PR implementation, CI triage, and final verification.
 
 Goal: find the earliest actionable failure, fix all known failures together, and avoid redundant GitHub operations.
 
-In native AI-DLC, its build and pipeline stages own planning and orchestration; this runbook still owns PR metadata, current-head triage and artifact recovery. Stage completion does not certify GitHub checks or permit merging. Never assume a native capability ran because a profile can schedule it.
-
 ## Bug-fix reproduction gate
 
 Before changing production code for a bug:

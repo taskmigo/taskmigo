@@ -1,0 +1,36 @@
+---
+name: Policy
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    env:
+      MISE_ENABLE_TOOLS: node
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5.5.0
+        with:
+          version: 2026.11.9
+          cache_key_prefix: mise-node
+
+      - name: Test policy routing
+        run: node --test .github/policy/*.test.mjs
+
+      - name: Verify requirement identity
+        env:
+          REQUIREMENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node .github/policy/check-requirement-identity.mjs "$REQUIREMENT_BASE"

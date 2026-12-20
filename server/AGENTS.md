@@ -7,7 +7,7 @@ These instructions apply to `server/` and all of its descendants. Repository-wid
 Before changing server code:
 
 - Read the repository-level instructions and check for more specific instructions from the repository root to the file being changed.
-- Use the repository AI-DLC lifecycle and delivery policy. Native AI-DLC owns generic testing strategy and execution; apply the [server testing standards](../docs/engineering/server/testing.md) when writing or reviewing Spring Boot tests and the [Java documentation standards](../docs/engineering/server/java-documentation.md) for Javadoc, package documentation and public Java APIs. These conventions remain required even if a profile omits a testing or review stage.
+- Follow the repository delivery policy and apply the [server testing standards](../docs/engineering/server/testing.md) when writing or reviewing Spring Boot tests and the [Java documentation standards](../docs/engineering/server/java-documentation.md) for Javadoc, package documentation and public Java APIs. These conventions remain required.
 
 ## Specification first
 

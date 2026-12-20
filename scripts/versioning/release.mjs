@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const requiredWorkflows = [
-  "AI-DLC",
+  "Policy",
   "Authorization performance",
   "Client",
   "Dockerfiles",
@@ -30,7 +30,7 @@ export function missingChecks(runs, sha) {
 // review is part of CI but is not a release prerequisite under the existing policy.
 export const centralReleaseJobs = [
   "Change impact",
-  "AI-DLC / Check",
+  "Policy / Check",
   "Authorization performance / JMH language performance",
   "Client / Verify client",
   "Dockerfiles / Lint",

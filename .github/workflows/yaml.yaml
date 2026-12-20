@@ -23,8 +23,8 @@ jobs:
 
       - name: Verify knowledge metadata
         run: |
-          python -m unittest discover -s .github/aidlc -p 'test_knowledge_metadata.py'
-          python .github/aidlc/knowledge_metadata.py
+          python -m unittest discover -s .github/policy -p 'test_knowledge_metadata.py'
+          python .github/policy/knowledge_metadata.py
 
       - name: Verify YAML lint policy
         run: |

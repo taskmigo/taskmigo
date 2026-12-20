@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 export const checks = [
-  "aidlc",
   "authorization_performance",
   "client",
   "dockerfiles",
@@ -11,6 +10,7 @@ export const checks = [
   "kubernetes_integration",
   "markdown",
   "mise",
+  "policy",
   "qodana",
   "server",
   "shadcn_provenance",

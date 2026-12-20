@@ -69,7 +69,7 @@ Repository-wide formatting checks can report a file outside the intended change.
 
 Apply the canonical patch as required, and keep an unrelated baseline repair separately reviewable rather than describing it as a feature change. Do not change formatter configuration merely to make the check green.
 
-This occurred during the [AI-DLC rollout](https://github.com/taskmigo/taskmigo/pull/345): four existing Java files were reported by Formatting even though the initial engineering-tooling change touched no server source. The canonical patch established the exact repair, and comparison with the base revision identified the pre-existing drift.
+This occurred during the [AI tooling rollout](https://github.com/taskmigo/taskmigo/pull/345): four existing Java files were reported by Formatting even though the initial engineering-tooling change touched no server source. The canonical patch established the exact repair, and comparison with the base revision identified the pre-existing drift.
 
 ## Closing a verification loop
 

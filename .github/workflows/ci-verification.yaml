@@ -75,7 +75,7 @@ jobs:
           FILTER_OUTCOME: ${{ steps.changes.outcome }}
           FILES_ALL: ${{ steps.changes.outputs.all_files }}
           FILES_SHARED: ${{ steps.changes.outputs.shared_files }}
-          FILES_AIDLC: ${{ steps.changes.outputs.aidlc_files }}
+          FILES_POLICY: ${{ steps.changes.outputs.policy_files }}
           FILES_AUTHORIZATION_PERFORMANCE: ${{ steps.changes.outputs.authorization_performance_files }}
           FILES_CLIENT: ${{ steps.changes.outputs.client_files }}
           FILES_DOCKERFILES: ${{ steps.changes.outputs.dockerfiles_files }}
@@ -100,13 +100,13 @@ jobs:
             core.info(plan.reason);
             core.info("Selected verification: " + plan.selected.join(", "));
 
-  aidlc:
-    name: AI-DLC
+  policy:
+    name: Policy
     needs: plan
-    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'aidlc') }}
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'policy') }}
     permissions:
       contents: read
-    uses: ./.github/workflows/aidlc.yaml
+    uses: ./.github/workflows/policy.yaml
 
   authorization_performance:
     name: Authorization performance
@@ -227,7 +227,7 @@ jobs:
     if: ${{ always() }}
     needs:
       - plan
-      - aidlc
+      - policy
       - authorization_performance
       - client
       - dockerfiles

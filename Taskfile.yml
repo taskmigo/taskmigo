@@ -18,21 +18,10 @@ tasks:
     cmds:
       - task: kubernetes:deploy
 
-  aidlc:install:
-    desc: Install the AI-DLC release pinned in .aidlc-version after verifying its provenance
-    cmds:
-      - bash scripts/aidlc-install.sh
-
   rtk:install:
     desc: Install the RTK release pinned in .rtk-version (token-saving Claude Code hook) after verifying its checksum
     cmds:
       - bash scripts/rtk-install.sh
-
-  aidlc:claude:
-    desc: Refresh the committed AI-DLC projection for Claude Code from the pinned release
-    cmds:
-      - aidlc config --harness claude --mcp none --download
-      - aidlc doctor
 
   kubernetes:validate:
     desc: Lint and render every supported Taskmigo chart configuration
