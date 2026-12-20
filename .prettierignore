@@ -13,4 +13,3 @@ client/packages/shadcn/src/components/
 
 **/dist/
 .claude/**
-aidlc/**

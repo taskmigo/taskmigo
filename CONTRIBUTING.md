@@ -16,19 +16,15 @@ mise exec -- pnpm install --frozen-lockfile
 
 All workspaces inherit the [root Node.js and pnpm pins](mise.toml). The root tooling, client workspace and E2E package remain separate dependency boundaries with their own committed pnpm-lock.yaml. Use `pnpm install --frozen-lockfile` in each boundary. For a smaller installation, use `mise install --locked node pnpm` for TypeScript work or `mise install --locked java` for server work; install Changie as well for version and changelog operations.
 
-The root config owns Java, Node, pnpm, Task, Helm, Minikube and Changie. Gradle Wrapper, package manifests and dependency locks, Docker image runtimes and the verified AI-DLC release pin retain their own responsibilities. Go Task still owns deployment orchestration. The existing Docker builders use the bundled npm solely to bootstrap the exact pinned pnpm version; application dependencies are always installed through pnpm.
+The root config owns Java, Node, pnpm, Task, Helm, Minikube and Changie. Gradle Wrapper, package manifests and dependency locks and Docker image runtimes retain their own responsibilities. Go Task still owns deployment orchestration. The existing Docker builders use the bundled npm solely to bootstrap the exact pinned pnpm version; application dependencies are always installed through pnpm.
 
 To update tool versions, edit the root `mise.toml` and run `mise lock` (use `mise lock --bump` to refresh major-version requests). Commit the generated lockfile, not local overrides. Keep package engines, packageManager declarations and Docker tool versions aligned. Verify by regenerating with `mise lock`, checking `git diff -- mise.lock` from the root, and running `mise ls --current` and the affected checks. The pinned pnpm standalone release has no Intel macOS binary; use a supported Linux development environment on Intel Macs. For CI setup failures inspect the mise action and lock verification before changing application code.
 
 ## AI-driven development
 
-For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md). Taskmigo uses the upstream [AWS AI-DLC](https://awslabs.github.io/aidlc-workflows/) engine, only in Claude Code, for the whole lifecycle. Repository rules, specifications and required verification remain binding.
-
-The release is pinned in [`.aidlc-version`](.aidlc-version), and the Claude Code projection (`.claude/`, `aidlc/` memory and the managed `.gitignore` block) is committed. Run `task aidlc:install` (or `bash scripts/aidlc-install.sh`) to install the pinned release after its provenance is verified; use the same script in a cloud environment's setup script. Then start Claude Code, approve the project hooks, fully restart it, and run `/aidlc --doctor`. Put project rules in `aidlc/spaces/default/memory/project.md`, not in generated `.claude/` files.
+For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md). Repository rules, specifications and required verification remain binding.
 
 Claude Code sessions use [RTK](https://github.com/rtk-ai/rtk) (Rust Token Killer, Apache-2.0 `oss` edition) to cut token usage: a committed `PreToolUse` hook in `.claude/settings.json` rewrites noisy shell commands into compact output. The release is pinned in [`.rtk-version`](.rtk-version). Run `task rtk:install` (or `bash scripts/rtk-install.sh`) once, and in a cloud environment's setup script, then restart Claude Code. The installer checks the archive against the release's SHA-256 list; upstream publishes no signature. Without `rtk` on `PATH` the hook does nothing and commands run unchanged. Use `rtk bypass <command>` when exact, unfiltered output is needed, for example when diagnosing a CI failure. Do not run `rtk init`: it edits the committed `CLAUDE.md`. To update the pin, review the upstream release, change `.rtk-version`, and run `task rtk:install`.
-
-To update the pin, review the upstream release, change `.aidlc-version`, run `task aidlc:install` and `task aidlc:claude`, and commit the regenerated projection with the pin. CI regenerates the projection and fails on any difference.
 
 ## Engineering knowledge
 

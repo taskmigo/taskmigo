@@ -13,10 +13,6 @@ Standards for writing consistent, high-quality tests for Spring Boot 4 (Java) co
 
 Stack assumed: JUnit 5, Mockito, AssertJ, Testcontainers, Spring Boot Test.
 
-## Native AI-DLC integration
-
-Use the native Testing Contract, selected test strategy, Code Generation and Build and Test stages for general test planning and execution when the engine schedules them. Do not produce a second test plan or rerun a test solely because these standards also apply; reuse fresh evidence for the same revision and command. The conventions and templates below remain required for Taskmigo tests, and additional real-boundary regression coverage must not be skipped because of an upstream profile or generic test-count guideline. In connector-only sessions, apply these standards directly and obtain actual CI evidence when local execution is unavailable.
-
 ## Step 0: Decide unit vs integration test
 
 Ask this before writing anything: **does this test need real collaborators (DB, HTTP layer, Spring context) to be meaningful, or can it verify behavior with the real object under test and everything else mocked?**

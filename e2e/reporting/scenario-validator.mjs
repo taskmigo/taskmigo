@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { activeRequirementIds } from "../../.github/aidlc/requirement-identity.mjs";
+import { activeRequirementIds } from "../../.github/policy/requirement-identity.mjs";
 
 const testsDirectory = fileURLToPath(new URL("../tests/", import.meta.url));
 const specificationDirectory = fileURLToPath(new URL("../../docs/product/", import.meta.url));

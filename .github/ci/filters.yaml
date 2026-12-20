@@ -11,12 +11,11 @@ shared:
   - .github/**
   # Only known, independently verified inputs may escape full verification.
   - "!.github/dependabot.yml"
-  - "!.github/ISSUE_TEMPLATE/ai-dlc.md"
   - "!.github/pull_request_template.md"
-  - "!.github/aidlc/**"
+  - "!.github/policy/**"
   - "!.github/docker-bake.integration.hcl"
   - "!.github/ci/integration/**"
-  - "!.github/workflows/aidlc.yaml"
+  - "!.github/workflows/policy.yaml"
   - "!.github/workflows/authorization-performance.yaml"
   - "!.github/workflows/client.yaml"
   - "!.github/workflows/dockerfiles.yaml"
@@ -31,16 +30,15 @@ shared:
   - package.json
   - pnpm-lock.yaml
 
-aidlc:
+policy:
   - VERSION
   - mise.toml
   - mise.lock
-  - .aidlc-version
   - "**/*.md"
   - Taskfile.yml
-  - .github/workflows/aidlc.yaml
+  - .github/workflows/policy.yaml
   - .agents/skills/**
-  - .github/aidlc/**
+  - .github/policy/**
   - docs/product/**
   - docs/engineering/**
   - .github/workflows/server.yaml
@@ -83,7 +81,7 @@ kubernetes_integration:
   - client/**
   - "!client/**/*.md"
   - e2e/**
-  - .github/aidlc/requirement-identity.mjs
+  - .github/policy/requirement-identity.mjs
   - docs/product/**
   - docs/design/**
   - docs/evidence/visual-performance.md
@@ -154,7 +152,7 @@ yaml:
   - "**/*.yml"
   - .yamllint
   - docs/**/*.md
-  - .github/aidlc/*knowledge_metadata.py
+  - .github/policy/*knowledge_metadata.py
   - .github/workflows/yaml.yaml
 
 ui_visual:

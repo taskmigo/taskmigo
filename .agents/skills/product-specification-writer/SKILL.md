@@ -5,7 +5,7 @@ description: Write, revise, review, reconcile or extend Taskmigo Product Specifi
 
 # Product Specification writer
 
-Own business and UI requirement quality, not delivery orchestration. Follow the AI-DLC approval lifecycle. Use the [canonical template](references/template.md), [product index](../../../docs/index.md#product-specification), [knowledge metadata policy](../../../docs/engineering/README.md#knowledge-format), [design system](../../../DESIGN.md) and [visual review policy](../../../docs/design/README.md). Read only the affected capabilities and relevant evidence; this is not a second lifecycle or approval authority.
+Own business and UI requirement quality, not delivery orchestration. Use the [canonical template](references/template.md), [product index](../../../docs/index.md#product-specification), [knowledge metadata policy](../../../docs/engineering/README.md#knowledge-format), [design system](../../../DESIGN.md) and [visual review policy](../../../docs/design/README.md). Read only the affected capabilities and relevant evidence; this is not a second lifecycle or approval authority.
 
 ## 1. Discover and reconcile
 

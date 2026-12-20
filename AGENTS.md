@@ -5,9 +5,8 @@ Instructions for AI agents and automated contributors.
 ## Start here
 
 - Read this file before repository work. Discover applicable AGENTS.md and CONTRIBUTING.md from the root down to every file being changed. More specific rules take precedence on conflict; otherwise rules are cumulative.
-- Lifecycle: follow the upstream [AI-DLC](https://awslabs.github.io/aidlc-workflows/) directive in Claude Code (`/aidlc`). Never simulate native hooks or run another lifecycle.
 - Keep agent guidance focused on decisions and invariants not already enforced by executable checks. Use CI, lint configuration and tests as the source of truth for automated constraints; do not duplicate their rules in agent instructions.
-- Repository rules, explicit maintainer approval and required verification remain binding even when a native profile omits a stage. Do not treat historical plans or generated engine records as policy.
+- Repository rules, explicit maintainer approval and required verification remain binding even when a tool or workflow profile omits a stage. Do not treat historical plans or generated engine records as policy.
 
 ## Repository requirements
 

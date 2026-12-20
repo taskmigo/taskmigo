@@ -12,7 +12,7 @@ Please keep contributions focused, add or update tests and documentation when ap
 
 Repository-specific instructions for automated contributors are documented in [`AGENTS.md`](AGENTS.md).
 
-For AI-driven development, see the [AI-DLC setup and delivery guide](CONTRIBUTING.md#ai-driven-development).
+For AI-driven development, see the [AI-assisted development guide](CONTRIBUTING.md#ai-driven-development).
 
 ## Repository
 
