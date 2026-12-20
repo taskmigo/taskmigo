@@ -84,7 +84,19 @@ function usePreference<Value extends string>(preference: ReturnType<typeof local
 const pageWidthPreference = localPreference<PageWidth>("taskmigo-page-width", "container", ["container", "fluid"]);
 const themeColorPreference = localPreference<ThemeColor>("taskmigo-theme-color", "indigo", ["indigo", "blue"]);
 
+/** Lets colors fade while the theme changes, without keeping transitions on every element. */
+function animateThemeChange() {
+  const root = document.documentElement;
+
+  root.dataset["themeAnimating"] = "";
+
+  globalThis.setTimeout(() => {
+    delete root.dataset["themeAnimating"];
+  }, 300);
+}
+
 function setAppearance(value: "system" | "light" | "dark") {
+  animateThemeChange();
   document.documentElement.classList.remove("light", "dark");
   if (value !== "system") {
     document.documentElement.classList.add(value);
@@ -266,7 +278,12 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
   const titleReference = useCallback((element: HTMLOListElement | null) => setTitleSlot(element ?? undefined), []);
 
   useEffect(() => {
-    document.documentElement.dataset["themeColor"] = themeColor;
+    const root = document.documentElement;
+
+    if (root.dataset["themeColor"] !== undefined && root.dataset["themeColor"] !== themeColor) {
+      animateThemeChange();
+    }
+    root.dataset["themeColor"] = themeColor;
   }, [themeColor]);
 
   useEffect(() => {

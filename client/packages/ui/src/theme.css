@@ -80,16 +80,32 @@
 }
 
 :root[data-theme-color="blue"] {
-  --primary: #2563eb;
-  --ring: #2563eb;
-  --accent: #e5eefd;
-  --accent-foreground: #1e40af;
+  --primary: #0000ff;
+  --ring: #0000ff;
+  --accent: #e8e8ff;
+  --accent-foreground: #0000b3;
 
   @variant dark {
-    --primary: #93c5fd;
-    --ring: #93c5fd;
-    --accent: #1f2a3f;
-    --accent-foreground: #dbeafe;
+    --primary: #5b7cff;
+    --ring: #5b7cff;
+    --accent: #172046;
+    --accent-foreground: #dfe3ff;
+  }
+}
+
+/* The shell sets this attribute briefly while the theme color or appearance changes. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme-animating],
+  :root[data-theme-animating] *,
+  :root[data-theme-animating] *::before,
+  :root[data-theme-animating] *::after {
+    transition:
+      background-color 250ms ease,
+      color 250ms ease,
+      border-color 250ms ease,
+      fill 250ms ease,
+      stroke 250ms ease,
+      box-shadow 250ms ease !important;
   }
 }
 
