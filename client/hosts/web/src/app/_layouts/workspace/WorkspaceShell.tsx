@@ -6,11 +6,30 @@ import { ContentCard } from "@taskmigo/ui/ContentCard";
 import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui/Popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@taskmigo/ui/Sheet";
 import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
-import { LogOut, Menu, Monitor, Moon, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-react";
+import {
+  LogOut,
+  Maximize2,
+  Menu,
+  Minimize2,
+  Monitor,
+  Moon,
+  MoreHorizontal,
+  PanelLeft,
+  Sun,
+  UserRound,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
 import { BreadcrumbSlot } from "./PageTitle";
@@ -54,6 +73,31 @@ function useReadableDestinations() {
   return readable ? destinations.filter((destination) => readable.has(destination.capability)) : undefined;
 }
 
+type PageWidth = "container" | "fluid";
+
+const pageWidthKey = "taskmigo-page-width";
+
+const pageWidthListeners = new Set<() => void>();
+
+function readPageWidth(): PageWidth {
+  return localStorage.getItem(pageWidthKey) === "fluid" ? "fluid" : "container";
+}
+
+function subscribePageWidth(listener: () => void) {
+  pageWidthListeners.add(listener);
+
+  return () => {
+    pageWidthListeners.delete(listener);
+  };
+}
+
+function storePageWidth(value: PageWidth) {
+  localStorage.setItem(pageWidthKey, value);
+  for (const listener of pageWidthListeners) {
+    listener();
+  }
+}
+
 function setAppearance(value: "system" | "light" | "dark") {
   document.documentElement.classList.remove("light", "dark");
   if (value !== "system") {
@@ -62,7 +106,17 @@ function setAppearance(value: "system" | "light" | "dark") {
   localStorage.setItem("taskmigo-appearance", value);
 }
 
-function AccountMenu({ name, compact = false }: { name: string; compact?: boolean }) {
+function AccountMenu({
+  name,
+  compact = false,
+  pageWidth,
+  onPageWidth,
+}: {
+  name: string;
+  compact?: boolean;
+  pageWidth: PageWidth;
+  onPageWidth: (value: PageWidth) => void;
+}) {
   const t = useTranslations("shell");
   const [open, setOpen] = useState(false);
 
@@ -127,6 +181,25 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
         <Button variant="ghost" className="w-full justify-start" onClick={() => choose("dark")}>
           <Moon /> {t("appearanceDark")}
         </Button>
+        <p className="hidden border-t px-2 pt-3 text-xs font-medium text-muted-foreground lg:block">
+          {t("layoutWidth")}
+        </p>
+        <Button
+          variant="ghost"
+          aria-pressed={pageWidth === "container"}
+          className="hidden w-full justify-start aria-pressed:bg-muted lg:inline-flex"
+          onClick={() => onPageWidth("container")}
+        >
+          <Minimize2 /> {t("layoutContainer")}
+        </Button>
+        <Button
+          variant="ghost"
+          aria-pressed={pageWidth === "fluid"}
+          className="hidden w-full justify-start aria-pressed:bg-muted lg:inline-flex"
+          onClick={() => onPageWidth("fluid")}
+        >
+          <Maximize2 /> {t("layoutFluid")}
+        </Button>
         <SignOutForm className="border-t pt-1">
           <Button type="submit" variant="ghost" className="w-full justify-start">
             <LogOut /> {t("signOut")}
@@ -190,6 +263,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const pathname = usePathname();
+  const pageWidth = useSyncExternalStore(subscribePageWidth, readPageWidth, (): PageWidth => "container");
   const [titleSlot, setTitleSlot] = useState<HTMLOListElement>();
   const titleReference = useCallback((element: HTMLOListElement | null) => setTitleSlot(element ?? undefined), []);
 
@@ -205,7 +279,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
       <div className="flex min-h-dvh">
         <aside
           data-compact={collapsed}
-          className="group/shell sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-card p-3 md:flex md:w-14 md:max-lg:p-1 lg:w-55 lg:data-[compact=true]:w-14 lg:data-[compact=true]:p-1"
+          className="group/shell sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-card p-3 md:flex md:w-14 md:max-lg:p-1 lg:w-64 lg:data-[compact=true]:w-14 lg:data-[compact=true]:p-1"
         >
           <div className="mb-6 hidden px-2 py-2 lg:block lg:group-data-[compact=true]/shell:hidden">
             <TaskmigoBrand />
@@ -220,7 +294,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
             <Navigation />
           </div>
           <div className="mt-3 border-t pt-3">
-            <AccountMenu name={name} />
+            <AccountMenu name={name} pageWidth={pageWidth} onPageWidth={storePageWidth} />
           </div>
         </aside>
         <div className="min-w-0 flex-1 bg-[#ececf0] dark:bg-[#111113]">
@@ -241,7 +315,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
                 </SheetHeader>
                 <Navigation close={() => setDrawer(false)} />
                 <div className="mt-auto">
-                  <AccountMenu name={name} />
+                  <AccountMenu name={name} pageWidth={pageWidth} onPageWidth={storePageWidth} />
                 </div>
               </SheetContent>
             </Sheet>
@@ -259,7 +333,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
               <BreadcrumbList ref={titleReference} className="flex-nowrap sm:gap-2" />
             </Breadcrumb>
             <div className="ml-auto md:hidden">
-              <AccountMenu name={name} compact />
+              <AccountMenu name={name} compact pageWidth={pageWidth} onPageWidth={storePageWidth} />
             </div>
             <Button
               variant="ghost"
@@ -279,7 +353,10 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
               <Sun />
             </Button>
           </header>
-          <main className="mx-auto w-full max-w-screen-2xl p-2 sm:p-4 lg:p-6">
+          <main
+            data-page-width={pageWidth}
+            className="mx-auto w-full p-2 data-[page-width=container]:max-w-7xl sm:p-4 lg:p-6"
+          >
             <BreadcrumbSlot value={titleSlot}>
               {matchesRoute(pathname, routes.overview) ? children : <ContentCard>{children}</ContentCard>}
             </BreadcrumbSlot>
