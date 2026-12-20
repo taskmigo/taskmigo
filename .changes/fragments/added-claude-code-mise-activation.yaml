@@ -1,0 +1,4 @@
+---
+kind: added
+body: Claude Code sessions activate the repository mise toolchain automatically, so Java, Node and pnpm resolve to the pinned versions without wrapping commands in mise exec. RTK is now installed through mise instead of a separate installer script.
+time: 2026-12-20T02:00:00Z

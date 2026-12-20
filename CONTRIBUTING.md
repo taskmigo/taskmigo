@@ -6,7 +6,7 @@ This file defines repository-wide contribution requirements. A more specific `CO
 
 Install [mise](https://mise.jdx.dev/getting-started.html) (see the [minimum version](mise.toml)) and Docker with Compose and Buildx. Docker remains a system prerequisite for integration tests and local deployments. Windows contributors can use WSL for the Bash-based deployment tasks.
 
-Review the repository mise configuration before trusting it. Activate mise in your shell, or prefix commands with `mise exec --`. From the repository root:
+Review the repository mise configuration before trusting it. Activate mise in your shell, or prefix commands with `mise exec --`. Claude Code does not read your shell profile, so the committed `.claude/settings.json` SessionStart hook appends `mise hook-env` to `$CLAUDE_ENV_FILE` ([mise agents guide](https://mise.jdx.dev/agents.html#claude-code)); run `mise trust` and `mise install --locked` first, and use the absolute path to `mise` in a personal hook if it is not on `PATH`. From the repository root:
 
 ```bash
 mise trust
@@ -24,7 +24,7 @@ To update tool versions, edit the root `mise.toml` and run `mise lock` (use `mis
 
 For non-trivial AI-assisted engineering work, start with [AGENTS.md](AGENTS.md). Repository rules, specifications and required verification remain binding.
 
-Claude Code sessions use [RTK](https://github.com/rtk-ai/rtk) (Rust Token Killer, Apache-2.0 `oss` edition) to cut token usage: a committed `PreToolUse` hook in `.claude/settings.json` rewrites noisy shell commands into compact output. The release is pinned in [`.rtk-version`](.rtk-version). Run `task rtk:install` (or `bash scripts/rtk-install.sh`) once, and in a cloud environment's setup script, then restart Claude Code. The installer checks the archive against the release's SHA-256 list; upstream publishes no signature. Without `rtk` on `PATH` the hook does nothing and commands run unchanged. Use `rtk bypass <command>` when exact, unfiltered output is needed, for example when diagnosing a CI failure. Do not run `rtk init`: it edits the committed `CLAUDE.md`. To update the pin, review the upstream release, change `.rtk-version`, and run `task rtk:install`.
+Claude Code sessions use [RTK](https://github.com/rtk-ai/rtk) (Rust Token Killer) to cut token usage: a committed `PreToolUse` hook in `.claude/settings.json` rewrites noisy shell commands into compact output. The release is pinned in [`mise.toml`](mise.toml) and installed with the other tools by `mise install --locked`, which verifies the lockfile checksums; the SessionStart hook above puts it on `PATH`, so restart Claude Code after installing. Without `rtk` on `PATH` the hook does nothing and commands run unchanged. Use `rtk bypass <command>` when exact, unfiltered output is needed, for example when diagnosing a CI failure. Do not run `rtk init`: it edits the committed `CLAUDE.md`. To update the pin, review the upstream release, edit the `aqua:rtk-ai/rtk` version in `mise.toml`, and run `mise lock`.
 
 ## Engineering knowledge
 
