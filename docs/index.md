@@ -22,6 +22,7 @@ description: Product and engineering knowledge for Taskmigo.
 ## Get started
 
 - [Engineering standards and setup](engineering/README.md) for versioning and language-specific guidance.
+- [Run Taskmigo locally on Windows (WSL2)](engineering/local-setup-wsl2.md): mise setup, then the Minikube or development-mode stack.
 - [Repository navigation](architecture/repository-navigation.md): locate ownership, implementation, contracts, and tests.
 - [Contribution guide](../CONTRIBUTING.md): development setup, required checks, and PR conventions.
 
