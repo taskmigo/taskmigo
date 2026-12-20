@@ -82,53 +82,19 @@ class RequestAuthorizationManagerTest {
     }
 
     /**
-     * Verifies that a signed-in User can always manage their own language without a Statement.
+     * Verifies that a signed-in User can always manage their own settings without a Statement.
      *
-     * Given: a valid user JWT requesting the self-service language path and no granting Statement.
+     * Given: a valid user JWT requesting the self-service settings path and no granting Statement.
      * Expect: the request is granted without consulting Request Authorization.
      */
     @Test
     @Tag("requirement:GENERAL-AC-0003")
-    @DisplayName("grants the language self-service path to signed-in users")
-    void shouldGrantLanguagePathWhenPrincipalIsUser() {
+    @DisplayName("grants the settings self-service path to signed-in users")
+    void shouldGrantSettingsPathWhenPrincipalIsUser() {
         // Arrange
         UUID userId = UUID.randomUUID();
         HttpServletRequest request = mock(HttpServletRequest.class);
-        when(request.getRequestURI()).thenReturn("/api/v0/me/language");
-        RequestAuthorizationContext context = new RequestAuthorizationContext(request, Map.of());
-        RequestAuthorization authorization = mock(RequestAuthorization.class);
-        Jwt jwt = Jwt.withTokenValue("token")
-            .header("alg", "none")
-            .claim("principal_type", "user")
-            .claim("user_id", userId.toString())
-            .build();
-        JwtAuthenticationToken authentication = new JwtAuthenticationToken(jwt, List.of());
-        UserService users = mock(UserService.class);
-        when(users.require(userId)).thenReturn(new UserInfo(userId, "alice", "Alice", "User", Set.of(), "Alice User"));
-        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users);
-
-        // Act
-        AuthorizationDecision decision = manager.authorize(() -> authentication, context);
-
-        // Assert
-        assertThat(decision.isGranted()).isTrue();
-        verifyNoInteractions(authorization);
-    }
-
-    /**
-     * Verifies that a signed-in User can always manage their own display preferences without a Statement.
-     *
-     * Given: a valid user JWT requesting the self-service display path and no granting Statement.
-     * Expect: the request is granted without consulting Request Authorization.
-     */
-    @Test
-    @Tag("requirement:GENERAL-AC-0005")
-    @DisplayName("grants the display self-service path to signed-in users")
-    void shouldGrantDisplayPathWhenPrincipalIsUser() {
-        // Arrange
-        UUID userId = UUID.randomUUID();
-        HttpServletRequest request = mock(HttpServletRequest.class);
-        when(request.getRequestURI()).thenReturn("/api/v0/me/display");
+        when(request.getRequestURI()).thenReturn("/api/v0/me/settings");
         RequestAuthorizationContext context = new RequestAuthorizationContext(request, Map.of());
         RequestAuthorization authorization = mock(RequestAuthorization.class);
         Jwt jwt = Jwt.withTokenValue("token")

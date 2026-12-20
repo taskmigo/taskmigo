@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Sel
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { saveAccountLanguage } from "#/internal/runtime/i18n/account-language.ts";
+import { saveAccountSettings } from "#/internal/runtime/settings/account-settings.ts";
 import { setLanguage } from "#/internal/server/i18n/set-language.ts";
 
 export function LanguageSetting({ preference }: { preference: LocalePreference }) {
@@ -30,7 +30,7 @@ export function LanguageSetting({ preference }: { preference: LocalePreference }
         onValueChange={(value) => {
           if (value) {
             startTransition(async () => {
-              const saved = await saveAccountLanguage(value as LocalePreference);
+              const saved = await saveAccountSettings({ language: value as LocalePreference });
 
               setFailed(!saved);
               if (saved) {

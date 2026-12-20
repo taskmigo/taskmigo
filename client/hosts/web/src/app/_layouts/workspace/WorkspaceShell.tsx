@@ -21,12 +21,8 @@ import {
 } from "react";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
-import {
-  fetchAccountDisplay,
-  saveAccountDisplay,
-  type AccountDisplay,
-  type ThemeColor,
-} from "#/internal/runtime/display/account-display.ts";
+import { saveAccountSettings, type ThemeColor } from "#/internal/runtime/settings/account-settings.ts";
+import { themeColorPreference } from "./theme-color";
 import { localPreference } from "./local-preference";
 import { BreadcrumbSlot } from "./PageTitle";
 import { destinations, isSettingsRoute, overview, settings, type Destination } from "./navigation";
@@ -76,7 +72,6 @@ function usePreference<Value extends string>(preference: ReturnType<typeof local
 }
 
 const appearancePreference = localPreference<Appearance>("taskmigo-appearance", "system", ["system", "light", "dark"]);
-const themeColorPreference = localPreference<ThemeColor>("taskmigo-theme-color", "indigo", ["indigo", "blue"]);
 
 /** Lets colors fade while the theme changes, without keeping transitions on every element. */
 function animateThemeChange() {
@@ -98,10 +93,10 @@ function setAppearance(value: Appearance) {
   appearancePreference.store(value);
 }
 
-/** Applies a display choice at once and keeps it on the account; the browser copy only speeds up first paint. */
-function setDisplay(display: AccountDisplay) {
-  themeColorPreference.store(display.themeColor);
-  void saveAccountDisplay(display).catch(() => false);
+/** Applies the choice at once and keeps it on the account. */
+function setThemeColor(themeColor: ThemeColor) {
+  themeColorPreference.store(themeColor);
+  void saveAccountSettings({ themeColor }).catch(() => false);
 }
 
 const themeColors = [
@@ -225,7 +220,7 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
                   aria-pressed={themeColor === option.value}
                   className="size-6 rounded-full outline-offset-2 transition-shadow aria-pressed:ring-2 aria-pressed:ring-foreground/70 aria-pressed:ring-offset-2 aria-pressed:ring-offset-popover focus-visible:outline-2 focus-visible:outline-ring"
                   style={{ background: option.swatch }}
-                  onClick={() => setDisplay({ themeColor: option.value })}
+                  onClick={() => setThemeColor(option.value)}
                 />
               ))}
             </div>
@@ -306,20 +301,6 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
     }
     root.dataset["themeColor"] = themeColor;
   }, [themeColor]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    fetchAccountDisplay(controller.signal)
-      .then((display) => {
-        if (display) {
-          themeColorPreference.store(display.themeColor);
-        }
-      })
-      .catch(() => {});
-
-    return () => controller.abort();
-  }, []);
 
   useEffect(() => {
     const value = localStorage.getItem("taskmigo-appearance");
