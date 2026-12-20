@@ -96,6 +96,8 @@ interface DataTableProperties<TData extends RowData> {
   empty?: ReactNode;
   /** Lists each row with this renderer below the `lg` breakpoint, in a framed card with the pagination inside. */
   renderCard?: (row: Row<DataTableFeatures, TData>) => ReactNode;
+  /** Leaves the total out of the toolbar, for tables inside a card whose heading already says what they list. */
+  hideCount?: boolean;
   /** Shown at the start of the footer, beside the total, with a fixed footer height so it never shifts the table. */
   footerStart?: ReactNode;
 }
@@ -381,6 +383,7 @@ export function DataTable<TData extends RowData>({
   toolbar,
   empty,
   renderCard,
+  hideCount,
   footerStart,
 }: DataTableProperties<TData>) {
   const labels = useUiLabels();
@@ -418,7 +421,7 @@ export function DataTable<TData extends RowData>({
     <DataTableToolbar
       columns={toolbarColumns}
       subject={subject?.plural ?? "rows"}
-      count={subject && rowCount !== undefined ? countText(rowCount, subject, labels) : undefined}
+      count={!hideCount && subject && rowCount !== undefined ? countText(rowCount, subject, labels) : undefined}
       sorting={state?.sorting}
       columnFilters={state?.columnFilters}
       globalFilter={state?.globalFilter}

@@ -240,7 +240,11 @@ export function DataTableToolbar(properties: DataTableToolbarProperties) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       {Boolean(count) && <p className="text-sm text-muted-foreground">{count}</p>}
-      <div className="grid grid-cols-3 gap-2 sm:order-2 sm:flex" role="group" aria-label={labels.listControls(subject)}>
+      <div
+        className="grid grid-cols-3 gap-2 sm:order-2 sm:ml-auto sm:flex"
+        role="group"
+        aria-label={labels.listControls(subject)}
+      >
         {filtering && (
           <FilterMenu
             panels={panels}

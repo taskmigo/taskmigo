@@ -45,7 +45,8 @@
     "createTicket": "チケットを作成",
     "ticket": "チケット",
     "auditHistory": "監査履歴",
-    "configuration": "構成"
+    "configuration": "構成",
+    "person": "ユーザー"
   },
   "account": {
     "title": "アカウント",
@@ -163,6 +164,25 @@
       "subjectPlural": "メンバー",
       "select": "{name} を選択"
     },
+    "edit": {
+      "saveConflict": "このメールアドレスは別の人が使用しています。何も保存されていません。",
+      "saveInvalid": "入力内容を確認してください。選択したグループまたはロールが存在しない可能性があります。何も保存されていません。",
+      "saveUnavailable": "この人はもう編集できません。何も保存されていません。",
+      "saveFailed": "変更を保存できませんでした。何も保存されていません。",
+      "confirmTitle": "変更内容の確認",
+      "confirmDescription": "保存する前に {name} の変更内容を確認してください。",
+      "confirmProfile": "プロフィール",
+      "confirmLost": "{count, plural, other {継承 # 件が失われます}}",
+      "keepEditing": "編集を続ける",
+      "confirmSave": "確認して保存",
+      "undo": "元に戻す",
+      "pickerGroups": "この人物のグループを選択します。",
+      "pickerRoles": "この人物のロールを選択します。",
+      "title": "{name} を編集",
+      "save": "変更を保存",
+      "saving": "保存中…",
+      "inheritedNote": "継承された項目は割り当てから決まり、保存後に更新されます。"
+    },
     "create": {
       "conflict": "そのユーザー名またはメールアドレスはすでに使用されています。",
       "invalid": "入力内容を確認してください。選択したグループまたはロールがすでに存在しない可能性があります。",
@@ -206,6 +226,45 @@
       "count": "{count} 件選択中",
       "cancel": "キャンセル",
       "done": "完了"
+    },
+    "detail": {
+      "workspace": "ユーザーの詳細",
+      "loading": "ユーザーを読み込み中…",
+      "loadFailed": "このユーザーを読み込めません",
+      "retry": "再試行",
+      "unavailableTitle": "このユーザーは利用できません",
+      "unavailableDescription": "ユーザーが存在しないか、アクセス権がありません。",
+      "profile": "プロフィール",
+      "edit": "編集",
+      "access": "アクセス",
+      "displayName": "表示名",
+      "groups": "グループ",
+      "roles": "ロール",
+      "none": "なし",
+      "assigned": "割り当て済み",
+      "inherited": "継承",
+      "inheritedCount": "継承 ({count})",
+      "searchAccess": "グループとロールを検索",
+      "filterAll": "すべて",
+      "filterCount": "{label}、{count}件",
+      "showInherited": "継承を表示",
+      "filterGroups": "グループを絞り込む",
+      "filterRoles": "ロールを絞り込む",
+      "noMatches": "一致なし",
+      "moreSources": "+{count}",
+      "assignedCount": "割り当て済み ({count})",
+      "viaGroup": "グループ {name} 経由",
+      "viaRole": "ロール {name} 経由"
+    },
+    "statements": {
+      "title": "有効なステートメント",
+      "note": "このユーザーに現在適用されているステートメントを表示します。許可の候補であり、リクエストが許可されることを保証するものではありません。",
+      "empty": "このユーザーに有効なステートメントはありません。",
+      "code": "コード",
+      "description": "説明",
+      "subject": "ステートメント",
+      "subjectOne": "ステートメント",
+      "defaultSort": "コード（昇順）"
     }
   },
   "groups": {

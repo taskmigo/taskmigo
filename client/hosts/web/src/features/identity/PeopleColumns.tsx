@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { Checkbox } from "@taskmigo/ui/Checkbox";
 import type { DataTableFeatures } from "@taskmigo/ui/DataTable";
-import { PersonAvatar, RowCheckbox, StatusBadge, type Person, type RowSelection } from "./PersonParts.tsx";
+import { PersonAvatar, PersonLink, RowCheckbox, StatusBadge, type Person, type RowSelection } from "./PersonParts.tsx";
 import { statuses } from "./people-search-model.ts";
 
 const columnHelper = createColumnHelper<DataTableFeatures, Person>();
@@ -47,7 +47,7 @@ export function usePeopleColumns(row: RowSelection, page: PageSelection & { sele
           cell: ({ row: tableRow, getValue }) => (
             <span className="flex items-center gap-3 font-medium">
               <PersonAvatar person={tableRow.original} />
-              {getValue() ?? "—"}
+              <PersonLink person={tableRow.original}>{getValue() ?? "—"}</PersonLink>
             </span>
           ),
         }),

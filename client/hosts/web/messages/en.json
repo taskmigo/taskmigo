@@ -45,7 +45,8 @@
     "createTicket": "Create ticket",
     "ticket": "Ticket",
     "auditHistory": "Audit history",
-    "configuration": "Configuration"
+    "configuration": "Configuration",
+    "person": "Person"
   },
   "account": {
     "title": "Account",
@@ -163,6 +164,25 @@
       "subjectPlural": "people",
       "select": "Select {name}"
     },
+    "edit": {
+      "saveConflict": "That email is already in use by another person. Nothing was saved.",
+      "saveInvalid": "Check the entered details. A selected Group or Role may no longer exist. Nothing was saved.",
+      "saveUnavailable": "This person can no longer be edited. Nothing was saved.",
+      "saveFailed": "Unable to save the changes. Nothing was saved.",
+      "confirmTitle": "Confirm changes",
+      "confirmDescription": "Review what will change for {name} before saving.",
+      "confirmProfile": "Profile",
+      "confirmLost": "{count, plural, one {# inherited entry will be lost} other {# inherited entries will be lost}}",
+      "keepEditing": "Keep editing",
+      "confirmSave": "Confirm and save",
+      "undo": "Undo",
+      "pickerGroups": "Choose the groups for this person.",
+      "pickerRoles": "Choose the roles for this person.",
+      "title": "Edit {name}",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "inheritedNote": "Inherited entries follow from these assignments and refresh after you save."
+    },
     "create": {
       "conflict": "That username or email is already in use.",
       "invalid": "Check the entered details. A selected Group or Role may no longer exist.",
@@ -206,6 +226,45 @@
       "count": "{count} selected",
       "cancel": "Cancel",
       "done": "Done"
+    },
+    "detail": {
+      "workspace": "Person details",
+      "loading": "Loading person…",
+      "loadFailed": "Unable to load this person",
+      "retry": "Try again",
+      "unavailableTitle": "This person is not available",
+      "unavailableDescription": "The person does not exist or you do not have access to them.",
+      "profile": "Profile",
+      "edit": "Edit",
+      "access": "Access",
+      "displayName": "Display name",
+      "groups": "Groups",
+      "roles": "Roles",
+      "none": "None",
+      "assigned": "Assigned",
+      "inherited": "Inherited",
+      "inheritedCount": "Inherited ({count})",
+      "searchAccess": "Search groups and roles",
+      "filterAll": "All",
+      "filterCount": "{label}, {count, plural, one {# item} other {# items}}",
+      "showInherited": "Show inherited",
+      "filterGroups": "Filter groups",
+      "filterRoles": "Filter roles",
+      "noMatches": "No matches",
+      "moreSources": "+{count}",
+      "assignedCount": "Assigned ({count})",
+      "viaGroup": "via group {name}",
+      "viaRole": "via role {name}"
+    },
+    "statements": {
+      "title": "Effective Statements",
+      "note": "Statements that currently apply to this person. They are grant candidates, not a guarantee that a request is allowed.",
+      "empty": "This person has no effective Statements.",
+      "code": "Code",
+      "description": "Description",
+      "subject": "statements",
+      "subjectOne": "statement",
+      "defaultSort": "Code, A to Z"
     }
   },
   "groups": {

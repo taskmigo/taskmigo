@@ -33,9 +33,12 @@ export function AssignmentPicker({
   open,
   onOpenChange,
   onDone,
+  description,
 }: {
   kind: AssignmentKind;
   selected: readonly Choice[];
+  /** Replaces the default copy, which speaks of a new person. */
+  description?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDone: (next: Choice[]) => void;
@@ -44,7 +47,15 @@ export function AssignmentPicker({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] gap-3 overflow-y-auto">
         {/* Remount per opening so Cancel and Escape discard every draft change. */}
-        {open && <PickerBody kind={kind} selected={selected} onCancel={() => onOpenChange(false)} onDone={onDone} />}
+        {open && (
+          <PickerBody
+            kind={kind}
+            selected={selected}
+            description={description}
+            onCancel={() => onOpenChange(false)}
+            onDone={onDone}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -55,9 +66,11 @@ function PickerBody({
   selected,
   onCancel,
   onDone,
+  description,
 }: {
   kind: AssignmentKind;
   selected: readonly Choice[];
+  description?: string | undefined;
   onCancel: () => void;
   onDone: (next: Choice[]) => void;
 }) {
@@ -93,7 +106,7 @@ function PickerBody({
     <>
       <DialogHeader>
         <DialogTitle>{t(`${kind}.title`)}</DialogTitle>
-        <DialogDescription>{t(`${kind}.description`)}</DialogDescription>
+        <DialogDescription>{description ?? t(`${kind}.description`)}</DialogDescription>
       </DialogHeader>
       <div className="flex flex-wrap gap-1" aria-label={t(`${kind}.selected`)}>
         {draft.map((choice) => (
