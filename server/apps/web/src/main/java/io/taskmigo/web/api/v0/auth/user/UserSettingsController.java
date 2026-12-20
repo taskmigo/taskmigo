@@ -47,11 +47,7 @@ class UserSettingsController {
     @Operation(summary = "Get the signed-in user's settings")
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<Response, ApiResponse.BasicMeta>> get(JwtAuthenticationToken authentication) {
-        return this.responses.ok(
-            this.current(userId(authentication)),
-            "resource.user.settings.read",
-            "Settings read"
-        );
+        return this.responses.ok(this.current(userId(authentication)), "resource.user.settings.read", "Settings read");
     }
 
     @PatchMapping(value = "/me/settings", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -94,9 +90,6 @@ class UserSettingsController {
         @Schema(allowableValues = { "provider", "en", "vi", "ja" })
         @Nullable
         String language,
-        @Pattern(regexp = "indigo|blue")
-        @Schema(allowableValues = { "indigo", "blue" })
-        @Nullable
-        String themeColor
+        @Pattern(regexp = "indigo|blue") @Schema(allowableValues = { "indigo", "blue" }) @Nullable String themeColor
     ) {}
 }

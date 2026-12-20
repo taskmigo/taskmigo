@@ -18,9 +18,7 @@ class JpaUserDisplayStore implements UserDisplayRepository {
 
     @Override
     public Optional<UserDisplay> find(UUID userId) {
-        return this.displays
-            .findById(userId)
-            .map(entity -> new UserDisplay(entity.themeColor()));
+        return this.displays.findById(userId).map(entity -> new UserDisplay(entity.themeColor()));
     }
 
     @Override
