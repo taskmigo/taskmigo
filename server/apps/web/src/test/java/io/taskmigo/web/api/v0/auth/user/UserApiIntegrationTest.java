@@ -30,6 +30,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.client.HttpClientErrorException;
@@ -364,6 +365,221 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
         var afterRepeatedDelete = this.users.require(userId);
         assertThat(afterRepeatedDelete.status()).isEqualTo(retained.status());
         assertThat(afterRepeatedDelete.retainedAt()).isEqualTo(retained.retainedAt());
+    }
+
+    /**
+     * Verifies that User details are readable through the public API only for authorized, existing Users.
+     *
+     * Given: a User with one direct Role and Group, where the Group has a child Group and its own Role, and the Role has a child Role, plus a random unknown id.
+     * Expect: assigned and inherited entries are separate, each inherited one names where it comes from, and the unknown id returns HTTP 404.
+     */
+    @Test
+    @Tag("requirement:USER-UI-0003")
+    @Tag("requirement:USER-AC-0010")
+    @DisplayName("reads one user and hides unknown users")
+    void shouldReadUserDetailsWhenUserIsVisible() {
+        String roleName = uniqueRoleName("DetailRole");
+        String groupName = uniqueGroupName("DetailGroup");
+        UUID childRole = this.api()
+            .roles()
+            .create(new CreateRoleRequest(uniqueRoleName("DetailChildRole"), null, Set.of()));
+        UUID childGroup = this.api()
+            .groups()
+            .create(new CreateGroupRequest(uniqueGroupName("DetailChildGroup"), null, Set.of(), Set.of()));
+        UUID role = this.api()
+            .roles()
+            .create(new CreateRoleRequest(roleName, null, Set.of(childRole)));
+        UUID groupRole = this.api()
+            .roles()
+            .create(new CreateRoleRequest(uniqueRoleName("DetailGroupRole"), null, Set.of()));
+        UUID group = this.api()
+            .groups()
+            .create(new CreateGroupRequest(groupName, null, Set.of(childGroup), Set.of(groupRole)));
+        UUID id = this.create("detail-" + UUID.randomUUID().toString().replace("-", ""), List.of(role), List.of(group));
+
+        String response = this.api().get("/api/v0/users/" + id);
+
+        assertThat(response)
+            .contains("\"code\":\"resource.user.read\"")
+            .contains("\"id\":\"" + id + "\"")
+            .contains("\"status\":\"ACTIVE\"")
+            .contains("\"assigned\":[{\"id\":\"" + group + "\"")
+            .contains("\"assigned\":[{\"id\":\"" + role + "\"")
+            .contains("\"inherited\":[{\"id\":\"" + childGroup + "\"")
+            .contains("\"via\":[{\"kind\":\"GROUP\",\"id\":\"" + group + "\"")
+            .contains("\"id\":\"" + childRole + "\"")
+            .contains("\"via\":[{\"kind\":\"ROLE\",\"id\":\"" + role + "\"")
+            .contains("\"id\":\"" + groupRole + "\"");
+        assertThat(this.api().getStatus("/api/v0/users/" + UUID.randomUUID())).isEqualTo(404);
+    }
+
+    /**
+     * Verifies that an inherited Group reachable from two assigned Groups names both sources.
+     *
+     * Given: a child Group included by two Groups that are both assigned to a User.
+     * Expect: the child Group appears once as inherited and lists both assigned Groups as its sources.
+     */
+    @Test
+    @Tag("requirement:USER-AC-0010")
+    @DisplayName("lists every assigned source of an inherited group")
+    void shouldListEverySourceOfInheritedGroup() {
+        UUID child = this.api()
+            .groups()
+            .create(new CreateGroupRequest(uniqueGroupName("SharedChild"), null, Set.of(), Set.of()));
+        UUID first = this.api()
+            .groups()
+            .create(new CreateGroupRequest(uniqueGroupName("FirstParent"), null, Set.of(child), Set.of()));
+        UUID second = this.api()
+            .groups()
+            .create(new CreateGroupRequest(uniqueGroupName("SecondParent"), null, Set.of(child), Set.of()));
+        UUID id = this.create(
+            "shared-" + UUID.randomUUID().toString().replace("-", ""),
+            List.of(),
+            List.of(first, second)
+        );
+
+        String response = this.api().get("/api/v0/users/" + id);
+
+        assertThat(response)
+            .contains("\"inherited\":[{\"id\":\"" + child + "\"")
+            .contains("\"kind\":\"GROUP\",\"id\":\"" + first + "\"")
+            .contains("\"kind\":\"GROUP\",\"id\":\"" + second + "\"");
+    }
+
+    /**
+     * Verifies that effective Statements are returned as a flat list with display fields only.
+     *
+     * Given: a User holding a Statement that targets the User API operations.
+     * Expect: the response lists its code once and exposes no effect, scope, target or policy.
+     */
+    @Test
+    @Tag("requirement:USER-UI-0004")
+    @DisplayName("lists effective statements as a flat list without policy internals")
+    void shouldListEffectiveStatementsAsFlatList() {
+        String code = "effective-" + UUID.randomUUID();
+        UUID statement = this.createStatement(code);
+        UUID user = this.create("effective-" + UUID.randomUUID().toString().replace("-", ""), List.of(), List.of());
+        AuditContexts.run(
+            AuditContext.system(
+                "integration-fixture",
+                AuditExecutor.test("web-test"),
+                AuditCause.test("assign-statements")
+            ),
+            () -> this.grants.setStatements(IdentitySubjects.user(user), Set.of(statement))
+        );
+
+        String response = this.api().get("/api/v0/users/" + user + "/effective-statements");
+
+        assertThat(response)
+            .contains("\"code\":\"resource.user.effective-statements.listed\"")
+            .contains("\"code\":\"" + code + "\"")
+            .doesNotContain("\"effect\"")
+            .doesNotContain("\"policy\"")
+            .doesNotContain("\"target\"");
+        assertThat(this.api().getStatus("/api/v0/users/" + UUID.randomUUID() + "/effective-statements")).isEqualTo(404);
+    }
+
+    /**
+     * Verifies that one update replaces the profile and the direct Role and Group assignments together.
+     *
+     * Given: a User assigned one Role and one Group.
+     * Expect: PATCH changes the names and emails and swaps both assignments, and the details show only the new ones.
+     */
+    @Test
+    @Tag("requirement:USER-FR-0008")
+    @Tag("requirement:USER-AC-0011")
+    @DisplayName("updates profile and direct assignments together")
+    void shouldUpdateProfileAndAssignmentsTogether() {
+        UUID oldRole = this.api()
+            .roles()
+            .create(new CreateRoleRequest(uniqueRoleName("OldRole"), null, Set.of()));
+        UUID newRole = this.api()
+            .roles()
+            .create(new CreateRoleRequest(uniqueRoleName("NewRole"), null, Set.of()));
+        UUID oldGroup = this.api()
+            .groups()
+            .create(new CreateGroupRequest(uniqueGroupName("OldGroup"), null, Set.of(), Set.of()));
+        UUID newGroup = this.api()
+            .groups()
+            .create(new CreateGroupRequest(uniqueGroupName("NewGroup"), null, Set.of(), Set.of()));
+        String username = "update-" + UUID.randomUUID().toString().replace("-", "");
+        UUID id = this.create(username, List.of(oldRole), List.of(oldGroup));
+
+        this.api().patchJson(
+            "/api/v0/users/" + id,
+            "{\"firstName\":\" Grace \",\"lastName\":\"Hopper\",\"emails\":[\"Grace." +
+                username +
+                "@Example.com\"],\"roleIds\":[\"" +
+                newRole +
+                "\"],\"groupIds\":[\"" +
+                newGroup +
+                "\"]}"
+        );
+
+        var updated = this.users.require(id);
+        assertThat(updated.username()).isEqualTo(username);
+        assertThat(updated.firstName()).isEqualTo("Grace");
+        assertThat(updated.lastName()).isEqualTo("Hopper");
+        assertThat(updated.displayName()).isEqualTo("Grace Hopper");
+        assertThat(updated.emails()).containsExactly("grace." + username + "@example.com");
+        assertThat(this.users.roleIds(id)).containsExactly(newRole);
+        String details = this.api().get("/api/v0/users/" + id);
+        assertThat(details)
+            .contains("\"assigned\":[{\"id\":\"" + newGroup + "\"")
+            .contains("\"assigned\":[{\"id\":\"" + newRole + "\"")
+            .doesNotContain(oldGroup.toString())
+            .doesNotContain(oldRole.toString());
+    }
+
+    /**
+     * Verifies that a rejected update leaves the whole User unchanged.
+     *
+     * Given: two Users and an update that changes names and a Role but reuses the other User's email.
+     * Expect: HTTP 409 and neither the names nor the Role assignment changed.
+     */
+    @Test
+    @Tag("requirement:USER-FR-0008")
+    @Tag("requirement:USER-AC-0011")
+    @DisplayName("rolls back an update that reuses another user's email")
+    void shouldRollBackUpdateWhenEmailBelongsToAnotherUser() {
+        UUID role = this.api()
+            .roles()
+            .create(new CreateRoleRequest(uniqueRoleName("RolledBack"), null, Set.of()));
+        String taken = "taken-" + UUID.randomUUID().toString().replace("-", "");
+        this.create(taken, Set.of(), Set.of());
+        UUID id = this.create("rollback-" + UUID.randomUUID().toString().replace("-", ""), Set.of(), Set.of());
+
+        assertThatThrownBy(() ->
+            this.api().patchJson(
+                "/api/v0/users/" + id,
+                "{\"lastName\":\"Changed\",\"emails\":[\"" + taken + "@example.com\"],\"roleIds\":[\"" + role + "\"]}"
+            )
+        ).isInstanceOf(HttpClientErrorException.Conflict.class);
+
+        assertThat(this.users.require(id).lastName()).isEqualTo("User");
+        assertThat(this.users.roleIds(id)).isEmpty();
+    }
+
+    /**
+     * Verifies that retained and unknown Users are outside the authorized update target space.
+     *
+     * Given: a retained User and an unknown id.
+     * Expect: PATCH returns HTTP 404 for both and the retained profile stays unchanged.
+     */
+    @Test
+    @Tag("requirement:USER-FR-0008")
+    @DisplayName("hides retained and unknown users from updates")
+    void shouldReturnNotFoundWhenUpdatingRetainedOrUnknownUser() {
+        UUID id = this.create("retained-update-" + UUID.randomUUID().toString().replace("-", ""), Set.of(), Set.of());
+        this.api().users().delete(id);
+
+        assertThatThrownBy(() ->
+            this.api().patchJson("/api/v0/users/" + id, "{\"lastName\":\"Changed\"}")
+        ).isInstanceOf(HttpClientErrorException.NotFound.class);
+        assertThatThrownBy(() ->
+            this.api().patchJson("/api/v0/users/" + UUID.randomUUID(), "{\"lastName\":\"Changed\"}")
+        ).isInstanceOf(HttpClientErrorException.NotFound.class);
+        assertThat(this.users.require(id).lastName()).isEqualTo("User");
     }
 
     private UUID create(String username, Collection<UUID> roleIds, Collection<UUID> groupIds) {

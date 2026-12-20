@@ -4,6 +4,8 @@ import io.taskmigo.query.FilterByException;
 import io.taskmigo.web.api.support.query.SortByException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -16,6 +18,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice(annotations = RequestMapping.class)
 final class ApiV0ExceptionHandler {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ApiV0ExceptionHandler.class);
 
     private final ApiResponseFactory responses;
 
@@ -100,7 +104,7 @@ final class ApiV0ExceptionHandler {
                 new ApiResponse.Error("INVALID_REQUEST", message, null)
             );
         }
-        return this.internalError();
+        return this.internalError(exception);
     }
 
     @ExceptionHandler(IllegalStateException.class)
@@ -108,7 +112,7 @@ final class ApiV0ExceptionHandler {
         String message =
             exception.getMessage() == null ? "Resource state conflicts with the request" : exception.getMessage();
         if (!isTicketStateConflict(message)) {
-            return this.internalError();
+            return this.internalError(exception);
         }
         return this.responses.failure(
             HttpStatus.CONFLICT,
@@ -132,11 +136,12 @@ final class ApiV0ExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> handleUnexpected() {
-        return this.internalError();
+    ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> handleUnexpected(Exception exception) {
+        return this.internalError(exception);
     }
 
-    private ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> internalError() {
+    private ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> internalError(Exception exception) {
+        LOGGER.error("Unexpected API failure", exception);
         String message = "An unexpected error occurred";
         return this.responses.failure(
             HttpStatus.INTERNAL_SERVER_ERROR,

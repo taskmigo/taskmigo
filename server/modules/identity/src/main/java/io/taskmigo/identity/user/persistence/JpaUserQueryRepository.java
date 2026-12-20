@@ -32,17 +32,29 @@ public class JpaUserQueryRepository implements UserQueryRepository {
     private final QueryPredicateBinder<UserInfo, UserEntity> listFilterBinder;
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> listAuthorizationBinder;
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> deleteAuthorizationBinder;
+    private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> updateAuthorizationBinder;
+    private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> readAuthorizationBinder;
+    private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> effectiveStatementsAuthorizationBinder;
 
     JpaUserQueryRepository(
         JpaUserRepository users,
         ListUsersQuerySchema listSchema,
-        DeleteUserQuerySchema deleteSchema
+        DeleteUserQuerySchema deleteSchema,
+        UpdateUserQuerySchema updateSchema,
+        ReadUserQuerySchema readSchema,
+        UserEffectiveStatementsQuerySchema effectiveStatementsSchema
     ) {
         this.users = users;
         this.listSchema = listSchema;
         this.listFilterBinder = new JpaQueryPredicateBinder<>(UserInfo.class, listSchema);
         this.listAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, listSchema);
         this.deleteAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, deleteSchema);
+        this.updateAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, updateSchema);
+        this.readAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, readSchema);
+        this.effectiveStatementsAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(
+            UserInfo.class,
+            effectiveStatementsSchema
+        );
     }
 
     @Override
@@ -55,7 +67,27 @@ public class JpaUserQueryRepository implements UserQueryRepository {
 
     @Override
     public Optional<User> findForDelete(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
-        return this.authorizedFind(id, authorization, this.deleteAuthorizationBinder);
+        return this.authorizedFind(id, authorization, this.deleteAuthorizationBinder).map(UserEntity::toDomain);
+    }
+
+    @Override
+    public Optional<User> findForUpdate(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
+        return this.authorizedFind(id, authorization, this.updateAuthorizationBinder).map(UserEntity::toDomain);
+    }
+
+    @Override
+    public Optional<UserInfo> findForRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
+        return this.authorizedFind(id, authorization, this.readAuthorizationBinder).map(JpaUserQueryRepository::info);
+    }
+
+    @Override
+    public Optional<UserInfo> findForEffectiveStatements(
+        UUID id,
+        ObjectAuthorizationPredicate<UserInfo> authorization
+    ) {
+        return this.authorizedFind(id, authorization, this.effectiveStatementsAuthorizationBinder).map(
+            JpaUserQueryRepository::info
+        );
     }
 
     @Override
@@ -94,7 +126,7 @@ public class JpaUserQueryRepository implements UserQueryRepository {
         );
     }
 
-    private Optional<User> authorizedFind(
+    private Optional<UserEntity> authorizedFind(
         UUID id,
         ObjectAuthorizationPredicate<UserInfo> authorization,
         ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> binder
@@ -105,7 +137,7 @@ public class JpaUserQueryRepository implements UserQueryRepository {
                 builder.notEqual(root.get(UserEntity_.status), UserStatus.TOMBSTONE)
             );
         Specification<UserEntity> authorizationSpec = binder.bind(authorization);
-        return this.users.findOne(target.and(authorizationSpec)).map(UserEntity::toDomain);
+        return this.users.findOne(target.and(authorizationSpec));
     }
 
     private static UserInfo info(UserEntity user) {

@@ -19,6 +19,7 @@
         "identity :: user-use-cases",
         "identity :: group",
         "identity :: group-use-cases",
+        "identity :: membership-use-cases",
         "identity :: configuration",
         "identity :: configuration-use-cases",
         "eav :: schema-model",

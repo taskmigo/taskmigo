@@ -19,6 +19,7 @@ import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.TestConstructor;
 
@@ -80,6 +81,28 @@ class ObjectAuthorizationRouteIntegrationTest extends ApiIntegrationTestSupport 
                 .doesNotThrowAnyException();
         }
         assertThatCode(() -> factory.build(effective, "DELETE", requestPath))
+            .as("complete effective Statement set")
+            .doesNotThrowAnyException();
+    }
+
+    @Test
+    @Tag("requirement:USER-FR-0008")
+    @DisplayName("compiles every effective System User statement for a User update request")
+    void shouldCompileEveryEffectiveSystemStatementForUserUpdate() {
+        UUID systemUserId = this.users.findForAuthentication("system").orElseThrow().id();
+        String requestPath = "/api/v0/users/" + UUID.randomUUID();
+        StatementArtifactFactory factory = new StatementArtifactFactory(this.resolver);
+        List<EffectiveStatement> effective = this.statements.resolve(systemUserId);
+
+        assertThat(this.resolver.applicable("PATCH", StatementTargetPathMatcher.compile("/api/v0/users/.*")))
+            .extracting(QuerySchemaView::operation)
+            .containsExactly("identity.users.update");
+        for (EffectiveStatement statement : effective) {
+            assertThatCode(() -> factory.build(List.of(statement), "PATCH", requestPath))
+                .as("effective Statement %s", statement.statement().code())
+                .doesNotThrowAnyException();
+        }
+        assertThatCode(() -> factory.build(effective, "PATCH", requestPath))
             .as("complete effective Statement set")
             .doesNotThrowAnyException();
     }

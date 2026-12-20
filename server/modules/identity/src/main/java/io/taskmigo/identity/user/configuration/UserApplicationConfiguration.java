@@ -22,11 +22,13 @@ import io.taskmigo.identity.user.application.UserQueryRepository;
 import io.taskmigo.identity.user.application.UserRegistrationApplicationService;
 import io.taskmigo.identity.user.application.UserRetentionBatchService;
 import io.taskmigo.identity.user.application.UserSessionStore;
+import io.taskmigo.identity.user.application.UserUpdateApplicationService;
 import io.taskmigo.identity.user.application.api.UserLanguageService;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.identity.user.application.api.UserRetentionService;
 import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.identity.user.application.api.UserSessionLifecycleService;
+import io.taskmigo.identity.user.application.api.UserUpdateService;
 import io.taskmigo.identity.user.application.internal.UserCommandService;
 import io.taskmigo.identity.user.application.internal.UserDeletionLifecycleService;
 import io.taskmigo.identity.user.application.internal.UserTombstoneService;
@@ -125,5 +127,26 @@ class UserApplicationConfiguration {
         AuditRecorder audits
     ) {
         return new UserRegistrationApplicationService(users, grantAssignments, groups, memberships, audits);
+    }
+
+    @Bean
+    UserUpdateService userUpdateApplicationService(
+        UserQueryRepository queries,
+        UserCommandService users,
+        SubjectGrantQueryService grantQueries,
+        SubjectGrantAssignmentService grantAssignments,
+        GroupService groups,
+        MembershipService memberships,
+        AuditRecorder audits
+    ) {
+        return new UserUpdateApplicationService(
+            queries,
+            users,
+            grantQueries,
+            grantAssignments,
+            groups,
+            memberships,
+            audits
+        );
     }
 }

@@ -6,6 +6,7 @@ import io.taskmigo.identity.group.GroupInfo;
 import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryPredicate;
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 /// Reads Group projections and existence state without hydrating mutation aggregates.
@@ -13,6 +14,8 @@ public interface GroupQueryRepository {
     boolean exists(UUID id);
 
     boolean containsAll(Collection<UUID> ids);
+
+    List<GroupInfo> findByIds(Collection<UUID> ids);
 
     OffsetPage<GroupInfo> list(
         int page,

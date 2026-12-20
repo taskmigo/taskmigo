@@ -50,7 +50,7 @@
   target:
     api:
       method: "*"
-      path: /api/v0/users
+      path: /api/v0/users(/.*)?
   policy: object.username == "system"
   absent: false
 
@@ -109,6 +109,50 @@
   policy: object.id == principal.id
   absent: false
 
+- code: user_update_object_allow
+  description: Allows authorized operators to target User update objects.
+  effect: allow
+  scope: object
+  target:
+    api:
+      method: PATCH
+      path: /api/v0/users/.*
+  policy: true
+  absent: false
+
+- code: user_update_deny_retained
+  description: Prevents changes to retained Users, which are read-only.
+  effect: deny
+  scope: object
+  target:
+    api:
+      method: PATCH
+      path: /api/v0/users/.*
+  policy: object.status == "RETAINED"
+  absent: false
+
+- code: user_update_deny_system
+  description: Prevents changes to the persisted system User.
+  effect: deny
+  scope: object
+  target:
+    api:
+      method: PATCH
+      path: /api/v0/users/.*
+  policy: object.username == "system"
+  absent: false
+
+- code: user_update_deny_self
+  description: Prevents a User from changing the profile or access of the account they are signed in with.
+  effect: deny
+  scope: object
+  target:
+    api:
+      method: PATCH
+      path: /api/v0/users/.*
+  policy: object.id == principal.id
+  absent: false
+
 - code: ticket_update_object_allow
   description: Allows System Operator and Administrator to update Ticket objects.
   effect: allow
@@ -151,4 +195,15 @@
       method: GET
       path: /api/v0/tickets/.*/history
   policy: object.createdBy != principal.id
+  absent: false
+
+- code: administrator_deny_user_effective_statements
+  description: Prevents Administrator from reading a User's effective Statements, which only System Operator may see.
+  effect: deny
+  scope: request
+  target:
+    api:
+      method: GET
+      path: /api/v0/users/.*/effective-statements
+  policy: return true;
   absent: false

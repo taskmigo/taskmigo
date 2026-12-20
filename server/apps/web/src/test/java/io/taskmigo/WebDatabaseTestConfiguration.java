@@ -54,6 +54,13 @@ public class WebDatabaseTestConfiguration {
             )
             .id();
         UUID usersAccess = objectStatement(authorization, "system_users_full_access", "/api/v0/users");
+        UUID userReadAccess = objectStatement(
+            authorization,
+            "system_user_read_full_access",
+            "GET",
+            "/api/v0/users/.*",
+            "true"
+        );
         UUID rolesAccess = objectStatement(authorization, "system_roles_full_access", "/api/v0/roles");
         UUID groupsAccess = objectStatement(authorization, "system_groups_full_access", "/api/v0/groups");
         UUID statementsAccess = objectStatement(authorization, "system_statements_full_access", "/api/v0/statements");
@@ -86,6 +93,13 @@ public class WebDatabaseTestConfiguration {
             "/api/v0/users/.*",
             "object.retainedAt == null && object.username != \"system\""
         );
+        UUID userUpdate = objectStatement(
+            authorization,
+            "system_user_update",
+            "PATCH",
+            "/api/v0/users/.*",
+            "object.retainedAt == null && object.username != \"system\""
+        );
         UUID roleId = authorization
             .reconcileRole(
                 "system-operator",
@@ -94,6 +108,7 @@ public class WebDatabaseTestConfiguration {
                 List.of(
                     fullAccess,
                     usersAccess,
+                    userReadAccess,
                     rolesAccess,
                     groupsAccess,
                     statementsAccess,
@@ -101,7 +116,8 @@ public class WebDatabaseTestConfiguration {
                     ticketListAccess,
                     ticketReadAccess,
                     ticketUpdateAccess,
-                    userDelete
+                    userDelete,
+                    userUpdate
                 )
             )
             .id();
