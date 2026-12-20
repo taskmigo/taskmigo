@@ -509,6 +509,99 @@ export function createWorkspaceHandlers() {
       const template = ticket?.templateVersionId === historicalTemplate.id ? historicalTemplate : current;
       return ticket && template ? json(success({ ticket, template })) : json({ error: "Not found" }, { status: 404 });
     }),
+    http.get("/api/v0/tickets/:id/history", ({ request }) => {
+      const searchParams = new URL(request.url).searchParams;
+      const linh = { id: "00000000-0000-4000-8000-000000000011", username: "linh.tran", type: "user" };
+      const minh = { id: "00000000-0000-4000-8000-000000000012", username: "minh.pham", type: "user" };
+      const phong = { id: "00000000-0000-4000-8000-000000000013", username: "phong.nguyen", type: "user" };
+      const longBefore = [
+        "Steps to reproduce:",
+        "1. Open the sign-in page",
+        "2. Enter a valid username and a wrong password",
+        "3. Select Sign in",
+        "",
+        "Expected: a clear message that explains what to do next",
+        "Actual: a generic error is shown",
+        "Browser: Firefox 128 on Windows 11",
+        "Build: 1.4.0",
+        "Environment: staging",
+        "Notes: reproducible",
+      ].join("\n");
+      const longAfter = longBefore
+        .replace("Actual: a generic error is shown", 'Actual: the message says only "Error" and gives no next step')
+        .replace("Notes: reproducible", "Notes: reproducible every time, also with a locked account");
+      const events = [
+        {
+          id: "00000000-0000-4000-8000-000000000a05",
+          operation: "UPDATE",
+          actor: phong,
+          occurredAt: "2026-03-05T08:20:00Z",
+          changes: [
+            {
+              field: "title",
+              before: "Login error is unclear",
+              after: "Login error message is difficult to understand",
+              sensitive: false,
+            },
+            { field: "status", before: "open", after: "in_progress", sensitive: false },
+            { field: "customFields.legacyEstimate", before: 0, after: 5, sensitive: false },
+            { field: "customFields.legacyFlag", before: false, after: true, sensitive: false },
+            { field: "customFields.legacySeverity", before: "low", after: "high", sensitive: false },
+            {
+              field: "customFields.description",
+              before: "The login error is unclear.",
+              after: "The login error message does not say what to do next.",
+              sensitive: false,
+            },
+          ],
+        },
+        {
+          id: "00000000-0000-4000-8000-000000000a04",
+          operation: "UPDATE",
+          actor: linh,
+          occurredAt: "2026-03-04T14:15:00Z",
+          changes: [{ field: "customFields.description", before: longBefore, after: longAfter, sensitive: false }],
+        },
+        {
+          id: "00000000-0000-4000-8000-000000000a03",
+          operation: "UPDATE",
+          actor: minh,
+          occurredAt: "2026-03-03T09:40:00Z",
+          changes: [
+            { field: "customFields.legacySeverity", after: "low", sensitive: false },
+            { field: "customFields.legacyEstimate", before: 3, after: null, sensitive: false },
+            { field: "customFields.description", before: "Needs triage", after: "", sensitive: false },
+            {
+              field: "customFields.legacyNote",
+              before: "- confirm\n- reproduce\n- fix",
+              after: "- confirm\n- reproduce\n- fix\n",
+              sensitive: false,
+            },
+          ],
+        },
+        {
+          id: "00000000-0000-4000-8000-000000000a02",
+          operation: "CREATE",
+          actor: linh,
+          occurredAt: "2026-03-02T09:00:00Z",
+          changes: [
+            { field: "title", after: "Login error is unclear", sensitive: false },
+            { field: "status", after: "open", sensitive: false },
+            { field: "customFields.legacyEstimate", after: 0, sensitive: false },
+          ],
+        },
+      ];
+      for (let day = 1; day < 10; day++) {
+        events.push({
+          id: `00000000-0000-4000-8000-0000000001${String(day).padStart(2, "0")}`,
+          operation: "UPDATE",
+          actor: day % 2 === 0 ? minh : linh,
+          occurredAt: `2026-03-01T${String(18 - day).padStart(2, "0")}:00:00Z`,
+          changes: [{ field: "status", before: "in_progress", after: "open", sensitive: false }],
+        });
+      }
+      return json(pageOf(events, searchParams));
+    }),
     http.patch("/api/v0/tickets/:id", async ({ params, request }) => {
       const scope = scopeOf(request);
       if (!scope) {

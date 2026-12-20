@@ -2,7 +2,9 @@
 - code: basic-user
   displayName: Basic User
   description: The default role for all users. This role allows users to access the system and perform basic operations.
-  statements: []
+  statements:
+    - ticket_history_request_creator
+    - ticket_history_object_creator
 
 - code: system-operator
   displayName: System Operator
@@ -30,3 +32,4 @@
     - user_delete_deny_system
     - user_delete_deny_self
     - ticket_update_object_allow
+    - administrator_deny_ticket_history

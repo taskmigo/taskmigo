@@ -58,6 +58,21 @@ public class JpaAuditLogStore implements AuditLogStore {
         );
     }
 
+    @Override
+    public OffsetPage<AuditLog> listForEntity(String entityType, String entityId, int page, int pageSize) {
+        var order = Sort.by(Sort.Order.desc("occurredAt"), Sort.Order.desc("id"));
+        var result = this.logs.findAllByEntityTypeAndEntityId(
+            entityType,
+            entityId,
+            PageRequest.of(page - 1, pageSize, order)
+        );
+        return new OffsetPage<>(
+            result.map(this::toModel).getContent(),
+            result.getTotalElements(),
+            result.getTotalPages()
+        );
+    }
+
     private AuditLog toModel(AuditLogEntity entity) {
         return new AuditLog(
             entity.id,

@@ -279,7 +279,8 @@
       "properties": "プロパティ",
       "description": "チケットの説明",
       "propertiesLabel": "チケットのプロパティ",
-      "descriptionLabel": "チケットの説明"
+      "descriptionLabel": "チケットの説明",
+      "historyLabel": "チケットの履歴"
     },
     "detail": {
       "ticketType": "チケットタイプ",
@@ -314,6 +315,41 @@
       "yes": "はい",
       "no": "いいえ",
       "chooseValue": "値を選択"
+    },
+    "history": {
+      "label": "チケットの履歴",
+      "title": "履歴",
+      "loading": "履歴を読み込み中…",
+      "empty": "このチケットには記録された履歴がありません。",
+      "denied": "このチケットの履歴は表示できません。",
+      "failed": "履歴を読み込めません",
+      "retry": "再試行",
+      "pagination": "履歴のページ",
+      "previous": "前へ",
+      "next": "次へ",
+      "page": "{page} ページ",
+      "operation": {
+        "CREATE": "作成",
+        "UPDATE": "更新",
+        "DELETE": "削除"
+      },
+      "changeCount": "変更: {count}",
+      "fields": {
+        "title": "タイトル",
+        "status": "ステータス"
+      },
+      "sensitive": "値は非表示です",
+      "absent": "未設定",
+      "emptyText": "空のテキスト",
+      "changedTo": "変更後",
+      "whitespaceOnly": "空白のみが変更されました。",
+      "tooLarge": "変更が大きすぎて比較できないため、完全な値を表示します。",
+      "before": "変更前",
+      "after": "変更後",
+      "showComplete": "完全な値を表示",
+      "showDiff": "変更を表示",
+      "unchanged": "変更のない行を表示 ({count})",
+      "diffLabel": "{field} の変更"
     }
   },
   "ticketFields": {

@@ -13,4 +13,6 @@ interface JpaAuditLogRepository extends JpaRepository<AuditLogEntity, UUID> {
     List<AuditLogEntity> findAllByActorIdAndActorType(UUID actorId, AuditActor.Type actorType);
 
     List<AuditLogEntity> findAllByEntityTypeAndEntityId(String entityType, String entityId);
+
+    Page<AuditLogEntity> findAllByEntityTypeAndEntityId(String entityType, String entityId, Pageable pageable);
 }

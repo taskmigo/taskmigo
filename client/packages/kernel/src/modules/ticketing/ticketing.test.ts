@@ -381,3 +381,39 @@ test("rejects ambiguous sorting before sending HTTP", async () => {
 
   expect(fetcher).not.toHaveBeenCalled();
 });
+
+test(
+  "Ticket history is read newest-first through the typed channel with its page",
+  { meta: { requirement: ["AUDIT-FR-0012"], issue: ["taskmigo/taskmigo#569"] } },
+  async () => {
+    const event = {
+      id: "event-one",
+      operation: "UPDATE",
+      actor: { id: "user-one", username: "system", type: "USER" },
+      occurredAt: "2026-12-19T18:00:00Z",
+      // The contract reports an absent value as null.
+      // oxlint-disable-next-line unicorn/no-null
+      changes: [{ field: "title", before: "Old", after: null, sensitive: false }],
+    };
+
+    const fetcher = vi.fn<typeof fetch>(async () =>
+      Response.json({
+        success: true,
+        data: [event],
+        meta: { pagination: { offset: { currentPage: 2, pageSize: 10, totalItems: 11, totalPages: 2 } } },
+      }),
+    );
+
+    vi.stubGlobal("fetch", fetcher);
+
+    await expect(open().tickets.history({ id: "ticket-one", page: 2, pageSize: 10 })).resolves.toMatchObject({
+      ok: true,
+      value: { data: [event], meta: { pagination: { offset: { totalPages: 2 } } } },
+    });
+
+    const request = fetcher.mock.calls[0]?.[0];
+    expect(request).toBeInstanceOf(Request);
+    expect(new URL((request as Request).url).pathname).toBe("/api/bff/v0/tickets/ticket-one/history");
+    expect(new URL((request as Request).url).searchParams.get("page")).toBe("2");
+  },
+);

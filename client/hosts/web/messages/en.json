@@ -279,7 +279,8 @@
       "properties": "Properties",
       "description": "Ticket description",
       "propertiesLabel": "Ticket properties",
-      "descriptionLabel": "Ticket description"
+      "descriptionLabel": "Ticket description",
+      "historyLabel": "Ticket history"
     },
     "detail": {
       "ticketType": "Ticket type",
@@ -314,6 +315,41 @@
       "yes": "Yes",
       "no": "No",
       "chooseValue": "Choose a value"
+    },
+    "history": {
+      "label": "Ticket history",
+      "title": "History",
+      "loading": "Loading history…",
+      "empty": "This ticket has no recorded history.",
+      "denied": "You cannot view the history of this ticket.",
+      "failed": "Unable to load history",
+      "retry": "Try again",
+      "pagination": "History pages",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page}",
+      "operation": {
+        "CREATE": "Created",
+        "UPDATE": "Updated",
+        "DELETE": "Deleted"
+      },
+      "changeCount": "Changes: {count}",
+      "fields": {
+        "title": "Title",
+        "status": "Status"
+      },
+      "sensitive": "Value hidden",
+      "absent": "Not set",
+      "emptyText": "Empty text",
+      "changedTo": "changed to",
+      "whitespaceOnly": "Only whitespace changed.",
+      "tooLarge": "This change is too large to compare; the complete values are shown.",
+      "before": "Before",
+      "after": "After",
+      "showComplete": "Show complete values",
+      "showDiff": "Show changes",
+      "unchanged": "Show unchanged lines ({count})",
+      "diffLabel": "Changes to {field}"
     }
   },
   "ticketFields": {

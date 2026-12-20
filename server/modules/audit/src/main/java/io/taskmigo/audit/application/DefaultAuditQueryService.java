@@ -13,6 +13,8 @@ public class DefaultAuditQueryService implements AuditQueryService {
 
     private static final Set<String> SUPPORTED_ENTITY_TYPES = Set.of("user");
 
+    private static final Set<String> ENTITY_HISTORY_TYPES = Set.of("ticket");
+
     private final AuditLogStore logs;
 
     public DefaultAuditQueryService(AuditLogStore logs) {
@@ -25,5 +27,13 @@ public class DefaultAuditQueryService implements AuditQueryService {
             throw new AuditException("Unsupported audit entity type: " + entityType);
         }
         return this.logs.list(entityType, page, pageSize);
+    }
+
+    @Override
+    public OffsetPage<AuditLog> listForEntity(String entityType, String entityId, int page, int pageSize) {
+        if (!ENTITY_HISTORY_TYPES.contains(entityType)) {
+            throw new AuditException("Unsupported audit entity type: " + entityType);
+        }
+        return this.logs.listForEntity(entityType, entityId, page, pageSize);
     }
 }

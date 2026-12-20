@@ -3,6 +3,10 @@ package io.taskmigo.web.api.v0.ticket;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.audit.context.AuditCause;
+import io.taskmigo.audit.context.AuditContext;
+import io.taskmigo.audit.context.AuditContexts;
+import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
@@ -20,7 +24,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -73,8 +79,8 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             "api-query-" + UUID.randomUUID(),
             List.of(field("score", "Score", TicketFieldType.NUMBER, true))
         );
-        this.tickets.create(typeId, "Low score", "OPEN", Map.of("score", 1), actor, null);
-        this.tickets.create(typeId, "High score", "OPEN", Map.of("score", 3), actor, null);
+        this.seedTicket(typeId, "Low score", "OPEN", Map.of("score", 1), actor, null);
+        this.seedTicket(typeId, "High score", "OPEN", Map.of("score", 3), actor, null);
 
         String body = this.api().get(
             "/api/v0/tickets?ticketTypeId=" + typeId + "&filterBy=object.score >= 2&sortBy=-score"
@@ -99,8 +105,8 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         """;
         UUID actor = systemUserId();
         UUID typeId = typeWithFields("analysis-" + UUID.randomUUID(), List.of());
-        this.tickets.create(typeId, "Matching open", "OPEN", Map.of(), actor, null);
-        this.tickets.create(typeId, "Excluded closed", "CLOSED", Map.of(), actor, null);
+        this.seedTicket(typeId, "Matching open", "OPEN", Map.of(), actor, null);
+        this.seedTicket(typeId, "Excluded closed", "CLOSED", Map.of(), actor, null);
 
         // Act + Assert
         assertThat(this.api().postStatus(path, MediaType.APPLICATION_JSON, request)).isEqualTo(200);
@@ -175,12 +181,51 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             "api-patch-" + UUID.randomUUID(),
             List.of(field("note", "Note", TicketFieldType.STRING, false))
         );
-        UUID ticketId = this.tickets.create(typeId, "Patch me", "OPEN", Map.of("note", "remove me"), actor, null);
+        UUID ticketId = this.seedTicket(typeId, "Patch me", "OPEN", Map.of("note", "remove me"), actor, null);
 
         this.api().patchJson("/api/v0/tickets/" + ticketId, "{\"customFields\":{\"note\":null}}");
         String body = this.api().get("/api/v0/tickets/" + ticketId);
 
         assertThat(body).contains("Patch me").doesNotContain("remove me").contains("template").contains("\"note\"");
+    }
+
+    @Test
+    @Tag("requirement:AUDIT-FR-0011")
+    @Tag("requirement:AUDIT-FR-0012")
+    @Tag("issue:569")
+    @DisplayName("Ticket history lists creation and update events newest first with before and after values")
+    void shouldListTicketHistoryNewestFirst() {
+        UUID typeId = typeWithFields(
+            "api-history-" + UUID.randomUUID(),
+            List.of(field("note", "Note", TicketFieldType.STRING, false))
+        );
+        UUID ticketId = this.seedTicket(typeId, "History me", "OPEN", Map.of("note", "first"), systemUserId(), null);
+        this.api().patchJson("/api/v0/tickets/" + ticketId, "{\"title\":\"Renamed\",\"customFields\":{\"note\":null}}");
+
+        JsonNode events = JsonMapper.builder()
+            .build()
+            .readTree(this.api().get("/api/v0/tickets/" + ticketId + "/history"))
+            .path("data");
+
+        assertThat(events).hasSize(2);
+        assertThat(events.path(0).path("operation").asString()).isEqualTo("UPDATE");
+        assertThat(events.path(1).path("operation").asString()).isEqualTo("CREATE");
+        assertThat(events.path(0).path("changes").toString())
+            .contains("\"field\":\"title\"", "\"before\":\"History me\"", "\"after\":\"Renamed\"")
+            .contains("\"field\":\"customFields.note\"", "\"before\":\"first\"");
+    }
+
+    @Test
+    @Tag("requirement:AUDIT-FR-0012")
+    @Tag("issue:569")
+    @DisplayName("Ticket history of an unknown Ticket returns the not-found contract")
+    void shouldReturnNotFoundForUnknownTicketHistory() {
+        UUID missing = UUID.randomUUID();
+
+        assertThatThrownBy(() -> this.api().get("/api/v0/tickets/" + missing + "/history")).isInstanceOfSatisfying(
+            HttpClientErrorException.NotFound.class,
+            exception -> assertThat(exception.getResponseBodyAsString()).contains("\"code\":\"NOT_FOUND\"")
+        );
     }
 
     @Test
@@ -321,7 +366,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             .findFirst()
             .orElseThrow();
         UUID previous = type.currentTemplate().id();
-        UUID ticketId = this.tickets.create(
+        UUID ticketId = this.seedTicket(
             type.id(),
             "Historical",
             "OPEN",
@@ -773,6 +818,20 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     private UUID systemUserId() {
         return Objects.requireNonNull(
             this.jdbc.queryForObject("SELECT id FROM users WHERE username = 'system'", UUID.class)
+        );
+    }
+
+    private UUID seedTicket(
+        UUID typeId,
+        String title,
+        String status,
+        Map<String, ?> customFields,
+        UUID actor,
+        @Nullable UUID expectedTemplateVersionId
+    ) {
+        return AuditContexts.call(
+            AuditContext.system("test", AuditExecutor.test("web-test"), AuditCause.job("seed-ticket")),
+            () -> this.tickets.create(typeId, title, status, customFields, actor, expectedTemplateVersionId)
         );
     }
 }

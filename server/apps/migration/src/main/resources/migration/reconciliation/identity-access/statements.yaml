@@ -119,3 +119,36 @@
       path: /api/v0/tickets/.*
   policy: true
   absent: false
+
+- code: ticket_history_request_creator
+  description: Lets users call the Ticket history API; Object Statements then limit it to the Ticket's creator.
+  effect: allow
+  scope: request
+  target:
+    api:
+      method: GET
+      path: /api/v0/tickets/.*/history
+  policy: return true;
+  absent: false
+
+- code: ticket_history_object_creator
+  description: Allows only the creator of a Ticket to view its history.
+  effect: allow
+  scope: object
+  target:
+    api:
+      method: GET
+      path: /api/v0/tickets/.*/history
+  policy: object.createdBy == principal.id
+  absent: false
+
+- code: administrator_deny_ticket_history
+  description: Prevents Administrator from viewing the history of Tickets they did not create.
+  effect: deny
+  scope: object
+  target:
+    api:
+      method: GET
+      path: /api/v0/tickets/.*/history
+  policy: object.createdBy != principal.id
+  absent: false

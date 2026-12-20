@@ -3,6 +3,15 @@ package io.taskmigo.web.api.v0.ticket;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.taskmigo.audit.application.query.AuditQueryService;
+import io.taskmigo.audit.context.AuditCause;
+import io.taskmigo.audit.context.AuditContext;
+import io.taskmigo.audit.context.AuditContexts;
+import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.audit.model.AuditActor;
+import io.taskmigo.audit.model.AuditChange;
+import io.taskmigo.audit.model.AuditLog;
+import io.taskmigo.audit.model.AuditOperation;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryOperation;
@@ -21,6 +30,7 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonError
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -55,6 +65,7 @@ class TicketController {
 
     private final TicketService tickets;
     private final TicketTypeService types;
+    private final AuditQueryService audits;
     private final ListQueryResolver queryResolver;
     private final ObjectAuthorizationResolver objectAuthorization;
     private final ApiResponseFactory responses;
@@ -62,12 +73,14 @@ class TicketController {
     TicketController(
         TicketService tickets,
         TicketTypeService types,
+        AuditQueryService audits,
         ListQueryResolver queryResolver,
         ObjectAuthorizationResolver objectAuthorization,
         ApiResponseFactory responses
     ) {
         this.tickets = tickets;
         this.types = types;
+        this.audits = audits;
         this.queryResolver = queryResolver;
         this.objectAuthorization = objectAuthorization;
         this.responses = responses;
@@ -81,15 +94,18 @@ class TicketController {
     @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<ApiResponse<Map<String, UUID>, ApiResponse.BasicMeta>> create(
         @Valid @RequestBody CreateRequest request,
-        JwtAuthenticationToken authentication
+        JwtAuthenticationToken authentication,
+        HttpServletRequest httpRequest
     ) {
-        UUID id = this.tickets.create(
-            request.ticketTypeId(),
-            request.title(),
-            request.status(),
-            createFields(request.customFields()),
-            actorId(authentication),
-            request.expectedTemplateVersionId()
+        UUID id = AuditContexts.call(auditContext(authentication, httpRequest), () ->
+            this.tickets.create(
+                request.ticketTypeId(),
+                request.title(),
+                request.status(),
+                createFields(request.customFields()),
+                actorId(authentication),
+                request.expectedTemplateVersionId()
+            )
         );
         return this.responses.created(
             URI.create("/api/v0/tickets/" + id),
@@ -144,6 +160,31 @@ class TicketController {
         );
     }
 
+    @GetMapping("/tickets/{ticketId}/history")
+    @QueryOperation("tickets.history")
+    @Operation(summary = "List a Ticket's audit history", operationId = "listTicketHistory")
+    @OpenApiNotFound
+    @ResponseStatus(HttpStatus.OK)
+    ResponseEntity<ApiResponse<List<HistoryEvent>, ApiResponse.OffsetMeta>> history(
+        @PathVariable UUID ticketId,
+        @ParameterObject @Valid OffsetPageRequest pagination
+    ) {
+        ResolvedObjectAuthorization<TicketInfo> history = this.objectAuthorization.resolve();
+        this.tickets.requireHistoryAccess(ticketId, history.predicate(), history.queryContext());
+        OffsetPage<AuditLog> page = this.audits.listForEntity(
+            "ticket",
+            ticketId.toString(),
+            pagination.getPage(),
+            pagination.getPageSize()
+        );
+        return this.responses.ok(
+            page.items().stream().map(HistoryEvent::from).toList(),
+            new ApiResponse.OffsetPagination(pagination, page),
+            "resource.ticket.history.listed",
+            "Ticket history listed"
+        );
+    }
+
     @PatchMapping(value = "/tickets/{ticketId}", consumes = MediaType.APPLICATION_JSON_VALUE)
     @QueryOperation("tickets.update")
     @Operation(summary = "Update a Ticket")
@@ -152,15 +193,19 @@ class TicketController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<Response, ApiResponse.BasicMeta>> update(
         @PathVariable UUID ticketId,
-        @Valid @RequestBody UpdateRequest request
+        @Valid @RequestBody UpdateRequest request,
+        JwtAuthenticationToken authentication,
+        HttpServletRequest httpRequest
     ) {
         ResolvedObjectAuthorization<TicketInfo> authorization = this.objectAuthorization.resolve();
         Map<String, @Nullable Object> customFields = request.customFields() == null ? Map.of() : request.customFields();
-        TicketInfo updated = this.tickets.update(
-            ticketId,
-            new TicketPatch(request.title(), request.status(), customFields),
-            authorization.predicate(),
-            authorization.queryContext()
+        TicketInfo updated = AuditContexts.call(auditContext(authentication, httpRequest), () ->
+            this.tickets.update(
+                ticketId,
+                new TicketPatch(request.title(), request.status(), customFields),
+                authorization.predicate(),
+                authorization.queryContext()
+            )
         );
         return this.responses.ok(Response.from(updated), "resource.ticket.updated", "Ticket updated");
     }
@@ -179,9 +224,52 @@ class TicketController {
         return Map.copyOf(values);
     }
 
+    private static AuditContext auditContext(JwtAuthenticationToken authentication, HttpServletRequest request) {
+        String username = authentication.getToken().getClaimAsString("principal_username");
+        return AuditContext.user(
+            actorId(authentication),
+            username == null ? authentication.getName() : username,
+            AuditExecutor.web("web"),
+            AuditCause.request(request.getRequestId())
+        );
+    }
+
     private static UUID actorId(JwtAuthenticationToken authentication) {
         String userId = Objects.requireNonNull(authentication.getToken().getClaimAsString("user_id"));
         return UUID.fromString(userId);
+    }
+
+    @Schema(name = "TicketHistoryEvent")
+    record HistoryEvent(
+        UUID id,
+        AuditOperation operation,
+        HistoryActor actor,
+        Instant occurredAt,
+        List<HistoryChange> changes
+    ) {
+        static HistoryEvent from(AuditLog log) {
+            return new HistoryEvent(
+                log.id(),
+                log.operation(),
+                HistoryActor.from(log.actor()),
+                log.occurredAt(),
+                log.changes().stream().map(HistoryChange::from).toList()
+            );
+        }
+    }
+
+    @Schema(name = "TicketHistoryActor")
+    record HistoryActor(UUID id, String username, AuditActor.Type type) {
+        static HistoryActor from(AuditActor actor) {
+            return new HistoryActor(actor.id(), actor.username(), actor.type());
+        }
+    }
+
+    @Schema(name = "TicketHistoryChange")
+    record HistoryChange(String field, @Nullable Object before, @Nullable Object after, boolean sensitive) {
+        static HistoryChange from(AuditChange change) {
+            return new HistoryChange(change.field(), change.before(), change.after(), change.sensitive());
+        }
     }
 
     @Schema(name = "TicketInfo")

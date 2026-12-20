@@ -3,6 +3,9 @@ package io.taskmigo.ticket.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.audit.application.record.AuditRecorder;
+import io.taskmigo.audit.model.AuditChange;
+import io.taskmigo.audit.model.AuditOperation;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.eav.schema.application.EavFieldSpec;
 import io.taskmigo.eav.schema.application.EavSchemaService;
@@ -27,6 +30,7 @@ import io.taskmigo.ticket.type.domain.TicketTypeStatus;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -36,8 +40,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import org.assertj.core.groups.Tuple;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class TicketServiceTest {
@@ -59,12 +65,16 @@ class TicketServiceTest {
     private final FakeEavSchemaService schemas = new FakeEavSchemaService();
     private final FakeEavInstanceService instances = new FakeEavInstanceService(this.schemas);
     private final InMemoryTicketRepository tickets = new InMemoryTicketRepository();
+    private final List<RecordedAudit> audits = new ArrayList<>();
+    private final AuditRecorder recorder = (entityType, entityId, operation, changes) ->
+        this.audits.add(new RecordedAudit(entityType, entityId, operation, changes.get()));
     private final TicketService service = new TicketServiceImpl(
         this.ticketTypes,
         this.schemas,
         this.instances,
         this.tickets,
         this.tickets,
+        this.recorder,
         Clock.fixed(NOW, ZoneOffset.UTC)
     );
 
@@ -171,6 +181,132 @@ class TicketServiceTest {
             )
         ).isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    @Tag("requirement:AUDIT-FR-0011")
+    @Tag("issue:569")
+    @DisplayName("audits one creation event and one update event with only effective changes")
+    void shouldAuditTicketCreationAndEffectiveUpdates() {
+        UUID definitionId = this.schemas.createDefinition("ticket-type:audit", "Audit");
+        UUID typeId = UUID.randomUUID();
+        this.ticketTypes.save(TicketType.active(typeId, "audit", "Audit", definitionId, NOW));
+        EavSchemaVersionInfo v1 = this.schemas.publishWithFields(
+            definitionId,
+            this.schemas.createDraft(definitionId).id(),
+            List.of(field(UUID.randomUUID(), "summary", false), field(UUID.randomUUID(), "note", false))
+        );
+
+        UUID ticketId = this.service.create(
+            typeId,
+            "First",
+            "OPEN",
+            Map.of("summary", "s", "note", ""),
+            UUID.randomUUID(),
+            null
+        );
+
+        assertThat(this.audits).hasSize(1);
+        assertThat(this.audits.getFirst().entityId()).isEqualTo(ticketId.toString());
+        assertThat(this.audits.getFirst().operation()).isEqualTo(AuditOperation.CREATE);
+        assertThat(this.audits.getFirst().changes())
+            .extracting(AuditChange::field, AuditChange::before, AuditChange::after)
+            .containsExactlyInAnyOrder(
+                Tuple.tuple("ticketTypeId", null, typeId.toString()),
+                Tuple.tuple("templateVersionId", null, v1.id().toString()),
+                Tuple.tuple("title", null, "First"),
+                Tuple.tuple("status", null, "OPEN"),
+                Tuple.tuple("customFields.summary", null, "s"),
+                Tuple.tuple("customFields.note", null, "")
+            );
+
+        this.audits.clear();
+        this.service.update(
+            ticketId,
+            new TicketPatch("First", "OPEN", nullableMap("summary", "s")),
+            ALLOW_ALL,
+            QueryFieldContext.empty()
+        );
+        assertThat(this.audits).as("unchanged update records nothing").isEmpty();
+
+        this.service.update(
+            ticketId,
+            new TicketPatch("Second", null, nullableMap("note", null)),
+            ALLOW_ALL,
+            QueryFieldContext.empty()
+        );
+        assertThat(this.audits).hasSize(1);
+        assertThat(this.audits.getFirst().operation()).isEqualTo(AuditOperation.UPDATE);
+        assertThat(this.audits.getFirst().changes())
+            .extracting(AuditChange::field, AuditChange::before, AuditChange::after)
+            .containsExactlyInAnyOrder(
+                Tuple.tuple("title", "First", "Second"),
+                Tuple.tuple("customFields.note", "", null)
+            );
+    }
+
+    @Test
+    @Tag("requirement:AUDIT-AC-0001")
+    @Tag("issue:569")
+    @DisplayName("a failed audit append fails the Ticket mutation")
+    void shouldFailMutationWhenAuditRecordingFails() {
+        UUID definitionId = this.schemas.createDefinition("ticket-type:fail", "Fail");
+        UUID typeId = UUID.randomUUID();
+        this.ticketTypes.save(TicketType.active(typeId, "fail", "Fail", definitionId, NOW));
+        this.schemas.publishWithFields(definitionId, this.schemas.createDraft(definitionId).id(), List.of());
+        TicketService failing = new TicketServiceImpl(
+            this.ticketTypes,
+            this.schemas,
+            this.instances,
+            this.tickets,
+            this.tickets,
+            (entityType, entityId, operation, changes) -> {
+                throw new IllegalStateException("append failed");
+            },
+            Clock.fixed(NOW, ZoneOffset.UTC)
+        );
+
+        assertThatThrownBy(() -> failing.create(typeId, "T", "OPEN", Map.of(), UUID.randomUUID(), null)).isInstanceOf(
+            IllegalStateException.class
+        );
+    }
+
+    @Test
+    @Tag("requirement:AUDIT-FR-0012")
+    @Tag("issue:569")
+    @DisplayName("history access requires an existing Ticket the history decision permits")
+    void shouldRequireHistoryDecisionForHistoryAccess() {
+        UUID definitionId = this.schemas.createDefinition("ticket-type:history-access", "History access");
+        UUID typeId = UUID.randomUUID();
+        this.ticketTypes.save(TicketType.active(typeId, "history-access", "History access", definitionId, NOW));
+        this.schemas.publishWithFields(definitionId, this.schemas.createDraft(definitionId).id(), List.of());
+        UUID ticketId = this.service.create(typeId, "T", "OPEN", Map.of(), UUID.randomUUID(), null);
+        ObjectAuthorizationPredicate<TicketInfo> deny = new ObjectAuthorizationPredicate<>() {
+            @Override
+            public boolean isAlwaysTrue() {
+                return false;
+            }
+
+            @Override
+            public boolean isAlwaysFalse() {
+                return true;
+            }
+        };
+
+        this.service.requireHistoryAccess(ticketId, ALLOW_ALL, QueryFieldContext.empty());
+        assertThatThrownBy(() ->
+            this.service.requireHistoryAccess(ticketId, deny, QueryFieldContext.empty())
+        ).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() ->
+            this.service.requireHistoryAccess(UUID.randomUUID(), ALLOW_ALL, QueryFieldContext.empty())
+        ).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private record RecordedAudit(
+        String entityType,
+        String entityId,
+        AuditOperation operation,
+        List<AuditChange> changes
+    ) {}
 
     private static EavFieldSpec field(UUID id, String key, boolean required) {
         return new EavFieldSpec(id, key, key, EavDataType.STRING, required, Map.of());

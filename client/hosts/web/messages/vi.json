@@ -279,7 +279,8 @@
       "properties": "Thuộc tính",
       "description": "Mô tả Ticket",
       "propertiesLabel": "Thuộc tính của Ticket",
-      "descriptionLabel": "Mô tả Ticket"
+      "descriptionLabel": "Mô tả Ticket",
+      "historyLabel": "Lịch sử ticket"
     },
     "detail": {
       "ticketType": "Loại Ticket",
@@ -314,6 +315,41 @@
       "yes": "Có",
       "no": "Không",
       "chooseValue": "Chọn một giá trị"
+    },
+    "history": {
+      "label": "Lịch sử ticket",
+      "title": "Lịch sử",
+      "loading": "Đang tải lịch sử…",
+      "empty": "Ticket này chưa có lịch sử được ghi nhận.",
+      "denied": "Bạn không thể xem lịch sử của ticket này.",
+      "failed": "Không thể tải lịch sử",
+      "retry": "Thử lại",
+      "pagination": "Các trang lịch sử",
+      "previous": "Trước",
+      "next": "Sau",
+      "page": "Trang {page}",
+      "operation": {
+        "CREATE": "Đã tạo",
+        "UPDATE": "Đã cập nhật",
+        "DELETE": "Đã xóa"
+      },
+      "changeCount": "Thay đổi: {count}",
+      "fields": {
+        "title": "Tiêu đề",
+        "status": "Trạng thái"
+      },
+      "sensitive": "Giá trị bị ẩn",
+      "absent": "Chưa đặt",
+      "emptyText": "Văn bản trống",
+      "changedTo": "đổi thành",
+      "whitespaceOnly": "Chỉ thay đổi khoảng trắng.",
+      "tooLarge": "Thay đổi này quá lớn để so sánh; hiển thị các giá trị đầy đủ.",
+      "before": "Trước",
+      "after": "Sau",
+      "showComplete": "Xem giá trị đầy đủ",
+      "showDiff": "Xem thay đổi",
+      "unchanged": "Hiện các dòng không đổi ({count})",
+      "diffLabel": "Thay đổi của {field}"
     }
   },
   "ticketFields": {

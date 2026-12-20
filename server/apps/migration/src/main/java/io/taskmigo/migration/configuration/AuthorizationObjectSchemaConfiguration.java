@@ -34,6 +34,7 @@ class AuthorizationObjectSchemaConfiguration {
             case "identity.users.delete" -> List.of(new Route("DELETE", "/api/v0/users/{userId}", schema));
             case "tickets.list" -> List.of(new Route("GET", "/api/v0/tickets", schema));
             case "tickets.read" -> List.of(new Route("GET", "/api/v0/tickets/{ticketId}", schema));
+            case "tickets.history" -> List.of(new Route("GET", "/api/v0/tickets/{ticketId}/history", schema));
             case "tickets.update" -> List.of(new Route("PATCH", "/api/v0/tickets/{ticketId}", schema));
             case "identity.groups.list" -> List.of(new Route("GET", "/api/v0/groups", schema));
             case "access-control.roles.list" -> List.of(new Route("GET", "/api/v0/roles", schema));
