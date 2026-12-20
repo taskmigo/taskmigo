@@ -120,8 +120,10 @@ function CardFooter({
   const labels = useUiLabels();
 
   return (
-    <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t px-4 py-2 text-sm text-muted-foreground">
-      <div className="flex min-h-8 flex-wrap items-center gap-x-3">
+    <div
+      className={`flex flex-wrap items-center justify-between border-t px-4 py-2 text-sm text-muted-foreground ${footerStart ? "min-h-14 gap-x-3 gap-y-1" : "gap-3"}`}
+    >
+      <div className={footerStart ? "flex min-h-8 flex-wrap items-center gap-x-3" : "contents"}>
         <span>{labels.dataTable.showing(first, last, total, itemLabel)}</span>
         {footerStart}
       </div>
@@ -227,8 +229,10 @@ function PlainFooter({
   footerStart: ReactNode;
 }) {
   return (
-    <div className="flex min-h-16 flex-wrap items-center justify-end gap-2 py-4">
-      <div className="mr-auto flex min-h-8 flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+    <div className={`flex flex-wrap items-center justify-end gap-2 py-4 ${footerStart ? "min-h-16" : ""}`}>
+      <div
+        className={`mr-auto text-sm text-muted-foreground ${footerStart ? "flex min-h-8 flex-wrap items-center gap-x-3" : ""}`}
+      >
         <span>{total} results</span>
         {footerStart}
       </div>
