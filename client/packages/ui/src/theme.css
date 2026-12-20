@@ -79,6 +79,20 @@
   }
 }
 
+:root[data-theme-color="blue"] {
+  --primary: #2563eb;
+  --ring: #2563eb;
+  --accent: #e5eefd;
+  --accent-foreground: #1e40af;
+
+  @variant dark {
+    --primary: #93c5fd;
+    --ring: #93c5fd;
+    --accent: #1f2a3f;
+    --accent-foreground: #dbeafe;
+  }
+}
+
 [data-color-preview="light"] {
   color-scheme: light;
   --background: var(--x-background-light);

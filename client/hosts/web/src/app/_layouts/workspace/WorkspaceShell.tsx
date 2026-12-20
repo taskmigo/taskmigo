@@ -32,6 +32,7 @@ import {
 } from "react";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
+import { localPreference } from "./local-preference";
 import { BreadcrumbSlot } from "./PageTitle";
 import { destinations, isSettingsRoute, overview, settings, type Destination } from "./navigation";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -74,29 +75,14 @@ function useReadableDestinations() {
 }
 
 type PageWidth = "container" | "fluid";
+type ThemeColor = "indigo" | "blue";
 
-const pageWidthKey = "taskmigo-page-width";
-
-const pageWidthListeners = new Set<() => void>();
-
-function readPageWidth(): PageWidth {
-  return localStorage.getItem(pageWidthKey) === "fluid" ? "fluid" : "container";
+function usePreference<Value extends string>(preference: ReturnType<typeof localPreference<Value>>) {
+  return useSyncExternalStore(preference.subscribe, preference.read, () => preference.fallback);
 }
 
-function subscribePageWidth(listener: () => void) {
-  pageWidthListeners.add(listener);
-
-  return () => {
-    pageWidthListeners.delete(listener);
-  };
-}
-
-function storePageWidth(value: PageWidth) {
-  localStorage.setItem(pageWidthKey, value);
-  for (const listener of pageWidthListeners) {
-    listener();
-  }
-}
+const pageWidthPreference = localPreference<PageWidth>("taskmigo-page-width", "container", ["container", "fluid"]);
+const themeColorPreference = localPreference<ThemeColor>("taskmigo-theme-color", "indigo", ["indigo", "blue"]);
 
 function setAppearance(value: "system" | "light" | "dark") {
   document.documentElement.classList.remove("light", "dark");
@@ -106,17 +92,9 @@ function setAppearance(value: "system" | "light" | "dark") {
   localStorage.setItem("taskmigo-appearance", value);
 }
 
-function AccountMenu({
-  name,
-  compact = false,
-  pageWidth,
-  onPageWidth,
-}: {
-  name: string;
-  compact?: boolean;
-  pageWidth: PageWidth;
-  onPageWidth: (value: PageWidth) => void;
-}) {
+function AccountMenu({ name, compact = false }: { name: string; compact?: boolean }) {
+  const pageWidth = usePreference(pageWidthPreference);
+  const themeColor = usePreference(themeColorPreference);
   const t = useTranslations("shell");
   const [open, setOpen] = useState(false);
 
@@ -188,7 +166,7 @@ function AccountMenu({
           variant="ghost"
           aria-pressed={pageWidth === "container"}
           className="hidden w-full justify-start aria-pressed:bg-muted lg:inline-flex"
-          onClick={() => onPageWidth("container")}
+          onClick={() => pageWidthPreference.store("container")}
         >
           <Minimize2 /> {t("layoutContainer")}
         </Button>
@@ -196,9 +174,28 @@ function AccountMenu({
           variant="ghost"
           aria-pressed={pageWidth === "fluid"}
           className="hidden w-full justify-start aria-pressed:bg-muted lg:inline-flex"
-          onClick={() => onPageWidth("fluid")}
+          onClick={() => pageWidthPreference.store("fluid")}
         >
           <Maximize2 /> {t("layoutFluid")}
+        </Button>
+        <p className="border-t px-2 pt-3 text-xs font-medium text-muted-foreground">{t("themeColor")}</p>
+        <Button
+          variant="ghost"
+          aria-pressed={themeColor === "indigo"}
+          className="w-full justify-start aria-pressed:bg-muted"
+          onClick={() => themeColorPreference.store("indigo")}
+        >
+          <span aria-hidden="true" className="size-3 rounded-full bg-[#4f46e5] dark:bg-[#a5b4fc]" />
+          {t("themeColorIndigo")}
+        </Button>
+        <Button
+          variant="ghost"
+          aria-pressed={themeColor === "blue"}
+          className="w-full justify-start aria-pressed:bg-muted"
+          onClick={() => themeColorPreference.store("blue")}
+        >
+          <span aria-hidden="true" className="size-3 rounded-full bg-[#2563eb] dark:bg-[#93c5fd]" />
+          {t("themeColorBlue")}
         </Button>
         <SignOutForm className="border-t pt-1">
           <Button type="submit" variant="ghost" className="w-full justify-start">
@@ -263,9 +260,14 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const pathname = usePathname();
-  const pageWidth = useSyncExternalStore(subscribePageWidth, readPageWidth, (): PageWidth => "container");
+  const pageWidth = usePreference(pageWidthPreference);
+  const themeColor = usePreference(themeColorPreference);
   const [titleSlot, setTitleSlot] = useState<HTMLOListElement>();
   const titleReference = useCallback((element: HTMLOListElement | null) => setTitleSlot(element ?? undefined), []);
+
+  useEffect(() => {
+    document.documentElement.dataset["themeColor"] = themeColor;
+  }, [themeColor]);
 
   useEffect(() => {
     const value = localStorage.getItem("taskmigo-appearance");
@@ -294,7 +296,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
             <Navigation />
           </div>
           <div className="mt-3 border-t pt-3">
-            <AccountMenu name={name} pageWidth={pageWidth} onPageWidth={storePageWidth} />
+            <AccountMenu name={name} />
           </div>
         </aside>
         <div className="min-w-0 flex-1 bg-[#ececf0] dark:bg-[#111113]">
@@ -315,7 +317,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
                 </SheetHeader>
                 <Navigation close={() => setDrawer(false)} />
                 <div className="mt-auto">
-                  <AccountMenu name={name} pageWidth={pageWidth} onPageWidth={storePageWidth} />
+                  <AccountMenu name={name} />
                 </div>
               </SheetContent>
             </Sheet>
@@ -333,7 +335,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
               <BreadcrumbList ref={titleReference} className="flex-nowrap sm:gap-2" />
             </Breadcrumb>
             <div className="ml-auto md:hidden">
-              <AccountMenu name={name} compact pageWidth={pageWidth} onPageWidth={storePageWidth} />
+              <AccountMenu name={name} compact />
             </div>
             <Button
               variant="ghost"
