@@ -8,7 +8,7 @@ const scope = globalThis as unknown as {
 const language = new LocalLanguageWorker(
   // Static worker entry point for Next.js and Vite.
   // eslint-disable-next-line unicorn/relative-url-style
-  () => new Worker(new URL("./language.worker.ts", import.meta.url), { type: "module" }),
+  () => new Worker(new URL("./language.worker.ts", import.meta.url), { type: "module", name: "Language" }),
 );
 
 const connections = new Map<number, KernelExecution>();
