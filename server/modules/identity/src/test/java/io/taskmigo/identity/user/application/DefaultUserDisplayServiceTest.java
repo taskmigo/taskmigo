@@ -34,11 +34,11 @@ class DefaultUserDisplayServiceTest {
         // Act
         UserDisplay display = this.service.find(id);
         // Assert
-        assertThat(display).isEqualTo(new UserDisplay("indigo", "container"));
+        assertThat(display).isEqualTo(new UserDisplay("indigo"));
     }
 
     /// Verifies that stored preferences are returned as stored.
-    /// Given: stored Blue and Fluid preferences.
+    /// Given: stored Blue preference.
     /// Expect: the same values are returned.
     @Test
     @Tag("requirement:GENERAL-AC-0005")
@@ -46,24 +46,24 @@ class DefaultUserDisplayServiceTest {
     void shouldReturnStoredPreferences() {
         // Arrange
         UUID id = UUID.randomUUID();
-        when(this.displays.find(id)).thenReturn(Optional.of(new UserDisplay("blue", "fluid")));
+        when(this.displays.find(id)).thenReturn(Optional.of(new UserDisplay("blue")));
         // Act
         UserDisplay display = this.service.find(id);
         // Assert
-        assertThat(display).isEqualTo(new UserDisplay("blue", "fluid"));
+        assertThat(display).isEqualTo(new UserDisplay("blue"));
     }
 
-    /// Verifies that every offered combination is stored.
-    /// Given: an offered theme color and page width.
-    /// Expect: the repository stores the pair.
+    /// Verifies that every offered theme color is stored.
+    /// Given: an offered theme color.
+    /// Expect: the repository stores the choice.
     @ParameterizedTest
-    @CsvSource({ "indigo,container", "indigo,fluid", "blue,container", "blue,fluid" })
+    @CsvSource({ "indigo", "blue" })
     @Tag("requirement:GENERAL-AC-0005")
-    @DisplayName("stores every offered combination")
-    void shouldStoreOfferedPreferences(String themeColor, String pageWidth) {
+    @DisplayName("stores every offered theme color")
+    void shouldStoreOfferedPreferences(String themeColor) {
         // Arrange
         UUID id = UUID.randomUUID();
-        UserDisplay display = new UserDisplay(themeColor, pageWidth);
+        UserDisplay display = new UserDisplay(themeColor);
         // Act
         this.service.set(id, display);
         // Assert
@@ -71,16 +71,16 @@ class DefaultUserDisplayServiceTest {
     }
 
     /// Verifies that values the product does not offer are rejected.
-    /// Given: an unknown theme color or page width.
+    /// Given: an unknown theme color.
     /// Expect: the preferences are rejected and nothing is stored.
     @ParameterizedTest
-    @CsvSource({ "green,container", "blue,wide" })
+    @CsvSource({ "green", "wide" })
     @Tag("requirement:GENERAL-FR-0003")
     @DisplayName("rejects values the product does not offer")
-    void shouldRejectUnsupportedValues(String themeColor, String pageWidth) {
+    void shouldRejectUnsupportedValues(String themeColor) {
         // Arrange
         UUID id = UUID.randomUUID();
-        UserDisplay display = new UserDisplay(themeColor, pageWidth);
+        UserDisplay display = new UserDisplay(themeColor);
         // Act + Assert
         assertThatThrownBy(() -> this.service.set(id, display)).isInstanceOf(IllegalArgumentException.class);
         verify(this.displays, never()).save(id, display);

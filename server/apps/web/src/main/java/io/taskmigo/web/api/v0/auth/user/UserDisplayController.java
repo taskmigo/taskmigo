@@ -63,7 +63,7 @@ class UserDisplayController {
         UUID userId = userId(authentication);
         this.displays.set(
             userId,
-            new UserDisplay(Objects.requireNonNull(request.themeColor()), Objects.requireNonNull(request.pageWidth()))
+            new UserDisplay(Objects.requireNonNull(request.themeColor()))
         );
         return this.responses.ok(
             Response.of(this.displays.find(userId)),
@@ -78,11 +78,10 @@ class UserDisplayController {
 
     @Schema(name = "UserDisplay")
     record Response(
-        @Schema(allowableValues = { "indigo", "blue" }) String themeColor,
-        @Schema(allowableValues = { "container", "fluid" }) String pageWidth
+        @Schema(allowableValues = { "indigo", "blue" }) String themeColor
     ) {
         static Response of(UserDisplay display) {
-            return new Response(display.themeColor(), display.pageWidth());
+            return new Response(display.themeColor());
         }
     }
 
@@ -92,11 +91,6 @@ class UserDisplayController {
         @Pattern(regexp = "indigo|blue")
         @Schema(allowableValues = { "indigo", "blue" })
         @Nullable
-        String themeColor,
-        @NotNull
-        @Pattern(regexp = "container|fluid")
-        @Schema(allowableValues = { "container", "fluid" })
-        @Nullable
-        String pageWidth
+        String themeColor
     ) {}
 }

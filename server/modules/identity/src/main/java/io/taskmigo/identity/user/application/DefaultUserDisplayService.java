@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class DefaultUserDisplayService implements UserDisplayService {
 
     private static final Set<String> THEME_COLORS = Set.of("indigo", "blue");
-    private static final Set<String> PAGE_WIDTHS = Set.of("container", "fluid");
 
     private final UserDisplayRepository displays;
 
@@ -22,16 +21,13 @@ public class DefaultUserDisplayService implements UserDisplayService {
     @Override
     @Transactional(readOnly = true)
     public UserDisplay find(UUID userId) {
-        return this.displays.find(userId).orElseGet(() -> new UserDisplay(DEFAULT_THEME_COLOR, DEFAULT_PAGE_WIDTH));
+        return this.displays.find(userId).orElseGet(() -> new UserDisplay(DEFAULT_THEME_COLOR));
     }
 
     @Override
     public void set(UUID userId, UserDisplay display) {
         if (!THEME_COLORS.contains(display.themeColor())) {
             throw new IllegalArgumentException("Unsupported theme color: " + display.themeColor());
-        }
-        if (!PAGE_WIDTHS.contains(display.pageWidth())) {
-            throw new IllegalArgumentException("Unsupported page width: " + display.pageWidth());
         }
         this.displays.save(userId, display);
     }

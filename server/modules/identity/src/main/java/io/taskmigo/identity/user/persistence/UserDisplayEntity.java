@@ -18,27 +18,18 @@ public class UserDisplayEntity {
     @Column(name = "theme_color", nullable = false, length = 16)
     String themeColor;
 
-    @Column(name = "page_width", nullable = false, length = 16)
-    String pageWidth;
-
     protected UserDisplayEntity() {}
 
-    UserDisplayEntity(UUID userId, String themeColor, String pageWidth) {
+    UserDisplayEntity(UUID userId, String themeColor) {
         this.userId = userId;
         this.themeColor = themeColor;
-        this.pageWidth = pageWidth;
     }
 
     String themeColor() {
         return this.themeColor;
     }
 
-    String pageWidth() {
-        return this.pageWidth;
-    }
-
-    void update(String themeColor, String pageWidth) {
+    void update(String themeColor) {
         this.themeColor = themeColor;
-        this.pageWidth = pageWidth;
     }
 }

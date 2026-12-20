@@ -10,12 +10,9 @@ afterEach(() => fetchMock.mockReset());
 
 describe("account display", () => {
   it("reads the settings stored on the account", { meta: { requirement: ["GENERAL-AC-0005"] } }, async () => {
-    fetchMock.mockResolvedValueOnce(Response.json({ data: { themeColor: "blue", pageWidth: "fluid" } }));
+    fetchMock.mockResolvedValueOnce(Response.json({ data: { themeColor: "blue" } }));
 
-    await expect(fetchAccountDisplay(new AbortController().signal)).resolves.toEqual({
-      themeColor: "blue",
-      pageWidth: "fluid",
-    });
+    await expect(fetchAccountDisplay(new AbortController().signal)).resolves.toEqual({ themeColor: "blue" });
 
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/bff/v0/me/display",
@@ -27,7 +24,7 @@ describe("account display", () => {
     fetchMock.mockResolvedValueOnce(new Response("{}", { status: 503 }));
     await expect(fetchAccountDisplay()).resolves.toBeUndefined();
 
-    fetchMock.mockResolvedValueOnce(Response.json({ data: { themeColor: "pink", pageWidth: "fluid" } }));
+    fetchMock.mockResolvedValueOnce(Response.json({ data: { themeColor: "pink" } }));
     await expect(fetchAccountDisplay()).resolves.toBeUndefined();
   });
 
@@ -36,18 +33,18 @@ describe("account display", () => {
     { meta: { requirement: ["GENERAL-AC-0005"] } },
     async () => {
       fetchMock.mockResolvedValueOnce(Response.json({}));
-      await expect(saveAccountDisplay({ themeColor: "blue", pageWidth: "container" })).resolves.toBe(true);
+      await expect(saveAccountDisplay({ themeColor: "blue" })).resolves.toBe(true);
 
       expect(fetchMock).toHaveBeenCalledWith(
         "/api/bff/v0/me/display",
         expect.objectContaining({
           method: "PUT",
-          body: JSON.stringify({ themeColor: "blue", pageWidth: "container" }),
+          body: JSON.stringify({ themeColor: "blue" }),
         }),
       );
 
       fetchMock.mockResolvedValueOnce(new Response("{}", { status: 500 }));
-      await expect(saveAccountDisplay({ themeColor: "indigo", pageWidth: "fluid" })).resolves.toBe(false);
+      await expect(saveAccountDisplay({ themeColor: "indigo" })).resolves.toBe(false);
     },
   );
 });

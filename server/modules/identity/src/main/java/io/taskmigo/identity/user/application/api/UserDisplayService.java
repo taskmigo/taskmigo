@@ -8,7 +8,6 @@ public interface UserDisplayService {
     String DEFAULT_THEME_COLOR = "indigo";
 
     /// The content width used until the User chooses one.
-    String DEFAULT_PAGE_WIDTH = "container";
 
     /// Returns the User's stored preferences, or the defaults when nothing is stored.
     UserDisplay find(UUID userId);

@@ -6,18 +6,7 @@ import { ContentCard } from "@taskmigo/ui/ContentCard";
 import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui/Popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@taskmigo/ui/Sheet";
 import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
-import {
-  LogOut,
-  Maximize2,
-  Menu,
-  Minimize2,
-  Monitor,
-  Moon,
-  MoreHorizontal,
-  PanelLeft,
-  Sun,
-  UserRound,
-} from "lucide-react";
+import { LogOut, Menu, Monitor, Moon, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
@@ -35,7 +24,7 @@ import { matchesRoute, routes } from "#/routes.ts";
 import {
   fetchAccountDisplay,
   saveAccountDisplay,
-  type PageWidth,
+  type AccountDisplay,
   type ThemeColor,
 } from "#/internal/runtime/display/account-display.ts";
 import { localPreference } from "./local-preference";
@@ -86,7 +75,6 @@ function usePreference<Value extends string>(preference: ReturnType<typeof local
   return useSyncExternalStore(preference.subscribe, preference.read, () => preference.fallback);
 }
 
-const pageWidthPreference = localPreference<PageWidth>("taskmigo-page-width", "container", ["container", "fluid"]);
 const appearancePreference = localPreference<Appearance>("taskmigo-appearance", "system", ["system", "light", "dark"]);
 const themeColorPreference = localPreference<ThemeColor>("taskmigo-theme-color", "indigo", ["indigo", "blue"]);
 
@@ -111,14 +99,8 @@ function setAppearance(value: Appearance) {
 }
 
 /** Applies a display choice at once and keeps it on the account; the browser copy only speeds up first paint. */
-function setDisplay(change: { themeColor?: ThemeColor; pageWidth?: PageWidth }) {
-  const display = {
-    themeColor: change.themeColor ?? themeColorPreference.read(),
-    pageWidth: change.pageWidth ?? pageWidthPreference.read(),
-  };
-
+function setDisplay(display: AccountDisplay) {
   themeColorPreference.store(display.themeColor);
-  pageWidthPreference.store(display.pageWidth);
   void saveAccountDisplay(display).catch(() => false);
 }
 
@@ -168,7 +150,6 @@ function Segment<Value extends string>({
 }
 
 function AccountMenu({ name, compact = false }: { name: string; compact?: boolean }) {
-  const pageWidth = usePreference(pageWidthPreference);
   const themeColor = usePreference(themeColorPreference);
   const appearance = usePreference(appearancePreference);
   const t = useTranslations("shell");
@@ -233,17 +214,6 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
               ]}
             />
           </PreferenceRow>
-          <PreferenceRow label={t("layoutWidth")} className="hidden lg:flex">
-            <Segment
-              label={t("layoutWidth")}
-              value={pageWidth}
-              onChange={(pageWidth) => setDisplay({ pageWidth })}
-              options={[
-                { value: "container", label: t("layoutContainer"), icon: Minimize2 },
-                { value: "fluid", label: t("layoutFluid"), icon: Maximize2 },
-              ]}
-            />
-          </PreferenceRow>
           <PreferenceRow label={t("themeColor")}>
             <div role="group" aria-label={t("themeColor")} className="flex items-center gap-2">
               {themeColors.map((option) => (
@@ -290,7 +260,7 @@ function Navigation({ close }: { close?: () => void }) {
         aria-label={title}
         className={linkButtonVariants(
           selected ? "secondary" : "ghost",
-          `h-11 w-full justify-start gap-3 px-3 md:max-lg:justify-center md:max-lg:px-0 lg:group-data-[compact=true]/shell:justify-center lg:group-data-[compact=true]/shell:px-0 ${selected ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`,
+          `h-11 w-full justify-start gap-3 px-3 focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring/40 dark:focus-visible:ring-ring/40 md:max-lg:justify-center md:max-lg:px-0 lg:group-data-[compact=true]/shell:justify-center lg:group-data-[compact=true]/shell:px-0 ${selected ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`,
         )}
         {...(close ? { onClick: close } : {})}
       >
@@ -324,7 +294,6 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const pathname = usePathname();
-  const pageWidth = usePreference(pageWidthPreference);
   const themeColor = usePreference(themeColorPreference);
   const [titleSlot, setTitleSlot] = useState<HTMLOListElement>();
   const titleReference = useCallback((element: HTMLOListElement | null) => setTitleSlot(element ?? undefined), []);
@@ -345,7 +314,6 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
       .then((display) => {
         if (display) {
           themeColorPreference.store(display.themeColor);
-          pageWidthPreference.store(display.pageWidth);
         }
       })
       .catch(() => {});
@@ -439,10 +407,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
               <Sun />
             </Button>
           </header>
-          <main
-            data-page-width={pageWidth}
-            className="mx-auto w-full p-2 data-[page-width=container]:max-w-7xl sm:p-4 lg:p-6"
-          >
+          <main className="w-full p-2 sm:p-4 lg:p-6">
             <BreadcrumbSlot value={titleSlot}>
               {matchesRoute(pathname, routes.overview) ? children : <ContentCard>{children}</ContentCard>}
             </BreadcrumbSlot>

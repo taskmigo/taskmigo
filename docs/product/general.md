@@ -31,7 +31,7 @@ Taskmigo displays its interface in English, Vietnamese or Japanese. Each user ha
 
 ### GENERAL-FR-0003 — Keep display preferences on the account
 
-Each user has a theme color, Indigo or Blue, and a page width, Container or Fluid. Indigo and Container apply until the user chooses otherwise. The preferences belong to the account, so they apply on every device the user signs in from. They change only how screens look, never what a user may see or do, and every signed-in user manages their own.
+Each user has a theme color, Indigo or Blue. Indigo applies until the user chooses otherwise. The preferences belong to the account, so they apply on every device the user signs in from. They change only how screens look, never what a user may see or do, and every signed-in user manages their own.
 
 ## Acceptance Criteria
 
@@ -69,8 +69,8 @@ Each user has a theme color, Indigo or Blue, and a page width, Container or Flui
 
 ### GENERAL-AC-0005 — Follow display preferences across devices
 
-**Given** a user who chose the Blue theme color and the Fluid page width on one device,
+**Given** a user who chose the Blue theme color on one device,
 
 **When** the user signs in on another device,
 
-**Then** screens use Blue and the full page width there until the user chooses otherwise.
+**Then** screens use Blue there until the user chooses otherwise.
