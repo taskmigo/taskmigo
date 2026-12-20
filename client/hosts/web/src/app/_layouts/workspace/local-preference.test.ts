@@ -1,10 +1,22 @@
 // @vitest-environment jsdom
 
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { localPreference } from "./local-preference";
 
-beforeEach(() => localStorage.clear());
+/** Newer Node runtimes expose an unusable `localStorage` global, so the test supplies its own. */
+beforeEach(() => {
+  const values = new Map<string, string>();
+
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => values.get(key),
+    setItem: (key: string, value: string) => {
+      values.set(key, value);
+    },
+  });
+});
+
+afterEach(() => vi.unstubAllGlobals());
 
 test(
   "reads the stored choice, falls back for unknown values and notifies subscribers",
