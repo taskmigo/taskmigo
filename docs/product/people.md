@@ -30,6 +30,8 @@ Users retain stable identity through their lifecycle. Groups can contain child G
 
 **USER-BR-0003:** A User cannot delete the account they are signed in with. This applies to every route to deletion, not only the screen.
 
+**USER-BR-0004:** A User cannot change the profile or access of the account they are signed in with. This applies to every route to updating, not only the screen.
+
 **USER-RETENTION-FR-0002, USER-RETENTION-FR-0003, USER-RETENTION-FR-0004, USER-RETENTION-FR-0005, USER-RETENTION-FR-0006, USER-RETENTION-FR-0007, USER-RETENTION-BR-0001, USER-RETENTION-BR-0002, USER-RETENTION-BR-0003, USER-RETENTION-BR-0004, USER-RETENTION-BR-0005, USER-RETENTION-BR-0006, USER-RETENTION-BR-0007:** The protected System User cannot be deleted regardless of permission. Ordinary deletion, access revocation and required audit succeed or fail together. Zero-day retention immediately produces TOMBSTONE, without synthetic RETAINED state or retention date. Positive duration sets RETAINED, records initial retention time, revokes existing direct grants, memberships and sessions, and retains identifying profile data during retention. RETAINED and TOMBSTONE are not editable; repeated deletion of a retained User fails.
 
 **USER-RETENTION-FR-0010, USER-RETENTION-BR-0009, USER-RETENTION-BR-0010, USER-RETENTION-BR-0011, USER-RETENTION-BR-0012:** At expiration, terminal TOMBSTONE erases username, names, emails and credentials and removes remaining access, while retaining stable identity and lifecycle dates and preserving Ticket/Audit relationships. Scrub identifying historical values under [Audit](audit.md). Revoked access cannot be recreated by stale or concurrent sign-in/session changes (USER-RETENTION-FR-0010, USER-RETENTION-BR-0009, USER-RETENTION-BR-0010, USER-RETENTION-BR-0011, USER-RETENTION-BR-0012).
@@ -56,6 +58,16 @@ Users retain stable identity through their lifecycle. Groups can contain child G
 
 Automatic Global membership is an approved pending change tracked in [#453](https://github.com/taskmigo/taskmigo/issues/453); it is not yet part of the integrated registration behavior.
 
+### USER-FR-0008 — Update a User
+
+**Actor:** An authorized manager.
+
+**Preconditions:** The User is visible to the manager, is not RETAINED or TOMBSTONE and is not the protected System User; the first and last name are nonblank; supplied emails are valid; referenced Roles and Groups exist.
+
+**Business rules (USER-FR-0008):** The username is the User's identity and does not change. Names and emails are normalized as at registration and the display name is derived again. A supplied Role or Group list replaces the User's direct assignments; omitted parts stay as they are. The profile, Role and Group changes and their audit succeed or fail together, and any invalid reference, duplicate email or retained target leaves the User unchanged. A User cannot change the account they are signed in with, on any route.
+
+**Expected outcome:** The User holds exactly the requested profile and direct assignments, and one audit entry records what changed. A request that changes nothing records nothing.
+
 ### GROUP-FR-0002 — Create and list Groups
 
 - **GROUP-FR-0002, GROUP-FR-0001, GROUP-BR-0001:** An authorized manager creates a Group with stable identity, unique nonblank code, nonblank display name, optional description and optional child Groups and Roles. Parent-to-child relationships are directed and acyclic. Unknown references, duplicate code or invalid hierarchy prevent creation and partial assignments. Authorized lists expose the hierarchy.
@@ -73,6 +85,26 @@ Filter, sort and columns follow the Tickets list. Filter is **Basic** (first nam
 ### USER-UI-0002 — Stable delete selection
 
 Selecting People never moves the table. **Delete**, the only delete action, sits immediately left of **Add person** in the page actions on desktop and mobile, with the same size whether or not anything is selected: disabled when nothing is selected, destructive when a selection exists. The selection count sits at the bottom-left of the table footer with **Clear** beside it once something is selected, and pagination stays at the bottom-right; the footer reserves its height so selection changes move neither the table nor the pagination. Confirmation, pending state, partial outcomes and retry of failed people are unchanged.
+
+### USER-UI-0003 — People details
+
+Selecting a person's name in Team > People opens that person's page at a stable, bookmarkable address; the row checkbox stays independent and never navigates. The page shows a breadcrumb **Workspace / People / {display name}**, a header with the display name, username and a readable status, and an **Edit** action (absent for retained people). Below it sit a read-only **Profile** (first and last name, display name, username, email addresses, and, for retained people, the retention date) and an **Access** section.
+
+Access lists the person's Groups and Roles in one list that can be searched and narrowed to Groups or Roles, so a long list stays usable. The list has two parts: what is **assigned** to the person directly, and what is only **inherited** through Group or Role hierarchy or through a Group's Roles. A switch shows or hides the inherited part, and each inherited entry names the Group or Role it comes from, or the first of them with a count when several lead to it, so a deep hierarchy never nests. Only labels are shown, never codes. Missing values read as empty rather than invented. There is no credential, restore or delete action on this page; deletion stays in the list.
+
+A person the viewer may not see, an unknown or deleted person, and a viewer without permission all get the same non-disclosing unavailable or denied state, with no identity attributes. Loading, error with retry, and narrow layouts are covered, and the page is operable by keyboard.
+
+### USER-UI-0004 — Effective Statements
+
+Only a viewer holding the System Operator Role sees **Effective Statements** on a person's page; for anyone else, including an Administrator, the section is absent and the server returns no Statement data. It lists the person's current effective Statements (direct, Role, child Role and Group grants) in one flat table, each Statement once; there are no group headings. Each row shows only the Statement code and description; effect, condition, target and where a grant came from are never shown. The list is a set of grant candidates, not a promise that a request would be allowed. Loading, empty, error and denied states are shown, and the list is read again from the server rather than reused between people or after access changes.
+
+### USER-UI-0005 — Edit person
+
+**Edit** on a person's page opens that person's edit page, which shows a breadcrumb **Workspace / People / {person} / Edit person**. The header shows the person and, at its top right and in the same place as on other screens, **Cancel** and **Save changes**. **Profile** edits first name, last name and email addresses; the username is shown but not editable. **Access** is the same searchable list as on the details page, now with **Add groups** and **Add roles** and a remove control on every assigned entry.
+
+Removing an assignment keeps the entry in place, struck through in red, with **Undo**, so the person sees what will be unassigned before saving. An inherited entry is struck through only when every assignment leading to it is removed; while any other source remains it stays as it is. The page shows no running summary of changes.
+
+**Save changes** opens a confirmation that lists every change: each changed profile value from old to new, the Groups and Roles removed and added, and the inherited entries that will be lost. **Keep editing** returns to the form with nothing saved; **Confirm and save** saves, and then the page returns to the person's details in view mode with the new values. With nothing changed, **Save changes** simply returns to the details. A rejected save (for example a duplicate email, or a person who is no longer editable) keeps the form and the entered values and says why. Retained people and the signed-in person's own account cannot be edited. Loading, error with retry, unavailable and narrow layouts are covered, and the page is operable by keyboard.
 
 ### GROUP-UI-0001 — Groups
 
@@ -111,3 +143,19 @@ USER-AC-0002, USER-AC-0003, USER-AC-0004, USER-AC-0005, USER-AC-0006, USER-AC-00
 **When** the next cleanup evaluates that User at or after the new expiration threshold,
 
 **Then** the User becomes TOMBSTONE once, identifying information is erased and stable historical identity remains.
+
+### USER-AC-0008 — Open details from the list
+
+**Given** a viewer who may see a person, **when** they select the person's name, **then** the details page opens at that person's address with the People breadcrumb, while toggling the row checkbox never navigates.
+
+### USER-AC-0009 — Effective Statements are System Operator only
+
+**Given** a System Operator, **when** they open a person's page, **then** the effective Statements appear in one flat table, each once, with only code and description. **Given** an Administrator or anyone else, **when** they open the page or request the data directly, **then** the section is absent and no Statement data is returned.
+
+### USER-AC-0010 — Assigned and inherited access stay apart
+
+**Given** a person assigned a Group that has child Groups and a Role that has child Roles, and whose Group holds its own Role, **when** a viewer opens the page, **then** Groups and Roles each list only the directly assigned entries first, the child Groups, child Roles and the Group's Role appear only as inherited entries, and every inherited entry names the Group or Role it comes from.
+
+### USER-AC-0011 — Save a person's changes
+
+**Given** a person assigned Engineering, Product team and Developer, **when** a manager removes Product team and Developer, adds Customer support and changes the last name, **then** Save changes lists exactly those changes and the inherited entries that would be lost, and after **Confirm and save** the details page shows the new last name with only the remaining and added assignments. **Given** the same edit with an email already used by another person, **when** it is confirmed, **then** nothing changes and the form stays open with the entered values. **Given** a retained person or the signed-in account, **when** an update is requested by any route, **then** it is refused and nothing changes.
