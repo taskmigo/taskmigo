@@ -7,8 +7,6 @@ public interface UserDisplayService {
     /// The accent color used until the User chooses one.
     String DEFAULT_THEME_COLOR = "indigo";
 
-    /// The content width used until the User chooses one.
-
     /// Returns the User's stored preferences, or the defaults when nothing is stored.
     UserDisplay find(UUID userId);
 

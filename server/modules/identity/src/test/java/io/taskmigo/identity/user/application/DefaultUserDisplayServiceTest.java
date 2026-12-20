@@ -23,7 +23,7 @@ class DefaultUserDisplayServiceTest {
 
     /// Verifies that a User with no stored preferences gets the defaults.
     /// Given: no stored display preferences for the User.
-    /// Expect: the Indigo theme color and the Container page width.
+    /// Expect: the Indigo theme color.
     @Test
     @Tag("requirement:GENERAL-FR-0003")
     @DisplayName("defaults to Indigo and Container")

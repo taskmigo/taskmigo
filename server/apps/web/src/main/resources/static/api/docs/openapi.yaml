@@ -7,103 +7,6 @@ info:
 security:
 - taskmigoOAuth: []
 paths:
-  /api/v0/me/language:
-    get:
-      tags:
-      - User
-      summary: Get the signed-in user's language
-      operationId: get
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseUserLanguageBasicMeta"
-        "400":
-          description: Bad Request
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "401":
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "403":
-          description: Forbidden
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "406":
-          description: Not Acceptable
-        "422":
-          description: Unprocessable Content
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "500":
-          description: Internal Server Error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-    put:
-      tags:
-      - User
-      summary: Set the signed-in user's language
-      operationId: set
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/SetUserLanguageRequest"
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseUserLanguageBasicMeta"
-        "400":
-          description: Bad Request
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "401":
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "403":
-          description: Forbidden
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "406":
-          description: Not Acceptable
-        "415":
-          description: Unsupported Media Type
-        "422":
-          description: Unprocessable Content
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
-        "500":
-          description: Internal Server Error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/users:
     get:
       tags:
@@ -1716,7 +1619,7 @@ paths:
       tags:
       - Ticket Type
       summary: Get a Ticket Type
-      operationId: get_1
+      operationId: get
       parameters:
       - name: ticketTypeId
         in: path
@@ -1839,7 +1742,7 @@ paths:
       tags:
       - Ticket Field
       summary: Get a registered Ticket field
-      operationId: get_2
+      operationId: get_1
       parameters:
       - name: fieldId
         in: path
@@ -1989,6 +1892,104 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/me/settings:
+    get:
+      tags:
+      - User
+      summary: Get the signed-in user's settings
+      operationId: get_2
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseUserSettingsBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    patch:
+      tags:
+      - User
+      summary: Change the signed-in user's settings; omitted settings stay as they
+        are
+      operationId: change
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeUserSettingsRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseUserSettingsBasicMeta"
         "400":
           description: Bad Request
           content:
@@ -2590,60 +2591,6 @@ components:
       required:
       - code
       - text
-    SetUserLanguageRequest:
-      type: object
-      properties:
-        language:
-          type: string
-          enum:
-          - provider
-          - en
-          - vi
-          - ja
-          pattern: provider|en|vi|ja
-      required:
-      - language
-    ApiResponseUserLanguageBasicMeta:
-      type: object
-      properties:
-        success:
-          type: boolean
-          description: Whether the request completed successfully
-        statusCode:
-          type: integer
-          format: int32
-          description: HTTP status code of the response
-        message:
-          $ref: "#/components/schemas/Message"
-          description: Machine-readable and human-readable outcome message
-        error:
-          type: "null"
-          $ref: "#/components/schemas/Error"
-          description: Error details when the request fails
-        meta:
-          $ref: "#/components/schemas/BasicMeta"
-          description: Execution and pagination metadata
-        data:
-          type: "null"
-          $ref: "#/components/schemas/UserLanguage"
-          description: Response payload
-      required:
-      - data
-      - error
-      - message
-      - meta
-      - statusCode
-      - success
-    UserLanguage:
-      type: object
-      properties:
-        language:
-          type: string
-          enum:
-          - provider
-          - en
-          - vi
-          - ja
     CreateUserRequest:
       type: object
       properties:
@@ -3379,6 +3326,69 @@ components:
             type: string
             format: uuid
           uniqueItems: true
+    ChangeUserSettingsRequest:
+      type: object
+      properties:
+        language:
+          type: string
+          enum:
+          - provider
+          - en
+          - vi
+          - ja
+          pattern: provider|en|vi|ja
+        themeColor:
+          type: string
+          enum:
+          - indigo
+          - blue
+          pattern: indigo|blue
+    ApiResponseUserSettingsBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/UserSettings"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    UserSettings:
+      type: object
+      properties:
+        language:
+          type: string
+          enum:
+          - provider
+          - en
+          - vi
+          - ja
+        themeColor:
+          type: string
+          enum:
+          - indigo
+          - blue
     PatchApplicationConfiguration:
       type: object
       properties:
