@@ -35,7 +35,7 @@
   --card-foreground: #1c1c1f;
   --popover: #ffffff;
   --popover-foreground: #18181b;
-  --primary: #4a4fd6;
+  --primary: #4f46e5;
   --x-primary-hover: color-mix(in oklab, var(--primary), var(--foreground) 10%);
   --primary-foreground: #ffffff;
   --secondary: #f1f1f3;
@@ -62,7 +62,7 @@
     --card-foreground: #ececef;
     --popover: #27272a;
     --popover-foreground: #ececef;
-    --primary: #a5b0ee;
+    --primary: #a5b4fc;
     --primary-foreground: #18181b;
     --secondary: #27272a;
     --secondary-foreground: #ececef;
@@ -75,7 +75,7 @@
     --destructive-foreground: #18181b;
     --border: #323236;
     --input: #6b6b73;
-    --ring: #a5b0ee;
+    --ring: #a5b4fc;
   }
 }
 
