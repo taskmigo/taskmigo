@@ -1,0 +1,3 @@
+kind: maintenance
+body: Upgrade mise-action to 5.6.2 and prevent stale version assertions in CI.
+time: 2026-12-20T12:13:39.442881361+07:00
