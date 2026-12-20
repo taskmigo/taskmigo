@@ -96,7 +96,7 @@ location.reload();
 
 Filter the Console for `[rpc]`. Match Main send to Kernel receive by connection and ID, then inspect handler start, HTTP dispatch, response validation, settlement and the return direction. A reconnect may reuse an ID on a new connection. For LSP remove both filters and match the session UUID and LSP ID between Kernel and Language. The first failing phase distinguishes input, handler, HTTP and output failures. A timeout or cancellation does not confirm rollback. Check authoritative state before repeating a write.
 
-Levels are `off` (default), `error`, `lifecycle`, `message` and `verbose` (including HTTP phases). The host propagates settings at connection and session creation. Production disables tracing. Metadata excludes paths, bodies, headers, exception messages and stack URLs. Only a fixed readiness result can appear with `preview: true`. Remove the key with `sessionStorage.removeItem("taskmigo.rpc")` and reload to disable tracing.
+Levels are `off` (default), `error`, `lifecycle`, `message` and `verbose` (including HTTP phases). The host propagates settings at connection and session creation. Production builds remove the tracing calls, timing, configuration and console output. Keep the NODE_ENV checks at the call sites so the bundler can discard their arguments too. The Web build scans emitted browser, Worker and server JavaScript for RPC trace markers and fails if any remain. Metadata excludes paths, bodies, headers, exception messages and stack URLs. Only a fixed readiness result can appear with `preview: true`. Remove the key with `sessionStorage.removeItem("taskmigo.rpc")` and reload to disable tracing.
 
 ### Migration measurements
 

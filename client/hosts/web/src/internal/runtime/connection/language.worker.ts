@@ -1,3 +1,4 @@
+declare const process: { env: { NODE_ENV: string } };
 import {
   BrowserMessageReader,
   BrowserMessageWriter,
@@ -19,14 +20,16 @@ const scope = globalThis as unknown as {
 const sessions = new Map<string, () => void>();
 
 function open(port: MessagePort, uri: string, done: () => void, trace: RpcTrace) {
-  trace?.("open");
-  if (trace) {
+  if (process.env.NODE_ENV !== "production") {
+    trace?.("open");
+  }
+  if (process.env.NODE_ENV !== "production" && trace) {
     port.addEventListener("message", ({ data }: MessageEvent<{ method?: string; id?: number }>) =>
       trace("receive", data?.method, data?.id),
     );
   }
   const writer = new BrowserMessageWriter(port);
-  if (trace) {
+  if (process.env.NODE_ENV !== "production" && trace) {
     const write = writer.write.bind(writer);
 
     writer.write = (message) => {
@@ -41,7 +44,9 @@ function open(port: MessagePort, uri: string, done: () => void, trace: RpcTrace)
   let fields: readonly LanguageField[] = [];
 
   function dispose() {
-    trace?.("close");
+    if (process.env.NODE_ENV !== "production") {
+      trace?.("close");
+    }
     connection.dispose();
     port.close();
     done();
@@ -70,7 +75,9 @@ function open(port: MessagePort, uri: string, done: () => void, trace: RpcTrace)
 
   // Acknowledge dispatch, not arrival at the port. The Kernel bounds the backlog until a handler starts.
   const consumed = () => {
-    trace?.("start");
+    if (process.env.NODE_ENV !== "production") {
+      trace?.("start");
+    }
     port.postMessage(notification("language.consumed"));
   };
 
@@ -160,7 +167,9 @@ function open(port: MessagePort, uri: string, done: () => void, trace: RpcTrace)
   });
 
   port.start();
-  trace?.("ready");
+  if (process.env.NODE_ENV !== "production") {
+    trace?.("ready");
+  }
   port.postMessage(notification("language.ready"));
 
   return dispose;
@@ -170,7 +179,7 @@ scope.addEventListener("message", ({ data, ports }) => {
   if (isLanguageControl(data)) {
     const {
       method,
-      params: { id, debug, connection },
+      params: { id },
     } = data;
 
     if (method === "language.dispose" && ports.length === 0) {
@@ -186,7 +195,9 @@ scope.addEventListener("message", ({ data, ports }) => {
           port,
           "taskmigo://language/" + id,
           () => sessions.delete(id),
-          createTrace(debug, "Language", connection ?? 0, id),
+          process.env.NODE_ENV === "production"
+            ? undefined
+            : createTrace(data.params.debug, "Language", data.params.connection ?? 0, id),
         ),
       );
 

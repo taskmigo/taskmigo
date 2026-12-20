@@ -16,6 +16,9 @@ function record(value: unknown, keys: readonly string[]): value is Record<string
   );
 }
 export function isTraceConfig(value: unknown): value is TraceConfig {
+  if (process.env.NODE_ENV === "production") {
+    return false;
+  }
   if (!record(value, ["level", "contexts", "method", "preview"])) {
     return false;
   }
@@ -49,35 +52,39 @@ export function isLanguageControl(value: unknown): value is LanguageControl {
   if (
     jsonrpc !== "2.0" ||
     (method !== "language.open" && method !== "language.dispose") ||
-    !record(params, ["id", "connection", "debug"])
+    !record(params, process.env.NODE_ENV === "production" ? ["id"] : ["id", "connection", "debug"])
   ) {
     return false;
   }
-  const { id, connection, debug } = params;
+  const { id } = params;
 
   return (
     typeof id === "string" &&
     /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/u.test(id) &&
-    (connection === undefined || Number.isSafeInteger(connection)) &&
-    (debug === undefined || isTraceConfig(debug))
+    (process.env.NODE_ENV === "production" ||
+      ((params["connection"] === undefined || Number.isSafeInteger(params["connection"])) &&
+        (params["debug"] === undefined || isTraceConfig(params["debug"]))))
   );
 }
 
-const lspMethods = new Set([
-  "initialize",
-  "initialized",
-  "exit",
-  "shutdown",
-  "$/cancelRequest",
-  "$/setTrace",
-  "textDocument/didOpen",
-  "textDocument/didClose",
-  "textDocument/didChange",
-  "textDocument/completion",
-  "textDocument/publishDiagnostics",
-  "taskmigo/syntaxUnavailable",
-  "workspace/didChangeConfiguration",
-]);
+const lspMethods =
+  process.env.NODE_ENV === "production"
+    ? undefined
+    : new Set([
+        "initialize",
+        "initialized",
+        "exit",
+        "shutdown",
+        "$/cancelRequest",
+        "$/setTrace",
+        "textDocument/didOpen",
+        "textDocument/didClose",
+        "textDocument/didChange",
+        "textDocument/completion",
+        "textDocument/publishDiagnostics",
+        "taskmigo/syntaxUnavailable",
+        "workspace/didChangeConfiguration",
+      ]);
 
 type Identity = string | number | null | undefined;
 
@@ -149,7 +156,7 @@ export function createTrace(config: TraceConfig | undefined, realm: Context, con
         connection,
         session,
         phase,
-        method: session && method && !lspMethods.has(method) ? "other" : method,
+        method: session && method && !lspMethods?.has(method) ? "other" : method,
         id: typeof id === "string" && !/^\d{1,16}$/u.test(id) ? "redacted" : id,
         kind,
         direction,

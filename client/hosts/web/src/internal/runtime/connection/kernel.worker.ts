@@ -1,3 +1,4 @@
+declare const process: { env: { NODE_ENV: string } };
 import { attachKernel, LocalLanguageWorker, type KernelExecution } from "@taskmigo/kernel";
 import { isWorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
 
@@ -17,13 +18,20 @@ scope.addEventListener("message", (event) => {
   if (isWorkerControlMessage(event.data)) {
     const {
       method,
-      params: { id, debug },
+      params: { id },
     } = event.data;
 
     if (method === "kernel.connect" && event.ports.length === 1 && !connections.has(id)) {
       const port = event.ports[0];
       if (port) {
-        connections.set(id, attachKernel(port, { connection: id, debug }, language));
+        connections.set(
+          id,
+          attachKernel(
+            port,
+            process.env.NODE_ENV === "production" ? {} : { connection: id, debug: event.data.params.debug },
+            language,
+          ),
+        );
 
         return;
       }

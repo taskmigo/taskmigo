@@ -1,3 +1,4 @@
+declare const process: { env: { NODE_ENV: string } };
 import { httpTraces } from "#/transport/http/trace.ts";
 import ky from "ky";
 
@@ -61,8 +62,8 @@ export class HttpClient {
   ): Promise<HttpResult<T>> {
     signal.throwIfAborted();
 
-    const report = httpTraces.get(signal);
-    let phase = "http.dispatch";
+    const report = process.env.NODE_ENV === "production" ? undefined : httpTraces.get(signal);
+    let phase = process.env.NODE_ENV === "production" ? "" : "http.dispatch";
     try {
       const url = new URL("/api/bff/v0" + path, globalThis.location.origin);
 
@@ -75,14 +76,18 @@ export class HttpClient {
         fetch: (request, options) => {
           signal.throwIfAborted();
 
-          report?.(phase);
+          if (process.env.NODE_ENV !== "production") {
+            report?.(phase);
+          }
 
           return globalThis.fetch(request, options);
         },
       });
 
-      phase = "http.validation";
-      report?.("http.response", response.ok ? "ok" : String(response.status));
+      if (process.env.NODE_ENV !== "production") {
+        phase = "http.validation";
+        report?.("http.response", response.ok ? "ok" : String(response.status));
+      }
       if (!response.ok) {
         await response.text();
 
@@ -91,7 +96,9 @@ export class HttpClient {
 
       return { ok: true, value: schema.parse(await response.json()) };
     } catch (error) {
-      report?.(phase, signal.aborted ? "aborted" : "failure", error);
+      if (process.env.NODE_ENV !== "production") {
+        report?.(phase, signal.aborted ? "aborted" : "failure", error);
+      }
       throw error;
     }
   }

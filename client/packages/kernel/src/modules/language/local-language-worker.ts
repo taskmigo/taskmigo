@@ -1,5 +1,7 @@
+declare const process: { env: { NODE_ENV: string } };
 import {
   createTrace,
+  type RpcTrace,
   type TraceOptions,
   notification,
   notice,
@@ -30,9 +32,11 @@ function createSessionId() {
 
 export type LanguageListener = (session: string, message: LanguageMessage | null) => void;
 
+// Keep diagnostics out of production instances, including field initialization.
+const traces = process.env.NODE_ENV === "production" ? undefined : new WeakMap<LocalSession, RpcTrace>();
+
 class LocalSession {
   readonly #notify: (message: LanguageMessage | null) => void;
-  readonly #trace: ReturnType<typeof createTrace>;
   readonly #port: MessagePort;
   readonly #release: () => void;
   readonly #ready = Promise.withResolvers<void>();
@@ -48,9 +52,11 @@ class LocalSession {
     release: () => void,
     startupFailed: () => void,
     notify: (message: LanguageMessage | null) => void,
-    trace: ReturnType<typeof createTrace>,
+    trace: RpcTrace,
   ) {
-    this.#trace = trace;
+    if (process.env.NODE_ENV !== "production" && trace) {
+      traces?.set(this, trace);
+    }
     this.#notify = notify;
     this.#port = port;
     this.#release = release;
@@ -68,7 +74,9 @@ class LocalSession {
 
   readonly #onMessage = ({ data }: MessageEvent<unknown>) => {
     if (!this.#initialized && ready.safeParse(data).success) {
-      this.#trace?.("ready");
+      if (process.env.NODE_ENV !== "production") {
+        traces?.get(this)?.("ready");
+      }
       this.#initialized = true;
       clearTimeout(this.#deadline);
       this.#ready.resolve();
@@ -135,7 +143,9 @@ class LocalSession {
     }
 
     try {
-      this.#trace?.("send", "method" in message ? message.method : undefined, message.id);
+      if (process.env.NODE_ENV !== "production") {
+        traces?.get(this)?.("send", "method" in message ? message.method : undefined, message.id);
+      }
       this.#port.postMessage(message);
     } catch (error) {
       this.close();
@@ -143,8 +153,10 @@ class LocalSession {
     }
   }
 
-  close(reason = "ok") {
-    this.#trace?.("close", undefined, undefined, reason);
+  close(reason?: string) {
+    if (process.env.NODE_ENV !== "production") {
+      traces?.get(this)?.("close", undefined, undefined, reason);
+    }
     if (this.#closed) {
       return;
     }
@@ -203,12 +215,12 @@ export class LocalLanguageWorker {
     this.#worker = undefined;
     worker.terminate();
     for (const session of this.#sessions.values()) {
-      session.close("WORKER_FAILURE");
+      session.close(process.env.NODE_ENV === "production" ? undefined : "WORKER_FAILURE");
     }
   }
 
   /** Each SDK connection receives its own session lookup and teardown. */
-  connect(notify?: LanguageListener, { debug, connection = 0 }: TraceOptions = {}) {
+  connect(notify?: LanguageListener, options: TraceOptions = {}) {
     const sessions = new Map<string, LocalSession>();
     let closed = false;
 
@@ -220,8 +232,15 @@ export class LocalLanguageWorker {
         }
 
         const id = createSessionId();
-        const trace = createTrace(debug, "Kernel", connection, id);
-        trace?.("open");
+
+        const trace =
+          process.env.NODE_ENV === "production"
+            ? undefined
+            : createTrace(options.debug, "Kernel", options.connection ?? 0, id);
+
+        if (process.env.NODE_ENV !== "production") {
+          trace?.("open");
+        }
         const worker = this.#getWorker();
         const { port1, port2 } = new MessageChannel();
 
@@ -235,7 +254,7 @@ export class LocalLanguageWorker {
             }
           },
           () => {
-            session.close("TIMEOUT");
+            session.close(process.env.NODE_ENV === "production" ? undefined : "TIMEOUT");
             // Recycle a stalled child only if no other sessions depend on it.
             if (this.#sessions.size === 0) {
               this.#stop(worker);
@@ -243,7 +262,9 @@ export class LocalLanguageWorker {
           },
           (message) => {
             if (!closed) {
-              trace?.("receive", message && "method" in message ? message.method : undefined, message?.id);
+              if (process.env.NODE_ENV !== "production") {
+                trace?.("receive", message && "method" in message ? message.method : undefined, message?.id);
+              }
               notify?.(id, message);
             }
           },
@@ -259,7 +280,13 @@ export class LocalLanguageWorker {
           const ready = session.ready();
           try {
             worker.postMessage(
-              { ...notification("language.open"), params: { id, connection, ...(debug ? { debug } : {}) } },
+              {
+                ...notification("language.open"),
+                params:
+                  process.env.NODE_ENV !== "production" && options.debug
+                    ? { id, connection: options.connection ?? 0, debug: options.debug }
+                    : { id },
+              },
               [port2],
             );
           } catch {
