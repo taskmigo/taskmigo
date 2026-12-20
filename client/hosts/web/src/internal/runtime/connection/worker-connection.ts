@@ -4,6 +4,8 @@ import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { createClient, type SdkClient } from "@taskmigo/sdk";
 import type { WorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
 
+const development = process.env.NODE_ENV !== "production";
+
 const CONNECTION_SEQUENCE = Symbol.for("taskmigo.document.connection-sequence");
 
 /** Construct a module Worker; the document owner controls its lifetime. */
@@ -18,9 +20,9 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
   const sequence = globalSingleton(CONNECTION_SEQUENCE, () => ({ value: 0 }));
   const id = ++sequence.value;
   const { port1, port2 } = new MessageChannel();
-  const debug = process.env.NODE_ENV === "production" ? undefined : hostTrace();
-  const trace = process.env.NODE_ENV === "production" ? undefined : createTrace(debug, "Main", id);
-  const client = createClient(port1, process.env.NODE_ENV === "production" ? {} : { connection: id, debug });
+  const debug = development ? hostTrace() : undefined;
+  const trace = development ? createTrace(debug, "Main", id) : undefined;
+  const client = createClient(port1, development ? { connection: id, debug } : {});
   let closed = false;
 
   function close() {
@@ -52,7 +54,7 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
     if (closed) {
       return;
     }
-    if (process.env.NODE_ENV !== "production") {
+    if (development) {
       trace?.("close", "kernel.connect", undefined, "WORKER_FAILURE");
     }
     close();
@@ -78,7 +80,7 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
       {
         jsonrpc: "2.0",
         method: "kernel.connect",
-        params: process.env.NODE_ENV !== "production" && debug ? { id, debug } : { id },
+        params: development && debug ? { id, debug } : { id },
       } satisfies WorkerControlMessage,
       [port2],
     );

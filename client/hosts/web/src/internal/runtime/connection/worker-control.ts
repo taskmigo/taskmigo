@@ -2,12 +2,14 @@ declare const process: { env: { NODE_ENV: string } };
 import { isTraceConfig, type TraceConfig } from "@taskmigo/protocol";
 import { z } from "zod";
 
+const development = process.env.NODE_ENV !== "production";
+
 const control = z.strictObject({
   jsonrpc: z.literal("2.0"),
   method: z.enum(["kernel.connect", "kernel.disconnect"]),
   params: z.strictObject({
     id: z.number().int().positive(),
-    ...(process.env.NODE_ENV === "production" ? {} : { debug: z.custom<TraceConfig>(isTraceConfig).optional() }),
+    ...(development ? { debug: z.custom<TraceConfig>(isTraceConfig).optional() } : {}),
   }),
 });
 

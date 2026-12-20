@@ -13,6 +13,8 @@ import { createTrace, type RpcTrace, notification, isLanguageControl } from "@ta
 import { completeExpression } from "#/internal/runtime/language/complete-expression.ts";
 import { offsetAt, positionAt } from "#/internal/runtime/language/positions.ts";
 
+const development = process.env.NODE_ENV !== "production";
+
 const scope = globalThis as unknown as {
   addEventListener(type: "message", callback: (event: MessageEvent<unknown>) => void): void;
 };
@@ -20,16 +22,14 @@ const scope = globalThis as unknown as {
 const sessions = new Map<string, () => void>();
 
 function open(port: MessagePort, uri: string, done: () => void, trace: RpcTrace) {
-  if (process.env.NODE_ENV !== "production") {
-    trace?.("open");
-  }
-  if (process.env.NODE_ENV !== "production" && trace) {
+  const writer = new BrowserMessageWriter(port);
+  if (development && trace) {
+    trace("open");
+
     port.addEventListener("message", ({ data }: MessageEvent<{ method?: string; id?: number }>) =>
       trace("receive", data?.method, data?.id),
     );
-  }
-  const writer = new BrowserMessageWriter(port);
-  if (process.env.NODE_ENV !== "production" && trace) {
+
     const write = writer.write.bind(writer);
 
     writer.write = (message) => {
@@ -44,7 +44,7 @@ function open(port: MessagePort, uri: string, done: () => void, trace: RpcTrace)
   let fields: readonly LanguageField[] = [];
 
   function dispose() {
-    if (process.env.NODE_ENV !== "production") {
+    if (development) {
       trace?.("close");
     }
     connection.dispose();
@@ -75,7 +75,7 @@ function open(port: MessagePort, uri: string, done: () => void, trace: RpcTrace)
 
   // Acknowledge dispatch, not arrival at the port. The Kernel bounds the backlog until a handler starts.
   const consumed = () => {
-    if (process.env.NODE_ENV !== "production") {
+    if (development) {
       trace?.("start");
     }
     port.postMessage(notification("language.consumed"));
@@ -167,7 +167,7 @@ function open(port: MessagePort, uri: string, done: () => void, trace: RpcTrace)
   });
 
   port.start();
-  if (process.env.NODE_ENV !== "production") {
+  if (development) {
     trace?.("ready");
   }
   port.postMessage(notification("language.ready"));
@@ -195,9 +195,7 @@ scope.addEventListener("message", ({ data, ports }) => {
           port,
           "taskmigo://language/" + id,
           () => sessions.delete(id),
-          process.env.NODE_ENV === "production"
-            ? undefined
-            : createTrace(data.params.debug, "Language", data.params.connection ?? 0, id),
+          development ? createTrace(data.params.debug, "Language", data.params.connection ?? 0, id) : undefined,
         ),
       );
 

@@ -1,8 +1,8 @@
 declare const process: { env: { NODE_ENV: string } };
 import {
-  createTrace,
+  bindTrace,
+  traceFor,
   type TraceOptions,
-  type RpcTrace,
   type LanguageMessage,
   wirePayload,
   isBoundedPayload,
@@ -18,6 +18,8 @@ import {
   type TransportLimitOptions,
   type TransportLimits,
 } from "@taskmigo/protocol";
+
+const development = process.env.NODE_ENV !== "production";
 
 export type SdkErrorCode = RemoteError | "CLOSED" | "TIMEOUT" | "INVALID_RESPONSE" | "TRANSPORT_ERROR";
 
@@ -48,9 +50,6 @@ export interface ClientOptions extends TransportLimitOptions, TraceOptions {
   /** Local response deadline in milliseconds (default 5000); not an HTTP deadline. */
   readonly timeoutMs?: number;
 }
-
-// Keep diagnostics out of production instances, including field initialization.
-const traces = process.env.NODE_ENV === "production" ? undefined : new WeakMap<TransportClient, RpcTrace>();
 
 /** Owns request correlation, bounded pending calls and the SDK endpoint of a native channel. */
 export class TransportClient {
@@ -86,13 +85,8 @@ export class TransportClient {
       throw new RangeError("timeoutMs must be a positive finite timer duration");
     }
     this.#limits = resolveTransportLimits(options);
-    if (process.env.NODE_ENV !== "production") {
-      const trace = createTrace(options.debug, "Main", options.connection ?? 0);
-
-      if (trace) {
-        traces?.set(this, trace);
-        trace("open");
-      }
+    if (development) {
+      bindTrace(this, "Main", options);
     }
     this.#port = port;
     this.#timeoutMs = timeoutMs;
@@ -105,8 +99,8 @@ export class TransportClient {
     if (this.#closed) {
       return;
     }
-    if (process.env.NODE_ENV !== "production") {
-      traces?.get(this)?.("close", undefined, undefined, code === "CLOSED" ? "ok" : code);
+    if (development) {
+      traceFor(this)?.("close", undefined, undefined, code === "CLOSED" ? "ok" : code);
     }
     this.#closed = true;
     this.#port.removeEventListener("message", this.#receive);
@@ -159,8 +153,8 @@ export class TransportClient {
     const message = parsed.data;
     if ("params" in message) {
       const { session, message: payload } = message.params;
-      if (process.env.NODE_ENV !== "production") {
-        traces?.get(this)?.("receive", message.method);
+      if (development) {
+        traceFor(this)?.("receive", message.method);
       }
       const listener = this.#subscriptions.get(session);
       if (listener) {
@@ -183,10 +177,10 @@ export class TransportClient {
     if (typeof message.id === "string") {
       const pending = this.#takePending(message.id);
 
-      if (process.env.NODE_ENV !== "production") {
+      if (development) {
         const outcome = pending ? "ok" : "late";
 
-        traces?.get(this)?.(
+        traceFor(this)?.(
           "receive.response",
           pending?.method,
           message.id,
@@ -221,8 +215,8 @@ export class TransportClient {
       return;
     }
 
-    if (process.env.NODE_ENV !== "production") {
-      traces?.get(this)?.(
+    if (development) {
+      traceFor(this)?.(
         "send.cancel",
         request.method,
         id,
@@ -268,7 +262,7 @@ export class TransportClient {
       const timeout = setTimeout(() => this.#cancel(id, new SdkError("TIMEOUT")), this.#timeoutMs);
 
       this.#pending.set(id, {
-        ...(process.env.NODE_ENV !== "production" && traces?.get(this) ? { method, started: performance.now() } : {}),
+        ...(development && traceFor(this) ? { method, started: performance.now() } : {}),
         cleanup() {
           clearTimeout(timeout);
           signal?.removeEventListener("abort", abort);
@@ -295,8 +289,8 @@ export class TransportClient {
           if (output.success) {
             resolve(output.data as MethodOutput<M>);
           } else {
-            if (process.env.NODE_ENV !== "production") {
-              traces?.get(this)?.("output", method, id, "INVALID_RESPONSE");
+            if (development) {
+              traceFor(this)?.("output", method, id, "INVALID_RESPONSE");
             }
             reject(new SdkError("INVALID_RESPONSE"));
           }
@@ -305,13 +299,13 @@ export class TransportClient {
 
       signal?.addEventListener("abort", abort, { once: true });
       try {
-        if (process.env.NODE_ENV !== "production") {
-          traces?.get(this)?.("send", method, id);
+        if (development) {
+          traceFor(this)?.("send", method, id);
         }
         this.#port.postMessage({ jsonrpc: "2.0", id, method, params: { version: contractVersion, input: payload } });
       } catch (error) {
-        if (process.env.NODE_ENV !== "production") {
-          traces?.get(this)?.("send", method, id, "TRANSPORT_ERROR", undefined, error);
+        if (development) {
+          traceFor(this)?.("send", method, id, "TRANSPORT_ERROR", undefined, error);
         }
         this.#takePending(id)?.reject(new SdkError("TRANSPORT_ERROR"));
       }

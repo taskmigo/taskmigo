@@ -1,9 +1,9 @@
 declare const process: { env: { NODE_ENV: string } };
 import {
   boundedInteger,
-  createTrace,
+  bindTrace,
+  traceFor,
   type TraceOptions,
-  type RpcTrace,
   languageAck,
   failure,
   notification,
@@ -26,6 +26,8 @@ import {
 
 import { httpTraces } from "#/transport/http/trace.ts";
 import type { HandlerContext } from "#/contract-handler.ts";
+
+const development = process.env.NODE_ENV !== "production";
 
 export interface DispatchMethod {
   readonly contract: MethodContract;
@@ -68,8 +70,6 @@ const wireNull = null;
 
 type Id = string | number;
 type Reply = (message: Response) => void;
-// Keep diagnostics out of production instances, including field initialization.
-const traces = process.env.NODE_ENV === "production" ? undefined : new WeakMap<KernelDispatcher, RpcTrace>();
 
 class KernelDispatcher {
   readonly #kernelPort: MessagePort;
@@ -92,13 +92,8 @@ class KernelDispatcher {
   ) {
     this.#onClose = onClose;
     this.#ack = ack;
-    if (process.env.NODE_ENV !== "production") {
-      const trace = createTrace(options.debug, "Kernel", options.connection ?? 0);
-
-      if (trace) {
-        traces?.set(this, trace);
-        trace("open");
-      }
+    if (development) {
+      bindTrace(this, "Kernel", options);
     }
     this.#budget = budget;
     this.#limits = resolveTransportLimits(options);
@@ -120,8 +115,8 @@ class KernelDispatcher {
     if (this.#closed) {
       return;
     }
-    if (process.env.NODE_ENV !== "production") {
-      traces?.get(this)?.("close");
+    if (development) {
+      traceFor(this)?.("close");
     }
     this.#closed = true;
     this.#kernelPort.removeEventListener("message", this.#receive);
@@ -213,8 +208,8 @@ class KernelDispatcher {
     }
     const parsed = requestSchema.safeParse(data);
     if (!parsed.success) {
-      if (process.env.NODE_ENV !== "production") {
-        traces?.get(this)?.("receive", undefined, undefined, "INVALID_REQUEST");
+      if (development) {
+        traceFor(this)?.("receive", undefined, undefined, "INVALID_REQUEST");
       }
 
       const id = requestIdSchema.safeParse(data).data?.id ?? wireNull;
@@ -225,9 +220,9 @@ class KernelDispatcher {
     const { id, method, params } = parsed.data;
     const operation = this.#registry.get(method);
 
-    const trace = process.env.NODE_ENV === "production" ? undefined : traces?.get(this);
+    const trace = development ? traceFor(this) : undefined;
     const started = trace ? performance.now() : undefined;
-    if (process.env.NODE_ENV !== "production") {
+    if (development) {
       trace?.("receive", operation ? method : undefined, id);
     }
     if (id !== undefined && this.#active.has(id)) {
@@ -250,7 +245,7 @@ class KernelDispatcher {
       }
       const cancellation = cancelSchema.safeParse(data);
       if (cancellation.success) {
-        if (process.env.NODE_ENV !== "production") {
+        if (development) {
           trace?.("receive.cancel", method, cancellation.data.params.id, "CANCELLED");
         }
         this.#active.get(cancellation.data.params.id)?.cancel();
@@ -261,7 +256,7 @@ class KernelDispatcher {
 
     const reply: Reply = (message) => {
       if (id !== undefined) {
-        if (process.env.NODE_ENV !== "production") {
+        if (development) {
           trace?.(
             "send.response",
             operation ? method : undefined,
@@ -309,7 +304,7 @@ class KernelDispatcher {
     }
     const parsedInput = (operation.contract.input ?? emptyInputSchema).safeParse(input);
     if (!parsedInput.success) {
-      if (process.env.NODE_ENV !== "production") {
+      if (development) {
         trace?.("input", method, id, "INVALID_PARAMS", started, parsedInput.error);
       }
       fail("INVALID_PARAMS");
@@ -318,12 +313,12 @@ class KernelDispatcher {
     }
     const controller = new AbortController();
 
-    if (process.env.NODE_ENV !== "production" && trace) {
+    if (development && trace) {
       httpTraces.set(controller.signal, (phase, outcome, cause) => trace(phase, method, id, outcome, started, cause));
     }
 
     const deadline = setTimeout(() => {
-      if (process.env.NODE_ENV !== "production") {
+      if (development) {
         httpTraces.get(controller.signal)?.("deadline", "TIMEOUT");
       }
       controller.abort();
@@ -364,20 +359,22 @@ class KernelDispatcher {
     let phase = "handler";
     let outcome = "ok";
     const { controller, deadline, budget } = activeOperation;
-    const report = process.env.NODE_ENV === "production" ? undefined : httpTraces.get(controller.signal);
+    const report = development ? httpTraces.get(controller.signal) : undefined;
 
     try {
       if (controller.signal.aborted) {
         return;
+      }
+      if (development) {
         report?.("start");
       }
       const output = await operation.invoke(input, { signal: controller.signal });
-      if (process.env.NODE_ENV !== "production") {
+      if (development) {
         phase = "output";
       }
       if (!controller.signal.aborted) {
         if (output !== undefined && wirePayload(output, this.#limits.maxPayloadBytes) === undefined) {
-          if (process.env.NODE_ENV !== "production") {
+          if (development) {
             outcome = "PAYLOAD_LIMIT";
           }
           fail("PAYLOAD_LIMIT");
@@ -388,7 +385,7 @@ class KernelDispatcher {
 
         const result = wirePayload(parsed ?? wireNull, this.#limits.maxPayloadBytes);
         if (result === undefined) {
-          if (process.env.NODE_ENV !== "production") {
+          if (development) {
             outcome = "PAYLOAD_LIMIT";
           }
           fail("PAYLOAD_LIMIT");
@@ -401,7 +398,7 @@ class KernelDispatcher {
         }
       }
     } catch (error) {
-      if (process.env.NODE_ENV !== "production") {
+      if (development) {
         outcome = "INTERNAL_ERROR";
         report?.(phase, outcome, error);
       }
@@ -409,7 +406,7 @@ class KernelDispatcher {
         fail("INTERNAL_ERROR");
       }
     } finally {
-      if (process.env.NODE_ENV !== "production") {
+      if (development) {
         report?.("settled", controller.signal.aborted ? "aborted" : outcome);
       }
       clearTimeout(deadline);
@@ -423,8 +420,8 @@ class KernelDispatcher {
   }
 
   readonly #receiveError = () => {
-    if (process.env.NODE_ENV !== "production") {
-      traces?.get(this)?.("receive", undefined, undefined, "TRANSPORT_ERROR");
+    if (development) {
+      traceFor(this)?.("receive", undefined, undefined, "TRANSPORT_ERROR");
     }
     this.close();
   };

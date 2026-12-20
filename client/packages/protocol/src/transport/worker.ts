@@ -1,4 +1,7 @@
 declare const process: { env: { NODE_ENV: string } };
+
+const development = process.env.NODE_ENV !== "production";
+
 const levels = ["off", "error", "lifecycle", "message", "verbose"] as const;
 type Context = "Main" | "Kernel" | "Language";
 export interface TraceConfig {
@@ -16,7 +19,7 @@ function record(value: unknown, keys: readonly string[]): value is Record<string
   );
 }
 export function isTraceConfig(value: unknown): value is TraceConfig {
-  if (process.env.NODE_ENV === "production") {
+  if (!development) {
     return false;
   }
   if (!record(value, ["level", "contexts", "method", "preview"])) {
@@ -52,7 +55,7 @@ export function isLanguageControl(value: unknown): value is LanguageControl {
   if (
     jsonrpc !== "2.0" ||
     (method !== "language.open" && method !== "language.dispose") ||
-    !record(params, process.env.NODE_ENV === "production" ? ["id"] : ["id", "connection", "debug"])
+    !record(params, development ? ["id", "connection", "debug"] : ["id"])
   ) {
     return false;
   }
@@ -61,36 +64,35 @@ export function isLanguageControl(value: unknown): value is LanguageControl {
   return (
     typeof id === "string" &&
     /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/u.test(id) &&
-    (process.env.NODE_ENV === "production" ||
+    (!development ||
       ((params["connection"] === undefined || Number.isSafeInteger(params["connection"])) &&
         (params["debug"] === undefined || isTraceConfig(params["debug"]))))
   );
 }
 
-const lspMethods =
-  process.env.NODE_ENV === "production"
-    ? undefined
-    : new Set([
-        "initialize",
-        "initialized",
-        "exit",
-        "shutdown",
-        "$/cancelRequest",
-        "$/setTrace",
-        "textDocument/didOpen",
-        "textDocument/didClose",
-        "textDocument/didChange",
-        "textDocument/completion",
-        "textDocument/publishDiagnostics",
-        "taskmigo/syntaxUnavailable",
-        "workspace/didChangeConfiguration",
-      ]);
+const lspMethods = development
+  ? new Set([
+      "initialize",
+      "initialized",
+      "exit",
+      "shutdown",
+      "$/cancelRequest",
+      "$/setTrace",
+      "textDocument/didOpen",
+      "textDocument/didClose",
+      "textDocument/didChange",
+      "textDocument/completion",
+      "textDocument/publishDiagnostics",
+      "taskmigo/syntaxUnavailable",
+      "workspace/didChangeConfiguration",
+    ])
+  : undefined;
 
 type Identity = string | number | null | undefined;
 
 export function hostTrace() {
   try {
-    if (process.env.NODE_ENV !== "production") {
+    if (development) {
       const config = JSON.parse(sessionStorage.getItem("taskmigo.rpc") ?? "null") as unknown;
       if (isTraceConfig(config) && config.level !== "off") {
         return config;
@@ -114,12 +116,7 @@ function locationOf(error: unknown) {
 }
 
 export function createTrace(config: TraceConfig | undefined, realm: Context, connection: number, session?: string) {
-  if (
-    process.env.NODE_ENV === "production" ||
-    !config ||
-    config.level === "off" ||
-    (config.contexts && !config.contexts.includes(realm))
-  ) {
+  if (!development || !config || config.level === "off" || (config.contexts && !config.contexts.includes(realm))) {
     return;
   }
   const level = levels.indexOf(config.level);
@@ -175,4 +172,21 @@ export type RpcTrace = ReturnType<typeof createTrace>;
 export interface TraceOptions {
   readonly debug?: TraceConfig | undefined;
   readonly connection?: number | undefined;
+}
+
+// A single weak registry per realm keeps diagnostics off the transport instances.
+// Callers guard the entire call so production also drops arguments and timers.
+let traces: WeakMap<object, NonNullable<RpcTrace>> | undefined;
+
+export function bindTrace(owner: object, realm: Context, options: TraceOptions, session?: string) {
+  const trace = createTrace(options.debug, realm, options.connection ?? 0, session);
+  if (trace) {
+    traces ??= new WeakMap();
+    traces.set(owner, trace);
+    trace("open");
+  }
+}
+
+export function traceFor(owner: object) {
+  return traces?.get(owner);
 }

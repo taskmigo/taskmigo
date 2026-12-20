@@ -642,6 +642,11 @@ test("traces local handler causes by connection while keeping SDK errors safe", 
 
     expect(log).toHaveBeenCalledWith(
       "[rpc]",
+      expect.objectContaining({ connection: 1, id: "1", realm: "Kernel", phase: "start" }),
+    );
+
+    expect(log).toHaveBeenCalledWith(
+      "[rpc]",
       expect.objectContaining({ connection: 1, id: "1", realm: "Kernel", phase: "handler", cause: "TypeError" }),
     );
 
