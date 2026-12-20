@@ -96,6 +96,8 @@ interface DataTableProperties<TData extends RowData> {
   empty?: ReactNode;
   /** Lists each row with this renderer below the `lg` breakpoint, in a framed card with the pagination inside. */
   renderCard?: (row: Row<DataTableFeatures, TData>) => ReactNode;
+  /** Shown at the start of the footer, beside the total, with a fixed footer height so it never shifts the table. */
+  footerStart?: ReactNode;
 }
 
 function CardFooter({
@@ -105,6 +107,7 @@ function CardFooter({
   itemLabel,
   pager,
   pageSize,
+  footerStart,
 }: {
   first: number;
   last: number;
@@ -112,12 +115,16 @@ function CardFooter({
   itemLabel: string | undefined;
   pager: Pager;
   pageSize: number | undefined;
+  footerStart: ReactNode;
 }) {
   const labels = useUiLabels();
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-2 text-sm text-muted-foreground">
-      <span>{labels.dataTable.showing(first, last, total, itemLabel)}</span>
+    <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t px-4 py-2 text-sm text-muted-foreground">
+      <div className="flex min-h-8 flex-wrap items-center gap-x-3">
+        <span>{labels.dataTable.showing(first, last, total, itemLabel)}</span>
+        {footerStart}
+      </div>
       <DataTablePager pager={pager} pageSize={pageSize} />
     </div>
   );
@@ -208,10 +215,23 @@ function Rows<TData extends RowData>({ table, card }: { table: TableApi<TData>; 
   );
 }
 
-function PlainFooter({ total, pager, pageSize }: { total: number; pager: Pager; pageSize: number | undefined }) {
+function PlainFooter({
+  total,
+  pager,
+  pageSize,
+  footerStart,
+}: {
+  total: number;
+  pager: Pager;
+  pageSize: number | undefined;
+  footerStart: ReactNode;
+}) {
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2 py-4">
-      <div className="mr-auto text-sm text-muted-foreground">{total} results</div>
+    <div className="flex min-h-16 flex-wrap items-center justify-end gap-2 py-4">
+      <div className="mr-auto flex min-h-8 flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+        <span>{total} results</span>
+        {footerStart}
+      </div>
       <DataTablePager pager={pager} pageSize={pageSize} />
     </div>
   );
@@ -223,12 +243,14 @@ function CardLayout<TData extends RowData>({
   paged,
   itemLabel,
   renderCard,
+  footerStart,
 }: {
   table: TableApi<TData>;
   pagination: PaginationState | undefined;
   paged: boolean;
   itemLabel: string | undefined;
   renderCard: ((row: Row<DataTableFeatures, TData>) => ReactNode) | undefined;
+  footerStart: ReactNode;
 }) {
   const rows = table.getRowModel().rows;
   const { pageIndex, pageSize } = pagination ?? { pageIndex: 0, pageSize: rows.length };
@@ -254,6 +276,7 @@ function CardLayout<TData extends RowData>({
           itemLabel={itemLabel}
           pager={table}
           pageSize={pagination?.pageSize}
+          footerStart={footerStart}
         />
       )}
     </div>
@@ -268,6 +291,7 @@ function Content<TData extends RowData>({
   pagination,
   paged,
   renderCard,
+  footerStart,
 }: {
   table: TableApi<TData>;
   status: DataTableStatus | undefined;
@@ -276,6 +300,7 @@ function Content<TData extends RowData>({
   pagination: PaginationState | undefined;
   paged: boolean;
   renderCard: ((row: Row<DataTableFeatures, TData>) => ReactNode) | undefined;
+  footerStart: ReactNode;
 }) {
   const labels = useUiLabels();
 
@@ -312,6 +337,7 @@ function Content<TData extends RowData>({
         paged={paged}
         itemLabel={subject?.plural}
         renderCard={renderCard}
+        footerStart={footerStart}
       />
     );
   }
@@ -321,7 +347,14 @@ function Content<TData extends RowData>({
       <div className="overflow-hidden rounded-md border">
         <Rows table={table} card={false} />
       </div>
-      {paged && <PlainFooter total={table.getRowCount()} pager={table} pageSize={pagination?.pageSize} />}
+      {paged && (
+        <PlainFooter
+          total={table.getRowCount()}
+          pager={table}
+          pageSize={pagination?.pageSize}
+          footerStart={footerStart}
+        />
+      )}
     </div>
   );
 }
@@ -344,6 +377,7 @@ export function DataTable<TData extends RowData>({
   toolbar,
   empty,
   renderCard,
+  footerStart,
 }: DataTableProperties<TData>) {
   const labels = useUiLabels();
 
@@ -410,6 +444,7 @@ export function DataTable<TData extends RowData>({
         pagination={state?.pagination}
         paged={rowCount !== undefined}
         renderCard={renderCard}
+        footerStart={footerStart}
       />
     </div>
   );

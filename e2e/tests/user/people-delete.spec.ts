@@ -7,6 +7,7 @@ test.describe("Delete selected people", () => {
       annotation: [
         { type: "requirement", description: "USER-UI-0001" },
         { type: "requirement", description: "USER-BR-0003" },
+        { type: "requirement", description: "USER-UI-0003" },
       ],
     },
     async ({ taskmigo }) => {
@@ -34,7 +35,13 @@ test.describe("Delete selected people", () => {
       });
 
       await test.step("When selecting the page and confirming deletion", async () => {
+        const deleteAction = page.getByRole("button", { name: "Delete", exact: true });
+        const table = page.getByRole("table");
+        await expect(deleteAction).toBeDisabled();
+        const before = { delete: await deleteAction.boundingBox(), table: await table.boundingBox() };
         await page.getByLabel("Select all people on this page").check();
+        await expect(deleteAction).toBeEnabled();
+        expect({ delete: await deleteAction.boundingBox(), table: await table.boundingBox() }).toEqual(before);
         await expect(page.getByText("2 selected")).toBeVisible();
         await page.getByRole("button", { name: "Delete", exact: true }).click();
         await page.getByRole("button", { name: "Delete", exact: true }).last().click();
