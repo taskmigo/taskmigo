@@ -82,19 +82,19 @@ class RequestAuthorizationManagerTest {
     }
 
     /**
-     * Verifies that a signed-in User can always manage their own language without a Statement.
+     * Verifies that a signed-in User can always manage their own settings without a Statement.
      *
-     * Given: a valid user JWT requesting the self-service language path and no granting Statement.
+     * Given: a valid user JWT requesting the self-service settings path and no granting Statement.
      * Expect: the request is granted without consulting Request Authorization.
      */
     @Test
     @Tag("requirement:GENERAL-AC-0003")
-    @DisplayName("grants the language self-service path to signed-in users")
-    void shouldGrantLanguagePathWhenPrincipalIsUser() {
+    @DisplayName("grants the settings self-service path to signed-in users")
+    void shouldGrantSettingsPathWhenPrincipalIsUser() {
         // Arrange
         UUID userId = UUID.randomUUID();
         HttpServletRequest request = mock(HttpServletRequest.class);
-        when(request.getRequestURI()).thenReturn("/api/v0/me/language");
+        when(request.getRequestURI()).thenReturn("/api/v0/me/settings");
         RequestAuthorizationContext context = new RequestAuthorizationContext(request, Map.of());
         RequestAuthorization authorization = mock(RequestAuthorization.class);
         Jwt jwt = Jwt.withTokenValue("token")

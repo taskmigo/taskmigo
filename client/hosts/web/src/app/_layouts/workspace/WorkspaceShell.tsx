@@ -2,16 +2,19 @@
 
 import { Breadcrumb, BreadcrumbList } from "@taskmigo/ui/Breadcrumb";
 import { Button, linkButtonVariants } from "@taskmigo/ui/Button";
+import { ContentCard } from "@taskmigo/ui/ContentCard";
 import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui/Popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@taskmigo/ui/Sheet";
 import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
-import { LogOut, Menu, Monitor, Moon, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-react";
+import { LogOut, Menu, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
+import { DisplayPreferences } from "./DisplayPreferences";
+import { animateThemeChange, setAppearance, themeColorPreference, usePreference } from "./display-preferences";
 import { BreadcrumbSlot } from "./PageTitle";
 import { destinations, isSettingsRoute, overview, settings, type Destination } from "./navigation";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -53,22 +56,9 @@ function useReadableDestinations() {
   return readable ? destinations.filter((destination) => readable.has(destination.capability)) : undefined;
 }
 
-function setAppearance(value: "system" | "light" | "dark") {
-  document.documentElement.classList.remove("light", "dark");
-  if (value !== "system") {
-    document.documentElement.classList.add(value);
-  }
-  localStorage.setItem("taskmigo-appearance", value);
-}
-
 function AccountMenu({ name, compact = false }: { name: string; compact?: boolean }) {
   const t = useTranslations("shell");
   const [open, setOpen] = useState(false);
-
-  const choose = (value: "system" | "light" | "dark") => {
-    setAppearance(value);
-    setOpen(false);
-  };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -116,16 +106,7 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
         >
           <UserRound /> {t("myAccount")}
         </Link>
-        <p className="border-t px-2 pt-3 text-xs font-medium text-muted-foreground">{t("appearance")}</p>
-        <Button variant="ghost" className="w-full justify-start" onClick={() => choose("system")}>
-          <Monitor /> {t("appearanceSystem")}
-        </Button>
-        <Button variant="ghost" className="w-full justify-start" onClick={() => choose("light")}>
-          <Sun /> {t("appearanceLight")}
-        </Button>
-        <Button variant="ghost" className="w-full justify-start" onClick={() => choose("dark")}>
-          <Moon /> {t("appearanceDark")}
-        </Button>
+        <DisplayPreferences />
         <SignOutForm className="border-t pt-1">
           <Button type="submit" variant="ghost" className="w-full justify-start">
             <LogOut /> {t("signOut")}
@@ -188,8 +169,19 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
   const access = useReadableDestinations();
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const pathname = usePathname();
+  const themeColor = usePreference(themeColorPreference);
   const [titleSlot, setTitleSlot] = useState<HTMLOListElement>();
   const titleReference = useCallback((element: HTMLOListElement | null) => setTitleSlot(element ?? undefined), []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+
+    if (root.dataset["themeColor"] !== undefined && root.dataset["themeColor"] !== themeColor) {
+      animateThemeChange();
+    }
+    root.dataset["themeColor"] = themeColor;
+  }, [themeColor]);
 
   useEffect(() => {
     const value = localStorage.getItem("taskmigo-appearance");
@@ -203,26 +195,26 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
       <div className="flex min-h-dvh">
         <aside
           data-compact={collapsed}
-          className="group/shell sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-card p-3 md:flex md:w-14 md:max-lg:p-1 lg:w-55 lg:data-[compact=true]:w-14 lg:data-[compact=true]:p-1"
+          className="group/shell sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-card px-3 pb-3 md:flex md:w-14 md:max-lg:px-1 md:max-lg:pb-1 lg:w-64 lg:data-[compact=true]:w-14 lg:data-[compact=true]:px-1 lg:data-[compact=true]:pb-1"
         >
-          <div className="mb-6 hidden px-2 py-2 lg:block lg:group-data-[compact=true]/shell:hidden">
+          <div className="mb-2 hidden h-14 items-center px-2 lg:flex lg:group-data-[compact=true]/shell:hidden">
             <TaskmigoBrand />
           </div>
-          <div className="mb-6 flex justify-center lg:hidden">
+          <div className="mb-2 flex h-14 items-center justify-center lg:hidden">
             <ClipboardMark />
           </div>
-          <div className="mb-6 hidden justify-center lg:group-data-[compact=true]/shell:flex">
+          <div className="mb-2 hidden h-14 items-center justify-center lg:group-data-[compact=true]/shell:flex">
             <ClipboardMark />
           </div>
-          <div className="flex-1 overflow-y-auto">
+          <div className="-mx-1 -my-1 flex-1 overflow-y-auto px-1 py-1">
             <Navigation />
           </div>
           <div className="mt-3 border-t pt-3">
             <AccountMenu name={name} />
           </div>
         </aside>
-        <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b bg-background px-4 md:h-14 md:px-6">
+        <div className="min-w-0 flex-1 bg-[#ececf0] dark:bg-[#111113]">
+          <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b bg-[#ececf0] px-4 md:h-14 dark:bg-[#111113] md:px-6">
             <Sheet open={drawer} onOpenChange={setDrawer}>
               <SheetTrigger
                 aria-label={t("openNavigation")}
@@ -277,8 +269,10 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
               <Sun />
             </Button>
           </header>
-          <main className="mx-auto w-full max-w-screen-2xl p-4 md:p-6 lg:p-8">
-            <BreadcrumbSlot value={titleSlot}>{children}</BreadcrumbSlot>
+          <main className="w-full p-2 sm:p-4 lg:p-6">
+            <BreadcrumbSlot value={titleSlot}>
+              {matchesRoute(pathname, routes.overview) ? children : <ContentCard>{children}</ContentCard>}
+            </BreadcrumbSlot>
           </main>
         </div>
       </div>

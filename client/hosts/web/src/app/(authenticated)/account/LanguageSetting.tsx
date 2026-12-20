@@ -4,14 +4,15 @@ import { localeNames, supportedLocales, type LocalePreference } from "@taskmigo/
 import { FormSelectTrigger } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
+import { useSDK } from "@taskmigo/sdk-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { saveAccountLanguage } from "#/internal/runtime/i18n/account-language.ts";
 import { setLanguage } from "#/internal/server/i18n/set-language.ts";
 
 export function LanguageSetting({ preference }: { preference: LocalePreference }) {
   const t = useTranslations("account");
+  const sdk = useSDK();
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
 
@@ -30,7 +31,10 @@ export function LanguageSetting({ preference }: { preference: LocalePreference }
         onValueChange={(value) => {
           if (value) {
             startTransition(async () => {
-              const saved = await saveAccountLanguage(value as LocalePreference);
+              const saved = await sdk.accountSettings.change({ language: value as LocalePreference }).then(
+                (result) => result.ok,
+                () => false,
+              );
 
               setFailed(!saved);
               if (saved) {

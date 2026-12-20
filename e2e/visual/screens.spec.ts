@@ -659,7 +659,7 @@ async function expectTicketWorkspaceLayout(page: Page, shortDescription = false)
     controlBounds(description),
     controlBounds(properties),
   ]);
-  const available = await page.getByRole("main").evaluate((element) => {
+  const available = await page.locator('[data-slot="content-card"]').evaluate((element) => {
     const style = getComputedStyle(element);
     return element.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
   });
@@ -845,8 +845,12 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
     await expectMarkdownStyling(description);
     await expectTicketWorkspaceLayout(page);
     const variant = testInfo.project.name.replace(/-light$/, "-" + colorScheme);
+    // A sticky header would overlay a tall element capture at a scroll-dependent offset.
+    const header = page.getByRole("banner");
+    await header.evaluate((element) => element.style.setProperty("position", "static"));
     await captureScreenshot(description, ["components", "markdown-content", variant + ".webp"], true);
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await header.evaluate((element) => element.style.removeProperty("position"));
+    await scrollToTop(page);
   }
   await page.emulateMedia({ colorScheme: "light" });
   await expectTicketWorkspaceLayout(page);

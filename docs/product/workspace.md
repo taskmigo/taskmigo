@@ -52,7 +52,7 @@ Focused form, shown in the language the sign-in provider or browser prefers, wit
 
 ### WORKSPACE-UI-0002 — Workspace shell
 
-Overview is the signed-in entry; show permitted Tickets, Team (People and Groups) and Settings. Current destination has readable accent treatment. Desktop uses persistent collapsible sidebar and top bar; tablet compact rail; mobile navigation drawer. Use available content width. Account menu offers account access, System/Light/Dark appearance and Sign out. Sign out ends the user's current signed-in access. Show confirmed readable destinations only; denied or failed discovery must never grant access. The current navigation conflates failed discovery with unavailable destinations; recovery is tracked in [#457](https://github.com/taskmigo/taskmigo/issues/457). [Desktop](../design/screens/workspace/desktop-light.webp), [mobile](../design/screens/workspace/mobile-light.webp).
+Overview is the signed-in entry; show permitted Tickets, Team (People and Groups) and Settings. Current destination has readable accent treatment. Desktop uses persistent collapsible sidebar and top bar; tablet compact rail; mobile navigation drawer. Content uses the full available width. Account menu offers account access, System/Light/Dark appearance, Theme color (Indigo or Blue) and Sign out. Theme color belongs to the account ([GENERAL-FR-0003](general.md#general-fr-0003--keep-display-preferences-on-the-account)). The desktop sidebar is 256 pixels wide. Sign out ends the user's current signed-in access. Show confirmed readable destinations only; denied or failed discovery must never grant access. The current navigation conflates failed discovery with unavailable destinations; recovery is tracked in [#457](https://github.com/taskmigo/taskmigo/issues/457). [Desktop](../design/screens/workspace/desktop-light.webp), [mobile](../design/screens/workspace/mobile-light.webp).
 
 ### WORKSPACE-UI-0003 — Overview
 
@@ -65,6 +65,10 @@ Present a centered Account card, Signed in as the current account name, Language
 ### WORKSPACE-UI-0005 — Settings
 
 Separate administration from everyday work. Group permitted destinations under Ticket management (Ticket types and Ticket fields), People & access (Roles and Access rules), and System (Configuration and Audit history), with descriptive links. Spacious responsive layout, neutral surfaces, loading and no available settings distinct. [Desktop](../design/screens/settings/desktop-light.webp), [mobile](../design/screens/settings/mobile-light.webp). Owning capability documents define permitted actions.
+
+### WORKSPACE-UI-0006 — Content Card
+
+Signed-in list, detail, form and settings pages place their title, description, actions, toolbar, body and pagination in one bordered, rounded primary card on a subtly tinted canvas, in both themes. The sidebar, top bar and breadcrumb stay outside the card. The card uses the available content width, its height follows its content in loading, empty, error and populated states, and it adds no nested cards, overflow or extra scrolling. Compact screens reduce outer margins and inner padding but keep the card boundary visible. Overview keeps its multiple cards; Account keeps its centered card; Home and Sign in are excluded. Behavior, labels and data do not change.
 
 Use common color roles, typography, readable text/icons, visible focus and accessible progress/error/empty feedback. New actions require approved business behavior; evaluate both themes and five desktop/tablet/mobile sizes.
 

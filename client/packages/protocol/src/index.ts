@@ -108,3 +108,10 @@ export {
 } from "#/contracts/language.ts";
 
 export { languageMessage, type LanguageMessage } from "#/contracts/language-session.ts";
+
+export {
+  accountSettingsContract,
+  accountSettingsEnvelope,
+  type AccountSettings,
+  type AccountSettingsChange,
+} from "#/contracts/account-settings.ts";

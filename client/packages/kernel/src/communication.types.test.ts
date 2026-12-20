@@ -19,6 +19,7 @@ test("public SDK signatures are inferred without widening", () => {
 
   expectTypeOf<keyof SdkClient>().toEqualTypeOf<
     | "runtime"
+    | "accountSettings"
     | "language"
     | "ticketFields"
     | "tickets"

@@ -1,0 +1,4 @@
+---
+kind: added
+body: Show signed-in workspace pages inside one consistent Content Card on a tinted canvas, with the shell, sidebar and breadcrumb outside the card.
+time: 2026-12-20T14:00:00Z

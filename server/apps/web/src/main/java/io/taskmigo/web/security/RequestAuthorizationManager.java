@@ -29,8 +29,8 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
 
     private static final String DECISION_ATTRIBUTE = "taskmigo.authorization.request.decision";
 
-    /// A signed-in User always manages their own interface language; no Statement is needed.
-    private static final String SELF_SERVICE_PATH = "/api/v0/me/language";
+    /// A signed-in User always manages their own settings; no Statement is needed.
+    private static final String SELF_SERVICE_PATH = "/api/v0/me/settings";
 
     private final RequestAuthorization authorization;
     private final UserService users;
