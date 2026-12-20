@@ -14,9 +14,39 @@ export const user = z.object({
 });
 
 export const userListEnvelope = resourceEnvelope(z.array(user));
+/** A Group or Role the person is assigned directly. */
+export const accessReference = z.object({ id: z.string(), code: z.string(), displayName: z.string() });
+export type AccessReference = z.infer<typeof accessReference>;
+
+/** A Group or Role the person only has through every directly assigned Group or Role listed in `via`. */
+export const accessInherited = accessReference.extend({
+  via: z.array(z.object({ kind: z.enum(["GROUP", "ROLE"]), id: z.string(), displayName: z.string() })),
+});
+export type AccessInherited = z.infer<typeof accessInherited>;
+
+/** Direct assignments, kept apart from what is only inherited. */
+export const accessSet = z.object({
+  assigned: z.array(accessReference),
+  inherited: z.array(accessInherited),
+});
+export type AccessSet = z.infer<typeof accessSet>;
+
+export const userDetailEnvelope = resourceEnvelope(
+  user.extend({ groups: accessSet.nullish(), roles: accessSet.nullish() }),
+);
+
+/** Display fields only: the server never sends effect, condition, target or provenance. */
+export const effectiveStatement = z.object({
+  code: z.string(),
+  description: z.string().nullish(),
+});
+
+export const effectiveStatementsEnvelope = resourceEnvelope(z.object({ statements: z.array(effectiveStatement) }));
 export const userCreationEnvelope = resourceEnvelope(z.object({ id: z.string().min(1) }));
 /** Deletion answers with an envelope that carries no data. */
 export const userDeletionEnvelope = z.object({ success: z.literal(true) }).loose();
+/** An update answers with an envelope that carries no data; the page reads the person again. */
+export const userUpdateEnvelope = z.object({ success: z.literal(true) }).loose();
 
 const sortRule = z.strictObject({
   field: z.string().min(1).max(200),
@@ -49,9 +79,25 @@ const userCreation = z.strictObject({
   groupIds: z.array(resourceId).optional(),
 });
 
+/** Omitted fields stay as they are; a present Group or Role list replaces the person's direct assignments. */
+const userUpdate = z.strictObject({
+  id: resourceId,
+  firstName: z.string().min(1).optional(),
+  lastName: z.string().min(1).optional(),
+  emails: z.array(z.string().min(1)).optional(),
+  roleIds: z.array(resourceId).optional(),
+  groupIds: z.array(resourceId).optional(),
+});
+
 export const usersContract = defineService({
   list: { input: userListInput, output: httpResult(userListEnvelope) },
+  get: { input: z.strictObject({ id: resourceId }), output: httpResult(userDetailEnvelope) },
+  effectiveStatements: {
+    input: z.strictObject({ id: resourceId }),
+    output: httpResult(effectiveStatementsEnvelope),
+  },
   create: { input: userCreation, output: httpResult(userCreationEnvelope) },
+  update: { input: userUpdate, output: httpResult(userUpdateEnvelope) },
   delete: { input: z.strictObject({ id: resourceId }), output: httpResult(userDeletionEnvelope) },
 });
 
