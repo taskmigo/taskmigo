@@ -8,8 +8,9 @@ import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Sel
 import { Label } from "@taskmigo/ui/Label";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { convertTimeZone } from "#/internal/runtime/timezone/timezone-api.ts";
-import { useTimeZonePreference } from "#/internal/runtime/timezone/UseTimezone.tsx";
+import { useSDK } from "@taskmigo/sdk-react";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { useTimeZonePreference } from "#/features/shared/timezone/UseTimezone.tsx";
 
 /** Insert explicit instant expressions so applied filters cannot change meaning when preferences change. */
 export function LocalTimeFilter({
@@ -67,6 +68,7 @@ function LocalTimeFilterDraft({
   onInsert: (expression: string) => void;
 }) {
   const t = useTranslations("timezone");
+  const { timeZones } = useSDK();
   const [pinnedZone] = useState(zone);
   const [field, setField] = useState(fields[0]?.reference ?? "");
   const [mode, setMode] = useState("day");
@@ -78,8 +80,13 @@ function LocalTimeFilterDraft({
     queryKey: ["timezone", "filter", pinnedZone, mode, value],
     enabled: !!value,
     gcTime: 0,
-    queryFn: ({ signal }) =>
-      convertTimeZone(pinnedZone, mode === "day" ? { dates: [value] } : { localTimes: [value] }, signal),
+    queryFn: async ({ signal }) =>
+      unwrapSdkResult(
+        await timeZones.convert(
+          { timeZone: pinnedZone, ...(mode === "day" ? { dates: [value] } : { localTimes: [value] }) },
+          { signal },
+        ),
+      ),
   });
 
   const day = resolved.data?.dates[0];

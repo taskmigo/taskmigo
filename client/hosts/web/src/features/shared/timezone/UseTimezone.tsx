@@ -3,20 +3,25 @@
 import { useQuery } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback } from "react";
-import { convertTimeZone, fetchTimeZonePreference, wallTimeDate } from "./timezone-api";
+import { useSDK } from "@taskmigo/sdk-react";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { wallTimeDate } from "./wall-time";
 
 export const timeZonePreferenceKey = ["account", "timezone"] as const;
 
 export function useTimeZonePreference() {
+  const { timeZones } = useSDK();
+
   return useQuery({
     queryKey: timeZonePreferenceKey,
-    queryFn: ({ signal }) => fetchTimeZonePreference(signal),
+    queryFn: async ({ signal }) => unwrapSdkResult(await timeZones.preference({ signal })),
     gcTime: 0,
   });
 }
 
 /** One request per page or property group, never one per display cell. */
 export function useTimeZoneInstants(values: (string | undefined | null)[], pinnedZone?: string) {
+  const { timeZones } = useSDK();
   const preference = useTimeZonePreference();
   const zone = pinnedZone ?? preference.data?.effectiveTimeZone;
 
@@ -35,7 +40,9 @@ export function useTimeZoneInstants(values: (string | undefined | null)[], pinne
 
       const results = await Promise.all(
         Array.from({ length: Math.ceil(instants.length / 500) }, (_, index) =>
-          convertTimeZone(zone, { instants: instants.slice(index * 500, (index + 1) * 500) }, signal),
+          timeZones
+            .convert({ timeZone: zone, instants: instants.slice(index * 500, (index + 1) * 500) }, { signal })
+            .then(unwrapSdkResult),
         ),
       );
 

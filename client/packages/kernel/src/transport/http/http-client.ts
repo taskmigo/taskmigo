@@ -5,6 +5,7 @@ type HttpResult<T> = { ok: true; value: T } | { ok: false; status: number };
 
 interface HttpOptions<T> {
   readonly signal: AbortSignal;
+  readonly version?: 0 | 1;
   readonly schema: { parse(value: unknown): T };
 }
 
@@ -55,12 +56,12 @@ export class HttpClient {
   async #request<T>(
     method: HttpMethod,
     path: `/${string}`,
-    { signal, schema, body }: HttpMutationOptions<T>,
+    { signal, schema, body, version = 0 }: HttpMutationOptions<T>,
     cancellable = method === "GET",
   ): Promise<HttpResult<T>> {
     signal.throwIfAborted();
 
-    const url = new URL("/api/bff/v0" + path, globalThis.location.origin);
+    const url = new URL("/api/bff/v" + version + path, globalThis.location.origin);
 
     const response = await this.#client(url, {
       method,

@@ -18,7 +18,7 @@ import { routes } from "#/routes.ts";
 import { DeletePeopleDialog } from "./DeletePeopleDialog.tsx";
 import { EmptyPage, NoMatches } from "./PeopleEmpty.tsx";
 import { PersonCard, type RowSelection } from "./PersonParts.tsx";
-import { useZonedTimestamp } from "#/internal/runtime/timezone/UseTimezone.tsx";
+import { useZonedTimestamp } from "#/features/shared/timezone/UseTimezone.tsx";
 import { usePeopleColumns } from "./PeopleColumns.tsx";
 import {
   columnIds,

@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useZonedTimestamp } from "#/internal/runtime/timezone/UseTimezone.tsx";
+import { useZonedTimestamp } from "#/features/shared/timezone/UseTimezone.tsx";
 import { useState } from "react";
 import type { TicketHistoryChange, TicketHistoryEvent } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";

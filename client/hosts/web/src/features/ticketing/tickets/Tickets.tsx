@@ -16,7 +16,7 @@ import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { expressionFilter } from "#/features/shared/list/ExpressionFilterField.tsx";
 import { useColumns } from "#/features/shared/list/use-columns.ts";
 import { useSchemaSortFields } from "#/features/shared/list/use-sort-fields.ts";
-import { useZonedTimestamp } from "#/internal/runtime/timezone/UseTimezone.tsx";
+import { useZonedTimestamp } from "#/features/shared/timezone/UseTimezone.tsx";
 import { useTicketColumns } from "./TicketColumns";
 import { EmptyPage, NoTickets } from "./TicketsEmpty";
 import {

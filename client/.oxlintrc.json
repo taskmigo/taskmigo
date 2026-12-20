@@ -1981,8 +1981,8 @@
     {
       "files": [
         "hosts/web/src/features/**/*.{ts,tsx}",
-        "hosts/web/src/app/_layouts/**/*.{ts,tsx}",
-        "hosts/web/src/internal/shared/resources/**/*.{ts,tsx}"
+        "hosts/web/src/app/**/*.{ts,tsx}",
+        "hosts/web/src/internal/shared/**/*.{ts,tsx}"
       ],
       "excludeFiles": ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
       "rules": {
@@ -2035,6 +2035,63 @@
           {
             "selector": "ImportDeclaration[source.value='@taskmigo/kernel']",
             "message": "Business consumers use SDK, not Kernel implementations."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["hosts/web/src/internal/runtime/**/*.{ts,tsx}"],
+      "excludeFiles": [
+        "**/*.test.{ts,tsx}",
+        "**/*.spec.{ts,tsx}",
+        "hosts/web/src/internal/runtime/i18n/account-language.ts"
+      ],
+      "rules": {
+        "eslint-js/no-restricted-syntax": [
+          2,
+          {
+            "selector": "JSXAttribute[name.name='asChild']",
+            "message": "Use Base UI render for interactive composition and button variants for semantic links."
+          },
+          {
+            "selector": "PropertyDefinition[accessibility='private']",
+            "message": "Use ECMAScript #private fields instead of TypeScript private fields."
+          },
+          {
+            "selector": "MethodDefinition[accessibility='private']",
+            "message": "Use ECMAScript #private fields instead of TypeScript private methods."
+          },
+          {
+            "selector": "TSParameterProperty[accessibility='private']",
+            "message": "Use an ECMAScript #private field instead of a TypeScript private parameter property."
+          },
+          {
+            "selector": "MemberExpression[object.name='Intl'][property.name='Segmenter']",
+            "message": "Count text with countCharacters from @taskmigo/foundation/text; Intl.Segmenter follows the runtime's Unicode version, not Unicode 17.0 (GENERAL-FR-0001)."
+          },
+          {
+            "selector": "MemberExpression[object.property.name='Intl'][property.name='Segmenter']",
+            "message": "Count text with countCharacters from @taskmigo/foundation/text; Intl.Segmenter follows the runtime's Unicode version, not Unicode 17.0 (GENERAL-FR-0001)."
+          },
+          {
+            "selector": "CallExpression[callee.name='fetch']",
+            "message": "Browser business operations must use typed SDK capabilities instead of direct HTTP."
+          },
+          {
+            "selector": "CallExpression[callee.property.name='fetch']",
+            "message": "Browser business operations must use typed SDK capabilities instead of direct HTTP."
+          },
+          {
+            "selector": "NewExpression[callee.name='XMLHttpRequest']",
+            "message": "Browser business operations must use typed SDK capabilities instead of direct HTTP."
+          },
+          {
+            "selector": "NewExpression[callee.property.name='XMLHttpRequest']",
+            "message": "Browser business operations must use typed SDK capabilities instead of direct HTTP."
+          },
+          {
+            "selector": "ImportDeclaration[source.value='ky']",
+            "message": "The Kernel owns business HTTP transport."
           }
         ]
       }

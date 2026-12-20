@@ -13,7 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { isMarkdownDescription, type Ticket, type TicketType } from "#/features/ticketing/model.ts";
-import { useZonedTimestamp } from "#/internal/runtime/timezone/UseTimezone.tsx";
+import { useZonedTimestamp } from "#/features/shared/timezone/UseTimezone.tsx";
 import { TicketHistory } from "./TicketHistory";
 import { TicketFieldInputs } from "./TicketFieldInputs";
 import { readTicketPatch, type TemplateField } from "./ticket-form-values";

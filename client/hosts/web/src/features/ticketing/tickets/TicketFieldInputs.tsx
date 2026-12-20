@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Sel
 import { MarkdownEditor } from "@taskmigo/ui/Markdown";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { useTimeZoneInstants } from "#/internal/runtime/timezone/UseTimezone.tsx";
+import { useTimeZoneInstants } from "#/features/shared/timezone/UseTimezone.tsx";
 import { DateTimeField } from "./DateTimeField";
 import { isMarkdownDescription } from "#/features/ticketing/model.ts";
 import { enumOptions, fieldInputValue, unresolvedInstant, type TemplateField } from "./ticket-form-values";

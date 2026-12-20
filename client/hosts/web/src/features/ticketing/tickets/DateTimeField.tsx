@@ -6,7 +6,9 @@ import { Label } from "@taskmigo/ui/Label";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { convertTimeZone, type ZonedInstant } from "#/internal/runtime/timezone/timezone-api.ts";
+import type { ZonedInstant } from "@taskmigo/protocol";
+import { useSDK } from "@taskmigo/sdk-react";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 
 import { unresolvedInstant } from "./ticket-form-values";
 
@@ -29,6 +31,7 @@ export function DateTimeField({
   disabled: boolean;
 }) {
   const t = useTranslations("timezone");
+  const { timeZones } = useSDK();
   const [pinnedZone] = useState(zone);
   const [draft, setDraft] = useState(initial?.localTime.replace(/(\.\d{3})\d+$/, "$1") ?? "");
   const [edited, setEdited] = useState(false);
@@ -38,7 +41,8 @@ export function DateTimeField({
     queryKey: ["timezone", "local", pinnedZone, draft],
     enabled: edited && !!draft,
     gcTime: 0,
-    queryFn: ({ signal }) => convertTimeZone(pinnedZone, { localTimes: [draft] }, signal),
+    queryFn: async ({ signal }) =>
+      unwrapSdkResult(await timeZones.convert({ timeZone: pinnedZone, localTimes: [draft] }, { signal })),
   });
 
   const occurrences = resolution.data?.localTimes[0]?.occurrences ?? [];

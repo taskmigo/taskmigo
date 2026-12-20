@@ -8,13 +8,12 @@ import { Label } from "@taskmigo/ui/Label";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import {
-  fetchTimeZoneCatalog,
-  saveTimeZonePreference,
-  wallTimeDate,
-  type TimeZoneCatalog,
-} from "#/internal/runtime/timezone/timezone-api.ts";
-import { timeZonePreferenceKey, useTimeZonePreference } from "#/internal/runtime/timezone/UseTimezone.tsx";
+import { useSDK } from "@taskmigo/sdk-react";
+import type { TimeZoneCatalog } from "@taskmigo/protocol";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
+import { wallTimeDate } from "#/features/shared/timezone/wall-time.ts";
+import { timeZonePreferenceKey, useTimeZonePreference } from "#/features/shared/timezone/UseTimezone.tsx";
 
 export function TimeZoneSetting() {
   const t = useTranslations("timezone");
@@ -105,6 +104,8 @@ function TimeZonePicker({
   const t = useTranslations("timezone");
   const format = useFormatter();
   const client = useQueryClient();
+  const { timeZones } = useSDK();
+  const recover = useSessionRecovery();
   const [catalog, setCatalog] = useState<TimeZoneCatalog>();
   const [failed, setFailed] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -115,21 +116,24 @@ function TimeZonePicker({
   useEffect(() => {
     const controller = new AbortController();
 
-    void fetchTimeZoneCatalog(controller.signal).then(
-      (result) => {
-        if (!controller.signal.aborted) {
-          setCatalog(result);
-        }
-      },
-      () => {
-        if (!controller.signal.aborted) {
-          setFailed(true);
-        }
-      },
-    );
+    void timeZones
+      .catalog({ signal: controller.signal })
+      .then(unwrapSdkResult)
+      .then(
+        (result) => {
+          if (!controller.signal.aborted) {
+            setCatalog(result);
+          }
+        },
+        (error: unknown) => {
+          if (!controller.signal.aborted && !recover(error)) {
+            setFailed(true);
+          }
+        },
+      );
 
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, timeZones, recover]);
 
   const needle = search.trim().toLowerCase().replaceAll("_", " ");
 
@@ -148,12 +152,14 @@ function TimeZonePicker({
     setSaveFailed(false);
     try {
       await client.cancelQueries({ queryKey: timeZonePreferenceKey });
-      const saved = await saveTimeZonePreference(selected);
+      const saved = unwrapSdkResult(await timeZones.setPreference({ timeZone: selected }));
       await client.cancelQueries({ queryKey: timeZonePreferenceKey });
       client.setQueryData(timeZonePreferenceKey, saved);
       onClose();
-    } catch {
-      setSaveFailed(true);
+    } catch (error) {
+      if (!recover(error)) {
+        setSaveFailed(true);
+      }
     } finally {
       setSaving(false);
     }

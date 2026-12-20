@@ -9,6 +9,7 @@ import { Groups, Users } from "#/modules/identity/identity.ts";
 import { Roles, Statements } from "#/modules/authorization/authorization.ts";
 import { Tickets, TicketTypes } from "#/modules/ticketing/ticketing.ts";
 import { Audit, Configuration } from "#/modules/system/system.ts";
+import { TimeZones } from "#/modules/timezones/timezones.ts";
 import { Workspace } from "#/modules/workspace/workspace.ts";
 import {
   attachDispatcher,
@@ -38,6 +39,7 @@ export function createDefaultModules(language = new Language()): KernelModules {
     audit: new Audit(),
     configuration: new Configuration(),
     workspace: new Workspace(),
+    timeZones: new TimeZones(),
   };
 }
 

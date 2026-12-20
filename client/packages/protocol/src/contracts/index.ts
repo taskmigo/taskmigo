@@ -9,6 +9,8 @@ import { ticketsContract, ticketTypesContract } from "#/contracts/ticketing.ts";
 
 import { workspaceContract } from "#/contracts/workspace.ts";
 
+import { timeZonesContract } from "#/contracts/timezones.ts";
+
 export const contracts = Object.freeze({
   runtime: runtimeContract,
   language: languageContract,
@@ -22,4 +24,5 @@ export const contracts = Object.freeze({
   audit: auditContract,
   configuration: configurationContract,
   workspace: workspaceContract,
+  timeZones: timeZonesContract,
 });

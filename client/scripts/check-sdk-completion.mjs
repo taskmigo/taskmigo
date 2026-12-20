@@ -145,6 +145,7 @@ try {
       "audit",
       "configuration",
       "workspace",
+      "timeZones",
     ],
     ["missing", "echo", "close", "onTerminated"],
   );
@@ -164,6 +165,13 @@ try {
     direct + "sdk.ticketTypes.createTemplate({ /*caret*/ });",
     ["id", "expectedTemplateVersionId", "fields"],
     ["path", "method"],
+  );
+
+  await verifyCompletion(
+    kernelFile,
+    direct + "sdk.timeZones./*caret*/",
+    ["catalog", "preference", "setPreference", "convert"],
+    ["request"],
   );
 
   await verifyCompletion(kernelFile, direct + "sdk.workspace./*caret*/", ["canRead"], ["request"]);
@@ -211,6 +219,7 @@ try {
       "audit",
       "configuration",
       "workspace",
+      "timeZones",
     ],
     ["missing", "close", "onTerminated"],
   );
