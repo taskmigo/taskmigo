@@ -260,7 +260,7 @@ function Navigation({ close }: { close?: () => void }) {
         aria-label={title}
         className={linkButtonVariants(
           selected ? "secondary" : "ghost",
-          `h-11 w-full justify-start gap-3 px-3 focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring/40 dark:focus-visible:ring-ring/40 md:max-lg:justify-center md:max-lg:px-0 lg:group-data-[compact=true]/shell:justify-center lg:group-data-[compact=true]/shell:px-0 ${selected ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`,
+          `h-11 w-full justify-start gap-3 px-3 focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring/40 dark:focus-visible:ring-ring/40 md:max-lg:justify-center md:max-lg:px-0 lg:group-data-[compact=true]/shell:justify-center lg:group-data-[compact=true]/shell:px-0 ${selected ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-foreground/10 hover:text-foreground"}`,
         )}
         {...(close ? { onClick: close } : {})}
       >
@@ -377,7 +377,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
               variant="ghost"
               size="md"
               iconOnly
-              className="hidden lg:inline-flex"
+              className="hidden hover:bg-foreground/10 lg:inline-flex"
               aria-label={t("toggleSidebar")}
               onClick={() => setCollapsed((value) => !value)}
             >
@@ -393,7 +393,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
               variant="ghost"
               size="md"
               iconOnly
-              className="ml-auto hidden md:inline-flex"
+              className="ml-auto hidden hover:bg-foreground/10 md:inline-flex"
               aria-label={t("toggleAppearance")}
               onClick={() => {
                 const dark =
