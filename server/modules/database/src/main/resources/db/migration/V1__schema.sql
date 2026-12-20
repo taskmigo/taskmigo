@@ -31,6 +31,14 @@ CREATE TABLE user_language_preferences (
     CONSTRAINT ck_user_language_preferences_language CHECK (language IN ('provider', 'en', 'vi', 'ja'))
 );
 
+CREATE TABLE user_display_preferences (
+    user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    theme_color VARCHAR(16) NOT NULL,
+    page_width VARCHAR(16) NOT NULL,
+    CONSTRAINT ck_user_display_preferences_theme_color CHECK (theme_color IN ('indigo', 'blue')),
+    CONSTRAINT ck_user_display_preferences_page_width CHECK (page_width IN ('container', 'fluid'))
+);
+
 CREATE TABLE user_emails (
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     normalized_email VARCHAR(320) NOT NULL,

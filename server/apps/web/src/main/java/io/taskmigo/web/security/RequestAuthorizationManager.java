@@ -8,6 +8,7 @@ import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.identity.user.UserException;
 import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.application.api.UserService;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
@@ -29,8 +30,8 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
 
     private static final String DECISION_ATTRIBUTE = "taskmigo.authorization.request.decision";
 
-    /// A signed-in User always manages their own interface language; no Statement is needed.
-    private static final String SELF_SERVICE_PATH = "/api/v0/me/language";
+    /// A signed-in User always manages their own interface language and display preferences; no Statement is needed.
+    private static final Set<String> SELF_SERVICE_PATHS = Set.of("/api/v0/me/language", "/api/v0/me/display");
 
     private final RequestAuthorization authorization;
     private final UserService users;
@@ -74,7 +75,7 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
                 return new AuthorizationDecision(false);
             }
             String requestPath = context.getRequest().getRequestURI();
-            if ("user".equals(principalType) && SELF_SERVICE_PATH.equals(requestPath)) {
+            if ("user".equals(principalType) && SELF_SERVICE_PATHS.contains(requestPath)) {
                 return new AuthorizationDecision(true);
             }
             Object cachedDecision = context.getRequest().getAttribute(DECISION_ATTRIBUTE);
