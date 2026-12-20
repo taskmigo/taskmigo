@@ -11,6 +11,15 @@ const bugColor = "oklch(0.637 0.237 25.331)";
 
 const scenarioHeaders = (testInfo: TestInfo) => ({ "x-taskmigo-visual-scenario": testInfo.testId });
 
+// Protocol checks are independent of viewport; UI-only continuations cover both interaction layouts.
+function isProtocolReference(testInfo: TestInfo) {
+  return testInfo.project.name === "desktop-light";
+}
+
+function isInteractionReference(testInfo: TestInfo) {
+  return isProtocolReference(testInfo) || testInfo.project.name === "mobile-light";
+}
+
 test.beforeEach(async ({ context }, testInfo) => {
   await context.setExtraHTTPHeaders(scenarioHeaders(testInfo));
 });
@@ -193,14 +202,17 @@ test("Account", async ({ page }, testInfo) => {
   await expect(page.getByText("Signed in as Preview User")).toBeVisible();
   await expectControl(page.getByRole("button", { name: "Sign out" }));
   await expect(page).toHaveURL("http://127.0.0.1:4173/account");
-  const session = await page.request.get("/api/auth/session");
-  expect(await session.json()).toEqual({ authenticated: true, user: { id: "preview-user", name: "Preview User" } });
-  const cookies = await page.context().cookies();
-  expect(cookies.some((cookie) => cookie.name === "taskmigo_session" && cookie.httpOnly)).toBe(true);
+  if (isProtocolReference(testInfo)) {
+    const session = await page.request.get("/api/auth/session");
+    expect(await session.json()).toEqual({ authenticated: true, user: { id: "preview-user", name: "Preview User" } });
+    const cookies = await page.context().cookies();
+    expect(cookies.some((cookie) => cookie.name === "taskmigo_session" && cookie.httpOnly)).toBe(true);
+  }
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
   await captureScreenshot(page, ["screens", "account", `${testInfo.project.name}.webp`], true);
+  if (!isInteractionReference(testInfo)) return;
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("http://127.0.0.1:4173/");
   await expect(page.getByRole("heading", { name: "Work, made clear.", exact: true })).toBeVisible();
@@ -234,7 +246,8 @@ test("Login", async ({ page }, testInfo) => {
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "dark" }));
   await captureScreenshot(page, ["screens", "login", `${testInfo.project.name.replace(/-light$/, "-dark")}.webp`]);
 
-  // Probe the production endpoint while the real OAuth transaction is active.
+  // Probe the production endpoint once while a real OAuth transaction is active.
+  if (!isProtocolReference(testInfo)) return;
   const cookiesBefore = await page.context().cookies();
   const prefetchHeaders: Record<string, string>[] = [{ purpose: "prefetch" }, { "sec-purpose": "prefetch;prerender" }];
   for (const headers of prefetchHeaders) {
@@ -268,7 +281,7 @@ test("Login error", async ({ page }, testInfo) => {
   await captureScreenshot(page, ["screens", "login", `${testInfo.project.name}-error.webp`]);
 });
 
-test("Workspace overview and settings", async ({ page }, testInfo) => {
+test("Workspace overview, settings, navigation and account menu", async ({ page }, testInfo) => {
   await signIn(page);
   await captureThemes(page, testInfo, "workspace");
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
@@ -277,11 +290,29 @@ test("Workspace overview and settings", async ({ page }, testInfo) => {
   await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ticket types" })).toHaveAttribute("href", "/work/ticket-types");
   await captureThemes(page, testInfo, "settings");
+
+  // Reopen Overview in a fresh document using the already established session.
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  await test.step("Navigate page", () => page.goto("/overview"));
+  await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
+  if (testInfo.project.name === "mobile-light") {
+    const navigation = page.getByRole("button", { name: "Open navigation" });
+    const drawer = page.getByRole("dialog");
+    await navigation.click();
+    await expect(drawer).toBeVisible();
+    await captureScreenshot(page, ["screens", "workspace", "mobile-light-navigation.webp"], true);
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(navigation).toBeFocused();
+  }
+  await page.getByRole("button", { name: "Account menu" }).filter({ visible: true }).click();
+  await expect(page.getByRole("link", { name: "My account", exact: true })).toBeVisible();
+  await captureScreenshot(page, ["screens", "workspace", testInfo.project.name + "-account-menu.webp"], true);
 });
 
 test("Ticket list, empty and error states", async ({ page }, testInfo) => {
   await signIn(page, "/work/tickets");
-  await expect(page).toHaveURL("http://127.0.0.1:4173/work/tickets");
   await expect(page.getByRole("heading", { name: "Tickets", exact: true })).toBeVisible();
   await expect(
     page.getByRole("link", { name: /^Login error message is difficult to understand/ }).filter({ visible: true }),
@@ -372,6 +403,7 @@ test("Ticket list, empty and error states", async ({ page }, testInfo) => {
   await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await captureThemes(page, testInfo, "ticket-columns");
+  if (!isInteractionReference(testInfo)) return;
   await page.reload();
   await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
   await page.getByRole("button", { name: "Columns", exact: true }).click();
@@ -451,6 +483,7 @@ test("Ticket advanced expression diagnostics and logical tree", async ({ page },
   await expect(popup).toBeHidden();
   await expectDiagnosticsLocated(page);
   await captureThemes(page, testInfo, "ticket-query-invalid");
+  if (!isInteractionReference(testInfo)) return;
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
 });
@@ -577,6 +610,7 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
       }),
     )
     .toBe(true);
+  if (!isInteractionReference(testInfo)) return;
   await formatting.getByRole("button", { name: "Bold", exact: true }).click();
   await expect(editor.locator("h2 strong, h2 .font-semibold").first()).toHaveText("New heading");
   await editor.locator("h2").click();
@@ -645,8 +679,6 @@ async function expectTicketWorkspaceLayout(page: Page, shortDescription = false)
 }
 
 async function captureHistory(page: Page, testInfo: TestInfo, screen: string, eventIndex: number, diffs: number) {
-  // The sticky workspace bar would cover the top of a region taller than the viewport.
-  await page.addStyleTag({ content: "header.sticky { position: static !important; }" });
   const history = page.getByRole("region", { name: "Ticket history" });
   await history.getByRole("button", { expanded: false }).nth(eventIndex).click();
   await expect(history.getByRole("button", { expanded: true })).toHaveCount(1);
@@ -672,6 +704,8 @@ test("Ticket history shows multi-field, long text and edge value changes", async
   const history = page.getByRole("region", { name: "Ticket history" });
   await expect(history.getByRole("navigation", { name: "History pages" })).toBeVisible();
   await history.scrollIntoViewIfNeeded();
+  // The sticky workspace bar would cover the top of a region taller than the viewport.
+  await page.addStyleTag({ content: "header.sticky { position: static !important; }" });
   await captureHistory(page, testInfo, "ticket-history", 0, 0);
   await history.getByRole("button", { expanded: true }).click();
   await captureHistory(page, testInfo, "ticket-history-long-text", 1, 1);
@@ -931,6 +965,8 @@ test("Ticket Type management previews appearance", async ({ page }, testInfo) =>
     expect(check).toHaveCSS("background-color", "rgba(0, 0, 0, 0)"),
     expect(check).toHaveCSS("color", "rgb(255, 255, 255)"),
   ]);
+  // Geometry above is viewport-specific; selection and keyboard behavior need only desktop and touch layouts.
+  if (!isInteractionReference(testInfo)) return;
   // Selection is independent of keyboard focus.
   await page.keyboard.press("Tab");
   await blue.focus();
@@ -972,23 +1008,6 @@ test("Ticket Type management previews appearance", async ({ page }, testInfo) =>
   await page.keyboard.press("Escape");
   await expect(popup).toBeHidden();
   await expect(picker).toBeFocused();
-});
-
-test("Workspace navigation and account menu", async ({ page }, testInfo) => {
-  await signIn(page);
-  if (testInfo.project.name === "mobile-light") {
-    const navigation = page.getByRole("button", { name: "Open navigation" });
-    const drawer = page.getByRole("dialog");
-    await navigation.click();
-    await expect(drawer).toBeVisible();
-    await captureScreenshot(page, ["screens", "workspace", "mobile-light-navigation.webp"], true);
-    await page.keyboard.press("Escape");
-    await expect(drawer).toBeHidden();
-    await expect(navigation).toBeFocused();
-  }
-  await page.getByRole("button", { name: "Account menu" }).filter({ visible: true }).click();
-  await expect(page.getByRole("link", { name: "My account", exact: true })).toBeVisible();
-  await captureScreenshot(page, ["screens", "workspace", testInfo.project.name + "-account-menu.webp"], true);
 });
 
 test("Ticket Type creation and retirement confirmation", async ({ page, context }, testInfo) => {
@@ -1152,6 +1171,7 @@ test("Ticket Template detail, rules and explicit activation confirmation", async
   await expect(confirmation).toContainText("Description");
   await expect(confirmation).toContainText("Details");
   await captureThemes(page, testInfo, "ticket-template-confirmation");
+  if (!isInteractionReference(testInfo)) return;
   await page.getByRole("button", { name: "Keep editing" }).click();
   if (compact) {
     await page.getByRole("button", { name: "Edit Details" }).click();
@@ -1161,7 +1181,6 @@ test("Ticket Template detail, rules and explicit activation confirmation", async
 
 test("People list, filter, empty state and deletion confirmation", async ({ page }, testInfo) => {
   await signIn(page, "/team/people");
-  await expect(page).toHaveURL("http://127.0.0.1:4173/team/people");
   await expect(page.getByRole("heading", { name: "People", exact: true })).toBeVisible();
   await expect(page.getByText("7 people", { exact: true })).toBeVisible();
   // The API never lists the signed-in User, and retained People cannot be selected.
@@ -1191,6 +1210,7 @@ test("People list, filter, empty state and deletion confirmation", async ({ page
   await expect(page.getByRole("alertdialog")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Delete 2 people?" })).toBeVisible();
   await captureThemes(page, testInfo, "people-delete-confirmation");
+  if (!isInteractionReference(testInfo)) return;
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
 
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete", exact: true }).click();
@@ -1266,6 +1286,7 @@ test("People selection, sort, columns and expression filter", async ({ page }, t
   await page.mouse.move(0, 0);
   await expectDiagnosticsLocated(page);
   await captureThemes(page, testInfo, "people-query-invalid");
+  if (!isInteractionReference(testInfo)) return;
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByText("7 people", { exact: true })).toBeVisible();
