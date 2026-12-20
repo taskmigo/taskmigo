@@ -8,7 +8,7 @@ const themeSpec = {
   ".cm-scroller": { fontFamily: "var(--font-mono, ui-monospace, monospace)", lineHeight: "1.5rem" },
   ".cm-content": { padding: "0" },
   ".cm-gutters": { backgroundColor: "transparent", border: "none", color: "var(--muted-foreground)" },
-  ".cm-changedLine": { backgroundColor: "color-mix(in srgb, #10b981 15%, transparent)" },
+  ".cm-line.cm-changedLine": { backgroundColor: "color-mix(in srgb, #059669 22%, transparent)" },
   ".cm-deletedChunk": { backgroundColor: "color-mix(in srgb, #ef4444 15%, transparent)", padding: "0" },
   ".cm-line, .cm-deletedLine": { position: "relative", paddingLeft: "2rem", paddingRight: "0.5rem", border: "none" },
   ".cm-changedLine::before, .cm-deletedLine::before": {
@@ -23,7 +23,7 @@ const themeSpec = {
   ".cm-deletedChunk .cm-deletedLine, .cm-deletedLine": {
     backgroundColor: "color-mix(in srgb, #ef4444 15%, transparent)",
   },
-  ".cm-changedText": { backgroundColor: "color-mix(in srgb, #10b981 35%, transparent)" },
+  ".cm-line .cm-changedText": { background: "color-mix(in srgb, #059669 45%, transparent)" },
   ".cm-deletedChunk .cm-deletedText": { backgroundColor: "color-mix(in srgb, #ef4444 35%, transparent)" },
   ".cm-collapsedLines": {
     background: "color-mix(in srgb, var(--muted) 60%, transparent)",
