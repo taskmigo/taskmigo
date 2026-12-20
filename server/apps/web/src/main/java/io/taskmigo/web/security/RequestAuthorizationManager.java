@@ -5,6 +5,7 @@ import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.RequestAuthorizationResult;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
+import io.taskmigo.identity.user.SystemUser;
 import io.taskmigo.identity.user.UserException;
 import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.application.api.UserService;
@@ -31,6 +32,10 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
 
     /// A signed-in User always manages their own interface language; no Statement is needed.
     private static final String SELF_SERVICE_PATH = "/api/v0/me/language";
+
+    private static final String TIME_ZONE_PREFERENCE_PATH = "/api/v1/me/timezone";
+    private static final String TIME_ZONE_CATALOG_PATH = "/api/v1/timezones";
+    private static final String TIME_ZONE_CONVERSION_PATH = "/api/v1/timezones/convert";
 
     private final RequestAuthorization authorization;
     private final UserService users;
@@ -70,18 +75,33 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
             return new AuthorizationDecision(false);
         }
         try {
-            if (this.users.require(id).status() != UserStatus.ACTIVE) {
+            var user = this.users.require(id);
+            if (user.status() != UserStatus.ACTIVE) {
                 return new AuthorizationDecision(false);
             }
             String requestPath = context.getRequest().getRequestURI();
             if ("user".equals(principalType) && SELF_SERVICE_PATH.equals(requestPath)) {
                 return new AuthorizationDecision(true);
             }
+            String method = context.getRequest().getMethod();
+            if (
+                TIME_ZONE_PREFERENCE_PATH.equals(requestPath) ||
+                TIME_ZONE_CATALOG_PATH.equals(requestPath) ||
+                TIME_ZONE_CONVERSION_PATH.equals(requestPath)
+            ) {
+                boolean human = !SystemUser.USERNAME.equals(user.username());
+                boolean allowedMethod = switch (requestPath) {
+                    case TIME_ZONE_PREFERENCE_PATH -> "GET".equals(method) || (human && "PUT".equals(method));
+                    case TIME_ZONE_CATALOG_PATH -> human && "GET".equals(method);
+                    case TIME_ZONE_CONVERSION_PATH -> "POST".equals(method);
+                    default -> false;
+                };
+                return new AuthorizationDecision("user".equals(principalType) && allowedMethod);
+            }
             Object cachedDecision = context.getRequest().getAttribute(DECISION_ATTRIBUTE);
             if (cachedDecision instanceof Boolean decision) {
                 return new AuthorizationDecision(decision);
             }
-            String method = context.getRequest().getMethod();
             String path = context.getRequest().getRequestURI();
             RequestAuthorizationResult result = this.authorization.authorize(
                 new AuthorizationPrincipal(id, principalUsername(jwt, current)),

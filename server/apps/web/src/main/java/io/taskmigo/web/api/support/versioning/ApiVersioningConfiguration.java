@@ -39,7 +39,7 @@ class ApiVersioningConfiguration implements WebMvcConfigurer {
         configurer.addPathPrefix("/api/v{version}", handlerType -> {
             RequestMapping mapping = handlerType.getAnnotation(RequestMapping.class);
 
-            return mapping != null && mapping.version().equals("0");
+            return mapping != null && (mapping.version().equals("0") || mapping.version().equals("1"));
         });
     }
 

@@ -31,6 +31,11 @@ CREATE TABLE user_language_preferences (
     CONSTRAINT ck_user_language_preferences_language CHECK (language IN ('provider', 'en', 'vi', 'ja'))
 );
 
+CREATE TABLE user_time_zone_preferences (
+    user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    time_zone VARCHAR(128) NOT NULL
+);
+
 CREATE TABLE user_emails (
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     normalized_email VARCHAR(320) NOT NULL,

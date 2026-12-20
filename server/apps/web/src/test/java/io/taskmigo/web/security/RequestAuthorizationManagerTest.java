@@ -24,6 +24,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.security.authorization.AuthorizationDecision;
@@ -32,6 +34,51 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 
 class RequestAuthorizationManagerTest {
+
+    @ParameterizedTest
+    @CsvSource({
+        "user,alice,ACTIVE,GET,/api/v1/timezones,true",
+        "user,alice,ACTIVE,PUT,/api/v1/me/timezone,true",
+        "user,alice,ACTIVE,GET,/api/v1/me/timezone,true",
+        "user,alice,ACTIVE,POST,/api/v1/timezones/convert,true",
+        "user,alice,ACTIVE,DELETE,/api/v1/me/timezone,false",
+        "service,alice,ACTIVE,GET,/api/v1/timezones,false",
+        "user,system,ACTIVE,GET,/api/v1/timezones,false",
+        "user,system,ACTIVE,GET,/api/v1/me/timezone,true",
+        "user,system,ACTIVE,PUT,/api/v1/me/timezone,false",
+        "user,system,ACTIVE,POST,/api/v1/timezones/convert,true",
+        "user,alice,SUSPENDED,GET,/api/v1/timezones,false",
+    })
+    @DisplayName("allows only eligible human users to access timezone self-service routes")
+    void shouldAuthorizeTimeZoneSelfService(
+        String principalType,
+        String username,
+        UserStatus status,
+        String method,
+        String path,
+        boolean granted
+    ) {
+        UUID userId = UUID.randomUUID();
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getRequestURI()).thenReturn(path);
+        when(request.getMethod()).thenReturn(method);
+        var context = new RequestAuthorizationContext(request, Map.of());
+        var authorization = mock(RequestAuthorization.class);
+        var users = mock(UserService.class);
+        when(users.require(userId)).thenReturn(
+            new UserInfo(userId, username, "Alice", "User", Set.of(), "Alice User", status, null)
+        );
+        Jwt jwt = Jwt.withTokenValue("token")
+            .header("alg", "none")
+            .claim("principal_type", principalType)
+            .claim("user_id", userId.toString())
+            .build();
+        var authentication = new JwtAuthenticationToken(jwt, List.of());
+        var manager = new RequestAuthorizationManager(authorization, users);
+
+        assertThat(manager.authorize(() -> authentication, context).isGranted()).isEqualTo(granted);
+        verifyNoInteractions(authorization);
+    }
 
     /**
      * Verifies that security delegates the available typed principal and request values to Request Authorization.
