@@ -66,6 +66,10 @@ Present a centered Account card, Signed in as the current account name, Language
 
 Separate administration from everyday work. Group permitted destinations under Ticket management (Ticket types and Ticket fields), People & access (Roles and Access rules), and System (Configuration and Audit history), with descriptive links. Spacious responsive layout, neutral surfaces, loading and no available settings distinct. [Desktop](../design/screens/settings/desktop-light.webp), [mobile](../design/screens/settings/mobile-light.webp). Owning capability documents define permitted actions.
 
+### WORKSPACE-UI-0006 — Content Card
+
+Signed-in list, detail, form and settings pages place their title, description, actions, toolbar, body and pagination in one bordered, rounded primary card on a subtly tinted canvas, in both themes. The sidebar, top bar and breadcrumb stay outside the card. The card uses the available content width, its height follows its content in loading, empty, error and populated states, and it adds no nested cards, overflow or extra scrolling. Compact screens reduce outer margins and inner padding but keep the card boundary visible. Overview keeps its multiple cards; Account keeps its centered card; Home and Sign in are excluded. Behavior, labels and data do not change.
+
 Use common color roles, typography, readable text/icons, visible focus and accessible progress/error/empty feedback. New actions require approved business behavior; evaluate both themes and five desktop/tablet/mobile sizes.
 
 ## Acceptance Criteria

@@ -2,6 +2,7 @@
 
 import { Breadcrumb, BreadcrumbList } from "@taskmigo/ui/Breadcrumb";
 import { Button, linkButtonVariants } from "@taskmigo/ui/Button";
+import { ContentCard } from "@taskmigo/ui/ContentCard";
 import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui/Popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@taskmigo/ui/Sheet";
 import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
@@ -188,6 +189,7 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
   const access = useReadableDestinations();
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const pathname = usePathname();
   const [titleSlot, setTitleSlot] = useState<HTMLOListElement>();
   const titleReference = useCallback((element: HTMLOListElement | null) => setTitleSlot(element ?? undefined), []);
 
@@ -221,8 +223,8 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
             <AccountMenu name={name} />
           </div>
         </aside>
-        <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b bg-background px-4 md:h-14 md:px-6">
+        <div className="min-w-0 flex-1 bg-[#ececf0] dark:bg-[#111113]">
+          <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b bg-[#ececf0] px-4 md:h-14 dark:bg-[#111113] md:px-6">
             <Sheet open={drawer} onOpenChange={setDrawer}>
               <SheetTrigger
                 aria-label={t("openNavigation")}
@@ -277,8 +279,10 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
               <Sun />
             </Button>
           </header>
-          <main className="mx-auto w-full max-w-screen-2xl p-4 md:p-6 lg:p-8">
-            <BreadcrumbSlot value={titleSlot}>{children}</BreadcrumbSlot>
+          <main className="mx-auto w-full max-w-screen-2xl p-2 sm:p-4 lg:p-6">
+            <BreadcrumbSlot value={titleSlot}>
+              {matchesRoute(pathname, routes.overview) ? children : <ContentCard>{children}</ContentCard>}
+            </BreadcrumbSlot>
           </main>
         </div>
       </div>
