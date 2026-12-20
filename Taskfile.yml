@@ -18,11 +18,6 @@ tasks:
     cmds:
       - task: kubernetes:deploy
 
-  rtk:install:
-    desc: Install the RTK release pinned in .rtk-version (token-saving Claude Code hook) after verifying its checksum
-    cmds:
-      - bash scripts/rtk-install.sh
-
   kubernetes:validate:
     desc: Lint and render every supported Taskmigo chart configuration
     preconditions:
