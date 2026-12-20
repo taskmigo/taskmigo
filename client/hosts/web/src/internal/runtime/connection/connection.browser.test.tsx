@@ -1,12 +1,46 @@
 import type { SdkClient } from "@taskmigo/sdk";
 import { useSDK } from "@taskmigo/sdk-react";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { SdkConnectionProvider } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { createHostConnection } from "#/internal/runtime/connection/connection.ts";
 import { getDocumentWorker } from "#/internal/runtime/connection/document-worker.ts";
 import { connectWorker, createKernelWorker } from "#/internal/runtime/connection/worker-connection.ts";
+
+/**
+ * The dev server transforms and serves the Worker's module graph on first use, and Firefox loads it with
+ * the other browser projects and parallel files contending for that server. Pay that one-time cost here,
+ * with its own diagnosable failure, so each test's 1000 ms assertions measure Worker behaviour and not
+ * dev-server contention. A Worker that never starts still fails this hook; no test is retried.
+ */
+beforeAll(async () => {
+  const started = performance.now();
+  const worker = createKernelWorker();
+
+  const ready = Promise.withResolvers<void>();
+
+  const connection = connectWorker(
+    worker,
+    () => ready.resolve(),
+    () => ready.reject(new Error("Kernel Worker failed to start")),
+  );
+
+  const timer = setTimeout(
+    () => ready.reject(new Error("Kernel Worker did not publish its SDK within 30000 ms")),
+    30_000,
+  );
+
+  try {
+    await ready.promise;
+    // Startup time per browser is the evidence for taskmigo/taskmigo#543.
+    console.info(`kernel Worker cold start: ${Math.round(performance.now() - started)} ms`);
+  } finally {
+    clearTimeout(timer);
+    connection.close();
+    worker.terminate();
+  }
+}, 35_000);
 
 afterEach(() => {
   cleanup();
@@ -20,26 +54,30 @@ test("host connection is absent before subscription", () => {
   expect(host.getSnapshot()).toBe(host.getServerSnapshot());
 });
 
-test("authenticated host retains the SDK across rerenders and closes it at unmount", async () => {
-  const hook = renderHook(() => useSDK(), {
-    wrapper: ({ children }) => (
-      <IntlTestProvider>
-        <SdkConnectionProvider>{children}</SdkConnectionProvider>
-      </IntlTestProvider>
-    ),
-    reactStrictMode: true,
-  });
+test(
+  "authenticated host retains the SDK across rerenders and closes it at unmount",
+  { meta: { issue: ["taskmigo/taskmigo#543"] } },
+  async () => {
+    const hook = renderHook(() => useSDK(), {
+      wrapper: ({ children }) => (
+        <IntlTestProvider>
+          <SdkConnectionProvider>{children}</SdkConnectionProvider>
+        </IntlTestProvider>
+      ),
+      reactStrictMode: true,
+    });
 
-  await waitFor(() => expect(hook.result.current?.runtime).toBeDefined());
+    await waitFor(() => expect(hook.result.current?.runtime).toBeDefined());
 
-  const sdk = hook.result.current;
+    const sdk = hook.result.current;
 
-  await expect(sdk.runtime.ping()).resolves.toBe("ready");
-  hook.rerender();
-  expect(hook.result.current).toBe(sdk);
-  hook.unmount();
-  await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
-});
+    await expect(sdk.runtime.ping()).resolves.toBe("ready");
+    hook.rerender();
+    expect(hook.result.current).toBe(sdk);
+    hook.unmount();
+    await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
+  },
+);
 
 test("host closes before worker readiness without publishing a stale SDK", async () => {
   const host = createHostConnection();

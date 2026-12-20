@@ -243,6 +243,15 @@ jobs:
       - name: Test browser component contracts
         run: pnpm test:browser --maxWorkers=2
 
+      - name: Upload browser failure screenshots
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: client-browser-screenshots-${{ github.run_id }}-${{ github.run_attempt }}
+          path: client/**/__screenshots__/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Build
         run: pnpm build
 
