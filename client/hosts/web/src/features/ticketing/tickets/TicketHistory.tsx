@@ -2,7 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useZonedTimestamp } from "#/internal/runtime/timezone/UseTimezone.tsx";
 import { useState } from "react";
 import type { TicketHistoryChange, TicketHistoryEvent } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -41,6 +42,17 @@ export function TicketHistory({ ticketId, fields }: { ticketId: string; fields: 
   const total = resource.data?.meta.pagination?.offset.totalPages ?? 1;
   const events = resource.data?.data;
 
+  const timestamp = useZonedTimestamp(
+    (events ?? []).flatMap((event) => [
+      event.occurredAt,
+      ...event.changes
+        .filter((change) => !change.sensitive && isInstantChange(change, fields))
+        .flatMap((change) =>
+          [change.before, change.after].filter((value): value is string => typeof value === "string"),
+        ),
+    ]),
+  );
+
   const denied =
     resource.error instanceof SdkRequestError && (resource.error.status === 403 || resource.error.status === 404);
 
@@ -69,6 +81,8 @@ export function TicketHistory({ ticketId, fields }: { ticketId: string; fields: 
           <HistoryEvent
             key={event.id}
             event={event}
+            timestamp={timestamp(event.occurredAt)}
+            formatInstant={timestamp}
             fields={fields}
             open={openId === event.id}
             onToggle={() => setOpenId((current) => (current === event.id ? undefined : event.id))}
@@ -145,17 +159,20 @@ function HistoryPagination({
 
 function HistoryEvent({
   event,
+  timestamp,
+  formatInstant,
   fields,
   open,
   onToggle,
 }: {
   event: TicketHistoryEvent;
+  timestamp: React.ReactNode;
+  formatInstant: (value: string) => React.ReactNode;
   fields: TemplateField[];
   open: boolean;
   onToggle: () => void;
 }) {
   const t = useTranslations("tickets.history");
-  const format = useFormatter();
   const panelId = `history-${event.id}`;
 
   return (
@@ -179,15 +196,14 @@ function HistoryEvent({
             <span className="min-w-0 font-medium break-words">{event.actor.username}</span>
           </span>
           <span className="text-sm text-muted-foreground">
-            {format.dateTime(new Date(event.occurredAt), { dateStyle: "medium", timeStyle: "short" })} ·{" "}
-            {t("changeCount", { count: event.changes.length })}
+            {timestamp} · {t("changeCount", { count: event.changes.length })}
           </span>
         </span>
       </button>
       {open && (
         <div id={panelId} className="space-y-5 border-t bg-muted/20 p-4">
           {event.changes.map((change) => (
-            <HistoryChange key={change.field} change={change} fields={fields} />
+            <HistoryChange key={change.field} change={change} fields={fields} formatInstant={formatInstant} />
           ))}
         </div>
       )}
@@ -195,7 +211,19 @@ function HistoryEvent({
   );
 }
 
-function HistoryChange({ change, fields }: { change: TicketHistoryChange; fields: TemplateField[] }) {
+function isInstantChange(change: TicketHistoryChange, fields: TemplateField[]) {
+  return fields.some((field) => field.dataType === "DATETIME" && change.field === customFieldPrefix + field.key);
+}
+
+function HistoryChange({
+  change,
+  fields,
+  formatInstant,
+}: {
+  change: TicketHistoryChange;
+  fields: TemplateField[];
+  formatInstant: (value: string) => React.ReactNode;
+}) {
   const t = useTranslations("tickets.history");
   const label = fieldLabel(change.field, fields, (key) => t(`fields.${key}`));
   let body;
@@ -207,13 +235,21 @@ function HistoryChange({ change, fields }: { change: TicketHistoryChange; fields
     body = (
       <p className="flex flex-wrap items-center gap-2 break-words">
         <span className="min-w-0 rounded-md bg-red-500/10 px-2 py-0.5">
-          <ValueText value={describeValue(change.before)} />
+          {isInstantChange(change, fields) && typeof change.before === "string" ? (
+            formatInstant(change.before)
+          ) : (
+            <ValueText value={describeValue(change.before)} />
+          )}
         </span>
         <span aria-label={t("changedTo")} className="text-muted-foreground">
           →
         </span>
         <span className="min-w-0 rounded-md bg-emerald-500/10 px-2 py-0.5">
-          <ValueText value={describeValue(change.after)} />
+          {isInstantChange(change, fields) && typeof change.after === "string" ? (
+            formatInstant(change.after)
+          ) : (
+            <ValueText value={describeValue(change.after)} />
+          )}
         </span>
       </p>
     );

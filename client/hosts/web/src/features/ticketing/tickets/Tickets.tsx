@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PaginationState } from "@tanstack/react-table";
 import { ChevronRight, ClipboardList, Plus } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -16,6 +16,7 @@ import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { expressionFilter } from "#/features/shared/list/ExpressionFilterField.tsx";
 import { useColumns } from "#/features/shared/list/use-columns.ts";
 import { useSchemaSortFields } from "#/features/shared/list/use-sort-fields.ts";
+import { useZonedTimestamp } from "#/internal/runtime/timezone/UseTimezone.tsx";
 import { useTicketColumns } from "./TicketColumns";
 import { EmptyPage, NoTickets } from "./TicketsEmpty";
 import {
@@ -46,7 +47,6 @@ function listInput(query: TicketSearch, currentPage: number, pageSize: number) {
 
 export function Tickets({ userId }: { userId: string }) {
   const t = useTranslations("tickets.list");
-  const format = useFormatter();
   const sdk = useSDK();
   const errorText = useErrorText();
   const queryClient = useQueryClient();
@@ -73,7 +73,6 @@ export function Tickets({ userId }: { userId: string }) {
   });
 
   const types = typesResource.isSuccess ? typesResource.data.data : [];
-  const columns = useTicketColumns(types);
 
   const input = listInput(applied, pagination.pageIndex + 1, pagination.pageSize);
 
@@ -113,6 +112,8 @@ export function Tickets({ userId }: { userId: string }) {
   }
 
   const rows = resource.data?.data;
+  const timestamp = useZonedTimestamp((rows ?? []).map((item) => item.updatedAt));
+  const columns = useTicketColumns(types, timestamp);
   const rowCount = resource.data?.meta.pagination?.offset?.totalItems;
   const emptyLater = resource.isSuccess && rows?.length === 0 && pagination.pageIndex > 0;
   const emptyFirst = resource.isSuccess && rows?.length === 0 && !emptyLater;
@@ -181,8 +182,7 @@ export function Tickets({ userId }: { userId: string }) {
                     </Badge>
                   )}
                   {shown.has("Type") && <TicketTypeBadge type={findType(item.ticketTypeId)} />}
-                  {shown.has("Updated") &&
-                    format.dateTime(new Date(item.updatedAt), { dateStyle: "medium", timeZone: "UTC" })}
+                  {shown.has("Updated") && timestamp(item.updatedAt)}
                 </div>
               )}
             </div>

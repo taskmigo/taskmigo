@@ -2,25 +2,14 @@ import { countCharacters } from "@taskmigo/foundation/text";
 import type { z } from "zod";
 import type { templateField, Ticket } from "#/features/ticketing/model.ts";
 
+export const unresolvedInstant = "__unresolved_datetime__";
+
 export type TemplateField = z.infer<typeof templateField>;
 type FieldValue = string | number | boolean | null;
 
-export function fieldInputValue(field: TemplateField, value: unknown): string {
+export function fieldInputValue(_field: TemplateField, value: unknown): string {
   if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") {
     return "";
-  }
-  if (field.dataType === "DATETIME" && typeof value === "string") {
-    const date = new Date(value);
-    if (!Number.isFinite(date.getTime())) {
-      throw new TypeError("Invalid stored date and time for " + field.label + ".");
-    }
-
-    return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
-      .toISOString()
-      .slice(0, -1)
-      .replace(/(\.\d*?[1-9])0+$/, "$1")
-      .replace(/\.0+$/, "")
-      .replace(/:00$/, "");
   }
 
   return String(value);
@@ -50,12 +39,12 @@ function parseFieldValue(field: TemplateField, raw: string): Exclude<FieldValue,
       return raw === "true";
     }
     case "DATETIME": {
-      const value = new Date(raw);
-      if (!Number.isFinite(value.getTime())) {
-        throw new TypeError(field.label + " must be a valid date and time.");
+      // The authoritative conversion resolves an explicit instant. Never interpret wall time using the device.
+      if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(raw)) {
+        throw new TypeError(field.label + " must be resolved to an instant before saving.");
       }
 
-      return value.toISOString();
+      return raw;
     }
     case "ENUM": {
       if (!enumOptions(field).includes(raw)) {

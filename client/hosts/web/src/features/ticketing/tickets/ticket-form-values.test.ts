@@ -46,6 +46,20 @@ describe("Ticket form serialization", () => {
     expect(readTicketPatch(existingForm(), fields, original)).toEqual({});
   });
 
+  it(
+    "requires authoritative resolution for edited date-time values",
+    { meta: { requirement: ["GENERAL-AC-0006"] } },
+    () => {
+      const form = existingForm();
+      form.set("field:scheduled", "2026-11-01T01:30");
+      expect(() => readTicketPatch(form, fields, original)).toThrow("must be resolved to an instant");
+      form.set("field:scheduled", "__unresolved_datetime__");
+      expect(() => readTicketPatch(form, fields, original)).toThrow("must be resolved to an instant");
+      form.set("field:scheduled", "2026-11-01T06:30:00Z");
+      expect(readTicketPatch(form, fields, original)).toEqual({ customFields: { scheduled: "2026-11-01T06:30:00Z" } });
+    },
+  );
+
   it("sends only changed common fields and explicitly clears optional values", () => {
     const form = existingForm();
     form.set("title", "Changed");

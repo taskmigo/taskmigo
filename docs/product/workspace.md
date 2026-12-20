@@ -60,7 +60,7 @@ Show relevant destinations for Tickets, Team and Settings rather than fabricated
 
 ### WORKSPACE-UI-0004 — Account
 
-Present a centered Account card, Signed in as the current account name, Language setting (Follow sign-in provider, English, Tiếng Việt or 日本語; see [GENERAL-FR-0002](general.md#general-fr-0002--display-in-the-users-language)), Sign out action and Workspace return link in the header. No profile/password editing implied. [Account reference](../design/screens/account/desktop-light.webp).
+Present a centered Account card, Signed in as the current account name, Language setting (Follow sign-in provider, English, Tiếng Việt or 日本語; see [GENERAL-FR-0002](general.md#general-fr-0002--display-in-the-users-language)), Time zone setting (specific named time zone, UTC by default; see [GENERAL-FR-0003](general.md#general-fr-0003--use-the-accounts-time-zone)), Sign out action and Workspace return link in the header. No profile/password editing implied. [Account reference](../design/screens/account/desktop-light.webp).
 
 ### WORKSPACE-UI-0005 — Settings
 

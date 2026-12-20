@@ -6,8 +6,10 @@ import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Sel
 import { MarkdownEditor } from "@taskmigo/ui/Markdown";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { useTimeZoneInstants } from "#/internal/runtime/timezone/UseTimezone.tsx";
+import { DateTimeField } from "./DateTimeField";
 import { isMarkdownDescription } from "#/features/ticketing/model.ts";
-import { enumOptions, fieldInputValue, type TemplateField } from "./ticket-form-values";
+import { enumOptions, fieldInputValue, unresolvedInstant, type TemplateField } from "./ticket-form-values";
 
 function inputType(field: TemplateField) {
   switch (field.dataType) {
@@ -80,12 +82,55 @@ export function TicketFieldInputs({
   disabled?: boolean;
 }) {
   const t = useTranslations("tickets.fields");
+  const zoneText = useTranslations("timezone");
+  const dateTimeFields = markdown ? [] : fields.filter((field) => field.dataType === "DATETIME");
+  const [pinnedZone, setPinnedZone] = useState<string>();
+
+  const { zone, preference, resource } = useTimeZoneInstants(
+    dateTimeFields.map((field) => {
+      const value = values?.[field.key];
+
+      return typeof value === "string" ? value : undefined;
+    }),
+    pinnedZone,
+  );
+
+  if (!pinnedZone && zone) {
+    setPinnedZone(zone);
+  }
 
   return fields
     .filter((field) => isMarkdownDescription(field) === markdown)
     .map((field) => {
       const name = "field:" + field.key;
       const initialValue = fieldInputValue(field, values?.[field.key]);
+      if (field.dataType === "DATETIME") {
+        const initial = initialValue ? resource.data?.[initialValue] : undefined;
+        if (!zone || (initialValue && !initial)) {
+          return (
+            <div key={field.key} className="space-y-2">
+              <Label>{field.label}</Label>
+              <p role="status">
+                {preference.isError || resource.isError ? zoneText("resolveFailed") : zoneText("loading")}
+              </p>
+              <input type="hidden" name={name} value={unresolvedInstant} />
+            </div>
+          );
+        }
+
+        return (
+          <DateTimeField
+            key={field.key}
+            name={name}
+            label={field.label}
+            original={initialValue}
+            initial={initial}
+            zone={zone}
+            required={field.required}
+            disabled={disabled}
+          />
+        );
+      }
       if (markdown) {
         return <MarkdownField key={field.key} field={field} initialValue={initialValue} disabled={disabled} />;
       }
@@ -128,7 +173,7 @@ export function TicketFieldInputs({
               defaultValue={initialValue}
               disabled={disabled}
               required={field.required}
-              step={field.dataType === "NUMBER" || field.dataType === "DATETIME" ? "any" : undefined}
+              step={field.dataType === "NUMBER" ? "any" : undefined}
               min={rangeConstraint(field, "minimum")}
               max={rangeConstraint(field, "maximum")}
               minLength={numericConstraint(field, "minLength")}

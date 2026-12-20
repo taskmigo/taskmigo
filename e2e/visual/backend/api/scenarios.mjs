@@ -310,7 +310,47 @@ export function createWorkspaceHandlers() {
   const ticketsFor = (request) =>
     scopedTickets.get(scopeOf(request)) ?? (historical(request) ? historicalTickets : tickets);
 
+  const referenceInstant = "2026-12-20T00:00:00Z";
+  const utcPreference = {
+    timeZone: "UTC",
+    effectiveTimeZone: "UTC",
+    unavailable: false,
+    editable: true,
+    tzdbVersion: "2026b",
+    referenceInstant,
+    offset: "+00:00",
+    localTime: referenceInstant.slice(0, -1),
+  };
   return [
+    http.get("/api/v1/me/timezone", () => json(utcPreference)),
+    http.get("/api/v1/timezones", () =>
+      json({
+        tzdbVersion: "2026b",
+        referenceInstant,
+        timezones: [
+          { id: "UTC", offset: "+00:00", standardOffset: "+00:00", daylightSaving: false, fixedOffset: true },
+        ],
+      }),
+    ),
+    http.post("/api/v1/timezones/convert", async ({ request }) => {
+      const { timeZone, instants = [], localTimes = [], dates = [] } = await request.json();
+      if (timeZone !== "UTC") return json({ error: "Unrecognized fixture zone" }, { status: 400 });
+      return json({
+        tzdbVersion: "2026b",
+        instants: instants.map((instant) => ({ instant, localTime: instant.slice(0, -1), offset: "+00:00" })),
+        localTimes: localTimes.map((localTime) => ({
+          localTime,
+          occurrences: [{ offset: "+00:00", instant: new Date(localTime + "Z").toISOString() }],
+        })),
+        dates: dates.map((date) => ({
+          date,
+          start: date + "T00:00:00Z",
+          startOffset: "+00:00",
+          endOffset: "+00:00",
+          endExclusive: new Date(Date.parse(date + "T00:00:00Z") + 86400000).toISOString(),
+        })),
+      });
+    }),
     http.get("/api/v0/tickets", ({ request }) => filterTickets(new URL(request.url).searchParams, ticketsFor(request))),
     http.get("/api/v0/language/schema", ({ request }) => {
       const context = new URL(request.url).searchParams.get("context");

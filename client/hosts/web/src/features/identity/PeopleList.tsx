@@ -18,6 +18,7 @@ import { routes } from "#/routes.ts";
 import { DeletePeopleDialog } from "./DeletePeopleDialog.tsx";
 import { EmptyPage, NoMatches } from "./PeopleEmpty.tsx";
 import { PersonCard, type RowSelection } from "./PersonParts.tsx";
+import { useZonedTimestamp } from "#/internal/runtime/timezone/UseTimezone.tsx";
 import { usePeopleColumns } from "./PeopleColumns.tsx";
 import {
   columnIds,
@@ -108,14 +109,19 @@ export function PeopleList({ userId }: { userId: string }) {
     [],
   );
 
+  const timestamp = useZonedTimestamp((rows ?? []).map((person) => person.retainedAt));
   const rowSelection: RowSelection = { selected, selectable: selectableSet, disabled: deleting, onToggle };
 
-  const columns = usePeopleColumns(rowSelection, {
-    allChecked,
-    someChecked: checked.length > 0,
-    selectableCount: selectable.length,
-    onToggleAll: (next) => setSelected(next ? new Set(selectable) : new Set()),
-  });
+  const columns = usePeopleColumns(
+    rowSelection,
+    {
+      allChecked,
+      someChecked: checked.length > 0,
+      selectableCount: selectable.length,
+      onToggleAll: (next) => setSelected(next ? new Set(selectable) : new Set()),
+    },
+    timestamp,
+  );
 
   const rowCount = query.data?.meta.pagination?.offset?.totalItems;
   const emptyLater = query.isSuccess && rows?.length === 0 && pagination.pageIndex > 0;

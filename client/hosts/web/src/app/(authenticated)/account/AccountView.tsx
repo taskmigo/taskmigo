@@ -7,6 +7,7 @@ import Link from "next/link";
 
 import { routes } from "#/routes.ts";
 import { LanguageSetting } from "./LanguageSetting";
+import { TimeZoneSetting } from "./TimeZoneSetting";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 
 export function AccountView({ name, languagePreference }: { name: string; languagePreference: LocalePreference }) {
@@ -29,6 +30,7 @@ export function AccountView({ name, languagePreference }: { name: string; langua
         <CardContent className="space-y-5">
           <p>{t("signedInAs", { name })}</p>
           <LanguageSetting preference={languagePreference} />
+          <TimeZoneSetting />
           <SignOutForm>
             <Button type="submit" variant="outline">
               {t("signOut")}

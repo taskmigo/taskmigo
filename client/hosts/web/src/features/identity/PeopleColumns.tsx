@@ -17,7 +17,11 @@ export interface PageSelection {
 }
 
 /** Every column exists for filtering and sorting; the viewer's choice only hides the optional ones. */
-export function usePeopleColumns(row: RowSelection, page: PageSelection & { selectableCount: number }) {
+export function usePeopleColumns(
+  row: RowSelection,
+  page: PageSelection & { selectableCount: number },
+  timestamp: (value: string | undefined | null) => React.ReactNode,
+) {
   const { allChecked, someChecked, onToggleAll, selectableCount } = page;
   const { disabled } = row;
   const t = useTranslations("people.columns");
@@ -87,7 +91,7 @@ export function usePeopleColumns(row: RowSelection, page: PageSelection & { sele
         columnHelper.accessor("retainedAt", {
           header: t("retainedAt"),
           meta: { label: t("retainedAt") },
-          cell: ({ getValue }) => getValue() ?? "—",
+          cell: ({ getValue }) => timestamp(getValue()),
         }),
       ]),
     // `row` is rebuilt every render; its parts below are what the cells depend on.
@@ -103,6 +107,7 @@ export function usePeopleColumns(row: RowSelection, page: PageSelection & { sele
       row.onToggle,
       t,
       statusLabels,
+      timestamp,
     ],
   );
 }

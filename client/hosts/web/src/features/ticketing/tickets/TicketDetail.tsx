@@ -13,6 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { isMarkdownDescription, type Ticket, type TicketType } from "#/features/ticketing/model.ts";
+import { useZonedTimestamp } from "#/internal/runtime/timezone/UseTimezone.tsx";
 import { TicketHistory } from "./TicketHistory";
 import { TicketFieldInputs } from "./TicketFieldInputs";
 import { readTicketPatch, type TemplateField } from "./ticket-form-values";
@@ -41,6 +42,16 @@ function TicketProperties({
 }) {
   const t = useTranslations("tickets.detail");
   const description = fields.find((field) => isMarkdownDescription(field));
+
+  const timestamp = useZonedTimestamp(
+    fields
+      .filter((field) => field.dataType === "DATETIME")
+      .map((field) => {
+        const value = ticket.customFields?.[field.key];
+
+        return typeof value === "string" ? value : undefined;
+      }),
+  );
 
   return (
     <TicketWorkspace
@@ -77,7 +88,11 @@ function TicketProperties({
               <div key={field.key} className="min-w-0">
                 <dt className="text-sm break-words text-muted-foreground">{field.label}</dt>
                 <dd className="mt-1 break-words">
-                  <TicketFieldValue value={ticket.customFields?.[field.key]} markdown={false} />
+                  {field.dataType === "DATETIME" && typeof ticket.customFields?.[field.key] === "string" ? (
+                    timestamp(String(ticket.customFields[field.key]))
+                  ) : (
+                    <TicketFieldValue value={ticket.customFields?.[field.key]} markdown={false} />
+                  )}
                 </dd>
               </div>
             ))}

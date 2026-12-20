@@ -8,11 +8,11 @@ import { SdkConnectionProvider } from "#/internal/runtime/connection/SdkConnecti
 export const dynamic = "force-dynamic";
 
 export default async function AuthenticatedLayout({ children }: { children: ReactNode }) {
-  await requirePageSession();
+  const session = await requirePageSession();
   const preference = await readLocalePreference();
 
   return (
-    <SdkConnectionProvider>
+    <SdkConnectionProvider key={session.user.id}>
       <AccountLanguageSync preference={preference} />
       {children}
     </SdkConnectionProvider>

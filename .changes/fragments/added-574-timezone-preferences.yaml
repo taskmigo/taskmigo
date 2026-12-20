@@ -1,0 +1,4 @@
+---
+kind: added
+body: Add account time zone preferences, Java-authoritative UTC offsets, timestamp displays, DST-aware date-time entry and local-day filtering.
+time: 2026-12-20T00:00:00Z
