@@ -111,7 +111,7 @@ test("the subject names the load states and the card total", () => {
   expect(total).toContain("Showing 1–1 of 3 tickets");
 });
 
-test("renders footer start content in the table and card footers", { meta: { requirement: ["USER-UI-0003"] } }, () => {
+test("renders footer start content in the table and card footers", { meta: { requirement: ["USER-UI-0002"] } }, () => {
   const footerStart = <span data-selection="">1 selected</span>;
 
   const table = renderToStaticMarkup(

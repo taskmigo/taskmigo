@@ -7,7 +7,7 @@ test.describe("Delete selected people", () => {
       annotation: [
         { type: "requirement", description: "USER-UI-0001" },
         { type: "requirement", description: "USER-BR-0003" },
-        { type: "requirement", description: "USER-UI-0003" },
+        { type: "requirement", description: "USER-UI-0002" },
       ],
     },
     async ({ taskmigo }) => {
