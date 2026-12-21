@@ -108,7 +108,6 @@ export function createTrace(
 
 type RpcTrace = ReturnType<typeof createTrace>;
 // A single weak registry per realm keeps diagnostics off the transport instances.
-// The Web production loader removes debug imports and calls, including their arguments.
 let traces: WeakMap<object, NonNullable<RpcTrace>> | undefined;
 
 export function bindTrace(owner: object, realm: TraceContext, options: TraceOptions, session?: string) {
@@ -141,7 +140,7 @@ interface Call {
   phase: string;
   outcome: string;
 }
-const calls = new WeakMap<object, Call>();
+const calls = /* @__PURE__ */ new WeakMap<object, Call>();
 
 export function begin(
   owner: object,

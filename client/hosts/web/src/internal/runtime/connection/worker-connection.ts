@@ -1,8 +1,10 @@
-import * as rpcDebug from "@taskmigo/protocol/debug";
-
+import * as diagnostics from "@taskmigo/protocol/debug";
 import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { createClient, type SdkClient } from "@taskmigo/sdk";
 import type { WorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
+
+// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
 
 const CONNECTION_SEQUENCE = Symbol.for("taskmigo.document.connection-sequence");
 
@@ -18,7 +20,7 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
   const sequence = globalSingleton(CONNECTION_SEQUENCE, () => ({ value: 0 }));
   const id = ++sequence.value;
   const { port1, port2 } = new MessageChannel();
-  const options = rpcDebug.hostOptions(id);
+  const options = rpcDebug?.hostOptions(id);
   const client = createClient(port1, options);
   let closed = false;
 
@@ -51,7 +53,7 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
     if (closed) {
       return;
     }
-    rpcDebug.workerFailure(options);
+    rpcDebug?.workerFailure(options);
 
     close();
     onFailure();
@@ -76,7 +78,7 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
       {
         jsonrpc: "2.0",
         method: "kernel.connect",
-        params: rpcDebug.connectionParameters(id, options) ?? { id },
+        params: rpcDebug?.connectionParameters(id, options) ?? { id },
       } satisfies WorkerControlMessage,
       [port2],
     );

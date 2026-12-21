@@ -1,6 +1,9 @@
-import * as rpcDebug from "@taskmigo/protocol/debug";
-
+import * as diagnostics from "@taskmigo/protocol/debug";
 import ky from "ky";
+
+declare const process: { env: { NODE_ENV: string } };
+// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 type HttpResult<T> = { ok: true; value: T } | { ok: false; status: number };
@@ -62,7 +65,7 @@ export class HttpClient {
   ): Promise<HttpResult<T>> {
     signal.throwIfAborted();
 
-    rpcDebug.phase(signal, "http.dispatch");
+    rpcDebug?.phase(signal, "http.dispatch");
     try {
       const url = new URL("/api/bff/v0" + path, globalThis.location.origin);
 
@@ -75,14 +78,14 @@ export class HttpClient {
         fetch: (request, options) => {
           signal.throwIfAborted();
 
-          rpcDebug.step(signal, "http.dispatch");
+          rpcDebug?.step(signal, "http.dispatch");
 
           return globalThis.fetch(request, options);
         },
       });
 
-      rpcDebug.phase(signal, "http.validation");
-      rpcDebug.step(signal, "http.response", response.ok ? "ok" : String(response.status));
+      rpcDebug?.phase(signal, "http.validation");
+      rpcDebug?.step(signal, "http.response", response.ok ? "ok" : String(response.status));
 
       if (!response.ok) {
         await response.text();
@@ -92,7 +95,7 @@ export class HttpClient {
 
       return { ok: true, value: schema.parse(await response.json()) };
     } catch (error) {
-      rpcDebug.failure(signal, signal.aborted ? "aborted" : "failure", error);
+      rpcDebug?.failure(signal, signal.aborted ? "aborted" : "failure", error);
 
       throw error;
     }

@@ -1,5 +1,9 @@
-import * as rpcDebug from "@taskmigo/protocol/debug";
+import * as diagnostics from "@taskmigo/protocol/debug";
 import { type TraceOptions, notification, notice, languageMessage, type LanguageMessage } from "@taskmigo/protocol";
+
+declare const process: { env: { NODE_ENV: string } };
+// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
 
 const CONNECTION_SESSION_LIMIT = 4;
 const WORKER_SESSION_LIMIT = 16;
@@ -59,7 +63,7 @@ class LocalSession {
 
   readonly #onMessage = ({ data }: MessageEvent<unknown>) => {
     if (!this.#initialized && ready.safeParse(data).success) {
-      rpcDebug.event(this, "ready");
+      rpcDebug?.event(this, "ready");
 
       this.#initialized = true;
       clearTimeout(this.#deadline);
@@ -127,7 +131,7 @@ class LocalSession {
     }
 
     try {
-      rpcDebug.event(this, "send", "method" in message ? message.method : undefined, message.id);
+      rpcDebug?.event(this, "send", "method" in message ? message.method : undefined, message.id);
 
       this.#port.postMessage(message);
     } catch (error) {
@@ -137,7 +141,7 @@ class LocalSession {
   }
 
   close() {
-    rpcDebug.close(this);
+    rpcDebug?.close(this);
 
     if (this.#closed) {
       return;
@@ -197,7 +201,7 @@ export class LocalLanguageWorker {
     this.#worker = undefined;
     worker.terminate();
     for (const session of this.#sessions.values()) {
-      rpcDebug.close(session, "WORKER_FAILURE");
+      rpcDebug?.close(session, "WORKER_FAILURE");
       session.close();
     }
   }
@@ -229,7 +233,7 @@ export class LocalLanguageWorker {
             }
           },
           () => {
-            rpcDebug.close(session, "TIMEOUT");
+            rpcDebug?.close(session, "TIMEOUT");
             session.close();
             // Recycle a stalled child only if no other sessions depend on it.
             if (this.#sessions.size === 0) {
@@ -238,7 +242,7 @@ export class LocalLanguageWorker {
           },
           (message) => {
             if (!closed) {
-              rpcDebug.event(
+              rpcDebug?.event(
                 session,
                 "receive",
                 message && "method" in message ? message.method : undefined,
@@ -250,7 +254,7 @@ export class LocalLanguageWorker {
           },
         );
 
-        rpcDebug.bindTrace(session, "Kernel", options, id);
+        rpcDebug?.bindTrace(session, "Kernel", options, id);
 
         const abort = () => session.close();
 
@@ -263,7 +267,7 @@ export class LocalLanguageWorker {
             worker.postMessage(
               {
                 ...notification("language.open"),
-                params: rpcDebug.sessionParameters(id, options) ?? { id },
+                params: rpcDebug?.sessionParameters(id, options) ?? { id },
               },
               [port2],
             );

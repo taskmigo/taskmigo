@@ -1,4 +1,4 @@
-import * as rpcDebug from "@taskmigo/protocol/debug";
+import * as diagnostics from "@taskmigo/protocol/debug";
 import {
   boundedInteger,
   type TraceOptions,
@@ -23,6 +23,10 @@ import {
 } from "@taskmigo/protocol";
 
 import type { HandlerContext } from "#/contract-handler.ts";
+
+declare const process: { env: { NODE_ENV: string } };
+// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
 
 export interface DispatchMethod {
   readonly contract: MethodContract;
@@ -87,7 +91,7 @@ class KernelDispatcher {
   ) {
     this.#onClose = onClose;
     this.#ack = ack;
-    rpcDebug.bindTrace(this, "Kernel", options);
+    rpcDebug?.bindTrace(this, "Kernel", options);
 
     this.#budget = budget;
     this.#limits = resolveTransportLimits(options);
@@ -109,7 +113,7 @@ class KernelDispatcher {
     if (this.#closed) {
       return;
     }
-    rpcDebug.event(this, "close");
+    rpcDebug?.event(this, "close");
 
     this.#closed = true;
     this.#kernelPort.removeEventListener("message", this.#receive);
@@ -201,7 +205,7 @@ class KernelDispatcher {
     }
     const parsed = requestSchema.safeParse(data);
     if (!parsed.success) {
-      rpcDebug.event(this, "receive", undefined, undefined, "INVALID_REQUEST");
+      rpcDebug?.event(this, "receive", undefined, undefined, "INVALID_REQUEST");
 
       const id = requestIdSchema.safeParse(data).data?.id ?? wireNull;
       complete(id !== null && this.#active.has(id) ? undefined : failure(id, "INVALID_REQUEST"));
@@ -211,7 +215,7 @@ class KernelDispatcher {
     const { id, method, params } = parsed.data;
     const operation = this.#registry.get(method);
 
-    const call = rpcDebug.begin(this, "receive", operation ? method : undefined, id);
+    const call = rpcDebug?.begin(this, "receive", operation ? method : undefined, id);
     if (id !== undefined && this.#active.has(id)) {
       complete();
 
@@ -232,7 +236,7 @@ class KernelDispatcher {
       }
       const cancellation = cancelSchema.safeParse(data);
       if (cancellation.success) {
-        rpcDebug.event(this, "receive.cancel", method, cancellation.data.params.id, "CANCELLED");
+        rpcDebug?.event(this, "receive.cancel", method, cancellation.data.params.id, "CANCELLED");
 
         this.#active.get(cancellation.data.params.id)?.cancel();
 
@@ -242,7 +246,7 @@ class KernelDispatcher {
 
     const reply: Reply = (message) => {
       if (id !== undefined) {
-        rpcDebug.reply(call, message);
+        rpcDebug?.reply(call, message);
         complete(message);
       }
     };
@@ -282,7 +286,7 @@ class KernelDispatcher {
     }
     const parsedInput = (operation.contract.input ?? emptyInputSchema).safeParse(input);
     if (!parsedInput.success) {
-      rpcDebug.inputError(call, parsedInput.error);
+      rpcDebug?.inputError(call, parsedInput.error);
 
       fail("INVALID_PARAMS");
 
@@ -290,10 +294,10 @@ class KernelDispatcher {
     }
     const controller = new AbortController();
 
-    rpcDebug.attach(call, controller.signal);
+    rpcDebug?.attach(call, controller.signal);
 
     const deadline = setTimeout(() => {
-      rpcDebug.step(controller.signal, "deadline", "TIMEOUT");
+      rpcDebug?.step(controller.signal, "deadline", "TIMEOUT");
 
       controller.abort();
       fail("TIMEOUT");
@@ -335,14 +339,14 @@ class KernelDispatcher {
       if (controller.signal.aborted) {
         return;
       }
-      rpcDebug.step(controller.signal, "start");
+      rpcDebug?.step(controller.signal, "start");
 
       const output = await operation.invoke(input, { signal: controller.signal });
-      rpcDebug.phase(controller.signal, "output");
+      rpcDebug?.phase(controller.signal, "output");
 
       if (!controller.signal.aborted) {
         if (output !== undefined && wirePayload(output, this.#limits.maxPayloadBytes) === undefined) {
-          rpcDebug.failure(controller.signal, "PAYLOAD_LIMIT");
+          rpcDebug?.failure(controller.signal, "PAYLOAD_LIMIT");
 
           fail("PAYLOAD_LIMIT");
 
@@ -352,7 +356,7 @@ class KernelDispatcher {
 
         const result = wirePayload(parsed ?? wireNull, this.#limits.maxPayloadBytes);
         if (result === undefined) {
-          rpcDebug.failure(controller.signal, "PAYLOAD_LIMIT");
+          rpcDebug?.failure(controller.signal, "PAYLOAD_LIMIT");
 
           fail("PAYLOAD_LIMIT");
 
@@ -364,13 +368,13 @@ class KernelDispatcher {
         }
       }
     } catch (error) {
-      rpcDebug.failure(controller.signal, "INTERNAL_ERROR", error);
+      rpcDebug?.failure(controller.signal, "INTERNAL_ERROR", error);
 
       if (!controller.signal.aborted) {
         fail("INTERNAL_ERROR");
       }
     } finally {
-      rpcDebug.settled(controller.signal);
+      rpcDebug?.settled(controller.signal);
 
       clearTimeout(deadline);
       if (this.#active.get(id) === activeOperation) {
@@ -383,7 +387,7 @@ class KernelDispatcher {
   }
 
   readonly #receiveError = () => {
-    rpcDebug.event(this, "receive", undefined, undefined, "TRANSPORT_ERROR");
+    rpcDebug?.event(this, "receive", undefined, undefined, "TRANSPORT_ERROR");
 
     this.close();
   };

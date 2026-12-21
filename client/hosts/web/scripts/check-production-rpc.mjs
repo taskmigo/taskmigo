@@ -10,6 +10,12 @@ const required = new Set(["runtime.disconnect", "runtime.terminated", "language.
 const forbidden = [
   "[rpc]",
   "taskmigo.rpc",
+  "bindTrace",
+  "observeLanguage",
+  "connectionParameters",
+  "sessionParameters",
+  "workerOptions",
+  "workerFailure",
   "receive.response",
   "send.response",
   "send.cancel",

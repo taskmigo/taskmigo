@@ -1,4 +1,4 @@
-import * as rpcDebug from "@taskmigo/protocol/debug";
+import * as diagnostics from "@taskmigo/protocol/debug";
 import {
   BrowserMessageReader,
   BrowserMessageWriter,
@@ -13,6 +13,9 @@ import { notification, isLanguageControl } from "@taskmigo/protocol/worker";
 import { completeExpression } from "#/internal/runtime/language/complete-expression.ts";
 import { offsetAt, positionAt } from "#/internal/runtime/language/positions.ts";
 
+// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
+
 const scope = globalThis as unknown as {
   addEventListener(type: "message", callback: (event: MessageEvent<unknown>) => void): void;
 };
@@ -21,13 +24,13 @@ const sessions = new Map<string, () => void>();
 
 function open(port: MessagePort, uri: string, done: () => void) {
   const writer = new BrowserMessageWriter(port);
-  rpcDebug.observeLanguage(port, writer);
+  rpcDebug?.observeLanguage(port, writer);
   const connection = createConnection(new BrowserMessageReader(port), writer);
   let document: { text: string; version: number; valid: boolean } | undefined;
   let fields: readonly LanguageField[] = [];
 
   function dispose() {
-    rpcDebug.event(port, "close");
+    rpcDebug?.event(port, "close");
 
     connection.dispose();
     port.close();
@@ -57,7 +60,7 @@ function open(port: MessagePort, uri: string, done: () => void) {
 
   // Acknowledge dispatch, not arrival at the port. The Kernel bounds the backlog until a handler starts.
   const consumed = () => {
-    rpcDebug.event(port, "start");
+    rpcDebug?.event(port, "start");
 
     port.postMessage(notification("language.consumed"));
   };
@@ -148,7 +151,7 @@ function open(port: MessagePort, uri: string, done: () => void) {
   });
 
   port.start();
-  rpcDebug.event(port, "ready");
+  rpcDebug?.event(port, "ready");
 
   port.postMessage(notification("language.ready"));
 
@@ -169,7 +172,7 @@ scope.addEventListener("message", ({ data, ports }) => {
     }
     const [port] = ports;
     if (method === "language.open" && port && ports.length === 1 && !sessions.has(id) && sessions.size < 16) {
-      rpcDebug.bindTrace(port, "Language", data.params, id);
+      rpcDebug?.bindTrace(port, "Language", data.params, id);
 
       sessions.set(
         id,
