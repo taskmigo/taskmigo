@@ -2,6 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { renderHtml, summarizeMeasures, summarizeScan } from "./render-report.mjs";
+import { renderViewerHtml } from "./render-viewer.mjs";
 
 const mode = process.env.RENDER_PROFILE_MODE ?? "diagnostic";
 const diagnostic = mode === "diagnostic";
@@ -116,6 +117,7 @@ async function profileFlow({ page, context, browser }, testInfo, run) {
     };
     await writeFile(testInfo.outputPath("render-profile.json"), JSON.stringify(report, null, 2) + "\n");
     await writeFile(testInfo.outputPath("render-profile.html"), renderHtml(report));
+    if (scan) await writeFile(testInfo.outputPath("render-viewer.html"), renderViewerHtml(report));
   }
 }
 

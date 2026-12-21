@@ -58,6 +58,7 @@ test("puts actionable findings before collapsed timing details and escapes cells
     scanReports: reports,
   });
   assert.match(markdown, /not established/);
+  assert.match(markdown, /Render activity per action/);
   assert.match(markdown, /Select&#124;Root/);
   assert.match(markdown, /&lt;Owner&gt;/);
   assert.ok(markdown.indexOf("Where to investigate") < markdown.indexOf("<details>"));
