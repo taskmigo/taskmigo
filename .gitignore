@@ -16,3 +16,4 @@ mise.local.toml
 mise.local.lock
 
 e2e/visual/backend/api/generated/
+e2e/diagnostics-output/

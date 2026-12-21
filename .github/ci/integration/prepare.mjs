@@ -83,6 +83,7 @@ export function preparationTasks(env) {
           "--test",
           "reporting/scenario-validator.test.mjs",
           "reporting/github-summary.test.mjs",
+          "diagnostics/diagnostics.test.mjs",
         ]),
         e2e("scenario validation", "pnpm", [
           "exec",

@@ -13,6 +13,7 @@ export default defineConfig({
         ["html", { open: "never", outputFolder: "playwright-report" }],
         ["json", { outputFile: "playwright-results.json" }],
         ["./reporting/scenario-validator.mjs"],
+        ...(process.env["E2E_DIAGNOSTICS"] === "1" ? [["./diagnostics/reporter.mjs"] as [string]] : []),
       ]
     : [["list"], ["./reporting/scenario-validator.mjs"]],
   use: {
