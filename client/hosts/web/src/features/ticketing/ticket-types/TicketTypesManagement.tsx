@@ -3,7 +3,8 @@
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
-import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
+import { AdministrationTable, LifecycleBadge } from "../AdministrationTable";
+import type { DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
@@ -155,23 +156,44 @@ export function TicketTypesManagement() {
 function TicketTypeList({ onCreate }: { onCreate: () => void }) {
   const errorText = useErrorText();
   const t = useTranslations("ticketTypes.list");
-  const statusLabels = useTranslations("ticketTypes.status");
+  const statusLabels = useTranslations("ticketAdministration");
 
   const columns = useMemo(
     () =>
       columnHelper.columns([
         columnHelper.accessor("name", {
           header: t("name"),
+          enableHiding: false,
+          meta: {
+            label: t("name"),
+            filter: { kind: "text" },
+            cellClassName: "max-w-0 w-full whitespace-normal wrap-anywhere md:w-1/2",
+          },
           cell: ({ row }) => (
-            <Link className="text-primary hover:underline" href={ticketTypePath(row.original.id)}>
-              <TicketTypeBadge type={row.original} />
+            <Link
+              className="inline-flex min-h-11 max-w-full items-center text-primary hover:underline"
+              href={ticketTypePath(row.original.id)}
+            >
+              <TicketTypeBadge type={row.original} surface="card" />
             </Link>
           ),
         }),
-        columnHelper.accessor("key", { header: t("key"), cell: ({ getValue }) => getValue() ?? "—" }),
+        columnHelper.accessor("key", {
+          header: t("key"),
+          meta: { label: t("key"), filter: { kind: "text" } },
+          cell: ({ getValue }) => getValue() ?? "—",
+        }),
         columnHelper.accessor("status", {
           header: t("status"),
-          cell: ({ getValue }) => <Badge variant="secondary">{knownMessage(statusLabels, getValue())}</Badge>,
+          meta: {
+            label: t("status"),
+            filter: {
+              kind: "select",
+              anyLabel: statusLabels("anyStatus"),
+              options: ["ACTIVE", "RETIRED"].map((value) => ({ value, label: knownMessage(statusLabels, value) })),
+            },
+          },
+          cell: ({ getValue }) => <LifecycleBadge status={getValue()} label={knownMessage(statusLabels, getValue())} />,
         }),
       ]),
     [t, statusLabels],
@@ -197,10 +219,16 @@ function TicketTypeList({ onCreate }: { onCreate: () => void }) {
           </Button>
         }
       />
-      <DataTable
+      <AdministrationTable
+        resource="ticketTypes"
         columns={columns}
         data={query.data?.data}
-        status={{ loading: query.isPending, error: errorText(query.error), retry: () => void query.refetch() }}
+        status={{
+          skeleton: true,
+          loading: query.isPending,
+          error: errorText(query.error),
+          retry: () => void query.refetch(),
+        }}
       />
     </section>
   );

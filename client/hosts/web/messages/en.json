@@ -414,6 +414,20 @@
       "diffLabel": "Changes to {field}"
     }
   },
+  "ticketAdministration": {
+    "ticketTypes": "ticket types",
+    "ticketType": "ticket type",
+    "ticketFields": "ticket fields",
+    "ticketField": "ticket field",
+    "defaultSort": "Key ascending",
+    "noMatches": "No matches found",
+    "clear": "Clear filters",
+    "anyStatus": "Any status",
+    "anyType": "Any data type",
+    "ACTIVE": "Active",
+    "ARCHIVED": "Archived",
+    "RETIRED": "Retired"
+  },
   "ticketFields": {
     "dataTypes": {
       "STRING": "STRING",

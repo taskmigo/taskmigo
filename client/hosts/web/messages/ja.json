@@ -414,6 +414,20 @@
       "diffLabel": "{field} の変更"
     }
   },
+  "ticketAdministration": {
+    "ticketTypes": "チケットタイプ",
+    "ticketType": "チケットタイプ",
+    "ticketFields": "チケットフィールド",
+    "ticketField": "チケットフィールド",
+    "defaultSort": "キーの昇順",
+    "noMatches": "一致する結果がありません",
+    "clear": "フィルターをクリア",
+    "anyStatus": "すべてのステータス",
+    "anyType": "すべてのデータ型",
+    "ACTIVE": "有効",
+    "ARCHIVED": "アーカイブ済み",
+    "RETIRED": "廃止済み"
+  },
   "ticketFields": {
     "dataTypes": {
       "STRING": "テキスト",
