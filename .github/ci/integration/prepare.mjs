@@ -3,7 +3,7 @@ import { runTasks } from "./task-runner.mjs";
 const minute = 60_000;
 
 const taskColors = new Map([
-  ["Minikube startup", 36],
+  ["Kind cluster startup", 36],
   ["E2E setup", 34],
   ["Docker image build", 35],
   ["PostgreSQL and Gateway preparation", 33],
@@ -69,22 +69,9 @@ export function preparationTasks(env) {
 
   return [
     {
-      name: "Minikube startup",
+      name: "Kind cluster startup",
       timeoutMs: 8 * minute,
-      commands: [
-        command("start", "bash", [
-          ".github/ci/integration/start-minikube.sh",
-          "start",
-          "-p",
-          setupEnv.PROFILE,
-          "--wait=false",
-          "--driver=" + setupEnv.MINIKUBE_DRIVER,
-          "--container-runtime=" + setupEnv.MINIKUBE_CONTAINER_RUNTIME,
-          "--kubernetes-version=" + setupEnv.MINIKUBE_KUBERNETES_VERSION,
-          "--cpus=" + setupEnv.MINIKUBE_CPUS,
-          "--memory=" + setupEnv.MINIKUBE_MEMORY,
-        ]),
-      ],
+      commands: [command("create cluster", "task", ["kubernetes:cluster:create"], { retry: true })],
     },
     {
       name: "E2E setup",
@@ -124,7 +111,7 @@ export function preparationTasks(env) {
     },
     {
       name: "PostgreSQL and Gateway preparation",
-      after: "Minikube startup",
+      after: "Kind cluster startup",
       timeoutMs: 5 * minute,
       commands: [command("prepare services", "task", ["kubernetes:prepare:services"])],
     },

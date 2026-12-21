@@ -134,7 +134,7 @@ The SDK does not implement its own HTTP engine, cookie store, locator abstractio
 - `E2E_USERNAME`: interactive username.
 - `E2E_PASSWORD`: interactive password.
 
-GitHub Actions deploys the Kubernetes environment first, resolves the Minikube Gateway hostnames and migration credential, and then invokes this suite from `e2e/`.
+GitHub Actions deploys the Kubernetes environment first, resolves the Kind Gateway hostnames and migration credential, and then invokes this suite from `e2e/`.
 
 ## Reports and test stability
 

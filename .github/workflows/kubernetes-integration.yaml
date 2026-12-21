@@ -11,14 +11,10 @@ permissions:
 
 env:
   CI: true
-  PROFILE: minikube
+  KIND_CLUSTER: taskmigo-integration
+  KIND_TOPOLOGY: multi-node
   NAMESPACE: taskmigo-integration
   GATEWAY_NAME: taskmigo-integration
-  MINIKUBE_CONTAINER_RUNTIME: docker
-  MINIKUBE_CPUS: "2"
-  MINIKUBE_DRIVER: docker
-  MINIKUBE_MEMORY: 6000m
-  MINIKUBE_KUBERNETES_VERSION: v1.37.0
 
 jobs:
   integration:
@@ -26,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      MISE_ENABLE_TOOLS: node,pnpm,task,helm,minikube
+      MISE_ENABLE_TOOLS: node,pnpm,task,helm,kind,kubectl
     steps:
       - name: Check draft UI-only scope
         id: draft-scope
@@ -85,17 +81,8 @@ jobs:
         id: mise
         with:
           version: 2026.11.9
-          cache_key_prefix: mise-node-pnpm-task-helm-minikube
+          cache_key_prefix: mise-node-pnpm-task-helm-kind-kubectl
           working_directory: e2e
-
-      - name: Cache Minikube assets
-        uses: actions/cache@v6.1.0
-        with:
-          path: |
-            ~/.minikube/cache/iso
-            ~/.minikube/cache/kic
-            ~/.minikube/cache/preloaded-tarball
-          key: minikube-${{ steps.mise.outputs.minikube }}-${{ env.MINIKUBE_KUBERNETES_VERSION }}-${{ env.MINIKUBE_DRIVER }}-${{ runner.arch }}
 
       - name: Resolve E2E pnpm store
         id: e2e-pnpm-store
@@ -118,7 +105,7 @@ jobs:
           echo "TASKMIGO_BUILD_VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
           echo "TASKMIGO_BUILD_REVISION=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
-      - name: Build images and prepare Minikube and E2E in parallel
+      - name: Build images and prepare Kind and E2E in parallel
         timeout-minutes: 21
         uses: actions/github-script@v9.0.0
         with:
@@ -126,7 +113,7 @@ jobs:
             const { prepareIntegration } = await import(process.env.GITHUB_WORKSPACE + "/.github/ci/integration/prepare.mjs");
             await prepareIntegration(core);
 
-      - name: Deploy to Minikube
+      - name: Deploy to Kind
         env:
           TASKMIGO_PREBUILT_INTEGRATION_IMAGES: "true"
         run: task kubernetes:deploy:prepared
@@ -175,10 +162,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          minikube_ip="$(minikube -p "$PROFILE" ip)"
+          gateway_ip="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "${KIND_CLUSTER}-control-plane")"
           public_host=taskmigo.internal.com
-          printf '%s %s\n' "$minikube_ip" "$public_host" | sudo tee -a /etc/hosts >/dev/null
-          e2e_password="$(minikube -p "$PROFILE" kubectl -- -n "$NAMESPACE" get secret taskmigo-secrets \
+          printf '%s %s\n' "$gateway_ip" "$public_host" | sudo tee -a /etc/hosts >/dev/null
+          e2e_password="$(kubectl --context "kind-${KIND_CLUSTER}" -n "$NAMESPACE" get secret taskmigo-secrets \
             -o go-template='{{index .data "system-user-password" | base64decode}}')"
           export E2E_BASE_URL="http://${public_host}"
           export E2E_AUTH_ORIGIN="http://${public_host}"
@@ -189,6 +176,9 @@ jobs:
 
           pnpm --dir e2e test 2>&1 | tee "${RUNNER_TEMP}/taskmigo-playwright.log"
 
+      - name: Verify replicas across multiple nodes
+        run: task kubernetes:verify:distributed
+
       - name: Retain gateway access log
         if: ${{ failure() && steps.browser-e2e.outcome == 'failure' }}
         shell: bash
@@ -198,7 +188,7 @@ jobs:
           selector="gateway.envoyproxy.io/owning-gateway-name=$GATEWAY_NAME,gateway.envoyproxy.io/owning-gateway-namespace=$NAMESPACE"
           log="${RUNNER_TEMP}/taskmigo-gateway-access.jsonl"
           # Keep listed fields only and drop query strings: they can carry OAuth codes and state.
-          minikube -p "$PROFILE" kubectl -- -n envoy-gateway-system logs \
+          kubectl --context "kind-${KIND_CLUSTER}" -n envoy-gateway-system logs \
             -l "$selector" -c envoy --prefix=false --tail=-1 \
             | node --input-type=module -e '
                 import { createInterface } from "node:readline";
