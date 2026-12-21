@@ -5,6 +5,21 @@ spring:
   main:
     web-application-type: none
 
+# CI diagnostics only: OTLP export stays off unless the Helm chart's diagnostics values turn it on.
+management:
+  tracing:
+    export:
+      otlp:
+        enabled: false
+  logging:
+    export:
+      otlp:
+        enabled: false
+  otlp:
+    metrics:
+      export:
+        enabled: false
+
 taskmigo:
   audit:
     enabled: true
