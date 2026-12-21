@@ -168,8 +168,9 @@ task kubernetes:reset         # remove Taskmigo but keep the Kind cluster
 task kubernetes:cluster:delete  # remove the whole cluster
 ```
 
-With a `multi-node` cluster, `task kubernetes:verify:distributed` scales the worker and client to two replicas and checks
-that they run on more than one node. The web application keeps a single replica because it owns a `ReadWriteOnce` volume
+With a `multi-node` cluster, `task kubernetes:verify:distributed` scales the worker and client to two replicas, checks
+that each runs on more than one node and leaves them at two replicas. The web application keeps a single replica because
+it owns a `ReadWriteOnce` volume
 for its OAuth signing key.
 
 Local data is not durable. PostgreSQL stores its data in the pod's own filesystem, so deleting its pod or running

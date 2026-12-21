@@ -3,6 +3,7 @@ version: "3"
 vars:
   KIND_CLUSTER: '{{default "taskmigo" .KIND_CLUSTER}}'
   KIND_TOPOLOGY: '{{default "single-node" .KIND_TOPOLOGY}}'
+  # Kubernetes v1.37.0 is Kind 0.33.0's default node image and the version integration CI used with Minikube.
   KIND_NODE_IMAGE: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
   NAMESPACE: '{{default "taskmigo-local" .NAMESPACE}}'
   RELEASE: '{{default "taskmigo" .RELEASE}}'
@@ -60,12 +61,19 @@ tasks:
     preconditions:
       - sh: command -v kind >/dev/null && command -v kubectl >/dev/null
         msg: Kind and kubectl are required. Run mise install --locked.
-      - sh: test -f "deploy/kind/{{.KIND_TOPOLOGY}}.yaml"
+      - sh: test "{{.KIND_TOPOLOGY}}" = single-node -o "{{.KIND_TOPOLOGY}}" = multi-node
         msg: 'Unknown KIND_TOPOLOGY "{{.KIND_TOPOLOGY}}". Use single-node or multi-node.'
     cmds:
       - |
         set -euo pipefail
         if kind get clusters | grep -Fxq -- "{{.KIND_CLUSTER}}"; then
+          expected=1
+          if [ "{{.KIND_TOPOLOGY}}" = multi-node ]; then expected=3; fi
+          actual="$(kind get nodes --name "{{.KIND_CLUSTER}}" | wc -l)"
+          if [ "$actual" -ne "$expected" ]; then
+            echo 'Kind cluster "{{.KIND_CLUSTER}}" has '"$actual"' node(s), not the '"$expected"' of {{.KIND_TOPOLOGY}}. Run task kubernetes:cluster:delete first.' >&2
+            exit 1
+          fi
           echo 'Kind cluster "{{.KIND_CLUSTER}}" already exists; keeping it. Run task kubernetes:cluster:delete to recreate it.'
           exit 0
         fi
@@ -167,6 +175,16 @@ tasks:
           taskmigo-web:{{.IMAGE_TAG}} \
           taskmigo-worker:{{.IMAGE_TAG}} \
           taskmigo-client:{{.IMAGE_TAG}}
+
+        for node in $(kind get nodes --name "{{.KIND_CLUSTER}}"); do
+          loaded="$(docker exec "$node" crictl images)"
+          for app in migration web worker client; do
+            printf '%s\n' "$loaded" | grep -Eq "taskmigo-$app +{{.IMAGE_TAG}} " || {
+              echo "Image taskmigo-$app:{{.IMAGE_TAG}} is missing on node $node." >&2
+              exit 1
+            }
+          done
+        done
 
   kubernetes:database:start:
     desc: Create local credentials and start PostgreSQL
@@ -276,7 +294,10 @@ tasks:
     internal: true
     vars:
       GATEWAY_IP:
-        sh: docker inspect --format '{{`{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}`}}' "{{.KIND_CLUSTER}}-control-plane"
+        sh: |
+          ip="$(docker inspect --format '{{`{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}`}}' "{{.KIND_CLUSTER}}-control-plane")"
+          test -n "$ip" || { echo 'Kind cluster "{{.KIND_CLUSTER}}" has no node address. Run task kubernetes:cluster:create.' >&2; exit 1; }
+          echo "$ip"
     cmds:
       - |
         set -euo pipefail
@@ -334,7 +355,10 @@ tasks:
     desc: Verify workloads, routes, migrations, and public endpoints
     vars:
       GATEWAY_IP:
-        sh: docker inspect --format '{{`{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}`}}' "{{.KIND_CLUSTER}}-control-plane"
+        sh: |
+          ip="$(docker inspect --format '{{`{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}`}}' "{{.KIND_CLUSTER}}-control-plane")"
+          test -n "$ip" || { echo 'Kind cluster "{{.KIND_CLUSTER}}" has no node address. Run task kubernetes:cluster:create.' >&2; exit 1; }
+          echo "$ip"
     deps:
       - kubernetes:gateway-controller:ready
       - kubernetes:workloads:ready
@@ -385,10 +409,13 @@ tasks:
         test "$api_status" = 401
 
   kubernetes:verify:distributed:
-    desc: Scale worker and client to two replicas and verify they run across multiple nodes (needs KIND_TOPOLOGY=multi-node)
+    desc: Scale worker and client to two replicas and verify each spreads over multiple nodes (needs KIND_TOPOLOGY=multi-node; leaves them at two replicas)
     vars:
       GATEWAY_IP:
-        sh: docker inspect --format '{{`{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}`}}' "{{.KIND_CLUSTER}}-control-plane"
+        sh: |
+          ip="$(docker inspect --format '{{`{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}`}}' "{{.KIND_CLUSTER}}-control-plane")"
+          test -n "$ip" || { echo 'Kind cluster "{{.KIND_CLUSTER}}" has no node address. Run task kubernetes:cluster:create.' >&2; exit 1; }
+          echo "$ip"
     cmds:
       - |
         set -euo pipefail
@@ -417,16 +444,11 @@ tasks:
             --field-selector=status.phase=Running \
             -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}' | sort -u | wc -l)"
           echo "$component pods run on $nodes node(s)"
+          if [ "$nodes" -lt 2 ]; then
+            echo "The $component replicas were not scheduled on at least two nodes." >&2
+            exit 1
+          fi
         done
-
-        total_nodes="$({{.KUBECTL}} -n "{{.NAMESPACE}}" get pods \
-          -l 'app.kubernetes.io/component in (worker,client)' \
-          --field-selector=status.phase=Running \
-          -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}' | sort -u | wc -l)"
-        if [ "$total_nodes" -lt 2 ]; then
-          echo "Application pods were not scheduled on at least two nodes." >&2
-          exit 1
-        fi
 
         resolve="{{.PUBLIC_HOST}}:80:{{.GATEWAY_IP}}"
         curl --noproxy '*' --connect-timeout 5 --max-time 20 --resolve "$resolve" --fail --silent --show-error \
@@ -441,7 +463,10 @@ tasks:
     desc: Print local endpoints and migration credentials
     vars:
       GATEWAY_IP:
-        sh: docker inspect --format '{{`{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}`}}' "{{.KIND_CLUSTER}}-control-plane"
+        sh: |
+          ip="$(docker inspect --format '{{`{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}`}}' "{{.KIND_CLUSTER}}-control-plane")"
+          test -n "$ip" || { echo 'Kind cluster "{{.KIND_CLUSTER}}" has no node address. Run task kubernetes:cluster:create.' >&2; exit 1; }
+          echo "$ip"
     cmds:
       - |
         if [ "${CI:-false}" = true ]; then
@@ -482,6 +507,11 @@ tasks:
     desc: Print bounded Kubernetes diagnostics for a failed deployment
     cmds:
       - |
+        echo "::group::Kubernetes nodes"
+        {{.KUBECTL}} get nodes -o wide || true
+        {{.KUBECTL}} describe nodes || true
+        echo "::endgroup::"
+
         echo "::group::Kubernetes resources"
         {{.KUBECTL}} -n "{{.NAMESPACE}}" get all,pvc -o wide || true
         echo "::endgroup::"
@@ -526,5 +556,5 @@ tasks:
     cmds:
       - '{{.HELM}} uninstall "{{.RELEASE}}" --kube-context "{{.KUBE_CONTEXT}}" --namespace "{{.NAMESPACE}}" --ignore-not-found'
       - '{{.KUBECTL}} delete namespace "{{.NAMESPACE}}" --ignore-not-found'
-      - '{{.KUBECTL}} delete gatewayclass "{{.GATEWAY_NAME}}" --ignore-not-found'
-      - '{{.KUBECTL}} -n envoy-gateway-system delete envoyproxy "{{.GATEWAY_NAME}}" --ignore-not-found'
+      - '{{.KUBECTL}} delete gatewayclass "{{.GATEWAY_NAME}}" --ignore-not-found || true'
+      - '{{.KUBECTL}} -n envoy-gateway-system delete envoyproxy "{{.GATEWAY_NAME}}" --ignore-not-found || true'
