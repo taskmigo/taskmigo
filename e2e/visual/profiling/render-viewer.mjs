@@ -14,11 +14,25 @@ export function classify(fiber) {
   return "unknown";
 }
 
-export function componentStats(events) {
+// Function, class, forward-ref and memo fibers; host elements and roots are not components.
+const componentTags = new Set([0, 1, 11, 14, 15]);
+const frameworkSource = /next_dist|react_dom|react_scan|node_modules|_pnpm/;
+
+/** True for named components defined by the application or its UI libraries, not React/Next internals. */
+export function isApplicationComponent(fiber) {
+  if (fiber.name === "Anonymous" || /^[a-z]/.test(fiber.name)) return false;
+  if (fiber.tag !== undefined && !componentTags.has(fiber.tag)) return false;
+  // Next's server-rendered internals carry no source location in development builds.
+  if (fiber.tag !== undefined && !fiber.source) return false;
+  return !frameworkSource.test(fiber.source?.fileName ?? "");
+}
+
+export function componentStats(events, { applicationOnly = false } = {}) {
   const byName = new Map();
   for (const event of events) {
     if (event.kind !== "commit") continue;
     for (const fiber of event.tree) {
+      if (applicationOnly && !isApplicationComponent(fiber)) continue;
       const reason = classify(fiber);
       if (reason === "mount" || reason === "skipped") continue;
       const item = byName.get(fiber.name) ?? {

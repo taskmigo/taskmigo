@@ -1,4 +1,7 @@
-import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { type Locator, type Page, type TestInfo } from "@playwright/test";
+
+import { expect, test } from "#/sdk";
+
 import {
   editableMarkdown,
   expectMarkdownStyling,

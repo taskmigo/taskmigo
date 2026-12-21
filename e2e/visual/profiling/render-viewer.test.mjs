@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { classify, componentStats, renderViewerHtml } from "./render-viewer.mjs";
+import { classify, componentStats, isApplicationComponent, renderViewerHtml } from "./render-viewer.mjs";
 
 const base = { isFirstMount: false, props: [], state: false, context: false, hooks: [], parent: true };
 const commit = {
@@ -35,4 +35,16 @@ test("renders an escaped viewer with a commit tree", () => {
   assert.match(html, /Commit 1: 5 fibers/);
   assert.match(html, /&lt;Evil&gt;/);
   assert.doesNotMatch(html, /<Evil>/);
+});
+
+test("keeps application components and drops host elements and framework internals", () => {
+  const fiber = (name, tag, fileName) => ({ name, tag, source: { fileName } });
+  assert.equal(isApplicationComponent(fiber("TicketList", 0, "http://x/_next/static/chunks/app_ticket.js")), true);
+  assert.equal(isApplicationComponent(fiber("div", 5, "")), false);
+  assert.equal(isApplicationComponent(fiber("Anonymous", 0, "")), false);
+  assert.equal(isApplicationComponent(fiber("ErrorBoundary", 1, "http://x/chunks/0vhl_next_dist_client.js")), false);
+  assert.equal(
+    componentStats([commit], { applicationOnly: true }).some((item) => item.name === "<Evil>"),
+    false,
+  );
 });
