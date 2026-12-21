@@ -20,13 +20,11 @@ test("consumers use the host-owned SDK without managing its lifecycle", async ()
 
   connections.push(client.close, () => port2.close());
 
-  port2.addEventListener("message", (event: MessageEvent<{ id: string; kind: string; version: number }>) => {
-    if (event.data.kind === "request") {
+  port2.addEventListener("message", (event: MessageEvent<{ id?: string; method: string }>) => {
+    if (event.data.id) {
       port2.postMessage({
-        kind: "response",
-        version: event.data.version,
+        jsonrpc: "2.0",
         id: event.data.id,
-        ok: true,
         result: "ready",
       });
     }

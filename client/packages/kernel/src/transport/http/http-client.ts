@@ -1,4 +1,9 @@
+import * as diagnostics from "@taskmigo/protocol/debug";
 import ky from "ky";
+
+declare const process: { env: { NODE_ENV: string } };
+// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 type HttpResult<T> = { ok: true; value: T } | { ok: false; status: number };
@@ -60,27 +65,39 @@ export class HttpClient {
   ): Promise<HttpResult<T>> {
     signal.throwIfAborted();
 
-    const url = new URL("/api/bff/v0" + path, globalThis.location.origin);
+    rpcDebug?.phase(signal, "http.dispatch");
+    try {
+      const url = new URL("/api/bff/v0" + path, globalThis.location.origin);
 
-    const response = await this.#client(url, {
-      method,
-      ...(body === undefined ? {} : { json: body }),
-      ...(cancellable ? { signal } : {}),
-      // Ky prepares requests asynchronously. Check again at actual dispatch,
-      // but never attach the operation signal to a mutating HTTP request.
-      fetch: (request, options) => {
-        signal.throwIfAborted();
+      const response = await this.#client(url, {
+        method,
+        ...(body === undefined ? {} : { json: body }),
+        ...(cancellable ? { signal } : {}),
+        // Ky prepares requests asynchronously. Check again at actual dispatch,
+        // but never attach the operation signal to a mutating HTTP request.
+        fetch: (request, options) => {
+          signal.throwIfAborted();
 
-        return globalThis.fetch(request, options);
-      },
-    });
+          rpcDebug?.step(signal, "http.dispatch");
 
-    if (!response.ok) {
-      await response.text();
+          return globalThis.fetch(request, options);
+        },
+      });
 
-      return { ok: false, status: response.status };
+      rpcDebug?.phase(signal, "http.validation");
+      rpcDebug?.step(signal, "http.response", response.ok ? "ok" : String(response.status));
+
+      if (!response.ok) {
+        await response.text();
+
+        return { ok: false, status: response.status };
+      }
+
+      return { ok: true, value: schema.parse(await response.json()) };
+    } catch (error) {
+      rpcDebug?.failure(signal, signal.aborted ? "aborted" : "failure", error);
+
+      throw error;
     }
-
-    return { ok: true, value: schema.parse(await response.json()) };
   }
 }

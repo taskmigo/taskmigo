@@ -1,6 +1,6 @@
 import { createClient, createContractClient, type ClientOptions, type OperationOptions } from "@taskmigo/sdk";
-import { contracts, defineService, isBoundedPayload, protocolVersion, runtimeContract } from "@taskmigo/protocol";
-import { afterEach, expect, expectTypeOf, test } from "vitest";
+import { contracts, defineService, isBoundedPayload, contractVersion, runtimeContract } from "@taskmigo/protocol";
+import { afterEach, expect, expectTypeOf, test, vi } from "vitest";
 import { createDefaultModules } from "#/kernel.ts";
 import {
   connectKernel,
@@ -52,32 +52,37 @@ test("kernel validates request input, envelope, method and protocol version", as
   const connection = connectKernel();
 
   cleanup.push(connection.close, () => connection.port.close());
-  const request = { kind: "request", version: protocolVersion, id: "one", method: "runtime.ping", input: {} };
 
-  await expect(rawRequest(connection.port, { ...request, input: { appId: "people" } })).resolves.toMatchObject({
+  const request = {
+    jsonrpc: "2.0",
     id: "one",
-    ok: false,
-    error: "INVALID_REQUEST",
+    method: "runtime.ping",
+    params: { version: contractVersion, input: {} },
+  };
+
+  await expect(
+    rawRequest(connection.port, { ...request, params: { version: contractVersion, input: { appId: "people" } } }),
+  ).resolves.toMatchObject({
+    id: "one",
+    error: { message: "INVALID_PARAMS" },
   });
 
   await expect(rawRequest(connection.port, { ...request, appId: "people" })).resolves.toMatchObject({
-    ok: false,
-    error: "INVALID_REQUEST",
+    error: { message: "INVALID_REQUEST" },
   });
 
-  await expect(rawRequest(connection.port, { ...request, version: protocolVersion + 1 })).resolves.toMatchObject({
-    ok: false,
-    error: "UNSUPPORTED_VERSION",
+  await expect(
+    rawRequest(connection.port, { ...request, params: { ...request.params, version: contractVersion + 1 } }),
+  ).resolves.toMatchObject({
+    error: { message: "UNSUPPORTED_VERSION" },
   });
 
   await expect(rawRequest(connection.port, { ...request, method: "unregistered" })).resolves.toMatchObject({
-    ok: false,
-    error: "UNKNOWN_METHOD",
+    error: { message: "UNKNOWN_METHOD" },
   });
 
   await expect(rawRequest(connection.port, request)).resolves.toMatchObject({
     id: "one",
-    ok: true,
     result: "ready",
   });
 });
@@ -103,10 +108,8 @@ test("SDK validates response data received from its peer", async () => {
 
   channel.port2.addEventListener("message", (event: MessageEvent<{ id: string }>) => {
     channel.port2.postMessage({
-      kind: "response",
-      version: protocolVersion,
+      jsonrpc: "2.0",
       id: event.data.id,
-      ok: true,
       result: "unexpected",
     });
   });
@@ -393,13 +396,12 @@ test("class modules bind their receiver and expose only declared methods", async
 
   await expect(
     rawRequest(raw.port, {
-      kind: "request",
-      version: protocolVersion,
+      jsonrpc: "2.0",
       id: "hidden",
       method: "runtime.internal",
-      input: {},
+      params: { version: contractVersion, input: {} },
     }),
-  ).resolves.toMatchObject({ ok: false, error: "UNKNOWN_METHOD" });
+  ).resolves.toMatchObject({ error: { message: "UNKNOWN_METHOD" } });
 });
 
 test("SDK limits outstanding calls without sending excess requests", async () => {
@@ -475,13 +477,12 @@ test("Kernel rejects oversized raw payload before handler execution", async () =
 
   await expect(
     rawRequest(connection.port, {
-      kind: "request",
-      version: protocolVersion,
+      jsonrpc: "2.0",
       id: "oversized",
       method: "runtime.ping",
-      input: "a".repeat(128),
+      params: { version: contractVersion, input: "a".repeat(128) },
     }),
-  ).resolves.toMatchObject({ ok: false, error: "PAYLOAD_LIMIT" });
+  ).resolves.toMatchObject({ error: { message: "PAYLOAD_LIMIT" } });
 
   expect(signals).toHaveLength(0);
 });
@@ -492,17 +493,23 @@ test("malformed duplicate ID and unknown cancellation cannot corrupt the origina
 
   cleanup.push(connection.close, () => connection.port.close());
 
-  const request = { kind: "request", version: protocolVersion, id: "original", method: "runtime.ping", input: {} };
+  const request = {
+    jsonrpc: "2.0",
+    id: "original",
+    method: "runtime.ping",
+    params: { version: contractVersion, input: {} },
+  };
+
   const response = rawRequest(connection.port, request);
 
   await expect.poll(() => signals.length).toBe(1);
   connection.port.postMessage({ ...request, extra: true });
   connection.port.postMessage(request);
-  connection.port.postMessage({ kind: "cancel", version: protocolVersion, id: "unknown" });
+  connection.port.postMessage({ jsonrpc: "2.0", method: "$/cancelRequest", params: { id: "unknown" } });
 
   await expect(rawRequest(connection.port, { ...request, id: "barrier", method: "unknown" })).resolves.toMatchObject({
     id: "barrier",
-    error: "UNKNOWN_METHOD",
+    error: { message: "UNKNOWN_METHOD" },
   });
   // The barrier response is received by the original listener if it is still pending.
 
@@ -515,7 +522,7 @@ test("malformed duplicate ID and unknown cancellation cannot corrupt the origina
   });
 
   finish[0]?.();
-  await expect(completed).resolves.toMatchObject({ id: "original", ok: true, result: "ready" });
+  await expect(completed).resolves.toMatchObject({ id: "original", result: "ready" });
 });
 
 test("SDK rejects an oversized input before transport", async () => {
@@ -561,4 +568,118 @@ test("Kernel rejects an oversized handler output before sending it", async () =>
 
   cleanup.push(connection.close, client.close);
   await expect(client.sdk.echo.values()).rejects.toMatchObject({ code: "PAYLOAD_LIMIT" });
+});
+
+test("batches correlate numeric and string IDs and omit notifications", async () => {
+  const connection = connectKernel();
+  cleanup.push(connection.close, () => connection.port.close());
+  const ping = { jsonrpc: "2.0", method: "runtime.ping", params: { version: contractVersion, input: {} } };
+
+  await expect(
+    rawRequest(connection.port, [ping, { ...ping, id: 1 }, { ...ping, id: "1", method: "missing" }, false]),
+  ).resolves.toEqual(
+    expect.arrayContaining([
+      { jsonrpc: "2.0", id: 1, result: "ready" },
+      { jsonrpc: "2.0", id: "1", error: { code: -32_601, message: "UNKNOWN_METHOD" } },
+      // oxlint-disable-next-line unicorn/no-null -- JSON-RPC requires an explicit null value.
+      { jsonrpc: "2.0", id: null, error: { code: -32_600, message: "INVALID_REQUEST" } },
+    ]),
+  );
+
+  await expect(rawRequest(connection.port, [])).resolves.toMatchObject({ error: { code: -32_600 } });
+
+  await expect(
+    rawRequest(
+      connection.port,
+      Array.from({ length: 17 }, () => ping),
+    ),
+  ).resolves.toMatchObject({ error: { code: -32_003 } });
+
+  connection.port.postMessage([ping, ping]);
+
+  await expect(rawRequest(connection.port, { ...ping, id: "after" })).resolves.toEqual({
+    jsonrpc: "2.0",
+    id: "after",
+    result: "ready",
+  });
+});
+
+test("void operations use JSON null on the wire", async () => {
+  const { connection, sdk } = open();
+  const input = { session: crypto.randomUUID() };
+
+  await expect(
+    rawRequest(connection.port, {
+      jsonrpc: "2.0",
+      id: "void",
+      method: "language.disposeLocalSession",
+      params: { version: contractVersion, input },
+    }),
+    // oxlint-disable-next-line unicorn/no-null -- JSON-RPC requires an explicit null value.
+  ).resolves.toEqual({ jsonrpc: "2.0", id: "void", result: null });
+
+  await expect(sdk.language.disposeLocalSession(input)).resolves.toBeUndefined();
+});
+
+test("traces local handler causes by connection while keeping SDK errors safe", async () => {
+  const log = vi.spyOn(console, "debug").mockImplementation(() => {});
+  const debug = { level: "message" } as const;
+
+  const failing = {
+    ...createDefaultModules(),
+    runtime: {
+      ping() {
+        throw new TypeError("private message");
+      },
+    },
+  };
+
+  try {
+    const a = open(failing, 5000, { connection: 1, debug }, { connection: 1, debug });
+    const b = open(undefined, 5000, { connection: 2, debug }, { connection: 2, debug });
+    await expect(a.sdk.runtime.ping()).rejects.toMatchObject({ code: "INTERNAL_ERROR" });
+    await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
+
+    expect(log).toHaveBeenCalledWith(
+      "[rpc]",
+      expect.objectContaining({ connection: 1, id: "1", realm: "Kernel", phase: "start" }),
+    );
+
+    expect(log).toHaveBeenCalledWith(
+      "[rpc]",
+      expect.objectContaining({ connection: 1, id: "1", realm: "Kernel", phase: "handler", cause: "TypeError" }),
+    );
+
+    expect(log).toHaveBeenCalledWith(
+      "[rpc]",
+      expect.objectContaining({ connection: 2, id: "1", realm: "Main", phase: "receive.response", outcome: "ok" }),
+    );
+
+    expect(JSON.stringify(log.mock.calls)).not.toContain("private message");
+  } finally {
+    log.mockRestore();
+  }
+});
+
+test("SDK resolves overlapping calls by ID even when replies arrive in reverse order", async () => {
+  const { port1, port2 } = new MessageChannel();
+  const client = createClient(port1);
+  cleanup.push(client.close, () => port2.close());
+  const ids: string[] = [];
+
+  port2.addEventListener("message", ({ data }: MessageEvent<{ id: string }>) => {
+    ids.push(data.id);
+    if (ids.length === 2) {
+      port2.postMessage({ jsonrpc: "2.0", id: ids[1], result: "ready" });
+      port2.postMessage({ jsonrpc: "2.0", id: ids[0], error: { code: -32_603, message: "INTERNAL_ERROR" } });
+    }
+  });
+
+  port2.start();
+  const results = await Promise.allSettled([client.sdk.runtime.ping(), client.sdk.runtime.ping()]);
+
+  expect(results).toMatchObject([
+    { status: "rejected", reason: { code: "INTERNAL_ERROR" } },
+    { status: "fulfilled", value: "ready" },
+  ]);
 });

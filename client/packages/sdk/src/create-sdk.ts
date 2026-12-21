@@ -6,7 +6,7 @@ import {
   type MethodOutput,
   type ServiceContracts,
 } from "@taskmigo/protocol";
-import { TransportClient, type ClientOptions, type OperationOptions } from "#/transport/client.ts";
+import { TransportClient, type Listener, type ClientOptions, type OperationOptions } from "#/transport/client.ts";
 
 type SdkMethod<M extends MethodContract> = "input" extends keyof M
   ? (input: MethodInput<M>, options?: OperationOptions) => Promise<MethodOutput<M>>
@@ -31,6 +31,20 @@ export interface ClientConnection<C extends ServiceContracts> {
 }
 
 export type SdkClient = ContractClient<typeof contracts>;
+
+const subscriptions = new WeakMap<object, TransportClient>();
+export function subscribeLocalSession(
+  language: SdkClient["language"],
+  session: string,
+  listener: Listener,
+  signal: AbortSignal,
+) {
+  const transport = subscriptions.get(language);
+  if (!transport) {
+    throw new TypeError("Unknown language service");
+  }
+  transport.subscribe(session, listener, signal);
+}
 
 /** Create a typed client for explicit contracts using an existing SDK-side MessagePort. */
 export function createContractClient<C extends ServiceContracts>(
@@ -61,6 +75,10 @@ export function createContractClient<C extends ServiceContracts>(
       ),
     ]),
   );
+
+  if (services["language"]) {
+    subscriptions.set(services["language"], transport);
+  }
 
   // The exact keys and operation signatures are derived from the same contracts.
   return Object.freeze({

@@ -1,3 +1,4 @@
+import * as diagnostics from "@taskmigo/protocol/debug";
 import {
   BrowserMessageReader,
   BrowserMessageWriter,
@@ -8,8 +9,12 @@ import {
 } from "vscode-languageserver/browser";
 import { checkSyntax } from "@taskmigo/language";
 import type { LanguageField } from "@taskmigo/protocol";
+import { notification, isLanguageControl } from "@taskmigo/protocol/worker";
 import { completeExpression } from "#/internal/runtime/language/complete-expression.ts";
 import { offsetAt, positionAt } from "#/internal/runtime/language/positions.ts";
+
+// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
 
 const scope = globalThis as unknown as {
   addEventListener(type: "message", callback: (event: MessageEvent<unknown>) => void): void;
@@ -18,11 +23,15 @@ const scope = globalThis as unknown as {
 const sessions = new Map<string, () => void>();
 
 function open(port: MessagePort, uri: string, done: () => void) {
-  const connection = createConnection(new BrowserMessageReader(port), new BrowserMessageWriter(port));
+  const writer = new BrowserMessageWriter(port);
+  rpcDebug?.observeLanguage(port, writer);
+  const connection = createConnection(new BrowserMessageReader(port), writer);
   let document: { text: string; version: number; valid: boolean } | undefined;
   let fields: readonly LanguageField[] = [];
 
   function dispose() {
+    rpcDebug?.event(port, "close");
+
     connection.dispose();
     port.close();
     done();
@@ -50,7 +59,11 @@ function open(port: MessagePort, uri: string, done: () => void) {
   }
 
   // Acknowledge dispatch, not arrival at the port. The Kernel bounds the backlog until a handler starts.
-  const consumed = () => port.postMessage("consumed");
+  const consumed = () => {
+    rpcDebug?.event(port, "start");
+
+    port.postMessage(notification("language.consumed"));
+  };
 
   connection.onInitialize(() => {
     consumed();
@@ -138,28 +151,38 @@ function open(port: MessagePort, uri: string, done: () => void) {
   });
 
   port.start();
-  port.postMessage("ready");
+  rpcDebug?.event(port, "ready");
+
+  port.postMessage(notification("language.ready"));
 
   return dispose;
 }
 
 scope.addEventListener("message", ({ data, ports }) => {
-  if (!data || typeof data !== "object" || !("id" in data) || typeof data.id !== "string" || !("kind" in data)) {
-    return;
+  if (isLanguageControl(data)) {
+    const {
+      method,
+      params: { id },
+    } = data;
+
+    if (method === "language.dispose" && ports.length === 0) {
+      sessions.get(id)?.();
+
+      return;
+    }
+    const [port] = ports;
+    if (method === "language.open" && port && ports.length === 1 && !sessions.has(id) && sessions.size < 16) {
+      rpcDebug?.bindTrace(port, "Language", data.params, id);
+
+      sessions.set(
+        id,
+        open(port, "taskmigo://language/" + id, () => sessions.delete(id)),
+      );
+
+      return;
+    }
   }
-
-  const { id } = data;
-  if (data.kind === "dispose") {
-    sessions.get(id)?.();
-
-    return;
-  }
-
-  const [port] = ports;
-  if (data.kind === "open" && port && !sessions.has(id)) {
-    sessions.set(
-      id,
-      open(port, "taskmigo://language/" + id, () => sessions.delete(id)),
-    );
+  for (const port of ports) {
+    port.close();
   }
 });

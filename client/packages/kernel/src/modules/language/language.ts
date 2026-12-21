@@ -1,11 +1,12 @@
 import {
+  type TraceOptions,
   languageAnalysisEnvelope,
   languageSchemaEnvelope,
   type HandlerInput,
   type languageContract,
 } from "@taskmigo/protocol";
 import type { ContractHandler, HandlerContext } from "#/contract-handler.ts";
-import type { LocalLanguageWorker } from "#/modules/language/local-language-worker.ts";
+import type { LanguageListener, LocalLanguageWorker } from "#/modules/language/local-language-worker.ts";
 import { http } from "#/transport/http/index.ts";
 
 type LanguageContract = typeof languageContract;
@@ -14,8 +15,8 @@ type LanguageContract = typeof languageContract;
 export class Language implements ContractHandler<LanguageContract> {
   readonly #local: ReturnType<LocalLanguageWorker["connect"]> | undefined;
 
-  constructor(local?: LocalLanguageWorker) {
-    this.#local = local?.connect();
+  constructor(local?: LocalLanguageWorker, notify?: LanguageListener, options?: TraceOptions) {
+    this.#local = local?.connect(notify, options);
   }
 
   #requiredLocal() {
@@ -34,14 +35,13 @@ export class Language implements ContractHandler<LanguageContract> {
     this.#requiredLocal().session(input.session).send(input.message);
   }
 
-  receiveLocalMessage(input: HandlerInput<LanguageContract["receiveLocalMessage"]>, { signal }: HandlerContext) {
-    return this.#local?.session(input.session).receive(signal);
-  }
-
   disposeLocalSession(input: HandlerInput<LanguageContract["disposeLocalSession"]>): undefined {
     this.#local?.dispose(input.session);
   }
 
+  acknowledge(session: string) {
+    this.#local?.acknowledge(session);
+  }
   disconnect() {
     this.#local?.close();
   }

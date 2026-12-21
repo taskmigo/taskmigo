@@ -1,18 +1,19 @@
-/** Host-only control channel; business messages use Protocol over the transferred port. */
-export type WorkerControlMessage =
-  | { readonly kind: "kernel.connect"; readonly id: number }
-  | { readonly kind: "kernel.disconnect"; readonly id: number };
+declare const process: { env: { NODE_ENV: string } };
+import { isTraceConfig, type TraceConfig } from "@taskmigo/protocol";
+import { z } from "zod";
 
-/** Validate untrusted structured-clone input before attaching or closing a port. */
+const development = process.env.NODE_ENV !== "production";
+
+const control = z.strictObject({
+  jsonrpc: z.literal("2.0"),
+  method: z.enum(["kernel.connect", "kernel.disconnect"]),
+  params: z.strictObject({
+    id: z.number().int().positive(),
+    ...(development ? { debug: z.custom<TraceConfig>(isTraceConfig).optional() } : {}),
+  }),
+});
+
+export type WorkerControlMessage = z.output<typeof control> & { params: { debug?: TraceConfig | undefined } };
 export function isWorkerControlMessage(value: unknown): value is WorkerControlMessage {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "kind" in value &&
-    (value.kind === "kernel.connect" || value.kind === "kernel.disconnect") &&
-    "id" in value &&
-    typeof value.id === "number" &&
-    Number.isSafeInteger(value.id) &&
-    value.id > 0
-  );
+  return control.safeParse(value).success;
 }

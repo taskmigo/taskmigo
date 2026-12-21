@@ -1,6 +1,10 @@
+import * as diagnostics from "@taskmigo/protocol/debug";
 import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { createClient, type SdkClient } from "@taskmigo/sdk";
 import type { WorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
+
+// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
 
 const CONNECTION_SEQUENCE = Symbol.for("taskmigo.document.connection-sequence");
 
@@ -16,7 +20,8 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
   const sequence = globalSingleton(CONNECTION_SEQUENCE, () => ({ value: 0 }));
   const id = ++sequence.value;
   const { port1, port2 } = new MessageChannel();
-  const client = createClient(port1);
+  const options = rpcDebug?.hostOptions(id);
+  const client = createClient(port1, options);
   let closed = false;
 
   function close() {
@@ -34,7 +39,11 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
     try {
       // Also disconnect through the control channel, including before the Worker
       // has attached the transferred port. Never terminate the execution realm.
-      worker.postMessage({ kind: "kernel.disconnect", id } satisfies WorkerControlMessage);
+      worker.postMessage({
+        jsonrpc: "2.0",
+        method: "kernel.disconnect",
+        params: { id },
+      } satisfies WorkerControlMessage);
     } catch {
       // A failed Worker must not prevent native logout submission.
     }
@@ -44,6 +53,8 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
     if (closed) {
       return;
     }
+    rpcDebug?.workerFailure(options);
+
     close();
     onFailure();
   }
@@ -63,7 +74,15 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
   worker.addEventListener("messageerror", fail);
   client.onTerminated(fail);
   try {
-    worker.postMessage({ kind: "kernel.connect", id } satisfies WorkerControlMessage, [port2]);
+    worker.postMessage(
+      {
+        jsonrpc: "2.0",
+        method: "kernel.connect",
+        params: rpcDebug?.connectionParameters(id, options) ?? { id },
+      } satisfies WorkerControlMessage,
+      [port2],
+    );
+
     void initialize();
   } catch {
     port2.close();

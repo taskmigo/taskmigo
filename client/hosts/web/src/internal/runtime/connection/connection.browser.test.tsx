@@ -50,7 +50,7 @@ beforeEach(() => {
  */
 beforeAll(async () => {
   const started = performance.now();
-  const worker = createKernelWorker();
+  const worker = getDocumentWorker();
 
   const ready = Promise.withResolvers<void>();
 
@@ -72,7 +72,7 @@ beforeAll(async () => {
   } finally {
     clearTimeout(timer);
     connection.close();
-    worker.terminate();
+    // The document owns this Worker. Keep the warmed module graph for the first host mount.
   }
 }, 35_000);
 
@@ -139,17 +139,16 @@ test("host closes before worker readiness without publishing a stale SDK", async
 
 test("worker failure closes pending requests and reports termination", async () => {
   const worker = createKernelWorker();
-  const onReady = vi.fn<(sdk: SdkClient) => void>();
-  const onFailure = vi.fn();
+  const ready = Promise.withResolvers<SdkClient>();
+  const onReady = vi.fn(ready.resolve);
+  const onFailure = vi.fn(() => ready.reject(new Error("Worker failed before the failure probe")));
   const connection = connectWorker(worker, onReady, onFailure);
 
   try {
-    await waitFor(() => expect(onReady).toHaveBeenCalledOnce());
-    const sdk = onReady.mock.calls[0]?.[0];
+    // This independent Worker loads its own graph. Wait for the actual readiness signal.
+    const sdk = await ready.promise;
 
-    if (!sdk) {
-      throw new Error("Expected a ready SDK");
-    }
+    expect(onReady).toHaveBeenCalledOnce();
     const pending = sdk.runtime.ping();
     const rejected = expect(pending).rejects.toMatchObject({ code: "CLOSED" });
 

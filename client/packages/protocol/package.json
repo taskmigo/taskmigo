@@ -7,7 +7,9 @@
     "#/*": "./src/*"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./debug": "./src/transport/debug.ts",
+    "./worker": "./src/transport/worker.ts"
   },
   "dependencies": {
     "zod": "4.4.3"

@@ -1,5 +1,9 @@
+import * as diagnostics from "@taskmigo/protocol/debug";
 import { attachKernel, LocalLanguageWorker, type KernelExecution } from "@taskmigo/kernel";
 import { isWorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
+
+// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
 
 const scope = globalThis as unknown as {
   addEventListener(type: "message", listener: (event: MessageEvent<unknown>) => void): void;
@@ -15,16 +19,20 @@ const connections = new Map<number, KernelExecution>();
 
 scope.addEventListener("message", (event) => {
   if (isWorkerControlMessage(event.data)) {
-    const { kind, id } = event.data;
-    if (kind === "kernel.connect" && event.ports.length === 1 && !connections.has(id)) {
+    const {
+      method,
+      params: { id },
+    } = event.data;
+
+    if (method === "kernel.connect" && event.ports.length === 1 && !connections.has(id)) {
       const port = event.ports[0];
       if (port) {
-        connections.set(id, attachKernel(port, {}, language));
+        connections.set(id, attachKernel(port, rpcDebug?.workerOptions(id, event.data.params.debug), language));
 
         return;
       }
     }
-    if (kind === "kernel.disconnect" && event.ports.length === 0) {
+    if (method === "kernel.disconnect" && event.ports.length === 0) {
       const connection = connections.get(id);
 
       connections.delete(id);
