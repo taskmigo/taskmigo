@@ -7,6 +7,7 @@ vi.mock("server-only", () => ({}));
 
 const oidc = vi.hoisted(() => ({
   discovery: vi.fn(),
+  tokenIntrospection: vi.fn(),
   randomPKCECodeVerifier: vi.fn(() => "verifier"),
   randomState: vi.fn(() => "state"),
   randomNonce: vi.fn(() => "nonce"),
@@ -344,4 +345,11 @@ describe("OpenIdAuthorizationClient", () => {
     await expect(instance.end(current, new URL("https://app.example/signed-out"))).rejects.toThrow();
     expect(oidc.refreshTokenGrant).not.toHaveBeenCalled();
   });
+});
+
+test("checks revocation with the discovered authorization server", async () => {
+  const instance = await createClient();
+  oidc.tokenIntrospection.mockResolvedValueOnce({ active: false });
+  await expect(instance.isActive("token")).resolves.toBe(false);
+  expect(oidc.tokenIntrospection).toHaveBeenCalledWith(configuration, "token");
 });

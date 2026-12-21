@@ -44,6 +44,7 @@ interface EncryptedCookieOptions {
 }
 
 export interface AuthContext {
+  readonly isActive: (accessToken: string) => Promise<boolean>;
   readonly manager: AuthManager;
   readonly returnToParameter: string;
   readonly sessions: BrowserSessions;
@@ -94,6 +95,7 @@ export function createAuth(config: Config): AuthContext {
 
   return Object.freeze({
     manager,
+    isActive: (accessToken: string) => authorizationClient.isActive(accessToken),
     returnToParameter: auth.returnToParameter,
     sessions: new BrowserSessions(
       encryptedCookie(

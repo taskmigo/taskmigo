@@ -17,20 +17,33 @@ import { DisplayPreferences } from "./DisplayPreferences";
 import { animateThemeChange, setAppearance, themeColorPreference, usePreference } from "./display-preferences";
 import { BreadcrumbSlot } from "./PageTitle";
 import { destinations, isSettingsRoute, overview, settings, type Destination } from "./navigation";
-import { useSDK } from "@taskmigo/sdk-react";
+import { ConnectionFeedback } from "#/app/(authenticated)/ConnectionFeedback.tsx";
+import { SdkReady, useConnection } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
+import { Skeleton } from "@taskmigo/ui/Skeleton";
+import { Alert, AlertTitle } from "@taskmigo/ui/Alert";
 import { useQuery } from "@tanstack/react-query";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 
-const AccessContext = createContext<Destination[] | undefined>(undefined);
+const AccessContext = createContext<{ items: Destination[] | undefined; incomplete: boolean }>({
+  items: undefined,
+  incomplete: false,
+});
+
 export const useWorkspaceAccess = () => useContext(AccessContext);
 
 function useReadableDestinations() {
-  const sdk = useSDK();
+  const connection = useConnection();
 
   const access = useQuery({
     queryKey: ["workspace", "access"],
+    enabled: connection.status === "ready",
     gcTime: 0,
     queryFn: async ({ signal }) => {
+      if (connection.status !== "ready") {
+        throw new Error("Workspace is disconnected");
+      }
+      const { sdk } = connection;
+
       const results = await Promise.all(
         destinations.map(async (destination) => {
           try {
@@ -47,13 +60,21 @@ function useReadableDestinations() {
         throw new SdkRequestError(401);
       }
 
-      return results.flatMap((item) => (item?.result.ok ? [item.capability] : []));
+      return {
+        readable: results.flatMap((item) => (item?.result.ok ? [item.capability] : [])),
+        incomplete: results.some((item) => !item || (!item.result.ok && item.result.status !== 403)),
+      };
     },
   });
 
-  const readable = access.isSuccess ? new Set(access.data) : undefined;
+  const readable = connection.status === "ready" && access.isSuccess ? new Set(access.data.readable) : undefined;
 
-  return readable ? destinations.filter((destination) => readable.has(destination.capability)) : undefined;
+  return {
+    items: readable ? destinations.filter((destination) => readable.has(destination.capability)) : undefined,
+    incomplete: !!readable && !!access.data?.incomplete,
+    retry: access.refetch,
+    fetching: access.isFetching,
+  };
 }
 
 function AccountMenu({ name, compact = false }: { name: string; compact?: boolean }) {
@@ -99,14 +120,16 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
         aria-label={t("myAccount")}
       >
         <p className="px-2 py-2 text-sm font-medium">{name}</p>
-        <Link
-          href={routes.account}
-          className={linkButtonVariants("ghost", "w-full justify-start")}
-          onClick={() => setOpen(false)}
-        >
-          <UserRound /> {t("myAccount")}
-        </Link>
-        <DisplayPreferences />
+        <SdkReady>
+          <Link
+            href={routes.account}
+            className={linkButtonVariants("ghost", "w-full justify-start")}
+            onClick={() => setOpen(false)}
+          >
+            <UserRound /> {t("myAccount")}
+          </Link>
+          <DisplayPreferences />
+        </SdkReady>
         <SignOutForm className="border-t pt-1">
           <Button type="submit" variant="ghost" className="w-full justify-start">
             <LogOut /> {t("signOut")}
@@ -120,7 +143,8 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
 function Navigation({ close }: { close?: () => void }) {
   const t = useTranslations("shell");
   const pathname = usePathname();
-  const access = useWorkspaceAccess() ?? [];
+  const { items } = useWorkspaceAccess();
+  const access = items ?? [];
   const settingsAvailable = access.some((item) => "group" in item);
 
   const link = (item: typeof overview | typeof settings | Destination) => {
@@ -151,7 +175,7 @@ function Navigation({ close }: { close?: () => void }) {
       <p className="px-3 py-2 text-xs font-semibold text-muted-foreground md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
         {t("workspace")}
       </p>
-      {link(overview)}
+      {items ? link(overview) : <Skeleton aria-hidden="true" className="h-11 w-full" />}
       {access.filter((item) => item.href === routes.tickets).map((item) => link(item))}
       {access.some((item) => item.href === routes.people || item.href === routes.groups) && (
         <p className="mt-4 px-3 py-2 text-xs font-semibold text-muted-foreground md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
@@ -166,6 +190,7 @@ function Navigation({ close }: { close?: () => void }) {
 
 export function WorkspaceShell({ name, children }: { name: string; children: ReactNode }) {
   const t = useTranslations("shell");
+  const status = useTranslations("connection");
   const access = useReadableDestinations();
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -271,7 +296,17 @@ export function WorkspaceShell({ name, children }: { name: string; children: Rea
           </header>
           <main className="w-full p-2 sm:p-4 lg:p-6">
             <BreadcrumbSlot value={titleSlot}>
-              {matchesRoute(pathname, routes.overview) ? children : <ContentCard>{children}</ContentCard>}
+              <SdkReady fallback={<ConnectionFeedback />}>
+                {access.incomplete && (
+                  <Alert variant="destructive">
+                    <AlertTitle>{status("discoveryFailed")}</AlertTitle>
+                    <Button variant="outline" disabled={access.fetching} onClick={() => void access.retry()}>
+                      {status("retry")}
+                    </Button>
+                  </Alert>
+                )}
+                {matchesRoute(pathname, routes.overview) ? children : <ContentCard>{children}</ContentCard>}
+              </SdkReady>
             </BreadcrumbSlot>
           </main>
         </div>

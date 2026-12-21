@@ -717,6 +717,8 @@
     "diagnostics": "Chẩn đoán biểu thức"
   },
   "connection": {
+    "retry": "Thử lại",
+    "discoveryFailed": "Không thể tải một số liên kết trong không gian làm việc.",
     "failed": "Không thể kết nối với không gian làm việc. Hãy tải lại trang để thử lại.",
     "connecting": "Đang kết nối không gian làm việc…"
   },

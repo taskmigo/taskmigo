@@ -2,20 +2,13 @@ import { linkButtonVariants } from "@taskmigo/ui/Button";
 import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
 import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { redirect } from "next/navigation";
 
-import { getSession } from "#/internal/server/auth/index.ts";
 import { HomeMotif } from "./_components/HomeMotif";
-import { routes } from "#/routes.ts";
 import { signInPath } from "#/internal/shared/auth-navigation.ts";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  if (await getSession()) {
-    redirect(routes.overview);
-  }
-
   const t = await getTranslations("home");
 
   return (

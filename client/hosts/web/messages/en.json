@@ -717,6 +717,8 @@
     "diagnostics": "Expression diagnostics"
   },
   "connection": {
+    "retry": "Try again",
+    "discoveryFailed": "Some workspace links could not be loaded.",
     "failed": "Unable to connect to workspace. Refresh the page to retry.",
     "connecting": "Connecting workspace…"
   },

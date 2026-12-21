@@ -168,3 +168,27 @@ test.describe("Sign-in", () => {
     });
   });
 });
+
+test.describe("Protected documents", () => {
+  test.use({ javaScriptEnabled: false });
+  test(
+    "redirects before serving workspace HTML without JavaScript",
+    { annotation: { type: "requirement", description: "AUTHENTICATION-FR-0001" } },
+    async ({ page }) => {
+      const destination = "/work/tickets?source=direct";
+      await test.step("Given a visitor without a session", async () => {
+        const first = await page.request.get(destination, { maxRedirects: 0 });
+        expect(first.status()).toBe(303);
+        expect(first.headers()["location"]).toContain("/api/auth/login?returnTo=" + encodeURIComponent(destination));
+        expect(await first.text()).not.toMatch(/<aside|Connecting workspace|<main/);
+      });
+      const response = await test.step("When the visitor follows the sign-in redirects", () => page.goto(destination));
+      await test.step("Then the login document arrives without workspace startup UI", async () => {
+        expect(response?.request().redirectedFrom()).toBeTruthy();
+        await expect(page).toHaveURL((url) => url.pathname === "/login");
+        await expect(page.locator("aside")).toHaveCount(0);
+        await expect(page.getByText("Connecting workspace…")).toHaveCount(0);
+      });
+    },
+  );
+});
