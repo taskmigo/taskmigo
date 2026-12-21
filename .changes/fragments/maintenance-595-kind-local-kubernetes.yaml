@@ -1,3 +1,4 @@
+---
 kind: maintenance
 body: Replace Minikube with Kind for local Kubernetes deployment and the Kubernetes integration workflow, with a pinned node image, explicit cluster contexts, an optional multi-node topology and a distributed replica check.
 time: 2026-12-21T04:00:00Z
