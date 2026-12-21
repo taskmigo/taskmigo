@@ -99,7 +99,11 @@ export function renderActivity(reports) {
       if (seen.has(key) || !step.scanEvents) continue;
       seen.add(key);
       const commits = step.scanEvents.filter((event) => event.kind === "commit").length;
-      rows.push({ action: step.name, commits, top: componentStats(step.scanEvents).slice(0, 3) });
+      rows.push({
+        action: step.name,
+        commits,
+        top: componentStats(step.scanEvents, { applicationOnly: true }).slice(0, 3),
+      });
     }
   }
   return rows;

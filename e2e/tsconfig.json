@@ -17,6 +17,7 @@
     "playwright.config.ts",
     "playwright.visual.config.ts",
     "playwright.render-profile.config.ts",
+    "playwright.render-profile.system.config.ts",
     "sdk/**/*.ts",
     "tests/**/*.ts",
     "visual/**/*.ts"

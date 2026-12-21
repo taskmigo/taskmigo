@@ -13,6 +13,8 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - "e2e/playwright.render-profile.config.ts"
+      - "e2e/playwright.render-profile.system.config.ts"
+      - "e2e/sdk/render-profile.ts"
       - "e2e/visual/profiling/**"
       - ".github/workflows/client-render-profile-poc.yaml"
 
@@ -86,6 +88,13 @@ jobs:
         env:
           RENDER_PROFILE_MODE: scan
 
+      - name: System render profile over the existing visual screens
+        id: system
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          pnpm --dir e2e exec playwright test --config=playwright.render-profile.system.config.ts
+          node e2e/visual/profiling/system-report.mjs e2e/visual-results/render-profile/system
+
       - name: Production benchmark
         id: head-benchmark
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
@@ -125,6 +134,11 @@ jobs:
           if ! node e2e/visual/profiling/github-profile-report.mjs "$root"; then
             printf '## Client performance review\n\nReport generation failed. Inspect the workflow logs.\n' > "$root/github-report.md"
             exit 1
+          fi
+          system="$root/system/system-report.md"
+          if [ -f "$system" ]; then
+            printf '\n' >> "$root/github-report.md"
+            cat "$system" >> "$root/github-report.md"
           fi
 
       - name: Upload browser evidence
