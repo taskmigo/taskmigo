@@ -99,7 +99,7 @@ jobs:
         id: head-benchmark
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
-          rm -rf client/apps/web/.next
+          rm -rf client/hosts/web/.next
           pnpm --dir client run build
           pnpm --dir e2e exec playwright test --config=playwright.render-profile.config.ts --repeat-each=4
         env:
@@ -112,7 +112,7 @@ jobs:
           printf "%s\n" "$RENDER_PROFILE_BASE" | grep -Eq '^[0-9a-f]{40}$'
           git -c safe.directory="$GITHUB_WORKSPACE" merge-base --is-ancestor "$RENDER_PROFILE_BASE" "$RENDER_PROFILE_REVISION"
           git -c safe.directory="$GITHUB_WORKSPACE" restore --source="$RENDER_PROFILE_BASE" --worktree -- client
-          rm -rf client/apps/web/.next client/apps/authorization/dist
+          rm -rf client/hosts/web/.next client/hosts/authorization/dist
           pnpm --dir client install --frozen-lockfile
           pnpm --dir client run build:authorization
           pnpm --dir client run build

@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import visual from "./playwright.visual.config.js";
+import { developmentWebServers } from "./visual/profiling/development-web-servers.js";
 
 const mode = process.env["RENDER_PROFILE_MODE"] ?? "diagnostic";
 if (!["diagnostic", "dev-control", "benchmark", "scan"].includes(mode)) throw new Error("Invalid render profile mode");
@@ -17,11 +18,7 @@ export default defineConfig({
   outputDir: `./visual-results/render-profile/${label}/${mode}`,
   workers: 1,
   timeout: 120_000,
-  webServer: servers.map((server) =>
-    development && server.command.includes("next start")
-      ? { ...server, command: server.command.replace("next start", "next dev"), timeout: 120_000 }
-      : server,
-  ),
+  webServer: development ? developmentWebServers(servers) : servers,
   projects: [{ name: "desktop-light", use: { viewport: { width: 1440, height: 900 } } }],
   use: { ...visual.use, trace: "off" },
 });

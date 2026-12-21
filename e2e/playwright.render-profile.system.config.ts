@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "@playwright/test";
 
 import visual from "./playwright.visual.config.js";
+import { developmentWebServers } from "./visual/profiling/development-web-servers.js";
 
 const servers = visual.webServer;
 if (!Array.isArray(servers)) throw new Error("Expected the visual fixture servers");
@@ -20,13 +21,5 @@ export default defineConfig({
   timeout: 120_000,
   workers: 1,
   projects: [{ name: "desktop-light", use: { viewport: { width: 1440, height: 900 } } }],
-  webServer: servers.map((server) =>
-    server.command.includes("next start")
-      ? {
-          ...server,
-          command: server.command.replace("next start", "next dev"),
-          timeout: 120_000,
-        }
-      : server,
-  ),
+  webServer: developmentWebServers(servers),
 });
