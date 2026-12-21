@@ -414,6 +414,20 @@
       "diffLabel": "Thay đổi của {field}"
     }
   },
+  "ticketAdministration": {
+    "ticketTypes": "loại Ticket",
+    "ticketType": "loại Ticket",
+    "ticketFields": "trường Ticket",
+    "ticketField": "trường Ticket",
+    "defaultSort": "Khóa tăng dần",
+    "noMatches": "Không có kết quả phù hợp",
+    "clear": "Xóa bộ lọc",
+    "anyStatus": "Mọi trạng thái",
+    "anyType": "Mọi kiểu dữ liệu",
+    "ACTIVE": "Đang hoạt động",
+    "ARCHIVED": "Đã lưu trữ",
+    "RETIRED": "Đã ngừng sử dụng"
+  },
   "ticketFields": {
     "dataTypes": {
       "STRING": "Văn bản",

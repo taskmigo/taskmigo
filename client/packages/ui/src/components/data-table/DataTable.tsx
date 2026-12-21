@@ -21,6 +21,7 @@ import type { ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/shadcn/alert";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@taskmigo/shadcn/table";
 import { cn } from "cn";
+import { Skeleton } from "@taskmigo/shadcn/skeleton";
 import { Button } from "../button";
 import { useUiLabels } from "../../labels/UiLabels";
 import type { UiLabels } from "../../labels/labels";
@@ -51,6 +52,8 @@ export interface DataTableState {
 }
 
 export interface DataTableToolbarOptions {
+  /** Result count for a complete, unpaged collection. */
+  count?: number | undefined;
   /** Optional columns shown before the viewer chooses; Reset restores them. */
   defaultVisible?: readonly string[];
   expression?: ExpressionFilterSlot;
@@ -69,6 +72,7 @@ export interface DataTableSubject {
 
 export interface DataTableStatus {
   loading?: boolean;
+  skeleton?: boolean;
   /** The load error. The table shows it in place of the rows and keeps the toolbar. */
   error?: string | undefined;
   /** Offered with the error. */
@@ -327,9 +331,10 @@ function Content<TData extends RowData>({
   }
   if (status?.loading) {
     return (
-      <p role="status" className="rounded-lg border p-6 text-muted-foreground">
+      <div role="status" className="rounded-lg border p-6 text-muted-foreground">
         {labels.dataTable.loading(subject?.plural)}
-      </p>
+        {status.skeleton && <Skeleton className="mt-3 h-20" />}
+      </div>
     );
   }
   if (empty && table.getRowModel().rows.length === 0) {
@@ -417,11 +422,13 @@ export function DataTable<TData extends RowData>({
     onPaginationChange?.((previous) => ({ ...previous, pageIndex: 0 }));
   }
 
+  const total = rowCount ?? toolbar?.count;
+
   const toolbarView = toolbar && (
     <DataTableToolbar
       columns={toolbarColumns}
       subject={subject?.plural ?? "rows"}
-      count={!hideCount && subject && rowCount !== undefined ? countText(rowCount, subject, labels) : undefined}
+      count={!hideCount && subject && total !== undefined ? countText(total, subject, labels) : undefined}
       sorting={state?.sorting}
       columnFilters={state?.columnFilters}
       globalFilter={state?.globalFilter}

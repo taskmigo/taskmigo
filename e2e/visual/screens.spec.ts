@@ -158,7 +158,7 @@ async function controlBounds(control: Locator) {
   });
 }
 
-async function expectFilterLayout(page: Page) {
+async function expectListControls(page: Page) {
   const controls = ["Filter", "Sort", "Columns"].map((name) => page.getByRole("button", { name, exact: true }));
   for (const control of controls) {
     await expectControl(control);
@@ -170,6 +170,10 @@ async function expectFilterLayout(page: Page) {
       Math.max(...bounds.map((item) => item.width)) - Math.min(...bounds.map((item) => item.width)),
     ).toBeLessThanOrEqual(1);
   }
+}
+
+async function expectFilterLayout(page: Page) {
+  await expectListControls(page);
   await expectControl(page.getByRole("link", { name: "Create ticket" }));
   await expect(page.getByLabel("Search by title")).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -865,10 +869,50 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   }
 });
 
+async function exerciseAdministrationList(page: Page) {
+  await expectListControls(page);
+  const compact = await page.evaluate(() => matchMedia("(width < 48rem)").matches);
+  const key = page.getByRole("columnheader", { name: "Key", exact: true });
+  await expect(key).toHaveCount(compact ? 0 : 1);
+  await expect(page.getByRole("columnheader", { name: "Fields" })).toHaveCount(0);
+  expect(await page.getByRole("table").evaluate((table) => table.scrollWidth <= table.parentElement!.clientWidth)).toBe(
+    true,
+  );
+  if (!compact) {
+    const widths = await page
+      .getByRole("columnheader")
+      .evaluateAll((headers) => headers.map((header) => header.getBoundingClientRect().width));
+    const total = widths.reduce((sum, width) => sum + width, 0);
+    // Leave room for each metadata column even with short values on a wide screen.
+    for (const width of widths.slice(1)) {
+      expect(width / total).toBeGreaterThanOrEqual(0.14);
+    }
+  }
+  const columns = page.getByRole("button", { name: "Columns", exact: true });
+  await columns.click();
+  await expect(page.getByRole("checkbox", { name: /Name/ })).toBeDisabled();
+  await page.getByRole("checkbox", { name: "Key", exact: true }).click();
+  await expect(key).toHaveCount(compact ? 1 : 0);
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(key).toHaveCount(compact ? 0 : 1);
+  await page.keyboard.press("Escape");
+  await expect(columns).toBeFocused();
+  const filter = page.getByRole("button", { name: "Filter", exact: true });
+  await filter.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill("no-matching-entry");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.getByRole("table")).toBeVisible();
+  await page.getByRole("button", { name: "Sort", exact: true }).click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+}
+
 test("Ticket Type management previews appearance", async ({ page }, testInfo) => {
   await signIn(page, "/work/ticket-types");
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
   await captureThemes(page, testInfo, "ticket-types");
+  await exerciseAdministrationList(page);
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await page.getByRole("link", { name: "Bug", exact: true }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeVisible();
@@ -1073,6 +1117,7 @@ test("Ticket Field registration and renaming preserve identity", async ({ page, 
   await signIn(page, "/work/ticket-fields");
   await expect(page.getByRole("link", { name: "Legacy reference" }).filter({ visible: true })).toBeVisible();
   await captureThemes(page, testInfo, "ticket-fields");
+  await exerciseAdministrationList(page);
   await page.emulateMedia({ colorScheme: "light" });
   const create = page.getByRole("button", { name: "Create ticket field", exact: true });
   await create.click();
