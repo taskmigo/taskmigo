@@ -118,6 +118,13 @@ client:
   resources: {}
   extraEnv: []
 
+# CI-only OpenTelemetry export for E2E diagnostics. Needs an OTLP/HTTP receiver such as deploy/diagnostics.
+diagnostics:
+  enabled: false
+  otlpEndpoint: http://otel-collector:4318
+  # Decimal probability. E2E diagnostics capture every trace.
+  sampleProbability: "1.0"
+
 gateway:
   enabled: false
   create: true
