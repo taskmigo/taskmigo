@@ -82,6 +82,7 @@ export class InvalidSessionError extends SessionRenewalError {
 }
 
 export class DefaultAuthManager implements AuthManager {
+  readonly #renewals = new Map<string, Promise<Session>>();
   readonly #client: AuthorizationClient;
   readonly #navigation: AuthNavigation;
   readonly #refreshSkewMilliseconds: number;
@@ -121,6 +122,21 @@ export class DefaultAuthManager implements AuthManager {
       return session;
     }
 
+    // Share only in-flight grants across tabs and concurrent page and BFF requests.
+    const pending = this.#renewals.get(session.authorizationState);
+    if (pending) {
+      return pending;
+    }
+    const renewal = this.#refresh(session);
+    this.#renewals.set(session.authorizationState, renewal);
+    try {
+      return await renewal;
+    } finally {
+      this.#renewals.delete(session.authorizationState);
+    }
+  }
+
+  async #refresh(session: Session): Promise<Session> {
     let renewed: Session;
     try {
       renewed = await this.#client.renew(session);

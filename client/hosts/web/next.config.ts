@@ -5,6 +5,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 import packageJson from "./package.json";
 
 const nextConfig: NextConfig = {
+  // Keep the router prefetch header visible to the session gate.
+  skipProxyUrlNormalize: true,
   output: "standalone",
   outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)),
   turbopack: { root: fileURLToPath(new URL("../..", import.meta.url)) },

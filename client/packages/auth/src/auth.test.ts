@@ -243,3 +243,13 @@ describe("DefaultAuthManager", () => {
     await expect(auth.signOut(activeSession)).resolves.toEqual(new URL("https://app.example/signed-out"));
   });
 });
+
+test("shares a rotating grant only while renewal is in flight", async () => {
+  const { client, manager: auth } = manager();
+  const expired = { ...activeSession, expiresAt: now };
+  client.renew.mockResolvedValue(activeSession);
+  await Promise.all([auth.renew(expired), auth.authorize({ ...expired })]);
+  expect(client.renew).toHaveBeenCalledOnce();
+  await auth.renew(expired);
+  expect(client.renew).toHaveBeenCalledTimes(2);
+});

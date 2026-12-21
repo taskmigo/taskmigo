@@ -17,6 +17,9 @@ vi.mock("@taskmigo/config/server", () => ({ getConfig: calls.config }));
 
 vi.mock("@taskmigo/auth/openid-client", () => ({
   OpenIdAuthorizationClient: class {
+    async isActive(token: string) {
+      return token === "active";
+    }
     constructor(options: unknown) {
       calls.authorizationClient(options);
     }
@@ -87,6 +90,7 @@ describe("auth runtime", () => {
     const auth = createAuth(config);
 
     expect(auth.returnToParameter).toBe("next");
+    await expect(auth.isActive("active")).resolves.toBe(true);
     expect(auth.sessions.name).toBe("session");
 
     expect(auth.sessions.attributes).toEqual({

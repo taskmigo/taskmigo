@@ -48,6 +48,7 @@ export function createAuthorizationFixture({ issuer, webOrigin, assetDirectory, 
     interactions: { url: () => "/login" },
     features: {
       devInteractions: { enabled: false },
+      introspection: { enabled: true },
       rpInitiatedLogout: {
         enabled: true,
         logoutSource(ctx, form) {

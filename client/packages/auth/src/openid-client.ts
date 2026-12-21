@@ -149,6 +149,12 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
     }
   }
 
+  async isActive(accessToken: string): Promise<boolean> {
+    const result = await client.tokenIntrospection(await this.#configuration(), accessToken);
+
+    return result.active;
+  }
+
   async end(session: Session, postLogoutRedirectUri: URL): Promise<URL> {
     const { idToken } = OpenIdAuthorizationClient.#decode(session.authorizationState, this.#sessionStateSchema);
 
