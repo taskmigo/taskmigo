@@ -1,20 +1,23 @@
 version: "3"
 
 vars:
-  PROFILE: '{{default "minikube" .PROFILE}}'
+  KIND_CLUSTER: '{{default "taskmigo" .KIND_CLUSTER}}'
+  KIND_TOPOLOGY: '{{default "single-node" .KIND_TOPOLOGY}}'
+  # Kubernetes v1.37.0 is Kind 0.33.0's default node image and the version integration CI used with Minikube.
+  KIND_NODE_IMAGE: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
   NAMESPACE: '{{default "taskmigo-local" .NAMESPACE}}'
   RELEASE: '{{default "taskmigo" .RELEASE}}'
   GATEWAY_NAME: '{{default "taskmigo-local" .GATEWAY_NAME}}'
   PUBLIC_HOST: '{{default "taskmigo.internal.com" .PUBLIC_HOST}}'
   IMAGE_TAG: integration
-  KUBE_CONTEXT: "{{.PROFILE}}"
+  KUBE_CONTEXT: "kind-{{.KIND_CLUSTER}}"
   ENVOY_GATEWAY_VERSION: v1.9.1
   HELM: helm
-  KUBECTL: 'minikube -p "{{.PROFILE}}" kubectl --'
+  KUBECTL: 'kubectl --context "{{.KUBE_CONTEXT}}"'
 
 tasks:
   default:
-    desc: Deploy Taskmigo to the default Minikube profile
+    desc: Deploy Taskmigo to the selected Kind cluster
     cmds:
       - task: kubernetes:deploy
 
@@ -53,30 +56,65 @@ tasks:
         {{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
           | grep -A1 'name: KEEP_ALIVE_TIMEOUT' | grep -q 'value: "3605000"'
 
+  kubernetes:cluster:create:
+    desc: Create the Kind cluster (KIND_TOPOLOGY=single-node or multi-node) unless it already exists
+    preconditions:
+      - sh: command -v kind >/dev/null && command -v kubectl >/dev/null
+        msg: Kind and kubectl are required. Run mise install --locked.
+      - sh: test "{{.KIND_TOPOLOGY}}" = single-node -o "{{.KIND_TOPOLOGY}}" = multi-node
+        msg: 'Unknown KIND_TOPOLOGY "{{.KIND_TOPOLOGY}}". Use single-node or multi-node.'
+    cmds:
+      - |
+        set -euo pipefail
+        if kind get clusters | grep -Fxq -- "{{.KIND_CLUSTER}}"; then
+          expected=1
+          if [ "{{.KIND_TOPOLOGY}}" = multi-node ]; then expected=3; fi
+          actual="$(kind get nodes --name "{{.KIND_CLUSTER}}" | wc -l)"
+          if [ "$actual" -ne "$expected" ]; then
+            echo 'Kind cluster "{{.KIND_CLUSTER}}" has '"$actual"' node(s), not the '"$expected"' of {{.KIND_TOPOLOGY}}. Run task kubernetes:cluster:delete first.' >&2
+            exit 1
+          fi
+          echo 'Kind cluster "{{.KIND_CLUSTER}}" already exists; keeping it. Run task kubernetes:cluster:delete to recreate it.'
+          exit 0
+        fi
+        kind create cluster \
+          --name "{{.KIND_CLUSTER}}" \
+          --image "{{.KIND_NODE_IMAGE}}" \
+          --config "deploy/kind/{{.KIND_TOPOLOGY}}.yaml" \
+          --wait 0s
+
+  kubernetes:cluster:delete:
+    desc: Delete the Kind cluster and everything stored in it, including PostgreSQL data
+    preconditions:
+      - sh: command -v kind >/dev/null
+        msg: Kind is required. Run mise install --locked.
+    cmds:
+      - kind delete cluster --name "{{.KIND_CLUSTER}}"
+
   kubernetes:cluster:ready:
-    desc: Wait until the selected Minikube profile is ready
+    desc: Wait until the selected Kind cluster is ready
     internal: true
     preconditions:
-      - sh: command -v minikube >/dev/null
-        msg: Minikube is required. Install it before running this task.
+      - sh: command -v kind >/dev/null && command -v kubectl >/dev/null
+        msg: Kind and kubectl are required. Run mise install --locked.
     cmds:
       - |
         set -euo pipefail
 
         for attempt in $(seq 1 60); do
-          if minikube -p "{{.PROFILE}}" status >/dev/null 2>&1; then
+          if kind get clusters | grep -Fxq -- "{{.KIND_CLUSTER}}" &&
+            {{.KUBECTL}} get nodes >/dev/null 2>&1; then
             break
           fi
           if [ "$attempt" -eq 60 ]; then
-            minikube -p "{{.PROFILE}}" status || true
-            echo 'Minikube profile "{{.PROFILE}}" did not become ready within 120 seconds.' >&2
+            echo 'Kind cluster "{{.KIND_CLUSTER}}" did not become reachable within 120 seconds. Run task kubernetes:cluster:create.' >&2
             exit 1
           fi
           sleep 2
         done
 
         {{.KUBECTL}} wait --for=condition=Ready node --all --timeout=120s
-        minikube -p "{{.PROFILE}}" status
+        {{.KUBECTL}} get nodes -o wide
 
   kubernetes:images:build:
     desc: Build all Taskmigo Kubernetes images
@@ -105,7 +143,7 @@ tasks:
         done
 
   kubernetes:prepare:services:
-    desc: Prepare PostgreSQL and Envoy Gateway on the running Minikube profile
+    desc: Prepare PostgreSQL and Envoy Gateway on the running Kind cluster
     deps:
       - kubernetes:database:start
       - kubernetes:gateway-controller:start
@@ -123,7 +161,7 @@ tasks:
       - kubernetes:prepare:images
 
   kubernetes:images:load:
-    desc: Load all Taskmigo images into Minikube
+    desc: Load all Taskmigo images onto every Kind node
     internal: true
     deps:
       - kubernetes:cluster:ready
@@ -131,12 +169,22 @@ tasks:
     cmds:
       - |
         set -euo pipefail
-        printf '%s\n' \
+        # Loads onto every node of the named cluster only.
+        kind load docker-image --name "{{.KIND_CLUSTER}}" \
           taskmigo-migration:{{.IMAGE_TAG}} \
           taskmigo-web:{{.IMAGE_TAG}} \
           taskmigo-worker:{{.IMAGE_TAG}} \
-          taskmigo-client:{{.IMAGE_TAG}} \
-          | xargs -P 4 -n 1 minikube -p "{{.PROFILE}}" image load --daemon
+          taskmigo-client:{{.IMAGE_TAG}}
+
+        for node in $(kind get nodes --name "{{.KIND_CLUSTER}}"); do
+          loaded="$(docker exec "$node" crictl images)"
+          for app in migration web worker client; do
+            printf '%s\n' "$loaded" | grep -Eq "taskmigo-$app +{{.IMAGE_TAG}} " || {
+              echo "Image taskmigo-$app:{{.IMAGE_TAG}} is missing on node $node." >&2
+              exit 1
+            }
+          done
+        done
 
   kubernetes:database:start:
     desc: Create local credentials and start PostgreSQL
@@ -176,7 +224,7 @@ tasks:
             --from-literal=auth-session-secret="$auth_session_secret"
         fi
 
-        {{.KUBECTL}} -n "{{.NAMESPACE}}" apply -f deploy/minikube/postgresql.yaml
+        {{.KUBECTL}} -n "{{.NAMESPACE}}" apply -f deploy/kind/postgresql.yaml
 
   kubernetes:database:ready:
     desc: Wait until PostgreSQL is ready for migration
@@ -200,13 +248,32 @@ tasks:
           --create-namespace \
           --timeout 5m
 
+        # The default Local traffic policy drops traffic sent to a node that has no Envoy pod,
+        # which breaks the node address on multi-node clusters.
         {{.KUBECTL}} apply -f - <<EOF
+        apiVersion: gateway.envoyproxy.io/v1alpha1
+        kind: EnvoyProxy
+        metadata:
+          name: {{.GATEWAY_NAME}}
+          namespace: envoy-gateway-system
+        spec:
+          provider:
+            type: Kubernetes
+            kubernetes:
+              envoyService:
+                externalTrafficPolicy: Cluster
+        ---
         apiVersion: gateway.networking.k8s.io/v1
         kind: GatewayClass
         metadata:
           name: {{.GATEWAY_NAME}}
         spec:
           controllerName: gateway.envoyproxy.io/gatewayclass-controller
+          parametersRef:
+            group: gateway.envoyproxy.io
+            kind: EnvoyProxy
+            name: {{.GATEWAY_NAME}}
+            namespace: envoy-gateway-system
         EOF
 
   kubernetes:gateway-controller:ready:
@@ -226,8 +293,11 @@ tasks:
     desc: Install or upgrade the Taskmigo Helm release
     internal: true
     vars:
-      MINIKUBE_IP:
-        sh: minikube -p "{{.PROFILE}}" ip
+      GATEWAY_IP:
+        sh: |
+          ip="$(docker inspect --format '{{`{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}`}}' "{{.KIND_CLUSTER}}-control-plane")"
+          test -n "$ip" || { echo 'Kind cluster "{{.KIND_CLUSTER}}" has no node address. Run task kubernetes:cluster:create.' >&2; exit 1; }
+          echo "$ip"
     cmds:
       - |
         set -euo pipefail
@@ -252,14 +322,14 @@ tasks:
           --set client.image.pullPolicy=Never \
           --set-string client.publicUrl="http://{{.PUBLIC_HOST}}" \
           --set-string client.auth.issuer="http://{{.PUBLIC_HOST}}" \
-          --set-string 'client.hostAliases[0].ip={{.MINIKUBE_IP}}' \
+          --set-string 'client.hostAliases[0].ip={{.GATEWAY_IP}}' \
           --set-string 'client.hostAliases[0].hostnames[0]={{.PUBLIC_HOST}}' \
           --set gateway.enabled=true \
           --set gateway.create=true \
           --set-string gateway.name={{.GATEWAY_NAME}} \
           --set-string gateway.className={{.GATEWAY_NAME}} \
           --set-string 'gateway.addresses[0].type=IPAddress' \
-          --set-string 'gateway.addresses[0].value={{.MINIKUBE_IP}}' \
+          --set-string 'gateway.addresses[0].value={{.GATEWAY_IP}}' \
           --set-string gateway.clientHost={{.PUBLIC_HOST}} \
           --set-string gateway.webHost={{.PUBLIC_HOST}} \
           --set tests.enabled=true
@@ -284,8 +354,11 @@ tasks:
   kubernetes:verify:
     desc: Verify workloads, routes, migrations, and public endpoints
     vars:
-      MINIKUBE_IP:
-        sh: minikube -p "{{.PROFILE}}" ip
+      GATEWAY_IP:
+        sh: |
+          ip="$(docker inspect --format '{{`{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}`}}' "{{.KIND_CLUSTER}}-control-plane")"
+          test -n "$ip" || { echo 'Kind cluster "{{.KIND_CLUSTER}}" has no node address. Run task kubernetes:cluster:create.' >&2; exit 1; }
+          echo "$ip"
     deps:
       - kubernetes:gateway-controller:ready
       - kubernetes:workloads:ready
@@ -323,14 +396,65 @@ tasks:
           psql -U taskmigo -d taskmigo -Atc 'SELECT installed_version FROM installation_state WHERE id = 1')"
         test "$installed_version" = "$(cat VERSION)"
 
-        resolve="{{.PUBLIC_HOST}}:80:{{.MINIKUBE_IP}}"
-        curl --noproxy '*' --resolve "$resolve" --fail --silent --show-error \
+        resolve="{{.PUBLIC_HOST}}:80:{{.GATEWAY_IP}}"
+        curl --noproxy '*' --connect-timeout 5 --max-time 20 --resolve "$resolve" --fail --silent --show-error \
           --retry 30 --retry-all-errors --retry-delay 1 \
           "http://{{.PUBLIC_HOST}}/" >/dev/null
-        curl --noproxy '*' --resolve "$resolve" --fail --silent --show-error \
+        curl --noproxy '*' --connect-timeout 5 --max-time 20 --resolve "$resolve" --fail --silent --show-error \
           --retry 30 --retry-all-errors --retry-delay 1 \
           "http://{{.PUBLIC_HOST}}/.well-known/openid-configuration" >/dev/null
-        api_status="$(curl --noproxy '*' --resolve "$resolve" --silent --show-error \
+        api_status="$(curl --noproxy '*' --connect-timeout 5 --max-time 20 --resolve "$resolve" --silent --show-error \
+          --output /dev/null --write-out '%{http_code}' \
+          "http://{{.PUBLIC_HOST}}/api/v0/permissions")"
+        test "$api_status" = 401
+
+  kubernetes:verify:distributed:
+    desc: Scale worker and client to two replicas and verify each spreads over multiple nodes (needs KIND_TOPOLOGY=multi-node; leaves them at two replicas)
+    vars:
+      GATEWAY_IP:
+        sh: |
+          ip="$(docker inspect --format '{{`{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}`}}' "{{.KIND_CLUSTER}}-control-plane")"
+          test -n "$ip" || { echo 'Kind cluster "{{.KIND_CLUSTER}}" has no node address. Run task kubernetes:cluster:create.' >&2; exit 1; }
+          echo "$ip"
+    cmds:
+      - |
+        set -euo pipefail
+
+        schedulable="$({{.KUBECTL}} get nodes -o name --no-headers \
+          --selector '!node-role.kubernetes.io/control-plane' | wc -l)"
+        if [ "$schedulable" -lt 2 ]; then
+          echo "Distributed verification needs at least two worker nodes; create the cluster with KIND_TOPOLOGY=multi-node." >&2
+          exit 1
+        fi
+
+        {{.HELM}} upgrade "{{.RELEASE}}" helm/taskmigo \
+          --kube-context "{{.KUBE_CONTEXT}}" \
+          --namespace "{{.NAMESPACE}}" \
+          --reuse-values \
+          --timeout 10m \
+          --set worker.replicas=2 \
+          --set client.replicas=2
+
+        # web keeps one replica: it owns a ReadWriteOnce volume for the OAuth signing key.
+        for component in worker client; do
+          {{.KUBECTL}} -n "{{.NAMESPACE}}" rollout status \
+            "deployment/{{.RELEASE}}-$component" --timeout=180s
+          nodes="$({{.KUBECTL}} -n "{{.NAMESPACE}}" get pods \
+            -l "app.kubernetes.io/component=$component" \
+            --field-selector=status.phase=Running \
+            -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}' | sort -u | wc -l)"
+          echo "$component pods run on $nodes node(s)"
+          if [ "$nodes" -lt 2 ]; then
+            echo "The $component replicas were not scheduled on at least two nodes." >&2
+            exit 1
+          fi
+        done
+
+        resolve="{{.PUBLIC_HOST}}:80:{{.GATEWAY_IP}}"
+        curl --noproxy '*' --connect-timeout 5 --max-time 20 --resolve "$resolve" --fail --silent --show-error \
+          --retry 30 --retry-all-errors --retry-delay 1 \
+          "http://{{.PUBLIC_HOST}}/.well-known/openid-configuration" >/dev/null
+        api_status="$(curl --noproxy '*' --connect-timeout 5 --max-time 20 --resolve "$resolve" --silent --show-error \
           --output /dev/null --write-out '%{http_code}' \
           "http://{{.PUBLIC_HOST}}/api/v0/permissions")"
         test "$api_status" = 401
@@ -338,20 +462,23 @@ tasks:
   kubernetes:info:
     desc: Print local endpoints and migration credentials
     vars:
-      MINIKUBE_IP:
-        sh: minikube -p "{{.PROFILE}}" ip
+      GATEWAY_IP:
+        sh: |
+          ip="$(docker inspect --format '{{`{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}`}}' "{{.KIND_CLUSTER}}-control-plane")"
+          test -n "$ip" || { echo 'Kind cluster "{{.KIND_CLUSTER}}" has no node address. Run task kubernetes:cluster:create.' >&2; exit 1; }
+          echo "$ip"
     cmds:
       - |
         if [ "${CI:-false}" = true ]; then
-          printf 'Taskmigo is ready.\n\nURL:      http://{{.PUBLIC_HOST}}\nAPI:      http://{{.PUBLIC_HOST}}/api\nOIDC:     http://{{.PUBLIC_HOST}}/.well-known/openid-configuration\nAPI docs: http://{{.PUBLIC_HOST}}/api/docs\nHost entry: {{.MINIKUBE_IP}} {{.PUBLIC_HOST}}\nCredentials: stored in secret/taskmigo-secrets\n'
+          printf 'Taskmigo is ready.\n\nURL:      http://{{.PUBLIC_HOST}}\nAPI:      http://{{.PUBLIC_HOST}}/api\nOIDC:     http://{{.PUBLIC_HOST}}/.well-known/openid-configuration\nAPI docs: http://{{.PUBLIC_HOST}}/api/docs\nHost entry: {{.GATEWAY_IP}} {{.PUBLIC_HOST}}\nCredentials: stored in secret/taskmigo-secrets\n'
         else
           password="$({{.KUBECTL}} -n "{{.NAMESPACE}}" get secret taskmigo-secrets \
             -o go-template='{{`{{index .data "system-user-password" | base64decode}}`}}')"
-          printf 'Taskmigo is ready.\n\nURL:      http://{{.PUBLIC_HOST}}\nAPI:      http://{{.PUBLIC_HOST}}/api\nOIDC:     http://{{.PUBLIC_HOST}}/.well-known/openid-configuration\nAPI docs: http://{{.PUBLIC_HOST}}/api/docs\nHost entry: {{.MINIKUBE_IP}} {{.PUBLIC_HOST}}\nUsername: system\nPassword: %s\n' "$password"
+          printf 'Taskmigo is ready.\n\nURL:      http://{{.PUBLIC_HOST}}\nAPI:      http://{{.PUBLIC_HOST}}/api\nOIDC:     http://{{.PUBLIC_HOST}}/.well-known/openid-configuration\nAPI docs: http://{{.PUBLIC_HOST}}/api/docs\nHost entry: {{.GATEWAY_IP}} {{.PUBLIC_HOST}}\nUsername: system\nPassword: %s\n' "$password"
         fi
 
   kubernetes:deploy:
-    desc: Build and deploy Taskmigo from end to end on Minikube
+    desc: Build and deploy Taskmigo from end to end on Kind
     aliases: [deploy]
     cmds:
       - task: kubernetes:prepare
@@ -380,6 +507,11 @@ tasks:
     desc: Print bounded Kubernetes diagnostics for a failed deployment
     cmds:
       - |
+        echo "::group::Kubernetes nodes"
+        {{.KUBECTL}} get nodes -o wide || true
+        {{.KUBECTL}} describe nodes || true
+        echo "::endgroup::"
+
         echo "::group::Kubernetes resources"
         {{.KUBECTL}} -n "{{.NAMESPACE}}" get all,pvc -o wide || true
         echo "::endgroup::"
@@ -417,11 +549,12 @@ tasks:
         done
 
   kubernetes:reset:
-    desc: Remove Taskmigo local resources without deleting the Minikube profile
+    desc: Remove Taskmigo local resources without deleting the Kind cluster
     preconditions:
       - sh: command -v helm >/dev/null
         msg: Helm is required. Install it before running this task.
     cmds:
       - '{{.HELM}} uninstall "{{.RELEASE}}" --kube-context "{{.KUBE_CONTEXT}}" --namespace "{{.NAMESPACE}}" --ignore-not-found'
       - '{{.KUBECTL}} delete namespace "{{.NAMESPACE}}" --ignore-not-found'
-      - '{{.KUBECTL}} delete gatewayclass "{{.GATEWAY_NAME}}" --ignore-not-found'
+      - '{{.KUBECTL}} delete gatewayclass "{{.GATEWAY_NAME}}" --ignore-not-found || true'
+      - '{{.KUBECTL}} -n envoy-gateway-system delete envoyproxy "{{.GATEWAY_NAME}}" --ignore-not-found || true'

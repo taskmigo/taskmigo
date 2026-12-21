@@ -8,7 +8,8 @@ java = "temurin-26"
 task = "3.53.1"
 "aqua:rtk-ai/rtk" = "1.4.0"
 helm = "4.2.4"
-minikube = "1.39.0"
+kind = "0.33.0"
+kubectl = "1.37.4"
 
 [settings]
 lockfile = true

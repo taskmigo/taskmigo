@@ -5,12 +5,8 @@ import { formatPreparationLog, preparationColorsEnabled, preparationTasks } from
 
 test("preserves deployment commands, dependencies, bounded deadlines and token isolation", () => {
   const env = {
-    PROFILE: "minikube",
-    MINIKUBE_DRIVER: "docker",
-    MINIKUBE_CONTAINER_RUNTIME: "docker",
-    MINIKUBE_KUBERNETES_VERSION: "v1.37.0",
-    MINIKUBE_CPUS: "2",
-    MINIKUBE_MEMORY: "6000m",
+    KIND_CLUSTER: "taskmigo-integration",
+    KIND_TOPOLOGY: "multi-node",
     ACTIONS_RUNTIME_TOKEN: "cache-token",
     ACTIONS_RESULTS_URL: "https://cache.invalid/",
     GITHUB_TOKEN: "github-token",
@@ -25,9 +21,10 @@ test("preserves deployment commands, dependencies, bounded deadlines and token i
     [480000, 300000, 900000, 300000],
   );
   assert.equal(services.after, cluster.name);
-  assert.equal(cluster.commands[0].command, "bash");
-  assert.equal(cluster.commands[0].args[0], ".github/ci/integration/start-minikube.sh");
-  assert.ok(cluster.commands[0].args.includes("--kubernetes-version=v1.37.0"));
+  assert.equal(cluster.name, "Kind cluster startup");
+  assert.equal(cluster.commands[0].command, "task");
+  assert.deepEqual(cluster.commands[0].args, ["kubernetes:cluster:create"]);
+  assert.equal(cluster.commands[0].env.KIND_TOPOLOGY, "multi-node");
   assert.deepEqual(services.commands[0].args, ["kubernetes:prepare:services"]);
   assert.deepEqual(
     e2e.commands.map((command) => command.retry),

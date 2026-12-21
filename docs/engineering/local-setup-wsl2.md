@@ -1,7 +1,7 @@
 ---
 type: Runbook
 title: "Run Taskmigo locally on Windows (WSL2)"
-description: "Set up WSL2, Docker and mise, then run Taskmigo on Minikube or from source."
+description: "Set up WSL2, Docker and mise, then run Taskmigo on Kind or from source."
 tags:
   - local-development
   - windows
@@ -13,7 +13,7 @@ tags:
 This guide takes a Windows machine with WSL2 and Docker to a running Taskmigo stack. It covers two ways to run the
 application:
 
-- **Option A: Minikube (full stack).** Builds the real container images and deploys them with Helm, exactly like CI.
+- **Option A: Kind (full stack).** Builds the real container images and deploys them with Helm, exactly like CI.
   Use it to check a change end to end or to run the E2E suite.
 - **Option B: Development mode.** Runs PostgreSQL in Docker Compose and the server and client directly from source.
   Use it for day-to-day coding with fast restarts.
@@ -45,7 +45,7 @@ mise --version
 
 [`mise.toml`](../../mise.toml) sets a minimum mise version. Run `mise self-update` if yours is older.
 
-mise installs every pinned tool for the repository: Java (Temurin), Node.js, pnpm, Task, Helm, Minikube and Changie.
+mise installs every pinned tool for the repository: Java (Temurin), Node.js, pnpm, Task, Helm, Kind, kubectl and Changie.
 Do not install these with `apt`, `nvm` or SDKMAN, because a different version on `PATH` can shadow the pinned one.
 
 ## 2. Clone the repository into the Linux file system
@@ -83,15 +83,27 @@ workspace now, since both options need it:
 (cd client && pnpm install --frozen-lockfile)
 ```
 
-## Option A: Run the full stack on Minikube
+## Option A: Run the full stack on Kind
 
-The [`Taskfile.yml`](../../Taskfile.yml) does the deployment work, but it expects a running Minikube profile.
+The [`Taskfile.yml`](../../Taskfile.yml) does the deployment work on a [Kind](https://kind.sigs.k8s.io/) cluster
+(Kubernetes in Docker). Every task addresses the cluster through its own `kind-<name>` context (default
+`kind-taskmigo`), so other clusters in your kubeconfig are never changed.
 
-### A1. Start Minikube
+### A1. Create the cluster
 
 ```bash
-minikube start --driver=docker --cpus=4 --memory=8g
+task kubernetes:cluster:create
 ```
+
+This creates a lightweight single-node cluster named `taskmigo` from a pinned Kubernetes node image. To test
+distributed scenarios, create a cluster with one control-plane and two worker nodes instead:
+
+```bash
+task kubernetes:cluster:create KIND_TOPOLOGY=multi-node
+```
+
+Use `KIND_CLUSTER=<name>` to select or create another cluster. An existing cluster is kept as it is; delete it first to
+change its topology.
 
 ### A2. Build and deploy
 
@@ -99,16 +111,16 @@ minikube start --driver=docker --cpus=4 --memory=8g
 task kubernetes:deploy
 ```
 
-This builds the `migration`, `web`, `worker` and `client` images with Docker Buildx, loads them into Minikube, creates
-the `taskmigo-local` namespace, local credentials and PostgreSQL, installs Envoy Gateway, installs the Helm chart and
-verifies the deployment. The first run downloads a lot and can take 15 minutes or more.
+This builds the `migration`, `web`, `worker` and `client` images with Docker Buildx, loads them onto every Kind node,
+creates the `taskmigo-local` namespace, local credentials and PostgreSQL, installs Envoy Gateway, installs the Helm
+chart and verifies the deployment. The first run downloads a lot and can take 15 minutes or more.
 
 When it finishes, it prints the endpoints and the `system` user's password, for example:
 
 ```text
 URL:      http://taskmigo.internal.com
 API docs: http://taskmigo.internal.com/api/docs
-Host entry: 192.168.49.2 taskmigo.internal.com
+Host entry: 172.18.0.2 taskmigo.internal.com
 Username: system
 Password: taskmigo
 ```
@@ -117,8 +129,9 @@ Print them again at any time with `task kubernetes:info`.
 
 ### A3. Open Taskmigo from a Windows browser
 
-With the Docker driver, the Minikube IP (such as `192.168.49.2`) only exists inside WSL, so a Windows browser cannot
-reach it. Forward the gateway to the WSL loopback address instead. WSL2 then exposes it on Windows `localhost`.
+With Docker Engine running inside WSL, the Kind node address (such as `172.18.0.2`) only exists inside WSL, so a Windows
+browser cannot reach it. Forward the gateway to the WSL loopback address instead. WSL2 then exposes it on Windows
+`localhost`.
 
 The OAuth issuer and redirect URIs use `http://taskmigo.internal.com` on port 80, so the forward has to listen on port 80.
 Allow unprivileged processes to bind it, then start the forward in its own terminal:
@@ -126,10 +139,10 @@ Allow unprivileged processes to bind it, then start the forward in its own termi
 ```bash
 sudo sysctl -w net.ipv4.ip_unprivileged_port_start=80
 
-ENVOY_SERVICE="$(minikube kubectl -- -n envoy-gateway-system get service \
+ENVOY_SERVICE="$(kubectl --context kind-taskmigo -n envoy-gateway-system get service \
   -l gateway.envoyproxy.io/owning-gateway-name=taskmigo-local \
   -o jsonpath='{.items[0].metadata.name}')"
-minikube kubectl -- -n envoy-gateway-system port-forward --address 127.0.0.1 "service/$ENVOY_SERVICE" 80:80
+kubectl --context kind-taskmigo -n envoy-gateway-system port-forward --address 127.0.0.1 "service/$ENVOY_SERVICE" 80:80
 ```
 
 Then, on Windows, open Notepad **as Administrator**, edit `C:\Windows\System32\drivers\etc\hosts` and add:
@@ -140,18 +153,29 @@ Then, on Windows, open Notepad **as Administrator**, edit `C:\Windows\System32\d
 
 Open <http://taskmigo.internal.com> in a Windows browser and sign in as `system`.
 
-To use a browser inside WSL instead (for example through WSLg or Playwright), add
-`<minikube ip> taskmigo.internal.com` to `/etc/hosts` in Ubuntu. No port forward is needed in that case.
+To use a browser inside WSL instead (for example through WSLg or Playwright), add the `Host entry` address printed by
+`task kubernetes:info` to `/etc/hosts` in Ubuntu as `<address> taskmigo.internal.com`. No port forward is needed in that
+case. The node address is only reachable from the Docker host on Linux and WSL2 with Docker Engine; Docker Desktop
+does not route to it.
 
 ### A4. Iterate, test and clean up
 
 ```bash
-task kubernetes:deploy     # rebuild and redeploy after a change
-task kubernetes:test       # run the Helm integration tests
-task kubernetes:diagnostics  # dump resources and logs after a failure
-task kubernetes:reset      # remove Taskmigo but keep the Minikube profile
-minikube delete            # remove the whole cluster
+task kubernetes:deploy        # rebuild and redeploy after a change
+task kubernetes:test          # run the Helm integration tests
+task kubernetes:diagnostics   # dump resources and logs after a failure
+task kubernetes:reset         # remove Taskmigo but keep the Kind cluster
+task kubernetes:cluster:delete  # remove the whole cluster
 ```
+
+With a `multi-node` cluster, `task kubernetes:verify:distributed` scales the worker and client to two replicas, checks
+that each runs on more than one node and leaves them at two replicas. The web application keeps a single replica because
+it owns a `ReadWriteOnce` volume
+for its OAuth signing key.
+
+Local data is not durable. PostgreSQL stores its data in the pod's own filesystem, so deleting its pod or running
+`task kubernetes:reset` loses it, and `task kubernetes:cluster:delete` removes every Kind node together with its
+volumes, including the web signing key. Only the selected cluster is affected.
 
 To run the E2E suite against this deployment, follow the [E2E guide](../../e2e/README.md) with
 `E2E_BASE_URL=http://taskmigo.internal.com`, `E2E_AUTH_ORIGIN=http://taskmigo.internal.com`, `E2E_USERNAME=system`
@@ -323,5 +347,5 @@ pnpm run format:check                       # repository root
 | Sign-in fails with an issuer mismatch                                 | `TASKMIGO_AUTH_ISSUER` and `SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER` must both be `http://localhost:8080`.                                                                      |
 | Windows browser cannot open `localhost:3000` or `localhost:8080`      | Run `wsl --update`. If it still fails, check that the process listens on `0.0.0.0` or `127.0.0.1`, or try `networkingMode=mirrored` in `.wslconfig`.                                      |
 | `taskmigo.internal.com` does not load on Windows (Option A)           | Keep the port forward from step A3 running and check the Windows `hosts` entry points to `127.0.0.1`.                                                                                     |
-| `task kubernetes:deploy` fails or Minikube pods are `OOMKilled`       | Give WSL and Minikube more memory (`.wslconfig` and `minikube start --memory`). Run `task kubernetes:diagnostics` for logs.                                                               |
-| Minikube cannot pull images behind a corporate proxy or VPN           | Pass `--docker-env HTTPS_PROXY=...` to `minikube start`, or disconnect the VPN for the first deployment.                                                                                  |
+| `task kubernetes:deploy` fails or Kind pods are `OOMKilled`           | Give WSL more memory (`.wslconfig`), then recreate the cluster. Run `task kubernetes:diagnostics` for logs.                                                                               |
+| Kind cannot pull images behind a corporate proxy or VPN               | Configure the Docker daemon proxy, or disconnect the VPN for the first deployment, then run `task kubernetes:cluster:create` again.                                                       |

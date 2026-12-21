@@ -71,8 +71,8 @@ kubernetes_integration:
   - mise.toml
   - mise.lock
   - Taskfile.yml
-  - deploy/minikube/**
-  - "!deploy/minikube/**/*.md"
+  - deploy/kind/**
+  - "!deploy/kind/**/*.md"
   - helm/**
   - "!helm/**/*.md"
   - server/**

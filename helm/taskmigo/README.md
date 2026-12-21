@@ -2,7 +2,7 @@
 
 This chart deploys the Taskmigo migration job, web server, worker, and browser client. PostgreSQL is intentionally external to the chart so schema migration can run as a Helm `pre-install` / `pre-upgrade` hook before runtime workloads are created.
 
-For a complete local Minikube deployment, run `task kubernetes:deploy` from the repository root. The Taskfile builds and
+For a complete local Kind deployment, run `task kubernetes:deploy` from the repository root. The Taskfile builds and
 loads the local images, provisions PostgreSQL and credentials, installs Envoy Gateway, installs this chart, and verifies
 the deployed stack.
 
@@ -155,4 +155,4 @@ For a cross-namespace shared Gateway, its listeners must allow routes from the T
 
 The chart includes an optional Helm test pod. With `tests.enabled=true`, it validates OIDC discovery, the unauthenticated API contract, and the single browser client.
 
-The repository GitHub Actions integration workflow exercises this mode against a disposable Minikube cluster and PostgreSQL instance.
+The repository GitHub Actions integration workflow exercises this mode against a disposable Kind cluster and PostgreSQL instance.
