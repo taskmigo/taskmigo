@@ -2,7 +2,7 @@ import type { SdkClient } from "@taskmigo/sdk";
 import { useSDK } from "@taskmigo/sdk-react";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, expect, onTestFailed, test, vi } from "vitest";
-import { SdkConnectionProvider } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
+import { SdkConnectionProvider, SdkReady } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { createHostConnection } from "#/internal/runtime/connection/connection.ts";
 import { getDocumentWorker } from "#/internal/runtime/connection/document-worker.ts";
@@ -95,7 +95,9 @@ test(
     const hook = renderHook(() => useSDK(), {
       wrapper: ({ children }) => (
         <IntlTestProvider>
-          <SdkConnectionProvider>{children}</SdkConnectionProvider>
+          <SdkConnectionProvider>
+            <SdkReady>{children}</SdkReady>
+          </SdkConnectionProvider>
         </IntlTestProvider>
       ),
       reactStrictMode: true,

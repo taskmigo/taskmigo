@@ -10,7 +10,7 @@ import { useWorkspaceAccess } from "#/app/_layouts/workspace/WorkspaceShell.tsx"
 
 export function WorkspaceOverview() {
   const t = useTranslations("overview");
-  const access = useWorkspaceAccess();
+  const { items: access, incomplete } = useWorkspaceAccess();
 
   const cards = [
     {
@@ -71,7 +71,7 @@ export function WorkspaceOverview() {
           {t("loading")}
         </p>
       )}
-      {access?.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
+      {!incomplete && access?.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
     </section>
   );
 }

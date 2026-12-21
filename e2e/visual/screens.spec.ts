@@ -1439,3 +1439,46 @@ test("Add person form, assignment picker and duplicate username", async ({ page 
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await captureScreenshot(page, ["screens", "person-create", testInfo.project.name + "-error.webp"], true);
 });
+
+test("Workspace startup preserves the shell through delayed readiness and Worker failure", async ({
+  page,
+}, testInfo) => {
+  await signIn(page);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const workerUrl = page.workers()[0]!.url().split("#")[0]!;
+  const release = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<void>();
+  const context = page.context();
+  await context.route(workerUrl, async (route) => {
+    requested.resolve();
+    await release.promise;
+    await route.continue();
+  });
+  const response = await page.reload({ waitUntil: "domcontentloaded" });
+  const html = await response?.text();
+  expect(html).toContain("<aside");
+  expect(html).toContain('data-slot="skeleton"');
+  expect(html).toContain("Preview User");
+  await requested.promise;
+  const header = await page.locator("header").elementHandle();
+  await expect(page.locator("main [role=status]")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Browse tickets" })).toHaveCount(0);
+  await captureThemes(page, testInfo, "workspace-connecting");
+  await page.emulateMedia({ colorScheme: "light" });
+  release.resolve();
+  await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
+  expect(await header.evaluate((element) => element.isConnected)).toBe(true);
+  expect(errors).toEqual([]);
+  await context.unroute(workerUrl);
+  await context.route(workerUrl, (route) => route.abort());
+  await page.reload();
+  await expect(page.locator("main").getByRole("alert")).toContainText("Unable to connect");
+  await captureThemes(page, testInfo, "workspace-failed");
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await context.unroute(workerUrl);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
+});

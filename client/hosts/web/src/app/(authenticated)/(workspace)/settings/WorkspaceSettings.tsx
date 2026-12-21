@@ -10,7 +10,7 @@ import { useWorkspaceAccess } from "#/app/_layouts/workspace/WorkspaceShell.tsx"
 export function WorkspaceSettings() {
   const t = useTranslations("settings");
   const nav = useTranslations("shell.nav");
-  const access = useWorkspaceAccess();
+  const { items: access, incomplete } = useWorkspaceAccess();
   const groups = ["ticketManagement", "peopleAccess", "system"] as const;
 
   return (
@@ -20,7 +20,9 @@ export function WorkspaceSettings() {
         <p className="text-sm text-muted-foreground">{t("subheading")}</p>
       </div>
       {!access && <p role="status">{t("loading")}</p>}
-      {access?.every((item) => !("group" in item)) && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
+      {!incomplete && access?.every((item) => !("group" in item)) && (
+        <p className="text-sm text-muted-foreground">{t("empty")}</p>
+      )}
       {groups.map((group) => {
         const items =
           access?.filter((item): item is SettingsDestination => "group" in item && item.group === group) ?? [];

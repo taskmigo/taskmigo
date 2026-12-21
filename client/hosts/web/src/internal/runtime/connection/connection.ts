@@ -4,7 +4,7 @@ import type { SdkClient } from "@taskmigo/sdk";
 import { getDocumentWorker } from "#/internal/runtime/connection/document-worker.ts";
 import { connectWorker } from "#/internal/runtime/connection/worker-connection.ts";
 
-type Snapshot =
+export type Snapshot =
   | { readonly status: "connecting" }
   | { readonly status: "ready"; readonly sdk: SdkClient }
   | { readonly status: "failed" };
