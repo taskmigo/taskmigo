@@ -18,6 +18,78 @@ application:
 - **Option B: Development mode.** Runs PostgreSQL in Docker Compose and the server and client directly from source.
   Use it for day-to-day coding with fast restarts.
 
+## Quick start
+
+After the one-time setup in sections 1 to 3, these blocks start Taskmigo. Paste each block as it is. The blocks assume the
+repository is in `~/src/taskmigo`, as in section 2.
+
+**Development mode (Option B):** open three Ubuntu terminals, one per block below. The first server start compiles the
+whole backend, so allow about five minutes.
+
+```bash
+# Terminal 1: PostgreSQL, sign-in page and database migration (exits when done)
+cd ~/src/taskmigo
+export TM_SYSTEM_PASSWORD=taskmigo TM_BROWSER_CLIENT_SECRET=taskmigo-local-browser-secret TM_BROWSER_HOST_NAME=http://localhost:3000
+docker compose up -d postgres
+(cd client && pnpm build:authorization)
+(cd server && ./gradlew --no-daemon :apps:migration:bootRun)
+```
+
+```bash
+# Terminal 2: server, keep it running (start it after Terminal 1 has finished)
+cd ~/src/taskmigo/server
+SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER=http://localhost:8080 \
+TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE=true \
+./gradlew :apps:web:bootRun
+```
+
+```bash
+# Terminal 3: client, keep it running
+cd ~/src/taskmigo
+cat > client/hosts/web/.env.local <<'EOF'
+TM_BROWSER_HOST_NAME=http://localhost:3000
+TASKMIGO_API_INTERNAL_URL=http://localhost:8080
+TASKMIGO_AUTH_ISSUER=http://localhost:8080
+TASKMIGO_AUTH_CLIENT_ID=browser
+TASKMIGO_AUTH_CLIENT_SECRET=taskmigo-local-browser-secret
+# At least 32 characters
+TASKMIGO_AUTH_SESSION_SECRET=taskmigo-local-session-secret-0123456789abcdef
+TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS=true
+TASKMIGO_AUTH_SCOPE=openid profile
+TASKMIGO_AUTH_OIDC_STATE_VERSION=v1
+TASKMIGO_AUTH_CALLBACK_PATH=/api/auth/callback
+TASKMIGO_AUTH_POST_LOGOUT_REDIRECT_PATH=/
+TASKMIGO_AUTH_DEFAULT_RETURN_TO=/account
+TASKMIGO_AUTH_RETURN_TO_PARAMETER=returnTo
+TASKMIGO_AUTH_REFRESH_SKEW_MILLISECONDS=30000
+TASKMIGO_AUTH_COOKIE_VERSION=v1
+TASKMIGO_AUTH_COOKIE_HTTP_ONLY=true
+TASKMIGO_AUTH_COOKIE_SAME_SITE=lax
+TASKMIGO_AUTH_COOKIE_SECURE=false
+TASKMIGO_AUTH_COOKIE_PATH=/
+TASKMIGO_AUTH_SESSION_COOKIE_NAME=taskmigo_session
+TASKMIGO_AUTH_SESSION_COOKIE_AAD=taskmigo-client:session:v1
+TASKMIGO_AUTH_SESSION_MAX_AGE_SECONDS=28800
+TASKMIGO_AUTH_TRANSACTION_COOKIE_NAME=taskmigo_auth_transaction
+TASKMIGO_AUTH_TRANSACTION_COOKIE_AAD=taskmigo-client:transaction:v1
+TASKMIGO_AUTH_TRANSACTION_MAX_AGE_SECONDS=600
+EOF
+cd client
+pnpm dev
+```
+
+Open <http://localhost:3000>, choose **Open workspace** and sign in as `system` with password `taskmigo`.
+
+**Full stack on Kind (Option A):**
+
+```bash
+cd ~/src/taskmigo
+task kubernetes:cluster:create
+task kubernetes:deploy
+```
+
+Then follow step A3 to open it from a Windows browser.
+
 The [contribution guide](../../CONTRIBUTING.md) stays the source of truth for tool versions and required checks. This page
 only adds the Windows and WSL2 specifics.
 
@@ -145,13 +217,13 @@ ENVOY_SERVICE="$(kubectl --context kind-taskmigo -n envoy-gateway-system get ser
 kubectl --context kind-taskmigo -n envoy-gateway-system port-forward --address 127.0.0.1 "service/$ENVOY_SERVICE" 80:80
 ```
 
-Then, on Windows, open Notepad **as Administrator**, edit `C:\Windows\System32\drivers\etc\hosts` and add:
+Then, on Windows, open **PowerShell as Administrator** and run:
 
-```text
-127.0.0.1 taskmigo.internal.com
+```powershell
+Add-Content -Path "$env:SystemRoot\System32\drivers\etc\hosts" -Value "127.0.0.1 taskmigo.internal.com"
 ```
 
-Open <http://taskmigo.internal.com> in a Windows browser and sign in as `system`.
+Open <http://taskmigo.internal.com> in a Windows browser and sign in as `system` with the password printed by `task kubernetes:info`.
 
 To use a browser inside WSL instead (for example through WSLg or Playwright), add the `Host entry` address printed by
 `task kubernetes:info` to `/etc/hosts` in Ubuntu as `<address> taskmigo.internal.com`. No port forward is needed in that
@@ -253,38 +325,9 @@ The background `worker` application is optional for most UI work. Start it in an
 
 ### B5. Start the client
 
-Create `client/hosts/web/.env.local` (Git ignores `.env*` files). The client validates every variable at startup.
-These values mirror the Helm chart defaults in [`helm/taskmigo/values.yaml`](../../helm/taskmigo/values.yaml):
-
-```dotenv
-TM_BROWSER_HOST_NAME=http://localhost:3000
-TASKMIGO_API_INTERNAL_URL=http://localhost:8080
-TASKMIGO_AUTH_ISSUER=http://localhost:8080
-TASKMIGO_AUTH_CLIENT_ID=browser
-# Must equal TM_BROWSER_CLIENT_SECRET from the migration step
-TASKMIGO_AUTH_CLIENT_SECRET=taskmigo-local-browser-secret
-# At least 32 characters
-TASKMIGO_AUTH_SESSION_SECRET=taskmigo-local-session-secret-0123456789abcdef
-TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS=true
-TASKMIGO_AUTH_SCOPE=openid profile
-TASKMIGO_AUTH_OIDC_STATE_VERSION=v1
-TASKMIGO_AUTH_CALLBACK_PATH=/api/auth/callback
-TASKMIGO_AUTH_POST_LOGOUT_REDIRECT_PATH=/
-TASKMIGO_AUTH_DEFAULT_RETURN_TO=/account
-TASKMIGO_AUTH_RETURN_TO_PARAMETER=returnTo
-TASKMIGO_AUTH_REFRESH_SKEW_MILLISECONDS=30000
-TASKMIGO_AUTH_COOKIE_VERSION=v1
-TASKMIGO_AUTH_COOKIE_HTTP_ONLY=true
-TASKMIGO_AUTH_COOKIE_SAME_SITE=lax
-TASKMIGO_AUTH_COOKIE_SECURE=false
-TASKMIGO_AUTH_COOKIE_PATH=/
-TASKMIGO_AUTH_SESSION_COOKIE_NAME=taskmigo_session
-TASKMIGO_AUTH_SESSION_COOKIE_AAD=taskmigo-client:session:v1
-TASKMIGO_AUTH_SESSION_MAX_AGE_SECONDS=28800
-TASKMIGO_AUTH_TRANSACTION_COOKIE_NAME=taskmigo_auth_transaction
-TASKMIGO_AUTH_TRANSACTION_COOKIE_AAD=taskmigo-client:transaction:v1
-TASKMIGO_AUTH_TRANSACTION_MAX_AGE_SECONDS=600
-```
+Create `client/hosts/web/.env.local` (Git ignores `.env*` files) with the `cat` command in the Terminal 3 block of the
+[Quick start](#quick-start). The client validates every variable at startup. The values mirror the Helm chart defaults in
+[`helm/taskmigo/values.yaml`](../../helm/taskmigo/values.yaml) and match the secrets exported earlier.
 
 Then start the dev server:
 
@@ -293,10 +336,12 @@ cd client
 pnpm dev
 ```
 
+The dev server may create `client/hosts/web/AGENTS.md` and touch `client/hosts/web/next-env.d.ts`. Do not commit them.
+
 ### B6. Verify
 
-Open <http://localhost:3000> in a Windows browser. Signing in redirects to the server's login page on `localhost:8080`;
-use `system` and your `TM_SYSTEM_PASSWORD`. After sign-in you land on `/account`.
+Open <http://localhost:3000> in a Windows browser and choose **Open workspace**. It redirects to the server's login page
+on `localhost:8080`; sign in as `system` with your `TM_SYSTEM_PASSWORD`. After sign-in you land on the workspace overview.
 
 Quick checks from Ubuntu:
 
