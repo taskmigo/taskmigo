@@ -1,10 +1,8 @@
-declare const process: { env: { NODE_ENV: string } };
-import { createTrace, hostTrace } from "@taskmigo/protocol";
+import * as rpcDebug from "@taskmigo/protocol/debug";
+
 import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { createClient, type SdkClient } from "@taskmigo/sdk";
 import type { WorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
-
-const development = process.env.NODE_ENV !== "production";
 
 const CONNECTION_SEQUENCE = Symbol.for("taskmigo.document.connection-sequence");
 
@@ -20,9 +18,8 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
   const sequence = globalSingleton(CONNECTION_SEQUENCE, () => ({ value: 0 }));
   const id = ++sequence.value;
   const { port1, port2 } = new MessageChannel();
-  const debug = development ? hostTrace() : undefined;
-  const trace = development ? createTrace(debug, "Main", id) : undefined;
-  const client = createClient(port1, development ? { connection: id, debug } : {});
+  const options = rpcDebug.hostOptions(id);
+  const client = createClient(port1, options);
   let closed = false;
 
   function close() {
@@ -54,9 +51,8 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
     if (closed) {
       return;
     }
-    if (development) {
-      trace?.("close", "kernel.connect", undefined, "WORKER_FAILURE");
-    }
+    rpcDebug.workerFailure(options);
+
     close();
     onFailure();
   }
@@ -80,7 +76,7 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
       {
         jsonrpc: "2.0",
         method: "kernel.connect",
-        params: development && debug ? { id, debug } : { id },
+        params: rpcDebug.connectionParameters(id, options) ?? { id },
       } satisfies WorkerControlMessage,
       [port2],
     );

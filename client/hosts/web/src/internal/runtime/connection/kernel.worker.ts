@@ -1,8 +1,6 @@
-declare const process: { env: { NODE_ENV: string } };
+import * as rpcDebug from "@taskmigo/protocol/debug";
 import { attachKernel, LocalLanguageWorker, type KernelExecution } from "@taskmigo/kernel";
 import { isWorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
-
-const development = process.env.NODE_ENV !== "production";
 
 const scope = globalThis as unknown as {
   addEventListener(type: "message", listener: (event: MessageEvent<unknown>) => void): void;
@@ -26,10 +24,7 @@ scope.addEventListener("message", (event) => {
     if (method === "kernel.connect" && event.ports.length === 1 && !connections.has(id)) {
       const port = event.ports[0];
       if (port) {
-        connections.set(
-          id,
-          attachKernel(port, development ? { connection: id, debug: event.data.params.debug } : {}, language),
-        );
+        connections.set(id, attachKernel(port, rpcDebug.workerOptions(id, event.data.params.debug), language));
 
         return;
       }

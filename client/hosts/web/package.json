@@ -39,6 +39,8 @@
     "zod": "4.4.3"
   },
   "devDependencies": {
+    "@babel/parser": "7.29.17",
+    "@babel/traverse": "7.29.17",
     "@tailwindcss/postcss": "4.3.5",
     "tailwindcss": "4.3.5"
   }

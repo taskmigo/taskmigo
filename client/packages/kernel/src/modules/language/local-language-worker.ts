@@ -1,15 +1,5 @@
-declare const process: { env: { NODE_ENV: string } };
-import {
-  bindTrace,
-  traceFor,
-  type TraceOptions,
-  notification,
-  notice,
-  languageMessage,
-  type LanguageMessage,
-} from "@taskmigo/protocol";
-
-const development = process.env.NODE_ENV !== "production";
+import * as rpcDebug from "@taskmigo/protocol/debug";
+import { type TraceOptions, notification, notice, languageMessage, type LanguageMessage } from "@taskmigo/protocol";
 
 const CONNECTION_SESSION_LIMIT = 4;
 const WORKER_SESSION_LIMIT = 16;
@@ -69,9 +59,8 @@ class LocalSession {
 
   readonly #onMessage = ({ data }: MessageEvent<unknown>) => {
     if (!this.#initialized && ready.safeParse(data).success) {
-      if (development) {
-        traceFor(this)?.("ready");
-      }
+      rpcDebug.event(this, "ready");
+
       this.#initialized = true;
       clearTimeout(this.#deadline);
       this.#ready.resolve();
@@ -138,9 +127,8 @@ class LocalSession {
     }
 
     try {
-      if (development) {
-        traceFor(this)?.("send", "method" in message ? message.method : undefined, message.id);
-      }
+      rpcDebug.event(this, "send", "method" in message ? message.method : undefined, message.id);
+
       this.#port.postMessage(message);
     } catch (error) {
       this.close();
@@ -148,10 +136,9 @@ class LocalSession {
     }
   }
 
-  close(reason?: string) {
-    if (development) {
-      traceFor(this)?.("close", undefined, undefined, reason);
-    }
+  close() {
+    rpcDebug.close(this);
+
     if (this.#closed) {
       return;
     }
@@ -210,7 +197,8 @@ export class LocalLanguageWorker {
     this.#worker = undefined;
     worker.terminate();
     for (const session of this.#sessions.values()) {
-      session.close(development ? "WORKER_FAILURE" : undefined);
+      rpcDebug.close(session, "WORKER_FAILURE");
+      session.close();
     }
   }
 
@@ -241,7 +229,8 @@ export class LocalLanguageWorker {
             }
           },
           () => {
-            session.close(development ? "TIMEOUT" : undefined);
+            rpcDebug.close(session, "TIMEOUT");
+            session.close();
             // Recycle a stalled child only if no other sessions depend on it.
             if (this.#sessions.size === 0) {
               this.#stop(worker);
@@ -249,21 +238,19 @@ export class LocalLanguageWorker {
           },
           (message) => {
             if (!closed) {
-              if (development) {
-                traceFor(session)?.(
-                  "receive",
-                  message && "method" in message ? message.method : undefined,
-                  message?.id,
-                );
-              }
+              rpcDebug.event(
+                session,
+                "receive",
+                message && "method" in message ? message.method : undefined,
+                message?.id,
+              );
+
               notify?.(id, message);
             }
           },
         );
 
-        if (development) {
-          bindTrace(session, "Kernel", options, id);
-        }
+        rpcDebug.bindTrace(session, "Kernel", options, id);
 
         const abort = () => session.close();
 
@@ -276,10 +263,7 @@ export class LocalLanguageWorker {
             worker.postMessage(
               {
                 ...notification("language.open"),
-                params:
-                  development && options.debug
-                    ? { id, connection: options.connection ?? 0, debug: options.debug }
-                    : { id },
+                params: rpcDebug.sessionParameters(id, options) ?? { id },
               },
               [port2],
             );

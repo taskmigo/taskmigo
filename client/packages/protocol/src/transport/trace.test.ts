@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { createTrace, hostTrace } from "./worker";
+import { createTrace, hostTrace } from "./debug";
 import { wirePayload, isBoundedPayload } from "./limits";
 
 afterEach(() => {

@@ -1,4 +1,4 @@
-declare const process: { env: { NODE_ENV: string } };
+import * as rpcDebug from "@taskmigo/protocol/debug";
 import {
   BrowserMessageReader,
   BrowserMessageWriter,
@@ -9,11 +9,9 @@ import {
 } from "vscode-languageserver/browser";
 import { checkSyntax } from "@taskmigo/language";
 import type { LanguageField } from "@taskmigo/protocol";
-import { createTrace, type RpcTrace, notification, isLanguageControl } from "@taskmigo/protocol/worker";
+import { notification, isLanguageControl } from "@taskmigo/protocol/worker";
 import { completeExpression } from "#/internal/runtime/language/complete-expression.ts";
 import { offsetAt, positionAt } from "#/internal/runtime/language/positions.ts";
-
-const development = process.env.NODE_ENV !== "production";
 
 const scope = globalThis as unknown as {
   addEventListener(type: "message", callback: (event: MessageEvent<unknown>) => void): void;
@@ -21,32 +19,16 @@ const scope = globalThis as unknown as {
 
 const sessions = new Map<string, () => void>();
 
-function open(port: MessagePort, uri: string, done: () => void, trace: RpcTrace) {
+function open(port: MessagePort, uri: string, done: () => void) {
   const writer = new BrowserMessageWriter(port);
-  if (development && trace) {
-    trace("open");
-
-    port.addEventListener("message", ({ data }: MessageEvent<{ method?: string; id?: number }>) =>
-      trace("receive", data?.method, data?.id),
-    );
-
-    const write = writer.write.bind(writer);
-
-    writer.write = (message) => {
-      const { method, id } = message as { method?: string; id?: number };
-      trace(method ? "send" : "send.response", method, id, "error" in message ? "failure" : "ok");
-
-      return write(message);
-    };
-  }
+  rpcDebug.observeLanguage(port, writer);
   const connection = createConnection(new BrowserMessageReader(port), writer);
   let document: { text: string; version: number; valid: boolean } | undefined;
   let fields: readonly LanguageField[] = [];
 
   function dispose() {
-    if (development) {
-      trace?.("close");
-    }
+    rpcDebug.event(port, "close");
+
     connection.dispose();
     port.close();
     done();
@@ -75,9 +57,8 @@ function open(port: MessagePort, uri: string, done: () => void, trace: RpcTrace)
 
   // Acknowledge dispatch, not arrival at the port. The Kernel bounds the backlog until a handler starts.
   const consumed = () => {
-    if (development) {
-      trace?.("start");
-    }
+    rpcDebug.event(port, "start");
+
     port.postMessage(notification("language.consumed"));
   };
 
@@ -167,9 +148,8 @@ function open(port: MessagePort, uri: string, done: () => void, trace: RpcTrace)
   });
 
   port.start();
-  if (development) {
-    trace?.("ready");
-  }
+  rpcDebug.event(port, "ready");
+
   port.postMessage(notification("language.ready"));
 
   return dispose;
@@ -189,14 +169,11 @@ scope.addEventListener("message", ({ data, ports }) => {
     }
     const [port] = ports;
     if (method === "language.open" && port && ports.length === 1 && !sessions.has(id) && sessions.size < 16) {
+      rpcDebug.bindTrace(port, "Language", data.params, id);
+
       sessions.set(
         id,
-        open(
-          port,
-          "taskmigo://language/" + id,
-          () => sessions.delete(id),
-          development ? createTrace(data.params.debug, "Language", data.params.connection ?? 0, id) : undefined,
-        ),
+        open(port, "taskmigo://language/" + id, () => sessions.delete(id)),
       );
 
       return;

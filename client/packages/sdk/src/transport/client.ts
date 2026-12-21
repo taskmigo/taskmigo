@@ -1,7 +1,5 @@
-declare const process: { env: { NODE_ENV: string } };
+import * as rpcDebug from "@taskmigo/protocol/debug";
 import {
-  bindTrace,
-  traceFor,
   type TraceOptions,
   type LanguageMessage,
   wirePayload,
@@ -19,8 +17,6 @@ import {
   type TransportLimits,
 } from "@taskmigo/protocol";
 
-const development = process.env.NODE_ENV !== "production";
-
 export type SdkErrorCode = RemoteError | "CLOSED" | "TIMEOUT" | "INVALID_RESPONSE" | "TRANSPORT_ERROR";
 
 /** Transport or remote dispatch failure; TIMEOUT does not prove that a mutation failed. */
@@ -33,8 +29,6 @@ export class SdkError extends Error {
 
 export type Listener = (message: LanguageMessage | null) => void;
 interface PendingRequest {
-  readonly method?: string;
-  readonly started?: number | undefined;
   resolve(response: Response): void;
   reject(error: Error): void;
   cleanup(): void;
@@ -85,9 +79,8 @@ export class TransportClient {
       throw new RangeError("timeoutMs must be a positive finite timer duration");
     }
     this.#limits = resolveTransportLimits(options);
-    if (development) {
-      bindTrace(this, "Main", options);
-    }
+    rpcDebug.bindTrace(this, "Main", options);
+
     this.#port = port;
     this.#timeoutMs = timeoutMs;
     port.addEventListener("message", this.#receive);
@@ -99,9 +92,8 @@ export class TransportClient {
     if (this.#closed) {
       return;
     }
-    if (development) {
-      traceFor(this)?.("close", undefined, undefined, code === "CLOSED" ? "ok" : code);
-    }
+    rpcDebug.event(this, "close", undefined, undefined, code === "CLOSED" ? "ok" : code);
+
     this.#closed = true;
     this.#port.removeEventListener("message", this.#receive);
     this.#port.removeEventListener("messageerror", this.#receiveError);
@@ -153,9 +145,8 @@ export class TransportClient {
     const message = parsed.data;
     if ("params" in message) {
       const { session, message: payload } = message.params;
-      if (development) {
-        traceFor(this)?.("receive", message.method);
-      }
+      rpcDebug.event(this, "receive", message.method);
+
       const listener = this.#subscriptions.get(session);
       if (listener) {
         if (payload === null) {
@@ -177,20 +168,7 @@ export class TransportClient {
     if (typeof message.id === "string") {
       const pending = this.#takePending(message.id);
 
-      if (development) {
-        const outcome = pending ? "ok" : "late";
-
-        traceFor(this)?.(
-          "receive.response",
-          pending?.method,
-          message.id,
-          "error" in message ? message.error.message : outcome,
-          pending?.started,
-          undefined,
-          "result" in message ? message.result : undefined,
-        );
-      }
-
+      rpcDebug.received(this, pending, message);
       pending?.resolve(message);
     }
   };
@@ -215,16 +193,7 @@ export class TransportClient {
       return;
     }
 
-    if (development) {
-      traceFor(this)?.(
-        "send.cancel",
-        request.method,
-        id,
-        error instanceof SdkError ? error.code : "CANCELLED",
-        request.started,
-      );
-    }
-
+    rpcDebug.cancel(request, error instanceof SdkError ? error.code : "CANCELLED");
     request.reject(error);
     try {
       this.#port.postMessage({ jsonrpc: "2.0", method: "$/cancelRequest", params: { id } });
@@ -261,8 +230,7 @@ export class TransportClient {
 
       const timeout = setTimeout(() => this.#cancel(id, new SdkError("TIMEOUT")), this.#timeoutMs);
 
-      this.#pending.set(id, {
-        ...(development && traceFor(this) ? { method, started: performance.now() } : {}),
+      const pending: PendingRequest = {
         cleanup() {
           clearTimeout(timeout);
           signal?.removeEventListener("abort", abort);
@@ -289,24 +257,23 @@ export class TransportClient {
           if (output.success) {
             resolve(output.data as MethodOutput<M>);
           } else {
-            if (development) {
-              traceFor(this)?.("output", method, id, "INVALID_RESPONSE");
-            }
+            rpcDebug.event(this, "output", method, id, "INVALID_RESPONSE");
+
             reject(new SdkError("INVALID_RESPONSE"));
           }
         },
-      });
+      };
+
+      this.#pending.set(id, pending);
 
       signal?.addEventListener("abort", abort, { once: true });
       try {
-        if (development) {
-          traceFor(this)?.("send", method, id);
-        }
+        rpcDebug.begin(this, "send", method, id, pending);
+
         this.#port.postMessage({ jsonrpc: "2.0", id, method, params: { version: contractVersion, input: payload } });
       } catch (error) {
-        if (development) {
-          traceFor(this)?.("send", method, id, "TRANSPORT_ERROR", undefined, error);
-        }
+        rpcDebug.event(this, "send", method, id, "TRANSPORT_ERROR", error);
+
         this.#takePending(id)?.reject(new SdkError("TRANSPORT_ERROR"));
       }
     });

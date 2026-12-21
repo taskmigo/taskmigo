@@ -1,8 +1,6 @@
-declare const process: { env: { NODE_ENV: string } };
-import { httpTraces } from "#/transport/http/trace.ts";
-import ky from "ky";
+import * as rpcDebug from "@taskmigo/protocol/debug";
 
-const development = process.env.NODE_ENV !== "production";
+import ky from "ky";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 type HttpResult<T> = { ok: true; value: T } | { ok: false; status: number };
@@ -64,8 +62,7 @@ export class HttpClient {
   ): Promise<HttpResult<T>> {
     signal.throwIfAborted();
 
-    const report = development ? httpTraces.get(signal) : undefined;
-    let phase = development ? "http.dispatch" : "";
+    rpcDebug.phase(signal, "http.dispatch");
     try {
       const url = new URL("/api/bff/v0" + path, globalThis.location.origin);
 
@@ -78,18 +75,15 @@ export class HttpClient {
         fetch: (request, options) => {
           signal.throwIfAborted();
 
-          if (development) {
-            report?.(phase);
-          }
+          rpcDebug.step(signal, "http.dispatch");
 
           return globalThis.fetch(request, options);
         },
       });
 
-      if (development) {
-        phase = "http.validation";
-        report?.("http.response", response.ok ? "ok" : String(response.status));
-      }
+      rpcDebug.phase(signal, "http.validation");
+      rpcDebug.step(signal, "http.response", response.ok ? "ok" : String(response.status));
+
       if (!response.ok) {
         await response.text();
 
@@ -98,9 +92,8 @@ export class HttpClient {
 
       return { ok: true, value: schema.parse(await response.json()) };
     } catch (error) {
-      if (development) {
-        report?.(phase, signal.aborted ? "aborted" : "failure", error);
-      }
+      rpcDebug.failure(signal, signal.aborted ? "aborted" : "failure", error);
+
       throw error;
     }
   }

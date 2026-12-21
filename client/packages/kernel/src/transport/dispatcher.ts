@@ -1,8 +1,6 @@
-declare const process: { env: { NODE_ENV: string } };
+import * as rpcDebug from "@taskmigo/protocol/debug";
 import {
   boundedInteger,
-  bindTrace,
-  traceFor,
   type TraceOptions,
   languageAck,
   failure,
@@ -24,10 +22,7 @@ import {
   type TransportLimits,
 } from "@taskmigo/protocol";
 
-import { httpTraces } from "#/transport/http/trace.ts";
 import type { HandlerContext } from "#/contract-handler.ts";
-
-const development = process.env.NODE_ENV !== "production";
 
 export interface DispatchMethod {
   readonly contract: MethodContract;
@@ -92,9 +87,8 @@ class KernelDispatcher {
   ) {
     this.#onClose = onClose;
     this.#ack = ack;
-    if (development) {
-      bindTrace(this, "Kernel", options);
-    }
+    rpcDebug.bindTrace(this, "Kernel", options);
+
     this.#budget = budget;
     this.#limits = resolveTransportLimits(options);
 
@@ -115,9 +109,8 @@ class KernelDispatcher {
     if (this.#closed) {
       return;
     }
-    if (development) {
-      traceFor(this)?.("close");
-    }
+    rpcDebug.event(this, "close");
+
     this.#closed = true;
     this.#kernelPort.removeEventListener("message", this.#receive);
     this.#kernelPort.removeEventListener("messageerror", this.#receiveError);
@@ -208,9 +201,7 @@ class KernelDispatcher {
     }
     const parsed = requestSchema.safeParse(data);
     if (!parsed.success) {
-      if (development) {
-        traceFor(this)?.("receive", undefined, undefined, "INVALID_REQUEST");
-      }
+      rpcDebug.event(this, "receive", undefined, undefined, "INVALID_REQUEST");
 
       const id = requestIdSchema.safeParse(data).data?.id ?? wireNull;
       complete(id !== null && this.#active.has(id) ? undefined : failure(id, "INVALID_REQUEST"));
@@ -220,11 +211,7 @@ class KernelDispatcher {
     const { id, method, params } = parsed.data;
     const operation = this.#registry.get(method);
 
-    const trace = development ? traceFor(this) : undefined;
-    const started = trace ? performance.now() : undefined;
-    if (development) {
-      trace?.("receive", operation ? method : undefined, id);
-    }
+    const call = rpcDebug.begin(this, "receive", operation ? method : undefined, id);
     if (id !== undefined && this.#active.has(id)) {
       complete();
 
@@ -245,9 +232,8 @@ class KernelDispatcher {
       }
       const cancellation = cancelSchema.safeParse(data);
       if (cancellation.success) {
-        if (development) {
-          trace?.("receive.cancel", method, cancellation.data.params.id, "CANCELLED");
-        }
+        rpcDebug.event(this, "receive.cancel", method, cancellation.data.params.id, "CANCELLED");
+
         this.#active.get(cancellation.data.params.id)?.cancel();
 
         return;
@@ -256,15 +242,7 @@ class KernelDispatcher {
 
     const reply: Reply = (message) => {
       if (id !== undefined) {
-        if (development) {
-          trace?.(
-            "send.response",
-            operation ? method : undefined,
-            id,
-            "error" in message ? message.error.message : "ok",
-            started,
-          );
-        }
+        rpcDebug.reply(call, message);
         complete(message);
       }
     };
@@ -304,23 +282,19 @@ class KernelDispatcher {
     }
     const parsedInput = (operation.contract.input ?? emptyInputSchema).safeParse(input);
     if (!parsedInput.success) {
-      if (development) {
-        trace?.("input", method, id, "INVALID_PARAMS", started, parsedInput.error);
-      }
+      rpcDebug.inputError(call, parsedInput.error);
+
       fail("INVALID_PARAMS");
 
       return;
     }
     const controller = new AbortController();
 
-    if (development && trace) {
-      httpTraces.set(controller.signal, (phase, outcome, cause) => trace(phase, method, id, outcome, started, cause));
-    }
+    rpcDebug.attach(call, controller.signal);
 
     const deadline = setTimeout(() => {
-      if (development) {
-        httpTraces.get(controller.signal)?.("deadline", "TIMEOUT");
-      }
+      rpcDebug.step(controller.signal, "deadline", "TIMEOUT");
+
       controller.abort();
       fail("TIMEOUT");
     }, this.#executionTimeoutMs);
@@ -356,27 +330,20 @@ class KernelDispatcher {
     reply: Reply,
     fail: (error: RemoteError) => void,
   ) {
-    let phase = "handler";
-    let outcome = "ok";
     const { controller, deadline, budget } = activeOperation;
-    const report = development ? httpTraces.get(controller.signal) : undefined;
-
     try {
       if (controller.signal.aborted) {
         return;
       }
-      if (development) {
-        report?.("start");
-      }
+      rpcDebug.step(controller.signal, "start");
+
       const output = await operation.invoke(input, { signal: controller.signal });
-      if (development) {
-        phase = "output";
-      }
+      rpcDebug.phase(controller.signal, "output");
+
       if (!controller.signal.aborted) {
         if (output !== undefined && wirePayload(output, this.#limits.maxPayloadBytes) === undefined) {
-          if (development) {
-            outcome = "PAYLOAD_LIMIT";
-          }
+          rpcDebug.failure(controller.signal, "PAYLOAD_LIMIT");
+
           fail("PAYLOAD_LIMIT");
 
           return;
@@ -385,9 +352,8 @@ class KernelDispatcher {
 
         const result = wirePayload(parsed ?? wireNull, this.#limits.maxPayloadBytes);
         if (result === undefined) {
-          if (development) {
-            outcome = "PAYLOAD_LIMIT";
-          }
+          rpcDebug.failure(controller.signal, "PAYLOAD_LIMIT");
+
           fail("PAYLOAD_LIMIT");
 
           return;
@@ -398,17 +364,14 @@ class KernelDispatcher {
         }
       }
     } catch (error) {
-      if (development) {
-        outcome = "INTERNAL_ERROR";
-        report?.(phase, outcome, error);
-      }
+      rpcDebug.failure(controller.signal, "INTERNAL_ERROR", error);
+
       if (!controller.signal.aborted) {
         fail("INTERNAL_ERROR");
       }
     } finally {
-      if (development) {
-        report?.("settled", controller.signal.aborted ? "aborted" : outcome);
-      }
+      rpcDebug.settled(controller.signal);
+
       clearTimeout(deadline);
       if (this.#active.get(id) === activeOperation) {
         this.#active.delete(id);
@@ -420,9 +383,8 @@ class KernelDispatcher {
   }
 
   readonly #receiveError = () => {
-    if (development) {
-      traceFor(this)?.("receive", undefined, undefined, "TRANSPORT_ERROR");
-    }
+    rpcDebug.event(this, "receive", undefined, undefined, "TRANSPORT_ERROR");
+
     this.close();
   };
 }

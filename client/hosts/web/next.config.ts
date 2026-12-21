@@ -9,7 +9,15 @@ const nextConfig: NextConfig = {
   skipProxyUrlNormalize: true,
   output: "standalone",
   outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)),
-  turbopack: { root: fileURLToPath(new URL("../..", import.meta.url)) },
+  turbopack: {
+    root: fileURLToPath(new URL("../..", import.meta.url)),
+    rules: {
+      "*.ts": {
+        condition: { all: ["production", { not: "foreign" }, { content: /@taskmigo\/protocol\/debug/ }] },
+        loaders: [fileURLToPath(new URL("scripts/strip-rpc-debug.cjs", import.meta.url))],
+      },
+    },
+  },
   env: {
     TASKMIGO_BUILD_VERSION: packageJson.version,
     TASKMIGO_BUILD_REVISION: process.env["TASKMIGO_BUILD_REVISION"] ?? process.env["GITHUB_SHA"] ?? "unknown",
