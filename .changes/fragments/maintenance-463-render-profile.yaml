@@ -1,4 +1,4 @@
 ---
 kind: maintenance
-body: Add an opt-in client render profiling experiment using the synthetic browser workspace.
+body: Add an opt-in client render profiling experiment with a render viewer and a system-wide render profile over the existing visual screens.
 time: 2026-12-12T07:46:23Z
