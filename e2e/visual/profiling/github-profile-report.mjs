@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { componentStats } from "./render-viewer.mjs";
 
 function cell(value) {
   return String(value)
@@ -87,6 +88,27 @@ export function residualCandidates(events) {
   return items;
 }
 
+// Render activity of the first retained sample of each action: which components render most.
+export function renderActivity(reports) {
+  const seen = new Set();
+  const rows = [];
+  for (const report of reports) {
+    if (report.repeat !== 1) continue;
+    for (const step of report.steps) {
+      const key = JSON.stringify([report.scenario, step.name]);
+      if (seen.has(key) || !step.scanEvents) continue;
+      seen.add(key);
+      const commits = step.scanEvents.filter((event) => event.kind === "commit").length;
+      rows.push({
+        action: step.name,
+        commits,
+        top: componentStats(step.scanEvents, { applicationOnly: true }).slice(0, 3),
+      });
+    }
+  }
+  return rows;
+}
+
 export function scanCandidates(reports) {
   const groups = new Map();
   for (const report of reports) {
@@ -151,7 +173,10 @@ export function buildGitHubReport({ status, revision, base, comparison, overhead
   }
   const flows = scanCandidates(scanReports);
   const keys = new Set(flows.map((flow) => JSON.stringify([flow.scenario, flow.action])));
-  if (keys.size !== comparison.rows.length || comparison.rows.some((row) => !keys.has(JSON.stringify([row.scenario, row.step])))) {
+  if (
+    keys.size !== comparison.rows.length ||
+    comparison.rows.some((row) => !keys.has(JSON.stringify([row.scenario, row.step])))
+  ) {
     throw new Error("Scan and benchmark action inventories differ");
   }
   const findings = flows
@@ -166,7 +191,10 @@ export function buildGitHubReport({ status, revision, base, comparison, overhead
     "",
   );
   if (findings.length === 0) {
-    lines.push("No named parent-only candidates with positive estimated residual work were observed. This does not prove all renders are necessary.", "");
+    lines.push(
+      "No named parent-only candidates with positive estimated residual work were observed. This does not prove all renders are necessary.",
+      "",
+    );
   } else {
     const selected = new Set();
     for (const { flow, item } of findings) {
@@ -175,9 +203,16 @@ export function buildGitHubReport({ status, revision, base, comparison, overhead
       if (selected.has(key)) continue;
       selected.add(key);
       lines.push(
-        "- **" + cell(flow.action) + " — " + cell(item.name) + ":** " + item.count +
-          " median parent-only observations; " + item.duration.toFixed(1) +
-          " ms estimated residual work. Inspect the owner (" + cell(item.owners || "unknown") +
+        "- **" +
+          cell(flow.action) +
+          " — " +
+          cell(item.name) +
+          ":** " +
+          item.count +
+          " median parent-only observations; " +
+          item.duration.toFixed(1) +
+          " ms estimated residual work. Inspect the owner (" +
+          cell(item.owners || "unknown") +
           ") and update boundary; confirm actual render work before changing code.",
       );
     }
@@ -185,6 +220,24 @@ export function buildGitHubReport({ status, revision, base, comparison, overhead
   }
   lines.push(
     "Why flagged: parent updated with no recorded prop, state, hook or context change. Ranking subtracts immediate child duration from inclusive duration and clamps at zero. This is an estimated residual, not measured self-time; timings may overlap or be stale. Anonymous fibers and zero-residual ancestors are omitted from this shortlist, not from raw evidence.",
+    "",
+    "### Render activity per action",
+    "",
+    "| Action | Commits | Most rendered components (renders, parent-only) |",
+    "|---|---:|---|",
+    ...renderActivity(scanReports).map(
+      (row) =>
+        "| " +
+        cell(row.action) +
+        " | " +
+        row.commits +
+        " | " +
+        (row.top.map((item) => cell(item.name) + " (" + item.renders + ", " + item.parentOnly + ")").join("; ") ||
+          "none") +
+        " |",
+    ),
+    "",
+    "Counts come from one retained React Scan sample. Open `render-viewer.html` in the artifact for the per-commit component tree and render reasons.",
     "",
     "### What changed in production?",
     "",
@@ -194,7 +247,14 @@ export function buildGitHubReport({ status, revision, base, comparison, overhead
       .sort((a, b) => Math.abs(b.deltaPercent) - Math.abs(a.deltaPercent))
       .slice(0, 3)
       .map((row) =>
-        ["", cell(row.step), row.baseMedianMs.toFixed(1), row.headMedianMs.toFixed(1), row.deltaPercent.toFixed(1) + "%", ""].join(" | "),
+        [
+          "",
+          cell(row.step),
+          row.baseMedianMs.toFixed(1),
+          row.headMedianMs.toFixed(1),
+          row.deltaPercent.toFixed(1) + "%",
+          "",
+        ].join(" | "),
       ),
     "",
     "Largest observed timing differences, not confirmed regressions or improvements. Timings include browser automation, assertions and settling. Runner noise applies.",

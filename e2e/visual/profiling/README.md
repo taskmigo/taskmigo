@@ -38,6 +38,19 @@ pnpm --dir client run build
 RENDER_PROFILE_MODE=benchmark pnpm --dir e2e exec playwright test --config=playwright.render-profile.config.ts --repeat-each=4
 ```
 
+## Render viewer
+
+In `scan` mode each report directory also contains `render-viewer.html`: a self-contained page with a filterable table of renders per component (render reasons, parent-only counts, inclusive ms) and a per-commit component tree. Parent-only entries are investigation candidates, not proof of waste. The GitHub Summary lists the most rendered components per action and points to this file in the artifact.
+
+## System-wide profile
+
+`sdk/render-profile.ts` is an automatic Playwright fixture in the shared `#/sdk` test, used by the visual screens and the deployed E2E tests. It does nothing unless opted in.
+
+- `RENDER_PROFILE_SCAN_BUNDLE` (set by `playwright.render-profile.system.config.ts`) installs React Scan on the synthetic development client and forwards commits across navigations. Build the bundle as in the scan steps above, then run `pnpm --dir e2e exec playwright test --config=playwright.render-profile.system.config.ts` and `node visual/profiling/system-report.mjs visual-results/render-profile/system`. This reuses every visual screen; screenshot assertions are ignored because development rendering is not the approved baseline.
+- `RENDER_PROFILE_TIMING=1` records only document timing and long tasks for the last document of each page. Deployed E2E uses production builds and an origin the scan hook ignores, so it has no render reasons.
+
+The report lists application components with the most parent-only renders across the system and per-test activity. Host elements and framework internals without a source location are excluded. Render counts come from a development build and are not production render counts.
+
 ## Workflow and evidence
 
 The separate Client render profile PoC workflow runs on same-repository profiling harness changes or by manual dispatch when available. Manual dispatch accepts an optional ancestor base commit SHA; otherwise it compares the dispatched revision with itself. The workflow runs create, list/filter/sort/navigation and edit scenarios four times per mode on one pinned Chromium runner. It restores the exact base client while preserving the head harness and synthetic fixtures.

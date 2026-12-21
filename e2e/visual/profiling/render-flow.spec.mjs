@@ -2,6 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { renderHtml, summarizeMeasures, summarizeScan } from "./render-report.mjs";
+import { renderViewerHtml } from "./render-viewer.mjs";
 
 const mode = process.env.RENDER_PROFILE_MODE ?? "diagnostic";
 const diagnostic = mode === "diagnostic";
@@ -116,6 +117,7 @@ async function profileFlow({ page, context, browser }, testInfo, run) {
     };
     await writeFile(testInfo.outputPath("render-profile.json"), JSON.stringify(report, null, 2) + "\n");
     await writeFile(testInfo.outputPath("render-profile.html"), renderHtml(report));
+    if (scan) await writeFile(testInfo.outputPath("render-viewer.html"), renderViewerHtml(report));
   }
 }
 
@@ -160,38 +162,48 @@ test("Ticket list: search, filter, sort and open detail", async ({ page, context
   await signIn(page);
   await page.getByRole("link", { name: "Browse tickets" }).click();
   await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
+  const filter = page.getByRole("button", { name: /^Filter(?: \(\d+\))?$/ });
   const search = page.getByLabel("Search by title");
+  const applyFilters = page.getByRole("button", { name: "Apply filters" });
   const type = page.getByRole("combobox", { name: "Ticket type" });
-  const sort = page.getByRole("combobox", { name: "Sort tickets" });
   await profileFlow({ page, context, browser }, testInfo, async (steps) => {
     steps.push({
       name: "Search to empty state",
       ...(await collect(page, async () => {
+        await filter.click();
         await search.fill("not-found-fixture");
+        await applyFilters.click();
         await expect(page.getByRole("heading", { name: "No tickets found" })).toBeVisible();
       })),
     });
     steps.push({
       name: "Clear search",
       ...(await collect(page, async () => {
+        await filter.click();
         await search.fill("");
+        await applyFilters.click();
         await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
       })),
     });
     steps.push({
       name: "Filter ticket type",
       ...(await collect(page, async () => {
+        await filter.click();
         await type.click();
         await page.getByRole("option", { name: "Bug", exact: true }).click();
         await expect(type.locator('[data-slot="select-value"]')).toHaveText("Bug");
+        await applyFilters.click();
+        await expect(page.getByRole("button", { name: /^Filter \(\d+\)$/ })).toBeVisible();
       })),
     });
     steps.push({
       name: "Sort tickets",
       ...(await collect(page, async () => {
-        await sort.click();
-        await page.getByRole("option", { name: "Title: A–Z", exact: true }).click();
-        await expect(sort.locator('[data-slot="select-value"]')).toHaveText("Title: A–Z");
+        await page.getByRole("button", { name: "Sort", exact: true }).click();
+        await page.getByLabel("Sort field 1").click();
+        await page.getByRole("option", { name: "title · STRING", exact: true }).click();
+        await page.getByRole("button", { name: "Apply sorting" }).click();
+        await expect(page.getByRole("button", { name: "Apply sorting" })).toBeHidden();
       })),
     });
     steps.push({
