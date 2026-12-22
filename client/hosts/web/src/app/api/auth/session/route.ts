@@ -13,25 +13,18 @@ function noStore(response: NextResponse): NextResponse {
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const { manager, sessions } = getAuth();
-  const session = sessions.read(request.cookies);
-  if (!session) {
+  const reference = sessions.read(request.cookies);
+  if (!reference) {
     return noStore(NextResponse.json({ authenticated: false }));
   }
 
   try {
-    const current = await manager.renew(session);
-    const response = noStore(NextResponse.json({ authenticated: true, user: current.user }));
-    if (current !== session) {
-      sessions.renew(response.cookies, request.cookies, current);
-    }
+    const { user } = await manager.renew(reference);
 
-    return response;
+    return noStore(NextResponse.json({ authenticated: true, user }));
   } catch (error) {
     if (error instanceof InvalidSessionError) {
-      const response = noStore(NextResponse.json({ authenticated: false }));
-      sessions.clear(response.cookies);
-
-      return response;
+      return noStore(NextResponse.json({ authenticated: false }));
     }
     if (error instanceof SessionRenewalError) {
       return noStore(NextResponse.json({ error: "Authentication temporarily unavailable" }, { status: 503 }));

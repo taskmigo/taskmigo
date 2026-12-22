@@ -16,6 +16,8 @@ const fixtureEnvironment = {
   ...parseEnv(readFileSync(new URL("../client/hosts/web/.env.example", import.meta.url), "utf8")),
   TM_BROWSER_HOST_NAME: webOrigin,
   TASKMIGO_API_INTERNAL_URL: apiOrigin,
+  TASKMIGO_REDIS_MODE: process.env["TASKMIGO_REDIS_MODE"] ?? "standalone",
+  TASKMIGO_REDIS_HOST: process.env["TASKMIGO_REDIS_HOST"] ?? "localhost",
   TASKMIGO_AUTH_ISSUER: backendOrigin,
   TASKMIGO_AUTH_CLIENT_ID: "visual-fixture",
   TASKMIGO_AUTH_CLIENT_SECRET: "visual-fixture-client-secret-not-for-production",

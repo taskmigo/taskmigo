@@ -6,6 +6,7 @@ import {
   type AuthManager,
   type AuthorizationTransaction,
   type Session,
+  type SessionReference,
   type User,
 } from "@taskmigo/auth";
 import { OpenIdAuthorizationClient } from "@taskmigo/auth/openid-client";
@@ -13,11 +14,16 @@ import { getConfig, type Config } from "@taskmigo/config/server";
 import { SealedValue } from "@taskmigo/foundation/node/sealed-value";
 import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { CookieState, type CookieAttributes } from "@taskmigo/foundation/state";
+import { RedisConnection, RedisLocks } from "@taskmigo/redis";
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { BrowserSessions } from "./browser-sessions";
+import { recordRenewalOutcome } from "../telemetry/renewal-outcome";
+import { redisRenewalLock } from "./renewal-lock";
+import { RedisSessionStore } from "./session-store";
 
 const AUTH_RUNTIME = Symbol.for("taskmigo.auth.runtime");
+
+const REDIS_TIMEOUT_MILLISECONDS = 1000;
 
 const TRANSACTION_SCHEMA = z.object({ state: z.string().min(1), returnTo: z.string().min(1) });
 
@@ -47,7 +53,11 @@ export interface AuthContext {
   readonly isActive: (accessToken: string) => Promise<boolean>;
   readonly manager: AuthManager;
   readonly returnToParameter: string;
-  readonly sessions: BrowserSessions;
+  /**
+   * The browser's reference to its login. Only a sign-in writes it and only a sign-out clears it, so a late response
+   * to any other request cannot replace or end a newer login.
+   */
+  readonly sessions: CookieState<SessionReference>;
   readonly transactions: CookieState<AuthorizationTransaction>;
 }
 
@@ -58,18 +68,16 @@ function encryptedCookie<T>(options: EncryptedCookieOptions, schema: z.ZodType<T
       secret: options.secret,
       version: options.version,
       context: options.additionalAuthenticatedData,
-      parse: (value) => {
-        const parsed = schema.safeParse(value);
-
-        return parsed.success ? parsed.data : undefined;
-      },
+      parse: (value) => schema.safeParse(value).data,
     }),
     attributes: options.attributes,
   });
 }
 
 export function createAuth(config: Config): AuthContext {
-  const { appUrl, auth } = config;
+  const { appUrl, auth, redis } = config;
+  const connection = new RedisConnection({ ...redis, timeoutMilliseconds: REDIS_TIMEOUT_MILLISECONDS });
+  const keyPrefix = redis.keyPrefix + ":client";
 
   const authorizationClient = new OpenIdAuthorizationClient({
     issuer: auth.issuer,
@@ -88,7 +96,19 @@ export function createAuth(config: Config): AuthContext {
       postLogoutRedirectUrl: new URL(auth.postLogoutRedirectPath, appUrl),
       defaultReturnTo: auth.defaultReturnTo,
     }),
-    { refreshSkewMilliseconds: auth.refreshSkewMilliseconds },
+    {
+      refreshSkewMilliseconds: auth.refreshSkewMilliseconds,
+      sessions: new RedisSessionStore(connection, {
+        keyPrefix,
+        maxAgeSeconds: auth.sessionCookie.maxAge,
+        secret: auth.sessionSecret,
+        version: auth.cookie.version,
+        additionalAuthenticatedData: auth.sessionCookie.additionalAuthenticatedData,
+        parse: (value) => SESSION_SCHEMA.safeParse(value).data,
+      }),
+      renewalLock: redisRenewalLock(new RedisLocks(connection, keyPrefix)),
+      onRenewal: recordRenewalOutcome,
+    },
   );
 
   const cookieAttributes = auth.cookie.attributes;
@@ -97,17 +117,15 @@ export function createAuth(config: Config): AuthContext {
     manager,
     isActive: (accessToken: string) => authorizationClient.isActive(accessToken),
     returnToParameter: auth.returnToParameter,
-    sessions: new BrowserSessions(
-      encryptedCookie(
-        {
-          name: auth.sessionCookie.name,
-          secret: auth.sessionSecret,
-          version: auth.cookie.version,
-          additionalAuthenticatedData: auth.sessionCookie.additionalAuthenticatedData,
-          attributes: { ...cookieAttributes, maxAge: auth.sessionCookie.maxAge },
-        },
-        z.object({ generation: z.uuid(), session: SESSION_SCHEMA }),
-      ),
+    sessions: encryptedCookie(
+      {
+        name: auth.sessionCookie.name,
+        secret: auth.sessionSecret,
+        version: auth.cookie.version,
+        additionalAuthenticatedData: auth.sessionCookie.additionalAuthenticatedData,
+        attributes: { ...cookieAttributes, maxAge: auth.sessionCookie.maxAge },
+      },
+      z.uuid(),
     ),
     transactions: encryptedCookie(
       {
@@ -126,6 +144,10 @@ export function getAuth(): AuthContext {
   return globalSingleton(AUTH_RUNTIME, () => createAuth(getConfig()));
 }
 
+/** Reads the current login without renewing it. Rejects if the session store is unavailable. */
 export async function getSession(): Promise<Session | undefined> {
-  return getAuth().sessions.read(await cookies());
+  const { manager, sessions } = getAuth();
+  const reference = sessions.read(await cookies());
+
+  return reference === undefined ? undefined : manager.currentSession(reference);
 }

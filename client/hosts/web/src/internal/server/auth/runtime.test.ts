@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import type { Session } from "@taskmigo/auth";
-import { NextRequest, NextResponse } from "next/server";
+import type { AuthManagerOptions, Session } from "@taskmigo/auth";
 
 const calls = vi.hoisted(() => ({
   config: vi.fn(),
@@ -9,6 +8,9 @@ const calls = vi.hoisted(() => ({
   navigation: vi.fn(),
   manager: vi.fn(),
   headerCookies: vi.fn(),
+  connection: vi.fn(),
+  locks: vi.fn(),
+  currentSession: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -26,6 +28,34 @@ vi.mock("@taskmigo/auth/openid-client", () => ({
   },
 }));
 
+vi.mock("@taskmigo/redis", () => {
+  // Keeps the one record that the session store writes, so configuration can be observed through a round trip.
+  const record: Record<string, string> = {};
+
+  const client = {
+    eval: async (_script: string, { arguments: [state] }: { arguments: string[] }) => {
+      Object.assign(record, { revision: "1", state });
+    },
+    hGetAll: async () => record,
+  };
+
+  return {
+    RedisConnection: class {
+      constructor(options: unknown) {
+        calls.connection(options);
+      }
+      run(command: (redis: typeof client) => Promise<unknown>) {
+        return command(client);
+      }
+    },
+    RedisLocks: class {
+      constructor(_connection: unknown, keyPrefix: string) {
+        calls.locks(keyPrefix);
+      }
+    },
+  };
+});
+
 vi.mock("@taskmigo/auth", () => ({
   AuthNavigation: class {
     constructor(options: unknown) {
@@ -36,12 +66,21 @@ vi.mock("@taskmigo/auth", () => ({
     constructor(client: unknown, navigation: unknown, options: unknown) {
       calls.manager(client, navigation, options);
     }
+    currentSession(reference: string) {
+      return calls.currentSession(reference);
+    }
   },
 }));
 
 const config = {
   appUrl: new URL("https://app.example"),
   apiInternalUrl: new URL("http://taskmigo-web:8080"),
+  redis: {
+    topology: { mode: "standalone" as const, host: "redis.example", port: 6379 },
+    tls: true,
+    keyPrefix: "taskmigo",
+    password: "redis-secret",
+  },
   auth: {
     issuer: new URL("https://auth.example"),
     clientId: "client",
@@ -121,9 +160,14 @@ describe("auth runtime", () => {
       defaultReturnTo: "/account",
     });
 
-    expect(calls.manager).toHaveBeenCalledWith(expect.anything(), expect.anything(), {
-      refreshSkewMilliseconds: 12_345,
-    });
+    expect(calls.manager).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.objectContaining({ refreshSkewMilliseconds: 12_345 }),
+    );
+
+    expect(calls.connection).toHaveBeenCalledWith({ ...config.redis, timeoutMilliseconds: 1000 });
+    expect(calls.locks).toHaveBeenCalledWith("taskmigo:client");
   });
 
   test("reuses the same auth context across module reloads", async () => {
@@ -139,102 +183,41 @@ describe("auth runtime", () => {
     expect(calls.manager).toHaveBeenCalledTimes(1);
   });
 
-  test("reads valid server-component sessions and rejects invalid typed payloads", async () => {
+  test.each([
+    ["a complete profile", { ...session, user: { id: "developer", name: "Developer", locale: "ja" } }],
+    ["only an identity", { ...session, user: { id: "developer" } }],
+  ])("restores stored sessions with %s", async (_name, stored: Session) => {
+    const { createAuth } = await import("./runtime");
+    createAuth(config);
+    const { sessions } = calls.manager.mock.calls[0]?.[2] as AuthManagerOptions;
+
+    await sessions.create("login", stored);
+    await expect(sessions.read("login")).resolves.toEqual({ session: stored, revision: 1 });
+
+    await sessions.create("login", { ...stored, user: { id: "" } });
+    await expect(sessions.read("login")).resolves.toBeUndefined();
+  });
+
+  test("resolves server-component sessions through the browser's sealed login reference", async () => {
     const runtimeModule = await import("./runtime");
     const auth = runtimeModule.getAuth();
-    const encoded = new Map<string, string>();
+    const jar = new Map<string, string>();
+    const reader = { get: (name: string) => (jar.has(name) ? { value: jar.get(name)! } : undefined) };
+    calls.headerCookies.mockResolvedValue(reader);
+    calls.currentSession.mockResolvedValue(session);
 
-    const writer = {
-      set: (name: string, value: string) => encoded.set(name, value),
-      delete: (name: string) => encoded.delete(name),
-    };
-
-    const reader = {
-      get: (name: string) => {
-        const value = encoded.get(name);
-
-        return value === undefined ? undefined : { value };
-      },
-    };
-
-    auth.sessions.write(writer, session);
-    calls.headerCookies.mockResolvedValueOnce(reader);
-    await expect(runtimeModule.getSession()).resolves.toEqual(session);
-
-    const unnamedSession: Session = {
-      user: { id: "developer" },
-      expiresAt: 123_456,
-      authorizationState: "opaque",
-    };
-
-    auth.sessions.write(writer, unnamedSession);
-    calls.headerCookies.mockResolvedValueOnce(reader);
-    const decoded = await runtimeModule.getSession();
-    expect(decoded).toEqual(unnamedSession);
-    expect(decoded && "name" in decoded.user).toBe(false);
-    expect(decoded && "locale" in decoded.user).toBe(false);
-
-    const localizedSession: Session = { ...session, user: { id: "developer", name: "Developer", locale: "ja" } };
-
-    auth.sessions.write(writer, localizedSession);
-    calls.headerCookies.mockResolvedValueOnce(reader);
-    await expect(runtimeModule.getSession()).resolves.toEqual(localizedSession);
-
-    auth.sessions.write(writer, { ...session, user: { id: "" } } as Session);
-    calls.headerCookies.mockResolvedValueOnce(reader);
     await expect(runtimeModule.getSession()).resolves.toBeUndefined();
+    expect(calls.currentSession).not.toHaveBeenCalled();
+
+    const reference = crypto.randomUUID();
+
+    auth.sessions.write(
+      { set: (name: string, value: string) => jar.set(name, value), delete: (name: string) => jar.delete(name) },
+      reference,
+    );
+
+    await expect(runtimeModule.getSession()).resolves.toEqual(session);
+    expect(calls.currentSession).toHaveBeenCalledWith(reference);
+    expect(jar.get("session")).not.toContain(reference);
   });
-});
-
-test("late renewal cannot resurrect a logged-out login or replace the identity of a new login", async () => {
-  const { createAuth } = await import("./runtime");
-  const { sessions } = createAuth(config);
-  const jar = new Map<string, string>();
-
-  function apply(response: NextResponse) {
-    for (const cookie of response.cookies.getAll()) {
-      if (cookie.maxAge === 0 || !cookie.value) {
-        jar.delete(cookie.name);
-      } else {
-        jar.set(cookie.name, cookie.value);
-      }
-    }
-  }
-
-  function request() {
-    return new NextRequest("https://app.example/auth", {
-      headers: { cookie: [...jar].map(([name, value]) => name + "=" + value).join("; ") },
-    });
-  }
-
-  const login = new NextResponse();
-
-  sessions.write(login.cookies, session);
-  apply(login);
-  expect(sessions.read(request().cookies)).toEqual(session);
-
-  const originalRequest = request();
-  const renewed = { ...session, authorizationState: "renewed" };
-  const late = new NextResponse();
-
-  sessions.renew(late.cookies, originalRequest.cookies, renewed);
-  expect(late.cookies.getAll().map((cookie) => cookie.name)).toEqual([sessions.name]);
-  apply(late);
-  expect(sessions.read(request().cookies)).toEqual(renewed);
-
-  const logout = new NextResponse();
-
-  sessions.clear(logout.cookies);
-  apply(logout);
-  apply(late);
-  expect(sessions.read(request().cookies)).toBeUndefined();
-
-  const nextLogin = new NextResponse();
-  const other = { ...session, user: { id: "other" } };
-
-  sessions.write(nextLogin.cookies, other);
-  apply(nextLogin);
-  expect(sessions.read(request().cookies)).toEqual(other);
-  apply(late);
-  expect(sessions.read(request().cookies)).toBeUndefined();
 });

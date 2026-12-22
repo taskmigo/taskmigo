@@ -109,7 +109,7 @@ describe("OpenIdAuthorizationClient", () => {
       "client",
       { client_secret: "secret" },
       { method: "client-secret-basic" },
-      undefined,
+      { timeout: 8 },
     );
 
     expect(oidc.buildAuthorizationUrl).toHaveBeenCalledWith(configuration, {
@@ -126,7 +126,7 @@ describe("OpenIdAuthorizationClient", () => {
     const instance = await createClient({ ...baseConfig, allowInsecureRequests: true });
     await instance.begin(new URL("http://app.example/callback"));
 
-    expect(oidc.discovery.mock.calls[0]?.[4]).toEqual({ execute: [oidc.allowInsecureRequests] });
+    expect(oidc.discovery.mock.calls[0]?.[4]).toEqual({ timeout: 8, execute: [oidc.allowInsecureRequests] });
   });
 
   test("drops failed discovery promises so a later attempt can recover", async () => {

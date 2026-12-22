@@ -6,6 +6,11 @@ import { getConfig, parseConfig } from "./server";
 const validEnvironment = {
   TM_BROWSER_HOST_NAME: "https://app.example",
   TASKMIGO_API_INTERNAL_URL: "http://taskmigo-web:8080",
+  TASKMIGO_REDIS_MODE: "standalone",
+  TASKMIGO_REDIS_HOST: "redis.example",
+  TASKMIGO_REDIS_PORT: "6380",
+  TASKMIGO_REDIS_TLS: "true",
+  TASKMIGO_REDIS_KEY_PREFIX: "taskmigo-production",
   TASKMIGO_AUTH_ISSUER: "https://auth.example",
   TASKMIGO_AUTH_CLIENT_ID: "browser-client",
   TASKMIGO_AUTH_CLIENT_SECRET: "client-secret",
@@ -38,6 +43,11 @@ describe("server configuration", () => {
     expect(config).toEqual({
       appUrl: new URL("https://app.example"),
       apiInternalUrl: new URL("http://taskmigo-web:8080"),
+      redis: {
+        topology: { mode: "standalone", host: "redis.example", port: 6380 },
+        tls: true,
+        keyPrefix: "taskmigo-production",
+      },
       auth: {
         issuer: new URL("https://auth.example"),
         clientId: "browser-client",
@@ -72,6 +82,60 @@ describe("server configuration", () => {
     expect(Object.isFrozen(config.auth.transactionCookie)).toBe(true);
   });
 
+  test("accepts Redis credentials and treats empty ones as absent", () => {
+    const credentials = { TASKMIGO_REDIS_USERNAME: "client", TASKMIGO_REDIS_PASSWORD: "secret" };
+    const empty = { TASKMIGO_REDIS_USERNAME: "", TASKMIGO_REDIS_PASSWORD: "" };
+
+    expect(parseConfig({ ...validEnvironment, ...credentials }).redis).toMatchObject({
+      username: "client",
+      password: "secret",
+    });
+
+    expect(parseConfig({ ...validEnvironment, ...empty }).redis).toEqual(parseConfig(validEnvironment).redis);
+  });
+
+  test("finds Redis through Sentinels, which have their own credentials", () => {
+    const environment = {
+      ...validEnvironment,
+      TASKMIGO_REDIS_MODE: "sentinel",
+      TASKMIGO_REDIS_SENTINEL_NODES: "sentinel-0.example:26379, sentinel-1.example:26380",
+      TASKMIGO_REDIS_SENTINEL_MASTER: "taskmigo",
+    };
+
+    const topology = {
+      mode: "sentinel",
+      master: "taskmigo",
+      nodes: [
+        { host: "sentinel-0.example", port: 26_379 },
+        { host: "sentinel-1.example", port: 26_380 },
+      ],
+    };
+
+    const secrets = { TASKMIGO_REDIS_SENTINEL_USERNAME: "watcher", TASKMIGO_REDIS_SENTINEL_PASSWORD: "secret" };
+
+    expect(parseConfig(environment).redis.topology).toEqual(topology);
+
+    expect(parseConfig({ ...environment, ...secrets }).redis.topology).toEqual({
+      ...topology,
+      username: "watcher",
+      password: "secret",
+    });
+  });
+
+  test.each(["", "redis.example", ":6379", "redis.example:0", "redis.example:6379,"])(
+    "rejects the Sentinels %j",
+    (nodes) => {
+      const environment = {
+        ...validEnvironment,
+        TASKMIGO_REDIS_MODE: "sentinel",
+        TASKMIGO_REDIS_SENTINEL_NODES: nodes,
+        TASKMIGO_REDIS_SENTINEL_MASTER: "taskmigo",
+      };
+
+      expect(() => parseConfig(environment)).toThrow(ZodError);
+    },
+  );
+
   test.each(Object.keys(validEnvironment))("requires %s", (key) => {
     const environment = { ...validEnvironment } as Record<string, string>;
     delete environment[key];
@@ -88,6 +152,10 @@ describe("server configuration", () => {
   test.each([
     ["TM_BROWSER_HOST_NAME", "not-a-url"],
     ["TASKMIGO_API_INTERNAL_URL", "not-a-url"],
+    ["TASKMIGO_REDIS_MODE", "cluster"],
+    ["TASKMIGO_REDIS_PORT", "0"],
+    ["TASKMIGO_REDIS_PORT", "65536"],
+    ["TASKMIGO_REDIS_TLS", "maybe"],
     ["TASKMIGO_AUTH_ISSUER", "not-a-url"],
     ["TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS", "maybe"],
     ["TASKMIGO_AUTH_COOKIE_HTTP_ONLY", "maybe"],

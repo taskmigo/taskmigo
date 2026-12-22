@@ -17,12 +17,10 @@ const policy: BrowserApiRequestPolicy = {
 
 const authorization: BrowserApiAuthorization = {
   accessToken: "access-token",
-  persist: vi.fn(),
 };
 
 const authorizer: BrowserApiAuthorizer = {
   authorize: vi.fn(),
-  clear: vi.fn(),
 };
 
 const backend: BrowserApiBackend = {
@@ -61,8 +59,6 @@ describe("BrowserApiProxy", () => {
       new URL("http://backend/api/v0/users"),
       "access-token",
     );
-
-    expect(authorization.persist).toHaveBeenCalledWith(response);
   });
 
   test("rejects disallowed browser requests before authorization", async () => {
@@ -84,13 +80,13 @@ describe("BrowserApiProxy", () => {
     expect(authorizer.authorize).not.toHaveBeenCalled();
   });
 
-  test("clears authentication when the browser session cannot be authorized", async () => {
+  test("requires authentication without clearing cookies, because a newer login may own them", async () => {
     vi.mocked(authorizer.authorize).mockReset();
 
     const response = await createProxy().handle(request(), context());
 
     expect(response.status).toBe(401);
-    expect(authorizer.clear).toHaveBeenCalledWith(response);
+    expect(response.headers.get("set-cookie")).toBeNull();
     expect(backend.forward).not.toHaveBeenCalled();
   });
 
@@ -100,7 +96,6 @@ describe("BrowserApiProxy", () => {
     const response = await createProxy().handle(request(), context());
 
     expect(response.status).toBe(503);
-    expect(authorizer.clear).not.toHaveBeenCalled();
     expect(backend.forward).not.toHaveBeenCalled();
   });
 
@@ -108,7 +103,6 @@ describe("BrowserApiProxy", () => {
     vi.mocked(authorizer.authorize).mockRejectedValueOnce(new Error("unexpected"));
 
     await expect(createProxy().handle(request(), context())).rejects.toThrow("unexpected");
-    expect(authorizer.clear).not.toHaveBeenCalled();
     expect(backend.forward).not.toHaveBeenCalled();
   });
 
@@ -118,6 +112,5 @@ describe("BrowserApiProxy", () => {
     const response = await createProxy().handle(request(), context());
 
     expect(response.status).toBe(502);
-    expect(authorization.persist).not.toHaveBeenCalled();
   });
 });

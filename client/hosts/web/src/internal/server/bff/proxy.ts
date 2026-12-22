@@ -9,12 +9,10 @@ export class BrowserApiAuthorizationUnavailableError extends Error {
 
 export interface BrowserApiAuthorization {
   readonly accessToken: string;
-  persist(response: NextResponse): void;
 }
 
 export interface BrowserApiAuthorizer {
   authorize(request: NextRequest): Promise<BrowserApiAuthorization | undefined>;
-  clear(response: NextResponse): void;
 }
 
 export interface BrowserApiBackend {
@@ -64,24 +62,12 @@ export class BrowserApiProxy {
       throw error;
     }
     if (!authorization) {
-      return this.#unauthorized();
+      return BrowserApiProxy.#error(401, "Authentication required");
     }
 
     const response = await this.#backend.forward(request, url, authorization.accessToken);
-    if (!response) {
-      return BrowserApiProxy.#error(502, "Backend API unavailable");
-    }
 
-    authorization.persist(response);
-
-    return response;
-  }
-
-  #unauthorized(): NextResponse {
-    const response = BrowserApiProxy.#error(401, "Authentication required");
-    this.#authorizer.clear(response);
-
-    return response;
+    return response ?? BrowserApiProxy.#error(502, "Backend API unavailable");
   }
 
   static #error(status: number, error: string): NextResponse {

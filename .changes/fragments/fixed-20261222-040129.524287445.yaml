@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Keep users signed in when several requests renew the same session at once, on any number of web and client replicas. Updating a deployment no longer drops requests. Redis 8 or newer is now required, as a standalone server or with Sentinel.
+time: 2026-12-22T04:01:29.524287445Z
