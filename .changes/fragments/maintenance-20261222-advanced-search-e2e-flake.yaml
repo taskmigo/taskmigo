@@ -1,4 +1,4 @@
 ---
 kind: maintenance
-body: Stop the advanced search E2E test from clicking an option in a sort field popup that is still closing, which made the Kubernetes integration job time out intermittently.
+body: Stop the advanced search E2E test from clicking an option in a sort field popup that is still closing, which made the Kubernetes integration job time out intermittently. Agent guidance now asks bug fix comments to start with the issue number.
 time: 2026-12-22T02:45:00Z
