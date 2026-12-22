@@ -9,10 +9,13 @@ import io.taskmigo.identity.user.SystemUser;
 import io.taskmigo.identity.user.application.api.UserLanguageService;
 import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.web.security.session.UserSessionPrincipal;
+import java.time.Duration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.security.oauth2.server.authorization.autoconfigure.servlet.OAuth2AuthorizationServerProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.integration.redis.util.RedisLockRegistry;
 import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -60,6 +63,12 @@ class AuthorizationServerConfiguration {
             properties.signingKeyId(),
             properties.signingKeyAutoCreate()
         );
+    }
+
+    /// Locks one refresh grant at a time across Web instances. The lease exceeds the longest expected rotation.
+    @Bean
+    RedisLockRegistry refreshGrantLocks(RedisConnectionFactory redis, IdentityProperties properties) {
+        return new RedisLockRegistry(redis, properties.refreshLockKey(), Duration.ofSeconds(15));
     }
 
     @Bean

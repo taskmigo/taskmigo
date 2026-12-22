@@ -6,6 +6,19 @@ spring:
   threads:
     virtual:
       enabled: true
+  data:
+    redis:
+      host: ${TASKMIGO_REDIS_HOST:localhost}
+      port: ${TASKMIGO_REDIS_PORT:6379}
+      ssl:
+        enabled: ${TASKMIGO_REDIS_TLS:false}
+      username: ${TASKMIGO_REDIS_USERNAME:}
+      password: ${TASKMIGO_REDIS_PASSWORD:}
+      connect-timeout: 1s
+      timeout: 1s
+      # Locks are the only Redis consumer; repositories stay owned by JPA.
+      repositories:
+        enabled: false
   config:
     import: classpath:application-database.yaml
 
@@ -49,6 +62,7 @@ taskmigo:
   audit:
     enabled: true
   oauth:
+    refresh-lock-key: ${TASKMIGO_REDIS_KEY_PREFIX:taskmigo}:web:lock:refresh-grant
     signing-key-file: ${TASKMIGO_OAUTH_SIGNING_KEY_FILE:./data/oauth-signing-key.pem}
     signing-key-id: ${TASKMIGO_OAUTH_SIGNING_KEY_ID:primary}
     signing-key-auto-create: ${TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE:false}
