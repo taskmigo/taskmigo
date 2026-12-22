@@ -12,16 +12,33 @@ permissions:
 env:
   CI: true
   KIND_CLUSTER: taskmigo-integration
-  KIND_TOPOLOGY: multi-node
   NAMESPACE: taskmigo-integration
   GATEWAY_NAME: taskmigo-integration
 
 jobs:
   integration:
-    name: Deploy and test
+    name: ${{ matrix.environment }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - environment: Sandbox (1 pod)
+            id: sandbox
+            topology: single-node
+            replicas: 1
+            redis: standalone
+          - environment: Production (2 pods)
+            id: production
+            topology: multi-node
+            replicas: 2
+            redis: sentinel
     env:
+      KIND_TOPOLOGY: ${{ matrix.topology }}
+      # Pods of each application: web, worker and client.
+      REPLICAS: ${{ matrix.replicas }}
+      REDIS_MODE: ${{ matrix.redis }}
       MISE_ENABLE_TOOLS: node,pnpm,task,helm,kind,kubectl
       # CI-only telemetry: collector, reporter and browser log capture. See docs/engineering/e2e-diagnostics.md.
       E2E_DIAGNOSTICS: "1"
@@ -159,6 +176,10 @@ jobs:
       - name: Run Helm integration tests
         run: task kubernetes:test
 
+      - name: Verify pods run across nodes
+        if: matrix.replicas > 1
+        run: task kubernetes:verify:distributed
+
       - name: Run browser E2E tests
         id: browser-e2e
         shell: bash
@@ -173,14 +194,13 @@ jobs:
           export E2E_BASE_URL="http://${public_host}"
           export E2E_AUTH_ORIGIN="http://${public_host}"
           export E2E_USERNAME=system
+          export E2E_KUBE_CONTEXT="kind-${KIND_CLUSTER}"
+          export E2E_KUBE_NAMESPACE="$NAMESPACE"
           export E2E_PASSWORD="$e2e_password"
           export NO_PROXY="${NO_PROXY:+${NO_PROXY},}${public_host}"
           export no_proxy="${no_proxy:+${no_proxy},}${public_host}"
 
           pnpm --dir e2e test 2>&1 | tee "${RUNNER_TEMP}/taskmigo-playwright.log"
-
-      - name: Verify replicas across multiple nodes
-        run: task kubernetes:verify:distributed
 
       - name: Retain gateway access log
         if: ${{ failure() && steps.browser-e2e.outcome == 'failure' }}
@@ -240,7 +260,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: e2e-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          name: e2e-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.id }}
           path: ${{ env.E2E_DIAGNOSTICS_DIR }}
           if-no-files-found: warn
           retention-days: 7
@@ -249,7 +269,7 @@ jobs:
         if: ${{ always() && steps.mise.outcome == 'success' }}
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.id }}
           path: |
             ${{ runner.temp }}/taskmigo-playwright.log
             ${{ runner.temp }}/taskmigo-gateway-access.jsonl
@@ -265,10 +285,12 @@ jobs:
         env:
           E2E_RESULT: ${{ job.status }}
           BROWSER_E2E_OUTCOME: ${{ steps.browser-e2e.outcome }}
+          E2E_ENVIRONMENT: ${{ matrix.environment }}
         with:
           script: |
             const { readFile } = await import("node:fs/promises");
-            const marker = "<!-- taskmigo-e2e-report -->";
+            const environment = process.env.E2E_ENVIRONMENT;
+            const marker = "<!-- taskmigo-e2e-report: " + environment + " -->";
             const sha = context.payload.pull_request?.head.sha || context.sha;
             const runUrl =
               "https://github.com/" + context.repo.owner + "/" + context.repo.repo + "/actions/runs/" + context.runId;
@@ -289,7 +311,7 @@ jobs:
             }
             const resultNote = status.state === "success" ? "" : "\n\nIntegration job: " + process.env.E2E_RESULT;
             const body =
-              marker + "\n## E2E Test Results\n\n" + summary + resultNote +
+              marker + "\n## E2E Test Results: " + environment + "\n\n" + summary + resultNote +
               "\n\n[Detailed report](" + runUrl + ")";
 
             try {
@@ -297,7 +319,7 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 sha,
-                context: "E2E",
+                context: "E2E / " + environment,
                 state: status.state,
                 description: status.description,
                 target_url: runUrl,
