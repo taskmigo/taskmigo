@@ -49,7 +49,7 @@ jobs:
         run: ./gradlew :modules:internal:language:generateGrammarSource --no-daemon --console=plain
 
       - name: Scan
-        uses: JetBrains/qodana-action@v2026.3.2
+        uses: JetBrains/qodana-action@v2026.3.4
         with:
           pr-mode: false
           # Reimport the project instead of restoring analysis state tied to another Gradle cache.
