@@ -70,6 +70,7 @@ node e2e/diagnostics/cli.mjs timeline <executionId|traceId> --dir diagnostics
 node e2e/diagnostics/cli.mjs trace <traceId> --dir diagnostics
 node e2e/diagnostics/cli.mjs errors    --dir diagnostics
 node e2e/diagnostics/cli.mjs workers   --dir diagnostics
+node e2e/diagnostics/cli.mjs queries   --dir diagnostics
 node e2e/diagnostics/cli.mjs renders   --dir diagnostics
 node e2e/diagnostics/cli.mjs renders   --dir diagnostics --component <name>
 ```
@@ -81,6 +82,10 @@ Output is JSON. Start with `summary`, then `failures`, then `timeline` for the e
 1. Run `renders`, or `renders --test <title part>` for one flow, and pick a component with many renders or much self time.
 2. Run `renders --component <name>`. `reasons` counts why it rendered and `parents` which component rendered it. `parent` means nothing it receives changed. `prop:<name>:function` or `:object` on most renders usually means the parent passes a new value each time. Values are never recorded.
 3. Change the code, then compare the same command on the artifact of the new run. Judge by render and reason counts; durations vary between runners.
+
+## Finding the code behind a query
+
+With diagnostics on, every `query` span carries `code.stacktrace`: the application frames (class, method, line) that issued it. Authorization adds the spans `authorization.statements.resolve`, `authorization.policies.compile` and `authorization.policies.evaluate`. `queries` lists, per route, how many statements the worst request ran, which ones repeated and from where; pass a `traceId` to limit it to one test. Walking the stack slows every query, so compare query counts, not durations. Neither a release nor a default deployment records it.
 
 ## Not covered
 
