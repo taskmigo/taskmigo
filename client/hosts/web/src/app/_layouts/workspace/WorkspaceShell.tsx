@@ -10,7 +10,7 @@ import { LogOut, Menu, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, memo, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
 import { DisplayPreferences } from "./DisplayPreferences";
@@ -77,7 +77,8 @@ function useReadableDestinations() {
   };
 }
 
-function AccountMenu({ name, compact = false }: { name: string; compact?: boolean }) {
+// The shell renders on every access, sidebar, drawer, theme and breadcrumb change; keep the menu out of those commits.
+const AccountMenu = memo(function AccountMenu({ name, compact = false }: { name: string; compact?: boolean }) {
   const t = useTranslations("shell");
   const [open, setOpen] = useState(false);
 
@@ -138,7 +139,7 @@ function AccountMenu({ name, compact = false }: { name: string; compact?: boolea
       </PopoverContent>
     </Popover>
   );
-}
+});
 
 function Navigation({ close }: { close?: () => void }) {
   const t = useTranslations("shell");
