@@ -17,6 +17,9 @@
       "path": "packages/foundation"
     },
     {
+      "path": "packages/redis"
+    },
+    {
       "path": "packages/protocol"
     },
     {

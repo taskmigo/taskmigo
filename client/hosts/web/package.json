@@ -31,6 +31,7 @@
     "@taskmigo/kernel": "workspace:*",
     "@taskmigo/language": "workspace:*",
     "@taskmigo/protocol": "workspace:*",
+    "@taskmigo/redis": "workspace:*",
     "@taskmigo/sdk": "workspace:*",
     "@taskmigo/sdk-react": "workspace:*",
     "@taskmigo/ui": "workspace:*",

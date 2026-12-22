@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
     "@taskmigo/kernel",
     "@taskmigo/language",
     "@taskmigo/protocol",
+    "@taskmigo/redis",
     "@taskmigo/sdk",
     "@taskmigo/sdk-react",
     "@taskmigo/shadcn",
