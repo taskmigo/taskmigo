@@ -1,0 +1,4 @@
+---
+kind: performance
+body: Stop the account menu from re-rendering every time the workspace shell renders.
+time: 2026-12-22T01:48:49Z
