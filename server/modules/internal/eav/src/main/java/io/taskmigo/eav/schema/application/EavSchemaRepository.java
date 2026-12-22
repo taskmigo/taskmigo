@@ -33,6 +33,10 @@ public interface EavSchemaRepository {
     @SuppressWarnings("NullableProblems")
     List<EavSchemaVersionInfo> findVersions(UUID definitionId);
 
+    /// Loads the known versions among the supplied IDs, with their fields, in bulk.
+    @SuppressWarnings("NullableProblems")
+    List<EavSchemaVersionInfo> findVersionsByIds(Collection<UUID> versionIds);
+
     @SuppressWarnings("NullableProblems")
     Optional<EavSchemaVersionInfo> current(UUID definitionId);
 

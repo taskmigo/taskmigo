@@ -26,6 +26,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class EavInstanceServiceTest {
@@ -86,6 +87,15 @@ class EavInstanceServiceTest {
                 assertThat(stored.values()).containsEntry(severityId, new EavValue.StringValue("HIGH"));
                 assertThat(stored.values()).containsEntry(scoreId, new EavValue.NumberValue(new BigDecimal("7")));
             });
+    }
+
+    @Test
+    @Tag("issue:616")
+    @DisplayName("bulk loading rejects an unknown instance instead of returning a partial result")
+    void shouldRejectUnknownInstanceInBulkLoad() {
+        assertThatThrownBy(() -> this.service.getAll(List.of(UUID.randomUUID())))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Unknown EAV instance");
     }
 
     /**
@@ -235,6 +245,11 @@ class EavInstanceServiceTest {
         private final Map<UUID, EavInstanceState> instances = new LinkedHashMap<>();
 
         @Override
+        public List<EavInstanceState> findAll(Collection<UUID> instanceIds) {
+            return instanceIds.stream().map(this::find).flatMap(Optional::stream).toList();
+        }
+
+        @Override
         public void create(EavInstanceState state) {
             this.instances.put(state.id(), state);
         }
@@ -254,6 +269,11 @@ class EavInstanceServiceTest {
 
         private final Map<UUID, Definition> definitions = new LinkedHashMap<>();
         private final Map<UUID, EavSchemaVersionInfo> versions = new LinkedHashMap<>();
+
+        @Override
+        public List<EavSchemaVersionInfo> findVersionsByIds(Collection<UUID> versionIds) {
+            throw new UnsupportedOperationException();
+        }
 
         @Override
         public void createDefinition(UUID id, String key, String name) {

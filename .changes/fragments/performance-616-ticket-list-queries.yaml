@@ -1,0 +1,4 @@
+---
+kind: performance
+body: List Tickets with a fixed number of database queries, however many Tickets are on the page.
+time: 2026-12-22T02:25:00Z

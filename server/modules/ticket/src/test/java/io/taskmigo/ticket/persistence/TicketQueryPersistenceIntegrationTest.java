@@ -22,14 +22,17 @@ import io.taskmigo.ticket.field.application.api.TicketFieldStatus;
 import io.taskmigo.ticket.field.application.api.TicketFieldType;
 import io.taskmigo.ticket.type.application.api.TicketFieldSpec;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
+import jakarta.persistence.EntityManagerFactory;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.hibernate.SessionFactory;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -46,6 +49,7 @@ class TicketQueryPersistenceIntegrationTest {
     private final TicketQueryFieldCatalog fields;
     private final ListTicketsQuerySchema listSchema;
     private final JdbcTemplate jdbc;
+    private final EntityManagerFactory entityManagerFactory;
 
     TicketQueryPersistenceIntegrationTest(
         TicketTypeService ticketTypes,
@@ -53,7 +57,8 @@ class TicketQueryPersistenceIntegrationTest {
         TicketService tickets,
         TicketQueryFieldCatalog fields,
         ListTicketsQuerySchema listSchema,
-        JdbcTemplate jdbc
+        JdbcTemplate jdbc,
+        EntityManagerFactory entityManagerFactory
     ) {
         this.ticketTypes = ticketTypes;
         this.fieldService = fieldService;
@@ -61,6 +66,7 @@ class TicketQueryPersistenceIntegrationTest {
         this.fields = fields;
         this.listSchema = listSchema;
         this.jdbc = jdbc;
+        this.entityManagerFactory = entityManagerFactory;
     }
 
     @BeforeEach
@@ -226,6 +232,55 @@ class TicketQueryPersistenceIntegrationTest {
         assertThat(first.totalPages()).isEqualTo(2);
         assertThat(first.items()).extracting(TicketInfo::id).containsExactly(high);
         assertThat(second.items()).extracting(TicketInfo::id).containsExactly(highest);
+    }
+
+    @Test
+    @Tag("issue:616")
+    @DisplayName("lists a page of one or twenty Tickets with the same number of SQL statements")
+    void shouldListWithConstantNumberOfStatements() {
+        UUID actor = insertUser("query-count-actor");
+        TicketFieldSpec score = field("countScore", "Score", TicketFieldType.NUMBER, false);
+        UUID firstType = createType("query-count-a", List.of(score));
+        this.tickets.create(firstType, "Ticket 0", "OPEN", Map.of("countScore", 0), actor, null);
+        long single = countListStatements(1);
+
+        UUID secondType = createType("query-count-b", List.of(score));
+        this.ticketTypes.createTemplate(
+            firstType,
+            this.ticketTypes.get(firstType).currentTemplate().id(),
+            List.of(score)
+        );
+        for (int index = 1; index < 20; index++) {
+            UUID typeId = index % 2 == 0 ? firstType : secondType;
+            this.tickets.create(typeId, "Ticket " + index, "OPEN", Map.of("countScore", index), actor, null);
+        }
+
+        assertThat(countListStatements(20)).isEqualTo(single).isEqualTo(6);
+    }
+
+    /// Counts the statements of one list call; the page stays unfilled so no total count query is issued.
+    private long countListStatements(int expectedItems) {
+        QueryFieldContext context = this.fields.snapshot();
+        ListQuerySpec<TicketInfo> query = new ListQuerySpec<>(compile(context, null), context, List.of());
+        ObjectAuthorizationPredicate<TicketInfo> allow = ObjectAuthorizationPredicateModels.constant(
+            this.listSchema,
+            context,
+            true
+        );
+        var statistics = this.entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        boolean enabled = statistics.isStatisticsEnabled();
+        statistics.setStatisticsEnabled(true);
+        try {
+            long before = statistics.getPrepareStatementCount();
+            OffsetPage<TicketInfo> page = this.tickets.list(1, 50, null, query, allow);
+            long statements = statistics.getPrepareStatementCount() - before;
+            assertThat(page.items())
+                .hasSize(expectedItems)
+                .allSatisfy(ticket -> assertThat(ticket.customFields()).containsKey("countScore"));
+            return statements;
+        } finally {
+            statistics.setStatisticsEnabled(enabled);
+        }
     }
 
     private UUID createType(String key, List<TicketFieldSpec> fields) {

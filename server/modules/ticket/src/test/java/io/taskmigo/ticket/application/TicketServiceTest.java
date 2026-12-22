@@ -40,6 +40,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.assertj.core.groups.Tuple;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
@@ -326,6 +328,11 @@ class TicketServiceTest {
         private final Map<UUID, TicketType> values = new LinkedHashMap<>();
 
         @Override
+        public List<TicketType> findAllById(Collection<UUID> ids) {
+            return ids.stream().map(this::findById).flatMap(Optional::stream).toList();
+        }
+
+        @Override
         public void save(TicketType ticketType) {
             this.values.put(ticketType.id(), ticketType);
         }
@@ -413,6 +420,11 @@ class TicketServiceTest {
 
         private final Map<UUID, Definition> definitions = new LinkedHashMap<>();
         private final Map<UUID, EavSchemaVersionInfo> versions = new LinkedHashMap<>();
+
+        @Override
+        public List<EavSchemaVersionInfo> versions(Collection<UUID> versionIds) {
+            throw new UnsupportedOperationException();
+        }
 
         @Override
         public UUID createDefinition(String key, String name) {
@@ -555,6 +567,11 @@ class TicketServiceTest {
 
         FakeEavInstanceService(FakeEavSchemaService schemas) {
             this.schemas = schemas;
+        }
+
+        @Override
+        public Map<UUID, EavInstanceView> getAll(Collection<UUID> instanceIds) {
+            return instanceIds.stream().distinct().collect(Collectors.toMap(Function.identity(), this::get));
         }
 
         @Override

@@ -5,6 +5,7 @@ import io.taskmigo.ticket.type.application.TicketTypeRepository;
 import io.taskmigo.ticket.type.application.api.TicketTypeException;
 import io.taskmigo.ticket.type.domain.TicketType;
 import jakarta.persistence.EntityManager;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -53,6 +54,11 @@ class JpaTicketTypeRepositoryAdapter implements TicketTypeRepository {
     @Override
     public Optional<TicketType> findById(UUID id) {
         return this.repository.findById(id).map(TicketTypeEntity::toDomain);
+    }
+
+    @Override
+    public List<TicketType> findAllById(Collection<UUID> ids) {
+        return this.repository.findAllById(ids).stream().map(TicketTypeEntity::toDomain).toList();
     }
 
     @Override

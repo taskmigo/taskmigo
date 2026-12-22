@@ -30,6 +30,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -126,17 +128,31 @@ public class TicketServiceImpl implements TicketService {
         Objects.requireNonNull(query);
         Objects.requireNonNull(authorization);
         OffsetPage<Ticket> result = this.queries.list(page, perPage, ticketTypeId, query, authorization);
-        List<TicketInfo> items = result
-            .items()
+        return new OffsetPage<>(this.toInfos(result.items()), result.totalItems(), result.totalPages());
+    }
+
+    /// Loads Types and instances for the whole page at once so statements do not grow with the page size.
+    private List<TicketInfo> toInfos(List<Ticket> page) {
+        if (page.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, TicketType> types = this.ticketTypes
+            .findAllById(page.stream().map(Ticket::ticketTypeId).distinct().toList())
+            .stream()
+            .collect(Collectors.toMap(TicketType::id, Function.identity()));
+        Map<UUID, EavInstanceView> views = this.instances.getAll(page.stream().map(Ticket::schemaInstanceId).toList());
+        return page
             .stream()
             .map(ticket -> {
-                TicketType type = this.requireType(ticket.ticketTypeId());
-                EavInstanceView instance = this.instances.get(ticket.schemaInstanceId());
+                TicketType type = types.get(ticket.ticketTypeId());
+                if (type == null) {
+                    throw new IllegalArgumentException("Unknown Ticket Type");
+                }
+                EavInstanceView instance = Objects.requireNonNull(views.get(ticket.schemaInstanceId()));
                 requireOwnedInstance(type, instance);
                 return toInfo(ticket, instance);
             })
             .toList();
-        return new OffsetPage<>(items, result.totalItems(), result.totalPages());
     }
 
     @Transactional(readOnly = true)

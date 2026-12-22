@@ -7,10 +7,15 @@ import io.taskmigo.eav.schema.domain.EavFieldDefinition;
 import io.taskmigo.eav.schema.domain.EavSchemaStatus;
 import io.taskmigo.eav.schema.domain.EavValue;
 import io.taskmigo.eav.schema.domain.EavValueValidator;
+import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,6 +68,29 @@ public class EavInstanceServiceImpl implements EavInstanceService {
         EavInstanceState state = this.requireState(instanceId);
         EavSchemaVersionInfo version = this.schemas.version(state.schemaDefinitionId(), state.schemaVersionId());
         return toView(state, version);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Map<UUID, EavInstanceView> getAll(Collection<UUID> instanceIds) {
+        Set<UUID> requested = Set.copyOf(instanceIds);
+        List<EavInstanceState> states = this.instances.findAll(requested);
+        if (states.size() != requested.size()) {
+            throw new IllegalArgumentException("Unknown EAV instance");
+        }
+        Map<UUID, EavSchemaVersionInfo> versions = this.schemas
+            .versions(states.stream().map(EavInstanceState::schemaVersionId).toList())
+            .stream()
+            .collect(Collectors.toMap(EavSchemaVersionInfo::id, Function.identity()));
+        Map<UUID, EavInstanceView> views = new LinkedHashMap<>();
+        for (EavInstanceState state : states) {
+            EavSchemaVersionInfo version = Objects.requireNonNull(versions.get(state.schemaVersionId()));
+            if (!version.definitionId().equals(state.schemaDefinitionId())) {
+                throw new IllegalArgumentException("Unknown EAV schema version");
+            }
+            views.put(state.id(), toView(state, version));
+        }
+        return views;
     }
 
     @Override

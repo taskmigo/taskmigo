@@ -1,6 +1,7 @@
 package io.taskmigo.ticket.type.application;
 
 import io.taskmigo.ticket.type.domain.TicketType;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -12,6 +13,10 @@ public interface TicketTypeRepository {
 
     @SuppressWarnings("NullableProblems")
     Optional<TicketType> findById(UUID id);
+
+    /// Loads the known Types among the supplied IDs in bulk.
+    @SuppressWarnings("NullableProblems")
+    List<TicketType> findAllById(Collection<UUID> ids);
 
     @SuppressWarnings("NullableProblems")
     boolean existsByKey(String key);

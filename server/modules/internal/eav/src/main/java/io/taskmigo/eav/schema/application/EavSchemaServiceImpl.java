@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -151,6 +152,17 @@ public class EavSchemaServiceImpl implements EavSchemaService {
         Objects.requireNonNull(definitionId);
         Objects.requireNonNull(versionId);
         return this.requireVersion(definitionId, versionId);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<EavSchemaVersionInfo> versions(Collection<UUID> versionIds) {
+        Set<UUID> requested = Set.copyOf(versionIds);
+        List<EavSchemaVersionInfo> found = this.repository.findVersionsByIds(requested);
+        if (found.size() != requested.size()) {
+            throw new IllegalArgumentException("Unknown EAV schema version");
+        }
+        return found;
     }
 
     private EavSchemaVersionInfo requireVersion(UUID definitionId, UUID versionId) {
