@@ -198,6 +198,11 @@ class EavSchemaServiceTest {
         private final Map<UUID, EavSchemaVersionInfo> versions = new LinkedHashMap<>();
 
         @Override
+        public List<EavSchemaVersionInfo> findVersionsByIds(Collection<UUID> versionIds) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void createDefinition(UUID id, String key, String name) {
             this.definitions.put(id, new Definition(id, key, name, null));
         }

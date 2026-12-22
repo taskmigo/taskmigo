@@ -34,4 +34,8 @@ public interface EavSchemaService {
 
     @SuppressWarnings("NullableProblems")
     EavSchemaVersionInfo version(UUID definitionId, UUID versionId);
+
+    /// Loads the supplied versions and their fields in bulk; unknown IDs are rejected.
+    @SuppressWarnings("NullableProblems")
+    List<EavSchemaVersionInfo> versions(Collection<UUID> versionIds);
 }

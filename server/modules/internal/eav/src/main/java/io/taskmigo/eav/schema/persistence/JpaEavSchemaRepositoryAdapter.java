@@ -122,14 +122,26 @@ class JpaEavSchemaRepositoryAdapter implements EavSchemaRepository {
             );
             return builder.exists(selected);
         });
-        if (current.isEmpty()) {
+        return this.toInfos(current);
+    }
+
+    @Override
+    public List<EavSchemaVersionInfo> findVersionsByIds(Collection<UUID> versionIds) {
+        if (versionIds.isEmpty()) {
+            return List.of();
+        }
+        return this.toInfos(this.versions.findAllById(versionIds));
+    }
+
+    private List<EavSchemaVersionInfo> toInfos(List<EavSchemaVersionEntity> entities) {
+        if (entities.isEmpty()) {
             return List.of();
         }
         Map<UUID, List<EavFieldDefinitionEntity>> grouped = this.fields
-            .findAllBySchemaVersionIdInOrderByKey(current.stream().map(EavSchemaVersionEntity::id).toList())
+            .findAllBySchemaVersionIdInOrderByKey(entities.stream().map(EavSchemaVersionEntity::id).toList())
             .stream()
             .collect(Collectors.groupingBy(field -> field.schemaVersionId));
-        return current
+        return entities
             .stream()
             .map(version -> toInfo(version, grouped.getOrDefault(version.id(), List.of())))
             .toList();

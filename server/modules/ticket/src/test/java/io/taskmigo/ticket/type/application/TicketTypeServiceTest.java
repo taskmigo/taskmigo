@@ -249,6 +249,11 @@ class TicketTypeServiceTest {
         private final Map<UUID, TicketType> values = new LinkedHashMap<>();
 
         @Override
+        public List<TicketType> findAllById(Collection<UUID> ids) {
+            return ids.stream().map(this::findById).flatMap(Optional::stream).toList();
+        }
+
+        @Override
         public void save(TicketType ticketType) {
             this.values.put(ticketType.id(), ticketType);
         }
@@ -289,6 +294,11 @@ class TicketTypeServiceTest {
 
         int definitionCount() {
             return this.definitions.size();
+        }
+
+        @Override
+        public List<EavSchemaVersionInfo> versions(Collection<UUID> versionIds) {
+            throw new UnsupportedOperationException();
         }
 
         @Override
