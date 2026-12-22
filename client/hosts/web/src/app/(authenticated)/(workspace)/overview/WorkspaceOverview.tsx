@@ -6,7 +6,7 @@ import { ArrowRight, ClipboardList, Settings, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { routes } from "#/routes.ts";
-import { useWorkspaceAccess } from "#/app/_layouts/workspace/WorkspaceShell.tsx";
+import { useWorkspaceAccess } from "#/app/_layouts/workspace/WorkspaceAccess.tsx";
 
 export function WorkspaceOverview() {
   const t = useTranslations("overview");
