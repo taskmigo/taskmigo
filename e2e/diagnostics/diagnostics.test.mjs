@@ -130,6 +130,21 @@ test("capture status exposes collector failure, drops and missing telemetry with
   }
 });
 
+test("a run cancelled before the reporter ends keeps its finished tests and is not complete", () => {
+  const dir = workspace();
+  try {
+    const reporter = new DiagnosticsReporter({ outputDir: dir, env });
+    reporter.onBegin({});
+    reporter.onTestEnd(fakeTest("done", "finished"), fakeResult(0, "passed"));
+    const { capture, counts } = buildDiagnostics(dir, { env }).manifest;
+    assert.equal(counts.executions, 1);
+    assert.equal(capture.status, "incomplete");
+    assert.ok(capture.reasons.includes("the test run did not finish"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("offline CLI joins the test execution with backend spans and logs of the same trace", () => {
   const dir = workspace();
   try {

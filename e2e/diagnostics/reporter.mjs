@@ -115,6 +115,8 @@ export default class DiagnosticsReporter {
         .filter((attachment) => attachment.path)
         .map((attachment) => ({ name: attachment.name, path: attachment.path.split("/").slice(-3).join("/") })),
     });
+    // A cancelled job never reaches onEnd, and its finished tests are still evidence.
+    this.writeIndex();
   }
 
   /** Test steps and hooks always; browser actions and assertions only when they failed. */
@@ -140,12 +142,14 @@ export default class DiagnosticsReporter {
     });
   }
 
+  writeIndex() {
+    const path = join(this.outputDir, "test-index.json");
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, `${JSON.stringify({ schemaVersion: 1, executions: this.executions }, null, 2)}\n`);
+  }
+
   onEnd() {
-    this.safely(() => {
-      const path = join(this.outputDir, "test-index.json");
-      mkdirSync(dirname(path), { recursive: true });
-      writeFileSync(path, `${JSON.stringify({ schemaVersion: 1, executions: this.executions }, null, 2)}\n`);
-    });
+    this.safely(() => this.writeIndex());
     this.safely(() =>
       writeFileSync(
         join(this.outputDir, "reporter-status.json"),
