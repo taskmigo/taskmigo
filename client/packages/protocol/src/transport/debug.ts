@@ -1,6 +1,6 @@
 import { traceLevels, type TraceContext, isTraceConfig, type TraceConfig, type TraceOptions } from "./worker.ts";
-declare const process: { env: { NODE_ENV: string } };
-const development = process.env.NODE_ENV !== "production";
+declare const process: { env: { NODE_ENV: string; TASKMIGO_RPC_DIAGNOSTICS?: string } };
+const development = process.env.NODE_ENV !== "production" || process.env.TASKMIGO_RPC_DIAGNOSTICS === "1";
 
 const lspMethods = development
   ? new Set([
@@ -47,6 +47,43 @@ function locationOf(error: unknown) {
     : undefined;
 }
 
+// Both realms derive the same span ID from the shared connection parent, so RPC envelopes stay unchanged.
+function deriveSpanId(...parts: unknown[]) {
+  const text = JSON.stringify(parts);
+
+  return [2_166_136_261, 16_777_619]
+    .map((seed) => {
+      let hash = seed;
+      for (let index = 0; index < text.length; index++) {
+        hash = Math.imul(hash ^ (text.codePointAt(index) ?? 0), 16_777_619);
+      }
+
+      return ((hash ^ (hash >>> 15)) >>> 0).toString(16).padStart(8, "0");
+    })
+    .join("");
+}
+
+/** Locates one event in the distributed trace: a call has its own span, everything else belongs to its owner. */
+function spanOf(traceparent: string, realm: TraceContext, session: string | undefined, call: Identity) {
+  const [, traceId, connection] = traceparent.split("-");
+  if (call !== undefined) {
+    return {
+      traceId,
+      spanId: deriveSpanId(connection, realm, call),
+      parentSpanId: realm === "Main" ? connection : deriveSpanId(connection, "Main", call),
+    };
+  }
+  if (realm === "Main") {
+    return { traceId, spanId: connection };
+  }
+
+  return {
+    traceId,
+    spanId: deriveSpanId(connection, realm, session, "lifecycle"),
+    parentSpanId: realm === "Language" ? deriveSpanId(connection, "Kernel", session, "lifecycle") : connection,
+  };
+}
+
 export function createTrace(
   config: TraceConfig | undefined,
   realm: TraceContext,
@@ -67,6 +104,7 @@ export function createTrace(
     started?: number,
     cause?: unknown,
     payload?: unknown,
+    call = false,
   ) => {
     try {
       const failed = outcome !== "ok";
@@ -85,7 +123,7 @@ export function createTrace(
       const category = cause instanceof Error ? "Error" : undefined;
       const preview = config.preview && method === "runtime.ping" && payload === "ready" ? "ready" : undefined;
 
-      console.debug("[rpc]", {
+      const record = {
         realm,
         connection,
         session,
@@ -99,7 +137,16 @@ export function createTrace(
         cause: cause instanceof TypeError ? "TypeError" : category,
         location: locationOf(cause),
         preview,
-      });
+      };
+
+      if (config.traceparent) {
+        // A single string survives navigation, unlike an object handle the collector must resolve later.
+        const time = performance.timeOrigin + performance.now();
+        const span = spanOf(config.traceparent, realm, session, call ? id : undefined);
+        console.debug("[rpc]", JSON.stringify({ ...record, ...span, time }));
+      } else {
+        console.debug("[rpc]", record);
+      }
     } catch {
       // A broken console or diagnostic accessor cannot affect dispatch.
     }
@@ -109,12 +156,16 @@ export function createTrace(
 type RpcTrace = ReturnType<typeof createTrace>;
 // A single weak registry per realm keeps diagnostics off the transport instances.
 let traces: WeakMap<object, NonNullable<RpcTrace>> | undefined;
+const parents = /* @__PURE__ */ new WeakMap<object, string>();
 
 export function bindTrace(owner: object, realm: TraceContext, options: TraceOptions, session?: string) {
   const trace = createTrace(options.debug, realm, options.connection ?? 0, session);
   if (trace) {
     traces ??= new WeakMap();
     traces.set(owner, trace);
+    if (options.debug?.traceparent) {
+      parents.set(owner, options.debug.traceparent);
+    }
     trace("open");
   }
 }
@@ -133,6 +184,7 @@ export function close(owner: object, outcome = "ok") {
 }
 
 interface Call {
+  tracestate: string | undefined;
   trace: NonNullable<RpcTrace>;
   started: number;
   method: string | undefined;
@@ -153,11 +205,23 @@ export function begin(
   if (!trace) {
     return;
   }
-  const call = { trace, method, id, started: performance.now(), phase: "handler", outcome: "ok" };
+  const parent = parents.get(owner);
+
+  const call = {
+    trace,
+    method,
+    id,
+    started: performance.now(),
+    phase: "handler",
+    outcome: "ok",
+    // Kernel HTTP requests name their RPC span as the last vendor parent.
+    tracestate: parent && id !== undefined ? "taskmigo=" + spanOf(parent, "Kernel", undefined, id).spanId : undefined,
+  };
+
   if (key) {
     calls.set(key, call);
   }
-  trace(phase, method, id);
+  trace(phase, method, id, undefined, undefined, undefined, undefined, true);
 
   return call;
 }
@@ -169,7 +233,7 @@ export function attach(call: Call | undefined, signal: AbortSignal) {
 }
 
 function emit(call: Call, phase: string, outcome = "ok", error?: unknown, result?: unknown) {
-  call.trace(phase, call.method, call.id, outcome, call.started, error, result);
+  call.trace(phase, call.method, call.id, outcome, call.started, error, result, true);
 }
 
 type Reply = { id: Identity; error?: { message: string }; result?: unknown };
@@ -230,8 +294,23 @@ export function settled(signal: AbortSignal) {
   }
 }
 
+/** W3C headers for a request issued by this operation. The server keeps the test execution as its parent. */
+export function requestHeaders(signal: AbortSignal): Record<string, string> {
+  const tracestate = calls.get(signal)?.tracestate;
+
+  return tracestate ? { tracestate } : {};
+}
+
 export function hostOptions(connection: number) {
-  return { connection, debug: hostTrace() };
+  const debug = hostTrace();
+  if (!debug?.traceparent) {
+    return { connection, debug };
+  }
+  // Give every connection its own parent span: connection and call numbers restart with each document.
+  const [version, traceId, test, flags] = debug.traceparent.split("-");
+  const span = deriveSpanId(test, connection, performance.timeOrigin, Math.random());
+
+  return { connection, debug: { ...debug, traceparent: [version, traceId, span, flags].join("-") } };
 }
 
 export function workerOptions(connection: number, debug?: TraceConfig) {

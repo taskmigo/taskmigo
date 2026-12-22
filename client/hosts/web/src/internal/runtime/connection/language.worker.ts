@@ -13,8 +13,9 @@ import { notification, isLanguageControl } from "@taskmigo/protocol/worker";
 import { completeExpression } from "#/internal/runtime/language/complete-expression.ts";
 import { offsetAt, positionAt } from "#/internal/runtime/language/positions.ts";
 
-// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
-const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
+const rpcDebug =
+  // oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+  process.env.NODE_ENV === "production" && process.env["TASKMIGO_RPC_DIAGNOSTICS"] !== "1" ? null : diagnostics;
 
 const scope = globalThis as unknown as {
   addEventListener(type: "message", callback: (event: MessageEvent<unknown>) => void): void;

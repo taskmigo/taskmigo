@@ -2,8 +2,9 @@ import * as diagnostics from "@taskmigo/protocol/debug";
 import { attachKernel, LocalLanguageWorker, type KernelExecution } from "@taskmigo/kernel";
 import { isWorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
 
-// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
-const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
+const rpcDebug =
+  // oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+  process.env.NODE_ENV === "production" && process.env["TASKMIGO_RPC_DIAGNOSTICS"] !== "1" ? null : diagnostics;
 
 const scope = globalThis as unknown as {
   addEventListener(type: "message", listener: (event: MessageEvent<unknown>) => void): void;

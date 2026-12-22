@@ -21,6 +21,10 @@ FROM source AS build
 ARG TASKMIGO_BUILD_REVISION=unknown
 ENV TASKMIGO_BUILD_REVISION=${TASKMIGO_BUILD_REVISION}
 
+# CI diagnostics only: "1" keeps payload-free RPC tracing in the browser bundle. Release images never set it.
+ARG TASKMIGO_RPC_DIAGNOSTICS=
+ENV TASKMIGO_RPC_DIAGNOSTICS=${TASKMIGO_RPC_DIAGNOSTICS}
+
 RUN pnpm --filter @taskmigo/web build
 
 FROM alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b

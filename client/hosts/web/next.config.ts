@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)),
   turbopack: { root: fileURLToPath(new URL("../..", import.meta.url)) },
   env: {
+    // CI-only: keeps RPC lifecycle diagnostics in the bundle for E2E tracing. Release builds never set it.
+    TASKMIGO_RPC_DIAGNOSTICS: process.env["TASKMIGO_RPC_DIAGNOSTICS"] === "1" ? "1" : "",
     TASKMIGO_BUILD_VERSION: packageJson.version,
     TASKMIGO_BUILD_REVISION: process.env["TASKMIGO_BUILD_REVISION"] ?? process.env["GITHUB_SHA"] ?? "unknown",
   },

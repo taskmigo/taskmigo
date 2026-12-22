@@ -17,9 +17,11 @@ import {
   type TransportLimits,
 } from "@taskmigo/protocol";
 
-declare const process: { env: { NODE_ENV: string } };
-// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
-const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
+declare const process: { env: { NODE_ENV: string; TASKMIGO_RPC_DIAGNOSTICS?: string } };
+
+const rpcDebug =
+  // oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+  process.env.NODE_ENV === "production" && process.env.TASKMIGO_RPC_DIAGNOSTICS !== "1" ? null : diagnostics;
 
 export type SdkErrorCode = RemoteError | "CLOSED" | "TIMEOUT" | "INVALID_RESPONSE" | "TRANSPORT_ERROR";
 

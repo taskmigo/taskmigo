@@ -24,9 +24,11 @@ import {
 
 import type { HandlerContext } from "#/contract-handler.ts";
 
-declare const process: { env: { NODE_ENV: string } };
-// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
-const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
+declare const process: { env: { NODE_ENV: string; TASKMIGO_RPC_DIAGNOSTICS?: string } };
+
+const rpcDebug =
+  // oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+  process.env.NODE_ENV === "production" && process.env.TASKMIGO_RPC_DIAGNOSTICS !== "1" ? null : diagnostics;
 
 export interface DispatchMethod {
   readonly contract: MethodContract;

@@ -22,10 +22,19 @@ const forbidden = [
   "receive.cancel",
   "http.dispatch",
   "http.validation",
-  "http.response",
+  // Quoted: OpenTelemetry's own "http.response.*" attribute names are legitimate server code.
+  '"http.response"',
   "WORKER_FAILURE",
   '"off","error","lifecycle","message","verbose"',
 ];
+
+// The E2E diagnostics image opts in to these markers; every other build must strip them.
+const diagnosticsBuild = process.env.TASKMIGO_RPC_DIAGNOSTICS === "1";
+if (diagnosticsBuild) {
+  for (const marker of ["[rpc]", "http.dispatch", '"http.response"']) {
+    required.add(marker);
+  }
+}
 
 const leaks = [];
 for (const directory of ["static", "server"]) {
@@ -42,7 +51,7 @@ for (const directory of ["static", "server"]) {
         required.delete(marker);
       }
     }
-    for (const marker of forbidden) {
+    for (const marker of diagnosticsBuild ? [] : forbidden) {
       if (contains(marker)) {
         leaks.push(path.join(directory, file) + " contains " + marker);
       }

@@ -1,8 +1,8 @@
-declare const process: { env: { NODE_ENV: string } };
+declare const process: { env: { NODE_ENV: string; TASKMIGO_RPC_DIAGNOSTICS?: string } };
 
-const development = process.env.NODE_ENV !== "production";
+const development = process.env.NODE_ENV !== "production" || process.env.TASKMIGO_RPC_DIAGNOSTICS === "1";
 
-const traceKeys = development ? new Set(["level", "contexts", "method", "preview"]) : undefined;
+const traceKeys = development ? new Set(["level", "contexts", "method", "preview", "traceparent"]) : undefined;
 const controlKeys = new Set(["jsonrpc", "method", "params"]);
 const parameterKeys = new Set(development ? ["id", "connection", "debug"] : ["id"]);
 
@@ -13,6 +13,8 @@ export interface TraceConfig {
   contexts?: TraceContext[];
   method?: string;
   preview?: boolean;
+  /** W3C parent of every span on this connection; set by E2E diagnostics, never by users. */
+  traceparent?: string;
 }
 function record(value: unknown, keys: ReadonlySet<string>): value is Record<string, unknown> {
   return (
@@ -29,7 +31,7 @@ export function isTraceConfig(value: unknown): value is TraceConfig {
   if (!record(value, traceKeys)) {
     return false;
   }
-  const { level, contexts, method, preview } = value;
+  const { level, contexts, method, preview, traceparent } = value;
 
   return (
     traceLevels.some((candidate) => candidate === level) &&
@@ -38,7 +40,9 @@ export function isTraceConfig(value: unknown): value is TraceConfig {
         contexts.length <= 3 &&
         contexts.every((item) => item === "Main" || item === "Kernel" || item === "Language"))) &&
     (method === undefined || (typeof method === "string" && method.length <= 130)) &&
-    (preview === undefined || typeof preview === "boolean")
+    (preview === undefined || typeof preview === "boolean") &&
+    (traceparent === undefined ||
+      (typeof traceparent === "string" && /^00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}$/u.test(traceparent)))
   );
 }
 export function notification(method: string) {
