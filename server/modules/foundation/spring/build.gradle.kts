@@ -9,6 +9,7 @@ dependencies {
     api(platform(libs.spring.boot.bom))
     api("org.springframework.boot:spring-boot-autoconfigure")
     api("org.springframework.security:spring-security-crypto")
+    api("io.micrometer:micrometer-observation")
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.re2j)
     implementation(libs.opentelemetry.logback.appender)

@@ -105,6 +105,8 @@ propagate W3C Trace Context; pod identity comes from the downward API.
   value: "true"
 - name: JDBC_DATASOURCEPROXY_ENABLED
   value: "true"
+- name: TASKMIGO_DIAGNOSTICS_CODEORIGIN
+  value: "true"
 {{- end }}
 {{- end }}
 {{- end }}

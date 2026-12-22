@@ -36,7 +36,7 @@ export function captureStatus({ collector, reporter, spans, logs = [], execution
   if (!reporter && spans.length > 0) reasons.push("the test run did not finish");
   if (reporter?.droppedWrites > 0) reasons.push(`reporter dropped ${reporter.droppedWrites} writes`);
   const browserDropped = logs.reduce((sum, record) => sum + (record.attributes["diagnostics.dropped"] ?? 0), 0);
-  if (browserDropped > 0) reasons.push(`browser fixture dropped ${browserDropped} RPC records`);
+  if (browserDropped > 0) reasons.push(`browser fixture dropped ${browserDropped} records`);
   if (truncated.length > 0) reasons.push(`truncated: ${truncated.join(", ")}`);
   const dropped = collector?.dropped ?? {};
   for (const [signal, count] of Object.entries(dropped)) {

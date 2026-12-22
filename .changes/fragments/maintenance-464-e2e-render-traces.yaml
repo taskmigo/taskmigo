@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Record React component renders, the code path of each SQL query and the authorization phases in the OpenTelemetry traces of E2E diagnostics.
+time: 2026-12-22T00:45:00Z

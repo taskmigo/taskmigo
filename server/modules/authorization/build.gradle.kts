@@ -15,6 +15,7 @@ dependencies {
 
     implementation(platform(libs.spring.boot.bom))
     implementation(libs.spring.boot.core.starter)
+    implementation("io.micrometer:micrometer-observation")
     api(project(":modules:foundation:core"))
     implementation(project(":modules:audit"))
     implementation(project(":modules:internal:language"))

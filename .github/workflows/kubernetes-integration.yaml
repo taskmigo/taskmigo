@@ -230,6 +230,11 @@ jobs:
         timeout-minutes: 3
         run: task diagnostics:collect DIAGNOSTICS_DIR="$E2E_DIAGNOSTICS_DIR"
 
+      - name: Report React render performance
+        if: ${{ always() && steps.mise.outcome == 'success' }}
+        continue-on-error: true
+        run: node e2e/diagnostics/cli.mjs renders --dir "$E2E_DIAGNOSTICS_DIR" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload E2E diagnostics
         if: ${{ always() && steps.mise.outcome == 'success' }}
         continue-on-error: true

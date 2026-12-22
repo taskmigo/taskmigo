@@ -25,7 +25,13 @@ ENV TASKMIGO_BUILD_REVISION=${TASKMIGO_BUILD_REVISION}
 ARG TASKMIGO_RPC_DIAGNOSTICS=
 ENV TASKMIGO_RPC_DIAGNOSTICS=${TASKMIGO_RPC_DIAGNOSTICS}
 
-RUN pnpm --filter @taskmigo/web build
+# The diagnostics image also keeps React's profiler and component names for the E2E render evidence.
+RUN if [ "$TASKMIGO_RPC_DIAGNOSTICS" = "1" ]; then \
+      pnpm --filter @taskmigo/web exec next build --profile --no-mangling && \
+      pnpm --filter @taskmigo/web exec node scripts/check-production-rpc.mjs; \
+    else \
+      pnpm --filter @taskmigo/web build; \
+    fi
 
 FROM alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b
 

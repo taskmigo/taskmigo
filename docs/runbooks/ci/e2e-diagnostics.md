@@ -14,16 +14,17 @@ Browser E2E runs in the Kubernetes integration job capture OpenTelemetry evidenc
 
 ## What is captured
 
-| Signal                                                   | Source                                                                                 |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Test attempts, hooks, BDD steps and failed actions       | Playwright reporter (`e2e/diagnostics/reporter.mjs`)                                   |
-| Browser console warnings/errors, 5xx, failed requests    | Browser fixture (`e2e/diagnostics/fixture.mjs`)                                        |
-| SDK, Kernel and Language Worker lifecycles and RPC calls | Payload-free `[rpc]` records, turned into spans by `e2e/diagnostics/browser-trace.mjs` |
-| SSR requests, sign-in outcomes, redirects, BFF calls     | Next.js instrumentation (`client/hosts/web/src/instrumentation.ts`)                    |
-| Backend HTTP, exceptions, metrics, logs, background jobs | Spring Boot OpenTelemetry starter in `web` and `worker`                                |
-| Connection wait, transactions and SQL without values     | Datasource Micrometer in `web` and `worker`                                            |
-| Pod and node identity                                    | Helm `diagnostics` values (downward API resource attributes)                           |
-| Kubernetes events and pod status                         | `task diagnostics:collect`                                                             |
+| Signal                                                                 | Source                                                                                 |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Test attempts, hooks, BDD steps and failed actions                     | Playwright reporter (`e2e/diagnostics/reporter.mjs`)                                   |
+| Browser console warnings/errors, 5xx, failed requests                  | Browser fixture (`e2e/diagnostics/fixture.mjs`)                                        |
+| SDK, Kernel and Language Worker lifecycles and RPC calls               | Payload-free `[rpc]` records, turned into spans by `e2e/diagnostics/browser-trace.mjs` |
+| SSR requests, sign-in outcomes, redirects, BFF calls                   | Next.js instrumentation (`client/hosts/web/src/instrumentation.ts`)                    |
+| Backend HTTP, exceptions, metrics, logs, background jobs               | Spring Boot OpenTelemetry starter in `web` and `worker`                                |
+| Connection wait, transactions and SQL without values                   | Datasource Micrometer in `web` and `worker`                                            |
+| Pod and node identity                                                  | Helm `diagnostics` values (downward API resource attributes)                           |
+| React commits: component render counts, parent-only renders, self time | `react-recorder.mjs` and `react-trace.mjs`, `react.commit` spans                       |
+| Kubernetes events and pod status                                       | `task diagnostics:collect`                                                             |
 
 One failed test therefore reads as one tree: test, SDK call, Kernel handler, Next.js request, backend request, SQL.
 
@@ -32,6 +33,10 @@ Every test attempt has its own trace ID derived from the run, attempt, project, 
 RPC tracing is absent from release bundles. Only the integration image is built with `TASKMIGO_RPC_DIAGNOSTICS=1`, and `check-production-rpc.mjs` fails any other production build that contains it. The integration client bundle therefore differs from a release bundle by these trace calls.
 
 Redaction happens before export: credentials, cookies, tokens, authorization headers, query strings, bodies, RPC payloads and SQL parameters never reach the files. The Collector deletes the same attributes again and scrubs URL queries, bearer tokens, JWTs, `key=value` secrets and SQL literals from the remaining text.
+
+## React render evidence
+
+The integration client image is built with `next build --profile --no-mangling`, so React reports render durations and component names. Release images are built without either flag. Each React commit becomes a `react.commit` span in the trace of the test that caused it, and the job summary lists the components that most often render although their props, state and context did not change. These are candidates to investigate, not proof of waste, and the durations are not release timings.
 
 ## Artifact
 
@@ -65,14 +70,26 @@ node e2e/diagnostics/cli.mjs timeline <executionId|traceId> --dir diagnostics
 node e2e/diagnostics/cli.mjs trace <traceId> --dir diagnostics
 node e2e/diagnostics/cli.mjs errors    --dir diagnostics
 node e2e/diagnostics/cli.mjs workers   --dir diagnostics
+node e2e/diagnostics/cli.mjs queries   --dir diagnostics
+node e2e/diagnostics/cli.mjs renders   --dir diagnostics
+node e2e/diagnostics/cli.mjs renders   --dir diagnostics --component <name>
 ```
 
 Output is JSON. Start with `summary`, then `failures`, then `timeline` for the execution of interest. `workers` lists Worker lifecycles, RPC calls that failed or never completed, and backend jobs. A span with `rpc.complete: false` had not settled when the test ended. `--full` adds the Spring Security spans; `--limit <n>` changes the default of 200 entries, and `total` tells you when output was cut.
 
+## Fixing a render problem
+
+1. Run `renders`, or `renders --test <title part>` for one flow, and pick a component with many renders or much self time.
+2. Run `renders --component <name>`. `reasons` counts why it rendered and `parents` which component rendered it. `parent` means nothing it receives changed. `prop:<name>:function` or `:object` on most renders usually means the parent passes a new value each time. Values are never recorded.
+3. Change the code, then compare the same command on the artifact of the new run. Judge by render and reason counts; durations vary between runners.
+
+## Finding the code behind a query
+
+With diagnostics on, every `query` span carries `code.stacktrace`: the application frames (class, method, line) that issued it. Authorization adds the spans `authorization.statements.resolve`, `authorization.policies.compile` and `authorization.policies.evaluate`. `queries` lists, per route, how many statements the worst request ran, which ones repeated and from where; pass a `traceId` to limit it to one test. Walking the stack slows every query, so compare query counts, not durations. Neither a release nor a default deployment records it.
+
 ## Not covered
 
 - Redis and Spring Modulith events: the application has no Redis (sessions use JDBC) and publishes no Modulith events. Add their instrumentation together with the first use.
-- React render timing: production React has no profiler hooks.
 - Resource usage beyond the JVM and process metrics in `metrics.jsonl`.
 
 ## Local checks
