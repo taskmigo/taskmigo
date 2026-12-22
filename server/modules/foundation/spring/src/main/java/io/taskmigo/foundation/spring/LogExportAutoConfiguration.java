@@ -15,9 +15,7 @@ import org.springframework.context.annotation.Bean;
 ///
 /// Spring Boot provides the exporter but no bridge from Logback. The bridge exists only while
 /// `management.logging.export.otlp.enabled` is `true`, which the CI diagnostics deployment sets.
-@AutoConfiguration(
-    afterName = "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetrySdkAutoConfiguration"
-)
+@AutoConfiguration(afterName = "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetrySdkAutoConfiguration")
 @ConditionalOnProperty("management.logging.export.otlp.enabled")
 public class LogExportAutoConfiguration {
 

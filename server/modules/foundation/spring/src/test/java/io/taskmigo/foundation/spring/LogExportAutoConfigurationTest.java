@@ -33,21 +33,19 @@ class LogExportAutoConfigurationTest {
     @Test
     @DisplayName("exports a log with its exception and the active trace only while the context runs")
     void shouldExportLogWithActiveTraceWhenEnabled() {
-        this.context
-            .withPropertyValues("management.logging.export.otlp.enabled=true")
-            .run(application -> {
-                Span span = this.openTelemetry.getTracer("test").spanBuilder("request").startSpan();
-                try (Scope _ = span.makeCurrent()) {
-                    LoggerFactory.getLogger("sample").error("Request failed", new IllegalStateException("boom"));
-                }
-                assertThat(this.exporter.getFinishedLogRecordItems())
-                    .filteredOn(record -> "sample".equals(record.getInstrumentationScopeInfo().getName()))
-                    .singleElement()
-                    .satisfies(record -> {
-                        assertThat(record.getSpanContext()).isEqualTo(span.getSpanContext());
-                        assertThat(record.getAttributes().asMap().values()).contains("boom");
-                    });
-            });
+        this.context.withPropertyValues("management.logging.export.otlp.enabled=true").run(application -> {
+            Span span = this.openTelemetry.getTracer("test").spanBuilder("request").startSpan();
+            try (Scope _ = span.makeCurrent()) {
+                LoggerFactory.getLogger("sample").error("Request failed", new IllegalStateException("boom"));
+            }
+            assertThat(this.exporter.getFinishedLogRecordItems())
+                .filteredOn(record -> "sample".equals(record.getInstrumentationScopeInfo().getName()))
+                .singleElement()
+                .satisfies(record -> {
+                    assertThat(record.getSpanContext()).isEqualTo(span.getSpanContext());
+                    assertThat(record.getAttributes().asMap().values()).contains("boom");
+                });
+        });
 
         this.exporter.reset();
         LoggerFactory.getLogger("sample").error("After close");
