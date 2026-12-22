@@ -73,6 +73,7 @@ kubernetes_integration:
   - Taskfile.yml
   - deploy/kind/**
   - "!deploy/kind/**/*.md"
+  - deploy/diagnostics/**
   - helm/**
   - "!helm/**/*.md"
   - server/**

@@ -3,8 +3,9 @@ import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { createClient, type SdkClient } from "@taskmigo/sdk";
 import type { WorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
 
-// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
-const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
+const rpcDebug =
+  // oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+  process.env.NODE_ENV === "production" && process.env["TASKMIGO_RPC_DIAGNOSTICS"] !== "1" ? null : diagnostics;
 
 const CONNECTION_SEQUENCE = Symbol.for("taskmigo.document.connection-sequence");
 

@@ -70,6 +70,7 @@ spec:
               value: {{ .Values.web.signingKey.id | quote }}
             - name: TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE
               value: {{ .Values.web.signingKey.autoCreate | quote }}
+            {{- include "taskmigo.diagnosticsEnv" (list . "web") | nindent 12 }}
             {{- with .Values.web.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}

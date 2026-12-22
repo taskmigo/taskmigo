@@ -1,8 +1,8 @@
-declare const process: { env: { NODE_ENV: string } };
+declare const process: { env: { NODE_ENV: string; TASKMIGO_RPC_DIAGNOSTICS?: string } };
 import { isTraceConfig, type TraceConfig } from "@taskmigo/protocol";
 import { z } from "zod";
 
-const development = process.env.NODE_ENV !== "production";
+const development = process.env.NODE_ENV !== "production" || process.env.TASKMIGO_RPC_DIAGNOSTICS === "1";
 
 const control = z.strictObject({
   jsonrpc: z.literal("2.0"),

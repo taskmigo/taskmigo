@@ -1,6 +1,7 @@
 import { getConfig } from "@taskmigo/config/server";
 import { type NextRequest, NextResponse } from "next/server";
 import { getAuth, InvalidSessionError, SessionRenewalError } from "#/internal/server/auth/index.ts";
+import { recordAuthOutcome } from "#/internal/server/telemetry/auth-outcome.ts";
 import { defaultAuthenticatedPath, returnToHeader, signInPath } from "#/internal/shared/auth-navigation.ts";
 
 const headers = { "Cache-Control": "private, no-store" };
@@ -35,6 +36,8 @@ export async function proxy(request: NextRequest) {
   const anonymous = () => (home ? NextResponse.next() : redirect(signInPath(target)));
 
   if (!session) {
+    recordAuthOutcome("anonymous");
+
     return anonymous();
   }
 
@@ -43,9 +46,13 @@ export async function proxy(request: NextRequest) {
     authorized = await manager.authorize(session);
   } catch (error) {
     if (error instanceof InvalidSessionError) {
+      recordAuthOutcome("invalid-session", error);
+
       return anonymous();
     }
     if (error instanceof SessionRenewalError) {
+      recordAuthOutcome("unavailable", error);
+
       return home ? NextResponse.next() : unavailable();
     }
     throw error;
@@ -54,8 +61,12 @@ export async function proxy(request: NextRequest) {
   // A provider outage (including failed client authentication) is not evidence of revocation.
   const active = await isActive(authorized.accessToken).catch(() => "unavailable" as const);
   if (active === false) {
+    recordAuthOutcome("revoked");
+
     return anonymous();
   }
+
+  recordAuthOutcome(active === "unavailable" ? "unavailable" : "authorized");
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(returnToHeader, target);

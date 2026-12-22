@@ -32,6 +32,9 @@ dependencies {
     implementation(project(":modules:audit"))
     runtimeOnly(project(":modules:database"))
     runtimeOnly(libs.jspecify)
+    // CI diagnostics: inert unless an OTLP endpoint is configured (see application.yaml).
+    runtimeOnly(libs.spring.boot.starter.opentelemetry)
+    runtimeOnly(libs.datasource.micrometer.spring.boot)
     runtimeOnly(libs.postgresql.driver)
     implementation(libs.spring.boot.core.starter)
 

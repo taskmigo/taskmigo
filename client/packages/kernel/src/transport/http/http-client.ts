@@ -1,9 +1,11 @@
 import * as diagnostics from "@taskmigo/protocol/debug";
 import ky from "ky";
 
-declare const process: { env: { NODE_ENV: string } };
-// oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
-const rpcDebug = process.env.NODE_ENV === "production" ? null : diagnostics;
+declare const process: { env: { NODE_ENV: string; TASKMIGO_RPC_DIAGNOSTICS?: string } };
+
+const rpcDebug =
+  // oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
+  process.env.NODE_ENV === "production" && process.env.TASKMIGO_RPC_DIAGNOSTICS !== "1" ? null : diagnostics;
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 type HttpResult<T> = { ok: true; value: T } | { ok: false; status: number };
@@ -73,6 +75,7 @@ export class HttpClient {
         method,
         ...(body === undefined ? {} : { json: body }),
         ...(cancellable ? { signal } : {}),
+        ...(rpcDebug ? { headers: rpcDebug.requestHeaders(signal) } : {}),
         // Ky prepares requests asynchronously. Check again at actual dispatch,
         // but never attach the operation signal to a mutating HTTP request.
         fetch: (request, options) => {

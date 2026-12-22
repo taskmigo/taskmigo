@@ -6,6 +6,11 @@ variable "TASKMIGO_BUILD_REVISION" {
   default = "unknown"
 }
 
+# "1" keeps RPC tracing in the browser bundle of this disposable integration image.
+variable "E2E_DIAGNOSTICS" {
+  default = ""
+}
+
 group "integration" {
   targets = ["migration", "web", "worker", "client"]
 }
@@ -47,7 +52,8 @@ target "client" {
   context    = "client"
   dockerfile = "Dockerfile"
   args = {
-    TASKMIGO_BUILD_REVISION = TASKMIGO_BUILD_REVISION
+    TASKMIGO_BUILD_REVISION  = TASKMIGO_BUILD_REVISION
+    TASKMIGO_RPC_DIAGNOSTICS = E2E_DIAGNOSTICS
   }
   labels = {
     "org.opencontainers.image.version"  = TASKMIGO_BUILD_VERSION

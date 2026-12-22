@@ -67,3 +67,44 @@ app.kubernetes.io/instance: {{ .Release.Name }}
       name: {{ .Values.database.existingSecret | quote }}
       key: {{ .Values.database.passwordKey | quote }}
 {{- end }}
+
+{{/*
+Telemetry settings for one component when CI diagnostics are enabled. Services export OTLP over HTTP and
+propagate W3C Trace Context; pod identity comes from the downward API.
+*/}}
+{{- define "taskmigo.diagnosticsEnv" -}}
+{{- $root := index . 0 -}}
+{{- $component := index . 1 -}}
+{{- if $root.Values.diagnostics.enabled }}
+- name: K8S_POD_NAME
+  valueFrom:
+    fieldRef:
+      fieldPath: metadata.name
+- name: K8S_NODE_NAME
+  valueFrom:
+    fieldRef:
+      fieldPath: spec.nodeName
+- name: OTEL_SERVICE_NAME
+  value: {{ printf "taskmigo-%s" $component | quote }}
+- name: OTEL_RESOURCE_ATTRIBUTES
+  value: "k8s.pod.name=$(K8S_POD_NAME),k8s.node.name=$(K8S_NODE_NAME),k8s.namespace.name={{ $root.Release.Namespace }}"
+- name: OTEL_EXPORTER_OTLP_ENDPOINT
+  value: {{ $root.Values.diagnostics.otlpEndpoint | quote }}
+- name: OTEL_EXPORTER_OTLP_PROTOCOL
+  value: http/protobuf
+- name: OTEL_PROPAGATORS
+  value: tracecontext,baggage
+{{- if ne $component "client" }}
+- name: MANAGEMENT_TRACING_EXPORT_OTLP_ENABLED
+  value: "true"
+- name: MANAGEMENT_TRACING_SAMPLING_PROBABILITY
+  value: {{ $root.Values.diagnostics.sampleProbability | quote }}
+- name: MANAGEMENT_LOGGING_EXPORT_OTLP_ENABLED
+  value: "true"
+- name: MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED
+  value: "true"
+- name: JDBC_DATASOURCEPROXY_ENABLED
+  value: "true"
+{{- end }}
+{{- end }}
+{{- end }}

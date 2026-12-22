@@ -23,6 +23,9 @@ jobs:
     timeout-minutes: 30
     env:
       MISE_ENABLE_TOOLS: node,pnpm,task,helm,kind,kubectl
+      # CI-only telemetry: collector, reporter and browser log capture. See docs/engineering/e2e-diagnostics.md.
+      E2E_DIAGNOSTICS: "1"
+      E2E_DIAGNOSTICS_DIR: ${{ github.workspace }}/e2e/diagnostics-output
     steps:
       - name: Check draft UI-only scope
         id: draft-scope
@@ -218,6 +221,24 @@ jobs:
       - name: Kubernetes failure diagnostics
         if: ${{ failure() && steps.mise.outcome == 'success' }}
         run: task kubernetes:diagnostics
+
+      # Best effort and never fatal: a collector or copy failure is recorded in manifest.json instead of
+      # changing the test result. Runs before the Kind cluster disappears with the runner.
+      - name: Collect E2E diagnostics
+        if: ${{ always() && steps.mise.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 3
+        run: task diagnostics:collect DIAGNOSTICS_DIR="$E2E_DIAGNOSTICS_DIR"
+
+      - name: Upload E2E diagnostics
+        if: ${{ always() && steps.mise.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: e2e-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.E2E_DIAGNOSTICS_DIR }}
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Upload Playwright report
         if: ${{ always() && steps.mise.outcome == 'success' }}

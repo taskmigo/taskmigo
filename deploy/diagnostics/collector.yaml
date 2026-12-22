@@ -1,0 +1,155 @@
+# Ephemeral OpenTelemetry Collector for CI E2E diagnostics only. Not for production.
+# Files land in /diagnostics/telemetry and are collected by `task diagnostics:collect`.
+---
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+        cors:
+          # Browser exporters post from the application origin.
+          allowed_origins: ["http://*", "https://*"]
+          allowed_headers: ["*"]
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 400
+    spike_limit_mib: 100
+  # Services redact before export; the collector removes what is never wanted.
+  attributes/redact:
+    actions:
+      - key: http.request.header.authorization
+        action: delete
+      - key: http.request.header.cookie
+        action: delete
+      - key: http.response.header.set-cookie
+        action: delete
+      - key: db.query.parameter
+        action: delete
+      - key: db.statement
+        action: delete
+      # The same on every span of a service.
+      - key: jdbc.datasource.driver
+        action: delete
+      - key: jdbc.datasource.name
+        action: delete
+      - key: jdbc.datasource.pool
+        action: delete
+      - key: peer.service
+        action: delete
+      - key: rpc.payload
+        action: delete
+      - key: http.request.body
+        action: delete
+      - key: http.response.body
+        action: delete
+      - key: url.query
+        action: delete
+      - key: http.url
+        action: delete
+  # Free text can quote a credential or a URL query (OAuth code and state). SQL placeholders stay intact.
+  transform/scrub:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          # Bound values are never recorded; this drops literals a query was built with.
+          - replace_pattern(attributes["jdbc.query[0]"], "'(?:[^']|'')*'", "?")
+          - >-
+            replace_all_patterns(attributes, "value", "(https?://[^\\s?\"]+|/[\\w/.\\-]*)\\?[^\\s\"]+", "$$1")
+          - >-
+            replace_all_patterns(attributes, "value", "(?i)\\bbearer\\s+[\\w.~+/=\\-]{8,}", "[redacted]")
+          - >-
+            replace_all_patterns(attributes, "value", "\\beyJ[\\w\\-]{8,}\\.[\\w\\-]{8,}\\.[\\w\\-]*", "[redacted]")
+          - >-
+            replace_all_patterns(attributes, "value", "(?i)\\b(password|passwd|secret|token|code|state|session)=[^&\\s?\"']+", "$$1=[redacted]")
+      - context: spanevent
+        statements:
+          - >-
+            replace_all_patterns(attributes, "value", "(https?://[^\\s?\"]+|/[\\w/.\\-]*)\\?[^\\s\"]+", "$$1")
+          - >-
+            replace_all_patterns(attributes, "value", "(?i)\\bbearer\\s+[\\w.~+/=\\-]{8,}", "[redacted]")
+          - >-
+            replace_all_patterns(attributes, "value", "\\beyJ[\\w\\-]{8,}\\.[\\w\\-]{8,}\\.[\\w\\-]*", "[redacted]")
+          - >-
+            replace_all_patterns(attributes, "value", "(?i)\\b(password|passwd|secret|token|code|state|session)=[^&\\s?\"']+", "$$1=[redacted]")
+    log_statements:
+      - context: log
+        statements:
+          - >-
+            replace_pattern(body, "(https?://[^\\s?\"]+|/[\\w/.\\-]*)\\?[^\\s\"]+", "$$1")
+          - >-
+            replace_all_patterns(attributes, "value", "(https?://[^\\s?\"]+|/[\\w/.\\-]*)\\?[^\\s\"]+", "$$1")
+          - >-
+            replace_pattern(body, "(?i)\\bbearer\\s+[\\w.~+/=\\-]{8,}", "[redacted]")
+          - >-
+            replace_all_patterns(attributes, "value", "(?i)\\bbearer\\s+[\\w.~+/=\\-]{8,}", "[redacted]")
+          - >-
+            replace_pattern(body, "\\beyJ[\\w\\-]{8,}\\.[\\w\\-]{8,}\\.[\\w\\-]*", "[redacted]")
+          - >-
+            replace_all_patterns(attributes, "value", "\\beyJ[\\w\\-]{8,}\\.[\\w\\-]{8,}\\.[\\w\\-]*", "[redacted]")
+          - >-
+            replace_pattern(body, "(?i)\\b(password|passwd|secret|token|code|state|session)=[^&\\s?\"']+", "$$1=[redacted]")
+          - >-
+            replace_all_patterns(attributes, "value", "(?i)\\b(password|passwd|secret|token|code|state|session)=[^&\\s?\"']+", "$$1=[redacted]")
+  # Spring Security records two events for each of its 26 filters on every request; the spans keep the decision.
+  filter/noise:
+    error_mode: ignore
+    traces:
+      # Next.js internals without children that say nothing about a request's outcome.
+      span:
+        - IsMatch(name, "^(start response|resolve page components|resolve segment modules|load route module|prepare route module|build component tree|NextNodeServer\\.)")
+      spanevent:
+        - IsMatch(name, "^(before|after) ")
+  batch:
+    timeout: 1s
+    send_batch_size: 512
+
+exporters:
+  file/traces:
+    path: /diagnostics/telemetry/traces.jsonl
+    rotation:
+      max_megabytes: 128
+      max_backups: 0
+  file/logs:
+    path: /diagnostics/telemetry/logs.jsonl
+    rotation:
+      max_megabytes: 128
+      max_backups: 0
+  file/metrics:
+    path: /diagnostics/telemetry/metrics.jsonl
+    rotation:
+      max_megabytes: 32
+      max_backups: 0
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  telemetry:
+    metrics:
+      level: basic
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/noise, attributes/redact, transform/scrub, batch]
+      exporters: [file/traces]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/redact, transform/scrub, batch]
+      exporters: [file/logs]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/redact, batch]
+      exporters: [file/metrics]

@@ -11,6 +11,11 @@ dependencies {
     api("org.springframework.security:spring-security-crypto")
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.re2j)
+    implementation(libs.opentelemetry.logback.appender)
+    // The appender is an alpha artifact that must not raise Spring Boot's managed OpenTelemetry version.
+    implementation("io.opentelemetry:opentelemetry-api")
+    implementation("ch.qos.logback:logback-classic")
 
     testImplementation(libs.spring.boot.starter.test)
+    testImplementation("io.opentelemetry:opentelemetry-sdk-testing")
 }

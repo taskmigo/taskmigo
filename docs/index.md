@@ -65,6 +65,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 
 - [HTTP sessions](runbooks/http-sessions.md): deployment, persistence, and session lifecycle.
 - [CI runbook](runbooks/ci/README.md): PR delivery, current-head diagnostics, canonical CI artifacts and commit ownership.
+- [E2E diagnostics evidence](runbooks/ci/e2e-diagnostics.md): OpenTelemetry artifact from the original failed E2E execution and its offline CLI.
 - [Reading CI evidence](runbooks/ci/evidence.md): distinguish source errors from tooling failures, locate useful artifacts, and verify the right revision.
 - [Helm deployment reference](../helm/taskmigo/README.md): chart usage and configuration.
 

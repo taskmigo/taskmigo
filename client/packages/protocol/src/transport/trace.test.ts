@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { createTrace, hostTrace } from "./debug";
+import { attach, begin, bindTrace, createTrace, hostOptions, hostTrace, requestHeaders } from "./debug";
+import { isTraceConfig } from "./worker";
 import { wirePayload, isBoundedPayload } from "./limits";
 
 afterEach(() => {
@@ -65,4 +66,41 @@ test("omits absent optional fields without mutating input and rejects non-JSON v
   expect(wirePayload([undefined], 1024)).toBeUndefined();
   expect(wirePayload(Array.from({ length: 1 }), 1024)).toBeUndefined();
   expect(wirePayload(Number.NaN, 1024)).toBeUndefined();
+});
+
+test("joins SDK and Kernel records of one call without changing the RPC envelope", () => {
+  const log = vi.spyOn(console, "debug").mockImplementation(() => {});
+  const testParent = "00-" + "a".repeat(32) + "-" + "b".repeat(16) + "-01";
+
+  vi.stubGlobal("sessionStorage", {
+    getItem: () => JSON.stringify({ level: "verbose", traceparent: testParent }),
+  });
+
+  const options = hostOptions(1);
+  const connection = options.debug?.traceparent?.split("-")[2];
+  expect(connection).toMatch(/^[a-f0-9]{16}$/);
+  // Connection numbers restart with every document, so the parent must not.
+  expect(hostOptions(1).debug?.traceparent).not.toBe(options.debug?.traceparent);
+
+  const [sdk, kernel] = [{}, {}];
+  bindTrace(sdk, "Main", options);
+  bindTrace(kernel, "Kernel", options);
+  begin(sdk, "send", "tickets.get", "7");
+  const { signal } = new AbortController();
+  attach(begin(kernel, "receive", "tickets.get", "7"), signal);
+
+  const [open, , send, receive] = log.mock.calls.map(
+    ([, text]) => JSON.parse(String(text)) as { traceId: string; spanId: string; parentSpanId?: string },
+  );
+
+  expect(open).toMatchObject({ traceId: "a".repeat(32), spanId: connection });
+  expect(send).toMatchObject({ traceId: "a".repeat(32), parentSpanId: connection });
+  expect(receive).toMatchObject({ traceId: "a".repeat(32), parentSpanId: send?.spanId });
+  expect(receive?.spanId).not.toBe(send?.spanId);
+  expect(requestHeaders(signal)).toEqual({ tracestate: "taskmigo=" + receive?.spanId });
+  expect(requestHeaders(new AbortController().signal)).toEqual({});
+});
+
+test("rejects a malformed trace parent", () => {
+  expect(isTraceConfig({ level: "verbose", traceparent: "00-short-01" })).toBe(false);
 });

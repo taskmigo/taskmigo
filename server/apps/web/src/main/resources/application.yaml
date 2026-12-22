@@ -24,6 +24,27 @@ scalar:
   agent:
     disabled: true
 
+# CI diagnostics only: OTLP export stays off unless the Helm chart's diagnostics values turn it on.
+management:
+  tracing:
+    export:
+      otlp:
+        enabled: false
+  logging:
+    export:
+      otlp:
+        enabled: false
+  otlp:
+    metrics:
+      export:
+        enabled: false
+
+# Adds connection-wait and query spans when diagnostics are on. Bound parameter values are never recorded.
+jdbc:
+  datasource-proxy:
+    enabled: false
+  includes: connection, query
+
 taskmigo:
   audit:
     enabled: true

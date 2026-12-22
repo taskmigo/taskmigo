@@ -1,0 +1,4 @@
+---
+kind: added
+body: Browser E2E runs in CI now keep OpenTelemetry evidence from the original failed execution, joining test, browser, Kernel Worker, Next.js, backend and database traces with logs and Kubernetes state, in a downloadable artifact with an offline query tool.
+time: 2026-12-21T17:00:00Z

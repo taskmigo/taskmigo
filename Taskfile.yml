@@ -332,6 +332,7 @@ tasks:
           --set-string 'gateway.addresses[0].value={{.GATEWAY_IP}}' \
           --set-string gateway.clientHost={{.PUBLIC_HOST}} \
           --set-string gateway.webHost={{.PUBLIC_HOST}} \
+          ${E2E_DIAGNOSTICS:+--set diagnostics.enabled=true} \
           --set tests.enabled=true
 
   kubernetes:workloads:ready:
@@ -494,9 +495,53 @@ tasks:
     internal: true
     cmds:
       - task: kubernetes:database:ready
+      - task: diagnostics:start
       - task: kubernetes:release
       - task: kubernetes:verify
       - task: kubernetes:info
+
+  diagnostics:start:
+    desc: Start the ephemeral OpenTelemetry Collector when E2E_DIAGNOSTICS=1
+    internal: true
+    cmds:
+      - |
+        set -euo pipefail
+        [ "${E2E_DIAGNOSTICS:-}" = "1" ] || exit 0
+
+        # Diagnostics must never fail the deployment: capture is best effort and reported in the manifest.
+        {
+          {{.KUBECTL}} -n "{{.NAMESPACE}}" create configmap otel-collector \
+            --from-file=collector.yaml=deploy/diagnostics/collector.yaml \
+            --dry-run=client -o yaml | {{.KUBECTL}} -n "{{.NAMESPACE}}" apply -f -
+          {{.KUBECTL}} -n "{{.NAMESPACE}}" apply -f deploy/diagnostics/collector-k8s.yaml
+          {{.KUBECTL}} -n "{{.NAMESPACE}}" rollout status deployment/otel-collector --timeout=120s
+        } || echo "::warning::OpenTelemetry Collector did not start; diagnostics will be marked incomplete."
+
+  diagnostics:collect:
+    desc: Flush and copy collector output, Kubernetes state and status to DIAGNOSTICS_DIR (best effort)
+    vars:
+      DIAGNOSTICS_DIR: '{{default "e2e/diagnostics-output" .DIAGNOSTICS_DIR}}'
+    cmds:
+      - |
+        set -uo pipefail
+        out="{{.DIAGNOSTICS_DIR}}"
+        mkdir -p "$out/telemetry" "$out/kubernetes"
+        pod="$({{.KUBECTL}} -n "{{.NAMESPACE}}" get pod -l app.kubernetes.io/name=otel-collector \
+          -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)"
+        flushed=false
+        if [ -n "$pod" ]; then
+          # Batch and file exporters flush every second; wait for in-flight data before reading.
+          sleep 5
+          {{.KUBECTL}} -n "{{.NAMESPACE}}" exec "$pod" -c reader -- wget -qO- http://localhost:8888/metrics \
+            > "$out/collector-metrics.prom" 2>/dev/null && flushed=true
+          {{.KUBECTL}} -n "{{.NAMESPACE}}" exec "$pod" -c reader -- tar -C /diagnostics -cf - telemetry 2>/dev/null \
+            | tar -C "$out" -xf - || flushed=false
+        fi
+        {{.KUBECTL}} -n "{{.NAMESPACE}}" get events -o json > "$out/kubernetes/events.json" 2>/dev/null || true
+        {{.KUBECTL}} -n "{{.NAMESPACE}}" get pods -o json > "$out/kubernetes/pod-status.json" 2>/dev/null || true
+        node e2e/diagnostics/cli.mjs collector-status --dir "$out" --flushed "$flushed" || true
+        node e2e/diagnostics/cli.mjs build --dir "$out" >/dev/null || true
+        exit 0
 
   kubernetes:test:
     desc: Run Helm integration tests against the deployment

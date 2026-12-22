@@ -39,6 +39,9 @@ dependencies {
     // Provides datasource/JPA runtime configuration; apps/migration owns migration execution.
     runtimeOnly(project(":modules:database"))
     runtimeOnly(libs.jspecify)
+    // CI diagnostics: inert unless an OTLP endpoint is configured (see application.yaml).
+    runtimeOnly(libs.spring.boot.starter.opentelemetry)
+    runtimeOnly(libs.datasource.micrometer.spring.boot)
     implementation(libs.spring.boot.starter.jdbc)
     implementation(libs.spring.boot.starter.session.jdbc)
     implementation(libs.spring.boot.starter.webmvc)

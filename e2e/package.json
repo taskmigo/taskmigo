@@ -14,6 +14,8 @@
   "scripts": {
     "test": "playwright test",
     "typecheck": "pnpm run mock:types && tsc --noEmit",
+    "diagnostics:test": "node --test diagnostics/*.test.mjs",
+    "diag": "node diagnostics/cli.mjs",
     "visual:capture": "rm -rf visual-results/candidates && VISUAL_CANDIDATE_DIR=\"$PWD/visual-results/candidates\" playwright test --config=playwright.visual.config.ts --update-snapshots=all",
     "visual:verify": "playwright test --config=playwright.visual.config.ts --update-snapshots=none",
     "visual:reproduce": "VISUAL_CANDIDATE_DIR=\"$PWD/visual-results/candidates\" VISUAL_OUTPUT_DIR=\"$PWD/visual-results/reproducibility\" playwright test --config=playwright.visual.config.ts --update-snapshots=none",
