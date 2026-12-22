@@ -2,13 +2,15 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
-  fullyParallel: false,
+  fullyParallel: true,
   forbidOnly: Boolean(process.env["CI"]),
   retries: process.env["CI"] ? 1 : 0,
   failOnFlakyTests: Boolean(process.env["CI"]),
-  workers: 1,
+  // The CI runner also hosts the cluster. Four workers starved it and saved no time.
+  workers: 2,
   reporter: process.env["CI"]
     ? [
+        ["list"],
         ["github"],
         ["html", { open: "never", outputFolder: "playwright-report" }],
         ["json", { outputFile: "playwright-results.json" }],
