@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { SettingsDestination } from "#/app/_layouts/workspace/navigation.ts";
-import { useWorkspaceAccess } from "#/app/_layouts/workspace/WorkspaceShell.tsx";
+import { useWorkspaceAccess } from "#/app/_layouts/workspace/WorkspaceAccess.tsx";
 
 export function WorkspaceSettings() {
   const t = useTranslations("settings");

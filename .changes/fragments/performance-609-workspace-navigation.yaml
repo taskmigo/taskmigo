@@ -1,0 +1,4 @@
+---
+kind: performance
+body: Stop the workspace navigation from re-rendering when only the sidebar or another part of the workspace shell changes.
+time: 2026-12-22T03:10:00Z
