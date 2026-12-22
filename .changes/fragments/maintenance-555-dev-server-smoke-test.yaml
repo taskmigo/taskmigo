@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: CI now starts the Web and authorization development servers from the documented example configuration, so a broken `pnpm dev` is caught before it reaches contributors.
+time: 2026-12-19T11:50:00Z
