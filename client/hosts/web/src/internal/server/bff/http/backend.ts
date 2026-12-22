@@ -23,6 +23,9 @@ export class FetchBrowserApiBackend implements BrowserApiBackend {
     "cookie",
     "forwarded",
     "host",
+    // Outgoing instrumentation sets the trace parent; the browser's own would arrive twice.
+    "traceparent",
+    "tracestate",
   ]);
   static readonly #RESPONSE_HEADERS_TO_REMOVE = new Set([...FetchBrowserApiBackend.#HOP_BY_HOP_HEADERS, "set-cookie"]);
   static readonly #PRIVATE_NO_STORE = "private, no-store";
