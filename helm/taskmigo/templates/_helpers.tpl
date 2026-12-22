@@ -69,6 +69,87 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
+Redis connection of one component ("web" or "client"). Each uses its own user.
+*/}}
+{{- define "taskmigo.redisEnv" -}}
+{{- $root := index . 0 -}}
+{{- $component := index . 1 -}}
+{{- $redis := $root.Values.redis -}}
+{{- $credentials := index $redis $component -}}
+{{- if eq $component "client" }}
+- name: TASKMIGO_REDIS_MODE
+  value: {{ $redis.mode | quote }}
+{{- end }}
+{{- if eq $redis.mode "standalone" }}
+- name: TASKMIGO_REDIS_HOST
+  value: {{ $redis.host | quote }}
+- name: TASKMIGO_REDIS_PORT
+  value: {{ $redis.port | quote }}
+{{- else if eq $redis.mode "sentinel" }}
+{{- /* Spring Boot has its own settings for Sentinel. */}}
+{{- $prefix := ternary "TASKMIGO_REDIS_SENTINEL" "SPRING_DATA_REDIS_SENTINEL" (eq $component "client") }}
+- name: {{ $prefix }}_NODES
+  value: {{ required "redis.sentinel.nodes is required" (join "," $redis.sentinel.nodes) | quote }}
+- name: {{ $prefix }}_MASTER
+  value: {{ required "redis.sentinel.master is required" $redis.sentinel.master | quote }}
+{{- with $redis.sentinel.username }}
+- name: {{ $prefix }}_USERNAME
+  value: {{ . | quote }}
+{{- end }}
+{{- with $redis.sentinel.passwordKey }}
+- name: {{ $prefix }}_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ $redis.existingSecret | quote }}
+      key: {{ . | quote }}
+{{- end }}
+{{- else }}
+{{- fail "redis.mode must be standalone or sentinel" }}
+{{- end }}
+- name: TASKMIGO_REDIS_KEY_PREFIX
+  value: {{ $redis.keyPrefix | quote }}
+- name: TASKMIGO_REDIS_USERNAME
+  value: {{ $credentials.username | quote }}
+- name: TASKMIGO_REDIS_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ $redis.existingSecret | quote }}
+      key: {{ $credentials.passwordKey | quote }}
+- name: TASKMIGO_REDIS_TLS
+  value: {{ $redis.tls.enabled | quote }}
+{{- if and $redis.tls.enabled $redis.tls.caSecret }}
+{{- if eq $component "client" }}
+- name: NODE_EXTRA_CA_CERTS
+  value: /etc/taskmigo/redis/ca.crt
+{{- else }}
+- name: SPRING_DATA_REDIS_SSL_BUNDLE
+  value: redis
+- name: SPRING_SSL_BUNDLE_PEM_REDIS_TRUSTSTORE_CERTIFICATE
+  value: file:/etc/taskmigo/redis/ca.crt
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{- define "taskmigo.redisCaMount" -}}
+{{- if and .Values.redis.tls.enabled .Values.redis.tls.caSecret }}
+- name: redis-ca
+  mountPath: /etc/taskmigo/redis
+  readOnly: true
+{{- end }}
+{{- end }}
+
+{{- define "taskmigo.redisCaVolume" -}}
+{{- if and .Values.redis.tls.enabled .Values.redis.tls.caSecret }}
+- name: redis-ca
+  secret:
+    secretName: {{ .Values.redis.tls.caSecret | quote }}
+    items:
+      - key: {{ .Values.redis.tls.caKey | quote }}
+        path: ca.crt
+{{- end }}
+{{- end }}
+
+{{/*
 Telemetry settings for one component when CI diagnostics are enabled. Services export OTLP over HTTP and
 propagate W3C Trace Context; pod identity comes from the downward API.
 */}}
@@ -94,7 +175,12 @@ propagate W3C Trace Context; pod identity comes from the downward API.
   value: http/protobuf
 - name: OTEL_PROPAGATORS
   value: tracecontext,baggage
-{{- if ne $component "client" }}
+{{- if eq $component "client" }}
+- name: OTEL_BSP_SCHEDULE_DELAY
+  value: "1000"
+- name: OTEL_METRIC_EXPORT_INTERVAL
+  value: "10000"
+{{- else }}
 - name: MANAGEMENT_TRACING_EXPORT_OTLP_ENABLED
   value: "true"
 - name: MANAGEMENT_TRACING_SAMPLING_PROBABILITY
@@ -109,4 +195,15 @@ propagate W3C Trace Context; pod identity comes from the downward API.
   value: "true"
 {{- end }}
 {{- end }}
+{{- end }}
+
+{{/*
+Kubernetes stops a pod and removes it from routing at the same time. Serving a little longer keeps requests that are
+still routed to the pod from failing. The grace period of the pod covers this and the server's own graceful shutdown.
+*/}}
+{{- define "taskmigo.drain" -}}
+lifecycle:
+  preStop:
+    sleep:
+      seconds: 10
 {{- end }}

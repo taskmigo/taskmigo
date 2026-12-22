@@ -26,6 +26,7 @@ spec:
       {{- end }}
     spec:
       serviceAccountName: {{ include "taskmigo.serviceAccountName" . }}
+      terminationGracePeriodSeconds: 45
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       {{- with .Values.client.hostAliases }}
@@ -53,6 +54,7 @@ spec:
               value: {{ include "taskmigo.clientUrl" . | quote }}
             - name: TASKMIGO_API_INTERNAL_URL
               value: {{ printf "http://%s-web:%v" (include "taskmigo.fullname" .) .Values.web.service.port | quote }}
+            {{- include "taskmigo.redisEnv" (list . "client") | nindent 12 }}
             - name: TASKMIGO_AUTH_ISSUER
               value: {{ include "taskmigo.clientIssuer" . | quote }}
             - name: TASKMIGO_AUTH_CLIENT_ID
@@ -111,6 +113,7 @@ spec:
             {{- with .Values.client.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
+          {{- include "taskmigo.drain" . | nindent 10 }}
           startupProbe:
             tcpSocket:
               port: http
@@ -128,6 +131,14 @@ spec:
             timeoutSeconds: 2
           resources:
             {{- toYaml .Values.client.resources | nindent 12 }}
+          {{- with include "taskmigo.redisCaMount" . }}
+          volumeMounts:
+            {{- . | trim | nindent 12 }}
+          {{- end }}
+      {{- with include "taskmigo.redisCaVolume" . }}
+      volumes:
+        {{- . | trim | nindent 8 }}
+      {{- end }}
 ---
 apiVersion: v1
 kind: Service

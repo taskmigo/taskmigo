@@ -1,6 +1,8 @@
 # Taskmigo Helm chart
 
-This chart deploys the Taskmigo migration job, web server, worker, and browser client. PostgreSQL is intentionally external to the chart so schema migration can run as a Helm `pre-install` / `pre-upgrade` hook before runtime workloads are created.
+This chart deploys the Taskmigo migration job, web server, worker, and browser client. PostgreSQL and Redis are external to the chart. PostgreSQL is external so schema migration can run as a Helm `pre-install` / `pre-upgrade` hook before runtime workloads are created.
+
+To choose and install a deployment step by step, follow the [deployment guide](../../docs/user-guide/deployment.md).
 
 For a complete local Kind deployment, run `task kubernetes:deploy` from the repository root. The Taskfile builds and
 loads the local images, provisions PostgreSQL and credentials, installs Envoy Gateway, installs this chart, and verifies
@@ -11,17 +13,40 @@ the deployed stack.
 - Kubernetes 1.30 or newer.
 - Helm 4 or a compatible Helm 3 release.
 - A reachable PostgreSQL database.
+- A reachable Redis 8 or newer service that meets the requirements in the [Redis runbook](../../docs/runbooks/redis.md).
 - A Kubernetes Secret containing Taskmigo runtime credentials.
 - When Gateway API routing is enabled, Gateway API CRDs and a conformant Gateway controller installed in the cluster.
 
 The default Secret name is `taskmigo-secrets` and the chart expects these keys:
 
-| Key                    | Used by                                                                 |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `database-password`    | Migration, web, worker                                                  |
-| `system-user-password` | Initial system-user credential for migration and local/CI browser login |
-| `auth-client-secret`   | Browser OAuth client migration and browser runtime                      |
-| `auth-session-secret`  | Client session encryption; must be at least 32 characters               |
+| Key                     | Used by                                                                 |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `database-password`     | Migration, web, worker                                                  |
+| `system-user-password`  | Initial system-user credential for migration and local/CI browser login |
+| `auth-client-secret`    | Browser OAuth client migration and browser runtime                      |
+| `auth-session-secret`   | Client session encryption; must be at least 32 characters               |
+| `redis-web-password`    | Redis user of the web application                                       |
+| `redis-client-password` | Redis user of the client application                                    |
+
+## Redis
+
+`redis.mode` is `standalone` or `sentinel`. The [deployment guide](../../docs/user-guide/deployment.md) has complete
+values for both, including credentials and TLS. Give each installation that shares a Redis service its own
+`redis.keyPrefix`, and use the same prefix in the [Redis permissions](../../docs/runbooks/redis.md#permissions).
+
+## Signing key and rolling updates
+
+By default the web application creates its signing key on a volume that only one node can attach. An update therefore
+stops the old web pod before it starts the new one, and the application is unavailable meanwhile.
+
+For updates without downtime, or before raising `web.replicas`, store the key in a Secret and set
+`web.signingKey.existingSecret`. All web replicas must sign tokens with the same key, so the chart mounts it read-only
+and creates no volume. This also works with one replica:
+
+```bash
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 \
+  | kubectl -n taskmigo create secret generic taskmigo-signing-key --from-file=oauth-signing-key=/dev/stdin
+```
 
 ## Client keep-alive timeout
 
@@ -40,16 +65,20 @@ kubectl -n taskmigo create secret generic taskmigo-secrets \
   --from-literal=database-password='replace-me' \
   --from-literal=system-user-password='replace-me' \
   --from-literal=auth-client-secret='replace-me' \
-  --from-literal=auth-session-secret='replace-with-at-least-32-characters'
+  --from-literal=auth-session-secret='replace-with-at-least-32-characters' \
+  --from-literal=redis-web-password='replace-me' \
+  --from-literal=redis-client-password='replace-me'
 ```
 
-Install Taskmigo and point it at PostgreSQL. For a public deployment, set the externally reachable web and client URLs so OAuth issuer and redirect URIs are stable:
+Install Taskmigo and point it at PostgreSQL and Redis. For a public deployment, set the externally reachable web and client URLs so OAuth issuer and redirect URIs are stable:
 
 ```bash
 helm upgrade --install taskmigo ./helm/taskmigo \
   --namespace taskmigo \
   --set database.url='jdbc:postgresql://postgresql.example.internal:5432/taskmigo' \
   --set database.username='taskmigo' \
+  --set redis.host='redis.example.internal' \
+  --set redis.tls.enabled=true \
   --set web.publicUrl='https://taskmigo.example' \
   --set client.publicUrl='https://taskmigo.example' \
   --set client.auth.issuer='https://taskmigo.example' \
