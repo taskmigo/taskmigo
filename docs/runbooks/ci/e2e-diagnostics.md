@@ -19,9 +19,10 @@ Browser E2E runs in the Kubernetes integration job capture OpenTelemetry evidenc
 | Test attempts, hooks, BDD steps and failed actions                     | Playwright reporter (`e2e/diagnostics/reporter.mjs`)                                   |
 | Browser console warnings/errors, 5xx, failed requests                  | Browser fixture (`e2e/diagnostics/fixture.mjs`)                                        |
 | SDK, Kernel and Language Worker lifecycles and RPC calls               | Payload-free `[rpc]` records, turned into spans by `e2e/diagnostics/browser-trace.mjs` |
-| SSR requests, sign-in outcomes, redirects, BFF calls                   | Next.js instrumentation (`client/hosts/web/src/instrumentation.ts`)                    |
+| SSR requests, sign-in outcomes, redirects, BFF calls                   | Next.js instrumentation (`client/hosts/web/src/instrumentation.node.ts`)               |
 | Backend HTTP, exceptions, metrics, logs, background jobs               | Spring Boot OpenTelemetry starter in `web` and `worker`                                |
 | Connection wait, transactions and SQL without values                   | Datasource Micrometer in `web` and `worker`                                            |
+| Session renewals, distributed locks and Redis commands                 | Client and `web` metrics and spans; see the [Redis runbook](../redis.md#diagnose)      |
 | Pod and node identity                                                  | Helm `diagnostics` values (downward API resource attributes)                           |
 | React commits: component render counts, parent-only renders, self time | `react-recorder.mjs` and `react-trace.mjs`, `react.commit` spans                       |
 | Kubernetes events and pod status                                       | `task diagnostics:collect`                                                             |
@@ -40,13 +41,13 @@ The integration client image is built with `next build --profile --no-mangling`,
 
 ## Artifact
 
-The job uploads `e2e-diagnostics-<run id>-<attempt>` (7 days) even when tests fail:
+Each job uploads `e2e-diagnostics-<run id>-<attempt>-<environment>` (7 days), where the environment is `sandbox` or `production`, even when tests fail:
 
 - `manifest.json`: schema version, SHA, run, attempt, job, shard, `capture.status` (`complete`, `incomplete` or `missing`), reasons and dropped counts.
 - `summary.json`: failed executions (including ones that passed on retry), error fingerprints and evidence pointers, never a guessed cause.
 - `test-index.json`: execution to trace mapping.
 - `telemetry/`: raw OTLP/JSON. `traces.jsonl`, `logs.jsonl` and `metrics.jsonl` come from the services, `*.playwright.jsonl` from the reporter and `*.browser.jsonl` from the fixture.
-- `kubernetes/events.json`, `kubernetes/pod-status.json`. Screenshots, videos and Playwright traces stay in the existing `playwright-report` artifact.
+- `kubernetes/events.json`, `kubernetes/pod-status.json`. Screenshots, videos and Playwright traces stay in the existing `playwright-report-<environment>` artifact.
 
 Collector or copy failures never change the test result. They appear as `incomplete` or `missing` with reasons, as does a service that sent no spans or a dropped record; treat missing evidence as unknown, not as proof of no error.
 
@@ -55,7 +56,7 @@ Collector or copy failures never change the test result. They appear as `incompl
 A read-only token is enough, including for other runs of the repository. Use the REST API (GraphQL and `gh run download` porcelain are refused in agent sandboxes):
 
 ```bash
-gh api "repos/taskmigo/taskmigo/actions/artifacts?name=e2e-diagnostics-<run>-<attempt>" --jq '.artifacts[0].id'
+gh api "repos/taskmigo/taskmigo/actions/artifacts?name=e2e-diagnostics-<run>-<attempt>-<environment>" --jq '.artifacts[0].id'
 gh api "repos/taskmigo/taskmigo/actions/artifacts/<id>/zip" > diagnostics.zip && unzip diagnostics.zip -d diagnostics
 ```
 

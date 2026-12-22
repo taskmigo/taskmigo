@@ -7,4 +7,6 @@ allowBuilds:
   "@parcel/watcher": true
   "@swc/core": false
   esbuild: true
+  # Its script only prints a version warning.
+  protobufjs: false
   unrs-resolver: true
