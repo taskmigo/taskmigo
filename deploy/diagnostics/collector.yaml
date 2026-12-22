@@ -31,6 +31,15 @@ processors:
         action: delete
       - key: db.statement
         action: delete
+      # The same on every span of a service.
+      - key: jdbc.datasource.driver
+        action: delete
+      - key: jdbc.datasource.name
+        action: delete
+      - key: jdbc.datasource.pool
+        action: delete
+      - key: peer.service
+        action: delete
       - key: rpc.payload
         action: delete
       - key: http.request.body
@@ -90,6 +99,9 @@ processors:
   filter/noise:
     error_mode: ignore
     traces:
+      # Next.js internals without children that say nothing about a request's outcome.
+      span:
+        - IsMatch(name, "^(start response|resolve page components|resolve segment modules|load route module|prepare route module|build component tree|NextNodeServer\\.)")
       spanevent:
         - IsMatch(name, "^(before|after) ")
   batch:
