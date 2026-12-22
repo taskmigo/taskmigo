@@ -14,17 +14,24 @@ Browser E2E runs in the Kubernetes integration job capture OpenTelemetry evidenc
 
 ## What is captured
 
-| Signal                                         | Source                                                       |
-| ---------------------------------------------- | ------------------------------------------------------------ |
-| Test lifecycle, one span per attempt           | Playwright reporter (`e2e/diagnostics/reporter.mjs`)         |
-| Browser console warnings/errors, 5xx, failures | Browser fixture (`e2e/diagnostics/fixture.mjs`)              |
-| Backend HTTP, exceptions, metrics, logs        | Spring Boot OpenTelemetry starter in `web` and `worker`      |
-| Pod and node identity                          | Helm `diagnostics` values (downward API resource attributes) |
-| Kubernetes events and pod status               | `task diagnostics:collect`                                   |
+| Signal                                                   | Source                                                                                 |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Test attempts, hooks, BDD steps and failed actions       | Playwright reporter (`e2e/diagnostics/reporter.mjs`)                                   |
+| Browser console warnings/errors, 5xx, failed requests    | Browser fixture (`e2e/diagnostics/fixture.mjs`)                                        |
+| SDK, Kernel and Language Worker lifecycles and RPC calls | Payload-free `[rpc]` records, turned into spans by `e2e/diagnostics/browser-trace.mjs` |
+| SSR requests, sign-in outcomes, redirects, BFF calls     | Next.js instrumentation (`client/hosts/web/src/instrumentation.ts`)                    |
+| Backend HTTP, exceptions, metrics, logs, background jobs | Spring Boot OpenTelemetry starter in `web` and `worker`                                |
+| Connection wait, transactions and SQL without values     | Datasource Micrometer in `web` and `worker`                                            |
+| Pod and node identity                                    | Helm `diagnostics` values (downward API resource attributes)                           |
+| Kubernetes events and pod status                         | `task diagnostics:collect`                                                             |
 
-Every test attempt has its own trace ID derived from the run, attempt, project, test and retry. The fixture sends it as W3C `traceparent` to the E2E origin only, so a failed first attempt stays separate from the passing retry and parallel tests never share a trace. An ephemeral Collector (`deploy/diagnostics`) with bounded memory writes OTLP JSONL files; nothing is stored outside the job artifact.
+One failed test therefore reads as one tree: test, SDK call, Kernel handler, Next.js request, backend request, SQL.
 
-Redaction happens before export: credentials, cookies, tokens, authorization headers, query strings, bodies, RPC payloads and SQL parameters never reach the files. The Collector deletes the same attributes again as defence in depth.
+Every test attempt has its own trace ID derived from the run, attempt, project, test and retry. The fixture sends it as W3C `traceparent` with every request of the browser context, Workers included, so a failed first attempt stays separate from the passing retry and parallel tests never share a trace. A Worker cannot override that header, so the Kernel names its own span in `tracestate` and the offline tools re-parent the Next.js span to it. An ephemeral Collector (`deploy/diagnostics`) with bounded memory writes OTLP JSONL files; nothing is stored outside the job artifact.
+
+RPC tracing is absent from release bundles. Only the integration image is built with `TASKMIGO_RPC_DIAGNOSTICS=1`, and `check-production-rpc.mjs` fails any other production build that contains it. The integration client bundle therefore differs from a release bundle by these trace calls.
+
+Redaction happens before export: credentials, cookies, tokens, authorization headers, query strings, bodies, RPC payloads and SQL parameters never reach the files. The Collector deletes the same attributes again and scrubs URL queries, bearer tokens, JWTs, `key=value` secrets and SQL literals from the remaining text.
 
 ## Artifact
 
@@ -32,10 +39,11 @@ The job uploads `e2e-diagnostics-<run id>-<attempt>` (7 days) even when tests fa
 
 - `manifest.json`: schema version, SHA, run, attempt, job, shard, `capture.status` (`complete`, `incomplete` or `missing`), reasons and dropped counts.
 - `summary.json`: failed executions (including ones that passed on retry), error fingerprints and evidence pointers, never a guessed cause.
-- `test-index.json`: execution to trace mapping. `telemetry/traces.jsonl`, `logs.jsonl`, `logs.browser.jsonl`, `metrics.jsonl`: raw OTLP/JSON.
-- `kubernetes/events.json`, `kubernetes/pod-status.json`, `playwright-results.json`. Screenshots, videos and Playwright traces stay in the existing `playwright-report` artifact.
+- `test-index.json`: execution to trace mapping.
+- `telemetry/`: raw OTLP/JSON. `traces.jsonl`, `logs.jsonl` and `metrics.jsonl` come from the services, `*.playwright.jsonl` from the reporter and `*.browser.jsonl` from the fixture.
+- `kubernetes/events.json`, `kubernetes/pod-status.json`. Screenshots, videos and Playwright traces stay in the existing `playwright-report` artifact.
 
-Collector or copy failures never change the test result. They appear as `incomplete` or `missing` with reasons; treat missing evidence as unknown, not as proof of no error.
+Collector or copy failures never change the test result. They appear as `incomplete` or `missing` with reasons, as does a service that sent no spans or a dropped record; treat missing evidence as unknown, not as proof of no error.
 
 ## Retrieve it as an agent
 
@@ -46,7 +54,7 @@ gh api "repos/taskmigo/taskmigo/actions/artifacts?name=e2e-diagnostics-<run>-<at
 gh api "repos/taskmigo/taskmigo/actions/artifacts/<id>/zip" > diagnostics.zip && unzip diagnostics.zip -d diagnostics
 ```
 
-Known blockers: artifacts expire after 7 days; PRs from forks do not receive the job's write-scoped steps; do not widen workflow permissions to work around access.
+Known blockers: artifacts expire after 7 days; do not widen workflow permissions to work around access.
 
 ## Query offline
 
@@ -59,14 +67,13 @@ node e2e/diagnostics/cli.mjs errors    --dir diagnostics
 node e2e/diagnostics/cli.mjs workers   --dir diagnostics
 ```
 
-Output is JSON. Start with `summary`, then `failures`, then `timeline` for the execution of interest.
+Output is JSON. Start with `summary`, then `failures`, then `timeline` for the execution of interest. `workers` lists Worker lifecycles, RPC calls that failed or never completed, and backend jobs. A span with `rpc.complete: false` had not settled when the test ended. `--full` adds the Spring Security spans; `--limit <n>` changes the default of 200 entries, and `total` tells you when output was cut.
 
-## Not yet covered
+## Not covered
 
-- Kernel, Language Worker and inter-thread RPC lifecycle spans. Production client builds strip RPC diagnostics (`check-production-rpc.mjs`); a CI-only build flag needs a decision first.
-- Next.js SSR authentication and redirect spans.
-- Database transaction and Redis timing, Spring Modulith event spans (P1), resource and React render metrics (P2).
-- Measured before/after benchmark of duration, memory, artifact size, completeness and agent token use. These need a real CI run and are reported as unavailable until then.
+- Redis and Spring Modulith events: the application has no Redis (sessions use JDBC) and publishes no Modulith events. Add their instrumentation together with the first use.
+- React render timing: production React has no profiler hooks.
+- Resource usage beyond the JVM and process metrics in `metrics.jsonl`.
 
 ## Local checks
 

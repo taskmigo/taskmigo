@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { collectorStatus, droppedCounts } from "./collector-status.mjs";
 import { buildDiagnostics } from "./artifacts.mjs";
 import { run } from "./cli.mjs";
-import { propagateTraceContext } from "./fixture.mjs";
+import { traceExecution } from "./fixture.mjs";
 import { spanLine } from "./otlp.mjs";
 import { errorFingerprint, redact, redactString, sanitizeUrl } from "./redact.mjs";
 import DiagnosticsReporter from "./reporter.mjs";
@@ -99,7 +99,7 @@ test("reporter keeps the failed first attempt when the retry passes and never le
     assert.equal(manifest.runAttempt, "2");
     assert.equal(manifest.sha, "abc123");
     assert.equal(manifest.counts.executions, 2);
-    for (const file of ["telemetry/traces.jsonl", "test-index.json", "summary.json", "manifest.json"]) {
+    for (const file of ["telemetry/traces.playwright.jsonl", "test-index.json", "summary.json", "manifest.json"]) {
       const text = readFileSync(join(dir, file), "utf8");
       for (const secret of secrets) assert.ok(!text.includes(secret), `${file} leaked ${secret}`);
     }
@@ -144,8 +144,7 @@ test("offline CLI joins the test execution with backend spans and logs of the sa
       `${spanLine({ resource: { "service.name": "taskmigo-web", "k8s.pod.name": "web-1" }, span: { traceId: id, spanId: "b".repeat(16), parentSpanId: parent, name, start: 5000, duration: 10, error } })}\n`;
     writeFileSync(
       join(dir, "telemetry", "traces.jsonl"),
-      readFileSync(join(dir, "telemetry", "traces.jsonl"), "utf8") +
-        backend(traceId, spanId, "GET /api/v0/tickets", "NullPointerException") +
+      backend(traceId, spanId, "GET /api/v0/tickets", "NullPointerException") +
         backend(other.traceId, other.spanId, "GET /api/v0/groups"),
     );
     writeFileSync(
@@ -164,26 +163,149 @@ test("offline CLI joins the test execution with backend spans and logs of the sa
     const timeline = query("timeline", failures[0].executionId);
     assert.equal(timeline.entries.filter((e) => e.kind === "span").length, 2);
     assert.equal(timeline.entries.filter((e) => e.kind === "log").length, 1);
-    assert.equal(query("trace", traceId).length, 2);
-    assert.equal(query("errors").spans.length, 2);
+    assert.equal(query("trace", traceId).total, 2);
+    assert.equal(query("errors").spans.total, 2);
+    assert.equal(timeline.entries.find((e) => e.kind === "log").message, "boom");
+    assert.equal(failures[0].evidence.firstErrors[0].error, "NullPointerException");
     assert.equal(query("summary").capture.status, "incomplete");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("browser fixture propagates traceparent only to the E2E origin", async () => {
-  let pattern;
-  let handler;
-  const context = { route: async (p, h) => ((pattern = p), (handler = h)), on: () => {} };
+function fakeContext() {
+  const listeners = {};
+  const context = {
+    listeners,
+    on: (event, listener) => (listeners[event] = listener),
+    setExtraHTTPHeaders: async (headers) => (context.headers = headers),
+    addInitScript: async (_script, value) => (context.initValue = value),
+  };
+  return context;
+}
+
+test("fixture sends one W3C parent with every request and enables RPC tracing without routing", async () => {
+  const context = fakeContext();
   const testInfo = { testId: "t1", retry: 1, project: { name: "chromium" }, annotations: [] };
-  const result = await propagateTraceContext(context, testInfo, "http://taskmigo.internal.com/app", env);
-  assert.equal(pattern, "http://taskmigo.internal.com/**");
-  let sent;
-  handler({ request: () => ({ headers: () => ({ accept: "x" }) }), continue: (options) => (sent = options) });
-  assert.equal(sent.headers.traceparent, result.traceparent);
+  const result = await traceExecution(context, testInfo, env);
+  assert.deepEqual(context.headers, { traceparent: result.traceparent });
+  assert.equal(context.initValue, result.traceparent);
   assert.equal(testInfo.annotations[0].description, result.traceId);
-  assert.equal(await propagateTraceContext(context, testInfo, undefined, env), undefined);
+});
+
+test("RPC records become linked SDK, Kernel, Next.js and backend spans, and a hung call stays visible", async () => {
+  const dir = workspace();
+  try {
+    const context = fakeContext();
+    const testInfo = { testId: "rpc", retry: 0, project: { name: "chromium" }, annotations: [] };
+    const trace = await traceExecution(context, testInfo, { ...env, E2E_DIAGNOSTICS_DIR: dir });
+    const [connection, sdk, kernel, hung, next] = ["1", "2", "3", "4", "5"].map((digit) => digit.repeat(16));
+    const rpc = (record) =>
+      context.listeners.console({
+        type: () => "debug",
+        text: () =>
+          `[rpc] ${JSON.stringify({ traceId: trace.traceId, kind: "request", outcome: "ok", connection: 1, ...record })}`,
+      });
+    const call = { method: "tickets.get", id: "2" };
+    rpc({ realm: "Main", spanId: connection, phase: "open", kind: "notification", time: 1000 });
+    rpc({ ...call, realm: "Main", spanId: sdk, parentSpanId: connection, phase: "send", time: 1001 });
+    rpc({ ...call, realm: "Kernel", spanId: kernel, parentSpanId: sdk, phase: "receive", time: 1002 });
+    rpc({
+      ...call,
+      realm: "Kernel",
+      spanId: kernel,
+      parentSpanId: sdk,
+      phase: "deadline",
+      outcome: "TIMEOUT",
+      time: 1090,
+    });
+    rpc({
+      ...call,
+      realm: "Kernel",
+      spanId: kernel,
+      parentSpanId: sdk,
+      phase: "settled",
+      outcome: "aborted",
+      time: 1091,
+    });
+    rpc({
+      ...call,
+      realm: "Main",
+      spanId: sdk,
+      parentSpanId: connection,
+      phase: "receive.response",
+      kind: "response",
+      time: 1092,
+    });
+    rpc({
+      method: "users.list",
+      id: "3",
+      realm: "Main",
+      spanId: hung,
+      parentSpanId: connection,
+      phase: "send",
+      time: 1100,
+    });
+    context.listeners.console({ type: () => "debug", text: () => "[rpc] {broken" });
+    trace.flush();
+    writeFileSync(
+      join(dir, "telemetry", "traces.jsonl"),
+      `${spanLine({ resource: { "service.name": "taskmigo-client" }, span: { traceId: trace.traceId, spanId: next, parentSpanId: trace.spanId, traceState: `taskmigo=${kernel}`, name: "GET /api/bff/[...path]", start: 1003, duration: 5 } })}\n`,
+    );
+
+    let out = "";
+    run(["trace", trace.traceId, "--dir", dir], (text) => (out += text));
+    const { entries } = JSON.parse(out);
+    const parentOf = Object.fromEntries(entries.map((span) => [span.spanId, span.parentSpanId]));
+    assert.deepEqual(parentOf, {
+      [connection]: trace.spanId,
+      [sdk]: connection,
+      [kernel]: sdk,
+      [next]: kernel,
+      [hung]: connection,
+    });
+    const named = (id) => entries.find((span) => span.spanId === id);
+    assert.equal(named(kernel).name, "rpc Kernel tickets.get");
+    assert.equal(named(kernel).error, "deadline: TIMEOUT");
+    assert.equal(named(sdk)["rpc.complete"], true);
+    assert.equal(named(hung)["rpc.complete"], false);
+
+    out = "";
+    run(["workers", "--dir", dir], (text) => (out += text));
+    assert.deepEqual(
+      JSON.parse(out).entries.map((span) => span.spanId),
+      [connection, kernel, hung],
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("failed action steps never export the typed value", () => {
+  const dir = workspace();
+  try {
+    const reporter = new DiagnosticsReporter({ outputDir: dir, env });
+    reporter.onBegin({});
+    const step = (category, title, steps = [], error) => ({
+      category,
+      title,
+      steps,
+      error,
+      startTime: new Date("2026-01-01T00:00:00Z"),
+      duration: 5,
+    });
+    const failure = { message: "Timeout 5000ms exceeded." };
+    const fill = step("pw:api", "Fill \"my private value\" getByLabel('Password')", [], failure);
+    reporter.onTestEnd(fakeTest("steps", "signs in"), {
+      ...fakeResult(0, "failed", failure.message),
+      steps: [step("test.step", "When the user signs in", [step("pw:api", "Click"), fill], failure)],
+    });
+    const text = readFileSync(join(dir, "telemetry", "traces.playwright.jsonl"), "utf8");
+    assert.ok(text.includes("When the user signs in") && text.includes("getByLabel"));
+    assert.ok(!text.includes("private value") && !text.includes('"Click"'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("collector status sums refusals per signal and reports unavailable metrics as an error", () => {
@@ -217,13 +339,10 @@ test("collector-status command writes a status file that the manifest reports", 
 test("browser console errors, 5xx responses and page errors become redacted log records of the execution", async () => {
   const dir = workspace();
   try {
-    const listeners = {};
-    const context = { route: async () => {}, on: (event, listener) => (listeners[event] = listener) };
+    const context = fakeContext();
+    const { listeners } = context;
     const testInfo = { testId: "t2", retry: 0, project: { name: "chromium" }, annotations: [] };
-    const result = await propagateTraceContext(context, testInfo, "http://app.test", {
-      ...env,
-      E2E_DIAGNOSTICS_DIR: dir,
-    });
+    const result = await traceExecution(context, testInfo, { ...env, E2E_DIAGNOSTICS_DIR: dir });
     listeners.console({ type: () => "error", text: () => "failed with password=hunter2-password" });
     listeners.console({ type: () => "log", text: () => "ignored" });
     listeners.response({

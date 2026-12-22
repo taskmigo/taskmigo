@@ -5,9 +5,14 @@ import { spanLine } from "./otlp.mjs";
 import { errorFingerprint, redact, redactString } from "./redact.mjs";
 import { childSpanId, ciIdentity, executionIdentity } from "./trace-context.mjs";
 
+/** Action titles quote typed values, for example a password, so quoted text is dropped from them. */
+function stepName(step) {
+  return redactString(step.category === "pw:api" ? step.title.replace(/"(?:[^"\\]|\\.)*"/g, '"…"') : step.title);
+}
+
 /**
  * Playwright reporter that records every test attempt as an OpenTelemetry span in
- * `<outputDir>/telemetry/traces.jsonl` and an execution-to-trace map in `test-index.json`.
+ * `<outputDir>/telemetry/traces.playwright.jsonl` and an execution-to-trace map in `test-index.json`.
  * Every attempt is a separate execution, so a failed first attempt survives a passing retry.
  * It never throws: diagnostics must not alter the test result.
  */
@@ -64,18 +69,7 @@ export default class DiagnosticsReporter {
       "error.fingerprint": failure?.fingerprint,
       "error.message": failure?.message,
     };
-    const stepSpans = result.steps
-      .filter((step) => step.error)
-      .map((step, ordinal) => ({
-        traceId,
-        spanId: childSpanId(spanId, step.title, ordinal),
-        parentSpanId: spanId,
-        name: redactString(step.title),
-        start: step.startTime.getTime(),
-        duration: step.duration,
-        error: errorFingerprint(step.error.message).message,
-        attributes: { "test.step.category": step.category },
-      }));
+    const stepSpans = this.stepSpans(result.steps, { traceId, parentSpanId: spanId });
     const resource = {
       "service.name": "playwright",
       "service.instance.id": `worker-${result.workerIndex}`,
@@ -98,7 +92,7 @@ export default class DiagnosticsReporter {
       },
       ...stepSpans,
     ]) {
-      appendFileSync(join(this.outputDir, "telemetry", "traces.jsonl"), `${spanLine({ resource, span })}\n`);
+      appendFileSync(join(this.outputDir, "telemetry", "traces.playwright.jsonl"), `${spanLine({ resource, span })}\n`);
     }
     this.executions.push({
       executionId,
@@ -120,6 +114,29 @@ export default class DiagnosticsReporter {
       attachments: result.attachments
         .filter((attachment) => attachment.path)
         .map((attachment) => ({ name: attachment.name, path: attachment.path.split("/").slice(-3).join("/") })),
+    });
+  }
+
+  /** Test steps and hooks always; browser actions and assertions only when they failed. */
+  stepSpans(steps, { traceId, parentSpanId }) {
+    return steps.flatMap((step, ordinal) => {
+      const kept = step.error || ["test.step", "hook"].includes(step.category);
+      const id = childSpanId(parentSpanId, step.title, ordinal);
+      const children = this.stepSpans(step.steps ?? [], { traceId, parentSpanId: kept ? id : parentSpanId });
+      if (!kept) return children;
+      return [
+        {
+          traceId,
+          spanId: id,
+          parentSpanId,
+          name: stepName(step),
+          start: step.startTime.getTime(),
+          duration: Math.max(step.duration, 0),
+          error: step.error ? errorFingerprint(step.error.message).message : undefined,
+          attributes: { "test.step.category": step.category },
+        },
+        ...children,
+      ];
     });
   }
 

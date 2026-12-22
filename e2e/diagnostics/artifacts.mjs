@@ -1,25 +1,16 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { readLogs, readSpans } from "./otlp.mjs";
+import { loadTelemetry } from "./otlp.mjs";
 import { ciIdentity } from "./trace-context.mjs";
 
 export const schemaVersion = 1;
-export const maxTelemetryBytes = 64 * 1024 * 1024;
 
 function readJson(path, fallback) {
   try {
     return JSON.parse(readFileSync(path, "utf8"));
   } catch {
     return fallback;
-  }
-}
-
-function readText(path) {
-  try {
-    return readFileSync(path, "utf8");
-  } catch {
-    return "";
   }
 }
 
@@ -31,8 +22,11 @@ function listFiles(directory, prefix = "") {
   });
 }
 
+/** Every full E2E run reaches these; a silent one means broken instrumentation, not a quiet test. */
+const expectedServices = ["playwright", "browser", "taskmigo-client", "taskmigo-web"];
+
 /** Decides how trustworthy the capture is. Never throws and never reads test results. */
-export function captureStatus({ collector, reporter, spans, executions, truncated }) {
+export function captureStatus({ collector, reporter, spans, logs = [], executions, truncated }) {
   const reasons = [];
   if (!collector) reasons.push("collector status unavailable");
   else {
@@ -40,36 +34,33 @@ export function captureStatus({ collector, reporter, spans, executions, truncate
     if (collector.error) reasons.push(`collector error: ${collector.error}`);
   }
   if (reporter?.droppedWrites > 0) reasons.push(`reporter dropped ${reporter.droppedWrites} writes`);
+  const browserDropped = logs.reduce((sum, record) => sum + (record.attributes["diagnostics.dropped"] ?? 0), 0);
+  if (browserDropped > 0) reasons.push(`browser fixture dropped ${browserDropped} RPC records`);
   if (truncated.length > 0) reasons.push(`truncated: ${truncated.join(", ")}`);
   const dropped = collector?.dropped ?? {};
   for (const [signal, count] of Object.entries(dropped)) {
     if (count > 0) reasons.push(`collector dropped ${count} ${signal}`);
   }
-  if (executions.length > 0 && spans.length === 0) reasons.push("no spans were captured");
+  if (executions.length > 0) {
+    const captured = new Set(spans.map((span) => span.resource["service.name"]));
+    for (const service of expectedServices) {
+      if (!captured.has(service)) reasons.push(`no spans from ${service}`);
+    }
+  }
   const status =
     reasons.length === 0 ? "complete" : spans.length === 0 && executions.length === 0 ? "missing" : "incomplete";
   return { status, reasons, dropped };
 }
 
 export function buildDiagnostics(directory, { env = process.env, now = new Date() } = {}) {
-  const telemetryDirectory = join(directory, "telemetry");
-  const truncated = [];
-  const read = (name) => {
-    const path = join(telemetryDirectory, name);
-    if (existsSync(path) && statSync(path).size > maxTelemetryBytes) truncated.push(name);
-    return readText(path).slice(0, maxTelemetryBytes);
-  };
-  const spans = readSpans(read("traces.jsonl"));
-  const logFiles = existsSync(telemetryDirectory)
-    ? readdirSync(telemetryDirectory).filter((name) => /^logs.*\.jsonl$/.test(name))
-    : [];
-  const logs = logFiles.flatMap((name) => readLogs(read(name)));
+  const { spans, logs, truncated } = loadTelemetry(directory);
   const index = readJson(join(directory, "test-index.json"), { executions: [] });
   const executions = index.executions ?? [];
   const status = captureStatus({
     collector: readJson(join(directory, "collector-status.json"), undefined),
     reporter: readJson(join(directory, "reporter-status.json"), undefined),
     spans,
+    logs,
     executions,
     truncated,
   });
@@ -96,6 +87,17 @@ export function buildDiagnostics(directory, { env = process.env, now = new Date(
         evidence: {
           spans: related.length,
           services: [...new Set(related.map((span) => span.resource["service.name"]).filter(Boolean))].sort(),
+          firstErrors: related
+            .filter((span) => span.error !== undefined && span.resource["service.name"] !== "playwright")
+            .sort((a, b) => a.start - b.start)
+            .slice(0, 5)
+            .map((span) => ({
+              service: span.resource["service.name"],
+              pod: span.resource["k8s.pod.name"],
+              name: span.name,
+              spanId: span.spanId,
+              error: span.error,
+            })),
           logRecords: logs.filter((record) => record.traceId === e.traceId).length,
           attachments: e.attachments ?? [],
         },

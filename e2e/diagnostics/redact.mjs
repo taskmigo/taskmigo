@@ -1,5 +1,6 @@
+// Matches the last segment of a key, so `rpc.session` or `authorization.decision` stay readable evidence.
 const sensitiveKey =
-  /authori[sz]ation|cookie|token|secret|password|passwd|credential|api[-_]?key|session|jwt|bearer|code[-_]?verifier|^code$|^state$|payload|body|content|params|sql/i;
+  /(?:^|[._-])(?:proxy-)?(?:authorization|(?:set-)?cookies?|credentials?|api[_-]?key|jwt|bearer|code[_-]?verifier|payload|body|content|params|parameters|sql)$|(?:token|secret|password|passwd)$|^(?:code|state)$/i;
 const sensitiveValue = [
   /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,
   /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g,
@@ -36,6 +37,14 @@ export function redact(value, depth = 0) {
   return Object.fromEntries(
     Object.entries(value).map(([key, item]) => [key, sensitiveKey.test(key) ? redacted : redact(item, depth + 1)]),
   );
+}
+
+/** Scrubs free text only. For data whose keys were already filtered before export. */
+export function redactStrings(value) {
+  if (typeof value === "string") return redactString(value);
+  if (Array.isArray(value)) return value.map(redactStrings);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, redactStrings(item)]));
 }
 
 /** A stable short identifier of an error so repeated failures group together. */

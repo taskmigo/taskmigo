@@ -1,14 +1,15 @@
 import type { BrowserContext, TestInfo } from "@playwright/test";
 
-export interface PropagatedTraceContext {
+export interface ExecutionTrace {
   traceId: string;
   spanId: string;
   traceparent: string;
+  /** Writes the RPC spans seen so far. */
+  flush(): void;
 }
 
-export function propagateTraceContext(
+export function traceExecution(
   context: BrowserContext,
   testInfo: TestInfo,
-  baseUrl: string | undefined,
   env?: NodeJS.ProcessEnv,
-): Promise<PropagatedTraceContext | undefined>;
+): Promise<ExecutionTrace>;

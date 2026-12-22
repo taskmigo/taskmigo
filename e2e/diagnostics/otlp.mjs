@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+
 /** Minimal OTLP/JSON helpers shared by the reporter, the artifact builder and the offline CLI. */
 
 function encodeValue(value) {
@@ -41,6 +44,7 @@ export function spanLine({ resource, scope = "taskmigo.e2e", span }) {
                 traceId: span.traceId,
                 spanId: span.spanId,
                 parentSpanId: span.parentSpanId ?? "",
+                traceState: span.traceState,
                 name: span.name,
                 kind: span.kind ?? 1,
                 startTimeUnixNano: nanos(span.start),
@@ -110,6 +114,7 @@ export function readSpans(text) {
             traceId: span.traceId,
             spanId: span.spanId,
             parentSpanId: span.parentSpanId || undefined,
+            traceState: span.traceState || undefined,
             name: span.name,
             start: Number(BigInt(span.startTimeUnixNano ?? "0") / 1000n) / 1000,
             end: Number(BigInt(span.endTimeUnixNano ?? "0") / 1000n) / 1000,
@@ -117,6 +122,7 @@ export function readSpans(text) {
             resource,
             events: (span.events ?? []).map((event) => ({
               name: event.name,
+              time: Number(BigInt(event.timeUnixNano ?? "0") / 1000n) / 1000,
               attributes: decodeAttributes(event.attributes),
             })),
             links: (span.links ?? []).map((link) => ({ traceId: link.traceId, spanId: link.spanId })),
@@ -127,6 +133,20 @@ export function readSpans(text) {
     }
   }
   return spans;
+}
+
+/**
+ * Kernel HTTP requests keep the test execution as their W3C parent and name the RPC call that issued them in
+ * `tracestate`. Attach such server spans to the call, so a trace reads test > SDK > Kernel > Next.js > backend.
+ */
+export function linkRpcParents(spans) {
+  const known = new Map(spans.map((span) => [span.spanId, span]));
+  return spans.map((span) => {
+    const rpc = /(?:^|,)\s*taskmigo=([0-9a-f]{16})/.exec(span.traceState ?? "")?.[1];
+    const remoteParent = known.get(span.parentSpanId)?.resource["service.name"];
+    const direct = remoteParent === undefined || remoteParent === "playwright";
+    return direct && known.get(rpc)?.traceId === span.traceId ? { ...span, parentSpanId: rpc } : span;
+  });
 }
 
 /** Reads OTLP/JSON log lines into plain records. */
@@ -158,4 +178,31 @@ export function readLogs(text) {
     }
   }
   return records;
+}
+
+/** Bounds one telemetry file; a larger one is cut and reported as truncated. */
+export const maxTelemetryBytes = 128 * 1024 * 1024;
+
+/**
+ * Loads every capture source: the Collector writes `traces.jsonl` and `logs.jsonl`, the reporter and the browser
+ * fixture write their own `traces.*.jsonl` and `logs.*.jsonl`, so copying one never replaces another.
+ */
+export function loadTelemetry(directory) {
+  const telemetry = join(directory, "telemetry");
+  const truncated = [];
+  let names = [];
+  try {
+    names = readdirSync(telemetry).sort();
+  } catch {
+    // No capture at all: the manifest reports it.
+  }
+  const load = (signal, read) =>
+    names
+      .filter((name) => new RegExp(`^${signal}(\\..+)?\\.jsonl$`).test(name))
+      .flatMap((name) => {
+        const path = join(telemetry, name);
+        if (statSync(path).size > maxTelemetryBytes) truncated.push(name);
+        return read(readFileSync(path).subarray(0, maxTelemetryBytes).toString("utf8"));
+      });
+  return { spans: linkRpcParents(load("traces", readSpans)), logs: load("logs", readLogs), truncated };
 }
