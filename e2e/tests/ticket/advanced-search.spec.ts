@@ -10,6 +10,7 @@ test.describe("Advanced search", () => {
         { type: "requirement", description: "QUERY-FR-0001" },
         { type: "requirement", description: "QUERY-SORT-FR-0001" },
         { type: "requirement", description: "QUERY-AC-0001" },
+        { type: "issue", description: "taskmigo/taskmigo#588" },
       ],
     },
     async ({ taskmigo }) => {
@@ -143,6 +144,8 @@ test.describe("Advanced search", () => {
         await page.getByRole("button", { name: "Sort", exact: true }).click();
         await page.getByLabel("Sort field 1").click();
         await page.getByRole("option", { name: fieldKey + " · NUMBER", exact: true }).click();
+        // #588: A closing popup stays mounted, so the next option locator could bind to it and never become clickable.
+        await expect(page.getByRole("listbox")).toBeHidden();
         await expect(page.getByRole("button", { name: "Sort direction 1: Descending", exact: true })).toBeVisible();
         await page.getByRole("button", { name: "Add sort", exact: true }).click();
         await expect(page.getByLabel("Sort field 2")).toBeVisible();
