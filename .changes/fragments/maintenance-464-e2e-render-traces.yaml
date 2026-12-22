@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Record React component renders in the OpenTelemetry traces of browser E2E tests and summarize likely redundant renders.
+time: 2026-12-22T00:45:00Z
