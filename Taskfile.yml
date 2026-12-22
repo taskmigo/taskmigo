@@ -539,7 +539,6 @@ tasks:
         fi
         {{.KUBECTL}} -n "{{.NAMESPACE}}" get events -o json > "$out/kubernetes/events.json" 2>/dev/null || true
         {{.KUBECTL}} -n "{{.NAMESPACE}}" get pods -o json > "$out/kubernetes/pod-status.json" 2>/dev/null || true
-        [ -f e2e/playwright-results.json ] && cp e2e/playwright-results.json "$out/playwright-results.json"
         node e2e/diagnostics/cli.mjs collector-status --dir "$out" --flushed "$flushed" || true
         node e2e/diagnostics/cli.mjs build --dir "$out" >/dev/null || true
         exit 0

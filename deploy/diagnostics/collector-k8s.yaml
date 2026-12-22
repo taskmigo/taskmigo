@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: collector
-          image: otel/opentelemetry-collector-contrib:0.128.0
+          image: otel/opentelemetry-collector-contrib:0.128.0@sha256:1ab0baba0ee3695d823c46653d8a6e8894896e668ce8bd7ebe002e948d827bc7
           args:
             - --config=/etc/otelcol/collector.yaml
           securityContext:
@@ -93,7 +93,7 @@ spec:
             name: otel-collector
         - name: diagnostics
           emptyDir:
-            sizeLimit: 256Mi
+            sizeLimit: 512Mi
 ---
 apiVersion: v1
 kind: Service

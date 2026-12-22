@@ -94,6 +94,7 @@ propagate W3C Trace Context; pod identity comes from the downward API.
   value: http/protobuf
 - name: OTEL_PROPAGATORS
   value: tracecontext,baggage
+{{- if ne $component "client" }}
 - name: MANAGEMENT_TRACING_EXPORT_OTLP_ENABLED
   value: "true"
 - name: MANAGEMENT_TRACING_SAMPLING_PROBABILITY
@@ -102,5 +103,8 @@ propagate W3C Trace Context; pod identity comes from the downward API.
   value: "true"
 - name: MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED
   value: "true"
+- name: JDBC_DATASOURCEPROXY_ENABLED
+  value: "true"
+{{- end }}
 {{- end }}
 {{- end }}
