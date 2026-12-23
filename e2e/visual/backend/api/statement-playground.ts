@@ -52,12 +52,13 @@ export function runPlayground({ draft, inputs }: RunStatementPlaygroundRequest, 
 
   return {
     statements,
-    results: inputs.map(({ object }) => {
+    results: inputs.map(({ user, assumed, object }) => {
       const blocked = object?.["priority"] === "high";
       const evaluation = { comparesAbsent: false, decidesCurrent: false, decidesWithDraft: false, sources };
 
       return {
         problems: [],
+        principal: { id: assumed?.id ?? "00000000-0000-4000-8000-000000000601", username: user },
         current: { allowed: true, decidedIn: "OBJECT" },
         ...(draft && { withDraft: { allowed: !blocked, decidedIn: "OBJECT" }, draftReach: "EVALUATED" }),
         objectEvaluated: true,

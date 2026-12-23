@@ -6,6 +6,11 @@ import { coveredOperations, findOperation, requestMethods, sampleRequest } from 
 const strict = { allowTrailingComma: false, disallowComments: true };
 const rootKeys = ["user", "request", "template", "object"] as const;
 type RootKey = (typeof rootKeys)[number];
+const userKeys = ["username", "roles", "groups", "id"] as const;
+type UserKey = (typeof userKeys)[number];
+
+/** What a made-up User has as `principal.id` when the input does not choose one. */
+const madeUpUserId = "00000000-0000-7000-8000-0000000000ff";
 
 type SyntaxProblem = "propertyName" | "value" | "colon" | "comma" | "closeBrace" | "closeBracket" | "other";
 
@@ -23,7 +28,8 @@ const syntaxProblems = new Map<number, SyntaxProblem>([
 export type InputIssue = { from: number; to: number } & (
   | { code: "syntax"; problem: SyntaxProblem }
   | { code: "notAnObject" | "requestFormat" | "objectNotSupported" | "userNotFound" | "userNotActive" }
-  | { code: "operationNotFound" | "operationNotGoverned" }
+  | { code: "operationNotFound" | "operationNotGoverned" | "userFormat" | "codesFormat" }
+  | { code: "roleNotFound" | "groupNotFound"; name: string }
   | { code: "missingKey" | "unknownKey" | "duplicateKey" | "unknownAttribute" | "requiredAttribute"; name: string }
   | { code: "wrongType"; expected: PlaygroundAttribute["valueType"] | "OBJECT" }
   | { code: "notNullable"; name: string }
@@ -40,9 +46,11 @@ export interface InputDocument {
   input: PlaygroundInput | undefined;
   /** The Template version the input names. */
   template: string | undefined;
+  /** The User that exists only in this input, as soon as it has a name. */
+  madeUpUser: { id: string; username: string } | undefined;
 }
 
-function stringAt(root: Node | undefined, key: RootKey) {
+function stringAt(root: Node | undefined, key: RootKey | UserKey) {
   const node = root && findNodeAtLocation(root, [key]);
 
   return node?.type === "string" && typeof node.value === "string" ? node.value : undefined;
@@ -56,10 +64,40 @@ function parseRequest(request: string | undefined) {
   return method && path ? { method, path } : undefined;
 }
 
+/** The codes in a list of a made-up User. A list that is left out is empty. */
+function readCodes(user: Node, key: "roles" | "groups") {
+  const node = findNodeAtLocation(user, [key]);
+  if (!node) {
+    return [];
+  }
+
+  const codes = node.type === "array" ? (getNodeValue(node) as unknown[]) : [undefined];
+
+  return codes.every((code) => typeof code === "string" && code !== "") ? (codes as string[]) : undefined;
+}
+
+/** Who sends the request: the name of a stored User, or a made-up User written as an object. */
+function readUser(root: Node | undefined): Pick<PlaygroundInput, "user" | "assumed"> | undefined {
+  const node = root && findNodeAtLocation(root, ["user"]);
+
+  if (node?.type !== "object") {
+    const user = stringAt(root, "user")?.trim();
+
+    return user ? { user } : undefined;
+  }
+
+  const user = stringAt(node, "username")?.trim();
+  const id = findNodeAtLocation(node, ["id"]) ? stringAt(node, "id") : madeUpUserId;
+  const roles = readCodes(node, "roles");
+  const groups = readCodes(node, "groups");
+
+  return user && id && formats.UUID.test(id) && roles && groups ? { user, assumed: { id, roles, groups } } : undefined;
+}
+
 export function readInput(source: string): InputDocument {
   const errors: ParseError[] = [];
   const root = parseTree(source, errors, strict);
-  const user = stringAt(root, "user")?.trim();
+  const user = readUser(root);
   const request = parseRequest(stringAt(root, "request"));
   const object = root && findNodeAtLocation(root, ["object"]);
   const readable = errors.length === 0 && user && request && (!object || object.type === "object");
@@ -69,8 +107,9 @@ export function readInput(source: string): InputDocument {
     root,
     errors,
     template: stringAt(root, "template") || undefined,
+    madeUpUser: user?.assumed && { id: user.assumed.id, username: user.user },
     input: readable
-      ? { user, ...request, ...(object && { object: getNodeValue(object) as Record<string, unknown> }) }
+      ? { ...user, ...request, ...(object && { object: getNodeValue(object) as Record<string, unknown> }) }
       : undefined,
   };
 }
@@ -103,6 +142,54 @@ function fits({ valueType }: PlaygroundAttribute, { type, value, children = [] }
   }
 
   return formats[valueType].test(String(value)) && (valueType === "UUID" || !Number.isNaN(Date.parse(String(value))));
+}
+
+/** What is wrong with a made-up User, apart from Roles and Groups that only the server knows. */
+function madeUpUserIssues(user: Node): InputIssue[] {
+  const entries = properties(user);
+  const username = entries.find(({ name }) => name === "username")?.value;
+
+  const missing: InputIssue[] =
+    !username || (username.type === "string" && !String(username.value).trim())
+      ? [
+          {
+            ...(username ? range(username) : { from: user.offset, to: user.offset + 1 }),
+            code: "missingKey",
+            name: "username",
+          },
+        ]
+      : [];
+
+  return [
+    ...missing,
+    ...entries.flatMap(({ key, value, name }): InputIssue[] => {
+      switch (name) {
+        case "username": {
+          return value.type === "string" ? [] : [{ ...range(value), code: "wrongType", expected: "STRING" }];
+        }
+        case "id": {
+          return formats.UUID.test(String(value.value))
+            ? []
+            : [{ ...range(value), code: "wrongType", expected: "UUID" }];
+        }
+        case "roles":
+        case "groups": {
+          const codes = value.children ?? [];
+          if (value.type !== "array" || codes.some(({ type }) => type !== "string")) {
+            return [{ ...range(value), code: "codesFormat" }];
+          }
+
+          // An empty code is one that is still being written.
+          return codes
+            .filter((code) => code.value === "")
+            .map((code) => ({ ...range(code), code: "missingKey", name }));
+        }
+        default: {
+          return [{ ...range(key), code: "unknownKey", name }];
+        }
+      }
+    }),
+  ];
 }
 
 /** What is known about the world the input talks about. A part that is still loading is left out. */
@@ -172,7 +259,9 @@ export function inspectInput(document: InputDocument, knowledge: InputKnowledge)
   const named = new Map(entries.toReversed().map((entry) => [entry.name, entry]));
   const object = named.get("object")?.value;
 
-  for (const scope of [entries, properties(object)]) {
+  const user = named.get("user")?.value;
+
+  for (const scope of [entries, properties(object), properties(user)]) {
     for (const [index, { key, name }] of scope.entries()) {
       if (scope.findIndex((entry) => entry.name === name) !== index) {
         issues.push({ ...range(key), code: "duplicateKey", name });
@@ -183,6 +272,10 @@ export function inspectInput(document: InputDocument, knowledge: InputKnowledge)
   for (const { key, value, name } of entries) {
     if (!rootKeys.some((known) => known === name)) {
       issues.push({ ...range(key), code: "unknownKey", name });
+    } else if (name === "user") {
+      if (value.type !== "string" && value.type !== "object") {
+        issues.push({ ...range(value), code: "userFormat" });
+      }
     } else if (name === "object" ? value.type !== "object" : value.type !== "string") {
       issues.push({ ...range(value), code: "wrongType", expected: name === "object" ? "OBJECT" : "STRING" });
     }
@@ -194,6 +287,10 @@ export function inspectInput(document: InputDocument, knowledge: InputKnowledge)
     if (!entry || (entry.value.type === "string" && !String(entry.value.value).trim())) {
       issues.push({ ...(entry ? range(entry.value) : opening), code: "missingKey", name });
     }
+  }
+
+  if (user?.type === "object") {
+    issues.push(...madeUpUserIssues(user));
   }
 
   const template = named.get("template")?.value;
@@ -244,9 +341,18 @@ export function locateProblem(document: InputDocument, problem: PlaygroundProble
   const objectAt = objectKey ? range(objectKey) : whole;
   const attributeAt = at("object", name) ?? objectAt;
 
+  function codeAt(list: "roles" | "groups") {
+    const codes = root && findNodeAtLocation(root, ["user", list]);
+    const node = codes?.children?.find(({ value }) => value === name);
+
+    return node ? range(node) : (at("user") ?? whole);
+  }
+
   const located = {
     USER_NOT_FOUND: { ...(at("user") ?? whole), code: "userNotFound" },
     USER_NOT_ACTIVE: { ...(at("user") ?? whole), code: "userNotActive" },
+    ROLE_NOT_FOUND: { ...codeAt("roles"), code: "roleNotFound", name },
+    GROUP_NOT_FOUND: { ...codeAt("groups"), code: "groupNotFound", name },
     OPERATION_NOT_FOUND: { ...(at("request") ?? whole), code: "operationNotFound" },
     OPERATION_NOT_GOVERNED: { ...(at("request") ?? whole), code: "operationNotGoverned" },
     OBJECT_NOT_SUPPORTED: { ...objectAt, code: "objectNotSupported" },
@@ -294,8 +400,14 @@ function slotAt(source: string, cursor: number): Slot | undefined {
 
   const word = /[^\s"{}[\],:]*$/.exec(source.slice(0, cursor))?.[0] ?? "";
 
+  const previousEnd = previousNode && previousNode.offset + previousNode.length;
+
   const finished =
-    previousNode && previousNode.type !== "property" && previousNode.offset + previousNode.length <= cursor;
+    previousNode &&
+    previousNode.type !== "property" &&
+    previousEnd !== undefined &&
+    previousEnd <= cursor &&
+    !source.slice(previousEnd, cursor).includes(",");
 
   if (!word && finished && !isAtPropertyKey) {
     return undefined;
@@ -309,12 +421,15 @@ function slotAt(source: string, cursor: number): Slot | undefined {
 /** Lookups that need the server. Each returns what matches the typed text. */
 export interface InputLookups {
   users: (typed: string) => Promise<{ id: string; username: string; name: string }[]>;
+  roles: (typed: string) => Promise<{ code: string; name: string }[]>;
+  groups: (typed: string) => Promise<{ code: string; name: string }[]>;
   templates: () => Promise<{ name: string; detail: string }[]>;
   ticketTypes: () => Promise<{ id: string; name: string }[]>;
 }
 
 export interface InputWords {
-  keys: Record<RootKey, string>;
+  keys: Record<RootKey | UserKey, string>;
+  madeUpUser: string;
   usedByDraft: string;
   inTemplate: string;
   common: string;
@@ -355,6 +470,11 @@ function keyCandidates(source: string, slot: Slot, context: CompletionContext): 
       .filter((name) => !present.has(name))
       .filter((name) => (name !== "template" && name !== "object") || !operation || operation.attributes.length > 0)
       .filter((name) => name !== "template" || !operation || isTicket(operation))
+      .map((name) => ({ label: name, detail: context.words.keys[name], insertText: `"${name}": ` }));
+  }
+  if (slot.path.length === 2 && slot.path[0] === "user") {
+    return userKeys
+      .filter((name) => !present.has(name))
       .map((name) => ({ label: name, detail: context.words.keys[name], insertText: `"${name}": ` }));
   }
   if (slot.path.length !== 2 || slot.path[0] !== "object") {
@@ -399,6 +519,7 @@ async function attributeCandidates(
   attribute: PlaygroundAttribute,
   inArray: boolean,
   typed: string,
+  madeUpUser: InputDocument["madeUpUser"],
   { catalog, use, words, now }: CompletionContext,
   lookups: InputLookups,
 ): Promise<Candidate[]> {
@@ -410,6 +531,9 @@ async function attributeCandidates(
     const users = await lookups.users(typed);
 
     return [
+      ...(madeUpUser
+        ? [{ label: madeUpUser.username, detail: words.madeUpUser, insertText: quoted(madeUpUser.id) }]
+        : []),
       ...users.map(({ id, username, name }) => ({
         label: username,
         detail: name,
@@ -469,6 +593,40 @@ async function attributeCandidates(
   ];
 }
 
+/** A made-up User, named after what was typed, with places for its access. */
+function madeUpCandidate(typed: string, words: InputWords): Candidate {
+  const start = `{\n    "username": ${quoted(typed)}`;
+
+  return {
+    label: typed ? `${words.madeUpUser}: ${typed}` : words.madeUpUser,
+    detail: "",
+    insertText: `${start},\n    "roles": [],\n    "groups": []\n  }`,
+    caret: start.length - 1,
+    search: typed,
+  };
+}
+
+/** Codes that a list of a made-up User does not have yet. */
+async function codeCandidates(source: string, slot: Slot, lookups: InputLookups): Promise<Candidate[]> {
+  const [, list, index] = slot.path;
+  if (list !== "roles" && list !== "groups") {
+    return [];
+  }
+
+  const { root } = readInput(source);
+  const codes = root && findNodeAtLocation(root, ["user", list]);
+  const present = new Set(codes?.children?.filter(({ offset }) => offset !== slot.start).map(({ value }) => value));
+  const known = await lookups[list](slot.typed);
+
+  return known
+    .filter(({ code }) => !present.has(code))
+    .map(({ code, name }) => ({
+      label: code,
+      detail: name,
+      insertText: index === undefined ? `[${quoted(code)}]` : quoted(code),
+    }));
+}
+
 async function valueCandidates(
   source: string,
   slot: Slot,
@@ -481,14 +639,18 @@ async function valueCandidates(
   if (slot.path.length === 1) {
     switch (root as RootKey) {
       case "user": {
-        const users = await lookups.users(slot.typed);
+        // Whoever may not list Users can still make one up.
+        const users = await lookups.users(slot.typed).catch(() => []);
 
-        return users.map((user) => ({
-          label: user.username,
-          detail: user.name,
-          insertText: quoted(user.username),
-          search: `${user.username} ${user.name}`,
-        }));
+        return [
+          ...users.map((user) => ({
+            label: user.username,
+            detail: user.name,
+            insertText: quoted(user.username),
+            search: `${user.username} ${user.name}`,
+          })),
+          madeUpCandidate(slot.typed, words),
+        ];
       }
       case "request": {
         const covered = new Set(coveredOperations(context.operations, context.draft));
@@ -523,10 +685,14 @@ async function valueCandidates(
     return [];
   }
 
+  if (root === "user") {
+    return codeCandidates(source, slot, lookups);
+  }
+
   const attribute = operationOf(source, context)?.attributes.find(({ path }) => path === name);
 
   return root === "object" && attribute && (slot.path.length === 2 || typeof index === "number")
-    ? attributeCandidates(attribute, slot.path.length === 3, slot.typed, context, lookups)
+    ? attributeCandidates(attribute, slot.path.length === 3, slot.typed, readInput(source).madeUpUser, context, lookups)
     : [];
 }
 

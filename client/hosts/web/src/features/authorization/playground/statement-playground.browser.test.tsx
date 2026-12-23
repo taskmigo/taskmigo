@@ -38,6 +38,7 @@ async function run({ draft, inputs }: { draft?: PlaygroundDraft; inputs: Playgro
 
       return {
         problems: [],
+        principal: { id: "0198b1c2-0000-7000-8000-000000000001", username: "linh.tran" },
         current: { allowed: true, decidedIn: "OBJECT" },
         ...(tested && { withDraft: { allowed: !blocks, decidedIn: "OBJECT" }, draftReach: "EVALUATED" }),
         objectEvaluated: true,
@@ -180,6 +181,44 @@ describe(
       await expect.element(dialog).toHaveTextContent("Received from (2)");
       await expect.element(dialog).toHaveTextContent("Role Administrator");
       await expect.element(dialog).toHaveTextContent("Group Operations");
+    });
+
+    test("tests a User who does not exist and shows what the condition compared", async () => {
+      const api = open();
+      await writeDraft('object.severity == "critical" && object.createdBy == principal.id');
+      const madeUp = "00000000-0000-7000-8000-0000000000ff";
+
+      await writeInput(
+        "Input 1",
+        `{"user": {"username": "new.hire", "roles": ["developer"]}, "request": "PATCH /api/v0/tickets/t-42", "object": {"severity": "low", "createdBy": "${madeUp}"}}`,
+      );
+
+      await expect
+        .element(page.getByRole("textbox", { name: "JSON of Input 1" }))
+        .toHaveTextContent(/new\.hire.*new\.hire/);
+
+      await runAll();
+      await userEvent.click(page.getByRole("button", { name: "Draft Statement" }));
+      const dialog = page.getByRole("dialog", { name: "Draft Statement" });
+
+      await expect.element(dialog.getByRole("row", { name: "object.severity" })).toHaveTextContent(/low$/);
+
+      await expect
+        .element(dialog.getByRole("row", { name: "object.createdBy" }))
+        .toHaveTextContent("new.hire" + madeUp);
+
+      await expect.element(dialog.getByRole("row", { name: "principal.id" })).toHaveTextContent(/linh\.tran/);
+
+      expect(api.run).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          inputs: [
+            expect.objectContaining({
+              user: "new.hire",
+              assumed: { id: madeUp, roles: ["developer"], groups: [] },
+            }),
+          ],
+        }),
+      );
     });
 
     test("tells why a Deny blocks a resource that has no value to compare", async () => {

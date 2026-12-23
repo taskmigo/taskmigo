@@ -3,12 +3,17 @@ package io.taskmigo.web.api.v0.auth.authorization;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.taskmigo.authorization.request.AssumedAccess;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.request.application.api.StatementPlayground;
+import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.application.api.RoleAuthorizationService;
+import io.taskmigo.authorization.role.application.api.RoleService;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.identity.group.GroupInfo;
+import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.application.api.UserService;
@@ -38,6 +43,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -64,6 +71,8 @@ class StatementPlaygroundController {
 
     private final StatementPlayground playground;
     private final RoleAuthorizationService roles;
+    private final RoleService roleCatalog;
+    private final GroupService groups;
     private final UserService users;
     private final ApiRouteCatalog routes;
     private final QueryRequestContextResolver contexts;
@@ -72,6 +81,8 @@ class StatementPlaygroundController {
     StatementPlaygroundController(
         StatementPlayground playground,
         RoleAuthorizationService roles,
+        RoleService roleCatalog,
+        GroupService groups,
         UserService users,
         ApiRouteCatalog routes,
         QueryRequestContextResolver contexts,
@@ -79,6 +90,8 @@ class StatementPlaygroundController {
     ) {
         this.playground = playground;
         this.roles = roles;
+        this.roleCatalog = roleCatalog;
+        this.groups = groups;
         this.users = users;
         this.routes = routes;
         this.contexts = contexts;
@@ -125,7 +138,7 @@ class StatementPlaygroundController {
             if (input.request() == null) {
                 results.add(InputResult.invalid(input.problem()));
             } else {
-                results.add(InputResult.from(run.results().get(evaluated), input.request().resource() != null));
+                results.add(InputResult.from(run.results().get(evaluated), input.request()));
                 evaluated++;
             }
         }
@@ -186,12 +199,37 @@ class StatementPlaygroundController {
     }
 
     private Prepared prepare(Input input) {
-        UserInfo user = this.user(input.user()).orElse(null);
-        if (user == null) {
-            return Prepared.invalid(InputProblem.of(InputProblem.Code.USER_NOT_FOUND));
-        }
-        if (user.status() != UserStatus.ACTIVE) {
-            return Prepared.invalid(InputProblem.of(InputProblem.Code.USER_NOT_ACTIVE));
+        AuthorizationPrincipal principal;
+        AssumedAccess assumed = null;
+        AssumedUser madeUp = input.assumed();
+        if (madeUp == null) {
+            UserInfo user = this.user(input.user()).orElse(null);
+            if (user == null) {
+                return Prepared.invalid(InputProblem.of(InputProblem.Code.USER_NOT_FOUND));
+            }
+            if (user.status() != UserStatus.ACTIVE) {
+                return Prepared.invalid(InputProblem.of(InputProblem.Code.USER_NOT_ACTIVE));
+            }
+            principal = new AuthorizationPrincipal(user.id(), user.username());
+        } else {
+            Map<String, UUID> roleIds = ids(
+                this.roleCatalog.rolesByCodes(madeUp.roles()),
+                RoleInfo::code,
+                RoleInfo::id
+            );
+            Map<String, UUID> groupIds = ids(
+                this.groups.groupsByCodes(madeUp.groups()),
+                GroupInfo::code,
+                GroupInfo::id
+            );
+            InputProblem unknown = unknown(madeUp.roles(), roleIds, InputProblem.Code.ROLE_NOT_FOUND)
+                .or(() -> unknown(madeUp.groups(), groupIds, InputProblem.Code.GROUP_NOT_FOUND))
+                .orElse(null);
+            if (unknown != null) {
+                return Prepared.invalid(unknown);
+            }
+            principal = new AuthorizationPrincipal(madeUp.id(), input.user());
+            assumed = new AssumedAccess(Set.copyOf(roleIds.values()), Set.copyOf(groupIds.values()));
         }
         ApiRoute route = this.routes.find(input.method(), input.path()).orElse(null);
         if (route == null) {
@@ -209,14 +247,21 @@ class StatementPlaygroundController {
             resource = new StatementPlayground.Resource(context.schema(), context.queryContext(), input.object());
         }
         return new Prepared(
-            new StatementPlayground.Request(
-                new AuthorizationPrincipal(user.id(), user.username()),
-                input.method(),
-                input.path(),
-                resource
-            ),
+            new StatementPlayground.Request(principal, assumed, input.method(), input.path(), resource),
             null
         );
+    }
+
+    private static <T> Map<String, UUID> ids(List<T> items, Function<T, String> code, Function<T, UUID> id) {
+        return items.stream().collect(Collectors.toMap(code, id));
+    }
+
+    private static Optional<InputProblem> unknown(List<String> codes, Map<String, UUID> known, InputProblem.Code code) {
+        return codes
+            .stream()
+            .filter(each -> !known.containsKey(each))
+            .findFirst()
+            .map(each -> new InputProblem(code, each, null));
     }
 
     /// Accepts a username or a User id, because Statements compare ids while people know usernames.
@@ -291,15 +336,28 @@ class StatementPlaygroundController {
         }
     }
 
+    /// @param user the username, or the id of a stored User
+    /// @param assumed makes the user a made-up one with this access instead of a stored User
     @Schema(name = "PlaygroundInput")
     record Input(
         @NotBlank @Size(max = 200) String user,
+        @Valid @Nullable AssumedUser assumed,
         @NotBlank @Pattern(regexp = "GET|POST|PUT|PATCH|DELETE") String method,
         @NotBlank
         @Pattern(regexp = "/[^?#\\s]*", message = "must be a path without a query")
         @Size(max = 2000)
         String path,
         @Nullable Map<String, @Nullable Object> object
+    ) {}
+
+    /// @param id what conditions read as {@code principal.id}
+    /// @param roles codes of the Roles the user holds directly
+    /// @param groups codes of the Groups the user belongs to
+    @Schema(name = "PlaygroundAssumedUser")
+    record AssumedUser(
+        @NotNull UUID id,
+        @NotNull @Size(max = 100) List<@NotBlank String> roles,
+        @NotNull @Size(max = 100) List<@NotBlank String> groups
     ) {}
 
     @Schema(name = "CreateStatementFromPlaygroundRequest")
@@ -313,10 +371,12 @@ class StatementPlaygroundController {
         List<InputResult> results
     ) {}
 
+    /// @param principal who the conditions saw, or null when the input could not be evaluated
     /// @param objectEvaluated whether the decision covers the object, not only the permission to call the operation
     @Schema(name = "PlaygroundResult")
     record InputResult(
         List<InputProblem> problems,
+        @Nullable Principal principal,
         @Nullable Decision current,
         @Nullable Decision withDraft,
         StatementPlayground.@Nullable DraftReach draftReach,
@@ -324,20 +384,24 @@ class StatementPlaygroundController {
         List<StatementResult> statements
     ) {
         static InputResult invalid(@Nullable InputProblem problem) {
-            return new InputResult(List.of(Objects.requireNonNull(problem)), null, null, null, false, List.of());
+            return new InputResult(List.of(Objects.requireNonNull(problem)), null, null, null, null, false, List.of());
         }
 
-        static InputResult from(StatementPlayground.Result result, boolean objectEvaluated) {
+        static InputResult from(StatementPlayground.Result result, StatementPlayground.Request request) {
             return new InputResult(
                 result.problems().stream().map(InputProblem::from).toList(),
+                new Principal(request.principal().id(), request.principal().username()),
                 Decision.from(result.current()),
                 Decision.from(result.withDraft()),
                 result.draftReach(),
-                objectEvaluated,
+                request.resource() != null,
                 result.statements().stream().map(StatementResult::from).toList()
             );
         }
     }
+
+    @Schema(name = "PlaygroundPrincipal")
+    record Principal(UUID id, String username) {}
 
     @Schema(name = "PlaygroundDecision")
     record Decision(boolean allowed, Scope decidedIn) {
@@ -346,7 +410,7 @@ class StatementPlaygroundController {
         }
     }
 
-    /// @param attribute the attribute of {@code object} the problem is about, when it is about one
+    /// @param attribute the attribute of {@code object}, or the code of the Role or Group, that the problem is about
     /// @param expected the value type the attribute must have
     @Schema(name = "PlaygroundProblem")
     record InputProblem(Code code, @Nullable String attribute, @Nullable String expected) {
@@ -367,6 +431,8 @@ class StatementPlaygroundController {
         enum Code {
             USER_NOT_FOUND,
             USER_NOT_ACTIVE,
+            ROLE_NOT_FOUND,
+            GROUP_NOT_FOUND,
             OPERATION_NOT_FOUND,
             OPERATION_NOT_GOVERNED,
             OBJECT_NOT_SUPPORTED,

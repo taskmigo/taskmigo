@@ -73,11 +73,17 @@ export function InputEditor({
   const messageId = useId();
   const [caret, setCaret] = useState(0);
   const references = useMemo(() => userReferences(document), [document]);
-  const names = useUserNames(references.map(({ id }) => id));
+  const { madeUpUser } = document;
+  const stored = useUserNames(references.map(({ id }) => id).filter((id) => id !== madeUpUser?.id));
 
   const hints = useMemo(
-    () => references.flatMap(({ id, at }) => (names?.get(id) ? [{ at, text: names.get(id) ?? "" }] : [])),
-    [references, names],
+    () =>
+      references.flatMap(({ id, at }) => {
+        const text = id === madeUpUser?.id ? madeUpUser.username : stored?.get(id);
+
+        return text ? [{ at, text }] : [];
+      }),
+    [references, stored, madeUpUser],
   );
 
   const messages = issues
@@ -117,7 +123,12 @@ export function InputEditor({
                   request: t("keys.request"),
                   template: t("keys.template"),
                   object: t("keys.object"),
+                  username: t("keys.username"),
+                  roles: t("keys.roles"),
+                  groups: t("keys.groups"),
+                  id: t("keys.id"),
                 },
+                madeUpUser: t("suggest.madeUpUser"),
                 usedByDraft: t("suggest.usedByDraft"),
                 inTemplate: t("suggest.inTemplate"),
                 common: t("suggest.common"),

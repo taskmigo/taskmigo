@@ -9,6 +9,7 @@ import io.taskmigo.identity.membership.application.MembershipRepository;
 import io.taskmigo.identity.user.UserException;
 import io.taskmigo.identity.user.application.UserQueryRepository;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -47,8 +48,18 @@ public class IdentityEffectiveSubjectPathResolver implements EffectiveSubjectPat
         if (!this.users.exists(principalId)) {
             throw new UserException(UserException.Type.NOT_FOUND, "User not found");
         }
+        return this.pathsThrough(principalId, this.memberships.groupsForUser(principalId));
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<Path> assumedPaths(UUID principalId, Collection<UUID> groupIds) {
+        return this.pathsThrough(principalId, groupIds);
+    }
+
+    private List<Path> pathsThrough(UUID principalId, Collection<UUID> groupIds) {
         Map<UUID, Set<UUID>> reachable = new LinkedHashMap<>();
-        for (UUID groupId : this.memberships.groupsForUser(principalId)) {
+        for (UUID groupId : groupIds) {
             Set<UUID> inherited = new LinkedHashSet<>(Set.of(groupId));
             inherited.addAll(this.hierarchies.descendantGroupIds(Set.of(groupId)));
             reachable.put(groupId, inherited);

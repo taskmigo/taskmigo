@@ -76,6 +76,17 @@ function literalValue(token: Token | undefined) {
   }
 }
 
+/** Every reference in a condition, once, such as `object.createdBy` and `principal.id`. */
+export function policyReferences(policy: string) {
+  const tokens = significantTokens(policy);
+
+  const references = tokens.flatMap((token, index) =>
+    token.kind === "IDENT" && tokens[index + 1]?.kind !== "DOT" ? [referenceBefore(tokens, index)] : [],
+  );
+
+  return [...new Set(references.filter((reference) => reference.includes(".")))];
+}
+
 /** The object attributes a condition reads, each with the fixed values it is compared with. */
 export function policyUse(policy: string) {
   const tokens = significantTokens(policy);

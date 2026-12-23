@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.request.application.api;
 
+import io.taskmigo.authorization.request.AssumedAccess;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.statement.Effect;
@@ -35,8 +36,15 @@ public interface StatementPlayground {
 
     /// One hypothetical request.
     ///
+    /// @param assumed what the principal is assumed to have, or null for a stored user
     /// @param resource the resource the request reaches, or null to evaluate only whether the action is permitted
-    record Request(AuthorizationPrincipal principal, String method, String path, @Nullable Resource resource) {}
+    record Request(
+        AuthorizationPrincipal principal,
+        @Nullable AssumedAccess assumed,
+        String method,
+        String path,
+        @Nullable Resource resource
+    ) {}
 
     /// A hypothetical resource with untyped attribute values.
     record Resource(QuerySchemaView schema, QueryFieldContext context, Map<String, ?> attributes) {}

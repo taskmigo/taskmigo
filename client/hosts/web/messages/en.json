@@ -307,6 +307,7 @@
     "pickRoles": "Choose the Roles that would receive the Statement.",
     "path": "API path",
     "condition": "Condition",
+    "values": "Values in this run",
     "coversNothing": "No API matches.",
     "covers": "Applies to {actions}{more, plural, =0 {} other { and # more}}",
     "inputNumber": "Input {number}",
@@ -380,7 +381,11 @@
       "user": "Who sends the request",
       "request": "API to call",
       "template": "Ticket Template, for suggestions",
-      "object": "Object the request touches"
+      "object": "Object the request touches",
+      "username": "Name of the made-up user",
+      "roles": "Role codes",
+      "groups": "Group codes",
+      "id": "Optional, read as principal.id"
     },
     "suggest": {
       "usedByDraft": "Used by the draft",
@@ -389,7 +394,8 @@
       "coveredByDraft": "Covered by the draft",
       "otherOperations": "Other APIs",
       "comparedByDraft": "compared by the draft",
-      "noValue": "no value"
+      "noValue": "no value",
+      "madeUpUser": "Made-up user"
     },
     "types": {
       "STRING": "Text",
@@ -431,6 +437,10 @@
       "objectNotSupported": "This API has no object to check.",
       "userNotFound": "There is no such User.",
       "userNotActive": "This User is not active.",
+      "userFormat": "Write a username, or an object with \"username\", \"roles\" and \"groups\".",
+      "codesFormat": "Write a list of codes, such as [\"developer\"].",
+      "roleNotFound": "There is no Role with the code {name}.",
+      "groupNotFound": "There is no Group with the code {name}.",
       "unknownAttribute": "This API's object has no attribute \"{name}\".",
       "requiredAttribute": "A Statement reads \"{name}\", so it needs a value.",
       "notNullable": "\"{name}\" always has a value.",

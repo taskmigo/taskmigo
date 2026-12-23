@@ -1,6 +1,7 @@
 package io.taskmigo.authorization.subject.application.resolution;
 
 import io.taskmigo.authorization.subject.SubjectRef;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -12,6 +13,9 @@ import java.util.UUID;
 public interface EffectiveSubjectPathResolver {
     /// Returns every path from the principal to an effective subject, starting with the principal itself.
     List<Path> paths(UUID principalId);
+
+    /// Returns the same for a principal who does not have to exist and belongs directly to the given Groups.
+    List<Path> assumedPaths(UUID principalId, Collection<UUID> groupIds);
 
     /// One way in which a subject becomes effective.
     ///

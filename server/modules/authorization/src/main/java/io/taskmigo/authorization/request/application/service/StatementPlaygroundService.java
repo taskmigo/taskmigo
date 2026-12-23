@@ -6,6 +6,7 @@ import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimul
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.ResourceReading;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.Truth;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.Verdict;
+import io.taskmigo.authorization.request.AssumedAccess;
 import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.request.application.api.StatementPlayground;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.AttributeProblem.Kind;
@@ -59,12 +60,13 @@ public final class StatementPlaygroundService implements StatementPlayground {
     public Run run(@Nullable Draft draft, List<Request> requests) {
         String draftError = draft == null ? null : this.error(draft);
         Draft valid = draftError == null ? draft : null;
-        Map<UUID, Resolution> byUser = new HashMap<>();
+        Map<Tested, Resolution> byUser = new HashMap<>();
         Map<UUID, StatementInfo> referenced = new LinkedHashMap<>();
         List<Result> results = new ArrayList<>();
         for (Request request : requests) {
-            Resolution resolution = byUser.computeIfAbsent(request.principal().id(), userId ->
-                this.effective.resolve(userId, valid == null ? Set.of() : valid.roleIds())
+            Tested tested = new Tested(request.principal().id(), request.assumed());
+            Resolution resolution = byUser.computeIfAbsent(tested, user ->
+                this.effective.resolve(user.id(), user.assumed(), valid == null ? Set.of() : valid.roleIds())
             );
             Result result = this.evaluate(valid, request, resolution);
             results.add(result);
@@ -230,6 +232,8 @@ public final class StatementPlaygroundService implements StatementPlayground {
             draft.policy()
         );
     }
+
+    private record Tested(UUID id, @Nullable AssumedAccess assumed) {}
 
     private record Assessment(
         StatementInfo statement,

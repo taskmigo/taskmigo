@@ -19,6 +19,8 @@ interface JpaGroupRepository extends JpaRepository<GroupEntity, UUID>, JpaSpecif
     @Query("select entity from GroupEntity entity")
     List<GroupEntity> findAllForUpdate();
 
+    List<GroupEntity> findAllByCodeIn(Collection<String> codes);
+
     List<GroupEntity> findDistinctByIdIn(Collection<UUID> ids);
 
     /// Returns all closure descendants, including each requested ancestor.

@@ -307,6 +307,7 @@
     "pickRoles": "Chọn các Role sẽ nhận Statement.",
     "path": "Đường dẫn API",
     "condition": "Nội dung",
+    "values": "Giá trị trong lần chạy này",
     "coversNothing": "Không có API nào khớp.",
     "covers": "Áp dụng cho {actions}{more, plural, =0 {} other { và # API khác}}",
     "inputNumber": "Input {number}",
@@ -380,7 +381,11 @@
       "user": "Người gửi request",
       "request": "API được gọi",
       "template": "Ticket Template, để gợi ý",
-      "object": "Đối tượng được truy cập"
+      "object": "Đối tượng được truy cập",
+      "username": "Tên user giả",
+      "roles": "Mã các Role",
+      "groups": "Mã các Group",
+      "id": "Không bắt buộc, là principal.id"
     },
     "suggest": {
       "usedByDraft": "Statement đang dùng",
@@ -389,7 +394,8 @@
       "coveredByDraft": "Statement nháp áp dụng",
       "otherOperations": "API khác",
       "comparedByDraft": "Statement đang so sánh",
-      "noValue": "không có giá trị"
+      "noValue": "không có giá trị",
+      "madeUpUser": "User giả"
     },
     "types": {
       "STRING": "Text",
@@ -431,6 +437,10 @@
       "objectNotSupported": "API này không có object để kiểm tra.",
       "userNotFound": "Không tìm thấy user này.",
       "userNotActive": "User này không còn hoạt động.",
+      "userFormat": "Cần username, hoặc object có \"username\", \"roles\" và \"groups\".",
+      "codesFormat": "Cần danh sách mã, ví dụ [\"developer\"].",
+      "roleNotFound": "Không có Role nào có mã {name}.",
+      "groupNotFound": "Không có Group nào có mã {name}.",
       "unknownAttribute": "Object của API này không có thuộc tính \"{name}\".",
       "requiredAttribute": "Có Statement đọc \"{name}\" nên cần giá trị.",
       "notNullable": "\"{name}\" luôn có giá trị.",

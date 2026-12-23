@@ -23,6 +23,9 @@ public interface RoleService {
     /// Returns the named Roles only, without their descendants, ordered by display name.
     List<RoleInfo> rolesByIds(Collection<UUID> ids);
 
+    /// Returns the existing Roles among the codes.
+    List<RoleInfo> rolesByCodes(Collection<String> codes);
+
     OffsetPage<RoleInfo> listRoles(
         int page,
         int perPage,

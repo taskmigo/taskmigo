@@ -1490,16 +1490,21 @@ test("Statement playground", async ({ page }, testInfo) => {
 
   const json = page.getByRole("textbox", { name: /^JSON of/ });
   const cases = [
-    { name: "High priority", priority: "high", expected: "Not allowed" },
-    { name: "Low priority", priority: "low", expected: "Not allowed" },
+    {
+      name: "High priority",
+      user: { username: "new.developer", roles: ["developer"], groups: ["engineering"] },
+      priority: "high",
+      expected: "Not allowed",
+    },
+    { name: "Low priority", user: "ada.lovelace", priority: "low", expected: "Not allowed" },
   ];
-  for (const [index, { name, priority, expected }] of cases.entries()) {
+  for (const [index, { name, user, priority, expected }] of cases.entries()) {
     if (index > 0) await page.getByRole("button", { name: "Add input" }).click();
     await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
     await page.getByRole("combobox", { name: "Expected" }).click();
     await page.getByRole("option", { name: expected, exact: true }).click();
     const input = {
-      user: "ada.lovelace",
+      user,
       request: "PATCH /api/v0/tickets/t-42",
       template: "bug@2",
       object: { title: "Sign-in fails", createdBy: "00000000-0000-4000-8000-000000000602", priority },

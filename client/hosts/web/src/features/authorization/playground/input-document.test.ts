@@ -16,6 +16,11 @@ const linh = { id: "0198b1c2-0000-7000-8000-000000000001", username: "linh.tran"
 
 const lookups: InputLookups = {
   users: async (typed) => [linh].filter(({ username }) => username.includes(typed)),
+  roles: async () => [
+    { code: "developer", name: "Developer" },
+    { code: "team-lead", name: "Team lead" },
+  ],
+  groups: async () => [{ code: "engineering", name: "Engineering" }],
   templates: async () => [
     { name: "incident@3", detail: "Incident" },
     { name: "incident@2", detail: "Incident" },
@@ -24,7 +29,17 @@ const lookups: InputLookups = {
 };
 
 const words: CompletionContext["words"] = {
-  keys: { user: "who", request: "action", template: "version", object: "resource" },
+  keys: {
+    user: "who",
+    request: "action",
+    template: "version",
+    object: "resource",
+    username: "name",
+    roles: "Roles",
+    groups: "Groups",
+    id: "id",
+  },
+  madeUpUser: "Made up",
   usedByDraft: "Used by the draft",
   inTemplate: "In the Template",
   common: "Common",
@@ -91,6 +106,12 @@ function issues(source: string, template?: NamedTemplate | "missing") {
   }));
 }
 
+const madeUp = (user: string) => readInput(`{"user": ${user}, "request": "GET /api/v0/tickets"}`).input;
+
+/** An input of a made-up User about a Ticket with this creator. */
+const createdByMadeUp = (createdBy: string) =>
+  `{"user": {"username": "new"}, "request": "GET /api/v0/tickets", "object": {"createdBy": ${createdBy}}}`;
+
 describe("Playground input", { meta }, () => {
   it("reads who does what to which resource", () => {
     expect(readInput(ticket('"title": "VPN", "customerImpact": null')).input).toEqual({
@@ -120,9 +141,43 @@ describe("Playground input", { meta }, () => {
     ['{"request": "PATCH tickets", "user": "a"}', [{ code: "requestFormat" }]],
     ['{"request": "GET /api/v0/nothing", "user": "a"}', [{ code: "operationNotFound" }]],
     ['{"request": "POST /api/v0/roles", "user": "a", "object": {}}', [{ code: "objectNotSupported" }]],
-    ['{"request": "GET /api/v0/roles/1", "user": 5, "who": "a"}', [{ expected: "STRING" }, { name: "who" }]],
+    ['{"request": "GET /api/v0/roles/1", "user": 5, "who": "a"}', [{ code: "userFormat" }, { name: "who" }]],
   ])("explains what is wrong with %s", (source, expected) => {
     expect(issues(source)).toEqual(expect.arrayContaining(expected.map((issue) => expect.objectContaining(issue))));
+  });
+
+  it("reads a made-up User with its Roles and Groups", () => {
+    const id = "0198b1c2-0000-7000-8000-0000000000aa";
+
+    expect(madeUp(`{"username": "new", "roles": ["developer"], "groups": ["engineering"], "id": "${id}"}`)).toEqual({
+      user: "new",
+      assumed: { id, roles: ["developer"], groups: ["engineering"] },
+      method: "GET",
+      path: "/api/v0/tickets",
+    });
+
+    expect(madeUp('{"username": "new"}')).toMatchObject({
+      assumed: { id: "00000000-0000-7000-8000-0000000000ff", roles: [], groups: [] },
+    });
+  });
+
+  it("explains what is wrong with a made-up User", () => {
+    const source =
+      '{"request": "GET /api/v0/tickets", "user": {"username": " ", "roles": "developer", "groups": [1], "id": "7", "name": "a"}}';
+
+    expect(readInput(source).input).toBeUndefined();
+
+    expect(issues(source)).toEqual([
+      { text: '" "', code: "missingKey", name: "username" },
+      { text: '"developer"', code: "codesFormat" },
+      { text: "[1]", code: "codesFormat" },
+      { text: '"7"', code: "wrongType", expected: "UUID" },
+      { text: '"name"', code: "unknownKey", name: "name" },
+    ]);
+
+    expect(
+      issues('{"user": {"username": "new", "roles": ["developer", ""]}, "request": "GET /api/v0/tickets"}'),
+    ).toEqual([{ text: '""', code: "missingKey", name: "roles" }]);
   });
 
   it("finds values that a Ticket cannot have, at their place", () => {
@@ -165,6 +220,11 @@ describe("Playground input", { meta }, () => {
     expect(text(locateProblem(document, { code: "USER_NOT_FOUND" }))).toBe('"linh.tran"');
     expect(text(locateProblem(document, { code: "ATTRIBUTE_TYPE", attribute: "title" }))).toBe('"VPN"');
     expect(text(locateProblem(document, { code: "ATTRIBUTE_REQUIRED", attribute: "status" }))).toBe('"object"');
+
+    const typo = readInput('{"user": {"username": "new", "roles": ["developer", "typo"]}}');
+    const { from, to } = locateProblem(typo, { code: "ROLE_NOT_FOUND", attribute: "typo" });
+
+    expect(typo.source.slice(from, to)).toBe('"typo"');
   });
 });
 
@@ -181,6 +241,25 @@ describe("Playground input suggestions", { meta }, () => {
     expect(await choose("linh.tran", '{"user": "li|"}')).toBe('{"user": "linh.tran"}');
     expect(await choose("linh.tran", ticket('"createdBy": "li|"'))).toBe(ticket(`"createdBy": "${linh.id}"`));
     expect(await choose("Incident", ticket('"ticketTypeId": |'))).toBe(ticket('"ticketTypeId": "type-1"'));
+  });
+
+  it("turns what was typed into a made-up User and completes its access by code", async () => {
+    expect(await labels('{"user": "|"}')).toEqual(["linh.tran", "Made up"]);
+
+    const suggested = await complete('{"user": "nhan|"}');
+    const source = suggested.apply("Made up: nhan") ?? "";
+
+    expect(JSON.parse(source)).toEqual({ user: { username: "nhan", roles: [], groups: [] } });
+
+    expect(await labels('{"user": {"username": "a", |}}')).toEqual(["roles", "groups", "id"]);
+    expect(await choose("developer", '{"user": {"roles": |}}')).toBe('{"user": {"roles": ["developer"]}}');
+    expect(await choose("engineering", '{"user": {"groups": [|]}}')).toBe('{"user": {"groups": ["engineering"]}}');
+    expect(await labels('{"user": {"roles": ["developer", |]}}')).toEqual(["team-lead"]);
+    expect(await labels('{"user": {"roles": ["|"]}}')).toEqual(["developer", "team-lead"]);
+  });
+
+  it("offers the made-up User where an attribute holds a User", async () => {
+    expect(await choose("new", createdByMadeUp("|"))).toBe(createdByMadeUp('"00000000-0000-7000-8000-0000000000ff"'));
   });
 
   it("offers the actions the draft covers first", async () => {

@@ -45,11 +45,13 @@ System Operator and Administrator have broad action grants and read visibility t
 
 ### AUTHORIZATION-FR-0010 — Test a draft Statement
 
-An authorized manager tests a draft Statement without storing it or changing anyone's access. A draft has an effect, scope, action target and condition, and optionally the Roles that would receive it; without Roles it applies to every tested User. A test runs one or more inputs. Each input names a User, an action and, when resources matter, the attributes of one resource, which does not have to exist.
+An authorized manager tests a draft Statement without storing it or changing anyone's access. A draft has an effect, scope, action target and condition, and optionally the Roles that would receive it; without Roles it applies to every tested User. A test runs one or more inputs. Each input names a User or describes a made-up one, an action and, when resources matter, the attributes of one resource, which does not have to exist.
 
 For each input, the result is the decision under the current effective Statements and the decision with the draft added. Both equal the decision that the same request would receive. The result lists every Statement that covers the action, whether it allows, denies, does not match or fails, which of them decided, and every Role and Group through which the User receives it. An input without a resource is judged on the action only, and the result says so. A User, action or attribute that does not exist, or a value that does not fit its attribute, is reported on that input and does not stop the other inputs. An invalid draft is reported with its reason, and the current decision is still given.
 
-Nothing about a test is retained.
+A made-up User has a username and any number of Roles and Groups, named by code. It receives Statements from them as a stored User with the same Roles and Groups would. A Role or Group that does not exist is reported on the input.
+
+Nothing about a test is retained, including a made-up User.
 
 ### AUTHORIZATION-FR-0011 — Create a Statement from a draft
 
@@ -69,9 +71,9 @@ Settings lists Name, Code and Description. Existing view is read-only; Role crea
 
 Settings opens the playground from Access rules. The page has a draft, a list of named inputs beside the JSON of the selected one, and the result of the selected input. The input list shows the current decision, the decision with the draft, and whether it matches the expected decision when one is set. One action runs every input. Decisions read "Allowed" and "Not allowed", never raw condition values.
 
-JSON input and the draft condition offer suggestions while typing: Users by name, actions the draft covers, resource attributes, the custom Fields of a chosen Ticket Template version including archived ones, and the Options of a Field by label. The chosen Template only guides suggestions and checks; it is not part of the decision. Errors appear at their position. An input may be duplicated or filled from an existing Ticket.
+JSON input and the draft condition offer suggestions while typing: Users by name, a made-up User with Role and Group codes, actions the draft covers, resource attributes, the custom Fields of a chosen Ticket Template version including archived ones, and the Options of a Field by label. The chosen Template only guides suggestions and checks; it is not part of the decision. Errors appear at their position. An input may be duplicated or filled from an existing Ticket.
 
-The result lists Statements with effect, source and decision, the deciding ones first and marked. Selecting a Statement opens a dialog with its description, condition and every Role and Group it comes from. Drafts and inputs are lost when the manager leaves the page. See [#633](https://github.com/taskmigo/taskmigo/issues/633).
+The result lists Statements with effect, source and decision, the deciding ones first and marked. Selecting a Statement opens a dialog with its description, condition, the value that each reference in the condition had in that run, and every Role and Group it comes from. Drafts and inputs are lost when the manager leaves the page. See [#633](https://github.com/taskmigo/taskmigo/issues/633).
 
 Use [shared design](../../DESIGN.md). Navigation visibility is not a permission grant.
 

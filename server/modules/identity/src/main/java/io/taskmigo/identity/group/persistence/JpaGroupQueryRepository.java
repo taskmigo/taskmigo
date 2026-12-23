@@ -76,6 +76,11 @@ public class JpaGroupQueryRepository implements GroupQueryRepository {
         );
     }
 
+    @Override
+    public List<GroupInfo> findByCodes(Collection<String> codes) {
+        return this.groups.findAllByCodeIn(codes).stream().map(JpaGroupQueryRepository::info).toList();
+    }
+
     private static GroupInfo info(GroupEntity group) {
         return info(group, Set.of());
     }

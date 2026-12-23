@@ -114,6 +114,12 @@ public class DefaultGroupService implements GroupService {
             .toList();
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public List<GroupInfo> groupsByCodes(Collection<String> codes) {
+        return codes.isEmpty() ? List.of() : this.groups.findByCodes(Set.copyOf(codes));
+    }
+
     @Override
     public void setChildGroups(UUID parentGroupId, Collection<UUID> childGroupIds) {
         Set<UUID> requestedIds = Set.copyOf(childGroupIds);

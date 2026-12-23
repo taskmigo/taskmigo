@@ -269,10 +269,70 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
     }
 
     /**
+     * Verifies a draft can be tested for a user who does not exist yet.
+     *
+     * Given: a stored user with a direct Role and a Group that inherits another Group, and a made-up user of the same
+     * username with the same Role and Group, each tested in one run against a policy that reads the principal.
+     * Expect: both get the same decisions, Statements and paths, the conditions see the made-up id, a made-up user
+     * without grants in the same run gets nothing, and no User is stored.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0010")
+    @DisplayName("treats a made-up user like a stored one with the same access")
+    void shouldDecideLikeStoredUserWhenUserIsMadeUp() {
+        // Arrange
+        UUID allow = this.statement("allow-groups", "allow", "GET", "/api/v0/groups", "return true;");
+        UUID child = this.role("Child", Set.of());
+        UUID parent = this.role("Parent", Set.of(child));
+        this.api().roles().replaceStatements(child, List.of(allow));
+        UUID inner = this.group("Inner", Set.of(), Set.of(parent));
+        UUID outer = this.group("Outer", Set.of(inner), Set.of());
+        UUID stored = this.user("minh.pham", Set.of(parent), Set.of(outer));
+        UUID madeUp = UUID.randomUUID();
+        Integer users = this.jdbc.queryForObject("select count(*) from users", Integer.class);
+
+        // Act
+        JsonNode results = this.run(
+            draft(
+                "deny",
+                "request",
+                "GET",
+                "/api/v0/groups",
+                "return principal.id == \"" + madeUp + "\" || principal.username == \"nobody\";",
+                List.of(child)
+            ),
+            List.of(
+                input("minh.pham", "GET", "/api/v0/groups", null),
+                madeUp("minh.pham", madeUp, List.of("role-Parent"), List.of("group-Outer")),
+                madeUp("minh.pham", madeUp, List.of(), List.of())
+            )
+        ).path("results");
+
+        // Assert
+        JsonNode real = results.path(0);
+        JsonNode assumed = results.path(1);
+        JsonNode bare = results.path(2);
+        assertThat(real.path("principal").path("id").asString()).isEqualTo(stored.toString());
+        assertThat(real.path("withDraft").path("allowed").asBoolean()).isTrue();
+        assertThat(assumed.path("problems")).isEmpty();
+        assertThat(assumed.path("principal")).isEqualTo(json("{\"id\":\"" + madeUp + "\",\"username\":\"minh.pham\"}"));
+        assertThat(assumed.path("current")).isEqualTo(real.path("current"));
+        assertThat(assumed.path("withDraft").path("allowed").asBoolean()).isFalse();
+        assertThat(evaluationOf(assumed, allow).path("sources")).hasSize(2);
+        assertThat(paths(evaluationOf(assumed, allow))).containsExactlyInAnyOrderElementsOf(
+            paths(evaluationOf(real, allow))
+        );
+        assertThat(bare.path("current").path("allowed").asBoolean()).isFalse();
+        assertThat(bare.path("draftReach").asString()).isEqualTo("ROLE_NOT_HELD");
+        assertThat(this.jdbc.queryForObject("select count(*) from users", Integer.class)).isEqualTo(users);
+    }
+
+    /**
      * Verifies inputs that cannot be decided are explained instead of being guessed.
      *
      * Given: inputs with an unknown or retired user, an unknown operation, an operation Statements do not govern, an
-     * object the operation does not have, and objects with an unknown, mistyped or missing mandatory attribute.
+     * object the operation does not have, objects with an unknown, mistyped or missing mandatory attribute, and made-up
+     * users with an unknown Role or Group.
      * Expect: each result has exactly one problem with its code and attribute, and no decision.
      */
     @Test
@@ -297,7 +357,9 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
                 input("system", "GET", "/api/v0/ticket-fields", Map.of("title", "A")),
                 input("system", "GET", tickets, Map.of("status", "OPEN", "missing", 1)),
                 input("system", "GET", tickets, Map.of("status", 7)),
-                input("system", "GET", tickets, Map.of("title", "A"))
+                input("system", "GET", tickets, Map.of("title", "A")),
+                madeUp("new", UUID.randomUUID(), List.of("system-operator", "no-role"), List.of()),
+                madeUp("new", UUID.randomUUID(), List.of("system-operator"), List.of("no-group"))
             )
         ).path("results");
 
@@ -317,7 +379,9 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
             "OBJECT_NOT_SUPPORTED ",
             "ATTRIBUTE_UNKNOWN missing",
             "ATTRIBUTE_TYPE status",
-            "ATTRIBUTE_REQUIRED status"
+            "ATTRIBUTE_REQUIRED status",
+            "ROLE_NOT_FOUND no-role",
+            "GROUP_NOT_FOUND no-group"
         );
     }
 
@@ -492,6 +556,21 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
             input.put("object", object);
         }
         return input;
+    }
+
+    private static Map<String, Object> madeUp(String username, UUID id, List<String> roles, List<String> groups) {
+        Map<String, Object> input = input(username, "GET", "/api/v0/groups", null);
+        input.put("assumed", Map.of("id", id, "roles", roles, "groups", groups));
+        return input;
+    }
+
+    private static JsonNode evaluationOf(JsonNode result, UUID id) {
+        for (JsonNode statement : result.path("statements")) {
+            if (statement.path("statementId").asString("").equals(id.toString())) {
+                return statement;
+            }
+        }
+        return JSON.missingNode();
     }
 
     /// Returns every visible Ticket with the attributes Object Statements read.

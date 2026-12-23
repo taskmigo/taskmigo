@@ -3,6 +3,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { DecidesBadge, EffectBadge, OutcomeBadge } from "./OutcomeBadge.tsx";
+import { conditionValues } from "./condition-values.ts";
+import { readInput } from "./input-document.ts";
+import type { InputRun } from "./playground-inputs.ts";
+import { useUserNames } from "./playground-queries.ts";
 import { grantPaths, type GrantPath, type StatementRow } from "./result-view.ts";
 
 function Entry({ label, children }: { label: string; children: ReactNode }) {
@@ -50,9 +54,65 @@ function Grants({ sources }: { sources: StatementRow["sources"] }) {
   );
 }
 
-/** What one Statement says, what it decided and where the User has it from. */
-export function StatementDialog({ statement, onClose }: { statement: StatementRow | undefined; onClose: () => void }) {
+/** What the condition compared, with the names of Users beside their identifiers. */
+function Values({ values, run }: { values: ReturnType<typeof conditionValues>; run: InputRun }) {
   const t = useTranslations("statementPlayground");
+  const { principal } = run.result;
+
+  const known = new Map(
+    [principal, readInput(run.source).madeUpUser].flatMap((user) => (user ? [[user.id, user.username] as const] : [])),
+  );
+
+  const names = useUserNames(values.flatMap(({ userId }) => (userId && !known.has(userId) ? [userId] : [])));
+
+  return (
+    <div className="overflow-hidden rounded-md border">
+      <Table>
+        <TableBody>
+          {values.map(({ reference, value, userId }) => {
+            const name = userId && (known.get(userId) ?? names?.get(userId));
+
+            return (
+              <TableRow key={reference}>
+                <TableHead
+                  scope="row"
+                  className="h-auto py-2 pl-3 align-top font-mono text-sm leading-6 font-normal whitespace-normal"
+                >
+                  {reference}
+                </TableHead>
+                <TableCell className="py-2 leading-6 whitespace-normal">
+                  {name && <span className="mr-2 inline-block font-medium">{name}</span>}
+                  {value === undefined ? (
+                    <span className="text-muted-foreground">{t("suggest.noValue")}</span>
+                  ) : (
+                    <span
+                      className={`inline-block font-mono break-all ${name ? "text-xs text-muted-foreground" : "text-sm"}`}
+                    >
+                      {value}
+                    </span>
+                  )}
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+/** What one Statement says, what it decided and where the User has it from. */
+export function StatementDialog({
+  statement,
+  run,
+  onClose,
+}: {
+  statement: StatementRow | undefined;
+  run: InputRun;
+  onClose: () => void;
+}) {
+  const t = useTranslations("statementPlayground");
+  const values = statement ? conditionValues(statement.policy, run) : [];
 
   return (
     <Dialog open={statement !== undefined} onOpenChange={(open) => !open && onClose()}>
@@ -89,6 +149,11 @@ export function StatementDialog({ statement, onClose }: { statement: StatementRo
                   {statement.policy}
                 </pre>
               </Entry>
+              {values.length > 0 && (
+                <Entry label={t("values")}>
+                  <Values values={values} run={run} />
+                </Entry>
+              )}
               {statement.sources.length > 0 && (
                 <Entry label={t("source.title", { count: statement.sources.length })}>
                   <Grants sources={statement.sources} />

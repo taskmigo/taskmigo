@@ -164,7 +164,7 @@ export function ResultSection({ name, run, stale }: { name: string; run: InputRu
           empty={<p className="rounded-lg border p-6 text-center text-muted-foreground">{t("noStatements")}</p>}
         />
       </div>
-      <StatementDialog statement={opened} onClose={() => setOpened(undefined)} />
+      <StatementDialog statement={opened} run={run} onClose={() => setOpened(undefined)} />
     </PlaygroundSection>
   );
 }

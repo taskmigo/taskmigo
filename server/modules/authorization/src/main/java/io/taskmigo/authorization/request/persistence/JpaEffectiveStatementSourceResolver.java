@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.request.persistence;
 
+import io.taskmigo.authorization.request.AssumedAccess;
 import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.request.StatementSource.Grant;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver;
@@ -14,14 +15,15 @@ import io.taskmigo.authorization.subject.domain.SubjectGrants;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
@@ -50,13 +52,18 @@ public class JpaEffectiveStatementSourceResolver implements EffectiveStatementSo
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, propagation = Propagation.REQUIRES_NEW)
     @Override
-    public Resolution resolve(UUID userId, Collection<UUID> candidateRoleIds) {
-        List<EffectiveSubjectPathResolver.Path> paths = this.subjects.paths(userId);
-        Map<SubjectRef, SubjectGrants> bySubject = paths
-            .stream()
-            .map(EffectiveSubjectPathResolver.Path::subject)
-            .distinct()
-            .collect(Collectors.toMap(Function.identity(), this.grants::load));
+    public Resolution resolve(UUID userId, @Nullable AssumedAccess assumed, Collection<UUID> candidateRoleIds) {
+        List<EffectiveSubjectPathResolver.Path> paths =
+            assumed == null ? this.subjects.paths(userId) : this.subjects.assumedPaths(userId, assumed.groupIds());
+        Map<SubjectRef, SubjectGrants> bySubject = new HashMap<>();
+        for (EffectiveSubjectPathResolver.Path path : paths) {
+            // Only the path of the user itself goes through nothing.
+            bySubject.computeIfAbsent(path.subject(), subject ->
+                assumed != null && path.through().isEmpty()
+                    ? new SubjectGrants(subject, assumed.roleIds(), Set.of())
+                    : this.grants.load(subject)
+            );
+        }
         Set<UUID> grantedRoleIds = bySubject
             .values()
             .stream()

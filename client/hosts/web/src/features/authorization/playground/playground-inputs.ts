@@ -49,7 +49,7 @@ type TicketDetail = z.infer<typeof ticketDetail>;
 export function ticketSource(
   { ticket }: TicketDetail,
   attributes: readonly PlaygroundAttribute[],
-  { user, request, template }: { user: string; request: string; template: string | undefined },
+  { user, request, template }: { user: unknown; request: string; template: string | undefined },
 ) {
   const values: Record<string, unknown> = { ...ticket, ...ticket.customFields };
 

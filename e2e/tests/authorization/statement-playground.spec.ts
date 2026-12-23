@@ -49,27 +49,23 @@ test.describe("Statement playground", () => {
           await page.getByRole("option", { name: "PATCH", exact: true }).click();
           await page.getByRole("textbox", { name: "API path" }).fill("/api/v0/tickets/.*");
           await page.getByRole("textbox", { name: "Condition" }).fill(`contains(object.title, "${key}")`);
-          await page.getByRole("button", { name: "Fill from a Ticket" }).click();
-          const picker = page.getByRole("dialog");
-          await picker.getByLabel("Search by title").fill(key);
-          await picker.getByRole("button", { name: new RegExp(key) }).click();
-          await expect(picker).toBeHidden();
-
           const json = page.getByRole("textbox", { name: "JSON of Input 1" });
-          await expect(json).toContainText(ticketId);
-          // The name shown behind a User's identifier is not part of the JSON.
-          const lines = json.locator(".cm-line");
-          const source = await lines.evaluateAll((elements) =>
-            elements.map((element) => {
-              const line = element.cloneNode(true) as Element;
-              for (const hint of line.querySelectorAll(".x-code-hint")) hint.remove();
-              return line.textContent;
-            }),
-          );
-          const input = JSON.parse(source.join("\n"));
-          expect(input.object).toMatchObject({ title: key, status: "Open" });
-          await json.fill(JSON.stringify({ ...input, user: username }));
-          await page.getByRole("button", { name: "Run all" }).click();
+          const fillFor = async (user: string | { username: string }) => {
+            await json.fill(JSON.stringify({ user, request: "PATCH /api/v0/tickets/t-1" }));
+            await page.getByRole("button", { name: "Fill from a Ticket" }).click();
+            const picker = page.getByRole("dialog");
+            await picker.getByLabel("Search by title").fill(key);
+            await picker.getByRole("button", { name: new RegExp(key) }).click();
+            await expect(picker).toBeHidden();
+            await expect(json).toContainText(ticketId);
+            await page.getByRole("button", { name: "Run all" }).click();
+          };
+
+          // A made-up User without Roles may do nothing.
+          await fillFor({ username: "nobody.yet" });
+          await expect(json).toContainText('"username": "nobody.yet"');
+          await expect(page.getByRole("row", { name: /^Input 1/ })).toHaveText(/^Input 1Not allowedNot allowed$/);
+          await fillFor(username);
         });
 
         await test.step("Then the page shows the decision before and after the draft", async () => {

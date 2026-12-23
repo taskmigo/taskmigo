@@ -68,6 +68,14 @@ export type PlaygroundDraft = z.infer<typeof playgroundDraft>;
 
 const playgroundInput = z.strictObject({
   user: z.string().min(1).max(200),
+  /** Makes the User a made-up one with these Roles and Groups, by code, instead of a stored User. */
+  assumed: z
+    .strictObject({
+      id: z.uuid(),
+      roles: z.array(z.string().min(1)).max(100),
+      groups: z.array(z.string().min(1)).max(100),
+    })
+    .optional(),
   method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]),
   path: z.string().max(2000).startsWith("/"),
   object: z.record(z.string(), z.unknown()).optional(),
@@ -95,6 +103,8 @@ const playgroundResult = z.object({
       code: z.enum([
         "USER_NOT_FOUND",
         "USER_NOT_ACTIVE",
+        "ROLE_NOT_FOUND",
+        "GROUP_NOT_FOUND",
         "OPERATION_NOT_FOUND",
         "OPERATION_NOT_GOVERNED",
         "OBJECT_NOT_SUPPORTED",
@@ -106,6 +116,8 @@ const playgroundResult = z.object({
       expected: attributeType.nullish(),
     }),
   ),
+  /** Who the conditions saw. Absent when the input could not be evaluated. */
+  principal: z.object({ id: z.string(), username: z.string() }).nullish(),
   current: playgroundDecision.nullish(),
   withDraft: playgroundDecision.nullish(),
   draftReach: z.enum(["EVALUATED", "ROLE_NOT_HELD", "TARGET_MISMATCH"]).nullish(),

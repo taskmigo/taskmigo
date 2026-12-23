@@ -73,6 +73,12 @@ public class DefaultRoleService implements RoleService {
 
     @Transactional(readOnly = true)
     @Override
+    public List<RoleInfo> rolesByCodes(Collection<String> codes) {
+        return codes.isEmpty() ? List.of() : this.roles.findByCodes(Set.copyOf(codes));
+    }
+
+    @Transactional(readOnly = true)
+    @Override
     public List<RoleInfo> rolesByIds(Collection<UUID> ids) {
         if (ids.isEmpty()) {
             return List.of();

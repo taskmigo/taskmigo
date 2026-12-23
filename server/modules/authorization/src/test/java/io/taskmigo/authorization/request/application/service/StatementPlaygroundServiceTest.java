@@ -137,7 +137,7 @@ class StatementPlaygroundServiceTest {
     }
 
     private static Result evaluate(@Nullable Map<String, ?> object, StatementInfo... statements) {
-        EffectiveStatementSourceResolver effective = (_, _) ->
+        EffectiveStatementSourceResolver effective = (_, _, _) ->
             new Resolution(
                 Arrays.stream(statements)
                     .map(statement -> new SourcedStatement(statement, List.of()))
@@ -152,7 +152,7 @@ class StatementPlaygroundServiceTest {
         );
         Resource resource = object == null ? null : new Resource(TICKETS, QueryFieldContext.empty(), object);
         return playground
-            .run(null, List.of(new Request(USER, "GET", "/tickets", resource)))
+            .run(null, List.of(new Request(USER, null, "GET", "/tickets", resource)))
             .results()
             .getFirst();
     }

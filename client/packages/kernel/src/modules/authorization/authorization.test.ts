@@ -51,11 +51,12 @@ describe(
 
       const input = {
         user: "linh.tran",
-        method: "PATCH",
+        assumed: { id: "0198b1c2-0000-7000-8000-000000000002", roles: ["developer"], groups: [] },
+        method: "PATCH" as const,
         path: "/api/v0/tickets/t-42",
         // oxlint-disable-next-line unicorn/no-null
         object: { severity: null },
-      } as const;
+      };
 
       await expect(playground.run({ draft, inputs: [input] })).resolves.toMatchObject({ ok: true });
 

@@ -97,8 +97,22 @@ export function usePlaygroundReferences(template: string | undefined) {
     [registered, version, label, t],
   );
 
-  const lookups = useMemo<InputLookups>(
-    () => ({
+  const lookups = useMemo<InputLookups>(() => {
+    const codes = (kind: "roles" | "groups") => (typed: string) =>
+      client
+        .query({
+          queryKey: [key, kind, typed],
+          ...lookup,
+          queryFn: async ({ signal }) =>
+            unwrapSdkResult(
+              await sdk[kind].list({ page: 1, pageSize: 20, ...(typed && { search: typed }) }, { signal }),
+            ).data,
+        })
+        .then((found) => found.flatMap(({ code, displayName }) => (code ? [{ code, name: displayName ?? "" }] : [])));
+
+    return {
+      roles: codes("roles"),
+      groups: codes("groups"),
       users: (typed) =>
         client
           .query({
@@ -131,11 +145,10 @@ export function usePlaygroundReferences(template: string | undefined) {
             })),
         );
       },
-    }),
+    };
     // The query options only depend on the client and the SDK.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [client, sdk, t],
-  );
+  }, [client, sdk, t]);
 
   return { catalog, lookups, template: version };
 }

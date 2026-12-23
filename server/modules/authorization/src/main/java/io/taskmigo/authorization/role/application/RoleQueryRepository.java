@@ -30,4 +30,6 @@ public interface RoleQueryRepository {
     }
 
     List<RoleInfo> findByIds(Collection<UUID> ids);
+
+    List<RoleInfo> findByCodes(Collection<String> codes);
 }

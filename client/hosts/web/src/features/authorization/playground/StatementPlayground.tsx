@@ -4,6 +4,7 @@ import type { PlaygroundDraft } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
+import { getNodeValue } from "jsonc-parser";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
@@ -145,7 +146,8 @@ export function StatementPlayground() {
 
   async function fillFromTicket(id: string) {
     const detail = unwrapSdkResult(await sdk.tickets.get({ id })).data;
-    const current = readInput(selected?.source ?? "").input;
+    const { input: current, root } = readInput(selected?.source ?? "");
+    const edited = (root && (getNodeValue(root) as { user?: unknown } | undefined)) ?? {};
     const covered = coveredOperations(operations, model);
 
     const operation =
@@ -168,7 +170,8 @@ export function StatementPlayground() {
 
     change(selected.id, {
       source: ticketSource(detail, operation.attributes, {
-        user: current?.user ?? "",
+        // Keeps a made-up User as it is written.
+        user: edited.user ?? "",
         request: `${method} ${operation.path.replace(/\{[^/{}]+\}/, detail.ticket.id)}`,
         template: templates.some((candidate) => candidate.name === name) ? name : undefined,
       }),

@@ -307,6 +307,7 @@
     "pickRoles": "Statement を受け取るロールを選択します。",
     "path": "API パス",
     "condition": "条件",
+    "values": "この実行での値",
     "coversNothing": "一致する API がありません。",
     "covers": "対象: {actions}{more, plural, =0 {} other { 他 # 件}}",
     "inputNumber": "Input {number}",
@@ -380,7 +381,11 @@
       "user": "リクエストを送るユーザー",
       "request": "呼び出す API",
       "template": "候補に使う Ticket テンプレート",
-      "object": "対象のオブジェクト"
+      "object": "対象のオブジェクト",
+      "username": "仮のユーザーの名前",
+      "roles": "ロールのコード",
+      "groups": "グループのコード",
+      "id": "省略可。principal.id の値"
     },
     "suggest": {
       "usedByDraft": "下書きで使用中",
@@ -389,7 +394,8 @@
       "coveredByDraft": "下書きの対象",
       "otherOperations": "その他の API",
       "comparedByDraft": "下書きで比較中",
-      "noValue": "値なし"
+      "noValue": "値なし",
+      "madeUpUser": "仮のユーザー"
     },
     "types": {
       "STRING": "テキスト",
@@ -431,6 +437,10 @@
       "objectNotSupported": "この API には確認する object がありません。",
       "userNotFound": "このユーザーは存在しません。",
       "userNotActive": "このユーザーは有効ではありません。",
+      "userFormat": "ユーザー名、または \"username\"、\"roles\"、\"groups\" を持つオブジェクトが必要です。",
+      "codesFormat": "[\"developer\"] のようなコードの一覧が必要です。",
+      "roleNotFound": "コード {name} のロールはありません。",
+      "groupNotFound": "コード {name} のグループはありません。",
       "unknownAttribute": "この API の object に属性 \"{name}\" はありません。",
       "requiredAttribute": "Statement が \"{name}\" を参照するため、値が必要です。",
       "notNullable": "\"{name}\" には必ず値があります。",
