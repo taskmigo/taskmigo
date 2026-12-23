@@ -6,251 +6,81 @@
 
 ## desktop-dark
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 483711 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-type-color-picker/desktop-dark-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-type-color-picker/desktop-dark-highlighted.png)](../../../images/screens/ticket-type-color-picker/desktop-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-type-color-picker/desktop-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-type-color-picker/desktop-dark-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## desktop-light
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 327394 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-type-color-picker/desktop-light-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-type-color-picker/desktop-light-highlighted.png)](../../../images/screens/ticket-type-color-picker/desktop-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-type-color-picker/desktop-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-type-color-picker/desktop-light-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-dark
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 601290 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-type-color-picker/large-desktop-dark-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-type-color-picker/large-desktop-dark-highlighted.png)](../../../images/screens/ticket-type-color-picker/large-desktop-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-type-color-picker/large-desktop-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-type-color-picker/large-desktop-dark-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 436758 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-type-color-picker/large-desktop-light-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-type-color-picker/large-desktop-light-highlighted.png)](../../../images/screens/ticket-type-color-picker/large-desktop-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-type-color-picker/large-desktop-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-type-color-picker/large-desktop-light-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-dark
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 87859 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-type-color-picker/mobile-dark-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-type-color-picker/mobile-dark-highlighted.png)](../../../images/screens/ticket-type-color-picker/mobile-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-type-color-picker/mobile-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-type-color-picker/mobile-dark-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 78935 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-type-color-picker/mobile-light-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-type-color-picker/mobile-light-highlighted.png)](../../../images/screens/ticket-type-color-picker/mobile-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-type-color-picker/mobile-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-type-color-picker/mobile-light-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-dark
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 452156 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-type-color-picker/tablet-landscape-dark-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-type-color-picker/tablet-landscape-dark-highlighted.png)](../../../images/screens/ticket-type-color-picker/tablet-landscape-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-type-color-picker/tablet-landscape-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-type-color-picker/tablet-landscape-dark-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-light
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 317620 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-type-color-picker/tablet-landscape-light-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-type-color-picker/tablet-landscape-light-highlighted.png)](../../../images/screens/ticket-type-color-picker/tablet-landscape-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-type-color-picker/tablet-landscape-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-type-color-picker/tablet-landscape-light-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-dark
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 395661 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-type-color-picker/tablet-portrait-dark-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-type-color-picker/tablet-portrait-dark-highlighted.png)](../../../images/screens/ticket-type-color-picker/tablet-portrait-dark-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-type-color-picker/tablet-portrait-dark-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-type-color-picker/tablet-portrait-dark-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-light
 
-**🟠 Changed**
+**🟢 Unchanged**
 
-Changed pixels: 322299 (Playwright)
-
-[Open original capture candidate](../../../images/screens/ticket-type-color-picker/tablet-portrait-light-candidate.webp)
-
-[![After](../../../images/diagnostics/screens/ticket-type-color-picker/tablet-portrait-light-highlighted.png)](../../../images/screens/ticket-type-color-picker/tablet-portrait-light-actual.webp)
-
-<details>
-<summary>Before / Diff</summary>
-
-**Before**
-
-![Before](../../../images/screens/ticket-type-color-picker/tablet-portrait-light-expected.webp)
-
-**Diff**
-
-![Diff](../../../images/screens/ticket-type-color-picker/tablet-portrait-light-diff.png)
-
-</details>
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 

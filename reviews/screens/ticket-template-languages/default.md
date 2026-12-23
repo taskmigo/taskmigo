@@ -6,21 +6,17 @@
 
 ## mobile-dark
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-template-languages/mobile-dark-candidate.webp)
-
-[![After](../../../images/screens/ticket-template-languages/mobile-dark-actual.webp)](../../../images/screens/ticket-template-languages/mobile-dark-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light
 
-**🔵 New**
+**🟢 Unchanged**
 
-[Open original capture candidate](../../../images/screens/ticket-template-languages/mobile-light-candidate.webp)
-
-[![After](../../../images/screens/ticket-template-languages/mobile-light-actual.webp)](../../../images/screens/ticket-template-languages/mobile-light-actual.webp)
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
