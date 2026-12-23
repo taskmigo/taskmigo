@@ -228,24 +228,90 @@ jobs:
       - name: Test with coverage
         run: pnpm test --coverage --project unit --project redis --maxWorkers=2
 
-      - name: Install component test browsers
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
-
-      # Component contracts and exhaustive color conversion are outside the coverage gate's scope.
+      # Exhaustive color conversion is outside the coverage gate's scope.
       - name: Test without coverage
-        run: pnpm test --project browser --project color --maxWorkers=2
-
-      - name: Upload browser failure screenshots
-        if: ${{ failure() }}
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: client-browser-screenshots-${{ github.run_id }}-${{ github.run_attempt }}
-          path: client/**/__screenshots__/
-          if-no-files-found: ignore
-          retention-days: 7
+        run: pnpm test --project color --maxWorkers=2
 
       - name: Build
         run: pnpm build
 
       - name: Build authorization application
         run: pnpm build:authorization
+
+  component-tests:
+    name: Component tests (${{ matrix.browsers }})
+    runs-on: ubuntu-latest
+    # Each image contains the browsers of its Playwright release, so nothing needs installing.
+    container: mcr.microsoft.com/playwright:v${{ matrix.playwright }}-${{ matrix.ubuntu || 'noble' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browsers: modern
+            playwright: 1.65.2
+            project: browser
+          # The Browserslist minimums, each from the Playwright release that bundles it or the closest older version.
+          - browsers: Chromium 125
+            playwright: 1.44.1
+            ubuntu: jammy
+            project: chromium-*
+          - browsers: Firefox 127
+            playwright: 1.45.3
+            project: firefox-*
+            # This release reports that a page has no focus while another page is active.
+            options: --no-file-parallelism
+          - browsers: WebKit 17.4
+            playwright: 1.45.3
+            project: webkit-*
+    env:
+      MISE_ENABLE_TOOLS: node,pnpm
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5.5.0
+        with:
+          version: 2026.11.9
+          cache_key_prefix: mise-node-pnpm-client
+          working_directory: client
+
+      - name: Resolve pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'mise.lock') }}
+          restore-keys: |
+            pnpm-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # A Playwright release supports only the browsers in its own image.
+      - name: Match Playwright to the image
+        if: matrix.browsers != 'modern'
+        run: pnpm add --workspace-root --save-dev --save-exact playwright@${{ matrix.playwright }}
+
+      - name: Run component tests
+        env:
+          # Firefox refuses to start when another user owns the home directory.
+          HOME: /root
+        run: pnpm test --project '${{ matrix.project }}' --maxWorkers=2 ${{ matrix.options }}
+
+      - name: Upload browser failure screenshots
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: client-browser-screenshots-${{ strategy.job-index }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: client/**/__screenshots__/
+          if-no-files-found: ignore
+          retention-days: 7

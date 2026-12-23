@@ -40,14 +40,16 @@ pnpm dlx browserslist --mobile-to-desktop "baseline widely available"
 
 The file is the unchanged output of the command, and the lowest version of each browser is its minimum. Chrome and Firefox for Android have the same minimums as on desktop. Take a new snapshot every six months in an explicit maintenance PR: replace the whole list and update `browserslist` and `caniuse-lite` in the lockfile. If the installed `caniuse-lite` does not know a listed version, Next.js silently uses its default browsers; Client CI tests for this. Browser database updates must not change the declared minimums.
 
-Next.js reads the workspace Browserslist configuration; the [Authorization Vite config](../../../client/hosts/authorization/vite.config.ts) derives its production `build.target` from the same file with `browserslist-to-esbuild`. These targets address syntax transformation, not native API polyfills or every CSS feature. Check new runtime APIs (including Worker APIs) against the minimums and Tailwind's compatibility requirements. Existing Client CI builds both hosts and checks the target mapping; Playwright's bundled engines do not certify exact historical minimum versions. Browsers below the floor are not actively supported; no user-agent blocking or legacy bundle is introduced.
+Next.js reads the workspace Browserslist configuration; the [Authorization Vite config](../../../client/hosts/authorization/vite.config.ts) derives its production `build.target` from the same file with `browserslist-to-esbuild`. These targets address syntax transformation, not native API polyfills or every CSS feature. Check new runtime APIs (including Worker APIs) against the minimums and Tailwind's compatibility requirements. Existing Client CI builds both hosts and checks the target mapping. Browsers below the floor are not actively supported; no user-agent blocking or legacy bundle is introduced.
+
+CI tests two sets of browsers. The minimum set is Chromium 125, Firefox 127 and WebKit 17.4, because no Playwright release bundles WebKit 17.5; the modern set is what the current Playwright release bundles. [Client CI](../../../.github/workflows/client.yaml) runs the same component tests on both, each job in the Playwright Docker image that contains its browsers. Each minimum job first installs the Playwright version of its image, so every browser runs with the release that supports it. E2E uses only the modern Chromium, because the Playwright release that bundles Chromium 125 lacks APIs that the scenarios need. Chromium stands in for Edge, and WebKit for Safari and iOS; Playwright's builds are not the branded browsers. Visual tests and the adaptive color check also use only the modern set, and so do local tests by default.
 
 Firefox 127 needs two exceptions:
 
 - Base UI checkboxes, switches and radios do not respond there without [`@taskmigo/ui/firefox-128-click-workaround`](../../../client/packages/ui/src/firefox-128-click-workaround.ts). Each host imports it first in its page entry point.
 - It lacks CSS relative colors, so text with an adaptive color uses the foreground color.
 
-To change a minimum, update Browserslist and the compiler `target` and `lib` together, and remove the exceptions that are no longer needed.
+To change a minimum, update Browserslist, the compiler `target` and `lib`, and the job matrix in Client CI together, and remove the exceptions that are no longer needed.
 
 ### Upstream declaration checks
 

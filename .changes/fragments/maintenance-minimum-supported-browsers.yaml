@@ -1,4 +1,4 @@
 ---
 kind: maintenance
-body: Taskmigo now supports Chrome and Edge 125+, Firefox 127+ and Safari 17.5+.
+body: Taskmigo now supports Chrome and Edge 125+, Firefox 127+ and Safari 17.5+, and CI runs component tests on these minimum versions as well as on the latest ones, in separate jobs.
 time: 2026-12-23T04:43:55Z
