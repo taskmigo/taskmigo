@@ -9,6 +9,28 @@ export type LocalePreference = Locale | "provider";
 
 export const localeNames: Readonly<Record<Locale, string>> = { en: "English", vi: "Tiếng Việt", ja: "日本語" };
 
+/// Text written by people in several languages. Only the default language is always present.
+export type LocalizedText = { [language: string]: string } & { en: string };
+
+/// The text in the viewer's language, or the text's own default-language version when that translation is missing.
+export function resolveText(text: LocalizedText, locale: string): string {
+  const translation = text[locale];
+
+  return translation?.trim() ? translation : text.en;
+}
+
+/// A language a text can be translated into.
+export interface TranslationLanguage {
+  id: string;
+  /// The language's own name for itself.
+  name: string;
+}
+
+/// Every supported language except the default one, whose text is mandatory.
+export const translationLanguages: readonly TranslationLanguage[] = supportedLocales
+  .filter((locale) => locale !== defaultLocale)
+  .map((locale) => ({ id: locale, name: localeNames[locale] }));
+
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (supportedLocales as readonly string[]).includes(value);
 }

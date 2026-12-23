@@ -3,9 +3,16 @@ import { Children, type ComponentProps, type ReactNode } from "react";
 import { Button as ShadcnButton } from "@taskmigo/shadcn/button";
 import { cn } from "cn";
 
-import { type ButtonSize, resolveButtonSize, resolveButtonVariant } from "./button-variants";
+import {
+  type ButtonSize,
+  type ButtonVariant,
+  resolveButtonSize,
+  resolveButtonVariant,
+  upstreamButtonVariant,
+} from "./button-variants";
 
-type ButtonProperties = Omit<ComponentProps<typeof ShadcnButton>, "size"> & {
+type ButtonProperties = Omit<ComponentProps<typeof ShadcnButton>, "size" | "variant"> & {
+  variant?: ButtonVariant | null | undefined;
   size?: ButtonSize;
   iconOnly?: boolean;
 };
@@ -37,7 +44,7 @@ export function Button({
 
   return (
     <ShadcnButton
-      variant={variant}
+      variant={upstreamButtonVariant(variant)}
       size={resolved.size}
       className={cn(resolved.className, resolveButtonVariant(variant), className)}
       {...properties}

@@ -4,12 +4,24 @@ import { httpResult, resourceEnvelope } from "#/contracts/resource.ts";
 
 export const fieldDataType = z.enum(["STRING", "NUMBER", "BOOLEAN", "DATE", "DATETIME", "UUID", "ENUM"]);
 
+/** Explicitly provided display text by language; a missing translation falls back to English on display. */
+export const localizedLabels = z.object({ en: z.string() }).catchall(z.string());
+
+export type LocalizedLabels = z.infer<typeof localizedLabels>;
+
+/** One allowed ENUM option: values are stored and compared by key, never by label. */
+export const enumOption = z.object({ key: z.string(), labels: localizedLabels });
+
+export type EnumOption = z.infer<typeof enumOption>;
+
 export const registeredField = z.object({
   id: z.string(),
   key: z.string(),
-  label: z.string(),
+  labels: localizedLabels,
   dataType: fieldDataType,
   status: z.enum(["ACTIVE", "ARCHIVED"]),
+  /** Option keys any Template version of this Field has published; they stay reserved for the same option. */
+  publishedOptions: z.array(enumOption),
 });
 
 export const registeredFields = z.array(registeredField);
@@ -34,10 +46,8 @@ const fieldId = z
   .min(1)
   .regex(/^[A-Za-z0-9_-]+$/);
 
-const label = z
-  .string()
-  .max(200)
-  .refine((value) => value.trim().length > 0);
+/** Only the mandatory English text is checked here; the server owns the remaining label rules. */
+export const labelInput = localizedLabels.refine(({ en }) => en.trim().length > 0);
 
 export const ticketFieldsContract = defineService({
   list: {
@@ -53,13 +63,14 @@ export const ticketFieldsContract = defineService({
         .string()
         .max(200)
         .regex(/^[A-Za-z][A-Za-z0-9_]*$/),
-      label,
+      labels: labelInput,
       dataType: fieldDataType,
     }),
     output: detailResult,
   },
-  rename: {
-    input: z.strictObject({ id: fieldId, label }),
+  /** Omitted languages keep their text; `null` removes a translation. */
+  updateLabels: {
+    input: z.strictObject({ id: fieldId, labels: z.record(z.string(), z.string().nullable()) }),
     output: detailResult,
   },
   archive: {

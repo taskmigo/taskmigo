@@ -97,6 +97,11 @@ export interface UiLabels {
     /// The name of a preset color; `fallback` is its English name.
     presetName: (fallback: string) => string;
   };
+  multiSelect: {
+    open: string;
+    noMatches: string;
+    remove: (option: string) => string;
+  };
   codeEditor: { loading: string };
   credentials: {
     username: string;
@@ -203,6 +208,11 @@ export const englishLabels: UiLabels = {
     lightMode: "Light mode",
     darkMode: "Dark mode",
     presetName: (fallback) => fallback,
+  },
+  multiSelect: {
+    open: "Show options",
+    noMatches: "No matching options.",
+    remove: (option) => "Remove " + option,
   },
   codeEditor: { loading: "Loading editor…" },
   credentials: {

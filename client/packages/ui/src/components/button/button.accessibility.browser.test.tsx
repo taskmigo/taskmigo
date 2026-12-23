@@ -70,6 +70,7 @@ test.each(["light", "dark"])("accessible names and automated WCAG checks in %s t
         <Button variant="secondary">Continue</Button>
         <Button variant="ghost">Back</Button>
         <Button variant="destructive">Delete</Button>
+        <Button variant="destructive-outline">Remove</Button>
         <Button variant="link">Learn more</Button>
         <Button iconOnly aria-label="Add">
           <span aria-hidden="true">+</span>
@@ -149,6 +150,7 @@ const variants = [
   "secondary",
   "ghost",
   "destructive",
+  "destructive-outline",
   "link",
 ] as const satisfies readonly ButtonVariant[];
 

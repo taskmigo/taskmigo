@@ -45,6 +45,9 @@
   --accent: #eff0fb;
   --accent-foreground: #383c8c;
   --x-success: #166534;
+  --x-success-surface: #dcfce7;
+  --x-warning: #92400e;
+  --x-warning-surface: #fef3c7;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
   --border: #e4e4e8;
@@ -71,6 +74,9 @@
     --accent: #2b2b3c;
     --accent-foreground: #e4e4f0;
     --x-success: #86efac;
+    --x-success-surface: #14532d;
+    --x-warning: #fcd34d;
+    --x-warning-surface: #451a03;
     --destructive: #fca5a5;
     --destructive-foreground: #18181b;
     --border: #323236;
@@ -140,6 +146,9 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-x-success: var(--x-success);
+  --color-x-success-surface: var(--x-success-surface);
+  --color-x-warning: var(--x-warning);
+  --color-x-warning-surface: var(--x-warning-surface);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);

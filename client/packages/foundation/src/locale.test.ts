@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { isLocale, isLocalePreference, matchAcceptLanguage, matchLocale, resolveLocale } from "./locale";
+import {
+  isLocale,
+  isLocalePreference,
+  matchAcceptLanguage,
+  matchLocale,
+  resolveLocale,
+  resolveText,
+  translationLanguages,
+} from "./locale";
 
 describe("resolveLocale", () => {
   it(
@@ -59,4 +67,24 @@ describe("stored values", () => {
       expect(isLocalePreference("fr")).toBe(false);
     },
   );
+});
+
+describe("resolveText", { meta: { requirement: ["TICKET-FIELD-FR-0007"], issue: ["taskmigo/taskmigo#598"] } }, () => {
+  it("falls back to the text's own English when the viewer's translation is missing or blank", () => {
+    const hours = { en: "Estimated hours", vi: "Số giờ ước tính", ja: " " };
+
+    expect(["en", "vi", "ja", "fr"].map((locale) => resolveText(hours, locale))).toEqual([
+      "Estimated hours",
+      "Số giờ ước tính",
+      "Estimated hours",
+      "Estimated hours",
+    ]);
+  });
+
+  it("offers every supported language except English by its own name", () => {
+    expect(translationLanguages).toEqual([
+      { id: "vi", name: "Tiếng Việt" },
+      { id: "ja", name: "日本語" },
+    ]);
+  });
 });
