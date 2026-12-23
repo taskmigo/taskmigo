@@ -226,17 +226,14 @@ jobs:
         run: pnpm test:sdk-dx
 
       - name: Test with coverage
-        run: pnpm test --project '!color' --maxWorkers=2
-
-      # These four partitions exercise UI color conversion, outside the coverage gate's scope.
-      - name: Test exhaustive color round-trips
-        run: pnpm test --project color --coverage.enabled=false --maxWorkers=2
+        run: pnpm test --coverage --project unit --project redis --maxWorkers=2
 
       - name: Install component test browsers
         run: pnpm exec playwright install --with-deps chromium firefox webkit
 
-      - name: Test browser component contracts
-        run: pnpm test:browser --maxWorkers=2
+      # Component contracts and exhaustive color conversion are outside the coverage gate's scope.
+      - name: Test without coverage
+        run: pnpm test --project browser --project color --maxWorkers=2
 
       - name: Upload browser failure screenshots
         if: ${{ failure() }}

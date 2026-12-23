@@ -1,3 +1,6 @@
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { playwright } from "@vitest/browser-playwright";
 import { configDefaults, defineConfig } from "vitest/config";
 
 const colorRoundTrips = "test/appearance-color-roundtrip-*.test.ts";
@@ -16,7 +19,7 @@ export default defineConfig({
         },
       },
       {
-        // Exhaustive and outside the coverage scope, so CI runs them without coverage.
+        // Exhaustive and outside the coverage scope.
         extends: true,
         test: { name: "color", include: [colorRoundTrips] },
       },
@@ -32,8 +35,43 @@ export default defineConfig({
           sequence: { groupOrder: 1 },
         },
       },
+      {
+        plugins: [react(), tailwindcss()],
+        // Discover the nested Worker's dependencies before the suites start to avoid a test-run reload.
+        optimizeDeps: { include: ["@taskmigo/language > antlr4", "ky", "vscode-languageserver/browser"] },
+        test: {
+          name: "browser",
+          include: [
+            "packages/ui/src/**/*.browser.test.tsx",
+            "packages/kernel/src/communication.test.ts",
+            "packages/sdk-react/src/**/*.browser.test.tsx",
+            "hosts/web/src/internal/**/*.browser.test.tsx",
+            "hosts/web/src/features/**/*.browser.test.tsx",
+            "hosts/web/src/app/**/*.browser.test.tsx",
+          ],
+          setupFiles: ["./test/browser-setup.ts"],
+          sequence: { groupOrder: 2 },
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            viewport: { width: 1024, height: 768 },
+            instances: [
+              { browser: "chromium", name: "chromium-fine" },
+              { browser: "firefox", name: "firefox-fine" },
+              { browser: "webkit", name: "webkit-fine" },
+              {
+                browser: "chromium",
+                name: "chromium-touch",
+                provider: playwright({ contextOptions: { hasTouch: true, isMobile: true } }),
+              },
+            ],
+          },
+        },
+      },
     ],
     coverage: {
+      // Works only in Node.js and Chromium, so enable it for the `unit` and `redis` projects.
       provider: "v8",
       include: [
         "packages/auth/src/**/*.ts",

@@ -380,8 +380,12 @@ These commands come from [CONTRIBUTING.md](../../CONTRIBUTING.md#verification). 
 ```bash
 pnpm run format:check                       # repository root
 (cd server && ./gradlew --no-daemon build)  # needs Docker for Testcontainers
-(cd client && pnpm lint && pnpm typecheck && pnpm test)
+(cd client && pnpm lint && pnpm typecheck)
+(cd client && pnpm test --coverage --project unit --project redis)  # needs Docker for Redis
+(cd client && pnpm test --project browser --project color)  # needs the Playwright browsers
 ```
+
+Install the browsers once, from `client/`: `pnpm exec playwright install --with-deps chromium firefox webkit`.
 
 ## Troubleshooting
 
