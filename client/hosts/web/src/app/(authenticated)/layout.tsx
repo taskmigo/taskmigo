@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AccountSettingsSync } from "./AccountSettingsSync";
 import { requirePageSession } from "#/internal/server/auth/page-session.ts";
 import { readLocalePreference } from "#/internal/server/i18n/preference.ts";
+import { setLanguage } from "#/internal/server/i18n/set-language.ts";
 import { SdkConnectionProvider, SdkReady } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
   return (
     <SdkConnectionProvider>
       <SdkReady>
-        <AccountSettingsSync preference={preference} />
+        <AccountSettingsSync preference={preference} setLanguage={setLanguage} />
       </SdkReady>
       {children}
     </SdkConnectionProvider>

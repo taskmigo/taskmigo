@@ -5,7 +5,13 @@
       "path": "hosts/web"
     },
     {
+      "path": "hosts/web/tsconfig.browser.json"
+    },
+    {
       "path": "hosts/authorization"
+    },
+    {
+      "path": "hosts/authorization/tsconfig.node.json"
     },
     {
       "path": "packages/auth"
@@ -15,6 +21,9 @@
     },
     {
       "path": "packages/foundation"
+    },
+    {
+      "path": "packages/foundation/tsconfig.browser.json"
     },
     {
       "path": "packages/redis"

@@ -8,9 +8,13 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { setLanguage } from "#/internal/server/i18n/set-language.ts";
-
-export function LanguageSetting({ preference }: { preference: LocalePreference }) {
+export function LanguageSetting({
+  preference,
+  setLanguage,
+}: {
+  preference: LocalePreference;
+  setLanguage: (language: LocalePreference) => Promise<void>;
+}) {
   const t = useTranslations("account");
   const sdk = useSDK();
   const [pending, startTransition] = useTransition();
@@ -30,15 +34,17 @@ export function LanguageSetting({ preference }: { preference: LocalePreference }
         disabled={pending}
         onValueChange={(value) => {
           if (value) {
+            const language = value as LocalePreference;
+
             startTransition(async () => {
-              const saved = await sdk.accountSettings.change({ language: value as LocalePreference }).then(
+              const saved = await sdk.accountSettings.change({ language }).then(
                 (result) => result.ok,
                 () => false,
               );
 
               setFailed(!saved);
               if (saved) {
-                await setLanguage(value);
+                await setLanguage(language);
               }
             });
           }
