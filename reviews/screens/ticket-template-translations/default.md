@@ -6,81 +6,81 @@
 
 ## desktop-dark
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## desktop-light
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-dark
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-dark
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-dark
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-light
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-dark
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-light
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 

@@ -6,41 +6,41 @@
 
 ## desktop-light-empty
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## large-desktop-light-empty
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## mobile-light-empty
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-landscape-light-empty
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
 ## tablet-portrait-light-empty
 
-**🔴 Not captured**
+**🟢 Unchanged**
 
-No screenshot available: capture did not run. Inspect the preceding setup steps.
+No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
 
 ---
 
