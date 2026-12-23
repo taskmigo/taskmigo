@@ -87,7 +87,7 @@ const ticketListInput = offsetPage
   })
   .refine(
     ({ sortBy, sorts }) => !sorts || (!sortBy && new Set(sorts.map((rule) => rule.field)).size === sorts.length),
-    { message: "Provide one sort mode without duplicate fields." },
+    { error: "Provide one sort mode without duplicate fields." },
   );
 
 const ticketCreation = z.strictObject({

@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Upgrade the Client and E2E to TypeScript 7.1, use its ES2026 standard library in Node.js code, and limit browser code to ES2024 built-ins.
+time: 2026-12-23T03:54:37Z
