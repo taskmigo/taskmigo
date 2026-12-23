@@ -28,6 +28,10 @@
     "screens": ["ticket-fields", "ticket-field-*"]
   },
   {
+    "title": "Access",
+    "screens": ["statement-playground", "statement-playground-*"]
+  },
+  {
     "title": "Workspace shell and account",
     "screens": ["workspace", "settings", "account", "home", "login"]
   },

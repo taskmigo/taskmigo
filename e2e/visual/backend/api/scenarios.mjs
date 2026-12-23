@@ -15,6 +15,7 @@ import {
   tickets,
   types,
 } from "./fixtures.ts";
+import { playgroundOperations, runPlayground } from "./statement-playground.ts";
 import { bugTemplates, bugValues, registry } from "./ticket-administration.ts";
 
 const json = HttpResponse.json;
@@ -650,6 +651,10 @@ export function createWorkspaceHandlers() {
     http.get("/api/v0/groups", ({ request }) => listAssignable(request, groups)),
     http.get("/api/v0/roles", ({ request }) => listAssignable(request, roles)),
     http.get("/api/v0/statements", ({ request }) => json(pageOf([], new URL(request.url).searchParams))),
+    http.get("/api/v0/statement-playground/operations", () => json(success(playgroundOperations))),
+    http.post("/api/v0/statement-playground/runs", async ({ request }) =>
+      json(success(runPlayground(await request.json(), roles[1], groups[1]))),
+    ),
     http.get("/api/v0/configuration", () => json(success({ retention: { user: "P90D" } }))),
     http.get("/api/v0/audit/user/logs", ({ request }) => json(pageOf([], new URL(request.url).searchParams))),
     http.get("/api/v0/ticket-types/:id/templates", ({ params, request }) =>

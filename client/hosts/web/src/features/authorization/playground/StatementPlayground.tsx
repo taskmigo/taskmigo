@@ -1,0 +1,257 @@
+"use client";
+
+import type { PlaygroundDraft } from "@taskmigo/protocol";
+import { useSDK } from "@taskmigo/sdk-react";
+import { Alert, AlertDescription } from "@taskmigo/ui/Alert";
+import { Button } from "@taskmigo/ui/Button";
+import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { CreateStatementDialog } from "./CreateStatementDialog.tsx";
+import { DraftSection, type DraftModel } from "./DraftSection.tsx";
+import { InputEditor } from "./InputEditor.tsx";
+import { InputsSection, type InputState } from "./InputsSection.tsx";
+import { inspectInput, locateProblem, readInput } from "./input-document.ts";
+import { coveredOperations, findOperation, sampleRequest } from "./operations.ts";
+import { isStale, starterSource, ticketSource, type DraftInput, type InputRun } from "./playground-inputs.ts";
+import { usePlaygroundOperations, usePlaygroundReferences, useRunPlayground } from "./playground-queries.ts";
+import { policyUse } from "./policy-assist.ts";
+import { ResultSection } from "./ResultSection.tsx";
+import { TicketPicker } from "./TicketPicker.tsx";
+
+const emptyDraft: DraftModel = { effect: "deny", scope: "object", method: "GET", path: "", policy: "", roles: [] };
+
+/** What the server gets. A draft without a target and a condition is not there yet. */
+function draftOf({ roles, ...draft }: DraftModel): PlaygroundDraft | undefined {
+  return draft.path && draft.policy.trim()
+    ? { ...draft, ...(roles.length > 0 && { roleIds: roles.map(({ id }) => id) }) }
+    : undefined;
+}
+
+const isTicketAction = (path: string) => path.startsWith("/api/v0/tickets");
+
+let created = 0;
+const nextId = () => "input-" + ++created;
+
+/** Try a draft Statement against made-up or real cases before it affects anyone. */
+export function StatementPlayground() {
+  const t = useTranslations("statementPlayground");
+  const errorText = useErrorText();
+  const sdk = useSDK();
+  const operationsQuery = usePlaygroundOperations();
+  const operations = useMemo(() => operationsQuery.data ?? [], [operationsQuery.data]);
+  const [model, setModel] = useState(emptyDraft);
+
+  const [inputs, setInputs] = useState<readonly DraftInput[]>(() => [
+    { id: nextId(), name: t("inputNumber", { number: 1 }), source: starterSource(""), expected: undefined },
+  ]);
+
+  const [selectedId, setSelectedId] = useState(inputs[0]?.id);
+  const [runs, setRuns] = useState<ReadonlyMap<string, InputRun>>(new Map());
+  const [refused, setRefused] = useState<{ draft: PlaygroundDraft | undefined; error: string }>();
+  // Inputs of the last run. One that is still being written is not reported as incomplete.
+  const [attempted, setAttempted] = useState<ReadonlySet<string>>(new Set());
+  const [creating, setCreating] = useState(false);
+  const [pickingTicket, setPickingTicket] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const mutation = useRunPlayground();
+
+  const draft = useMemo(() => draftOf(model), [model]);
+  const use = useMemo(() => policyUse(model.policy), [model.policy]);
+  const selected = inputs.find(({ id }) => id === selectedId) ?? inputs[0];
+  const document = useMemo(() => readInput(selected?.source ?? ""), [selected?.source]);
+  const { catalog, lookups, template } = usePlaygroundReferences(document.template);
+
+  if (!selected) {
+    return;
+  }
+
+  const run = runs.get(selected.id);
+  const stale = run !== undefined && isStale(run, selected.source, draft);
+  const knowledge = { operations, catalog, template };
+
+  const found = inspectInput(document, knowledge).filter(
+    ({ code }) => attempted.has(selected.id) || code !== "missingKey",
+  );
+
+  const reported = run && run.source === selected.source ? run.result.problems : [];
+
+  const issues = [
+    ...found,
+    ...reported
+      .map((problem) => locateProblem(document, problem))
+      .filter((problem) => found.every(({ code, from }) => code !== problem.code || from !== problem.from)),
+  ];
+
+  const states: InputState[] = inputs.map((input) => {
+    const latest = runs.get(input.id);
+
+    return {
+      input,
+      run: latest,
+      stale: latest !== undefined && isStale(latest, input.source, draft),
+      broken:
+        attempted.has(input.id) &&
+        (readInput(input.source).input === undefined || (latest?.result.problems.length ?? 0) > 0),
+    };
+  });
+
+  const change = (id: string, patch: Partial<DraftInput>) =>
+    setInputs((current) => current.map((input) => (input.id === id ? { ...input, ...patch } : input)));
+
+  function add(source: string, name = t("inputNumber", { number: inputs.length + 1 })) {
+    const input: DraftInput = { id: nextId(), name, source, expected: undefined };
+    setInputs((current) => [...current, input]);
+    setSelectedId(input.id);
+  }
+
+  async function runAll() {
+    setAttempted(new Set(inputs.map(({ id }) => id)));
+    setAnnouncement("");
+
+    const runnable = inputs.flatMap(({ id, source }) => {
+      const { input } = readInput(source);
+
+      return input ? [{ id, source, input }] : [];
+    });
+
+    if (runnable.length === 0) {
+      return;
+    }
+
+    const answer = await mutation
+      .mutateAsync({ ...(draft && { draft }), inputs: runnable.map(({ input }) => input) })
+      // The page shows the error of the mutation; the previous results stay.
+      .catch(() => {});
+
+    if (!answer) {
+      return;
+    }
+
+    setRefused(answer.draftError ? { draft, error: answer.draftError } : undefined);
+
+    setRuns(
+      new Map(
+        runnable.flatMap(({ id, source }, index) => {
+          const result = answer.results[index];
+
+          return result ? [[id, { source, draft, result, statements: answer.statements }] as const] : [];
+        }),
+      ),
+    );
+  }
+
+  async function fillFromTicket(id: string) {
+    const detail = unwrapSdkResult(await sdk.tickets.get({ id })).data;
+    const current = readInput(selected?.source ?? "").input;
+    const covered = coveredOperations(operations, model);
+
+    const operation =
+      (current && isTicketAction(current.path) && findOperation(operations, current.method, current.path)) ||
+      covered.find(({ path, attributes }) => isTicketAction(path) && attributes.length > 0) ||
+      operations.find(({ path, attributes }) => isTicketAction(path) && attributes.length > 0);
+
+    if (!operation || !selected) {
+      return;
+    }
+
+    const [templates, listed] = await Promise.all([lookups.templates().catch(() => []), sdk.ticketTypes.list()]);
+
+    const type = listed.ok
+      ? listed.value.data.find(({ id: typeId }) => typeId === detail.ticket.ticketTypeId)
+      : undefined;
+
+    const name = `${type?.key ?? type?.id}@${detail.template.version}`;
+    const [method] = sampleRequest(operation).split(" ");
+
+    change(selected.id, {
+      source: ticketSource(detail, operation.attributes, {
+        user: current?.user ?? "",
+        request: `${method} ${operation.path.replace(/\{[^/{}]+\}/, detail.ticket.id)}`,
+        template: templates.some((candidate) => candidate.name === name) ? name : undefined,
+      }),
+    });
+
+    setPickingTicket(false);
+  }
+
+  const failure = errorText(operationsQuery.error ?? mutation.error);
+  const draftError = refused && JSON.stringify(refused.draft) === JSON.stringify(draft) ? refused.error : undefined;
+
+  return (
+    <section className="space-y-6">
+      <ListHeading
+        title={t("title")}
+        description={t("subtitle")}
+        action={
+          <Button type="button" disabled={!draft || draftError !== undefined} onClick={() => setCreating(true)}>
+            {t("createStatement")}
+          </Button>
+        }
+      />
+      <p role="status" className="text-sm text-x-success empty:hidden">
+        {announcement}
+      </p>
+      {failure && (
+        <Alert variant="destructive">
+          <AlertDescription>{failure}</AlertDescription>
+        </Alert>
+      )}
+      <DraftSection
+        draft={model}
+        error={draftError}
+        operations={operations}
+        catalog={catalog}
+        onChange={(patch) => setModel((current) => ({ ...current, ...patch }))}
+      />
+      <InputsSection
+        states={states}
+        selected={selected}
+        running={mutation.isPending}
+        editor={
+          <InputEditor
+            key={selected.id}
+            name={selected.name}
+            document={document}
+            issues={issues}
+            context={{ ...knowledge, draft: model, use }}
+            lookups={lookups}
+            onChange={(source) => change(selected.id, { source })}
+          />
+        }
+        onSelect={setSelectedId}
+        onAdd={() => {
+          const [first] = coveredOperations(operations, model);
+          add(starterSource(first ? sampleRequest(first) : ""));
+        }}
+        onChange={(patch) => change(selected.id, patch)}
+        onDuplicate={() => add(selected.source, t("copyOf", { name: selected.name }))}
+        onRemove={() => {
+          const index = inputs.findIndex(({ id }) => id === selected.id);
+          setInputs(inputs.filter(({ id }) => id !== selected.id));
+          setSelectedId((inputs[index + 1] ?? inputs[index - 1])?.id);
+        }}
+        onFromTicket={() => setPickingTicket(true)}
+        onRun={() => void runAll()}
+      />
+      {run?.result.current && (
+        <ResultSection key={selected.id} name={selected.name || t("unnamed")} run={run} stale={stale} />
+      )}
+      <TicketPicker open={pickingTicket} onOpenChange={setPickingTicket} onPick={fillFromTicket} />
+      {draft && (
+        <CreateStatementDialog
+          open={creating}
+          onOpenChange={setCreating}
+          draft={draft}
+          roleNames={model.roles.map(({ displayName }) => displayName)}
+          onCreated={(code) => {
+            setCreating(false);
+            setAnnouncement(t("created", { code }));
+          }}
+        />
+      )}
+    </section>
+  );
+}

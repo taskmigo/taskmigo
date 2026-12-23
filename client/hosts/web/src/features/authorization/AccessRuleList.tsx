@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { createColumnHelper, type PaginationState } from "@tanstack/react-table";
 import type { z } from "zod";
@@ -9,9 +10,13 @@ import type { statementListEnvelope } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Badge } from "@taskmigo/ui/Badge";
 import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
+import { formLinkVariants } from "@taskmigo/ui/Form";
+import { FlaskConical } from "lucide-react";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { routes } from "#/routes.ts";
+import { usePlaygroundOperations } from "./playground/playground-queries.ts";
 
 type Statement = z.infer<typeof statementListEnvelope>["data"][number];
 
@@ -47,11 +52,22 @@ export function AccessRuleList() {
       ),
   });
 
+  const playground = usePlaygroundOperations();
   const rowCount = query.data?.meta.pagination?.offset?.totalItems;
 
   return (
     <section className="space-y-6">
-      <ListHeading title={t("title")} description={t("subtitle")} />
+      <ListHeading
+        title={t("title")}
+        description={t("subtitle")}
+        action={
+          playground.isSuccess && (
+            <Link href={routes.statementPlayground} className={formLinkVariants("outline")}>
+              <FlaskConical /> {t("playground")}
+            </Link>
+          )
+        }
+      />
       <DataTable
         columns={columns}
         data={query.data?.data}

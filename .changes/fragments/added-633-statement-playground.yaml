@@ -1,0 +1,4 @@
+---
+kind: added
+body: System Operators can test a draft access Statement in the Statement playground with several inputs, see the decision with and without the draft and which Statement decides it, and then create the Statement for chosen Roles. Access Statements can compare Date Ticket Fields by order, and creating a Statement now rejects a lone true/false attribute, a search outside an attribute and a malformed fixed value instead of failing every request it covers.
+time: 2026-12-23T16:40:00Z

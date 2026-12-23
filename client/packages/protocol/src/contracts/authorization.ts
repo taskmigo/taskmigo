@@ -29,3 +29,129 @@ export const statementListEnvelope = resourceEnvelope(z.array(statement));
 export const statementsContract = defineService({
   list: { input: offsetPage, output: httpResult(statementListEnvelope) },
 });
+
+const attributeType = z.enum(["STRING", "NUMBER", "BOOLEAN", "DATE", "DATETIME", "UUID", "ENUM"]);
+
+const playgroundAttribute = z.object({
+  path: z.string(),
+  valueType: attributeType,
+  nullable: z.boolean(),
+  /** Query operator names, such as `EQ`. */
+  operators: z.array(z.string()),
+  /** Fixed values of a built-in enumeration; custom Fields take theirs from the Ticket Template. */
+  values: z.array(z.string()),
+});
+
+/** An action that Statements govern, with the attributes an Object condition may read. */
+const playgroundOperation = z.object({
+  method: z.string(),
+  path: z.string(),
+  attributes: z.array(playgroundAttribute),
+});
+
+export type PlaygroundAttribute = z.infer<typeof playgroundAttribute>;
+export type PlaygroundOperation = z.infer<typeof playgroundOperation>;
+
+export const playgroundOperationsEnvelope = resourceEnvelope(z.object({ operations: z.array(playgroundOperation) }));
+
+const playgroundDraft = z.strictObject({
+  effect: z.enum(["allow", "deny"]),
+  scope: z.enum(["request", "object"]),
+  method: z.string().max(20),
+  path: z.string().max(2000),
+  policy: z.string().max(16_000),
+  /** Without Roles the draft applies to every tested User. */
+  roleIds: z.array(z.uuid()).max(100).optional(),
+});
+
+export type PlaygroundDraft = z.infer<typeof playgroundDraft>;
+
+const playgroundInput = z.strictObject({
+  user: z.string().min(1).max(200),
+  method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]),
+  path: z.string().max(2000).startsWith("/"),
+  object: z.record(z.string(), z.unknown()).optional(),
+});
+
+export type PlaygroundInput = z.infer<typeof playgroundInput>;
+
+const playgroundDecision = z.object({ allowed: z.boolean(), decidedIn: z.enum(["REQUEST", "OBJECT"]) });
+const grant = z.object({ id: z.string(), name: z.string() });
+
+const playgroundStatementResult = z.object({
+  /** Absent for the draft. */
+  statementId: z.string().nullish(),
+  outcome: z.enum(["ALLOWS", "DENIES", "DOES_NOT_MATCH", "FAILS"]),
+  comparesAbsent: z.boolean(),
+  error: z.string().nullish(),
+  decidesCurrent: z.boolean(),
+  decidesWithDraft: z.boolean(),
+  sources: z.array(z.object({ role: grant.nullish(), inheritedBy: grant.nullish(), groups: z.array(grant) })),
+});
+
+const playgroundResult = z.object({
+  problems: z.array(
+    z.object({
+      code: z.enum([
+        "USER_NOT_FOUND",
+        "USER_NOT_ACTIVE",
+        "OPERATION_NOT_FOUND",
+        "OPERATION_NOT_GOVERNED",
+        "OBJECT_NOT_SUPPORTED",
+        "ATTRIBUTE_UNKNOWN",
+        "ATTRIBUTE_TYPE",
+        "ATTRIBUTE_REQUIRED",
+      ]),
+      attribute: z.string().nullish(),
+      expected: attributeType.nullish(),
+    }),
+  ),
+  current: playgroundDecision.nullish(),
+  withDraft: playgroundDecision.nullish(),
+  draftReach: z.enum(["EVALUATED", "ROLE_NOT_HELD", "TARGET_MISMATCH"]).nullish(),
+  objectEvaluated: z.boolean(),
+  statements: z.array(playgroundStatementResult),
+});
+
+const playgroundStatement = z.object({
+  id: z.string(),
+  code: z.string(),
+  description: z.string().nullish(),
+  effect: z.enum(["ALLOW", "DENY"]),
+  scope: z.enum(["REQUEST", "OBJECT"]),
+  target: z.object({ api: z.object({ method: z.string(), path: z.string() }) }),
+  policy: z.string(),
+});
+
+export type PlaygroundStatement = z.infer<typeof playgroundStatement>;
+export type PlaygroundResult = z.infer<typeof playgroundResult>;
+export type PlaygroundStatementResult = z.infer<typeof playgroundStatementResult>;
+export type PlaygroundProblem = PlaygroundResult["problems"][number];
+
+/** Results follow the order of the inputs. */
+export const playgroundRunEnvelope = resourceEnvelope(
+  z.object({
+    draftError: z.string().nullish(),
+    statements: z.array(playgroundStatement),
+    results: z.array(playgroundResult),
+  }),
+);
+
+export const statementCreationEnvelope = resourceEnvelope(z.object({ id: z.string().min(1) }));
+
+export const statementPlaygroundContract = defineService({
+  operations: { output: httpResult(playgroundOperationsEnvelope) },
+  /** Read-only: a test stores nothing and changes nobody's access. */
+  run: {
+    input: z.strictObject({ draft: playgroundDraft.optional(), inputs: z.array(playgroundInput).min(1).max(50) }),
+    output: httpResult(playgroundRunEnvelope),
+  },
+  createStatement: {
+    input: z.strictObject({
+      code: z.string().min(1),
+      description: z.string().optional(),
+      statement: playgroundDraft,
+    }),
+    output: httpResult(statementCreationEnvelope),
+  },
+});

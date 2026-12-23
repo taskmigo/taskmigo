@@ -58,6 +58,18 @@ export {
   statementListEnvelope,
   rolesContract,
   statementsContract,
+  playgroundOperationsEnvelope,
+  playgroundRunEnvelope,
+  statementCreationEnvelope,
+  statementPlaygroundContract,
+  type PlaygroundAttribute,
+  type PlaygroundDraft,
+  type PlaygroundInput,
+  type PlaygroundOperation,
+  type PlaygroundProblem,
+  type PlaygroundResult,
+  type PlaygroundStatement,
+  type PlaygroundStatementResult,
 } from "#/contracts/authorization.ts";
 export {
   userAuditLogListEnvelope,
