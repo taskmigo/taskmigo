@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Access Statements can compare Date Ticket Fields by order, and creating a Statement now rejects a lone true/false attribute, a search outside an attribute and a malformed fixed value instead of failing every request it covers.
+time: 2026-12-23T16:40:00Z

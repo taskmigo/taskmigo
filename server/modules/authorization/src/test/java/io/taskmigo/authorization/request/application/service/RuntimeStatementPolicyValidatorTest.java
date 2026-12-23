@@ -17,6 +17,7 @@ import io.taskmigo.query.TypeDescriptor;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -42,6 +43,8 @@ class RuntimeStatementPolicyValidatorTest {
             "OBJECT  | /api/v0/users    | object.username == principal.username",
             "OBJECT  | /api/v0/.*       | true",
             "OBJECT  | /api/v0/users/42 | true",
+            "OBJECT  | /api/v0/items    | object.active == true && contains(object.title, principal.username)",
+            "OBJECT  | /api/v0/items    | object.owner == \"0198b1c2-0000-7000-8000-000000000001\"",
         }
     )
     @Tag("requirement:AUTHORIZATION-BR-0030")
@@ -55,7 +58,8 @@ class RuntimeStatementPolicyValidatorTest {
      * Verifies Statements that would deny every request they cover are rejected with the reason.
      *
      * Given: a malformed path, malformed syntax, a non-Boolean result, an unknown field, an unsupported operator, a
-     * Request program used as an Object policy, and a field that only one of two covered operations has.
+     * Request program used as an Object policy, a field that only one of two covered operations has, and conditions
+     * that only the database would refuse: an attribute alone, contains outside an attribute, a malformed fixed value.
      * Expect: validation fails with an AuthorizationException that names the problem.
      */
     @ParameterizedTest(name = "{0} {1} {2}")
@@ -71,10 +75,15 @@ class RuntimeStatementPolicyValidatorTest {
             "OBJECT  | /api/v0/users | object.username > \"a\"      | operator is not supported",
             "OBJECT  | /api/v0/users | return true;                 | Invalid Statement policy",
             "OBJECT  | /api/v0/.*    | object.username == \"a\"     | tickets",
+            "OBJECT  | /api/v0/items | object.active              | needs a comparison",
+            "OBJECT  | /api/v0/items | object.active && contains(object.title, \"a\") | needs a comparison",
+            "OBJECT  | /api/v0/items | contains(principal.username, object.title) | contains must search",
+            "OBJECT  | /api/v0/items | object.owner == \"abc\"      | not a valid UUID value",
         }
     )
     @Tag("requirement:AUTHORIZATION-BR-0030")
     @Tag("issue:630")
+    @Tag("issue:635")
     @DisplayName("rejects statements that authorization cannot evaluate")
     void shouldRejectStatementWhenAuthorizationCannotEvaluateIt(
         Scope scope,
@@ -91,7 +100,16 @@ class RuntimeStatementPolicyValidatorTest {
     private static RuntimeStatementPolicyValidator validator() {
         LanguageCompiler compiler = new LanguageCompiler();
         ObjectAuthorizationTargetResolver targets = (method, pathMatcher) ->
-            Stream.of(schema("users", "username"), schema("tickets", "title"))
+            Stream.of(
+                schema("users", descriptor("username", String.class)),
+                schema("tickets", descriptor("title", String.class)),
+                schema(
+                    "items",
+                    descriptor("active", Boolean.class),
+                    descriptor("owner", UUID.class),
+                    descriptor("title", String.class, QueryOperator.CONTAINS)
+                )
+            )
                 .filter(schema -> pathMatcher.matches("/api/v0/" + schema.operation()))
                 .toList();
         return new RuntimeStatementPolicyValidator(
@@ -101,13 +119,15 @@ class RuntimeStatementPolicyValidatorTest {
         );
     }
 
-    private static QuerySchemaView schema(String operation, String field) {
-        QueryFieldDescriptor descriptor = new QueryFieldDescriptor(
-            QueryPath.of(field),
-            TypeDescriptor.of(String.class),
-            false,
-            Set.of(QueryOperator.EQ)
-        );
+    private static QueryFieldDescriptor descriptor(String field, Class<?> type) {
+        return descriptor(field, type, QueryOperator.EQ);
+    }
+
+    private static QueryFieldDescriptor descriptor(String field, Class<?> type, QueryOperator operator) {
+        return new QueryFieldDescriptor(QueryPath.of(field), TypeDescriptor.of(type), false, Set.of(operator));
+    }
+
+    private static QuerySchemaView schema(String operation, QueryFieldDescriptor... fields) {
         return new QuerySchemaView() {
             @Override
             public String operation() {
@@ -116,7 +136,7 @@ class RuntimeStatementPolicyValidatorTest {
 
             @Override
             public Collection<QueryFieldDescriptor> fields(QueryFieldContext context) {
-                return List.of(descriptor);
+                return List.of(fields);
             }
         };
     }
