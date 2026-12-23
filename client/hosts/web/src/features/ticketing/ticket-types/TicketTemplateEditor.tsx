@@ -1,382 +1,251 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useId, useState, useSyncExternalStore } from "react";
-import { ChevronRight, Plus, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
-import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
-import { Label } from "@taskmigo/ui/Label";
-import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@taskmigo/ui/Sheet";
-import { Switch } from "@taskmigo/ui/Switch";
-import { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
-import { draftFromRegistry, fieldError, type TemplateDraftField } from "./ticket-template-management-model";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@taskmigo/ui/Sheet";
+import { Minus, Plus, X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useRef, useState } from "react";
+import { DataTypeIcon } from "#/features/ticketing/ticket-fields/DataTypeIcon.tsx";
+import type { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
+import { useMediaQuery } from "#/internal/shared/use-media-query.ts";
+import { useLabel } from "../labels/use-label";
+import { panel, panelGrid } from "../panel";
+import { AddTemplateFields } from "./AddTemplateFields";
+import { TemplateFieldRules } from "./TemplateFieldRules";
+import {
+  draftFromRegistry,
+  fieldError,
+  publishedOptions,
+  templateChanges,
+  type TemplateDraftField,
+} from "./ticket-template-management-model";
 
 type Registry = ReturnType<typeof useTicketFields>;
-
-function FieldRules({
-  field,
-  disabled,
-  onChange,
-}: {
-  field: TemplateDraftField;
-  disabled: boolean;
-  onChange: (field: TemplateDraftField) => void;
-}) {
-  const t = useTranslations("ticketTypes.editor");
-  const id = useId();
-  const reason = fieldError(field);
-  const error = reason && t(`errors.${reason}`);
-
-  const boundsInvalid = reason === "bounds" || reason === "order";
-
-  const optionsInvalid = reason === "optionsBlank" || reason === "optionsUnique";
-  const hasBounds = ["STRING", "NUMBER", "DATE", "DATETIME"].includes(field.dataType);
-  const boundType = field.dataType === "DATE" ? "date" : "text";
-  const boundHint = field.dataType === "DATETIME" ? t("isoHint") : undefined;
-
-  return (
-    <div className="space-y-3">
-      <div className="grid gap-3">
-        <div className="min-w-0 space-y-2">
-          <Label htmlFor={id + "-label"}>{t("fieldLabel")}</Label>
-          <FormInput
-            id={id + "-label"}
-            aria-invalid={!field.label.trim()}
-            aria-describedby={error ? id + "-error" : undefined}
-            value={field.label}
-            disabled={disabled}
-            onChange={(event) => onChange({ ...field, label: event.target.value })}
-          />
-        </div>
-        <div className="flex min-w-0 items-center justify-between gap-2 rounded-md border p-3">
-          <div className="space-y-1">
-            <Label id={id + "-required"}>{t("required")}</Label>
-            <p className="text-xs text-muted-foreground">{t("requiredHelp")}</p>
-          </div>
-          <Switch
-            aria-labelledby={id + "-required"}
-            checked={field.required}
-            disabled={disabled}
-            onCheckedChange={(required) => onChange({ ...field, required })}
-          />
-        </div>
-        {hasBounds && (
-          <>
-            <div className="min-w-0 space-y-2">
-              <Label htmlFor={id + "-min"}>{field.dataType === "STRING" ? t("minimumLength") : t("minimum")}</Label>
-              <FormInput
-                id={id + "-min"}
-                aria-invalid={boundsInvalid}
-                aria-describedby={error ? id + "-error" : undefined}
-                type={boundType}
-                placeholder={boundHint}
-                value={field.minimum}
-                disabled={disabled}
-                onChange={(event) => onChange({ ...field, minimum: event.target.value })}
-              />
-            </div>
-            <div className="min-w-0 space-y-2">
-              <Label htmlFor={id + "-max"}>{field.dataType === "STRING" ? t("maximumLength") : t("maximum")}</Label>
-              <FormInput
-                id={id + "-max"}
-                aria-invalid={boundsInvalid}
-                aria-describedby={error ? id + "-error" : undefined}
-                type={boundType}
-                placeholder={boundHint}
-                value={field.maximum}
-                disabled={disabled}
-                onChange={(event) => onChange({ ...field, maximum: event.target.value })}
-              />
-            </div>
-          </>
-        )}
-      </div>
-      {field.dataType === "ENUM" && (
-        <div className="space-y-2">
-          <p className="text-sm font-medium">{t("allowedOptions")}</p>
-          {field.options.length === 0 && <p className="text-sm text-muted-foreground">{t("noOptions")}</p>}
-          {field.options.map((option, index) => (
-            <div key={option.id} className="flex flex-wrap items-end gap-2">
-              <div className="min-w-0 flex-1 space-y-2">
-                <Label htmlFor={id + "-option-" + option.id}>{t("option", { number: index + 1 })}</Label>
-                <FormInput
-                  id={id + "-option-" + option.id}
-                  aria-invalid={optionsInvalid}
-                  aria-describedby={error ? id + "-error" : undefined}
-                  value={option.value}
-                  disabled={disabled}
-                  onChange={(event) =>
-                    onChange({
-                      ...field,
-                      options: field.options.map((previous) =>
-                        previous.id === option.id ? { ...previous, value: event.target.value } : previous,
-                      ),
-                    })
-                  }
-                />
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={disabled}
-                onClick={() =>
-                  onChange({ ...field, options: field.options.filter((previous) => previous.id !== option.id) })
-                }
-              >
-                {t("removeOption", { number: index + 1 })}
-              </Button>
-            </div>
-          ))}
-          <Button
-            type="button"
-            variant="outline"
-            disabled={disabled}
-            onClick={() => onChange({ ...field, options: [...field.options, { id: crypto.randomUUID(), value: "" }] })}
-          >
-            {t("addOption")}
-          </Button>
-        </div>
-      )}
-      {error && (
-        <p id={id + "-error"} role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
-const inspectorMedia = "(min-width: 1024px)";
-
-function subscribeInspector(callback: () => void) {
-  const media = globalThis.matchMedia(inspectorMedia);
-  media.addEventListener("change", callback);
-
-  return () => media.removeEventListener("change", callback);
-}
-
-function wideInspector() {
-  return globalThis.matchMedia(inspectorMedia).matches;
-}
-
-function serverInspector() {
-  return false;
-}
 
 /** Configure membership and a single selected field without losing changes when the inspector closes. */
 export function TicketTemplateEditor({
   fields,
+  base,
   registry,
   disabled,
   onChange,
 }: {
   fields: TemplateDraftField[];
+  /** The version this draft is compared with; a first Template has none. */
+  base?: readonly TemplateDraftField[];
   registry: Registry;
   disabled: boolean;
   onChange: (fields: TemplateDraftField[]) => void;
 }) {
   const t = useTranslations("ticketTypes.editor");
   const types = useTranslations("ticketFields.dataTypes");
-  const [fieldId, setFieldId] = useState("");
-  const [filter, setFilter] = useState("");
-  const [selectedId, setSelectedId] = useState("");
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const wide = useSyncExternalStore(subscribeInspector, wideInspector, serverInspector);
-  const pickerId = useId();
+  const [selectedId, setSelectedId] = useState<string>();
+  const [adding, setAdding] = useState(false);
+  const wide = useMediaQuery("(min-width: 64rem)");
+  const addButton = useRef<HTMLButtonElement>(null);
+  const label = useLabel();
   const registered = registry.data?.data ?? [];
-  const selected = fields.find((field) => field.fieldId === selectedId) ?? fields[0];
-  const search = filter.trim().toLowerCase();
+  const selected = fields.find((field) => field.fieldId === selectedId);
+  const members = new Set(fields.map((field) => field.fieldId));
+  const available = registered.filter((field) => field.status === "ACTIVE" && !members.has(field.id));
 
-  const available = registered.filter(
-    (field) => field.status === "ACTIVE" && !fields.some((member) => member.fieldId === field.id),
-  );
-
-  const matching = available.filter((field) => (field.label + " " + field.key).toLowerCase().includes(search));
-  const options = matching.map((field) => ({ value: field.id, label: field.label + " (" + field.key + ")" }));
-  const candidate = matching.find((field) => field.id === fieldId);
-
-  function update(updated: TemplateDraftField) {
-    onChange(fields.map((field) => (field.fieldId === updated.fieldId ? updated : field)));
+  function remove(field: TemplateDraftField) {
+    setSelectedId(undefined);
+    onChange(fields.filter((item) => item.fieldId !== field.fieldId));
+    // The control that had focus is gone; continue from the list's own action.
+    requestAnimationFrame(() => addButton.current?.focus());
   }
 
+  const rules = selected && (
+    <TemplateFieldRules
+      key={selected.fieldId}
+      field={selected}
+      published={publishedOptions(registered, selected.fieldId)}
+      disabled={disabled}
+      onChange={(updated) => onChange(fields.map((field) => (field.fieldId === updated.fieldId ? updated : field)))}
+    />
+  );
+
+  const removeButton = selected && (
+    <Button variant="destructive-outline" disabled={disabled} onClick={() => remove(selected)}>
+      <Minus aria-hidden="true" />
+      {t("removeField")}
+    </Button>
+  );
+
+  const subject = selected && [selected.key, types(selected.dataType)].join(" · ");
+
   return (
-    <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <section className="min-w-0 space-y-3" aria-label={t("templateFields")}>
+    <div className={panelGrid}>
+      <section className={`space-y-3 ${panel}`} aria-label={t("templateFields")}>
         <div className="flex items-center justify-between gap-2">
-          <h4 className="font-medium">{t("templateFields")}</h4>
-          <Badge variant="secondary">{fields.length}</Badge>
+          <h4 className="font-semibold">
+            {t("templateFields")} <span className="font-normal text-muted-foreground">{fields.length}</span>
+          </h4>
+          <Button
+            ref={addButton}
+            variant="outline"
+            disabled={disabled || !registry.isSuccess}
+            onClick={() => setAdding(true)}
+          >
+            <Plus aria-hidden="true" />
+            {t("addField")}
+          </Button>
         </div>
         {registry.isPending && <p role="status">{t("loadingFields")}</p>}
         {registry.isError && (
           <Alert variant="destructive">
             <AlertTitle>{t("loadFieldsFailed")}</AlertTitle>
             <AlertDescription>
-              <Button type="button" variant="outline" disabled={disabled} onClick={() => void registry.refetch()}>
+              <Button variant="outline" disabled={disabled} onClick={() => void registry.refetch()}>
                 {t("retry")}
               </Button>
             </AlertDescription>
           </Alert>
         )}
-        {registry.isSuccess && (
-          <div className="space-y-2 rounded-lg border p-3">
-            <Label htmlFor={pickerId + "-search"}>{t("findField")}</Label>
-            <FormInput
-              id={pickerId + "-search"}
-              placeholder={t("searchPlaceholder")}
-              value={filter}
-              disabled={disabled || available.length === 0}
-              onChange={(event) => {
-                setFilter(event.target.value);
-                setFieldId("");
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                }
-              }}
-            />
-            <Label htmlFor={pickerId}>{t("ticketField")}</Label>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="min-w-0 flex-1">
-                <Select
-                  items={options}
-                  value={fieldId}
-                  disabled={disabled || matching.length === 0}
-                  onValueChange={(value) => setFieldId(value ?? "")}
-                >
-                  <FormSelectTrigger id={pickerId}>
-                    <SelectValue placeholder={t("chooseField")} />
-                  </FormSelectTrigger>
-                  <SelectContent>
-                    {options.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!candidate || disabled}
-                onClick={() => {
-                  if (candidate) {
-                    onChange([...fields, draftFromRegistry(candidate)]);
-                    setSelectedId(candidate.id);
-                    setFieldId("");
-                    setFilter("");
-                  }
-                }}
-              >
-                <Plus />
-                {t("addField")}
-              </Button>
-            </div>
-            {available.length === 0 && <p className="text-xs text-muted-foreground">{t("noMoreFields")}</p>}
-            {available.length > 0 && matching.length === 0 && (
-              <p role="status" className="text-xs text-muted-foreground">
-                {t("noMatchingFields")}
-              </p>
-            )}
-          </div>
-        )}
-        {fields.length === 0 && (
+        {fields.length === 0 ? (
           <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{t("emptyTemplate")}</p>
+        ) : (
+          <MemberList
+            fields={fields}
+            base={base}
+            registry={registry}
+            selectedId={selected?.fieldId}
+            disabled={disabled}
+            onSelect={setSelectedId}
+          />
         )}
-        <ul className="max-h-[32rem] space-y-2 overflow-y-auto">
-          {fields.map((field) => {
-            const unavailable =
-              registry.isSuccess && !registered.some((item) => item.id === field.fieldId && item.status === "ACTIVE");
-
-            const reason = fieldError(field);
-            const error = reason && t(`errors.${reason}`);
-
-            return (
-              <li key={field.fieldId} className="min-w-0 rounded-lg border p-2">
-                <div className="flex items-center gap-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    aria-label={t("edit", { name: field.label || field.key })}
-                    aria-pressed={selected?.fieldId === field.fieldId}
-                    disabled={disabled}
-                    className="h-auto min-h-12 min-w-0 flex-1 justify-start whitespace-normal px-2 py-2 text-left aria-pressed:bg-muted"
-                    onClick={() => {
-                      setSelectedId(field.fieldId);
-                      if (!wide) {
-                        setSheetOpen(true);
-                      }
-                    }}
-                  >
-                    <span className="min-w-0 flex-1 space-y-1">
-                      <span className="block break-words font-medium">{field.label || field.key}</span>
-                      <span className="block break-all text-xs text-muted-foreground">
-                        {field.key} · {types(field.dataType)}
-                      </span>
-                    </span>
-                    {field.required && <Badge variant="secondary">{t("required")}</Badge>}
-                    <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    iconOnly
-                    aria-label={t("remove", { name: field.label || field.key })}
-                    disabled={disabled}
-                    onClick={() => onChange(fields.filter((item) => item.fieldId !== field.fieldId))}
-                  >
-                    <X aria-hidden="true" />
-                  </Button>
-                </div>
-                {unavailable && (
-                  <p role="alert" className="px-2 text-xs text-destructive">
-                    <Badge variant="secondary">{t("unavailable")}</Badge> {t("removeBeforeActivation")}
-                  </p>
-                )}
-                {error && <p className="px-2 text-xs text-destructive">{error}</p>}
-              </li>
-            );
-          })}
-        </ul>
+        {fields.length > 0 && <p className="text-xs text-muted-foreground">{t("selectField")}</p>}
       </section>
-      {wide ? (
-        <section className="min-w-0 space-y-3 self-start rounded-lg border p-4" aria-label={t("fieldProperties")}>
-          <h4 className="font-medium">{t("fieldProperties")}</h4>
-          {selected ? (
-            <>
-              <p className="break-all text-sm text-muted-foreground">
-                {selected.key} · {types(selected.dataType)}
-              </p>
-              <FieldRules key={selected.fieldId} field={selected} disabled={disabled} onChange={update} />
-            </>
-          ) : (
-            <p className="text-sm text-muted-foreground">{t("selectField")}</p>
-          )}
+      {wide && selected && (
+        <section className={`space-y-4 ${panel}`} aria-labelledby="template-field-properties">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 space-y-0.5">
+              <h4 id="template-field-properties" className="font-semibold">
+                {t("fieldProperties")}
+              </h4>
+              <p className="text-xs break-all text-muted-foreground">{subject}</p>
+            </div>
+            <Button variant="ghost" iconOnly aria-label={t("close")} onClick={() => setSelectedId(undefined)}>
+              <X aria-hidden="true" />
+            </Button>
+          </div>
+          {rules}
+          <div className="flex justify-end">{removeButton}</div>
         </section>
-      ) : (
-        <Sheet open={sheetOpen && !!selected && !disabled} onOpenChange={setSheetOpen}>
-          <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-xl">
-            <SheetHeader>
+      )}
+      {!wide && (
+        <Sheet
+          open={!!selected && !disabled}
+          onOpenChange={(open) => {
+            if (!open) {
+              setSelectedId(undefined);
+            }
+          }}
+        >
+          <SheetContent side="bottom" className="max-h-[90dvh] gap-0 rounded-t-xl">
+            <SheetHeader className="border-b pr-14">
               <SheetTitle>{t("fieldProperties")}</SheetTitle>
-              <SheetDescription className="break-all">
-                {selected?.key} · {selected ? types(selected.dataType) : ""}
-              </SheetDescription>
+              <SheetDescription className="break-all">{subject}</SheetDescription>
             </SheetHeader>
-            {selected && (
-              <div className="space-y-4 px-4 pb-4">
-                <FieldRules key={selected.fieldId} field={selected} disabled={disabled} onChange={update} />
-                <Button type="button" className="w-full" onClick={() => setSheetOpen(false)}>
-                  {t("done")}
-                </Button>
-              </div>
-            )}
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">{rules}</div>
+            <SheetFooter className="mt-0 flex-row border-t [&>*]:flex-1">
+              {removeButton}
+              <Button onClick={() => setSelectedId(undefined)}>{t("done")}</Button>
+            </SheetFooter>
           </SheetContent>
         </Sheet>
       )}
+      <AddTemplateFields
+        open={adding}
+        onOpenChange={setAdding}
+        available={available}
+        onAdd={(added) => {
+          onChange([...fields, ...added.map((field) => draftFromRegistry(field))]);
+          if (wide) {
+            setSelectedId(added[0]?.id);
+          }
+        }}
+      />
+      <span className="sr-only" role="status">
+        {selected && wide ? t("editing", { name: label(selected.labels) }) : ""}
+      </span>
     </div>
+  );
+}
+
+function MemberList({
+  fields,
+  base,
+  registry,
+  selectedId,
+  disabled,
+  onSelect,
+}: {
+  fields: TemplateDraftField[];
+  base: readonly TemplateDraftField[] | undefined;
+  registry: Registry;
+  selectedId: string | undefined;
+  disabled: boolean;
+  onSelect: (fieldId: string) => void;
+}) {
+  const t = useTranslations("ticketTypes.editor");
+  const types = useTranslations("ticketFields.dataTypes");
+  const label = useLabel();
+  const registered = registry.data?.data ?? [];
+  const changes = base && templateChanges(base, fields);
+  const added = new Set(changes?.added);
+  const modified = new Set(changes?.changed);
+
+  return (
+    <ul className="overflow-hidden rounded-lg border">
+      {fields.map((field) => {
+        const unavailable =
+          registry.isSuccess && !registered.some((item) => item.id === field.fieldId && item.status === "ACTIVE");
+
+        const reason = fieldError(field, publishedOptions(registered, field.fieldId));
+        const name = label(field.labels).trim() || field.key;
+        const requirement = field.required ? t("required") : t("optional");
+
+        return (
+          <li key={field.fieldId} className="border-b last:border-b-0">
+            <button
+              type="button"
+              aria-label={t("edit", { name })}
+              aria-pressed={selectedId === field.fieldId}
+              disabled={disabled}
+              onClick={() => onSelect(field.fieldId)}
+              className="relative flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left outline-none before:absolute before:inset-y-0 before:left-0 before:w-0.75 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:opacity-60 aria-pressed:bg-accent aria-pressed:before:bg-primary"
+            >
+              <span className="hidden sm:inline-flex">
+                <DataTypeIcon dataType={field.dataType} />
+              </span>
+              <span className="min-w-0 flex-1 space-y-0.5">
+                <span className="block text-sm font-medium break-words">{name}</span>
+                <span className="block text-xs break-words text-muted-foreground">
+                  {field.key} · {types(field.dataType)}
+                  <span className="sm:hidden"> · {requirement}</span>
+                </span>
+                {unavailable && (
+                  <span role="alert" className="block text-xs text-destructive">
+                    {t("unavailable")} {t("removeBeforeActivation")}
+                  </span>
+                )}
+                {reason && <span className="block text-xs text-destructive">{t(`errors.${reason}`)}</span>}
+              </span>
+              <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                {added.has(field) && <Badge variant="success">{t("added")}</Badge>}
+                {modified.has(field) && <Badge variant="accent">{t("modified")}</Badge>}
+                <Badge variant="outline" className="hidden sm:inline-flex">
+                  {requirement}
+                </Badge>
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

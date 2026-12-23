@@ -1,15 +1,16 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
-import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
-import { ChevronRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { LifecycleBadge } from "../LifecycleBadge";
+import { panel } from "../panel";
 import { TicketTemplateActivation } from "./TicketTemplateActivation";
 import { TicketTemplateSnapshot } from "./TicketTemplateSnapshot";
 
@@ -57,15 +58,15 @@ function VersionPanel({
   }
 
   return (
-    <section className="min-w-0 space-y-4 rounded-lg border p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{selection.mode === "edit" ? t("createVersion") : t("details")}</h3>
-        {selection.mode === "edit" && (
+    <section className={`space-y-4 ${panel}`} aria-label={t("details")}>
+      {selection.mode === "edit" && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-semibold">{t("createVersion")}</h3>
           <Button variant="outline" onClick={onClose}>
             {t("cancel")}
           </Button>
-        )}
-      </div>
+        </div>
+      )}
       {query.isPending && <p role="status">{t("loadingTemplate")}</p>}
       {query.isError && (
         <Alert variant="destructive">
@@ -85,6 +86,7 @@ function VersionPanel({
 /** Inspect immutable versions side by side with their history; edit a full snapshot separately. */
 export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }) {
   const t = useTranslations("ticketTypes.history");
+  const format = useFormatter();
   const sdk = useSDK();
   const client = useQueryClient();
   const [selection, setSelection] = useState<Selection>();
@@ -112,12 +114,12 @@ export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }
 
   return (
     <section className="min-w-0 space-y-4">
-      <ListHeading
-        headingLevel="h2"
-        title={t("title")}
-        description={active ? t("activeDescription", { version: active.version }) : t("description")}
-        action={
-          !editing && (
+      {!editing && (
+        <ListHeading
+          headingLevel="h2"
+          title={t("title")}
+          description={t("description")}
+          action={
             <Button
               disabled={!active || !query.isSuccess || query.isFetching}
               onClick={() => {
@@ -130,9 +132,9 @@ export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }
               <Plus />
               {t("createVersion")}
             </Button>
-          )
-        }
-      />
+          }
+        />
+      )}
       {confirmed && (
         <p role="status" className="text-sm">
           {t("activated")}
@@ -150,38 +152,42 @@ export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }
         </Alert>
       )}
       {query.isSuccess && versions.length === 0 && <p className="text-sm text-muted-foreground">{t("noVersions")}</p>}
-      <div className={editing ? "min-w-0" : "grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(220px,280px)]"}>
+      <div
+        className={
+          editing ? "min-w-0" : "grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(240px,320px)]"
+        }
+      >
         {!editing && versions.length > 0 && (
-          <aside
-            className="min-w-0 space-y-2 rounded-lg border p-3 lg:col-start-2 lg:row-start-1"
-            aria-label={t("versionHistory")}
-          >
-            <h3 className="text-sm font-semibold">{t("versionHistory")}</h3>
-            <div className="max-h-80 space-y-1 overflow-y-auto">
+          <aside className={`space-y-3 lg:col-start-2 lg:row-start-1 ${panel}`} aria-label={t("versionHistory")}>
+            <h3 className="font-semibold">{t("versionHistory")}</h3>
+            {/* The padding keeps focus rings inside the scroll area. */}
+            <ul className="-m-1 max-h-80 space-y-1 overflow-y-auto p-1">
               {versions.toReversed().map((version) => (
-                <Button
-                  key={version.id}
-                  type="button"
-                  variant="ghost"
-                  aria-label={t("viewVersion", { version: version.version })}
-                  aria-pressed={current?.id === version.id}
-                  className="h-auto min-h-12 w-full justify-start whitespace-normal px-2 py-2 text-left aria-pressed:bg-muted"
-                  onClick={() => {
-                    setConfirmed(false);
-                    setSelection({ id: version.id, mode: "view" });
-                  }}
-                >
-                  <span className="min-w-0 flex-1 space-y-1">
-                    <span className="block font-medium">{t("version", { version: version.version })}</span>
-                    <span className="block break-words text-xs text-muted-foreground">
-                      {version.activatedAt.slice(0, 10)}
+                <li key={version.id}>
+                  <button
+                    type="button"
+                    aria-label={t("viewVersion", { version: version.version })}
+                    aria-pressed={current?.id === version.id}
+                    className="flex min-h-14 w-full items-center gap-3 rounded-md px-3 py-2 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent"
+                    onClick={() => {
+                      setConfirmed(false);
+                      setSelection({ id: version.id, mode: "view" });
+                    }}
+                  >
+                    <span className="min-w-0 flex-1 space-y-0.5">
+                      <span className="block text-sm font-medium">{t("version", { version: version.version })}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {format.dateTime(new Date(version.activatedAt), { dateStyle: "medium" })}
+                      </span>
                     </span>
-                  </span>
-                  <Badge variant="secondary">{version.status === "ACTIVE" ? t("active") : t("superseded")}</Badge>
-                  <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
-                </Button>
+                    <LifecycleBadge
+                      status={version.status}
+                      label={version.status === "ACTIVE" ? t("active") : t("superseded")}
+                    />
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           </aside>
         )}
         {current && (

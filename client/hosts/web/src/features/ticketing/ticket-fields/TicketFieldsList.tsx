@@ -4,7 +4,9 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 
 import { Button } from "@taskmigo/ui/Button";
-import { AdministrationTable, LifecycleBadge } from "../AdministrationTable";
+import { AdministrationTable } from "../AdministrationTable";
+import { useLabel } from "../labels/use-label";
+import { LifecycleBadge } from "../LifecycleBadge";
 import type { DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -16,7 +18,9 @@ import { fieldDataType, type RegisteredField } from "./ticket-field-management-m
 import { useTicketFields } from "./ticket-field-queries";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
-const columnHelper = createColumnHelper<DataTableFeatures, RegisteredField>();
+type FieldRow = RegisteredField & { name: string };
+
+const columnHelper = createColumnHelper<DataTableFeatures, FieldRow>();
 
 export function TicketFieldsList({ onCreate }: { onCreate: () => void }) {
   const t = useTranslations("ticketFields.list");
@@ -26,8 +30,7 @@ export function TicketFieldsList({ onCreate }: { onCreate: () => void }) {
   const columns = useMemo(
     () =>
       columnHelper.columns([
-        columnHelper.accessor("label", {
-          id: "name",
+        columnHelper.accessor("name", {
           header: t("name"),
           enableHiding: false,
           meta: {
@@ -40,7 +43,7 @@ export function TicketFieldsList({ onCreate }: { onCreate: () => void }) {
               className="inline-flex min-h-11 max-w-full items-center text-primary hover:underline"
               href={ticketFieldPath(row.original.id)}
             >
-              {row.original.label}
+              {row.original.name}
             </Link>
           ),
         }),
@@ -75,6 +78,9 @@ export function TicketFieldsList({ onCreate }: { onCreate: () => void }) {
 
   const query = useTicketFields();
   const errorText = useErrorText();
+  const label = useLabel();
+  const fields = query.data?.data;
+  const rows = useMemo(() => fields?.map((field) => ({ ...field, name: label(field.labels) })), [fields, label]);
 
   return (
     <section className="space-y-6">
@@ -91,7 +97,7 @@ export function TicketFieldsList({ onCreate }: { onCreate: () => void }) {
       <AdministrationTable
         resource="ticketFields"
         columns={columns}
-        data={query.data?.data}
+        data={rows}
         status={{
           skeleton: true,
           loading: query.isPending,

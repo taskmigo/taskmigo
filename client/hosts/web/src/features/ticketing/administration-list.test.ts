@@ -2,9 +2,9 @@ import { expect, it } from "vitest";
 import { administrationRows } from "./administration-list";
 
 const fields = [
-  { key: "z", label: "Ngày", dataType: "DATE", status: "ACTIVE" },
-  { key: "b", label: "Ngày", dataType: "DATETIME", status: "ARCHIVED" },
-  { key: "a", label: "Ngày", dataType: "DATE", status: "ACTIVE" },
+  { key: "z", name: "Ngày", dataType: "DATE", status: "ACTIVE" },
+  { key: "b", name: "Ngày", dataType: "DATETIME", status: "ARCHIVED" },
+  { key: "a", name: "Ngày", dataType: "DATE", status: "ACTIVE" },
 ];
 
 it("orders by key without changing the authorized response", () => {

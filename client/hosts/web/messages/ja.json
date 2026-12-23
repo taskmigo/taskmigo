@@ -376,7 +376,8 @@
     "fields": {
       "yes": "はい",
       "no": "いいえ",
-      "chooseValue": "値を選択"
+      "chooseValue": "値を選択",
+      "chooseValues": "値を選択"
     },
     "history": {
       "label": "チケットの履歴",
@@ -438,10 +439,6 @@
       "ENUM": "選択肢",
       "UUID": "識別子"
     },
-    "status": {
-      "ACTIVE": "有効",
-      "ARCHIVED": "アーカイブ済み"
-    },
     "failure": {
       "conflict": "変更が既存のフィールドと競合しています。キーを確認してもう一度お試しください。",
       "forbidden": "この変更を行う権限がありません。",
@@ -470,7 +467,6 @@
       "properties": "プロパティ",
       "key": "キー",
       "keyHelp": "英字で始め、英字・数字・アンダースコアを使用します。作成後にキーは変更できません。",
-      "name": "名前",
       "dataType": "データ型",
       "chooseDataType": "データ型を選択",
       "dataTypeHelp": "作成後にデータ型は変更できません。",
@@ -479,10 +475,8 @@
       "failed": "チケットフィールドを作成できません"
     },
     "properties": {
-      "nameRequired": "空白でない名前を入力してください。",
       "title": "プロパティ",
       "key": "キー",
-      "name": "名前",
       "dataType": "データ型",
       "archivedNote": "アーカイブ済みのフィールドは新しいテンプレートに追加できません。既存のテンプレートとチケットは保持されます。",
       "saving": "保存中…",
@@ -492,7 +486,7 @@
       "saveFailed": "チケットフィールドを保存できません",
       "archive": "チケットフィールドをアーカイブ",
       "archiveTitle": "このチケットフィールドをアーカイブしますか？",
-      "archiveDescription": "アーカイブは元に戻せません。このフィールドは新しいテンプレートに追加できなくなります。既存のチケットとテンプレートは保持されます。保存されていない名前の変更は保存されません。",
+      "archiveDescription": "アーカイブは元に戻せません。このフィールドは新しいテンプレートに追加できなくなります。既存のチケットとテンプレートは保持されます。保存されていないラベルの変更は保存されません。",
       "archiveFailed": "チケットフィールドをアーカイブできません",
       "archiving": "アーカイブ中…",
       "archiveConfirm": "フィールドをアーカイブ",
@@ -502,22 +496,16 @@
       "sortable": "並べ替え可能",
       "nullable": "null 許容",
       "yes": "はい",
-      "no": "いいえ"
+      "no": "いいえ",
+      "missingTranslations": "翻訳がない場合は English のラベルを使用します。",
+      "immutable": "キーとデータ型は変更できません。"
     }
   },
   "ticketTypes": {
     "unknownType": "不明なタイプ",
-    "status": {
-      "ACTIVE": "有効",
-      "RETIRED": "廃止"
-    },
     "statusName": {
       "ACTIVE": "有効",
       "RETIRED": "廃止"
-    },
-    "versionStatus": {
-      "ACTIVE": "有効",
-      "SUPERSEDED": "置き換え済み"
     },
     "failure": {
       "conflict": "変更が既存のデータと競合しています。キーと選択したフィールドを確認してもう一度お試しください。",
@@ -545,7 +533,8 @@
       "saving": "保存中…",
       "save": "外観を保存",
       "reset": "外観をリセット",
-      "saved": "外観を保存しました。"
+      "saved": "外観を保存しました。",
+      "preview": "プレビュー"
     },
     "list": {
       "name": "名前",
@@ -573,14 +562,15 @@
       "name": "名前",
       "status": "ステータス",
       "retiredNote": "廃止されたタイプは新しいチケットで使用できません。",
-      "retireConfirm": "このチケットタイプを廃止しますか？既存のチケットとそのテンプレートは保持されますが、新しいチケットでは使用できなくなります。",
+      "retireConfirm": "廃止されたタイプは新しいチケットで使用できません。既存のチケットとそのテンプレートは保持され、タイプは後で再び有効にできます。",
       "confirmRetirement": "廃止を確定",
       "keepEditing": "編集を続ける",
       "saving": "保存中…",
       "save": "変更を保存",
       "cancel": "キャンセル",
       "saved": "チケットタイプを保存しました。",
-      "saveFailed": "チケットタイプを保存できません"
+      "saveFailed": "チケットタイプを保存できません",
+      "retireTitle": "このチケットタイプを廃止しますか？"
     },
     "details": {
       "loading": "チケットタイプを読み込み中…",
@@ -596,7 +586,14 @@
       "superseded": "置き換え: {at}",
       "noFields": "このバージョンにはフィールドがありません。",
       "required": "必須",
-      "optional": "任意"
+      "optional": "任意",
+      "allowedOptions": "許可される選択肢",
+      "minLength": "最小の長さ {value}",
+      "maxLength": "最大の長さ {value}",
+      "minimum": "最小 {value}",
+      "maximum": "最大 {value}",
+      "single": "単一選択",
+      "multiple": "複数選択"
     },
     "history": {
       "createVersion": "新しいバージョンを作成",
@@ -606,8 +603,7 @@
       "loadTemplateFailed": "テンプレートを読み込めません",
       "retry": "再試行",
       "title": "テンプレート",
-      "activeDescription": "有効なバージョンは {version} です。以前のバージョンは変更できません。",
-      "description": "このチケットタイプのテンプレートバージョンです。",
+      "description": "既存のチケットは元のテンプレートを保持します。",
       "activated": "テンプレートを有効化しました。",
       "loadingVersions": "バージョンを読み込み中…",
       "loadHistoryFailed": "テンプレート履歴を読み込めません",
@@ -620,26 +616,6 @@
     },
     "activation": {
       "changesFrom": "バージョン {version} からの変更",
-      "noChanges": "有効な変更はありません。",
-      "kind": {
-        "added": "追加",
-        "modified": "変更",
-        "removed": "削除"
-      },
-      "correctRules": "有効化する前に、無効な下書きルールを修正してください。",
-      "property": {
-        "label": "ラベル",
-        "required": "必須",
-        "minimumLength": "最小の長さ",
-        "maximumLength": "最大の長さ",
-        "minimum": "最小",
-        "maximum": "最大",
-        "allowedOptions": "許可される選択肢"
-      },
-      "before": "変更前",
-      "after": "変更後",
-      "yes": "はい",
-      "no": "いいえ",
       "refreshFailed": "現在のバージョンを確認できません。有効化する前にもう一度更新してください。",
       "forbidden": "テンプレートを有効化する権限がありません。",
       "rejected": "サーバーがこれらのフィールドルールを拒否しました。値を確認してもう一度お試しください。",
@@ -658,51 +634,95 @@
       "cancel": "キャンセル",
       "working": "処理中…",
       "reviewChanges": "変更を確認",
-      "reviewTitle": "テンプレートの変更を確認",
-      "reviewDescription": "バージョン {from} → バージョン {to}。以前のバージョンと既存のチケットは変更されません。",
+      "reviewTitle": "変更を確認",
       "keepEditing": "編集を続ける",
-      "activate": "バージョン {version} を有効化"
+      "activate": "バージョン {version} を有効化",
+      "reviewNote": "新しいチケットはバージョン {version} を使用します。既存のチケットは元のテンプレートを保持します。"
     },
     "editor": {
       "errors": {
-        "label": "フィールドのラベルを入力してください。",
+        "label": "English のラベルを 1〜200 文字で入力してください。",
         "bounds": "このフィールド型に有効な範囲を入力してください。",
         "order": "最小値は最大値を超えることはできません。",
-        "optionsBlank": "空白でない選択肢を入力してください。",
-        "optionsUnique": "選択肢は重複しないようにしてください。"
+        "optionsUnique": "選択肢ごとに異なるキーを指定してください。",
+        "translation": "翻訳を 200 文字以内に短くしてください。",
+        "optionKey": "キーを 1〜200 文字で入力してください。",
+        "optionLabel": "各選択肢に English のラベルを 1〜200 文字で入力してください。",
+        "optionReserved": "公開済みの選択肢がこのキーを使用しています。その選択肢を再利用するか、別のキーを入力してください。"
       },
       "isoHint": "ISO 形式の日時（例: 2026-12-14T12:00:00Z）",
-      "fieldLabel": "フィールドラベル",
       "required": "必須",
-      "requiredHelp": "このバージョンで値を必須にします。",
       "minimumLength": "最小の長さ",
       "minimum": "最小",
       "maximumLength": "最大の長さ",
       "maximum": "最大",
       "allowedOptions": "許可される選択肢",
       "noOptions": "選択肢がない場合、どの値も受け付けられません。",
-      "option": "選択肢 {number}",
-      "removeOption": "選択肢 {number} を削除",
+      "removeOption": "選択肢 {name} を削除",
       "addOption": "選択肢を追加",
       "templateFields": "テンプレートのフィールド",
       "loadingFields": "チケットフィールドを読み込み中…",
       "loadFieldsFailed": "チケットフィールドを読み込めません",
       "retry": "再試行",
-      "findField": "登録済みフィールドを探す",
-      "searchPlaceholder": "ラベルまたはキーで検索",
-      "ticketField": "チケットフィールド",
-      "chooseField": "フィールドを選択",
       "addField": "フィールドを追加",
-      "noMoreFields": "追加できる有効なフィールドはもうありません。",
-      "noMatchingFields": "一致するフィールドがありません。",
-      "emptyTemplate": "空のテンプレートが作成されます。",
+      "emptyTemplate": "このテンプレートにはフィールドがありません。",
       "edit": "{name} を編集",
-      "remove": "{name} を削除",
-      "unavailable": "利用不可",
+      "unavailable": "このフィールドはアーカイブ済みか、利用できません。",
       "removeBeforeActivation": "有効化する前に削除してください。",
       "fieldProperties": "フィールドのプロパティ",
-      "selectField": "フィールドを選択または追加して、そのルールを構成します。",
-      "done": "完了"
+      "selectField": "フィールドを選択してルールを構成します。",
+      "done": "完了",
+      "reuseOption": "選択肢を再利用",
+      "optional": "任意",
+      "multiple": "複数選択を許可",
+      "optionKey": "キー",
+      "optionLabel": "English のラベル",
+      "optionKeyNumber": "選択肢 {number} のキー",
+      "optionLabelNumber": "選択肢 {number} の English のラベル",
+      "keysImmutable": "公開済みのキーは変更できません。",
+      "removeField": "フィールドを削除",
+      "added": "追加",
+      "modified": "変更",
+      "close": "フィールドのプロパティを閉じる",
+      "editing": "{name} を編集中"
+    },
+    "review": {
+      "noChanges": "有効な変更はありません。",
+      "kind": {
+        "added": "追加",
+        "modified": "変更",
+        "removed": "削除"
+      },
+      "label": "フィールドラベル · {language}",
+      "optionLabel": "選択肢 {key} · {language}",
+      "fallback": "{text}（English のラベルを使用）",
+      "required": "必須",
+      "optional": "任意",
+      "single": "単一",
+      "multiple": "複数",
+      "none": "なし",
+      "changedTo": "から次に変更:",
+      "allowedOptions": "許可される選択肢",
+      "optionAdded": "追加",
+      "optionRemoved": "削除",
+      "property": {
+        "required": "入力要件",
+        "multiple": "選択方法",
+        "minimumLength": "最小の長さ",
+        "maximumLength": "最大の長さ",
+        "minimum": "最小",
+        "maximum": "最大"
+      }
+    },
+    "addFields": {
+      "title": "フィールドを追加",
+      "description": "このバージョンに追加する有効な登録済みフィールドを選択します。",
+      "search": "名前またはキーで検索",
+      "none": "追加できる有効なフィールドはもうありません。",
+      "noMatches": "一致するフィールドがありません。",
+      "cancel": "キャンセル",
+      "add": "{count} 件のフィールドを追加",
+      "addNone": "フィールドを追加"
     }
   },
   "errors": {
@@ -885,6 +905,43 @@
       "passwordPlaceholder": "パスワードを入力",
       "signIn": "サインイン",
       "failed": "サインインできません。ユーザー名とパスワードを確認して、もう一度お試しください。"
+    },
+    "multiSelect": {
+      "open": "選択肢を表示",
+      "noMatches": "一致する選択肢がありません。",
+      "remove": "{option} を外す"
     }
+  },
+  "translations": {
+    "title": "翻訳",
+    "fieldLabel": "フィールドラベル",
+    "englishDefault": "English（既定）",
+    "labelInvalid": "English のラベルを 1〜200 文字で入力してください。",
+    "started": "{total} 言語中 {started} 言語に着手済み",
+    "manage": "管理",
+    "manageLabel": "翻訳を管理",
+    "search": "言語を検索",
+    "searchPlaceholder": "言語を検索…",
+    "filterLabel": "完了状況で絞り込む",
+    "filter": {
+      "all": "すべて",
+      "incomplete": "未完了",
+      "complete": "完了"
+    },
+    "languages": "言語",
+    "noLanguages": "一致する言語がありません。",
+    "translated": "{done}/{total} 翻訳済み",
+    "progress": "翻訳の進捗",
+    "english": "English",
+    "optionLabels": "ENUM 選択肢のラベル",
+    "fallback": "English のラベルを使用中",
+    "fallbackNote": "翻訳がない場合は English のラベルを使用します。キーは翻訳できません。",
+    "tooLong": "200 文字以内で入力してください。",
+    "invalid": "先に「{label}」の {language} のテキストを修正してください。",
+    "selectLanguage": "言語を選択",
+    "changeLanguage": "言語を選択（現在は {language}）",
+    "back": "翻訳に戻る",
+    "cancel": "キャンセル",
+    "done": "完了"
   }
 }

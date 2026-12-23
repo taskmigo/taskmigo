@@ -1,0 +1,4 @@
+---
+kind: added
+body: Label Ticket Fields and ENUM options in English, Vietnamese and Japanese with English as the fallback, keep published ENUM option keys stable, let a Template accept several ENUM selections that filters and access rules match with contains, and manage Fields, Types and Template versions in redesigned screens with a translation editor and a change review.
+time: 2026-12-23T04:05:00Z

@@ -1,13 +1,7 @@
 import { SdkError } from "@taskmigo/sdk";
 import { describe, expect, it } from "vitest";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
-import {
-  fieldDataType,
-  fieldDetails,
-  fieldMutationFailure,
-  validFieldKey,
-  validFieldLabel,
-} from "./ticket-field-management-model";
+import { fieldDataType, fieldDetails, fieldMutationFailure, validFieldKey } from "./ticket-field-management-model";
 
 describe("Ticket Field Registry management", () => {
   it("accepts all seven supported types and rejects unknown types", () => {
@@ -29,24 +23,14 @@ describe("Ticket Field Registry management", () => {
   );
 
   it(
-    "requires a nonblank label of at most 200 characters",
-    { meta: { requirement: ["TICKET-FIELD-FR-0004", "TICKET-FIELD-BR-0003", "TICKET-FIELD-BR-0001"] } },
-    () => {
-      expect(validFieldLabel("Ước lượng")).toBe(true);
-      expect(validFieldLabel("a".repeat(200))).toBe(true);
-      expect(validFieldLabel(" ")).toBe(false);
-      expect(validFieldLabel("a".repeat(201))).toBe(false);
-    },
-  );
-
-  it(
     "parses archived field details without discarding query capabilities",
     { meta: { requirement: ["TICKET-FIELD-FR-0001", "TICKET-FIELD-FR-0002", "TICKET-FIELD-FR-0003"] } },
     () => {
       const field = {
         id: "field-id",
         key: "hours",
-        label: "Hours",
+        labels: { en: "Hours", vi: "Số giờ" },
+        publishedOptions: [],
         dataType: "NUMBER",
         status: "ARCHIVED",
         operators: ["EQ"],

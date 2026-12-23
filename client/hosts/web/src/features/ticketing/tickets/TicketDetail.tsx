@@ -12,18 +12,37 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
+import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { isMarkdownDescription, type Ticket, type TicketType } from "#/features/ticketing/model.ts";
 import { TicketHistory } from "./TicketHistory";
 import { TicketFieldInputs } from "./TicketFieldInputs";
-import { readTicketPatch, type TemplateField } from "./ticket-form-values";
+import { optionText, readTicketPatch, selectedKeys, type TemplateField } from "./ticket-form-values";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
 import { propertyGrid, TicketWorkspace } from "./TicketWorkspace";
 
-function TicketFieldValue({ value, markdown }: { value: unknown; markdown: boolean }) {
+function TicketFieldValue({ field, value }: { field: TemplateField; value: unknown }) {
+  const label = useLabel();
   if (value === undefined || value === null) {
     return "—";
   }
-  if (markdown && typeof value === "string") {
+  if (field.dataType === "ENUM") {
+    const keys = selectedKeys(value);
+
+    return Array.isArray(value) ? (
+      <ul className="flex flex-wrap gap-1.5">
+        {keys.map((key) => (
+          <li key={key} className="max-w-full">
+            <Badge variant="secondary" className="h-auto min-h-5 max-w-full break-words whitespace-normal">
+              {optionText(field, key, label)}
+            </Badge>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      keys.map((key) => optionText(field, key, label))
+    );
+  }
+  if (isMarkdownDescription(field) && typeof value === "string") {
     return <MarkdownContent value={value} />;
   }
 
@@ -40,6 +59,7 @@ function TicketProperties({
   fields: TemplateField[];
 }) {
   const t = useTranslations("tickets.detail");
+  const label = useLabel();
   const description = fields.find((field) => isMarkdownDescription(field));
 
   return (
@@ -48,9 +68,9 @@ function TicketProperties({
       description={
         description && (
           <div className="space-y-3">
-            <h2 className="font-semibold">{description.label}</h2>
+            <h2 className="font-semibold">{label(description.labels)}</h2>
             <div className="break-words">
-              <TicketFieldValue value={ticket.customFields?.[description.key]} markdown />
+              <TicketFieldValue field={description} value={ticket.customFields?.[description.key]} />
             </div>
           </div>
         )
@@ -75,9 +95,9 @@ function TicketProperties({
             .filter((field) => !isMarkdownDescription(field))
             .map((field) => (
               <div key={field.key} className="min-w-0">
-                <dt className="text-sm break-words text-muted-foreground">{field.label}</dt>
+                <dt className="text-sm break-words text-muted-foreground">{label(field.labels)}</dt>
                 <dd className="mt-1 break-words">
-                  <TicketFieldValue value={ticket.customFields?.[field.key]} markdown={false} />
+                  <TicketFieldValue field={field} value={ticket.customFields?.[field.key]} />
                 </dd>
               </div>
             ))}
@@ -186,6 +206,7 @@ function TicketEditor({
   const t = useTranslations("tickets.detail");
   const sdk = useSDK();
   const recoverSession = useSessionRecovery();
+  const label = useLabel();
   const [failure, setFailure] = useState<string>();
   const [saving, setSaving] = useState(false);
   const hasDescription = fields.some((field) => isMarkdownDescription(field));
@@ -198,7 +219,7 @@ function TicketEditor({
     const form = new FormData(event.currentTarget);
     setFailure(undefined);
     try {
-      const patch = readTicketPatch(form, fields, ticket);
+      const patch = readTicketPatch(form, fields, ticket, label);
       if (Object.keys(patch).length === 0) {
         onCancel();
 

@@ -1,15 +1,34 @@
-import type { FieldDataType, RegisteredField, TemplateFieldInput, TemplateVersion } from "@taskmigo/protocol";
+import { defaultLocale } from "@taskmigo/foundation/locale";
+import type {
+  EnumOption,
+  FieldDataType,
+  LocalizedLabels,
+  RegisteredField,
+  TemplateFieldInput,
+  TemplateVersion,
+} from "@taskmigo/protocol";
 import { z } from "zod";
+import { validLabel } from "#/features/ticketing/labels/translations-model.ts";
+
+export type DraftOption = {
+  /** Identifies the row while its key is still being typed. */
+  id: string;
+  key: string;
+  labels: LocalizedLabels;
+  /** The key belongs to an option that a Template version already published, so it cannot change. */
+  published: boolean;
+};
 
 export type TemplateDraftField = {
   fieldId: string;
   key: string;
   dataType: FieldDataType;
-  label: string;
+  labels: LocalizedLabels;
   required: boolean;
+  multiple: boolean;
   minimum: string;
   maximum: string;
-  options: { id: string; value: string }[];
+  options: DraftOption[];
 };
 
 type SnapshotField = TemplateVersion["fields"][number];
@@ -18,19 +37,32 @@ function constraintText(value: unknown): string {
   return typeof value === "string" || typeof value === "number" ? String(value) : "";
 }
 
+export function publishedOption({ key, labels }: EnumOption): DraftOption {
+  return { id: "published:" + key, key, labels, published: true };
+}
+
+let createdOptions = 0;
+
+/** An empty option; its id only tells the rows of this page apart, because its key is still being typed. */
+export function newOption(): DraftOption {
+  createdOptions += 1;
+
+  return { id: "new:" + String(createdOptions), key: "", labels: { en: "" }, published: false };
+}
+
 export function draftFromSnapshot(field: SnapshotField): TemplateDraftField {
   const constraints = field.constraints ?? {};
-  const options = constraints.options;
 
   return {
     fieldId: field.fieldId,
     key: field.key,
     dataType: field.dataType,
-    label: field.label,
+    labels: field.labels,
     required: field.required,
+    multiple: constraints.multiple ?? false,
     minimum: constraintText(field.dataType === "STRING" ? constraints.minLength : constraints.minimum),
     maximum: constraintText(field.dataType === "STRING" ? constraints.maxLength : constraints.maximum),
-    options: (options ?? []).map((value, index) => ({ id: field.fieldId + "-" + index, value })),
+    options: (constraints.options ?? []).map((option) => publishedOption(option)),
   };
 }
 
@@ -39,8 +71,9 @@ export function draftFromRegistry(field: RegisteredField): TemplateDraftField {
     fieldId: field.id,
     key: field.key,
     dataType: field.dataType,
-    label: field.label,
+    labels: field.labels,
     required: false,
+    multiple: false,
     minimum: "",
     maximum: "",
     options: [],
@@ -68,11 +101,53 @@ function validBound(type: FieldDataType, value: string): boolean {
 }
 
 /** Why a draft field is invalid; the interface translates each reason. */
-export type FieldErrorReason = "label" | "bounds" | "order" | "optionsBlank" | "optionsUnique";
+export type FieldErrorReason =
+  | "label"
+  | "translation"
+  | "bounds"
+  | "order"
+  | "optionKey"
+  | "optionLabel"
+  | "optionsUnique"
+  | "optionReserved";
 
-export function fieldError(field: TemplateDraftField): FieldErrorReason | undefined {
-  if (!field.label.trim()) {
+export type OptionErrorReason = Extract<FieldErrorReason, `option${string}`>;
+
+const maximumOptionKeyLength = 200;
+
+/** Checks one option among its siblings and the keys its Field has already published. */
+export function optionError(
+  option: DraftOption,
+  options: readonly DraftOption[],
+  published: readonly EnumOption[] = [],
+): OptionErrorReason | undefined {
+  if (!option.key.trim() || option.key.length > maximumOptionKeyLength) {
+    return "optionKey";
+  }
+  if (options.some((other) => other.id !== option.id && other.key === option.key)) {
+    return "optionsUnique";
+  }
+  if (!option.published && published.some(({ key }) => key === option.key)) {
+    return "optionReserved";
+  }
+
+  return validLabel(option.labels.en) ? undefined : "optionLabel";
+}
+
+export function fieldError(
+  field: TemplateDraftField,
+  published: readonly EnumOption[] = [],
+): FieldErrorReason | undefined {
+  if (!validLabel(field.labels.en)) {
     return "label";
+  }
+
+  const translations = [field, ...field.options].flatMap(({ labels }) =>
+    Object.entries(labels).filter(([language, text]) => language !== defaultLocale && text.trim()),
+  );
+
+  if (translations.some(([, text]) => !validLabel(text))) {
+    return "translation";
   }
   if (!validBound(field.dataType, field.minimum) || !validBound(field.dataType, field.maximum)) {
     return "bounds";
@@ -85,43 +160,63 @@ export function fieldError(field: TemplateDraftField): FieldErrorReason | undefi
       return "order";
     }
   }
-  if (field.options.length > 0) {
-    if (field.dataType !== "ENUM" || field.options.some((option) => !option.value.trim())) {
-      return "optionsBlank";
-    }
-    if (new Set(field.options.map((option) => option.value)).size !== field.options.length) {
-      return "optionsUnique";
-    }
-  }
 
-  return undefined;
+  return field.options.map((option) => optionError(option, field.options, published)).find(Boolean);
 }
 
-export function serializeField(field: TemplateDraftField): TemplateFieldInput {
+/**
+ * Builds the request for one field. A published option that the base version does not contain is an explicit reuse of
+ * that option; the server rejects its key otherwise.
+ */
+export function serializeField(field: TemplateDraftField, base?: TemplateDraftField): TemplateFieldInput {
   if (fieldError(field)) {
     throw new Error("Invalid Template field.");
   }
   const constraints: NonNullable<TemplateFieldInput["constraints"]> = {};
+  const { minimum, maximum } = normalizedBounds(field);
   if (field.dataType === "STRING") {
-    if (field.minimum) {
-      constraints.minLength = Number(field.minimum);
+    if (minimum !== undefined) {
+      constraints.minLength = Number(minimum);
     }
-    if (field.maximum) {
-      constraints.maxLength = Number(field.maximum);
+    if (maximum !== undefined) {
+      constraints.maxLength = Number(maximum);
     }
   } else {
-    if (field.minimum) {
-      constraints.minimum = field.dataType === "NUMBER" ? Number(field.minimum) : field.minimum;
+    if (minimum !== undefined) {
+      constraints.minimum = minimum;
     }
-    if (field.maximum) {
-      constraints.maximum = field.dataType === "NUMBER" ? Number(field.maximum) : field.maximum;
+    if (maximum !== undefined) {
+      constraints.maximum = maximum;
     }
   }
   if (field.options.length > 0) {
-    constraints.options = field.options.map((option) => option.value);
+    constraints.options = field.options.map(({ key, labels, published }) => ({
+      key,
+      labels,
+      ...(published && !base?.options.some((option) => option.key === key) && { reuse: true as const }),
+    }));
+  }
+  if (field.multiple) {
+    constraints.multiple = true;
   }
 
-  return { fieldId: field.fieldId, label: field.label, required: field.required, constraints };
+  return { fieldId: field.fieldId, labels: field.labels, required: field.required, constraints };
+}
+
+function normalizedBounds({ dataType, minimum, maximum }: TemplateDraftField) {
+  const normalize = (value: string) => {
+    if (!value) {
+      return;
+    }
+
+    return dataType === "NUMBER" || dataType === "STRING" ? Number(value) : value;
+  };
+
+  return { minimum: normalize(minimum), maximum: normalize(maximum) };
+}
+
+export function publishedOptions(registry: readonly RegisteredField[], fieldId: string): readonly EnumOption[] {
+  return registry.find((field) => field.id === fieldId)?.publishedOptions ?? [];
 }
 
 export function templateValid(fields: readonly TemplateDraftField[], registry: readonly RegisteredField[]): boolean {
@@ -129,7 +224,7 @@ export function templateValid(fields: readonly TemplateDraftField[], registry: r
     new Set(fields.map((field) => field.fieldId)).size === fields.length &&
     fields.every(
       (field) =>
-        !fieldError(field) &&
+        !fieldError(field, publishedOptions(registry, field.fieldId)) &&
         registry.some(
           (registered) =>
             registered.id === field.fieldId && registered.status === "ACTIVE" && registered.dataType === field.dataType,
@@ -138,58 +233,93 @@ export function templateValid(fields: readonly TemplateDraftField[], registry: r
   );
 }
 
-export function templateChanges(base: readonly TemplateDraftField[], draft: readonly TemplateDraftField[]) {
-  const previous = new Map(base.map((field) => [field.fieldId, field]));
-  const next = new Map(draft.map((field) => [field.fieldId, field]));
-  const added = draft.filter((field) => !previous.has(field.fieldId));
-  const removed = base.filter((field) => !next.has(field.fieldId));
+/** One reviewed property. An absent label means that the language uses the English text. */
+export type FieldDifference =
+  | { property: "label"; language: string; before: string | undefined; after: string | undefined }
+  | { property: "required" | "multiple"; before: boolean; after: boolean }
+  | {
+      property: "minimumLength" | "maximumLength" | "minimum" | "maximum";
+      before: string | undefined;
+      after: string | undefined;
+    }
+  | { property: "optionAdded" | "optionRemoved"; key: string; labels: LocalizedLabels }
+  | {
+      property: "optionLabel";
+      key: string;
+      language: string;
+      before: string | undefined;
+      after: string | undefined;
+    };
 
-  const changed = draft.filter((field) => {
-    const original = previous.get(field.fieldId);
-
-    return (
-      original &&
-      !fieldError(field) &&
-      JSON.stringify(serializeField(original)) !== JSON.stringify(serializeField(field))
-    );
-  });
-
-  return { added, removed, changed };
+function labelDifferences(before: LocalizedLabels, after: LocalizedLabels) {
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+    .filter((language) => before[language] !== after[language])
+    .map((language) => ({ language, before: before[language], after: after[language] }));
 }
 
-/** Property-level differences use serialized rules, not transient inspector IDs. */
-export type DifferenceProperty =
-  | "label"
-  | "required"
-  | "minimumLength"
-  | "maximumLength"
-  | "minimum"
-  | "maximum"
-  | "allowedOptions";
+/** Property-level differences between two states of the same field; options are matched by key, not by position. */
+export function fieldDifferences(before: TemplateDraftField, after: TemplateDraftField): FieldDifference[] {
+  const text = before.dataType === "STRING";
+  const previousBounds = normalizedBounds(before);
+  const nextBounds = normalizedBounds(after);
 
-export function fieldDifferences(before: TemplateDraftField | undefined, after?: TemplateDraftField) {
-  const original = before && !fieldError(before) ? serializeField(before) : undefined;
-  const updated = after && !fieldError(after) ? serializeField(after) : undefined;
+  const differences: FieldDifference[] = labelDifferences(before.labels, after.labels).map((difference) => ({
+    property: "label",
+    ...difference,
+  }));
 
-  const entries: { property: DifferenceProperty; before: unknown; after: unknown }[] = [
-    { property: "label", before: before?.label, after: after?.label },
-    {
-      property: "required",
-      before: before && (before.required ? "yes" : "no"),
-      after: after && (after.required ? "yes" : "no"),
-    },
-    { property: "minimumLength", before: original?.constraints?.minLength, after: updated?.constraints?.minLength },
-    { property: "maximumLength", before: original?.constraints?.maxLength, after: updated?.constraints?.maxLength },
-    { property: "minimum", before: original?.constraints?.minimum, after: updated?.constraints?.minimum },
-    { property: "maximum", before: original?.constraints?.maximum, after: updated?.constraints?.maximum },
-    { property: "allowedOptions", before: original?.constraints?.options, after: updated?.constraints?.options },
-  ];
+  for (const property of ["required", "multiple"] as const) {
+    if (before[property] !== after[property]) {
+      differences.push({ property, before: before[property], after: after[property] });
+    }
+  }
+  for (const bound of ["minimum", "maximum"] as const) {
+    if (previousBounds[bound] !== nextBounds[bound]) {
+      differences.push({
+        property: text ? `${bound}Length` : bound,
+        before: previousBounds[bound]?.toString(),
+        after: nextBounds[bound]?.toString(),
+      });
+    }
+  }
 
-  return entries
-    .filter((entry) => JSON.stringify(entry.before) !== JSON.stringify(entry.after))
-    .map((entry) => ({
-      property: entry.property,
-      before: Array.isArray(entry.before) ? JSON.stringify(entry.before) : String(entry.before ?? "—"),
-      after: Array.isArray(entry.after) ? JSON.stringify(entry.after) : String(entry.after ?? "—"),
-    }));
+  const previousOptions = new Map(before.options.map((option) => [option.key, option]));
+  const nextKeys = new Set(after.options.map((option) => option.key));
+
+  for (const { key, labels } of after.options) {
+    const previous = previousOptions.get(key);
+    if (previous) {
+      differences.push(
+        ...labelDifferences(previous.labels, labels).map((difference) => ({
+          property: "optionLabel" as const,
+          key,
+          ...difference,
+        })),
+      );
+    } else {
+      differences.push({ property: "optionAdded", key, labels });
+    }
+  }
+  for (const { key, labels } of before.options) {
+    if (!nextKeys.has(key)) {
+      differences.push({ property: "optionRemoved", key, labels });
+    }
+  }
+
+  return differences;
+}
+
+export function templateChanges(base: readonly TemplateDraftField[], draft: readonly TemplateDraftField[]) {
+  const previous = new Map(base.map((field) => [field.fieldId, field]));
+  const next = new Set(draft.map((field) => field.fieldId));
+
+  return {
+    added: draft.filter((field) => !previous.has(field.fieldId)),
+    removed: base.filter((field) => !next.has(field.fieldId)),
+    changed: draft.filter((field) => {
+      const original = previous.get(field.fieldId);
+
+      return original && fieldDifferences(original, field).length > 0;
+    }),
+  };
 }

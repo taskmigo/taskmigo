@@ -376,7 +376,8 @@
     "fields": {
       "yes": "Yes",
       "no": "No",
-      "chooseValue": "Choose a value"
+      "chooseValue": "Choose a value",
+      "chooseValues": "Choose values"
     },
     "history": {
       "label": "Ticket history",
@@ -438,10 +439,6 @@
       "ENUM": "ENUM",
       "UUID": "UUID"
     },
-    "status": {
-      "ACTIVE": "ACTIVE",
-      "ARCHIVED": "ARCHIVED"
-    },
     "failure": {
       "conflict": "The changes conflict with an existing field. Check the key and try again.",
       "forbidden": "You do not have permission to make this change.",
@@ -470,7 +467,6 @@
       "properties": "Properties",
       "key": "Key",
       "keyHelp": "Start with a letter; use letters, digits and underscores. The key cannot be changed after creation.",
-      "name": "Name",
       "dataType": "Data type",
       "chooseDataType": "Choose a data type",
       "dataTypeHelp": "The data type cannot be changed after creation.",
@@ -479,10 +475,8 @@
       "failed": "Unable to create ticket field"
     },
     "properties": {
-      "nameRequired": "Enter a nonblank name.",
       "title": "Properties",
       "key": "Key",
-      "name": "Name",
       "dataType": "Data type",
       "archivedNote": "Archived Fields cannot be added to new Templates. Existing Templates and Tickets are preserved.",
       "saving": "Saving…",
@@ -492,7 +486,7 @@
       "saveFailed": "Unable to save ticket field",
       "archive": "Archive ticket field",
       "archiveTitle": "Archive this ticket field?",
-      "archiveDescription": "Archiving is irreversible. This field cannot be added to new Templates. Existing Tickets and Templates are preserved. Unsaved name changes will not be saved.",
+      "archiveDescription": "Archiving is irreversible. This field cannot be added to new Templates. Existing Tickets and Templates are preserved. Unsaved label changes will not be saved.",
       "archiveFailed": "Unable to archive ticket field",
       "archiving": "Archiving…",
       "archiveConfirm": "Archive field",
@@ -502,22 +496,16 @@
       "sortable": "Sortable",
       "nullable": "Nullable",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "missingTranslations": "Missing translations use English.",
+      "immutable": "Key and data type cannot be changed."
     }
   },
   "ticketTypes": {
     "unknownType": "Unknown type",
-    "status": {
-      "ACTIVE": "ACTIVE",
-      "RETIRED": "RETIRED"
-    },
     "statusName": {
       "ACTIVE": "Active",
       "RETIRED": "Retired"
-    },
-    "versionStatus": {
-      "ACTIVE": "ACTIVE",
-      "SUPERSEDED": "SUPERSEDED"
     },
     "failure": {
       "conflict": "The changes conflict with existing data. Check the key and selected fields, then try again.",
@@ -545,7 +533,8 @@
       "saving": "Saving…",
       "save": "Save appearance",
       "reset": "Reset appearance",
-      "saved": "Appearance saved."
+      "saved": "Appearance saved.",
+      "preview": "Preview"
     },
     "list": {
       "name": "Name",
@@ -573,14 +562,15 @@
       "name": "Name",
       "status": "Status",
       "retiredNote": "New Tickets cannot use a retired Type.",
-      "retireConfirm": "Retire this Ticket Type? Existing Tickets and their Templates are preserved, but new Tickets cannot use it.",
+      "retireConfirm": "New Tickets cannot use a retired Type. Existing Tickets and their Templates are preserved, and the Type can be reactivated later.",
       "confirmRetirement": "Confirm retirement",
       "keepEditing": "Keep editing",
       "saving": "Saving…",
       "save": "Save changes",
       "cancel": "Cancel",
       "saved": "Ticket type saved.",
-      "saveFailed": "Unable to save ticket type"
+      "saveFailed": "Unable to save ticket type",
+      "retireTitle": "Retire this ticket type?"
     },
     "details": {
       "loading": "Loading ticket type…",
@@ -592,11 +582,18 @@
     },
     "snapshot": {
       "version": "Version {version}",
-      "activated": "Activated: {at}",
-      "superseded": "Superseded: {at}",
+      "activated": "Activated {at}",
+      "superseded": "Superseded {at}",
       "noFields": "No fields in this version.",
       "required": "Required",
-      "optional": "Optional"
+      "optional": "Optional",
+      "allowedOptions": "Allowed options",
+      "minLength": "Minimum length {value}",
+      "maxLength": "Maximum length {value}",
+      "minimum": "Minimum {value}",
+      "maximum": "Maximum {value}",
+      "single": "Single selection",
+      "multiple": "Multiple selections"
     },
     "history": {
       "createVersion": "Create new version",
@@ -606,8 +603,7 @@
       "loadTemplateFailed": "Unable to load template",
       "retry": "Try again",
       "title": "Templates",
-      "activeDescription": "Active version {version}. Previous versions remain immutable.",
-      "description": "Template versions for this Ticket Type.",
+      "description": "Existing tickets retain their original template.",
       "activated": "Template activated.",
       "loadingVersions": "Loading versions…",
       "loadHistoryFailed": "Unable to load template history",
@@ -620,33 +616,13 @@
     },
     "activation": {
       "changesFrom": "Changes from version {version}",
-      "noChanges": "No valid changes.",
-      "kind": {
-        "added": "Added",
-        "modified": "Modified",
-        "removed": "Removed"
-      },
-      "correctRules": "Correct the invalid draft rules before activation.",
-      "property": {
-        "label": "Label",
-        "required": "Required",
-        "minimumLength": "Minimum length",
-        "maximumLength": "Maximum length",
-        "minimum": "Minimum",
-        "maximum": "Maximum",
-        "allowedOptions": "Allowed options"
-      },
-      "before": "Before",
-      "after": "After",
-      "yes": "Yes",
-      "no": "No",
       "refreshFailed": "Unable to confirm the current version. Refresh again before activating.",
       "forbidden": "You do not have permission to activate a Template.",
       "rejected": "The server rejected these field rules. Review the values and try again.",
       "conflict": "Activation conflicts with the current Template or Field registry. Your draft is preserved.",
       "unconfirmed": "The activation could not be confirmed. Refresh persisted state before trying again.",
       "createVersion": "Create new version",
-      "basedOn": "Based on version {version} · Existing Tickets retain their original Template.",
+      "basedOn": "Based on version {version} · Existing tickets keep their template.",
       "unsaved": "Unsaved",
       "failed": "Unable to activate template",
       "reviewLatest": "Review the latest active version before activating this draft.",
@@ -658,51 +634,95 @@
       "cancel": "Cancel",
       "working": "Working…",
       "reviewChanges": "Review changes",
-      "reviewTitle": "Review template changes",
-      "reviewDescription": "Version {from} → Version {to}. Previous versions and existing Tickets remain unchanged.",
+      "reviewTitle": "Review changes",
       "keepEditing": "Keep editing",
-      "activate": "Activate version {version}"
+      "activate": "Activate version {version}",
+      "reviewNote": "New tickets will use version {version}. Existing tickets retain their original templates."
     },
     "editor": {
       "errors": {
-        "label": "Enter a field label.",
+        "label": "Enter an English label of 1 to 200 characters.",
         "bounds": "Enter valid bounds for this field type.",
         "order": "Minimum cannot exceed maximum.",
-        "optionsBlank": "Enter nonblank enum options.",
-        "optionsUnique": "Enum options must be unique."
+        "optionsUnique": "Each option needs a different key.",
+        "translation": "Shorten the translations to at most 200 characters.",
+        "optionKey": "Enter a key of 1 to 200 characters.",
+        "optionLabel": "Enter an English label of 1 to 200 characters for each option.",
+        "optionReserved": "A published option already uses this key. Reuse that option or enter another key."
       },
       "isoHint": "ISO instant, e.g. 2026-12-14T12:00:00Z",
-      "fieldLabel": "Field label",
       "required": "Required",
-      "requiredHelp": "Require a value in this version.",
       "minimumLength": "Minimum length",
       "minimum": "Minimum",
       "maximumLength": "Maximum length",
       "maximum": "Maximum",
       "allowedOptions": "Allowed options",
       "noOptions": "Without options, no value can be accepted.",
-      "option": "Option {number}",
-      "removeOption": "Remove option {number}",
+      "removeOption": "Remove option {name}",
       "addOption": "Add option",
       "templateFields": "Template fields",
       "loadingFields": "Loading ticket fields…",
       "loadFieldsFailed": "Unable to load ticket fields",
       "retry": "Try again",
-      "findField": "Find registered field",
-      "searchPlaceholder": "Search by label or key",
-      "ticketField": "Ticket field",
-      "chooseField": "Choose a field",
       "addField": "Add field",
-      "noMoreFields": "No more active fields available.",
-      "noMatchingFields": "No matching fields.",
-      "emptyTemplate": "An empty Template will be created.",
+      "emptyTemplate": "This template has no fields.",
       "edit": "Edit {name}",
-      "remove": "Remove {name}",
-      "unavailable": "Unavailable",
+      "unavailable": "This field is archived or unavailable.",
       "removeBeforeActivation": "Remove before activation.",
       "fieldProperties": "Field properties",
-      "selectField": "Select or add a field to configure its rules.",
-      "done": "Done"
+      "selectField": "Select a field to configure its rules.",
+      "done": "Done",
+      "reuseOption": "Reuse option",
+      "optional": "Optional",
+      "multiple": "Allow multiple selections",
+      "optionKey": "Key",
+      "optionLabel": "English label",
+      "optionKeyNumber": "Key of option {number}",
+      "optionLabelNumber": "English label of option {number}",
+      "keysImmutable": "Published keys are immutable.",
+      "removeField": "Remove field",
+      "added": "Added",
+      "modified": "Modified",
+      "close": "Close field properties",
+      "editing": "Editing {name}"
+    },
+    "review": {
+      "noChanges": "No valid changes.",
+      "kind": {
+        "added": "Added",
+        "modified": "Modified",
+        "removed": "Removed"
+      },
+      "label": "Field label · {language}",
+      "optionLabel": "Option {key} · {language}",
+      "fallback": "{text} (English fallback)",
+      "required": "Required",
+      "optional": "Optional",
+      "single": "Single",
+      "multiple": "Multiple",
+      "none": "None",
+      "changedTo": "changed to",
+      "allowedOptions": "Allowed options",
+      "optionAdded": "Added",
+      "optionRemoved": "Removed",
+      "property": {
+        "required": "Requirement",
+        "multiple": "Selection",
+        "minimumLength": "Minimum length",
+        "maximumLength": "Maximum length",
+        "minimum": "Minimum",
+        "maximum": "Maximum"
+      }
+    },
+    "addFields": {
+      "title": "Add fields",
+      "description": "Select active registered fields to add to this version.",
+      "search": "Search by name or key",
+      "none": "No more active fields available.",
+      "noMatches": "No matching fields.",
+      "cancel": "Cancel",
+      "add": "Add {count, plural, one {# field} other {# fields}}",
+      "addNone": "Add fields"
     }
   },
   "errors": {
@@ -885,6 +905,43 @@
       "passwordPlaceholder": "Your password",
       "signIn": "Sign in",
       "failed": "Unable to sign in. Check your username and password and try again."
+    },
+    "multiSelect": {
+      "open": "Show options",
+      "noMatches": "No matching options.",
+      "remove": "Remove {option}"
     }
+  },
+  "translations": {
+    "title": "Translations",
+    "fieldLabel": "Field label",
+    "englishDefault": "English (default)",
+    "labelInvalid": "Enter an English label of 1 to 200 characters.",
+    "started": "{started} of {total} languages started",
+    "manage": "Manage",
+    "manageLabel": "Manage translations",
+    "search": "Search languages",
+    "searchPlaceholder": "Search languages…",
+    "filterLabel": "Filter by completion",
+    "filter": {
+      "all": "All",
+      "incomplete": "Incomplete",
+      "complete": "Complete"
+    },
+    "languages": "Languages",
+    "noLanguages": "No matching languages.",
+    "translated": "{done}/{total} translated",
+    "progress": "Translation progress",
+    "english": "English",
+    "optionLabels": "ENUM option labels",
+    "fallback": "Using English fallback",
+    "fallbackNote": "Missing translations use the English label. Keys cannot be translated.",
+    "tooLong": "Enter at most 200 characters.",
+    "invalid": "Correct the {language} text of “{label}” first.",
+    "selectLanguage": "Select language",
+    "changeLanguage": "Select language, currently {language}",
+    "back": "Back to translations",
+    "cancel": "Cancel",
+    "done": "Done"
   }
 }

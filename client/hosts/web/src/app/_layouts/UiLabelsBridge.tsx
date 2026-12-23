@@ -119,6 +119,11 @@ function createLabels(t: UiTranslator): UiLabels {
         return t.has(key) ? t(key) : fallback;
       },
     },
+    multiSelect: {
+      open: t("multiSelect.open"),
+      noMatches: t("multiSelect.noMatches"),
+      remove: (option) => t("multiSelect.remove", { option }),
+    },
     codeEditor: { loading: t("codeEditor.loading") },
     credentials: {
       username: t("credentials.username"),

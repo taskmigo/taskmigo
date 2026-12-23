@@ -1,32 +1,15 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useLocale, useTranslations } from "next-intl";
 import { DataTable, type DataTableFeatures, type DataTableSearch, type DataTableStatus } from "@taskmigo/ui/DataTable";
-import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
 import { useColumns } from "#/features/shared/list/use-columns.ts";
+import { useMediaQuery } from "#/internal/shared/use-media-query.ts";
 import { administrationRows } from "./administration-list";
 
-const compact = "(width < 48rem)";
-function subscribe(notify: () => void) {
-  const media = globalThis.matchMedia?.(compact);
-  media?.addEventListener("change", notify);
-
-  return () => media?.removeEventListener("change", notify);
-}
-
-export function LifecycleBadge({ status, label }: { status: string; label: string }) {
-  return (
-    <Badge variant="secondary" className={status === "ACTIVE" ? "bg-x-success/10 text-x-success" : ""}>
-      {label}
-    </Badge>
-  );
-}
-
-export function AdministrationTable<T extends { status: string; key?: string | undefined }>({
+export function AdministrationTable<T extends { name: string; status: string; key?: string | undefined }>({
   resource,
   columns,
   data,
@@ -40,11 +23,7 @@ export function AdministrationTable<T extends { status: string; key?: string | u
   const t = useTranslations("ticketAdministration");
   const locale = useLocale();
 
-  const small = useSyncExternalStore(
-    subscribe,
-    () => globalThis.matchMedia?.(compact).matches ?? false,
-    () => true,
-  );
+  const small = useMediaQuery("(width < 48rem)", true);
 
   const optional = resource === "ticketFields" ? ["key", "dataType", "status"] : ["key", "status"];
   const defaults = small ? optional.slice(1) : optional;
