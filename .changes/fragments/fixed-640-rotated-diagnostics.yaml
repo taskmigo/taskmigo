@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Include rotated OpenTelemetry trace and log files in E2E diagnostics so analysis no longer silently omits earlier telemetry.
+time: 2026-12-23T17:46:37.000000000Z
