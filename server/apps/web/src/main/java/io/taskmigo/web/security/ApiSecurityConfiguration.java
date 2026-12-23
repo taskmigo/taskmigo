@@ -1,5 +1,6 @@
 package io.taskmigo.web.security;
 
+import io.taskmigo.web.oauth.TokenEndpointCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -23,7 +24,8 @@ class ApiSecurityConfiguration {
         HttpSecurity http,
         VersionedApiSecurityErrorHandler securityErrors,
         AuthorizationServerSettings authorizationServerSettings,
-        RequestAuthorizationManager requestAuthorizationManager
+        RequestAuthorizationManager requestAuthorizationManager,
+        TokenEndpointCustomizer tokenEndpoint
     ) {
         RequestMatcher authEndpointMatcher = request ->
             authorizationServerSettings.getAuthorizationEndpoint().equals(request.getServletPath());
@@ -45,7 +47,9 @@ class ApiSecurityConfiguration {
                 )
             )
             .formLogin(form -> form.loginPage("/login").permitAll())
-            .oauth2AuthorizationServer(authorizationServer -> authorizationServer.oidc(Customizer.withDefaults()))
+            .oauth2AuthorizationServer(authorizationServer ->
+                authorizationServer.oidc(Customizer.withDefaults()).tokenEndpoint(tokenEndpoint)
+            )
             .oauth2ResourceServer(resourceServer ->
                 resourceServer
                     .authenticationEntryPoint(securityErrors)

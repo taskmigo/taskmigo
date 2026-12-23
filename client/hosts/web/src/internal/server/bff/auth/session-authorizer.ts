@@ -2,11 +2,10 @@ import {
   InvalidSessionError,
   SessionRenewalError,
   type AuthManager,
-  type BrowserSessions,
-  type Session,
+  type SessionReference,
 } from "#/internal/server/auth/index.ts";
-import type { CookieReader } from "@taskmigo/foundation/state";
-import type { NextRequest, NextResponse } from "next/server";
+import type { CookieState } from "@taskmigo/foundation/state";
+import type { NextRequest } from "next/server";
 
 import {
   type BrowserApiAuthorization,
@@ -14,61 +13,25 @@ import {
   type BrowserApiAuthorizer,
 } from "../proxy";
 
-type SessionStore = Pick<BrowserSessions, "read" | "renew" | "clear">;
-
-class SessionBrowserApiAuthorization implements BrowserApiAuthorization {
-  readonly accessToken: string;
-  readonly #previousSession: Session;
-  readonly #currentSession: Session;
-  readonly #sessions: SessionStore;
-  readonly #requestCookies: CookieReader;
-
-  constructor(
-    accessToken: string,
-    previousSession: Session,
-    currentSession: Session,
-    sessions: SessionStore,
-    requestCookies: CookieReader,
-  ) {
-    this.accessToken = accessToken;
-    this.#previousSession = previousSession;
-    this.#currentSession = currentSession;
-    this.#sessions = sessions;
-    this.#requestCookies = requestCookies;
-  }
-
-  persist(response: NextResponse): void {
-    if (this.#currentSession !== this.#previousSession) {
-      this.#sessions.renew(response.cookies, this.#requestCookies, this.#currentSession);
-    }
-  }
-}
-
 export class SessionBrowserApiAuthorizer implements BrowserApiAuthorizer {
   readonly #manager: Pick<AuthManager, "authorize">;
-  readonly #sessions: SessionStore;
+  readonly #sessions: Pick<CookieState<SessionReference>, "read">;
 
-  constructor(manager: Pick<AuthManager, "authorize">, sessions: SessionStore) {
+  constructor(manager: Pick<AuthManager, "authorize">, sessions: Pick<CookieState<SessionReference>, "read">) {
     this.#manager = manager;
     this.#sessions = sessions;
   }
 
   async authorize(request: NextRequest): Promise<BrowserApiAuthorization | undefined> {
-    const previousSession = this.#sessions.read(request.cookies);
-    if (!previousSession) {
+    const reference = this.#sessions.read(request.cookies);
+    if (!reference) {
       return;
     }
 
     try {
-      const authorized = await this.#manager.authorize(previousSession);
+      const { accessToken } = await this.#manager.authorize(reference);
 
-      return new SessionBrowserApiAuthorization(
-        authorized.accessToken,
-        previousSession,
-        authorized.session,
-        this.#sessions,
-        request.cookies,
-      );
+      return { accessToken };
     } catch (error) {
       if (error instanceof InvalidSessionError) {
         return;
@@ -78,9 +41,5 @@ export class SessionBrowserApiAuthorizer implements BrowserApiAuthorizer {
       }
       throw error;
     }
-  }
-
-  clear(response: NextResponse): void {
-    this.#sessions.clear(response.cookies);
   }
 }

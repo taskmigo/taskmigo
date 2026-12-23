@@ -17,6 +17,9 @@
       "path": "packages/foundation"
     },
     {
+      "path": "packages/redis"
+    },
+    {
       "path": "packages/protocol"
     },
     {
@@ -39,9 +42,6 @@
     },
     {
       "path": "./tsconfig.tests.json"
-    },
-    {
-      "path": "./tsconfig.browser.json"
     }
   ]
 }

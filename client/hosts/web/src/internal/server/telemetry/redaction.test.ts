@@ -1,6 +1,6 @@
 import { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { expect, test } from "vitest";
-import { redacting } from "./telemetry";
+import { redacting } from "./redaction";
 
 test("exports request spans without OAuth codes, state or any other query", () => {
   const exporter = new InMemorySpanExporter();

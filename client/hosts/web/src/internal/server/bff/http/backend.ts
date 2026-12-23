@@ -4,6 +4,12 @@ import type { BrowserApiBackend } from "../proxy";
 
 type FetchBackend = (request: Request, init: RequestInit) => Promise<Response>;
 
+function isClosedConnection(error: unknown): boolean {
+  const cause = error instanceof Error ? error.cause : undefined;
+
+  return cause instanceof Error && "code" in cause && ["UND_ERR_SOCKET", "ECONNRESET"].includes(String(cause.code));
+}
+
 export class FetchBrowserApiBackend implements BrowserApiBackend {
   static readonly #HOP_BY_HOP_HEADERS = new Set([
     "connection",
@@ -38,14 +44,24 @@ export class FetchBrowserApiBackend implements BrowserApiBackend {
 
   async forward(request: NextRequest, url: URL, accessToken: string): Promise<NextResponse | undefined> {
     try {
-      const upstream = await this.#fetch(this.#toBackendRequest(request, url, accessToken), {
-        cache: "no-store",
-        redirect: "manual",
-      });
-
-      return this.#toBrowserResponse(upstream);
+      return this.#toBrowserResponse(await this.#send(request, url, accessToken));
     } catch {
       return;
+    }
+  }
+
+  async #send(request: NextRequest, url: URL, accessToken: string): Promise<Response> {
+    const send = () =>
+      this.#fetch(this.#toBackendRequest(request, url, accessToken), { cache: "no-store", redirect: "manual" });
+
+    try {
+      return await send();
+    } catch (error) {
+      // #594: a stopping backend may close a connection just as this process reuses it. Only a read is safe to repeat.
+      if (request.method === "GET" && isClosedConnection(error)) {
+        return send();
+      }
+      throw error;
     }
   }
 

@@ -21,6 +21,7 @@ description: Product and engineering knowledge for Taskmigo.
 
 ## Get started
 
+- [Deploy Taskmigo](user-guide/deployment.md): choose a sandbox or production deployment, configure Redis and check the result.
 - [Engineering standards and setup](engineering/README.md) for versioning and language-specific guidance.
 - [Run Taskmigo locally on Windows (WSL2)](engineering/local-setup-wsl2.md): mise setup, then the Kind or development-mode stack.
 - [Repository navigation](architecture/repository-navigation.md): locate ownership, implementation, contracts, and tests.
@@ -52,6 +53,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [UI design system](../DESIGN.md): visual tokens, components, accessibility and responsive layout.
 - [Button component specification](architecture/components/button/README.md): public Button and internal primitive boundaries, dimensions, semantics and state ownership.
 - [UI testing and visual baseline approval](design/README.md): component testing, real screenshots, and independent review.
+- [Session renewal across replicas](architecture/session-renewal.md): shared browser logins, refresh-token rotation and distributed locks.
 - [Migration lifecycle](architecture/migration-lifecycle.md): choose the correct extension point for managed and first-install data.
 - [Server architecture](../server/ARCHITECTURE.md): dependency direction and technical ownership.
 - [Integration contracts](architecture/integration-contracts.md): shared protocol guarantees and query/security boundaries.
@@ -63,6 +65,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 
 ## Operations and troubleshooting
 
+- [Redis](runbooks/redis.md): requirements, topologies, configuration, failure behavior and telemetry.
 - [HTTP sessions](runbooks/http-sessions.md): deployment, persistence, and session lifecycle.
 - [CI runbook](runbooks/ci/README.md): PR delivery, current-head diagnostics, canonical CI artifacts and commit ownership.
 - [E2E diagnostics evidence](runbooks/ci/e2e-diagnostics.md): OpenTelemetry artifact from the original failed E2E execution and its offline CLI.

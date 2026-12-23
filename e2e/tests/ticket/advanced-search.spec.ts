@@ -5,6 +5,8 @@ test.describe("Advanced search", () => {
   test(
     "completes and validates registered fields without changing results until Apply",
     {
+      // #594: Registering any field changes the search schema, which closes the open suggestions of this scenario.
+      lock: "-exclusive-",
       annotation: [
         { type: "requirement", description: "TICKET-UI-0001" },
         { type: "requirement", description: "QUERY-FR-0001" },

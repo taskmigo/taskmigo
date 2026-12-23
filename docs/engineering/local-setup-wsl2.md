@@ -15,7 +15,7 @@ application:
 
 - **Option A: Kind (full stack).** Builds the real container images and deploys them with Helm, exactly like CI.
   Use it to check a change end to end or to run the E2E suite.
-- **Option B: Development mode.** Runs PostgreSQL in Docker Compose and the server and client directly from source.
+- **Option B: Development mode.** Runs PostgreSQL and Redis in Docker Compose and the server and client directly from source.
   Use it for day-to-day coding with fast restarts.
 
 ## Quick start
@@ -27,10 +27,10 @@ repository is in `~/src/taskmigo`, as in section 2.
 whole backend, so allow about five minutes.
 
 ```bash
-# Terminal 1: PostgreSQL, sign-in page and database migration (exits when done)
+# Terminal 1: PostgreSQL, Redis, sign-in page and database migration (exits when done)
 cd ~/src/taskmigo
 export TM_SYSTEM_PASSWORD=taskmigo TM_BROWSER_CLIENT_SECRET=taskmigo-local-browser-secret TM_BROWSER_HOST_NAME=http://localhost:3000
-docker compose up -d postgres
+docker compose up -d
 (cd client && pnpm build:authorization)
 (cd server && ./gradlew --no-daemon :apps:migration:bootRun)
 ```
@@ -49,6 +49,11 @@ cd ~/src/taskmigo
 cat > client/hosts/web/.env.local <<'EOF'
 TM_BROWSER_HOST_NAME=http://localhost:3000
 TASKMIGO_API_INTERNAL_URL=http://localhost:8080
+TASKMIGO_REDIS_MODE=standalone
+TASKMIGO_REDIS_HOST=localhost
+TASKMIGO_REDIS_PORT=6379
+TASKMIGO_REDIS_TLS=false
+TASKMIGO_REDIS_KEY_PREFIX=taskmigo
 TASKMIGO_AUTH_ISSUER=http://localhost:8080
 TASKMIGO_AUTH_CLIENT_ID=browser
 TASKMIGO_AUTH_CLIENT_SECRET=taskmigo-local-browser-secret
@@ -184,7 +189,7 @@ task kubernetes:deploy
 ```
 
 This builds the `migration`, `web`, `worker` and `client` images with Docker Buildx, loads them onto every Kind node,
-creates the `taskmigo-local` namespace, local credentials and PostgreSQL, installs Envoy Gateway, installs the Helm
+creates the `taskmigo-local` namespace, local credentials, PostgreSQL and Redis, installs Envoy Gateway, installs the Helm
 chart and verifies the deployment. The first run downloads a lot and can take 15 minutes or more.
 
 When it finishes, it prints the endpoints and the `system` user's password, for example:
@@ -240,10 +245,10 @@ task kubernetes:reset         # remove Taskmigo but keep the Kind cluster
 task kubernetes:cluster:delete  # remove the whole cluster
 ```
 
-With a `multi-node` cluster, `task kubernetes:verify:distributed` scales the worker and client to two replicas, checks
-that each runs on more than one node and leaves them at two replicas. The web application keeps a single replica because
-it owns a `ReadWriteOnce` volume
-for its OAuth signing key.
+To deploy two pods of each application from the start, run `task kubernetes:deploy REPLICAS=2`. Add
+`REDIS_MODE=sentinel` to use Redis Sentinel as in production. With a `multi-node`
+cluster, `task kubernetes:verify:distributed` scales the web, worker and client applications to two replicas, checks that
+each runs on more than one node and leaves them at two replicas.
 
 Local data is not durable. PostgreSQL stores its data in the pod's own filesystem, so deleting its pod or running
 `task kubernetes:reset` loses it, and `task kubernetes:cluster:delete` removes every Kind node together with its
@@ -260,6 +265,7 @@ In this mode everything listens on `localhost`, and WSL2 forwards those ports to
 | Process                   | Address                 |
 | ------------------------- | ----------------------- |
 | PostgreSQL (Compose)      | `localhost:5432`        |
+| Redis (Compose)           | `localhost:6379`        |
 | Server `web` (API, OAuth) | `http://localhost:8080` |
 | Client (Next.js)          | `http://localhost:3000` |
 
@@ -271,12 +277,12 @@ export TM_BROWSER_CLIENT_SECRET=taskmigo-local-browser-secret
 export TM_BROWSER_HOST_NAME=http://localhost:3000
 ```
 
-### B1. Start PostgreSQL
+### B1. Start PostgreSQL and Redis
 
 From the repository root:
 
 ```bash
-docker compose up -d postgres
+docker compose up -d
 docker compose ps
 ```
 
@@ -361,7 +367,7 @@ export them before you start VS Code or add them to the configuration's `env`.
 ### B8. Stop and reset
 
 ```bash
-docker compose down        # stop PostgreSQL and keep the data
+docker compose down        # stop PostgreSQL and Redis and keep the database
 docker compose down -v     # also delete the database volume, for a fresh installation
 ```
 
@@ -374,8 +380,12 @@ These commands come from [CONTRIBUTING.md](../../CONTRIBUTING.md#verification). 
 ```bash
 pnpm run format:check                       # repository root
 (cd server && ./gradlew --no-daemon build)  # needs Docker for Testcontainers
-(cd client && pnpm lint && pnpm typecheck && pnpm test)
+(cd client && pnpm lint && pnpm typecheck)
+(cd client && pnpm test --coverage --project unit --project redis)  # needs Docker for Redis
+(cd client && pnpm test --project browser --project color)  # needs the Playwright browsers
 ```
+
+Install the browsers once, from `client/`: `pnpm exec playwright install --with-deps chromium firefox webkit`.
 
 ## Troubleshooting
 

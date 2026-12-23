@@ -5,7 +5,7 @@ import { proxy } from "./proxy";
 
 const auth = vi.hoisted(() => ({
   manager: { authorize: vi.fn() },
-  sessions: { read: vi.fn(), renew: vi.fn() },
+  sessions: { read: vi.fn() },
   isActive: vi.fn(),
 }));
 
@@ -17,7 +17,7 @@ const request = new NextRequest("http://internal/work/tickets?q=a%20b");
 
 beforeEach(() => {
   vi.clearAllMocks();
-  auth.sessions.read.mockReturnValue(session);
+  auth.sessions.read.mockReturnValue("login");
   auth.manager.authorize.mockResolvedValue({ session, accessToken: "token" });
   auth.isActive.mockResolvedValue(true);
 });
@@ -44,24 +44,37 @@ test.each(["missing", "expired", "revoked"])("redirects %s credentials before re
   expect(auth.isActive).toHaveBeenCalledTimes(state === "revoked" ? 1 : 0);
 });
 
-test("allows an active session without cookie churn", async () => {
+test("allows an active session without writing cookies", async () => {
   const response = await proxy(request);
   expect(response.headers.get("x-middleware-next")).toBe("1");
-  expect(auth.sessions.renew).not.toHaveBeenCalled();
+  expect(response.cookies.getAll()).toEqual([]);
+  expect(auth.manager.authorize).toHaveBeenCalledWith("login");
   expect(auth.isActive).toHaveBeenCalledWith("token");
 });
 
-test("checks the new token and persists renewal even on temporary introspection failure", async () => {
-  const current = { ...session, expiresAt: 2 };
-  auth.manager.authorize.mockResolvedValue({ session: current, accessToken: "new" });
+test("reports a temporary introspection failure as retryable", async () => {
   auth.isActive.mockRejectedValueOnce(new Error("outage"));
-  for (const status of [503, 200]) {
-    const response = await proxy(request);
-    expect(response.status).toBe(status);
-    expect(auth.isActive).toHaveBeenCalledWith("new");
-    expect(auth.sessions.renew).toHaveBeenCalledWith(response.cookies, request.cookies, current);
-  }
+  const response = await proxy(request);
+  expect(response.status).toBe(503);
+  expect(response.headers.has("location")).toBe(false);
 });
+
+test(
+  "keeps the user signed in when a peer rotated the grant before introspection",
+  { meta: { issue: ["taskmigo/taskmigo#594"] } },
+  async () => {
+    auth.manager.authorize
+      .mockResolvedValueOnce({ session, accessToken: "retired" })
+      .mockResolvedValueOnce({ session, accessToken: "successor" });
+
+    auth.isActive.mockImplementation(async (token: string) => token === "successor");
+
+    const response = await proxy(request);
+
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(auth.isActive.mock.calls).toEqual([["retired"], ["successor"]]);
+  },
+);
 
 test("returns a retryable response on temporary renewal failure", async () => {
   auth.manager.authorize.mockRejectedValue(new SessionRenewalError("offline"));

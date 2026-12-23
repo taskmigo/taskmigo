@@ -12,7 +12,11 @@ import org.springframework.security.oauth2.server.authorization.OAuth2Authorizat
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
 
-/// Prevents interactive grants from recreating OAuth state after their persisted User is deleted.
+/// Prevents interactive grants from recreating OAuth state after their persisted User is deleted, and refresh grants
+/// from replacing a token that another request already consumed.
+///
+/// Every interactive write holds the User row lock until commit. The comparison with the persisted refresh token and
+/// the write that follows are therefore one atomic step, even when the distributed lock has been lost.
 final class GuardedOAuth2AuthorizationService implements OAuth2AuthorizationService {
 
     private final OAuth2AuthorizationService delegate;
@@ -37,10 +41,17 @@ final class GuardedOAuth2AuthorizationService implements OAuth2AuthorizationServ
         if (
             principal == null ||
             !authorization.getPrincipalName().equals(principal.getUsername()) ||
-            !this.lifecycle.runIfActive(principal.userId(), () -> this.delegate.save(authorization))
+            !this.lifecycle.runIfActive(principal.userId(), () -> this.replace(authorization))
         ) {
             throw new OAuth2AuthenticationException(OAuth2ErrorCodes.INVALID_GRANT);
         }
+    }
+
+    private void replace(OAuth2Authorization authorization) {
+        if (!RefreshTokenRotation.mayReplace(this.delegate.findById(authorization.getId()))) {
+            throw new RefreshTokenRotation.SupersededException();
+        }
+        this.delegate.save(authorization);
     }
 
     @Override

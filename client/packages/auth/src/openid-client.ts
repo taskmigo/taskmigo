@@ -20,6 +20,11 @@ export interface OpenIdClientConfig {
 
 export class OpenIdAuthorizationClient implements AuthorizationClient {
   static readonly #PKCE_METHOD = "S256";
+  /**
+   * Limits each provider request. The renewal lock's lease must outlast discovery plus one refresh, and the limit must
+   * exceed the provider's own two-second wait for a busy grant.
+   */
+  static readonly #REQUEST_TIMEOUT_SECONDS = 8;
 
   readonly #issuer: URL;
   readonly #clientId: string;
@@ -191,7 +196,10 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
         this.#clientId,
         { client_secret: this.#clientSecret },
         client.ClientSecretBasic(this.#clientSecret),
-        this.#allowInsecureRequests ? OpenIdAuthorizationClient.#developmentDiscoveryOptions() : undefined,
+        {
+          timeout: OpenIdAuthorizationClient.#REQUEST_TIMEOUT_SECONDS,
+          ...(this.#allowInsecureRequests ? OpenIdAuthorizationClient.#developmentDiscoveryOptions() : {}),
+        },
       );
     } catch (error) {
       this.#configurationPromise = undefined;

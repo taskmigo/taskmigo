@@ -30,6 +30,8 @@ e2e/
       browser-api.spec.ts
     performance/
       user-list.spec.ts
+    resilience/
+      session-renewal.spec.ts
   visual/
 ```
 
@@ -133,12 +135,24 @@ The SDK does not implement its own HTTP engine, cookie store, locator abstractio
 - `E2E_AUTH_ORIGIN`: browser-visible authorization-server origin.
 - `E2E_USERNAME`: interactive username.
 - `E2E_PASSWORD`: interactive password.
+- `E2E_KUBE_CONTEXT` and `E2E_KUBE_NAMESPACE`: the cluster that the resilience scenarios may disturb. Without them those scenarios are skipped locally and fail in CI. `E2E_KUBE_RELEASE` names the Helm release, `taskmigo` by default.
 
 GitHub Actions deploys the Kubernetes environment first, resolves the Kind Gateway hostnames and migration credential, and then invokes this suite from `e2e/`.
 
+## Parallel execution and locks
+
+All scenarios run in parallel on two workers, also those of one file. Create unique data for every scenario, and assert on that data rather than on totals. Never rely on the order of scenarios.
+
+When a scenario shares something that it cannot create for itself, declare a [Playwright lock](https://playwright.dev/docs/test-parallel#test-locks):
+
+- `lock: "<resource>"` keeps scenarios that name the same resource apart. All others continue.
+- `lock: "-exclusive-"` runs the scenario alone. Use it only when any other scenario would interfere: measuring time, counting everything in the system, depending on the registered fields to stay the same, or stopping a pod or Redis.
+
+A lock prevents overlap but does not define an order. A scenario must therefore restore what it changed, also when it fails.
+
 ## Reports and test stability
 
-CI updates one E2E pull request comment with a compact Feature table from native Playwright JSON results and publishes an E2E commit status with counts and a workflow link. No E2E job summary is generated. Download the native HTML report artifact for BDD steps, requirement annotations, retry attempts, screenshots and traces. The Markdown adapter consumes native outcomes without reclassifying test results. Deployment or convention validation failures prevent a successful E2E status even when browser scenarios pass.
+CI runs the suite against one pod and against two pods of each application. For each it updates one E2E pull request comment with a compact Feature table from native Playwright JSON results and publishes an E2E commit status with counts and a workflow link. No E2E job summary is generated. Download the native HTML report artifact for BDD steps, requirement annotations, retry attempts, screenshots and traces. The Markdown adapter consumes native outcomes without reclassifying test results. Deployment or convention validation failures prevent a successful E2E status even when browser scenarios pass.
 
 CI allows one retry to diagnose instability and enables native `failOnFlakyTests`. A failed first attempt followed by a successful retry remains flaky and fails CI. Local runs default to zero retries. Preserve independent fixtures and unique test data across attempts; never add retries to hide defects.
 

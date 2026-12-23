@@ -1,9 +1,9 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node"],
+    "lib": ["ES2025", "DOM"],
+    "types": ["node", "vite/client"],
     "skipLibCheck": true
   },
-  "include": ["test/**/*.ts", "vitest.config.ts"],
-  "exclude": ["test/browser-setup.ts"]
+  "include": ["test/**/*.ts", "vitest.config.ts"]
 }

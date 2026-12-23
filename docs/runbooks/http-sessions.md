@@ -9,6 +9,8 @@ tags:
 
 # HTTP sessions
 
+This runbook covers the authorization server's own sign-in session (`JSESSIONID`). The browser login of the client application is separate; see [session renewal](../architecture/session-renewal.md).
+
 Web instances share HTTP sessions in PostgreSQL through Spring Session JDBC. Flyway owns the `spring_session` and `spring_session_attributes` tables in `V1__schema.sql`; Spring Session schema initialization is disabled.
 
 All Web instances and Workers must use the same Identity database. Web keeps the `JSESSIONID` cookie and a 30-minute inactivity timeout. Sessions use Java serialization and index authenticated ownership by the stable User UUID. Workers delete session rows through Identity without reading serialized attributes.

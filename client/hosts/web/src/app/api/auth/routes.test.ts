@@ -10,12 +10,8 @@ const auth = vi.hoisted(() => {
     signOut: vi.fn(),
   };
 
-  const sessions = {
-    read: vi.fn(),
-    write: vi.fn(),
-    renew: vi.fn(),
-    clear: vi.fn(),
-  };
+  const attributes = { httpOnly: true, sameSite: "lax", secure: true, path: "/base", maxAge: 7200 };
+  const sessions = { name: "session", attributes, read: vi.fn(), write: vi.fn() };
 
   const transactions = {
     read: vi.fn(),
@@ -44,6 +40,7 @@ const session = {
   authorizationState: "opaque",
 };
 
+const reference = "3f0c4a52-7a1e-4d0c-9a55-0d6f0a6c0001";
 const transaction = { state: "state", returnTo: "/account" };
 
 function request(path: string): NextRequest {
@@ -54,14 +51,15 @@ beforeEach(() => {
   for (const mock of [
     auth.getAuth,
     ...Object.values(auth.manager),
-    ...Object.values(auth.sessions),
+    auth.sessions.read,
+    auth.sessions.write,
     ...Object.values(auth.transactions),
   ]) {
     mock.mockReset();
   }
 
   auth.getAuth.mockReturnValue(auth.context);
-  auth.manager.renew.mockImplementation(async (current) => current);
+  auth.manager.renew.mockResolvedValue(session);
   auth.manager.signOut.mockResolvedValue(new URL("https://auth.example/logout"));
 });
 
@@ -128,8 +126,10 @@ describe("callback route", () => {
 
     auth.manager.completeSignIn.mockResolvedValue({
       redirectTo: new URL("https://app.example/account"),
-      session,
+      reference,
     });
+
+    auth.sessions.read.mockReturnValue("replaced");
 
     const requestValue = request("/api/auth/callback?code=code&state=state");
 
@@ -137,8 +137,8 @@ describe("callback route", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe("https://app.example/account");
-    expect(auth.manager.completeSignIn).toHaveBeenCalledWith(new URL(requestValue.url), transaction);
-    expect(auth.sessions.write).toHaveBeenCalledWith(response.cookies, session);
+    expect(auth.manager.completeSignIn).toHaveBeenCalledWith(new URL(requestValue.url), transaction, "replaced");
+    expect(auth.sessions.write).toHaveBeenCalledWith(response.cookies, reference);
     expect(auth.transactions.clear).toHaveBeenCalledWith(response.cookies);
   });
 
@@ -157,10 +157,21 @@ describe("callback route", () => {
     expect(auth.transactions.clear).toHaveBeenCalledWith(response.cookies);
     expect(auth.sessions.write).not.toHaveBeenCalled();
   });
+
+  test("reports a temporary failure when the login cannot be stored", async () => {
+    auth.transactions.read.mockReturnValue(transaction);
+    auth.manager.completeSignIn.mockRejectedValue(new SessionRenewalError("session store unavailable"));
+
+    const response = await callback(request("/api/auth/callback?code=code"));
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({ error: "Authentication temporarily unavailable" });
+    expect(auth.sessions.write).not.toHaveBeenCalled();
+  });
 });
 
 describe("logout route", () => {
-  test.each([undefined, session])("signs out with session %s and clears all auth state", async (current) => {
+  test.each([undefined, reference])("signs out reference %s and clears all browser state", async (current) => {
     auth.sessions.read.mockReturnValue(current);
 
     const response = await logout(request("/api/auth/logout"));
@@ -168,13 +179,31 @@ describe("logout route", () => {
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe("https://auth.example/logout");
     expect(auth.manager.signOut).toHaveBeenCalledWith(current);
-    expect(auth.sessions.clear).toHaveBeenCalledWith(response.cookies);
+    expect(response.cookies.get("session")).toMatchObject({ value: "", maxAge: 0, path: "/base" });
     expect(auth.transactions.clear).toHaveBeenCalledWith(response.cookies);
+  });
+
+  test("does not claim a sign-out while the login stays usable", async () => {
+    auth.sessions.read.mockReturnValue(reference);
+    auth.manager.signOut.mockRejectedValue(new SessionRenewalError("session store unavailable"));
+
+    const response = await logout(request("/api/auth/logout"));
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("retry-after")).toBe("5");
+    expect(response.cookies.getAll()).toEqual([]);
+  });
+
+  test("does not hide unexpected sign-out failures", async () => {
+    const failure = new Error("unexpected sign-out bug");
+    auth.manager.signOut.mockRejectedValue(failure);
+
+    await expect(logout(request("/api/auth/logout"))).rejects.toBe(failure);
   });
 });
 
 describe("session route", () => {
-  test("returns an uncached unauthenticated response when no session exists", async () => {
+  test("returns an uncached unauthenticated response when no login exists", async () => {
     const response = await sessionEndpoint(request("/api/auth/session"));
 
     expect(response.headers.get("cache-control")).toBe("no-store");
@@ -182,62 +211,36 @@ describe("session route", () => {
     expect(auth.manager.renew).not.toHaveBeenCalled();
   });
 
-  test("returns an unchanged session without rewriting its cookie", async () => {
-    auth.sessions.read.mockReturnValue(session);
-
-    const response = await sessionEndpoint(request("/api/auth/session"));
-
-    expect(response.headers.get("cache-control")).toBe("no-store");
-    await expect(response.json()).resolves.toEqual({ authenticated: true, user: session.user });
-    expect(auth.sessions.write).not.toHaveBeenCalled();
-    expect(auth.sessions.renew).not.toHaveBeenCalled();
-  });
-
-  test("persists and returns a renewed session", async () => {
-    const renewed = { ...session, expiresAt: 234_567, authorizationState: "renewed" };
-    auth.sessions.read.mockReturnValue(session);
-    auth.manager.renew.mockResolvedValue(renewed);
-
-    const incoming = request("/api/auth/session");
-    const response = await sessionEndpoint(incoming);
-
-    expect(response.headers.get("cache-control")).toBe("no-store");
-    await expect(response.json()).resolves.toEqual({ authenticated: true, user: renewed.user });
-    expect(auth.sessions.renew).toHaveBeenCalledWith(response.cookies, incoming.cookies, renewed);
-    expect(auth.sessions.write).not.toHaveBeenCalled();
-  });
-
-  test("clears a terminally invalid session that cannot be renewed", async () => {
-    auth.sessions.read.mockReturnValue(session);
-    auth.manager.renew.mockRejectedValue(new InvalidSessionError("refresh token expired"));
-
-    const response = await sessionEndpoint(request("/api/auth/session"));
-
-    expect(response.headers.get("cache-control")).toBe("no-store");
-    await expect(response.json()).resolves.toEqual({ authenticated: false });
-    expect(auth.sessions.clear).toHaveBeenCalledWith(response.cookies);
-  });
-
   test("does not hide unexpected renewal failures", async () => {
-    auth.sessions.read.mockReturnValue(session);
+    auth.sessions.read.mockReturnValue(reference);
     const failure = new Error("unexpected renewal bug");
     auth.manager.renew.mockRejectedValue(failure);
 
     await expect(sessionEndpoint(request("/api/auth/session"))).rejects.toBe(failure);
-    expect(auth.sessions.clear).not.toHaveBeenCalled();
-    expect(auth.sessions.write).not.toHaveBeenCalled();
   });
 
-  test("preserves the session when renewal fails transiently", async () => {
-    auth.sessions.read.mockReturnValue(session);
-    auth.manager.renew.mockRejectedValue(new SessionRenewalError("provider unavailable"));
+  // A late response must not replace or clear the cookie of a newer login, so no outcome writes one.
+  test.each([
+    ["a usable login", undefined, 200, { authenticated: true, user: session.user }],
+    ["an ended login", new InvalidSessionError("refresh token expired"), 200, { authenticated: false }],
+    [
+      "a temporary failure",
+      new SessionRenewalError("provider unavailable"),
+      503,
+      { error: "Authentication temporarily unavailable" },
+    ],
+  ])("reports %s without touching cookies", async (_name, failure, status, body) => {
+    auth.sessions.read.mockReturnValue(reference);
+    if (failure) {
+      auth.manager.renew.mockRejectedValue(failure);
+    }
 
     const response = await sessionEndpoint(request("/api/auth/session"));
 
-    expect(response.status).toBe(503);
+    expect(auth.manager.renew).toHaveBeenCalledWith(reference);
+    expect(response.status).toBe(status);
     expect(response.headers.get("cache-control")).toBe("no-store");
-    await expect(response.json()).resolves.toEqual({ error: "Authentication temporarily unavailable" });
-    expect(auth.sessions.clear).not.toHaveBeenCalled();
-    expect(auth.sessions.write).not.toHaveBeenCalled();
+    await expect(response.json()).resolves.toEqual(body);
+    expect(response.headers.get("set-cookie")).toBeNull();
   });
 });

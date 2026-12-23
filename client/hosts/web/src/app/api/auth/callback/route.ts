@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { getAuth } from "#/internal/server/auth/index.ts";
+import { getAuth, SessionRenewalError } from "#/internal/server/auth/index.ts";
 import { recordAuthOutcome } from "#/internal/server/telemetry/auth-outcome.ts";
 
 export const runtime = "nodejs";
@@ -18,15 +18,26 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   }
 
   try {
-    const { redirectTo, session } = await manager.completeSignIn(new URL(request.url), transaction);
+    const { redirectTo, reference } = await manager.completeSignIn(
+      new URL(request.url),
+      transaction,
+      sessions.read(request.cookies),
+    );
+
     recordAuthOutcome("callback-completed");
     const response = NextResponse.redirect(redirectTo);
-    sessions.write(response.cookies, session);
+    sessions.write(response.cookies, reference);
     transactions.clear(response.cookies);
 
     return response;
   } catch (error) {
     recordAuthOutcome("callback-rejected", error);
+    if (error instanceof SessionRenewalError) {
+      return NextResponse.json(
+        { error: "Authentication temporarily unavailable" },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
+    }
     console.error("OAuth callback validation failed", error);
     const response = NextResponse.json({ error: "Login callback could not be validated" }, { status: 400 });
     transactions.clear(response.cookies);

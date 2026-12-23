@@ -13,7 +13,8 @@ const median = (values: number[]): number => {
 };
 
 test.describe("User list performance", () => {
-  test("keeps maximum-page server execution time bounded", async ({ taskmigo }, testInfo) => {
+  // Other scenarios would distort the measurement.
+  test("keeps maximum-page server execution time bounded", { lock: "-exclusive-" }, async ({ taskmigo }, testInfo) => {
     test.slow();
     await taskmigo.signIn();
 

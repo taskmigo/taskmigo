@@ -30,6 +30,8 @@ test.describe("Delete selected people", () => {
         await page.getByRole("button", { name: "Filter", exact: true }).click();
         await page.getByLabel("Username").fill(key);
         await page.getByRole("button", { name: "Apply filters" }).click();
+        // The new Users are also in the unfiltered list, so only the row count shows that the filter took effect.
+        await expect(page.getByRole("row")).toHaveCount(3);
         await expect(page.getByRole("cell", { name: key + "_a" })).toBeVisible();
         return username;
       });

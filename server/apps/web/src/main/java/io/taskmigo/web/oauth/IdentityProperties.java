@@ -8,4 +8,9 @@ import org.springframework.validation.annotation.Validated;
 
 @Validated
 @ConfigurationProperties(prefix = "taskmigo.oauth")
-record IdentityProperties(@NotNull Path signingKeyFile, @NotBlank String signingKeyId, boolean signingKeyAutoCreate) {}
+record IdentityProperties(
+    @NotNull Path signingKeyFile,
+    @NotBlank String signingKeyId,
+    boolean signingKeyAutoCreate,
+    @NotBlank String refreshLockKey
+) {}

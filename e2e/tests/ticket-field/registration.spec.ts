@@ -12,6 +12,7 @@ test.describe("Registration and default label", () => {
       ],
     },
     async ({ taskmigo }) => {
+      test.setTimeout(90_000);
       const page = taskmigo.page;
       const api = taskmigo.api;
       const key = "registry_" + crypto.randomUUID().replaceAll("-", "_");

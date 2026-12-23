@@ -11,5 +11,12 @@ services:
     volumes:
       - taskmigo-postgres:/var/lib/postgresql
 
+  # Shared sessions and locks. Without persistence, a restart signs every browser out.
+  redis:
+    image: redis:8.8.6-alpine
+    command: ["redis-server", "--save", "", "--maxmemory-policy", "noeviction"]
+    ports:
+      - 6379:6379
+
 volumes:
   taskmigo-postgres:

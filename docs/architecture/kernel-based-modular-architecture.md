@@ -175,9 +175,9 @@ See [SDK transport](../../client/packages/sdk/src/transport/client.ts), [dispatc
 
 A backend 401 result from a business operation is mapped to a status-bearing host error; session recovery closes the SDK, clears query state and navigates to sign-in. Logout closes the SDK and clears query state while keeping the native POST form mounted through submission. Back-forward cache restoration closes the connection, clears query state and reloads the document.
 
-The BFF binds a sealed session to a per-login marker. Login creates both, renewal updates only the sealed session, and logout expires both at the configured cookie path. Late renewal cannot recreate a missing marker or authenticate a different login generation. The marker lifetime is an absolute browser-login boundary. Old cookies without the marker require sign-in; a late response can invalidate a newer login. This provisional mitigation neither revokes tokens nor coordinates tabs. See [#514](https://github.com/taskmigo/taskmigo/issues/514).
+The browser holds only a sealed reference to its login. The session itself is shared by all client replicas, so tabs and replicas always see one current state. See [session renewal](session-renewal.md) for concurrency, failure and sign-out guarantees.
 
-Source owners: [session storage](../../client/hosts/web/src/internal/server/auth/browser-sessions.ts), [session configuration](../../client/hosts/web/src/internal/server/auth/runtime.ts), [logout form](../../client/hosts/web/src/internal/runtime/session/SignOutForm.tsx) and [query lifecycle](../../client/hosts/web/src/internal/runtime/query/QueryProvider.tsx).
+Source owners: [session storage](../../client/hosts/web/src/internal/server/auth/session-store.ts), [session configuration](../../client/hosts/web/src/internal/server/auth/runtime.ts), [logout form](../../client/hosts/web/src/internal/runtime/session/SignOutForm.tsx) and [query lifecycle](../../client/hosts/web/src/internal/runtime/query/QueryProvider.tsx).
 
 ### Local language sessions
 

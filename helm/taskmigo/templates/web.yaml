@@ -1,4 +1,5 @@
-{{- if .Values.web.persistence.enabled }}
+{{- $volumeClaim := and .Values.web.persistence.enabled (not .Values.web.signingKey.existingSecret) }}
+{{- if $volumeClaim }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -26,6 +27,11 @@ metadata:
     app.kubernetes.io/component: web
 spec:
   replicas: {{ .Values.web.replicas }}
+  {{- if $volumeClaim }}
+  # Only one node can attach the volume, so a new pod on another node would wait forever for the old one.
+  strategy:
+    type: Recreate
+  {{- end }}
   selector:
     matchLabels:
       {{- include "taskmigo.selectorLabels" . | nindent 6 }}
@@ -44,6 +50,7 @@ spec:
       {{- end }}
     spec:
       serviceAccountName: {{ include "taskmigo.serviceAccountName" . }}
+      terminationGracePeriodSeconds: 45
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       {{- with .Values.imagePullSecrets }}
@@ -62,6 +69,7 @@ spec:
               protocol: TCP
           env:
             {{- include "taskmigo.databaseEnv" . | nindent 12 }}
+            {{- include "taskmigo.redisEnv" (list . "web") | nindent 12 }}
             - name: SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER
               value: {{ include "taskmigo.webUrl" . | quote }}
             - name: TASKMIGO_OAUTH_SIGNING_KEY_FILE
@@ -69,11 +77,12 @@ spec:
             - name: TASKMIGO_OAUTH_SIGNING_KEY_ID
               value: {{ .Values.web.signingKey.id | quote }}
             - name: TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE
-              value: {{ .Values.web.signingKey.autoCreate | quote }}
+              value: {{ and .Values.web.signingKey.autoCreate (not .Values.web.signingKey.existingSecret) | quote }}
             {{- include "taskmigo.diagnosticsEnv" (list . "web") | nindent 12 }}
             {{- with .Values.web.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
+          {{- include "taskmigo.drain" . | nindent 10 }}
           startupProbe:
             tcpSocket:
               port: http
@@ -91,17 +100,32 @@ spec:
             timeoutSeconds: 2
           volumeMounts:
             - name: signing-key
-              mountPath: /var/lib/taskmigo
+              mountPath: {{ dir .Values.web.signingKey.path }}
+              {{- if .Values.web.signingKey.existingSecret }}
+              readOnly: true
+              {{- end }}
+            {{- with include "taskmigo.redisCaMount" . }}
+            {{- . | trim | nindent 12 }}
+            {{- end }}
           resources:
             {{- toYaml .Values.web.resources | nindent 12 }}
       volumes:
         - name: signing-key
-          {{- if .Values.web.persistence.enabled }}
+          {{- if .Values.web.signingKey.existingSecret }}
+          secret:
+            secretName: {{ .Values.web.signingKey.existingSecret | quote }}
+            items:
+              - key: {{ .Values.web.signingKey.secretKey | quote }}
+                path: {{ base .Values.web.signingKey.path }}
+          {{- else if $volumeClaim }}
           persistentVolumeClaim:
             claimName: {{ include "taskmigo.fullname" . }}-web
           {{- else }}
           emptyDir: {}
           {{- end }}
+        {{- with include "taskmigo.redisCaVolume" . }}
+        {{- . | trim | nindent 8 }}
+        {{- end }}
 ---
 apiVersion: v1
 kind: Service

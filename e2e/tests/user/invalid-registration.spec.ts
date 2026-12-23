@@ -3,7 +3,11 @@ import { expect, test } from "#/sdk";
 test.describe("Invalid registration", () => {
   test(
     "rejects unknown initial assignments without creating a User or a successful audit",
-    { annotation: { type: "requirement", description: "USER-AC-0001" } },
+    {
+      // The scenario counts all audit events, so nothing else may record one meanwhile.
+      lock: "-exclusive-",
+      annotation: { type: "requirement", description: "USER-AC-0001" },
+    },
     async ({ taskmigo }) => {
       test.setTimeout(90_000);
       const { api } = taskmigo;

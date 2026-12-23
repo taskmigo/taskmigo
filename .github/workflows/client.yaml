@@ -226,22 +226,14 @@ jobs:
         run: pnpm test:sdk-dx
 
       - name: Test with coverage
-        run: pnpm test --maxWorkers=2 --exclude='test/appearance-color-roundtrip-[1-4].test.ts'
-
-      # These four partitions exercise UI color conversion, outside the coverage gate's scope.
-      - name: Test exhaustive color round-trips
-        shell: bash
-        run: |
-          for test_file in test/appearance-color-roundtrip-{1,2,3,4}.test.ts; do
-            test -f "$test_file"
-          done
-          pnpm exec vitest run --coverage.enabled=false --maxWorkers=2 test/appearance-color-roundtrip-{1,2,3,4}.test.ts
+        run: pnpm test --coverage --project unit --project redis --maxWorkers=2
 
       - name: Install component test browsers
         run: pnpm exec playwright install --with-deps chromium firefox webkit
 
-      - name: Test browser component contracts
-        run: pnpm test:browser --maxWorkers=2
+      # Component contracts and exhaustive color conversion are outside the coverage gate's scope.
+      - name: Test without coverage
+        run: pnpm test --project browser --project color --maxWorkers=2
 
       - name: Upload browser failure screenshots
         if: ${{ failure() }}

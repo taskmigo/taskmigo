@@ -6,7 +6,11 @@ import {
   InvalidSessionError,
   SessionRenewalError,
   type AuthorizationClient,
+  type RenewalLock,
+  type RenewalOutcome,
   type Session,
+  type SessionStore,
+  type StoredSession,
 } from "./core";
 
 const now = 1_000_000;
@@ -56,10 +60,62 @@ function navigation(options: Partial<ConstructorParameters<typeof AuthNavigation
   });
 }
 
-function manager(client = new StubAuthorizationClient(), refreshSkewMilliseconds = 30_000) {
+class MemorySessionStore implements SessionStore {
+  readonly stored = new Map<string, StoredSession>();
+
+  readonly create = vi.fn(async (reference: string, session: Session) => {
+    this.stored.set(reference, { session, revision: 1 });
+  });
+  readonly read = vi.fn(async (reference: string) => this.stored.get(reference));
+  readonly replace = vi.fn(async (reference: string, previous: StoredSession, session: Session) => {
+    if (this.stored.get(reference)?.revision !== previous.revision) {
+      return false;
+    }
+    this.stored.set(reference, { session, revision: previous.revision + 1 });
+
+    return true;
+  });
+  readonly remove = vi.fn(async (reference: string, unchanged?: StoredSession) => {
+    if (!unchanged || this.stored.get(reference)?.revision === unchanged.revision) {
+      this.stored.delete(reference);
+    }
+  });
+}
+
+/** Excludes renewals of every manager that shares it, as the distributed lock does across instances. */
+function sharedLock(): RenewalLock {
+  let tail: Promise<unknown> = Promise.resolve();
+
+  return (_reference, renewal) => {
+    const result = tail.then(renewal);
+    tail = result.catch(() => {});
+
+    return result;
+  };
+}
+
+const reference = "login";
+const expired: Session = { ...activeSession, expiresAt: now + 1000 };
+const renewed: Session = { ...activeSession, expiresAt: now + 2 * 60_000, authorizationState: "renewed" };
+
+function manager({
+  client = new StubAuthorizationClient(),
+  sessions = new MemorySessionStore(),
+  renewalLock = sharedLock(),
+} = {}) {
+  const outcomes: RenewalOutcome[] = [];
+
   return {
     client,
-    manager: new DefaultAuthManager(client, navigation(), { refreshSkewMilliseconds, clock: () => now }),
+    sessions,
+    outcomes,
+    manager: new DefaultAuthManager(client, navigation(), {
+      refreshSkewMilliseconds: 30_000,
+      sessions,
+      renewalLock,
+      onRenewal: (outcome) => outcomes.push(outcome),
+      clock: () => now,
+    }),
   };
 }
 
@@ -121,14 +177,19 @@ describe("DefaultAuthManager", () => {
     expect(client.begin).toHaveBeenCalledWith(new URL("https://app.example/oauth/callback"));
   });
 
-  test("completes sign-in with the configured callback origin behind a reverse proxy", async () => {
-    const { client, manager: auth } = manager();
+  test("completes sign-in behind a reverse proxy and stores the session under a new reference", async () => {
+    const { client, sessions, manager: auth } = manager();
+    sessions.stored.set("replaced", { session: activeSession, revision: 3 });
     const callback = new URL("http://internal-client:3000/oauth/callback?code=code&state=state");
+    const transaction = { state: "opaque", returnTo: "/projects" };
 
-    await expect(auth.completeSignIn(callback, { state: "opaque", returnTo: "/projects" })).resolves.toEqual({
-      session: activeSession,
-      redirectTo: new URL("https://app.example/projects"),
-    });
+    const first = await auth.completeSignIn(callback, transaction);
+    const second = await auth.completeSignIn(callback, transaction, "replaced");
+
+    expect(first.redirectTo).toEqual(new URL("https://app.example/projects"));
+    expect(second.reference).not.toBe(first.reference);
+    expect([...sessions.stored.keys()]).toEqual([first.reference, second.reference]);
+    await expect(auth.currentSession(first.reference)).resolves.toEqual(activeSession);
 
     expect(client.complete).toHaveBeenCalledWith(
       new URL("https://app.example/oauth/callback?code=code&state=state"),
@@ -137,65 +198,72 @@ describe("DefaultAuthManager", () => {
   });
 
   test("does not renew a session outside the refresh window", async () => {
-    const { client, manager: auth } = manager();
-    const session = { ...activeSession, expiresAt: now + 60_000 };
+    const { client, sessions, manager: auth } = manager();
+    await sessions.create(reference, activeSession);
 
-    await expect(auth.renew(session)).resolves.toBe(session);
+    await expect(auth.renew(reference)).resolves.toBe(activeSession);
     expect(client.renew).not.toHaveBeenCalled();
   });
 
-  test("uses the system clock when no clock is injected", async () => {
+  test("uses the system clock when no clock or observer is injected", async () => {
     const client = new StubAuthorizationClient();
-    const auth = new DefaultAuthManager(client, navigation(), { refreshSkewMilliseconds: 0 });
-    const session = { ...activeSession, expiresAt: Date.now() + 60_000 };
+    const sessions = new MemorySessionStore();
 
-    await expect(auth.renew(session)).resolves.toBe(session);
+    const auth = new DefaultAuthManager(client, navigation(), {
+      refreshSkewMilliseconds: 0,
+      sessions,
+      renewalLock: sharedLock(),
+    });
+
+    await sessions.create(reference, { ...activeSession, expiresAt: Date.now() + 60_000 });
+    await auth.renew(reference);
     expect(client.renew).not.toHaveBeenCalled();
+
+    await sessions.create(reference, { ...activeSession, expiresAt: Date.now() - 1 });
+    await expect(auth.renew(reference)).resolves.toBe(activeSession);
+    expect(client.renew).toHaveBeenCalledOnce();
   });
 
-  test("renews a session inside the refresh window", async () => {
-    const { client, manager: auth } = manager();
-    const current = { ...activeSession, expiresAt: now + 1000 };
-    const renewed = { ...activeSession, expiresAt: now + 2 * 60_000, authorizationState: "renewed" };
-    client.renew.mockResolvedValueOnce(renewed);
-
-    await expect(auth.renew(current)).resolves.toBe(renewed);
-    expect(client.renew).toHaveBeenCalledWith(current);
-  });
-
-  test("authorizes with the access token from the renewed session", async () => {
-    const { client, manager: auth } = manager();
-    const current = { ...activeSession, expiresAt: now };
-    const renewed = { ...activeSession, expiresAt: now + 2 * 60_000, authorizationState: "renewed" };
+  test("stores the successor before it authorizes a request with it", async () => {
+    const { client, sessions, outcomes, manager: auth } = manager();
+    await sessions.create(reference, expired);
     client.renew.mockResolvedValueOnce(renewed);
     client.getAccessToken.mockReturnValueOnce("renewed-access");
 
-    await expect(auth.authorize(current)).resolves.toEqual({
-      session: renewed,
-      accessToken: "renewed-access",
-    });
+    await expect(auth.authorize(reference)).resolves.toEqual({ session: renewed, accessToken: "renewed-access" });
 
-    expect(client.getAccessToken).toHaveBeenCalledWith(renewed);
+    expect(client.renew).toHaveBeenCalledWith(expired);
+    expect(sessions.stored.get(reference)).toEqual({ session: renewed, revision: 2 });
+    expect(outcomes).toEqual(["renewed"]);
   });
 
-  test("classifies subject changes during renewal as invalid sessions", async () => {
-    const { client, manager: auth } = manager();
-    const current = { ...activeSession, expiresAt: now };
-    client.renew.mockResolvedValueOnce({ ...activeSession, user: { id: "attacker" } });
+  test("reports an ended login as invalid", async () => {
+    const { manager: auth } = manager();
 
-    const renewal = auth.renew(current);
-
-    await expect(renewal).rejects.toBeInstanceOf(InvalidSessionError);
-    await expect(renewal).rejects.toThrow("Authorization subject changed during renewal");
+    await expect(auth.currentSession(reference)).resolves.toBeUndefined();
+    await expect(auth.renew(reference)).rejects.toBeInstanceOf(InvalidSessionError);
   });
 
-  test("preserves renewal failures already classified by the authorization client", async () => {
+  test("signs out locally when no login exists", async () => {
     const { client, manager: auth } = manager();
-    const current = { ...activeSession, expiresAt: now };
-    const failure = new InvalidSessionError("refresh token expired");
-    client.renew.mockRejectedValueOnce(failure);
 
-    await expect(auth.renew(current)).rejects.toBe(failure);
+    await expect(auth.signOut()).resolves.toEqual(new URL("https://app.example/signed-out"));
+    await expect(auth.signOut("ended")).resolves.toEqual(new URL("https://app.example/signed-out"));
+    expect(client.end).not.toHaveBeenCalled();
+  });
+
+  test("ends the login before provider logout and tolerates a provider failure", async () => {
+    const { client, sessions, manager: auth } = manager();
+    await sessions.create(reference, activeSession);
+
+    await expect(auth.signOut(reference)).resolves.toEqual(new URL("https://auth.example/logout"));
+    expect(client.end).toHaveBeenCalledWith(activeSession, new URL("https://app.example/signed-out"));
+    expect(sessions.stored.size).toBe(0);
+
+    await sessions.create(reference, activeSession);
+    client.end.mockRejectedValueOnce(new Error("provider unavailable"));
+    await expect(auth.signOut(reference)).resolves.toEqual(new URL("https://app.example/signed-out"));
+    expect(sessions.stored.size).toBe(0);
   });
 
   test(
@@ -212,44 +280,106 @@ describe("DefaultAuthManager", () => {
       expect(new Error("plain")).not.toBeInstanceOf(SessionRenewalError);
     },
   );
-
-  test("classifies non-terminal client renewal failures as transient", async () => {
-    const { client, manager: auth } = manager();
-    const current = { ...activeSession, expiresAt: now };
-    const failure = new Error("provider unavailable");
-    client.renew.mockRejectedValueOnce(failure);
-
-    const renewal = auth.renew(current);
-
-    await expect(renewal).rejects.toBeInstanceOf(SessionRenewalError);
-    await expect(renewal).rejects.toHaveProperty("cause", failure);
-    await expect(renewal).rejects.not.toBeInstanceOf(InvalidSessionError);
-  });
-
-  test("signs out locally when no session exists", async () => {
-    const { client, manager: auth } = manager();
-
-    await expect(auth.signOut()).resolves.toEqual(new URL("https://app.example/signed-out"));
-    expect(client.end).not.toHaveBeenCalled();
-  });
-
-  test("delegates provider logout and falls back to local logout on provider failure", async () => {
-    const { client, manager: auth } = manager();
-
-    await expect(auth.signOut(activeSession)).resolves.toEqual(new URL("https://auth.example/logout"));
-    expect(client.end).toHaveBeenCalledWith(activeSession, new URL("https://app.example/signed-out"));
-
-    client.end.mockRejectedValueOnce(new Error("provider unavailable"));
-    await expect(auth.signOut(activeSession)).resolves.toEqual(new URL("https://app.example/signed-out"));
-  });
 });
 
-test("shares a rotating grant only while renewal is in flight", async () => {
-  const { client, manager: auth } = manager();
-  const expired = { ...activeSession, expiresAt: now };
-  client.renew.mockResolvedValue(activeSession);
-  await Promise.all([auth.renew(expired), auth.authorize({ ...expired })]);
-  expect(client.renew).toHaveBeenCalledOnce();
-  await auth.renew(expired);
-  expect(client.renew).toHaveBeenCalledTimes(2);
+/** Two managers model two application instances: they share the store and the lock, but no memory. */
+async function twoInstances() {
+  const shared = { client: new StubAuthorizationClient(), sessions: new MemorySessionStore() };
+  const renewalLock = sharedLock();
+  await shared.sessions.create(reference, expired);
+  shared.client.renew.mockResolvedValue(renewed);
+
+  return { ...shared, first: manager({ ...shared, renewalLock }), second: manager({ ...shared, renewalLock }) };
+}
+
+describe("concurrent renewal", () => {
+  test("rotates once and gives every instance the same successor", async () => {
+    const { client, first, second } = await twoInstances();
+
+    const results = await Promise.all([
+      first.manager.renew(reference),
+      first.manager.renew(reference),
+      second.manager.renew(reference),
+    ]);
+
+    expect(results).toEqual([renewed, renewed, renewed]);
+    expect(client.renew).toHaveBeenCalledOnce();
+    expect([...first.outcomes, ...second.outcomes].toSorted()).toEqual(["joined", "renewed", "shared"]);
+  });
+
+  test("a request that starts after the renewal uses the stored successor", async () => {
+    const { client, first, second } = await twoInstances();
+    await first.manager.renew(reference);
+
+    await expect(second.manager.renew(reference)).resolves.toBe(renewed);
+    expect(client.renew).toHaveBeenCalledOnce();
+  });
+
+  test("sign-out during a renewal is final", async () => {
+    const { client, sessions, outcomes, manager: auth } = manager();
+    await sessions.create(reference, expired);
+
+    client.renew.mockImplementationOnce(async () => {
+      await auth.signOut(reference);
+
+      return renewed;
+    });
+
+    await expect(auth.renew(reference)).rejects.toBeInstanceOf(InvalidSessionError);
+    expect(sessions.stored.size).toBe(0);
+    expect(outcomes).toEqual(["superseded"]);
+  });
+
+  test.each([
+    ["late success", async () => ({ ...renewed, authorizationState: "stale" })],
+    ["late refusal", () => Promise.reject(new InvalidSessionError("refresh token was already used"))],
+  ])("an owner that lost the lock cannot undo a newer revision with a %s", async (_name, settle) => {
+    const { client, sessions, outcomes, manager: auth } = manager();
+    await sessions.create(reference, expired);
+
+    client.renew.mockImplementationOnce(async () => {
+      sessions.stored.set(reference, { session: renewed, revision: 2 });
+
+      return settle();
+    });
+
+    await expect(auth.renew(reference)).resolves.toBe(renewed);
+    expect(sessions.stored.get(reference)).toEqual({ session: renewed, revision: 2 });
+    expect(outcomes).toEqual(["superseded"]);
+  });
+
+  test.each([
+    ["the provider refuses the grant", () => Promise.reject(new InvalidSessionError("refresh token expired"))],
+    ["the subject changes", async () => ({ ...renewed, user: { id: "attacker" } })],
+  ])("ends the login when %s", async (_name, settle) => {
+    const { client, sessions, outcomes, manager: auth } = manager();
+    await sessions.create(reference, expired);
+    client.renew.mockImplementationOnce(settle);
+
+    await expect(auth.renew(reference)).rejects.toBeInstanceOf(InvalidSessionError);
+    expect(sessions.stored.size).toBe(0);
+    expect(outcomes).toEqual(["rejected"]);
+  });
+
+  test.each(["provider", "store", "lock"])("keeps the login when the %s is unavailable", async (dependency) => {
+    const failure = new Error(dependency + " unavailable");
+    const client = new StubAuthorizationClient();
+    const sessions = new MemorySessionStore();
+    await sessions.create(reference, expired);
+    if (dependency === "provider") {
+      client.renew.mockRejectedValueOnce(failure);
+    } else if (dependency === "store") {
+      sessions.replace.mockRejectedValueOnce(failure);
+    }
+    const renewalLock: RenewalLock = dependency === "lock" ? () => Promise.reject(failure) : sharedLock();
+    const { outcomes, manager: auth } = manager({ client, sessions, renewalLock });
+
+    const renewal = auth.renew(reference);
+
+    await expect(renewal).rejects.toBeInstanceOf(SessionRenewalError);
+    await expect(renewal).rejects.not.toBeInstanceOf(InvalidSessionError);
+    await expect(renewal).rejects.toHaveProperty("cause", failure);
+    expect(sessions.stored.get(reference)).toEqual({ session: expired, revision: 1 });
+    expect(outcomes).toEqual(dependency === "lock" ? [] : ["unconfirmed"]);
+  });
 });

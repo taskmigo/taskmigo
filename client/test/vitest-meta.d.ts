@@ -7,4 +7,10 @@ declare module "vitest" {
     /** GitHub issues (bugs) this test was written for, e.g. `["taskmigo/taskmigo#560"]`. */
     issue?: string[];
   }
+
+  interface ProvidedContext {
+    /** Host port of the Redis server that the `redis` test project starts. */
+    redisPort: number;
+    readOnlyRedisPort: number;
+  }
 }

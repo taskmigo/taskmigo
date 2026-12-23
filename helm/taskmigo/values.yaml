@@ -28,6 +28,36 @@ database:
   existingSecret: taskmigo-secrets
   passwordKey: database-password
 
+# External Redis 8 or newer with the noeviction policy, shared by every web and client replica.
+redis:
+  # standalone: `host` and `port` lead to the primary. sentinel: the Sentinels name the primary.
+  mode: standalone
+  host: redis
+  port: 6379
+  sentinel:
+    # Addresses of the Sentinels as "host:port".
+    nodes: []
+    # Name under which the Sentinels watch the primary.
+    master: ""
+    # User of the Sentinels themselves. Empty when they need no authentication.
+    username: ""
+    passwordKey: ""
+  # Isolates this installation within a shared Redis deployment.
+  keyPrefix: taskmigo
+  existingSecret: taskmigo-secrets
+  # Separate users keep each component away from the other's keys. See docs/runbooks/redis.md for the permissions.
+  web:
+    username: web
+    passwordKey: redis-web-password
+  client:
+    username: client
+    passwordKey: redis-client-password
+  tls:
+    enabled: false
+    # Secret with the certificate authority of a privately issued server certificate.
+    caSecret: ""
+    caKey: ca.crt
+
 migration:
   enabled: true
   initFirstTicket: true
@@ -45,6 +75,7 @@ migration:
   extraEnv: []
 
 web:
+  # More than one replica needs web.signingKey.existingSecret.
   replicas: 1
   image:
     repository: ghcr.io/taskmigo/taskmigo-web
@@ -57,6 +88,9 @@ web:
     port: 8080
   signingKey:
     id: primary
+    # Secret with a PKCS#8 PEM key shared by all replicas. It replaces autoCreate and persistence.
+    existingSecret: ""
+    secretKey: oauth-signing-key
     autoCreate: true
     path: /var/lib/taskmigo/oauth-signing-key.pem
   persistence:
@@ -111,6 +145,7 @@ client:
       path: /
       sessionName: taskmigo_session
       sessionAad: taskmigo-client:session:v1
+      # Whole lifetime of a sign-in. Renewal does not extend it.
       sessionMaxAgeSeconds: 28800
       transactionName: taskmigo_auth_transaction
       transactionAad: taskmigo-client:transaction:v1

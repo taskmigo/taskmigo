@@ -12,7 +12,11 @@ jobs:
     name: Capture and compare
     runs-on: ubuntu-26.04
     container: mcr.microsoft.com/playwright:v1.65.2-resolute
+    services:
+      redis:
+        image: redis:8.8.6-alpine
     env:
+      TASKMIGO_REDIS_HOST: redis
       CI: true
       MISE_ENABLE_TOOLS: node,pnpm
       NEXT_TELEMETRY_DISABLED: 1

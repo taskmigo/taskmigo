@@ -9,6 +9,13 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
+const forward = (init: { method: string; body?: string }) =>
+  new FetchBrowserApiBackend(fetchBackend).forward(
+    new NextRequest("https://app.example/api/bff/v0/users", init),
+    new URL("http://backend/api/v0/users"),
+    "access-token",
+  );
+
 describe("FetchBrowserApiBackend", () => {
   test("replaces browser credentials and sanitizes the backend response", async () => {
     fetchBackend.mockImplementationOnce(async (upstream: Request, init: RequestInit) => {
@@ -75,5 +82,27 @@ describe("FetchBrowserApiBackend", () => {
         "access-token",
       ),
     ).resolves.toBeUndefined();
+  });
+
+  describe("when a stopping backend closes the connection", () => {
+    const closed = new TypeError("fetch failed", {
+      cause: Object.assign(new Error("other side closed"), { code: "UND_ERR_SOCKET" }),
+    });
+
+    test("repeats a read once", async () => {
+      fetchBackend.mockRejectedValueOnce(closed).mockResolvedValueOnce(new Response("[]"));
+
+      const response = await forward({ method: "GET" });
+
+      expect(response?.status).toBe(200);
+      expect(fetchBackend).toHaveBeenCalledTimes(2);
+    });
+
+    test("never repeats a write", async () => {
+      fetchBackend.mockRejectedValueOnce(closed);
+
+      await expect(forward({ method: "POST", body: "{}" })).resolves.toBeUndefined();
+      expect(fetchBackend).toHaveBeenCalledTimes(1);
+    });
   });
 });

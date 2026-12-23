@@ -31,19 +31,28 @@ export async function proxy(request: NextRequest) {
     pathname + (request.headers.has("rsc") ? search.replace(/([?&])_rsc=[^&]*&?/, "$1").replace(/[?&]$/, "") : search);
 
   const { manager, sessions, isActive } = getAuth();
-  const session = sessions.read(request.cookies);
+  const reference = sessions.read(request.cookies);
 
   const anonymous = () => (home ? NextResponse.next() : redirect(signInPath(target)));
 
-  if (!session) {
+  if (!reference) {
     recordAuthOutcome("anonymous");
 
     return anonymous();
   }
 
-  let authorized;
+  // A provider outage (including failed client authentication) is not evidence of revocation.
+  const introspect = (accessToken: string) => isActive(accessToken).catch(() => "unavailable" as const);
+
+  let active;
   try {
-    authorized = await manager.authorize(session);
+    const { accessToken } = await manager.authorize(reference);
+    active = await introspect(accessToken);
+    if (active === false) {
+      // #594: another request may have rotated the grant after this one read it, which retires the older token.
+      const latest = await manager.authorize(reference);
+      active = latest.accessToken === accessToken ? false : await introspect(latest.accessToken);
+    }
   } catch (error) {
     if (error instanceof InvalidSessionError) {
       recordAuthOutcome("invalid-session", error);
@@ -58,8 +67,6 @@ export async function proxy(request: NextRequest) {
     throw error;
   }
 
-  // A provider outage (including failed client authentication) is not evidence of revocation.
-  const active = await isActive(authorized.accessToken).catch(() => "unavailable" as const);
   if (active === false) {
     recordAuthOutcome("revoked");
 
@@ -72,19 +79,11 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set(returnToHeader, target);
   const next = () => NextResponse.next({ request: { headers: requestHeaders } });
 
-  let response: NextResponse;
   if (active === "unavailable") {
-    response = home ? next() : unavailable();
-  } else {
-    response = home ? redirect(defaultAuthenticatedPath) : next();
+    return home ? next() : unavailable();
   }
 
-  // Preserve a rotated grant even if introspection temporarily failed. Never reissue the login marker.
-  if (authorized.session !== session) {
-    sessions.renew(response.cookies, request.cookies, authorized.session);
-  }
-
-  return response;
+  return home ? redirect(defaultAuthenticatedPath) : next();
 }
 
 export const config = {

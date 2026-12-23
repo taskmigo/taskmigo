@@ -23,11 +23,10 @@
     "preview:build": "pnpm build:authorization && pnpm build",
     "lint": "oxlint --deny-warnings .",
     "typecheck": "pnpm --filter @taskmigo/web exec next typegen && tsc --build",
-    "test": "vitest run --coverage",
+    "test": "vitest run",
     "formatter:check": "oxfmt --config ../.oxfmtrc.json --check .",
     "formatter:fix": "oxfmt --config ../.oxfmtrc.json .",
     "check:shadcn": "node scripts/check-shadcn.mjs",
-    "test:browser": "vitest run --config vitest.browser.config.ts",
     "test:sdk-dx": "node scripts/check-sdk-completion.mjs"
   },
   "devDependencies": {

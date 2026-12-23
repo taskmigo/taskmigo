@@ -43,6 +43,8 @@ dependencies {
     runtimeOnly(libs.spring.boot.starter.opentelemetry)
     runtimeOnly(libs.datasource.micrometer.spring.boot)
     implementation(libs.spring.boot.starter.jdbc)
+    implementation(libs.spring.boot.starter.data.redis)
+    implementation(libs.spring.integration.redis)
     implementation(libs.spring.boot.starter.session.jdbc)
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.thymeleaf)
@@ -53,6 +55,7 @@ dependencies {
     implementation(libs.scalar.webmvc)
 
     testImplementation(libs.spring.boot.starter.test)
+    testImplementation("io.micrometer:micrometer-core")
     testImplementation(libs.spring.boot.testcontainers)
     testImplementation(libs.spring.boot.starter.data.jpa)
     testImplementation(libs.spring.boot.starter.flyway)
