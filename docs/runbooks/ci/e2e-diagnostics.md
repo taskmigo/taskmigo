@@ -49,6 +49,8 @@ Each job uploads `e2e-diagnostics-<run id>-<attempt>-<environment>` (7 days), wh
 - `telemetry/`: raw OTLP/JSON. `traces.jsonl`, `logs.jsonl` and `metrics.jsonl` come from the services, `*.playwright.jsonl` from the reporter and `*.browser.jsonl` from the fixture.
 - `kubernetes/events.json`, `kubernetes/pod-status.json`. Screenshots, videos and Playwright traces stay in the existing `playwright-report-<environment>` artifact.
 
+The offline reader includes the active Collector files and timestamped rotated chunks (for example, `traces-2026-12-23T15-53-04.279.jsonl`), as well as reporter and browser files. Spans are counted once per trace and span ID. Truncation of any chunk makes the capture incomplete.
+
 Collector or copy failures never change the test result. They appear as `incomplete` or `missing` with reasons, as does a service that sent no spans or a dropped record; treat missing evidence as unknown, not as proof of no error.
 
 ## Retrieve it as an agent

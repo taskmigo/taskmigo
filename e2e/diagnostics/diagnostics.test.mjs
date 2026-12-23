@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, truncateSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -10,7 +10,7 @@ import { collectorStatus, droppedCounts } from "./collector-status.mjs";
 import { buildDiagnostics } from "./artifacts.mjs";
 import { run } from "./cli.mjs";
 import { traceExecution } from "./fixture.mjs";
-import { spanLine } from "./otlp.mjs";
+import { loadTelemetry, logLine, maxTelemetryBytes, spanLine } from "./otlp.mjs";
 import { errorFingerprint, redact, redactString, sanitizeUrl } from "./redact.mjs";
 import DiagnosticsReporter from "./reporter.mjs";
 import { executionIdentity, formatTraceparent, parseTraceparent } from "./trace-context.mjs";
@@ -188,6 +188,65 @@ test("offline CLI joins the test execution with backend spans and logs of the sa
   }
 });
 
+test("rotated Collector chunks contribute to manifest counts and offline trace queries", () => {
+  const dir = workspace();
+  try {
+    const telemetry = join(dir, "telemetry");
+    mkdirSync(telemetry);
+    const traceId = "a".repeat(32);
+    const otherTraceId = "b".repeat(32);
+    const span = (id, trace = traceId) =>
+      `${spanLine({ resource: { "service.name": "taskmigo-web" }, span: { traceId: trace, spanId: id.repeat(16), name: id, start: 1000, duration: 10 } })}\n`;
+    const log = (body) =>
+      `${logLine({ resource: { "service.name": "taskmigo-web" }, record: { traceId, time: 1000, severity: "INFO", body } })}\n`;
+
+    writeFileSync(join(telemetry, "traces-2026-12-23T15-53-04.279.jsonl"), span("1") + span("2"));
+    writeFileSync(join(telemetry, "traces-2026-12-23T15-54-04.279.jsonl"), span("3") + span("1"));
+    writeFileSync(join(telemetry, "traces.jsonl"), span("2") + span("4") + span("1", otherTraceId));
+    writeFileSync(join(telemetry, "traces.browser.jsonl"), span("5"));
+    writeFileSync(join(telemetry, "traces-unrelated.jsonl"), span("6"));
+    writeFileSync(join(telemetry, "logs-2026-12-23T15-53-04.279.jsonl"), log("rotated"));
+    writeFileSync(join(telemetry, "logs.jsonl"), log("active"));
+    writeFileSync(join(telemetry, "logs.browser.jsonl"), log("browser"));
+    writeFileSync(join(telemetry, "logs-unrelated.jsonl"), log("unrelated"));
+
+    const { manifest } = buildDiagnostics(dir, { env });
+    assert.equal(manifest.counts.spans, 6);
+    assert.equal(manifest.counts.logs, 3);
+
+    let out = "";
+    run(["trace", traceId, "--dir", dir], (text) => (out += text));
+    const { total, entries } = JSON.parse(out);
+    assert.equal(total, 5);
+    assert.deepEqual(entries.map(({ name }) => name).sort(), ["1", "2", "3", "4", "5"]);
+
+    const { logs } = loadTelemetry(dir);
+    assert.deepEqual(logs.map(({ body }) => body).sort(), ["active", "browser", "rotated"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("oversized rotated Collector chunks are reported as truncated", () => {
+  const dir = workspace();
+  try {
+    const telemetry = join(dir, "telemetry");
+    mkdirSync(telemetry);
+    const file = "traces-2026-12-23T15-53-04.279.jsonl";
+    const path = join(telemetry, file);
+    writeFileSync(path, "");
+    truncateSync(path, maxTelemetryBytes + 1);
+    writeFileSync(join(dir, "collector-status.json"), JSON.stringify({ flushed: true, dropped: {} }));
+    writeFileSync(join(dir, "reporter-status.json"), JSON.stringify({ droppedWrites: 0 }));
+
+    const { manifest } = buildDiagnostics(dir, { env });
+    assert.notEqual(manifest.capture.status, "complete");
+    assert.ok(manifest.capture.reasons.includes(`truncated: ${file}`));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 function fakeContext() {
   const listeners = {};
   const context = {
@@ -264,7 +323,7 @@ test("RPC records become linked SDK, Kernel, Next.js and backend spans, and a hu
     context.listeners.console({ type: () => "debug", text: () => "[rpc] {broken" });
     trace.flush();
     writeFileSync(
-      join(dir, "telemetry", "traces.jsonl"),
+      join(dir, "telemetry", "traces-2026-12-23T15-53-04.279.jsonl"),
       `${spanLine({ resource: { "service.name": "taskmigo-client" }, span: { traceId: trace.traceId, spanId: next, parentSpanId: trace.spanId, traceState: `taskmigo=${kernel}`, name: "GET /api/bff/[...path]", start: 1003, duration: 5 } })}\n`,
     );
 

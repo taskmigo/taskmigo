@@ -196,13 +196,16 @@ export function loadTelemetry(directory) {
   } catch {
     // No capture at all: the manifest reports it.
   }
+  // #640: Include the Collector's timestamped rotated chunks as well as the active file.
+  const rotation = String.raw`-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.\d{3}`;
   const load = (signal, read) =>
     names
-      .filter((name) => new RegExp(`^${signal}(\\..+)?\\.jsonl$`).test(name))
+      .filter((name) => new RegExp(`^${signal}(\\..+|${rotation})?\\.jsonl$`).test(name))
       .flatMap((name) => {
         const path = join(telemetry, name);
         if (statSync(path).size > maxTelemetryBytes) truncated.push(name);
         return read(readFileSync(path).subarray(0, maxTelemetryBytes).toString("utf8"));
       });
-  return { spans: linkRpcParents(load("traces", readSpans)), logs: load("logs", readLogs), truncated };
+  const spans = new Map(load("traces", readSpans).map((span) => [`${span.traceId}/${span.spanId}`, span]));
+  return { spans: linkRpcParents([...spans.values()]), logs: load("logs", readLogs), truncated };
 }
