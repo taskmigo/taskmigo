@@ -79,6 +79,10 @@ In VS Code, install the [TypeScript 7 extension](https://marketplace.visualstudi
 
 The Next compiler plugin entry in the web config is a JavaScript language-service plugin. The [7.0 native server does not load legacy JavaScript plugins](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#typescript-and-embedded-languages). In the native probe a server component using `useState` did not report the Next plugin's 71001 diagnostic. Generated route declarations and Next production validation still run through their normal entry points.
 
+## Compiler API
+
+TypeScript 7.1 ships a compiler API in separate entry points such as `typescript/sync`, `typescript/fs` and `typescript/ast`. `pnpm --dir client test:sdk-dx` uses it to verify which completions an SDK consumer sees: it lays an example over a source file in memory and asks the language service of the owning project. Use this API for new repository tooling that needs syntax or types, rather than driving `tsc --lsp` by hand. Declare API and snapshot objects with `using`, because they hold memory in the native process.
+
 ## Dependency and regression checks
 
 The Mise workflow uses pnpm's lockfile-only dependency graph for Client and E2E. It requires the same stable TypeScript 7 pin, fails for an additional compiler version even under an npm alias, and rejects selected known legacy Compiler API dependencies. The pinned Shadcn CLI uses its own transitive `ts-morph` with a bundled TypeScript copy for component maintenance. The applications use the published Shadcn CSS export and the checked-in components. The lockfile check cannot inspect JavaScript bundled by a third party.
