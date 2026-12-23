@@ -24,7 +24,7 @@ test.describe("Historical Template integrity", () => {
         await taskmigo.signIn();
         const registered = await api.request.post(fieldsUrl, {
           headers,
-          data: { key, label: "Historical score", dataType: "NUMBER" },
+          data: { key, labels: { en: "Historical score" }, dataType: "NUMBER" },
         });
         expect(registered.status()).toBe(201);
         const { data: field } = await registered.json();

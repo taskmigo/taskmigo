@@ -27,7 +27,10 @@ test.describe("Custom field values", () => {
         await test.step("Given a Ticket with optional and required selection fields", async () => {
           await taskmigo.signIn();
           const register = async (key: string, label: string, dataType: "BOOLEAN" | "ENUM") => {
-            const response = await api.request.post(fieldsUrl, { headers, data: { key, label, dataType } });
+            const response = await api.request.post(fieldsUrl, {
+              headers,
+              data: { key, labels: { en: label }, dataType },
+            });
             expect(response.status()).toBe(201);
             return (await response.json()).data;
           };
@@ -42,7 +45,16 @@ test.describe("Custom field values", () => {
               fields: [
                 { fieldId: optional.id, required: false },
                 { fieldId: required.id, required: true },
-                { fieldId: severity.id, required: false, constraints: { options: ["low", "high"] } },
+                {
+                  fieldId: severity.id,
+                  required: false,
+                  constraints: {
+                    options: [
+                      { key: "low", labels: { en: "Low" } },
+                      { key: "high", labels: { en: "High" } },
+                    ],
+                  },
+                },
               ],
             },
           });
@@ -81,11 +93,11 @@ test.describe("Custom field values", () => {
       await test.step("When the editor clears the optional flag and selects another severity", async () => {
         await page.getByRole("button", { name: "Edit ticket" }).click();
         await expect(flag.locator('[data-slot="select-value"]')).toHaveText("No");
-        await expect(severity.locator('[data-slot="select-value"]')).toHaveText("low");
+        await expect(severity.locator('[data-slot="select-value"]')).toHaveText("Low");
         await flag.click();
         await page.getByRole("option", { name: "Choose a value", exact: true }).click();
         await severity.click();
-        await page.getByRole("option", { name: "high", exact: true }).click();
+        await page.getByRole("option", { name: "High", exact: true }).click();
         const [response] = await Promise.all([
           page.waitForResponse((value) => value.request().method() === "PATCH" && value.url() === ticketUrl),
           save.click(),

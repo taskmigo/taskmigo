@@ -12,7 +12,7 @@ async function prepareType(taskmigo: Taskmigo) {
   await taskmigo.signIn();
   const registered = await api.request.post(fieldsUrl, {
     headers,
-    data: { key: fieldKey, label: "Bounded score", dataType: "NUMBER" },
+    data: { key: fieldKey, labels: { en: "Bounded score" }, dataType: "NUMBER" },
   });
   expect(registered.status()).toBe(201);
   const { data: field } = await registered.json();

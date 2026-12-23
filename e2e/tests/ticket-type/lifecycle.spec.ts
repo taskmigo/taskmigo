@@ -32,9 +32,11 @@ test.describe("Lifecycle", () => {
         await createType.click();
         await page.getByLabel("Key", { exact: true }).fill(key);
         await page.getByLabel("Name", { exact: true }).fill(original);
-        await page.getByLabel("Ticket field", { exact: true }).click();
-        await page.getByRole("option", { name: "Description (description)", exact: true }).click();
         await page.getByRole("button", { name: "Add field", exact: true }).click();
+        const picker = page.getByRole("dialog", { name: "Add fields" });
+        await picker.getByLabel("Search by name or key").fill("description");
+        await picker.getByRole("checkbox", { name: /^Description\s*description · STRING$/ }).click();
+        await picker.getByRole("button", { name: "Add 1 field", exact: true }).click();
 
         const [createdType] = await Promise.all([
           page.waitForResponse((response) => response.request().method() === "POST" && response.url() === typesUrl),
@@ -52,7 +54,7 @@ test.describe("Lifecycle", () => {
           expect(template).toMatchObject({
             version: 1,
             status: "ACTIVE",
-            fields: [{ key: "description", label: "Description", dataType: "STRING", required: false }],
+            fields: [{ key: "description", labels: { en: "Description" }, dataType: "STRING", required: false }],
           });
           expect(template.fields).toHaveLength(1);
           await expect(page).toHaveURL(/\/work\/ticket-types\/[^/]+$/);
@@ -157,9 +159,9 @@ test.describe("Lifecycle", () => {
       });
 
       await test.step("Then retirement persists and the Type is unavailable for new Tickets", async () => {
-        await expect(page.getByText("New Tickets cannot use a retired Type.")).toBeVisible();
+        await expect(page.getByText("New Tickets cannot use a retired Type.", { exact: true })).toBeVisible();
         await page.reload();
-        await expect(page.getByText("New Tickets cannot use a retired Type.")).toBeVisible();
+        await expect(page.getByText("New Tickets cannot use a retired Type.", { exact: true })).toBeVisible();
         await readType("RETIRED");
         await expect(page.getByLabel("Name", { exact: true })).toHaveValue(renamed);
 
@@ -237,7 +239,7 @@ test.describe("Lifecycle", () => {
       await test.step("Then the Type is active with its unchanged Template", async () => {
         await expect(page.getByText("Ticket type saved.", { exact: true })).toBeVisible();
         await readType("ACTIVE");
-        await expect(page.getByText("New Tickets cannot use a retired Type.")).toHaveCount(0);
+        await expect(page.getByText("New Tickets cannot use a retired Type.", { exact: true })).toHaveCount(0);
         await page.goto(typePage);
         await expect(page.getByLabel("Key", { exact: true })).toHaveValue(key);
         const badge = page.locator("[data-ticket-type-badge]").filter({ hasText: renamed, visible: true }).first();

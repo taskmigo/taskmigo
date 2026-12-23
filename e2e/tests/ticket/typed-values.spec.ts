@@ -25,7 +25,7 @@ async function prepareType(taskmigo: Taskmigo, definitions: FieldCase[]) {
     const fieldKey = key + "_" + definition.dataType.toLowerCase();
     const registered = await api.request.post(fieldsUrl, {
       headers,
-      data: { key: fieldKey, label: definition.dataType, dataType: definition.dataType },
+      data: { key: fieldKey, labels: { en: definition.dataType }, dataType: definition.dataType },
     });
     expect(registered.status()).toBe(201);
     const { data: field } = await registered.json();
@@ -73,7 +73,7 @@ test.describe("Typed values", () => {
           { dataType: "UUID", lower: crypto.randomUUID(), upper: crypto.randomUUID(), invalid: ["not-a-uuid", 1] },
           {
             dataType: "ENUM",
-            constraints: { options: ["LOW", "HIGH"] },
+            constraints: { options: ["LOW", "HIGH"].map((option) => ({ key: option, labels: { en: option } })) },
             lower: "LOW",
             upper: "HIGH",
             invalid: ["High", "OTHER"],

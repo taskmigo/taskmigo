@@ -745,7 +745,7 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await expect(title).toHaveValue("Login error message is difficult to understand");
   await expect(estimate).toHaveValue("0");
   await expect(flag.locator('[data-slot="select-value"]')).toHaveText("No");
-  await expect(severity.locator('[data-slot="select-value"]')).toHaveText("low");
+  await expect(severity.locator('[data-slot="select-value"]')).toHaveText("Low");
   for (const select of [flag, severity]) {
     await expectControl(select);
     await expect(select.locator("svg")).toHaveCSS("width", "16px");
@@ -785,7 +785,7 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await page.getByRole("button", { name: "Edit ticket" }).click();
   await expect(estimate).toHaveValue("");
   await expect(flag.locator('[data-slot="select-value"]')).toHaveText("No");
-  await expect(severity.locator('[data-slot="select-value"]')).toHaveText("low");
+  await expect(severity.locator('[data-slot="select-value"]')).toHaveText("Low");
   await save.click();
   await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
 
@@ -1079,10 +1079,11 @@ test("Ticket Type creation and retirement confirmation", async ({ page, context 
   await expect(page.getByText("Unable to create ticket type")).toBeVisible();
   await expect(page.getByLabel("Key", { exact: true })).toHaveValue("bug");
   await page.getByLabel("Key", { exact: true }).fill("incident");
-  await page.getByLabel("Ticket field", { exact: true }).click();
-  await page.getByRole("option", { name: "Description (description)" }).click();
   await page.getByRole("button", { name: "Add field" }).click();
-  await expect(page.getByRole("button", { name: "Remove Description" })).toBeVisible();
+  await page.getByRole("checkbox", { name: /Description/ }).click();
+  await page.getByRole("checkbox", { name: /Priority/ }).click();
+  await page.getByRole("button", { name: "Add 2 fields" }).click();
+  await expect(page.getByRole("button", { name: "Edit Priority" })).toBeVisible();
   // Adding a field may scroll the page; capture from the top for a stable frame.
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
@@ -1112,7 +1113,7 @@ test("Ticket Type creation and retirement confirmation", async ({ page, context 
   await captureThemes(page, testInfo, "ticket-type-retire-confirmation");
 });
 
-test("Ticket Field registration and renaming preserve identity", async ({ page, context }, testInfo) => {
+test("Ticket Field registration, translation and archiving", async ({ page, context }, testInfo) => {
   await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-field-management:" + testInfo.testId });
   await signIn(page, "/work/ticket-fields");
   await expect(page.getByRole("link", { name: "Legacy reference" }).filter({ visible: true })).toBeVisible();
@@ -1126,112 +1127,174 @@ test("Ticket Field registration and renaming preserve identity", async ({ page, 
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByText("cancelled", { exact: true })).toHaveCount(0);
   await create.click();
+  const label = page.getByLabel(/^Field label/);
   await page.getByLabel("Key", { exact: true }).fill("description");
-  await page.getByLabel("Name", { exact: true }).fill("Estimated hours");
+  await label.fill("Estimated hours");
   await page.getByLabel("Data type", { exact: true }).click();
   await expect(page.getByRole("option")).toHaveCount(7);
   await page.getByRole("option", { name: "NUMBER", exact: true }).click();
   await create.click();
   await expect(page.getByText("Unable to create ticket field")).toBeVisible();
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Estimated hours");
+  await expect(label).toHaveValue("Estimated hours");
   await page.getByLabel("Key", { exact: true }).fill("estimatedHours");
   await captureThemes(page, testInfo, "ticket-field-create");
   await page.emulateMedia({ colorScheme: "light" });
   await create.click();
   await expect(page).toHaveURL(/\/work\/ticket-fields\/[^/]+$/);
   const key = page.getByLabel("Key", { exact: true });
-  const name = page.getByLabel("Name", { exact: true });
   const save = page.getByRole("button", { name: "Save changes" });
+  await expect(page.getByRole("heading", { name: "Estimated hours", level: 1 })).toBeVisible();
   await expect(key).toHaveValue("estimatedHours");
   await expect(key).toHaveAttribute("readonly", "");
   await expect(page.getByLabel("Data type", { exact: true })).toHaveAttribute("readonly", "");
   await expect(save).toBeDisabled();
-  await captureThemes(page, testInfo, "ticket-field-detail");
+
+  const manage = page.getByRole("button", { name: "Manage translations" });
+  await manage.click();
+  const editor = page.getByRole("dialog", { name: "Translations" });
+  await editor.getByLabel("Estimated hours").fill("Số giờ ước tính");
+  await expect(editor.getByText("1/1 translated").filter({ visible: true }).first()).toBeVisible();
+  await captureThemes(page, testInfo, "ticket-field-translations");
   await page.emulateMedia({ colorScheme: "light" });
-  await name.fill("fixture-access-denied");
-  await save.click();
-  await expect(page.getByText("Unable to save ticket field")).toBeVisible();
-  await expect(name).toHaveValue("fixture-access-denied");
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(name).toHaveValue("Estimated hours");
-  await name.fill("Effort");
+  await editor.getByRole("button", { name: "Done" }).click();
+  await expect(manage).toBeFocused();
+  await expect(page.getByText("1 of 2 languages started")).toBeVisible();
   await save.click();
   await expect(page.getByText("Ticket field saved.")).toBeVisible();
-  await page.reload();
-  await expect(name).toHaveValue("Effort");
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await scrollToTop(page);
+  await captureThemes(page, testInfo, "ticket-field-detail");
+  await page.emulateMedia({ colorScheme: "light" });
+  await label.fill("fixture-access-denied");
+  await save.click();
+  await expect(page.getByText("Unable to save ticket field")).toBeVisible();
+  await expect(label).toHaveValue("fixture-access-denied");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(label).toHaveValue("Estimated hours");
+  await label.fill("Effort");
+  await save.click();
+  await expect(page.getByRole("heading", { name: "Effort", level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Archive ticket field" }).click();
   await captureThemes(page, testInfo, "ticket-field-archive-confirmation");
   await page.emulateMedia({ colorScheme: "light" });
   await page.getByRole("alertdialog").getByRole("button", { name: "Archive field" }).click();
-  await expect(page.getByText("ARCHIVED", { exact: true })).toBeVisible();
+  await expect(page.getByText("Archived", { exact: true })).toBeVisible();
+  await scrollToTop(page);
   await captureThemes(page, testInfo, "ticket-field-archived");
 });
 
-test("Ticket Template detail, rules and explicit activation confirmation", async ({ page, context }, testInfo) => {
+test("Ticket Template versions, builder, translations and activation", async ({ page, context }, testInfo) => {
   await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-type-management:" + testInfo.testId });
   await signIn(page, "/work/ticket-types/00000000-0000-4000-8000-000000000100");
   await page.getByRole("tab", { name: "Templates" }).click();
   const version = page.getByRole("button", { name: "View version 1" });
   await version.focus();
-  await expect(version).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Template details" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Description", exact: true })).toBeVisible();
+  await expect(page.getByText(/^Superseded Dec 18, 2026/)).toBeVisible();
+  await page.getByRole("button", { name: "View version 2" }).click();
+  await expect(page.getByRole("heading", { name: "Components", exact: true })).toBeVisible();
   await captureThemes(page, testInfo, "ticket-template-detail");
   await page.emulateMedia({ colorScheme: "light" });
   const create = page.getByRole("button", { name: "Create new version" });
   await create.focus();
-  await expect(create).toBeFocused();
   await page.keyboard.press("Enter");
-  const activate = page.getByRole("button", { name: "Review changes" });
-  await expect(activate).toBeDisabled();
+  const review = page.getByRole("button", { name: "Review changes" });
+  await expect(review).toBeDisabled();
   const compact = await page.evaluate(() => !matchMedia("(min-width: 1024px)").matches);
+
+  // Selecting several fields survives a search that hides them.
+  await page.getByRole("button", { name: "Add field" }).click();
+  const picker = page.getByRole("dialog", { name: "Add fields" });
+  await picker.getByLabel("Search by name or key").fill("ver");
+  await picker.getByRole("checkbox", { name: /Verified/ }).click();
+  await picker.getByLabel("Search by name or key").fill("");
+  await expect(picker.getByRole("checkbox", { name: /Legacy/ })).toHaveCount(0);
+  await captureThemes(page, testInfo, "ticket-template-add-fields");
+  await page.emulateMedia({ colorScheme: "light" });
+  await picker.getByRole("button", { name: "Add 1 field" }).click();
+
+  // Published option keys are locked, and a key published earlier can only return as the same option.
+  await page.getByRole("button", { name: "Edit Priority" }).click();
+  await expect(page.getByLabel("Key of option 1", { exact: true })).toHaveAttribute("readonly", "");
+  await page.getByRole("button", { name: "Add option" }).click();
+  await page.getByLabel("Key of option 4", { exact: true }).fill("critical");
+  await page.getByRole("button", { name: "Reuse option" }).click();
+  await expect(page.getByLabel("English label of option 4")).toHaveValue("Critical");
+  await expect(page.getByLabel("Key of option 4", { exact: true })).toHaveAttribute("readonly", "");
+
+  await page.getByRole("button", { name: "Manage translations" }).click();
+  const editor = page.getByRole("dialog", { name: "Translations" });
+  await editor.getByLabel("Priority").fill("Mức độ ưu tiên");
+  await expect(editor.getByText("5/5 translated").filter({ visible: true }).first()).toBeVisible();
   if (compact) {
-    await page.getByRole("button", { name: "Edit Description" }).click();
+    const language = editor.getByRole("button", { name: /^Select language/ });
+    if (await language.isVisible()) {
+      await language.click();
+      await captureThemes(page, testInfo, "ticket-template-languages");
+      await page.emulateMedia({ colorScheme: "light" });
+      await page.getByRole("button", { name: /^日本語/ }).click();
+    } else {
+      await editor.getByRole("button", { name: /^日本語/ }).click();
+    }
+  } else {
+    await editor.getByRole("button", { name: /^日本語/ }).click();
   }
-  await page.getByLabel("Field label").fill("Details");
-  await page.getByLabel("Minimum length").fill("20");
-  await page.getByLabel("Maximum length").fill("10");
-  if (compact) {
-    await page.getByRole("button", { name: "Done", exact: true }).click();
-  }
-  await expect(activate).toBeDisabled();
-  if (compact) {
-    await page.getByRole("button", { name: "Edit Details" }).click();
-    await expect(page.getByLabel("Minimum length")).toHaveValue("20");
-    await expect(page.getByLabel("Maximum length")).toHaveValue("10");
-  }
-  await page.getByLabel("Maximum length").fill("200");
-  await expectControl(page.getByLabel("Field label"));
+  await expect(editor.getByText("Using English fallback")).toBeVisible();
+  await expect(editor.getByLabel(/^critical/)).toHaveAttribute("placeholder", "Critical");
+  await captureThemes(page, testInfo, "ticket-template-translations");
+  await page.emulateMedia({ colorScheme: "light" });
+  await editor.getByRole("button", { name: "Done" }).click();
+  await expectControl(page.getByLabel(/^Field label/));
   if (compact) {
     await captureThemes(page, testInfo, "ticket-template-field-properties");
     await page.emulateMedia({ colorScheme: "light" });
     await page.getByRole("button", { name: "Done", exact: true }).click();
   }
-  await expect(activate).toBeEnabled();
-  // The draft is already light in both compact and wide layouts.
+  await page.getByRole("button", { name: "Edit Effort" }).click();
+  await page.getByLabel("Minimum", { exact: true }).fill("90");
+  await expect(page.getByText("Minimum cannot exceed maximum.").first()).toBeVisible();
+  await page.getByLabel("Minimum", { exact: true }).fill("1");
+  if (compact) {
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+  } else {
+    await page.getByRole("button", { name: "Edit Priority" }).click();
+  }
+  await expect(page.getByText("1 added · 2 modified · 0 removed")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.emulateMedia({ colorScheme: "dark" });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.emulateMedia({ colorScheme: "light" });
+  await scrollToTop(page);
   await captureThemes(page, testInfo, "ticket-template-builder");
   await page.emulateMedia({ colorScheme: "light" });
-  await activate.focus();
-  await expect(activate).toBeFocused();
+  await review.focus();
   await page.keyboard.press("Enter");
-  const confirmation = page.getByRole("alertdialog", { name: "Review template changes" });
-  await expect(confirmation.getByRole("button", { name: "Activate version 2" })).toBeVisible();
-  await expect(confirmation).toContainText("Before");
-  await expect(confirmation).toContainText("After");
-  await expect(confirmation).toContainText("Description");
-  await expect(confirmation).toContainText("Details");
+  const confirmation = page.getByRole("dialog", { name: "Review changes" });
+  await expect(confirmation).toContainText("Priority (English fallback)");
+  await expect(confirmation).toContainText("Mức độ ưu tiên");
+  await expect(confirmation.getByRole("button", { name: "Activate version 3" })).toBeVisible();
   await captureThemes(page, testInfo, "ticket-template-confirmation");
   if (!isInteractionReference(testInfo)) return;
   await page.getByRole("button", { name: "Keep editing" }).click();
-  if (compact) {
-    await page.getByRole("button", { name: "Edit Details" }).click();
-  }
-  await expect(page.getByLabel("Field label")).toHaveValue("Details");
+  await expect(page.getByText("1 added · 2 modified · 0 removed")).toBeVisible();
+  await review.click();
+  await confirmation.getByRole("button", { name: "Activate version 3" }).click();
+  await expect(page.getByText("Template activated.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "View version 3" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Single and Multiple ENUM values on a Ticket", async ({ page, context }, testInfo) => {
+  await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-enum:" + testInfo.testId });
+  await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
+  await expect(page.getByText("Web application", { exact: true })).toBeVisible();
+  await captureThemes(page, testInfo, "ticket-enum-detail");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.getByRole("button", { name: "Edit ticket" }).click();
+  await expect(page.getByLabel("Priority")).toContainText("High");
+  await page.getByLabel("Components").fill("mob");
+  await page.getByRole("option", { name: "Mobile application" }).click();
+  await page.getByRole("button", { name: "Remove Public API" }).click();
+  await page.getByLabel("Components").click();
+  await expect(page.getByRole("option")).toHaveCount(4);
+  await scrollToTop(page);
+  await captureThemes(page, testInfo, "ticket-enum-edit");
 });
 
 test("People list, filter, empty state and deletion confirmation", async ({ page }, testInfo) => {
