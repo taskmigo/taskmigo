@@ -22,6 +22,7 @@ import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateStatementRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateUserRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementApiTarget;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementTarget;
+import jakarta.persistence.EntityManagerFactory;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,6 +30,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -53,6 +57,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
     private final EffectiveStatementResolver effectiveStatements;
     private final SubjectGrantAssignmentService grants;
     private final JdbcTemplate jdbc;
+    private final Statistics statistics;
 
     StatementPlaygroundApiIntegrationTest(
         TicketTypeService ticketTypes,
@@ -60,7 +65,8 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
         TicketService tickets,
         EffectiveStatementResolver effectiveStatements,
         SubjectGrantAssignmentService grants,
-        JdbcTemplate jdbc
+        JdbcTemplate jdbc,
+        EntityManagerFactory entityManagerFactory
     ) {
         this.ticketTypes = ticketTypes;
         this.ticketFields = ticketFields;
@@ -68,6 +74,8 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
         this.effectiveStatements = effectiveStatements;
         this.grants = grants;
         this.jdbc = jdbc;
+        this.statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        this.statistics.setStatisticsEnabled(true);
     }
 
     /**
@@ -325,6 +333,102 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(bare.path("current").path("allowed").asBoolean()).isFalse();
         assertThat(bare.path("draftReach").asString()).isEqualTo("ROLE_NOT_HELD");
         assertThat(this.jdbc.queryForObject("select count(*) from users", Integer.class)).isEqualTo(users);
+    }
+
+    /**
+     * Verifies a run with many inputs does not read the same data again for each of them.
+     *
+     * Given: an Object draft on Tickets, tested by one User with one input and with fifty different resources.
+     * Expect: both runs send the same number of SQL statements, and every input gets its own decision.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0010")
+    @DisplayName("reads shared data once for all inputs of a run")
+    void shouldKeepQueryCountWhenInputsShareUserAndOperation() {
+        // Arrange
+        this.ticketFields.create("severity", Map.of("en", "Severity"), TicketFieldType.ENUM);
+        Map<String, Object> draft = draft(
+            "deny",
+            "object",
+            "PATCH",
+            "/api/v0/tickets/.*",
+            "object.severity == \"high\"",
+            List.of()
+        );
+        List<Map<String, Object>> inputs = IntStream.range(0, 50)
+            .mapToObj(index ->
+                input(
+                    "system",
+                    "PATCH",
+                    "/api/v0/tickets/" + index,
+                    Map.of("severity", index % 2 == 0 ? "high" : "low")
+                )
+            )
+            .toList();
+        this.run(draft, inputs);
+
+        // Act
+        this.statistics.clear();
+        this.run(draft, inputs.subList(0, 1));
+        long single = this.statistics.getPrepareStatementCount();
+        this.statistics.clear();
+        JsonNode results = this.run(draft, inputs).path("results");
+        long many = this.statistics.getPrepareStatementCount();
+
+        // Assert
+        assertThat(single).isPositive();
+        assertThat(many).isEqualTo(single);
+        assertThat(results).hasSize(50);
+        assertThat(results.path(48).path("withDraft").path("allowed").asBoolean()).isFalse();
+        assertThat(results.path(49).path("withDraft").path("allowed").asBoolean()).isTrue();
+    }
+
+    /**
+     * Verifies one request reads the Ticket Field registry once, however many Statements and operations need it.
+     *
+     * Given: one registered Field, and later a second one.
+     * Expect: listing operations, running and creating each load the registry once, and the request after a new Field
+     * is registered already knows it.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0010")
+    @DisplayName("reads the ticket field registry once per request")
+    void shouldReadFieldRegistryOnceWhenHandlingOneRequest() {
+        // Arrange
+        String operations = "/api/v0/statement-playground/operations";
+        this.ticketFields.create("severity", Map.of("en", "Severity"), TicketFieldType.ENUM);
+        Map<String, Object> draft = draft(
+            "deny",
+            "object",
+            "GET",
+            "/api/v0/tickets",
+            "object.severity == null",
+            List.of()
+        );
+        List<Map<String, Object>> inputs = List.of(input("system", "GET", "/api/v0/tickets", Map.of()));
+        this.api().get(operations);
+
+        // Act
+        long listing = this.fieldsLoadedBy(() -> this.api().get(operations));
+        long running = this.fieldsLoadedBy(() -> this.run(draft, inputs));
+        long creating = this.fieldsLoadedBy(() ->
+            this.api().postJson("/api/v0/statement-playground/statements", creation("read-once", List.of()))
+        );
+        this.ticketFields.create("impact", Map.of("en", "Impact"), TicketFieldType.STRING);
+        JsonNode afterwards = json(this.api().get(operations)).path("data").path("operations");
+
+        // Assert
+        assertThat(List.of(listing, running, creating)).containsExactly(1L, 1L, 1L);
+        assertThat(attribute(afterwards, "GET", "/api/v0/tickets", "impact").isMissingNode()).isFalse();
+    }
+
+    /// Counts registry rows; with one registered Field, that is the number of times the registry was read.
+    private long fieldsLoadedBy(Runnable request) {
+        this.statistics.clear();
+        request.run();
+        return this.statistics
+            .getEntityStatistics("io.taskmigo.ticket.persistence.TicketFieldIdentityEntity")
+            .getLoadCount();
     }
 
     /**

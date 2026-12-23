@@ -150,7 +150,15 @@ export function usePlaygroundReferences(template: string | undefined) {
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [client, sdk, t]);
 
-  return { catalog, lookups, template: version };
+  /** The name of one Template version, without listing the versions of every Ticket Type. */
+  const nameTemplate = async (typeId: string, number: number | undefined) => {
+    const types = await client.query(readTypes).catch(() => []);
+    const type = types.find(({ id }) => id === typeId);
+
+    return type && number !== undefined ? templateName(type, number) : undefined;
+  };
+
+  return { catalog, lookups, template: version, nameTemplate };
 }
 
 /** Names of the Users behind identifiers in an input, for display beside them. */

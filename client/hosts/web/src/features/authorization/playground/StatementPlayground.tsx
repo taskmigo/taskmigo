@@ -6,7 +6,7 @@ import { Alert, AlertDescription } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { getNodeValue } from "jsonc-parser";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
@@ -59,11 +59,17 @@ export function StatementPlayground() {
   const [announcement, setAnnouncement] = useState("");
   const mutation = useRunPlayground();
 
+  // Stable, so that typing in an input does not render the draft again.
+  const changeDraft = useCallback(
+    (patch: Partial<DraftModel>) => setModel((current) => ({ ...current, ...patch })),
+    [],
+  );
+
   const draft = useMemo(() => draftOf(model), [model]);
   const use = useMemo(() => policyUse(model.policy), [model.policy]);
   const selected = inputs.find(({ id }) => id === selectedId) ?? inputs[0];
   const document = useMemo(() => readInput(selected?.source ?? ""), [selected?.source]);
-  const { catalog, lookups, template } = usePlaygroundReferences(document.template);
+  const { catalog, lookups, template, nameTemplate } = usePlaygroundReferences(document.template);
 
   if (!selected) {
     return;
@@ -159,13 +165,7 @@ export function StatementPlayground() {
       return;
     }
 
-    const [templates, listed] = await Promise.all([lookups.templates().catch(() => []), sdk.ticketTypes.list()]);
-
-    const type = listed.ok
-      ? listed.value.data.find(({ id: typeId }) => typeId === detail.ticket.ticketTypeId)
-      : undefined;
-
-    const name = `${type?.key ?? type?.id}@${detail.template.version}`;
+    const name = await nameTemplate(detail.ticket.ticketTypeId, detail.template.version);
     const [method] = sampleRequest(operation).split(" ");
 
     change(selected.id, {
@@ -173,7 +173,7 @@ export function StatementPlayground() {
         // Keeps a made-up User as it is written.
         user: edited.user ?? "",
         request: `${method} ${operation.path.replace(/\{[^/{}]+\}/, detail.ticket.id)}`,
-        template: templates.some((candidate) => candidate.name === name) ? name : undefined,
+        template: name,
       }),
     });
 
@@ -202,13 +202,7 @@ export function StatementPlayground() {
           <AlertDescription>{failure}</AlertDescription>
         </Alert>
       )}
-      <DraftSection
-        draft={model}
-        error={draftError}
-        operations={operations}
-        catalog={catalog}
-        onChange={(patch) => setModel((current) => ({ ...current, ...patch }))}
-      />
+      <DraftSection draft={model} error={draftError} operations={operations} catalog={catalog} onChange={changeDraft} />
       <InputsSection
         states={states}
         selected={selected}

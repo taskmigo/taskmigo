@@ -5,7 +5,7 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { DecidesBadge, DecisionBadge, EffectBadge, OutcomeBadge } from "./OutcomeBadge.tsx";
 import { PlaygroundSection } from "./PlaygroundSection.tsx";
 import type { InputRun } from "./playground-inputs.ts";
@@ -53,7 +53,15 @@ function useExplanations({ result, draft }: InputRun) {
 }
 
 /** The decision of one input and the Statements behind it. */
-export function ResultSection({ name, run, stale }: { name: string; run: InputRun; stale: boolean }) {
+export const ResultSection = memo(function ResultSection({
+  name,
+  run,
+  stale,
+}: {
+  name: string;
+  run: InputRun;
+  stale: boolean;
+}) {
   const t = useTranslations("statementPlayground");
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -167,4 +175,4 @@ export function ResultSection({ name, run, stale }: { name: string; run: InputRu
       <StatementDialog statement={opened} run={run} onClose={() => setOpened(undefined)} />
     </PlaygroundSection>
   );
-}
+});

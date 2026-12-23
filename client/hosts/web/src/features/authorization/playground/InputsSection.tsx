@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Sel
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@taskmigo/ui/Table";
 import { Check, Copy, Play, Plus, Ticket, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, type ReactNode } from "react";
+import { memo, useId, type ReactNode } from "react";
 import { DecisionBadge } from "./OutcomeBadge.tsx";
 import { PlaygroundSection } from "./PlaygroundSection.tsx";
 import { maximumInputs, outcomeOf, type DraftInput, type Expected } from "./playground-inputs.ts";
@@ -36,14 +36,16 @@ function Verdict({ expected, run }: { expected: Expected | undefined; run: Input
   );
 }
 
-function InputRow({
-  state: { input, run, stale, broken },
+const InputRow = memo(function InputRow({
+  input,
+  run,
+  stale,
+  broken,
   selected,
   onSelect,
-}: {
-  state: InputState;
+}: InputState & {
   selected: boolean;
-  onSelect: () => void;
+  onSelect: (id: string) => void;
 }) {
   const t = useTranslations("statementPlayground");
   const faded = stale ? "opacity-60" : undefined;
@@ -55,7 +57,7 @@ function InputRow({
           type="button"
           aria-pressed={selected}
           className="w-full rounded-sm text-left break-words hover:underline focus-visible:underline"
-          onClick={onSelect}
+          onClick={() => onSelect(input.id)}
         >
           {input.name || t("unnamed")}
         </button>
@@ -73,7 +75,7 @@ function InputRow({
       </TableCell>
     </TableRow>
   );
-}
+});
 
 /** The cases a draft is tested with, beside the JSON of the selected one. */
 export function InputsSection({
@@ -150,9 +152,9 @@ export function InputsSection({
               {states.map((state) => (
                 <InputRow
                   key={state.input.id}
-                  state={state}
+                  {...state}
                   selected={state.input.id === selected.id}
-                  onSelect={() => onSelect(state.input.id)}
+                  onSelect={onSelect}
                 />
               ))}
             </TableBody>

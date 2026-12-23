@@ -7,7 +7,7 @@ import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { memo, useId, useState } from "react";
 import { AssignmentPicker, type Choice } from "#/features/identity/AssignmentPicker.tsx";
 import { highlightExpression } from "#/features/shared/language/expression-highlight.ts";
 import type { AttributeCatalog } from "./attributes.ts";
@@ -59,7 +59,7 @@ function Choose({
 }
 
 /** The Statement being written, and the Roles that would receive it. */
-export function DraftSection({
+export const DraftSection = memo(function DraftSection({
   draft,
   error,
   operations,
@@ -186,4 +186,4 @@ export function DraftSection({
       />
     </PlaygroundSection>
   );
-}
+});

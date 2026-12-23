@@ -44,17 +44,26 @@ public final class StatementArtifactFactory {
         List<StatementExecutionArtifact> result = new ArrayList<>();
         for (EffectiveStatement effective : statements) {
             StatementInfo statement = effective.statement();
-            if (!methodMatches(statement, requestMethod)) {
-                continue;
+            if (covers(statement, requestMethod, requestPath)) {
+                result.add(this.build(statement));
             }
-            StatementTargetPathMatcher pathMatcher = pathMatcher(statement);
-            if (!pathMatcher.matches(requestPath)) {
-                continue;
-            }
-            CompiledSource policy = this.compile(statement, pathMatcher);
-            result.add(new StatementExecutionArtifact(statement, policy, pathMatcher));
         }
         return List.copyOf(result);
+    }
+
+    /// Compiles one Statement. The result does not depend on the request.
+    ///
+    /// @throws AuthorizationException when the target or policy is invalid
+    StatementExecutionArtifact build(StatementInfo statement) {
+        StatementTargetPathMatcher pathMatcher = pathMatcher(statement);
+        return new StatementExecutionArtifact(statement, this.compile(statement, pathMatcher), pathMatcher);
+    }
+
+    /// Returns whether the target of a Statement includes the request.
+    ///
+    /// @throws AuthorizationException when the target path of a Statement for this method is invalid
+    static boolean covers(StatementInfo statement, String requestMethod, String requestPath) {
+        return methodMatches(statement, requestMethod) && pathMatcher(statement).matches(requestPath);
     }
 
     /// Compiles one policy exactly as a matching request would.

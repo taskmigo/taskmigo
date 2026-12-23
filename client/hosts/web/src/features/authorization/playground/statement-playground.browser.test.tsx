@@ -71,7 +71,29 @@ async function run({ draft, inputs }: { draft?: PlaygroundDraft; inputs: Playgro
   });
 }
 
-function open() {
+const ticketTypeId = "0198b1c2-0000-7000-8000-0000000000b1";
+const versionId = "0198b1c2-0000-7000-8000-0000000000c1";
+
+/** One stored Ticket whose Type is one of many. */
+const ticketing = {
+  tickets: {
+    list: async () => ok([{ id: "t-7", title: "VPN is down", status: "Open" }]),
+    get: async () =>
+      ok({
+        ticket: { id: "t-7", title: "VPN is down", status: "Open", ticketTypeId, customFields: { severity: "low" } },
+        template: { id: versionId, version: 2, fields: [] },
+      }),
+  },
+  ticketTypes: {
+    list: vi.fn(async () =>
+      ok([{ id: ticketTypeId, key: "incident", name: "Incident" }, ...["a", "b", "c"].map((id) => ({ id, name: id }))]),
+    ),
+    listTemplates: vi.fn(async (_request: { id: string }) => ok([{ id: versionId, version: 2, status: "ACTIVE" }])),
+    getTemplate: vi.fn(async () => ok({ fields: [] })),
+  },
+};
+
+function open(overrides = {}) {
   const statementPlayground = {
     operations: vi.fn(async () => ok({ operations })),
     run: vi.fn(run),
@@ -83,6 +105,7 @@ function open() {
     ticketFields: { list: async () => ok(fields) },
     ticketTypes: { list: async () => ok([]) },
     users: { list: async () => ok([]) },
+    ...overrides,
   } as never;
 
   render(
@@ -219,6 +242,27 @@ describe(
           ],
         }),
       );
+    });
+
+    test("fills an input from a Ticket for the same User, reading only the Type of that Ticket", async () => {
+      open(ticketing);
+
+      await writeInput(
+        "Input 1",
+        '{"user": {"username": "new.hire", "roles": ["developer"]}, "request": "GET /api/v0/tickets"}',
+      );
+
+      await userEvent.click(page.getByRole("button", { name: "Fill from a Ticket" }));
+      await userEvent.click(page.getByRole("button", { name: /VPN is down/ }));
+
+      const editor = page.getByRole("textbox", { name: "JSON of Input 1" });
+      await expect.element(editor).toHaveTextContent('"title": "VPN is down"');
+      await expect.element(editor).toHaveTextContent('"username": "new.hire"');
+      await expect.element(editor).toHaveTextContent('"template": "incident@2"');
+      await vi.waitFor(() => expect(ticketing.ticketTypes.getTemplate).toHaveBeenCalledOnce());
+
+      expect(ticketing.ticketTypes.list).toHaveBeenCalledOnce();
+      expect(ticketing.ticketTypes.listTemplates.mock.calls.map(([{ id }]) => id)).toEqual([ticketTypeId]);
     });
 
     test("tells why a Deny blocks a resource that has no value to compare", async () => {

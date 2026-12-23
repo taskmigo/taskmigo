@@ -37,6 +37,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -127,7 +128,7 @@ class StatementPlaygroundController {
     @OpenApiUnsupportedMediaType
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<RunResponse, ApiResponse.BasicMeta>> run(@Valid @RequestBody RunRequest request) {
-        List<Prepared> prepared = request.inputs().stream().map(this::prepare).toList();
+        List<Prepared> prepared = this.prepare(request.inputs());
         StatementPlayground.Run run = this.playground.run(
             request.draft() == null ? null : request.draft().toDraft(),
             prepared.stream().map(Prepared::request).filter(Objects::nonNull).toList()
@@ -198,12 +199,32 @@ class StatementPlaygroundController {
             .toList();
     }
 
-    private Prepared prepare(Input input) {
+    /// Reads what the inputs have in common only once.
+    private List<Prepared> prepare(List<Input> inputs) {
+        Map<String, Optional<UserInfo>> stored = new HashMap<>();
+        Map<String, ResolvedQueryRequestContext> resolved = new HashMap<>();
+        return inputs
+            .stream()
+            .map(input ->
+                this.prepare(
+                    input,
+                    reference -> stored.computeIfAbsent(reference, this::user),
+                    operation -> resolved.computeIfAbsent(operation, this.contexts::resolveOperation)
+                )
+            )
+            .toList();
+    }
+
+    private Prepared prepare(
+        Input input,
+        Function<String, Optional<UserInfo>> stored,
+        Function<String, ResolvedQueryRequestContext> resolved
+    ) {
         AuthorizationPrincipal principal;
         AssumedAccess assumed = null;
         AssumedUser madeUp = input.assumed();
         if (madeUp == null) {
-            UserInfo user = this.user(input.user()).orElse(null);
+            UserInfo user = stored.apply(input.user()).orElse(null);
             if (user == null) {
                 return Prepared.invalid(InputProblem.of(InputProblem.Code.USER_NOT_FOUND));
             }
@@ -243,7 +264,7 @@ class StatementPlaygroundController {
             if (route.operation() == null) {
                 return Prepared.invalid(InputProblem.of(InputProblem.Code.OBJECT_NOT_SUPPORTED));
             }
-            ResolvedQueryRequestContext context = this.contexts.resolveOperation(route.operation());
+            ResolvedQueryRequestContext context = resolved.apply(route.operation());
             resource = new StatementPlayground.Resource(context.schema(), context.queryContext(), input.object());
         }
         return new Prepared(

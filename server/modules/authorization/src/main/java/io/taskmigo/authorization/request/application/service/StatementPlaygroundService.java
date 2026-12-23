@@ -11,7 +11,6 @@ import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.request.application.api.StatementPlayground;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.AttributeProblem.Kind;
 import io.taskmigo.authorization.request.application.model.StatementExecutionArtifact;
-import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver.Resolution;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver.SourcedStatement;
@@ -61,6 +60,7 @@ public final class StatementPlaygroundService implements StatementPlayground {
         String draftError = draft == null ? null : this.error(draft);
         Draft valid = draftError == null ? draft : null;
         Map<Tested, Resolution> byUser = new HashMap<>();
+        Map<UUID, Compiled> compiled = new HashMap<>();
         Map<UUID, StatementInfo> referenced = new LinkedHashMap<>();
         List<Result> results = new ArrayList<>();
         for (Request request : requests) {
@@ -68,7 +68,7 @@ public final class StatementPlaygroundService implements StatementPlayground {
             Resolution resolution = byUser.computeIfAbsent(tested, user ->
                 this.effective.resolve(user.id(), user.assumed(), valid == null ? Set.of() : valid.roleIds())
             );
-            Result result = this.evaluate(valid, request, resolution);
+            Result result = this.evaluate(valid, request, resolution, compiled);
             results.add(result);
             Set<@Nullable UUID> used = new HashSet<>();
             result.statements().forEach(evaluation -> used.add(evaluation.statementId()));
@@ -90,7 +90,12 @@ public final class StatementPlaygroundService implements StatementPlayground {
         }
     }
 
-    private Result evaluate(@Nullable Draft draft, Request request, Resolution resolution) {
+    private Result evaluate(
+        @Nullable Draft draft,
+        Request request,
+        Resolution resolution,
+        Map<UUID, Compiled> compiled
+    ) {
         Map<String, ?> roots = Map.of(
             "principal",
             Map.of("id", request.principal().id().toString(), "username", request.principal().username()),
@@ -119,7 +124,7 @@ public final class StatementPlaygroundService implements StatementPlayground {
         if (draft != null) {
             boolean held = draft.roleIds().isEmpty() || !resolution.candidates().isEmpty();
             Assessment assessment = held
-                ? this.assess(info(draft), resolution.candidates(), request, roots, reading, missing)
+                ? this.assess(info(draft), resolution.candidates(), request, compiled, roots, reading, missing)
                 : null;
             if (assessment != null) {
                 assessments.add(assessment);
@@ -135,6 +140,7 @@ public final class StatementPlaygroundService implements StatementPlayground {
                 sourced.statement(),
                 sourced.sources(),
                 request,
+                compiled,
                 roots,
                 reading,
                 missing
@@ -167,26 +173,39 @@ public final class StatementPlaygroundService implements StatementPlayground {
         );
     }
 
+    /// Compiles a Statement once for a whole run, because every input reads the same policy.
+    private Compiled compile(StatementInfo statement) {
+        try {
+            return new Compiled(this.artifacts.build(statement), null);
+        } catch (AuthorizationException exception) {
+            return new Compiled(null, exception.getMessage());
+        }
+    }
+
     /// Evaluates one Statement, or returns null when its target does not cover the request.
     private @Nullable Assessment assess(
         StatementInfo statement,
         List<StatementSource> sources,
         Request request,
+        Map<UUID, Compiled> compiled,
         Map<String, ?> roots,
         @Nullable ResourceReading reading,
         Set<String> missing
     ) {
-        List<StatementExecutionArtifact> built;
+        Compiled policy;
         try {
-            built = this.artifacts.build(List.of(new EffectiveStatement(statement)), request.method(), request.path());
+            if (!StatementArtifactFactory.covers(statement, request.method(), request.path())) {
+                return null;
+            }
+            policy = compiled.computeIfAbsent(statement.id(), _ -> this.compile(statement));
         } catch (AuthorizationException exception) {
+            policy = new Compiled(null, exception.getMessage());
+        }
+        StatementExecutionArtifact artifact = policy.artifact();
+        if (artifact == null) {
             // The live authorization compiles every matching Statement first, so one that fails denies the action.
-            return new Assessment(statement, sources, Scope.REQUEST, Outcome.FAILS, false, exception.getMessage());
+            return new Assessment(statement, sources, Scope.REQUEST, Outcome.FAILS, false, policy.error());
         }
-        if (built.isEmpty()) {
-            return null;
-        }
-        StatementExecutionArtifact artifact = built.getFirst();
         if (statement.scope() == Scope.REQUEST) {
             Outcome outcome = switch (RequestAuthorizationService.evaluate(artifact.policy(), roots)) {
                 case MATCHES -> matched(statement);
@@ -232,6 +251,8 @@ public final class StatementPlaygroundService implements StatementPlayground {
             draft.policy()
         );
     }
+
+    private record Compiled(@Nullable StatementExecutionArtifact artifact, @Nullable String error) {}
 
     private record Tested(UUID id, @Nullable AssumedAccess assumed) {}
 
