@@ -5,9 +5,9 @@ import type { BrowserApiBackend } from "../proxy";
 type FetchBackend = (request: Request, init: RequestInit) => Promise<Response>;
 
 function isClosedConnection(error: unknown): boolean {
-  const cause = error instanceof Error ? error.cause : undefined;
+  const cause = Error.isError(error) ? error.cause : undefined;
 
-  return cause instanceof Error && "code" in cause && ["UND_ERR_SOCKET", "ECONNRESET"].includes(String(cause.code));
+  return Error.isError(cause) && "code" in cause && ["UND_ERR_SOCKET", "ECONNRESET"].includes(String(cause.code));
 }
 
 export class FetchBrowserApiBackend implements BrowserApiBackend {

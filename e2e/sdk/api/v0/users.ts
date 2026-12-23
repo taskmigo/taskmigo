@@ -86,11 +86,8 @@ export class UsersApiExtensions {
 
   async createMany(bodies: readonly CreateUserRequest[]): Promise<CreateUserResponse[]> {
     return test.step(`Create ${bodies.length} users`, async () => {
-      const responses: CreateUserResponse[] = [];
-      for (const body of bodies) {
-        responses.push(await this.users.create(body));
-      }
-      return responses;
+      // Array.fromAsync waits for each user before it creates the next one.
+      return Array.fromAsync(bodies, (body) => this.users.create(body));
     });
   }
 }

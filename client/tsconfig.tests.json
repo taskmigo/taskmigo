@@ -1,7 +1,15 @@
 {
-  "extends": "./tsconfig.base.json",
+  "extends": "./tsconfig.node.json",
   "compilerOptions": {
-    "lib": ["ES2024", "DOM"],
+    "lib": [
+      "ES2026",
+      "ESNext.Date",
+      "ESNext.Disposable",
+      "ESNext.Intl",
+      "ESNext.SharedMemory",
+      "ESNext.Temporal",
+      "DOM"
+    ],
     "types": ["node", "vite/client"],
     "skipLibCheck": true
   },

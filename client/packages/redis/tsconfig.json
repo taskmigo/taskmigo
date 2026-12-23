@@ -1,7 +1,6 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../tsconfig.node.json",
   "compilerOptions": {
-    "types": ["node"],
     "skipLibCheck": true,
     "allowImportingTsExtensions": true
   },

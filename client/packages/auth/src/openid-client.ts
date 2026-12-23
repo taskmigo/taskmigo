@@ -208,11 +208,13 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
   }
 
   static #encode(value: AuthorizationState | SessionState): string {
-    return Buffer.from(JSON.stringify(value), "utf8").toString("base64url");
+    return new TextEncoder().encode(JSON.stringify(value)).toBase64({ alphabet: "base64url", omitPadding: true });
   }
 
   static #decode<T>(value: string, schema: z.ZodType<T>): T {
-    return schema.parse(JSON.parse(Buffer.from(value, "base64url").toString("utf8")) as unknown);
+    const bytes = Uint8Array.fromBase64(value, { alphabet: "base64url" });
+
+    return schema.parse(JSON.parse(new TextDecoder().decode(bytes)) as unknown);
   }
 
   static #tokenExpiresAt(tokens: Tokens): number {

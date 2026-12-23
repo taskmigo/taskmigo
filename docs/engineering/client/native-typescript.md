@@ -9,13 +9,13 @@ tags:
 
 # Native TypeScript
 
-Client and E2E use the same pinned TypeScript 7 release. Use the repository's [pinned Node and pnpm](../../../CONTRIBUTING.md#development-environment) and install each workspace from its frozen lockfile.
+Client and E2E use the same pinned TypeScript 7.1 release. Use the repository's [pinned Node and pnpm](../../../CONTRIBUTING.md#development-environment) and install each workspace from its frozen lockfile.
 
 ## Typechecking and project boundaries
 
 - `pnpm --dir client typecheck` generates Next.js route declarations and checks the client solution with `tsc --build`. Next.js regenerates `next-env.d.ts` and `.next/types` on a clean checkout. These are local outputs.
 - `pnpm --dir e2e typecheck` generates the fixture contracts from the checked-in OpenAPI snapshot with Orval and checks them with the Playwright configuration, SDK and specs. The workspace uses NodeNext resolution and names the Node ambient package. The DOM library describes Playwright callbacks evaluated in the browser.
-- `client/tsconfig.base.json` owns the common compiler policy and bundler resolution. `client/tsconfig.react.json` adds JSX and browser APIs. The web application owns its private `#/*` subpath imports in `package.json` and Next ambient types. Authorization owns Vite's client declarations. Auth, Config and Foundation explicitly use Node types. UI, Shadcn and root test tooling have their own projects. The client workspace owns the shared test runner and React declaration packages.
+- `client/tsconfig.base.json` owns the common compiler policy and bundler resolution. `client/tsconfig.react.json` adds JSX and browser APIs. The web application owns its private `#/*` subpath imports in `package.json` and Next ambient types. Authorization owns Vite's client declarations. Its Vite config has a separate Node.js project. Auth, Config and Foundation explicitly use Node types. UI, Shadcn and root test tooling have their own projects. The client workspace owns the shared test runner and React declaration packages.
 - The client solution lists independent projects. The package exports point to source and the applications bundle that source directly. The solution can reuse `.tsbuildinfo` on subsequent checks and produces no JavaScript or declarations. App-to-package project references would require composite declaration output. A native compiler probe rejected a direct app-to-package reference to a standalone `noEmit` project with TS6306 and TS6310.
 
 ## Application-local imports
@@ -24,11 +24,21 @@ The Web package maps `#/*` to `./src/*` in its manifest. Use an explicit source 
 
 ## Compiler policy
 
-Compare [client](../../../client/tsconfig.base.json), [React](../../../client/tsconfig.react.json) and [E2E](../../../e2e/tsconfig.json) settings. TypeScript 7 checks side-effect imports by default, starts with an empty ambient package list and includes iterable declarations in DOM. Client bundler resolution inherits the compiler's interop behavior. See the [TypeScript 7 release notes](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) and [TypeScript 6 configuration changes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html).
+Compare [client](../../../client/tsconfig.base.json), [React](../../../client/tsconfig.react.json) and [E2E](../../../e2e/tsconfig.json) settings. TypeScript 7 checks side-effect imports by default, starts with an empty ambient package list and includes iterable declarations in DOM. Client bundler resolution inherits the compiler's interop behavior. See the [TypeScript 7.1](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/) and [TypeScript 7.0](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) release notes and [TypeScript 6 configuration changes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html).
 
 Independent and combined checks at [the migration baseline](https://github.com/taskmigo/taskmigo/commit/b7a07ff6c03a193821bf4d466c8b96f8a303a463) found 7 client diagnostics for unchecked indexed access and 11 client plus 8 E2E diagnostics for index-signature access. The other source flags passed in isolation. The implementations now correctly declare fixed coordinate pairs, guard the indexed color lookup and use literal index access for environment, dataset and unstructured data keys.
 
-ES2022, ES2023 and ES2025 each passed on the historical migration baseline client with DOM libraries. The Client compiler targets ES2024, the newest edition that the minimum browsers cover, except for resizable `ArrayBuffer` (Firefox 128) and `Atomics.waitAsync` (Firefox 145). It exposes only that library. A newer built-in therefore fails type checking instead of failing in a browser. Browser-facing projects retain DOM declarations; those are not limited to the minimums, so check DOM and Worker APIs by hand. The compiler does not emit JavaScript. Bundler output targets stay with [Next.js](https://nextjs.org/docs/architecture/supported-browsers) and [Vite](https://vite.dev/config/build-options.html#build-target). Tailwind has its own [compatibility requirements](https://tailwindcss.com/docs/compatibility). The E2E target is ES2023 on Node 26. Checks that omitted DOM at each E2E target reported missing Playwright types such as `HTMLElementTagNameMap`.
+ES2022, ES2023 and ES2025 each passed on the historical migration baseline client with DOM libraries. The target depends on where the code runs. The compiler does not emit JavaScript or polyfill APIs, so `lib` is what keeps an unavailable built-in out of the source:
+
+- **Browser code** uses the values in `client/tsconfig.base.json`: ES2024, the newest edition that the minimum browsers cover. Two rare ES2024 APIs are exceptions that the compiler still accepts: Firefox gained resizable `ArrayBuffer` in version 128 and `Atomics.waitAsync` in version 145.
+- **Node.js code** uses the values in `client/tsconfig.node.json`: ES2026 plus the ESNext libraries that the pinned Node implements, such as Temporal. It leaves out `ESNext.Iterator` and `ESNext.Promise`, which Node 26 lacks. `Math.sumPrecise` is the one ES2026 API that Node 26 lacks but the compiler accepts. E2E uses the same list. Review it when the pinned Node changes.
+
+Two workspaces hold both kinds of code, so the solution checks each of them twice:
+
+- **Web:** `tsconfig.json` covers everything with the Node.js library, because Next.js reads only this file. `tsconfig.browser.json` checks the same source again with the browser library, except for the server parts: `internal/server`, API routes, pages, layouts, the proxy and instrumentation. A file that belongs to neither group counts as browser code. Browser code must not import `internal/server`; a page or layout passes a Server Action to a client component as a prop.
+- **Foundation:** `tsconfig.json` covers everything, and `tsconfig.browser.json` leaves out `src/node` and the tests.
+
+Editors use `tsconfig.json`, so a built-in that browsers lack is reported by `pnpm typecheck` rather than while typing. Browser-facing projects retain DOM declarations, which are not limited to the supported browsers. Check DOM and Worker APIs against the minimum browsers before adopting them. Bundler output targets stay with [Next.js](https://nextjs.org/docs/architecture/supported-browsers) and [Vite](https://vite.dev/config/build-options.html#build-target). Tailwind has its own [compatibility requirements](https://tailwindcss.com/docs/compatibility). E2E runs on Node 26. Checks that omitted DOM at each earlier E2E target reported missing Playwright types such as `HTMLElementTagNameMap`.
 
 ### Browser support policy
 
@@ -49,7 +59,7 @@ Firefox 127 needs two exceptions:
 - Base UI checkboxes, switches and radios do not respond there without [`@taskmigo/ui/firefox-128-click-workaround`](../../../client/packages/ui/src/firefox-128-click-workaround.ts). Each host imports it first in its page entry point.
 - It lacks CSS relative colors, so text with an adaptive color uses the foreground color.
 
-To change a minimum, update Browserslist, the compiler `target` and `lib`, and the job matrix in Client CI together, and remove the exceptions that are no longer needed.
+To change a minimum, update Browserslist, the browser projects' compiler `target` and `lib`, and the job matrix in Client CI together, and remove the exceptions that are no longer needed.
 
 ### Upstream declaration checks
 
@@ -68,6 +78,10 @@ Next.js runs the [workspace TypeScript CLI](https://nextjs.org/docs/app/api-refe
 In VS Code, install the [TypeScript 7 extension](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview), enable TypeScript 7 and use `"js/ts.tsdk.path": "./client/node_modules/typescript"` when opening the repository root to select the pinned SDK. A direct 7.0.2 language-server session resolved a Foundation definition, returned cross-file rename edits and reported a deliberate TS2322 in an unsaved overlay. The Web completion added an import from `next/server`. The direct probe establishes those scenarios. Editor UI behavior and broader auto-import coverage remain unverified.
 
 The Next compiler plugin entry in the web config is a JavaScript language-service plugin. The [7.0 native server does not load legacy JavaScript plugins](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#typescript-and-embedded-languages). In the native probe a server component using `useState` did not report the Next plugin's 71001 diagnostic. Generated route declarations and Next production validation still run through their normal entry points.
+
+## Compiler API
+
+TypeScript 7.1 ships a compiler API in separate entry points such as `typescript/sync`, `typescript/fs` and `typescript/ast`. `pnpm --dir client test:sdk-dx` uses it to verify which completions an SDK consumer sees: it lays an example over a source file in memory and asks the language service of the owning project. Use this API for new repository tooling that needs syntax or types, rather than driving `tsc --lsp` by hand. Declare API and snapshot objects with `using`, because they hold memory in the native process.
 
 ## Dependency and regression checks
 

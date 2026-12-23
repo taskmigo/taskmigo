@@ -11,7 +11,15 @@ import { routes } from "#/routes.ts";
 import { LanguageSetting } from "./LanguageSetting";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 
-export function AccountView({ name, languagePreference }: { name: string; languagePreference: LocalePreference }) {
+export function AccountView({
+  name,
+  languagePreference,
+  setLanguage,
+}: {
+  name: string;
+  languagePreference: LocalePreference;
+  setLanguage: (language: LocalePreference) => Promise<void>;
+}) {
   const t = useTranslations("account");
 
   return (
@@ -31,7 +39,7 @@ export function AccountView({ name, languagePreference }: { name: string; langua
         <CardContent className="space-y-5">
           <p>{t("signedInAs", { name })}</p>
           <SdkReady fallback={<ConnectionFeedback />}>
-            <LanguageSetting preference={languagePreference} />
+            <LanguageSetting preference={languagePreference} setLanguage={setLanguage} />
           </SdkReady>
           <SignOutForm>
             <Button type="submit" variant="outline">

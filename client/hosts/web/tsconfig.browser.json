@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.react.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["next-env.d.ts", "src/**/*.ts", "src/**/*.tsx", "../../test/vitest-meta.d.ts"],
+  "exclude": [
+    "src/app/**/layout.tsx",
+    "src/app/**/page.tsx",
+    "src/app/**/page.test.tsx",
+    "src/app/api",
+    "src/instrumentation*.ts",
+    "src/internal/server",
+    "src/proxy*.ts"
+  ]
+}

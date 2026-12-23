@@ -7,10 +7,15 @@ import { useEffect } from "react";
 
 import { themeColorPreference } from "#/app/_layouts/workspace/display-preferences.ts";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
-import { setLanguage } from "#/internal/server/i18n/set-language.ts";
 
 /// Brings this browser in line with the account settings, for example after signing in on a new device.
-export function AccountSettingsSync({ preference }: { preference: LocalePreference }) {
+export function AccountSettingsSync({
+  preference,
+  setLanguage,
+}: {
+  preference: LocalePreference;
+  setLanguage: (language: LocalePreference) => Promise<void>;
+}) {
   const sdk = useSDK();
 
   const settings = useQuery({
@@ -31,7 +36,7 @@ export function AccountSettingsSync({ preference }: { preference: LocalePreferen
     if (account && account.language !== preference) {
       void setLanguage(account.language).catch(() => {});
     }
-  }, [account, preference]);
+  }, [account, preference, setLanguage]);
 
   return <></>;
 }

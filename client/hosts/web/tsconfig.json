@@ -1,6 +1,16 @@
 {
   "extends": "../../tsconfig.react.json",
   "compilerOptions": {
+    "target": "ESNext",
+    "lib": [
+      "ES2026",
+      "ESNext.Date",
+      "ESNext.Disposable",
+      "ESNext.Intl",
+      "ESNext.SharedMemory",
+      "ESNext.Temporal",
+      "DOM"
+    ],
     "plugins": [
       {
         "name": "next"

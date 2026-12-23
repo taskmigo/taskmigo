@@ -28,16 +28,13 @@ test.describe("Invalid registration", () => {
       });
 
       const rejected = await test.step("When registration references an unknown Role or Group", async () => {
-        const responses = [];
-        for (const assignment of [{ roleIds: [crypto.randomUUID()] }, { groupIds: [crypto.randomUUID()] }]) {
-          responses.push(
-            await api.request.post(usersUrl, {
-              headers,
-              data: { username, firstName: "Invalid", lastName: "Assignment", ...assignment },
-            }),
-          );
-        }
-        return responses;
+        const assignments = [{ roleIds: [crypto.randomUUID()] }, { groupIds: [crypto.randomUUID()] }];
+        return Array.fromAsync(assignments, (assignment) =>
+          api.request.post(usersUrl, {
+            headers,
+            data: { username, firstName: "Invalid", lastName: "Assignment", ...assignment },
+          }),
+        );
       });
 
       await test.step("Then neither registration creates a User or a successful audit", async () => {
