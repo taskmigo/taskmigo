@@ -95,6 +95,8 @@ function createLabels(t: UiTranslator): UiLabels {
       searchPlaceholder: t("markdown.searchPlaceholder"),
       noMatchingCommands: t("markdown.noMatchingCommands"),
       noAvailableCommands: t("markdown.noAvailableCommands"),
+      taskCompleted: t("markdown.taskCompleted"),
+      taskNotCompleted: t("markdown.taskNotCompleted"),
       command: (id, fallback) => {
         const key = `markdown.commands.${id}` as never;
 

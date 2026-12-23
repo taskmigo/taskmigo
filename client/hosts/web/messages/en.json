@@ -819,6 +819,8 @@
       "searchPlaceholder": "Search commands",
       "noMatchingCommands": "No matching commands.",
       "noAvailableCommands": "Place the cursor in a block to see available commands.",
+      "taskCompleted": "Completed",
+      "taskNotCompleted": "Not completed",
       "commands": {
         "paragraph": "Text",
         "heading-1": "Heading 1",

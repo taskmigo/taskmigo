@@ -8,8 +8,8 @@ function render(source: string) {
 }
 
 describe("standalone Markdown rendering", () => {
-  it("only overrides components for security and privacy", () => {
-    expect(new Set(Object.keys(markdownComponents))).toEqual(new Set(["a", "img"]));
+  it("only overrides components for security, privacy and accessible names", () => {
+    expect(new Set(Object.keys(markdownComponents))).toEqual(new Set(["a", "img", "input"]));
   });
 
   it("uses native Streamdown styling without a Typeset container", () => {
@@ -48,6 +48,13 @@ describe("standalone Markdown rendering", () => {
     expect(markup.match(/type="checkbox"/g)).toHaveLength(2);
     expect(markup.match(/disabled=""/g)).toHaveLength(2);
     expect(markup).toContain('checked=""');
+  });
+
+  it("names each task checkbox by its state", { meta: { issue: ["taskmigo/taskmigo#628"] } }, () => {
+    const markup = render("- [x] Done\n- [ ] Pending");
+
+    expect(markup).toMatch(/<input(?=[^>]*checked="")[^>]*aria-label="Completed"/);
+    expect(markup).toMatch(/<input(?![^>]*checked="")[^>]*aria-label="Not completed"/);
   });
 
   it("renders raw HTML as inert visible text", () => {
