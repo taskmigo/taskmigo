@@ -1,7 +1,12 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
+import browserslist from "browserslist";
+import { browserslistToTargets } from "lightningcss";
 import { configDefaults, defineConfig } from "vitest/config";
+
+// Lower CSS for the minimum browsers, as both hosts do in production.
+const cssTargets = browserslistToTargets(browserslist(undefined, { path: import.meta.dirname }));
 
 const colorRoundTrips = "test/appearance-color-roundtrip-*.test.ts";
 
@@ -37,6 +42,7 @@ export default defineConfig({
       },
       {
         plugins: [react(), tailwindcss()],
+        css: { transformer: "lightningcss", lightningcss: { targets: cssTargets } },
         // Discover the nested Worker's dependencies before the suites start to avoid a test-run reload.
         optimizeDeps: { include: ["@taskmigo/language > antlr4", "ky", "vscode-languageserver/browser"] },
         test: {

@@ -8,13 +8,6 @@
     "node": "26.15.0",
     "pnpm": "12.29.0"
   },
-  "browserslist": [
-    "chrome >= 140",
-    "edge >= 140",
-    "firefox >= 140",
-    "safari >= 18.0",
-    "ios >= 18.0"
-  ],
   "scripts": {
     "dev": "pnpm --filter @taskmigo/web dev",
     "build": "pnpm --filter @taskmigo/web build",
@@ -43,11 +36,13 @@
     "@vitest/browser-playwright": "4.1.11",
     "@vitest/coverage-v8": "4.1.11",
     "axe-core": "4.14.1",
+    "browserslist": "4.30.0",
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "7.0.0",
     "eslint-plugin-unicorn": "61.0.2",
     "jsdom": "30.0.1",
     "ky": "2.3.0",
+    "lightningcss": "1.33.0",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
     "oxlint-plugin-eslint": "1.97.0",
