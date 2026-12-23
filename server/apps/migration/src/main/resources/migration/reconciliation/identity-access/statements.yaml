@@ -207,3 +207,14 @@
       path: /api/v0/users/.*/effective-statements
   policy: return true;
   absent: false
+
+- code: administrator_deny_statement_playground
+  description: Prevents Administrator from testing Statements, which reveals the access of every User.
+  effect: deny
+  scope: request
+  target:
+    api:
+      method: "*"
+      path: /api/v0/statement-playground(/.*)?
+  policy: return true;
+  absent: false

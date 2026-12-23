@@ -1,0 +1,130 @@
+package io.taskmigo.authorization.request.application.api;
+
+import io.taskmigo.authorization.request.AuthorizationPrincipal;
+import io.taskmigo.authorization.request.StatementSource;
+import io.taskmigo.authorization.statement.Effect;
+import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementInfo;
+import io.taskmigo.query.QueryFieldContext;
+import io.taskmigo.query.QuerySchemaView;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+
+/// Evaluates hypothetical requests with the current Statements, with and without a draft Statement.
+///
+/// It decides exactly like the live authorization and also reports which Statements decided and where they come from. It
+/// never changes access.
+public interface StatementPlayground {
+    /// Evaluates every request once.
+    ///
+    /// @param draft the Statement under test, or null to evaluate only the current Statements
+    Run run(@Nullable Draft draft, List<Request> requests);
+
+    /// A Statement that is not stored.
+    ///
+    /// @param roleIds the Roles that would hold it; when empty, it applies to every tested user
+    record Draft(Effect effect, Scope scope, String method, String path, String policy, Set<UUID> roleIds) {
+        public Draft {
+            roleIds = Set.copyOf(roleIds);
+        }
+    }
+
+    /// One hypothetical request.
+    ///
+    /// @param resource the resource the request reaches, or null to evaluate only whether the action is permitted
+    record Request(AuthorizationPrincipal principal, String method, String path, @Nullable Resource resource) {}
+
+    /// A hypothetical resource with untyped attribute values.
+    record Resource(QuerySchemaView schema, QueryFieldContext context, Map<String, ?> attributes) {}
+
+    /// The outcome of all requests, in request order.
+    ///
+    /// @param draftError why the draft cannot be created, or null when it is valid or absent
+    /// @param statements every current Statement that a result refers to
+    record Run(@Nullable String draftError, List<StatementInfo> statements, List<Result> results) {
+        public Run {
+            statements = List.copyOf(statements);
+            results = List.copyOf(results);
+        }
+    }
+
+    /// The outcome of one request.
+    ///
+    /// @param problems attributes that prevent a decision; without them {@code current} is present
+    /// @param current the decision of the current Statements
+    /// @param withDraft the decision with the draft added, or null when there is no valid draft
+    /// @param draftReach whether the draft took part, or null when there is no valid draft
+    /// @param statements every Statement whose target covers the request
+    record Result(
+        List<AttributeProblem> problems,
+        @Nullable Decision current,
+        @Nullable Decision withDraft,
+        @Nullable DraftReach draftReach,
+        List<Evaluation> statements
+    ) {
+        public Result {
+            problems = List.copyOf(problems);
+            statements = List.copyOf(statements);
+        }
+    }
+
+    /// The decision and the stage that made it.
+    record Decision(boolean allowed, Scope decidedIn) {}
+
+    /// An attribute that prevents a decision.
+    ///
+    /// @param expected the type the attribute must have, or null when the resource has no such attribute
+    record AttributeProblem(Kind kind, String path, @Nullable String expected) {
+        /// Tells what is wrong with an attribute.
+        public enum Kind {
+            /// The resource has no such attribute.
+            UNKNOWN,
+            /// The value does not have the expected type.
+            TYPE,
+            /// A Statement reads this mandatory attribute, but it has no value.
+            REQUIRED,
+        }
+    }
+
+    /// Tells whether the draft took part in one request.
+    enum DraftReach {
+        EVALUATED,
+        /// The user holds none of the chosen Roles.
+        ROLE_NOT_HELD,
+        /// The method or path of the draft does not cover the request.
+        TARGET_MISMATCH,
+    }
+
+    /// The part one Statement had in a request.
+    ///
+    /// @param statementId the current Statement, or null for the draft
+    /// @param comparesAbsent whether the outcome follows from comparing an attribute without a value
+    /// @param error why the Statement cannot be evaluated, or null when it can
+    record Evaluation(
+        @Nullable UUID statementId,
+        Outcome outcome,
+        boolean comparesAbsent,
+        @Nullable String error,
+        boolean decidesCurrent,
+        boolean decidesWithDraft,
+        List<StatementSource> sources
+    ) {
+        public Evaluation {
+            Objects.requireNonNull(outcome);
+            sources = List.copyOf(sources);
+        }
+    }
+
+    /// What one Statement says about a request.
+    enum Outcome {
+        ALLOWS,
+        DENIES,
+        DOES_NOT_MATCH,
+        /// The Statement cannot be evaluated, which denies the request.
+        FAILS,
+    }
+}

@@ -157,7 +157,7 @@ public final class RequestAuthorizationService implements RequestAuthorization {
         return Objects.requireNonNull(Observation.createNotStarted(name, this.observations).observe(phase));
     }
 
-    private static Evaluation evaluate(CompiledSource policy, Map<String, ?> roots) {
+    static Evaluation evaluate(CompiledSource policy, Map<String, ?> roots) {
         try {
             Object value = policy.evaluate(roots);
             if (!(value instanceof Boolean matches)) {

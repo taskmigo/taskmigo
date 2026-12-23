@@ -13,6 +13,8 @@ import java.util.UUID;
 /// Reads User projections and resolves authorized mutation targets for application use cases.
 public interface UserQueryRepository {
     Optional<UserInfo> find(UUID id);
+
+    Optional<UserInfo> findByUsername(String username);
     Optional<User> findForDelete(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
     Optional<User> findForUpdate(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
     Optional<UserInfo> findForRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);

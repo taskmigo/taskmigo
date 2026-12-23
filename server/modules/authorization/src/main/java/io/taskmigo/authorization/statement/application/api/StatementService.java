@@ -22,6 +22,18 @@ public interface StatementService {
         @Nullable String path,
         @Nullable String policy
     );
+
+    /// Applies every rule of {@link #create} except code uniqueness, and stores nothing.
+    ///
+    /// @throws io.taskmigo.authorization.core.AuthorizationException when the Statement could not be created
+    void check(
+        @Nullable Effect effect,
+        @Nullable Scope scope,
+        @Nullable String method,
+        @Nullable String path,
+        @Nullable String policy
+    );
+
     void deleteStatement(UUID id);
     OffsetPage<StatementInfo> list(int page, int perPage);
     OffsetPage<StatementInfo> list(

@@ -89,6 +89,12 @@ public class DefaultUserService implements UserService {
 
     @Transactional(readOnly = true)
     @Override
+    public Optional<UserInfo> findByUsername(String username) {
+        return this.users.findByUsername(username);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
     public Optional<AuthenticationInfo> findForAuthentication(String username) {
         return this.users.findForAuthentication(username);
     }

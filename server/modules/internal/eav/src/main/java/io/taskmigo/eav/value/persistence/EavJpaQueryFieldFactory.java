@@ -33,7 +33,7 @@ final class EavJpaQueryFieldFactory implements EavJpaQueryFieldProvider {
             case DATE -> createTyped(field, schemaInstancePath, LocalDate.class, "dateValue");
             case DATETIME -> createTyped(field, schemaInstancePath, Instant.class, "dateTimeValue");
             case UUID -> createTyped(field, schemaInstancePath, UUID.class, "uuidValue");
-            case ENUM -> createField(field, String.class, new EnumExpression<>(field, schemaInstancePath));
+            case ENUM -> createField(field, String.class, new EnumExpression<>(field, schemaInstancePath)).membership();
         };
     }
 

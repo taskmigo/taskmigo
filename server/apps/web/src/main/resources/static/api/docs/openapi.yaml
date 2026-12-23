@@ -912,6 +912,122 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/statement-playground/statements:
+    post:
+      tags:
+      - Statement playground
+      summary: Create a Statement and add it to Roles
+      description: Roles keep the Statements they already have. Nothing is stored
+        when any part fails.
+      operationId: createStatementFromPlayground
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStatementFromPlaygroundRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseMapStringUUIDBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/statement-playground/runs:
+    post:
+      tags:
+      - Statement playground
+      summary: Evaluate hypothetical requests with and without a draft Statement
+      description: Reports the decision of every request and the Statements that made
+        it. Nothing is stored.
+      operationId: runStatementPlayground
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunStatementPlaygroundRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseStatementPlaygroundRunBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/roles:
     get:
       tags:
@@ -2322,6 +2438,51 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/statement-playground/operations:
+    get:
+      tags:
+      - Statement playground
+      summary: List the operations and object attributes that Statements can govern
+      operationId: listPlaygroundOperations
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponsePlaygroundOperationsBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/language/schema:
     get:
       tags:
@@ -3068,6 +3229,265 @@ components:
           $ref: "#/components/schemas/ApiInfo"
       required:
       - api
+    CreateStatementFromPlaygroundRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        statement:
+          $ref: "#/components/schemas/PlaygroundDraft"
+      required:
+      - code
+      - statement
+    PlaygroundDraft:
+      type: object
+      properties:
+        effect:
+          type: string
+          pattern: allow|deny
+        scope:
+          type: string
+          pattern: request|object
+        method:
+          type: string
+          maxLength: 20
+          minLength: 0
+        path:
+          type: string
+          maxLength: 2000
+          minLength: 0
+        policy:
+          type: string
+          maxLength: 16000
+          minLength: 0
+        roleIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+          minItems: 0
+          uniqueItems: true
+      required:
+      - effect
+      - method
+      - path
+      - policy
+      - scope
+    PlaygroundInput:
+      type: object
+      properties:
+        user:
+          type: string
+          maxLength: 200
+          minLength: 0
+        method:
+          type: string
+          minLength: 1
+          pattern: GET|POST|PUT|PATCH|DELETE
+        path:
+          type: string
+          maxLength: 2000
+          minLength: 0
+          pattern: "/[^?#\\s]*"
+        object:
+          type: object
+          additionalProperties: {}
+      required:
+      - method
+      - path
+      - user
+    RunStatementPlaygroundRequest:
+      type: object
+      properties:
+        draft:
+          $ref: "#/components/schemas/PlaygroundDraft"
+        inputs:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlaygroundInput"
+          maxItems: 50
+          minItems: 1
+      required:
+      - inputs
+    ApiResponseData:
+      type: object
+      properties:
+        method:
+          type: string
+        path:
+          type: string
+    ApiResponseStatementPlaygroundRunBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/StatementPlaygroundRun"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    PlaygroundDecision:
+      type: object
+      properties:
+        allowed:
+          type: boolean
+        decidedIn:
+          type: string
+          enum:
+          - OBJECT
+          - REQUEST
+    PlaygroundProblem:
+      type: object
+      properties:
+        code:
+          type: string
+          enum:
+          - USER_NOT_FOUND
+          - USER_NOT_ACTIVE
+          - OPERATION_NOT_FOUND
+          - OPERATION_NOT_GOVERNED
+          - OBJECT_NOT_SUPPORTED
+          - ATTRIBUTE_UNKNOWN
+          - ATTRIBUTE_TYPE
+          - ATTRIBUTE_REQUIRED
+        attribute:
+          type: string
+        expected:
+          type: string
+    PlaygroundResult:
+      type: object
+      properties:
+        problems:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlaygroundProblem"
+        current:
+          $ref: "#/components/schemas/PlaygroundDecision"
+        withDraft:
+          $ref: "#/components/schemas/PlaygroundDecision"
+        draftReach:
+          type: string
+          enum:
+          - EVALUATED
+          - ROLE_NOT_HELD
+          - TARGET_MISMATCH
+        objectEvaluated:
+          type: boolean
+        statements:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlaygroundStatementResult"
+    PlaygroundStatementResult:
+      type: object
+      properties:
+        statementId:
+          type: string
+          format: uuid
+        outcome:
+          type: string
+          enum:
+          - ALLOWS
+          - DENIES
+          - DOES_NOT_MATCH
+          - FAILS
+        comparesAbsent:
+          type: boolean
+        error:
+          type: string
+        decidesCurrent:
+          type: boolean
+        decidesWithDraft:
+          type: boolean
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatementSource"
+    StatementGrant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    StatementInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        description:
+          type: string
+        effect:
+          type: string
+          enum:
+          - ALLOW
+          - DENY
+        scope:
+          type: string
+          enum:
+          - OBJECT
+          - REQUEST
+        target:
+          $ref: "#/components/schemas/TargetResponse"
+        policy:
+          type: string
+    StatementPlaygroundRun:
+      type: object
+      properties:
+        draftError:
+          type: string
+        statements:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatementInfo"
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlaygroundResult"
+    StatementSource:
+      type: object
+      properties:
+        role:
+          $ref: "#/components/schemas/StatementGrant"
+        inheritedBy:
+          $ref: "#/components/schemas/StatementGrant"
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatementGrant"
+    TargetResponse:
+      type: object
+      properties:
+        api:
+          $ref: "#/components/schemas/ApiResponseData"
     CreateRoleRequest:
       type: object
       properties:
@@ -4008,13 +4428,6 @@ components:
       - meta
       - statusCode
       - success
-    ApiResponseData:
-      type: object
-      properties:
-        method:
-          type: string
-        path:
-          type: string
     ApiResponseListStatementInfoOffsetMeta:
       type: object
       properties:
@@ -4049,35 +4462,72 @@ components:
       - meta
       - statusCode
       - success
-    StatementInfo:
+    ApiResponsePlaygroundOperationsBasicMeta:
       type: object
       properties:
-        id:
-          type: string
-          format: uuid
-        code:
-          type: string
-        description:
-          type: string
-        effect:
-          type: string
-          enum:
-          - ALLOW
-          - DENY
-        scope:
-          type: string
-          enum:
-          - OBJECT
-          - REQUEST
-        target:
-          $ref: "#/components/schemas/TargetResponse"
-        policy:
-          type: string
-    TargetResponse:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/PlaygroundOperations"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    PlaygroundAttribute:
       type: object
       properties:
-        api:
-          $ref: "#/components/schemas/ApiResponseData"
+        path:
+          type: string
+        valueType:
+          type: string
+        nullable:
+          type: boolean
+        operators:
+          type: array
+          items:
+            type: string
+        values:
+          type: array
+          items:
+            type: string
+    PlaygroundOperation:
+      type: object
+      properties:
+        method:
+          type: string
+        path:
+          type: string
+        attributes:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlaygroundAttribute"
+    PlaygroundOperations:
+      type: object
+      properties:
+        operations:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlaygroundOperation"
     ApiResponseListRoleInfoOffsetMeta:
       type: object
       properties:

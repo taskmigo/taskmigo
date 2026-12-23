@@ -19,6 +19,15 @@ public interface StatementCommandService {
         @Nullable String policy
     );
 
+    /// Applies the rules of {@link #createRuntime} that concern the rule itself, without storing it.
+    void check(
+        @Nullable Effect effect,
+        @Nullable Scope scope,
+        @Nullable String method,
+        @Nullable String path,
+        @Nullable String policy
+    );
+
     StatementMutationResult reconcileManaged(
         @Nullable String code,
         @Nullable String description,

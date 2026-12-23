@@ -1,10 +1,16 @@
 package io.taskmigo.authorization.role.persistence;
 
 import io.taskmigo.authorization.role.application.RoleEffectiveStatementRepository;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
 
@@ -39,5 +45,42 @@ public class JpaRoleEffectiveStatementRepository implements RoleEffectiveStateme
             .stream()
             .flatMap(role -> role.statementIds().stream())
             .collect(Collectors.toUnmodifiableSet());
+    }
+
+    @Override
+    public Map<UUID, List<ReachableRole>> reachableRoles(Collection<UUID> grantedRoleIds) {
+        Map<UUID, Set<UUID>> reachableIds = new HashMap<>();
+        grantedRoleIds.forEach(id -> reachableIds.put(id, new LinkedHashSet<>(Set.of(id))));
+        if (reachableIds.isEmpty()) {
+            return Map.of();
+        }
+
+        for (RoleHierarchyClosureEntity relation : this.closures.findAllByIdAncestorRoleIdIn(reachableIds.keySet())) {
+            Set<UUID> descendants = reachableIds.get(relation.ancestorRoleId());
+            if (descendants != null) {
+                descendants.add(relation.descendantRoleId());
+            }
+        }
+        Set<UUID> all = reachableIds.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
+        Map<UUID, RoleEntity> entities = this.roles
+            .findDistinctByIdIn(all)
+            .stream()
+            .collect(Collectors.toMap(RoleEntity::id, Function.identity()));
+
+        Map<UUID, List<ReachableRole>> result = new HashMap<>();
+        reachableIds.forEach((grantedId, ids) -> {
+            RoleEntity granted = entities.get(grantedId);
+            List<ReachableRole> reachable = new ArrayList<>();
+            for (UUID id : ids) {
+                RoleEntity role = entities.get(id);
+                if (granted != null && role != null) {
+                    reachable.add(
+                        new ReachableRole(grantedId, granted.displayName(), id, role.displayName(), role.statementIds())
+                    );
+                }
+            }
+            result.put(grantedId, List.copyOf(reachable));
+        });
+        return result;
     }
 }

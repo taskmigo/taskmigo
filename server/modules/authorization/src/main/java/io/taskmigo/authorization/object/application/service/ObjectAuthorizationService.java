@@ -64,7 +64,7 @@ public final class ObjectAuthorizationService implements ObjectAuthorization {
                     ObjectAuthorizationPredicate<Q> predicate = ObjectAuthorizationPredicateModels.from(
                         schema,
                         queryContext,
-                        this.partial(policy, operation.snapshot().roots())
+                        partial(policy, operation.snapshot().roots())
                     );
                     rules.add(new Rule<>(statement.effect(), predicate));
                 }
@@ -105,7 +105,7 @@ public final class ObjectAuthorizationService implements ObjectAuthorization {
         }
     }
 
-    private ObjectAuthorizationExpression partial(CompiledSource policy, Map<String, ?> roots) {
+    static ObjectAuthorizationExpression partial(CompiledSource policy, Map<String, ?> roots) {
         PartialProgram result = policy.partialEvaluate(roots);
         if (result instanceof PartialProgram.Concrete concrete) {
             if (!(concrete.value() instanceof Boolean value)) {

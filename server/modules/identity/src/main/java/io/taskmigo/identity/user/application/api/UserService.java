@@ -15,6 +15,7 @@ import java.util.UUID;
 public interface UserService {
     UserInfo require(UUID id);
     Optional<UserInfo> find(UUID id);
+    Optional<UserInfo> findByUsername(String username);
     /// Returns one User the caller's Object Authorization allows reading, or fails with NOT_FOUND without disclosure.
     UserInfo read(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
 

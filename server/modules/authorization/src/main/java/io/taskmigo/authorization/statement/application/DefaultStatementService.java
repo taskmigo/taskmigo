@@ -46,6 +46,22 @@ public class DefaultStatementService implements StatementService {
         }
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public void check(
+        @Nullable Effect effect,
+        @Nullable Scope scope,
+        @Nullable String method,
+        @Nullable String path,
+        @Nullable String policy
+    ) {
+        try {
+            this.commands.check(effect, scope, method, path, policy);
+        } catch (StatementRuleViolation exception) {
+            throw badRequest(exception);
+        }
+    }
+
     @Override
     public void deleteStatement(UUID id) {
         var statement = this.commands
