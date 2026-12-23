@@ -11,6 +11,10 @@ export function describeValue(value: unknown): HistoryValue {
     return { kind: "empty" };
   }
 
+  if (Array.isArray(value)) {
+    return value.length === 0 ? { kind: "absent" } : { kind: "text", text: value.join(", ") };
+  }
+
   return { kind: "text", text: typeof value === "string" ? value : String(value) };
 }
 

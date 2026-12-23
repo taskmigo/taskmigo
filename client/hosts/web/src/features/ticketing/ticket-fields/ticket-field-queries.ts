@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSDK } from "@taskmigo/sdk-react";
+import type { LocalizedLabels } from "@taskmigo/protocol";
 import { languageSchemaKey } from "#/features/shared/language/use-language-schema.ts";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import type { FieldDataType, FieldDetails } from "./ticket-field-management-model";
@@ -43,7 +44,7 @@ export function useCreateTicketField() {
   const sdk = useSDK();
 
   return useMutation({
-    mutationFn: async (input: { key: string; label: string; dataType: FieldDataType }) =>
+    mutationFn: async (input: { key: string; labels: LocalizedLabels; dataType: FieldDataType }) =>
       unwrapSdkResult(await sdk.ticketFields.create(input)),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: listKey, exact: true });
@@ -52,13 +53,13 @@ export function useCreateTicketField() {
   });
 }
 
-export function useRenameTicketField(saved: FieldDetails) {
+export function useUpdateFieldLabels(saved: FieldDetails) {
   const client = useQueryClient();
   const sdk = useSDK();
 
   return useMutation({
-    mutationFn: async (label: string) => {
-      const updated = unwrapSdkResult(await sdk.ticketFields.rename({ id: saved.id, label }));
+    mutationFn: async (labels: Record<string, string | null>) => {
+      const updated = unwrapSdkResult(await sdk.ticketFields.updateLabels({ id: saved.id, labels }));
       if (updated.id !== saved.id || updated.key !== saved.key || updated.dataType !== saved.dataType) {
         throw new Error("Unexpected Ticket Field identity.");
       }

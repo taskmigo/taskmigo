@@ -16,12 +16,13 @@ afterEach(() => {
 const field = {
   id: "field-one",
   key: "hours",
-  label: "Hours",
+  labels: { en: "Hours", vi: "Số giờ" },
   dataType: "NUMBER",
   status: "ACTIVE",
   operators: ["EQ"],
   sortable: true,
   nullable: true,
+  publishedOptions: [],
 };
 
 function open() {
@@ -53,7 +54,7 @@ test("registry operations cross the native channel and use only the existing BFF
     envelope([field]),
     envelope(field),
     envelope(field),
-    envelope({ ...field, label: "Estimated hours" }),
+    envelope({ ...field, labels: { en: "Hours" } }),
   ];
 
   const fetcher = vi.fn<typeof fetch>(async (input) => {
@@ -76,21 +77,32 @@ test("registry operations cross the native channel and use only the existing BFF
     ok: true,
     value: {
       success: true,
-      data: [{ id: field.id, key: field.key, label: field.label, dataType: "NUMBER", status: "ACTIVE" }],
+      data: [
+        {
+          id: field.id,
+          key: field.key,
+          labels: field.labels,
+          dataType: "NUMBER",
+          status: "ACTIVE",
+          publishedOptions: [],
+        },
+      ],
       meta: {},
     },
   });
 
   await expect(sdk.ticketFields.get({ id: field.id })).resolves.toEqual({ ok: true, value: field });
 
-  await expect(sdk.ticketFields.create({ key: field.key, label: field.label, dataType: "NUMBER" })).resolves.toEqual({
+  await expect(sdk.ticketFields.create({ key: field.key, labels: field.labels, dataType: "NUMBER" })).resolves.toEqual({
     ok: true,
     value: field,
   });
 
-  await expect(sdk.ticketFields.rename({ id: field.id, label: "Estimated hours" })).resolves.toEqual({
+  // The PATCH contract uses null to remove one translation and keeps omitted languages.
+  // oxlint-disable-next-line unicorn/no-null
+  await expect(sdk.ticketFields.updateLabels({ id: field.id, labels: { vi: null } })).resolves.toEqual({
     ok: true,
-    value: { ...field, label: "Estimated hours" },
+    value: { ...field, labels: { en: "Hours" } },
   });
 
   const requests = fetcher.mock.calls.map(([request]) => asRequest(request));
@@ -105,7 +117,12 @@ test("registry operations cross the native channel and use only the existing BFF
   expect(requests.every((request) => request.cache === "no-store")).toBe(true);
   expect(requests.every((request) => request.headers.get("accept") === "application/json")).toBe(true);
   expect(requests[2]?.headers.get("content-type")).toBe("application/json");
-  expect(bodies).toEqual([{ key: "hours", label: "Hours", dataType: "NUMBER" }, { label: "Estimated hours" }]);
+
+  expect(bodies).toEqual([
+    { key: "hours", labels: field.labels, dataType: "NUMBER" },
+    // oxlint-disable-next-line unicorn/no-null
+    { labels: { vi: null } },
+  ]);
 });
 
 test("archive sends only the terminal status through the native channel", async () => {
@@ -220,7 +237,12 @@ test.each(["cancel", "disconnect"] as const)("only GET HTTP requests abort on %s
 
   const options = { signal: controller.signal };
   const query = client.sdk.ticketFields.get({ id: field.id }, options);
-  const mutation = client.sdk.ticketFields.create({ key: field.key, label: field.label, dataType: "NUMBER" }, options);
+
+  const mutation = client.sdk.ticketFields.create(
+    { key: field.key, labels: field.labels, dataType: "NUMBER" },
+    options,
+  );
+
   const expectedError = action === "cancel" ? { name: "AbortError" } : { code: "CLOSED" };
 
   const rejected = Promise.all([
@@ -282,7 +304,7 @@ test("draining mutations retain capacity without blocking readiness", async () =
   cleanups.push(firstClient.close, first.close, nextClient.close, next.close);
 
   const pending = Array.from({ length: 64 }, () =>
-    firstClient.sdk.ticketFields.create({ key: field.key, label: field.label, dataType: "NUMBER" }),
+    firstClient.sdk.ticketFields.create({ key: field.key, labels: field.labels, dataType: "NUMBER" }),
   );
 
   const rejected = Promise.allSettled(pending);

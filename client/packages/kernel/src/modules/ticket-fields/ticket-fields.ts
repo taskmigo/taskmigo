@@ -25,8 +25,8 @@ export class TicketFields implements ContractHandler<Contract> {
     return http.post("/ticket-fields", { signal, schema: detailSchema, body: input });
   }
 
-  rename({ id, label }: HandlerInput<Contract["rename"]>, { signal }: HandlerContext) {
-    return http.patch(`/ticket-fields/${encodeURIComponent(id)}`, { signal, schema: detailSchema, body: { label } });
+  updateLabels({ id, labels }: HandlerInput<Contract["updateLabels"]>, { signal }: HandlerContext) {
+    return http.patch(`/ticket-fields/${encodeURIComponent(id)}`, { signal, schema: detailSchema, body: { labels } });
   }
 
   archive({ id }: HandlerInput<Contract["archive"]>, { signal }: HandlerContext) {

@@ -8,6 +8,7 @@ import io.taskmigo.eav.schema.application.EavSchemaService;
 import io.taskmigo.eav.schema.application.EavSchemaVersionInfo;
 import io.taskmigo.eav.schema.domain.EavDataType;
 import io.taskmigo.eav.schema.domain.EavSchemaStatus;
+import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import java.util.List;
 import java.util.Map;
@@ -37,7 +38,9 @@ class JpaEavSchemaRepositoryIntegrationTest {
         v1 = this.schemas.replaceDraftFields(
             definitionId,
             v1.id(),
-            List.of(new EavFieldSpec(fieldId, "severity", "Severity", EavDataType.STRING, true, Map.of()))
+            List.of(
+                new EavFieldSpec(fieldId, "severity", LocalizedLabel.of("Severity"), EavDataType.STRING, true, Map.of())
+            )
         );
         EavSchemaVersionInfo published = this.schemas.publish(definitionId, v1.id());
 

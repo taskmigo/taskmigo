@@ -94,15 +94,12 @@ public final class JpaQueryExpressionBinder {
             ) {
                 throw unsupported("null comparison");
             }
-            Expression<?> value = value(
-                leftNull ? binary.right() : binary.left(),
-                root,
-                query,
-                builder,
-                schema,
-                context
-            );
-            return binary.operator() == QueryExpression.BinaryOperator.EQUAL ? value.isNull() : value.isNotNull();
+            QueryExpression operand = leftNull ? binary.right() : binary.left();
+            Predicate absent =
+                operand instanceof QueryExpression.Reference reference
+                    ? binding(reference, schema, context).valueExpression().isAbsent(root, query, builder)
+                    : value(operand, root, query, builder, schema, context).isNull();
+            return binary.operator() == QueryExpression.BinaryOperator.EQUAL ? absent : absent.not();
         }
         Expression<?> firstOperand = comparisonValue(
             binary.left(),
@@ -158,8 +155,7 @@ public final class JpaQueryExpressionBinder {
         if (type != String.class) {
             throw unsupported("contains field type");
         }
-        Expression<String> field = field(reference, root, query, builder, schema, context).as(String.class);
-        return builder.like(field, literalContainsPattern(text), '\\');
+        return binding(reference, schema, context).valueExpression().contains(root, query, builder, text);
     }
 
     static String literalContainsPattern(String value) {

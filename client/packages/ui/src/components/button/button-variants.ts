@@ -12,7 +12,10 @@ const textLayout =
 const focusIndicator =
   "focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring dark:focus-visible:ring-ring";
 
-export type ButtonVariant = NonNullable<ComponentProps<typeof ShadcnButton>["variant"]>;
+type UpstreamVariant = NonNullable<ComponentProps<typeof ShadcnButton>["variant"]>;
+
+/** `destructive-outline` opens or stages a destructive step; `destructive` confirms it. */
+export type ButtonVariant = UpstreamVariant | "destructive-outline";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 const textSizes = { xs: "xs", sm: "sm", md: "default", lg: "lg" } as const;
@@ -31,13 +34,23 @@ export function resolveButtonSize(size: ButtonSize, iconOnly: boolean) {
   };
 }
 
-type ButtonStyleProperties = Pick<ComponentProps<typeof ShadcnButton>, "variant"> & {
+type ButtonStyleProperties = {
+  variant?: ButtonVariant | null | undefined;
   size?: ButtonSize;
   iconOnly?: boolean;
   className?: string | undefined;
 };
 
-export function resolveButtonVariant(variant: ComponentProps<typeof ShadcnButton>["variant"]) {
+/** The upstream variant that a public variant is built on. */
+export function upstreamButtonVariant(variant: ButtonVariant | null | undefined) {
+  return variant === "destructive-outline" ? "outline" : variant;
+}
+
+export function resolveButtonVariant(variant: ButtonVariant | null | undefined) {
+  if (variant === "destructive-outline") {
+    return "border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive dark:hover:bg-destructive/10";
+  }
+
   if (variant === "destructive") {
     return "bg-destructive text-destructive-foreground hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90";
   }
@@ -64,7 +77,7 @@ export function buttonVariants({
   const resolved = resolveButtonSize(size, iconOnly);
 
   return cn(
-    shadcnButtonVariants({ variant, size: resolved.size }),
+    shadcnButtonVariants({ variant: upstreamButtonVariant(variant), size: resolved.size }),
     resolved.className,
     resolveButtonVariant(variant),
     className,

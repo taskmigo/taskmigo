@@ -7,6 +7,7 @@ import io.taskmigo.eav.schema.application.EavFieldSpec;
 import io.taskmigo.eav.schema.application.EavSchemaService;
 import io.taskmigo.eav.schema.application.EavSchemaVersionInfo;
 import io.taskmigo.eav.schema.domain.EavDataType;
+import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import io.taskmigo.eav.value.application.EavInstanceService;
 import io.taskmigo.eav.value.application.EavInstanceView;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
@@ -46,9 +47,16 @@ class JpaEavInstanceRepositoryIntegrationTest {
             definitionId,
             v1.id(),
             List.of(
-                new EavFieldSpec(severityId, "severity", "Severity", EavDataType.STRING, true, Map.of()),
-                new EavFieldSpec(scoreId, "score", "Score", EavDataType.NUMBER, false, Map.of()),
-                new EavFieldSpec(noteId, "note", "Note", EavDataType.STRING, false, Map.of())
+                new EavFieldSpec(
+                    severityId,
+                    "severity",
+                    LocalizedLabel.of("Severity"),
+                    EavDataType.STRING,
+                    true,
+                    Map.of()
+                ),
+                new EavFieldSpec(scoreId, "score", LocalizedLabel.of("Score"), EavDataType.NUMBER, false, Map.of()),
+                new EavFieldSpec(noteId, "note", LocalizedLabel.of("Note"), EavDataType.STRING, false, Map.of())
             )
         );
         EavSchemaVersionInfo publishedV1 = this.schemas.publish(definitionId, v1.id());
@@ -79,10 +87,10 @@ class JpaEavInstanceRepositoryIntegrationTest {
                 new EavFieldSpec(
                     UUID.randomUUID(),
                     "severity",
-                    "Severity",
+                    LocalizedLabel.of("Severity"),
                     EavDataType.ENUM,
                     true,
-                    Map.of("options", List.of("HIGH", "LOW"))
+                    Map.of("options", List.of(option("HIGH"), option("LOW")))
                 )
             )
         );
@@ -93,5 +101,9 @@ class JpaEavInstanceRepositoryIntegrationTest {
         assertThat(historical.schemaVersionId()).isEqualTo(publishedV1.id());
         assertThat(historical.values()).containsEntry("severity", "still-legacy");
         assertThat(this.instances.get(created.id())).isEqualTo(historical);
+    }
+
+    private static Map<String, Object> option(String key) {
+        return Map.of("key", key, "labels", Map.of("en", key));
     }
 }

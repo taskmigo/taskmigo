@@ -17,10 +17,6 @@ export function validFieldKey(key: string) {
   return key.length <= 200 && keyValidation.test(key);
 }
 
-export function validFieldLabel(label: string) {
-  return label.length <= 200 && label.trim().length > 0;
-}
-
 /** Why a ticket field change failed; the interface translates each reason. */
 export type MutationFailure = "conflict" | "forbidden" | "rejected" | "missing" | "unconfirmed";
 

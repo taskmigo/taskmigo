@@ -1,5 +1,5 @@
 /// Owns reusable versioned typed EAV schema, value, and query capabilities.
-@ApplicationModule(allowedDependencies = { "query", "jpaquery" })
+@ApplicationModule(allowedDependencies = { "foundation", "query", "jpaquery" })
 @NullMarked
 package io.taskmigo.eav;
 

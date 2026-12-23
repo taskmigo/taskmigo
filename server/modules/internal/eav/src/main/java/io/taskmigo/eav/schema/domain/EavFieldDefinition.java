@@ -3,11 +3,9 @@ package io.taskmigo.eav.schema.domain;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.Collection;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
@@ -15,22 +13,21 @@ import org.jspecify.annotations.Nullable;
 public record EavFieldDefinition(
     UUID fieldId,
     String key,
-    String label,
+    LocalizedLabel labels,
     EavDataType dataType,
     boolean required,
     Map<String, Object> constraints
 ) {
+    private static final String MULTIPLE = "multiple";
+
     public EavFieldDefinition {
         Objects.requireNonNull(fieldId);
         Objects.requireNonNull(key);
-        Objects.requireNonNull(label);
+        Objects.requireNonNull(labels);
         Objects.requireNonNull(dataType);
         constraints = Map.copyOf(Objects.requireNonNull(constraints));
         if (key.isBlank()) {
             throw new IllegalArgumentException("EAV field key must not be blank");
-        }
-        if (label.isBlank()) {
-            throw new IllegalArgumentException("EAV field label must not be blank");
         }
         for (String name : constraints.keySet()) {
             if (!dataType.supportsConstraint(name)) {
@@ -38,6 +35,32 @@ public record EavFieldDefinition(
             }
         }
         validateConstraints(dataType, constraints);
+        constraints = canonicalConstraints(dataType, constraints);
+    }
+
+    /// Returns whether an ENUM field accepts several distinct options instead of exactly one.
+    public boolean multiple() {
+        return Boolean.TRUE.equals(this.constraints.get(MULTIPLE));
+    }
+
+    /// Stores ENUM rules in one canonical form: no blank translations and no explicit default selection mode.
+    private static Map<String, Object> canonicalConstraints(EavDataType type, Map<String, Object> constraints) {
+        if (type != EavDataType.ENUM) {
+            return constraints;
+        }
+        Map<String, Object> canonical = new HashMap<>(constraints);
+        canonical.computeIfPresent(EavEnumOption.CONSTRAINT, (name, options) ->
+            EavEnumOption.from(constraints).stream().map(EavEnumOption::toConstraint).toList()
+        );
+        canonical.remove(MULTIPLE, false);
+        return Map.copyOf(canonical);
+    }
+
+    private static void validateEnum(Map<String, Object> constraints) {
+        EavEnumOption.from(constraints);
+        if (constraints.containsKey(MULTIPLE) && !(constraints.get(MULTIPLE) instanceof Boolean)) {
+            throw new IllegalArgumentException("EAV ENUM multiple constraint must be true or false");
+        }
     }
 
     private static void validateConstraints(EavDataType type, Map<String, Object> constraints) {
@@ -46,7 +69,7 @@ public record EavFieldDefinition(
             case NUMBER -> validateNumberRange(constraints);
             case DATE -> validateDateRange(constraints);
             case DATETIME -> validateDateTimeRange(constraints);
-            case ENUM -> validateEnumOptions(constraints);
+            case ENUM -> validateEnum(constraints);
             case BOOLEAN, UUID -> {
             }
         }
@@ -84,22 +107,6 @@ public record EavFieldDefinition(
         Instant maximum = instantConstraint(constraints, "maximum");
         if (minimum != null && maximum != null && minimum.isAfter(maximum)) {
             throw new IllegalArgumentException("DATETIME minimum must not exceed maximum");
-        }
-    }
-
-    private static void validateEnumOptions(Map<String, Object> constraints) {
-        Object raw = constraints.get("options");
-        if (raw == null) {
-            return;
-        }
-        if (!(raw instanceof Collection<?> options) || options.isEmpty()) {
-            throw new IllegalArgumentException("ENUM options constraint must be a non-empty collection");
-        }
-        Set<String> unique = new HashSet<>();
-        for (Object option : options) {
-            if (!(option instanceof String key) || key.isBlank() || !unique.add(key)) {
-                throw new IllegalArgumentException("ENUM options must contain unique non-blank stable keys");
-            }
         }
     }
 

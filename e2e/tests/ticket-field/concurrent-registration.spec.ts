@@ -19,8 +19,14 @@ test.describe("Concurrent registration", () => {
 
       const responses = await test.step("When competing registrations submit the same key", async () =>
         Promise.all([
-          api.request.post(fieldsUrl, { headers, data: { key, label: "First registration", dataType: "NUMBER" } }),
-          api.request.post(fieldsUrl, { headers, data: { key, label: "Second registration", dataType: "STRING" } }),
+          api.request.post(fieldsUrl, {
+            headers,
+            data: { key, labels: { en: "First registration" }, dataType: "NUMBER" },
+          }),
+          api.request.post(fieldsUrl, {
+            headers,
+            data: { key, labels: { en: "Second registration" }, dataType: "STRING" },
+          }),
         ]));
 
       await test.step("Then one Field is persisted exactly as accepted and the other request conflicts", async () => {
@@ -29,7 +35,7 @@ test.describe("Concurrent registration", () => {
         const { data: winner } = await responses[winnerIndex]!.json();
         expect(winner).toMatchObject({
           key,
-          label: winnerIndex === 0 ? "First registration" : "Second registration",
+          labels: { en: winnerIndex === 0 ? "First registration" : "Second registration" },
           dataType: winnerIndex === 0 ? "NUMBER" : "STRING",
           status: "ACTIVE",
         });

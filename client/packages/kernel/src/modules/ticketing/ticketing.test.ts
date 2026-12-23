@@ -34,7 +34,7 @@ const ticket = {
 
 const template = {
   id: "template-old",
-  fields: [{ key: "description", label: "Description", dataType: "STRING", required: false }],
+  fields: [{ key: "description", labels: { en: "Description" }, dataType: "STRING", required: false }],
 };
 
 const type = {
@@ -256,10 +256,18 @@ test("Template inspection preserves field identity and activation sends the expe
       {
         fieldId: "field-one",
         key: "description",
-        label: "Details",
+        labels: { en: "Details", vi: "Chi tiết" },
         dataType: "STRING",
         required: true,
         constraints: { minLength: 2, maxLength: 40 },
+      },
+      {
+        fieldId: "field-two",
+        key: "components",
+        labels: { en: "Components" },
+        dataType: "ENUM",
+        required: false,
+        constraints: { multiple: true, options: [{ key: "web", labels: { en: "Web", vi: "Trang web" } }] },
       },
     ],
   };
@@ -284,7 +292,21 @@ test("Template inspection preserves field identity and activation sends the expe
   const sdk = open();
 
   const fields = [
-    { fieldId: "field-one", label: "Details", required: true, constraints: { minLength: 2, maxLength: 40 } },
+    {
+      fieldId: "field-one",
+      labels: { en: "Details", vi: "Chi tiết" },
+      required: true,
+      constraints: { minLength: 2, maxLength: 40 },
+    },
+    {
+      fieldId: "field-two",
+      labels: { en: "Components" },
+      required: false,
+      constraints: {
+        multiple: true,
+        options: [{ key: "web", labels: { en: "Web", vi: "Trang web" }, reuse: true as const }],
+      },
+    },
   ];
 
   await expect(sdk.ticketTypes.getTemplate({ id: type.id, templateVersionId: version.id })).resolves.toMatchObject({

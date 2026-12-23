@@ -1,211 +1,149 @@
 "use client";
 
-import { useForm } from "@tanstack/react-form";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@taskmigo/ui/AlertDialog";
 import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
-import { FormInput } from "@taskmigo/ui/Form";
+import { LockedInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
+import { Check, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
-import { fieldMutationFailure, validFieldLabel, type FieldDetails } from "./ticket-field-management-model";
-import { useArchiveTicketField, useRenameTicketField } from "./ticket-field-queries";
+import { useState, type FormEvent } from "react";
+import { IdentityHeader } from "../IdentityHeader";
+import { LabelEditor } from "../labels/LabelEditor";
+import { labelPatch, validLabel } from "../labels/translations-model";
+import { useLabel } from "../labels/use-label";
+import { LifecycleBadge } from "../LifecycleBadge";
+import { panel, panelActions, panelGrid } from "../panel";
+import { ArchiveTicketField } from "./ArchiveTicketField";
+import { DataTypeIcon } from "./DataTypeIcon";
+import { fieldMutationFailure, type FieldDetails } from "./ticket-field-management-model";
+import { useArchiveTicketField, useUpdateFieldLabels } from "./ticket-field-queries";
 
 export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
   const t = useTranslations("ticketFields.properties");
   const types = useTranslations("ticketFields.dataTypes");
-  const statusLabels = useTranslations("ticketFields.status");
+  const statusLabels = useTranslations("ticketAdministration");
   const failures = useTranslations("ticketFields.failure");
-  const mutation = useRenameTicketField(saved);
+  const label = useLabel();
+  const mutation = useUpdateFieldLabels(saved);
   const archive = useArchiveTicketField(saved);
-  const [archiveOpen, setArchiveOpen] = useState(false);
-  const archiveInFlight = useRef(false);
+  const [labels, setLabels] = useState(saved.labels);
+  const patch = labelPatch(saved.labels, labels);
+  const changed = Object.keys(patch).length > 0;
+  const pending = mutation.isPending || archive.isPending;
 
-  const form = useForm({
-    defaultValues: { label: saved.label },
-    validators: {
-      onChange: ({ value }) => (validFieldLabel(value.label) ? undefined : t("nameRequired")),
-    },
-    onSubmit: async ({ value, formApi }) => {
-      if (value.label === saved.label) {
-        return;
-      }
-      try {
-        const updated = await mutation.mutateAsync(value.label);
-        formApi.reset({ label: updated.label });
-      } catch {
-        // Mutation state retains the error and the form retains its values.
-        return;
-      }
-    },
-  });
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (changed && validLabel(labels.en) && !pending) {
+      // The mutation keeps its own error and the form keeps its values.
+      mutation.mutate(patch, { onSuccess: (updated) => setLabels(updated.labels) });
+    }
+  }
 
   return (
     <>
-      <form
-        className="space-y-4 rounded-lg border p-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void form.handleSubmit();
-        }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold">{t("title")}</h2>
-          <Badge variant="secondary">{statusLabels(saved.status)}</Badge>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="min-w-0 space-y-2">
+      <IdentityHeader
+        icon={<DataTypeIcon dataType={saved.dataType} size="lg" />}
+        name={label(saved.labels)}
+        identifier={saved.key}
+        status={<LifecycleBadge status={saved.status} label={statusLabels(saved.status)} />}
+        action={saved.status === "ACTIVE" && <ArchiveTicketField archive={archive} disabled={mutation.isPending} />}
+      />
+      <div className={panelGrid}>
+        <form className={`space-y-4 ${panel}`} aria-labelledby="field-properties" onSubmit={submit}>
+          <h2 id="field-properties" className="font-semibold">
+            {t("title")}
+          </h2>
+          <LabelEditor
+            fieldKey={saved.key}
+            targets={[{ id: "field", labels }]}
+            disabled={pending}
+            onChange={([edited]) => {
+              if (edited) {
+                mutation.reset();
+                setLabels(edited.labels);
+              }
+            }}
+          />
+          <p className="text-sm text-muted-foreground">{t("missingTranslations")}</p>
+          <div className="space-y-2">
             <Label htmlFor="field-key">{t("key")}</Label>
-            <FormInput id="field-key" value={saved.key} readOnly />
+            <LockedInput id="field-key" className="font-mono" value={saved.key} />
           </div>
-          <form.Field name="label">
-            {(field) => (
-              <div className="min-w-0 space-y-2">
-                <Label htmlFor="field-name">{t("name")}</Label>
-                <FormInput
-                  id="field-name"
-                  value={field.state.value}
-                  required
-                  maxLength={200}
-                  disabled={mutation.isPending || archive.isPending}
-                  onBlur={field.handleBlur}
-                  onChange={(event) => {
-                    mutation.reset();
-                    field.handleChange(event.target.value);
-                  }}
-                />
-              </div>
-            )}
-          </form.Field>
-          <div className="min-w-0 space-y-2">
+          <div className="space-y-2">
             <Label htmlFor="field-data-type">{t("dataType")}</Label>
-            <FormInput id="field-data-type" value={types(saved.dataType)} readOnly />
+            <LockedInput id="field-data-type" value={types(saved.dataType)} />
           </div>
-        </div>
-        {saved.status === "ARCHIVED" && <p className="text-sm text-muted-foreground">{t("archivedNote")}</p>}
-        <form.Subscribe selector={(state) => [state.values.label, state.canSubmit, state.isSubmitting] as const}>
-          {([label, canSubmit, submitting]) => (
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="submit"
-                disabled={
-                  !canSubmit ||
-                  submitting ||
-                  mutation.isPending ||
-                  archive.isPending ||
-                  archiveOpen ||
-                  label === saved.label ||
-                  !validFieldLabel(label)
-                }
-              >
-                {submitting ? t("saving") : t("save")}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={label === saved.label || submitting || mutation.isPending || archive.isPending}
-                onClick={() => {
-                  form.reset({ label: saved.label });
-                  mutation.reset();
-                }}
-              >
-                {t("cancel")}
-              </Button>
-            </div>
+          <p className="text-sm text-muted-foreground">{t("immutable")}</p>
+          {saved.status === "ARCHIVED" && <p className="text-sm text-muted-foreground">{t("archivedNote")}</p>}
+          {mutation.isSuccess && (
+            <p role="status" className="text-sm">
+              {t("saved")}
+            </p>
           )}
-        </form.Subscribe>
-        {mutation.isSuccess && (
-          <p role="status" className="text-sm">
-            {t("saved")}
-          </p>
-        )}
-        {mutation.isError && (
-          <Alert variant="destructive">
-            <AlertTitle>{t("saveFailed")}</AlertTitle>
-            <AlertDescription>{failures(fieldMutationFailure(mutation.error))}</AlertDescription>
-          </Alert>
-        )}
-      </form>
-      {saved.status !== "ARCHIVED" && (
-        <AlertDialog
-          open={archiveOpen}
-          onOpenChange={(open) => {
-            if (!archiveInFlight.current) {
-              setArchiveOpen(open);
-            }
-          }}
-        >
-          <AlertDialogTrigger
-            render={<Button type="button" variant="destructive" disabled={mutation.isPending || archive.isPending} />}
-          >
-            {t("archive")}
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t("archiveTitle")}</AlertDialogTitle>
-              <AlertDialogDescription>{t("archiveDescription")}</AlertDialogDescription>
-            </AlertDialogHeader>
-            {archive.isError && (
-              <Alert variant="destructive">
-                <AlertTitle>{t("archiveFailed")}</AlertTitle>
-                <AlertDescription>{failures(fieldMutationFailure(archive.error))}</AlertDescription>
-              </Alert>
-            )}
-            <AlertDialogFooter>
-              <AlertDialogCancel disabled={archive.isPending}>{t("cancel")}</AlertDialogCancel>
-              <AlertDialogAction
-                variant="destructive"
-                disabled={archive.isPending || mutation.isPending}
-                onClick={() => {
-                  if (archiveInFlight.current) {
-                    return;
-                  }
-
-                  archiveInFlight.current = true;
-
-                  void archive
-                    .mutateAsync()
-                    .then(() => setArchiveOpen(false))
-                    .catch(() => {})
-                    .finally(() => {
-                      archiveInFlight.current = false;
-                    });
-                }}
-              >
-                {archive.isPending ? t("archiving") : t("archiveConfirm")}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
-      <section className="space-y-4 rounded-lg border p-4">
-        <h2 className="font-semibold">{t("capabilities")}</h2>
-        <dl className="space-y-3 text-sm">
-          <div className="space-y-1">
-            <dt className="text-muted-foreground">{t("operators")}</dt>
-            <dd className="break-words">{saved.operators.join(", ") || t("none")}</dd>
+          {mutation.isError && (
+            <Alert variant="destructive">
+              <AlertTitle>{t("saveFailed")}</AlertTitle>
+              <AlertDescription>{failures(fieldMutationFailure(mutation.error))}</AlertDescription>
+            </Alert>
+          )}
+          <div className={panelActions}>
+            <Button
+              variant="outline"
+              disabled={!changed || pending}
+              onClick={() => {
+                setLabels(saved.labels);
+                mutation.reset();
+              }}
+            >
+              {t("cancel")}
+            </Button>
+            <Button type="submit" disabled={!changed || !validLabel(labels.en) || pending}>
+              {mutation.isPending ? t("saving") : t("save")}
+            </Button>
           </div>
-          <div>
-            <dt className="text-muted-foreground">{t("sortable")}</dt>
-            <dd>{saved.sortable ? t("yes") : t("no")}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">{t("nullable")}</dt>
-            <dd>{saved.nullable ? t("yes") : t("no")}</dd>
-          </div>
-        </dl>
-      </section>
+        </form>
+        <QueryCapabilities field={saved} />
+      </div>
     </>
+  );
+}
+
+function QueryCapabilities({ field }: { field: FieldDetails }) {
+  const t = useTranslations("ticketFields.properties");
+
+  return (
+    <section className={`space-y-4 ${panel}`} aria-labelledby="field-capabilities">
+      <h2 id="field-capabilities" className="font-semibold">
+        {t("capabilities")}
+      </h2>
+      <dl className="text-sm">
+        <div className="space-y-2 pb-4">
+          <dt className="text-muted-foreground">{t("operators")}</dt>
+          <dd className="flex flex-wrap gap-1.5">
+            {field.operators.length === 0
+              ? t("none")
+              : field.operators.map((operator) => (
+                  <Badge key={operator} variant="outline" className="font-mono">
+                    {operator}
+                  </Badge>
+                ))}
+          </dd>
+        </div>
+        {(["sortable", "nullable"] as const).map((capability) => (
+          <div key={capability} className="flex items-center justify-between gap-3 border-t py-3">
+            <dt className="text-muted-foreground">{t(capability)}</dt>
+            <dd className="flex items-center gap-1.5">
+              {field[capability] ? (
+                <Check aria-hidden="true" className="size-4 text-x-success" />
+              ) : (
+                <X aria-hidden="true" className="size-4 text-muted-foreground" />
+              )}
+              {field[capability] ? t("yes") : t("no")}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }

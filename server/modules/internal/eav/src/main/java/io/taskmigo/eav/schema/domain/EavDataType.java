@@ -10,7 +10,7 @@ public enum EavDataType {
     DATE(Set.of("minimum", "maximum")),
     DATETIME(Set.of("minimum", "maximum")),
     UUID(Set.of()),
-    ENUM(Set.of("options"));
+    ENUM(Set.of("options", "multiple"));
 
     private final Set<String> constraintNames;
 

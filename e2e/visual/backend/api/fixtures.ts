@@ -35,7 +35,7 @@ export const types = typeAppearances.map(({ name, color, icon }, index): TicketT
       {
         fieldId: id(500),
         key: "description",
-        label: "Description",
+        labels: { en: "Description" },
         dataType: "STRING",
         required: false,
         constraints: {},
@@ -66,7 +66,7 @@ export const historicalTemplate = {
     {
       fieldId: id(500),
       key: "description",
-      label: "Description",
+      labels: { en: "Description" },
       dataType: "STRING",
       required: false,
       constraints: {},
@@ -74,7 +74,7 @@ export const historicalTemplate = {
     {
       fieldId: id(501),
       key: "legacyEstimate",
-      label: "Legacy estimate",
+      labels: { en: "Legacy estimate" },
       dataType: "NUMBER",
       required: false,
       constraints: {},
@@ -82,7 +82,7 @@ export const historicalTemplate = {
     {
       fieldId: id(502),
       key: "legacyFlag",
-      label: "Legacy flag",
+      labels: { en: "Legacy flag" },
       dataType: "BOOLEAN",
       required: false,
       constraints: {},
@@ -90,10 +90,15 @@ export const historicalTemplate = {
     {
       fieldId: id(503),
       key: "legacySeverity",
-      label: "Legacy severity",
+      labels: { en: "Legacy severity" },
       dataType: "ENUM",
       required: false,
-      constraints: { options: ["low", "high"] },
+      constraints: {
+        options: [
+          { key: "low", labels: { en: "Low" } },
+          { key: "high", labels: { en: "High" } },
+        ],
+      },
     },
   ],
 } satisfies NonNullable<TicketType["currentTemplate"]>;
@@ -123,7 +128,7 @@ export const historicalTypes = types.map((type): TicketType =>
             {
               fieldId: id(504),
               key: "requiredFlag",
-              label: "Required flag",
+              labels: { en: "Required flag" },
               dataType: "BOOLEAN",
               required: true,
               constraints: {},

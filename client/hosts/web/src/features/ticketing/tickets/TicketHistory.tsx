@@ -10,7 +10,8 @@ import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { Pagination, PaginationContent, PaginationItem } from "@taskmigo/ui/Pagination";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
-import type { TemplateField } from "./ticket-form-values";
+import { useLabel } from "#/features/ticketing/labels/use-label.ts";
+import { optionText, selectedKeys, type TemplateField } from "./ticket-form-values";
 import { HistoryDiffView } from "./HistoryDiffView";
 import { compareText, describeValue, isLongText, pageItems, type HistoryValue } from "./ticket-history-model";
 
@@ -197,7 +198,18 @@ function HistoryEvent({
 
 function HistoryChange({ change, fields }: { change: TicketHistoryChange; fields: TemplateField[] }) {
   const t = useTranslations("tickets.history");
-  const label = fieldLabel(change.field, fields, (key) => t(`fields.${key}`));
+  const resolve = useLabel();
+  const field = templateFieldOf(change.field, fields);
+  const label = fieldLabel(change.field, field && resolve(field.labels), (key) => t(`fields.${key}`));
+
+  // Recorded option keys stay readable: each one shows the label of this Ticket's own Template version.
+  const describe = (value: unknown) =>
+    describeValue(
+      field?.dataType === "ENUM" && value !== null && value !== undefined
+        ? selectedKeys(value).map((key) => optionText(field, key, resolve))
+        : value,
+    );
+
   let body;
   if (change.sensitive) {
     body = <p className="text-muted-foreground">{t("sensitive")}</p>;
@@ -207,13 +219,13 @@ function HistoryChange({ change, fields }: { change: TicketHistoryChange; fields
     body = (
       <p className="flex flex-wrap items-center gap-2 break-words">
         <span className="min-w-0 rounded-md bg-red-500/10 px-2 py-0.5">
-          <ValueText value={describeValue(change.before)} />
+          <ValueText value={describe(change.before)} />
         </span>
         <span aria-label={t("changedTo")} className="text-muted-foreground">
           →
         </span>
         <span className="min-w-0 rounded-md bg-emerald-500/10 px-2 py-0.5">
-          <ValueText value={describeValue(change.after)} />
+          <ValueText value={describe(change.after)} />
         </span>
       </p>
     );
@@ -227,13 +239,22 @@ function HistoryChange({ change, fields }: { change: TicketHistoryChange; fields
   );
 }
 
-function fieldLabel(field: string, fields: TemplateField[], common: (key: "title" | "status") => string) {
+function customFieldKey(field: string) {
+  return field.startsWith(customFieldPrefix) ? field.slice(customFieldPrefix.length) : field;
+}
+
+function templateFieldOf(field: string, fields: TemplateField[]) {
+  return field === "title" || field === "status"
+    ? undefined
+    : fields.find((candidate) => candidate.key === customFieldKey(field));
+}
+
+function fieldLabel(field: string, label: string | undefined, common: (key: "title" | "status") => string) {
   if (field === "title" || field === "status") {
     return common(field);
   }
-  const key = field.startsWith(customFieldPrefix) ? field.slice(customFieldPrefix.length) : field;
 
-  return fields.find((candidate) => candidate.key === key)?.label ?? humanize(key);
+  return label ?? humanize(customFieldKey(field));
 }
 
 function humanize(key: string) {

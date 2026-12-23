@@ -15,10 +15,10 @@ async function createTicket(taskmigo: Taskmigo) {
 
   await taskmigo.signIn();
   const definitions = [
-    { key: requiredKey, label: "Required text", dataType: "STRING", required: true },
-    { key: numberKey, label: "Optional number", dataType: "NUMBER", required: false },
-    { key: booleanKey, label: "Optional Boolean", dataType: "BOOLEAN", required: false },
-    { key: optionalKey, label: "Optional text", dataType: "STRING", required: false },
+    { key: requiredKey, labels: { en: "Required text" }, dataType: "STRING", required: true },
+    { key: numberKey, labels: { en: "Optional number" }, dataType: "NUMBER", required: false },
+    { key: booleanKey, labels: { en: "Optional Boolean" }, dataType: "BOOLEAN", required: false },
+    { key: optionalKey, labels: { en: "Optional text" }, dataType: "STRING", required: false },
   ];
   const fields = [];
   for (const { required, ...data } of definitions) {

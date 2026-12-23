@@ -1,7 +1,9 @@
 package io.taskmigo.eav.schema.application;
 
+import io.taskmigo.eav.schema.domain.EavEnumOption;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -46,6 +48,10 @@ public interface EavSchemaRepository {
 
     @SuppressWarnings("NullableProblems")
     Optional<EavFieldSpec> publishedField(UUID definitionId, UUID fieldId);
+
+    /// Loads the ENUM options of every published revision that contains one of the supplied fields, oldest first.
+    @SuppressWarnings("NullableProblems")
+    Map<UUID, List<EavEnumOption>> publishedOptions(Collection<UUID> fieldIds);
 
     @SuppressWarnings("NullableProblems")
     void setCurrentVersion(UUID definitionId, @Nullable UUID versionId);

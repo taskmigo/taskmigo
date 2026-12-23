@@ -38,6 +38,7 @@ import org.hibernate.SessionFactory;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -116,6 +117,50 @@ class TicketConcurrencyHistoryIntegrationTest {
     }
 
     @Test
+    @Tag("requirement:TICKET-FIELD-FR-0008")
+    @DisplayName("concurrent Types publishing the same new ENUM option key let exactly one of them define it")
+    void shouldSerializeConcurrentOptionPublication() throws Exception {
+        UUID fieldId = this.fieldService.create("racingOption", Map.of("en", "Racing"), TicketFieldType.ENUM).id();
+        List<TicketFieldSpec> fields = List.of(
+            new TicketFieldSpec(fieldId, null, false, Map.of("options", List.of(option("shared"))))
+        );
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch go = new CountDownLatch(1);
+
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            List<Future<TicketTypeInfo>> attempts = List.of("racing-a", "racing-b")
+                .stream()
+                .map(key ->
+                    executor.submit(() -> {
+                        ready.countDown();
+                        await(go);
+                        return this.ticketTypes.create(key, key, fields);
+                    })
+                )
+                .toList();
+            try {
+                assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+            } finally {
+                go.countDown();
+            }
+
+            int created = 0;
+            for (Future<TicketTypeInfo> attempt : attempts) {
+                try {
+                    attempt.get(10, TimeUnit.SECONDS);
+                    created++;
+                } catch (ExecutionException exception) {
+                    assertThat(exception.getCause()).isInstanceOfSatisfying(TicketTypeException.class, failure ->
+                        assertThat(failure.type()).isEqualTo(DomainFailureType.CONFLICT)
+                    );
+                }
+            }
+            assertThat(created).isEqualTo(1);
+        }
+        assertThat(this.ticketTypes.list()).hasSize(1);
+    }
+
+    @Test
     @DisplayName("concurrent replacement using the same base template allows exactly one activation")
     void shouldSerializeConcurrentActivation() throws Exception {
         TicketTypeInfo type = this.ticketTypes.create("double-publish", "Double publish", List.of());
@@ -166,8 +211,8 @@ class TicketConcurrencyHistoryIntegrationTest {
     @DisplayName("historical values survive label rename field removal type replacement and retirement")
     void shouldPreserveHistoricalCorpusAcrossSchemaEvolution() {
         UUID actor = insertUser("historical-corpus");
-        UUID severityV1Id = this.fieldService.create("severity", "Severity", TicketFieldType.STRING).id();
-        UUID noteId = this.fieldService.create("note", "Note", TicketFieldType.STRING).id();
+        UUID severityV1Id = this.fieldService.create("severity", Map.of("en", "Severity"), TicketFieldType.STRING).id();
+        UUID noteId = this.fieldService.create("note", Map.of("en", "Note"), TicketFieldType.STRING).id();
         TicketTypeInfo type = this.ticketTypes.create(
             "historical-corpus",
             "Historical corpus",
@@ -190,13 +235,22 @@ class TicketConcurrencyHistoryIntegrationTest {
         TicketTemplateInfo v2 = this.ticketTypes.createTemplate(
             typeId,
             v1.id(),
-            List.of(new TicketFieldSpec(severityV1Id, "Impact level", true, Map.of()))
+            List.of(new TicketFieldSpec(severityV1Id, Map.of("en", "Impact level"), true, Map.of()))
         );
-        UUID severityEnumId = this.fieldService.create("severityLevel", "Impact level", TicketFieldType.ENUM).id();
+        UUID severityEnumId = this.fieldService
+            .create("severityLevel", Map.of("en", "Impact level"), TicketFieldType.ENUM)
+            .id();
         TicketTemplateInfo v3 = this.ticketTypes.createTemplate(
             typeId,
             v2.id(),
-            List.of(new TicketFieldSpec(severityEnumId, null, true, Map.of("options", List.of("HIGH", "LOW"))))
+            List.of(
+                new TicketFieldSpec(
+                    severityEnumId,
+                    null,
+                    true,
+                    Map.of("options", List.of(option("HIGH"), option("LOW")))
+                )
+            )
         );
         UUID currentId = this.tickets.create(
             typeId,
@@ -241,7 +295,12 @@ class TicketConcurrencyHistoryIntegrationTest {
     }
 
     private TicketFieldSpec field(String key, String label, TicketFieldType type, boolean required) {
-        return new TicketFieldSpec(this.fieldService.create(key, label, type).id(), null, required, Map.of());
+        return new TicketFieldSpec(
+            this.fieldService.create(key, Map.of("en", label), type).id(),
+            null,
+            required,
+            Map.of()
+        );
     }
 
     @Test
@@ -273,7 +332,7 @@ class TicketConcurrencyHistoryIntegrationTest {
         ready.countDown();
         await(go);
         try {
-            this.fieldService.create("concurrentField", "Concurrent field", type);
+            this.fieldService.create("concurrentField", Map.of("en", "Concurrent field"), type);
             return true;
         } catch (TicketFieldException exception) {
             assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT);
@@ -474,5 +533,9 @@ class TicketConcurrencyHistoryIntegrationTest {
             username + '-' + id
         );
         return id;
+    }
+
+    private static Map<String, Object> option(String key) {
+        return Map.of("key", key, "labels", Map.of("en", key));
     }
 }

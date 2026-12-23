@@ -17,23 +17,23 @@ public record TicketSeedDefinition(List<TicketField> ticketFields, List<TicketTy
     }
 
     /// Defines a shared field to register on first installation.
-    public record TicketField(String key, String label, TicketFieldType type) {}
+    public record TicketField(String key, Map<String, String> labels, TicketFieldType type) {}
 
     /// References a registered field by key in a Type's initial template.
     public record TicketFieldReference(
         String key,
-        @Nullable String label,
+        @Nullable Map<String, String> labels,
         boolean required,
         Map<String, Object> constraints
     ) {
         public TicketFieldReference(
             String key,
-            @Nullable String label,
+            @Nullable Map<String, String> labels,
             boolean required,
             @Nullable Map<String, Object> constraints
         ) {
             this.key = key;
-            this.label = label;
+            this.labels = labels;
             this.required = required;
             this.constraints = constraints == null ? Map.of() : Map.copyOf(constraints);
         }

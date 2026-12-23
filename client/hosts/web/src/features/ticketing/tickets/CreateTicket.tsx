@@ -14,6 +14,7 @@ import { routes } from "#/routes.ts";
 import { useQuery } from "@tanstack/react-query";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
+import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { isMarkdownDescription } from "#/features/ticketing/model.ts";
 import { TicketFieldInputs } from "./TicketFieldInputs";
 import { readTicketCreation } from "./ticket-form-values";
@@ -24,6 +25,7 @@ import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 export function CreateTicket() {
   const t = useTranslations("tickets.create");
   const sdk = useSDK();
+  const label = useLabel();
   const errorText = useErrorText();
   const recoverSession = useSessionRecovery();
 
@@ -57,7 +59,7 @@ export function CreateTicket() {
         await sdk.tickets.create({
           ticketTypeId: selected.id,
           expectedTemplateVersionId: selected.currentTemplate.id,
-          ...readTicketCreation(form, fields),
+          ...readTicketCreation(form, fields, label),
         }),
       );
 

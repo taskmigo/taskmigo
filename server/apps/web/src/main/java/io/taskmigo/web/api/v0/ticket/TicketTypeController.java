@@ -262,14 +262,19 @@ class TicketTypeController {
     @Schema(name = "TicketTemplateFieldRequest")
     record FieldRequest(
         @NotNull @Nullable UUID fieldId,
-        @Nullable String label,
+        @Schema(
+            description = "Complete labels by language; omit to copy the registered labels",
+            example = "{\"en\":\"Priority\",\"vi\":\"Mức độ ưu tiên\"}"
+        )
+        @Nullable
+        Map<String, String> labels,
         boolean required,
         @Nullable Map<String, Object> constraints
     ) {
         TicketFieldSpec toSpec() {
             return new TicketFieldSpec(
                 Objects.requireNonNull(this.fieldId),
-                this.label,
+                this.labels,
                 this.required,
                 this.constraints == null ? Map.of() : this.constraints
             );

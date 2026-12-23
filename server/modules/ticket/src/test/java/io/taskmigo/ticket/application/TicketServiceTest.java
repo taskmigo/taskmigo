@@ -11,7 +11,9 @@ import io.taskmigo.eav.schema.application.EavFieldSpec;
 import io.taskmigo.eav.schema.application.EavSchemaService;
 import io.taskmigo.eav.schema.application.EavSchemaVersionInfo;
 import io.taskmigo.eav.schema.domain.EavDataType;
+import io.taskmigo.eav.schema.domain.EavEnumOption;
 import io.taskmigo.eav.schema.domain.EavSchemaStatus;
+import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import io.taskmigo.eav.value.application.EavInstancePatchResult;
 import io.taskmigo.eav.value.application.EavInstanceService;
 import io.taskmigo.eav.value.application.EavInstanceView;
@@ -311,7 +313,7 @@ class TicketServiceTest {
     ) {}
 
     private static EavFieldSpec field(UUID id, String key, boolean required) {
-        return new EavFieldSpec(id, key, key, EavDataType.STRING, required, Map.of());
+        return new EavFieldSpec(id, key, LocalizedLabel.of(key), EavDataType.STRING, required, Map.of());
     }
 
     private static Map<String, @Nullable Object> nullableMap(@Nullable Object... entries) {
@@ -423,6 +425,11 @@ class TicketServiceTest {
 
         @Override
         public List<EavSchemaVersionInfo> versions(Collection<UUID> versionIds) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Map<UUID, List<EavEnumOption>> publishedOptions(Collection<UUID> fieldIds) {
             throw new UnsupportedOperationException();
         }
 

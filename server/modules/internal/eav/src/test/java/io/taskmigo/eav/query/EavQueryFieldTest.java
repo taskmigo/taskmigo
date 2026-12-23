@@ -37,7 +37,15 @@ class EavQueryFieldTest {
                         QueryOperator.LTE
                     );
                 }
-                case BOOLEAN, UUID, ENUM -> {
+                case ENUM -> {
+                    assertThat(field.sortable()).isFalse();
+                    assertThat(field.operators()).containsExactlyInAnyOrder(
+                        QueryOperator.EQ,
+                        QueryOperator.NE,
+                        QueryOperator.CONTAINS
+                    );
+                }
+                case BOOLEAN, UUID -> {
                     assertThat(field.sortable()).isFalse();
                     assertThat(field.operators()).containsExactlyInAnyOrder(QueryOperator.EQ, QueryOperator.NE);
                 }

@@ -2,8 +2,7 @@ import type { DataTableSearch } from "@taskmigo/ui/DataTable";
 
 interface Entry {
   key?: string | undefined;
-  name?: string;
-  label?: string;
+  name: string;
   dataType?: string;
   status: string;
 }
@@ -11,7 +10,7 @@ interface Entry {
 function value(row: Entry, id: string) {
   switch (id) {
     case "name": {
-      return row.name ?? row.label ?? "";
+      return row.name;
     }
     case "key": {
       return row.key ?? "";

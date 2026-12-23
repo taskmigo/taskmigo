@@ -21,6 +21,7 @@ dependencies {
     annotationProcessor(libs.hibernate.processor)
 
     implementation(platform(libs.spring.boot.bom))
+    api(project(":modules:foundation:core"))
     api(project(":modules:query"))
     api(project(":modules:internal:jpa-query"))
     implementation(libs.spring.boot.starter.data.jpa)

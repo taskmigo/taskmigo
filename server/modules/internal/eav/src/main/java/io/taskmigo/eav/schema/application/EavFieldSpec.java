@@ -2,6 +2,7 @@ package io.taskmigo.eav.schema.application;
 
 import io.taskmigo.eav.schema.domain.EavDataType;
 import io.taskmigo.eav.schema.domain.EavFieldDefinition;
+import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -10,7 +11,7 @@ import java.util.UUID;
 public record EavFieldSpec(
     UUID fieldId,
     String key,
-    String label,
+    LocalizedLabel labels,
     EavDataType dataType,
     boolean required,
     Map<String, Object> constraints
@@ -18,13 +19,13 @@ public record EavFieldSpec(
     public EavFieldSpec {
         Objects.requireNonNull(fieldId);
         Objects.requireNonNull(key);
-        Objects.requireNonNull(label);
+        Objects.requireNonNull(labels);
         Objects.requireNonNull(dataType);
         constraints = Map.copyOf(Objects.requireNonNull(constraints));
-        EavFieldDefinition definition = new EavFieldDefinition(fieldId, key, label, dataType, required, constraints);
+        EavFieldDefinition definition = new EavFieldDefinition(fieldId, key, labels, dataType, required, constraints);
         fieldId = definition.fieldId();
         key = definition.key();
-        label = definition.label();
+        labels = definition.labels();
         dataType = definition.dataType();
         required = definition.required();
         constraints = definition.constraints();
@@ -34,7 +35,7 @@ public record EavFieldSpec(
         return new EavFieldDefinition(
             this.fieldId,
             this.key,
-            this.label,
+            this.labels,
             this.dataType,
             this.required,
             this.constraints

@@ -18,6 +18,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -39,6 +40,8 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Ticket Field")
 class TicketFieldController {
 
+    private static final String LABELS_EXAMPLE = "{\"en\":\"Priority\",\"vi\":\"Mức độ ưu tiên\"}";
+
     private final TicketFieldService fields;
     private final ApiResponseFactory responses;
 
@@ -57,7 +60,7 @@ class TicketFieldController {
     ) {
         RegisteredTicketField field = this.fields.create(
             Objects.requireNonNull(request.key()),
-            Objects.requireNonNull(request.label()),
+            Objects.requireNonNull(request.labels()),
             Objects.requireNonNull(request.dataType())
         );
         return this.responses.created(
@@ -84,7 +87,7 @@ class TicketFieldController {
     }
 
     @PatchMapping(value = "/ticket-fields/{fieldId}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "Update a Ticket field label or archive it")
+    @Operation(summary = "Update Ticket field labels or archive it")
     @OpenApiConflict
     @OpenApiNotFound
     @OpenApiUnsupportedMediaType
@@ -94,7 +97,7 @@ class TicketFieldController {
         @Valid @RequestBody UpdateRequest request
     ) {
         return this.responses.ok(
-            this.fields.update(fieldId, request.label(), request.status()),
+            this.fields.update(fieldId, request.labels(), request.status()),
             "resource.ticket-field.updated",
             "Ticket field updated"
         );
@@ -103,10 +106,18 @@ class TicketFieldController {
     @Schema(name = "CreateTicketFieldRequest")
     record CreateRequest(
         @NotBlank @Nullable String key,
-        @NotBlank @Nullable String label,
+        @Schema(example = LABELS_EXAMPLE) @NotNull @Nullable Map<String, String> labels,
         @NotNull @Nullable TicketFieldType dataType
     ) {}
 
     @Schema(name = "UpdateTicketFieldRequest")
-    record UpdateRequest(@Nullable String label, @Nullable TicketFieldStatus status) {}
+    record UpdateRequest(
+        @Schema(
+            description = "Changed labels by language; a null translation removes it and omitted languages are kept",
+            example = LABELS_EXAMPLE
+        )
+        @Nullable
+        Map<String, @Nullable String> labels,
+        @Nullable TicketFieldStatus status
+    ) {}
 }

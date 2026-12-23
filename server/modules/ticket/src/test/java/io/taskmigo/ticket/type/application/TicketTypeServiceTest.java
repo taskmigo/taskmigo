@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.taskmigo.eav.schema.application.EavFieldSpec;
 import io.taskmigo.eav.schema.application.EavSchemaService;
 import io.taskmigo.eav.schema.application.EavSchemaVersionInfo;
+import io.taskmigo.eav.schema.domain.EavEnumOption;
 import io.taskmigo.eav.schema.domain.EavSchemaStatus;
 import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.ticket.field.application.TicketFieldRegistry;
@@ -27,6 +28,7 @@ import io.taskmigo.ticket.type.domain.TicketTypeStatus;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -37,6 +39,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class TicketTypeServiceTest {
@@ -46,7 +49,7 @@ class TicketTypeServiceTest {
     private final InMemoryTicketTypeRepository ticketTypes = new InMemoryTicketTypeRepository();
     private final FakeEavSchemaService schemas = new FakeEavSchemaService();
     private final InMemoryFieldRegistry registry = new InMemoryFieldRegistry();
-    private final TicketFieldService fieldService = new TicketFieldServiceImpl(this.registry);
+    private final TicketFieldService fieldService = new TicketFieldServiceImpl(this.registry, this.schemas);
     private final TicketTypeService service = new TicketTypeServiceImpl(
         this.ticketTypes,
         this.schemas,
@@ -72,7 +75,7 @@ class TicketTypeServiceTest {
     @Test
     @DisplayName("creates the initial active template and replaces it with an immutable revision")
     void shouldActivateTemplateSnapshots() {
-        UUID severityId = this.fieldService.create("severity", "Severity", TicketFieldType.STRING).id();
+        UUID severityId = this.fieldService.create("severity", Map.of("en", "Severity"), TicketFieldType.STRING).id();
         TicketFieldSpec field = new TicketFieldSpec(severityId, null, false, Map.of());
         TicketTypeInfo type = this.service.create("incident", "Incident", List.of(field));
         TicketTemplateInfo first = type.currentTemplate();
@@ -108,21 +111,21 @@ class TicketTypeServiceTest {
             "createdAt",
             "updatedAt"
         )) {
-            assertThatThrownBy(() -> this.fieldService.create(reserved, reserved, TicketFieldType.STRING)).isInstanceOf(
-                TicketFieldException.class
-            );
+            assertThatThrownBy(() ->
+                this.fieldService.create(reserved, Map.of("en", reserved), TicketFieldType.STRING)
+            ).isInstanceOf(TicketFieldException.class);
         }
 
-        this.fieldService.create("severity", "Severity", TicketFieldType.STRING);
-        assertThatThrownBy(() -> this.fieldService.create("severity", "Severity", TicketFieldType.NUMBER)).isInstanceOf(
-            TicketFieldException.class
-        );
+        this.fieldService.create("severity", Map.of("en", "Severity"), TicketFieldType.STRING);
+        assertThatThrownBy(() ->
+            this.fieldService.create("severity", Map.of("en", "Severity"), TicketFieldType.NUMBER)
+        ).isInstanceOf(TicketFieldException.class);
     }
 
     @Test
     @DisplayName("archived fields remain in historical snapshots but cannot be attached to a new revision")
     void shouldPreserveHistoryWhenFieldIsArchived() {
-        UUID fieldId = this.fieldService.create("severity", "Severity", TicketFieldType.STRING).id();
+        UUID fieldId = this.fieldService.create("severity", Map.of("en", "Severity"), TicketFieldType.STRING).id();
         TicketFieldSpec spec = new TicketFieldSpec(fieldId, null, false, Map.of());
         TicketTypeInfo type = this.service.create("incident", "Incident", List.of(spec));
         UUID previous = type.currentTemplate().id();
@@ -147,6 +150,94 @@ class TicketTypeServiceTest {
         assertThat(this.service.listTemplates(type.id()))
             .extracting(TicketTemplateInfo::id)
             .containsExactly(previous, next.id());
+    }
+
+    @Test
+    @Tag("requirement:TICKET-FIELD-FR-0007")
+    @DisplayName("a template copies the registry translations once and keeps them when the registry changes")
+    void shouldIsolateTemplateLabelsFromRegistry() {
+        UUID fieldId = this.fieldService
+            .create("severity", Map.of("en", "Severity", "vi", "Mức độ"), TicketFieldType.STRING)
+            .id();
+        TicketTypeInfo type = this.service.create(
+            "incident",
+            "Incident",
+            List.of(new TicketFieldSpec(fieldId, null, false, Map.of()))
+        );
+        this.fieldService.update(fieldId, Map.of("vi", "Độ nghiêm trọng"), null);
+
+        TicketTemplateInfo overridden = this.service.createTemplate(
+            type.id(),
+            type.currentTemplate().id(),
+            List.of(new TicketFieldSpec(fieldId, Map.of("en", "Impact"), false, Map.of()))
+        );
+
+        assertThat(this.service.getTemplate(type.id(), type.currentTemplate().id()).fields())
+            .singleElement()
+            .satisfies(field -> assertThat(field.labels()).isEqualTo(Map.of("en", "Severity", "vi", "Mức độ")));
+        assertThat(overridden.fields())
+            .singleElement()
+            .satisfies(field -> assertThat(field.labels()).isEqualTo(Map.of("en", "Impact")));
+        assertThat(this.fieldService.get(fieldId).labels()).isEqualTo(
+            Map.of("en", "Severity", "vi", "Độ nghiêm trọng")
+        );
+    }
+
+    @Test
+    @Tag("requirement:TICKET-FIELD-FR-0008")
+    @DisplayName("a published ENUM option key returns to a template only as an explicit reuse")
+    void shouldReservePublishedOptionKeys() {
+        UUID fieldId = this.fieldService.create("priority", Map.of("en", "Priority"), TicketFieldType.ENUM).id();
+        TicketTypeInfo type = this.service.create(
+            "incident",
+            "Incident",
+            List.of(options(fieldId, option("low", "Low"), option("high", "High")))
+        );
+        TicketTemplateInfo removed = this.service.createTemplate(
+            type.id(),
+            type.currentTemplate().id(),
+            List.of(options(fieldId, option("low", "Lowest")))
+        );
+        TicketFieldSpec reassigned = options(fieldId, option("low", "Lowest"), option("high", "Tall"));
+        Map<String, Object> reused = new LinkedHashMap<>(option("high", "Urgent"));
+        reused.put("reuse", true);
+        Map<String, Object> unknown = new LinkedHashMap<>(option("critical", "Critical"));
+        unknown.put("reuse", true);
+
+        assertThatThrownBy(() ->
+            this.service.createTemplate(type.id(), removed.id(), List.of(reassigned))
+        ).isInstanceOfSatisfying(TicketTypeException.class, exception ->
+            assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
+        );
+        assertThatThrownBy(() -> this.service.create("other", "Other", List.of(reassigned))).isInstanceOf(
+            TicketTypeException.class
+        );
+        assertThatThrownBy(() ->
+            this.service.createTemplate(type.id(), removed.id(), List.of(options(fieldId, unknown)))
+        ).isInstanceOfSatisfying(TicketTypeException.class, exception ->
+            assertThat(exception.type()).isEqualTo(DomainFailureType.INVALID_INPUT)
+        );
+        TicketTemplateInfo restored = this.service.createTemplate(
+            type.id(),
+            removed.id(),
+            List.of(options(fieldId, option("low", "Lowest"), reused))
+        );
+
+        assertThat(restored.fields())
+            .singleElement()
+            .satisfies(field ->
+                assertThat(field.constraints()).isEqualTo(
+                    Map.of("options", List.of(option("low", "Lowest"), option("high", "Urgent")))
+                )
+            );
+    }
+
+    private static TicketFieldSpec options(UUID fieldId, Object... options) {
+        return new TicketFieldSpec(fieldId, null, false, Map.of("options", List.of(options)));
+    }
+
+    private static Map<String, Object> option(String key, String label) {
+        return Map.of("key", key, "labels", Map.of("en", label));
     }
 
     /**
@@ -299,6 +390,23 @@ class TicketTypeServiceTest {
         @Override
         public List<EavSchemaVersionInfo> versions(Collection<UUID> versionIds) {
             throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Map<UUID, List<EavEnumOption>> publishedOptions(Collection<UUID> fieldIds) {
+            Map<UUID, List<EavEnumOption>> options = new LinkedHashMap<>();
+            this.versions
+                .values()
+                .stream()
+                .filter(version -> version.status() != EavSchemaStatus.DRAFT)
+                .flatMap(version -> version.fields().stream())
+                .filter(field -> fieldIds.contains(field.fieldId()))
+                .forEach(field ->
+                    options
+                        .computeIfAbsent(field.fieldId(), id -> new ArrayList<>())
+                        .addAll(EavEnumOption.from(field.constraints()))
+                );
+            return options;
         }
 
         @Override

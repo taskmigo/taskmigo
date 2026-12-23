@@ -3,6 +3,7 @@ package io.taskmigo.eav.schema.domain;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -76,6 +77,21 @@ public sealed interface EavValue {
     record EnumValue(String value) implements EavValue {
         public EnumValue {
             Objects.requireNonNull(value);
+        }
+
+        @Override
+        public EavDataType dataType() {
+            return EavDataType.ENUM;
+        }
+    }
+
+    /// Holds the distinct selected option keys of a multiple-selection ENUM field, never empty.
+    record EnumSetValue(List<String> values) implements EavValue {
+        public EnumSetValue {
+            values = List.copyOf(values);
+            if (values.isEmpty()) {
+                throw new IllegalArgumentException("EAV ENUM selection must not be empty");
+            }
         }
 
         @Override

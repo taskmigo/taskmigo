@@ -44,7 +44,7 @@ final class TicketBootstrapStep implements InstallStep {
         var seed = this.seeds.load();
         Map<String, UUID> fieldIds = new HashMap<>();
         for (var field : seed.ticketFields()) {
-            fieldIds.put(field.key(), this.fields.create(field.key(), field.label(), field.type()).id());
+            fieldIds.put(field.key(), this.fields.create(field.key(), field.labels(), field.type()).id());
         }
 
         Map<String, TicketTypeInfo> createdTypes = new HashMap<>();
@@ -55,7 +55,7 @@ final class TicketBootstrapStep implements InstallStep {
                 .map(field ->
                     new TicketFieldSpec(
                         Objects.requireNonNull(fieldIds.get(field.key()), "Unknown seed Ticket field: " + field.key()),
-                        field.label(),
+                        field.labels(),
                         field.required(),
                         field.constraints()
                     )

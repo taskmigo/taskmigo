@@ -48,12 +48,21 @@ public record EavQueryField(
                 ),
                 true
             );
-            case BOOLEAN, UUID, ENUM -> new EavQueryField(
+            case BOOLEAN, UUID -> new EavQueryField(
                 id,
                 key,
                 type,
                 nullable,
                 Set.of(QueryOperator.EQ, QueryOperator.NE),
+                false
+            );
+            // Containment tests exact option membership; equality compares single selections only.
+            case ENUM -> new EavQueryField(
+                id,
+                key,
+                type,
+                nullable,
+                Set.of(QueryOperator.EQ, QueryOperator.NE, QueryOperator.CONTAINS),
                 false
             );
         };

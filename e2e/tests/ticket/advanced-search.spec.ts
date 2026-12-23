@@ -29,7 +29,7 @@ test.describe("Advanced search", () => {
         await taskmigo.signIn();
         const registered = await api.request.post(fieldsUrl, {
           headers,
-          data: { key: fieldKey, label: "Search estimate", dataType: "NUMBER" },
+          data: { key: fieldKey, labels: { en: "Search estimate" }, dataType: "NUMBER" },
         });
         expect(registered.status()).toBe(201);
         const field = (await registered.json()).data;

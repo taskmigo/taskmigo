@@ -1,15 +1,13 @@
 package io.taskmigo.identity.user.application;
 
+import io.taskmigo.foundation.SupportedLanguages;
 import io.taskmigo.identity.user.application.api.UserLanguageService;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 
 /// Validates and stores a User's interface-language setting.
 @Transactional
 public class DefaultUserLanguageService implements UserLanguageService {
-
-    private static final Set<String> SUPPORTED = Set.of(PROVIDER, "en", "vi", "ja");
 
     private final UserLanguageRepository languages;
 
@@ -25,7 +23,7 @@ public class DefaultUserLanguageService implements UserLanguageService {
 
     @Override
     public void set(UUID userId, String language) {
-        if (!SUPPORTED.contains(language)) {
+        if (!PROVIDER.equals(language) && !SupportedLanguages.ALL.contains(language)) {
             throw new IllegalArgumentException("Unsupported language: " + language);
         }
         this.languages.save(userId, language);

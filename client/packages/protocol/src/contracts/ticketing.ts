@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { defineService } from "#/define-service.ts";
-import { fieldDataType } from "#/contracts/ticket-fields.ts";
+import { enumOption, fieldDataType, labelInput, localizedLabels } from "#/contracts/ticket-fields.ts";
 import { httpResult, offsetPage, resourceEnvelope } from "#/contracts/resource.ts";
 
 export const ticket = z.object({
@@ -14,7 +14,7 @@ export const ticket = z.object({
 
 export const templateField = z.object({
   key: z.string(),
-  label: z.string(),
+  labels: localizedLabels,
   dataType: fieldDataType,
   required: z.boolean(),
   constraints: z.record(z.string(), z.unknown()).optional(),
@@ -60,7 +60,8 @@ const resourceId = z
   .min(1)
   .regex(/^[A-Za-z0-9_-]+$/);
 
-const fieldValue = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+/** An array holds the option keys of a Multiple ENUM field. */
+const fieldValue = z.union([z.string(), z.number(), z.boolean(), z.array(z.string()), z.null()]);
 const customFields = z.record(z.string(), fieldValue);
 
 export const ticketSort = z.enum(["-updatedAt", "updatedAt", "title"]);
@@ -109,14 +110,22 @@ const templateConstraints = z.strictObject({
   maxLength: z.number().optional(),
   minimum: z.union([z.number(), z.string()]).optional(),
   maximum: z.union([z.number(), z.string()]).optional(),
-  options: z.array(z.string()).optional(),
+  options: z.array(enumOption).optional(),
+  multiple: z.boolean().optional(),
+});
+
+const templateConstraintsInput = templateConstraints.extend({
+  /** `reuse` confirms that a previously published key still means the same option. */
+  options: z
+    .array(z.strictObject({ key: z.string(), labels: labelInput, reuse: z.literal(true).optional() }))
+    .optional(),
 });
 
 const templateFieldInput = z.strictObject({
   fieldId: resourceId,
-  label: z.string().optional(),
+  labels: labelInput.optional(),
   required: z.boolean(),
-  constraints: templateConstraints.optional(),
+  constraints: templateConstraintsInput.optional(),
 });
 
 export type TemplateFieldInput = z.infer<typeof templateFieldInput>;

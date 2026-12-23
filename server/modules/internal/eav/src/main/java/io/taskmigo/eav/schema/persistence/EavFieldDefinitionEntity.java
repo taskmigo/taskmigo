@@ -2,6 +2,7 @@ package io.taskmigo.eav.schema.persistence;
 
 import io.taskmigo.eav.schema.application.EavFieldSpec;
 import io.taskmigo.eav.schema.domain.EavDataType;
+import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -32,8 +33,9 @@ class EavFieldDefinitionEntity {
     @Column(name = "field_key", nullable = false, length = 200)
     String key;
 
-    @Column(nullable = false, length = 200)
-    String label;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(nullable = false, columnDefinition = "jsonb")
+    Map<String, String> labels = new LinkedHashMap<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "data_type", nullable = false, length = 16)
@@ -53,7 +55,7 @@ class EavFieldDefinitionEntity {
         this.schemaVersionId = Objects.requireNonNull(schemaVersionId);
         this.fieldId = field.fieldId();
         this.key = field.key();
-        this.label = field.label();
+        this.labels.putAll(field.labels().values());
         this.dataType = field.dataType();
         this.required = field.required();
         this.constraints.putAll(field.constraints());
@@ -63,7 +65,7 @@ class EavFieldDefinitionEntity {
         return new EavFieldSpec(
             this.fieldId,
             this.key,
-            this.label,
+            new LocalizedLabel(this.labels),
             this.dataType,
             this.required,
             Map.copyOf(this.constraints)

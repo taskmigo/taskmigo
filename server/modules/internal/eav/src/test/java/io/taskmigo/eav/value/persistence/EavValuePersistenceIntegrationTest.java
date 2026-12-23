@@ -154,12 +154,12 @@ class EavValuePersistenceIntegrationTest {
 
     private void insertField(UUID versionId, UUID fieldId, String dataType) {
         this.jdbc.update(
-            "INSERT INTO eav_field_definitions (id, schema_version_id, field_id, field_key, label, data_type, required) VALUES (?, ?, ?, ?, ?, ?, false)",
+            "INSERT INTO eav_field_definitions (id, schema_version_id, field_id, field_key, labels, data_type, required) VALUES (?, ?, ?, ?, CAST(? AS JSONB), ?, false)",
             UUID.randomUUID(),
             versionId,
             fieldId,
             "field-" + fieldId,
-            "Field",
+            "{\"en\":\"Field\"}",
             dataType
         );
     }

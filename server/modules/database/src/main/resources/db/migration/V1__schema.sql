@@ -282,10 +282,11 @@ CREATE TABLE eav_field_definitions (
     schema_version_id UUID NOT NULL REFERENCES eav_schema_versions(id) ON DELETE RESTRICT,
     field_id UUID NOT NULL,
     field_key VARCHAR(200) NOT NULL,
-    label VARCHAR(200) NOT NULL,
+    labels JSONB NOT NULL,
     data_type VARCHAR(16) NOT NULL,
     required BOOLEAN NOT NULL,
     constraints_json JSONB DEFAULT '{}'::jsonb NOT NULL,
+    CONSTRAINT ck_eav_field_definitions_labels CHECK ((btrim(labels ->> 'en') <> '') IS TRUE),
     CONSTRAINT uk_eav_field_definitions_version_field UNIQUE (schema_version_id, field_id),
     CONSTRAINT uk_eav_field_definitions_version_key UNIQUE (schema_version_id, field_key),
     CONSTRAINT uk_eav_field_definitions_version_field_type UNIQUE (schema_version_id, field_id, data_type),
@@ -293,6 +294,8 @@ CREATE TABLE eav_field_definitions (
         data_type IN ('STRING', 'NUMBER', 'BOOLEAN', 'DATE', 'DATETIME', 'UUID', 'ENUM')
     )
 );
+
+CREATE INDEX ix_eav_field_definitions_field ON eav_field_definitions(field_id, data_type);
 
 CREATE TABLE eav_schema_instances (
     id UUID PRIMARY KEY,
@@ -316,6 +319,7 @@ CREATE TABLE eav_field_values (
     datetime_value timestamptz(3),
     uuid_value UUID,
     enum_value VARCHAR(200),
+    enum_values VARCHAR(200)[],
     PRIMARY KEY (schema_instance_id, field_id),
     CONSTRAINT fk_eav_field_values_instance FOREIGN KEY (schema_instance_id, schema_version_id)
         REFERENCES eav_schema_instances(id, schema_version_id) ON DELETE CASCADE,
@@ -325,13 +329,16 @@ CREATE TABLE eav_field_values (
         data_type IN ('STRING', 'NUMBER', 'BOOLEAN', 'DATE', 'DATETIME', 'UUID', 'ENUM')
     ),
     CONSTRAINT ck_eav_field_values_typed_value CHECK (
-        (data_type = 'STRING' AND string_value IS NOT NULL AND number_value IS NULL AND boolean_value IS NULL AND date_value IS NULL AND datetime_value IS NULL AND uuid_value IS NULL AND enum_value IS NULL)
-        OR (data_type = 'NUMBER' AND string_value IS NULL AND number_value IS NOT NULL AND boolean_value IS NULL AND date_value IS NULL AND datetime_value IS NULL AND uuid_value IS NULL AND enum_value IS NULL)
-        OR (data_type = 'BOOLEAN' AND string_value IS NULL AND number_value IS NULL AND boolean_value IS NOT NULL AND date_value IS NULL AND datetime_value IS NULL AND uuid_value IS NULL AND enum_value IS NULL)
-        OR (data_type = 'DATE' AND string_value IS NULL AND number_value IS NULL AND boolean_value IS NULL AND date_value IS NOT NULL AND datetime_value IS NULL AND uuid_value IS NULL AND enum_value IS NULL)
-        OR (data_type = 'DATETIME' AND string_value IS NULL AND number_value IS NULL AND boolean_value IS NULL AND date_value IS NULL AND datetime_value IS NOT NULL AND uuid_value IS NULL AND enum_value IS NULL)
-        OR (data_type = 'UUID' AND string_value IS NULL AND number_value IS NULL AND boolean_value IS NULL AND date_value IS NULL AND datetime_value IS NULL AND uuid_value IS NOT NULL AND enum_value IS NULL)
-        OR (data_type = 'ENUM' AND string_value IS NULL AND number_value IS NULL AND boolean_value IS NULL AND date_value IS NULL AND datetime_value IS NULL AND uuid_value IS NULL AND enum_value IS NOT NULL)
+        (data_type = 'STRING' AND string_value IS NOT NULL AND number_value IS NULL AND boolean_value IS NULL AND date_value IS NULL AND datetime_value IS NULL AND uuid_value IS NULL AND enum_value IS NULL AND enum_values IS NULL)
+        OR (data_type = 'NUMBER' AND string_value IS NULL AND number_value IS NOT NULL AND boolean_value IS NULL AND date_value IS NULL AND datetime_value IS NULL AND uuid_value IS NULL AND enum_value IS NULL AND enum_values IS NULL)
+        OR (data_type = 'BOOLEAN' AND string_value IS NULL AND number_value IS NULL AND boolean_value IS NOT NULL AND date_value IS NULL AND datetime_value IS NULL AND uuid_value IS NULL AND enum_value IS NULL AND enum_values IS NULL)
+        OR (data_type = 'DATE' AND string_value IS NULL AND number_value IS NULL AND boolean_value IS NULL AND date_value IS NOT NULL AND datetime_value IS NULL AND uuid_value IS NULL AND enum_value IS NULL AND enum_values IS NULL)
+        OR (data_type = 'DATETIME' AND string_value IS NULL AND number_value IS NULL AND boolean_value IS NULL AND date_value IS NULL AND datetime_value IS NOT NULL AND uuid_value IS NULL AND enum_value IS NULL AND enum_values IS NULL)
+        OR (data_type = 'UUID' AND string_value IS NULL AND number_value IS NULL AND boolean_value IS NULL AND date_value IS NULL AND datetime_value IS NULL AND uuid_value IS NOT NULL AND enum_value IS NULL AND enum_values IS NULL)
+        OR (data_type = 'ENUM' AND string_value IS NULL AND number_value IS NULL AND boolean_value IS NULL AND date_value IS NULL AND datetime_value IS NULL AND uuid_value IS NULL AND num_nonnulls(enum_value, enum_values) = 1)
+    ),
+    CONSTRAINT ck_eav_field_values_enum_values CHECK (
+        cardinality(enum_values) > 0 AND array_position(enum_values, NULL) IS NULL
     )
 );
 
@@ -342,15 +349,16 @@ CREATE INDEX ix_eav_field_values_date ON eav_field_values(field_id, date_value, 
 CREATE INDEX ix_eav_field_values_datetime ON eav_field_values(field_id, datetime_value, schema_instance_id);
 CREATE INDEX ix_eav_field_values_uuid ON eav_field_values(field_id, uuid_value, schema_instance_id);
 CREATE INDEX ix_eav_field_values_enum ON eav_field_values(field_id, enum_value, schema_instance_id);
+CREATE INDEX ix_eav_field_values_enum_values ON eav_field_values USING GIN (enum_values);
 
 CREATE TABLE ticket_field_registry (
     id UUID PRIMARY KEY,
     field_key VARCHAR(200) NOT NULL UNIQUE,
-    label VARCHAR(200) NOT NULL,
+    labels JSONB NOT NULL,
     data_type VARCHAR(16) NOT NULL,
     status VARCHAR(16) NOT NULL,
     CONSTRAINT ck_ticket_field_registry_key CHECK (field_key ~ '^[A-Za-z][A-Za-z0-9_]*$'),
-    CONSTRAINT ck_ticket_field_registry_label CHECK (btrim(label) <> ''),
+    CONSTRAINT ck_ticket_field_registry_labels CHECK ((btrim(labels ->> 'en') <> '') IS TRUE),
     CONSTRAINT ck_ticket_field_registry_status CHECK (status IN ('ACTIVE', 'ARCHIVED')),
     CONSTRAINT ck_ticket_field_registry_data_type CHECK (
         data_type IN ('STRING', 'NUMBER', 'BOOLEAN', 'DATE', 'DATETIME', 'UUID', 'ENUM')

@@ -15,8 +15,14 @@ import {
   tickets,
   types,
 } from "./fixtures.ts";
+import { bugTemplates, bugValues, registry } from "./ticket-administration.ts";
 
 const json = HttpResponse.json;
+
+const managedTypes = types.map((type) => (type.key === "bug" ? { ...type, currentTemplate: bugTemplates[1] } : type));
+const managedTickets = tickets.map((ticket, index) =>
+  index === 0 ? { ...ticket, templateVersionId: bugTemplates[1].id, customFields: bugValues } : ticket,
+);
 
 // Deterministic analysis responses for visual scenarios, not a second query compiler.
 const visualQueryFields = [
@@ -394,39 +400,40 @@ export function createWorkspaceHandlers() {
   const scopedTickets = new Map();
   const scopedFields = new Map();
   const scopedPeople = new Map();
-  const registry = [
-    {
-      id: types[0].currentTemplate.fields[0].fieldId,
-      key: "description",
-      label: "Description",
-      dataType: "STRING",
-      status: "ACTIVE",
-    },
-  ];
+  const scopedTemplates = new Map();
   const pick = (source, keys) =>
     Object.fromEntries(keys.filter((key) => key in source).map((key) => [key, source[key]]));
   const scopeOf = (request) => request.headers.get("x-taskmigo-visual-scenario");
   const fieldScenario = (request) => scopeOf(request)?.startsWith("ticket-field-management:");
-  const fieldRegistry = [
-    { ...registry[0], operators: ["EQ", "NE", "CONTAINS"], sortable: true, nullable: true },
-    {
-      id: "00000000-0000-4000-8000-000000000801",
-      key: "legacy",
-      label: "Legacy reference",
-      dataType: "UUID",
-      status: "ARCHIVED",
-      operators: ["EQ", "NE"],
-      sortable: false,
-      nullable: true,
-    },
-  ];
-  const fieldsFor = (request) => scopedFields.get(scopeOf(request)) ?? fieldRegistry;
+  const fieldsFor = (request) => scopedFields.get(scopeOf(request)) ?? registry;
   const historical = (request) => scopeOf(request)?.startsWith("ticket-edit:");
   const peopleFor = (request) =>
     scopedPeople.get(scopeOf(request)) ?? people.filter((item) => item.id !== signedInUserId);
-  const typesFor = (request) => scopedTypes.get(scopeOf(request)) ?? (historical(request) ? historicalTypes : types);
+  const typeScenario = (request) => scopeOf(request)?.startsWith("ticket-type-management:");
+  const managed = (request) => typeScenario(request) || scopeOf(request)?.startsWith("ticket-enum:");
+  const initialTypes = (request) => (managed(request) ? managedTypes : types);
+  const typesFor = (request) =>
+    scopedTypes.get(scopeOf(request)) ?? (historical(request) ? historicalTypes : initialTypes(request));
+  const initialTickets = (request) => (managed(request) ? managedTickets : tickets);
+  const templatesFor = (request, typeId) => {
+    const type = typesFor(request).find((item) => item.id === typeId);
+    if (managed(request) && type?.key === "bug") return scopedTemplates.get(scopeOf(request)) ?? bugTemplates;
+    return type?.currentTemplate ? [type.currentTemplate] : [];
+  };
+  const resolvedFields = (fields) =>
+    fields.map((selection) => {
+      const field = registry.find((item) => item.id === selection.fieldId);
+      return {
+        fieldId: field.id,
+        key: field.key,
+        labels: selection.labels ?? field.labels,
+        dataType: field.dataType,
+        required: selection.required,
+        constraints: selection.constraints ?? {},
+      };
+    });
   const ticketsFor = (request) =>
-    scopedTickets.get(scopeOf(request)) ?? (historical(request) ? historicalTickets : tickets);
+    scopedTickets.get(scopeOf(request)) ?? (historical(request) ? historicalTickets : initialTickets(request));
 
   return [
     http.get("/api/v0/tickets", ({ request }) => filterTickets(new URL(request.url).searchParams, ticketsFor(request))),
@@ -475,14 +482,7 @@ export function createWorkspaceHandlers() {
         currentTemplate: {
           ...types[0].currentTemplate,
           id: templateId,
-          fields: fields.map((field, index) => ({
-            fieldId: field.id,
-            key: field.key,
-            label: input.fields[index].label ?? field.label,
-            dataType: field.dataType,
-            required: input.fields[index].required,
-            constraints: input.fields[index].constraints ?? {},
-          })),
+          fields: resolvedFields(input.fields),
         },
       };
       scopedTypes.set(scope, [...current, created]);
@@ -520,15 +520,7 @@ export function createWorkspaceHandlers() {
       return json(success(updated));
     }),
     http.get("/api/v0/ticket-fields", ({ request }) =>
-      json(
-        success(
-          fieldScenario(request)
-            ? fieldsFor(request)
-            : scopeOf(request)?.startsWith("ticket-type-management:")
-              ? registry
-              : [],
-        ),
-      ),
+      json(success(fieldScenario(request) || typeScenario(request) ? fieldsFor(request) : [])),
     ),
     http.post("/api/v0/ticket-fields", async ({ request }) => {
       if (!fieldScenario(request))
@@ -539,9 +531,10 @@ export function createWorkspaceHandlers() {
       const created = {
         id: "00000000-0000-4000-8000-" + String(820 + current.length).padStart(12, "0"),
         key: input.key,
-        label: input.label,
+        labels: input.labels,
         dataType: input.dataType,
         status: "ACTIVE",
+        publishedOptions: [],
         operators: ["EQ", "NE", "GT", "LT"],
         sortable: true,
         nullable: true,
@@ -564,8 +557,11 @@ export function createWorkspaceHandlers() {
       const field = current.find((item) => item.id === params.id);
       if (!field) return json({ error: "Not found" }, { status: 404 });
       const patch = await request.json();
-      if (patch.label === "fixture-access-denied") return json({ error: "Access denied" }, { status: 403 });
-      const updated = { ...field, label: patch.label ?? field.label, status: patch.status ?? field.status };
+      if (patch.labels?.en === "fixture-access-denied") return json({ error: "Access denied" }, { status: 403 });
+      const labels = Object.fromEntries(
+        Object.entries({ ...field.labels, ...patch.labels }).filter(([, text]) => text !== null),
+      );
+      const updated = { ...field, labels, status: patch.status ?? field.status };
       scopedFields.set(
         scopeOf(request),
         current.map((item) => (item.id === updated.id ? updated : item)),
@@ -656,15 +652,38 @@ export function createWorkspaceHandlers() {
     http.get("/api/v0/statements", ({ request }) => json(pageOf([], new URL(request.url).searchParams))),
     http.get("/api/v0/configuration", () => json(success({ retention: { user: "P90D" } }))),
     http.get("/api/v0/audit/user/logs", ({ request }) => json(pageOf([], new URL(request.url).searchParams))),
-    http.get("/api/v0/ticket-types/:id/templates", ({ params, request }) => {
-      const template = typesFor(request).find((type) => type.id === params.id)?.currentTemplate;
-      return json(success(template ? [template] : []));
+    http.get("/api/v0/ticket-types/:id/templates", ({ params, request }) =>
+      json(success(templatesFor(request, params.id))),
+    ),
+    http.post("/api/v0/ticket-types/:id/templates", async ({ params, request }) => {
+      if (!typeScenario(request))
+        return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
+      const input = await request.json();
+      const previous = templatesFor(request, params.id);
+      const active = previous.find((version) => version.status === "ACTIVE");
+      if (active?.id !== input.expectedTemplateVersionId) return json({ error: "Stale version" }, { status: 409 });
+      const activated = {
+        id: "00000000-0000-4000-8000-" + String(220 + previous.length).padStart(12, "0"),
+        version: active.version + 1,
+        status: "ACTIVE",
+        activatedAt: "2026-12-23T09:30:00Z",
+        fields: resolvedFields(input.fields),
+      };
+      scopedTemplates.set(scopeOf(request), [
+        ...previous.map((version) =>
+          version === active ? { ...version, status: "SUPERSEDED", supersededAt: activated.activatedAt } : version,
+        ),
+        activated,
+      ]);
+      scopedTypes.set(
+        scopeOf(request),
+        typesFor(request).map((type) => (type.id === params.id ? { ...type, currentTemplate: activated } : type)),
+      );
+      return json(success(activated), { status: 201 });
     }),
     http.get("/api/v0/ticket-types/:id/templates/:versionId", ({ params, request }) => {
-      const template = typesFor(request).find((type) => type.id === params.id)?.currentTemplate;
-      return template?.id === params.versionId
-        ? json(success(template))
-        : json({ error: "Not found" }, { status: 404 });
+      const template = templatesFor(request, params.id).find((version) => version.id === params.versionId);
+      return template ? json(success(template)) : json({ error: "Not found" }, { status: 404 });
     }),
     http.get("/api/v0/tickets/:id", ({ params, request }) => {
       const ticket = ticketsFor(request).find((item) => item.id === params.id);

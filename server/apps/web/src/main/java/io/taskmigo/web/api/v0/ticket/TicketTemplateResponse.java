@@ -36,7 +36,7 @@ record TicketTemplateResponse(
     record FieldResponse(
         UUID fieldId,
         String key,
-        String label,
+        Map<String, String> labels,
         TicketFieldType dataType,
         boolean required,
         Map<String, Object> constraints
@@ -45,7 +45,7 @@ record TicketTemplateResponse(
             return new FieldResponse(
                 field.fieldId(),
                 field.key(),
-                field.label(),
+                field.labels(),
                 field.dataType(),
                 field.required(),
                 field.constraints()

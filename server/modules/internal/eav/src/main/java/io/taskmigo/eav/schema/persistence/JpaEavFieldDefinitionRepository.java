@@ -1,5 +1,6 @@
 package io.taskmigo.eav.schema.persistence;
 
+import io.taskmigo.eav.schema.domain.EavDataType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +16,8 @@ interface JpaEavFieldDefinitionRepository extends JpaRepository<EavFieldDefiniti
         Collection<UUID> schemaVersionIds,
         UUID fieldId
     );
+
+    List<EavFieldDefinitionEntity> findAllByFieldIdInAndDataType(Collection<UUID> fieldIds, EavDataType dataType);
 
     void deleteAllBySchemaVersionId(UUID schemaVersionId);
 }

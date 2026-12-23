@@ -27,8 +27,8 @@ class TicketConfiguration {
     }
 
     @Bean
-    TicketFieldService ticketFieldService(TicketFieldRegistry fields) {
-        return new TicketFieldServiceImpl(fields);
+    TicketFieldService ticketFieldService(TicketFieldRegistry fields, EavSchemaService schemas) {
+        return new TicketFieldServiceImpl(fields, schemas);
     }
 
     @Bean

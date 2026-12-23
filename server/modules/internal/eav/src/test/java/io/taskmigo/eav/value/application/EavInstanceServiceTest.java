@@ -9,9 +9,11 @@ import io.taskmigo.eav.schema.application.EavSchemaService;
 import io.taskmigo.eav.schema.application.EavSchemaServiceImpl;
 import io.taskmigo.eav.schema.application.EavSchemaVersionInfo;
 import io.taskmigo.eav.schema.domain.EavDataType;
+import io.taskmigo.eav.schema.domain.EavEnumOption;
 import io.taskmigo.eav.schema.domain.EavSchemaStatus;
 import io.taskmigo.eav.schema.domain.EavValue;
 import io.taskmigo.eav.schema.domain.EavValueValidator;
+import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -199,7 +201,13 @@ class EavInstanceServiceTest {
             definitionId,
             v2.id(),
             List.of(
-                field(UUID.randomUUID(), "severity", EavDataType.ENUM, false, Map.of("options", List.of("HIGH", "LOW")))
+                field(
+                    UUID.randomUUID(),
+                    "severity",
+                    EavDataType.ENUM,
+                    false,
+                    Map.of("options", List.of(option("HIGH"), option("LOW")))
+                )
             )
         );
         this.schemaService.publish(definitionId, v2.id());
@@ -228,7 +236,7 @@ class EavInstanceServiceTest {
         boolean required,
         Map<String, Object> constraints
     ) {
-        return new EavFieldSpec(id, key, key, type, required, constraints);
+        return new EavFieldSpec(id, key, LocalizedLabel.of(key), type, required, constraints);
     }
 
     private static Map<String, @Nullable Object> mapOf(@Nullable Object... entries) {
@@ -355,6 +363,11 @@ class EavInstanceServiceTest {
         }
 
         @Override
+        public Map<UUID, List<EavEnumOption>> publishedOptions(Collection<UUID> fieldIds) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void setCurrentVersion(UUID definitionId, @Nullable UUID versionId) {
             Definition definition = this.definitions.get(definitionId);
             if (definition == null) {
@@ -368,4 +381,8 @@ class EavInstanceServiceTest {
     }
 
     private record Definition(UUID id, String key, String name, @Nullable UUID currentVersionId) {}
+
+    private static Map<String, Object> option(String key) {
+        return Map.of("key", key, "labels", Map.of("en", key));
+    }
 }

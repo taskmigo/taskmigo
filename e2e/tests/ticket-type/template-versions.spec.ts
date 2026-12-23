@@ -56,7 +56,7 @@ test.describe("Template versions", () => {
         const extraKey = "inspector_" + crypto.randomUUID().replaceAll("-", "");
         const registered = await api.request.post(fieldsUrl, {
           headers,
-          data: { key: extraKey, label: "Inspector estimate", dataType: "NUMBER" },
+          data: { key: extraKey, labels: { en: "Inspector estimate" }, dataType: "NUMBER" },
         });
         expect(registered.status()).toBe(201);
         await page.goto(route);
@@ -65,10 +65,11 @@ test.describe("Template versions", () => {
         await expect(page.getByRole("heading", { name: "Description", exact: true })).toBeVisible();
         await page.getByRole("button", { name: "Create new version" }).click();
         await expect(page.getByRole("button", { name: "Review changes" })).toBeDisabled();
-        await page.getByLabel("Find registered field").fill(extraKey);
-        await page.getByLabel("Ticket field", { exact: true }).click();
-        await page.getByRole("option", { name: "Inspector estimate (" + extraKey + ")" }).click();
-        await page.getByRole("button", { name: "Add field" }).click();
+        await page.getByRole("button", { name: "Add field", exact: true }).click();
+        const picker = page.getByRole("dialog", { name: "Add fields" });
+        await picker.getByLabel("Search by name or key").fill(extraKey);
+        await picker.getByRole("checkbox", { name: /^Inspector estimate/ }).click();
+        await picker.getByRole("button", { name: "Add 1 field", exact: true }).click();
         await expect(page.getByLabel("Field label")).toHaveValue("Inspector estimate");
         await page.getByRole("switch", { name: "Required" }).click();
         await page.getByLabel("Minimum", { exact: true }).fill("10");
@@ -81,7 +82,9 @@ test.describe("Template versions", () => {
         await expect(page.getByLabel("Minimum", { exact: true })).toHaveValue("10");
         await page.getByLabel("Maximum", { exact: true }).fill("20");
         await expect(page.getByRole("button", { name: "Review changes" })).toBeEnabled();
-        await page.getByRole("button", { name: "Remove Inspector estimate" }).click();
+        await page.getByRole("button", { name: "Remove field" }).click();
+        await expect(page.getByRole("button", { name: "Edit Inspector estimate" })).toHaveCount(0);
+        await page.getByRole("button", { name: "Edit Description" }).click();
         await expect(page.getByLabel("Field label")).toHaveValue("Description");
         await expect(page.getByRole("button", { name: "Review changes" })).toBeDisabled();
         await page.getByLabel("Field label").fill("Details");
@@ -89,8 +92,9 @@ test.describe("Template versions", () => {
         await page.getByRole("tab", { name: "Templates" }).click();
         await expect(page.getByLabel("Field label")).toHaveValue("Details");
         await page.getByRole("button", { name: "Review changes" }).click();
-        await expect(page.getByRole("alertdialog")).toContainText("Before");
-        await expect(page.getByRole("alertdialog")).toContainText("Details");
+        const confirmation = page.getByRole("dialog", { name: "Review changes" });
+        await expect(confirmation).toContainText("Description");
+        await expect(confirmation).toContainText("Details");
         await page.getByRole("button", { name: "Keep editing" }).click();
         await page
           .getByRole("region", { name: "Create new version" })
@@ -106,6 +110,7 @@ test.describe("Template versions", () => {
 
       const secondVersion = await test.step("When the manager activates a new label and minimum length", async () => {
         await page.getByRole("button", { name: "Create new version" }).click();
+        await page.getByRole("button", { name: "Edit Description" }).click();
         await page.getByLabel("Field label").fill("Details");
         await page.getByLabel("Minimum length").fill("5");
         await page.getByRole("button", { name: "Review changes" }).click();
@@ -116,7 +121,7 @@ test.describe("Template versions", () => {
         expect(response.status()).toBe(201);
         expect(response.request().postDataJSON()).toMatchObject({
           expectedTemplateVersionId: originalVersion.id,
-          fields: [{ fieldId: field.id, label: "Details", required: false, constraints: { minLength: 5 } }],
+          fields: [{ fieldId: field.id, labels: { en: "Details" }, required: false, constraints: { minLength: 5 } }],
         });
         return (await response.json()).data;
       });
@@ -131,7 +136,7 @@ test.describe("Template versions", () => {
             id: secondVersion.id,
             version: 2,
             status: "ACTIVE",
-            fields: [{ label: "Details", constraints: { minLength: 5 } }],
+            fields: [{ labels: { en: "Details" }, constraints: { minLength: 5 } }],
           },
         ]);
         const oldTicket = await api.request.get(ticketsUrl + "/" + originalTicket.id);
@@ -184,6 +189,7 @@ test.describe("Template versions", () => {
       const concurrent =
         await test.step("When another manager activates a version while the editor has unsaved changes", async () => {
           await page.getByRole("button", { name: "Create new version" }).click();
+          await page.getByRole("button", { name: "Edit Details" }).click();
           await page.getByLabel("Field label").fill("My draft");
           const result = await api.request.post(templatesUrl, {
             headers,
@@ -222,7 +228,7 @@ test.describe("Template versions", () => {
         expect(response.status()).toBe(201);
         expect(response.request().postDataJSON()).toMatchObject({
           expectedTemplateVersionId: concurrent.id,
-          fields: [{ fieldId: field.id, label: "My draft", constraints: { minLength: 5 } }],
+          fields: [{ fieldId: field.id, labels: { en: "My draft" }, constraints: { minLength: 5 } }],
         });
       });
 
@@ -236,7 +242,7 @@ test.describe("Template versions", () => {
         expect(history[3]).toMatchObject({
           version: 4,
           status: "ACTIVE",
-          fields: [{ fieldId: field.id, label: "My draft", constraints: { minLength: 5 } }],
+          fields: [{ fieldId: field.id, labels: { en: "My draft" }, constraints: { minLength: 5 } }],
         });
       });
     },
@@ -264,7 +270,7 @@ test.describe("Template versions", () => {
         await taskmigo.signIn();
         const registered = await api.request.post(fieldsUrl, {
           headers,
-          data: { key, label: "Archive candidate", dataType: "STRING" },
+          data: { key, labels: { en: "Archive candidate" }, dataType: "STRING" },
         });
         expect(registered.status()).toBe(201);
         const field = (await registered.json()).data;
@@ -300,9 +306,10 @@ test.describe("Template versions", () => {
         await page.goto("/work/ticket-types/" + type.id);
         await page.getByRole("tab", { name: "Templates" }).click();
         await page.getByRole("button", { name: "Create new version" }).click();
-        await expect(page.getByText("Unavailable", { exact: true })).toBeVisible();
+        await expect(page.getByText("This field is archived or unavailable.")).toBeVisible();
         await expect(page.getByRole("button", { name: "Review changes" })).toBeDisabled();
-        await page.getByRole("button", { name: "Remove Archive candidate" }).click();
+        await page.getByRole("button", { name: "Edit Archive candidate" }).click();
+        await page.getByRole("button", { name: "Remove field" }).click();
         await expect(page.getByRole("button", { name: "Review changes" })).toBeEnabled();
       });
 

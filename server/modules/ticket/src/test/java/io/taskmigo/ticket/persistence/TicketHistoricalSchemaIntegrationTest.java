@@ -152,7 +152,12 @@ class TicketHistoricalSchemaIntegrationTest {
     }
 
     private TicketFieldSpec field(String key, String label, TicketFieldType type, boolean required) {
-        return new TicketFieldSpec(this.fieldService.create(key, label, type).id(), null, required, Map.of());
+        return new TicketFieldSpec(
+            this.fieldService.create(key, Map.of("en", label), type).id(),
+            null,
+            required,
+            Map.of()
+        );
     }
 
     private UUID insertUser(String username) {

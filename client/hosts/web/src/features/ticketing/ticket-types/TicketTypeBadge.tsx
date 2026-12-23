@@ -65,6 +65,13 @@ export function TicketTypeBadge({
   );
 }
 
+/** The bare icon of a Ticket Type, for choosing one. */
+export function TicketTypeGlyph({ icon }: { icon: TicketTypeIcon }) {
+  const Icon = icons[icon].component;
+
+  return <Icon aria-hidden="true" className="size-4 shrink-0" />;
+}
+
 /** Present the resolved Type icon without duplicating the editable appearance preview. */
 export function TicketTypeIdentityIcon({ type }: { type: LabeledAppearance }) {
   const appearance = resolveTicketTypeAppearance(type);
@@ -72,7 +79,7 @@ export function TicketTypeIdentityIcon({ type }: { type: LabeledAppearance }) {
 
   return (
     <span
-      className="adaptive-color inline-flex size-11 shrink-0 items-center justify-center rounded-lg border"
+      className="adaptive-color inline-flex size-12 shrink-0 items-center justify-center rounded-lg border"
       style={appearanceColorStyle(appearance.color, "background")}
     >
       <Icon className="size-5" aria-hidden="true" />

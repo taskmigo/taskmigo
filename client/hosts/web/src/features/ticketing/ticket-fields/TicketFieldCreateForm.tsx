@@ -6,6 +6,7 @@ import { Button } from "@taskmigo/ui/Button";
 import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
+import type { LocalizedLabels } from "@taskmigo/protocol";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { ticketFieldPath } from "#/routes.ts";
@@ -14,10 +15,12 @@ import {
   fieldKeyPattern,
   fieldMutationFailure,
   validFieldKey,
-  validFieldLabel,
   type FieldDataType,
 } from "./ticket-field-management-model";
 import { useCreateTicketField } from "./ticket-field-queries";
+import { LabelEditor } from "../labels/LabelEditor";
+import { validLabel } from "../labels/translations-model";
+import { panel, panelActions } from "../panel";
 
 export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
   const t = useTranslations("ticketFields.create");
@@ -27,9 +30,9 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
   const router = useRouter();
   const mutation = useCreateTicketField();
 
-  const defaultValues: { key: string; label: string; dataType: FieldDataType | "" } = {
+  const defaultValues: { key: string; labels: LocalizedLabels; dataType: FieldDataType | "" } = {
     key: "",
-    label: "",
+    labels: { en: "" },
     dataType: "",
   };
 
@@ -37,7 +40,7 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
     defaultValues,
     validators: {
       onChange: ({ value }) =>
-        validFieldKey(value.key) && validFieldLabel(value.label) && value.dataType ? undefined : t("invalid"),
+        validFieldKey(value.key) && validLabel(value.labels.en) && value.dataType ? undefined : t("invalid"),
     },
     onSubmit: async ({ value }) => {
       if (!value.dataType) {
@@ -63,7 +66,7 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
           void form.handleSubmit();
         }}
       >
-        <div className="space-y-4 rounded-lg border p-4">
+        <div className={`space-y-4 ${panel}`}>
           <h2 className="font-semibold">{t("properties")}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <form.Field name="key">
@@ -87,25 +90,6 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
                   <p id="new-field-key-help" className="text-sm text-muted-foreground">
                     {t("keyHelp")}
                   </p>
-                </div>
-              )}
-            </form.Field>
-            <form.Field name="label">
-              {(field) => (
-                <div className="min-w-0 space-y-2">
-                  <Label htmlFor="new-field-name">{t("name")}</Label>
-                  <FormInput
-                    id="new-field-name"
-                    value={field.state.value}
-                    required
-                    maxLength={200}
-                    disabled={mutation.isPending}
-                    onBlur={field.handleBlur}
-                    onChange={(event) => {
-                      mutation.reset();
-                      field.handleChange(event.target.value);
-                    }}
-                  />
                 </div>
               )}
             </form.Field>
@@ -142,10 +126,32 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
               )}
             </form.Field>
           </div>
+          <form.Subscribe selector={(state) => state.values.key}>
+            {(key) => (
+              <form.Field name="labels">
+                {(field) => (
+                  <LabelEditor
+                    fieldKey={key}
+                    targets={[{ id: "field", labels: field.state.value }]}
+                    disabled={mutation.isPending}
+                    onChange={([edited]) => {
+                      if (edited) {
+                        mutation.reset();
+                        field.handleChange(edited.labels);
+                      }
+                    }}
+                  />
+                )}
+              </form.Field>
+            )}
+          </form.Subscribe>
         </div>
         <form.Subscribe selector={(state) => [state.values, state.canSubmit, state.isSubmitting] as const}>
           {([values, canSubmit, submitting]) => (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={panelActions}>
+              <Button type="button" variant="outline" disabled={submitting || mutation.isPending} onClick={onCancel}>
+                {t("cancel")}
+              </Button>
               <Button
                 type="submit"
                 disabled={
@@ -153,14 +159,11 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
                   submitting ||
                   mutation.isPending ||
                   !validFieldKey(values.key) ||
-                  !validFieldLabel(values.label) ||
+                  !validLabel(values.labels.en) ||
                   !values.dataType
                 }
               >
                 {submitting ? t("creating") : t("title")}
-              </Button>
-              <Button type="button" variant="outline" disabled={submitting || mutation.isPending} onClick={onCancel}>
-                {t("cancel")}
               </Button>
             </div>
           )}

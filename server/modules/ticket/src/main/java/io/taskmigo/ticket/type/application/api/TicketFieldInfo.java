@@ -9,7 +9,7 @@ import java.util.UUID;
 public record TicketFieldInfo(
     UUID fieldId,
     String key,
-    String label,
+    Map<String, String> labels,
     TicketFieldType dataType,
     boolean required,
     Map<String, Object> constraints
@@ -17,7 +17,7 @@ public record TicketFieldInfo(
     public TicketFieldInfo {
         Objects.requireNonNull(fieldId);
         Objects.requireNonNull(key);
-        Objects.requireNonNull(label);
+        Objects.requireNonNull(labels);
         Objects.requireNonNull(dataType);
         constraints = Map.copyOf(Objects.requireNonNull(constraints));
     }

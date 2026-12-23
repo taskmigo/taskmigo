@@ -376,7 +376,8 @@
     "fields": {
       "yes": "Có",
       "no": "Không",
-      "chooseValue": "Chọn một giá trị"
+      "chooseValue": "Chọn một giá trị",
+      "chooseValues": "Chọn các giá trị"
     },
     "history": {
       "label": "Lịch sử ticket",
@@ -438,10 +439,6 @@
       "ENUM": "Lựa chọn",
       "UUID": "Mã định danh"
     },
-    "status": {
-      "ACTIVE": "Đang hoạt động",
-      "ARCHIVED": "Đã lưu trữ"
-    },
     "failure": {
       "conflict": "Thay đổi xung đột với một trường hiện có. Hãy kiểm tra khoá và thử lại.",
       "forbidden": "Bạn không có quyền thực hiện thay đổi này.",
@@ -470,7 +467,6 @@
       "properties": "Thuộc tính",
       "key": "Khoá",
       "keyHelp": "Bắt đầu bằng một chữ cái; dùng chữ cái, chữ số và dấu gạch dưới. Không thể đổi khoá sau khi tạo.",
-      "name": "Tên",
       "dataType": "Kiểu dữ liệu",
       "chooseDataType": "Chọn kiểu dữ liệu",
       "dataTypeHelp": "Không thể đổi kiểu dữ liệu sau khi tạo.",
@@ -479,10 +475,8 @@
       "failed": "Không thể tạo trường Ticket"
     },
     "properties": {
-      "nameRequired": "Hãy nhập tên không để trống.",
       "title": "Thuộc tính",
       "key": "Khoá",
-      "name": "Tên",
       "dataType": "Kiểu dữ liệu",
       "archivedNote": "Trường đã lưu trữ không thể thêm vào Mẫu mới. Các Mẫu và Ticket hiện có vẫn được giữ nguyên.",
       "saving": "Đang lưu…",
@@ -492,7 +486,7 @@
       "saveFailed": "Không thể lưu trường Ticket",
       "archive": "Lưu trữ trường Ticket",
       "archiveTitle": "Lưu trữ trường Ticket này?",
-      "archiveDescription": "Việc lưu trữ không thể hoàn tác. Trường này không thể thêm vào Mẫu mới. Các Ticket và Mẫu hiện có vẫn được giữ nguyên. Các thay đổi tên chưa lưu sẽ không được lưu.",
+      "archiveDescription": "Việc lưu trữ không thể hoàn tác. Trường này không thể thêm vào Mẫu mới. Các Ticket và Mẫu hiện có vẫn được giữ nguyên. Các thay đổi nhãn chưa lưu sẽ không được lưu.",
       "archiveFailed": "Không thể lưu trữ trường Ticket",
       "archiving": "Đang lưu trữ…",
       "archiveConfirm": "Lưu trữ trường",
@@ -502,22 +496,16 @@
       "sortable": "Có thể sắp xếp",
       "nullable": "Cho phép rỗng",
       "yes": "Có",
-      "no": "Không"
+      "no": "Không",
+      "missingTranslations": "Bản dịch còn thiếu sẽ dùng nhãn English.",
+      "immutable": "Không thể đổi khoá và kiểu dữ liệu."
     }
   },
   "ticketTypes": {
     "unknownType": "Loại không xác định",
-    "status": {
-      "ACTIVE": "Đang hoạt động",
-      "RETIRED": "Đã ngừng dùng"
-    },
     "statusName": {
       "ACTIVE": "Đang hoạt động",
       "RETIRED": "Đã ngừng dùng"
-    },
-    "versionStatus": {
-      "ACTIVE": "Đang hoạt động",
-      "SUPERSEDED": "Đã được thay thế"
     },
     "failure": {
       "conflict": "Thay đổi xung đột với dữ liệu hiện có. Hãy kiểm tra khoá và các trường đã chọn rồi thử lại.",
@@ -545,7 +533,8 @@
       "saving": "Đang lưu…",
       "save": "Lưu giao diện",
       "reset": "Đặt lại giao diện",
-      "saved": "Đã lưu giao diện."
+      "saved": "Đã lưu giao diện.",
+      "preview": "Xem trước"
     },
     "list": {
       "name": "Tên",
@@ -573,14 +562,15 @@
       "name": "Tên",
       "status": "Trạng thái",
       "retiredNote": "Ticket mới không thể dùng loại đã ngừng dùng.",
-      "retireConfirm": "Ngừng dùng loại Ticket này? Các Ticket hiện có và Mẫu của chúng vẫn được giữ nguyên, nhưng Ticket mới không thể dùng loại này.",
+      "retireConfirm": "Ticket mới không thể dùng loại đã ngừng dùng. Các Ticket hiện có và Mẫu của chúng vẫn được giữ nguyên, và loại này có thể được kích hoạt lại sau.",
       "confirmRetirement": "Xác nhận ngừng dùng",
       "keepEditing": "Tiếp tục chỉnh sửa",
       "saving": "Đang lưu…",
       "save": "Lưu thay đổi",
       "cancel": "Huỷ",
       "saved": "Đã lưu loại Ticket.",
-      "saveFailed": "Không thể lưu loại Ticket"
+      "saveFailed": "Không thể lưu loại Ticket",
+      "retireTitle": "Ngừng dùng loại Ticket này?"
     },
     "details": {
       "loading": "Đang tải loại Ticket…",
@@ -592,11 +582,18 @@
     },
     "snapshot": {
       "version": "Phiên bản {version}",
-      "activated": "Kích hoạt: {at}",
-      "superseded": "Được thay thế: {at}",
+      "activated": "Kích hoạt {at}",
+      "superseded": "Được thay thế {at}",
       "noFields": "Phiên bản này không có trường nào.",
       "required": "Bắt buộc",
-      "optional": "Tuỳ chọn"
+      "optional": "Tuỳ chọn",
+      "allowedOptions": "Các lựa chọn cho phép",
+      "minLength": "Độ dài tối thiểu {value}",
+      "maxLength": "Độ dài tối đa {value}",
+      "minimum": "Tối thiểu {value}",
+      "maximum": "Tối đa {value}",
+      "single": "Chọn một",
+      "multiple": "Chọn nhiều"
     },
     "history": {
       "createVersion": "Tạo phiên bản mới",
@@ -606,8 +603,7 @@
       "loadTemplateFailed": "Không thể tải mẫu",
       "retry": "Thử lại",
       "title": "Mẫu",
-      "activeDescription": "Phiên bản đang áp dụng: {version}. Các phiên bản trước không thể thay đổi.",
-      "description": "Các phiên bản mẫu của loại Ticket này.",
+      "description": "Các Ticket hiện có giữ nguyên Mẫu ban đầu.",
       "activated": "Đã kích hoạt mẫu.",
       "loadingVersions": "Đang tải các phiên bản…",
       "loadHistoryFailed": "Không thể tải lịch sử mẫu",
@@ -620,33 +616,13 @@
     },
     "activation": {
       "changesFrom": "Thay đổi so với phiên bản {version}",
-      "noChanges": "Không có thay đổi hợp lệ.",
-      "kind": {
-        "added": "Đã thêm",
-        "modified": "Đã sửa",
-        "removed": "Đã gỡ"
-      },
-      "correctRules": "Hãy sửa các quy tắc nháp không hợp lệ trước khi kích hoạt.",
-      "property": {
-        "label": "Nhãn",
-        "required": "Bắt buộc",
-        "minimumLength": "Độ dài tối thiểu",
-        "maximumLength": "Độ dài tối đa",
-        "minimum": "Tối thiểu",
-        "maximum": "Tối đa",
-        "allowedOptions": "Các lựa chọn cho phép"
-      },
-      "before": "Trước",
-      "after": "Sau",
-      "yes": "Có",
-      "no": "Không",
       "refreshFailed": "Không thể xác nhận phiên bản hiện tại. Hãy làm mới lại trước khi kích hoạt.",
       "forbidden": "Bạn không có quyền kích hoạt Mẫu.",
       "rejected": "Máy chủ đã từ chối các quy tắc trường này. Hãy xem lại các giá trị và thử lại.",
       "conflict": "Việc kích hoạt xung đột với Mẫu hiện tại hoặc danh mục Trường. Bản nháp của bạn vẫn được giữ.",
       "unconfirmed": "Không thể xác nhận việc kích hoạt. Hãy làm mới trạng thái đã lưu trước khi thử lại.",
       "createVersion": "Tạo phiên bản mới",
-      "basedOn": "Dựa trên phiên bản {version} · Các Ticket hiện có giữ nguyên Mẫu ban đầu.",
+      "basedOn": "Dựa trên phiên bản {version} · Các Ticket hiện có giữ nguyên Mẫu.",
       "unsaved": "Chưa lưu",
       "failed": "Không thể kích hoạt mẫu",
       "reviewLatest": "Hãy xem lại phiên bản đang áp dụng mới nhất trước khi kích hoạt bản nháp này.",
@@ -658,51 +634,95 @@
       "cancel": "Huỷ",
       "working": "Đang xử lý…",
       "reviewChanges": "Xem lại thay đổi",
-      "reviewTitle": "Xem lại thay đổi của mẫu",
-      "reviewDescription": "Phiên bản {from} → Phiên bản {to}. Các phiên bản trước và Ticket hiện có không thay đổi.",
+      "reviewTitle": "Xem lại thay đổi",
       "keepEditing": "Tiếp tục chỉnh sửa",
-      "activate": "Kích hoạt phiên bản {version}"
+      "activate": "Kích hoạt phiên bản {version}",
+      "reviewNote": "Ticket mới sẽ dùng phiên bản {version}. Các Ticket hiện có giữ nguyên Mẫu ban đầu."
     },
     "editor": {
       "errors": {
-        "label": "Hãy nhập nhãn cho trường.",
+        "label": "Hãy nhập nhãn English từ 1 đến 200 ký tự.",
         "bounds": "Hãy nhập giới hạn hợp lệ cho kiểu trường này.",
         "order": "Giá trị tối thiểu không được lớn hơn tối đa.",
-        "optionsBlank": "Hãy nhập các lựa chọn không để trống.",
-        "optionsUnique": "Các lựa chọn phải khác nhau."
+        "optionsUnique": "Mỗi lựa chọn cần một khoá khác nhau.",
+        "translation": "Hãy rút gọn các bản dịch còn tối đa 200 ký tự.",
+        "optionKey": "Hãy nhập khoá từ 1 đến 200 ký tự.",
+        "optionLabel": "Hãy nhập nhãn English từ 1 đến 200 ký tự cho mỗi lựa chọn.",
+        "optionReserved": "Một lựa chọn đã phát hành đang dùng khoá này. Hãy dùng lại lựa chọn đó hoặc nhập khoá khác."
       },
       "isoHint": "Thời điểm ISO, ví dụ 2026-12-14T12:00:00Z",
-      "fieldLabel": "Nhãn trường",
       "required": "Bắt buộc",
-      "requiredHelp": "Yêu cầu có giá trị trong phiên bản này.",
       "minimumLength": "Độ dài tối thiểu",
       "minimum": "Tối thiểu",
       "maximumLength": "Độ dài tối đa",
       "maximum": "Tối đa",
       "allowedOptions": "Các lựa chọn cho phép",
       "noOptions": "Nếu không có lựa chọn, sẽ không giá trị nào được chấp nhận.",
-      "option": "Lựa chọn {number}",
-      "removeOption": "Gỡ lựa chọn {number}",
+      "removeOption": "Gỡ lựa chọn {name}",
       "addOption": "Thêm lựa chọn",
       "templateFields": "Các trường của mẫu",
       "loadingFields": "Đang tải các trường Ticket…",
       "loadFieldsFailed": "Không thể tải các trường Ticket",
       "retry": "Thử lại",
-      "findField": "Tìm trường đã đăng ký",
-      "searchPlaceholder": "Tìm theo nhãn hoặc khoá",
-      "ticketField": "Trường Ticket",
-      "chooseField": "Chọn một trường",
       "addField": "Thêm trường",
-      "noMoreFields": "Không còn trường đang hoạt động nào.",
-      "noMatchingFields": "Không có trường nào khớp.",
-      "emptyTemplate": "Một Mẫu trống sẽ được tạo.",
+      "emptyTemplate": "Mẫu này không có trường nào.",
       "edit": "Sửa {name}",
-      "remove": "Gỡ {name}",
-      "unavailable": "Không khả dụng",
+      "unavailable": "Trường này đã lưu trữ hoặc không khả dụng.",
       "removeBeforeActivation": "Hãy gỡ trước khi kích hoạt.",
       "fieldProperties": "Thuộc tính trường",
-      "selectField": "Chọn hoặc thêm một trường để cấu hình quy tắc của nó.",
-      "done": "Xong"
+      "selectField": "Chọn một trường để cấu hình quy tắc của nó.",
+      "done": "Xong",
+      "reuseOption": "Dùng lại lựa chọn",
+      "optional": "Tuỳ chọn",
+      "multiple": "Cho phép chọn nhiều",
+      "optionKey": "Khoá",
+      "optionLabel": "Nhãn English",
+      "optionKeyNumber": "Khoá của lựa chọn {number}",
+      "optionLabelNumber": "Nhãn English của lựa chọn {number}",
+      "keysImmutable": "Không thể đổi các khoá đã phát hành.",
+      "removeField": "Gỡ trường",
+      "added": "Đã thêm",
+      "modified": "Đã sửa",
+      "close": "Đóng thuộc tính trường",
+      "editing": "Đang sửa {name}"
+    },
+    "review": {
+      "noChanges": "Không có thay đổi hợp lệ.",
+      "kind": {
+        "added": "Đã thêm",
+        "modified": "Đã sửa",
+        "removed": "Đã gỡ"
+      },
+      "label": "Nhãn trường · {language}",
+      "optionLabel": "Lựa chọn {key} · {language}",
+      "fallback": "{text} (dùng nhãn English)",
+      "required": "Bắt buộc",
+      "optional": "Tuỳ chọn",
+      "single": "Chọn một",
+      "multiple": "Chọn nhiều",
+      "none": "Không có",
+      "changedTo": "đổi thành",
+      "allowedOptions": "Các lựa chọn cho phép",
+      "optionAdded": "Đã thêm",
+      "optionRemoved": "Đã gỡ",
+      "property": {
+        "required": "Yêu cầu nhập",
+        "multiple": "Cách chọn",
+        "minimumLength": "Độ dài tối thiểu",
+        "maximumLength": "Độ dài tối đa",
+        "minimum": "Tối thiểu",
+        "maximum": "Tối đa"
+      }
+    },
+    "addFields": {
+      "title": "Thêm trường",
+      "description": "Chọn các trường đang hoạt động để thêm vào phiên bản này.",
+      "search": "Tìm theo tên hoặc khoá",
+      "none": "Không còn trường đang hoạt động nào.",
+      "noMatches": "Không có trường nào khớp.",
+      "cancel": "Huỷ",
+      "add": "Thêm {count} trường",
+      "addNone": "Thêm trường"
     }
   },
   "errors": {
@@ -885,6 +905,43 @@
       "passwordPlaceholder": "Mật khẩu của bạn",
       "signIn": "Đăng nhập",
       "failed": "Không thể đăng nhập. Hãy kiểm tra tên đăng nhập và mật khẩu rồi thử lại."
+    },
+    "multiSelect": {
+      "open": "Hiển thị các lựa chọn",
+      "noMatches": "Không có lựa chọn nào khớp.",
+      "remove": "Gỡ {option}"
     }
+  },
+  "translations": {
+    "title": "Bản dịch",
+    "fieldLabel": "Nhãn trường",
+    "englishDefault": "English (mặc định)",
+    "labelInvalid": "Hãy nhập nhãn English từ 1 đến 200 ký tự.",
+    "started": "Đã bắt đầu {started}/{total} ngôn ngữ",
+    "manage": "Quản lý",
+    "manageLabel": "Quản lý bản dịch",
+    "search": "Tìm ngôn ngữ",
+    "searchPlaceholder": "Tìm ngôn ngữ…",
+    "filterLabel": "Lọc theo mức hoàn thành",
+    "filter": {
+      "all": "Tất cả",
+      "incomplete": "Chưa đủ",
+      "complete": "Đã đủ"
+    },
+    "languages": "Ngôn ngữ",
+    "noLanguages": "Không có ngôn ngữ nào khớp.",
+    "translated": "Đã dịch {done}/{total}",
+    "progress": "Tiến độ dịch",
+    "english": "English",
+    "optionLabels": "Nhãn của các lựa chọn ENUM",
+    "fallback": "Đang dùng nhãn English",
+    "fallbackNote": "Bản dịch còn thiếu sẽ dùng nhãn English. Không thể dịch khoá.",
+    "tooLong": "Hãy nhập tối đa 200 ký tự.",
+    "invalid": "Hãy sửa nội dung {language} của “{label}” trước.",
+    "selectLanguage": "Chọn ngôn ngữ",
+    "changeLanguage": "Chọn ngôn ngữ, đang chọn {language}",
+    "back": "Quay lại bản dịch",
+    "cancel": "Huỷ",
+    "done": "Xong"
   }
 }

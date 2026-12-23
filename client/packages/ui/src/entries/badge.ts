@@ -1,1 +1,1 @@
-export { Badge } from "@taskmigo/shadcn/badge";
+export { Badge, type BadgeVariant } from "../components/badge/Badge";

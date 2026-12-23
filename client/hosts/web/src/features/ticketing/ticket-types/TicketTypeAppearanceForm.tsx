@@ -14,13 +14,25 @@ import { useQueryClient } from "@tanstack/react-query";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { type TicketType } from "#/features/ticketing/model.ts";
+import { panel, panelActions } from "../panel";
 import {
   defaultTicketTypeAppearance,
   isTicketTypeIcon,
   resolveTicketTypeAppearance,
   TicketTypeBadge,
+  TicketTypeGlyph,
   ticketTypeIcons,
+  type TicketTypeIcon,
 } from "./TicketTypeBadge";
+
+function IconOption({ icon, label }: { icon: TicketTypeIcon; label: string }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <TicketTypeGlyph icon={icon} />
+      <span className="truncate">{label}</span>
+    </span>
+  );
+}
 
 export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
   const t = useTranslations("ticketTypes.appearance");
@@ -80,12 +92,11 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
   }
 
   return (
-    <form className="space-y-4 rounded-lg border p-4" onSubmit={submit}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">{t("title")}</h2>
-        <TicketTypeBadge type={{ name: type.name, color, icon }} />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+    <form className={`space-y-4 ${panel}`} aria-labelledby="type-appearance" onSubmit={submit}>
+      <h2 id="type-appearance" className="font-semibold">
+        {t("title")}
+      </h2>
+      <div className="space-y-4">
         <div className="min-w-0 space-y-2">
           <Label htmlFor="appearance-color">{t("color")}</Label>
           <ColorPicker
@@ -114,36 +125,23 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
             }}
           >
             <FormSelectTrigger id="appearance-icon">
-              <SelectValue />
+              <SelectValue>
+                <IconOption icon={icon} label={icons(icon)} />
+              </SelectValue>
             </FormSelectTrigger>
             <SelectContent>
               {ticketTypeIcons.map((option) => (
                 <SelectItem key={option} value={option}>
-                  {icons(option)}
+                  <IconOption icon={option} label={icons(option)} />
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" disabled={!valid || !changed || saving}>
-          {saving ? t("saving") : t("save")}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={
-            saving || (color === defaultTicketTypeAppearance.color && icon === defaultTicketTypeAppearance.icon)
-          }
-          onClick={() => {
-            setColor(defaultTicketTypeAppearance.color);
-            setIcon(defaultTicketTypeAppearance.icon);
-            clearFeedback();
-          }}
-        >
-          {t("reset")}
-        </Button>
+      <div className="flex min-w-0 items-center justify-between gap-3 border-t pt-4">
+        <span className="text-sm text-muted-foreground">{t("preview")}</span>
+        <TicketTypeBadge type={{ name: type.name, color, icon }} />
       </div>
       {confirmed && (
         <p role="status" className="text-sm">
@@ -156,6 +154,24 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
           <AlertDescription>{failure}</AlertDescription>
         </Alert>
       )}
+      <div className={panelActions}>
+        <Button
+          variant="outline"
+          disabled={
+            saving || (color === defaultTicketTypeAppearance.color && icon === defaultTicketTypeAppearance.icon)
+          }
+          onClick={() => {
+            setColor(defaultTicketTypeAppearance.color);
+            setIcon(defaultTicketTypeAppearance.icon);
+            clearFeedback();
+          }}
+        >
+          {t("reset")}
+        </Button>
+        <Button type="submit" disabled={!valid || !changed || saving}>
+          {saving ? t("saving") : t("save")}
+        </Button>
+      </div>
     </form>
   );
 }

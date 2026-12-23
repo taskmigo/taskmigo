@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.taskmigo.eav.schema.domain.EavDataType;
+import io.taskmigo.eav.schema.domain.EavEnumOption;
 import io.taskmigo.eav.schema.domain.EavSchemaStatus;
+import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -188,8 +190,8 @@ class EavSchemaServiceTest {
 
     private static EavFieldSpec field(UUID id, String key, String label, EavDataType type) {
         Map<String, Object> constraints =
-            type == EavDataType.ENUM ? Map.of("options", List.of("HIGH", "LOW")) : Map.of();
-        return new EavFieldSpec(id, key, label, type, false, constraints);
+            type == EavDataType.ENUM ? Map.of("options", List.of(option("HIGH"), option("LOW"))) : Map.of();
+        return new EavFieldSpec(id, key, LocalizedLabel.of(label), type, false, constraints);
     }
 
     private static final class InMemoryRepository implements EavSchemaRepository {
@@ -281,6 +283,11 @@ class EavSchemaServiceTest {
         }
 
         @Override
+        public Map<UUID, List<EavEnumOption>> publishedOptions(Collection<UUID> fieldIds) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void setCurrentVersion(UUID definitionId, @Nullable UUID versionId) {
             Definition definition = this.definitions.get(definitionId);
             if (definition == null) {
@@ -294,4 +301,8 @@ class EavSchemaServiceTest {
     }
 
     private record Definition(UUID id, String key, String name, @Nullable UUID currentVersionId) {}
+
+    private static Map<String, Object> option(String key) {
+        return Map.of("key", key, "labels", Map.of("en", key));
+    }
 }

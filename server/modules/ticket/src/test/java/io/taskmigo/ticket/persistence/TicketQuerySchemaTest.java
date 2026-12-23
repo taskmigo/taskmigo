@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 
 import io.taskmigo.eav.query.EavQueryField;
 import io.taskmigo.eav.query.jpa.EavJpaQueryFieldProvider;
+import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import io.taskmigo.jpaquery.QueryField;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QueryFieldDescriptor;
@@ -35,7 +36,7 @@ class TicketQuerySchemaTest {
                 new TicketFieldRegistry.Entry(
                     UUID.randomUUID(),
                     "severity",
-                    "Severity",
+                    LocalizedLabel.of("Severity"),
                     TicketFieldType.STRING,
                     TicketFieldStatus.ACTIVE
                 )

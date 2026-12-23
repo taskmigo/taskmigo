@@ -97,7 +97,11 @@ class MigrationDefinitionLoaderTest {
 
         // Assert
         assertThat(resources.ticketFields()).containsExactly(
-            new TicketSeedDefinition.TicketField("description", "Description", TicketFieldType.STRING)
+            new TicketSeedDefinition.TicketField(
+                "description",
+                Map.of("en", "Description", "vi", "Mô tả", "ja", "説明"),
+                TicketFieldType.STRING
+            )
         );
         assertThat(resources.ticketTypes()).containsExactly(
             new TicketSeedDefinition.TicketType(
