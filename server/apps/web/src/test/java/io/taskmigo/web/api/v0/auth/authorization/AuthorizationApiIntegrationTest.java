@@ -2,6 +2,9 @@ package io.taskmigo.web.api.v0.auth.authorization;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.taskmigo.authorization.statement.Effect;
+import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.application.internal.StatementCommandService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import io.taskmigo.web.api.v0.testing.DirectStatements;
@@ -20,9 +23,11 @@ import tools.jackson.databind.json.JsonMapper;
 class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private final SubjectGrantAssignmentService grants;
+    private final StatementCommandService statements;
 
-    AuthorizationApiIntegrationTest(SubjectGrantAssignmentService grants) {
+    AuthorizationApiIntegrationTest(SubjectGrantAssignmentService grants, StatementCommandService statements) {
         this.grants = grants;
+        this.statements = statements;
     }
 
     /**
@@ -136,12 +141,18 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
         // Arrange
         UUID systemUserId = this.systemUserId();
         DirectStatements.replace(this.grants, systemUserId, List.of());
-        UUID conditional = this.createStatement(
-            "object-conditional",
-            "deny",
-            "object",
-            "if (object.username == \"system\") { return false; } else { return true; }"
-        );
+        // The API rejects this policy, so store it the way a Statement from an earlier version would be.
+        UUID conditional = this.statements
+            .reconcileManaged(
+                "object-conditional-" + UUID.randomUUID(),
+                null,
+                Effect.DENY,
+                Scope.OBJECT,
+                "GET",
+                "/api/v0/users",
+                "if (object.username == \"system\") { return false; } else { return true; }"
+            )
+            .id();
         DirectStatements.replace(this.grants, systemUserId, List.of(conditional));
 
         try {

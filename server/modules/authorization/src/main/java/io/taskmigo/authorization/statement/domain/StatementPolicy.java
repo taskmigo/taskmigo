@@ -12,7 +12,7 @@ public final class StatementPolicy {
         this.source = source;
     }
 
-    /// Creates policy source while deferring compilation, typing, and queryability validation to authorization runtime.
+    /// Creates policy source without compiling it; runtime creation validates semantics separately.
     public static StatementPolicy of(@Nullable String source) {
         if (source == null || source.isBlank()) {
             throw StatementRuleViolation.nonBlank("policy");

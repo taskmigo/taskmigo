@@ -16,8 +16,11 @@ public final class DefaultStatementCommandService implements StatementCommandSer
 
     private final StatementCommandRepository statements;
 
-    public DefaultStatementCommandService(StatementCommandRepository statements) {
+    private final StatementPolicyValidator policies;
+
+    public DefaultStatementCommandService(StatementCommandRepository statements, StatementPolicyValidator policies) {
         this.statements = statements;
+        this.policies = policies;
     }
 
     @Override
@@ -43,6 +46,12 @@ public final class DefaultStatementCommandService implements StatementCommandSer
         if (this.statements.findByCode(statement.code()).isPresent()) {
             throw StatementRuleViolation.duplicateCode();
         }
+        this.policies.validate(
+            statement.scope(),
+            statement.target().method(),
+            statement.target().path(),
+            statement.policy().source()
+        );
         this.statements.save(statement);
         return statement.id();
     }

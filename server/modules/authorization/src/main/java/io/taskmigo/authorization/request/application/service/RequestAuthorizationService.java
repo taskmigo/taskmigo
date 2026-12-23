@@ -27,9 +27,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /// Resolves one authorization operation and delegates Request decision semantics to the pure domain decider.
 public final class RequestAuthorizationService implements RequestAuthorization {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(RequestAuthorizationService.class);
 
     private static final RequestAuthorizationDecider DECIDER = new RequestAuthorizationDecider();
 
@@ -70,6 +74,12 @@ public final class RequestAuthorizationService implements RequestAuthorization {
             );
             return new RequestAuthorizationResult(granted, operation);
         } catch (AuthorizationException exception) {
+            LOGGER.warn(
+                "Denied {} {} because a Statement cannot be evaluated: {}",
+                request.method(),
+                request.path(),
+                exception.getMessage()
+            );
             return new RequestAuthorizationResult(false, new FailedAuthorizationContext());
         }
     }

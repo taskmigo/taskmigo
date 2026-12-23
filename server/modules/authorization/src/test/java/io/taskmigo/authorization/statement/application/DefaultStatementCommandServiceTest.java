@@ -2,11 +2,13 @@ package io.taskmigo.authorization.statement.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AuthorizationException;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.application.internal.StatementMutationResult;
@@ -16,44 +18,51 @@ import io.taskmigo.authorization.statement.domain.StatementRuleViolation;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 
 class DefaultStatementCommandServiceTest {
 
     private final StatementCommandRepository statements = mock(StatementCommandRepository.class);
-    private final DefaultStatementCommandService service = new DefaultStatementCommandService(this.statements);
+    private final StatementPolicyValidator policies = mock(StatementPolicyValidator.class);
+    private final DefaultStatementCommandService service = new DefaultStatementCommandService(
+        this.statements,
+        this.policies
+    );
 
     /**
-     * Verifies runtime creation persists through the canonical aggregate without semantic policy compilation.
+     * Verifies runtime creation stores nothing when authorization could not evaluate the Statement.
      *
-     * Given: a structurally valid Statement with malformed policy syntax and a malformed target regex.
-     * Expect: the command service persists the aggregate because semantic validation belongs to authorization runtime.
+     * Given: a structurally valid Statement whose policy the validator rejects.
+     * Expect: creation fails with the validator's error and the repository receives no Statement.
      */
     @Test
-    @DisplayName("persists structurally valid runtime statements without semantic validation")
-    void shouldPersistStatementWhenSemanticValidationIsDeferred() {
+    @Tag("requirement:AUTHORIZATION-BR-0030")
+    @Tag("issue:630")
+    @DisplayName("stores nothing when the policy cannot be evaluated")
+    void shouldStoreNothingWhenPolicyIsRejected() {
         // Arrange
         when(this.statements.findByCode(StatementCode.of("users_read"))).thenReturn(Optional.empty());
-        ArgumentCaptor<Statement> saved = ArgumentCaptor.forClass(Statement.class);
+        doThrow(new AuthorizationException("Invalid Statement policy"))
+            .when(this.policies)
+            .validate(Scope.REQUEST, "GET", "/users", "return request.method == ;");
 
-        // Act
-        UUID id = this.service.createRuntime(
-            "users_read",
-            null,
-            Effect.ALLOW,
-            Scope.REQUEST,
-            "GET",
-            "[",
-            "return request.method == ;"
-        );
-
-        // Assert
-        verify(this.statements).save(saved.capture());
-        assertThat(saved.getValue().id()).isEqualTo(id);
-        assertThat(saved.getValue().target().path()).isEqualTo("[");
-        assertThat(saved.getValue().policy().source()).isEqualTo("return request.method == ;");
+        // Act + Assert
+        assertThatThrownBy(() ->
+            this.service.createRuntime(
+                "users_read",
+                null,
+                Effect.ALLOW,
+                Scope.REQUEST,
+                "GET",
+                "/users",
+                "return request.method == ;"
+            )
+        )
+            .isInstanceOf(AuthorizationException.class)
+            .hasMessage("Invalid Statement policy");
+        verify(this.statements, never()).save(ArgumentMatchers.any());
     }
 
     /**

@@ -1,0 +1,123 @@
+package io.taskmigo.authorization.request.application.service;
+
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import io.taskmigo.authorization.core.AuthorizationException;
+import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
+import io.taskmigo.authorization.object.application.service.ObjectAuthorizationService;
+import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.language.LanguageCompiler;
+import io.taskmigo.query.QueryFieldContext;
+import io.taskmigo.query.QueryFieldDescriptor;
+import io.taskmigo.query.QueryOperator;
+import io.taskmigo.query.QueryPath;
+import io.taskmigo.query.QuerySchemaView;
+import io.taskmigo.query.TypeDescriptor;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class RuntimeStatementPolicyValidatorTest {
+
+    private final RuntimeStatementPolicyValidator validator = validator();
+
+    /**
+     * Verifies Statements that authorization can evaluate are accepted.
+     *
+     * Given: Request and Object Statements that are valid for every operation their target covers, including an Object
+     * target that names one concrete resource and therefore matches no route template.
+     * Expect: validation completes without an error.
+     */
+    @ParameterizedTest(name = "{0} {1} {2}")
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "REQUEST | /api/v0/.*       | return request.method == \"GET\";",
+            "OBJECT  | /api/v0/users    | object.username == principal.username",
+            "OBJECT  | /api/v0/.*       | true",
+            "OBJECT  | /api/v0/users/42 | true",
+        }
+    )
+    @Tag("requirement:AUTHORIZATION-BR-0030")
+    @DisplayName("accepts statements that authorization can evaluate")
+    void shouldAcceptStatementWhenAuthorizationCanEvaluateIt(Scope scope, String path, String policy) {
+        // Act + Assert
+        assertThatCode(() -> this.validator.validate(scope, "GET", path, policy)).doesNotThrowAnyException();
+    }
+
+    /**
+     * Verifies Statements that would deny every request they cover are rejected with the reason.
+     *
+     * Given: a malformed path, malformed syntax, a non-Boolean result, an unknown field, an unsupported operator, a
+     * Request program used as an Object policy, and a field that only one of two covered operations has.
+     * Expect: validation fails with an AuthorizationException that names the problem.
+     */
+    @ParameterizedTest(name = "{0} {1} {2}")
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "REQUEST | [             | return true;                 | not a valid regular expression",
+            "REQUEST | /api/v0/users | return request.method == ;   | line 1, column 26",
+            "REQUEST | /api/v0/users | return request.method;       | must be true or false",
+            "REQUEST | /api/v0/users | return request.host == \"a\"; | Invalid Statement policy",
+            "OBJECT  | /api/v0/users | object.username              | must be true or false",
+            "OBJECT  | /api/v0/users | object.missing == \"a\"      | Invalid Statement policy",
+            "OBJECT  | /api/v0/users | object.username > \"a\"      | operator is not supported",
+            "OBJECT  | /api/v0/users | return true;                 | Invalid Statement policy",
+            "OBJECT  | /api/v0/.*    | object.username == \"a\"     | tickets",
+        }
+    )
+    @Tag("requirement:AUTHORIZATION-BR-0030")
+    @Tag("issue:630")
+    @DisplayName("rejects statements that authorization cannot evaluate")
+    void shouldRejectStatementWhenAuthorizationCannotEvaluateIt(
+        Scope scope,
+        String path,
+        String policy,
+        String reason
+    ) {
+        // Act + Assert
+        assertThatThrownBy(() -> this.validator.validate(scope, "GET", path, policy))
+            .isInstanceOf(AuthorizationException.class)
+            .hasMessageContaining(reason);
+    }
+
+    private static RuntimeStatementPolicyValidator validator() {
+        LanguageCompiler compiler = new LanguageCompiler();
+        ObjectAuthorizationTargetResolver targets = (method, pathMatcher) ->
+            Stream.of(schema("users", "username"), schema("tickets", "title"))
+                .filter(schema -> pathMatcher.matches("/api/v0/" + schema.operation()))
+                .toList();
+        return new RuntimeStatementPolicyValidator(
+            new StatementArtifactFactory(compiler, targets),
+            new ObjectAuthorizationService(compiler, targets),
+            targets
+        );
+    }
+
+    private static QuerySchemaView schema(String operation, String field) {
+        QueryFieldDescriptor descriptor = new QueryFieldDescriptor(
+            QueryPath.of(field),
+            TypeDescriptor.of(String.class),
+            false,
+            Set.of(QueryOperator.EQ)
+        );
+        return new QuerySchemaView() {
+            @Override
+            public String operation() {
+                return operation;
+            }
+
+            @Override
+            public Collection<QueryFieldDescriptor> fields(QueryFieldContext context) {
+                return List.of(descriptor);
+            }
+        };
+    }
+}

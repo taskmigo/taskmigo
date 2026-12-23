@@ -15,6 +15,7 @@ import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementTarget;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -97,64 +98,36 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
     }
 
     /**
-     * Verifies the Phase 4 decision that policy and target semantics are deferred until authorization runtime.
+     * Verifies the public API refuses a Statement that authorization cannot evaluate and stores nothing.
      *
-     * Given: a structurally valid Statement with malformed regex target and malformed policy syntax.
-     * Expect: creation succeeds and listing returns the raw canonical source unchanged.
+     * Given: a Request Statement for GET /api/v0/users whose condition is "return request.method == ;".
+     * Expect: creation returns HTTP 400 with DOMAIN_BAD_REQUEST and the error position, and no Statement has the code.
      */
     @Test
-    @DisplayName("persists semantically invalid statement for deferred runtime validation")
-    void shouldPersistStatementWhenSemanticValidationIsDeferred() {
+    @Tag("requirement:AUTHORIZATION-AC-0012")
+    @Tag("issue:630")
+    @DisplayName("rejects a statement that authorization cannot evaluate")
+    void shouldRejectStatementWhenAuthorizationCannotEvaluateIt() {
         // Arrange
-        String code = "deferred-" + UUID.randomUUID();
-        CreateStatementRequest request = new CreateStatementRequest(
-            code,
-            null,
-            "allow",
-            "request",
-            new StatementTarget(new StatementApiTarget("GET", "[")),
-            "return request.method == ;"
-        );
-
-        // Act
-        this.api().statements().create(request);
-        String response = this.findStatement(code);
-
-        // Assert
-        assertThat(response)
-            .contains("\"code\":\"" + code + "\"")
-            .contains("\"path\":\"[\"")
-            .contains("return request.method == ;");
-    }
-
-    /**
-     * Verifies removed or unsupported policy constructs are persistence input rather than create-time semantics.
-     *
-     * Given: a Statement containing a removed resource intrinsic that cannot compile for authorization.
-     * Expect: creation succeeds; authorization runtime owns the eventual fail-closed semantic validation.
-     */
-    @Test
-    @DisplayName("persists unsupported policy constructs until authorization runtime")
-    void shouldPersistStatementWhenPolicyUsesUnsupportedRuntimeConstructs() {
-        // Arrange
-        String code = "removed-resource-" + UUID.randomUUID();
+        String code = "broken-" + UUID.randomUUID();
         CreateStatementRequest request = new CreateStatementRequest(
             code,
             null,
             "allow",
             "request",
             new StatementTarget(new StatementApiTarget("GET", "/api/v0/users")),
-            "return resource(\"user\", \"id\");"
+            "return request.method == ;"
         );
 
-        // Act
-        this.api().statements().create(request);
-        String response = this.findStatement(code);
-
-        // Assert
-        assertThat(response)
-            .contains("\"code\":\"" + code + "\"")
-            .contains("resource(\\\"user\\\", \\\"id\\\")");
+        // Act + Assert
+        assertThatThrownBy(() -> this.api().statements().create(request)).isInstanceOfSatisfying(
+            HttpClientErrorException.BadRequest.class,
+            exception ->
+                assertThat(exception.getResponseBodyAsString()).contains("DOMAIN_BAD_REQUEST", "line 1, column 26")
+        );
+        assertThat(
+            this.jdbc.queryForObject("select count(*) from statements where code = ?", Integer.class, code)
+        ).isZero();
     }
 
     /**

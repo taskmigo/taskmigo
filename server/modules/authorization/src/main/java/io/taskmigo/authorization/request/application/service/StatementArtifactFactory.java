@@ -14,6 +14,7 @@ import io.taskmigo.language.CompiledSource;
 import io.taskmigo.language.EmbeddedLanguageException;
 import io.taskmigo.language.EnvironmentSchema;
 import io.taskmigo.language.LanguageCompiler;
+import io.taskmigo.language.LanguageDiagnostic;
 import io.taskmigo.query.QuerySchemaView;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -46,44 +47,69 @@ public final class StatementArtifactFactory {
             if (!methodMatches(statement, requestMethod)) {
                 continue;
             }
-            StatementTargetPathMatcher pathMatcher = StatementTargetPathMatcher.compile(
-                statement.target().api().path()
-            );
+            StatementTargetPathMatcher pathMatcher = pathMatcher(statement);
             if (!pathMatcher.matches(requestPath)) {
                 continue;
             }
-            EnvironmentSchema schema = this.schema(statement, pathMatcher);
-            CompilationProfile profile = profile(statement);
-            CompiledSource policy = this.compile(statement, schema, profile);
+            CompiledSource policy = this.compile(statement, pathMatcher);
             result.add(new StatementExecutionArtifact(statement, policy, pathMatcher));
         }
         return List.copyOf(result);
     }
 
-    private EnvironmentSchema schema(StatementInfo statement, StatementTargetPathMatcher pathMatcher) {
-        if (statement.scope() == Scope.REQUEST) {
+    /// Compiles one policy exactly as a matching request would.
+    ///
+    /// @throws AuthorizationException when the policy is invalid for the scope and target
+    CompiledSource compile(Scope scope, String method, StatementTargetPathMatcher pathMatcher, String policy) {
+        try {
+            return this.compiler.compile(policy, this.schema(scope, method, pathMatcher), profile(scope));
+        } catch (EmbeddedLanguageException exception) {
+            LanguageDiagnostic.SourceSpan span = exception.diagnostics().getFirst().span();
+            throw new AuthorizationException(
+                "Invalid Statement policy: " +
+                    exception.getMessage() +
+                    " (line " +
+                    span.startLine() +
+                    ", column " +
+                    (span.startColumn() + 1) +
+                    ")"
+            );
+        }
+    }
+
+    private CompiledSource compile(StatementInfo statement, StatementTargetPathMatcher pathMatcher) {
+        try {
+            return this.compile(statement.scope(), statement.target().api().method(), pathMatcher, statement.policy());
+        } catch (AuthorizationException exception) {
+            throw named(statement, exception);
+        }
+    }
+
+    private EnvironmentSchema schema(Scope scope, String method, StatementTargetPathMatcher pathMatcher) {
+        if (scope == Scope.REQUEST) {
             return AuthorizationEmbeddedLanguageSchemas.request();
         }
-        List<QuerySchemaView> applicable = this.targetResolver.applicable(
-            statement.target().api().method(),
-            pathMatcher
-        );
+        List<QuerySchemaView> applicable = this.targetResolver.applicable(method, pathMatcher);
         return AuthorizationEmbeddedLanguageSchemas.object(applicable);
     }
 
-    private static CompilationProfile profile(StatementInfo statement) {
-        return switch (statement.scope()) {
+    private static CompilationProfile profile(Scope scope) {
+        return switch (scope) {
             case REQUEST -> AuthorizationCompilationProfile.requestPolicy();
             case OBJECT -> AuthorizationCompilationProfile.objectPolicy();
         };
     }
 
-    private CompiledSource compile(StatementInfo statement, EnvironmentSchema schema, CompilationProfile profile) {
+    private static StatementTargetPathMatcher pathMatcher(StatementInfo statement) {
         try {
-            return this.compiler.compile(statement.policy(), schema, profile);
-        } catch (EmbeddedLanguageException exception) {
-            throw new AuthorizationException("Invalid Statement policy: " + exception.getMessage());
+            return StatementTargetPathMatcher.compile(statement.target().api().path());
+        } catch (AuthorizationException exception) {
+            throw named(statement, exception);
         }
+    }
+
+    private static AuthorizationException named(StatementInfo statement, AuthorizationException exception) {
+        return new AuthorizationException("Statement " + statement.code() + ": " + exception.getMessage());
     }
 
     private static boolean methodMatches(StatementInfo statement, String requestMethod) {
