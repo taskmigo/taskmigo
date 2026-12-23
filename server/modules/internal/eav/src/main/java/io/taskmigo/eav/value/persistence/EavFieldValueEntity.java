@@ -14,8 +14,11 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.Nullable;
 
 @Entity
@@ -61,6 +64,11 @@ class EavFieldValueEntity {
     @Nullable
     String enumValue;
 
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "enum_values", columnDefinition = "varchar(200)[]")
+    @Nullable
+    List<String> enumValues;
+
     protected EavFieldValueEntity() {}
 
     EavFieldValueEntity(UUID schemaInstanceId, UUID schemaVersionId, UUID fieldId, EavValue value) {
@@ -75,6 +83,7 @@ class EavFieldValueEntity {
             case EavValue.DateTimeValue dateTime -> this.dateTimeValue = dateTime.value();
             case EavValue.UuidValue uuid -> this.uuidValue = uuid.value();
             case EavValue.EnumValue option -> this.enumValue = option.value();
+            case EavValue.EnumSetValue options -> this.enumValues = options.values();
         }
     }
 
@@ -90,7 +99,9 @@ class EavFieldValueEntity {
             case DATE -> new EavValue.DateValue(Objects.requireNonNull(this.dateValue));
             case DATETIME -> new EavValue.DateTimeValue(Objects.requireNonNull(this.dateTimeValue));
             case UUID -> new EavValue.UuidValue(Objects.requireNonNull(this.uuidValue));
-            case ENUM -> new EavValue.EnumValue(Objects.requireNonNull(this.enumValue));
+            case ENUM -> this.enumValues == null
+                ? new EavValue.EnumValue(Objects.requireNonNull(this.enumValue))
+                : new EavValue.EnumSetValue(this.enumValues);
         };
     }
 

@@ -3,9 +3,12 @@ package io.taskmigo.eav.schema.persistence;
 import io.taskmigo.eav.schema.application.EavFieldSpec;
 import io.taskmigo.eav.schema.application.EavSchemaRepository;
 import io.taskmigo.eav.schema.application.EavSchemaVersionInfo;
+import io.taskmigo.eav.schema.domain.EavDataType;
+import io.taskmigo.eav.schema.domain.EavEnumOption;
 import io.taskmigo.eav.schema.domain.EavSchemaStatus;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -160,6 +163,40 @@ class JpaEavSchemaRepositoryAdapter implements EavSchemaRepository {
         return this.fields
             .findFirstBySchemaVersionIdInAndFieldId(versionIds, fieldId)
             .map(EavFieldDefinitionEntity::toSpec);
+    }
+
+    @Override
+    public Map<UUID, List<EavEnumOption>> publishedOptions(Collection<UUID> fieldIds) {
+        if (fieldIds.isEmpty()) {
+            return Map.of();
+        }
+        List<EavFieldDefinitionEntity> definitions = this.fields.findAllByFieldIdInAndDataType(
+            fieldIds,
+            EavDataType.ENUM
+        );
+        Map<UUID, Instant> publishedAt = this.versions
+            .findAllById(
+                definitions
+                    .stream()
+                    .map(field -> field.schemaVersionId)
+                    .distinct()
+                    .toList()
+            )
+            .stream()
+            .filter(version -> version.publishedAt() != null)
+            .collect(
+                Collectors.toMap(EavSchemaVersionEntity::id, version -> Objects.requireNonNull(version.publishedAt()))
+            );
+        return definitions
+            .stream()
+            .filter(field -> publishedAt.containsKey(field.schemaVersionId))
+            .sorted(Comparator.comparing(field -> Objects.requireNonNull(publishedAt.get(field.schemaVersionId))))
+            .collect(
+                Collectors.groupingBy(
+                    field -> field.fieldId,
+                    Collectors.flatMapping(field -> EavEnumOption.from(field.constraints).stream(), Collectors.toList())
+                )
+            );
     }
 
     @Override

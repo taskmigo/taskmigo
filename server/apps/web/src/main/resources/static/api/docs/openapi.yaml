@@ -1798,7 +1798,7 @@ paths:
     patch:
       tags:
       - Ticket Field
-      summary: Update a Ticket field label or archive it
+      summary: Update Ticket field labels or archive it
       operationId: update_3
       parameters:
       - name: fieldId
@@ -2727,8 +2727,14 @@ components:
         fieldId:
           type: string
           format: uuid
-        label:
-          type: string
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+          description: Complete labels by language; omit to copy the registered labels
+          example:
+            en: Priority
+            vi: Mức độ ưu tiên
         required:
           type: boolean
         constraints:
@@ -2775,8 +2781,10 @@ components:
           format: uuid
         key:
           type: string
-        label:
-          type: string
+        labels:
+          type: object
+          additionalProperties:
+            type: string
         dataType:
           type: string
           enum:
@@ -2909,9 +2917,13 @@ components:
         key:
           type: string
           minLength: 1
-        label:
-          type: string
-          minLength: 1
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            en: Priority
+            vi: Mức độ ưu tiên
         dataType:
           type: string
           enum:
@@ -2925,7 +2937,7 @@ components:
       required:
       - dataType
       - key
-      - label
+      - labels
     ApiResponseRegisteredTicketFieldBasicMeta:
       type: object
       properties:
@@ -2965,8 +2977,10 @@ components:
           format: uuid
         key:
           type: string
-        label:
-          type: string
+        labels:
+          type: object
+          additionalProperties:
+            type: string
         dataType:
           type: string
           enum:
@@ -3000,6 +3014,19 @@ components:
           type: boolean
         nullable:
           type: boolean
+        publishedOptions:
+          type: array
+          items:
+            $ref: "#/components/schemas/TicketFieldOption"
+    TicketFieldOption:
+      type: object
+      properties:
+        key:
+          type: string
+        labels:
+          type: object
+          additionalProperties:
+            type: string
     ApiInfo:
       type: object
       properties:
@@ -3310,8 +3337,15 @@ components:
     UpdateTicketFieldRequest:
       type: object
       properties:
-        label:
-          type: string
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+          description: Changed labels by language; a null translation removes it and
+            omitted languages are kept
+          example:
+            en: Priority
+            vi: Mức độ ưu tiên
         status:
           type: string
           enum:

@@ -165,7 +165,7 @@ class TicketQueryPersistenceIntegrationTest {
     @DisplayName("shared fields preserve numeric query and authorization semantics across types and retired versions")
     void shouldQueryAcrossTypesWhenFieldIdentityIsShared() {
         UUID actor = insertUser("query-shared-field-actor");
-        UUID fieldId = this.fieldService.create("customerTier", "Tier", TicketFieldType.NUMBER).id();
+        UUID fieldId = this.fieldService.create("customerTier", Map.of("en", "Tier"), TicketFieldType.NUMBER).id();
         TicketFieldSpec spec = new TicketFieldSpec(fieldId, null, false, Map.of());
         UUID firstType = createType("query-shared-a", List.of(spec));
         UUID secondType = createType("query-shared-b", List.of(spec));
@@ -235,6 +235,70 @@ class TicketQueryPersistenceIntegrationTest {
     }
 
     @Test
+    @Tag("requirement:TICKET-QUERY-FR-0006")
+    @DisplayName("one ENUM field matches Single and Multiple snapshots by exact option key")
+    void shouldQueryMixedEnumSelectionModes() {
+        UUID actor = insertUser("query-enum-mode-actor");
+        UUID fieldId = this.fieldService.create("components", Map.of("en", "Components"), TicketFieldType.ENUM).id();
+        List<Map<String, Object>> options = List.of(option("api"), option("web"), option("web-admin"));
+        UUID typeId = createType(
+            "query-enum-mode",
+            List.of(new TicketFieldSpec(fieldId, null, false, Map.of("options", options)))
+        );
+        UUID singleWeb = createEnumTicket(typeId, "Single web", Map.of("components", "web"), actor);
+        UUID singleAdmin = createEnumTicket(typeId, "Single admin", Map.of("components", "web-admin"), actor);
+        UUID singleNone = createEnumTicket(typeId, "Single none", Map.of(), actor);
+        this.ticketTypes.createTemplate(
+            typeId,
+            this.ticketTypes.get(typeId).currentTemplate().id(),
+            List.of(new TicketFieldSpec(fieldId, null, false, Map.of("options", options, "multiple", true)))
+        );
+        UUID multipleWeb = createEnumTicket(typeId, "Multiple web", Map.of("components", List.of("web")), actor);
+        UUID multipleBoth = createEnumTicket(
+            typeId,
+            "Multiple both",
+            Map.of("components", List.of("web", "api")),
+            actor
+        );
+        UUID multipleNone = createEnumTicket(typeId, "Multiple none", Map.of("components", List.of()), actor);
+
+        assertThat(matching("object.components == \"web\"")).containsExactlyInAnyOrder(singleWeb);
+        assertThat(matching("object.components != \"web\"")).containsExactlyInAnyOrder(singleAdmin);
+        assertThat(matching("contains(object.components, \"web\")")).containsExactlyInAnyOrder(
+            singleWeb,
+            multipleWeb,
+            multipleBoth
+        );
+        assertThat(matching("contains(object.components, \"we\")")).isEmpty();
+        assertThat(matching("object.components == null")).containsExactlyInAnyOrder(singleNone, multipleNone);
+        assertThat(matching("object.components != null")).containsExactlyInAnyOrder(
+            singleWeb,
+            singleAdmin,
+            multipleWeb,
+            multipleBoth
+        );
+    }
+
+    private UUID createEnumTicket(UUID typeId, String title, Map<String, Object> values, UUID actor) {
+        return this.tickets.create(typeId, title, "OPEN", values, actor, null);
+    }
+
+    private List<UUID> matching(String source) {
+        QueryFieldContext context = this.fields.snapshot();
+        ListQuerySpec<TicketInfo> query = new ListQuerySpec<>(compile(context, source), context, List.of());
+        ObjectAuthorizationPredicate<TicketInfo> allow = ObjectAuthorizationPredicateModels.constant(
+            this.listSchema,
+            context,
+            true
+        );
+        return this.tickets.list(1, 50, null, query, allow).items().stream().map(TicketInfo::id).toList();
+    }
+
+    private static Map<String, Object> option(String key) {
+        return Map.of("key", key, "labels", Map.of("en", key));
+    }
+
+    @Test
     @Tag("issue:616")
     @DisplayName("lists a page of one or twenty Tickets with the same number of SQL statements")
     void shouldListWithConstantNumberOfStatements() {
@@ -292,7 +356,12 @@ class TicketQueryPersistenceIntegrationTest {
     }
 
     private TicketFieldSpec field(String key, String label, TicketFieldType type, boolean required) {
-        return new TicketFieldSpec(this.fieldService.create(key, label, type).id(), null, required, Map.of());
+        return new TicketFieldSpec(
+            this.fieldService.create(key, Map.of("en", label), type).id(),
+            null,
+            required,
+            Map.of()
+        );
     }
 
     private UUID insertUser(String username) {

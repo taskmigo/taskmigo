@@ -1,4 +1,7 @@
 ---
 - key: description
-  label: Description
+  labels:
+    en: Description
+    vi: Mô tả
+    ja: 説明
   type: STRING

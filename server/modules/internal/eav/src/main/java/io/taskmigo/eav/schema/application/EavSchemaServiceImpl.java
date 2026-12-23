@@ -1,5 +1,6 @@
 package io.taskmigo.eav.schema.application;
 
+import io.taskmigo.eav.schema.domain.EavEnumOption;
 import io.taskmigo.eav.schema.domain.EavFieldDefinition;
 import io.taskmigo.eav.schema.domain.EavSchemaStatus;
 import io.taskmigo.eav.schema.domain.EavSchemaVersion;
@@ -7,10 +8,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -163,6 +167,18 @@ public class EavSchemaServiceImpl implements EavSchemaService {
             throw new IllegalArgumentException("Unknown EAV schema version");
         }
         return found;
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Map<UUID, List<EavEnumOption>> publishedOptions(Collection<UUID> fieldIds) {
+        Map<UUID, List<EavEnumOption>> published = new HashMap<>();
+        this.repository.publishedOptions(Set.copyOf(fieldIds)).forEach((fieldId, history) -> {
+            Map<String, EavEnumOption> latest = new TreeMap<>();
+            history.forEach(option -> latest.put(option.key(), option));
+            published.put(fieldId, List.copyOf(latest.values()));
+        });
+        return Map.copyOf(published);
     }
 
     private EavSchemaVersionInfo requireVersion(UUID definitionId, UUID versionId) {

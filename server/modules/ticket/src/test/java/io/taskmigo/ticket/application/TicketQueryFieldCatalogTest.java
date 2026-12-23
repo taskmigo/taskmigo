@@ -5,6 +5,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import io.taskmigo.eav.schema.domain.EavDataType;
+import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.ticket.field.application.TicketFieldRegistry;
 import io.taskmigo.ticket.field.application.api.TicketFieldStatus;
@@ -27,7 +28,7 @@ class TicketQueryFieldCatalogTest {
                 new TicketFieldRegistry.Entry(
                     fieldId,
                     "score",
-                    "Score",
+                    LocalizedLabel.of("Score"),
                     TicketFieldType.NUMBER,
                     TicketFieldStatus.ARCHIVED
                 )
@@ -48,14 +49,14 @@ class TicketQueryFieldCatalogTest {
         var first = new TicketFieldRegistry.Entry(
             UUID.randomUUID(),
             "score",
-            "Score",
+            LocalizedLabel.of("Score"),
             TicketFieldType.NUMBER,
             TicketFieldStatus.ACTIVE
         );
         var second = new TicketFieldRegistry.Entry(
             UUID.randomUUID(),
             "note",
-            "Note",
+            LocalizedLabel.of("Note"),
             TicketFieldType.STRING,
             TicketFieldStatus.ACTIVE
         );

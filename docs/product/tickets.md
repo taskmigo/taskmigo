@@ -20,7 +20,7 @@ Users may create, find, read or update Tickets only when their effective [access
 
 ## Business Model
 
-A registered Field defines stable identity, key, label and value type. A Type owns its Template history. A Template version resolves Field membership, labels and constraints independently of later registry changes. Each Ticket belongs to one Type and retains its original Template.
+A registered Field defines stable identity, key, labels and value type. Labels have a mandatory English text and optional texts in the other supported languages. A Type owns its Template history. A Template version resolves Field membership, labels in every language and constraints independently of later registry changes. Each Ticket belongs to one Type and retains its original Template.
 
 ## Lifecycle
 
@@ -30,27 +30,41 @@ A Field starts ACTIVE and may be archived permanently. A Type starts ACTIVE, can
 
 ### TICKET-FIELD-FR-0004 — Register and manage Fields
 
-- **TICKET-FIELD-FR-0004, TICKET-FIELD-BR-0003, TICKET-FIELD-BR-0001:** Each Field has a stable identity, unique case-sensitive key, nonblank default label and immutable data type. Keys start with an ASCII letter, continue with letters, digits or underscores and have at most 200 characters; labels have at most 200 characters. Common Ticket attributes and reserved expression words cannot be registered as custom keys.
-- **TICKET-FIELD-FR-0005, TICKET-FIELD-FR-0006:** A Field starts ACTIVE. Changing the default label does not change existing Template labels. Archive is terminal and never frees a key for reuse. Existing active and superseded Templates, Tickets, values and query/policy references remain valid. New activation containing an archived Field fails. Concurrent duplicate registration permits at most one success; competing archive and activation must not commit a new Template containing a previously archived Field.
-- **TICKET-FIELD-FR-0001, TICKET-FIELD-FR-0002, TICKET-FIELD-FR-0003:** Authorized managers register, list, inspect, rename and archive Fields. Lists include archived definitions ordered by key, with type, status and query capabilities. Unknown definitions, duplicate keys, invalid input and forbidden transitions fail without changes. No hard delete or reactivation. Archiving does not forbid changing the registry's default label; it remains separate from immutable historical labels.
+- **TICKET-FIELD-FR-0004, TICKET-FIELD-BR-0003, TICKET-FIELD-BR-0001:** Each Field has a stable identity, unique case-sensitive key, default labels and immutable data type. Keys start with an ASCII letter, continue with letters, digits or underscores and have at most 200 characters. Labels follow [TICKET-FIELD-FR-0007](#ticket-field-fr-0007--label-fields-in-several-languages). Common Ticket attributes and reserved expression words cannot be registered as custom keys.
+- **TICKET-FIELD-FR-0005, TICKET-FIELD-FR-0006:** A Field starts ACTIVE. Changing the default labels does not change existing Template labels. Archive is terminal and never frees a key for reuse. Existing active and superseded Templates, Tickets, values and query/policy references remain valid. New activation containing an archived Field fails. Concurrent duplicate registration permits at most one success; competing archive and activation must not commit a new Template containing a previously archived Field.
+- **TICKET-FIELD-FR-0001, TICKET-FIELD-FR-0002, TICKET-FIELD-FR-0003:** Authorized managers register, list, inspect, rename and archive Fields. Lists include archived definitions ordered by key, with type, status and query capabilities. Unknown definitions, duplicate keys, invalid input and forbidden transitions fail without changes. No hard delete or reactivation. Archiving does not forbid changing the registry's default labels; they remain separate from immutable historical labels.
+
+### TICKET-FIELD-FR-0007 — Label Fields in several languages
+
+- **TICKET-FIELD-FR-0007:** Every Field label and ENUM option label has a mandatory English text and one optional text for each other language the product supports. Each text has 1 to 200 characters as defined in [GENERAL-FR-0001](general.md#general-fr-0001--support-unicode-text); a blank optional text is the same as none. Unsupported languages are rejected. A reader sees the text in their own interface language, or the English text of the same definition when that translation is missing; the system never borrows a text from a newer Template or from the registry. Keys, saved values and queries never depend on language. Changing a registered Field's labels affects only the languages that were supplied: an omitted language keeps its text, an explicitly cleared one is removed, and English cannot be cleared.
+- A Template version stores the complete resolved labels of its Fields and options in every language. A new version may replace them as a whole; otherwise it takes the Field's current labels. Published versions keep their labels when a translation is later added, changed or removed.
+
+### TICKET-FIELD-FR-0008 — Keep ENUM options stable
+
+- **TICKET-FIELD-FR-0008:** An ENUM option has a language-independent key and labels. The key identifies the option in Tickets, queries and policies and cannot change after publication; it has 1 to 200 characters and is unique within the Field's options. Labels may differ between Template versions. Removing an option from a new version keeps it in earlier versions and in the Tickets that use them.
+- A key that any version of the Field has published stays reserved for that option across all Types. A new version that brings back a key which its starting version does not contain must state that it reuses the same option; otherwise it fails without changes. Asking to reuse a key that was never published also fails. Authorized managers can see which options a Field has already published.
+
+### TICKET-FIELD-FR-0009 — Allow one or several ENUM selections
+
+- **TICKET-FIELD-FR-0009:** Each Template version decides whether an ENUM Field accepts a single option or several. Single is the default. A Multiple value is a set of distinct declared options, always presented in the order of the version's options; repeated or undeclared options are rejected. A required Multiple Field needs at least one option. An empty selection is the same as no value. Changing the mode in a new version does not convert or revalidate existing Tickets.
 
 #### Field constraints
 
 **TICKET-FIELD-BR-0002:** The supported values and optional constraints are defined below and in TICKET-FR-0006. A Template may override the label and mark a Field required, but cannot redefine identity or type.
 
-| Type     | Values                     | Optional constraints        |
-| -------- | -------------------------- | --------------------------- |
-| STRING   | Text                       | Minimum and maximum length  |
-| NUMBER   | Number                     | Minimum and maximum value   |
-| BOOLEAN  | Yes or No                  | None                        |
-| DATE     | Calendar date              | Minimum and maximum date    |
-| DATETIME | Date and time              | Minimum and maximum instant |
-| UUID     | Unique identifier          | None                        |
-| ENUM     | One of the allowed options | Allowed options             |
+| Type     | Values                                | Optional constraints                          |
+| -------- | ------------------------------------- | --------------------------------------------- |
+| STRING   | Text                                  | Minimum and maximum length                    |
+| NUMBER   | Number                                | Minimum and maximum value                     |
+| BOOLEAN  | Yes or No                             | None                                          |
+| DATE     | Calendar date                         | Minimum and maximum date                      |
+| DATETIME | Date and time                         | Minimum and maximum instant                   |
+| UUID     | Unique identifier                     | None                                          |
+| ENUM     | One or several of the allowed options | Allowed options; single or multiple selection |
 
 Reserved keys: id, ticketTypeId, templateVersionId, schemaInstanceId, title, status, createdBy, createdAt, updatedAt, version, customFields, const, if, else, return, in, true, false, null, all, any, none, len, contains.
 
-Reject unsupported constraints, unknown fields, wrong types and absent required values without modifying a Ticket. All range endpoints are inclusive; text length bounds must be nonnegative whole numbers; text length counts characters as defined in [GENERAL-FR-0001](general.md#general-fr-0001--support-unicode-text); a lower bound cannot exceed its upper bound. Declared enum options must be nonempty, unique, nonblank stable keys. A Template can contain an ENUM without options; a supplied value cannot pass validation for that snapshot. A later version with options makes valid values available to new Tickets but does not change older snapshots. A required text value is present when supplied as text; nonblank or minimum-length validation is a separate rule. Optional values may be cleared; zero and No are real values, not absent. Do not silently convert incompatible types. See [Ticket screens](ticket-screens.md#ticket-ui-0002--create-ticket) for stricter form-level validation and its current limitations.
+Reject unsupported constraints, unknown fields, wrong types and absent required values without modifying a Ticket. All range endpoints are inclusive; text length bounds must be nonnegative whole numbers; text length counts characters as defined in [GENERAL-FR-0001](general.md#general-fr-0001--support-unicode-text); a lower bound cannot exceed its upper bound. Declared enum options follow [TICKET-FIELD-FR-0008](#ticket-field-fr-0008--keep-enum-options-stable). A Template can contain an ENUM without options; a supplied value cannot pass validation for that snapshot. A later version with options makes valid values available to new Tickets but does not change older snapshots. A required text value is present when supplied as text; nonblank or minimum-length validation is a separate rule. Optional values may be cleared; zero and No are real values, not absent. Do not silently convert incompatible types. See [Ticket screens](ticket-screens.md#ticket-ui-0002--create-ticket) for stricter form-level validation and its current limitations.
 
 ### TICKET-TYPE-FR-0003 — Create and manage Ticket Types
 
@@ -58,7 +72,7 @@ Reject unsupported constraints, unknown fields, wrong types and absent required 
 
 ### TICKET-TEMPLATE-FR-0004 — Activate and inspect Template versions
 
-- **TICKET-TEMPLATE-FR-0004, TICKET-TEMPLATE-FR-0005, TICKET-TEMPLATE-FR-0006, TICKET-TEMPLATE-BR-0001, TICKET-TEMPLATE-BR-0003, TICKET-TEMPLATE-FR-0001, TICKET-TEMPLATE-FR-0002, TICKET-TEMPLATE-FR-0003:** Configure the complete field set using existing ACTIVE Fields once each. The label defaults to the Field's current label; required defaults to false. Activation creates the next positive version and supersedes the previous active version as one action. Exactly one version remains ACTIVE even for a retired Type; previous versions are SUPERSEDED. Each version's membership, resolved labels and rules are immutable. History is readable in ascending version order, including activation and supersession dates. No separate persistent draft, publish, retire or delete action exists for Templates. An authorized manager can activate a version even while its Type is retired; this does not make the Type eligible for new Tickets. There is no business-defined field ordering or default-value rule. The server permits activating an unchanged valid field set. The workspace activation editor requires an explicit change to the complete field set and confirmation. See Ticket screens.
+- **TICKET-TEMPLATE-FR-0004, TICKET-TEMPLATE-FR-0005, TICKET-TEMPLATE-FR-0006, TICKET-TEMPLATE-BR-0001, TICKET-TEMPLATE-BR-0003, TICKET-TEMPLATE-FR-0001, TICKET-TEMPLATE-FR-0002, TICKET-TEMPLATE-FR-0003:** Configure the complete field set using existing ACTIVE Fields once each. The labels default to the Field's current labels; required defaults to false. Activation creates the next positive version and supersedes the previous active version as one action. Exactly one version remains ACTIVE even for a retired Type; previous versions are SUPERSEDED. Each version's membership, resolved labels and rules are immutable. History is readable in ascending version order, including activation and supersession dates. No separate persistent draft, publish, retire or delete action exists for Templates. An authorized manager can activate a version even while its Type is retired; this does not make the Type eligible for new Tickets. There is no business-defined field ordering or default-value rule. The server permits activating an unchanged valid field set. The workspace activation editor requires an explicit change to the complete field set and confirmation. See Ticket screens.
 - An outdated editor cannot overwrite someone else's changes; at most one activation from the same starting version succeeds. Invalid membership or constraints leave all versions unchanged.
 - **TICKET-TEMPLATE-FR-0007, TICKET-TEMPLATE-BR-0002:** Later activation or Type retirement never silently revalidates, migrates or rewrites historical Tickets. An archived Field remains usable in Tickets and current Templates that already reference it, including new Tickets created under an existing active Template, but new Templates cannot include it.
 
@@ -81,11 +95,14 @@ Present the Type's name, icon and color in lists, details, creation/type selecti
 
 **TICKET-QUERY-FR-0002, TICKET-QUERY-FR-0003, TICKET-QUERY-FR-0004, TICKET-QUERY-FR-0005, TICKET-QUERY-FR-0001, TICKET-QUERY-BR-0001, TICKET-QUERY-BR-0002:** Type scope, valid filters and permissions determine visible results and counts before paging. Unauthorized or missing targets are not returned or modified. The shared registry defines one stable Field namespace across Types and versions, including archived Fields. Type scope restricts Tickets, not registered Field availability. A Ticket lacking a field or value has an absent value, not zero or empty text; nonempty comparisons, including inequality, do not match absence. Explicit absence comparisons follow [search rules](search.md). A stored empty string is text, not absence.
 
-| Field category            | Comparisons              | Sort |
-| ------------------------- | ------------------------ | ---- |
-| Text                      | Equal, unequal, contains | Yes  |
-| Number, date, date/time   | Equal, unequal, ordered  | Yes  |
-| Boolean, identifier, enum | Equal, unequal           | No   |
+| Field category          | Comparisons              | Sort |
+| ----------------------- | ------------------------ | ---- |
+| Text                    | Equal, unequal, contains | Yes  |
+| Number, date, date/time | Equal, unequal, ordered  | Yes  |
+| Boolean, identifier     | Equal, unequal           | No   |
+| Enum                    | Equal, unequal, contains | No   |
+
+**TICKET-QUERY-FR-0006:** Versions of one ENUM Field may differ between Single and Multiple selection, and one query covers both. Contains matches a Ticket whose value includes exactly the given option key, in either mode; it never matches part of a key. Equal and unequal compare Single values only, so a Ticket with a Multiple value matches neither. Comparing with an absent value works in both modes. The same meaning applies to [access rules](access.md): a rule that must cover Multiple values has to use contains, because an equality rule, including a deny rule, does not apply to them. Queries use option keys, never labels.
 
 Every registered Field is potentially absent. Common Ticket identity, Type identity and creator support equality/inequality but not sorting. Title and Status support equality, inequality, containment and sorting; creation and update dates support equality, inequality, ordered comparisons and sorting. Type appearance is not searchable or sortable. Only supported common attributes and registered Fields are searchable. Unsupported fields/operators fail rather than broaden results. Missing values sort last in either direction. See [access](access.md).
 
@@ -128,6 +145,30 @@ Every registered Field is potentially absent. Common Ticket identity, Type ident
 **When** an authorized editor attempts to clear the required value,
 
 **Then** the edit fails atomically and the original values and update time remain unchanged.
+
+### TICKET-FIELD-AC-0002 — Fall back to the English label
+
+**Given** a Template version has an English and a Vietnamese label for a Field,
+
+**When** a reader using Japanese opens a Ticket of that version,
+
+**Then** the label appears in that version's English text, and adding a Japanese label to the registry later does not change it.
+
+### TICKET-FIELD-AC-0003 — Reuse a published option key
+
+**Given** an earlier version published an ENUM option that the current version no longer contains,
+
+**When** a manager activates a version that declares the same key without stating that it is the same option,
+
+**Then** the activation fails without a new version; stating the reuse succeeds, and earlier Tickets keep their value and label.
+
+### TICKET-QUERY-AC-0003 — Find Tickets across selection modes
+
+**Given** one Ticket holds an option of an ENUM Field as its Single value and another holds the same option among several,
+
+**When** a user filters for values that contain that option,
+
+**Then** both Tickets are found, while filtering for equality finds only the Single one.
 
 ## Scope boundaries
 

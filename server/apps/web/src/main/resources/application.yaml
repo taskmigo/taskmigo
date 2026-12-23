@@ -1,5 +1,9 @@
 ---
 spring:
+  jackson:
+    read:
+      # A repeated property, such as two labels for one language, is ambiguous; reject it instead of keeping the last.
+      strict-duplicate-detection: true
   session:
     jdbc:
       initialize-schema: never

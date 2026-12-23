@@ -170,7 +170,7 @@ public class EavInstanceServiceImpl implements EavInstanceService {
         return new EavFieldDefinition(
             field.fieldId(),
             field.key(),
-            field.label(),
+            field.labels(),
             field.dataType(),
             field.required(),
             field.constraints()
@@ -197,6 +197,7 @@ public class EavInstanceServiceImpl implements EavInstanceService {
             case EavValue.DateTimeValue dateTime -> dateTime.value();
             case EavValue.UuidValue uuid -> uuid.value();
             case EavValue.EnumValue option -> option.value();
+            case EavValue.EnumSetValue options -> options.values();
         };
     }
 }

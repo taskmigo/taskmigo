@@ -299,7 +299,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     void shouldRegisterFieldOverHttp() {
         String key = "estimate" + UUID.randomUUID().toString().replace("-", "");
         String body = """
-        {"key":"%s","label":"Estimate","dataType":"NUMBER"}
+        {"key":"%s","labels":{"en":"Estimate"},"dataType":"NUMBER"}
         """.formatted(key);
         int status = this.api().postStatus("/api/v0/ticket-fields", MediaType.APPLICATION_JSON, body);
         assertThat(status).isEqualTo(HttpStatus.CREATED.value());
@@ -315,11 +315,115 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     }
 
     @Test
+    @Tag("requirement:TICKET-FIELD-FR-0007")
+    @DisplayName("field label changes keep omitted languages, remove null translations and fail as a whole")
+    void shouldPatchFieldLabelsByLanguage() {
+        UUID id = this.fieldService
+            .create(
+                "labels" + UUID.randomUUID().toString().replace("-", ""),
+                Map.of("en", "Estimated hours", "vi", "Số giờ", "ja", "見積時間"),
+                TicketFieldType.NUMBER
+            )
+            .id();
+        String path = "/api/v0/ticket-fields/" + id;
+
+        this.api().patchJson(path, "{\"labels\":{\"vi\":\"Số giờ ước tính\",\"ja\":null}}");
+
+        String expected = "{\"en\":\"Estimated hours\",\"vi\":\"Số giờ ước tính\"}";
+        assertThat(parse(this.api().get(path)).path("data").path("labels")).isEqualTo(parse(expected));
+        for (String invalid : List.of(
+            "{\"en\":\" \",\"vi\":\"Lost\"}",
+            "{\"en\":null}",
+            "{\"fr\":\"Heures\"}",
+            "{\"vi\":\"First\",\"vi\":\"Second\"}",
+            "{\"vi\":\"" + "a".repeat(201) + "\"}"
+        )) {
+            assertThatThrownBy(() -> this.api().patchJson(path, "{\"labels\":" + invalid + "}"))
+                .as(invalid)
+                .isInstanceOf(HttpClientErrorException.BadRequest.class);
+        }
+        assertThat(parse(this.api().get(path)).path("data").path("labels")).isEqualTo(parse(expected));
+    }
+
+    @Test
+    @Tag("requirement:TICKET-FIELD-FR-0008")
+    @Tag("requirement:TICKET-FIELD-FR-0009")
+    @DisplayName("a Multiple ENUM field stores option keys, returns localized options and reports published keys")
+    void shouldStoreMultipleEnumSelectionOverHttp() {
+        UUID fieldId = this.fieldService
+            .create(
+                "components" + UUID.randomUUID().toString().replace("-", ""),
+                Map.of("en", "Components"),
+                TicketFieldType.ENUM
+            )
+            .id();
+        String key = this.fieldService.get(fieldId).key();
+        String typeKey = "multiple-" + UUID.randomUUID();
+        String options =
+            "[{\"key\":\"api\",\"labels\":{\"en\":\"API\"}},{\"key\":\"web\",\"labels\":{\"en\":\"Web\",\"vi\":\"Trang web\"}}]";
+        String fields = """
+        [{"fieldId":"%s","required":false,"constraints":{"multiple":true,"options":%s}}]
+        """.formatted(fieldId, options);
+        this.api().postJson(
+            "/api/v0/ticket-types",
+            "{\"key\":\"%s\",\"name\":\"Multiple\",\"fields\":%s}".formatted(typeKey, fields)
+        );
+        UUID typeId = this.ticketTypes
+            .list()
+            .stream()
+            .filter(type -> type.key().equals(typeKey))
+            .findFirst()
+            .orElseThrow()
+            .id();
+        String request =
+            "{\"ticketTypeId\":\"" +
+            typeId +
+            "\",\"title\":\"Many\",\"status\":\"OPEN\",\"customFields\":{\"" +
+            key +
+            "\":%s}}";
+
+        this.api().postJson("/api/v0/tickets", request.formatted("[\"web\",\"api\"]"));
+
+        JsonNode ticket = parse(this.api().get("/api/v0/tickets?ticketTypeId=" + typeId))
+            .path("data")
+            .path(0);
+        assertThat(ticket.path("customFields").path(key)).isEqualTo(parse("[\"api\",\"web\"]"));
+        JsonNode constraints = parse(this.api().get("/api/v0/tickets/" + ticket.path("id").asString()))
+            .path("data")
+            .path("template")
+            .path("fields")
+            .path(0)
+            .path("constraints");
+        assertThat(constraints).isEqualTo(parse("{\"multiple\":true,\"options\":" + options + "}"));
+        assertThat(
+            parse(this.api().get("/api/v0/ticket-fields/" + fieldId))
+                .path("data")
+                .path("publishedOptions")
+        ).isEqualTo(parse(options));
+        for (String invalid : List.of("\"api\"", "[\"api\",\"api\"]", "[\"Web\"]")) {
+            assertThatThrownBy(() -> this.api().postJson("/api/v0/tickets", request.formatted(invalid)))
+                .as(invalid)
+                .isInstanceOf(HttpClientErrorException.BadRequest.class);
+        }
+        this.api().patchJson(
+            "/api/v0/tickets/" + ticket.path("id").asString(),
+            "{\"customFields\":{\"" + key + "\":[]}}"
+        );
+        assertThat(
+            parse(this.api().get("/api/v0/tickets?ticketTypeId=" + typeId))
+                .path("data")
+                .path(0)
+                .path("customFields")
+                .has(key)
+        ).isFalse();
+    }
+
+    @Test
     @DisplayName("field management reports domain failures and retains archived definitions")
     void shouldExposeFieldLifecycleAndErrorContract() {
         String key = "lifecycle" + UUID.randomUUID().toString().replace("-", "");
         String body = """
-        {"key":"%s","label":"Field","dataType":"NUMBER"}
+        {"key":"%s","labels":{"en":"Field"},"dataType":"NUMBER"}
         """.formatted(key);
         assertThat(this.api().postStatus("/api/v0/ticket-fields", MediaType.APPLICATION_JSON, body)).isEqualTo(
             HttpStatus.CREATED.value()
@@ -351,7 +455,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         "creates Type with an active template in one request and returns historical schema with Ticket details"
     )
     void shouldCreateTypeAndDiscoverTemplateInOneRequest() {
-        UUID fieldId = this.fieldService.create("apiAtomic", "Atomic", TicketFieldType.STRING).id();
+        UUID fieldId = this.fieldService.create("apiAtomic", Map.of("en", "Atomic"), TicketFieldType.STRING).id();
         String key = "atomic-" + UUID.randomUUID();
         String body = """
         {"key":"%s","name":"Atomic","fields":[{"fieldId":"%s","required":true}]}
@@ -619,7 +723,9 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     @DisplayName("should roll back Type creation when an initial Field is archived")
     void shouldRollbackTypeCreationWhenInitialFieldIsArchived() {
         // Arrange
-        UUID fieldId = this.fieldService.create("archivedInitial", "Archived initial", TicketFieldType.STRING).id();
+        UUID fieldId = this.fieldService
+            .create("archivedInitial", Map.of("en", "Archived initial"), TicketFieldType.STRING)
+            .id();
         this.fieldService.update(fieldId, null, TicketFieldStatus.ARCHIVED);
         String key = "archived-field-" + UUID.randomUUID();
         long schemaCount = schemaCount();
@@ -732,7 +838,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     @DisplayName("should preserve Ticket Fields when management requests are denied")
     void shouldPreserveTicketFieldsWhenManagementRequestsAreDenied() {
         // Arrange
-        var field = this.fieldService.create("deniedField", "Original", TicketFieldType.NUMBER);
+        var field = this.fieldService.create("deniedField", Map.of("en", "Original"), TicketFieldType.NUMBER);
         String key = "denied_" + UUID.randomUUID().toString().replace("-", "");
         UUID actor = systemUserId();
         UUID denyCreate = denyManagementMutation("POST", "/api/v0/ticket-fields");
@@ -745,14 +851,14 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
                 this.api().postJson(
                     "/api/v0/ticket-fields",
                     """
-                    {"key":"%s","label":"Denied","dataType":"NUMBER"}
+                    {"key":"%s","labels":{"en":"Denied"},"dataType":"NUMBER"}
                     """.formatted(key)
                 )
             ).isInstanceOfSatisfying(HttpClientErrorException.Forbidden.class, exception ->
                 assertFailure(exception, HttpStatus.FORBIDDEN, "FORBIDDEN")
             );
             String path = "/api/v0/ticket-fields/" + field.id();
-            assertDeniedManagementPatch(path, "{\"label\":\"Denied rename\"}");
+            assertDeniedManagementPatch(path, "{\"labels\":{\"en\":\"Denied rename\"}}");
             assertDeniedManagementPatch(path, "{\"status\":\"ARCHIVED\"}");
             assertThat(this.fieldService.get(field.id())).isEqualTo(field);
             assertThat(this.fieldService.list()).noneMatch(value -> value.key().equals(key));
@@ -808,7 +914,12 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     }
 
     private TicketFieldSpec field(String key, String label, TicketFieldType type, boolean required) {
-        return new TicketFieldSpec(this.fieldService.create(key, label, type).id(), null, required, Map.of());
+        return new TicketFieldSpec(
+            this.fieldService.create(key, Map.of("en", label), type).id(),
+            null,
+            required,
+            Map.of()
+        );
     }
 
     private UUID typeWithFields(String key, List<TicketFieldSpec> fields) {

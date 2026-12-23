@@ -96,12 +96,56 @@ class EavValueValidatorTest {
     @Test
     @DisplayName("uses stable ENUM option keys instead of display labels")
     void shouldUseStableEnumKeysRatherThanDisplayLabels() {
-        EavFieldDefinition field = field(EavDataType.ENUM, false, Map.of("options", List.of("HIGH", "LOW")));
+        EavFieldDefinition field = field(
+            EavDataType.ENUM,
+            false,
+            Map.of("options", List.of(option("HIGH"), option("LOW")))
+        );
 
         assertThat(this.validator.validate(field, "HIGH")).contains(new EavValue.EnumValue("HIGH"));
         assertThatThrownBy(() -> this.validator.validate(field, "High"))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("ENUM");
+    }
+
+    @Test
+    @Tag("requirement:TICKET-FIELD-FR-0009")
+    @DisplayName("stores a Multiple ENUM selection in option order and treats an empty selection as absent")
+    void shouldNormalizeMultipleEnumSelection() {
+        EavFieldDefinition optional = multiple(false);
+
+        assertThat(this.validator.validate(optional, List.of("WEB", "API"))).contains(
+            new EavValue.EnumSetValue(List.of("API", "WEB"))
+        );
+        assertThat(this.validator.validate(optional, List.of())).isEmpty();
+        assertThatThrownBy(() -> this.validator.validate(multiple(true), List.of()))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("required");
+    }
+
+    @Test
+    @Tag("requirement:TICKET-FIELD-FR-0009")
+    @DisplayName("rejects values whose shape does not match the ENUM mode, unknown keys and repeated keys")
+    void shouldRejectInvalidEnumSelections() {
+        EavFieldDefinition multiple = multiple(false);
+        EavFieldDefinition single = field(EavDataType.ENUM, false, Map.of("options", List.of(option("API"))));
+
+        for (Object invalid : List.of("API", List.of("API", "API"), List.of("api"), List.of(1))) {
+            assertThatThrownBy(() -> this.validator.validate(multiple, invalid)).isInstanceOf(
+                IllegalArgumentException.class
+            );
+        }
+        assertThatThrownBy(() -> this.validator.validate(single, List.of("API"))).isInstanceOf(
+            IllegalArgumentException.class
+        );
+    }
+
+    private static EavFieldDefinition multiple(boolean required) {
+        return field(
+            EavDataType.ENUM,
+            required,
+            Map.of("options", List.of(option("API"), option("WEB")), "multiple", true)
+        );
     }
 
     @Test
@@ -126,6 +170,17 @@ class EavValueValidatorTest {
     }
 
     private static EavFieldDefinition field(EavDataType type, boolean required, Map<String, Object> constraints) {
-        return new EavFieldDefinition(UUID.randomUUID(), "field", "Field", type, required, constraints);
+        return new EavFieldDefinition(
+            UUID.randomUUID(),
+            "field",
+            LocalizedLabel.of("Field"),
+            type,
+            required,
+            constraints
+        );
+    }
+
+    private static Map<String, Object> option(String key) {
+        return Map.of("key", key, "labels", Map.of("en", key));
     }
 }

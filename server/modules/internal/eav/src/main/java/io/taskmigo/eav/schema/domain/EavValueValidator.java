@@ -5,8 +5,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
@@ -18,7 +21,7 @@ public final class EavValueValidator {
     /// @return the normalized typed value, or empty when an optional field is missing
     public Optional<EavValue> validate(EavFieldDefinition field, @Nullable Object raw) {
         Objects.requireNonNull(field);
-        if (raw == null) {
+        if (raw == null || isEmptySelection(field, raw)) {
             if (field.required()) {
                 throw new IllegalArgumentException("EAV field '" + field.key() + "' is required");
             }
@@ -31,7 +34,7 @@ public final class EavValueValidator {
             case DATE -> this.dateValue(field, raw);
             case DATETIME -> this.dateTimeValue(field, raw);
             case UUID -> this.uuidValue(field, raw);
-            case ENUM -> this.enumValue(field, raw);
+            case ENUM -> field.multiple() ? this.enumSetValue(field, raw) : this.enumValue(field, raw);
         };
         return Optional.of(value);
     }
@@ -139,13 +142,44 @@ public final class EavValueValidator {
         if (!(raw instanceof String value)) {
             throw typeMismatch(field);
         }
-        Object optionsRaw = field.constraints().get("options");
-        if (!(optionsRaw instanceof Collection<?> options) || !options.contains(value)) {
-            throw new IllegalArgumentException(
-                "Value for EAV field '" + field.key() + "' is not a declared ENUM option"
-            );
+        if (!optionKeys(field).contains(value)) {
+            throw undeclaredOption(field);
         }
         return new EavValue.EnumValue(value);
+    }
+
+    /// Selection order carries no meaning, so keys are kept in the order in which the field declares its options.
+    private EavValue.EnumSetValue enumSetValue(EavFieldDefinition field, Object raw) {
+        if (!(raw instanceof Collection<?> selection)) {
+            throw new IllegalArgumentException(
+                "Value for EAV field '" + field.key() + "' must be a list of ENUM option keys"
+            );
+        }
+        List<String> declared = optionKeys(field);
+        Set<Object> selected = new HashSet<>();
+        for (Object key : selection) {
+            if (!(key instanceof String) || !declared.contains(key)) {
+                throw undeclaredOption(field);
+            }
+            if (!selected.add(key)) {
+                throw new IllegalArgumentException(
+                    "Value for EAV field '" + field.key() + "' must not repeat an ENUM option"
+                );
+            }
+        }
+        return new EavValue.EnumSetValue(declared.stream().filter(selected::contains).toList());
+    }
+
+    private static boolean isEmptySelection(EavFieldDefinition field, Object raw) {
+        return field.multiple() && raw instanceof Collection<?> selection && selection.isEmpty();
+    }
+
+    private static List<String> optionKeys(EavFieldDefinition field) {
+        return EavEnumOption.from(field.constraints()).stream().map(EavEnumOption::key).toList();
+    }
+
+    private static IllegalArgumentException undeclaredOption(EavFieldDefinition field) {
+        return new IllegalArgumentException("Value for EAV field '" + field.key() + "' is not a declared ENUM option");
     }
 
     private static IllegalArgumentException typeMismatch(EavFieldDefinition field) {

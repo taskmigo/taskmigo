@@ -4,11 +4,13 @@ import io.taskmigo.eav.schema.application.EavFieldSpec;
 import io.taskmigo.eav.schema.application.EavSchemaService;
 import io.taskmigo.eav.schema.application.EavSchemaVersionInfo;
 import io.taskmigo.eav.schema.domain.EavSchemaStatus;
+import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.ticket.field.application.TicketFieldMappings;
 import io.taskmigo.ticket.field.application.TicketFieldRegistry;
 import io.taskmigo.ticket.field.application.api.TicketFieldException;
 import io.taskmigo.ticket.field.application.api.TicketFieldStatus;
+import io.taskmigo.ticket.field.application.api.TicketFieldType;
 import io.taskmigo.ticket.type.application.api.TicketFieldInfo;
 import io.taskmigo.ticket.type.application.api.TicketFieldSpec;
 import io.taskmigo.ticket.type.application.api.TicketTemplateInfo;
@@ -40,6 +42,7 @@ public class TicketTypeServiceImpl implements TicketTypeService {
     private final TicketTypeRepository ticketTypes;
     private final EavSchemaService schemas;
     private final TicketFieldRegistry fields;
+    private final EnumOptionIdentity optionIdentity;
     private final Clock clock;
 
     public TicketTypeServiceImpl(
@@ -51,6 +54,7 @@ public class TicketTypeServiceImpl implements TicketTypeService {
         this.ticketTypes = Objects.requireNonNull(ticketTypes);
         this.schemas = Objects.requireNonNull(schemas);
         this.fields = Objects.requireNonNull(fields);
+        this.optionIdentity = new EnumOptionIdentity(schemas);
         this.clock = Objects.requireNonNull(clock);
     }
 
@@ -163,12 +167,16 @@ public class TicketTypeServiceImpl implements TicketTypeService {
     }
 
     private TicketTemplateInfo activate(TicketType type, List<TicketFieldSpec> fields) {
+        var previous = this.schemas.current(type.schemaDefinitionId());
+        Map<UUID, EavFieldSpec> base = previous
+            .stream()
+            .flatMap(version -> version.fields().stream())
+            .collect(Collectors.toMap(EavFieldSpec::fieldId, Function.identity()));
         List<EavFieldSpec> resolved = List.copyOf(Objects.requireNonNull(fields))
             .stream()
             .sorted(Comparator.comparing(TicketFieldSpec::fieldId))
-            .map(this::toEavField)
+            .map(field -> this.toEavField(field, base.get(field.fieldId())))
             .toList();
-        var previous = this.schemas.current(type.schemaDefinitionId());
         EavSchemaVersionInfo draft = this.schemas.createDraft(type.schemaDefinitionId());
         this.schemas.replaceDraftFields(type.schemaDefinitionId(), draft.id(), resolved);
         EavSchemaVersionInfo activated = this.schemas.publish(type.schemaDefinitionId(), draft.id());
@@ -217,15 +225,20 @@ public class TicketTypeServiceImpl implements TicketTypeService {
         return this.clock.instant().truncatedTo(ChronoUnit.MILLIS);
     }
 
-    private EavFieldSpec toEavField(TicketFieldSpec field) {
+    private EavFieldSpec toEavField(TicketFieldSpec field, @Nullable EavFieldSpec base) {
+        // The registry lock also serializes activations that publish option keys of the same field.
         TicketFieldRegistry.Entry entry = this.requireActiveField(field.fieldId());
+        Map<String, Object> constraints =
+            entry.dataType() == TicketFieldType.ENUM
+                ? this.optionIdentity.resolve(entry, field.constraints(), base)
+                : field.constraints();
         return new EavFieldSpec(
             entry.id(),
             entry.key(),
-            field.label() == null ? entry.label() : field.label(),
+            field.labels() == null ? entry.labels() : new LocalizedLabel(field.labels()),
             TicketFieldMappings.toEavType(entry.dataType()),
             field.required(),
-            field.constraints()
+            constraints
         );
     }
 
@@ -277,7 +290,7 @@ public class TicketTypeServiceImpl implements TicketTypeService {
         return new TicketFieldInfo(
             field.fieldId(),
             field.key(),
-            field.label(),
+            field.labels().values(),
             TicketFieldMappings.fromEavType(field.dataType()),
             field.required(),
             field.constraints()
