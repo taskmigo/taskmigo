@@ -238,6 +238,9 @@ jobs:
       - name: Build authorization application
         run: pnpm build:authorization
 
+      - name: Build Storybook
+        run: pnpm storybook:build
+
   component-tests:
     name: Component tests (${{ matrix.browsers }})
     runs-on: ubuntu-latest
@@ -250,6 +253,7 @@ jobs:
           - browsers: modern
             playwright: 1.65.2
             project: browser
+            options: --project storybook
           # The Browserslist minimums, each from the Playwright release that bundles it or the closest older version.
           - browsers: Chromium 125
             playwright: 1.44.1

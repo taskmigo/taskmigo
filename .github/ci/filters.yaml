@@ -91,6 +91,8 @@ kubernetes_integration:
   - .github/docker-bake.integration.hcl
   - .github/ci/integration/**
   - .github/workflows/kubernetes-integration.yaml
+  - "!client/packages/ui/**/*.stories.tsx"
+  - "!client/packages/ui/.storybook/**"
 
 markdown:
   - VERSION
@@ -136,6 +138,8 @@ server:
   - client/pnpm-lock.yaml
   - client/pnpm-workspace.yaml
   - "!server/**/*.md"
+  - "!client/packages/ui/**/*.stories.tsx"
+  - "!client/packages/ui/.storybook/**"
   - "!server/benchmarks/**"
   - .github/workflows/server.yaml
 
@@ -173,3 +177,5 @@ ui_visual:
   - .github/workflows/ui-visual.yaml
   - e2e/pnpm-lock.yaml
   - e2e/pnpm-workspace.yaml
+  - "!client/packages/ui/**/*.stories.tsx"
+  - "!client/packages/ui/.storybook/**"

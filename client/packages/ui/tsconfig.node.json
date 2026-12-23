@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.node.json",
+  "compilerOptions": {
+    "skipLibCheck": true
+  },
+  "include": [".storybook/main.ts"]
+}

@@ -12,11 +12,29 @@ For navigation, use `linkButtonVariants` or `formLinkVariants` on a real Link. T
 
 For configurable appearance colors, compose the public Shadcn `Badge` with `className="adaptive-color"` and `style={appearanceColorStyle(color, "card")}`. Choose the semantic token of the actual opaque surrounding surface (default `background`; also `card`, `muted`, or `secondary`). The helper validates the persisted opaque OKLCH input and assigns CSS variables only; the shared stylesheet uses native `color-mix()`, relative OKLCH and `light-dark()`. No theme hook, computed-style lookup or JavaScript color conversion is required. Missing or invalid input uses the neutral default. The native CSS class intentionally supplies the appearance colors over primitive defaults. Cross-browser pixel tests enforce contrast on the supported theme surfaces. See [Colors](../../../DESIGN.md#colors).
 
-Read-only Markdown uses Streamdown in static mode with its native Tailwind styles and the existing shared Shadcn semantic CSS variables. The shared theme registers the installed Streamdown distribution using its [documented Tailwind v4 setup](https://streamdown.ai/docs/getting-started#tailwind-v4). Do not duplicate tokens or override components for styling. Lexical's public node theme maps the existing editable nodes to Tailwind utilities and shared semantic tokens; keep editor presentation independent of Streamdown internals. Only URL and remote-image privacy behavior is customized; browser checks verify native styles, theme inheritance and responsive overflow.
+Read-only Markdown uses Streamdown in static mode with its native Tailwind styles and the existing shared Shadcn semantic CSS variables. The shared theme registers the installed Streamdown distribution using its [documented Tailwind v4 setup](https://streamdown.ai/docs/getting-started#tailwind-v4). Do not duplicate tokens or override components for styling. Lexical's public node theme maps the existing editable nodes to Tailwind utilities and shared semantic tokens; keep editor presentation independent of Streamdown internals. Only URL and remote-image privacy behavior and the accessible names of task list checkboxes are customized; browser checks verify native styles, theme inheritance and responsive overflow.
 
 The visual editor uses one typed Markdown command registry for the slash picker, block actions and selection formatting. Only commands with verified Markdown representations are exposed; preserve unsupported source in Markdown mode. Use Lexical's public node and typeahead APIs and shared Shadcn controls; avoid a second editor document model.
 
 `DataTable` owns server-side paging, sorting, filtering and column visibility as native TanStack Table features (`rowPagination`, `rowSorting`, `columnFiltering`, `globalFiltering`, `columnVisibility`, all manual). The owner keeps the state (`state`, `rowCount`) and handles `onPaginationChange`, `onColumnVisibilityChange` and one `onSearchChange` that receives a new sort order, column filters and expression together; it may return a rejecting Promise to keep the applied search and the panel open. The Filter, Sort and Columns controls appear only with `toolbar` and the matching state and handler. Columns declare what the controls offer through `meta` (`label`, `filter`, `filterOnly`); a column without a `label` is not offered, `enableHiding: false` locks a column under Columns and `enableSorting: false` removes it from Sort. `toolbar` also takes `expression` (a second, application-supplied filter mode backed by the global filter), `defaultSort` and server-known `sortFields`. `subject` names the rows for accessible names, load messages and totals; `status` carries `loading`, `error` and `retry`. `renderCard` switches to a framed card with a tinted header and the pagination inside, and lists each row as a card below the `lg` breakpoint.
+
+## Stories
+
+Run `pnpm storybook` from `client/` to browse the components in light and dark appearance and in both theme colors. To add a component, create `Component.stories.tsx` beside it:
+
+```tsx
+import preview from "#storybook/preview";
+
+import { Switch } from "./Switch";
+
+const meta = preview.meta({ component: Switch, args: { "aria-label": "Required" } });
+
+export const Off = meta.story();
+
+export const Disabled = meta.story({ args: { disabled: true } });
+```
+
+Write one story per state that a developer needs to see. Pass spies from `storybook/test` as handlers. Run the stories as tests with `pnpm test --project storybook`; a story fails when it throws or breaks an axe-core rule. [Test layers](../../../docs/engineering/standards/test-layers.md) says what belongs in a browser test instead.
 
 ## Source organization
 
