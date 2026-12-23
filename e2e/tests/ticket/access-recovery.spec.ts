@@ -35,17 +35,13 @@ test.describe("Access rejection and recovery", () => {
       prepareTicket(taskmigo));
 
     const rejected = await test.step("When valid mutations are submitted with untrusted origins", async () => {
-      const responses = [];
-      for (const origin of [undefined, "null", "https://untrusted.invalid"]) {
+      return Array.fromAsync([undefined, "null", "https://untrusted.invalid"], (origin) => {
         const headers = { "Content-Type": "application/json", ...(origin === undefined ? {} : { Origin: origin }) };
-        responses.push(
-          await api.request.patch(fixture.url, {
-            headers,
-            data: { title: "Must not persist", status: "Closed" },
-          }),
-        );
-      }
-      return responses;
+        return api.request.patch(fixture.url, {
+          headers,
+          data: { title: "Must not persist", status: "Closed" },
+        });
+      });
     });
 
     await test.step("Then every request is forbidden and the complete Ticket is unchanged", async () => {

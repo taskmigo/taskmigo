@@ -99,7 +99,7 @@ async function discard(client: OpenClient): Promise<void> {
 
 /** #594: a demoted primary keeps its connections, so only a new one reaches the current primary. */
 function isDemoted(error: unknown): boolean {
-  return error instanceof Error && error.message.startsWith("READONLY");
+  return Error.isError(error) && error.message.startsWith("READONLY");
 }
 
 /** One process-wide connection that reconnects in the background and never queues commands while it is offline. */

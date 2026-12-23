@@ -93,18 +93,15 @@ test.describe("Retention integrity", () => {
         });
 
       const rejected = await test.step("When invalid durations or unknown settings are submitted", async () => {
-        const responses = [];
-        for (const data of [
+        const changes = [
           { retention: { user: "-P1D" } },
           { retention: { user: "PT1H" } },
           { retention: { user: "PT36H" } },
           { retention: { user: "not-a-duration" } },
           { retention: { unknown: true } },
           { unknown: true },
-        ]) {
-          responses.push(await api.request.patch(url, { headers, data }));
-        }
-        return responses;
+        ];
+        return Array.fromAsync(changes, (data) => api.request.patch(url, { headers, data }));
       });
 
       await test.step("Then every invalid change fails without changing the effective retention", async () => {

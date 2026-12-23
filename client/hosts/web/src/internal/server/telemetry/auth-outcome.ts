@@ -19,6 +19,6 @@ export function recordAuthOutcome(outcome: AuthOutcome, error?: unknown) {
   trace.getActiveSpan()?.addEvent("taskmigo.auth", {
     "taskmigo.auth.outcome": outcome,
     // The class is enough to classify a failure; messages can quote provider responses.
-    ...(error instanceof Error ? { "error.type": error.name } : {}),
+    ...(Error.isError(error) ? { "error.type": error.name } : {}),
   });
 }

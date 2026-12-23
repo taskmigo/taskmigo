@@ -107,6 +107,7 @@ describe("SealedValue", () => {
     const tampered = `${value.slice(0, -1)}${value.endsWith("A") ? "B" : "A"}`;
 
     expect(sealed().decode(tampered)).toBeUndefined();
+    expect(sealed().decode(`${value}!`)).toBeUndefined();
     expect(sealed().decode(sealRaw("not-json"))).toBeUndefined();
   });
 

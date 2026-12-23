@@ -30,9 +30,9 @@ export class SealedValue<T> implements StringCodec<T> {
     const cipher = createCipheriv("aes-256-gcm", this.#key, iv);
     cipher.setAAD(this.#context);
     const encrypted = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
-    const payload = Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64url");
+    const payload = Buffer.concat([iv, cipher.getAuthTag(), encrypted]);
 
-    return `${this.#version}.${payload}`;
+    return `${this.#version}.${payload.toBase64({ alphabet: "base64url", omitPadding: true })}`;
   }
 
   decode(value: string | undefined): T | undefined {
@@ -59,7 +59,7 @@ export class SealedValue<T> implements StringCodec<T> {
     }
 
     try {
-      const payload = Buffer.from(encoded, "base64url");
+      const payload = Uint8Array.fromBase64(encoded, { alphabet: "base64url" });
       if (payload.length <= SealedValue.#IV_LENGTH + SealedValue.#TAG_LENGTH) {
         return;
       }
