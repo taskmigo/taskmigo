@@ -42,9 +42,12 @@ The file is the unchanged output of the command, and the lowest version of each 
 
 Next.js reads the workspace Browserslist configuration; the [Authorization Vite config](../../../client/hosts/authorization/vite.config.ts) derives its production `build.target` from the same file with `browserslist-to-esbuild`. These targets address syntax transformation, not native API polyfills or every CSS feature. Check new runtime APIs (including Worker APIs) against the minimums and Tailwind's compatibility requirements. Existing Client CI builds both hosts and checks the target mapping; Playwright's bundled engines do not certify exact historical minimum versions. Browsers below the floor are not actively supported; no user-agent blocking or legacy bundle is introduced.
 
-Firefox 127 lacks CSS relative colors, so text with an adaptive color uses the foreground color there.
+Firefox 127 needs two exceptions:
 
-To change a minimum, update Browserslist and the compiler `target` and `lib` together.
+- Base UI checkboxes, switches and radios do not respond there without [`@taskmigo/ui/firefox-128-click-workaround`](../../../client/packages/ui/src/firefox-128-click-workaround.ts). Each host imports it first in its page entry point.
+- It lacks CSS relative colors, so text with an adaptive color uses the foreground color.
+
+To change a minimum, update Browserslist and the compiler `target` and `lib` together, and remove the exceptions that are no longer needed.
 
 ### Upstream declaration checks
 

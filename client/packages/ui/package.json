@@ -33,6 +33,7 @@
     "./ColorPicker": "./src/entries/color-picker.ts",
     "./Markdown": "./src/entries/markdown.ts",
     "./Labels": "./src/entries/labels.ts",
+    "./firefox-128-click-workaround": "./src/firefox-128-click-workaround.ts",
     "./theme.css": "./src/theme.css"
   },
   "dependencies": {

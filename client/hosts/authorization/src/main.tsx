@@ -1,3 +1,4 @@
+import "@taskmigo/ui/firefox-128-click-workaround";
 import { createRoot } from "react-dom/client";
 
 import { readLoginContext } from "./features/login/login-context";
