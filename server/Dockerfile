@@ -20,7 +20,7 @@ COPY --from=ui_source hosts/web/package.json ./hosts/web/package.json
 COPY --from=ui_source hosts/authorization/package.json ./hosts/authorization/package.json
 RUN pnpm install --frozen-lockfile
 
-COPY --from=ui_source tsconfig.base.json tsconfig.react.json ./
+COPY --from=ui_source .browserslistrc tsconfig.base.json tsconfig.react.json ./
 COPY --from=ui_source packages/shadcn/src ./packages/shadcn/src
 COPY --from=ui_source packages/shadcn/upstream.json packages/shadcn/tsconfig.json ./packages/shadcn/
 COPY --from=ui_source packages/foundation/src ./packages/foundation/src
