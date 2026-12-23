@@ -43,6 +43,7 @@
     "@base-ui/react": "1.9.0",
     "@codemirror/autocomplete": "6.20.4",
     "@codemirror/commands": "6.8.0",
+    "@codemirror/language": "6.13.1",
     "@codemirror/lint": "6.8.4",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.3",

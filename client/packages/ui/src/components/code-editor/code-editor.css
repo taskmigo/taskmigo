@@ -28,6 +28,35 @@
   line-height: 1.25rem;
 }
 
+.x-code-editor[data-multiline] .cm-editor {
+  max-height: 28rem;
+}
+
+.x-code-editor[data-multiline] .cm-editor .cm-tooltip-autocomplete > ul {
+  max-height: 18rem;
+}
+
+.x-code-editor .cm-editor .cm-gutters {
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+.x-code-editor .x-code-hint {
+  margin-left: 0.75rem;
+  color: var(--muted-foreground);
+  font-style: italic;
+  user-select: none;
+}
+
+.x-code-editor .cm-editor .cm-tooltip-autocomplete > ul > completion-section {
+  padding: 0.375rem 0.5rem 0.25rem;
+  border: 0;
+  color: var(--muted-foreground);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.75rem;
+}
+
 .x-code-editor .cm-editor.cm-focused {
   outline: none;
 }
