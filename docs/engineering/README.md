@@ -11,6 +11,7 @@ tags:
 
 - Start a change with the [AI-assisted development guide](../../CONTRIBUTING.md#ai-driven-development).
 - Follow the [release and versioning rules](standards/versioning.md).
+- Choose where a test belongs with the [test layers standard](standards/test-layers.md).
 - Declare requirement and issue metadata on tests and avoid duplicates with the [test traceability standard](standards/test-traceability.md).
 - Check [server tests](server/testing.md), [Java documentation](server/java-documentation.md), [regular expressions](server/regular-expressions.md) or [TypeScript](client/native-typescript.md).
 

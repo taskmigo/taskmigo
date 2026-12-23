@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Define which test layer owns which behavior, so that new tests go to the lowest layer that proves them.
+time: 2026-12-23T13:10:56Z

@@ -10,7 +10,7 @@ Apply the [E2E guide](../../../e2e/README.md). This skill owns E2E authoring and
 ## Discover and design
 
 - Read the affected Product Specification at the reviewed revision. Identify stable requirement IDs, actors, permissions, preconditions, observable outcomes and relevant invariants.
-- Review existing tests and related incidents before selecting scenarios. Consider success, invalid input, denial, conflicts, state transitions, persistence and relevant boundaries. Explain exclusions and select the least expensive test layer that proves the outcome; do not duplicate every rule in a browser.
+- Review existing tests and related incidents before selecting scenarios. Consider success, invalid input, denial, conflicts, state transitions, persistence and relevant boundaries. Explain exclusions and select the least expensive layer that proves the outcome, using the [test layers standard](../../../docs/engineering/standards/test-layers.md); do not duplicate every rule in a browser. A scenario that fakes the server response or only calls the API usually belongs to a lower layer.
 - Apply one functional scenario convention to observable business outcomes, protocols, security and infrastructure checks. Prefer file paths and scenario titles for execution selection; introduce native tags only when a concrete selection need justifies them. Do not classify scenarios by requirement source. Performance and visual suites retain their specialized conventions.
 - Reference active requirements only; retired IDs in the retirement registry are never valid E2E annotations. Never manufacture a requirement ID or associate a test with a more comprehensive criterion than its assertions support. Track uncovered behavior in the existing delivery evidence.
 

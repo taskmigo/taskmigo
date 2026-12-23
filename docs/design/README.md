@@ -14,13 +14,7 @@ tags:
 
 ## Testing responsibilities
 
-| Layer              | Tool                                         | Responsibility                                                                |
-| ------------------ | -------------------------------------------- | ----------------------------------------------------------------------------- |
-| Unit               | Vitest Node                                  | Pure logic, data transformations, and server-side utilities                   |
-| Component behavior | Vitest Browser Mode with Playwright provider | Isolated React interactions, focus, keyboard, pointer, and touch behavior     |
-| Visual             | Playwright Test                              | Real component and screen rendering, responsive layouts, and theme regression |
-| End-to-end         | Playwright Test                              | Real user journeys through deployed application boundaries                    |
-| Accessibility      | axe-core                                     | Automated accessibility checks, supplemented by manual review                 |
+[Test layers](../engineering/standards/test-layers.md) defines what each layer owns. A visual test captures approved states of real screens and components; component and feature tests own their behavior.
 
 Use the existing E2E package and Playwright runner for visual tests. Reuse production components in an isolated component gallery once the UI foundation exists. Do not duplicate behavioral tests or use a second screenshot comparison engine. Run `pnpm test --project browser` from `client/` for the browser component suite. Install the pinned Playwright browsers with `pnpm exec playwright install --with-deps chromium firefox webkit`. The suite uses production Tailwind CSS and real browser interactions; it runs in Chromium, Firefox and WebKit with an additional touch-enabled Chromium context. Use computed styles and geometry for design-contract assertions and axe-core for automated WCAG checks. Keep browser tests next to the owning component and separate from the Node coverage gate. Component screenshot baselines remain under the existing Playwright Visual policy; browser tests must not auto-approve screenshots.
 
