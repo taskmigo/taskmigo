@@ -60,6 +60,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [Embedded Language](../server/modules/internal/language/README.md): typed expression semantics and consumer restrictions.
 - [Audit attribution](architecture/audit-attribution.md): actor, executor, cause, transaction ownership, and async propagation.
 - [Native TypeScript](engineering/client/native-typescript.md) covers compiler policy, workspace boundaries, editor support and benchmarks.
+- [Test layers](engineering/standards/test-layers.md): which layer owns which behavior, and how to move a test.
 - [E2E test writer](../.agents/skills/e2e-test-writer/SKILL.md): specification-driven business scenarios and requirement traceability.
 - [E2E SDK and testing](../e2e/README.md): browser and API transport, SDK boundaries, and running tests.
 
