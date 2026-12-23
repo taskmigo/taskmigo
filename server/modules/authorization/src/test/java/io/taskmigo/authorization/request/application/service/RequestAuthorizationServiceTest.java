@@ -25,9 +25,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
+@ExtendWith(OutputCaptureExtension.class)
 class RequestAuthorizationServiceTest {
 
     private final EffectiveStatementResolver statements = mock(EffectiveStatementResolver.class);
@@ -207,6 +212,43 @@ class RequestAuthorizationServiceTest {
 
         // Assert
         assertThat(result.allowed()).isFalse();
+    }
+
+    /**
+     * Verifies that a stored Statement that cannot be evaluated never grants access and can be found in the log.
+     *
+     * Given: a valid allow Statement and a second allow Statement with code broken_path and target path "[".
+     * Expect: the request is denied and the log names broken_path.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-AC-0003")
+    @Tag("issue:630")
+    @DisplayName("logs which stored statement cannot be evaluated")
+    void shouldLogStatementCodeWhenStoredStatementCannotBeEvaluated(CapturedOutput output) {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        StatementInfo broken = new StatementInfo(
+            UUID.randomUUID(),
+            "broken_path",
+            null,
+            Effect.ALLOW,
+            Scope.REQUEST,
+            new TargetInfo(new ApiInfo("GET", "[")),
+            "return true;"
+        );
+        when(this.statements.resolve(userId)).thenReturn(
+            List.of(effective(Effect.ALLOW), new EffectiveStatement(broken))
+        );
+
+        // Act
+        RequestAuthorizationResult result = this.service.authorize(
+            new AuthorizationPrincipal(userId, "alice"),
+            new AuthorizationRequest("GET", "/api/v0/users", Map.of())
+        );
+
+        // Assert
+        assertThat(result.granted()).isFalse();
+        assertThat(output).contains("Statement broken_path");
     }
 
     /**

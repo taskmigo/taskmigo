@@ -83,6 +83,12 @@ public final class ObjectAuthorizationService implements ObjectAuthorization {
             throw new AuthorizationException("Object Statement target matches no registered object schema route");
         }
         for (QuerySchemaView schema : applicable) {
+            this.validatePolicy(policy, schema);
+        }
+    }
+
+    private void validatePolicy(String policy, QuerySchemaView schema) {
+        try {
             CompiledSource compiled = this.compiler.compile(
                 policy,
                 AuthorizationEmbeddedLanguageSchemas.object(schema),
@@ -91,6 +97,10 @@ public final class ObjectAuthorizationService implements ObjectAuthorization {
             ObjectAuthorizationExpressionValidator.validate(
                 compiled.map(LanguageObjectAuthorizationExpressionVisitor.INSTANCE),
                 schema
+            );
+        } catch (EmbeddedLanguageException exception) {
+            throw new AuthorizationException(
+                "Invalid Object authorization policy for " + schema.operation() + ": " + exception.getMessage()
             );
         }
     }
