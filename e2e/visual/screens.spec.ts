@@ -57,6 +57,18 @@ async function scrollToTop(page: Page) {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 }
 
+async function scrollToBottom(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const bottom = document.documentElement.scrollHeight - window.innerHeight;
+        window.scrollTo(0, bottom);
+        return Math.abs(window.scrollY - bottom);
+      }),
+    )
+    .toBeLessThan(1);
+}
+
 async function captureThemes(page: Page, testInfo: TestInfo, screen: string) {
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
   await page.evaluate(async () => {
@@ -1212,6 +1224,10 @@ test("Ticket Template versions, builder, translations and activation", async ({ 
   await captureThemes(page, testInfo, "ticket-template-add-fields");
   await page.emulateMedia({ colorScheme: "light" });
   await picker.getByRole("button", { name: "Add 1 field" }).click();
+  await expect(picker).toBeHidden();
+  await expect(page.getByRole("button", { name: "Edit Verified" })).toBeVisible();
+  // The page stays visible behind the next sheets, so its position must not depend on when a click scrolls it.
+  await scrollToBottom(page);
 
   // Published option keys are locked, and a key published earlier can only return as the same option.
   await page.getByRole("button", { name: "Edit Priority" }).click();
