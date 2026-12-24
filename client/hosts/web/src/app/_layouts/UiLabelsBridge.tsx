@@ -14,6 +14,7 @@ function presetKey(name: string) {
 function createLabels(t: UiTranslator): UiLabels {
   return {
     close: t("close"),
+    copy: { copying: t("copy.copying"), copied: t("copy.copied"), failed: t("copy.failed") },
     pagination: {
       label: t("pagination.label"),
       previous: t("pagination.previous"),

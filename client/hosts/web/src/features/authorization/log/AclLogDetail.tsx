@@ -4,11 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import type { AclLogDetail as Detail } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
-import { Button } from "@taskmigo/ui/Button";
+import { Button, CopyButton } from "@taskmigo/ui/Button";
 import { Skeleton } from "@taskmigo/ui/Skeleton";
-import { Check, Copy } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { DecisionBadge } from "../playground/OutcomeBadge.tsx";
@@ -16,29 +15,6 @@ import { PlaygroundSection } from "../playground/PlaygroundSection.tsx";
 import { AclLogInput } from "./AclLogInput.tsx";
 import { Api, Moment, useActorName } from "./AclLogParts.tsx";
 import { AclLogStatements } from "./AclLogStatements.tsx";
-
-/** Browsers offer the clipboard only on a secure origin; elsewhere people select the text. */
-function CopyButton({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false);
-
-  if (!globalThis.isSecureContext) {
-    return;
-  }
-
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      iconOnly
-      aria-label={label}
-      onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true))}
-      onBlur={() => setCopied(false)}
-    >
-      {copied ? <Check /> : <Copy />}
-    </Button>
-  );
-}
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (

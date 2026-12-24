@@ -1124,6 +1124,11 @@
         "redo": "Redo"
       }
     },
+    "copy": {
+      "copying": "Copying…",
+      "copied": "Copied",
+      "failed": "Copy failed"
+    },
     "colorPicker": {
       "noHex": "No HEX equivalent",
       "invalid": "Invalid color",

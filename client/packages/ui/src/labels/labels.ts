@@ -2,6 +2,8 @@
 /// `UiLabelsProvider`; the English defaults keep every component usable on its own.
 export interface UiLabels {
   close: string;
+  /// What a copy button is doing or has done.
+  copy: { copying: string; copied: string; failed: string };
   pagination: {
     label: string;
     previous: string;
@@ -118,6 +120,7 @@ export interface UiLabels {
 
 export const englishLabels: UiLabels = {
   close: "Close",
+  copy: { copying: "Copying…", copied: "Copied", failed: "Copy failed" },
   pagination: {
     label: "pagination",
     previous: "Previous",

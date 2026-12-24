@@ -1124,6 +1124,11 @@
         "redo": "やり直し"
       }
     },
+    "copy": {
+      "copying": "コピー中…",
+      "copied": "コピーしました",
+      "failed": "コピーできませんでした"
+    },
     "colorPicker": {
       "noHex": "対応する HEX がありません",
       "invalid": "無効な色",

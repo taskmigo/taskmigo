@@ -1124,6 +1124,11 @@
         "redo": "Làm lại"
       }
     },
+    "copy": {
+      "copying": "Đang sao chép…",
+      "copied": "Đã sao chép",
+      "failed": "Sao chép thất bại"
+    },
     "colorPicker": {
       "noHex": "Không có mã HEX tương đương",
       "invalid": "Màu không hợp lệ",
