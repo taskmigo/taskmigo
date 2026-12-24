@@ -139,23 +139,32 @@ async function writeInput(name: string, source: string) {
   await userEvent.fill(editor, source);
 }
 
-/** A Deny on critical Tickets with one input. */
-async function writeDraft(policy = 'object.severity == "critical"') {
+/**
+ * A Deny on critical Tickets with one input. Pass the JSON that the test needs instead of writing a second one over it,
+ * which takes about a second in WebKit.
+ */
+async function writeDraft(policy = 'object.severity == "critical"', source = input('"critical"')) {
   await userEvent.fill(page.getByRole("textbox", { name: "API path" }), "/api/v0/tickets/.*");
   await userEvent.click(page.getByRole("combobox", { name: "Method" }));
   await userEvent.click(page.getByRole("option", { name: "PATCH" }));
   await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), policy);
-  await writeInput("Input 1", input('"critical"'));
+  await writeInput("Input 1", source);
 }
 
 const runAll = () => userEvent.click(page.getByRole("button", { name: "Run all" }));
 
 describe(
   "Statement playground",
-  { meta: { requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"], issue: ["taskmigo/taskmigo#633"] } },
+  {
+    meta: {
+      requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"],
+      issue: ["taskmigo/taskmigo#633", "taskmigo/taskmigo#651"],
+    },
+    // #651: these scenarios have many steps, and WebKit needs several times longer for them on a busy machine.
+    timeout: 30_000,
+  },
   () => {
-    // The longest scenario also pays for the first render, which takes WebKit several seconds on a busy machine.
-    test("runs every input and compares each with its expected result", { timeout: 30_000 }, async () => {
+    test("runs every input and compares each with its expected result", async () => {
       const api = open();
       await writeDraft();
       await expectResult("Not allowed");
@@ -208,11 +217,10 @@ describe(
 
     test("tests a User who does not exist and shows what the condition compared", async () => {
       const api = open();
-      await writeDraft('object.severity == "critical" && object.createdBy == principal.id');
       const madeUp = "00000000-0000-7000-8000-0000000000ff";
 
-      await writeInput(
-        "Input 1",
+      await writeDraft(
+        'object.severity == "critical" && object.createdBy == principal.id',
         `{"user": {"username": "new.hire", "roles": ["developer"]}, "request": "PATCH /api/v0/tickets/t-42", "object": {"severity": "low", "createdBy": "${madeUp}"}}`,
       );
 
@@ -267,8 +275,7 @@ describe(
 
     test("tells why a Deny blocks a resource that has no value to compare", async () => {
       open();
-      await writeDraft();
-      await writeInput("Input 1", input("null"));
+      await writeDraft(undefined, input("null"));
       await runAll();
 
       await expect.element(page.getByText(/compares an attribute that has no value/)).toBeVisible();
@@ -298,10 +305,7 @@ describe(
 
     test("keeps an unreadable input out of the run and lists its problems by line", async () => {
       const api = open();
-      await writeDraft();
-
-      await writeInput("Input 1", '{\n"user": 5,\n"request": "tickets"}');
-
+      await writeDraft(undefined, '{\n"user": 5,\n"request": "tickets"}');
       await runAll();
 
       await expect.element(row("Input 1")).toHaveTextContent("Not run");
