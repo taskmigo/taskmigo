@@ -8,8 +8,8 @@ function render(source: string) {
 }
 
 describe("standalone Markdown rendering", () => {
-  it("only overrides components for security, privacy and accessible names", () => {
-    expect(new Set(Object.keys(markdownComponents))).toEqual(new Set(["a", "img", "input"]));
+  it("limits component overrides to links, images and task lists", () => {
+    expect(new Set(Object.keys(markdownComponents))).toEqual(new Set(["a", "img", "input", "li"]));
   });
 
   it("uses native Streamdown styling without a Typeset container", () => {

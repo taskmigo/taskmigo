@@ -1,5 +1,6 @@
 "use client";
 
+import { taskItem, checkedMarker, uncheckedMarker } from "./markdown-checklist";
 import { markdownTransformers } from "./markdown-transformers";
 import { RichTextExtension } from "@lexical/rich-text";
 import { $getTableCellNodeFromLexicalNode } from "@lexical/table";
@@ -46,10 +47,8 @@ const theme = {
     ul: "list-inside list-disc space-y-1",
     ol: "list-inside list-decimal space-y-1",
     checklist: "list-none",
-    listitemChecked:
-      "relative list-none ps-7 before:absolute before:start-0 before:top-0.5 before:size-5 before:cursor-pointer before:rounded-sm before:bg-primary before:text-center before:leading-5 before:text-primary-foreground before:content-['✓']",
-    listitemUnchecked:
-      "relative list-none ps-7 before:absolute before:start-0 before:top-0.5 before:size-5 before:cursor-pointer before:rounded-sm before:border before:border-foreground before:content-['']",
+    listitemChecked: [taskItem, checkedMarker, "before:cursor-pointer"].join(" "),
+    listitemUnchecked: [taskItem, uncheckedMarker, "before:cursor-pointer"].join(" "),
     nested: { listitem: "list-none pl-6" },
   },
   text: {

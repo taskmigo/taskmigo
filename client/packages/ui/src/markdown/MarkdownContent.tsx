@@ -2,11 +2,12 @@ import { createElement, type ComponentProps } from "react";
 import { defaultComponents, defaultRehypePlugins, Streamdown, type StreamdownProps } from "streamdown";
 
 import { useUiLabels } from "../labels";
+import { taskItem, checkedMarker, uncheckedMarker } from "./markdown-checklist";
 import { safeMarkdownUrl } from "./markdown-url";
 
 // Streamdown accepts both intrinsic element props and an open custom-tag prop
 // record. Accommodate both signatures without casting the component registry.
-type MarkdownComponentProperties<Tag extends "a" | "img" | "input"> =
+type MarkdownComponentProperties<Tag extends "a" | "img" | "input" | "li"> =
   | ComponentProps<Tag>
   | (ComponentProps<Tag> & Record<string, unknown>);
 
@@ -32,18 +33,33 @@ function MarkdownImage({ src, alt, title }: MarkdownComponentProperties<"img">) 
   return <span>{label}</span>;
 }
 
+function MarkdownListItem(properties: MarkdownComponentProperties<"li">) {
+  if (!properties.className?.split(" ").includes("task-list-item")) {
+    return createElement(defaultComponents.li, properties);
+  }
+
+  return createElement(defaultComponents.li, {
+    ...properties,
+    className: [properties.className, taskItem, "py-0 not-last:mb-1"].join(" "),
+  });
+}
+
 // #628: Streamdown renders task list checkboxes without an accessible name.
 function MarkdownTaskCheckbox({ checked, disabled, type }: MarkdownComponentProperties<"input">) {
   const labels = useUiLabels().markdown;
 
   return (
-    <input
-      type={type}
-      checked={checked}
-      disabled={disabled}
-      readOnly
-      aria-label={checked ? labels.taskCompleted : labels.taskNotCompleted}
-    />
+    <>
+      <span aria-hidden="true" className={checked ? checkedMarker : uncheckedMarker} />
+      <input
+        className="sr-only"
+        type={type}
+        checked={checked}
+        disabled={disabled}
+        readOnly
+        aria-label={checked ? labels.taskCompleted : labels.taskNotCompleted}
+      />
+    </>
   );
 }
 
@@ -53,11 +69,11 @@ const rehypePlugins = Object.entries(defaultRehypePlugins)
   .filter(([name]) => name === "sanitize" || name === "undoubleClobberPrefix")
   .map(([, plugin]) => plugin);
 
-// Only override behavior required by the URL and remote-image privacy policy, and the missing checkbox names.
 export const markdownComponents = {
   a: MarkdownLink,
   img: MarkdownImage,
   input: MarkdownTaskCheckbox,
+  li: MarkdownListItem,
 } satisfies NonNullable<StreamdownProps["components"]>;
 
 export function MarkdownContent({ value }: { value: string }) {
@@ -65,6 +81,7 @@ export function MarkdownContent({ value }: { value: string }) {
     <div className="min-w-0 break-words" data-markdown-document>
       <Streamdown
         data-markdown-renderer
+        className="[&>.contains-task-list:not(:first-child)]:mt-4"
         mode="static"
         parseIncompleteMarkdown={false}
         controls={false}
