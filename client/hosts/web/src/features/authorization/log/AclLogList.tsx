@@ -103,7 +103,7 @@ export function AclLogList({ userId }: { userId: string }) {
       <DataTable
         {...list.table}
         columns={columns}
-        subject={{ plural: t("subject"), singular: t("subjectOne") }}
+        subject={{ plural: t("subject") }}
         state={{ ...list.table.state, columnVisibility }}
         onColumnVisibilityChange={(updater) => {
           const next = typeof updater === "function" ? updater(columnVisibility) : updater;

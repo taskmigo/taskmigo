@@ -1440,7 +1440,7 @@ test("Statement playground", async ({ page }, testInfo) => {
 test("ACL log", async ({ page }, testInfo) => {
   await signIn(page, "/access/logs");
   await expect(page.getByRole("heading", { name: "ACL log", level: 1 })).toBeVisible();
-  await expect(page.getByText("8 requests", { exact: true })).toBeVisible();
+  await expect(page.getByText("Showing 1–8 of 8 requests")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await captureThemes(page, testInfo, "acl-log");
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
