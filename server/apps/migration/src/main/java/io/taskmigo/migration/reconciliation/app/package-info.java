@@ -1,4 +1,4 @@
-/// Reads the manifests of the built-in apps.
+/// Reads the packages of the built-in apps.
 @NullMarked
 package io.taskmigo.migration.reconciliation.app;
 

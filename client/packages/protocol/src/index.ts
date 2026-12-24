@@ -108,7 +108,7 @@ export {
   type ManagedTicketType,
   type TypeStatus,
 } from "#/contracts/ticketing.ts";
-export { appsContract, appListEnvelope } from "#/contracts/apps.ts";
+export { appsContract, appListEnvelope, appPageEnvelope, type AppLink, type AppPage } from "#/contracts/apps.ts";
 
 export {
   languageAnalysisEnvelope,

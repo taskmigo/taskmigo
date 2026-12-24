@@ -42,7 +42,7 @@ Disable only the example, not Fields or Types. Types referencing the same declar
 
 ### INSTALLATION-FR-0007 — Install the built-in apps
 
-**INSTALLATION-FR-0007:** Every workspace destination that a User can open or be denied belongs to an app. Taskmigo comes with four apps: Tickets, People, Access and System. Installation adds them, an upgrade brings each one to the version of the installed release, and Users cannot remove them. An app states its pages, and each page has a stable code that [Statements](access.md#installed-access-defaults) use to show or hide it; several pages may share one code. Two apps can never have the same page address or code. An invalid app stops the installation before anything changes.
+**INSTALLATION-FR-0007:** Every workspace destination that a User can open or be denied belongs to an app. Taskmigo comes with four apps: Tickets, People, Access and System. Installation adds them, an upgrade brings each one to the version of the installed release, and Users cannot remove them. An app states its pages with their titles, translations and places in the navigation, and each page has a stable code that [Statements](access.md#installed-access-defaults) use to show or hide it; several pages may share one code. Two apps can never have the same page address or code. An invalid app stops the installation before anything changes.
 
 ## User Experience
 

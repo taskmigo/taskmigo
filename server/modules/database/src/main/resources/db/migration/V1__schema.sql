@@ -474,6 +474,14 @@ CREATE TABLE app_objects (
     CONSTRAINT uk_app_objects_version_code UNIQUE (app_version_id, code)
 );
 
+CREATE TABLE app_files (
+    id UUID PRIMARY KEY,
+    app_version_id UUID NOT NULL REFERENCES app_versions(id) ON DELETE CASCADE,
+    path VARCHAR(200) NOT NULL,
+    content TEXT NOT NULL,
+    CONSTRAINT uk_app_files_version_path UNIQUE (app_version_id, path)
+);
+
 CREATE TABLE migration_history (
     migration_id VARCHAR(100) PRIMARY KEY,
     outcome VARCHAR(16) NOT NULL CHECK (outcome IN ('APPLIED', 'BASELINED')),

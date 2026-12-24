@@ -18,39 +18,14 @@
     "toggleAppearance": "外観を切り替える",
     "nav": {
       "overview": "概要",
-      "settings": "設定",
-      "tickets": "チケット",
-      "people": "メンバー",
-      "groups": "グループ",
-      "ticketTypes": "チケットタイプ",
-      "ticketFields": "チケットフィールド",
-      "roles": "ロール",
-      "accessRules": "アクセスルール",
-      "configuration": "構成",
-      "auditHistory": "監査履歴"
+      "settings": "設定"
     },
     "breadcrumb": "パンくずリスト"
   },
   "pages": {
     "workspace": "ワークスペース",
     "overview": "概要",
-    "groups": "グループ",
-    "people": "メンバー",
-    "accessRules": "アクセスルール",
-    "addPerson": "メンバーを追加",
-    "settings": "設定",
-    "roles": "ロール",
-    "ticketType": "チケットタイプ",
-    "ticketField": "チケットフィールド",
-    "ticketTypes": "チケットタイプ",
-    "ticketFields": "チケットフィールド",
-    "tickets": "チケット",
-    "createTicket": "チケットを作成",
-    "ticket": "チケット",
-    "auditHistory": "監査履歴",
-    "configuration": "構成",
-    "person": "ユーザー",
-    "statementPlayground": "Statement playground"
+    "settings": "設定"
   },
   "account": {
     "title": "アカウント",
@@ -92,14 +67,6 @@
       "ticketManagement": "チケット管理",
       "peopleAccess": "メンバーとアクセス",
       "system": "システム"
-    },
-    "descriptions": {
-      "ticketTypes": "チームが追跡するチケットの種類を定義します。各タイプのテンプレートを管理します。",
-      "ticketFields": "チケットテンプレートで再利用できるフィールドを構成します。",
-      "roles": "ロールで付与されるアクセスを管理します。",
-      "accessRules": "認可ステートメントと権限を管理します。",
-      "configuration": "アプリケーション設定を管理します。",
-      "auditHistory": "ユーザーの変更履歴を確認します。"
     }
   },
   "home": {
@@ -270,20 +237,6 @@
       "subjectOne": "ステートメント",
       "defaultSort": "コード（昇順）"
     }
-  },
-  "groups": {
-    "name": "名前",
-    "code": "コード",
-    "description": "説明",
-    "title": "グループ",
-    "subtitle": "メンバーの組織構成です。"
-  },
-  "roles": {
-    "name": "名前",
-    "code": "コード",
-    "description": "説明",
-    "title": "ロール",
-    "subtitle": "このワークスペースのアクセスロールです。"
   },
   "accessRules": {
     "rule": "ルール",
@@ -472,13 +425,6 @@
         "unconfirmed": "結果を確認できませんでした。再試行する前にアクセスルールを確認してください。"
       }
     }
-  },
-  "audit": {
-    "when": "日時",
-    "user": "ユーザー",
-    "action": "操作",
-    "title": "監査履歴",
-    "subtitle": "ユーザー ID の変更を確認します。"
   },
   "configuration": {
     "title": "構成",
@@ -908,7 +854,8 @@
   },
   "errors": {
     "forbidden": "このリソースにアクセスする権限がありません。",
-    "unavailable": "このリソースを読み込めません。もう一度お試しください。"
+    "unavailable": "このリソースを読み込めません。もう一度お試しください。",
+    "pageBlock": "ページのこの部分は表示できません。"
   },
   "expression": {
     "previewUnavailable": "プレビューを利用できません。式は保持されています。",

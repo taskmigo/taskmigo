@@ -1,0 +1,5 @@
+---
+layout:
+  - component: PersonEdit
+    props:
+      id: $params.personId

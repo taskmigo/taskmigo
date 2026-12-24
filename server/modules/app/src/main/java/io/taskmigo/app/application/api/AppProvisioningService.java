@@ -4,15 +4,15 @@ import java.util.List;
 
 /// Installs the apps that come with the product.
 public interface AppProvisioningService {
-    /// Checks the manifests without changing anything.
+    /// Checks the packages without changing anything.
     ///
-    /// @param manifests the YAML manifest of every built-in app
-    /// @throws io.taskmigo.app.domain.AppManifestException when a manifest breaks a rule or two manifests clash
-    void validate(List<String> manifests);
+    /// @param packages the package of every built-in app
+    /// @throws io.taskmigo.app.domain.AppManifestException when a package breaks a rule or two packages clash
+    void validate(List<AppPackage> packages);
 
-    /// Makes the installed built-in apps equal to the manifests: installs, replaces and removes as needed.
+    /// Makes the installed built-in apps equal to the packages: installs, replaces and removes as needed.
     ///
-    /// @param manifests the YAML manifest of every built-in app
-    /// @throws io.taskmigo.app.domain.AppManifestException when a manifest breaks a rule or two manifests clash
-    void reconcile(List<String> manifests);
+    /// @param packages the package of every built-in app
+    /// @throws io.taskmigo.app.domain.AppManifestException when a package breaks a rule or two packages clash
+    void reconcile(List<AppPackage> packages);
 }

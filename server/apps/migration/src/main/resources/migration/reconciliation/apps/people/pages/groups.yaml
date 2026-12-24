@@ -1,0 +1,21 @@
+---
+data:
+  groups:
+    operation: groups.list
+
+layout:
+  - component: PageHeader
+    props:
+      title: $t(groups.title)
+      description: $t(groups.description)
+
+  - component: ResourceTable
+    data: $data.groups
+    props:
+      columns:
+        - field: displayName
+          label: $t(groups.fields.name)
+        - field: code
+          label: $t(groups.fields.code)
+        - field: description
+          label: $t(groups.fields.description)

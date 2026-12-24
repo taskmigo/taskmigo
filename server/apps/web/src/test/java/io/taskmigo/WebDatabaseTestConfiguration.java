@@ -1,5 +1,6 @@
 package io.taskmigo;
 
+import io.taskmigo.app.application.api.AppPackage;
 import io.taskmigo.app.application.api.AppProvisioningService;
 import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
@@ -10,6 +11,7 @@ import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -28,16 +30,51 @@ public class WebDatabaseTestConfiguration {
     id: library
     version: 1.0.0
     name: Library
+    operations: [users.list]
+    locales:
+      default: en
+      supported: [en, vi]
     pages:
       - id: books
         path: /library/books
         code: books
+        title: $t(books.title)
+        file: pages/books.yaml
+        navigation:
+          group: team
+          icon: book
+          description: $t(books.description)
       - id: book
         path: "/library/books/{bookId}"
         code: books
+        title: Book
+        file: pages/book.yaml
+        parent: books
+      - id: newBook
+        path: /library/books/new
+        code: books
+        title: New book
+        file: pages/new-book.yaml
+        parent: books
       - id: authors
         path: /library/authors
+        title: Authors
+        file: pages/authors.yaml
     """;
+    private static final Map<String, String> LIBRARY_FILES = Map.of(
+        "pages/books.yaml",
+        "layout: []",
+        "pages/book.yaml",
+        "layout: [{ component: BookDetail, props: { id: $params.bookId } }]",
+        "pages/new-book.yaml",
+        "layout: []",
+        "pages/authors.yaml",
+        "layout: []",
+        "locales/en.yaml",
+        "books: { title: Books, description: Everything to read }",
+        "locales/vi.yaml",
+        "books: { title: Sách }"
+    );
     private static final String CATALOG_APP = """
     schemaVersion: 1
     id: catalog
@@ -46,6 +83,8 @@ public class WebDatabaseTestConfiguration {
     pages:
       - id: search
         path: /catalog
+        title: Search
+        file: pages/search.yaml
     """;
 
     @Bean
@@ -63,7 +102,12 @@ public class WebDatabaseTestConfiguration {
         return arguments ->
             AuditContexts.run(context, () -> {
                 populateFixtures(identity, authorization, clients);
-                apps.reconcile(List.of(LIBRARY_APP, CATALOG_APP));
+                apps.reconcile(
+                    List.of(
+                        new AppPackage(LIBRARY_APP, LIBRARY_FILES),
+                        new AppPackage(CATALOG_APP, Map.of("pages/search.yaml", "layout: []"))
+                    )
+                );
             });
     }
 
@@ -96,6 +140,7 @@ public class WebDatabaseTestConfiguration {
         UUID groupsAccess = objectStatement(authorization, "system_groups_full_access", "/api/v0/groups");
         UUID statementsAccess = objectStatement(authorization, "system_statements_full_access", "/api/v0/statements");
         UUID appsAccess = objectStatement(authorization, "system_apps_full_access", "/api/v0/apps");
+        UUID appPageAccess = objectStatement(authorization, "system_app_pages_full_access", "/api/v0/apps/.*");
         UUID auditAccess = objectStatement(authorization, "system_audit_full_access", "/api/v0/audit/.*");
         UUID ticketListAccess = objectStatement(
             authorization,
@@ -146,6 +191,7 @@ public class WebDatabaseTestConfiguration {
                     statementsAccess,
                     auditAccess,
                     appsAccess,
+                    appPageAccess,
                     ticketListAccess,
                     ticketReadAccess,
                     ticketUpdateAccess,

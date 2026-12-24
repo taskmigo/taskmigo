@@ -1,0 +1,5 @@
+---
+layout:
+  - component: TicketFieldDetail
+    props:
+      id: $params.fieldId

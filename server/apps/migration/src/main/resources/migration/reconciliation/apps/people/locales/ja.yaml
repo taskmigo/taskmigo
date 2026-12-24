@@ -1,0 +1,14 @@
+---
+groups:
+  title: グループ
+  description: メンバーの組織構成です。
+  fields:
+    name: 名前
+    code: コード
+    description: 説明
+people:
+  title: メンバー
+addPerson:
+  title: メンバーを追加
+person:
+  title: ユーザー

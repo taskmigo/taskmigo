@@ -1,74 +1,44 @@
+import type { AppLink } from "@taskmigo/protocol";
 import {
   ClipboardList,
   FileText,
   History,
-  House,
   Layers,
-  Settings,
+  LayoutGrid,
   ShieldCheck,
   SlidersHorizontal,
   Users,
   UsersRound,
+  type LucideIcon,
 } from "lucide-react";
-
 import { matchesRoute, routes } from "#/routes.ts";
 
-export const destinations = [
-  { label: "tickets", href: routes.tickets, capability: "tickets", icon: ClipboardList },
-  { label: "people", href: routes.people, capability: "users", icon: Users },
-  { label: "groups", href: routes.groups, capability: "groups", icon: UsersRound },
-  {
-    label: "ticketTypes",
-    href: routes.ticketTypes,
-    capability: "ticketTypes",
-    icon: Layers,
-    group: "ticketManagement",
-  },
-  {
-    label: "ticketFields",
-    href: routes.ticketFields,
-    capability: "ticketFields",
-    icon: FileText,
-    group: "ticketManagement",
-  },
-  {
-    label: "roles",
-    href: routes.roles,
-    capability: "roles",
-    icon: ShieldCheck,
-    group: "peopleAccess",
-  },
-  {
-    label: "accessRules",
-    href: routes.accessRules,
-    capability: "statements",
-    icon: ShieldCheck,
-    group: "peopleAccess",
-  },
-  {
-    label: "configuration",
-    href: routes.configuration,
-    capability: "configuration",
-    icon: SlidersHorizontal,
-    group: "system",
-  },
-  {
-    label: "auditHistory",
-    href: routes.userAuditLogs,
-    capability: "audit",
-    icon: History,
-    group: "system",
-  },
-] as const;
+/** The groups that Settings shows; the sidebar shows the others. */
+export const settingsGroups = ["ticketManagement", "peopleAccess", "system"] as const;
 
-export const overview = { label: "overview", href: routes.overview, icon: House } as const;
-export const settings = { label: "settings", href: routes.settings, icon: Settings } as const;
+/** The icons that an app can name in its manifest. */
+const icons: Readonly<Record<string, LucideIcon>> = {
+  "clipboard-list": ClipboardList,
+  "file-text": FileText,
+  history: History,
+  layers: Layers,
+  "shield-check": ShieldCheck,
+  "sliders-horizontal": SlidersHorizontal,
+  users: Users,
+  "users-round": UsersRound,
+};
 
-export function isSettingsRoute(pathname: string) {
-  return (
-    pathname === settings.href || destinations.some((item) => "group" in item && matchesRoute(pathname, item.href))
-  );
+/** An app may be newer than this host, so an unknown icon still shows something. */
+export function linkIcon({ icon }: Pick<AppLink, "icon">) {
+  return Object.hasOwn(icons, icon) ? (icons[icon] ?? LayoutGrid) : LayoutGrid;
 }
 
-export type Destination = (typeof destinations)[number];
-export type SettingsDestination = Extract<Destination, { group: string }>;
+export function isSettingsLink({ group }: Pick<AppLink, "group">) {
+  return settingsGroups.some((candidate) => candidate === group);
+}
+
+export function isSettingsRoute(pathname: string, links: readonly AppLink[]) {
+  return (
+    pathname === routes.settings || links.some((link) => isSettingsLink(link) && matchesRoute(pathname, link.path))
+  );
+}

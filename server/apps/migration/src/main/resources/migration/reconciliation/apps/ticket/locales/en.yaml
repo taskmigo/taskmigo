@@ -1,0 +1,17 @@
+---
+tickets:
+  title: Tickets
+createTicket:
+  title: Create ticket
+ticket:
+  title: Ticket
+ticketTypes:
+  title: Ticket types
+  navigationDescription: Define the kinds of tickets your team tracks. Manage templates within each type.
+ticketType:
+  title: Ticket type
+ticketFields:
+  title: Ticket fields
+  navigationDescription: Configure reusable fields for ticket templates.
+ticketField:
+  title: Ticket field

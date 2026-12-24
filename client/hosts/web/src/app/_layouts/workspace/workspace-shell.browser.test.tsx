@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { AppLink } from "@taskmigo/protocol";
 import { cleanup, render } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, expect, test, vi } from "vitest";
@@ -31,9 +32,21 @@ vi.mock("@taskmigo/ui/Button", async (importOriginal) => {
 vi.mock("next/navigation", () => ({ usePathname: () => "/work/tickets" }));
 
 const sdk = vi.hoisted(() => {
-  const list = vi.fn<() => Promise<{ ok: true; value: { data: { code: string }[] } } | { ok: false; status: number }>>(
-    async () => ({ ok: true, value: { data: [{ code: "tickets" }, { code: "users" }, { code: "notKnownYet" }] } }),
-  );
+  const list = vi.fn<
+    () => Promise<{ ok: true; value: { data: { code: string; links: AppLink[] }[] } } | { ok: false; status: number }>
+  >(async () => ({
+    ok: true,
+    value: {
+      data: [
+        {
+          code: "tickets",
+          links: [{ label: "Tickets", path: "/work/tickets", group: "workspace", icon: "clipboard-list" }],
+        },
+        { code: "users", links: [{ label: "People", path: "/team/people", group: "team", icon: "notKnownYet" }] },
+        { code: "guarded", links: [] },
+      ],
+    },
+  }));
 
   return { apps: { list } };
 });
@@ -49,9 +62,9 @@ const contentRendered = vi.fn();
 
 function Content() {
   contentRendered();
-  const { items } = useWorkspaceAccess();
+  const { links } = useWorkspaceAccess();
 
-  return <p>{items ? "Access loaded" : "Loading access"}</p>;
+  return <p>{links ? "Access loaded" : "Loading access"}</p>;
 }
 
 function renderShell() {

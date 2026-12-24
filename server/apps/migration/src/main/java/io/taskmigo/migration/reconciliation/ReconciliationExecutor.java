@@ -16,7 +16,7 @@ public final class ReconciliationExecutor {
     private final IdentityAccessReconciler identityAccess;
     private final OAuthClientDefinitionLoader oauthDefinitions;
     private final OAuthClientReconciler oauth;
-    private final BuiltInAppLoader appManifests;
+    private final BuiltInAppLoader appPackages;
     private final AppProvisioningService apps;
 
     ReconciliationExecutor(
@@ -24,27 +24,27 @@ public final class ReconciliationExecutor {
         IdentityAccessReconciler identityAccess,
         OAuthClientDefinitionLoader oauthDefinitions,
         OAuthClientReconciler oauth,
-        BuiltInAppLoader appManifests,
+        BuiltInAppLoader appPackages,
         AppProvisioningService apps
     ) {
         this.identityAccessDefinitions = identityAccessDefinitions;
         this.identityAccess = identityAccess;
         this.oauthDefinitions = oauthDefinitions;
         this.oauth = oauth;
-        this.appManifests = appManifests;
+        this.appPackages = appPackages;
         this.apps = apps;
     }
 
     public void reconcile() {
         var identityDefinition = this.identityAccessDefinitions.load();
         var oauthDefinition = this.oauthDefinitions.load();
-        var manifests = this.appManifests.load();
+        var packages = this.appPackages.load();
         this.identityAccess.validate(identityDefinition);
         this.oauth.validate(oauthDefinition);
-        this.apps.validate(manifests);
+        this.apps.validate(packages);
 
         this.identityAccess.reconcile(identityDefinition);
         this.oauth.reconcile(oauthDefinition);
-        this.apps.reconcile(manifests);
+        this.apps.reconcile(packages);
     }
 }

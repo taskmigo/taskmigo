@@ -215,6 +215,9 @@ importers:
       typescript:
         specifier: 7.1.2
         version: 7.1.2
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
       zod:
         specifier: 4.6.5
         version: 4.6.5

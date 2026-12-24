@@ -1,0 +1,12 @@
+---
+auditHistory:
+  title: Lịch sử kiểm toán
+  navigationDescription: Xem lịch sử thay đổi người dùng.
+  description: Xem lại các thay đổi đối với danh tính người dùng.
+  fields:
+    when: Thời điểm
+    user: Người dùng
+    action: Hành động
+configuration:
+  title: Cấu hình
+  navigationDescription: Quản lý cài đặt ứng dụng.

@@ -1,0 +1,5 @@
+---
+layout:
+  - component: TicketTypeDetail
+    props:
+      id: $params.ticketTypeId

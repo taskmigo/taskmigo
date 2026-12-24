@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doReturn;
 
+import io.taskmigo.app.application.api.AppPackage;
 import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
@@ -74,7 +75,7 @@ class MigrationIntegrationTest {
     private final MigrationPipeline migration;
     private final IdentityAccessDefinitionLoader identityDefinitions;
     private final OAuthClientDefinitionLoader oauthDefinitions;
-    private final BuiltInAppLoader appManifests;
+    private final BuiltInAppLoader appPackages;
     private final PasswordEncoder passwordEncoder;
     private final UserService users;
     private final RoleService roles;
@@ -93,7 +94,7 @@ class MigrationIntegrationTest {
         MigrationPipeline migration,
         IdentityAccessDefinitionLoader identityDefinitions,
         OAuthClientDefinitionLoader oauthDefinitions,
-        BuiltInAppLoader appManifests,
+        BuiltInAppLoader appPackages,
         PasswordEncoder passwordEncoder,
         UserService users,
         RoleService roles,
@@ -111,7 +112,7 @@ class MigrationIntegrationTest {
         this.migration = migration;
         this.identityDefinitions = identityDefinitions;
         this.oauthDefinitions = oauthDefinitions;
-        this.appManifests = appManifests;
+        this.appPackages = appPackages;
         this.passwordEncoder = passwordEncoder;
         this.users = users;
         this.roles = roles;
@@ -317,8 +318,12 @@ class MigrationIntegrationTest {
         pages:
           - id: board
             path: /work/board
+            title: Board
+            file: pages/board.yaml
         """;
-        doReturn(List.of(manifest)).when(this.appManifests).load();
+        doReturn(List.of(new AppPackage(manifest, Map.of("pages/board.yaml", "layout: []"))))
+            .when(this.appPackages)
+            .load();
 
         // Act
         this.migration.migrate();

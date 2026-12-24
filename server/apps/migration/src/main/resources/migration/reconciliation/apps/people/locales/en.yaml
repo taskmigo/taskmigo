@@ -1,0 +1,14 @@
+---
+groups:
+  title: Groups
+  description: How people are organized.
+  fields:
+    name: Name
+    code: Code
+    description: Description
+people:
+  title: People
+addPerson:
+  title: Add person
+person:
+  title: Person

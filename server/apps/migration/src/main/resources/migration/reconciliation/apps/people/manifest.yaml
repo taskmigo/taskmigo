@@ -4,23 +4,49 @@ id: people
 version: 1.0.0
 name: People
 
+operations:
+  - groups.list
+
+locales:
+  default: en
+  supported: [en, vi, ja]
+
 pages:
   - id: people
     path: /team/people
     code: users
+    title: $t(people.title)
+    file: pages/people.yaml
+    navigation:
+      group: team
+      icon: users
 
   - id: addPerson
     path: /team/people/new
     code: users
+    title: $t(addPerson.title)
+    file: pages/add-person.yaml
+    parent: people
 
   - id: person
     path: "/team/people/{personId}"
     code: users
+    title: $t(person.title)
+    file: pages/person.yaml
+    parent: people
 
   - id: editPerson
     path: "/team/people/{personId}/edit"
     code: users
+    title: $t(person.title)
+    file: pages/edit-person.yaml
+    parent: people
 
   - id: groups
     path: /team/groups
     code: groups
+    title: $t(groups.title)
+    file: pages/groups.yaml
+    navigation:
+      group: team
+      icon: users-round

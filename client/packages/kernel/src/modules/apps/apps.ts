@@ -4,7 +4,7 @@ import { http } from "#/transport/http/index.ts";
 
 /** The apps the backend lets the signed-in user see. */
 export class Apps implements ContractHandler<typeof appsContract> {
-  list(_input: Record<string, never>, { signal }: HandlerContext) {
-    return http.get("/apps", { signal, schema: appListEnvelope });
+  list({ locale }: { locale: string }, { signal }: HandlerContext) {
+    return http.get(`/apps?${new URLSearchParams({ locale }).toString()}`, { signal, schema: appListEnvelope });
   }
 }

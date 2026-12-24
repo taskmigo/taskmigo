@@ -1,4 +1,4 @@
-/// Implements app use cases and declares the storage and manifest reading they need.
+/// Implements app use cases and declares the storage and file reading they need.
 @NullMarked
 package io.taskmigo.app.application;
 

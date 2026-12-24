@@ -1,0 +1,14 @@
+---
+roles:
+  title: Roles
+  navigationDescription: Manage access granted through roles.
+  description: Access roles in this workspace.
+  fields:
+    name: Name
+    code: Code
+    description: Description
+accessRules:
+  title: Access rules
+  navigationDescription: Manage authorization statements and permissions.
+statementPlayground:
+  title: Statement playground

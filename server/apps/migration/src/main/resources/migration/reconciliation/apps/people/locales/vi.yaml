@@ -1,0 +1,14 @@
+---
+groups:
+  title: Nhóm người dùng
+  description: Cách các thành viên được tổ chức.
+  fields:
+    name: Tên
+    code: Mã
+    description: Mô tả
+people:
+  title: Thành viên
+addPerson:
+  title: Thêm thành viên
+person:
+  title: Người dùng

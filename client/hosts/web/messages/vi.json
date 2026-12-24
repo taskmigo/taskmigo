@@ -18,39 +18,14 @@
     "toggleAppearance": "Đổi giao diện sáng/tối",
     "nav": {
       "overview": "Tổng quan",
-      "settings": "Cài đặt",
-      "tickets": "Ticket",
-      "people": "Thành viên",
-      "groups": "Nhóm người dùng",
-      "ticketTypes": "Loại Ticket",
-      "ticketFields": "Trường Ticket",
-      "roles": "Vai trò",
-      "accessRules": "Quy tắc truy cập",
-      "configuration": "Cấu hình",
-      "auditHistory": "Lịch sử kiểm toán"
+      "settings": "Cài đặt"
     },
     "breadcrumb": "đường dẫn"
   },
   "pages": {
     "workspace": "Không gian làm việc",
     "overview": "Tổng quan",
-    "groups": "Nhóm người dùng",
-    "people": "Thành viên",
-    "accessRules": "Quy tắc truy cập",
-    "addPerson": "Thêm thành viên",
-    "settings": "Cài đặt",
-    "roles": "Vai trò",
-    "ticketType": "Loại Ticket",
-    "ticketField": "Trường Ticket",
-    "ticketTypes": "Loại Ticket",
-    "ticketFields": "Trường Ticket",
-    "tickets": "Ticket",
-    "createTicket": "Tạo Ticket",
-    "ticket": "Ticket",
-    "auditHistory": "Lịch sử kiểm toán",
-    "configuration": "Cấu hình",
-    "person": "Người dùng",
-    "statementPlayground": "Statement playground"
+    "settings": "Cài đặt"
   },
   "account": {
     "title": "Tài khoản",
@@ -92,14 +67,6 @@
       "ticketManagement": "Quản lý Ticket",
       "peopleAccess": "Con người và quyền truy cập",
       "system": "Hệ thống"
-    },
-    "descriptions": {
-      "ticketTypes": "Định nghĩa các loại Ticket mà nhóm theo dõi. Quản lý mẫu trong từng loại.",
-      "ticketFields": "Cấu hình các trường dùng lại cho mẫu Ticket.",
-      "roles": "Quản lý quyền truy cập được cấp qua vai trò.",
-      "accessRules": "Quản lý các câu lệnh phân quyền và quyền hạn.",
-      "configuration": "Quản lý cài đặt ứng dụng.",
-      "auditHistory": "Xem lịch sử thay đổi người dùng."
     }
   },
   "home": {
@@ -270,20 +237,6 @@
       "subjectOne": "statement",
       "defaultSort": "Mã, A đến Z"
     }
-  },
-  "groups": {
-    "name": "Tên",
-    "code": "Mã",
-    "description": "Mô tả",
-    "title": "Nhóm người dùng",
-    "subtitle": "Cách các thành viên được tổ chức."
-  },
-  "roles": {
-    "name": "Tên",
-    "code": "Mã",
-    "description": "Mô tả",
-    "title": "Vai trò",
-    "subtitle": "Các vai trò truy cập trong không gian làm việc này."
   },
   "accessRules": {
     "rule": "Quy tắc",
@@ -472,13 +425,6 @@
         "unconfirmed": "Chưa rõ kết quả. Hãy xem Quy tắc truy cập trước khi thử lại."
       }
     }
-  },
-  "audit": {
-    "when": "Thời điểm",
-    "user": "Người dùng",
-    "action": "Hành động",
-    "title": "Lịch sử kiểm toán",
-    "subtitle": "Xem lại các thay đổi đối với danh tính người dùng."
   },
   "configuration": {
     "title": "Cấu hình",
@@ -908,7 +854,8 @@
   },
   "errors": {
     "forbidden": "Bạn không có quyền truy cập tài nguyên này.",
-    "unavailable": "Không thể tải tài nguyên này. Hãy thử lại."
+    "unavailable": "Không thể tải tài nguyên này. Hãy thử lại.",
+    "pageBlock": "Không thể hiển thị phần này của trang."
   },
   "expression": {
     "previewUnavailable": "Không có bản xem trước. Biểu thức của bạn vẫn được giữ nguyên.",

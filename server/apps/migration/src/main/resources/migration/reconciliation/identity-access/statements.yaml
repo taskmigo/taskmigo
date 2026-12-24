@@ -165,13 +165,13 @@
   absent: false
 
 - code: app_list_request_allow
-  description: Lets users call the app list API; Object Statements then choose the apps they see.
+  description: Lets users call the APIs that list apps and read their pages; Object Statements then choose what they see.
   effect: allow
   scope: request
   target:
     api:
       method: GET
-      path: /api/v0/apps
+      path: /api/v0/apps(/.*)?
   policy: return true;
   absent: false
 
@@ -182,7 +182,7 @@
   target:
     api:
       method: GET
-      path: /api/v0/apps
+      path: /api/v0/apps(/.*)?
   policy: object.code == "tickets"
   absent: false
 

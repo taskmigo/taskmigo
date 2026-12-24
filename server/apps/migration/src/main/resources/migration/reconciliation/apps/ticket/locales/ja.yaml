@@ -1,0 +1,17 @@
+---
+tickets:
+  title: チケット
+createTicket:
+  title: チケットを作成
+ticket:
+  title: チケット
+ticketTypes:
+  title: チケットタイプ
+  navigationDescription: チームが追跡するチケットの種類を定義します。各タイプのテンプレートを管理します。
+ticketType:
+  title: チケットタイプ
+ticketFields:
+  title: チケットフィールド
+  navigationDescription: チケットテンプレートで再利用できるフィールドを構成します。
+ticketField:
+  title: チケットフィールド

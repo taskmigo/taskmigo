@@ -1,0 +1,12 @@
+---
+auditHistory:
+  title: 監査履歴
+  navigationDescription: ユーザーの変更履歴を確認します。
+  description: ユーザー ID の変更を確認します。
+  fields:
+    when: 日時
+    user: ユーザー
+    action: 操作
+configuration:
+  title: 構成
+  navigationDescription: アプリケーション設定を管理します。

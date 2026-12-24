@@ -1,4 +1,4 @@
 ---
 kind: performance
-body: Show workspace navigation from one app list that access Statements filter, instead of requesting data from nine lists on every load. The list comes from the manifests of the built-in apps, which installation stores in the database. A Role must now allow an app on `/api/v0/apps` for its Users to see it.
+body: Show workspace navigation from one app list that access Statements filter, instead of requesting data from nine lists on every load. Every workspace page, its menu entry and its title now come from the files of four built-in apps, which installation and upgrades keep up to date. The pages look and work as before.
 time: 2026-12-23T18:52:00Z

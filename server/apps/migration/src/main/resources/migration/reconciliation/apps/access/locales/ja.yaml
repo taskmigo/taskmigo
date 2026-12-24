@@ -1,0 +1,14 @@
+---
+roles:
+  title: ロール
+  navigationDescription: ロールで付与されるアクセスを管理します。
+  description: このワークスペースのアクセスロールです。
+  fields:
+    name: 名前
+    code: コード
+    description: 説明
+accessRules:
+  title: アクセスルール
+  navigationDescription: 認可ステートメントと権限を管理します。
+statementPlayground:
+  title: Statement playground

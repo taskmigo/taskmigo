@@ -11,30 +11,9 @@ import { routes } from "#/routes.ts";
 /** The header breadcrumb list the workspace shell provides for the current page. */
 export const BreadcrumbSlot = createContext<HTMLOListElement | undefined>(undefined);
 
-/** Keys of the `pages` messages that name a page in the breadcrumb. */
-export type PageName =
-  | "overview"
-  | "groups"
-  | "people"
-  | "accessRules"
-  | "statementPlayground"
-  | "addPerson"
-  | "person"
-  | "settings"
-  | "roles"
-  | "ticketType"
-  | "ticketField"
-  | "ticketTypes"
-  | "ticketFields"
-  | "tickets"
-  | "createTicket"
-  | "ticket"
-  | "auditHistory"
-  | "configuration";
-
 export interface BreadcrumbParent {
-  page: PageName;
-  href: string;
+  title: string;
+  path: string;
 }
 
 /**
@@ -43,15 +22,13 @@ export interface BreadcrumbParent {
  */
 export function PageTitle({
   parents = [],
+  loading = false,
   page,
   title,
-  loading = false,
 }: {
   parents?: readonly BreadcrumbParent[];
-  page: PageName;
-  title?: string | undefined;
   loading?: boolean;
-}) {
+} & ({ page: "overview" | "settings"; title?: never } | { page?: never; title: string })) {
   const t = useTranslations("pages");
   const slot = useContext(BreadcrumbSlot);
 
@@ -66,9 +43,9 @@ export function PageTitle({
       </BreadcrumbItem>
       <BreadcrumbSeparator className="hidden sm:block" />
       {parents.map((parent) => (
-        <Fragment key={parent.href}>
+        <Fragment key={parent.path}>
           <BreadcrumbItem>
-            <BreadcrumbLink render={<Link href={parent.href} />}>{t(parent.page)}</BreadcrumbLink>
+            <BreadcrumbLink render={<Link href={parent.path} />}>{parent.title}</BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
         </Fragment>
@@ -77,7 +54,7 @@ export function PageTitle({
         {loading ? (
           <Skeleton aria-hidden="true" className="h-4 w-24" />
         ) : (
-          <BreadcrumbPage className="font-medium">{title ?? t(page)}</BreadcrumbPage>
+          <BreadcrumbPage className="font-medium">{title ?? (page && t(page))}</BreadcrumbPage>
         )}
       </BreadcrumbItem>
     </>,

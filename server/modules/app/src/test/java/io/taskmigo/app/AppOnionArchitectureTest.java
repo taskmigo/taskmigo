@@ -12,8 +12,8 @@ class AppOnionArchitectureTest {
         List.of("io.taskmigo.app.application.."),
         List.of("io.taskmigo.app.persistence.."),
         List.of("io.taskmigo.app.configuration.."),
-        List.of("io.taskmigo.app.manifest..", "tools.jackson.."),
-        List.of("io.taskmigo.app.manifest..", "tools.jackson..")
+        List.of("io.taskmigo.app.source..", "tools.jackson.."),
+        List.of("io.taskmigo.app.source..", "tools.jackson..")
     );
 
     @Test

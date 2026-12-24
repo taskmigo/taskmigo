@@ -9,5 +9,7 @@ interface AppVersionJpaRepository extends JpaRepository<AppVersionEntity, UUID> 
     @EntityGraph(attributePaths = "app")
     List<AppVersionEntity> findAllByActiveTrueAndAppBuiltInTrue();
 
-    void deleteAllByAppId(String appId);
+    List<AppVersionEntity> findAllByActiveTrue();
+
+    List<AppVersionEntity> findAllByAppId(String appId);
 }

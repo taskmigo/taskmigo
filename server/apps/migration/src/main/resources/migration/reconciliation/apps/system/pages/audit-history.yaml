@@ -1,0 +1,21 @@
+---
+data:
+  auditHistory:
+    operation: audit.listUserLogs
+
+layout:
+  - component: PageHeader
+    props:
+      title: $t(auditHistory.title)
+      description: $t(auditHistory.description)
+
+  - component: ResourceTable
+    data: $data.auditHistory
+    props:
+      columns:
+        - field: occurredAt
+          label: $t(auditHistory.fields.when)
+        - field: entityId
+          label: $t(auditHistory.fields.user)
+        - field: operation
+          label: $t(auditHistory.fields.action)

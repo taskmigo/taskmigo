@@ -1,0 +1,17 @@
+---
+tickets:
+  title: Ticket
+createTicket:
+  title: Tạo Ticket
+ticket:
+  title: Ticket
+ticketTypes:
+  title: Loại Ticket
+  navigationDescription: Định nghĩa các loại Ticket mà nhóm theo dõi. Quản lý mẫu trong từng loại.
+ticketType:
+  title: Loại Ticket
+ticketFields:
+  title: Trường Ticket
+  navigationDescription: Cấu hình các trường dùng lại cho mẫu Ticket.
+ticketField:
+  title: Trường Ticket
