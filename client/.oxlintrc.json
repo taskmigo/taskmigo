@@ -1957,6 +1957,10 @@
             "message": "Use Base UI render for interactive composition and button variants for semantic links."
           },
           {
+            "selector": "CallExpression[callee.name=/^use(Suspense)?(Infinite)?Query$/] > ObjectExpression:not(:has(> SpreadElement)):not(:has(> Property[key.name='queryFn']))",
+            "message": "Pass a queryFn, or skipToken when the query only reads the cache; TanStack Query reports a missing queryFn as an error."
+          },
+          {
             "selector": "PropertyDefinition[accessibility='private']",
             "message": "Use ECMAScript #private fields instead of TypeScript private fields."
           },
@@ -1992,6 +1996,10 @@
           {
             "selector": "JSXAttribute[name.name='asChild']",
             "message": "Use Base UI render for interactive composition and button variants for semantic links."
+          },
+          {
+            "selector": "CallExpression[callee.name=/^use(Suspense)?(Infinite)?Query$/] > ObjectExpression:not(:has(> SpreadElement)):not(:has(> Property[key.name='queryFn']))",
+            "message": "Pass a queryFn, or skipToken when the query only reads the cache; TanStack Query reports a missing queryFn as an error."
           },
           {
             "selector": "PropertyDefinition[accessibility='private']",
