@@ -7,6 +7,7 @@ import { setScrollableTablesActive } from "@lexical/table";
 import { defineExtension, mergeRegister, setDOMUnmanaged, type LexicalEditor } from "lexical";
 import { useMemo } from "react";
 import { useUiLabels } from "../labels/UiLabels";
+import { markdownCodeExtension } from "./markdown-code";
 import { $readMarkdown, markdownReaderNodes } from "./markdown-reader";
 import { registerTableHeaders } from "./markdown-table";
 import { markdownDocumentClassName, markdownTheme } from "./markdown-theme";
@@ -50,6 +51,7 @@ export function MarkdownContent({ value }: { value: string }) {
     () =>
       defineExtension({
         name: "taskmigo/markdown-content",
+        dependencies: [markdownCodeExtension],
         namespace: "TaskmigoMarkdownContent",
         nodes: () => markdownReaderNodes,
         theme: markdownTheme,

@@ -1,4 +1,4 @@
 ---
 kind: added
-body: Create and edit Markdown tables in Ticket descriptions with keyboard navigation and contextual row, column and alignment controls. Read-only descriptions now look the same as Visual mode.
+body: Create and edit Markdown tables in Ticket descriptions with keyboard navigation and contextual row, column and alignment controls. Read-only descriptions now look the same as Visual mode, and both color code blocks by language.
 time: 2026-12-24T15:03:41.803936554Z

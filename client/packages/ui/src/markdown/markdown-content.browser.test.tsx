@@ -1,5 +1,5 @@
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { MarkdownContent } from "./MarkdownContent";
 import { MarkdownEditor } from "./MarkdownEditor";
@@ -45,9 +45,75 @@ describe("a document that Visual mode can edit", { meta: { requirement: ["TICKET
     const { container } = render(<MarkdownEditor value={source} onChange={() => {}} label="Description" />);
     const editor = container.querySelector("[data-lexical-editor]");
     expect(editor).not.toBeNull();
-    // Visual mode adds the scroll container of a table after its first render.
-    await expect.poll(() => visibleMarkup(editor!)).toBe(visibleMarkup(reader));
+    // Visual mode adds the scroll container of a table, and both modes load grammars, after the first render.
+    await expect.poll(() => visibleMarkup(editor!) === visibleMarkup(reader)).toBe(true);
+    expect(visibleMarkup(editor!)).toBe(visibleMarkup(reader));
   });
+});
+
+describe.each([
+  ["Visual mode", (source: string) => <MarkdownEditor value={source} onChange={() => {}} label="Description" />],
+  ["the read-only view", (source: string) => <MarkdownContent value={source} />],
+])("code in %s", { meta: { requirement: ["TICKET-UI-0003"] } }, (_, show) => {
+  it.each([
+    ["ts", 'const name = "a";', "const"],
+    ["json", '{ "done": true }', "true"],
+    ["bash", "if true; then exit; fi", "if"],
+    ["yaml", "enabled: true", "true"],
+    ["java", "class Ticket {}", "class"],
+    ["sql", "SELECT id", "SELECT"],
+  ])("colors %s", async (language, code, keyword) => {
+    render(show("```" + language + "\n" + code + "\n```"));
+    const token = page.getByRole("code").getByText(keyword, { exact: true });
+    await expect.element(token).toBeVisible();
+
+    await expect
+      .poll(() => getComputedStyle(token.element()).color)
+      .not.toBe(getComputedStyle(token.element().parentElement!).color);
+  });
+
+  it.each(["", "text", "unknown"])("keeps a fence with the language %j plain", (language) => {
+    const { container } = render(show("```" + language + "\nconst a = 1;\n```"));
+    const code = container.querySelector("code")!;
+    expect(code).toHaveTextContent("const a = 1;");
+    expect(code.querySelector("[style]")).toBeNull();
+    expect(code.getAttribute("style") ?? "").toBe("");
+  });
+});
+
+it("colors a whole line when compiling the grammar takes longer than Shiki allows", async () => {
+  // Loading the theme would color the code again and hide an incomplete first run.
+  const { rerender } = render(<MarkdownContent value={'```json\n"theme"\n```'} />);
+  await expect.poll(() => page.getByText('"theme"').element().getAttribute("style")).toContain("--x-syntax");
+
+  // On this clock, each of the first readings is one second after the last one.
+  const now = Date.now.bind(Date);
+  let delay = 0;
+  const clock = vi.spyOn(Date, "now").mockImplementation(() => now() + (delay = Math.min(delay + 1000, 16_000)));
+
+  // No other test uses this language, so its grammar is not compiled yet.
+  rerender(<MarkdownContent value={'```kotlin\nval name = "a"\n```'} />);
+  await expect.element(page.getByText('"a"', { exact: true })).toBeVisible();
+  clock.mockRestore();
+});
+
+it("keeps the source of a highlighted code block that is edited", async () => {
+  const onChange = vi.fn<(value: string) => void>();
+
+  // The editor header is sticky and must not cover the first line.
+  render(
+    <div className="pt-16">
+      <MarkdownEditor value={"```ts\nconst a = 1;\n```"} onChange={onChange} label="Description" />
+    </div>,
+  );
+
+  await page.getByText("const", { exact: true }).click();
+  await userEvent.keyboard("{End} // one");
+  await expect.poll(() => onChange.mock.lastCall?.[0]).toBe("```ts\nconst a = 1; // one\n```");
+
+  await expect
+    .element(page.getByText("// one", { exact: true }))
+    .toHaveAttribute("style", "color: var(--x-syntax-comment);");
 });
 
 describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, () => {

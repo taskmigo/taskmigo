@@ -38,6 +38,8 @@ export async function expectMarkdownStyling(description: Locator) {
   const link = renderer.getByRole("link", { name: "Help" });
   await expect(heading).toHaveText("Markdown typography");
   await expect(code).toContainText("Example code");
+  // The grammar of a language loads on demand.
+  await expect(renderer.locator('code[data-language="ts"] [style*="--x-syntax"]').first()).toBeVisible();
   await expect(renderer.locator("table")).toBeVisible();
   await expect(renderer.locator('input[type="checkbox"]')).toHaveCount(2);
   await expect(renderer.locator('input[type="checkbox"]').first()).toBeChecked();

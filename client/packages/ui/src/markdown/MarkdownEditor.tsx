@@ -1,5 +1,6 @@
 "use client";
 
+import { markdownCodeExtension } from "./markdown-code";
 import { markdownDocumentClassName, markdownTheme } from "./markdown-theme";
 import { markdownTransformers } from "./markdown-transformers";
 import { RichTextExtension } from "@lexical/rich-text";
@@ -59,7 +60,7 @@ function VisualDocument({
 
     const extension = defineExtension({
       name: "taskmigo/markdown",
-      dependencies: [RichTextExtension],
+      dependencies: [RichTextExtension, markdownCodeExtension],
       namespace: "TaskmigoMarkdown",
       nodes: () => markdownNodes,
       theme: markdownTheme,

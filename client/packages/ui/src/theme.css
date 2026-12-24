@@ -5,6 +5,7 @@
 @import "shadcn/tailwind.css";
 @import "./colors/adaptive-color.css";
 @import "./colors/color-picker.css";
+@import "./colors/syntax.css";
 @import "./components/code-editor/code-editor.css";
 
 @source "../../shadcn/src";
