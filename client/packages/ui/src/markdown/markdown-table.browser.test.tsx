@@ -57,6 +57,8 @@ test("keeps pasted Markdown literal inside a code block", async () => {
   render(<DocumentEditor source={"```text\nexample\n```"} />);
   await page.getByText("example", { exact: true }).click();
   await userEvent.keyboard("{End}");
+  // The browser reports the new caret position to the editor in a later task.
+  await expect.poll(() => getSelection()?.focusOffset).toBe("example".length);
   pasteTable(page.getByRole("textbox").element());
   await button("Markdown").click();
   await expect.element(page.getByRole("textbox")).toHaveValue("```text\nexample" + pastedSource + "\n```");
