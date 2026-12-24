@@ -1,5 +1,5 @@
 import { InvalidSessionError, SessionRenewalError } from "#/internal/server/auth/index.ts";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 import { BrowserApiAuthorizationUnavailableError } from "../proxy";
@@ -11,10 +11,6 @@ const sessions = { read: vi.fn() };
 function request(): NextRequest {
   return new NextRequest("https://app.example/api/bff/v0/users");
 }
-
-beforeEach(() => {
-  vi.resetAllMocks();
-});
 
 describe("SessionBrowserApiAuthorizer", () => {
   test("returns no authorization when the browser session is missing", async () => {

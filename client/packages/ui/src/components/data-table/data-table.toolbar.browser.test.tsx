@@ -5,9 +5,9 @@ import {
   type PaginationState,
   type SortingState,
 } from "@tanstack/react-table";
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, expect, test } from "vitest";
+import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { DataTable, type DataTableFeatures } from "./DataTable";
 import type { SortFieldsModel } from "./data-table-model";
@@ -38,8 +38,6 @@ const columns = columnHelper.columns([
 ]);
 
 const data = [{ name: "Ada Lovelace", username: "ada", status: "ACTIVE", nick: "countess" }];
-
-afterEach(cleanup);
 
 function Table({
   reject = false,

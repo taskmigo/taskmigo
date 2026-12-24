@@ -48,17 +48,6 @@ function request(path: string): NextRequest {
 }
 
 beforeEach(() => {
-  for (const mock of [
-    auth.getAuth,
-    ...Object.values(auth.manager),
-    auth.sessions.read,
-    auth.sessions.write,
-    ...Object.values(auth.transactions),
-  ]) {
-    mock.mockReset();
-  }
-
-  auth.getAuth.mockReturnValue(auth.context);
   auth.manager.renew.mockResolvedValue(session);
   auth.manager.signOut.mockResolvedValue(new URL("https://auth.example/logout"));
 });

@@ -1,11 +1,9 @@
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { wcagContrast } from "culori";
-import { afterEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Button, type ButtonSize } from "./index";
-
-afterEach(cleanup);
 
 const sizes = [
   { size: "xs", height: 24, padding: 8, gap: 4, icon: 12, font: 12 },

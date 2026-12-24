@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { expect, test } from "vitest";
 
 import { Select, SelectItem, SelectTrigger, SelectValue } from "../../entries/select";
 import { SelectContent } from "./SelectContent";
-
-afterEach(cleanup);
 
 function renderOpen(alignItemWithTrigger?: boolean): (value: "true" | "false") => boolean {
   render(

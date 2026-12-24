@@ -1,11 +1,9 @@
 import axe from "axe-core";
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { render } from "@testing-library/react";
+import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./Tabs";
-
-afterEach(cleanup);
 
 function Example() {
   return (

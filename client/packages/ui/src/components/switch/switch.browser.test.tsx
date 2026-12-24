@@ -1,11 +1,9 @@
 import axe from "axe-core";
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Switch } from "./Switch";
-
-afterEach(cleanup);
 
 test("keyboard activation changes the labelled switch exactly once", async () => {
   const changed = vi.fn();

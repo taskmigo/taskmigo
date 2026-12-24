@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { requirePageSession } from "./page-session.ts";
 import { returnToHeader } from "#/internal/shared/auth-navigation.ts";
@@ -13,8 +13,6 @@ vi.mock("./index", () => ({ getSession, SessionRenewalError }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ [returnToHeader]: "/account?tab=language" }) }));
 
 describe("requirePageSession", () => {
-  beforeEach(() => getSession.mockReset());
-
   test("returns the session", async () => {
     const session = { user: { name: "Developer" } };
     getSession.mockResolvedValueOnce(session);

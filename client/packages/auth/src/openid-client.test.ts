@@ -86,7 +86,6 @@ async function createSession(instance: Awaited<ReturnType<typeof createClient>>,
 }
 
 beforeEach(() => {
-  vi.clearAllMocks();
   oidc.discovery.mockResolvedValue(configuration);
   oidc.authorizationCodeGrant.mockResolvedValue(tokens());
   oidc.refreshTokenGrant.mockResolvedValue(tokens());

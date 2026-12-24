@@ -634,31 +634,27 @@ test("traces local handler causes by connection while keeping SDK errors safe", 
     },
   };
 
-  try {
-    const a = open(failing, 5000, { connection: 1, debug }, { connection: 1, debug });
-    const b = open(undefined, 5000, { connection: 2, debug }, { connection: 2, debug });
-    await expect(a.sdk.runtime.ping()).rejects.toMatchObject({ code: "INTERNAL_ERROR" });
-    await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
+  const a = open(failing, 5000, { connection: 1, debug }, { connection: 1, debug });
+  const b = open(undefined, 5000, { connection: 2, debug }, { connection: 2, debug });
+  await expect(a.sdk.runtime.ping()).rejects.toMatchObject({ code: "INTERNAL_ERROR" });
+  await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
 
-    expect(log).toHaveBeenCalledWith(
-      "[rpc]",
-      expect.objectContaining({ connection: 1, id: "1", realm: "Kernel", phase: "start" }),
-    );
+  expect(log).toHaveBeenCalledWith(
+    "[rpc]",
+    expect.objectContaining({ connection: 1, id: "1", realm: "Kernel", phase: "start" }),
+  );
 
-    expect(log).toHaveBeenCalledWith(
-      "[rpc]",
-      expect.objectContaining({ connection: 1, id: "1", realm: "Kernel", phase: "handler", cause: "TypeError" }),
-    );
+  expect(log).toHaveBeenCalledWith(
+    "[rpc]",
+    expect.objectContaining({ connection: 1, id: "1", realm: "Kernel", phase: "handler", cause: "TypeError" }),
+  );
 
-    expect(log).toHaveBeenCalledWith(
-      "[rpc]",
-      expect.objectContaining({ connection: 2, id: "1", realm: "Main", phase: "receive.response", outcome: "ok" }),
-    );
+  expect(log).toHaveBeenCalledWith(
+    "[rpc]",
+    expect.objectContaining({ connection: 2, id: "1", realm: "Main", phase: "receive.response", outcome: "ok" }),
+  );
 
-    expect(JSON.stringify(log.mock.calls)).not.toContain("private message");
-  } finally {
-    log.mockRestore();
-  }
+  expect(JSON.stringify(log.mock.calls)).not.toContain("private message");
 });
 
 test("SDK resolves overlapping calls by ID even when replies arrive in reverse order", async () => {

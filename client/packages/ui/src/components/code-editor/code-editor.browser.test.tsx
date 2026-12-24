@@ -1,10 +1,8 @@
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { CodeEditor } from "./CodeEditor";
-
-afterEach(cleanup);
 
 const highlight = (source: string) => [{ value: source, className: "property" }];
 const complete = async () => [];

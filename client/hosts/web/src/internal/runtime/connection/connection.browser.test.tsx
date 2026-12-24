@@ -1,7 +1,7 @@
 import type { SdkClient } from "@taskmigo/sdk";
 import { useSDK } from "@taskmigo/sdk-react";
-import { cleanup, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeAll, beforeEach, expect, onTestFailed, test, vi } from "vitest";
+import { renderHook, waitFor } from "@testing-library/react";
+import { beforeAll, beforeEach, expect, onTestFailed, test, vi } from "vitest";
 import { SdkConnectionProvider, SdkReady } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { createHostConnection } from "#/internal/runtime/connection/connection.ts";
@@ -75,11 +75,6 @@ beforeAll(async () => {
     // The document owns this Worker. Keep the warmed module graph for the first host mount.
   }
 }, 35_000);
-
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
 
 test("host connection is absent before subscription", () => {
   const host = createHostConnection();

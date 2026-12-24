@@ -11,7 +11,6 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0)) {
     cleanup();
   }
-  vi.unstubAllGlobals();
 });
 
 /** A connected SDK whose backend answers every request alike and records what it was sent. */

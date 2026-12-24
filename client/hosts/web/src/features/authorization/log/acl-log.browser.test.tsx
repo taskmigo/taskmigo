@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { AclLogDetail as Detail, AclLogStatement } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { AclLogDetail } from "./AclLogDetail.tsx";
@@ -12,8 +12,6 @@ import { didNotTakePart, filters, refused, requestId, tookPart } from "./acl-log
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
-
-afterEach(cleanup);
 
 const list = <Item,>(data: Item[]) => ({
   ok: true,

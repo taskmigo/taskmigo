@@ -1,9 +1,7 @@
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { render } from "@testing-library/react";
+import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { LoginScreen } from "./LoginScreen";
-
-afterEach(cleanup);
 
 const meta = { requirement: ["AUTHENTICATION-UI-0002"] };
 const newPassword = page.getByLabelText("New password", { exact: true });

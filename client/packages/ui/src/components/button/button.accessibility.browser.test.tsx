@@ -1,12 +1,10 @@
 import axe from "axe-core";
 import { wcagContrast } from "culori";
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Button, type ButtonVariant } from "./index";
-
-afterEach(cleanup);
 
 test("keyboard traversal skips disabled buttons and activates enabled buttons once", async () => {
   const activate = vi.fn();

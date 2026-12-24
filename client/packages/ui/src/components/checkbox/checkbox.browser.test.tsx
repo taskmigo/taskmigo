@@ -1,12 +1,10 @@
 import axe from "axe-core";
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Checkbox } from "../../entries/checkbox";
 import { Label } from "../../entries/label";
-
-afterEach(cleanup);
 
 test("label and keyboard toggle a checkbox exactly once while the locked choice stays checked", async () => {
   const changed = vi.fn();

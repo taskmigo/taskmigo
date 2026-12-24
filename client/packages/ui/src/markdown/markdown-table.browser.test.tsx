@@ -1,10 +1,9 @@
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, expect, test } from "vitest";
+import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { MarkdownEditor } from "./MarkdownEditor";
 
-afterEach(cleanup);
 function DocumentEditor({ source = "" }: { source?: string }) {
   const [value, setValue] = useState(source);
 

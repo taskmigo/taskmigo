@@ -92,7 +92,6 @@ test("opens distinct UUID sessions without the secure-context randomUUID API", a
   } finally {
     connection.close();
     worker.terminate();
-    vi.unstubAllGlobals();
   }
 });
 

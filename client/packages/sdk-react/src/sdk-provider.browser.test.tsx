@@ -1,5 +1,5 @@
 import { createClient } from "@taskmigo/sdk";
-import { cleanup, renderHook } from "@testing-library/react";
+import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, expect, test } from "vitest";
 import { SDKProvider, useSDK } from "#/index.ts";
@@ -7,7 +7,6 @@ import { SDKProvider, useSDK } from "#/index.ts";
 const connections: (() => void)[] = [];
 
 afterEach(() => {
-  cleanup();
   for (const close of connections.splice(0)) {
     close();
   }

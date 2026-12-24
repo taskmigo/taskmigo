@@ -1,12 +1,7 @@
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { CopyButton } from "./CopyButton";
-
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
 
 it("tells the user when it is copying, has copied and is ready again", async () => {
   const { promise, resolve } = Promise.withResolvers<void>();
