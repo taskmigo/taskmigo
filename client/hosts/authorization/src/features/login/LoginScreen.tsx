@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Alert, AlertDescription } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { Input } from "@taskmigo/ui/Input";
@@ -11,6 +11,7 @@ import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
 import { ClarityMotif } from "./ClarityMotif";
 import type { LoginContext } from "./login-context";
 import { loginText, pickLoginLocale } from "./login-text";
+import { useWarnBeforeLeaving } from "./use-warn-before-leaving";
 
 /** React owns the native form; Spring Security owns authentication and verifies the supplied token. */
 export function LoginScreen({ loginFailed, csrf, passwordChange, passwordChanged }: LoginContext) {
@@ -18,6 +19,9 @@ export function LoginScreen({ loginFailed, csrf, passwordChange, passwordChanged
   const text = loginText[locale];
 
   const title = passwordChange ? text.change.title : text.title;
+
+  const form = useRef<HTMLFormElement>(null);
+  useWarnBeforeLeaving(form, passwordChange === true);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -71,6 +75,7 @@ export function LoginScreen({ loginFailed, csrf, passwordChange, passwordChanged
                 </Alert>
               )}
               <form
+                ref={form}
                 action={passwordChange ? "/change-password" : "/login"}
                 method="post"
                 className={passwordChange ? "mt-6 grid gap-4" : "mt-8 grid gap-5"}

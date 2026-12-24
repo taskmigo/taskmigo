@@ -10,7 +10,8 @@ import { Label } from "@taskmigo/ui/Label";
 import { Checkbox } from "@taskmigo/ui/Checkbox";
 import { KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 
 export function SetPersonPassword({ id, name }: { id: string; name: string }) {
@@ -29,6 +30,17 @@ export function SetPersonPassword({ id, name }: { id: string; name: string }) {
   const [temporary, setTemporary] = useState(true);
   const [error, setError] = useState<"mismatch" | "policy" | "failed">();
   const [success, setSuccess] = useState(false);
+
+  const form = useRef<HTMLFormElement>(null);
+
+  useWarnBeforeLeaving(() => {
+    if (!open || !form.current) {
+      return false;
+    }
+    const entered = new FormData(form.current);
+
+    return !temporary || entered.get("password") !== "" || entered.get("confirmation") !== "";
+  });
 
   function changeOpen(next: boolean) {
     if (pending) {
@@ -106,7 +118,7 @@ export function SetPersonPassword({ id, name }: { id: string; name: string }) {
             <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription>{t("description", { name })}</DialogDescription>
           </DialogHeader>
-          <form className="grid gap-4" onSubmit={(event) => void submit(event)}>
+          <form ref={form} className="grid gap-4" onSubmit={(event) => void submit(event)}>
             <div className="grid gap-2">
               <Label htmlFor="new-password">{t("new")}</Label>
               <Input

@@ -56,7 +56,7 @@ Focused form, shown in the language the sign-in provider or browser prefers, wit
 
 ### AUTHENTICATION-UI-0002 — Change password
 
-A person who signs in with a temporary password sees **Change password** in the style of Sign in: new password with its requirements, confirmation, **Change password** and **Return to sign in**. A failure names no cause that reveals account data and clears the fields. Success returns to Sign in with a confirmation.
+A person who signs in with a temporary password sees **Change password** in the style of Sign in: new password with its requirements, confirmation, **Change password** and **Return to sign in**. A failure names no cause that reveals account data and clears the fields. While a field holds an entry, the browser asks with its own text before the page is closed, reloaded or left with Back; **Change password** and **Return to sign in** leave without asking. Success returns to Sign in with a confirmation.
 
 ### WORKSPACE-UI-0002 — Workspace shell
 
@@ -82,7 +82,7 @@ Signed-in list, detail, form and settings pages place their title, description, 
 
 When a user has entered or changed something that is not saved and is about to leave the page, ask before leaving. This covers following a link in the sidebar, the breadcrumb, the account menu or the page, going back or forward in the browser, and signing out. The dialog says that the changes on this page are not saved and will be lost, and offers Keep editing and Discard changes. Keep editing, or dismissing the dialog, stays on the same page with every entered value. Discard changes continues to where the user was going. When the user closes or reloads the tab or opens another site, the browser asks with its own text. [Desktop](../design/screens/unsaved-changes/desktop-light.webp), [mobile](../design/screens/unsaved-changes/mobile-light.webp).
 
-It applies to creating and editing Tickets, Ticket Types, Templates, Ticket Fields and People, and to the Statement playground. Do not ask when nothing was entered, when every value is back to the saved one, after a successful save, when the user chooses the form's own Cancel, or when a link opens in a new tab. An expired session leads to sign-in without asking, because nothing can be saved any more.
+It applies to creating and editing Tickets, Ticket Types, Templates, Ticket Fields and People, to the Statement playground, and to the **Set password** dialog ([USER-UI-0006](people.md#user-ui-0006--set-password)). Do not ask when nothing was entered, when every value is back to the saved one, after a successful save, when the user chooses the form's own Cancel, or when a link opens in a new tab. An expired session leads to sign-in without asking, because nothing can be saved any more.
 
 Use common color roles, typography, readable text/icons, visible focus and accessible progress/error/empty feedback. New actions require approved business behavior; evaluate both themes and five desktop/tablet/mobile sizes.
 

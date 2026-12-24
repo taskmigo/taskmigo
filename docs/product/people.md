@@ -118,7 +118,7 @@ Removing an assignment keeps the entry in place, struck through in red, with **U
 
 ### USER-UI-0006 — Set password
 
-**Set password** on a person's page appears only when the viewer may set that person's password. Its dialog names the person and has masked fields for the new password and its confirmation, a **Temporary password** checkbox that is checked initially, and a warning that existing sessions will be revoked. A failure keeps the dialog open, says what to correct and clears the passwords; success closes it and shows a confirmation without the password.
+**Set password** on a person's page appears only when the viewer may set that person's password. Its dialog names the person and has masked fields for the new password and its confirmation, a **Temporary password** checkbox that is checked initially, and a warning that existing sessions will be revoked. A failure keeps the dialog open, says what to correct and clears the passwords; success closes it and shows a confirmation without the password. Leaving the page while the dialog holds an entry asks first, as in [WORKSPACE-UI-0007](workspace.md#workspace-ui-0007--warn-before-losing-unsaved-changes); closing the dialog itself does not.
 
 ### GROUP-UI-0001 — Groups
 

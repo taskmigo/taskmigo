@@ -58,6 +58,7 @@ export default defineConfig({
             "hosts/web/src/internal/**/*.browser.test.tsx",
             "hosts/web/src/features/**/*.browser.test.tsx",
             "hosts/web/src/app/**/*.browser.test.tsx",
+            "hosts/authorization/src/**/*.browser.test.tsx",
           ],
           setupFiles: ["./test/browser-setup.ts"],
           sequence: { groupOrder: 2 },
