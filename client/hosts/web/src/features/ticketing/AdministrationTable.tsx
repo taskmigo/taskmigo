@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useLocale, useTranslations } from "next-intl";
 import { DataTable, type DataTableFeatures, type DataTableSearch, type DataTableStatus } from "@taskmigo/ui/DataTable";
@@ -8,6 +8,8 @@ import { Button } from "@taskmigo/ui/Button";
 import { useColumns } from "#/features/shared/list/use-columns.ts";
 import { useMediaQuery } from "#/internal/shared/use-media-query.ts";
 import { administrationRows } from "./administration-list";
+
+const emptySearch: DataTableSearch = { sorting: [], columnFilters: [] };
 
 export function AdministrationTable<T extends { name: string; status: string; key?: string | undefined }>({
   resource,
@@ -40,11 +42,8 @@ export function AdministrationTable<T extends { name: string; status: string; ke
   const client = useQueryClient();
   const queryKey = ["ticketAdministration", resource];
 
-  const { data: search } = useQuery<DataTableSearch>({
-    queryKey,
-    enabled: false,
-    initialData: { sorting: [], columnFilters: [] },
-  });
+  // #667: skipToken says that nothing is fetched; a query without a function is reported as an error.
+  const { data: search = emptySearch } = useQuery<DataTableSearch>({ queryKey, queryFn: skipToken });
 
   function commit(patch: DataTableSearch) {
     client.setQueryData(queryKey, { ...search, ...patch });
