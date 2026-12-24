@@ -153,8 +153,59 @@ describe("renderPage", () => {
     });
   });
 
-  it("refuses a part of a record on a page without one", () => {
-    expect(render({ data: person, layout: [details] }, ["users.get"], { personId: "42" }).blocks).toEqual([false]);
+  it("lets a block read a record of its own", () => {
+    expect(render({ data: person, layout: [details] }, ["users.get"], { personId: "42" }).blocks).toEqual([true]);
+  });
+
+  it("refuses the heading of a record on a page without one", () => {
+    const heading = { component: "RecordHeader", data: "$data.person", props: { title: "displayName" } };
+
+    const alone = { data: person, layout: [heading] };
+
+    expect(render({ ...alone, record }, ["users.get"], { personId: "42" }).blocks).toEqual([true]);
+    expect(render(alone, ["users.get"], { personId: "42" }).blocks).toEqual([false]);
+  });
+
+  const press = { component: "Button", props: { label: "Go" }, on: { press: "leave" } };
+
+  it.each([
+    ["without an action", { ...press, on: {} }],
+    ["that calls an operation without a form", { ...press, on: { press: "create" } }],
+    [
+      "that depends on a record that the page does not have",
+      {
+        ...press,
+        props: { label: "Go", visible: { field: "status", in: ["ACTIVE"] } },
+      },
+    ],
+  ])("refuses a button %s", (_, block) => {
+    expect(render({ actions, layout: [press, block] }, ["users.create"]).blocks).toEqual([true, false]);
+  });
+
+  it.each([
+    ["accepts its input", { id: "$row.id" }, true],
+    ["does not know a value of its input", { name: "$row.id" }, false],
+    ["gets values of a form", { id: "$form.id" }, false],
+  ])("draws a button for the selected rows by whether the operation %s", (_, input, drawn) => {
+    const remove = {
+      each: "$selection",
+      call: "users.delete",
+      input,
+      confirm: { title: "Delete?", description: "", list: "", submitLabel: "", submittingLabel: "" },
+      report: { done: "", partial: "", summary: "", list: "", reasons: { default: "Failed" } },
+    };
+
+    expect(render({ actions: { leave: remove }, layout: [press] }, ["users.delete"]).blocks).toEqual([drawn]);
+  });
+
+  it.each([
+    ["a card field without a column", { card: { title: "displayName" } }],
+    ["a search that the operation does not have", { search: { filters: "where" } }],
+    ["a link to an unknown page", { columns: [{ field: "code", label: "Code", link: { page: "nowhere" } }] }],
+  ])("refuses a table with %s", (_, wrong) => {
+    const broken = { ...table, props: { ...table.props, ...wrong } };
+
+    expect(render({ data, layout: [table, broken] }).blocks).toEqual([true, false]);
   });
 
   it.each([

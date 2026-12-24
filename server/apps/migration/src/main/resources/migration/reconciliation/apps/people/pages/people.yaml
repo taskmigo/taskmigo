@@ -1,3 +1,142 @@
 ---
+data:
+  people:
+    operation: users.list
+
+actions:
+  openAddPerson:
+    navigate:
+      page: addPerson
+
+  deletePeople:
+    each: $selection
+    call: users.delete
+    input:
+      id: $row.id
+    confirm:
+      title: $t(people.delete.title)
+      description: $t(people.delete.description)
+      list: $t(people.delete.list)
+      submitLabel: $t(people.delete.label)
+      submittingLabel: $t(people.delete.submitting)
+    report:
+      done: $t(people.delete.done)
+      partial: $t(people.delete.partial)
+      summary: $t(people.delete.summary)
+      list: $t(people.delete.failures)
+      reasons:
+        "403": $t(people.delete.unavailable)
+        "404": $t(people.delete.unavailable)
+        default: $t(people.delete.failed)
+
 layout:
-  - component: PeopleList
+  - component: PageHeader
+    props:
+      title: $t(people.title)
+      description: $t(people.description)
+    slots:
+      actions:
+        - component: Button
+          props:
+            label: $t(people.delete.label)
+          on:
+            press: deletePeople
+        - component: Button
+          props:
+            label: $t(people.add)
+            icon: plus
+            primary: true
+          on:
+            press: openAddPerson
+
+  - component: ResourceTable
+    data: $data.people
+    props:
+      subject:
+        one: $t(people.one)
+        many: $t(people.many)
+      emptyIcon: users
+      chooseColumns: true
+      search:
+        filters: basic
+        sorts: sorts
+        expression:
+          input: expression
+          language: identity.users.list
+          placeholder: object.status == "ACTIVE"
+      selection:
+        label: $t(people.select)
+        allLabel: $t(people.selectAll)
+        groupLabel: $t(people.selected)
+        name: displayName
+        except:
+          - field: id
+            in:
+              - $user.id
+          - field: username
+            in:
+              - $user.id
+          - field: status
+            in:
+              - RETAINED
+      card:
+        title: displayName
+        subtitle:
+          - emails
+          - username
+        badge: status
+      columns:
+        - field: displayName
+          label: $t(people.fields.name)
+          avatar: true
+          shown: always
+          link:
+            page: person
+            params:
+              personId: $row.id
+        - field: firstName
+          label: $t(person.fields.firstName)
+          shown: filter
+          sortable: true
+          filter:
+            type: text
+        - field: lastName
+          label: $t(person.fields.lastName)
+          shown: filter
+          sortable: true
+          filter:
+            type: text
+        - field: username
+          label: $t(person.fields.username)
+          sortable: true
+          filter:
+            type: text
+        - field: emails
+          label: $t(person.fields.email)
+          shown: optional
+        - field: status
+          label: $t(people.fields.status)
+          sortable: true
+          format: badge
+          badge:
+            values:
+              ACTIVE: $t(people.status.active)
+              SUSPENDED: $t(people.status.suspended)
+              DISABLED: $t(people.status.disabled)
+              RETAINED: $t(people.status.retained)
+            tones:
+              ACTIVE: success
+              RETAINED: destructive
+              default: outline
+          filter:
+            type: select
+            any: $t(people.anyStatus)
+            values:
+              ACTIVE: $t(people.status.active)
+              SUSPENDED: $t(people.status.suspended)
+              DISABLED: $t(people.status.disabled)
+              RETAINED: $t(people.status.retained)
+        - field: retainedAt
+          label: $t(person.fields.retainedAt)
+          shown: optional
+          sortable: true

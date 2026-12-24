@@ -6,16 +6,40 @@ const input = z.record(z.string(), z.unknown());
 
 const dataSource = z.strictObject({ operation: z.string(), input: input.optional() });
 
-const navigate = z.strictObject({ page: z.string(), params: z.record(z.string(), z.string()).default({}) });
+export const navigate = z.strictObject({ page: z.string(), params: z.record(z.string(), z.string()).default({}) });
+
+/** Texts for each HTTP status. */
+const byStatus = z.record(z.union([z.literal("default"), z.string().regex(/^[45]\d\d$/)]), z.string());
 
 const action = z.union([
   z.strictObject({ navigate }),
   z.strictObject({
     call: z.string(),
     input: input.default({}),
+    /** Leaves out every value of the form that the user did not change. */
+    onlyChanged: z.boolean().default(false),
     onSuccess: z.strictObject({ navigate }).optional(),
-    /** The message for each HTTP status. */
-    onError: z.record(z.union([z.literal("default"), z.string().regex(/^[45]\d\d$/)]), z.string()).default({}),
+    onError: byStatus.default({}),
+  }),
+  /** Calls the operation once for each selected row, after the user confirms. A failure does not stop the others. */
+  z.strictObject({
+    each: z.literal("$selection"),
+    call: z.string(),
+    input: input.default({}),
+    confirm: z.strictObject({
+      title: z.string(),
+      description: z.string(),
+      list: z.string(),
+      submitLabel: z.string(),
+      submittingLabel: z.string(),
+    }),
+    report: z.strictObject({
+      done: z.string(),
+      partial: z.string(),
+      summary: z.string(),
+      list: z.string(),
+      reasons: byStatus,
+    }),
   }),
 ]);
 
@@ -52,7 +76,9 @@ const pageDefinition = z.strictObject({
 export type DataSource = z.infer<typeof dataSource>;
 export type Action = z.infer<typeof action>;
 export type Navigation = z.infer<typeof navigate>;
-export type CallAction = Extract<Action, { call: string }>;
+export type BulkAction = Extract<Action, { each: string }>;
+export type CallAction = Exclude<Extract<Action, { call: string }>, BulkAction>;
+type Pages = AppPage["pages"];
 
 /** A block whose references to data and actions are replaced by what they point to. */
 export interface Block {
@@ -67,26 +93,33 @@ export interface Block {
 
 type PageFile = Pick<AppPage, "definition" | "operations" | "pages" | "params">;
 
-/** Replaces `$params.name` by the value that the address has for it, and leaves the other references alone. */
-function withParameters<T>(value: T, parameters: AppPage["params"]): T;
-function withParameters(value: unknown, parameters: AppPage["params"]): unknown {
+/** What is known before the page reads any data: `$params.name` from the address, and `$user.id`. */
+interface Known {
+  params: AppPage["params"];
+  user: { id: string };
+}
+
+/** Replaces the references whose value is known, and leaves the others alone. */
+function withKnown<T>(value: T, known: Known): T;
+function withKnown(value: unknown, known: Known): unknown {
   if (typeof value === "string") {
     const [root, name = "", ...rest] = parseReference(value) ?? [];
-    if (root !== "params") {
+    if (root !== "params" && root !== "user") {
       return value;
     }
-    if (rest.length > 0 || !Object.hasOwn(parameters, name)) {
-      throw new TypeError(`Unknown parameter: ${value}`);
+    const values: Readonly<Record<string, string>> = known[root];
+    if (rest.length > 0 || !Object.hasOwn(values, name)) {
+      throw new TypeError(`Unknown reference: ${value}`);
     }
 
-    return parameters[name];
+    return values[name];
   }
   if (Array.isArray(value)) {
-    return value.map((item: unknown) => withParameters(item, parameters));
+    return value.map((item: unknown) => withKnown(item, known));
   }
 
   return typeof value === "object" && value !== null
-    ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withParameters(item, parameters)]))
+    ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withKnown(item, known)]))
     : value;
 }
 
@@ -107,7 +140,8 @@ export function checkReferences(value: unknown, roots: readonly string[]) {
   }
 }
 
-function checkNavigation({ page, params }: Navigation, pages: AppPage["pages"], roots: readonly string[]) {
+/** Refuses a page that does not exist, or parameters that its address does not have. */
+export function checkNavigation({ page, params }: Navigation, pages: Pages, roots: readonly string[]) {
   checkReferences(params, roots);
   const names = [...(pages[page] ?? "").matchAll(/\{(\w+)\}/g)].map(([, name]) => name);
   if (!Object.hasOwn(pages, page) || names.toSorted().join(",") !== Object.keys(params).toSorted().join(",")) {
@@ -116,10 +150,28 @@ function checkNavigation({ page, params }: Navigation, pages: AppPage["pages"], 
 }
 
 /** The address of a page of the app. */
-export function addressOf({ page, params }: Navigation, pages: AppPage["pages"], result?: unknown) {
-  const values = resolveReferences(params, { result }) as Record<string, unknown>;
+export function addressOf({ page, params }: Navigation, pages: Pages, scope: Readonly<Record<string, unknown>> = {}) {
+  const values = resolveReferences(params, scope) as Record<string, unknown>;
 
   return (pages[page] ?? "").replaceAll(/\{(\w+)\}/g, (_, name: string) => encodeURIComponent(String(values[name])));
+}
+
+function checkAction(entry: Action, pages: Pages, declared: ReadonlySet<string>) {
+  if ("navigate" in entry) {
+    checkNavigation(entry.navigate, pages, []);
+
+    return;
+  }
+  checkOperation(entry.call, declared);
+  if ("each" in entry) {
+    checkReferences(entry.input, ["row"]);
+
+    return;
+  }
+  checkReferences(entry.input, ["form"]);
+  if (entry.onSuccess) {
+    checkNavigation(entry.onSuccess.navigate, pages, ["result"]);
+  }
 }
 
 function lookup<T>(entries: Record<string, T>, name: string, kind: string): T {
@@ -131,23 +183,21 @@ function lookup<T>(entries: Record<string, T>, name: string, kind: string): T {
   return found;
 }
 
-export function readDefinition(page: PageFile) {
-  const { data, record: about, actions, layout } = pageDefinition.parse(withParameters(page.definition, page.params));
+export function readDefinition(page: PageFile, userId: string) {
+  const {
+    data,
+    record: about,
+    actions,
+    layout,
+  } = pageDefinition.parse(withKnown(page.definition, { params: page.params, user: { id: userId } }));
+
   const declared = new Set(page.operations);
   for (const { operation, input: values } of Object.values(data)) {
     checkOperation(operation, declared);
     checkReferences(values, []);
   }
   for (const entry of Object.values(actions)) {
-    if ("navigate" in entry) {
-      checkNavigation(entry.navigate, page.pages, []);
-    } else {
-      checkOperation(entry.call, declared);
-      checkReferences(entry.input, ["form"]);
-      if (entry.onSuccess) {
-        checkNavigation(entry.onSuccess.navigate, page.pages, ["result"]);
-      }
-    }
+    checkAction(entry, page.pages, declared);
   }
 
   const sourceOf = (name: string) => lookup(data, name.slice("$data.".length), "data source");

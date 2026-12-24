@@ -1,25 +1,31 @@
-import { contracts, offsetPage, type MethodContract } from "@taskmigo/protocol";
+import { contracts, type MethodContract } from "@taskmigo/protocol";
 import type { SdkClient } from "@taskmigo/sdk";
 import { z } from "zod";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { readPath } from "./references.ts";
 
-type Page = z.infer<typeof offsetPage>;
 type Input = Readonly<Record<string, unknown>>;
+export type AppRecord = Readonly<Record<string, unknown>>;
 
-const failure = z.object({ ok: z.literal(false), status: z.number() });
-
-function answer<T extends z.ZodType>(value: T) {
-  return z.discriminatedUnion("ok", [z.object({ ok: z.literal(true), value }), failure]);
-}
-
-const rows = answer(
+const answer = z.discriminatedUnion("ok", [
   z.object({
-    data: z.array(z.record(z.string(), z.unknown())),
-    meta: z.object({ pagination: z.object({ offset: z.object({ totalItems: z.number() }) }).optional() }),
+    ok: z.literal(true),
+    value: z.object({
+      data: z.unknown().optional(),
+      meta: z
+        .object({
+          pagination: z
+            .object({ offset: z.object({ totalItems: z.number(), totalPages: z.number().optional() }).nullish() })
+            .nullish(),
+        })
+        .optional(),
+    }),
   }),
-);
+  z.object({ ok: z.literal(false), status: z.number() }),
+]);
 
-const single = answer(z.object({ data: z.record(z.string(), z.unknown()).optional() }));
+const rows = z.array(z.record(z.string(), z.unknown()));
+const single = z.record(z.string(), z.unknown());
 
 function findContract(name: string): MethodContract {
   const [service = "", method = ""] = name.split(".");
@@ -33,44 +39,53 @@ function findContract(name: string): MethodContract {
   return contract;
 }
 
-/** Calls an operation whose existence `findContract` has proved. The caller checks the answer. */
-async function call(sdk: SdkClient, name: string, input: Input, signal?: AbortSignal) {
-  const [service = "", method = ""] = name.split(".");
-
-  const services = sdk as unknown as Record<
-    string,
-    Record<string, (value: Input, options?: { signal: AbortSignal }) => Promise<unknown>>
-  >;
-
-  return services[service]?.[method]?.(input, signal && { signal });
-}
-
-/** Finds an SDK operation that returns pages of rows. */
-export function listOperation(name: string) {
-  if (!findContract(name).input?.safeParse({ page: 1, pageSize: 1 }).success) {
-    throw new TypeError(`${name} is not an operation that lists rows`);
-  }
-
-  return async (sdk: SdkClient, input: Page, signal: AbortSignal) =>
-    unwrapSdkResult(rows.parse(await call(sdk, name, input, signal)));
-}
-
-/** Finds an SDK operation that reads one record. */
-export function recordOperation(name: string) {
-  findContract(name);
-
-  return async (sdk: SdkClient, input: Input, signal: AbortSignal) =>
-    unwrapSdkResult(single.parse(await call(sdk, name, input, signal))).data ?? {};
-}
-
-/** Finds an SDK operation that changes something, and checks the names of the values that it gets. */
-export function changeOperation(name: string, input: Input) {
+/** Refuses an operation that does not exist, or one that does not accept a value with one of these names. */
+export function checkOperation(name: string, inputNames: readonly string[] = []) {
   const schema = findContract(name).input;
   const known = new Set(schema instanceof z.ZodObject ? Object.keys(schema.shape) : []);
-  const unknown = Object.keys(input).find((key) => !known.has(key));
+  const unknown = inputNames.find((key) => !known.has(key));
   if (unknown !== undefined) {
     throw new TypeError(`${name} does not accept ${unknown}`);
   }
+}
 
-  return async (sdk: SdkClient, values: Input) => unwrapSdkResult(single.parse(await call(sdk, name, values))).data;
+/** Refuses an operation that does not return pages of rows. */
+export function checkPagedOperation(name: string, inputNames: readonly string[] = []) {
+  checkOperation(name, ["page", "pageSize", ...inputNames]);
+}
+
+/** Calls an SDK operation by its name. The answer has at least the shape that every operation shares. */
+export async function callOperation(sdk: SdkClient, name: string, input: Input = {}, signal?: AbortSignal) {
+  const [service = "", method = ""] = name.split(".");
+  const options = signal && { signal };
+
+  const services = sdk as unknown as Record<string, Record<string, (...values: unknown[]) => Promise<unknown>>>;
+  const run = services[service]?.[method];
+  // An operation without input takes the options first.
+  const result = await (findContract(name).input ? run?.(input, options) : run?.(options));
+
+  return unwrapSdkResult(answer.parse(result));
+}
+
+/** Reads rows, which are the data itself or lie at a path inside it. */
+export async function readRows(
+  sdk: SdkClient,
+  { operation, input, path }: { operation: string; input?: Input | undefined; path?: string | undefined },
+  signal: AbortSignal,
+) {
+  const { data, meta } = await callOperation(sdk, operation, input, signal);
+  const offset = meta?.pagination?.offset;
+
+  return {
+    rows: rows.parse(path === undefined ? data : readPath(data, path)),
+    totalItems: offset?.totalItems,
+    totalPages: offset?.totalPages,
+  };
+}
+
+/** Reads one record. */
+export async function readRecord(sdk: SdkClient, operation: string, input: Input | undefined, signal: AbortSignal) {
+  const { data } = await callOperation(sdk, operation, input, signal);
+
+  return single.parse(data);
 }

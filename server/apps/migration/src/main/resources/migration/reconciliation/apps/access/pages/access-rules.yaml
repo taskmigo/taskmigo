@@ -2,6 +2,13 @@
 data:
   statements:
     operation: statements.list
+  playground:
+    operation: statementPlayground.operations
+
+actions:
+  openPlayground:
+    navigate:
+      page: statementPlayground
 
 layout:
   - component: PageHeader
@@ -10,9 +17,13 @@ layout:
       description: $t(accessRules.description)
     slots:
       actions:
-        - component: PlaygroundLink
+        - component: Button
+          data: $data.playground
           props:
             label: $t(statementPlayground.title)
+            icon: flask
+          on:
+            press: openPlayground
 
   - component: ResourceTable
     data: $data.statements

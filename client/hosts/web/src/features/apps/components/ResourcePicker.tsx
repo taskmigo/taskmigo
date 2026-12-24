@@ -18,27 +18,40 @@ import {
 import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@taskmigo/ui/Dialog";
-import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { z } from "zod";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { readRows } from "../operations.ts";
+import type { Choice } from "./RelationList.tsx";
 
-export type Choice = { id: string; displayName: string; code: string };
-export type AssignmentKind = "groups" | "roles";
+/** Where the records come from, and what the dialog says about them. */
+export interface PickerContent {
+  /** A paged operation that accepts `search`. */
+  operation: string;
+  title: string;
+  description: string;
+  selectedLabel: string;
+  searchLabel: string;
+  empty: string;
+}
+
+const pickable = z.object({
+  id: z.string().nullish(),
+  code: z.string().nullish(),
+  displayName: z.string().nullish(),
+});
 
 const pageSize = 10;
 
-/** Pick Groups or Roles. The draft survives searching and paging and is only kept on Done. */
-export function AssignmentPicker({
-  kind,
+/** Picks records of any kind. The draft survives searching and paging and is only kept on Done. */
+export function ResourcePicker({
+  content,
   selected,
   open,
   onOpenChange,
   onDone,
-  description,
 }: {
-  kind: AssignmentKind;
+  content: PickerContent;
   selected: readonly Choice[];
-  /** Replaces the default copy, which speaks of a new person. */
-  description?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDone: (next: Choice[]) => void;
@@ -48,13 +61,7 @@ export function AssignmentPicker({
       <DialogContent className="max-h-[calc(100dvh-2rem)] gap-3 overflow-y-auto">
         {/* Remount per opening so Cancel and Escape discard every draft change. */}
         {open && (
-          <PickerBody
-            kind={kind}
-            selected={selected}
-            description={description}
-            onCancel={() => onOpenChange(false)}
-            onDone={onDone}
-          />
+          <PickerBody content={content} selected={selected} onCancel={() => onOpenChange(false)} onDone={onDone} />
         )}
       </DialogContent>
     </Dialog>
@@ -62,19 +69,17 @@ export function AssignmentPicker({
 }
 
 function PickerBody({
-  kind,
+  content: { operation, title, description, selectedLabel, searchLabel, empty },
   selected,
   onCancel,
   onDone,
-  description,
 }: {
-  kind: AssignmentKind;
+  content: PickerContent;
   selected: readonly Choice[];
-  description?: string | undefined;
   onCancel: () => void;
   onDone: (next: Choice[]) => void;
 }) {
-  const t = useTranslations("people.picker");
+  const t = useTranslations("components.picker");
   const sdk = useSDK();
   const errorText = useErrorText();
   const [draft, setDraft] = useState<Choice[]>([...selected]);
@@ -82,17 +87,19 @@ function PickerBody({
   const [page, setPage] = useState(1);
 
   const query = useQuery({
-    queryKey: ["assignable", kind, search, page],
+    queryKey: ["apps", operation, "picker", search, page],
     gcTime: 0,
     queryFn: async ({ signal }) =>
-      unwrapSdkResult(await sdk[kind].list({ page, pageSize, ...(search.trim() && { search }) }, { signal })),
+      readRows(sdk, { operation, input: { page, pageSize, ...(search.trim() && { search }) } }, signal),
   });
 
-  const items = (query.data?.data ?? []).flatMap((item) =>
-    item.id ? [{ id: item.id, displayName: item.displayName ?? item.code ?? item.id, code: item.code ?? "" }] : [],
-  );
+  const items = (query.data?.rows ?? []).flatMap((item) => {
+    const { id, code, displayName } = pickable.parse(item);
 
-  const totalPages = query.data?.meta.pagination?.offset?.totalPages ?? 1;
+    return id ? [{ id, displayName: displayName ?? code ?? id, code: code ?? "" }] : [];
+  });
+
+  const totalPages = query.data?.totalPages ?? 1;
 
   function toggle(choice: Choice, on: boolean) {
     setDraft((current) =>
@@ -105,10 +112,10 @@ function PickerBody({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{t(`${kind}.title`)}</DialogTitle>
-        <DialogDescription>{description ?? t(`${kind}.description`)}</DialogDescription>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
-      <div className="flex flex-wrap gap-1" aria-label={t(`${kind}.selected`)}>
+      <div className="flex flex-wrap gap-1" aria-label={selectedLabel}>
         {draft.map((choice) => (
           <Badge key={choice.id} variant="secondary">
             {choice.displayName}
@@ -116,7 +123,7 @@ function PickerBody({
         ))}
       </div>
       <FormInput
-        aria-label={t(`${kind}.search`)}
+        aria-label={searchLabel}
         placeholder={t("searchPlaceholder")}
         value={search}
         onChange={(event) => {
@@ -135,7 +142,7 @@ function PickerBody({
         </Alert>
       )}
       {query.isPending && <p role="status">{t("loading")}</p>}
-      {query.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{t(`${kind}.none`)}</p>}
+      {query.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{empty}</p>}
       <ul className="min-h-0 flex-1 overflow-y-auto">
         {items.map((choice) => (
           <li key={choice.id}>

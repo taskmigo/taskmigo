@@ -77,112 +77,39 @@
     "openWorkspace": "ワークスペースを開く",
     "tagline": "複雑さに明快さを。"
   },
-  "people": {
-    "empty": {
-      "pageTitle": "このページは空です",
-      "pageDescription": "このページにはメンバーがいません。",
-      "previous": "前へ",
-      "firstPage": "最初のページ",
-      "noMatchesTitle": "メンバーが見つかりません",
-      "noMatchesDescription": "このフィルターに一致するメンバーはいません。",
-      "clearFilters": "フィルターをクリア"
-    },
-    "status": {
-      "ACTIVE": "有効",
-      "SUSPENDED": "一時停止",
-      "DISABLED": "無効",
-      "RETAINED": "保持中"
-    },
-    "columns": {
-      "selectAll": "このページのメンバーをすべて選択",
-      "name": "名前",
-      "firstName": "名",
-      "lastName": "姓",
-      "username": "ユーザー名",
-      "email": "メール",
-      "status": "ステータス",
-      "anyStatus": "すべてのステータス",
-      "retainedAt": "保持日時"
-    },
-    "delete": {
-      "unknownPerson": "不明なメンバー",
-      "doneTitle": "メンバーを削除しました",
-      "partialTitle": "一部のメンバーは削除されませんでした",
-      "summary": "{deleted} 件削除、{failed} 件失敗。",
-      "failedList": "削除に失敗した項目",
-      "reason": {
-        "unavailable": "許可されていないか、すでに存在しません",
-        "incomplete": "リクエストが完了しませんでした",
-        "failed": "リクエストに失敗しました"
-      },
-      "close": "閉じる",
-      "confirmTitle": "{count} 人のメンバーを削除しますか？",
-      "confirmDescription": "メンバーはただちにアクセスを失い、元に戻せません。個人を特定できるデータは、設定された保持期間の後、または未設定の場合はただちに消去されます。削除はアトミックではありません。1 件の削除が失敗しても、ほかの削除は続行されます。",
-      "list": "削除するメンバー",
-      "cancel": "キャンセル",
-      "deleting": "削除中…",
-      "delete": "削除"
-    },
-    "list": {
-      "title": "メンバー",
-      "description": "ワークスペースのメンバーです。",
-      "add": "メンバーを追加",
-      "selectedGroup": "選択したメンバー",
+  "components": {
+    "loading": "読み込み中…",
+    "retry": "再試行",
+    "table": {
+      "rows": "項目",
       "selected": "{count} 件選択中",
       "clear": "選択解除",
-      "delete": "削除",
-      "person": "メンバー",
-      "subjectPlural": "メンバー",
-      "select": "{name} を選択"
+      "pageTitle": "このページは空です",
+      "pageDescription": "このページには{subject}がありません。",
+      "previous": "前へ",
+      "firstPage": "最初のページ",
+      "noMatchesTitle": "{subject}が見つかりません",
+      "noMatchesDescription": "このフィルターに一致する{subject}はありません。",
+      "clearFilters": "フィルターをクリア"
     },
-    "edit": {
-      "saveConflict": "このメールアドレスは別の人が使用しています。何も保存されていません。",
-      "saveInvalid": "入力内容を確認してください。選択したグループまたはロールが存在しない可能性があります。何も保存されていません。",
-      "saveUnavailable": "この人はもう編集できません。何も保存されていません。",
-      "saveFailed": "変更を保存できませんでした。何も保存されていません。",
-      "confirmTitle": "変更内容の確認",
-      "confirmDescription": "保存する前に {name} の変更内容を確認してください。",
-      "confirmProfile": "プロフィール",
-      "confirmLost": "{count, plural, other {継承 # 件が失われます}}",
-      "keepEditing": "編集を続ける",
-      "confirmSave": "確認して保存",
-      "undo": "元に戻す",
-      "pickerGroups": "この人物のグループを選択します。",
-      "pickerRoles": "この人物のロールを選択します。",
-      "title": "{name} を編集",
-      "save": "変更を保存",
-      "saving": "保存中…",
-      "inheritedNote": "継承された項目は割り当てから決まり、保存後に更新されます。"
-    },
-    "create": {
-      "remove": "{name} を削除",
-      "profile": "プロフィール",
-      "firstName": "名",
-      "lastName": "姓",
-      "username": "ユーザー名",
-      "email": "メール",
-      "access": "アクセス",
-      "groups": "グループ",
-      "roles": "ロール",
-      "addGroups": "グループを追加",
-      "addRoles": "ロールを追加",
+    "bulkAction": {
+      "incomplete": "リクエストが完了しませんでした",
+      "close": "閉じる",
       "cancel": "キャンセル"
     },
+    "relations": {
+      "all": "すべて",
+      "none": "なし",
+      "noMatches": "一致なし",
+      "filterCount": "{label}、{count}件",
+      "showInherited": "継承を表示",
+      "assignedCount": "割り当て済み ({count})",
+      "inheritedCount": "継承 ({count})",
+      "moreSources": "+{count}",
+      "remove": "{name} を削除",
+      "undo": "元に戻す"
+    },
     "picker": {
-      "groups": {
-        "title": "グループを追加",
-        "description": "新しいメンバーのグループを選択します。",
-        "selected": "選択したグループ",
-        "search": "グループを検索",
-        "none": "グループが見つかりません。"
-      },
-      "roles": {
-        "title": "ロールを追加",
-        "description": "新しいメンバーのロールを選択します。",
-        "selected": "選択したロール",
-        "search": "ロールを検索",
-        "none": "ロールが見つかりません。"
-      },
       "searchPlaceholder": "名前またはコードで検索",
       "retry": "再試行",
       "loading": "読み込み中…",
@@ -191,40 +118,12 @@
       "cancel": "キャンセル",
       "done": "完了"
     },
-    "detail": {
-      "loading": "ユーザーを読み込み中…",
-      "loadFailed": "このユーザーを読み込めません",
-      "unavailableTitle": "このユーザーは利用できません",
-      "unavailableDescription": "ユーザーが存在しないか、アクセス権がありません。",
-      "edit": "編集",
-      "access": "アクセス",
-      "groups": "グループ",
-      "roles": "ロール",
-      "none": "なし",
-      "assigned": "割り当て済み",
-      "inherited": "継承",
-      "inheritedCount": "継承 ({count})",
-      "searchAccess": "グループとロールを検索",
-      "filterAll": "すべて",
-      "filterCount": "{label}、{count}件",
-      "showInherited": "継承を表示",
-      "filterGroups": "グループを絞り込む",
-      "filterRoles": "ロールを絞り込む",
-      "noMatches": "一致なし",
-      "moreSources": "+{count}",
-      "assignedCount": "割り当て済み ({count})",
-      "viaGroup": "グループ {name} 経由",
-      "viaRole": "ロール {name} 経由"
-    },
-    "statements": {
-      "title": "有効なステートメント",
-      "note": "このユーザーに現在適用されているステートメントを表示します。許可の候補であり、リクエストが許可されることを保証するものではありません。",
-      "empty": "このユーザーに有効なステートメントはありません。",
-      "code": "コード",
-      "description": "説明",
-      "subject": "ステートメント",
-      "subjectOne": "ステートメント",
-      "defaultSort": "コード（昇順）"
+    "review": {
+      "title": "変更内容の確認",
+      "lost": "{count, plural, other {継承 # 件が失われます}}",
+      "keepEditing": "編集を続ける",
+      "confirm": "確認して保存",
+      "saving": "保存中…"
     }
   },
   "statementPlayground": {
@@ -404,13 +303,13 @@
         "codeTaken": "このコードはすでに使われています。",
         "unconfirmed": "結果を確認できませんでした。再試行する前にアクセスルールを確認してください。"
       }
+    },
+    "rolePicker": {
+      "title": "ロールを追加",
+      "selected": "選択したロール",
+      "search": "ロールを検索",
+      "none": "ロールが見つかりません。"
     }
-  },
-  "configuration": {
-    "userRetention": "ユーザーの保持期間",
-    "loadFailed": "構成を読み込めません",
-    "retry": "再試行",
-    "loading": "読み込み中…"
   },
   "tickets": {
     "columns": {

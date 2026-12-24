@@ -10,3 +10,4 @@ auditHistory:
 configuration:
   title: Configuration
   navigationDescription: Manage application settings.
+  userRetention: User retention

@@ -77,112 +77,39 @@
     "openWorkspace": "Mở không gian làm việc",
     "tagline": "Mang sự rõ ràng đến những điều phức tạp."
   },
-  "people": {
-    "empty": {
-      "pageTitle": "Trang này trống",
-      "pageDescription": "Trang này không có thành viên nào.",
-      "previous": "Trước",
-      "firstPage": "Trang đầu",
-      "noMatchesTitle": "Không tìm thấy thành viên",
-      "noMatchesDescription": "Không có thành viên nào khớp với bộ lọc này.",
-      "clearFilters": "Xoá bộ lọc"
-    },
-    "status": {
-      "ACTIVE": "Đang hoạt động",
-      "SUSPENDED": "Tạm ngưng",
-      "DISABLED": "Đã vô hiệu hoá",
-      "RETAINED": "Đang lưu giữ"
-    },
-    "columns": {
-      "selectAll": "Chọn tất cả thành viên trên trang này",
-      "name": "Tên",
-      "firstName": "Tên riêng",
-      "lastName": "Họ",
-      "username": "Tên đăng nhập",
-      "email": "Email",
-      "status": "Trạng thái",
-      "anyStatus": "Mọi trạng thái",
-      "retainedAt": "Lưu giữ lúc"
-    },
-    "delete": {
-      "unknownPerson": "Thành viên không xác định",
-      "doneTitle": "Đã xoá thành viên",
-      "partialTitle": "Một số thành viên chưa được xoá",
-      "summary": "Đã xoá {deleted}, thất bại {failed}.",
-      "failedList": "Các lần xoá thất bại",
-      "reason": {
-        "unavailable": "không được phép hoặc không còn tồn tại",
-        "incomplete": "yêu cầu chưa hoàn tất",
-        "failed": "yêu cầu thất bại"
-      },
-      "close": "Đóng",
-      "confirmTitle": "Xoá {count} thành viên?",
-      "confirmDescription": "Họ mất quyền truy cập ngay lập tức và không thể khôi phục. Dữ liệu nhận dạng bị xoá sau thời gian lưu giữ đã cấu hình, hoặc xoá ngay nếu chưa cấu hình. Việc xoá không mang tính nguyên tử: nếu một lần xoá thất bại, các lần còn lại vẫn tiếp tục.",
-      "list": "Thành viên sẽ bị xoá",
-      "cancel": "Huỷ",
-      "deleting": "Đang xoá…",
-      "delete": "Xoá"
-    },
-    "list": {
-      "title": "Thành viên",
-      "description": "Các thành viên trong không gian làm việc của bạn.",
-      "add": "Thêm thành viên",
-      "selectedGroup": "Thành viên đã chọn",
+  "components": {
+    "loading": "Đang tải…",
+    "retry": "Thử lại",
+    "table": {
+      "rows": "mục",
       "selected": "Đã chọn {count}",
       "clear": "Bỏ chọn",
-      "delete": "Xoá",
-      "person": "thành viên",
-      "subjectPlural": "thành viên",
-      "select": "Chọn {name}"
+      "pageTitle": "Trang này trống",
+      "pageDescription": "Trang này không có {subject} nào.",
+      "previous": "Trước",
+      "firstPage": "Trang đầu",
+      "noMatchesTitle": "Không tìm thấy {subject}",
+      "noMatchesDescription": "Không có {subject} nào khớp với bộ lọc này.",
+      "clearFilters": "Xoá bộ lọc"
     },
-    "edit": {
-      "saveConflict": "Email này đã được người khác sử dụng. Chưa có gì được lưu.",
-      "saveInvalid": "Hãy kiểm tra thông tin đã nhập. Nhóm hoặc vai trò đã chọn có thể không còn tồn tại. Chưa có gì được lưu.",
-      "saveUnavailable": "Không thể chỉnh sửa người này nữa. Chưa có gì được lưu.",
-      "saveFailed": "Không thể lưu thay đổi. Chưa có gì được lưu.",
-      "confirmTitle": "Xác nhận thay đổi",
-      "confirmDescription": "Xem lại những gì sẽ thay đổi cho {name} trước khi lưu.",
-      "confirmProfile": "Hồ sơ",
-      "confirmLost": "{count, plural, other {# mục kế thừa sẽ mất}}",
-      "keepEditing": "Tiếp tục sửa",
-      "confirmSave": "Xác nhận và lưu",
-      "undo": "Hoàn tác",
-      "pickerGroups": "Chọn nhóm cho người này.",
-      "pickerRoles": "Chọn vai trò cho người này.",
-      "title": "Sửa {name}",
-      "save": "Lưu thay đổi",
-      "saving": "Đang lưu…",
-      "inheritedNote": "Mục kế thừa phát sinh từ các mục được gán và sẽ cập nhật sau khi lưu."
-    },
-    "create": {
-      "remove": "Gỡ {name}",
-      "profile": "Hồ sơ",
-      "firstName": "Tên riêng",
-      "lastName": "Họ",
-      "username": "Tên đăng nhập",
-      "email": "Email",
-      "access": "Quyền truy cập",
-      "groups": "Nhóm người dùng",
-      "roles": "Vai trò",
-      "addGroups": "Thêm nhóm người dùng",
-      "addRoles": "Thêm vai trò",
+    "bulkAction": {
+      "incomplete": "yêu cầu chưa hoàn tất",
+      "close": "Đóng",
       "cancel": "Huỷ"
     },
+    "relations": {
+      "all": "Tất cả",
+      "none": "Không có",
+      "noMatches": "Không có kết quả",
+      "filterCount": "{label}, {count} mục",
+      "showInherited": "Hiện mục kế thừa",
+      "assignedCount": "Được gán ({count})",
+      "inheritedCount": "Kế thừa ({count})",
+      "moreSources": "+{count}",
+      "remove": "Gỡ {name}",
+      "undo": "Hoàn tác"
+    },
     "picker": {
-      "groups": {
-        "title": "Thêm nhóm người dùng",
-        "description": "Chọn nhóm người dùng cho thành viên mới.",
-        "selected": "Nhóm người dùng đã chọn",
-        "search": "Tìm nhóm người dùng",
-        "none": "Không tìm thấy nhóm người dùng."
-      },
-      "roles": {
-        "title": "Thêm vai trò",
-        "description": "Chọn vai trò cho thành viên mới.",
-        "selected": "Vai trò đã chọn",
-        "search": "Tìm vai trò",
-        "none": "Không tìm thấy vai trò."
-      },
       "searchPlaceholder": "Tìm theo tên hoặc mã",
       "retry": "Thử lại",
       "loading": "Đang tải…",
@@ -191,40 +118,12 @@
       "cancel": "Huỷ",
       "done": "Xong"
     },
-    "detail": {
-      "loading": "Đang tải người dùng…",
-      "loadFailed": "Không thể tải người dùng này",
-      "unavailableTitle": "Không có người dùng này",
-      "unavailableDescription": "Người dùng không tồn tại hoặc bạn không có quyền truy cập.",
-      "edit": "Sửa",
-      "access": "Quyền truy cập",
-      "groups": "Nhóm",
-      "roles": "Vai trò",
-      "none": "Không có",
-      "assigned": "Được gán",
-      "inherited": "Kế thừa",
-      "inheritedCount": "Kế thừa ({count})",
-      "searchAccess": "Tìm nhóm và vai trò",
-      "filterAll": "Tất cả",
-      "filterCount": "{label}, {count} mục",
-      "showInherited": "Hiện mục kế thừa",
-      "filterGroups": "Lọc nhóm",
-      "filterRoles": "Lọc vai trò",
-      "noMatches": "Không có kết quả",
-      "moreSources": "+{count}",
-      "assignedCount": "Được gán ({count})",
-      "viaGroup": "qua nhóm {name}",
-      "viaRole": "qua vai trò {name}"
-    },
-    "statements": {
-      "title": "Statement hiệu lực",
-      "note": "Các Statement đang áp dụng cho người này. Đây là các quyền ứng viên, không bảo đảm một yêu cầu được cho phép.",
-      "empty": "Người này không có Statement hiệu lực.",
-      "code": "Mã",
-      "description": "Mô tả",
-      "subject": "statement",
-      "subjectOne": "statement",
-      "defaultSort": "Mã, A đến Z"
+    "review": {
+      "title": "Xác nhận thay đổi",
+      "lost": "{count, plural, other {# mục kế thừa sẽ mất}}",
+      "keepEditing": "Tiếp tục sửa",
+      "confirm": "Xác nhận và lưu",
+      "saving": "Đang lưu…"
     }
   },
   "statementPlayground": {
@@ -404,13 +303,13 @@
         "codeTaken": "Đã có Statement dùng mã này.",
         "unconfirmed": "Chưa rõ kết quả. Hãy xem Quy tắc truy cập trước khi thử lại."
       }
+    },
+    "rolePicker": {
+      "title": "Thêm vai trò",
+      "selected": "Vai trò đã chọn",
+      "search": "Tìm vai trò",
+      "none": "Không tìm thấy vai trò."
     }
-  },
-  "configuration": {
-    "userRetention": "Thời gian lưu giữ người dùng",
-    "loadFailed": "Không thể tải cấu hình",
-    "retry": "Thử lại",
-    "loading": "Đang tải…"
   },
   "tickets": {
     "columns": {

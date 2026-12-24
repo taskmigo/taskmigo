@@ -6,8 +6,13 @@ name: People
 
 operations:
   - groups.list
+  - roles.list
   - users.create
+  - users.delete
+  - users.effectiveStatements
   - users.get
+  - users.list
+  - users.update
 
 locales:
   default: en

@@ -77,112 +77,39 @@
     "openWorkspace": "Open workspace",
     "tagline": "Bring clarity to complexity."
   },
-  "people": {
-    "empty": {
-      "pageTitle": "This page is empty",
-      "pageDescription": "This page has no people.",
-      "previous": "Previous",
-      "firstPage": "First page",
-      "noMatchesTitle": "No people found",
-      "noMatchesDescription": "No people match this filter.",
-      "clearFilters": "Clear filters"
-    },
-    "status": {
-      "ACTIVE": "ACTIVE",
-      "SUSPENDED": "SUSPENDED",
-      "DISABLED": "DISABLED",
-      "RETAINED": "RETAINED"
-    },
-    "columns": {
-      "selectAll": "Select all people on this page",
-      "name": "Name",
-      "firstName": "First name",
-      "lastName": "Last name",
-      "username": "Username",
-      "email": "Email",
-      "status": "Status",
-      "anyStatus": "Any status",
-      "retainedAt": "Retained at"
-    },
-    "delete": {
-      "unknownPerson": "Unknown person",
-      "doneTitle": "People deleted",
-      "partialTitle": "Some people were not deleted",
-      "summary": "{deleted} deleted, {failed} failed.",
-      "failedList": "Failed deletions",
-      "reason": {
-        "unavailable": "not allowed or no longer available",
-        "incomplete": "request did not complete",
-        "failed": "request failed"
-      },
-      "close": "Close",
-      "confirmTitle": "Delete {count, plural, one {# person} other {# people}}?",
-      "confirmDescription": "They lose access immediately and cannot be restored. Identifying data is erased after the configured retention period, or immediately when none is configured. Deleting is not atomic: if a deletion fails, the others still continue.",
-      "list": "People to delete",
-      "cancel": "Cancel",
-      "deleting": "Deleting…",
-      "delete": "Delete"
-    },
-    "list": {
-      "title": "People",
-      "description": "People in your workspace.",
-      "add": "Add person",
-      "selectedGroup": "Selected people",
+  "components": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "table": {
+      "rows": "rows",
       "selected": "{count} selected",
       "clear": "Clear",
-      "delete": "Delete",
-      "person": "person",
-      "subjectPlural": "people",
-      "select": "Select {name}"
+      "pageTitle": "This page is empty",
+      "pageDescription": "This page has no {subject}.",
+      "previous": "Previous",
+      "firstPage": "First page",
+      "noMatchesTitle": "No {subject} found",
+      "noMatchesDescription": "No {subject} match this filter.",
+      "clearFilters": "Clear filters"
     },
-    "edit": {
-      "saveConflict": "That email is already in use by another person. Nothing was saved.",
-      "saveInvalid": "Check the entered details. A selected Group or Role may no longer exist. Nothing was saved.",
-      "saveUnavailable": "This person can no longer be edited. Nothing was saved.",
-      "saveFailed": "Unable to save the changes. Nothing was saved.",
-      "confirmTitle": "Confirm changes",
-      "confirmDescription": "Review what will change for {name} before saving.",
-      "confirmProfile": "Profile",
-      "confirmLost": "{count, plural, one {# inherited entry will be lost} other {# inherited entries will be lost}}",
-      "keepEditing": "Keep editing",
-      "confirmSave": "Confirm and save",
-      "undo": "Undo",
-      "pickerGroups": "Choose the groups for this person.",
-      "pickerRoles": "Choose the roles for this person.",
-      "title": "Edit {name}",
-      "save": "Save changes",
-      "saving": "Saving…",
-      "inheritedNote": "Inherited entries follow from these assignments and refresh after you save."
-    },
-    "create": {
-      "remove": "Remove {name}",
-      "profile": "Profile",
-      "firstName": "First name",
-      "lastName": "Last name",
-      "username": "Username",
-      "email": "Email",
-      "access": "Access",
-      "groups": "Groups",
-      "roles": "Roles",
-      "addGroups": "Add groups",
-      "addRoles": "Add roles",
+    "bulkAction": {
+      "incomplete": "request did not complete",
+      "close": "Close",
       "cancel": "Cancel"
     },
+    "relations": {
+      "all": "All",
+      "none": "None",
+      "noMatches": "No matches",
+      "filterCount": "{label}, {count, plural, one {# item} other {# items}}",
+      "showInherited": "Show inherited",
+      "assignedCount": "Assigned ({count})",
+      "inheritedCount": "Inherited ({count})",
+      "moreSources": "+{count}",
+      "remove": "Remove {name}",
+      "undo": "Undo"
+    },
     "picker": {
-      "groups": {
-        "title": "Add groups",
-        "description": "Choose groups for the new person.",
-        "selected": "Selected groups",
-        "search": "Search groups",
-        "none": "No groups found."
-      },
-      "roles": {
-        "title": "Add roles",
-        "description": "Choose roles for the new person.",
-        "selected": "Selected roles",
-        "search": "Search roles",
-        "none": "No roles found."
-      },
       "searchPlaceholder": "Search by name or code",
       "retry": "Try again",
       "loading": "Loading…",
@@ -191,40 +118,12 @@
       "cancel": "Cancel",
       "done": "Done"
     },
-    "detail": {
-      "loading": "Loading person…",
-      "loadFailed": "Unable to load this person",
-      "unavailableTitle": "This person is not available",
-      "unavailableDescription": "The person does not exist or you do not have access to them.",
-      "edit": "Edit",
-      "access": "Access",
-      "groups": "Groups",
-      "roles": "Roles",
-      "none": "None",
-      "assigned": "Assigned",
-      "inherited": "Inherited",
-      "inheritedCount": "Inherited ({count})",
-      "searchAccess": "Search groups and roles",
-      "filterAll": "All",
-      "filterCount": "{label}, {count, plural, one {# item} other {# items}}",
-      "showInherited": "Show inherited",
-      "filterGroups": "Filter groups",
-      "filterRoles": "Filter roles",
-      "noMatches": "No matches",
-      "moreSources": "+{count}",
-      "assignedCount": "Assigned ({count})",
-      "viaGroup": "via group {name}",
-      "viaRole": "via role {name}"
-    },
-    "statements": {
-      "title": "Effective Statements",
-      "note": "Statements that currently apply to this person. They are grant candidates, not a guarantee that a request is allowed.",
-      "empty": "This person has no effective Statements.",
-      "code": "Code",
-      "description": "Description",
-      "subject": "statements",
-      "subjectOne": "statement",
-      "defaultSort": "Code, A to Z"
+    "review": {
+      "title": "Confirm changes",
+      "lost": "{count, plural, one {# inherited entry will be lost} other {# inherited entries will be lost}}",
+      "keepEditing": "Keep editing",
+      "confirm": "Confirm and save",
+      "saving": "Saving…"
     }
   },
   "statementPlayground": {
@@ -404,13 +303,13 @@
         "codeTaken": "Another Statement already has this code.",
         "unconfirmed": "The result is unknown. Check Access rules before you try again."
       }
+    },
+    "rolePicker": {
+      "title": "Add roles",
+      "selected": "Selected roles",
+      "search": "Search roles",
+      "none": "No roles found."
     }
-  },
-  "configuration": {
-    "userRetention": "User retention",
-    "loadFailed": "Unable to load configuration",
-    "retry": "Try again",
-    "loading": "Loading…"
   },
   "tickets": {
     "columns": {

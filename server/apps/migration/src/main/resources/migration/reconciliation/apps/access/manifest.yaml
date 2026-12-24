@@ -6,6 +6,7 @@ name: Access
 
 operations:
   - roles.list
+  - statementPlayground.operations
   - statements.list
 
 locales:

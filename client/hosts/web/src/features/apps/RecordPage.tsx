@@ -7,12 +7,11 @@ import { Button } from "@taskmigo/ui/Button";
 import { Skeleton } from "@taskmigo/ui/Skeleton";
 import { useTranslations } from "next-intl";
 import { createContext, useContext, type ReactNode } from "react";
-import type { z } from "zod";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
-import type { RecordDefinition } from "./definition.ts";
-import { recordOperation } from "./operations.ts";
-
-export type AppRecord = Readonly<Record<string, unknown>>;
+import type { DataSource, RecordDefinition } from "./definition.ts";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { readRecord, type AppRecord } from "./operations.ts";
+import { readPath } from "./references.ts";
 
 /** Names the page in the header. A page about one record passes the name of the record once it is known. */
 export type RenderTitle = (state?: { title?: string | undefined; loading: boolean }) => ReactNode;
@@ -30,22 +29,45 @@ export function BlockFailure() {
   );
 }
 
-/** Gives the record of the page to a component, once it has the shape that the component needs. */
-export function WithRecord<S extends z.ZodType>({
-  schema,
-  children,
-}: {
-  schema: S;
-  children: (record: z.output<S>) => ReactNode;
-}) {
-  const record = schema.safeParse(useContext(RecordContext));
-  if (!record.success) {
-    console.error("The record of this page does not fit the component", record.error);
+// Never reuse a cached record: access can change between visits.
+function useRecord({ operation, input = {} }: DataSource) {
+  const sdk = useSDK();
 
-    return <BlockFailure />;
+  return useQuery({
+    queryKey: ["apps", operation, input],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => readRecord(sdk, operation, input, signal),
+  });
+}
+
+/** Gives the record that the page is about to a component. */
+export function WithRecord({ children }: { children: (record: AppRecord) => ReactNode }) {
+  return children(useContext(RecordContext));
+}
+
+/** Reads a record for one block of a page. The rest of the page does not wait for it. */
+export function LoadRecord({ source, children }: { source: DataSource; children: (record: AppRecord) => ReactNode }) {
+  const t = useTranslations("components");
+  const errorText = useErrorText();
+  const { data, error, isPending, refetch } = useRecord(source);
+
+  if (isPending) {
+    return <Skeleton role="status" aria-label={t("loading")} className="h-24 w-full" />;
   }
 
-  return children(record.data);
+  return data ? (
+    children(data)
+  ) : (
+    <Alert variant="destructive">
+      <AlertTitle>{errorText(error)}</AlertTitle>
+      <AlertDescription>
+        <Button variant="outline" onClick={() => void refetch()}>
+          {t("retry")}
+        </Button>
+      </AlertDescription>
+    </Alert>
+  );
 }
 
 /** Reads the record that a page is about, and shows the page once it is there. */
@@ -61,16 +83,7 @@ export function RecordPage({
   children: ReactNode;
 }) {
   const t = useTranslations("connection");
-  const sdk = useSDK();
-  const { operation, input = {} } = source;
-
-  // Never reuse a cached record: access can change between visits.
-  const resource = useQuery({
-    queryKey: ["apps", operation, input],
-    gcTime: 0,
-    retry: false,
-    queryFn: async ({ signal }) => recordOperation(operation)(sdk, input, signal),
-  });
+  const resource = useRecord(source);
 
   if (resource.isPending) {
     return (
@@ -108,7 +121,7 @@ export function RecordPage({
     );
   }
 
-  const name = resource.data[title];
+  const name = readPath(resource.data, title);
 
   return (
     <RecordContext value={resource.data}>

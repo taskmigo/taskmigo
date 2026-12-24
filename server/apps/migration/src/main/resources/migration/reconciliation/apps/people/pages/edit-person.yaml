@@ -1,5 +1,116 @@
 ---
-layout:
-  - component: PersonEdit
-    props:
+data:
+  person:
+    operation: users.get
+    input:
       id: $params.personId
+
+record:
+  data: $data.person
+  title: displayName
+  loading: $t(person.loading)
+  failed: $t(person.failed)
+  unavailable:
+    title: $t(person.unavailable.title)
+    description: $t(person.unavailable.description)
+
+actions:
+  openPerson:
+    navigate:
+      page: person
+      params:
+        personId: $params.personId
+
+  updatePerson:
+    call: users.update
+    onlyChanged: true
+    input:
+      id: $params.personId
+      firstName: $form.firstName
+      lastName: $form.lastName
+      emails: $form.email
+      groupIds: $form.access.group
+      roleIds: $form.access.role
+    onSuccess:
+      navigate:
+        page: person
+        params:
+          personId: $params.personId
+    onError:
+      "400": $t(editPerson.invalid)
+      "403": $t(editPerson.unavailable)
+      "404": $t(editPerson.unavailable)
+      "409": $t(editPerson.conflict)
+      default: $t(editPerson.failed)
+
+layout:
+  - component: Form
+    data: $data.person
+    props:
+      title: $t(editPerson.title)
+      subtitle: username
+      avatar: displayName
+      submitLabel: $t(editPerson.submit)
+      submittingLabel: $t(editPerson.submitting)
+      cancelLabel: $t(addPerson.cancel)
+      review: $t(editPerson.review)
+      sections:
+        - title: $t(person.profile)
+          fields:
+            - name: firstName
+              type: text
+              label: $t(person.fields.firstName)
+              required: true
+            - name: lastName
+              type: text
+              label: $t(person.fields.lastName)
+              required: true
+            - name: username
+              type: text
+              label: $t(person.fields.username)
+              readOnly: true
+            - name: email
+              type: email
+              label: $t(person.fields.email)
+              value: emails
+              list: first
+        - title: $t(person.access)
+          description: $t(editPerson.inheritedNote)
+          fields:
+            - name: access
+              type: relations
+              label: $t(person.access)
+              searchLabel: $t(person.relations.search)
+              sources:
+                GROUP: $t(person.relations.viaGroup)
+                ROLE: $t(person.relations.viaRole)
+              relations:
+                - name: group
+                  label: $t(person.relations.groups)
+                  icon: users
+                  assigned: groups.assigned
+                  inherited: groups.inherited
+                  addLabel: $t(person.relations.addGroups)
+                  picker:
+                    operation: groups.list
+                    title: $t(person.relations.addGroups)
+                    description: $t(editPerson.chooseGroups)
+                    selectedLabel: $t(person.relations.selectedGroups)
+                    searchLabel: $t(person.relations.searchGroups)
+                    empty: $t(person.relations.noGroups)
+                - name: role
+                  label: $t(person.relations.roles)
+                  icon: shield
+                  assigned: roles.assigned
+                  inherited: roles.inherited
+                  addLabel: $t(person.relations.addRoles)
+                  picker:
+                    operation: roles.list
+                    title: $t(person.relations.addRoles)
+                    description: $t(editPerson.chooseRoles)
+                    selectedLabel: $t(person.relations.selectedRoles)
+                    searchLabel: $t(person.relations.searchRoles)
+                    empty: $t(person.relations.noRoles)
+    on:
+      submit: updatePerson
+      cancel: openPerson

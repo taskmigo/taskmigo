@@ -5,9 +5,10 @@ import { useLocale, type Locale } from "next-intl";
 import { Suspense, type ReactNode } from "react";
 import { namesPage, renderBlock } from "./Catalog.tsx";
 import { readDefinition } from "./definition.ts";
-import { recordOperation } from "./operations.ts";
+import { checkOperation } from "./operations.ts";
 import { BlockFailure, RecordPage, type RenderTitle } from "./RecordPage.tsx";
-import { resolveText } from "./text.ts";
+import { SelectionProvider } from "./components/Selection.tsx";
+import { resolveText, textTemplate } from "./text.ts";
 
 interface Viewer {
   locale: Locale;
@@ -21,10 +22,10 @@ export function renderPage(page: AppPage, { locale, userId, renderTitle }: Viewe
 
   let definition;
   try {
-    definition = readDefinition(page);
+    definition = readDefinition(page, userId);
     if (definition.record) {
       const { source, loading, failed, unavailable } = definition.record;
-      recordOperation(source.operation);
+      checkOperation(source.operation, Object.keys(source.input ?? {}));
       for (const value of [loading, failed, unavailable.title, unavailable.description]) {
         text(value);
       }
@@ -38,9 +39,19 @@ export function renderPage(page: AppPage, { locale, userId, renderTitle }: Viewe
   const { record, blocks } = definition;
   let named = record !== undefined;
 
+  const context = {
+    userId,
+    renderTitle,
+    pages: page.pages,
+    hasRecord: record !== undefined,
+    storageKey: `taskmigo:columns:v1:${page.app}:${page.id}:${userId}`,
+    text,
+    template: (value: string) => textTemplate(value, page.messages, locale),
+  };
+
   const rendered = blocks.map((block, index): ReactNode | undefined => {
     try {
-      const content = renderBlock(block, { userId, renderTitle, pages: page.pages, text });
+      const content = renderBlock(block, context);
 
       named ||= namesPage(block);
 
@@ -80,7 +91,7 @@ export function AppPageView({
   );
 
   return (
-    <>
+    <SelectionProvider>
       {title}
       {record ? (
         <RecordPage record={record} text={text} renderTitle={renderTitle}>
@@ -89,6 +100,6 @@ export function AppPageView({
       ) : (
         content
       )}
-    </>
+    </SelectionProvider>
   );
 }

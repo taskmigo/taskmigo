@@ -4,7 +4,8 @@ import { cleanup, render } from "@testing-library/react";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
-import { AssignmentPicker, type Choice } from "./AssignmentPicker.tsx";
+import type { Choice } from "./RelationList.tsx";
+import { ResourcePicker } from "./ResourcePicker.tsx";
 
 afterEach(cleanup);
 
@@ -13,6 +14,15 @@ const catalog = Array.from({ length: 12 }, (_, index) => ({
   displayName: (index === 11 ? "Special " : "Group ") + index,
   code: "code-" + index,
 }));
+
+const content = {
+  operation: "groups.list",
+  title: "Add groups",
+  description: "Choose groups",
+  selectedLabel: "Selected groups",
+  searchLabel: "Search groups",
+  empty: "No groups found",
+};
 
 function open(selected: Choice[] = []) {
   const list = vi.fn(async (input: { page: number; pageSize: number; search?: string }) => {
@@ -49,7 +59,7 @@ function open(selected: Choice[] = []) {
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SDKProvider sdk={sdk}>
-          <AssignmentPicker kind="groups" selected={selected} open onOpenChange={onOpenChange} onDone={onDone} />
+          <ResourcePicker content={content} selected={selected} open onOpenChange={onOpenChange} onDone={onDone} />
         </SDKProvider>
       </QueryClientProvider>
     </IntlTestProvider>,

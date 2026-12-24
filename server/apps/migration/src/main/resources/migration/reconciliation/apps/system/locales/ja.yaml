@@ -10,3 +10,4 @@ auditHistory:
 configuration:
   title: 構成
   navigationDescription: アプリケーション設定を管理します。
+  userRetention: ユーザーの保持期間

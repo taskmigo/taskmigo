@@ -6,6 +6,7 @@ name: System
 
 operations:
   - audit.listUserLogs
+  - configuration.get
 
 locales:
   default: en

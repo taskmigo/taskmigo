@@ -10,10 +10,9 @@ actions:
       firstName: $form.firstName
       lastName: $form.lastName
       username: $form.username
-      emails:
-        - $form.email
-      groupIds: $form.access.groups
-      roleIds: $form.access.roles
+      emails: $form.email
+      groupIds: $form.access.group
+      roleIds: $form.access.role
     onSuccess:
       navigate:
         page: people
@@ -50,11 +49,37 @@ layout:
               required: true
             - name: email
               type: email
+              list: first
               label: $t(person.fields.email)
         - title: $t(person.access)
           fields:
             - name: access
-              type: access
+              type: relations
+              label: $t(person.access)
+              searchLabel: $t(person.relations.search)
+              relations:
+                - name: group
+                  label: $t(person.relations.groups)
+                  icon: users
+                  addLabel: $t(person.relations.addGroups)
+                  picker:
+                    operation: groups.list
+                    title: $t(person.relations.addGroups)
+                    description: $t(addPerson.chooseGroups)
+                    selectedLabel: $t(person.relations.selectedGroups)
+                    searchLabel: $t(person.relations.searchGroups)
+                    empty: $t(person.relations.noGroups)
+                - name: role
+                  label: $t(person.relations.roles)
+                  icon: shield
+                  addLabel: $t(person.relations.addRoles)
+                  picker:
+                    operation: roles.list
+                    title: $t(person.relations.addRoles)
+                    description: $t(addPerson.chooseRoles)
+                    selectedLabel: $t(person.relations.selectedRoles)
+                    searchLabel: $t(person.relations.searchRoles)
+                    empty: $t(person.relations.noRoles)
     on:
       submit: createPerson
       cancel: openPeople

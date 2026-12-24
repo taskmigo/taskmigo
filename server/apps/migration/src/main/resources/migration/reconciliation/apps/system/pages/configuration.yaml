@@ -1,7 +1,16 @@
 ---
+data:
+  configuration:
+    operation: configuration.get
+
 layout:
   - component: PageHeader
     props:
       title: $t(configuration.title)
 
-  - component: UserRetention
+  - component: DetailList
+    data: $data.configuration
+    props:
+      fields:
+        - field: retention.user
+          label: $t(configuration.userRetention)

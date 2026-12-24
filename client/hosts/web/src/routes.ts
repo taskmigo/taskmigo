@@ -20,7 +20,6 @@ export const routes = {
 } as const;
 
 export const personPath = (id: string) => routes.people + "/" + encodeURIComponent(id);
-export const editPersonPath = (id: string) => personPath(id) + "/edit";
 export const ticketPath = (id: string) => routes.tickets + "/" + encodeURIComponent(id);
 export const ticketFieldPath = (id: string) => routes.ticketFields + "/" + encodeURIComponent(id);
 export const ticketTypePath = (id: string) => routes.ticketTypes + "/" + encodeURIComponent(id);

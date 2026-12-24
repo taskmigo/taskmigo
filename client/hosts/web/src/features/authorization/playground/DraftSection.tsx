@@ -8,7 +8,8 @@ import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Sel
 import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { memo, useId, useState } from "react";
-import { AssignmentPicker, type Choice } from "#/features/identity/AssignmentPicker.tsx";
+import type { Choice } from "#/features/apps/components/RelationList.tsx";
+import { ResourcePicker } from "#/features/apps/components/ResourcePicker.tsx";
 import { highlightExpression } from "#/features/shared/language/expression-highlight.ts";
 import type { AttributeCatalog } from "./attributes.ts";
 import { coveredOperations, requestMethods, sharedAttributes } from "./operations.ts";
@@ -173,9 +174,15 @@ export const DraftSection = memo(function DraftSection({
           {error}
         </p>
       </div>
-      <AssignmentPicker
-        kind="roles"
-        description={t("pickRoles")}
+      <ResourcePicker
+        content={{
+          operation: "roles.list",
+          title: t("rolePicker.title"),
+          description: t("pickRoles"),
+          selectedLabel: t("rolePicker.selected"),
+          searchLabel: t("rolePicker.search"),
+          empty: t("rolePicker.none"),
+        }}
         selected={draft.roles}
         open={picking}
         onOpenChange={setPicking}
