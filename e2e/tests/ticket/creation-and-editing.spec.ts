@@ -95,7 +95,7 @@ test.describe("Creation and editing", () => {
       };
 
       for (const [action, leave] of Object.entries(interruptions)) {
-        await test.step(`When the editor ${action} and stays, then the entered title is kept`, async () => {
+        const prompt = await test.step(`When the editor ${action} and chooses to stay`, async () => {
           const [prompt] = await Promise.all([
             page.waitForEvent("dialog").then(async (dialog) => {
               await dialog.dismiss();
@@ -103,6 +103,10 @@ test.describe("Creation and editing", () => {
             }),
             leave(),
           ]);
+          return prompt;
+        });
+
+        await test.step(`Then the browser asked before the editor ${action}, and the entered title is kept`, async () => {
           expect(prompt).toBe("beforeunload");
           await expect(page).toHaveURL(detailUrl);
           await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Forgotten title");
