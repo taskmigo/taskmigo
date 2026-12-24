@@ -117,7 +117,7 @@ class DefaultGroupProvisioningServiceTest {
     void shouldDeleteManagedGroupWhenStableCodeExists() {
         // Arrange
         GroupCommandService groups = mock(GroupCommandService.class);
-        Group existing = Group.restore(UUID.randomUUID(), "engineering", "Engineering", null);
+        Group existing = Group.restore(UUID.randomUUID(), "engineering", "Engineering", null, true);
         when(groups.findByCode("engineering")).thenReturn(Optional.of(existing));
         UUID root = UUID.randomUUID();
         UUID leaf = UUID.randomUUID();

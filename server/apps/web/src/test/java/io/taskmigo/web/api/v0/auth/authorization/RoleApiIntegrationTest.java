@@ -8,12 +8,16 @@ import io.taskmigo.authorization.role.application.api.RoleService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateRoleRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateStatementRequest;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateUserRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementApiTarget;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementTarget;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.client.HttpClientErrorException;
@@ -166,6 +170,181 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
                 statement
             )
         ).isEqualTo(1);
+    }
+
+    /**
+     * Verifies that an update replaces the requested parts of a Role and that the details show the result.
+     *
+     * Given: a Role with one child and one Statement, and an update with a new name and other links.
+     * Expect: the details keep the code, show the new values and links only, without Statement conditions, and one
+     * UPDATE is audited.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-AC-0017")
+    @DisplayName("updates a role and shows its direct and inherited statements")
+    void shouldReplaceProfileAndLinksWhenRoleIsUpdated() {
+        // Arrange
+        UUID oldChild = this.createRole("OldChild", Set.of());
+        UUID newChild = this.createRole("NewChild", Set.of());
+        UUID oldStatement = this.createStatement("role-old-" + UUID.randomUUID());
+        UUID inheritedStatement = this.createStatement("role-inherited-" + UUID.randomUUID());
+        UUID newStatement = this.createStatement("role-new-" + UUID.randomUUID());
+        this.api().roles().replaceStatements(newChild, List.of(inheritedStatement));
+        String code = uniqueRoleName("UpdatedRole");
+        UUID id = this.access.createRole(code, "Before", "Kept text", Set.of(oldChild));
+        this.api().roles().replaceStatements(id, List.of(oldStatement));
+
+        // Act
+        this.api().patchJson(
+            "/api/v0/roles/" + id,
+            """
+            {"displayName":" After ","roleIds":["%s"],"statementIds":["%s"]}
+            """.formatted(newChild, newStatement)
+        );
+
+        // Assert
+        String details = this.api().get("/api/v0/roles/" + id);
+        assertThat(details)
+            .contains("\"code\":\"" + code + "\"")
+            .contains("\"displayName\":\"After\"")
+            .contains("\"description\":\"Kept text\"")
+            .contains("\"managed\":false")
+            .contains("\"assigned\":[{\"id\":\"" + newChild + "\"")
+            .contains("\"assigned\":[{\"id\":\"" + newStatement + "\"")
+            .contains("\"inherited\":[{\"id\":\"" + inheritedStatement + "\"")
+            .contains("\"effect\":\"ALLOW\"")
+            .doesNotContain("return true;", oldChild.toString(), oldStatement.toString());
+        assertThat(this.auditedOperations(id)).containsExactly("UPDATE");
+    }
+
+    /**
+     * Verifies that a rejected update leaves the whole Role unchanged.
+     *
+     * Given: a Role and its parent, and an update that renames the Role and makes the parent its child.
+     * Expect: HTTP 400, and neither the name nor the hierarchy changed.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-AC-0017")
+    @DisplayName("rolls back an update that would create a cycle")
+    void shouldRollBackUpdateWhenHierarchyWouldContainCycle() {
+        // Arrange
+        UUID id = this.createRole("CycleChild", Set.of());
+        UUID parent = this.createRole("CycleParent", Set.of(id));
+
+        // Act + Assert
+        assertThatThrownBy(() ->
+            this.api().patchJson(
+                "/api/v0/roles/" + id,
+                "{\"displayName\":\"Changed\",\"roleIds\":[\"" + parent + "\"]}"
+            )
+        ).isInstanceOf(HttpClientErrorException.BadRequest.class);
+        assertThat(this.api().get("/api/v0/roles/" + id)).doesNotContain("Changed", parent.toString());
+        assertThat(this.auditedOperations(id)).isEmpty();
+    }
+
+    /**
+     * Verifies that deleting a Role removes only the Role and its links.
+     *
+     * Given: a Role with a parent, a child, a Statement and one person who is assigned it.
+     * Expect: the Role reads as HTTP 404, the person and parent no longer have it, and child and Statement remain.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-AC-0018")
+    @DisplayName("deletes a role with its links and keeps what it linked")
+    void shouldRemoveOnlyRoleAndLinksWhenRoleIsDeleted() {
+        // Arrange
+        UUID child = this.createRole("KeptChild", Set.of());
+        UUID id = this.createRole("DeletedRole", Set.of(child));
+        UUID parent = this.createRole("KeptParent", Set.of(id));
+        UUID statement = this.createStatement("role-kept-" + UUID.randomUUID());
+        this.api().roles().replaceStatements(id, List.of(statement));
+        String username = "holder-" + UUID.randomUUID().toString().replace("-", "");
+        UUID holder = this.api()
+            .users()
+            .create(new CreateUserRequest(username, Set.of(), "Test", "User", Set.of(id), Set.of()));
+
+        // Act
+        this.api().roles().delete(id);
+
+        // Assert
+        assertThat(this.api().getStatus("/api/v0/roles/" + id)).isEqualTo(404);
+        assertThat(this.api().getStatus("/api/v0/roles/" + child)).isEqualTo(200);
+        assertThat(this.api().get("/api/v0/roles/" + parent)).doesNotContain(id.toString());
+        assertThat(this.api().get("/api/v0/users/" + holder)).doesNotContain(id.toString(), child.toString());
+        assertThat(
+            this.jdbc.queryForObject("select count(*) from statements where id = ?", Integer.class, statement)
+        ).isEqualTo(1);
+        assertThat(this.auditedOperations(id)).containsExactly("DELETE");
+    }
+
+    /**
+     * Verifies that an installed Role is read-only over HTTP.
+     *
+     * Given: a Role that provisioning installed.
+     * Expect: its details say that it is managed, PATCH and DELETE return HTTP 409, and it still exists unchanged.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-AC-0018")
+    @DisplayName("refuses to change or delete an installed role")
+    void shouldReturnConflictWhenInstalledRoleIsChangedOrDeleted() {
+        // Arrange
+        UUID id = Objects.requireNonNull(
+            this.jdbc.queryForObject("select id from roles where managed and code = 'system-operator'", UUID.class)
+        );
+        assertThat(this.api().get("/api/v0/roles/" + id)).contains("\"managed\":true");
+
+        // Act + Assert
+        assertThatThrownBy(() ->
+            this.api().patchJson("/api/v0/roles/" + id, "{\"displayName\":\"Changed\"}")
+        ).isInstanceOf(HttpClientErrorException.Conflict.class);
+        assertThatThrownBy(() -> this.api().roles().delete(id)).isInstanceOf(HttpClientErrorException.Conflict.class);
+        assertThat(this.api().get("/api/v0/roles/" + id)).contains("\"displayName\":\"System Operator\"");
+    }
+
+    /**
+     * Verifies that a Role is created together with its Statements.
+     *
+     * Given: a creation request with one existing and then one unknown Statement.
+     * Expect: the first Role has the Statement and a CREATE event; the second is refused with HTTP 400 and not stored.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0009")
+    @DisplayName("creates a role with statements as one change")
+    void shouldCreateRoleWithStatementsWhenStatementsExist() {
+        // Arrange
+        UUID statement = this.createStatement("role-created-" + UUID.randomUUID());
+        String code = uniqueRoleName("WithStatement");
+        String refused = uniqueRoleName("Refused");
+        String body = "{\"code\":\"%s\",\"displayName\":\"Created\",\"statementIds\":[\"%s\"]}";
+
+        // Act
+        this.api().postJson("/api/v0/roles", body.formatted(code, statement));
+
+        // Assert
+        UUID id = Objects.requireNonNull(
+            this.jdbc.queryForObject("select id from roles where code = ?", UUID.class, code)
+        );
+        assertThat(this.api().get("/api/v0/roles/" + id)).contains(statement.toString());
+        assertThat(this.auditedOperations(id)).containsExactly("CREATE");
+        assertThatThrownBy(() ->
+            this.api().postJson("/api/v0/roles", body.formatted(refused, UUID.randomUUID()))
+        ).isInstanceOf(HttpClientErrorException.BadRequest.class);
+        assertThat(
+            this.jdbc.queryForObject("select count(*) from roles where code = ?", Integer.class, refused)
+        ).isZero();
+    }
+
+    private UUID createRole(String prefix, Set<UUID> childIds) {
+        String code = uniqueRoleName(prefix);
+        return this.access.createRole(code, code, null, childIds);
+    }
+
+    private List<@Nullable String> auditedOperations(UUID id) {
+        return this.jdbc.queryForList(
+            "select operation from audit_logs where entity_type = 'role' and entity_id = ? order by occurred_at",
+            String.class,
+            id.toString()
+        );
     }
 
     private UUID createStatement(String name) {

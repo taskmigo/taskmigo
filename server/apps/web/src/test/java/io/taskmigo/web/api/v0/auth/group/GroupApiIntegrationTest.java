@@ -3,17 +3,25 @@ package io.taskmigo.web.api.v0.auth.group;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.audit.context.AuditCause;
+import io.taskmigo.audit.context.AuditContext;
+import io.taskmigo.audit.context.AuditContexts;
+import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.application.api.RoleService;
 import io.taskmigo.authorization.subject.application.api.SubjectRoleQueryService;
 import io.taskmigo.identity.authorization.IdentitySubjects;
 import io.taskmigo.identity.group.application.api.GroupService;
+import io.taskmigo.identity.provisioning.application.api.GroupProvisioningService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateGroupRequest;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateUserRequest;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.client.HttpClientErrorException;
@@ -22,17 +30,20 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private final RoleService access;
     private final GroupService groups;
+    private final GroupProvisioningService provisioning;
     private final SubjectRoleQueryService effectiveRoles;
     private final JdbcTemplate jdbc;
 
     GroupApiIntegrationTest(
         RoleService access,
         GroupService groups,
+        GroupProvisioningService provisioning,
         SubjectRoleQueryService effectiveRoles,
         JdbcTemplate jdbc
     ) {
         this.access = access;
         this.groups = groups;
+        this.provisioning = provisioning;
         this.effectiveRoles = effectiveRoles;
         this.jdbc = jdbc;
     }
@@ -149,6 +160,149 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
         );
 
         assertThat(this.jdbc.queryForObject("select count(*) from groups", Integer.class)).isEqualTo(before);
+    }
+
+    /**
+     * Verifies that an update replaces the requested parts of a Group and that the details show the result.
+     *
+     * Given: a Group with one child and one Role, and an update with a new name, no description and other links.
+     * Expect: the details keep the code, show the new values and links only, and one UPDATE is audited.
+     */
+    @Test
+    @Tag("requirement:GROUP-AC-0001")
+    @DisplayName("updates a group and shows its direct and inherited access")
+    void shouldReplaceProfileAndLinksWhenGroupIsUpdated() {
+        // Arrange
+        UUID oldRole = this.role("OldRole", Set.of());
+        UUID inheritedRole = this.role("Inherited", Set.of());
+        UUID newRole = this.role("NewRole", Set.of(inheritedRole));
+        UUID oldChild = this.group("OldChild", Set.of(), Set.of());
+        UUID grandchild = this.group("Grandchild", Set.of(), Set.of());
+        UUID newChild = this.group("NewChild", Set.of(grandchild), Set.of());
+        String code = uniqueGroupCode("Updated");
+        UUID id = this.groups.create(code, "Before", "Old text", Set.of(oldChild), Set.of(oldRole));
+
+        // Act
+        this.api().patchJson(
+            "/api/v0/groups/" + id,
+            """
+            {"displayName":" After ","description":"","groupIds":["%s"],"roleIds":["%s"]}
+            """.formatted(newChild, newRole)
+        );
+
+        // Assert
+        String details = this.api().get("/api/v0/groups/" + id);
+        assertThat(details)
+            .contains("\"code\":\"" + code + "\"")
+            .contains("\"displayName\":\"After\"")
+            .contains("\"managed\":false")
+            .contains("\"assigned\":[{\"id\":\"" + newChild + "\"")
+            .contains("\"inherited\":[{\"id\":\"" + grandchild + "\"")
+            .contains("\"assigned\":[{\"id\":\"" + newRole + "\"")
+            .contains("\"inherited\":[{\"id\":\"" + inheritedRole + "\"")
+            .doesNotContain("Old text", oldChild.toString(), oldRole.toString());
+        assertThat(this.auditedOperations(id)).containsExactly("UPDATE");
+    }
+
+    /**
+     * Verifies that a rejected update leaves the whole Group unchanged.
+     *
+     * Given: a Group and its parent, and an update that renames the Group and makes the parent its child.
+     * Expect: HTTP 400, and neither the name nor the hierarchy changed.
+     */
+    @Test
+    @Tag("requirement:GROUP-AC-0001")
+    @DisplayName("rolls back an update that would create a cycle")
+    void shouldRollBackUpdateWhenHierarchyWouldContainCycle() {
+        // Arrange
+        UUID id = this.group("Child", Set.of(), Set.of());
+        UUID parent = this.group("Parent", Set.of(id), Set.of());
+
+        // Act + Assert
+        assertThatThrownBy(() ->
+            this.api().patchJson(
+                "/api/v0/groups/" + id,
+                "{\"displayName\":\"Changed\",\"groupIds\":[\"" + parent + "\"]}"
+            )
+        ).isInstanceOf(HttpClientErrorException.BadRequest.class);
+        assertThat(this.api().get("/api/v0/groups/" + id)).doesNotContain("Changed", parent.toString());
+        assertThat(this.auditedOperations(id)).isEmpty();
+    }
+
+    /**
+     * Verifies that deleting a Group removes only the Group and its links.
+     *
+     * Given: a Group with a parent, a child, a Role and one member.
+     * Expect: the Group reads as HTTP 404, its links are gone, and the parent, child, Role and member remain.
+     */
+    @Test
+    @Tag("requirement:GROUP-AC-0002")
+    @DisplayName("deletes a group with its links and keeps what it linked")
+    void shouldRemoveOnlyGroupAndLinksWhenGroupIsDeleted() {
+        // Arrange
+        UUID role = this.role("KeptRole", Set.of());
+        UUID child = this.group("KeptChild", Set.of(), Set.of());
+        UUID id = this.group("Deleted", Set.of(child), Set.of(role));
+        UUID parent = this.group("KeptParent", Set.of(id), Set.of());
+        String username = "member-" + UUID.randomUUID().toString().replace("-", "");
+        UUID member = this.api()
+            .users()
+            .create(new CreateUserRequest(username, Set.of(), "Test", "User", Set.of(), Set.of(id)));
+
+        // Act
+        this.api().groups().delete(id);
+
+        // Assert
+        assertThat(this.api().getStatus("/api/v0/groups/" + id)).isEqualTo(404);
+        assertThatThrownBy(() -> this.api().groups().delete(id)).isInstanceOf(HttpClientErrorException.NotFound.class);
+        assertThat(this.api().getStatus("/api/v0/groups/" + child)).isEqualTo(200);
+        assertThat(this.api().getStatus("/api/v0/roles/" + role)).isEqualTo(200);
+        assertThat(this.api().get("/api/v0/groups/" + parent)).doesNotContain(id.toString());
+        assertThat(this.api().get("/api/v0/users/" + member)).doesNotContain(id.toString(), role.toString());
+        assertThat(this.auditedOperations(id)).containsExactly("DELETE");
+    }
+
+    /**
+     * Verifies that an installed Group is read-only over HTTP.
+     *
+     * Given: a Group that provisioning installed.
+     * Expect: its details say that it is managed, PATCH and DELETE return HTTP 409, and it still exists unchanged.
+     */
+    @Test
+    @Tag("requirement:GROUP-AC-0002")
+    @DisplayName("refuses to change or delete an installed group")
+    void shouldReturnConflictWhenInstalledGroupIsChangedOrDeleted() {
+        // Arrange
+        UUID id = AuditContexts.call(
+            AuditContext.system("group-fixture", AuditExecutor.test("web-test"), AuditCause.test("installed-group")),
+            () -> this.provisioning.reconcileGroup(uniqueGroupCode("Installed"), "Installed", null, List.of()).id()
+        );
+        assertThat(this.api().get("/api/v0/groups/" + id)).contains("\"managed\":true");
+
+        // Act + Assert
+        assertThatThrownBy(() ->
+            this.api().patchJson("/api/v0/groups/" + id, "{\"displayName\":\"Changed\"}")
+        ).isInstanceOf(HttpClientErrorException.Conflict.class);
+        assertThatThrownBy(() -> this.api().groups().delete(id)).isInstanceOf(HttpClientErrorException.Conflict.class);
+        assertThat(this.api().get("/api/v0/groups/" + id)).doesNotContain("Changed");
+    }
+
+    private UUID role(String prefix, Set<UUID> childIds) {
+        String code = uniqueRoleName(prefix);
+        return this.access.createRole(code, code, null, childIds);
+    }
+
+    private UUID group(String prefix, Set<UUID> childIds, Set<UUID> roleIds) {
+        String code = uniqueGroupCode(prefix);
+        return this.groups.create(code, code, null, childIds, roleIds);
+    }
+
+    private List<@Nullable String> auditedOperations(UUID id) {
+        return this.jdbc.queryForList(
+            "select operation from audit_logs where entity_type = 'group' and entity_id = ? order by occurred_at",
+            String.class,
+            id.toString()
+        );
     }
 
     private static String uniqueRoleName(String prefix) {

@@ -326,7 +326,7 @@ class DefaultAuthorizationProvisioningServiceTest {
     void shouldDeleteRoleWhenManagedRoleExists() {
         // Arrange
         RoleCommandService roles = mock(RoleCommandService.class);
-        Role role = Role.restore(UUID.randomUUID(), "reader", "Reader", null, Set.of());
+        Role role = Role.restore(UUID.randomUUID(), "reader", "Reader", null, Set.of(), true);
         when(roles.findByCode("reader")).thenReturn(Optional.of(role));
         var service = service(roles, mock(StatementCommandService.class), mock(StatementService.class));
 

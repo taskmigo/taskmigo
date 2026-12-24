@@ -35,7 +35,7 @@ public final class DefaultGroupCommandService implements GroupCommandService {
         GroupCode normalizedCode = GroupCode.of(code);
         Group existing = this.groups.findByCode(normalizedCode).orElse(null);
         if (existing == null) {
-            Group created = Group.create(UUID.randomUUID(), normalizedCode.value(), displayName, description);
+            Group created = Group.install(UUID.randomUUID(), normalizedCode.value(), displayName, description);
             this.groups.save(created);
             return new GroupMutationResult(created.id(), true, true);
         }
@@ -50,6 +50,11 @@ public final class DefaultGroupCommandService implements GroupCommandService {
     @Override
     public Optional<Group> findByCode(@Nullable String code) {
         return this.groups.findByCode(GroupCode.of(code));
+    }
+
+    @Override
+    public void save(Group group) {
+        this.groups.save(group);
     }
 
     @Override

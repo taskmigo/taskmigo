@@ -29,6 +29,9 @@ public interface GroupService {
         return this.list(page, perPage, new ListQuerySpec<>(filter), authorization);
     }
 
+    /// Returns one Group with its children. Fails with NOT_FOUND without disclosure when it is not authorized.
+    GroupInfo read(UUID groupId, ObjectAuthorizationPredicate<GroupInfo> authorization);
+
     UUID create(@Nullable String code, @Nullable String displayName, @Nullable String description);
 
     UUID create(

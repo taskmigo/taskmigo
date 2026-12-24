@@ -34,7 +34,7 @@ public class JpaGroupCommandRepository implements GroupCommandRepository {
             }
             return;
         }
-        existing.updateProfile(group.profile().displayName(), group.profile().description());
+        existing.update(group);
         this.groups.flush();
     }
 

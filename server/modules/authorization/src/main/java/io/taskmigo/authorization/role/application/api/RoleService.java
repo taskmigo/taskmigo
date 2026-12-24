@@ -7,6 +7,8 @@ import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryPredicate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
@@ -18,6 +20,13 @@ public interface RoleService {
         @Nullable String description,
         @Nullable Collection<UUID> childRoleIds
     );
+
+    /// Returns one Role with its children. Fails with NOT_FOUND without disclosure when it is not authorized.
+    RoleInfo readRole(UUID roleId, ObjectAuthorizationPredicate<RoleInfo> authorization);
+
+    /// Returns the Statement ids assigned directly to each existing Role, by Role id.
+    Map<UUID, Set<UUID>> statementIds(Collection<UUID> roleIds);
+
     void requireRoles(Collection<UUID> ids);
 
     /// Returns the named Roles only, without their descendants, ordered by display name.

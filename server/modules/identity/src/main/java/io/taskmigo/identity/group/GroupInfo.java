@@ -10,5 +10,6 @@ public record GroupInfo(
     String code,
     String displayName,
     @Nullable String description,
+    boolean managed,
     List<GroupInfo> children
 ) {}

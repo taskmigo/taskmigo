@@ -12,6 +12,7 @@ public final class RoleRuleViolation extends RuntimeException {
         INVALID_CODE,
         REQUIRED_FIELD,
         FIELD_TOO_LONG,
+        MANAGED,
     }
 
     private final Reason reason;
@@ -37,6 +38,10 @@ public final class RoleRuleViolation extends RuntimeException {
 
     static RoleRuleViolation required(String field) {
         return new RoleRuleViolation(Reason.REQUIRED_FIELD, field + " is required");
+    }
+
+    static RoleRuleViolation managed() {
+        return new RoleRuleViolation(Reason.MANAGED, "Role is installed with the product and cannot be changed");
     }
 
     static RoleRuleViolation tooLong(String field, int maxLength) {

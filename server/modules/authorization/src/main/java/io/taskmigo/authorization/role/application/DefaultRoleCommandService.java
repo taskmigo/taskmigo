@@ -41,7 +41,7 @@ public final class DefaultRoleCommandService implements RoleCommandService {
         RoleCode normalizedCode = RoleCode.of(code);
         Role existing = this.roles.findByCode(normalizedCode).orElse(null);
         if (existing == null) {
-            Role created = Role.create(
+            Role created = Role.install(
                 UUID.randomUUID(),
                 normalizedCode.value(),
                 displayName,
@@ -77,10 +77,17 @@ public final class DefaultRoleCommandService implements RoleCommandService {
         this.save(role, statementIds);
     }
 
-    private Role require(UUID roleId) {
-        return this.roles
-            .find(roleId)
-            .orElseThrow(() -> new RoleException(RoleException.Type.INVALID_INPUT, "Role does not exist"));
+    @Override
+    public void delete(Role role) {
+        RoleHierarchy current = this.hierarchies.loadForMutation();
+        RoleHierarchy remaining = current.removing(role.id());
+        this.hierarchies.remove(role.id(), remaining);
+        this.roles.delete(role);
+    }
+
+    @Override
+    public void save(Role role) {
+        this.roles.save(role);
     }
 
     private void save(Role role, Collection<UUID> statementIds) {
@@ -89,11 +96,9 @@ public final class DefaultRoleCommandService implements RoleCommandService {
         }
     }
 
-    @Override
-    public void delete(Role role) {
-        RoleHierarchy current = this.hierarchies.loadForMutation();
-        RoleHierarchy remaining = current.removing(role.id());
-        this.hierarchies.remove(role.id(), remaining);
-        this.roles.delete(role);
+    private Role require(UUID roleId) {
+        return this.roles
+            .find(roleId)
+            .orElseThrow(() -> new RoleException(RoleException.Type.INVALID_INPUT, "Role does not exist"));
     }
 }

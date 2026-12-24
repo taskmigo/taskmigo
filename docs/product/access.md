@@ -35,15 +35,17 @@ A Statement describes a unique code, effect, scope, action target and condition.
 
 The default managed roles are Basic User, System Operator and Administrator. These are ordinary policy-controlled Roles, not bypass identities. The Global Group has Basic User; the protected System User has System Operator and belongs to Global; admin has Administrator and belongs to Global. The only Statements of Basic User let a Ticket's creator request that Ticket's history ([AUDIT-FR-0012](audit.md#audit-fr-0012--browse-ticket-audit-history)); the Administrator role has a Deny so that it sees history only for Tickets it created. Its description is not evidence of any other allowed operation. See [User registration](people.md#user-fr-0004--register-a-user) for current initial membership and the pending default-Global change.
 
-System Operator and Administrator have broad action grants and read visibility through their configured rules, subject to explicit denies, target-specific mutation rules and business invariants. The installed Administrator rule excludes System User from the People collection; System Operator can see that account. Both roles also hide the signed-in User from the People collection. Only System Operator may read another person's effective Statements ([USER-UI-0004](people.md#user-ui-0004--effective-statements)), use the Statement playground ([AUTHORIZATION-UI-0003](#authorization-ui-0003--statement-playground)) or read the ACL log ([AUTHORIZATION-UI-0004](#authorization-ui-0004--acl-log)), which reveal the Statements of any User; the installed Administrator rules deny all three. Both may update Tickets under the installed rules, but neither may delete the protected System User or repeat retained-user deletion. Other object mutations require their applicable allow rules; do not infer blanket permission from a role name.
+System Operator and Administrator have broad action grants and read visibility through their configured rules, subject to explicit denies, target-specific mutation rules and business invariants. The installed Administrator rule excludes System User from the People collection; System Operator can see that account. Both roles also hide the signed-in User from the People collection. Only System Operator may read another person's effective Statements ([USER-UI-0004](people.md#user-ui-0004--effective-statements)), use the Statement playground ([AUTHORIZATION-UI-0003](#authorization-ui-0003--statement-playground)) or read the ACL log ([AUTHORIZATION-UI-0004](#authorization-ui-0004--acl-log)), which reveal the Statements of any User; the installed Administrator rules deny all three. Both may update Tickets and change or delete Groups and Roles that are not installed under the installed rules, but neither may delete the protected System User or repeat retained-user deletion. Other object mutations require their applicable allow rules; do not infer blanket permission from a role name.
 
 The installed Administrator and System Operator receive explicit password-setting Request and Object grants and permission-check Request access. Other grants may authorize specific targets, including Administrators; the same target policy governs both action visibility and mutation. Basic User receives no credential-setting grant. A Deny overrides an Allow, and self, protected System User and inactive targets remain ineligible regardless of grants. See [People](people.md).
+
+Every migration sets these installed Roles and the Global Group back to their definition. They are therefore marked **Built-in** and are neither editable nor deletable ([AUTHORIZATION-FR-0016](#authorization-fr-0016--view-change-and-delete-a-role), [GROUP-FR-0003](people.md#group-fr-0003--view-change-and-delete-a-group)); access that differs from them belongs in a Role of its own.
 
 ## Functional Requirements
 
 ### AUTHORIZATION-FR-0009 — Manage Statements and Roles
 
-**AUTHORIZATION-FR-0001, AUTHORIZATION-FR-0002, AUTHORIZATION-FR-0003, AUTHORIZATION-FR-0004, AUTHORIZATION-FR-0005:** Authorized managers create, list and delete Statements; create and list Roles with child relationships; replace a Role's direct Statements. A new Role requires a unique code and nonblank display name. Unknown child references and duplicate codes prevent creation; unknown Statement references leave the previous assignment set intact. Empty replacement removes direct grants without changing inheritance or other relationships. Deleting a Statement removes its assignments, not its associated Roles or Users. Reject unauthorized mutations, cycles and invalid targets/conditions (AUTHORIZATION-BR-0030). See [search](search.md). No generic Role detail/edit/delete is promised.
+**AUTHORIZATION-FR-0001, AUTHORIZATION-FR-0002, AUTHORIZATION-FR-0003, AUTHORIZATION-FR-0004, AUTHORIZATION-FR-0005:** Authorized managers create, list and delete Statements; create and list Roles with child relationships; replace a Role's direct Statements. A new Role requires a unique code and nonblank display name. Unknown child references and duplicate codes prevent creation; unknown Statement references leave the previous assignment set intact. Empty replacement removes direct grants without changing inheritance or other relationships. Deleting a Statement removes its assignments, not its associated Roles or Users. Reject unauthorized mutations, cycles and invalid targets/conditions (AUTHORIZATION-BR-0030). See [search](search.md). See [AUTHORIZATION-FR-0016](#authorization-fr-0016--view-change-and-delete-a-role) for changing and deleting a Role.
 
 ### AUTHORIZATION-FR-0010 — Test a draft Statement
 
@@ -83,6 +85,12 @@ For one entry, the manager sees who sent the request, its masked input and every
 
 Reading the log is itself a request, so it has entries too.
 
+### AUTHORIZATION-FR-0016 — View, change and delete a Role
+
+An authorized manager views one Role with its child Roles and Statements, changes its display name, description, child Roles and Statements, and deletes it. Viewing a Role shows the code, description and effect of its Statements, never the effective access of a person.
+
+**Business rules (AUTHORIZATION-FR-0016):** The code is the Role's identity and does not change. A supplied child Role or Statement list replaces the direct assignments; omitted parts stay as they are, and an empty description clears it. All changes and their audit succeed or fail together; an unknown reference or a cycle leaves the Role unchanged. Deleting a Role removes it from every person, Group and parent Role at once and cannot be undone; its child Roles and Statements stay. A Role that Taskmigo installs can be viewed and assigned, but this requirement neither changes nor deletes it. A Role that the manager may not see reads the same as one that does not exist.
+
 ## User Experience
 
 ### AUTHORIZATION-UI-0001 — Access rules
@@ -91,7 +99,7 @@ Settings lists Rule (code), Description, Effect and Scope, with readable labels 
 
 ### AUTHORIZATION-UI-0002 — Roles
 
-Settings lists Name, Code and Description. Existing view is read-only; Role creation and direct assignment screens are tracked in [#449](https://github.com/taskmigo/taskmigo/issues/449). Use aligned desktop columns, responsive compact rows, pagination, clear loading/empty/error/denied states and recovery where possible. No separate canonical screenshots exist; [Settings](../design/screens/settings/desktop-light.webp) shows entry navigation.
+Settings lists Name, Code and Description. The list, its deletion, the details, **Add role** and **Edit** work as for Groups ([GROUP-UI-0001](people.md#group-ui-0001--groups), [GROUP-UI-0002](people.md#group-ui-0002--group-details-creation-and-editing)), with the breadcrumb **Workspace / Roles / {display name}**. **Access** lists the child Roles and the Statements of the Role. A Statement shows its code, description and effect; its condition and target are not shown. Confirming a deletion says that people and Groups lose the access that these Roles give them.
 
 ### AUTHORIZATION-UI-0003 — Statement playground
 
@@ -178,3 +186,11 @@ AUTHORIZATION-AC-0004, AUTHORIZATION-AC-0005, AUTHORIZATION-AC-0006, AUTHORIZATI
 **When** the manager opens that request in the ACL log,
 
 **Then** they see the deciding Statement, its condition with the values it compared, and every Role and Group it comes from; and a User without access to the log cannot open it.
+
+### AUTHORIZATION-AC-0017 — Save a Role's changes
+
+**Given** a Role with one child Role and one Statement, **when** a manager changes its name and replaces both, **then** the details show exactly the new values under the same code, and one audit event records what changed. **Given** the same edit with a child that already contains this Role, **when** it is saved, **then** nothing changes.
+
+### AUTHORIZATION-AC-0018 — Delete a Role
+
+**Given** a Role that is assigned to a person, **when** a manager deletes it, **then** the Role is gone and the person no longer has its access, while its child Roles and Statements still exist. **Given** an installed Role, **when** a manager requests its change or deletion under AUTHORIZATION-FR-0016, **then** it is refused and nothing changes.

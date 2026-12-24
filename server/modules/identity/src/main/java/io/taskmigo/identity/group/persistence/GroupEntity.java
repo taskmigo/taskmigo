@@ -33,6 +33,9 @@ public class GroupEntity {
     @Nullable
     String description;
 
+    @Column(nullable = false)
+    boolean managed;
+
     @ManyToMany
     @JoinTable(
         name = "group_hierarchy",
@@ -47,11 +50,12 @@ public class GroupEntity {
 
     protected GroupEntity() {}
 
-    private GroupEntity(UUID id, String code, String displayName, @Nullable String description) {
+    private GroupEntity(UUID id, String code, String displayName, @Nullable String description, boolean managed) {
         this.id = id;
         this.code = code;
         this.displayName = displayName;
         this.description = description;
+        this.managed = managed;
     }
 
     static GroupEntity from(Group group) {
@@ -59,12 +63,13 @@ public class GroupEntity {
             group.id(),
             group.code().value(),
             group.profile().displayName(),
-            group.profile().description()
+            group.profile().description(),
+            group.managed()
         );
     }
 
     Group toDomain() {
-        return Group.restore(this.id, this.code, this.displayName, this.description);
+        return Group.restore(this.id, this.code, this.displayName, this.description, this.managed);
     }
 
     UUID id() {
@@ -84,6 +89,10 @@ public class GroupEntity {
         return this.description;
     }
 
+    boolean managed() {
+        return this.managed;
+    }
+
     Set<GroupEntity> childGroups() {
         return Set.copyOf(this.childGroups);
     }
@@ -93,8 +102,9 @@ public class GroupEntity {
         this.childGroups.addAll(children);
     }
 
-    void updateProfile(String displayName, @Nullable String description) {
-        this.displayName = displayName;
-        this.description = description;
+    void update(Group group) {
+        this.displayName = group.profile().displayName();
+        this.description = group.profile().description();
+        this.managed = group.managed();
     }
 }

@@ -68,7 +68,7 @@ class DefaultRoleCommandServiceTest {
         // Arrange
         UUID id = UUID.randomUUID();
         UUID statementId = UUID.randomUUID();
-        Role existing = Role.restore(id, "reader", "Reader", null, Set.of(statementId));
+        Role existing = Role.restore(id, "reader", "Reader", null, Set.of(statementId), true);
         when(this.roles.findByCode(RoleCode.of("reader"))).thenReturn(Optional.of(existing));
         DefaultRoleCommandService service = new DefaultRoleCommandService(this.roles, this.hierarchies);
 
@@ -92,7 +92,7 @@ class DefaultRoleCommandServiceTest {
         // Arrange
         UUID id = UUID.randomUUID();
         UUID statementId = UUID.randomUUID();
-        Role existing = Role.restore(id, "reader", "Reader", null, Set.of());
+        Role existing = Role.restore(id, "reader", "Reader", null, Set.of(), true);
         when(this.roles.find(id)).thenReturn(Optional.of(existing));
         DefaultRoleCommandService service = new DefaultRoleCommandService(this.roles, this.hierarchies);
 
@@ -135,7 +135,7 @@ class DefaultRoleCommandServiceTest {
     void shouldSynchronizeRemainingHierarchyWhenManagedRoleIsDeleted() {
         // Arrange
         UUID id = UUID.randomUUID();
-        Role role = Role.restore(id, "reader", "Reader", null, Set.of());
+        Role role = Role.restore(id, "reader", "Reader", null, Set.of(), true);
         RoleHierarchy hierarchy = RoleHierarchy.from(Map.of(id, Set.of()));
         when(this.hierarchies.loadForMutation()).thenReturn(hierarchy);
         DefaultRoleCommandService service = new DefaultRoleCommandService(this.roles, this.hierarchies);

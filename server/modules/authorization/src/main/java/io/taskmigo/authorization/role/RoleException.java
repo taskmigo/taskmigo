@@ -12,6 +12,7 @@ public final class RoleException extends DomainException {
 
     public enum Type {
         INVALID_INPUT,
+        NOT_FOUND,
         CONFLICT,
     }
 

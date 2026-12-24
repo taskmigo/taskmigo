@@ -12,5 +12,6 @@ public record RoleInfo(
     String code,
     String displayName,
     @Nullable String description,
+    boolean managed,
     List<RoleInfo> children
 ) {}

@@ -12,6 +12,7 @@ import io.taskmigo.jpaquery.JpaQuerySortSpecifications;
 import io.taskmigo.jpaquery.JpaQuerySpecifications;
 import io.taskmigo.query.ListQuerySpec;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
@@ -39,6 +40,11 @@ public class JpaStatementQueryRepository implements StatementQueryRepository {
     public boolean containsAll(Collection<UUID> ids) {
         Set<UUID> requested = Set.copyOf(ids);
         return this.statements.findAllById(requested).size() == requested.size();
+    }
+
+    @Override
+    public List<StatementInfo> findByIds(Collection<UUID> ids) {
+        return this.statements.findAllByIdIn(ids).stream().map(StatementEntity::info).toList();
     }
 
     @Override

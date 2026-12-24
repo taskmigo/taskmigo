@@ -230,6 +230,50 @@
   policy: return true;
   absent: false
 
+- code: group_update_object_allow
+  description: Allows authorized operators to update Groups that the product did not install.
+  effect: allow
+  scope: object
+  target:
+    api:
+      method: PATCH
+      path: /api/v0/groups/[^/]+
+  policy: true
+  absent: false
+
+- code: group_delete_object_allow
+  description: Allows authorized operators to delete Groups that the product did not install.
+  effect: allow
+  scope: object
+  target:
+    api:
+      method: DELETE
+      path: /api/v0/groups/[^/]+
+  policy: true
+  absent: false
+
+- code: role_update_object_allow
+  description: Allows authorized operators to update Roles that the product did not install.
+  effect: allow
+  scope: object
+  target:
+    api:
+      method: PATCH
+      path: /api/v0/roles/[^/]+
+  policy: true
+  absent: false
+
+- code: role_delete_object_allow
+  description: Allows authorized operators to delete Roles that the product did not install.
+  effect: allow
+  scope: object
+  target:
+    api:
+      method: DELETE
+      path: /api/v0/roles/[^/]+
+  policy: true
+  absent: false
+
 - code: user_password_request_allow
   description: Allows authorized managers to replace another User's password.
   effect: allow

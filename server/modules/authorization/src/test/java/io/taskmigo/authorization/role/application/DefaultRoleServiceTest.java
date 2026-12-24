@@ -96,8 +96,8 @@ class DefaultRoleServiceTest {
         when(this.hierarchies.descendantRoleIds(Set.of(first))).thenReturn(List.of(first, child));
         when(this.roles.findByIds(List.of(first, child))).thenReturn(
             List.of(
-                new RoleInfo(child, "child1", "Child", null, List.of()),
-                new RoleInfo(first, "parent", "Parent", null, List.of())
+                new RoleInfo(child, "child1", "Child", null, false, List.of()),
+                new RoleInfo(first, "parent", "Parent", null, false, List.of())
             )
         );
         DefaultRoleService service = new DefaultRoleService(this.commands, this.roles, this.hierarchies);

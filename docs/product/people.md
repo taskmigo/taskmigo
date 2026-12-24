@@ -82,6 +82,12 @@ Automatic Global membership is an approved pending change tracked in [#453](http
 
 - **GROUP-FR-0002, GROUP-FR-0001, GROUP-BR-0001:** An authorized manager creates a Group with stable identity, unique nonblank code, nonblank display name, optional description and optional child Groups and Roles. Parent-to-child relationships are directed and acyclic. Unknown references, duplicate code or invalid hierarchy prevent creation and partial assignments. Authorized lists expose the hierarchy.
 
+### GROUP-FR-0003 — View, change and delete a Group
+
+An authorized manager views one Group with its child Groups and Roles, changes its display name, description, child Groups and Roles, and deletes it.
+
+**Business rules (GROUP-FR-0003):** The code is the Group's identity and does not change. A supplied child Group or Role list replaces the direct assignments; omitted parts stay as they are, and an empty description clears it. All changes and their audit succeed or fail together; an unknown reference or a cycle leaves the Group unchanged. Deleting a Group removes its memberships, assignments and place in the hierarchy at once and cannot be undone. Its members, child Groups and Roles stay; members lose the access they only had through it. A Group that Taskmigo installs, such as Global, can be viewed and assigned but not changed or deleted, on any route. A Group that the manager may not see reads the same as one that does not exist.
+
 ### USER-UI-0001 — People
 
 Team > People displays display name, username and state in a paginated list of 20 entries with the displayed range and total beside Previous/Next below the list. Filter, Sort and Columns start at the left above the list. Use aligned desktop columns, compact stacked rows, readable state labels and clear loading/empty/error/denied states with retry.
@@ -122,7 +128,15 @@ Removing an assignment keeps the entry in place, struck through in red, with **U
 
 ### GROUP-UI-0001 — Groups
 
-Team > Groups lists names, codes and descriptions with the same pagination. The current view does not expand nested children. No visual hierarchy editor is implied by the approved business hierarchy. Creation and hierarchy visibility are tracked in [#448](https://github.com/taskmigo/taskmigo/issues/448); generic Group editing is not specified. Use the same list feedback and responsive behavior.
+Team > Groups lists names, codes and descriptions with the same pagination, list feedback and responsive behavior as [People](#user-ui-0001--people). The list does not expand nested children and has no filter, sort or column choice. An installed Group is marked **Built-in** and cannot be selected.
+
+Selection, **Delete** and **Add group** behave as in [USER-UI-0002](#user-ui-0002--stable-delete-selection). Confirmation lists the names and says that people stay but lose the Roles they only have through these Groups, and that it cannot be undone. Deletion is not atomic: each failure is reported by name while the rest continue, and failed Groups stay selected.
+
+### GROUP-UI-0002 — Group details, creation and editing
+
+Selecting a Group's name opens its page at a stable, bookmarkable address with the breadcrumb **Workspace / Groups / {display name}**. The page, **Edit** and **Add group** follow the People pages ([USER-UI-0003](#user-ui-0003--people-details), [USER-UI-0005](#user-ui-0005--edit-person)): a header with the display name and code, **Details** (name, code and description) and an **Access** list with the child Groups and Roles, assigned ones first and then inherited ones with their source.
+
+**Add group** requires a name and a code; the description, child Groups and Roles are optional. When editing, the code is shown but not editable. A Group that would contain itself cannot be chosen as a child. **Save changes** opens the same confirmation as for a person, then returns to the details. A failure keeps everything entered and shows the reason. An installed Group shows **Built-in**, explains that it cannot be changed, and has no **Edit**. A Group that the viewer may not see and an unknown one get the same unavailable state.
 
 ### USER-RETENTION-UI-0001 — Configuration
 
@@ -177,3 +191,11 @@ USER-AC-0002, USER-AC-0003, USER-AC-0004, USER-AC-0005, USER-AC-0006, USER-AC-00
 ### USER-AC-0012 — Set another person's password
 
 **Given** a manager and an ACTIVE person, **when** the manager sets a valid new password, **then** the person's old password, sessions and grants stop working and the new password signs in, after a mandatory change if it was temporary. **Given** an invalid new password, a denied or ineligible target, or a failed audit, **when** the change is requested by any route, **then** the person's credentials stay as they were. No response, history entry or log contains a password.
+
+### GROUP-AC-0001 — Save a Group's changes
+
+**Given** a Group with one child Group and one Role, **when** a manager changes its name and replaces both, **then** the details show exactly the new values under the same code, and one audit event records what changed. **Given** the same edit with a child that already contains this Group, **when** it is saved, **then** nothing changes and the form keeps the entered values.
+
+### GROUP-AC-0002 — Delete a Group
+
+**Given** a Group with a member, a child Group and a Role, **when** a manager deletes it, **then** the Group is gone and the member no longer has that Role through it, while the member, child Group and Role still exist. **Given** an installed Group, **when** a change or deletion is requested by any route, **then** it is refused and nothing changes.

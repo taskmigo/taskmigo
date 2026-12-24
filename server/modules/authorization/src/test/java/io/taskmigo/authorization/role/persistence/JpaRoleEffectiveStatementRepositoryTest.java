@@ -37,10 +37,10 @@ class JpaRoleEffectiveStatementRepositoryTest {
             )
         );
         RoleEntity directRole = RoleEntity.from(
-            Role.restore(directRoleId, "direct", "Direct", null, Set.of(directStatementId, sharedStatementId))
+            Role.restore(directRoleId, "direct", "Direct", null, Set.of(directStatementId, sharedStatementId), false)
         );
         RoleEntity childRole = RoleEntity.from(
-            Role.restore(childRoleId, "child1", "Child", null, Set.of(sharedStatementId))
+            Role.restore(childRoleId, "child1", "Child", null, Set.of(sharedStatementId), false)
         );
         when(roles.findDistinctByIdIn(anyCollection())).thenReturn(List.of(directRole, childRole));
         JpaRoleEffectiveStatementRepository repository = new JpaRoleEffectiveStatementRepository(roles, closures);

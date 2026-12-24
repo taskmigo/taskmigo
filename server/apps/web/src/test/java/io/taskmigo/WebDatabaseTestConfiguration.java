@@ -107,6 +107,14 @@ public class WebDatabaseTestConfiguration {
             "/api/v0/users/[^/]+/password",
             "object.id != principal.id && object.username != \"system\" && object.status == \"ACTIVE\""
         );
+        UUID roleAccess = objectStatement(authorization, "system_role_full_access", "*", "/api/v0/roles/[^/]+", "true");
+        UUID groupAccess = objectStatement(
+            authorization,
+            "system_group_full_access",
+            "*",
+            "/api/v0/groups/[^/]+",
+            "true"
+        );
         UUID roleId = authorization
             .reconcileRole(
                 "system-operator",
@@ -125,7 +133,9 @@ public class WebDatabaseTestConfiguration {
                     ticketUpdateAccess,
                     userDelete,
                     userUpdate,
-                    userPassword
+                    userPassword,
+                    roleAccess,
+                    groupAccess
                 )
             )
             .id();
