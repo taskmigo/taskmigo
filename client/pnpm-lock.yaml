@@ -603,6 +603,9 @@ importers:
       '@lexical/selection':
         specifier: 0.54.0
         version: 0.54.0(typescript@7.1.2)
+      '@lexical/table':
+        specifier: 0.54.0
+        version: 0.54.0(typescript@7.1.2)
       '@tanstack/react-table':
         specifier: 9.3.1
         version: 9.3.1(@types/react@19.1.12)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -624,6 +627,15 @@ importers:
       lucide-react:
         specifier: 1.88.0
         version: 1.88.0(@types/react@19.1.12)(react@19.2.0)
+      mdast-util-from-markdown:
+        specifier: 2.1.0
+        version: 2.1.0(supports-color@7.2.0)
+      mdast-util-gfm-table:
+        specifier: 2.0.1
+        version: 2.0.1(supports-color@7.2.0)
+      micromark-extension-gfm-table:
+        specifier: 2.1.2
+        version: 2.1.2
       react:
         specifier: ^19.0.0
         version: 19.2.0

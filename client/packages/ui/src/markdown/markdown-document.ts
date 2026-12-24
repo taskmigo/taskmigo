@@ -3,16 +3,36 @@ import { LinkNode } from "@lexical/link";
 import { ListItemNode, ListNode } from "@lexical/list";
 import { $convertFromMarkdownString, $convertToMarkdownString, TRANSFORMERS } from "@lexical/markdown";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
-import { createEditor } from "lexical";
+import { tableNodes, tableExport, $parseTables } from "./markdown-table";
+import { $getRoot, createEditor } from "lexical";
 
-export const markdownNodes = [HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode, CodeNode, CodeHighlightNode];
+export const markdownNodes = [
+  ...tableNodes,
+  HeadingNode,
+  QuoteNode,
+  ListNode,
+  ListItemNode,
+  LinkNode,
+  CodeNode,
+  CodeHighlightNode,
+];
 
 export function $importMarkdown(value: string) {
+  const parsed = $parseTables(value);
+  if (parsed) {
+    $getRoot()
+      .clear()
+      .append(...parsed.nodes);
+
+    return parsed.normalized;
+  }
   $convertFromMarkdownString(value, TRANSFORMERS);
+
+  return value;
 }
 
 export function $exportMarkdown() {
-  return $convertToMarkdownString(TRANSFORMERS);
+  return $convertToMarkdownString([tableExport, ...TRANSFORMERS]);
 }
 
 export function canRoundTripMarkdown(value: string) {
@@ -25,9 +45,16 @@ export function canRoundTripMarkdown(value: string) {
   });
 
   try {
-    editor.update(() => $importMarkdown(value), { discrete: true });
+    let expected = value;
 
-    return editor.getEditorState().read($exportMarkdown) === value;
+    editor.update(
+      () => {
+        expected = $importMarkdown(value);
+      },
+      { discrete: true },
+    );
+
+    return editor.getEditorState().read($exportMarkdown) === expected;
   } catch {
     return false;
   }

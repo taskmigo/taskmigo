@@ -11,3 +11,24 @@ describe("Markdown round-trip", () => {
     expect(canRoundTripMarkdown("**Bold**\n\n\n")).toBe(false);
   });
 });
+
+it.each([
+  "a | b\n:-|--:\n| x \\| y | |\n|x|",
+  "Before\n\n| **名前** | b |\n| --- | :---: |\n| [go](/work) | `a\\|b` |\n\nAfter",
+  "| a |\n| --- |\n| a\\\\b |",
+])("imports GFM %s", (source) => expect(canRoundTripMarkdown(source)).toBe(true));
+
+it.each(["A | B\n---|---\na|b|extra", "| <script> |\n| --- |", "| [bad](javascript:alert) |\n| --- |"])(
+  "keeps unsupported tables in source mode: %s",
+  (source) => expect(canRoundTripMarkdown(source)).toBe(false),
+);
+
+it("round-trips a thousand body cells", () => {
+  const source = [
+    "| A ".repeat(10) + "|",
+    "| --- ".repeat(10) + "|",
+    ...Array.from({ length: 100 }, () => "| 内容 ".repeat(10) + "|"),
+  ].join("\n");
+
+  expect(canRoundTripMarkdown(source)).toBe(true);
+});

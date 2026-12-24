@@ -9,6 +9,7 @@ test.describe("Creation and editing", () => {
       annotation: [
         { type: "requirement", description: "TICKET-FR-0004" },
         { type: "requirement", description: "TICKET-FR-0006" },
+        { type: "requirement", description: "TICKET-UI-0002" },
         { type: "requirement", description: "TICKET-UI-0004" },
         { type: "requirement", description: "TICKET-UI-0003" },
         { type: "requirement", description: "WORKSPACE-AC-0001" },
@@ -31,7 +32,13 @@ test.describe("Creation and editing", () => {
         await page.getByLabel("Title", { exact: true }).fill(original);
         await page.getByLabel("Status", { exact: true }).fill("Open");
         await page.getByRole("button", { name: "Markdown", exact: true }).click();
-        await page.getByLabel("Description", { exact: true }).fill("Original description");
+        await page
+          .getByLabel("Description", { exact: true })
+          .fill("Original description\n\n| Item |\n| --- |\n| First |");
+        await page.getByRole("button", { name: "Visual", exact: true }).click();
+        await page.locator("[data-markdown-input] td").click();
+        await page.keyboard.press("End");
+        await page.keyboard.type(" entry");
 
         const [created] = await Promise.all([
           page.waitForResponse(
@@ -57,6 +64,7 @@ test.describe("Creation and editing", () => {
         await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
         await expect(page.getByRole("group", { name: "Markdown formatting" })).toHaveCount(0);
         await expect(page.getByRole("region", { name: "Ticket description" })).toContainText("Original description");
+        await expect(page.getByRole("region", { name: "Ticket description" }).locator("td")).toHaveText("First entry");
         return page.url();
       });
 
@@ -148,6 +156,7 @@ test.describe("Creation and editing", () => {
       const updated =
         await test.step("When the editor changes the title and clears the optional description", async () => {
           await page.getByRole("button", { name: "Edit ticket" }).click();
+          await expect(page.locator("[data-markdown-input] td")).toHaveText("First entry");
           await page.getByLabel("Title", { exact: true }).fill(changed);
           await page.getByRole("button", { name: "Markdown", exact: true }).click();
           await page.getByLabel("Description", { exact: true }).fill("");

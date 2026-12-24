@@ -1,9 +1,12 @@
 "use client";
 
 import { RichTextExtension } from "@lexical/rich-text";
-import { TRANSFORMERS } from "@lexical/markdown";
+import { $getTableCellNodeFromLexicalNode } from "@lexical/table";
+import { TRANSFORMERS, type Transformer } from "@lexical/markdown";
 import { LexicalExtensionComposer } from "@lexical/react/LexicalExtensionComposer";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
+import { TablePlugin } from "@lexical/react/LexicalTablePlugin";
+import { MarkdownTableControls } from "./MarkdownTableControls";
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
 import { ListPlugin } from "@lexical/react/LexicalListPlugin";
 import { MarkdownShortcutPlugin } from "@lexical/react/LexicalMarkdownShortcutPlugin";
@@ -21,6 +24,11 @@ import { MarkdownCommandControls, MarkdownSlashCommands } from "./MarkdownComman
 // Lexical owns editable node presentation; use the shared design tokens and
 // the native renderer's measured heading scale without depending on its internals.
 const theme = {
+  table: "border-collapse",
+  tableScrollableWrapper: "max-w-full overflow-x-auto",
+  tableCell: "min-w-28 border border-border p-2 align-top",
+  tableCellHeader: "bg-muted font-semibold",
+  tableCellSelected: "bg-accent",
   paragraph: "leading-6",
   heading: {
     h1: "text-3xl font-semibold",
@@ -46,6 +54,25 @@ const theme = {
   code: "block max-w-full overflow-x-auto rounded-lg border bg-muted p-3 font-mono text-sm whitespace-pre",
 } satisfies EditorThemeClasses;
 
+const shortcuts = TRANSFORMERS.map((transformer): Transformer => {
+  if (transformer.type === "element") {
+    return {
+      ...transformer,
+      replace: (...arguments_: Parameters<typeof transformer.replace>) =>
+        $getTableCellNodeFromLexicalNode(arguments_[0]) ? false : transformer.replace(...arguments_),
+    };
+  }
+  if (transformer.type === "multiline-element") {
+    return {
+      ...transformer,
+      replace: (...arguments_: Parameters<typeof transformer.replace>) =>
+        $getTableCellNodeFromLexicalNode(arguments_[0]) ? false : transformer.replace(...arguments_),
+    };
+  }
+
+  return transformer;
+});
+
 function VisualDocument({
   value,
   label,
@@ -57,17 +84,23 @@ function VisualDocument({
 }) {
   const labels = useUiLabels().markdown;
 
-  const [extension] = useState(() =>
-    defineExtension({
+  const [{ extension, restoreSource }] = useState(() => {
+    let canonical = value;
+
+    const extension = defineExtension({
       name: "taskmigo/markdown",
       dependencies: [RichTextExtension],
       namespace: "TaskmigoMarkdown",
       nodes: () => markdownNodes,
       theme,
       editable: true,
-      $initialEditorState: () => $importMarkdown(value),
-    }),
-  );
+      $initialEditorState: () => {
+        canonical = $importMarkdown(value);
+      },
+    });
+
+    return { extension, restoreSource: (edited: string) => (edited === canonical ? value : edited) };
+  });
 
   // LexicalExtensionComposer rebuilds the editor if contentEditable changes.
   // Keep this element stable across controlled Markdown updates.
@@ -82,7 +115,7 @@ function VisualDocument({
             {labels.placeholder}
           </div>
         }
-        className="min-h-40 min-w-0 space-y-4 p-4 text-base leading-6 break-words outline-none sm:p-5"
+        className="min-h-40 min-w-0 space-y-4 overflow-x-auto p-4 text-base leading-6 break-words outline-none sm:p-5"
       />
     ),
     [label, labels.placeholder],
@@ -93,10 +126,20 @@ function VisualDocument({
       <LexicalExtensionComposer extension={extension} contentEditable={contentEditable}>
         <MarkdownCommandControls />
         <MarkdownSlashCommands />
+        <TablePlugin hasCellMerge={false} hasCellBackgroundColor={false} hasHorizontalScroll hasTabHandler={false} />
+        <MarkdownTableControls />
         <HistoryPlugin />
         <ListPlugin />
-        <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
-        <OnChangePlugin ignoreSelectionChange onChange={(state) => state.read(() => onChange($exportMarkdown()))} />
+        <MarkdownShortcutPlugin transformers={shortcuts} />
+        <OnChangePlugin
+          ignoreSelectionChange
+          onChange={(state) =>
+            state.read(() => {
+              const edited = $exportMarkdown();
+              onChange(restoreSource(edited));
+            })
+          }
+        />
       </LexicalExtensionComposer>
     </div>
   );
