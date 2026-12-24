@@ -2,10 +2,9 @@ package io.taskmigo.identity.user.application.api;
 
 import java.util.UUID;
 
-/// Serializes User-owned authentication writes against deletion of the same persisted User.
+/// Serializes normal User-owned authentication writes against deletion and credential replacement.
 public interface UserSessionLifecycleService {
-    /// Runs a persistence callback while holding the ACTIVE User's row lock in a write transaction.
-    ///
-    /// @return whether the User was active and the callback ran
-    boolean runIfActive(UUID userId, Runnable write);
+    /// Runs an authentication write only if the active User's credential revision still matches under the row lock.
+    /// @return whether the current credential permits normal authentication and the callback ran
+    boolean runIfCredentialCurrent(UUID userId, long credentialRevision, Runnable write);
 }

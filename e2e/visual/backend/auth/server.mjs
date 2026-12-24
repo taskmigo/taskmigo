@@ -8,11 +8,14 @@ import { Provider } from "oidc-provider";
 
 import { createNetworkLog } from "./network-log.mjs";
 
-export function renderContext(html, csrf, failed) {
+export function renderContext(html, csrf, failed, passwordChange = false) {
   const values = [
     ['th:content="${loginCsrf.token}"', 'content="' + csrf + '"'],
     ['th:content="${loginCsrf.parameterName}"', 'content="_csrf"'],
-    ['th:attr="data-login-failed=${loginFailed}"', 'data-login-failed="' + failed + '"'],
+    [
+      'th:attr="data-login-failed=${loginFailed},data-password-change=${passwordChange},data-password-changed=${passwordChanged}"',
+      'data-login-failed="' + failed + '" data-password-change="' + passwordChange + '" data-password-changed="false"',
+    ],
   ];
   if (!/^[a-zA-Z0-9_-]+$/.test(csrf)) throw new Error("Invalid fixture interaction identifier");
   for (const [marker, value] of values) {
@@ -91,6 +94,10 @@ export function createAuthorizationFixture({ issuer, webOrigin, assetDirectory, 
     const html = await readFile(resolve(assetDirectory, "index.html"), "utf8");
     response.set("Cache-Control", "no-store");
     return response.type("html").send(renderContext(html, interaction.uid, Object.hasOwn(request.query, "error")));
+  });
+  app.get("/change-password", async (_request, response) => {
+    const html = await readFile(resolve(assetDirectory, "index.html"), "utf8");
+    return response.type("html").send(renderContext(html, "visual-password-change", false, true));
   });
   app.post("/login", express.urlencoded({ extended: false, limit: "16kb" }), async (request, response) => {
     const interaction = await provider.interactionDetails(request, response);

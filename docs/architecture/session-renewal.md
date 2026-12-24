@@ -35,6 +35,8 @@ Edges mean communication. The two locks are separate resources with separate Red
 | Browser login: tokens and identity | Redis      | A script replaces the record only if its revision is unchanged                                |
 | Which request renews now           | Redis lock | Nothing. A lock only avoids duplicate work                                                    |
 
+The User credential revision is separate from the browser login record revision. Normal interactive authentication is fenced by the persisted credential revision, and an outstanding mandatory change prevents normal authentication. An internal credential replacement advances the revision, removes User-owned sessions and OAuth state, and records a sensitive audit marker in the same transaction. A proven temporary password leaves only a proof (User and credential revision) in the unauthenticated HTTP session, shared by every Web instance. It permits nothing but the mandatory change and is void at any other revision.
+
 **A lock is never the proof of correctness.** Its lease can end while its owner is paused, and a Redis failover can lose it. Both writes above stay safe without it.
 
 ## Boundaries
@@ -43,7 +45,7 @@ Edges mean communication. The two locks are separate resources with separate Red
 - The cookie holds a random reference to the login, sealed with the session secret. Only a sign-in writes it and only a sign-out clears it. Other responses carry no session cookie, so their order cannot matter.
 - Session records are sealed with AES-256-GCM. The seal covers the reference and revision, so a record copied or rolled back inside Redis does not open. Redis keys contain digests of identities.
 - A login ends eight hours after sign-in. Renewal does not extend it.
-- Two logins of the same User share nothing and never wait for each other, apart from the short User row lock that orders every authentication write with User deletion.
+- Two logins of the same User share nothing and never wait for each other, apart from the short User row lock that orders every authentication write with User deletion and credential replacement.
 
 ## Runtime behavior
 

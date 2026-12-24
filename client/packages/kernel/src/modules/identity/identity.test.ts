@@ -171,3 +171,34 @@ test("denied effective Statements report the HTTP status", { meta: { requirement
 
   await expect(sdk.users.effectiveStatements({ id })).resolves.toEqual({ ok: false, status: 403 });
 });
+
+test("password permission and replacement use the dedicated User credential route", async () => {
+  const methods: string[] = [];
+  const bodies: Promise<unknown>[] = [];
+
+  const { sdk, requests } = open((request) => {
+    methods.push(request.method);
+    if (request.method === "POST") {
+      bodies.push(request.clone().json());
+    }
+
+    return Response.json({ success: true });
+  });
+
+  await sdk.users.passwordPermission({ id });
+
+  await sdk.users.setPassword({
+    id,
+    password: "test-target-password",
+    changeRequired: true,
+  });
+
+  expect(methods).toEqual(["GET", "POST"]);
+
+  expect(requests().map((url) => url.pathname)).toEqual([
+    `/api/bff/v0/users/${id}/password`,
+    `/api/bff/v0/users/${id}/password`,
+  ]);
+
+  expect(await Promise.all(bodies)).toEqual([{ password: "test-target-password", changeRequired: true }]);
+});

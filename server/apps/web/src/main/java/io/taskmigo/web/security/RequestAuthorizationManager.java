@@ -5,6 +5,7 @@ import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.RequestAuthorizationResult;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
+import io.taskmigo.identity.user.AuthenticationInfo;
 import io.taskmigo.identity.user.UserException;
 import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.UserStatus;
@@ -72,11 +73,22 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
             return new AuthorizationDecision(false);
         }
         try {
-            UserInfo user = this.users.require(id);
-            if (user.status() != UserStatus.ACTIVE) {
-                return new AuthorizationDecision(false);
+            String displayName;
+            if ("user".equals(principalType)) {
+                long revision = CredentialRevisionClaim.read(jwt);
+                AuthenticationInfo user = this.users.findForAuthentication(id).orElse(null);
+                if (user == null || !user.permitsNormalAuthentication(revision)) {
+                    return new AuthorizationDecision(false);
+                }
+                displayName = user.displayName();
+            } else {
+                UserInfo user = this.users.require(id);
+                if (user.status() != UserStatus.ACTIVE) {
+                    return new AuthorizationDecision(false);
+                }
+                displayName = user.displayName();
             }
-            RequestRecording.actorName(context.getRequest(), user.displayName());
+            RequestRecording.actorName(context.getRequest(), displayName);
             String requestPath = context.getRequest().getRequestURI();
             if ("user".equals(principalType) && SELF_SERVICE_PATH.equals(requestPath)) {
                 return new AuthorizationDecision(true);

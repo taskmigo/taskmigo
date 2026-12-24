@@ -1,5 +1,7 @@
 export interface LoginContext {
   loginFailed: boolean;
+  passwordChange?: boolean;
+  passwordChanged?: boolean;
   csrf?: { parameterName: string; token: string };
 }
 
@@ -9,5 +11,10 @@ export function readLoginContext(root: HTMLElement): LoginContext {
   const parameterName = document.querySelector<HTMLMetaElement>('meta[name="_csrf_parameter"]')?.content;
   const loginFailed = root.dataset["loginFailed"] === "true";
 
-  return { loginFailed, ...(token && parameterName ? { csrf: { parameterName, token } } : {}) };
+  return {
+    loginFailed,
+    ...(root.dataset["passwordChange"] === "true" ? { passwordChange: true } : {}),
+    ...(root.dataset["passwordChanged"] === "true" ? { passwordChanged: true } : {}),
+    ...(token && parameterName ? { csrf: { parameterName, token } } : {}),
+  };
 }

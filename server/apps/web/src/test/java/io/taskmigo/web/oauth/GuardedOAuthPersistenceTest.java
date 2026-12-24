@@ -48,11 +48,11 @@ class GuardedOAuthPersistenceTest {
         var principal = principal();
         var authorization = authorization(principal);
         doAnswer(call -> {
-            call.<Runnable>getArgument(1).run();
+            call.<Runnable>getArgument(2).run();
             return true;
         })
             .when(this.lifecycle)
-            .runIfActive(eq(principal.userId()), any());
+            .runIfCredentialCurrent(eq(principal.userId()), eq(principal.credentialRevision()), any());
         var service = new GuardedOAuth2AuthorizationService(this.authorizations, this.lifecycle);
         // Act
         service.save(authorization);
@@ -123,17 +123,21 @@ class GuardedOAuthPersistenceTest {
         );
         var consent = OAuth2AuthorizationConsent.withId("client", "alice").scope("profile").build();
         doAnswer(call -> {
-            call.<Runnable>getArgument(1).run();
+            call.<Runnable>getArgument(2).run();
             return true;
         })
             .when(this.lifecycle)
-            .runIfActive(eq(principal.userId()), any());
+            .runIfCredentialCurrent(eq(principal.userId()), eq(principal.credentialRevision()), any());
         var service = new GuardedOAuth2AuthorizationConsentService(this.consents, this.lifecycle);
         // Act
         service.save(consent);
         // Assert
         verify(this.consents).save(consent);
-        verify(this.lifecycle).runIfActive(eq(principal.userId()), any());
+        verify(this.lifecycle).runIfCredentialCurrent(
+            eq(principal.userId()),
+            eq(principal.credentialRevision()),
+            any()
+        );
     }
 
     private static UserSessionPrincipal principal() {

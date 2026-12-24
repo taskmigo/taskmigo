@@ -22,7 +22,7 @@ Unauthenticated visitors may reach Home and sign-in. Authenticated active Users 
 
 ### AUTHENTICATION-FR-0001 — Authenticate and maintain access
 
-**AUTHENTICATION-FR-0001, AUTHENTICATION-FR-0002, AUTHENTICATION-FR-0003, AUTHENTICATION-FR-0004, AUTHENTICATION-FR-0005, AUTHENTICATION-BR-0001, AUTHENTICATION-BR-0002, AUTHENTICATION-BR-0003, AUTHENTICATION-BR-0004, AUTHENTICATION-BR-0005, AUTHENTICATION-BR-0006:** Only ACTIVE Users with valid credentials sign in; ACTIVE alone does not imply a usable password. The protected System User receives its initial credential during installation; the declared admin account has no initial password. Do not advertise admin as immediately able to sign in by default. Initial credential onboarding for newly registered Users and the declared admin account is a separate business decision tracked in [#454](https://github.com/taskmigo/taskmigo/issues/454). Protected actions require valid identity and [access permission](access.md). Missing/invalid authentication requires authentication; authenticated but unauthorized actions are denied. Retention/deletion invalidates usable sign-in state; concurrent or stale credentials cannot restore access. Service identities cannot bypass the linked active-user and permission rules. Do not disclose secrets. The interactive sign-in session has a default inactivity limit of 30 minutes (AUTHENTICATION-FR-0003); this is not a universal expiry duration for every browser or service credential. Session continuity never replaces current User eligibility or authorization. No organization/realm selection, social login, SAML, MFA enrollment or integration self-registration is promised.
+**AUTHENTICATION-FR-0001, AUTHENTICATION-FR-0002, AUTHENTICATION-FR-0003, AUTHENTICATION-FR-0004, AUTHENTICATION-FR-0005, AUTHENTICATION-BR-0001, AUTHENTICATION-BR-0002, AUTHENTICATION-BR-0003, AUTHENTICATION-BR-0004, AUTHENTICATION-BR-0005, AUTHENTICATION-BR-0006:** Only ACTIVE Users with valid credentials sign in; ACTIVE alone does not imply a usable password. The protected System User receives its initial credential during installation; the declared admin account has no initial password. Do not advertise admin as immediately able to sign in by default. An authorized manager gives newly registered Users and the declared admin account their first password ([USER-FR-0009](people.md#user-fr-0009--set-a-persons-password)); other onboarding remains tracked in [#454](https://github.com/taskmigo/taskmigo/issues/454). Protected actions require valid identity and [access permission](access.md). Missing/invalid authentication requires authentication; authenticated but unauthorized actions are denied. Retention/deletion invalidates usable sign-in state; concurrent or stale credentials cannot restore access. Service identities cannot bypass the linked active-user and permission rules. Do not disclose secrets. The interactive sign-in session has a default inactivity limit of 30 minutes (AUTHENTICATION-FR-0003); this is not a universal expiry duration for every browser or service credential. Session continuity never replaces current User eligibility or authorization. No organization/realm selection, social login, SAML, MFA enrollment or integration self-registration is promised.
 
 ### INSTALLATION-FR-0001 — Install and maintain managed resources
 
@@ -40,6 +40,10 @@ Always initialize declared shared Fields and Types on first installation, indepe
 
 Disable only the example, not Fields or Types. Types referencing the same declared Field share identity. System Operator and Administrator may update Tickets through ordinary authorization; Basic User receives no special edit grant. Failure/concurrency cannot create partial or duplicate seed data. Restart, upgrade, later option changes and ordinary editing/deletion do not restore, duplicate or backfill business data. [Migration lifecycle](../architecture/migration-lifecycle.md) owns technical realization.
 
+### AUTHENTICATION-FR-0006 — Mandatory password change
+
+An administrator-set temporary password cannot establish normal workspace access. A valid temporary credential redirects sign-in to a dedicated password change form, which asks only for a different new password and its confirmation. The form opens only after the temporary password was accepted at sign-in and stops working when a manager sets another password. A successful change clears the requirement and requires fresh sign-in. Invalid input, cancellation and concurrent resets never clear or bypass the requirement. The shared policy requires at least 15 Unicode code points and at most 72 UTF-8 bytes with the current encoder. Previous interactive sessions and grants cannot be restored by stale credentials; unrelated service identities remain governed by their own linked-user eligibility and ACL. See [People](people.md).
+
 ## User Experience
 
 ### WORKSPACE-UI-0001 — Home
@@ -49,6 +53,10 @@ Present Taskmigo brand, Work, made clear. and clear Sign in action. Neutral spac
 ### AUTHENTICATION-UI-0001 — Sign in
 
 Focused form, shown in the language the sign-in provider or browser prefers, with labeled username/password, primary Sign in, visible focus and safe error feedback. Wide screens pair form and brand/vision panel; compact hides secondary panel. Respect both themes and touch usability. No unsupported social sign-in/registration. [Desktop](../design/screens/login/desktop-light.webp), [dark](../design/screens/login/desktop-dark.webp), [mobile](../design/screens/login/mobile-light.webp).
+
+### AUTHENTICATION-UI-0002 — Change password
+
+A person who signs in with a temporary password sees **Change password** in the style of Sign in: new password with its requirements, confirmation, **Change password** and **Return to sign in**. A failure names no cause that reveals account data and clears the fields. Success returns to Sign in with a confirmation.
 
 ### WORKSPACE-UI-0002 — Workspace shell
 
@@ -89,6 +97,10 @@ AUTHENTICATION-AC-0002, AUTHENTICATION-AC-0003, AUTHENTICATION-AC-0004, AUTHENTI
 **When** the installation succeeds,
 
 **Then** the declared shared Field and Ticket Type exist with their initial Template, but no example Ticket is created. Restart or upgrade does not backfill an example.
+
+### AUTHENTICATION-AC-0009 — Replace a temporary password
+
+**Given** a User whose manager set a temporary password, **when** they sign in with it, **then** only the Change password form opens and no workspace, session or token is available. **When** they submit a mismatched confirmation, a weak password or the temporary password again, **then** the requirement stays. **When** they submit a valid new password, **then** they sign in with it and the temporary password no longer works. **Given** the manager sets another password meanwhile, **when** the earlier change is submitted, **then** it is refused. Opening the form without a proven temporary password leads to Sign in.
 
 ### AUTHENTICATION-AC-0001 — Revoke stale authentication
 

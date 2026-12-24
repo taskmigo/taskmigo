@@ -7,13 +7,11 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import io.taskmigo.identity.user.UserInfo;
-import io.taskmigo.identity.user.UserStatus;
+import io.taskmigo.identity.user.AuthenticationInfo;
 import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.identity.user.application.api.UserSessionLifecycleService;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.DisplayName;
@@ -62,15 +60,13 @@ class GuardedSessionRepositoryTest {
         UUID id = UUID.randomUUID();
         MapSession session = authenticated(id);
         doAnswer(call -> {
-            call.<Runnable>getArgument(1).run();
+            call.<Runnable>getArgument(2).run();
             return true;
         })
             .when(this.lifecycle)
-            .runIfActive(eq(id), any());
-        when(this.users.find(id)).thenReturn(
-            Optional.of(
-                new UserInfo(id, "alice", "Alice", "Example", Set.of(), "Alice Example", UserStatus.ACTIVE, null)
-            )
+            .runIfCredentialCurrent(eq(id), eq(0L), any());
+        when(this.users.findForAuthentication(id)).thenReturn(
+            Optional.of(new AuthenticationInfo(id, "alice", "Alice Example", true, "{bcrypt}hash"))
         );
         // Act
         this.sessions.save(session);
@@ -130,6 +126,28 @@ class GuardedSessionRepositoryTest {
         // Act
         this.sessions.save(session);
         // Assert
+        assertThat(this.delegate.findById(session.getId())).isNull();
+    }
+
+    /// Verifies a stored session from an earlier credential revision cannot be restored.
+    /// Given: a session issued at revision zero and a current credential at revision one.
+    /// Expect: the old session is deleted instead of returned.
+    @Test
+    @DisplayName("rejects sessions issued before credential replacement")
+    void shouldRejectSessionWhenCredentialRevisionChanged() {
+        // Arrange
+        UUID id = UUID.randomUUID();
+        MapSession session = authenticated(id);
+        this.delegate.save(session);
+        when(this.users.findForAuthentication(id)).thenReturn(
+            Optional.of(new AuthenticationInfo(id, "alice", "Alice", true, "{bcrypt}hash", false, 1))
+        );
+
+        // Act
+        MapSession loaded = this.sessions.findById(session.getId());
+
+        // Assert
+        assertThat(loaded).isNull();
         assertThat(this.delegate.findById(session.getId())).isNull();
     }
 

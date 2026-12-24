@@ -100,6 +100,13 @@ public class WebDatabaseTestConfiguration {
             "/api/v0/users/.*",
             "object.retainedAt == null && object.username != \"system\""
         );
+        UUID userPassword = objectStatement(
+            authorization,
+            "system_user_password",
+            "POST",
+            "/api/v0/users/[^/]+/password",
+            "object.id != principal.id && object.username != \"system\" && object.status == \"ACTIVE\""
+        );
         UUID roleId = authorization
             .reconcileRole(
                 "system-operator",
@@ -117,7 +124,8 @@ public class WebDatabaseTestConfiguration {
                     ticketReadAccess,
                     ticketUpdateAccess,
                     userDelete,
-                    userUpdate
+                    userUpdate,
+                    userPassword
                 )
             )
             .id();

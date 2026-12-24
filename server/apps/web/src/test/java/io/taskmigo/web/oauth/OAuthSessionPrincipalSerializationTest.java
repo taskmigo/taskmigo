@@ -2,6 +2,7 @@ package io.taskmigo.web.oauth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.taskmigo.web.security.CredentialRevisionClaim;
 import io.taskmigo.web.security.session.UserSessionPrincipal;
 import java.security.Principal;
 import java.util.HashMap;
@@ -29,6 +30,7 @@ class OAuthSessionPrincipalSerializationTest {
         var mapper = OAuthPersistenceConfiguration.authorizationMapper();
         Map<String, Object> attributes = new HashMap<>();
         attributes.put(Principal.class.getName(), token);
+        attributes.put(CredentialRevisionClaim.NAME, Long.toString(principal.credentialRevision()));
         // Act
         Map<String, Object> restored = mapper.readValue(
             mapper.writeValueAsString(attributes),
@@ -40,6 +42,8 @@ class OAuthSessionPrincipalSerializationTest {
         // Assert
         assertThat(authentication.getPrincipal()).isInstanceOf(UserSessionPrincipal.class);
         var restoredPrincipal = (UserSessionPrincipal) authentication.getPrincipal();
+        assertThat(restored.get(CredentialRevisionClaim.NAME)).isEqualTo("17");
+        assertThat(restoredPrincipal.credentialRevision()).isEqualTo(17);
         assertThat(restoredPrincipal.userId()).isEqualTo(principal.userId());
         assertThat(restoredPrincipal.getUsername()).isEqualTo("alice");
         assertThat(restoredPrincipal.getPassword()).isNull();
@@ -48,7 +52,8 @@ class OAuthSessionPrincipalSerializationTest {
     private static UserSessionPrincipal principal() {
         return new UserSessionPrincipal(
             UUID.randomUUID(),
-            User.withUsername("alice").password("secret").roles("USER").build()
+            User.withUsername("alice").password("secret").roles("USER").build(),
+            17
         );
     }
 }

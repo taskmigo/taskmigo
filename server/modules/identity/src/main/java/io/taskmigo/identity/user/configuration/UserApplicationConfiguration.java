@@ -8,6 +8,7 @@ import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.membership.application.api.MembershipService;
 import io.taskmigo.identity.membership.application.internal.MembershipCleanupService;
 import io.taskmigo.identity.user.application.DefaultUserCommandService;
+import io.taskmigo.identity.user.application.DefaultUserCredentialService;
 import io.taskmigo.identity.user.application.DefaultUserDeletionLifecycleService;
 import io.taskmigo.identity.user.application.DefaultUserDisplayService;
 import io.taskmigo.identity.user.application.DefaultUserLanguageService;
@@ -18,6 +19,7 @@ import io.taskmigo.identity.user.application.DefaultUserTombstoneService;
 import io.taskmigo.identity.user.application.UserAccessRevocationService;
 import io.taskmigo.identity.user.application.UserAuditScrubber;
 import io.taskmigo.identity.user.application.UserCommandRepository;
+import io.taskmigo.identity.user.application.UserCredentialMutationService;
 import io.taskmigo.identity.user.application.UserDisplayRepository;
 import io.taskmigo.identity.user.application.UserLanguageRepository;
 import io.taskmigo.identity.user.application.UserQueryRepository;
@@ -25,6 +27,7 @@ import io.taskmigo.identity.user.application.UserRegistrationApplicationService;
 import io.taskmigo.identity.user.application.UserRetentionBatchService;
 import io.taskmigo.identity.user.application.UserSessionStore;
 import io.taskmigo.identity.user.application.UserUpdateApplicationService;
+import io.taskmigo.identity.user.application.api.UserCredentialService;
 import io.taskmigo.identity.user.application.api.UserDisplayService;
 import io.taskmigo.identity.user.application.api.UserLanguageService;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
@@ -86,6 +89,24 @@ class UserApplicationConfiguration {
     @Bean
     UserDisplayService userDisplayService(UserDisplayRepository displays) {
         return new DefaultUserDisplayService(displays);
+    }
+
+    @Bean
+    UserCredentialService userCredentialService(
+        UserQueryRepository queries,
+        UserCommandService users,
+        UserCredentialMutationService mutations
+    ) {
+        return new DefaultUserCredentialService(queries, users, mutations);
+    }
+
+    @Bean
+    UserCredentialMutationService userCredentialMutationService(
+        UserCommandService users,
+        UserSessionStore sessions,
+        AuditRecorder audits
+    ) {
+        return new UserCredentialMutationService(users, sessions, audits);
     }
 
     @Bean

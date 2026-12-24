@@ -33,6 +33,7 @@ public class JpaUserQueryRepository implements UserQueryRepository {
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> listAuthorizationBinder;
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> deleteAuthorizationBinder;
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> updateAuthorizationBinder;
+    private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> passwordAuthorizationBinder;
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> readAuthorizationBinder;
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> effectiveStatementsAuthorizationBinder;
 
@@ -41,6 +42,7 @@ public class JpaUserQueryRepository implements UserQueryRepository {
         ListUsersQuerySchema listSchema,
         DeleteUserQuerySchema deleteSchema,
         UpdateUserQuerySchema updateSchema,
+        SetUserPasswordQuerySchema passwordSchema,
         ReadUserQuerySchema readSchema,
         UserEffectiveStatementsQuerySchema effectiveStatementsSchema
     ) {
@@ -50,6 +52,7 @@ public class JpaUserQueryRepository implements UserQueryRepository {
         this.listAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, listSchema);
         this.deleteAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, deleteSchema);
         this.updateAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, updateSchema);
+        this.passwordAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, passwordSchema);
         this.readAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, readSchema);
         this.effectiveStatementsAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(
             UserInfo.class,
@@ -84,6 +87,11 @@ public class JpaUserQueryRepository implements UserQueryRepository {
     }
 
     @Override
+    public Optional<User> findForPassword(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
+        return this.authorizedFind(id, authorization, this.passwordAuthorizationBinder).map(UserEntity::toDomain);
+    }
+
+    @Override
     public Optional<UserInfo> findForRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
         return this.authorizedFind(id, authorization, this.readAuthorizationBinder).map(JpaUserQueryRepository::info);
     }
@@ -101,6 +109,14 @@ public class JpaUserQueryRepository implements UserQueryRepository {
     @Override
     public Optional<AuthenticationInfo> findForAuthentication(String username) {
         return this.users.findByUsername(username).map(JpaUserQueryRepository::authentication);
+    }
+
+    @Override
+    public Optional<AuthenticationInfo> findForAuthentication(UUID id) {
+        return this.users
+            .findById(id)
+            .filter(user -> user.status() != UserStatus.TOMBSTONE)
+            .map(JpaUserQueryRepository::authentication);
     }
 
     @Override
@@ -177,7 +193,9 @@ public class JpaUserQueryRepository implements UserQueryRepository {
             Objects.requireNonNull(user.username()),
             profile.displayName(),
             UserStatus.ACTIVE.equals(user.status()),
-            user.passwordHash()
+            user.passwordHash(),
+            user.passwordChangeRequired(),
+            user.credentialRevision()
         );
     }
 }

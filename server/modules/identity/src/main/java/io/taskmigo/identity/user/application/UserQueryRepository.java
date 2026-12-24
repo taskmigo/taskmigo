@@ -17,9 +17,11 @@ public interface UserQueryRepository {
     Optional<UserInfo> findByUsername(String username);
     Optional<User> findForDelete(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
     Optional<User> findForUpdate(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
+    Optional<User> findForPassword(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
     Optional<UserInfo> findForRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
     Optional<UserInfo> findForEffectiveStatements(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
     Optional<AuthenticationInfo> findForAuthentication(String username);
+    Optional<AuthenticationInfo> findForAuthentication(UUID id);
     boolean exists(UUID id);
     OffsetPage<UserInfo> list(
         int page,

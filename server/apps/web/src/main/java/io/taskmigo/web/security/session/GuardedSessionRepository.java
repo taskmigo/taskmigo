@@ -1,6 +1,5 @@
 package io.taskmigo.web.security.session;
 
-import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.identity.user.application.api.UserSessionLifecycleService;
 import org.jspecify.annotations.Nullable;
@@ -8,7 +7,7 @@ import org.springframework.beans.factory.DisposableBean;
 import org.springframework.session.Session;
 import org.springframework.session.SessionRepository;
 
-/// Prevents stored servlet authentication from surviving or being recreated after User deletion.
+/// Prevents stored servlet authentication from surviving or being recreated after User deletion or credential replacement.
 public final class GuardedSessionRepository<S extends Session> implements SessionRepository<S>, DisposableBean {
 
     private final SessionRepository<S> delegate;
@@ -37,7 +36,12 @@ public final class GuardedSessionRepository<S extends Session> implements Sessio
             return;
         }
         UserSessionPrincipal principal = UserSessionPrincipal.fromSession(session);
-        if (principal == null || !this.lifecycle.runIfActive(principal.userId(), () -> this.delegate.save(session))) {
+        if (
+            principal == null ||
+            !this.lifecycle.runIfCredentialCurrent(principal.userId(), principal.credentialRevision(), () ->
+                this.delegate.save(session)
+            )
+        ) {
             this.delegate.deleteById(session.getId());
         }
     }
@@ -52,8 +56,8 @@ public final class GuardedSessionRepository<S extends Session> implements Sessio
         if (
             principal != null &&
             this.users
-                .find(principal.userId())
-                .filter(user -> user.status() == UserStatus.ACTIVE)
+                .findForAuthentication(principal.userId())
+                .filter(user -> user.permitsNormalAuthentication(principal.credentialRevision()))
                 .isPresent()
         ) {
             return session;

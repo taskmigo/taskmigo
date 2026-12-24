@@ -37,6 +37,8 @@ The default managed roles are Basic User, System Operator and Administrator. The
 
 System Operator and Administrator have broad action grants and read visibility through their configured rules, subject to explicit denies, target-specific mutation rules and business invariants. The installed Administrator rule excludes System User from the People collection; System Operator can see that account. Both roles also hide the signed-in User from the People collection. Only System Operator may read another person's effective Statements ([USER-UI-0004](people.md#user-ui-0004--effective-statements)), use the Statement playground ([AUTHORIZATION-UI-0003](#authorization-ui-0003--statement-playground)) or read the ACL log ([AUTHORIZATION-UI-0004](#authorization-ui-0004--acl-log)), which reveal the Statements of any User; the installed Administrator rules deny all three. Both may update Tickets under the installed rules, but neither may delete the protected System User or repeat retained-user deletion. Other object mutations require their applicable allow rules; do not infer blanket permission from a role name.
 
+The installed Administrator and System Operator receive explicit password-setting Request and Object grants and permission-check Request access. Other grants may authorize specific targets, including Administrators; the same target policy governs both action visibility and mutation. Basic User receives no credential-setting grant. A Deny overrides an Allow, and self, protected System User and inactive targets remain ineligible regardless of grants. See [People](people.md).
+
 ## Functional Requirements
 
 ### AUTHORIZATION-FR-0009 — Manage Statements and Roles

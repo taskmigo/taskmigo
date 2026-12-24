@@ -121,6 +121,21 @@
     "tagline": "Mang sự rõ ràng đến những điều phức tạp."
   },
   "people": {
+    "password": {
+      "title": "Đặt mật khẩu",
+      "description": "Đặt mật khẩu mới cho {name}.",
+      "new": "Mật khẩu mới",
+      "confirm": "Xác nhận mật khẩu mới",
+      "temporary": "Mật khẩu tạm thời",
+      "temporaryHelp": "Yêu cầu người này đổi mật khẩu khi đăng nhập.",
+      "warning": "Các phiên đăng nhập hiện có sẽ bị thu hồi.",
+      "policy": "Tối thiểu 15 ký tự và tối đa 72 byte UTF-8.",
+      "mismatch": "Mật khẩu không khớp.",
+      "failed": "Không thể đặt mật khẩu. Kiểm tra quyền của bạn rồi thử lại.",
+      "success": "Đã đặt mật khẩu thành công.",
+      "cancel": "Hủy",
+      "saving": "Đang đặt mật khẩu…"
+    },
     "empty": {
       "pageTitle": "Trang này trống",
       "pageDescription": "Trang này không có thành viên nào.",
