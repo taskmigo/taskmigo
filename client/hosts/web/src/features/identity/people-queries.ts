@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSDK } from "@taskmigo/sdk-react";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
-import { deletePeople } from "./delete-people.ts";
+import { deleteEach } from "#/features/shared/list/delete-each.ts";
 import type { updateBody } from "./person-update.ts";
 import type { registrationBody } from "./registration-form.ts";
 
@@ -26,7 +26,7 @@ export function useDeletePeople() {
 
   return useMutation({
     mutationFn: (ids: readonly string[]) =>
-      deletePeople(ids, async (id) => {
+      deleteEach(ids, async (id) => {
         unwrapSdkResult(await sdk.users.delete({ id }));
       }),
     onSettled: () => client.invalidateQueries({ queryKey: usersKey }),

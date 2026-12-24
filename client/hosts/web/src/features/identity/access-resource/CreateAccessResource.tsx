@@ -1,0 +1,57 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
+import { useUnsavedChanges } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
+import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { emptyValues } from "./access-resource-form.ts";
+import { useCreateAccessResource } from "./access-resource-queries.ts";
+import { accessResources, type AccessResourceKind } from "./access-resource.ts";
+import { AccessResourceForm } from "./AccessResourceForm.tsx";
+
+export function CreateAccessResource({ kind }: { kind: AccessResourceKind }) {
+  const t = useTranslations("accessResources");
+  const router = useRouter();
+  const recoverSession = useSessionRecovery();
+  const errorText = useErrorText();
+  const { release } = useUnsavedChanges();
+  const mutation = useCreateAccessResource(kind);
+  const { list } = accessResources[kind];
+  const status = mutation.error instanceof SdkRequestError ? mutation.error.status : undefined;
+  // What the user can correct; any other failure keeps the general text.
+  const messages: Record<number, string> = { 409: t(`${kind}.codeTaken`), 400: t("saveInvalid") };
+
+  // An expired session redirects to sign-in instead of showing an error.
+  const failure =
+    mutation.isError && status !== 401
+      ? {
+          title: t(`${kind}.createFailed`),
+          description: errorText(mutation.error, status === undefined ? undefined : messages[status]),
+        }
+      : undefined;
+
+  return (
+    <AccessResourceForm
+      kind={kind}
+      original={emptyValues}
+      title={t(`${kind}.add`)}
+      subtitle={t(`${kind}.addNote`)}
+      submitLabel={mutation.isPending ? t("adding") : t(`${kind}.add`)}
+      cancelHref={list}
+      pending={mutation.isPending}
+      failure={failure}
+      onChange={() => mutation.reset()}
+      onSubmit={(values) =>
+        mutation.mutate(values, {
+          onSuccess: () => {
+            release();
+            router.push(list);
+          },
+          onError: (error) => recoverSession(error),
+        })
+      }
+    />
+  );
+}

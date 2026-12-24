@@ -4,10 +4,10 @@ export type DeletionReport = {
 };
 
 /**
- * Delete Users with one request each. Deletion is not atomic: a failure never stops the
+ * Delete records with one request each. Deletion is not atomic: a failure never stops the
  * remaining requests, and the report keeps the input order.
  */
-export async function deletePeople(ids: readonly string[], remove: (id: string) => Promise<void>) {
+export async function deleteEach(ids: readonly string[], remove: (id: string) => Promise<void>) {
   const outcomes = await Promise.allSettled(ids.map((id) => remove(id)));
 
   const report: DeletionReport = { deleted: [], failed: [] };

@@ -15,6 +15,8 @@ export const BreadcrumbSlot = createContext<HTMLOListElement | undefined>(undefi
 export type PageName =
   | "overview"
   | "groups"
+  | "group"
+  | "addGroup"
   | "people"
   | "accessRules"
   | "statementPlayground"
@@ -22,6 +24,8 @@ export type PageName =
   | "person"
   | "settings"
   | "roles"
+  | "role"
+  | "addRole"
   | "ticketType"
   | "ticketField"
   | "ticketTypes"

@@ -59,7 +59,11 @@
     "person": "ユーザー",
     "statementPlayground": "Statement playground",
     "aclLog": "ACL ログ",
-    "aclLogEntry": "Request"
+    "aclLogEntry": "Request",
+    "group": "グループ",
+    "addGroup": "グループを追加",
+    "role": "ロール",
+    "addRole": "ロールを追加"
   },
   "account": {
     "title": "アカウント",
@@ -163,7 +167,7 @@
       "retainedAt": "保持日時"
     },
     "delete": {
-      "unknownPerson": "不明なメンバー",
+      "unknown": "不明なメンバー",
       "doneTitle": "メンバーを削除しました",
       "partialTitle": "一部のメンバーは削除されませんでした",
       "summary": "{deleted} 件削除、{failed} 件失敗。",
@@ -248,13 +252,21 @@
         "search": "ロールを検索",
         "none": "ロールが見つかりません。"
       },
+      "statements": {
+        "title": "ステートメントを追加",
+        "description": "ロールのステートメントを選択します。",
+        "selected": "選択したステートメント",
+        "search": "ステートメントを検索",
+        "none": "ステートメントが見つかりません。"
+      },
       "searchPlaceholder": "名前またはコードで検索",
       "retry": "再試行",
       "loading": "読み込み中…",
       "page": "{page} / {total} ページ",
       "count": "{count} 件選択中",
       "cancel": "キャンセル",
-      "done": "完了"
+      "done": "完了",
+      "loop": "この項目を含んでいます"
     },
     "detail": {
       "workspace": "ユーザーの詳細",
@@ -283,7 +295,8 @@
       "moreSources": "+{count}",
       "assignedCount": "割り当て済み ({count})",
       "viaGroup": "グループ {name} 経由",
-      "viaRole": "ロール {name} 経由"
+      "viaRole": "ロール {name} 経由",
+      "statements": "ステートメント"
     },
     "statements": {
       "title": "有効なステートメント",
@@ -295,19 +308,117 @@
       "defaultSort": "コード（昇順）"
     }
   },
-  "groups": {
+  "accessResources": {
     "name": "名前",
     "code": "コード",
     "description": "説明",
-    "title": "グループ",
-    "subtitle": "メンバーの組織構成です。"
-  },
-  "roles": {
-    "name": "名前",
-    "code": "コード",
-    "description": "説明",
-    "title": "ロール",
-    "subtitle": "このワークスペースのアクセスロールです。"
+    "managed": "組み込み",
+    "managedNote": "Taskmigo とともにインストールされます。割り当てはできますが、変更や削除はできません。",
+    "selectAll": "このページの項目をすべて選択",
+    "select": "{name} を選択",
+    "selected": "{count} 件選択中",
+    "clear": "選択解除",
+    "delete": "削除",
+    "loading": "読み込み中…",
+    "retry": "再試行",
+    "edit": "編集",
+    "details": "詳細",
+    "access": "アクセス",
+    "cancel": "キャンセル",
+    "save": "変更を保存",
+    "adding": "追加中…",
+    "editTitle": "{name} を編集",
+    "requiredMissing": "必須項目が未入力です。",
+    "addStatements": "ステートメントを追加",
+    "addRoles": "ロールを追加",
+    "saveInvalid": "入力内容を確認してください。選択した項目が存在しないか、すでにこの項目を含んでいる可能性があります。何も保存されていません。",
+    "saveFailed": "変更を保存できませんでした。何も保存されていません。",
+    "groups": {
+      "title": "グループ",
+      "subtitle": "メンバーの組織構成です。",
+      "subject": "グループ",
+      "selectedList": "選択したグループ",
+      "emptyPage": "このページにはグループがありません。",
+      "add": "グループを追加",
+      "addNote": "メンバーには、グループとその子グループのロールが付与されます。",
+      "detail": "グループの詳細",
+      "loadFailed": "このグループを読み込めません",
+      "unavailableTitle": "このグループは利用できません",
+      "unavailableDescription": "グループが存在しないか、アクセス権がありません。",
+      "accessNote": "メンバーには、このグループとその子グループのロールが付与されます。",
+      "codeNote": "コードはグループを識別するもので、後から変更できません。",
+      "groups": "子グループ",
+      "roles": "ロール",
+      "addGroups": "子グループを追加",
+      "search": "子グループとロールを検索",
+      "pickGroups": "このグループに含めるグループを選択します。",
+      "pickRoles": "メンバーに付与するロールを選択します。",
+      "createFailed": "グループを追加できません",
+      "codeTaken": "そのコードは別のグループで使用されています。",
+      "saveUnavailable": "このグループはもう編集できません。何も保存されていません。",
+      "delete": {
+        "unknown": "不明なグループ",
+        "doneTitle": "グループを削除しました",
+        "partialTitle": "一部のグループは削除されませんでした",
+        "summary": "{deleted} 件削除、{failed} 件失敗。",
+        "failedList": "削除に失敗した項目",
+        "reason": {
+          "unavailable": "許可されていないか、すでに存在しません",
+          "incomplete": "リクエストが完了しませんでした",
+          "failed": "リクエストに失敗しました"
+        },
+        "close": "閉じる",
+        "confirmTitle": "{count} 件のグループを削除しますか？",
+        "confirmDescription": "メンバーは残りますが、これらのグループだけを通じて得ていたロールを失います。子グループとロールも残ります。元に戻せません。",
+        "list": "削除するグループ",
+        "cancel": "キャンセル",
+        "deleting": "削除中…",
+        "delete": "削除"
+      }
+    },
+    "roles": {
+      "title": "ロール",
+      "subtitle": "このワークスペースのアクセスロールです。",
+      "subject": "ロール",
+      "selectedList": "選択したロール",
+      "emptyPage": "このページにはロールがありません。",
+      "add": "ロールを追加",
+      "addNote": "ロールは、自身と子ロールのステートメントを付与します。",
+      "detail": "ロールの詳細",
+      "loadFailed": "このロールを読み込めません",
+      "unavailableTitle": "このロールは利用できません",
+      "unavailableDescription": "ロールが存在しないか、アクセス権がありません。",
+      "accessNote": "このロールは、自身と子ロールのステートメントを付与します。",
+      "codeNote": "6～200 文字の英数字、スペース、\"_\"、\"-\"。ロールを識別するもので、後から変更できません。",
+      "roles": "子ロール",
+      "statements": "ステートメント",
+      "addRoles": "子ロールを追加",
+      "search": "子ロールとステートメントを検索",
+      "pickRoles": "このロールに含めるロールを選択します。",
+      "pickStatements": "このロールが付与するステートメントを選択します。",
+      "createFailed": "ロールを追加できません",
+      "codeTaken": "そのコードは別のロールで使用されています。",
+      "saveUnavailable": "このロールはもう編集できません。何も保存されていません。",
+      "delete": {
+        "unknown": "不明なロール",
+        "doneTitle": "ロールを削除しました",
+        "partialTitle": "一部のロールは削除されませんでした",
+        "summary": "{deleted} 件削除、{failed} 件失敗。",
+        "failedList": "削除に失敗した項目",
+        "reason": {
+          "unavailable": "許可されていないか、すでに存在しません",
+          "incomplete": "リクエストが完了しませんでした",
+          "failed": "リクエストに失敗しました"
+        },
+        "close": "閉じる",
+        "confirmTitle": "{count} 件のロールを削除しますか？",
+        "confirmDescription": "メンバーとグループは、これらのロールによるアクセスを失います。子ロールとステートメントは残ります。元に戻せません。",
+        "list": "削除するロール",
+        "cancel": "キャンセル",
+        "deleting": "削除中…",
+        "delete": "削除"
+      }
+    }
   },
   "accessRules": {
     "rule": "ルール",

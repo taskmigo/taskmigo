@@ -22,6 +22,13 @@ export function assignableFilter(search: string | undefined) {
   return term ? `contains(object.displayName, ${literal(term)}) || contains(object.code, ${literal(term)})` : undefined;
 }
 
+/** Free-text pick-list search over a Statement, which has a code and a description but no display name. */
+export function statementFilter(search: string | undefined) {
+  const term = search?.trim();
+
+  return term ? `contains(object.code, ${literal(term)}) || contains(object.description, ${literal(term)})` : undefined;
+}
+
 /** An expression wins over the basic fields; empty values are ignored. */
 export function userFilter({ basic, expression }: UserFilterInput) {
   if (expression?.trim()) {

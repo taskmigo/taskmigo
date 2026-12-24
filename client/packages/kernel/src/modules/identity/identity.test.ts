@@ -202,3 +202,50 @@ test("password permission and replacement use the dedicated User credential rout
 
   expect(await Promise.all(bodies)).toEqual([{ password: "test-target-password", changeRequired: true }]);
 });
+
+const requestBody = (request: Request) => (request.method === "GET" ? undefined : request.clone().text());
+
+test(
+  "Groups and Roles are read, changed and deleted one at a time with only the sent fields",
+  { meta: { requirement: ["GROUP-FR-0003", "AUTHORIZATION-FR-0016"] } },
+  async () => {
+    const sent: [string, Promise<string> | undefined][] = [];
+    const access = { assigned: [], inherited: [] };
+
+    const { sdk, requests } = open((request) => {
+      sent.push([request.method, requestBody(request)]);
+
+      return Response.json({
+        success: true,
+        data: { id, groups: access, roles: access, statements: access },
+        meta: {},
+      });
+    });
+
+    await expect(sdk.groups.get({ id })).resolves.toMatchObject({ ok: true, value: { data: { id } } });
+    await expect(sdk.groups.update({ id, description: "", roleIds: [] })).resolves.toMatchObject({ ok: true });
+    await expect(sdk.groups.delete({ id })).resolves.toMatchObject({ ok: true });
+    await expect(sdk.roles.get({ id })).resolves.toMatchObject({ ok: true, value: { data: { id } } });
+    await expect(sdk.roles.update({ id, statementIds: [id] })).resolves.toMatchObject({ ok: true });
+    await expect(sdk.roles.delete({ id })).resolves.toMatchObject({ ok: true });
+
+    expect(requests().map((url) => url.pathname)).toEqual([
+      ...Array.from({ length: 3 }, () => `/api/bff/v0/groups/${id}`),
+      ...Array.from({ length: 3 }, () => `/api/bff/v0/roles/${id}`),
+    ]);
+
+    expect(sent.map(([method]) => method)).toEqual(["GET", "PATCH", "DELETE", "GET", "PATCH", "DELETE"]);
+    expect(JSON.parse((await sent[1]?.[1]) ?? "")).toEqual({ description: "", roleIds: [] });
+    expect(JSON.parse((await sent[4]?.[1]) ?? "")).toEqual({ statementIds: [id] });
+  },
+);
+
+test("Statement search covers description and code", { meta: { requirement: ["AUTHORIZATION-UI-0002"] } }, async () => {
+  const { sdk, requests } = open(list);
+
+  await sdk.statements.list({ page: 1, pageSize: 10, search: "ticket" });
+
+  expect(requests()[0]?.searchParams.get("filterBy")).toBe(
+    'contains(object.code, "ticket") || contains(object.description, "ticket")',
+  );
+});

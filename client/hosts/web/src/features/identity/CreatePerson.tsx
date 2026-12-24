@@ -104,7 +104,8 @@ export function CreatePerson() {
       ? errorText(mutation.error, failureMessage(mutation.error, t))
       : undefined;
 
-  const side = (current: readonly Choice[], kind: AssignmentKind): AccessSide => ({
+  const side = (current: readonly Choice[], kind: "groups" | "roles"): AccessSide => ({
+    kind: kind === "groups" ? "group" : "role",
     assigned: current,
     inherited: [],
     edit: {
@@ -174,7 +175,7 @@ export function CreatePerson() {
         </PersonSection>
         <PersonSection id="create-access" title={t("access")}>
           <form.Subscribe selector={(state) => state.values}>
-            {(values) => <AccessList groups={side(values.groups, "groups")} roles={side(values.roles, "roles")} />}
+            {(values) => <AccessList sides={[side(values.groups, "groups"), side(values.roles, "roles")]} />}
           </form.Subscribe>
         </PersonSection>
       </form>

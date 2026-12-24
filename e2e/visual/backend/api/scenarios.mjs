@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 
 import { http, HttpResponse } from "msw/http";
+import {
+  change,
+  createGroup,
+  createRole,
+  groupDetail,
+  initialAccess,
+  roleDetail,
+  statements,
+} from "./access-resources.ts";
 import { createAclLog } from "./acl-log.ts";
 import {
   groups,
@@ -390,12 +399,68 @@ function listPeople(request, source) {
 
 function listAssignable(request, source) {
   const query = new URL(request.url).searchParams;
-  const term = query.get("filterBy")?.match(new RegExp(String.raw`contains\(object\.displayName, ` + quoted))?.[1];
+  const [, field, term] =
+    query.get("filterBy")?.match(new RegExp(String.raw`contains\(object\.(displayName|code), ` + quoted)) ?? [];
   const result = term
-    ? source.filter((item) => item.displayName.toLowerCase().includes(JSON.parse(term).toLowerCase()))
+    ? source.filter((item) => item[field].toLowerCase().includes(JSON.parse(term).toLowerCase()))
     : source;
 
   return json(pageOf(result, query));
+}
+
+// Groups and Roles answer alike; each scenario changes its own copy of both.
+function accessHandlers(scopedAccess, scopeOf, { kind, detail, create }) {
+  const accessFor = (request) => scopedAccess.get(scopeOf(request)) ?? initialAccess(groups, roles);
+  const find = (request, id) => accessFor(request)[kind].find((item) => item.id === id);
+  const save = (request, items) => scopedAccess.set(scopeOf(request), { ...accessFor(request), [kind]: items });
+  const done = () => json({ ...success(null), data: undefined });
+  const refusal = (request, id) => {
+    if (!scopeOf(request)) return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
+    if (!find(request, id)) return json({ error: "Not found" }, { status: 404 });
+    if (find(request, id).managed) return json({ error: "Installed with the product" }, { status: 409 });
+  };
+
+  return [
+    // The installed entry shows only where a scenario manages Groups and Roles.
+    http.get("/api/v0/" + kind, ({ request }) =>
+      listAssignable(
+        request,
+        accessFor(request)[kind].filter((item) => !item.managed || scopeOf(request)?.startsWith("access-management:")),
+      ),
+    ),
+    http.post("/api/v0/" + kind, async ({ request }) => {
+      if (!scopeOf(request)) return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
+      const body = await request.json();
+      const current = accessFor(request)[kind];
+      if (current.some((item) => item.code === body.code)) return json({ error: "Code in use" }, { status: 409 });
+      const created = create(body, current.length);
+      save(request, [...current, created]);
+      return json(success({ id: created.id }), { status: 201 });
+    }),
+    http.get("/api/v0/" + kind + "/:id", ({ params, request }) => {
+      const item = find(request, params.id);
+      return item ? json(success(detail(accessFor(request), item))) : json({ error: "Not found" }, { status: 404 });
+    }),
+    http.patch("/api/v0/" + kind + "/:id", async ({ params, request }) => {
+      const refused = refusal(request, params.id);
+      if (refused) return refused;
+      const body = await request.json();
+      save(
+        request,
+        accessFor(request)[kind].map((item) => (item.id === params.id ? change(item, body) : item)),
+      );
+      return done();
+    }),
+    http.delete("/api/v0/" + kind + "/:id", ({ params, request }) => {
+      const refused = refusal(request, params.id);
+      if (refused) return refused;
+      save(
+        request,
+        accessFor(request)[kind].filter((item) => item.id !== params.id),
+      );
+      return done();
+    }),
+  ];
 }
 
 export function createWorkspaceHandlers() {
@@ -403,6 +468,7 @@ export function createWorkspaceHandlers() {
   const scopedTickets = new Map();
   const scopedFields = new Map();
   const scopedPeople = new Map();
+  const scopedAccess = new Map();
   const scopedTemplates = new Map();
   const pick = (source, keys) =>
     Object.fromEntries(keys.filter((key) => key in source).map((key) => [key, source[key]]));
@@ -657,9 +723,9 @@ export function createWorkspaceHandlers() {
       );
       return json({ ...success(null), data: undefined });
     }),
-    http.get("/api/v0/groups", ({ request }) => listAssignable(request, groups)),
-    http.get("/api/v0/roles", ({ request }) => listAssignable(request, roles)),
-    http.get("/api/v0/statements", ({ request }) => json(pageOf([], new URL(request.url).searchParams))),
+    ...accessHandlers(scopedAccess, scopeOf, { kind: "groups", detail: groupDetail, create: createGroup }),
+    ...accessHandlers(scopedAccess, scopeOf, { kind: "roles", detail: roleDetail, create: createRole }),
+    http.get("/api/v0/statements", ({ request }) => listAssignable(request, statements)),
     http.get("/api/v0/acl-logs", ({ request }) => {
       const query = new URL(request.url).searchParams;
       const filter = query.get("filterBy") ?? "";

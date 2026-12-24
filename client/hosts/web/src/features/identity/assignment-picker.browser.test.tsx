@@ -12,9 +12,11 @@ const catalog = Array.from({ length: 12 }, (_, index) => ({
   id: "id-" + index,
   displayName: (index === 11 ? "Special " : "Group ") + index,
   code: "code-" + index,
+  // Group 3 already contains Group 2, which contains Group 1.
+  children: index === 3 ? [{ id: "id-2", children: [{ id: "id-1" }] }] : [],
 }));
 
-function open(selected: Choice[] = []) {
+function open(selected: Choice[] = [], excludeId?: string) {
   const list = vi.fn(async (input: { page: number; pageSize: number; search?: string }) => {
     const matches = catalog.filter(
       (item) => !input.search || item.displayName.includes(input.search) || item.code.includes(input.search),
@@ -49,7 +51,14 @@ function open(selected: Choice[] = []) {
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SDKProvider sdk={sdk}>
-          <AssignmentPicker kind="groups" selected={selected} open onOpenChange={onOpenChange} onDone={onDone} />
+          <AssignmentPicker
+            kind="groups"
+            selected={selected}
+            excludeId={excludeId}
+            open
+            onOpenChange={onOpenChange}
+            onDone={onDone}
+          />
         </SDKProvider>
       </QueryClientProvider>
     </IntlTestProvider>,
@@ -89,3 +98,15 @@ test("Cancel discards the draft", async () => {
   expect(onDone).not.toHaveBeenCalled();
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });
+
+test(
+  "a Group cannot be put inside itself or a Group it is already in",
+  { meta: { requirement: ["GROUP-UI-0002"] } },
+  async () => {
+    open([], "id-1");
+
+    await expect.element(page.getByRole("checkbox", { name: /Group 0/ })).toBeEnabled();
+    await expect.element(page.getByRole("checkbox", { name: /Group 1/ })).toBeDisabled();
+    await expect.element(page.getByRole("checkbox", { name: /Group 3/ })).toBeDisabled();
+  },
+);

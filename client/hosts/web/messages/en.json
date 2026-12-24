@@ -59,7 +59,11 @@
     "person": "Person",
     "statementPlayground": "Statement playground",
     "aclLog": "ACL log",
-    "aclLogEntry": "Request"
+    "aclLogEntry": "Request",
+    "group": "Group",
+    "addGroup": "Add group",
+    "role": "Role",
+    "addRole": "Add role"
   },
   "account": {
     "title": "Account",
@@ -163,7 +167,7 @@
       "retainedAt": "Retained at"
     },
     "delete": {
-      "unknownPerson": "Unknown person",
+      "unknown": "Unknown person",
       "doneTitle": "People deleted",
       "partialTitle": "Some people were not deleted",
       "summary": "{deleted} deleted, {failed} failed.",
@@ -248,13 +252,21 @@
         "search": "Search roles",
         "none": "No roles found."
       },
+      "statements": {
+        "title": "Add statements",
+        "description": "Choose the statements for the role.",
+        "selected": "Selected statements",
+        "search": "Search statements",
+        "none": "No statements found."
+      },
       "searchPlaceholder": "Search by name or code",
       "retry": "Try again",
       "loading": "Loading…",
       "page": "Page {page} of {total}",
       "count": "{count} selected",
       "cancel": "Cancel",
-      "done": "Done"
+      "done": "Done",
+      "loop": "Contains this one"
     },
     "detail": {
       "workspace": "Person details",
@@ -283,7 +295,8 @@
       "moreSources": "+{count}",
       "assignedCount": "Assigned ({count})",
       "viaGroup": "via group {name}",
-      "viaRole": "via role {name}"
+      "viaRole": "via role {name}",
+      "statements": "Statements"
     },
     "statements": {
       "title": "Effective Statements",
@@ -295,19 +308,117 @@
       "defaultSort": "Code, A to Z"
     }
   },
-  "groups": {
+  "accessResources": {
     "name": "Name",
     "code": "Code",
     "description": "Description",
-    "title": "Groups",
-    "subtitle": "How people are organized."
-  },
-  "roles": {
-    "name": "Name",
-    "code": "Code",
-    "description": "Description",
-    "title": "Roles",
-    "subtitle": "Access roles in this workspace."
+    "managed": "Built-in",
+    "managedNote": "Installed with Taskmigo. It can be assigned, but not changed or deleted.",
+    "selectAll": "Select all on this page",
+    "select": "Select {name}",
+    "selected": "{count} selected",
+    "clear": "Clear",
+    "delete": "Delete",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "edit": "Edit",
+    "details": "Details",
+    "access": "Access",
+    "cancel": "Cancel",
+    "save": "Save changes",
+    "adding": "Adding…",
+    "editTitle": "Edit {name}",
+    "requiredMissing": "Required fields are missing.",
+    "addStatements": "Add statements",
+    "addRoles": "Add roles",
+    "saveInvalid": "Check the entered details. A selected entry may no longer exist, or it may already contain this one. Nothing was saved.",
+    "saveFailed": "Unable to save the changes. Nothing was saved.",
+    "groups": {
+      "title": "Groups",
+      "subtitle": "How people are organized.",
+      "subject": "groups",
+      "selectedList": "Selected groups",
+      "emptyPage": "This page has no groups.",
+      "add": "Add group",
+      "addNote": "Members get the roles of the group and of its child groups.",
+      "detail": "Group details",
+      "loadFailed": "Unable to load this group",
+      "unavailableTitle": "This group is not available",
+      "unavailableDescription": "The group does not exist or you do not have access to it.",
+      "accessNote": "Members get the roles of this group and of its child groups.",
+      "codeNote": "The code identifies the group and cannot be changed later.",
+      "groups": "Child groups",
+      "roles": "Roles",
+      "addGroups": "Add child groups",
+      "search": "Search child groups and roles",
+      "pickGroups": "Choose the groups inside this group.",
+      "pickRoles": "Choose the roles that members get.",
+      "createFailed": "Unable to add group",
+      "codeTaken": "That code is already in use by another group.",
+      "saveUnavailable": "This group can no longer be edited. Nothing was saved.",
+      "delete": {
+        "unknown": "Unknown group",
+        "doneTitle": "Groups deleted",
+        "partialTitle": "Some groups were not deleted",
+        "summary": "{deleted} deleted, {failed} failed.",
+        "failedList": "Failed deletions",
+        "reason": {
+          "unavailable": "not allowed or no longer available",
+          "incomplete": "request did not complete",
+          "failed": "request failed"
+        },
+        "close": "Close",
+        "confirmTitle": "Delete {count, plural, one {# group} other {# groups}}?",
+        "confirmDescription": "People stay, but lose the roles they only have through these groups. Child groups and roles stay too. This cannot be undone.",
+        "list": "Groups to delete",
+        "cancel": "Cancel",
+        "deleting": "Deleting…",
+        "delete": "Delete"
+      }
+    },
+    "roles": {
+      "title": "Roles",
+      "subtitle": "Access roles in this workspace.",
+      "subject": "roles",
+      "selectedList": "Selected roles",
+      "emptyPage": "This page has no roles.",
+      "add": "Add role",
+      "addNote": "A role grants its statements and those of its child roles.",
+      "detail": "Role details",
+      "loadFailed": "Unable to load this role",
+      "unavailableTitle": "This role is not available",
+      "unavailableDescription": "The role does not exist or you do not have access to it.",
+      "accessNote": "This role grants its own statements and those of its child roles.",
+      "codeNote": "6 to 200 letters, digits, spaces, \"_\" or \"-\". It identifies the role and cannot be changed later.",
+      "roles": "Child roles",
+      "statements": "Statements",
+      "addRoles": "Add child roles",
+      "search": "Search child roles and statements",
+      "pickRoles": "Choose the roles that this role includes.",
+      "pickStatements": "Choose the statements that this role grants.",
+      "createFailed": "Unable to add role",
+      "codeTaken": "That code is already in use by another role.",
+      "saveUnavailable": "This role can no longer be edited. Nothing was saved.",
+      "delete": {
+        "unknown": "Unknown role",
+        "doneTitle": "Roles deleted",
+        "partialTitle": "Some roles were not deleted",
+        "summary": "{deleted} deleted, {failed} failed.",
+        "failedList": "Failed deletions",
+        "reason": {
+          "unavailable": "not allowed or no longer available",
+          "incomplete": "request did not complete",
+          "failed": "request failed"
+        },
+        "close": "Close",
+        "confirmTitle": "Delete {count, plural, one {# role} other {# roles}}?",
+        "confirmDescription": "People and groups lose the access that these roles give them. Child roles and statements stay. This cannot be undone.",
+        "list": "Roles to delete",
+        "cancel": "Cancel",
+        "deleting": "Deleting…",
+        "delete": "Delete"
+      }
+    }
   },
   "accessRules": {
     "rule": "Rule",

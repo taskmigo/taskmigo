@@ -1,6 +1,14 @@
 import { z } from "zod";
 import { defineService } from "#/define-service.ts";
-import { assignablePage, sortRule } from "#/contracts/identity.ts";
+import {
+  accessCreationEnvelope,
+  accessInherited,
+  accessMutationEnvelope,
+  accessSet,
+  assignablePage,
+  resourceId,
+  sortRule,
+} from "#/contracts/identity.ts";
 import { httpResult, offsetPage, resourceEnvelope } from "#/contracts/resource.ts";
 
 export const role = z.object({
@@ -8,12 +16,57 @@ export const role = z.object({
   displayName: z.string().nullish(),
   code: z.string().nullish(),
   description: z.string().nullish(),
+  /** Installed with the product: it can be read and assigned, but not changed or deleted. */
+  managed: z.boolean().nullish(),
+  get children() {
+    return z.array(role).nullish();
+  },
 });
 
 export const roleListEnvelope = resourceEnvelope(z.array(role));
 
+const statementReference = z.object({
+  id: z.string(),
+  code: z.string(),
+  description: z.string().nullish(),
+  effect: z.string(),
+});
+
+export type StatementReference = z.infer<typeof statementReference>;
+
+/** A Role's direct Statements, kept apart from those it only has through the child Roles listed in `via`. */
+const statementSet = z.object({
+  assigned: z.array(statementReference),
+  inherited: z.array(statementReference.extend({ via: accessInherited.shape.via })),
+});
+
+export const roleDetailEnvelope = resourceEnvelope(
+  role.omit({ children: true }).extend({ roles: accessSet, statements: statementSet }),
+);
+
+const roleCreation = z.strictObject({
+  code: z.string().min(1),
+  displayName: z.string().min(1),
+  description: z.string().optional(),
+  roleIds: z.array(resourceId).optional(),
+  statementIds: z.array(resourceId).optional(),
+});
+
+/** Omitted fields stay as they are, an empty description clears it, and a present list replaces the assignments. */
+const roleUpdate = z.strictObject({
+  id: resourceId,
+  displayName: z.string().min(1).optional(),
+  description: z.string().optional(),
+  roleIds: z.array(resourceId).optional(),
+  statementIds: z.array(resourceId).optional(),
+});
+
 export const rolesContract = defineService({
   list: { input: assignablePage, output: httpResult(roleListEnvelope) },
+  get: { input: z.strictObject({ id: resourceId }), output: httpResult(roleDetailEnvelope) },
+  create: { input: roleCreation, output: httpResult(accessCreationEnvelope) },
+  update: { input: roleUpdate, output: httpResult(accessMutationEnvelope) },
+  delete: { input: z.strictObject({ id: resourceId }), output: httpResult(accessMutationEnvelope) },
 });
 
 export const statement = z.object({
@@ -27,7 +80,7 @@ export const statement = z.object({
 export const statementListEnvelope = resourceEnvelope(z.array(statement));
 
 export const statementsContract = defineService({
-  list: { input: offsetPage, output: httpResult(statementListEnvelope) },
+  list: { input: assignablePage, output: httpResult(statementListEnvelope) },
 });
 
 const attributeType = z.enum(["STRING", "NUMBER", "BOOLEAN", "DATE", "DATETIME", "UUID", "ENUM"]);

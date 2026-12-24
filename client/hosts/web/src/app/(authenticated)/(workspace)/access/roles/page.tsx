@@ -1,11 +1,11 @@
 import { PageTitle } from "#/app/_layouts/workspace/PageTitle.tsx";
-import { RoleList } from "#/features/authorization/RoleList.tsx";
+import { AccessResourceList } from "#/features/identity/access-resource/AccessResourceList.tsx";
 
 export default function RolesPage() {
   return (
     <>
       <PageTitle page="roles" />
-      <RoleList />
+      <AccessResourceList kind="roles" />
     </>
   );
 }

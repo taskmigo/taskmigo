@@ -2,7 +2,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@taskmigo/ui/Table";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { DecidesBadge, EffectBadge, OutcomeBadge } from "./OutcomeBadge.tsx";
+import { EffectBadge } from "#/features/shared/access/EffectBadge.tsx";
+import { DecidesBadge, OutcomeBadge } from "./OutcomeBadge.tsx";
 import { conditionValues, type ConditionInput } from "./condition-values.ts";
 import { useUserNames } from "./playground-queries.ts";
 import { grantPaths, type GrantPath, type StatementRow } from "./result-view.ts";

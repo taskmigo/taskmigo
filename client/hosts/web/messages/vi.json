@@ -59,7 +59,11 @@
     "person": "Người dùng",
     "statementPlayground": "Statement playground",
     "aclLog": "Nhật ký ACL",
-    "aclLogEntry": "Request"
+    "aclLogEntry": "Request",
+    "group": "Nhóm người dùng",
+    "addGroup": "Thêm nhóm người dùng",
+    "role": "Vai trò",
+    "addRole": "Thêm vai trò"
   },
   "account": {
     "title": "Tài khoản",
@@ -163,7 +167,7 @@
       "retainedAt": "Lưu giữ lúc"
     },
     "delete": {
-      "unknownPerson": "Thành viên không xác định",
+      "unknown": "Thành viên không xác định",
       "doneTitle": "Đã xoá thành viên",
       "partialTitle": "Một số thành viên chưa được xoá",
       "summary": "Đã xoá {deleted}, thất bại {failed}.",
@@ -248,13 +252,21 @@
         "search": "Tìm vai trò",
         "none": "Không tìm thấy vai trò."
       },
+      "statements": {
+        "title": "Thêm Statement",
+        "description": "Chọn Statement cho vai trò.",
+        "selected": "Statement đã chọn",
+        "search": "Tìm Statement",
+        "none": "Không tìm thấy Statement."
+      },
       "searchPlaceholder": "Tìm theo tên hoặc mã",
       "retry": "Thử lại",
       "loading": "Đang tải…",
       "page": "Trang {page}/{total}",
       "count": "Đã chọn {count}",
       "cancel": "Huỷ",
-      "done": "Xong"
+      "done": "Xong",
+      "loop": "Đã chứa mục này"
     },
     "detail": {
       "workspace": "Chi tiết người dùng",
@@ -283,7 +295,8 @@
       "moreSources": "+{count}",
       "assignedCount": "Được gán ({count})",
       "viaGroup": "qua nhóm {name}",
-      "viaRole": "qua vai trò {name}"
+      "viaRole": "qua vai trò {name}",
+      "statements": "Statement"
     },
     "statements": {
       "title": "Statement hiệu lực",
@@ -295,19 +308,117 @@
       "defaultSort": "Mã, A đến Z"
     }
   },
-  "groups": {
+  "accessResources": {
     "name": "Tên",
     "code": "Mã",
     "description": "Mô tả",
-    "title": "Nhóm người dùng",
-    "subtitle": "Cách các thành viên được tổ chức."
-  },
-  "roles": {
-    "name": "Tên",
-    "code": "Mã",
-    "description": "Mô tả",
-    "title": "Vai trò",
-    "subtitle": "Các vai trò truy cập trong không gian làm việc này."
+    "managed": "Có sẵn",
+    "managedNote": "Được cài cùng Taskmigo. Có thể gán, nhưng không thể sửa hoặc xoá.",
+    "selectAll": "Chọn tất cả trên trang này",
+    "select": "Chọn {name}",
+    "selected": "Đã chọn {count}",
+    "clear": "Bỏ chọn",
+    "delete": "Xoá",
+    "loading": "Đang tải…",
+    "retry": "Thử lại",
+    "edit": "Sửa",
+    "details": "Thông tin",
+    "access": "Quyền truy cập",
+    "cancel": "Huỷ",
+    "save": "Lưu thay đổi",
+    "adding": "Đang thêm…",
+    "editTitle": "Sửa {name}",
+    "requiredMissing": "Thiếu các trường bắt buộc.",
+    "addStatements": "Thêm Statement",
+    "addRoles": "Thêm vai trò",
+    "saveInvalid": "Hãy kiểm tra thông tin đã nhập. Một mục đã chọn có thể không còn tồn tại, hoặc đã chứa chính mục này. Chưa có gì được lưu.",
+    "saveFailed": "Không thể lưu thay đổi. Chưa có gì được lưu.",
+    "groups": {
+      "title": "Nhóm người dùng",
+      "subtitle": "Cách các thành viên được tổ chức.",
+      "subject": "nhóm người dùng",
+      "selectedList": "Nhóm người dùng đã chọn",
+      "emptyPage": "Trang này không có nhóm người dùng nào.",
+      "add": "Thêm nhóm người dùng",
+      "addNote": "Thành viên nhận các vai trò của nhóm và của các nhóm con.",
+      "detail": "Chi tiết nhóm người dùng",
+      "loadFailed": "Không thể tải nhóm người dùng này",
+      "unavailableTitle": "Không có nhóm người dùng này",
+      "unavailableDescription": "Nhóm người dùng không tồn tại hoặc bạn không có quyền truy cập.",
+      "accessNote": "Thành viên nhận các vai trò của nhóm này và của các nhóm con.",
+      "codeNote": "Mã dùng để nhận diện nhóm và không thể đổi về sau.",
+      "groups": "Nhóm con",
+      "roles": "Vai trò",
+      "addGroups": "Thêm nhóm con",
+      "search": "Tìm nhóm con và vai trò",
+      "pickGroups": "Chọn các nhóm nằm trong nhóm này.",
+      "pickRoles": "Chọn các vai trò mà thành viên được nhận.",
+      "createFailed": "Không thể thêm nhóm người dùng",
+      "codeTaken": "Mã này đã được một nhóm người dùng khác sử dụng.",
+      "saveUnavailable": "Không thể chỉnh sửa nhóm người dùng này nữa. Chưa có gì được lưu.",
+      "delete": {
+        "unknown": "Nhóm không xác định",
+        "doneTitle": "Đã xoá nhóm người dùng",
+        "partialTitle": "Một số nhóm người dùng chưa được xoá",
+        "summary": "Đã xoá {deleted}, thất bại {failed}.",
+        "failedList": "Các lần xoá thất bại",
+        "reason": {
+          "unavailable": "không được phép hoặc không còn tồn tại",
+          "incomplete": "yêu cầu chưa hoàn tất",
+          "failed": "yêu cầu thất bại"
+        },
+        "close": "Đóng",
+        "confirmTitle": "Xoá {count} nhóm người dùng?",
+        "confirmDescription": "Thành viên vẫn còn, nhưng mất các vai trò họ chỉ có qua những nhóm này. Nhóm con và vai trò cũng được giữ lại. Không thể hoàn tác.",
+        "list": "Nhóm người dùng sẽ bị xoá",
+        "cancel": "Huỷ",
+        "deleting": "Đang xoá…",
+        "delete": "Xoá"
+      }
+    },
+    "roles": {
+      "title": "Vai trò",
+      "subtitle": "Các vai trò truy cập trong không gian làm việc này.",
+      "subject": "vai trò",
+      "selectedList": "Vai trò đã chọn",
+      "emptyPage": "Trang này không có vai trò nào.",
+      "add": "Thêm vai trò",
+      "addNote": "Vai trò cấp các Statement của nó và của các vai trò con.",
+      "detail": "Chi tiết vai trò",
+      "loadFailed": "Không thể tải vai trò này",
+      "unavailableTitle": "Không có vai trò này",
+      "unavailableDescription": "Vai trò không tồn tại hoặc bạn không có quyền truy cập.",
+      "accessNote": "Vai trò này cấp các Statement của nó và của các vai trò con.",
+      "codeNote": "6 đến 200 chữ cái không dấu, chữ số, dấu cách, \"_\" hoặc \"-\". Mã dùng để nhận diện vai trò và không đổi được sau này.",
+      "roles": "Vai trò con",
+      "statements": "Statement",
+      "addRoles": "Thêm vai trò con",
+      "search": "Tìm vai trò con và Statement",
+      "pickRoles": "Chọn các vai trò mà vai trò này bao gồm.",
+      "pickStatements": "Chọn các Statement mà vai trò này cấp.",
+      "createFailed": "Không thể thêm vai trò",
+      "codeTaken": "Mã này đã được một vai trò khác sử dụng.",
+      "saveUnavailable": "Không thể chỉnh sửa vai trò này nữa. Chưa có gì được lưu.",
+      "delete": {
+        "unknown": "Vai trò không xác định",
+        "doneTitle": "Đã xoá vai trò",
+        "partialTitle": "Một số vai trò chưa được xoá",
+        "summary": "Đã xoá {deleted}, thất bại {failed}.",
+        "failedList": "Các lần xoá thất bại",
+        "reason": {
+          "unavailable": "không được phép hoặc không còn tồn tại",
+          "incomplete": "yêu cầu chưa hoàn tất",
+          "failed": "yêu cầu thất bại"
+        },
+        "close": "Đóng",
+        "confirmTitle": "Xoá {count} vai trò?",
+        "confirmDescription": "Thành viên và nhóm người dùng mất quyền truy cập mà những vai trò này cấp. Vai trò con và Statement được giữ lại. Không thể hoàn tác.",
+        "list": "Vai trò sẽ bị xoá",
+        "cancel": "Huỷ",
+        "deleting": "Đang xoá…",
+        "delete": "Xoá"
+      }
+    }
   },
   "accessRules": {
     "rule": "Quy tắc",
