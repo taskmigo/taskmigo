@@ -930,7 +930,6 @@ test("Ticket Type management previews appearance", async ({ page }, testInfo) =>
   await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeVisible();
   const picker = page.getByRole("button", { name: "Color", exact: true });
   const popup = page.getByRole("dialog", { name: "Choose color" });
-  const hex = popup.getByLabel("HEX", { exact: true });
   const icon = page.getByLabel("Icon", { exact: true });
   const save = page.getByRole("button", { name: "Save appearance" });
   await Promise.all([
@@ -945,135 +944,20 @@ test("Ticket Type management previews appearance", async ({ page }, testInfo) =>
   await picker.focus();
   await page.keyboard.press("Enter");
   await expect(popup).toBeVisible();
+  // The picker's behavior is tested with the component. Wait here only for what the image shows.
   await Promise.all([
-    expect(hex).toHaveValue("#FB2C36"),
-    expect(picker).toHaveText("#FB2C36"),
-    expect(popup.getByText("Advanced", { exact: true })).toHaveCount(0),
-    expect(popup.getByLabel("Color (OKLCH)")).toHaveCount(0),
-    expect(picker).toHaveAttribute("data-color-value", bugColor),
-    expect(popup.getByRole("button", { name: "Red", exact: true })).toHaveAttribute("aria-pressed", "true"),
+    expect(popup.getByLabel("HEX", { exact: true })).toHaveValue("#FB2C36"),
+    expect(popup.locator("[data-color-area]")).toBeVisible(),
+    ...["light", "dark"].map((theme) =>
+      expectAppearance(
+        popup.locator(`[data-color-preview="${theme}"] [data-ticket-type-badge]`),
+        "Bug",
+        bugColor,
+        "BUG",
+      ),
+    ),
   ]);
-  const lightPreview = popup.locator('[data-color-preview="light"] [data-ticket-type-badge]');
-  const darkPreview = popup.locator('[data-color-preview="dark"] [data-ticket-type-badge]');
-  await Promise.all([
-    expectAppearance(lightPreview, "Bug", bugColor, "BUG"),
-    expectAppearance(darkPreview, "Bug", bugColor, "BUG"),
-  ]);
-  const lightInk = await lightPreview.evaluate((element) => getComputedStyle(element).color);
-  const darkInk = await darkPreview.evaluate((element) => getComputedStyle(element).color);
-  expect(lightInk).not.toBe(darkInk);
   await captureThemes(page, testInfo, "ticket-type-color-picker");
-  await expect.poll(() => lightPreview.evaluate((element) => getComputedStyle(element).color)).toBe(lightInk);
-  await expect.poll(() => darkPreview.evaluate((element) => getComputedStyle(element).color)).toBe(darkInk);
-  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
-  const palette = popup.locator("[data-color-palette]");
-  await expect(palette.getByRole("button")).toHaveCount(16);
-  const area = popup.locator("[data-color-area]");
-  await expect(area).toBeVisible();
-  const coarsePointer = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
-  const buttonSize = coarsePointer ? 44 : 24;
-  const swatchSize = buttonSize;
-  // Popover entrance transforms affect bounding boxes until the animation settles.
-  // Retry the actual rendered geometry, not a rounded value or a fixed sleep.
-  await expect
-    .poll(() =>
-      palette.evaluate((element) => ({
-        columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
-        gap: Number.parseFloat(getComputedStyle(element).columnGap),
-        fullWidth:
-          element.getBoundingClientRect().width ===
-          element.closest("[role=dialog]")?.querySelector("[data-color-area]")?.getBoundingClientRect().width,
-        firstRowAligned: (() => {
-          const buttons = [...element.querySelectorAll("button")];
-          const first = buttons[0]?.getBoundingClientRect();
-          const row = buttons.filter((button) => button.getBoundingClientRect().top === first?.top);
-          const last = row.at(-1)?.getBoundingClientRect();
-          const bounds = element.getBoundingClientRect();
-          return (
-            first !== undefined &&
-            last !== undefined &&
-            Math.abs(first.left - bounds.left) < 0.1 &&
-            Math.abs(last.right - bounds.right) < 0.1
-          );
-        })(),
-        buttons: [...element.querySelectorAll("button")].map((button) => {
-          const bounds = button.getBoundingClientRect();
-          const swatch = button.querySelector("[data-color-swatch]")?.getBoundingClientRect();
-          return {
-            width: bounds.width,
-            height: bounds.height,
-            swatchWidth: swatch?.width,
-            swatchHeight: swatch?.height,
-          };
-        }),
-      })),
-    )
-    .toMatchObject({
-      ...(!coarsePointer ? { columns: 8 } : {}),
-      gap: 4,
-      fullWidth: true,
-      firstRowAligned: true,
-      buttons: Array.from({ length: 16 }, () => ({
-        width: buttonSize,
-        height: buttonSize,
-        swatchWidth: swatchSize,
-        swatchHeight: swatchSize,
-      })),
-    });
-  const red = palette.getByRole("button", { name: "Red", exact: true });
-  const blue = palette.getByRole("button", { name: "Blue", exact: true });
-  const check = red.locator("[data-color-selected]");
-  await expect(blue).toHaveAttribute("title", "Blue");
-  await expect(check).toBeVisible();
-  await Promise.all([
-    expect(check).toHaveCSS("width", "14px"),
-    expect(check).toHaveCSS("height", "14px"),
-    expect(check).toHaveCSS("background-color", "rgba(0, 0, 0, 0)"),
-    expect(check).toHaveCSS("color", "rgb(255, 255, 255)"),
-  ]);
-  // Geometry above is viewport-specific; selection and keyboard behavior need only desktop and touch layouts.
-  if (!isInteractionReference(testInfo)) return;
-  // Selection is independent of keyboard focus.
-  await page.keyboard.press("Tab");
-  await blue.focus();
-  await expect(blue).toBeFocused();
-  await Promise.all([
-    expect(blue).toHaveAttribute("aria-pressed", "false"),
-    expect(blue.locator("[data-color-selected]")).toHaveCount(0),
-    expect(red).toHaveAttribute("aria-pressed", "true"),
-    expect(red).toHaveCSS("box-shadow", "none"),
-  ]);
-  await expect.poll(() => blue.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
-  await expect.poll(() => blue.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe("none");
-  const yellow = palette.getByRole("button", { name: "Yellow", exact: true });
-  await yellow.click();
-  await expect(yellow.locator("[data-color-selected]")).toHaveCSS("color", "rgb(0, 0, 0)");
-  await blue.click();
-  await Promise.all([
-    expect(hex).toHaveValue("#2B7FFF"),
-    expect(picker).toHaveText("#2B7FFF"),
-    expect(picker).toHaveAttribute("data-color-value", /^oklch\(/),
-  ]);
-  const blueColor = (await picker.getAttribute("data-color-value")) ?? "";
-  await Promise.all([
-    expect(red.locator("[data-color-selected]")).toHaveCount(0),
-    expect(blue.locator("[data-color-selected]")).toBeVisible(),
-    expect(blue.locator("[data-color-selected]")).toHaveCSS("color", "rgb(255, 255, 255)"),
-    expect(yellow.locator("[data-color-selected]")).toHaveCount(0),
-  ]);
-  await Promise.all([
-    expectAppearance(lightPreview, "Bug", blueColor, "BUG"),
-    expectAppearance(darkPreview, "Bug", blueColor, "BUG"),
-  ]);
-  const areaHue = popup.locator("[data-color-area]").getByRole("slider", { name: "Hue", exact: true });
-  await areaHue.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(hex).not.toHaveValue("#2B7FFF");
-  await expect(picker).not.toHaveAttribute("data-color-value", blueColor);
-  await expect(picker).toHaveAttribute("data-color-value", /^oklch\(/);
-  await page.keyboard.press("Escape");
-  await expect(popup).toBeHidden();
-  await expect(picker).toBeFocused();
 });
 
 test("Ticket Type creation and retirement confirmation", async ({ page, context }, testInfo) => {

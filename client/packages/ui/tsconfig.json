@@ -1,7 +1,8 @@
 {
   "extends": "../../tsconfig.react.json",
   "compilerOptions": {
+    "types": ["vite/client"],
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "../../test/vitest-meta.d.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", ".storybook/preview.tsx", "../../test/vitest-meta.d.ts"]
 }

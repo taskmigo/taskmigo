@@ -1020,6 +1020,8 @@
       "searchPlaceholder": "コマンドを検索",
       "noMatchingCommands": "一致するコマンドがありません。",
       "noAvailableCommands": "ブロック内にカーソルを置くと、利用できるコマンドが表示されます。",
+      "taskCompleted": "完了",
+      "taskNotCompleted": "未完了",
       "commands": {
         "paragraph": "テキスト",
         "heading-1": "見出し 1",

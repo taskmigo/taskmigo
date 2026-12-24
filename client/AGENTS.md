@@ -17,4 +17,6 @@
 
 - Visual testing runs the real production application entry points, routes, components and session flow. Mock only backend HTTP responses using test-only fixtures; never create a second application, alternate route tree, or preview condition in production UI.
 
+- Storybook (`pnpm storybook`) documents `@taskmigo/ui` components for developers. It is not an application and not a source of approved screenshots. Write stories only for `packages/ui`, beside the component; do not write stories for screens. A story shows a state; keep behavior assertions in browser tests.
+
 - Prefer official MSW ecosystem packages for HTTP fixtures (`@msw/source` from the committed OpenAPI snapshot and `@msw/serve` for a standalone mock server). Use a maintained OIDC provider for test authentication instead of implementing token issuance or PKCE yourself. Generate contracts at test typecheck time; keep visual scenario overrides deterministic.

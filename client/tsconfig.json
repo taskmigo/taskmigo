@@ -47,6 +47,9 @@
       "path": "packages/ui"
     },
     {
+      "path": "packages/ui/tsconfig.node.json"
+    },
+    {
       "path": "packages/shadcn"
     },
     {

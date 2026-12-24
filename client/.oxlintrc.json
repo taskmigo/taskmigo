@@ -265,6 +265,7 @@
         "**/*.spec.{jsx,tsx}",
         "hosts/authorization/src/main.tsx",
         "packages/shadcn/**",
+        "packages/ui/.storybook/preview.tsx",
         "hosts/web/src/app/**/{page,layout,template,loading,error,global-error,not-found,global-not-found,default,forbidden,unauthorized}.tsx"
       ],
       "rules": {

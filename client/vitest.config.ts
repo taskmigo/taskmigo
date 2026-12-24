@@ -1,3 +1,4 @@
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
@@ -72,6 +73,20 @@ export default defineConfig({
                 provider: playwright({ contextOptions: { hasTouch: true, isMobile: true } }),
               },
             ],
+          },
+        },
+      },
+      {
+        // Every story renders without an error and passes axe-core.
+        plugins: [storybookTest({ configDir: `${import.meta.dirname}/packages/ui/.storybook` })],
+        test: {
+          name: "storybook",
+          sequence: { groupOrder: 3 },
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: "chromium", name: "storybook-chromium" }],
           },
         },
       },

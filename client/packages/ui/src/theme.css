@@ -9,6 +9,8 @@
 
 @source "../../shadcn/src";
 @source "./";
+/* Classes used only in stories must not reach the applications. Storybook adds them itself. */
+@source not "./**/*.stories.tsx";
 @source "../node_modules/streamdown/dist/*.js";
 
 @custom-variant dark {

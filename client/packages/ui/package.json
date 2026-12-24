@@ -3,6 +3,9 @@
   "version": "0.1.0-SNAPSHOT",
   "private": true,
   "type": "module",
+  "imports": {
+    "#storybook/preview": "./.storybook/preview.tsx"
+  },
   "exports": {
     "./AlertDialog": "./src/entries/alert-dialog.ts",
     "./Breadcrumb": "./src/entries/breadcrumb.ts",

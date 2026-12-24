@@ -1,0 +1,4 @@
+---
+kind: added
+body: Add Storybook for the shared UI components, and name the checkboxes of read-only task lists for screen readers.
+time: 2026-12-23T13:20:00Z

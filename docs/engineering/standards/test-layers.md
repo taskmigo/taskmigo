@@ -23,6 +23,8 @@ Put a test at the lowest layer that still proves the behavior. A failure then po
 
 Accessibility is checked with axe-core at the component and feature layers, and supplemented by manual review.
 
+Storybook belongs to the component layer. A story shows one state of a `@taskmigo/ui` component, and every story also runs as a test: it renders without an error and passes axe-core in Chromium. Keep behavior in a browser test beside the component, which runs in every supported engine. Use a `play` function only to reach the state that the story shows.
+
 ## Choose the layer
 
 - **The test replaces the server response** to show what the screen does: it is a feature test. Keep it end-to-end only when it needs what the real server did, such as a Ticket that was saved although its response was lost.

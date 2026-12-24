@@ -1,6 +1,8 @@
 import { createElement, type ComponentProps } from "react";
 import { defaultComponents, defaultRehypePlugins, Streamdown, type StreamdownProps } from "streamdown";
 
+import { useUiLabels } from "../labels";
+
 function safeMarkdownUrl(url: string) {
   const candidate = url.trim();
   if (!candidate || candidate.includes("\\") || candidate.startsWith("//") || /[\t\r\n]/.test(candidate)) {
@@ -17,7 +19,7 @@ function safeMarkdownUrl(url: string) {
 
 // Streamdown accepts both intrinsic element props and an open custom-tag prop
 // record. Accommodate both signatures without casting the component registry.
-type MarkdownComponentProperties<Tag extends "a" | "img"> =
+type MarkdownComponentProperties<Tag extends "a" | "img" | "input"> =
   | ComponentProps<Tag>
   | (ComponentProps<Tag> & Record<string, unknown>);
 
@@ -43,16 +45,32 @@ function MarkdownImage({ src, alt, title }: MarkdownComponentProperties<"img">) 
   return <span>{label}</span>;
 }
 
+// #628: Streamdown renders task list checkboxes without an accessible name.
+function MarkdownTaskCheckbox({ checked, disabled, type }: MarkdownComponentProperties<"input">) {
+  const labels = useUiLabels().markdown;
+
+  return (
+    <input
+      type={type}
+      checked={checked}
+      disabled={disabled}
+      readOnly
+      aria-label={checked ? labels.taskCompleted : labels.taskNotCompleted}
+    />
+  );
+}
+
 // Exclude the raw-HTML parser and permissive URL hardener. Streamdown escapes
 // HTML when raw parsing is absent; retain its sanitizer and footnote ID repair.
 const rehypePlugins = Object.entries(defaultRehypePlugins)
   .filter(([name]) => name === "sanitize" || name === "undoubleClobberPrefix")
   .map(([, plugin]) => plugin);
 
-// Only override behavior required by the URL and remote-image privacy policy.
+// Only override behavior required by the URL and remote-image privacy policy, and the missing checkbox names.
 export const markdownComponents = {
   a: MarkdownLink,
   img: MarkdownImage,
+  input: MarkdownTaskCheckbox,
 } satisfies NonNullable<StreamdownProps["components"]>;
 
 export function MarkdownContent({ value }: { value: string }) {

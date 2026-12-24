@@ -79,6 +79,9 @@ export interface UiLabels {
     searchPlaceholder: string;
     noMatchingCommands: string;
     noAvailableCommands: string;
+    /// The accessible names of a read-only task list checkbox.
+    taskCompleted: string;
+    taskNotCompleted: string;
     /// The name of a command; `fallback` is its English name.
     command: (id: string, fallback: string) => string;
   };
@@ -193,6 +196,8 @@ export const englishLabels: UiLabels = {
     searchPlaceholder: "Search commands",
     noMatchingCommands: "No matching commands.",
     noAvailableCommands: "Place the cursor in a block to see available commands.",
+    taskCompleted: "Completed",
+    taskNotCompleted: "Not completed",
     command: (_id, fallback) => fallback,
   },
   colorPicker: {
