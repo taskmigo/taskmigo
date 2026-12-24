@@ -1,3 +1,68 @@
 ---
+data:
+  types:
+    operation: ticketTypes.list
+
+actions:
+  openCreateTicketType:
+    navigate:
+      page: createTicketType
+
 layout:
-  - component: TicketTypeList
+  - component: PageHeader
+    props:
+      title: $t(ticketTypes.title)
+      description: $t(ticketTypes.description)
+    slots:
+      actions:
+        - component: Button
+          props:
+            label: $t(createTicketType.title)
+            icon: plus
+            primary: true
+          on:
+            press: openCreateTicketType
+
+  - component: ResourceTable
+    data: $data.types
+    props:
+      paging: none
+      keepSearch: true
+      chooseColumns: true
+      subject:
+        one: $t(ticketTypes.one)
+        many: $t(ticketTypes.many)
+      defaultSort:
+        column: key
+        description: $t(ticketTypes.defaultSort)
+      columns:
+        - field: name
+          label: $t(ticketTypes.fields.name)
+          format: appearance
+          shown: always
+          sortable: true
+          wide: true
+          link:
+            page: ticketType
+            params:
+              ticketTypeId: $row.id
+          filter:
+            type: text
+        - field: key
+          label: $t(ticketTypes.fields.key)
+          shown: wide
+          sortable: true
+          filter:
+            type: text
+        - field: status
+          label: $t(ticketTypes.fields.status)
+          format: badge
+          sortable: true
+          values:
+            ACTIVE: $t(ticketTypes.status.active)
+            RETIRED: $t(ticketTypes.status.retired)
+          tones:
+            ACTIVE: success
+          filter:
+            type: select
+            any: $t(ticketTypes.anyStatus)

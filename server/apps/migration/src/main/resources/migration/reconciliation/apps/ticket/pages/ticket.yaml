@@ -1,5 +1,165 @@
 ---
-layout:
-  - component: TicketDetail
-    props:
+data:
+  ticket:
+    operation: tickets.get
+    input:
       id: $params.ticketId
+  history:
+    operation: tickets.history
+    input:
+      id: $params.ticketId
+  types:
+    operation: ticketTypes.list
+
+record:
+  data: $data.ticket
+  title: ticket.title
+  loading: $t(ticket.loading)
+  failed: $t(ticket.failed)
+  unavailable:
+    title: $t(ticket.failed)
+    description: $t(ticket.unavailable)
+
+actions:
+  edit:
+    show: edit
+  cancel:
+    show: read
+  save:
+    call: tickets.update
+    input:
+      id: $params.ticketId
+      patch:
+        title: $form.title
+        status: $form.status
+        customFields: $form.customFields
+    onlyChanged: true
+    onSuccess:
+      show: read
+    onError:
+      "400": $t(ticket.failure.rejected)
+      "403": $t(ticket.failure.forbidden)
+      "422": $t(ticket.failure.rejected)
+      default: $t(ticket.failure.unconfirmed)
+
+layout:
+  - component: RecordHeader
+    view: read
+    data: $data.ticket
+    props:
+      title: ticket.title
+    slots:
+      actions:
+        - component: Button
+          props:
+            label: $t(ticket.edit)
+            primary: true
+          on:
+            press: edit
+
+  - component: Workspace
+    view: read
+    props:
+      mainLabel: $t(ticket.descriptionLabel)
+      mainVisible:
+        field: template.fields
+        includes:
+          key: description
+          dataType: STRING
+      asideLabel: $t(ticket.propertiesLabel)
+      asideTitle: $t(ticket.properties)
+      belowLabel: $t(ticket.historyLabel)
+    slots:
+      main:
+        - component: MarkdownValue
+          data: $data.ticket
+          props:
+            definitions: template.fields
+            values: ticket.customFields
+            name: description
+      aside:
+        - component: DetailList
+          data: $data.ticket
+          props:
+            layout: plain
+            beside:
+              field: template.fields
+              includes:
+                key: description
+                dataType: STRING
+            fields:
+              - field: ticket.ticketTypeId
+                label: $t(ticket.fields.type)
+                format: appearance
+                reference:
+                  data: $data.types
+                  label: name
+                  missing: $t(tickets.unknownType)
+              - field: ticket.status
+                label: $t(ticket.fields.status)
+                format: badge
+            dynamic:
+              definitions: template.fields
+              values: ticket.customFields
+              except:
+                - description
+      below:
+        - component: ChangeHistory
+          data: $data.ticket
+          props:
+            title: $t(ticket.history)
+            changes: $data.history
+            labels:
+              title: $t(ticket.fields.title)
+              status: $t(ticket.fields.status)
+            dynamic:
+              definitions: template.fields
+              prefix: customFields.
+
+  - component: Form
+    view: edit
+    data: $data.ticket
+    props:
+      title: $t(ticket.edit)
+      submitLabel: $t(ticket.save)
+      submittingLabel: $t(ticket.saving)
+      cancelLabel: $t(ticket.cancel)
+      failed: $t(ticket.updateFailed)
+      workspace:
+        main: $t(ticket.descriptionLabel)
+        aside: $t(ticket.propertiesLabel)
+      sections:
+        - fields:
+            - name: title
+              type: text
+              label: $t(ticket.fields.title)
+              value: ticket.title
+              required: true
+        - title: $t(ticket.properties)
+          aside: true
+          fields:
+            - name: ticketType
+              type: value
+              label: $t(ticket.fields.type)
+              show:
+                field: ticket.ticketTypeId
+                format: appearance
+              reference:
+                data: $data.types
+                label: name
+                missing: $t(tickets.unknownType)
+            - name: status
+              type: text
+              label: $t(ticket.fields.status)
+              value: ticket.status
+              required: true
+            - name: customFields
+              type: dynamic
+              label: $t(ticket.properties)
+              value: ticket.customFields
+              definitions: $record.template.fields
+              markdown:
+                - description
+    on:
+      submit: save
+      cancel: cancel

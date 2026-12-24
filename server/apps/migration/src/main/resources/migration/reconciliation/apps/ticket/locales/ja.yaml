@@ -1,17 +1,206 @@
 ---
 tickets:
   title: チケット
+  create: チケットを作成
+  many: チケット
+  defaultSort: "既定: 更新日の新しい順。"
+  open: 開く
+  openTicket: "{title} を開く"
+  searchByTitle: タイトルで検索
+  filterStatus: ステータスで絞り込み
+  anyStatus: すべてのステータス
+  ticketType: チケットタイプ
+  allTypes: すべてのタイプ
+  unknownType: 不明なタイプ
+  fields:
+    title: タイトル
+    status: ステータス
+    type: タイプ
+    updated: 更新日
+  one: チケット
 createTicket:
   title: チケットを作成
+  failed: チケットを作成できません
+  cancel: キャンセル
+  creating: 作成中…
+  loadingTypes: チケットタイプを読み込み中…
+  loadTypesFailed: チケットタイプを読み込めません
+  noTypes: 利用できる有効なチケットタイプがありません。
+  chooseType: タイプを選択
+  conflict: このチケットタイプのテンプレートが更新されました。ページを再読み込みしてからやり直してください。
 ticket:
   title: チケット
+  properties: プロパティ
+  propertiesLabel: チケットのプロパティ
+  descriptionLabel: チケットの説明
+  historyLabel: チケットの履歴
+  history: 履歴
+  fields:
+    type: チケットタイプ
+    status: ステータス
+    title: タイトル
+  loading: チケットを読み込み中…
+  failed: チケットを読み込めません
+  edit: チケットを編集
+  updateFailed: チケットを更新できません
+  cancel: キャンセル
+  saving: 保存中…
+  save: 変更を保存
+  failure:
+    rejected: サーバーが送信された値を拒否しました。フォームを確認してもう一度お試しください。
+    forbidden: この変更を行う権限がありません。
+    unconfirmed: 変更を確認できませんでした。保存された状態を確認してから、もう一度お試しください。
+  unavailable: 存在しないか、開く権限がありません。
 ticketTypes:
   title: チケットタイプ
   navigationDescription: チームが追跡するチケットの種類を定義します。各タイプのテンプレートを管理します。
+  description: 作業の種類と、それぞれの有効なテンプレートです。
+  one: チケットタイプ
+  many: チケットタイプ
+  defaultSort: キーの昇順
+  anyStatus: すべてのステータス
+  fields:
+    name: 名前
+    key: キー
+    status: ステータス
+  status:
+    active: 有効
+    retired: 廃止済み
 ticketType:
   title: チケットタイプ
+  failure:
+    conflict: 変更が既存のデータと競合しています。キーと選択したフィールドを確認してもう一度お試しください。
+    forbidden: この変更を行う権限がありません。
+    rejected: サーバーが送信された値を拒否しました。フォームを確認してもう一度お試しください。
+    unconfirmed: 変更を確認できませんでした。保存された状態を確認してから、もう一度お試しください。
+  loading: チケットタイプを読み込み中…
+  failed: チケットタイプを読み込めません
+  settings: チケットタイプの設定
+  general: 一般
+  properties: プロパティ
+  key: キー
+  name: 名前
+  status: ステータス
+  retiredNote: 廃止されたタイプは新しいチケットで使用できません。
+  saving: 保存中…
+  save: 変更を保存
+  cancel: キャンセル
+  saved: チケットタイプを保存しました。
+  saveFailed: チケットタイプを保存できません
+  retire:
+    title: このチケットタイプを廃止しますか？
+    description: 廃止されたタイプは新しいチケットで使用できません。既存のチケットとそのテンプレートは保持され、タイプは後で再び有効にできます。
+    confirm: 廃止を確定
+    cancel: 編集を続ける
+  appearance:
+    failed: 外観を保存できません
+    title: 外観
+    color: 色
+    invalidColor: 有効な HEX カラーを選択してください。
+    icon: アイコン
+    saving: 保存中…
+    save: 外観を保存
+    reset: 外観をリセット
+    saved: 外観を保存しました。
+    preview: プレビュー
+  icons:
+    ticket: チケット
+    bug: バグ
+    checkSquare: チェックボックス
+    bookOpen: 本
+    fileText: ドキュメント
+    flag: フラグ
+    lightbulb: 電球
+    wrench: レンチ
+    shield: シールド
+  templates:
+    title: テンプレート
+    description: 既存のチケットは元のテンプレートを保持します。
+    create: 新しいバージョンを作成
+    failed: テンプレートを有効化できません
+    activated: テンプレートを有効化しました。
+    forbidden: テンプレートを有効化する権限がありません。
+    rejected: サーバーがこれらのフィールドルールを拒否しました。値を確認してもう一度お試しください。
+    conflict: 有効化が現在のテンプレートまたはフィールド登録と競合しています。下書きは保持されています。
+    unconfirmed: 有効化を確認できませんでした。保存された状態を更新してから、もう一度お試しください。
+  unavailable: 存在しないか、開く権限がありません。
 ticketFields:
   title: チケットフィールド
   navigationDescription: チケットテンプレートで再利用できるフィールドを構成します。
+  description: テンプレートで使える共有フィールドの定義です。
+  one: チケットフィールド
+  many: チケットフィールド
+  defaultSort: キーの昇順
+  anyStatus: すべてのステータス
+  fields:
+    name: 名前
+    key: キー
+    status: ステータス
+    dataType: データ型
+  status:
+    active: 有効
+    archived: アーカイブ済み
+  anyType: すべてのデータ型
 ticketField:
   title: チケットフィールド
+  failure:
+    conflict: 変更が既存のフィールドと競合しています。キーを確認してもう一度お試しください。
+    forbidden: この変更を行う権限がありません。
+    rejected: サーバーが送信された値を拒否しました。フォームを確認してもう一度お試しください。
+    missing: このチケットフィールドは存在しないか、利用できません。
+    unconfirmed: 変更を確認できませんでした。保存された状態を確認してから、もう一度お試しください。
+  archivedNote: アーカイブ済みのフィールドは新しいテンプレートに追加できません。既存のテンプレートとチケットは保持されます。
+  saving: 保存中…
+  save: 変更を保存
+  cancel: キャンセル
+  saved: チケットフィールドを保存しました。
+  saveFailed: チケットフィールドを保存できません
+  archive: チケットフィールドをアーカイブ
+  archiveTitle: このチケットフィールドをアーカイブしますか？
+  archiveDescription: アーカイブは元に戻せません。このフィールドは新しいテンプレートに追加できなくなります。既存のチケットとテンプレートは保持されます。保存されていないラベルの変更は保存されません。
+  archiveFailed: チケットフィールドをアーカイブできません
+  archiving: アーカイブ中…
+  archiveConfirm: フィールドをアーカイブ
+  capabilities: クエリ機能
+  operators: 演算子
+  sortable: 並べ替え可能
+  nullable: null 許容
+  missingTranslations: 翻訳がない場合は English のラベルを使用します。
+  immutable: キーとデータ型は変更できません。
+  key: キー
+  dataType: データ型
+  properties: プロパティ
+  loading: チケットフィールドを読み込み中…
+  failed: チケットフィールドを読み込めません
+  unavailable: 存在しないか、開く権限がありません。
+createTicketType:
+  title: チケットタイプを作成
+  properties: プロパティ
+  key: キー
+  name: 名前
+  keyHelp: 作成後にキーは変更できません。
+  initialTemplate: 初期テンプレート
+  initialTemplateHelp: 登録済みのフィールドとそのルールを構成します。
+  creating: 作成中…
+  cancel: キャンセル
+  failed: チケットタイプを作成できません
+createTicketField:
+  title: チケットフィールドを作成
+  properties: プロパティ
+  key: キー
+  keyHelp: 英字で始め、英字・数字・アンダースコアを使用します。作成後にキーは変更できません。
+  dataType: データ型
+  chooseDataType: データ型を選択
+  dataTypeHelp: 作成後にデータ型は変更できません。
+  creating: 作成中…
+  cancel: キャンセル
+  failed: チケットフィールドを作成できません
+  label: フィールドラベル
+dataTypes:
+  string: テキスト
+  number: 数値
+  boolean: はい/いいえ
+  date: 日付
+  datetime: 日時
+  uuid: 識別子
+  enum: 選択肢

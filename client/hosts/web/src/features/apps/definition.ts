@@ -1,24 +1,46 @@
 import type { AppPage } from "@taskmigo/protocol";
 import { z } from "zod";
+import { condition } from "./conditions.ts";
 import { parseReference, referencesOf, resolveReferences } from "./references.ts";
 
 const input = z.record(z.string(), z.unknown());
 
-const dataSource = z.strictObject({ operation: z.string(), input: input.optional() });
+export const dataSource = z.strictObject({ operation: z.string(), input: input.optional() });
 
 export const navigate = z.strictObject({ page: z.string(), params: z.record(z.string(), z.string()).default({}) });
 
 /** Texts for each HTTP status. */
 const byStatus = z.record(z.union([z.literal("default"), z.string().regex(/^[45]\d\d$/)]), z.string());
 
+/** Asks before an action runs. */
+const confirmation = z.strictObject({
+  title: z.string(),
+  description: z.string(),
+  submitLabel: z.string(),
+  submittingLabel: z.string(),
+  cancelLabel: z.string(),
+  /** Asks in a form only when a changed value meets this. */
+  when: condition.optional(),
+});
+
+/** What happens after an operation succeeded: open a page, show a view of this page, or stay and say so. */
+const success = z.strictObject({
+  navigate: navigate.optional(),
+  show: z.string().optional(),
+  message: z.string().optional(),
+});
+
 const action = z.union([
   z.strictObject({ navigate }),
+  /** Shows the blocks of one view of the page. */
+  z.strictObject({ show: z.string() }),
   z.strictObject({
     call: z.string(),
     input: input.default({}),
     /** Leaves out every value of the form that the user did not change. */
     onlyChanged: z.boolean().default(false),
-    onSuccess: z.strictObject({ navigate }).optional(),
+    confirm: confirmation.optional(),
+    onSuccess: success.default({}),
     onError: byStatus.default({}),
   }),
   /** Calls the operation once for each selected row, after the user confirms. A failure does not stop the others. */
@@ -54,7 +76,17 @@ const block = z.strictObject({
   on: z.record(z.string(), z.string()).default({}),
 });
 
-const layoutBlock = block.extend({ slots: z.record(z.string(), z.array(block)).default({}) });
+type BlockDefinition = z.output<typeof block> & { slots: Record<string, BlockDefinition[]> };
+
+const nestedBlock: z.ZodType<BlockDefinition> = z.lazy(() =>
+  block.extend({ slots: z.record(z.string(), z.array(nestedBlock)).default({}) }),
+);
+
+const layoutBlock = block.extend({
+  slots: z.record(z.string(), z.array(nestedBlock)).default({}),
+  /** Shows the block only in this view of the page. The page starts with the first view that it names. */
+  view: z.string().optional(),
+});
 
 /** The one record that a page is about. The page waits for it, and is named after it. */
 const record = z.strictObject({
@@ -157,6 +189,9 @@ export function addressOf({ page, params }: Navigation, pages: Pages, scope: Rea
 }
 
 function checkAction(entry: Action, pages: Pages, declared: ReadonlySet<string>) {
+  if ("show" in entry) {
+    return;
+  }
   if ("navigate" in entry) {
     checkNavigation(entry.navigate, pages, []);
 
@@ -168,8 +203,8 @@ function checkAction(entry: Action, pages: Pages, declared: ReadonlySet<string>)
 
     return;
   }
-  checkReferences(entry.input, ["form"]);
-  if (entry.onSuccess) {
+  checkReferences(entry.input, ["form", "choice", "version"]);
+  if (entry.onSuccess.navigate) {
     checkNavigation(entry.onSuccess.navigate, pages, ["result"]);
   }
 }
@@ -194,7 +229,8 @@ export function readDefinition(page: PageFile, userId: string) {
   const declared = new Set(page.operations);
   for (const { operation, input: values } of Object.values(data)) {
     checkOperation(operation, declared);
-    checkReferences(values, []);
+    // Only a component that shows versions knows which one is chosen.
+    checkReferences(values, ["version"]);
   }
   for (const entry of Object.values(actions)) {
     checkAction(entry, page.pages, declared);
@@ -202,23 +238,52 @@ export function readDefinition(page: PageFile, userId: string) {
 
   const sourceOf = (name: string) => lookup(data, name.slice("$data.".length), "data source");
 
-  const connect = ({ component, data: name, props, on }: z.infer<typeof block>): Block => ({
+  /** Replaces each `$data.name` inside the props by the data source that it names. */
+  const withSources = (value: unknown): unknown => {
+    if (typeof value === "string") {
+      return value.startsWith("$data.") ? sourceOf(value) : value;
+    }
+    if (Array.isArray(value)) {
+      return value.map((item: unknown) => withSources(item));
+    }
+
+    return typeof value === "object" && value !== null
+      ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withSources(item)]))
+      : value;
+  };
+
+  const views = [...new Set(layout.flatMap(({ view }) => (view === undefined ? [] : [view])))];
+
+  const actionOf = (name: string) => {
+    const found = lookup(actions, name, "action");
+    let target: string | undefined;
+    if ("show" in found) {
+      target = found.show;
+    } else if ("call" in found && "onSuccess" in found) {
+      target = found.onSuccess.show;
+    }
+    if (target !== undefined && !views.includes(target)) {
+      throw new TypeError(`Unknown view: ${target}`);
+    }
+
+    return found;
+  };
+
+  const connect = ({ component, data: name, props, on, slots }: BlockDefinition): Block => ({
     component,
-    props,
+    props: withSources(props) as Record<string, unknown>,
     source: name === undefined ? undefined : sourceOf(name),
     aboutRecord: name !== undefined && name === about?.data,
-    on: Object.fromEntries(Object.entries(on).map(([event, target]) => [event, lookup(actions, target, "action")])),
-    slots: {},
+    on: Object.fromEntries(Object.entries(on).map(([event, target]) => [event, actionOf(target)])),
+    slots: Object.fromEntries(
+      Object.entries(slots).map(([slot, blocks]) => [slot, blocks.map((child) => connect(child))]),
+    ),
   });
 
   return {
     record: about && { ...about, source: sourceOf(about.data) },
-    blocks: layout.map((item) => ({
-      ...connect(item),
-      slots: Object.fromEntries(
-        Object.entries(item.slots).map(([slot, blocks]) => [slot, blocks.map((child) => connect(child))]),
-      ),
-    })),
+    views,
+    blocks: layout.map((item) => ({ ...connect(item), view: item.view })),
   };
 }
 

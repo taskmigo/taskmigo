@@ -3,11 +3,13 @@
 import type { AppPage } from "@taskmigo/protocol";
 import { useLocale, type Locale } from "next-intl";
 import { Suspense, type ReactNode } from "react";
-import { namesPage, renderBlock } from "./Catalog.tsx";
+import type { PageContext } from "./catalog/Block.tsx";
+import { renderBlock } from "./Catalog.tsx";
 import { readDefinition } from "./definition.ts";
 import { checkOperation } from "./operations.ts";
 import { BlockFailure, RecordPage, type RenderTitle } from "./RecordPage.tsx";
 import { SelectionProvider } from "./components/Selection.tsx";
+import { InView, ViewProvider } from "./components/Views.tsx";
 import { resolveText, textTemplate } from "./text.ts";
 
 interface Viewer {
@@ -33,29 +35,25 @@ export function renderPage(page: AppPage, { locale, userId, renderTitle }: Viewe
   } catch (error) {
     console.error(`App page ${page.app}/${page.id} is invalid`, error);
 
-    return { title: renderTitle(), blocks: [undefined], record: undefined, text };
+    return { title: renderTitle(), blocks: [undefined], record: undefined, text, blockViews: [], view: undefined };
   }
 
-  const { record, blocks } = definition;
-  let named = record !== undefined;
+  const { record, blocks, views } = definition;
 
-  const context = {
+  const context: PageContext = {
     userId,
-    renderTitle,
+    locale,
     pages: page.pages,
     hasRecord: record !== undefined,
     storageKey: `taskmigo:columns:v1:${page.app}:${page.id}:${userId}`,
     text,
-    template: (value: string) => textTemplate(value, page.messages, locale),
+    renderBlock: (block) => renderBlock(block, context),
+    template: (value) => textTemplate(value, page.messages, locale),
   };
 
   const rendered = blocks.map((block, index): ReactNode | undefined => {
     try {
-      const content = renderBlock(block, context);
-
-      named ||= namesPage(block);
-
-      return content;
+      return renderBlock(block, context);
     } catch (error) {
       console.error(`App page ${page.app}/${page.id}: block ${index + 1} is invalid`, error);
 
@@ -63,7 +61,15 @@ export function renderPage(page: AppPage, { locale, userId, renderTitle }: Viewe
     }
   });
 
-  return { title: named ? undefined : renderTitle(), blocks: rendered, record, text };
+  return {
+    title: record ? undefined : renderTitle(),
+    blocks: rendered,
+    /** The view that each block belongs to, if any. */
+    blockViews: blocks.map((block) => block.view),
+    record,
+    text,
+    view: views[0],
+  };
 }
 
 /** Draws the page of an app with the components of the catalog. */
@@ -77,7 +83,7 @@ export function AppPageView({
   renderTitle: RenderTitle;
 }) {
   const locale = useLocale();
-  const { title, blocks, record, text } = renderPage(page, { locale, userId, renderTitle });
+  const { title, blocks, blockViews, record, text, view } = renderPage(page, { locale, userId, renderTitle });
 
   const content = (
     <div className="space-y-6">
@@ -85,21 +91,25 @@ export function AppPageView({
         // The blocks of a page never change their order.
         // oxlint-disable-next-line react/no-array-index-key
         // react-doctor-disable-next-line react-doctor/no-array-index-as-key
-        <div key={index}>{block ? <Suspense>{block}</Suspense> : <BlockFailure />}</div>
+        <InView key={index} name={blockViews[index]}>
+          <div>{block ? <Suspense>{block}</Suspense> : <BlockFailure />}</div>
+        </InView>
       ))}
     </div>
   );
 
   return (
     <SelectionProvider>
-      {title}
-      {record ? (
-        <RecordPage record={record} text={text} renderTitle={renderTitle}>
-          {content}
-        </RecordPage>
-      ) : (
-        content
-      )}
+      <ViewProvider initial={view}>
+        {title}
+        {record ? (
+          <RecordPage record={record} text={text} renderTitle={renderTitle}>
+            {content}
+          </RecordPage>
+        ) : (
+          content
+        )}
+      </ViewProvider>
     </SelectionProvider>
   );
 }

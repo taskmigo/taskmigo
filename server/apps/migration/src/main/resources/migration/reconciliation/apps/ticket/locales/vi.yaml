@@ -1,17 +1,206 @@
 ---
 tickets:
   title: Ticket
+  create: Tạo Ticket
+  many: Ticket
+  defaultSort: "Mặc định: Cập nhật, mới nhất trước."
+  open: Mở
+  openTicket: Mở {title}
+  searchByTitle: Tìm theo tiêu đề
+  filterStatus: Lọc theo trạng thái
+  anyStatus: Mọi trạng thái
+  ticketType: Loại Ticket
+  allTypes: Mọi loại
+  unknownType: Loại không xác định
+  fields:
+    title: Tiêu đề
+    status: Trạng thái
+    type: Loại
+    updated: Cập nhật
+  one: Ticket
 createTicket:
   title: Tạo Ticket
+  failed: Không thể tạo Ticket
+  cancel: Huỷ
+  creating: Đang tạo…
+  loadingTypes: Đang tải loại Ticket…
+  loadTypesFailed: Không thể tải loại Ticket
+  noTypes: Không có loại Ticket nào đang hoạt động.
+  chooseType: Chọn một loại
+  conflict: Loại ticket này đã có mẫu mới hơn. Hãy tải lại trang rồi thử lại.
 ticket:
   title: Ticket
+  properties: Thuộc tính
+  propertiesLabel: Thuộc tính của Ticket
+  descriptionLabel: Mô tả Ticket
+  historyLabel: Lịch sử ticket
+  history: Lịch sử
+  fields:
+    type: Loại Ticket
+    status: Trạng thái
+    title: Tiêu đề
+  loading: Đang tải Ticket…
+  failed: Không thể tải Ticket
+  edit: Sửa Ticket
+  updateFailed: Không thể cập nhật Ticket
+  cancel: Huỷ
+  saving: Đang lưu…
+  save: Lưu thay đổi
+  failure:
+    rejected: Máy chủ đã từ chối các giá trị đã gửi. Hãy xem lại biểu mẫu và thử lại.
+    forbidden: Bạn không có quyền thực hiện thay đổi này.
+    unconfirmed: Không thể xác nhận thay đổi. Hãy xem lại trạng thái đã lưu trước khi thử lại.
+  unavailable: Mục này không còn tồn tại hoặc bạn không thể mở.
 ticketTypes:
   title: Loại Ticket
   navigationDescription: Định nghĩa các loại Ticket mà nhóm theo dõi. Quản lý mẫu trong từng loại.
+  description: Các loại công việc và mẫu đang áp dụng của chúng.
+  one: loại Ticket
+  many: loại Ticket
+  defaultSort: Khóa tăng dần
+  anyStatus: Mọi trạng thái
+  fields:
+    name: Tên
+    key: Khoá
+    status: Trạng thái
+  status:
+    active: Đang hoạt động
+    retired: Đã ngừng sử dụng
 ticketType:
   title: Loại Ticket
+  failure:
+    conflict: Thay đổi xung đột với dữ liệu hiện có. Hãy kiểm tra khoá và các trường đã chọn rồi thử lại.
+    forbidden: Bạn không có quyền thực hiện thay đổi này.
+    rejected: Máy chủ đã từ chối các giá trị đã gửi. Hãy xem lại biểu mẫu và thử lại.
+    unconfirmed: Không thể xác nhận thay đổi. Hãy xem lại trạng thái đã lưu trước khi thử lại.
+  loading: Đang tải loại Ticket…
+  failed: Không thể tải loại Ticket
+  settings: Cài đặt loại Ticket
+  general: Chung
+  properties: Thuộc tính
+  key: Khoá
+  name: Tên
+  status: Trạng thái
+  retiredNote: Ticket mới không thể dùng loại đã ngừng dùng.
+  saving: Đang lưu…
+  save: Lưu thay đổi
+  cancel: Huỷ
+  saved: Đã lưu loại Ticket.
+  saveFailed: Không thể lưu loại Ticket
+  retire:
+    title: Ngừng dùng loại Ticket này?
+    description: Ticket mới không thể dùng loại đã ngừng dùng. Các Ticket hiện có và Mẫu của chúng vẫn được giữ nguyên, và loại này có thể được kích hoạt lại sau.
+    confirm: Xác nhận ngừng dùng
+    cancel: Tiếp tục chỉnh sửa
+  appearance:
+    failed: Không thể lưu giao diện
+    title: Giao diện
+    color: Màu
+    invalidColor: Hãy chọn một màu HEX hợp lệ.
+    icon: Biểu tượng
+    saving: Đang lưu…
+    save: Lưu giao diện
+    reset: Đặt lại giao diện
+    saved: Đã lưu giao diện.
+    preview: Xem trước
+  icons:
+    ticket: Ticket
+    bug: Lỗi
+    checkSquare: Ô đã chọn
+    bookOpen: Sách
+    fileText: Tài liệu
+    flag: Cờ
+    lightbulb: Bóng đèn
+    wrench: Cờ lê
+    shield: Khiên
+  templates:
+    title: Mẫu
+    description: Các Ticket hiện có giữ nguyên Mẫu ban đầu.
+    create: Tạo phiên bản mới
+    failed: Không thể kích hoạt mẫu
+    activated: Đã kích hoạt mẫu.
+    forbidden: Bạn không có quyền kích hoạt Mẫu.
+    rejected: Máy chủ đã từ chối các quy tắc trường này. Hãy xem lại các giá trị và thử lại.
+    conflict: Việc kích hoạt xung đột với Mẫu hiện tại hoặc danh mục Trường. Bản nháp của bạn vẫn được giữ.
+    unconfirmed: Không thể xác nhận việc kích hoạt. Hãy làm mới trạng thái đã lưu trước khi thử lại.
+  unavailable: Mục này không còn tồn tại hoặc bạn không thể mở.
 ticketFields:
   title: Trường Ticket
   navigationDescription: Cấu hình các trường dùng lại cho mẫu Ticket.
+  description: Các định nghĩa trường dùng chung cho mẫu.
+  one: trường Ticket
+  many: trường Ticket
+  defaultSort: Khóa tăng dần
+  anyStatus: Mọi trạng thái
+  fields:
+    name: Tên
+    key: Khoá
+    status: Trạng thái
+    dataType: Kiểu dữ liệu
+  status:
+    active: Đang hoạt động
+    archived: Đã lưu trữ
+  anyType: Mọi kiểu dữ liệu
 ticketField:
   title: Trường Ticket
+  failure:
+    conflict: Thay đổi xung đột với một trường hiện có. Hãy kiểm tra khoá và thử lại.
+    forbidden: Bạn không có quyền thực hiện thay đổi này.
+    rejected: Máy chủ đã từ chối các giá trị đã gửi. Hãy xem lại biểu mẫu và thử lại.
+    missing: Trường Ticket này không còn tồn tại hoặc không khả dụng.
+    unconfirmed: Không thể xác nhận thay đổi. Hãy xem lại trạng thái đã lưu trước khi thử lại.
+  archivedNote: Trường đã lưu trữ không thể thêm vào Mẫu mới. Các Mẫu và Ticket hiện có vẫn được giữ nguyên.
+  saving: Đang lưu…
+  save: Lưu thay đổi
+  cancel: Huỷ
+  saved: Đã lưu trường Ticket.
+  saveFailed: Không thể lưu trường Ticket
+  archive: Lưu trữ trường Ticket
+  archiveTitle: Lưu trữ trường Ticket này?
+  archiveDescription: Việc lưu trữ không thể hoàn tác. Trường này không thể thêm vào Mẫu mới. Các Ticket và Mẫu hiện có vẫn được giữ nguyên. Các thay đổi nhãn chưa lưu sẽ không được lưu.
+  archiveFailed: Không thể lưu trữ trường Ticket
+  archiving: Đang lưu trữ…
+  archiveConfirm: Lưu trữ trường
+  capabilities: Khả năng truy vấn
+  operators: Toán tử
+  sortable: Có thể sắp xếp
+  nullable: Cho phép rỗng
+  missingTranslations: Bản dịch còn thiếu sẽ dùng nhãn English.
+  immutable: Không thể đổi khoá và kiểu dữ liệu.
+  key: Khoá
+  dataType: Kiểu dữ liệu
+  properties: Thuộc tính
+  loading: Đang tải trường Ticket…
+  failed: Không thể tải trường Ticket
+  unavailable: Mục này không còn tồn tại hoặc bạn không thể mở.
+createTicketType:
+  title: Tạo loại Ticket
+  properties: Thuộc tính
+  key: Khoá
+  name: Tên
+  keyHelp: Không thể đổi khoá sau khi tạo.
+  initialTemplate: Mẫu ban đầu
+  initialTemplateHelp: Cấu hình các trường đã đăng ký và quy tắc của chúng.
+  creating: Đang tạo…
+  cancel: Huỷ
+  failed: Không thể tạo loại Ticket
+createTicketField:
+  title: Tạo trường Ticket
+  properties: Thuộc tính
+  key: Khoá
+  keyHelp: Bắt đầu bằng một chữ cái; dùng chữ cái, chữ số và dấu gạch dưới. Không thể đổi khoá sau khi tạo.
+  dataType: Kiểu dữ liệu
+  chooseDataType: Chọn kiểu dữ liệu
+  dataTypeHelp: Không thể đổi kiểu dữ liệu sau khi tạo.
+  creating: Đang tạo…
+  cancel: Huỷ
+  failed: Không thể tạo trường Ticket
+  label: Nhãn trường
+dataTypes:
+  string: Văn bản
+  number: Số
+  boolean: Có/Không
+  date: Ngày
+  datetime: Ngày và giờ
+  uuid: Mã định danh
+  enum: Lựa chọn

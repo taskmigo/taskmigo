@@ -30,7 +30,7 @@ test.describe("Multiple selections", () => {
           expect(registered.status()).toBe(201);
           await page.goto("/work/ticket-types");
           const createType = page.getByRole("button", { name: "Create ticket type", exact: true });
-          await createType.click();
+          await page.getByRole("link", { name: "Create ticket type", exact: true }).click();
           await page.getByLabel("Key", { exact: true }).fill(key);
           await page.getByLabel("Name", { exact: true }).fill(key);
           await page.getByRole("button", { name: "Add field", exact: true }).click();

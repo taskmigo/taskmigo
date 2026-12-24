@@ -27,12 +27,12 @@ people:
   delete:
     label: Delete
     title: Delete {count, plural, one {# person} other {# people}}?
-    description: 'They lose access immediately and cannot be restored. Identifying data is erased after the configured retention period, or immediately when none is configured. Deleting is not atomic: if a deletion fails, the others still continue.'
+    description: "They lose access immediately and cannot be restored. Identifying data is erased after the configured retention period, or immediately when none is configured. Deleting is not atomic: if a deletion fails, the others still continue."
     list: People to delete
     submitting: Deleting…
     done: People deleted
     partial: Some people were not deleted
-    summary: '{done} deleted, {failed} failed.'
+    summary: "{done} deleted, {failed} failed."
     failures: Failed deletions
     unavailable: not allowed or no longer available
     failed: request failed

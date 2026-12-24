@@ -8,6 +8,25 @@ locales:
   default: en
   supported: [en, vi, ja]
 
+operations:
+  - ticketFields.archive
+  - ticketFields.create
+  - ticketFields.get
+  - ticketFields.list
+  - ticketFields.updateLabels
+  - ticketTypes.create
+  - ticketTypes.createTemplate
+  - ticketTypes.get
+  - ticketTypes.getTemplate
+  - ticketTypes.list
+  - ticketTypes.listTemplates
+  - ticketTypes.update
+  - tickets.create
+  - tickets.get
+  - tickets.history
+  - tickets.list
+  - tickets.update
+
 pages:
   - id: tickets
     path: /work/tickets
@@ -42,6 +61,13 @@ pages:
       icon: layers
       description: $t(ticketTypes.navigationDescription)
 
+  - id: createTicketType
+    path: /work/ticket-types/new
+    code: ticketTypes
+    title: $t(createTicketType.title)
+    file: pages/create-ticket-type.yaml
+    parent: ticketTypes
+
   - id: ticketType
     path: "/work/ticket-types/{ticketTypeId}"
     code: ticketTypes
@@ -58,6 +84,13 @@ pages:
       group: ticketManagement
       icon: file-text
       description: $t(ticketFields.navigationDescription)
+
+  - id: createTicketField
+    path: /work/ticket-fields/new
+    code: ticketFields
+    title: $t(createTicketField.title)
+    file: pages/create-ticket-field.yaml
+    parent: ticketFields
 
   - id: ticketField
     path: "/work/ticket-fields/{fieldId}"

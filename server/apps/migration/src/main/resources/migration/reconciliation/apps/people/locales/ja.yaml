@@ -12,7 +12,7 @@ people:
   one: メンバー
   many: メンバー
   add: メンバーを追加
-  select: '{displayName} を選択'
+  select: "{displayName} を選択"
   selectAll: このページのメンバーをすべて選択
   selected: 選択したメンバー
   anyStatus: すべてのステータス
@@ -26,13 +26,13 @@ people:
     retained: 保持中
   delete:
     label: 削除
-    title: '{count} 人のメンバーを削除しますか？'
+    title: "{count} 人のメンバーを削除しますか？"
     description: メンバーはただちにアクセスを失い、元に戻せません。個人を特定できるデータは、設定された保持期間の後、または未設定の場合はただちに消去されます。削除はアトミックではありません。1 件の削除が失敗しても、ほかの削除は続行されます。
     list: 削除するメンバー
     submitting: 削除中…
     done: メンバーを削除しました
     partial: 一部のメンバーは削除されませんでした
-    summary: '{done} 件削除、{failed} 件失敗。'
+    summary: "{done} 件削除、{failed} 件失敗。"
     failures: 削除に失敗した項目
     unavailable: 許可されていないか、すでに存在しません
     failed: リクエストに失敗しました
@@ -89,7 +89,7 @@ person:
     noGroups: グループが見つかりません。
     noRoles: ロールが見つかりません。
 editPerson:
-  title: '{displayName} を編集'
+  title: "{displayName} を編集"
   submit: 変更を保存
   submitting: 保存中…
   review: 保存する前に {displayName} の変更内容を確認してください。

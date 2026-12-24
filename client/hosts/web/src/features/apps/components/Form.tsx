@@ -1,43 +1,27 @@
 "use client";
 
-import { useForm } from "@tanstack/react-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { formLinkVariants } from "@taskmigo/ui/Form";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { TextField } from "#/features/shared/form/TextField.tsx";
+import { useState, type ReactNode } from "react";
 import { Section } from "#/features/shared/Section.tsx";
-import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
-import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
-import { addressOf, type CallAction } from "../definition.ts";
-import {
-  initialValues,
-  isComplete,
-  readChoices,
-  readInherited,
-  submittedInput,
-  submittedValues,
-  type FormField,
-  type FormValue,
-  type FormValues,
-} from "../form-values.ts";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { addressOf, type Action, type CallAction } from "../definition.ts";
+import type { FieldOf, FormField, FormSection } from "../form-fields.ts";
+import { readInherited, relationsOf, type FormValue, type FormValues } from "../form-values.ts";
 import type { IconName } from "../icons.ts";
-import { callOperation, type AppRecord } from "../operations.ts";
+import type { AppRecord } from "../operations.ts";
 import type { Template } from "../text.ts";
+import { DynamicFields, FormFieldInput, hasMarkdown, type FormState } from "./FormFieldInput.tsx";
 import { RecordHeading } from "./RecordHeading.tsx";
 import type { Choice } from "./RelationList.tsx";
-import { RelationsField } from "./RelationsField.tsx";
 import { ReviewChanges, type ChangeGroup } from "./ReviewChanges.tsx";
-
-interface FormSection {
-  title: string;
-  description?: string | undefined;
-  fields: readonly FormField[];
-}
+import { useAppForm, useChoices } from "./use-app-form.ts";
+import { useViews } from "./Views.tsx";
+import { propertyGrid, Workspace } from "./Workspace.tsx";
 
 export interface AppFormContent {
   /** The texts are already in the language of the user. */
@@ -55,20 +39,15 @@ export interface AppFormContent {
   /** Shows what will change and asks before it is saved. */
   review?: string | undefined;
   sections: readonly FormSection[];
+  /** Puts the section marked as `aside` beside the texts that are written as Markdown. The texts name both areas. */
+  workspace?: { main: string; aside: string } | undefined;
   /** Prepared texts that name the source of an inherited entry, by the text in the page file. */
   template: (text: string) => Template;
   /** The record that the form edits. Without one, the form creates something. */
   record?: AppRecord | undefined;
   submit: CallAction;
-  cancelPath: string;
+  cancel: Exclude<Action, { call: string }>;
   pages: Readonly<Record<string, string>>;
-}
-
-/** An expired session leads to sign-in instead of showing an error. */
-function failedStatus(error: unknown) {
-  const status = error instanceof SdkRequestError ? error.status : 0;
-
-  return status === 401 ? undefined : status;
 }
 
 function without(items: readonly Choice[], others: readonly Choice[]) {
@@ -78,7 +57,7 @@ function without(items: readonly Choice[], others: readonly Choice[]) {
 }
 
 function choicesOf(value: FormValue | undefined, kind: string) {
-  return typeof value === "object" ? (value[kind] ?? []) : [];
+  return relationsOf(value)[kind] ?? [];
 }
 
 /** What saving changes, for each section and each kind of connected records. */
@@ -104,7 +83,7 @@ function changesOf(sections: readonly FormSection[], before: FormValues, now: Fo
         : [],
     );
 
-    return [{ title, values, removed: [], added: [] }, ...relations];
+    return [{ title: title ?? "", values, removed: [], added: [] }, ...relations];
   });
 }
 
@@ -122,7 +101,135 @@ function lostEntries(fields: readonly FormField[], record: AppRecord, now: FormV
   });
 }
 
-/** A form that calls one operation, and keeps what was entered when that fails. */
+/** Leads away from the form without saving. */
+function CancelButton({
+  action,
+  label,
+  pages,
+}: {
+  action: AppFormContent["cancel"];
+  label: string;
+  pages: AppFormContent["pages"];
+}) {
+  const { show } = useViews();
+
+  return "navigate" in action ? (
+    <Link href={addressOf(action.navigate, pages)} className={formLinkVariants("outline") + " flex-1 sm:flex-none"}>
+      {label}
+    </Link>
+  ) : (
+    <Button type="button" variant="outline" className="flex-1 sm:flex-none" onClick={() => show(action.show)}>
+      {label}
+    </Button>
+  );
+}
+
+const wide = new Set<FormField["type"]>(["relations", "schema", "localized", "appearance"]);
+
+function SectionFields({ section, state }: { section: FormSection; state: FormState }) {
+  const fields = section.fields.map((field) => (
+    <div key={field.name} className={wide.has(field.type) ? "min-w-0 sm:col-span-2" : "contents"}>
+      <FormFieldInput field={field} state={state} />
+    </div>
+  ));
+
+  const description = section.description !== undefined && (
+    <p className="mb-4 text-sm text-muted-foreground">{section.description}</p>
+  );
+
+  // One field without a frame around it takes the whole width.
+  if (section.title === undefined) {
+    return (
+      <div>
+        {description}
+        <div className="grid gap-5">{fields}</div>
+      </div>
+    );
+  }
+
+  return (
+    <Section title={section.title}>
+      {description}
+      <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">{fields}</div>
+    </Section>
+  );
+}
+
+/** The section beside the Markdown texts that its dynamic fields ask for. */
+function WorkspaceFields({
+  section,
+  labels,
+  state,
+}: {
+  section: FormSection;
+  labels: { main: string; aside: string };
+  state: FormState;
+}) {
+  const written = section.fields.filter((field): field is FieldOf<"dynamic"> => hasMarkdown(field, state));
+  const beside = written.length > 0;
+  // Another choice brings other texts, and an editor keeps nothing of the one before.
+  const key = JSON.stringify(state.fields.map(({ name, type }) => type === "select" && state.values[name]));
+
+  return (
+    <Workspace
+      main={
+        beside
+          ? {
+              label: labels.main,
+              bare: true,
+              content: written.map((field) => (
+                <DynamicFields key={field.name + key} field={field} state={state} markdown />
+              )),
+            }
+          : undefined
+      }
+      aside={{
+        label: labels.aside,
+        title: section.title ?? labels.aside,
+        content: (
+          <div className={propertyGrid(beside)}>
+            {section.fields.map((field) => (
+              <FormFieldInput
+                key={field.type === "dynamic" ? field.name + key : field.name}
+                field={field}
+                state={state}
+              />
+            ))}
+          </div>
+        ),
+      }}
+    />
+  );
+}
+
+/** Shown instead of the inputs while there is nothing to choose from. */
+function MissingChoices({
+  missing,
+  loading,
+}: {
+  missing: { text: string; error?: Error; retry?: () => void };
+  loading: boolean;
+}) {
+  const t = useTranslations("components");
+  const errorText = useErrorText();
+  const { text, error, retry } = missing;
+
+  return error ? (
+    <Alert variant="destructive">
+      <AlertTitle>{text}</AlertTitle>
+      <AlertDescription>
+        {errorText(error)}
+        <Button type="button" variant="outline" className="mt-3" onClick={retry}>
+          {t("retry")}
+        </Button>
+      </AlertDescription>
+    </Alert>
+  ) : (
+    <p role={loading ? "status" : undefined}>{text}</p>
+  );
+}
+
+/** A form that takes the whole page. */
 export function AppForm({
   title,
   description,
@@ -135,68 +242,48 @@ export function AppForm({
   failed,
   review,
   sections,
+  workspace,
   template,
   record,
   submit,
-  cancelPath,
+  cancel,
   pages,
 }: AppFormContent) {
   const router = useRouter();
-  const sdk = useSDK();
-  const queryClient = useQueryClient();
-  const recoverSession = useSessionRecovery();
+  const { show } = useViews();
   const [reviewing, setReviewing] = useState(false);
   const fields = sections.flatMap((section) => section.fields);
-  const original = initialValues(fields, record);
-  const originalSent = submit.onlyChanged ? submittedValues(fields, original, record) : undefined;
+  const { records, missing, loading } = useChoices(fields);
 
-  const mutation = useMutation({
-    mutationFn: async (values: FormValues) =>
-      callOperation(
-        sdk,
-        submit.call,
-        submittedInput(submit.input, submittedValues(fields, values, record), originalSent),
-      ),
-    // Lists read again when they are next shown.
-    onSuccess: () => queryClient.invalidateQueries({ refetchType: "none" }),
-  });
-
-  const leave = (result?: unknown) =>
-    submit.onSuccess && router.push(addressOf(submit.onSuccess.navigate, pages, { result }));
-
-  const save = async (values: FormValues) => {
-    try {
-      const { data } = await mutation.mutateAsync(values);
-      leave(data);
-    } catch (error) {
-      // The mutation keeps the error and the form keeps every entered value.
-      setReviewing(false);
-      recoverSession(error);
-    }
-  };
-
-  const form = useForm({
-    defaultValues: original,
-    validators: {
-      onChange: ({ value }) => (isComplete(fields, value, record && original) ? undefined : "incomplete"),
-    },
-    onSubmit: async ({ value }) => {
-      const unchanged =
-        originalSent && JSON.stringify(submittedValues(fields, value, record)) === JSON.stringify(originalSent);
-
-      if (unchanged) {
-        router.push(cancelPath);
-      } else if (review === undefined) {
-        await save(value);
+  const { form, original, stateOf, isReady, save, failure, pending } = useAppForm({
+    fields,
+    record,
+    choices: records,
+    submit,
+    pages,
+    template,
+    onUnchanged: () => {
+      if ("navigate" in cancel) {
+        router.push(addressOf(cancel.navigate, pages));
       } else {
-        mutation.reset();
-        setReviewing(true);
+        show(cancel.show);
       }
     },
+    onReview: () => {
+      setReviewing(review !== undefined);
+
+      return review !== undefined;
+    },
   });
 
-  const status = mutation.isError ? failedStatus(mutation.error) : undefined;
-  const reason = status === undefined ? undefined : (submit.onError[String(status)] ?? submit.onError["default"]);
+  const draw = (state: FormState): ReactNode =>
+    sections.map((section) =>
+      section.aside && workspace ? (
+        <WorkspaceFields key={section.fields[0]?.name} section={section} labels={workspace} state={state} />
+      ) : (
+        <SectionFields key={section.fields[0]?.name} section={section} state={state} />
+      ),
+    );
 
   return (
     <section aria-label={title} className="min-w-0">
@@ -214,19 +301,19 @@ export function AppForm({
           avatar={avatar}
           icon={icon}
           actions={
-            <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
-              {([canSubmit, submitting]) => (
+            <form.Subscribe selector={(state) => [state.values, state.isSubmitting] as const}>
+              {([values, submitting]) => (
                 <div className="flex w-full gap-2 sm:w-auto">
-                  <Link href={cancelPath} className={formLinkVariants("outline") + " flex-1 sm:flex-none"}>
-                    {cancelLabel}
-                  </Link>
-                  <Button
-                    type="submit"
-                    className="flex-1 sm:flex-none"
-                    disabled={!canSubmit || submitting || mutation.isPending}
-                  >
-                    {submitting || mutation.isPending ? submittingLabel : submitLabel}
-                  </Button>
+                  <CancelButton action={cancel} label={cancelLabel} pages={pages} />
+                  {!missing && (
+                    <Button
+                      type="submit"
+                      className="flex-1 sm:flex-none"
+                      disabled={!isReady(values) || submitting || pending}
+                    >
+                      {submitting || pending ? submittingLabel : submitLabel}
+                    </Button>
+                  )}
                 </div>
               )}
             </form.Subscribe>
@@ -237,66 +324,19 @@ export function AppForm({
             <p className="mt-1 font-mono text-sm break-words text-muted-foreground">{subtitle}</p>
           )}
         </RecordHeading>
-        {status !== undefined && (
+        {failure && (
           <Alert variant="destructive">
-            <AlertTitle>{failed ?? reason}</AlertTitle>
-            {failed !== undefined && reason !== undefined && <AlertDescription>{reason}</AlertDescription>}
+            <AlertTitle>{failed ?? failure.reason}</AlertTitle>
+            {failed !== undefined && failure.reason !== undefined && (
+              <AlertDescription>{failure.reason}</AlertDescription>
+            )}
           </Alert>
         )}
-        {sections.map((section) => (
-          <Section key={section.title} title={section.title}>
-            {section.description !== undefined && (
-              <p className="mb-4 text-sm text-muted-foreground">{section.description}</p>
-            )}
-            <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-              {section.fields.map((field) => (
-                <form.Field key={field.name} name={field.name}>
-                  {({ state: { value }, handleChange }) => {
-                    if (field.type === "relations") {
-                      return (
-                        <div className="min-w-0 sm:col-span-2">
-                          <RelationsField
-                            label={field.label}
-                            searchLabel={field.searchLabel}
-                            sourceLabels={Object.fromEntries(
-                              Object.entries(field.sources).map(([kind, text]) => [kind, template(text)]),
-                            )}
-                            relations={field.relations.map(({ assigned, inherited, ...relation }) => ({
-                              ...relation,
-                              original: readChoices(record ?? {}, assigned),
-                              inherited: readInherited(record ?? {}, inherited),
-                            }))}
-                            value={typeof value === "object" ? value : {}}
-                            onChange={(next) => {
-                              mutation.reset();
-                              handleChange(next);
-                            }}
-                          />
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <TextField
-                        id={`field-${field.name}`}
-                        label={field.label}
-                        required={field.required}
-                        type={field.type}
-                        value={typeof value === "string" ? value : ""}
-                        readOnly={field.readOnly}
-                        disabled={mutation.isPending}
-                        onChange={(next) => {
-                          mutation.reset();
-                          handleChange(next);
-                        }}
-                      />
-                    );
-                  }}
-                </form.Field>
-              ))}
-            </div>
-          </Section>
-        ))}
+        {missing ? (
+          <MissingChoices missing={missing} loading={loading} />
+        ) : (
+          <form.Subscribe selector={(state) => state.values}>{(values) => draw(stateOf(values))}</form.Subscribe>
+        )}
       </form>
       {review !== undefined && (
         <form.Subscribe selector={(state) => state.values}>
@@ -304,8 +344,10 @@ export function AppForm({
             <ReviewChanges
               open={reviewing}
               onOpenChange={setReviewing}
-              onConfirm={() => void save(values)}
-              pending={mutation.isPending}
+              onConfirm={() => {
+                void save(values).then(() => setReviewing(false));
+              }}
+              pending={pending}
               description={review}
               groups={changesOf(sections, original, values)}
               lost={lostEntries(fields, record ?? {}, values)}

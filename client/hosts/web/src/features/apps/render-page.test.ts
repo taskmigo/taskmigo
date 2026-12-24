@@ -107,13 +107,6 @@ describe("renderPage", () => {
     });
   });
 
-  it("gives a screen about one record its parameter and lets it name the page", () => {
-    const layout = [{ component: "TicketDetail", props: { id: "$params.ticketId" } }];
-
-    expect(render({ layout }, [], { ticketId: "42" })).toEqual({ titled: false, blocks: [true] });
-    expect(render({ layout }, [], {})).toEqual({ titled: true, blocks: [false] });
-  });
-
   it.each([
     ["an operation that the manifest does not declare", { data, layout: [table] }, []],
     ["an unknown data source", { data: {}, layout: [table] }, ["roles.list"]],
@@ -180,6 +173,42 @@ describe("renderPage", () => {
     ],
   ])("refuses a button %s", (_, block) => {
     expect(render({ actions, layout: [press, block] }, ["users.create"]).blocks).toEqual([true, false]);
+  });
+
+  const show = { ...press, on: { press: "edit" } };
+
+  it.each([
+    ["names", "edit", true],
+    ["does not name", "history", false],
+  ])("draws a button that shows a view by whether the page %s it", (_, view, drawn) => {
+    const layout = [
+      { ...show, view: "read" },
+      { ...header, view: "edit" },
+    ];
+
+    const { blocks } = render({ actions: { edit: { show: view } }, layout });
+
+    expect(blocks).toEqual(drawn ? [true, true] : [false]);
+  });
+
+  const confirm = { title: "Sure?", description: "", submitLabel: "", submittingLabel: "", cancelLabel: "" };
+
+  it.each([
+    ["asks first", { confirm }, true],
+    ["does not ask", {}, false],
+    ["needs a value of a form", { confirm, input: { id: "$form.id" } }, false],
+  ])("draws a button for an operation by whether it %s", (_, changed, drawn) => {
+    const archive = { call: "users.delete", input: { id: "42" }, ...changed };
+
+    expect(render({ actions: { leave: archive }, layout: [press] }, ["users.delete"]).blocks).toEqual([drawn]);
+  });
+
+  it("refuses to read a version that nothing chooses", () => {
+    const source = { roles: { operation: "roles.get", input: { id: "$version.id" } } };
+
+    expect(render({ data: source, layout: [{ ...details, data: "$data.roles" }] }, ["roles.get"]).blocks).toEqual([
+      false,
+    ]);
   });
 
   it.each([

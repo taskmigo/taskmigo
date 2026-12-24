@@ -5,12 +5,13 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { Skeleton } from "@taskmigo/ui/Skeleton";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { createContext, useContext, type ReactNode } from "react";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import type { DataSource, RecordDefinition } from "./definition.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { readRecord, type AppRecord } from "./operations.ts";
+import { displayText } from "./display-text.ts";
 import { readPath } from "./references.ts";
 
 /** Names the page in the header. A page about one record passes the name of the record once it is known. */
@@ -83,13 +84,15 @@ export function RecordPage({
   children: ReactNode;
 }) {
   const t = useTranslations("connection");
+  const locale = useLocale();
   const resource = useRecord(source);
 
   if (resource.isPending) {
     return (
       <>
         {renderTitle({ loading: true })}
-        <div role="status" aria-label={text(loading)} className="space-y-4">
+        <div role="status" className="space-y-4">
+          <span className="sr-only">{text(loading)}</span>
           <Skeleton aria-hidden="true" className="h-10 w-64" />
           <Skeleton aria-hidden="true" className="h-24 w-full" />
         </div>
@@ -121,11 +124,11 @@ export function RecordPage({
     );
   }
 
-  const name = readPath(resource.data, title);
+  const name = displayText(readPath(resource.data, title), locale);
 
   return (
     <RecordContext value={resource.data}>
-      {renderTitle({ title: typeof name === "string" ? name : undefined, loading: false })}
+      {renderTitle({ title: name, loading: false })}
       {children}
     </RecordContext>
   );

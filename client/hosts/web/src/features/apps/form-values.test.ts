@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { formField } from "./form-fields.ts";
 import {
   checkFormReferences,
-  formField,
+  chosenRecords,
   initialValues,
   isComplete,
   submittedInput,
   submittedValues,
 } from "./form-values.ts";
+
+const texts = { label: "name", loading: "", failed: "", empty: "" };
 
 const picker = {
   operation: "groups.list",
@@ -41,6 +44,9 @@ const ada = {
   roles: { assigned: [choice("r1")] },
 };
 
+const source = { record: ada, locale: "en" };
+const empty = { locale: "en" };
+
 const input = {
   id: "42",
   firstName: "$form.firstName",
@@ -51,25 +57,25 @@ const input = {
 
 /** What saving sends when the user changed these values. */
 function changed(edits: object) {
-  const original = initialValues(fields, ada);
+  const original = initialValues(fields, source);
 
   return submittedInput(
     input,
-    submittedValues(fields, { ...original, ...edits }, ada),
-    submittedValues(fields, original, ada),
+    { form: submittedValues(fields, { ...original, ...edits }, source, true) },
+    { original: { form: submittedValues(fields, original, source, true) } },
   );
 }
 
 describe("the values of a form", () => {
   it("are complete once every required field has more than spaces", () => {
-    const values = initialValues(fields);
+    const values = initialValues(fields, empty);
 
     expect(isComplete(fields, { ...values, firstName: "  " })).toBe(false);
     expect(isComplete(fields, { ...values, firstName: "Ada" })).toBe(true);
   });
 
   it("may stay empty when the record never had them", () => {
-    const original = initialValues(fields);
+    const original = initialValues(fields, empty);
 
     expect(isComplete(fields, { ...original, email: "a@example.test" }, original)).toBe(true);
     expect(isComplete(fields, original, { ...original, firstName: "Ada" })).toBe(false);
@@ -78,7 +84,7 @@ describe("the values of a form", () => {
   it("are sent as trimmed texts, lists and ids", () => {
     const values = { firstName: " Ada ", email: " a@example.test", access: { groups: [], roles: [choice("r")] } };
 
-    expect(submittedInput(input, submittedValues(fields, values))).toEqual({
+    expect(submittedInput(input, { form: submittedValues(fields, values, empty) })).toEqual({
       id: "42",
       firstName: "Ada",
       emails: ["a@example.test"],
@@ -122,5 +128,61 @@ describe("the changes of a record", { meta: { requirement: ["USER-UI-0005"] } },
       groupIds: ["g1"],
       roleIds: [],
     });
+  });
+});
+
+const definition = (key: string, dataType: string) => ({ key, labels: { en: key }, dataType, required: false });
+
+describe("the values that a definition describes", { meta: { requirement: ["TICKET-UI-0004"] } }, () => {
+  const kinds = [{ id: "bug", currentTemplate: { id: "v2", fields: [definition("count", "NUMBER")] } }];
+
+  const choosing = [
+    { name: "kind", type: "select", label: "Kind", options: { data: { operation: "ticketTypes.list" }, ...texts } },
+    { name: "custom", type: "dynamic", label: "", definitions: "$choice.kind.currentTemplate.fields" },
+  ].map((field) => formField.parse(field));
+
+  const input = { version: "$choice.kind.currentTemplate.id", customFields: "$form.custom" };
+
+  it("come from the record that another field chose", () => {
+    const from = { locale: "en", choices: new Map([["kind", kinds]]) };
+    const values = { kind: "bug", custom: { count: "3" } };
+
+    const scope = { form: submittedValues(choosing, values, from), choice: chosenRecords(choosing, values, from) };
+
+    expect(submittedInput(input, scope)).toEqual({ version: "v2", customFields: { count: 3 } });
+  });
+
+  it("can only refer to a field that chooses a record", () => {
+    expect(() => checkFormReferences(input, choosing)).not.toThrow();
+    expect(() => checkFormReferences({ version: "$choice.custom.id" }, choosing)).toThrow();
+  });
+
+  it("are sent only when they changed, and are cleared with null", () => {
+    const editing = [
+      { name: "title", type: "text", label: "Title" },
+      { name: "custom", type: "dynamic", label: "", definitions: "$record.fields" },
+    ].map((field) => formField.parse(field));
+
+    const record = {
+      title: "One",
+      custom: { count: 0, note: "old" },
+      fields: [definition("count", "NUMBER"), definition("note", "STRING")],
+    };
+
+    const from = { record, locale: "en" };
+    const original = initialValues(editing, from);
+    const patch = { title: "$form.title", customFields: "$form.custom" };
+
+    const save = (edits: object) =>
+      submittedInput(
+        { id: "42", patch },
+        { form: submittedValues(editing, { ...original, ...edits }, from, true) },
+        { original: { form: submittedValues(editing, original, from, true) } },
+      );
+
+    expect(save({})).toEqual({ id: "42" });
+
+    // oxlint-disable-next-line unicorn/no-null -- null clears the stored value
+    expect(save({ custom: { count: "0", note: "" } })).toEqual({ id: "42", patch: { customFields: { note: null } } });
   });
 });

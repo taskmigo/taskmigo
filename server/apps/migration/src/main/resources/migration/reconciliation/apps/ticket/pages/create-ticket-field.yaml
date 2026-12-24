@@ -1,0 +1,63 @@
+---
+actions:
+  create:
+    call: ticketFields.create
+    input:
+      key: $form.key
+      dataType: $form.dataType
+      labels: $form.labels
+    onSuccess:
+      navigate:
+        page: ticketField
+        params:
+          fieldId: $result.id
+    onError:
+      "400": $t(ticketField.failure.rejected)
+      "403": $t(ticketField.failure.forbidden)
+      "404": $t(ticketField.failure.missing)
+      "409": $t(ticketField.failure.conflict)
+      "422": $t(ticketField.failure.rejected)
+      default: $t(ticketField.failure.unconfirmed)
+  cancel:
+    navigate:
+      page: ticketFields
+
+layout:
+  - component: Form
+    props:
+      title: $t(createTicketField.title)
+      submitLabel: $t(createTicketField.title)
+      submittingLabel: $t(createTicketField.creating)
+      cancelLabel: $t(createTicketField.cancel)
+      failed: $t(createTicketField.failed)
+      sections:
+        - title: $t(createTicketField.properties)
+          fields:
+            - name: key
+              type: text
+              label: $t(createTicketField.key)
+              help: $t(createTicketField.keyHelp)
+              required: true
+              pattern: "[A-Za-z][A-Za-z0-9_]*"
+              maxLength: 200
+            - name: dataType
+              type: select
+              label: $t(createTicketField.dataType)
+              help: $t(createTicketField.dataTypeHelp)
+              placeholder: $t(createTicketField.chooseDataType)
+              required: true
+              options:
+                STRING: $t(dataTypes.string)
+                NUMBER: $t(dataTypes.number)
+                BOOLEAN: $t(dataTypes.boolean)
+                DATE: $t(dataTypes.date)
+                DATETIME: $t(dataTypes.datetime)
+                UUID: $t(dataTypes.uuid)
+                ENUM: $t(dataTypes.enum)
+            - name: labels
+              type: localized
+              label: $t(createTicketField.label)
+              subject: key
+    on:
+      submit: create
+      cancel: cancel

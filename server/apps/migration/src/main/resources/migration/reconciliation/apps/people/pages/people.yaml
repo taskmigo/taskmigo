@@ -118,24 +118,18 @@ layout:
           label: $t(people.fields.status)
           sortable: true
           format: badge
-          badge:
-            values:
-              ACTIVE: $t(people.status.active)
-              SUSPENDED: $t(people.status.suspended)
-              DISABLED: $t(people.status.disabled)
-              RETAINED: $t(people.status.retained)
-            tones:
-              ACTIVE: success
-              RETAINED: destructive
-              default: outline
+          values:
+            ACTIVE: $t(people.status.active)
+            SUSPENDED: $t(people.status.suspended)
+            DISABLED: $t(people.status.disabled)
+            RETAINED: $t(people.status.retained)
+          tones:
+            ACTIVE: success
+            RETAINED: destructive
+            default: outline
           filter:
             type: select
             any: $t(people.anyStatus)
-            values:
-              ACTIVE: $t(people.status.active)
-              SUSPENDED: $t(people.status.suspended)
-              DISABLED: $t(people.status.disabled)
-              RETAINED: $t(people.status.retained)
         - field: retainedAt
           label: $t(person.fields.retainedAt)
           shown: optional

@@ -24,6 +24,7 @@ export function RecordHeading({
   title,
   avatar,
   icon,
+  tile,
   children,
   actions,
 }: {
@@ -31,6 +32,8 @@ export function RecordHeading({
   /** Shows the initials of this name. */
   avatar?: string | undefined;
   icon?: IconName | undefined;
+  /** The icon of the record itself. */
+  tile?: ReactNode;
   /** Shown below the title. */
   children?: ReactNode;
   actions?: ReactNode;
@@ -46,6 +49,7 @@ export function RecordHeading({
           <Icon name={icon} className="size-7" />
         </span>
       )}
+      {tile}
       <div className="min-w-0 flex-1 basis-48">
         <h1 className="text-3xl font-bold tracking-tight break-words">{title}</h1>
         {children}

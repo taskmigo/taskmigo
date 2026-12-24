@@ -25,14 +25,14 @@ test.beforeEach(async ({ context }, testInfo) => {
 });
 
 function typeBadge(page: Page, name: string) {
-  return page.locator("[data-ticket-type-badge]").filter({ hasText: name, visible: true }).first();
+  return page.locator("[data-appearance-badge]").filter({ hasText: name, visible: true }).first();
 }
 
 async function expectAppearance(badge: Locator, name: string, color: string, icon: string) {
   await expect(badge).toBeVisible();
   await Promise.all([
     expect(badge).toHaveText(name),
-    expect(badge).toHaveAttribute("data-ticket-type-icon", icon),
+    expect(badge).toHaveAttribute("data-appearance-icon", icon),
     expect(badge.locator("svg")).toBeVisible(),
     expect
       .poll(() => badge.evaluate((element) => (element as HTMLElement).style.getPropertyValue("--x-appearance-color")))
@@ -534,12 +534,17 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   await type.focus();
   await page.keyboard.press("Enter");
   const option = page.getByRole("option", { name: "Bug", exact: true });
-  await expectAppearance(option.locator("[data-ticket-type-badge]"), "Bug", bugColor, "BUG");
+  await expectAppearance(option.locator("[data-appearance-badge]"), "Bug", bugColor, "BUG");
   await captureThemes(page, testInfo, "ticket-type-selection");
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await option.click();
+  await expect(submit).toBeDisabled();
+  await title.fill("Draft");
+  await status.fill("Open");
   await expect(submit).toBeEnabled();
-  await expectAppearance(type.locator("[data-ticket-type-badge]"), "Bug", bugColor, "BUG");
+  await title.clear();
+  await status.clear();
+  await expectAppearance(type.locator("[data-appearance-badge]"), "Bug", bugColor, "BUG");
   await expectTicketWorkspaceLayout(page);
   await page.emulateMedia({ colorScheme: "dark" });
   await expectTicketWorkspaceLayout(page);
@@ -648,9 +653,9 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
 });
 
 async function expectTicketWorkspaceLayout(page: Page, shortDescription = false) {
-  const workspace = page.getByRole("region", { name: "Ticket workspace" });
-  const properties = workspace.getByRole("region", { name: "Ticket properties" });
-  const description = workspace.getByRole("region", { name: "Ticket description" });
+  const properties = page.getByRole("region", { name: "Ticket properties" });
+  const description = page.getByRole("region", { name: "Ticket description" });
+  const workspace = properties.locator("..");
   await expect(properties).toBeVisible();
   await expect(description).toBeVisible();
   const cardColor = await properties.evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -774,7 +779,7 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await estimate.fill("");
   await save.click();
   await expect(page.getByRole("alert").filter({ hasText: "Unable to update ticket" })).toContainText(
-    "You do not have access to this resource.",
+    "You do not have permission to make this change.",
   );
   await expect(title).toHaveValue("fixture-access-denied");
   await expect(estimate).toHaveValue("");
@@ -950,7 +955,7 @@ test("Ticket Type management previews appearance", async ({ page }, testInfo) =>
     expect(popup.locator("[data-color-area]")).toBeVisible(),
     ...["light", "dark"].map((theme) =>
       expectAppearance(
-        popup.locator(`[data-color-preview="${theme}"] [data-ticket-type-badge]`),
+        popup.locator(`[data-color-preview="${theme}"] [data-appearance-badge]`),
         "Bug",
         bugColor,
         "BUG",
@@ -963,12 +968,13 @@ test("Ticket Type management previews appearance", async ({ page }, testInfo) =>
 test("Ticket Type creation and retirement confirmation", async ({ page, context }, testInfo) => {
   await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-type-management:" + testInfo.testId });
   await signIn(page, "/work/ticket-types");
+  const open = page.getByRole("link", { name: "Create ticket type" });
   const create = page.getByRole("button", { name: "Create ticket type" });
-  await create.click();
+  await open.click();
   await page.getByLabel("Key", { exact: true }).fill("cancelled");
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("link", { name: "Cancel", exact: true }).click();
   await expect(page.getByText("cancelled", { exact: true })).toHaveCount(0);
-  await create.click();
+  await open.click();
   await page.getByLabel("Key", { exact: true }).fill("bug");
   await page.getByLabel("Name", { exact: true }).fill("Incident");
   await create.click();
@@ -986,7 +992,7 @@ test("Ticket Type creation and retirement confirmation", async ({ page, context 
   await captureThemes(page, testInfo, "ticket-type-create");
   await page.emulateMedia({ colorScheme: "light" });
   await create.click();
-  await expect(page).toHaveURL(/\/work\/ticket-types\/[^/]+$/);
+  await expect(page).toHaveURL(/\/work\/ticket-types\/(?!new$)[^/]+$/);
   const key = page.getByLabel("Key", { exact: true });
   const name = page.getByLabel("Name", { exact: true });
   const save = page.getByRole("button", { name: "Save changes", exact: true });
@@ -1016,13 +1022,14 @@ test("Ticket Field registration, translation and archiving", async ({ page, cont
   await captureThemes(page, testInfo, "ticket-fields");
   await exerciseAdministrationList(page);
   await page.emulateMedia({ colorScheme: "light" });
+  const open = page.getByRole("link", { name: "Create ticket field", exact: true });
   const create = page.getByRole("button", { name: "Create ticket field", exact: true });
-  await create.click();
+  await open.click();
   await expect(create).toBeDisabled();
   await page.getByLabel("Key", { exact: true }).fill("cancelled");
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("link", { name: "Cancel", exact: true }).click();
   await expect(page.getByText("cancelled", { exact: true })).toHaveCount(0);
-  await create.click();
+  await open.click();
   const label = page.getByLabel(/^Field label/);
   await page.getByLabel("Key", { exact: true }).fill("description");
   await label.fill("Estimated hours");
@@ -1036,7 +1043,7 @@ test("Ticket Field registration, translation and archiving", async ({ page, cont
   await captureThemes(page, testInfo, "ticket-field-create");
   await page.emulateMedia({ colorScheme: "light" });
   await create.click();
-  await expect(page).toHaveURL(/\/work\/ticket-fields\/[^/]+$/);
+  await expect(page).toHaveURL(/\/work\/ticket-fields\/(?!new$)[^/]+$/);
   const key = page.getByLabel("Key", { exact: true });
   const save = page.getByRole("button", { name: "Save changes" });
   await expect(page.getByRole("heading", { name: "Estimated hours", level: 1 })).toBeVisible();

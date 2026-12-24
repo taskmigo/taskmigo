@@ -1,5 +1,6 @@
 import type { ColumnFiltersState, PaginationState, SortingState } from "@tanstack/react-table";
-import { isEmpty, readPath } from "./references.ts";
+import { displayText } from "./display-text.ts";
+import { readPath } from "./references.ts";
 import type { AppRecord } from "./operations.ts";
 
 export interface TableSearch {
@@ -11,39 +12,44 @@ export interface TableSearch {
 
 export const emptySearch: TableSearch = { columnFilters: [], globalFilter: "", sorting: [] };
 
-/** The names of the input fields that a list operation has for each part of a search. */
+/** How a list operation takes a search: the names of its input fields. */
 export interface SearchInput {
-  filters?: string | undefined;
+  /** One name for all filters, or the name for each column. */
+  filters?: string | Readonly<Record<string, string>> | undefined;
   sorts?: string | undefined;
+  /** What is sent while nothing is sorted. */
+  unsorted?: Readonly<Record<string, unknown>> | undefined;
   expression?: string | undefined;
 }
 
-/** Builds the input of a list operation from what the user searches for. */
+function filterInput(filters: ColumnFiltersState, target: SearchInput["filters"]): object {
+  const texts = filters.flatMap(({ id, value }) => {
+    const text = typeof value === "string" ? value.trim() : "";
+
+    return text ? [[id, text] as const] : [];
+  });
+
+  if (target === undefined || texts.length === 0) {
+    return {};
+  }
+
+  return typeof target === "string"
+    ? { [target]: Object.fromEntries(texts) }
+    : Object.fromEntries(texts.map(([id, text]) => [target[id] ?? id, text]));
+}
+
+/** Builds the input of a list operation from what the user searches for. An expression replaces the filters. */
 export function searchInput({ columnFilters, globalFilter, sorting }: TableSearch, names: SearchInput) {
   const expression = globalFilter.trim();
 
-  const filters = Object.fromEntries(
-    columnFilters.flatMap(({ id, value }) => {
-      const text = typeof value === "string" ? value.trim() : "";
-
-      return text ? [[id, text]] : [];
-    }),
-  );
-
   return {
-    ...(names.expression !== undefined && expression && { [names.expression]: expression }),
-    ...(names.filters !== undefined && !expression && Object.keys(filters).length > 0 && { [names.filters]: filters }),
-    ...(names.sorts !== undefined &&
-      sorting.length > 0 && {
-        [names.sorts]: sorting.map(({ id, desc }) => ({ field: id, direction: desc ? "desc" : "asc" })),
-      }),
+    ...(names.expression !== undefined && expression
+      ? { [names.expression]: expression }
+      : filterInput(columnFilters, names.filters)),
+    ...(names.sorts !== undefined && sorting.length > 0
+      ? { [names.sorts]: sorting.map(({ id, desc }) => ({ field: id, direction: desc ? "desc" : "asc" })) }
+      : names.unsorted),
   };
-}
-
-function textOf(row: AppRecord, field: string) {
-  const value = readPath(row, field);
-
-  return isEmpty(value) ? "" : String(value);
 }
 
 /** Filters, sorts and pages rows that the server returned all at once. */
@@ -53,15 +59,20 @@ export function localRows(
   {
     exact,
     pagination,
+    tieBreaker,
     locale,
   }: {
     /** Columns whose filter must equal the value, such as a status. The others look for a part of the text. */
     exact: ReadonlySet<string>;
     pagination?: PaginationState | undefined;
+    /** The column that orders rows which are otherwise equal. */
+    tieBreaker?: string | undefined;
     locale: string;
   },
 ) {
   const collator = new Intl.Collator(locale);
+  const textOf = (row: AppRecord, field: string) => displayText(readPath(row, field), locale) ?? "";
+  const order = tieBreaker === undefined ? sorting : [...sorting, { id: tieBreaker, desc: false }];
 
   const matching = rows.filter((row) =>
     columnFilters.every(({ id, value }) => {
@@ -75,7 +86,7 @@ export function localRows(
   );
 
   const ordered = matching.toSorted((left, right) => {
-    for (const { id, desc } of sorting) {
+    for (const { id, desc } of order) {
       const difference = collator.compare(textOf(left, id), textOf(right, id));
       if (difference !== 0) {
         return desc ? -difference : difference;

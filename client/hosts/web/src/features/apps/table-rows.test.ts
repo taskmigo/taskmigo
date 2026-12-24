@@ -37,6 +37,20 @@ describe("searchInput", () => {
   });
 });
 
+describe("searchInput with a field for each filter", () => {
+  const byColumn = { filters: { title: "search" }, sorts: "sorts", unsorted: { sortBy: "-updatedAt" } };
+
+  it("sends the default order only while nothing is sorted", () => {
+    const columnFilters = [{ id: "title", value: "a" }];
+
+    expect(searchInput({ ...emptySearch, columnFilters }, byColumn)).toEqual({ search: "a", sortBy: "-updatedAt" });
+
+    expect(searchInput({ ...emptySearch, sorting: [{ id: "title", desc: true }] }, byColumn)).toEqual({
+      sorts: [{ field: "title", direction: "desc" }],
+    });
+  });
+});
+
 describe("localRows", { meta: { requirement: ["USER-UI-0004"] } }, () => {
   const rows = [
     { code: "ticket_update", description: "Allows updating Tickets.", status: "ACTIVE" },
@@ -58,6 +72,22 @@ describe("localRows", { meta: { requirement: ["USER-UI-0004"] } }, () => {
   it("sorts in either direction and otherwise keeps the order", () => {
     expect(codes({ sorting: [{ id: "code", desc: false }] })).toEqual(["export", "ticket_create", "ticket_update"]);
     expect(codes({ sorting: [{ id: "status", desc: true }] })).toEqual(["export", "ticket_update", "ticket_create"]);
+  });
+
+  it("orders equal rows by the tie-breaker", () => {
+    expect(codes({ sorting: [{ id: "status", desc: true }] }, { tieBreaker: "code" })).toEqual([
+      "export",
+      "ticket_create",
+      "ticket_update",
+    ]);
+  });
+
+  it("reads texts in the language of the user", () => {
+    const labels = [{ code: "a", label: { en: "Priority", vi: "Ưu tiên" } }];
+    const search = { ...emptySearch, columnFilters: [{ id: "label", value: "ưu" }] };
+
+    expect(localRows(labels, search, { ...options, locale: "vi" }).total).toBe(1);
+    expect(localRows(labels, search, options).total).toBe(0);
   });
 
   it("counts all matches and returns one page", () => {

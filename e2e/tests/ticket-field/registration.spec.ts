@@ -25,13 +25,13 @@ test.describe("Registration and default label", () => {
 
       await test.step("When the manager cancels a valid registration", async () => {
         await page.goto("/work/ticket-fields");
-        await page.getByRole("button", { name: "Create ticket field", exact: true }).click();
+        await page.getByRole("link", { name: "Create ticket field", exact: true }).click();
         await page.getByLabel("Key", { exact: true }).fill(key);
         await page.getByLabel(/^Field label/).fill("Canceled field");
         await page.getByLabel("Data type", { exact: true }).click();
         await expect(page.getByRole("option")).toHaveCount(7);
         await page.getByRole("option", { name: "NUMBER", exact: true }).click();
-        await page.getByRole("button", { name: "Cancel", exact: true }).click();
+        await page.getByRole("link", { name: "Cancel", exact: true }).click();
       });
 
       await test.step("Then cancellation leaves the registry unchanged", async () => {
@@ -44,7 +44,7 @@ test.describe("Registration and default label", () => {
       const created = await test.step("When the manager registers a numeric Field", async () => {
         await page.goto("/work/ticket-fields");
         const create = page.getByRole("button", { name: "Create ticket field", exact: true });
-        await create.click();
+        await page.getByRole("link", { name: "Create ticket field", exact: true }).click();
         await page.getByLabel("Key", { exact: true }).fill(key);
         await page.getByLabel(/^Field label/).fill("Estimated hours");
         await page.getByLabel("Data type", { exact: true }).click();
@@ -60,7 +60,7 @@ test.describe("Registration and default label", () => {
         expect(created.status()).toBe(201);
         const { data } = await created.json();
         expect(data).toMatchObject({ key, labels: { en: "Estimated hours" }, dataType: "NUMBER", status: "ACTIVE" });
-        await expect(page).toHaveURL(/\/work\/ticket-fields\/[^/]+$/);
+        await expect(page).toHaveURL(/\/work\/ticket-fields\/(?!new$)[^/]+$/);
         await expect(page.getByLabel("Key", { exact: true })).toHaveValue(key);
         await expect(page.getByLabel("Key", { exact: true })).toHaveAttribute("readonly", "");
         await expect(page.getByLabel("Data type", { exact: true })).toHaveValue("NUMBER");
@@ -104,7 +104,7 @@ test.describe("Registration and default label", () => {
       await test.step("When the manager attempts to register the same key again", async () => {
         await page.goto("/work/ticket-fields");
         const create = page.getByRole("button", { name: "Create ticket field", exact: true });
-        await create.click();
+        await page.getByRole("link", { name: "Create ticket field", exact: true }).click();
         await page.getByLabel("Key", { exact: true }).fill(key);
         await page.getByLabel(/^Field label/).fill("Duplicate");
         await page.getByLabel("Data type", { exact: true }).click();
@@ -188,7 +188,7 @@ test.describe("Registration and default label", () => {
 
       await test.step("When the manager attempts to select the archived Field for a new Type", async () => {
         await page.goto("/work/ticket-types");
-        await page.getByRole("button", { name: "Create ticket type", exact: true }).click();
+        await page.getByRole("link", { name: "Create ticket type", exact: true }).click();
         await page.getByRole("button", { name: "Add field", exact: true }).click();
       });
 

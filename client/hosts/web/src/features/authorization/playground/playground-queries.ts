@@ -5,7 +5,7 @@ import type { PlaygroundDraft, PlaygroundInput, RegisteredField, TicketType } fr
 import { useSDK } from "@taskmigo/sdk-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { useLabel } from "#/features/ticketing/labels/use-label.ts";
+import { useLabel } from "#/features/apps/components/localized/use-label.ts";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { attributeCatalog, type NamedTemplate } from "./attributes.ts";
 import type { InputLookups } from "./input-document.ts";

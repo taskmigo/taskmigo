@@ -27,7 +27,7 @@ people:
   delete:
     label: Xoá
     title: Xoá {count} thành viên?
-    description: 'Họ mất quyền truy cập ngay lập tức và không thể khôi phục. Dữ liệu nhận dạng bị xoá sau thời gian lưu giữ đã cấu hình, hoặc xoá ngay nếu chưa cấu hình. Việc xoá không mang tính nguyên tử: nếu một lần xoá thất bại, các lần còn lại vẫn tiếp tục.'
+    description: "Họ mất quyền truy cập ngay lập tức và không thể khôi phục. Dữ liệu nhận dạng bị xoá sau thời gian lưu giữ đã cấu hình, hoặc xoá ngay nếu chưa cấu hình. Việc xoá không mang tính nguyên tử: nếu một lần xoá thất bại, các lần còn lại vẫn tiếp tục."
     list: Thành viên sẽ bị xoá
     submitting: Đang xoá…
     done: Đã xoá thành viên

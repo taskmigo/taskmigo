@@ -1,8 +1,20 @@
-import { FlaskConical, Pencil, Plus, ShieldCheck, UserPlus, Users, type LucideIcon } from "lucide-react";
+import {
+  Archive,
+  ClipboardList,
+  FlaskConical,
+  Pencil,
+  Plus,
+  ShieldCheck,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { createElement } from "react";
 import { z } from "zod";
 
 const icons = {
+  archive: Archive,
+  "clipboard-list": ClipboardList,
   flask: FlaskConical,
   pencil: Pencil,
   plus: Plus,

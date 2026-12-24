@@ -1,5 +1,139 @@
 ---
-layout:
-  - component: TicketFieldDetail
-    props:
+data:
+  field:
+    operation: ticketFields.get
+    input:
       id: $params.fieldId
+
+record:
+  data: $data.field
+  title: labels
+  loading: $t(ticketField.loading)
+  failed: $t(ticketField.failed)
+  unavailable:
+    title: $t(ticketField.failed)
+    description: $t(ticketField.unavailable)
+
+actions:
+  saveLabels:
+    call: ticketFields.updateLabels
+    input:
+      id: $params.fieldId
+      labels: $form.labels
+    onlyChanged: true
+    onSuccess:
+      message: $t(ticketField.saved)
+    onError:
+      "400": $t(ticketField.failure.rejected)
+      "403": $t(ticketField.failure.forbidden)
+      "404": $t(ticketField.failure.missing)
+      "409": $t(ticketField.failure.conflict)
+      "422": $t(ticketField.failure.rejected)
+      default: $t(ticketField.failure.unconfirmed)
+  archive:
+    call: ticketFields.archive
+    input:
+      id: $params.fieldId
+    confirm:
+      title: $t(ticketField.archiveTitle)
+      description: $t(ticketField.archiveDescription)
+      submitLabel: $t(ticketField.archiveConfirm)
+      submittingLabel: $t(ticketField.archiving)
+      cancelLabel: $t(ticketField.cancel)
+    onError:
+      "400": $t(ticketField.failure.rejected)
+      "403": $t(ticketField.failure.forbidden)
+      "404": $t(ticketField.failure.missing)
+      "409": $t(ticketField.failure.conflict)
+      "422": $t(ticketField.failure.rejected)
+      default: $t(ticketField.failure.unconfirmed)
+
+layout:
+  - component: RecordHeader
+    data: $data.field
+    props:
+      title: labels
+      subtitle: key
+      tile:
+        dataType: dataType
+      badge:
+        field: status
+        values:
+          ACTIVE: $t(ticketFields.status.active)
+          ARCHIVED: $t(ticketFields.status.archived)
+        tones:
+          ACTIVE: success
+    slots:
+      actions:
+        - component: Button
+          props:
+            label: $t(ticketField.archive)
+            icon: archive
+            destructive: true
+            failed: $t(ticketField.archiveFailed)
+            visible:
+              field: status
+              in:
+                - ACTIVE
+          on:
+            press: archive
+
+  - component: Columns
+    slots:
+      main:
+        - component: PanelForm
+          data: $data.field
+          props:
+            title: $t(ticketField.properties)
+            submitLabel: $t(ticketField.save)
+            submittingLabel: $t(ticketField.saving)
+            cancelLabel: $t(ticketField.cancel)
+            failed: $t(ticketField.saveFailed)
+            fields:
+              - name: labels
+                type: localized
+                label: $t(createTicketField.label)
+                help: $t(ticketField.missingTranslations)
+                subject: key
+              - name: key
+                type: text
+                label: $t(ticketField.key)
+                readOnly: true
+              - name: dataType
+                type: text
+                label: $t(ticketField.dataType)
+                readOnly: true
+                values:
+                  STRING: $t(dataTypes.string)
+                  NUMBER: $t(dataTypes.number)
+                  BOOLEAN: $t(dataTypes.boolean)
+                  DATE: $t(dataTypes.date)
+                  DATETIME: $t(dataTypes.datetime)
+                  UUID: $t(dataTypes.uuid)
+                  ENUM: $t(dataTypes.enum)
+            notes:
+              - text: $t(ticketField.immutable)
+              - text: $t(ticketField.archivedNote)
+                visible:
+                  field: status
+                  in:
+                    - ARCHIVED
+          on:
+            submit: saveLabels
+      aside:
+        - component: DetailList
+          data: $data.field
+          props:
+            title: $t(ticketField.capabilities)
+            layout: narrow
+            fields:
+              - field: operators
+                label: $t(ticketField.operators)
+                format: badges
+                wide: true
+              - field: sortable
+                label: $t(ticketField.sortable)
+                format: yesNo
+              - field: nullable
+                label: $t(ticketField.nullable)
+                format: yesNo
