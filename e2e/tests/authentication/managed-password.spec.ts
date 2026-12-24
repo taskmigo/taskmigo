@@ -34,7 +34,6 @@ test.describe("Administrator-managed passwords", () => {
           await page.goto("/team/people/" + target);
           await page.getByRole("button", { name: "Set password" }).click();
           await expect(page.getByRole("checkbox", { name: "Temporary password" })).toBeChecked();
-          await page.getByLabel("Your current password").fill(config.credentials.password);
           await page.getByLabel("New password", { exact: true }).fill(temporary);
           await page.getByLabel("Confirm new password").fill(temporary);
           await page.getByRole("dialog").getByRole("button", { name: "Set password", exact: true }).click();
@@ -54,8 +53,6 @@ test.describe("Administrator-managed passwords", () => {
         });
 
         await test.step("And mismatched confirmation does not clear the requirement", async () => {
-          await visitor.getByLabel("Username").fill(username);
-          await visitor.getByLabel("Temporary password").fill(temporary);
           await visitor.getByLabel("New password", { exact: true }).fill(permanent);
           await visitor.getByLabel("Confirm new password").fill(replacement);
           await visitor.getByRole("button", { name: "Change password", exact: true }).click();
@@ -64,8 +61,6 @@ test.describe("Administrator-managed passwords", () => {
         });
 
         await test.step("Then the User replaces their temporary password and signs in again", async () => {
-          await visitor.getByLabel("Username").fill(username);
-          await visitor.getByLabel("Temporary password").fill(temporary);
           await visitor.getByLabel("New password", { exact: true }).fill(permanent);
           await visitor.getByLabel("Confirm new password").fill(permanent);
           await visitor.getByRole("button", { name: "Change password", exact: true }).click();
@@ -82,7 +77,6 @@ test.describe("Administrator-managed passwords", () => {
           const before = await targetContext.request.get(settingsUrl);
           expect(before.status()).toBe(200);
           await page.getByRole("button", { name: "Set password" }).click();
-          await page.getByLabel("Your current password").fill(config.credentials.password);
           await page.getByLabel("New password", { exact: true }).fill(replacement);
           await page.getByLabel("Confirm new password").fill(replacement);
           await page.getByRole("checkbox", { name: "Temporary password" }).uncheck();

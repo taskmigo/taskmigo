@@ -42,7 +42,7 @@ Disable only the example, not Fields or Types. Types referencing the same declar
 
 ### AUTHENTICATION-FR-0006 — Mandatory password change
 
-An administrator-set temporary password cannot establish normal workspace access. A valid temporary credential redirects sign-in to a dedicated password change form, which verifies the current temporary credential again and requires a different new password plus confirmation. A successful change clears the requirement and requires fresh sign-in. Invalid input, cancellation and concurrent resets never clear or bypass the requirement. The shared policy requires at least 15 Unicode code points and at most 72 UTF-8 bytes with the current encoder. Previous interactive sessions and grants cannot be restored by stale credentials; unrelated service identities remain governed by their own linked-user eligibility and ACL. See [People](people.md).
+An administrator-set temporary password cannot establish normal workspace access. A valid temporary credential redirects sign-in to a dedicated password change form, which asks only for a different new password and its confirmation. The form opens only after the temporary password was accepted at sign-in and stops working when a manager sets another password. A successful change clears the requirement and requires fresh sign-in. Invalid input, cancellation and concurrent resets never clear or bypass the requirement. The shared policy requires at least 15 Unicode code points and at most 72 UTF-8 bytes with the current encoder. Previous interactive sessions and grants cannot be restored by stale credentials; unrelated service identities remain governed by their own linked-user eligibility and ACL. See [People](people.md).
 
 ## User Experience
 
@@ -56,7 +56,7 @@ Focused form, shown in the language the sign-in provider or browser prefers, wit
 
 ### AUTHENTICATION-UI-0002 — Change password
 
-A person who signs in with a temporary password sees **Change password** in the style of Sign in: username, temporary password, new password with its requirements, confirmation, **Change password** and **Return to sign in**. A failure names no cause that reveals account data and clears the fields. Success returns to Sign in with a confirmation.
+A person who signs in with a temporary password sees **Change password** in the style of Sign in: new password with its requirements, confirmation, **Change password** and **Return to sign in**. A failure names no cause that reveals account data and clears the fields. Success returns to Sign in with a confirmation.
 
 ### WORKSPACE-UI-0002 — Workspace shell
 
@@ -94,7 +94,7 @@ AUTHENTICATION-AC-0002, AUTHENTICATION-AC-0003, AUTHENTICATION-AC-0004, AUTHENTI
 
 ### AUTHENTICATION-AC-0009 — Replace a temporary password
 
-**Given** a User whose manager set a temporary password, **when** they sign in with it, **then** only the Change password form opens and no workspace, session or token is available. **When** they submit a wrong temporary password, a mismatched confirmation, a weak password or the temporary password again, **then** the requirement stays. **When** they submit a valid new password, **then** they sign in with it and the temporary password no longer works. **Given** the manager sets another password meanwhile, **when** the earlier change is submitted, **then** it is refused.
+**Given** a User whose manager set a temporary password, **when** they sign in with it, **then** only the Change password form opens and no workspace, session or token is available. **When** they submit a mismatched confirmation, a weak password or the temporary password again, **then** the requirement stays. **When** they submit a valid new password, **then** they sign in with it and the temporary password no longer works. **Given** the manager sets another password meanwhile, **when** the earlier change is submitted, **then** it is refused. Opening the form without a proven temporary password leads to Sign in.
 
 ### AUTHENTICATION-AC-0001 — Revoke stale authentication
 

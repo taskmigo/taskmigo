@@ -118,7 +118,6 @@
     "password": {
       "title": "Set password",
       "description": "Set a new password for {name}.",
-      "current": "Your current password",
       "new": "New password",
       "confirm": "Confirm new password",
       "temporary": "Temporary password",
@@ -126,7 +125,7 @@
       "warning": "Existing sessions will be revoked.",
       "policy": "At least 15 characters and at most 72 UTF-8 bytes.",
       "mismatch": "Passwords do not match.",
-      "failed": "Unable to set password. Check your current password and permissions and try again.",
+      "failed": "Unable to set password. Check your permission and try again.",
       "success": "Password set successfully.",
       "cancel": "Cancel",
       "saving": "Setting password…"

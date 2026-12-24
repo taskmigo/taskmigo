@@ -189,7 +189,6 @@ test("password permission and replacement use the dedicated User credential rout
 
   await sdk.users.setPassword({
     id,
-    currentPassword: "test-actor-password",
     password: "test-target-password",
     changeRequired: true,
   });
@@ -201,7 +200,5 @@ test("password permission and replacement use the dedicated User credential rout
     `/api/bff/v0/users/${id}/password`,
   ]);
 
-  expect(await Promise.all(bodies)).toEqual([
-    { currentPassword: "test-actor-password", password: "test-target-password", changeRequired: true },
-  ]);
+  expect(await Promise.all(bodies)).toEqual([{ password: "test-target-password", changeRequired: true }]);
 });

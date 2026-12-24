@@ -70,7 +70,6 @@ export function SetPersonPassword({ id, name }: { id: string; name: string }) {
       unwrapSdkResult(
         await sdk.users.setPassword({
           id,
-          currentPassword: String(values.get("currentPassword")),
           password,
           changeRequired: temporary,
         }),
@@ -108,17 +107,6 @@ export function SetPersonPassword({ id, name }: { id: string; name: string }) {
             <DialogDescription>{t("description", { name })}</DialogDescription>
           </DialogHeader>
           <form className="grid gap-4" onSubmit={(event) => void submit(event)}>
-            <div className="grid gap-2">
-              <Label htmlFor="admin-password">{t("current")}</Label>
-              <Input
-                id="admin-password"
-                name="currentPassword"
-                type="password"
-                autoComplete="current-password"
-                required
-                disabled={pending}
-              />
-            </div>
             <div className="grid gap-2">
               <Label htmlFor="new-password">{t("new")}</Label>
               <Input

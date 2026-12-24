@@ -35,7 +35,7 @@ Edges mean communication. The two locks are separate resources with separate Red
 | Browser login: tokens and identity | Redis      | A script replaces the record only if its revision is unchanged                                |
 | Which request renews now           | Redis lock | Nothing. A lock only avoids duplicate work                                                    |
 
-The User credential revision is separate from the browser login record revision. Normal interactive authentication is fenced by the persisted credential revision, and an outstanding mandatory change prevents normal authentication. An internal credential replacement advances the revision, removes User-owned sessions and OAuth state, and records a sensitive audit marker in the same transaction. The mandatory-change form proves the temporary password again and completes only at the revision it verified, so there is no reusable challenge.
+The User credential revision is separate from the browser login record revision. Normal interactive authentication is fenced by the persisted credential revision, and an outstanding mandatory change prevents normal authentication. An internal credential replacement advances the revision, removes User-owned sessions and OAuth state, and records a sensitive audit marker in the same transaction. A proven temporary password leaves only a proof (User and credential revision) in the unauthenticated HTTP session, shared by every Web instance. It permits nothing but the mandatory change and is void at any other revision.
 
 **A lock is never the proof of correctness.** Its lease can end while its owner is paused, and a Redis failover can lose it. Both writes above stay safe without it.
 

@@ -12,7 +12,6 @@ import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.application.api.UserCredentialService;
-import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.query.QueryOperation;
 import io.taskmigo.web.api.support.objectauthorization.ObjectAuthorizationResolver;
 import io.taskmigo.web.api.support.objectauthorization.ResolvedObjectAuthorization;
@@ -22,12 +21,10 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonError
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
-import io.taskmigo.web.security.CredentialRevisionClaim;
 import io.taskmigo.web.security.PasswordPolicy;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -53,7 +50,6 @@ import org.springframework.web.bind.annotation.RestController;
 class UserPasswordController {
 
     private final UserCredentialService credentials;
-    private final UserService users;
     private final PasswordEncoder encoder;
     private final PasswordPolicy policy;
     private final RequestAuthorization authorization;
@@ -62,7 +58,6 @@ class UserPasswordController {
 
     UserPasswordController(
         UserCredentialService credentials,
-        UserService users,
         PasswordEncoder encoder,
         PasswordPolicy policy,
         RequestAuthorization authorization,
@@ -70,7 +65,6 @@ class UserPasswordController {
         ApiResponseFactory responses
     ) {
         this.credentials = credentials;
-        this.users = users;
         this.encoder = encoder;
         this.policy = policy;
         this.authorization = authorization;
@@ -117,20 +111,6 @@ class UserPasswordController {
         UUID actorId = actor(authentication);
         ResolvedObjectAuthorization<UserInfo> target = this.objectAuthorization.resolve();
         this.credentials.requireTarget(actorId, userId, target.predicate());
-        var actor = this.users
-            .findForAuthentication(actorId)
-            .orElseThrow(() -> new AccessDeniedException("Access denied"));
-        String hash = actor.passwordHash();
-        long revision = CredentialRevisionClaim.read(authentication.getToken());
-        String current = Objects.requireNonNull(input.currentPassword());
-        if (
-            !actor.permitsNormalAuthentication(revision) ||
-            hash == null ||
-            current.getBytes(StandardCharsets.UTF_8).length > 72 ||
-            !this.encoder.matches(current, hash)
-        ) {
-            throw new AccessDeniedException("Access denied");
-        }
         this.policy.validate(input.password());
         String encoded = this.encoder.encode(Objects.requireNonNull(input.password()));
         AuditContexts.run(
@@ -165,7 +145,6 @@ class UserPasswordController {
 
     @Schema(name = "SetUserPasswordRequest")
     record PasswordRequest(
-        @Schema(accessMode = Schema.AccessMode.WRITE_ONLY) @NotNull @Nullable String currentPassword,
         @Schema(accessMode = Schema.AccessMode.WRITE_ONLY) @NotNull @Nullable String password,
         @NotNull @Nullable Boolean changeRequired
     ) {

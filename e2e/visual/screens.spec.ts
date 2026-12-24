@@ -245,7 +245,7 @@ test("Account", async ({ page }, testInfo) => {
 test("Mandatory password change", async ({ page }, testInfo) => {
   await page.goto("http://127.0.0.1:4174/change-password");
   await expect(page.getByRole("heading", { name: "Change password" })).toBeVisible();
-  await expect(page.getByLabel("Temporary password")).toBeVisible();
+  await expect(page.getByLabel("New password", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Confirm new password")).toBeVisible();
   await captureThemes(page, testInfo, "change-password");
 });

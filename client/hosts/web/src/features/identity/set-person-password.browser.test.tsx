@@ -33,7 +33,6 @@ function open({ permission = ok, result = ok }: { permission?: object; result?: 
 const field = (name: string) => page.getByLabelText(name, { exact: true });
 
 async function submit(password: string, confirmation: string) {
-  await userEvent.fill(field("Your current password"), "my own password");
   await userEvent.fill(field("New password"), password);
   await userEvent.fill(field("Confirm new password"), confirmation);
   await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Set password" }));
@@ -65,8 +64,8 @@ test("a refused change keeps the dialog open and clears the passwords", { meta }
   await submit(passphrase, passphrase);
 
   await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to set password.");
-  await expect.element(field("Your current password")).toHaveValue("");
   await expect.element(field("New password")).toHaveValue("");
+  await expect.element(field("Confirm new password")).toHaveValue("");
 });
 
 test("a temporary password is the default and success closes the dialog", { meta }, async () => {
@@ -80,7 +79,6 @@ test("a temporary password is the default and success closes the dialog", { meta
 
   expect(setPassword).toHaveBeenCalledWith({
     id: "person-1",
-    currentPassword: "my own password",
     password: passphrase,
     changeRequired: true,
   });

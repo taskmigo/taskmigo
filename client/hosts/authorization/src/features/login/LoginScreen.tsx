@@ -79,21 +79,6 @@ export function LoginScreen({ loginFailed, csrf, passwordChange, passwordChanged
                 {passwordChange ? (
                   <>
                     <div className="grid gap-2">
-                      <Label htmlFor="username">{text.credentials.username}</Label>
-                      <Input id="username" name="username" autoComplete="username" className="h-12" required />
-                    </div>
-                    <div className="grid gap-2">
-                      <Label htmlFor="temporaryPassword">{text.change.temporary}</Label>
-                      <Input
-                        id="temporaryPassword"
-                        name="temporaryPassword"
-                        type="password"
-                        autoComplete="current-password"
-                        className="h-12"
-                        required
-                      />
-                    </div>
-                    <div className="grid gap-2">
                       <Label htmlFor="password">{text.change.password}</Label>
                       <Input
                         id="password"

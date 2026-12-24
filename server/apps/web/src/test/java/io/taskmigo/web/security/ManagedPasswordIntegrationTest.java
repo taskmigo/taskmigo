@@ -20,6 +20,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -42,7 +43,6 @@ import org.springframework.test.context.TestPropertySource;
 @TestPropertySource(properties = "taskmigo.acl-log.recording=true")
 class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
 
-    private static final String MANAGER_PASSWORD = "integration-password";
     private static final String TEMPORARY = "temporary-passphrase-1";
     private static final String CHOSEN = "chosen-passphrase-22";
     private static final Pattern CSRF = Pattern.compile("name=\"_csrf\"[^>]*content=\"([^\"]+)\"");
@@ -85,21 +85,19 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
     void shouldRequireChangeWhenPasswordIsTemporary() throws Exception {
         // Arrange
         AuthenticationInfo target = this.createUser();
-        HttpResponse<String> set = this.setPassword(target.id(), MANAGER_PASSWORD, TEMPORARY, true);
+        HttpResponse<String> set = this.setPassword(target.id(), TEMPORARY, true);
         Browser browser = new Browser(this.port());
 
         // Act
         String signIn = browser.signIn(target.username(), TEMPORARY);
         String page = browser.get("/change-password").body();
         List<String> refused = List.of(
-            browser.change(target.username(), "not-the-temporary-1", CHOSEN, CHOSEN),
-            browser.change(target.username(), TEMPORARY, CHOSEN, CHOSEN + "-typo"),
-            browser.change(target.username(), TEMPORARY, "short", "short"),
-            browser.change(target.username(), TEMPORARY, TEMPORARY, TEMPORARY),
-            browser.change("unknown-user", TEMPORARY, CHOSEN, CHOSEN)
+            browser.change(CHOSEN, CHOSEN + "-typo"),
+            browser.change("short", "short"),
+            browser.change(TEMPORARY, TEMPORARY)
         );
         boolean stillRequired = this.current(target).passwordChangeRequired();
-        String accepted = browser.change(target.username(), TEMPORARY, CHOSEN, CHOSEN);
+        String accepted = browser.change(CHOSEN, CHOSEN);
 
         // Assert
         assertThat(set.statusCode()).isEqualTo(200);
@@ -112,6 +110,42 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(browser.signIn(target.username(), CHOSEN)).doesNotContain("error", "change-password");
     }
 
+    /// Verifies the change form needs a proof that is still current.
+    /// Given: one browser that proved nothing, one that returned to sign-in, and one whose temporary password was
+    /// replaced by the manager after it was proven.
+    /// Expect: none reaches the form, and the late change is refused without touching the newer password.
+    @Test
+    @Tag("requirement:AUTHENTICATION-FR-0006")
+    @Tag("requirement:AUTHENTICATION-AC-0009")
+    @DisplayName("refuses a password change without a current proof of the temporary password")
+    void shouldRefuseChangeWhenTemporaryPasswordIsNotProven() throws Exception {
+        // Arrange
+        AuthenticationInfo target = this.createUser();
+        this.setPassword(target.id(), TEMPORARY, true);
+        Browser stranger = new Browser(this.port());
+        Browser cancelled = new Browser(this.port());
+        cancelled.signIn(target.username(), TEMPORARY);
+        cancelled.get("/login");
+        Browser late = new Browser(this.port());
+        late.signIn(target.username(), TEMPORARY);
+        String csrf = late.csrf("/change-password");
+
+        // Act
+        this.setPassword(target.id(), TEMPORARY + "-again", true);
+        AuthenticationInfo reset = this.current(target);
+        String lateChange = late.post(
+            "/change-password",
+            Map.of("password", CHOSEN, "confirmation", CHOSEN, "_csrf", csrf)
+        );
+
+        // Assert
+        assertThat(stranger.get("/change-password").statusCode()).isEqualTo(302);
+        assertThat(cancelled.get("/change-password").statusCode()).isEqualTo(302);
+        assertThat(late.get("/change-password").statusCode()).isEqualTo(302);
+        assertThat(lateChange).endsWith("/login?error");
+        assertThat(this.current(target)).isEqualTo(reset);
+    }
+
     /// Verifies a permanent password replaces the earlier one and ends the access it gave.
     /// Given: a User with a password and an access token issued for it.
     /// Expect: the old password and token are refused, and the new password signs in without a mandatory change.
@@ -122,12 +156,12 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
     void shouldEndEarlierAccessWhenPermanentPasswordIsSet() throws Exception {
         // Arrange
         AuthenticationInfo target = this.createUser();
-        this.setPassword(target.id(), MANAGER_PASSWORD, TEMPORARY, false);
+        this.setPassword(target.id(), TEMPORARY, false);
         String token = this.token(this.current(target));
         int before = this.request("GET", "/api/v0/me/settings", token, null).statusCode();
 
         // Act
-        this.setPassword(target.id(), MANAGER_PASSWORD, CHOSEN, false);
+        this.setPassword(target.id(), CHOSEN, false);
 
         // Assert
         assertThat(before).isEqualTo(200);
@@ -138,12 +172,12 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
     }
 
     /// Verifies refused requests leave the credential unchanged.
-    /// Given: a wrong password of the manager, an invalid new password, and targets that are not eligible.
+    /// Given: an invalid new password, and targets that are not eligible.
     /// Expect: each is refused, the permission check agrees about the targets, and no credential changes.
     @Test
     @Tag("requirement:USER-FR-0009")
     @Tag("requirement:USER-AC-0012")
-    @DisplayName("refuses a wrong proof, an invalid password and ineligible targets")
+    @DisplayName("refuses an invalid password and ineligible targets")
     void shouldKeepCredentialWhenRequestIsRefused() throws Exception {
         // Arrange
         AuthenticationInfo target = this.createUser();
@@ -151,13 +185,12 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
         UUID unknown = UUID.randomUUID();
 
         // Act
-        int wrongProof = this.setPassword(target.id(), "not-the-password", CHOSEN, true).statusCode();
-        int invalid = this.setPassword(target.id(), MANAGER_PASSWORD, "short", true).statusCode();
-        int self = this.setPassword(manager.id(), MANAGER_PASSWORD, CHOSEN, true).statusCode();
-        int missing = this.setPassword(unknown, MANAGER_PASSWORD, CHOSEN, true).statusCode();
+        int invalid = this.setPassword(target.id(), "short", true).statusCode();
+        int self = this.setPassword(manager.id(), CHOSEN, true).statusCode();
+        int missing = this.setPassword(unknown, CHOSEN, true).statusCode();
 
         // Assert
-        assertThat(List.of(wrongProof, invalid, self, missing)).containsExactly(403, 400, 404, 404);
+        assertThat(List.of(invalid, self, missing)).containsExactly(400, 404, 404);
         assertThat(this.check(target.id()).statusCode()).isEqualTo(200);
         assertThat(this.check(manager.id()).statusCode()).isEqualTo(404);
         assertThat(this.check(unknown).statusCode()).isEqualTo(404);
@@ -179,9 +212,7 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
 
         // Act
         Map<String, @Nullable Object> check = this.entry(this.check(target.id()));
-        Map<String, @Nullable Object> change = this.entry(
-            this.setPassword(target.id(), MANAGER_PASSWORD, TEMPORARY, true)
-        );
+        Map<String, @Nullable Object> change = this.entry(this.setPassword(target.id(), TEMPORARY, true));
         String audit = this.jdbc
             .queryForList(
                 "select row_to_json(a)::text from audit_logs a where entity_id = ?",
@@ -196,9 +227,9 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
             .containsEntry("method", "POST")
             .containsEntry("allowed", true)
             .containsEntry("object_id", target.id());
-        assertThat(change.toString()).contains("currentPassword", "[masked:password]");
+        assertThat(change.toString()).contains("[masked:password]");
         String hash = Objects.requireNonNull(this.current(target).passwordHash());
-        assertThat(change + audit).doesNotContain(MANAGER_PASSWORD, TEMPORARY, hash);
+        assertThat(change + audit).doesNotContain(TEMPORARY, hash);
     }
 
     private AuthenticationInfo createUser() {
@@ -217,17 +248,8 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
         return this.request("GET", "/api/v0/users/" + target + "/password", this.managerToken(), null);
     }
 
-    private HttpResponse<String> setPassword(
-        UUID target,
-        String current,
-        String password,
-        boolean temporary
-    ) throws Exception {
-        String body = "{\"currentPassword\":\"%s\",\"password\":\"%s\",\"changeRequired\":%s}".formatted(
-            current,
-            password,
-            temporary
-        );
+    private HttpResponse<String> setPassword(UUID target, String password, boolean temporary) throws Exception {
+        String body = "{\"password\":\"%s\",\"changeRequired\":%s}".formatted(password, temporary);
         return this.request("POST", "/api/v0/users/" + target + "/password", this.managerToken(), body);
     }
 
@@ -310,35 +332,28 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
         }
 
         /// Submits the change form and returns where it leads.
-        private String change(
-            String username,
-            String temporary,
-            String password,
-            String confirmation
-        ) throws Exception {
-            return this.submit(
-                "/change-password",
-                Map.of(
-                    "username",
-                    username,
-                    "temporaryPassword",
-                    temporary,
-                    "password",
-                    password,
-                    "confirmation",
-                    confirmation
-                )
-            );
+        private String change(String password, String confirmation) throws Exception {
+            return this.submit("/change-password", Map.of("password", password, "confirmation", confirmation));
         }
 
         private String submit(String path, Map<String, String> fields) throws Exception {
+            Map<String, String> form = new HashMap<>(fields);
+            form.put("_csrf", this.csrf(path));
+            return this.post(path, form);
+        }
+
+        private String csrf(String path) throws Exception {
             var csrf = CSRF.matcher(this.get(path).body());
             assertThat(csrf.find()).as("the form contains a CSRF token").isTrue();
+            return Objects.requireNonNull(csrf.group(1));
+        }
+
+        private String post(String path, Map<String, String> fields) throws Exception {
             String form = fields
                 .entrySet()
                 .stream()
                 .map(field -> field.getKey() + "=" + encode(field.getValue()))
-                .collect(Collectors.joining("&", "", "&_csrf=" + encode(Objects.requireNonNull(csrf.group(1)))));
+                .collect(Collectors.joining("&"));
             HttpResponse<String> response = this.client.send(
                 HttpRequest.newBuilder(URI.create(this.origin + path))
                     .header("Content-Type", "application/x-www-form-urlencoded")

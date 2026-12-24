@@ -3311,9 +3311,6 @@ components:
     SetUserPasswordRequest:
       type: object
       properties:
-        currentPassword:
-          type: string
-          writeOnly: true
         password:
           type: string
           writeOnly: true
@@ -3321,7 +3318,6 @@ components:
           type: boolean
       required:
       - changeRequired
-      - currentPassword
       - password
     CreateTicketRequest:
       type: object

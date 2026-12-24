@@ -15,7 +15,7 @@ Web instances share HTTP sessions in PostgreSQL through Spring Session JDBC. Fly
 
 All Web instances and Workers must use the same Identity database. Web keeps the `JSESSIONID` cookie and a 30-minute inactivity timeout. Sessions use Java serialization and index authenticated ownership by the stable User UUID. Workers delete session rows through Identity without reading serialized attributes.
 
-User deletion removes HTTP sessions, OAuth authorizations and consents in the same transaction as lifecycle changes and audit writes. Authenticated session and interactive OAuth saves first lock the ACTIVE User; a save arriving after deletion cannot recreate authentication state. Session reads also reject missing or inactive Users.
+User deletion removes HTTP sessions, OAuth authorizations and consents in the same transaction as lifecycle changes and audit writes. Authenticated session and interactive OAuth saves first lock the ACTIVE User; a save arriving after deletion cannot recreate authentication state. Session reads also reject missing or inactive Users and earlier credential revisions.
 
 ## Deployment
 

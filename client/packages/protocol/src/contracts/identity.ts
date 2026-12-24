@@ -102,7 +102,6 @@ export const usersContract = defineService({
   setPassword: {
     input: z.strictObject({
       id: resourceId,
-      currentPassword: z.string(),
       password: z.string(),
       changeRequired: z.boolean(),
     }),

@@ -28,7 +28,8 @@ class ApiSecurityConfiguration {
         VersionedApiSecurityErrorHandler securityErrors,
         AuthorizationServerSettings authorizationServerSettings,
         RequestAuthorizationManager requestAuthorizationManager,
-        TokenEndpointCustomizer tokenEndpoint
+        TokenEndpointCustomizer tokenEndpoint,
+        TemporaryPasswordChallenge challenge
     ) {
         RequestMatcher authEndpointMatcher = request ->
             authorizationServerSettings.getAuthorizationEndpoint().equals(request.getServletPath());
@@ -55,10 +56,9 @@ class ApiSecurityConfiguration {
                 form
                     .loginPage("/login")
                     .failureHandler((request, response, failure) -> {
-                        String destination =
-                            failure instanceof CredentialsExpiredException ? "/change-password" : "/login?error";
+                        boolean mustChange = failure instanceof CredentialsExpiredException && challenge.begin(request);
                         // The failure holds the submitted credential, so it must not be kept in the session.
-                        redirects.sendRedirect(request, response, destination);
+                        redirects.sendRedirect(request, response, mustChange ? "/change-password" : "/login?error");
                     })
                     .permitAll()
             )
