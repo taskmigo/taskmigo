@@ -70,6 +70,12 @@ Separate administration from everyday work. Group permitted destinations under T
 
 Signed-in list, detail, form and settings pages place their title, description, actions, toolbar, body and pagination in one bordered, rounded primary card on a subtly tinted canvas, in both themes. The sidebar, top bar and breadcrumb stay outside the card. The card uses the available content width, its height follows its content in loading, empty, error and populated states, and it adds no nested cards, overflow or extra scrolling. Compact screens reduce outer margins and inner padding but keep the card boundary visible. Overview keeps its multiple cards; Account keeps its centered card; Home and Sign in are excluded. Behavior, labels and data do not change.
 
+### WORKSPACE-UI-0007 — Warn before losing unsaved changes
+
+When a user has entered or changed something that is not saved and is about to leave the page, ask before leaving. This covers following a link in the sidebar, the breadcrumb, the account menu or the page, going back or forward in the browser, and signing out. The dialog says that the changes on this page are not saved and will be lost, and offers Keep editing and Discard changes. Keep editing, or dismissing the dialog, stays on the same page with every entered value. Discard changes continues to where the user was going. When the user closes or reloads the tab or opens another site, the browser asks with its own text.
+
+It applies to creating and editing Tickets, Ticket Types, Templates, Ticket Fields and People, and to the Statement playground. Do not ask when nothing was entered, when every value is back to the saved one, after a successful save, when the user chooses the form's own Cancel, or when a link opens in a new tab. An expired session leads to sign-in without asking, because nothing can be saved any more.
+
 Use common color roles, typography, readable text/icons, visible focus and accessible progress/error/empty feedback. New actions require approved business behavior; evaluate both themes and five desktop/tablet/mobile sizes.
 
 ## Acceptance Criteria
@@ -99,3 +105,11 @@ AUTHENTICATION-AC-0002, AUTHENTICATION-AC-0003, AUTHENTICATION-AC-0004, AUTHENTI
 **When** installation or upgrade runs again,
 
 **Then** managed identities remain stable and the example is neither duplicated nor restored.
+
+### WORKSPACE-AC-0001 — Keep editing after a wrong click
+
+**Given** a user is editing a Ticket and has changed its title without saving,
+
+**When** the user follows a link to another page or goes back in the browser,
+
+**Then** a dialog asks whether to leave without saving. Keep editing stays on the Ticket with the changed title; Discard changes opens the other page and the stored Ticket is unchanged.

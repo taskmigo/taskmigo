@@ -32,6 +32,12 @@
     },
     "breadcrumb": "パンくずリスト"
   },
+  "unsavedChanges": {
+    "title": "保存せずに移動しますか？",
+    "description": "このページの変更は保存されておらず、失われます。",
+    "stay": "編集を続ける",
+    "leave": "変更を破棄"
+  },
   "pages": {
     "workspace": "ワークスペース",
     "overview": "概要",

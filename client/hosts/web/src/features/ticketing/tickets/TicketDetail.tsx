@@ -7,7 +7,7 @@ import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { MarkdownContent } from "@taskmigo/ui/Markdown";
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
@@ -20,6 +20,7 @@ import { optionText, readTicketPatch, selectedKeys, type TemplateField } from ".
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
 import { propertyGrid, TicketWorkspace } from "./TicketWorkspace";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
 function TicketFieldValue({ field, value }: { field: TemplateField; value: unknown }) {
   const label = useLabel();
@@ -213,6 +214,19 @@ function TicketEditor({
   const [failure, setFailure] = useState<string>();
   const [saving, setSaving] = useState(false);
   const hasDescription = fields.some((field) => isMarkdownDescription(field));
+  const editor = useRef<HTMLFormElement>(null);
+
+  useWarnBeforeLeaving(() => {
+    if (!editor.current) {
+      return false;
+    }
+    try {
+      return Object.keys(readTicketPatch(new FormData(editor.current), fields, ticket, label)).length > 0;
+    } catch {
+      // Stored values always read back, so a value that cannot be read was edited.
+      return true;
+    }
+  });
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -243,7 +257,7 @@ function TicketEditor({
   }
 
   return (
-    <form className="space-y-4" onSubmit={submit}>
+    <form ref={editor} className="space-y-4" onSubmit={submit}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">{t("edit")}</h1>
         <div className="flex flex-wrap items-center gap-2">

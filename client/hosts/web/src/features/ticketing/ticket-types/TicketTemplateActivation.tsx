@@ -18,6 +18,7 @@ import { panelActions } from "../panel";
 import { ResponsiveDialog } from "../ResponsiveDialog";
 import { draftFromSnapshot, serializeField, templateChanges, templateValid } from "./ticket-template-management-model";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
 const snapshotDraft = (version: TemplateVersion) => version.fields.map((field) => draftFromSnapshot(field));
 
@@ -53,6 +54,7 @@ export function TicketTemplateActivation({
   const changes = templateChanges(original, fields);
 
   const changed = changes.added.length + changes.removed.length + changes.changed.length > 0;
+  useWarnBeforeLeaving(() => changed);
   const canActivate = valid && changed && !needsReview && !pending;
 
   async function refresh() {

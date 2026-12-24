@@ -766,7 +766,14 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await captureThemes(page, testInfo, "ticket-edit");
   await expectTicketWorkspaceLayout(page);
 
+  await page.emulateMedia({ colorScheme: "light" });
   await title.fill("Unsaved title");
+  await page.getByRole("navigation", { name: "breadcrumb" }).getByRole("link", { name: "Tickets" }).click();
+  const leaving = page.getByRole("alertdialog", { name: "Leave without saving?" });
+  await expect(leaving).toBeVisible();
+  await captureThemes(page, testInfo, "unsaved-changes");
+  await leaving.getByRole("button", { name: "Keep editing" }).click();
+  await expect(leaving).toHaveCount(0);
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("heading", { name: "Login error message is difficult to understand" })).toBeVisible();
   await page.getByRole("button", { name: "Edit ticket" }).click();

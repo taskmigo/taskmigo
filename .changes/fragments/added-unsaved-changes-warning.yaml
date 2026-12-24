@@ -1,0 +1,4 @@
+---
+kind: added
+body: Ask before leaving a page with unsaved changes, so that a wrong click, the Back button or closing the tab no longer loses what was entered.
+time: 2026-12-24T17:00:00Z

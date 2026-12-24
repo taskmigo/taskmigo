@@ -25,6 +25,7 @@ import {
   type TicketTypeIcon,
 } from "./TicketTypeBadge";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
 function IconOption({ icon, label }: { icon: TicketTypeIcon; label: string }) {
   return (
@@ -50,6 +51,7 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
   const [confirmed, setConfirmed] = useState(false);
   const valid = isAppearanceColor(color);
   const changed = color !== saved.color || icon !== saved.icon;
+  useWarnBeforeLeaving(() => changed);
 
   function clearFeedback() {
     setFailure(undefined);

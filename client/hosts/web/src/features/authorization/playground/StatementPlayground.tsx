@@ -10,6 +10,7 @@ import { useCallback, useMemo, useState } from "react";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { CreateStatementDialog } from "./CreateStatementDialog.tsx";
 import { DraftSection, type DraftModel } from "./DraftSection.tsx";
 import { InputEditor } from "./InputEditor.tsx";
@@ -49,6 +50,9 @@ export function StatementPlayground() {
     { id: nextId(), name: t("inputNumber", { number: 1 }), source: starterSource(""), expected: undefined },
   ]);
 
+  // What was there at the start, or when the last Statement was created from this page.
+  const [kept, setKept] = useState({ model, inputs });
+  useWarnBeforeLeaving(() => JSON.stringify(kept) !== JSON.stringify({ model, inputs }));
   const [selectedId, setSelectedId] = useState(inputs[0]?.id);
   const [runs, setRuns] = useState<ReadonlyMap<string, InputRun>>(new Map());
   const [refused, setRefused] = useState<{ draft: PlaygroundDraft | undefined; error: string }>();
@@ -245,6 +249,7 @@ export function StatementPlayground() {
           roleNames={model.roles.map(({ displayName }) => displayName)}
           onCreated={(code) => {
             setCreating(false);
+            setKept({ model, inputs });
             setAnnouncement(t("created", { code }));
           }}
         />

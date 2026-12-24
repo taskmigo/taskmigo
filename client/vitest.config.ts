@@ -44,8 +44,11 @@ export default defineConfig({
       {
         plugins: [react(), tailwindcss()],
         css: { transformer: "lightningcss", lightningcss: { targets: cssTargets } },
-        // Discover the nested Worker's dependencies before the suites start to avoid a test-run reload.
-        optimizeDeps: { include: ["@taskmigo/language > antlr4", "ky", "vscode-languageserver/browser"] },
+        // Vite does not find these before the suites start, and finding one during a run reloads the tests.
+        optimizeDeps: {
+          entries: ["packages/ui/src/entries/*.ts"],
+          include: ["@taskmigo/language > antlr4", "ky", "vscode-languageserver/browser"],
+        },
         test: {
           name: "browser",
           include: [

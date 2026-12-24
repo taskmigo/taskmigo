@@ -32,6 +32,12 @@
     },
     "breadcrumb": "đường dẫn"
   },
+  "unsavedChanges": {
+    "title": "Rời đi mà không lưu?",
+    "description": "Các thay đổi trên trang này chưa được lưu và sẽ bị mất.",
+    "stay": "Tiếp tục chỉnh sửa",
+    "leave": "Bỏ thay đổi"
+  },
   "pages": {
     "workspace": "Không gian làm việc",
     "overview": "Tổng quan",

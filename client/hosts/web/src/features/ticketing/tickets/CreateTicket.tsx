@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Sel
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { routes } from "#/routes.ts";
 import { useQuery } from "@tanstack/react-query";
@@ -21,6 +21,7 @@ import { readTicketCreation } from "./ticket-form-values";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
 import { propertyGrid, TicketWorkspace } from "./TicketWorkspace";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useUnsavedChanges, useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
 export function CreateTicket() {
   const t = useTranslations("tickets.create");
@@ -45,6 +46,13 @@ export function CreateTicket() {
   const selected = types.find((type) => type.id === typeId);
   const fields = selected?.currentTemplate?.fields ?? [];
   const hasDescription = fields.some((field) => isMarkdownDescription(field));
+  const editor = useRef<HTMLFormElement>(null);
+  const { release } = useUnsavedChanges();
+
+  // Disabled controls have no form data, so a pending creation counts as unsaved by itself.
+  useWarnBeforeLeaving(
+    () => saving || (!!editor.current && [...new FormData(editor.current).values()].some((value) => value !== "")),
+  );
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,6 +71,7 @@ export function CreateTicket() {
         }),
       );
 
+      release();
       router.push(routes.tickets);
     } catch (error) {
       if (!recoverSession(error)) {
@@ -75,12 +84,12 @@ export function CreateTicket() {
 
   return (
     <section aria-label={t("workspace")} className="min-w-0 space-y-6">
-      <form className="space-y-4" onSubmit={submit}>
+      <form ref={editor} className="space-y-4" onSubmit={submit}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
           {types.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <Link href={routes.tickets} className={formLinkVariants("outline")}>
+              <Link href={routes.tickets} data-discards-changes className={formLinkVariants("outline")}>
                 {t("cancel")}
               </Link>
               <Button disabled={!selected || saving} type="submit">
