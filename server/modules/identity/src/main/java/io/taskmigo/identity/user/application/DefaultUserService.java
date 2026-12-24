@@ -128,7 +128,7 @@ public class DefaultUserService implements UserService {
         }
 
         this.grantAssignments.setRoles(subject, after);
-        this.append(userId, UserAuditChanges.visible("roleIds", ordered(before), ordered(after)));
+        this.append(userId, AuditChange.visible("roleIds", ordered(before), ordered(after)));
     }
 
     @Override

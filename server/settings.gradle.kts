@@ -20,6 +20,7 @@ if (providers.gradleProperty("taskmigoServerCi").isPresent) {
 
 include(
     ":modules:foundation:core",
+    ":modules:foundation:redaction",
     ":modules:foundation:spring",
     ":modules:internal:language",
     ":modules:query",

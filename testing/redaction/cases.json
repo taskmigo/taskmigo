@@ -1,0 +1,319 @@
+[
+  {
+    "name": "keeps ordinary text",
+    "operation": "text",
+    "input": ["Basic information about tokens: password must be 12 characters"],
+    "expected": "Basic information about tokens: password must be 12 characters"
+  },
+  {
+    "name": "keeps a package version that contains an at sign",
+    "operation": "text",
+    "input": ["Upgrade react@19.2.0"],
+    "expected": "Upgrade react@19.2.0"
+  },
+  {
+    "name": "masks an email address and keeps the sentence",
+    "operation": "text",
+    "input": ["Ask alan.turing+test@mail.example.com today"],
+    "expected": "Ask [masked:email] today"
+  },
+  {
+    "name": "masks an email address with letters outside ASCII",
+    "operation": "text",
+    "input": ["Hỏi nguyễn@thưviện.example nhé"],
+    "expected": "Hỏi [masked:email] nhé"
+  },
+  {
+    "name": "masks a bearer token",
+    "operation": "text",
+    "input": ["Authorization: Bearer abcdefgh12345678"],
+    "expected": "Authorization: Bearer [masked:token]"
+  },
+  {
+    "name": "masks a JWT",
+    "operation": "text",
+    "input": ["failed for eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.c2lnbmF0dXJl"],
+    "expected": "failed for [masked:token]"
+  },
+  {
+    "name": "masks a personal access token",
+    "operation": "text",
+    "input": ["use ghp_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1 here"],
+    "expected": "use [masked:token] here"
+  },
+  {
+    "name": "masks a private key",
+    "operation": "text",
+    "input": ["key:\n-----BEGIN RSA PRIVATE KEY-----\nMIIEabc\n-----END RSA PRIVATE KEY-----\nend"],
+    "expected": "key:\n[masked:token]\nend"
+  },
+  {
+    "name": "masks a truncated private key",
+    "operation": "text",
+    "input": ["-----BEGIN PRIVATE KEY-----\nMIIEabc"],
+    "expected": "[masked:token]"
+  },
+  {
+    "name": "masks assignments whatever their prefix or case",
+    "operation": "text",
+    "input": ["db_PASSWORD=hunter2 access_token=abc123&page=2"],
+    "expected": "db_PASSWORD=[masked:password] access_token=[masked:token]&page=2"
+  },
+  {
+    "name": "masks quoted members and escaped quotes",
+    "operation": "text",
+    "input": ["{\"password\": \"hun\\\"ter2\", \"apiKey\":\"k-1\", \"title\":\"ok\"}"],
+    "expected": "{\"password\": \"[masked:password]\", \"apiKey\":\"[masked:token]\", \"title\":\"ok\"}"
+  },
+  {
+    "name": "masks the credentials of an address",
+    "operation": "text",
+    "input": ["redis://admin:hunter2@cache:6379/0"],
+    "expected": "redis://[masked:credentials]@cache:6379/0"
+  },
+  {
+    "name": "does not mask twice",
+    "operation": "text",
+    "input": ["password=[masked:password] redis://[masked:credentials]@cache Bearer [masked:token] [masked:email]"],
+    "expected": "password=[masked:password] redis://[masked:credentials]@cache Bearer [masked:token] [masked:email]"
+  },
+  {
+    "name": "keeps words that only telemetry masks",
+    "operation": "text",
+    "input": ["state=open code=42"],
+    "expected": "state=open code=42"
+  },
+  {
+    "name": "telemetry drops URL queries",
+    "operation": "telemetryText",
+    "input": ["GET http://web/callback?code=abc&state=def failed"],
+    "expected": "GET http://web/callback failed"
+  },
+  {
+    "name": "telemetry drops path queries",
+    "operation": "telemetryText",
+    "input": ["GET /api/v0/users?filterBy=x"],
+    "expected": "GET /api/v0/users"
+  },
+  {
+    "name": "telemetry masks OAuth values",
+    "operation": "telemetryText",
+    "input": ["code=oauth-1 state=xyz session=s1"],
+    "expected": "code=[masked:token] state=[masked:token] session=[masked:token]"
+  },
+  {
+    "name": "telemetry masks short bearer tokens",
+    "operation": "telemetryText",
+    "input": ["Bearer abcdefgh1"],
+    "expected": "Bearer [masked:token]"
+  },
+  {
+    "name": "telemetry keeps SQL placeholders",
+    "operation": "telemetryText",
+    "input": ["update users set password=? where id = ?"],
+    "expected": "update users set password=? where id = ?"
+  },
+  {
+    "name": "telemetry also masks everything text masks",
+    "operation": "telemetryText",
+    "input": ["mail a@example.com"],
+    "expected": "mail [masked:email]"
+  },
+  {
+    "name": "masks a camel case password field",
+    "operation": "field",
+    "input": ["passwordHash", "{bcrypt}x"],
+    "expected": "[masked:password]"
+  },
+  {
+    "name": "masks a nested field by its last name",
+    "operation": "field",
+    "input": ["customFields.api_key", "k-1"],
+    "expected": "[masked:token]"
+  },
+  {
+    "name": "masks a sensitive field that is not text",
+    "operation": "field",
+    "input": ["phone", 84901234567],
+    "expected": "[masked:contact]"
+  },
+  {
+    "name": "masks a list of email addresses",
+    "operation": "field",
+    "input": ["emails", ["a@example.com"]],
+    "expected": "[masked:email]"
+  },
+  {
+    "name": "keeps an absent sensitive value",
+    "operation": "field",
+    "input": ["password", null],
+    "expected": null
+  },
+  {
+    "name": "keeps numbers, flags and ordinary text",
+    "operation": "field",
+    "input": [
+      "details",
+      {
+        "effort": 3,
+        "done": false,
+        "title": "Sign-in fails"
+      }
+    ],
+    "expected": {
+      "effort": 3,
+      "done": false,
+      "title": "Sign-in fails"
+    }
+  },
+  {
+    "name": "masks nested values by name and by content",
+    "operation": "field",
+    "input": [
+      "details",
+      {
+        "client_secret": "x",
+        "notes": ["mail a@example.com", null]
+      }
+    ],
+    "expected": {
+      "client_secret": "[masked:token]",
+      "notes": ["mail [masked:email]", null]
+    }
+  },
+  {
+    "name": "keeps names that only resemble sensitive ones",
+    "operation": "field",
+    "input": ["authorization.decision", "allow"],
+    "expected": "allow"
+  },
+  {
+    "name": "telemetry masks payloads",
+    "operation": "telemetryField",
+    "input": [
+      "event",
+      {
+        "rpc.payload": {
+          "title": "private"
+        },
+        "state": "x",
+        "http.status_code": 302,
+        "name": "GET /a?b=c"
+      }
+    ],
+    "expected": {
+      "rpc.payload": "[masked:payload]",
+      "state": "[masked:payload]",
+      "http.status_code": 302,
+      "name": "GET /a"
+    }
+  },
+  {
+    "name": "keeps an identifier",
+    "operation": "value",
+    "input": ["id", "00000000-0000-7000-8000-000000000001"],
+    "expected": "00000000-0000-7000-8000-000000000001"
+  },
+  {
+    "name": "keeps an Enum value",
+    "operation": "value",
+    "input": ["enum", "high"],
+    "expected": "high"
+  },
+  {
+    "name": "keeps only the length of free text",
+    "operation": "value",
+    "input": ["text", "Xin chào 👋"],
+    "expected": "[masked:text:10]"
+  },
+  {
+    "name": "masks a value of an undeclared kind",
+    "operation": "value",
+    "input": ["location", "10.8,106.6"],
+    "expected": "[masked:undeclared]"
+  },
+  {
+    "name": "keeps an absent value",
+    "operation": "value",
+    "input": ["text", null],
+    "expected": null
+  },
+  {
+    "name": "keeps an address without a query",
+    "operation": "url",
+    "input": ["https://taskmigo.example/work/tickets/42"],
+    "expected": "https://taskmigo.example/work/tickets/42"
+  },
+  {
+    "name": "keeps declared parameters and masks the others",
+    "operation": "url",
+    "input": ["https://taskmigo.example/api/v0/tickets?page=2&filterBy=title%20%3D%3D%20%22x%22&access_token=abc#part"],
+    "expected": "https://taskmigo.example/api/v0/tickets?page=2&filterBy=[masked:undeclared]&access_token=[masked:token]"
+  },
+  {
+    "name": "masks a declared parameter that holds an email address",
+    "operation": "url",
+    "input": ["/tickets?sortBy=a%40example.com&pageSize=20"],
+    "expected": "/tickets?sortBy=[masked:text]&pageSize=20"
+  },
+  {
+    "name": "masks a parameter without a name",
+    "operation": "url",
+    "input": ["/tickets?abc123&"],
+    "expected": "/tickets?[masked:undeclared]&"
+  },
+  {
+    "name": "masks the credentials of the address",
+    "operation": "url",
+    "input": ["https://a:b@example.com/x"],
+    "expected": "https://[masked:credentials]@example.com/x"
+  },
+  {
+    "name": "masks the whole address when it cannot be read",
+    "operation": "url",
+    "input": ["/tickets?page=%E0%A4%A"],
+    "expected": "[masked:error]"
+  },
+  {
+    "name": "masks the authorization header",
+    "operation": "header",
+    "input": ["Authorization", "Bearer abc"],
+    "expected": "[masked:token]"
+  },
+  {
+    "name": "masks an undeclared header",
+    "operation": "header",
+    "input": ["X-Tenant", "acme"],
+    "expected": "[masked:undeclared]"
+  },
+  {
+    "name": "keeps a declared header",
+    "operation": "header",
+    "input": ["Content-Type", "application/json"],
+    "expected": "application/json"
+  },
+  {
+    "name": "masks secrets inside a declared header",
+    "operation": "header",
+    "input": ["User-Agent", "bot (ops@example.com)"],
+    "expected": "bot ([masked:email])"
+  },
+  {
+    "name": "keeps cookie names",
+    "operation": "header",
+    "input": ["Cookie", "taskmigo_session=abc; theme=dark; broken"],
+    "expected": "taskmigo_session=[masked:cookie]; theme=[masked:cookie];[masked:cookie]"
+  },
+  {
+    "name": "keeps cookie attributes",
+    "operation": "header",
+    "input": ["Set-Cookie", "sid=abc; Path=/; HttpOnly; Note=secret"],
+    "expected": "sid=[masked:cookie]; Path=/; HttpOnly; [masked:undeclared]"
+  },
+  {
+    "name": "masks parameters in the address of a header",
+    "operation": "header",
+    "input": ["Referer", "https://taskmigo.example/a?code=1"],
+    "expected": "https://taskmigo.example/a?code=[masked:undeclared]"
+  }
+]

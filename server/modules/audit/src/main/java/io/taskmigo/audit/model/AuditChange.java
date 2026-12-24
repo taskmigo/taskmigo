@@ -1,5 +1,7 @@
 package io.taskmigo.audit.model;
 
+import io.taskmigo.foundation.redaction.Redaction;
+import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 /// Describes one field-level change without ever carrying values for sensitive fields.
@@ -15,9 +17,18 @@ public record AuditChange(String field, @Nullable Object before, @Nullable Objec
         }
     }
 
-    /// Creates a visible field diff.
+    /// Creates a field diff without the credentials and contact details it may contain.
+    ///
+    /// The change is sensitive when the field name declares such data, or when masking hides what changed. Otherwise
+    /// only the matching parts of the values are masked.
     public static AuditChange visible(String field, @Nullable Object before, @Nullable Object after) {
-        return new AuditChange(field, before, after, false);
+        if (Redaction.isSensitiveName(field)) {
+            return sensitive(field);
+        }
+        Object maskedBefore = Redaction.field(field, before);
+        Object maskedAfter = Redaction.field(field, after);
+        boolean hidden = Objects.equals(maskedBefore, maskedAfter) && !Objects.equals(before, after);
+        return hidden ? sensitive(field) : new AuditChange(field, maskedBefore, maskedAfter, false);
     }
 
     /// Creates a sensitive-field marker whose values are omitted before audit persistence.

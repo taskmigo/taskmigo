@@ -33,7 +33,7 @@ Every test attempt has its own trace ID derived from the run, attempt, project, 
 
 RPC tracing is absent from release bundles. Only the integration image is built with `TASKMIGO_RPC_DIAGNOSTICS=1`, and `check-production-rpc.mjs` fails any other production build that contains it. The integration client bundle therefore differs from a release bundle by these trace calls.
 
-Redaction happens before export: credentials, cookies, tokens, authorization headers, query strings, bodies, RPC payloads and SQL parameters never reach the files. The Collector deletes the same attributes again and scrubs URL queries, bearer tokens, JWTs, `key=value` secrets and SQL literals from the remaining text.
+Redaction happens before export: credentials, cookies, tokens, authorization headers, query strings, bodies, RPC payloads and SQL parameters never reach the files. The Collector deletes the same attributes again and scrubs URL queries, credentials, email addresses and SQL literals from the remaining text. All of them follow the [shared redaction rules](../../architecture/redaction.md).
 
 ## React render evidence
 

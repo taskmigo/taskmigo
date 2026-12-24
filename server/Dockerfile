@@ -39,6 +39,7 @@ COPY gradle ./gradle
 COPY build-logic ./build-logic
 COPY settings.gradle.kts build.gradle.kts ./
 COPY modules/foundation/core/build.gradle.kts modules/foundation/core/build.gradle.kts
+COPY modules/foundation/redaction/build.gradle.kts modules/foundation/redaction/build.gradle.kts
 COPY modules/foundation/spring/build.gradle.kts modules/foundation/spring/build.gradle.kts
 COPY modules/internal/language/build.gradle.kts modules/internal/language/build.gradle.kts
 COPY modules/query/build.gradle.kts modules/query/build.gradle.kts
@@ -64,6 +65,7 @@ RUN ./gradlew --no-daemon --parallel \
         :apps:worker:dependencies
 
 COPY modules/foundation/core/src modules/foundation/core/src
+COPY modules/foundation/redaction/src modules/foundation/redaction/src
 COPY modules/foundation/spring/src modules/foundation/spring/src
 COPY modules/internal/language/src modules/internal/language/src
 COPY modules/query/src modules/query/src
@@ -79,11 +81,13 @@ COPY apps/migration/src apps/migration/src
 COPY apps/web/src apps/web/src
 COPY apps/worker/src apps/worker/src
 COPY --from=ui-build /client/hosts/authorization/dist /workspace/authorization-ui
+COPY --from=ui_source packages/foundation/src/node/redaction-rules.json /workspace/redaction-rules.json
 
 # Cache revision-independent compilation and resolved runtime dependencies.
 # Only the exact-revision package below reaches runtime images.
 RUN ./gradlew --no-daemon --parallel \
         -PauthorizationUiDirectory=/workspace/authorization-ui \
+        -PredactionRulesFile=/workspace/redaction-rules.json \
         :apps:migration:bootJar \
         :apps:web:bootJar \
         :apps:worker:bootJar
@@ -96,6 +100,7 @@ ENV TASKMIGO_BUILD_REVISION=${TASKMIGO_BUILD_REVISION}
 RUN set -e; \
     ./gradlew --offline --no-daemon --parallel \
         -PauthorizationUiDirectory=/workspace/authorization-ui \
+        -PredactionRulesFile=/workspace/redaction-rules.json \
         :apps:migration:bootJar \
         :apps:web:bootJar \
         :apps:worker:bootJar \

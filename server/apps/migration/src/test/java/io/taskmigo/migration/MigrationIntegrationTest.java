@@ -563,13 +563,9 @@ class MigrationIntegrationTest {
                 assertThat(row.get("actor_username")).isEqualTo("taskmigo-migration");
                 assertThat(row.get("actor_type")).isEqualTo("SYSTEM");
                 assertThat(row.get("operation")).isEqualTo("UPDATE");
-                assertThat(Objects.requireNonNull(row.get("changes_json")).toString()).contains(
-                    "firstName",
-                    "Before",
-                    "After",
-                    "emails",
-                    updatedEmail
-                );
+                assertThat(Objects.requireNonNull(row.get("changes_json")).toString())
+                    .contains("firstName", "Before", "After", "emails")
+                    .doesNotContain(updatedEmail);
             });
     }
 

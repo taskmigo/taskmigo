@@ -1,0 +1,4 @@
+---
+kind: added
+body: Mask passwords, tokens, email addresses and phone numbers in audit and Ticket history and in diagnostics with one shared set of rules.
+time: 2026-12-24T02:40:00Z

@@ -2,7 +2,7 @@ import { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } from "@open
 import { expect, test } from "vitest";
 import { redacting } from "./redaction";
 
-test("exports request spans without OAuth codes, state or any other query", () => {
+test("exports request spans without queries, credentials or email addresses", () => {
   const exporter = new InMemorySpanExporter();
 
   const provider = new TracerProvider({
@@ -17,6 +17,8 @@ test("exports request spans without OAuth codes, state or any other query", () =
         "url.full": "http://web/oauth2/authorize?state=secret-state",
         "url.query": "code=secret-code",
         "http.status_code": 302,
+        "http.request.header.cookie": ["sid=secret"],
+        "error.message": "Bearer secret-token-1 rejected for alan@example.com",
       },
     })
     .end();
@@ -28,6 +30,7 @@ test("exports request spans without OAuth codes, state or any other query", () =
     "http.target": "/api/auth/callback",
     "url.full": "http://web/oauth2/authorize",
     "http.status_code": 302,
+    "error.message": "Bearer [masked:token] rejected for [masked:email]",
   });
 
   expect(span?.spanContext().traceId).toMatch(/^[a-f0-9]{32}$/);

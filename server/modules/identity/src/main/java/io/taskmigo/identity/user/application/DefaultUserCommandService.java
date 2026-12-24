@@ -75,20 +75,18 @@ public final class DefaultUserCommandService implements UserCommandService {
         List<AuditChange> changes = new ArrayList<>();
         var afterProfile = existing.profile();
         if (!beforeProfile.emails().equals(afterProfile.emails())) {
-            changes.add(
-                UserAuditChanges.visible("emails", ordered(beforeProfile.emails()), ordered(afterProfile.emails()))
-            );
+            changes.add(AuditChange.visible("emails", ordered(beforeProfile.emails()), ordered(afterProfile.emails())));
         }
         if (!beforeProfile.firstName().equals(afterProfile.firstName())) {
-            changes.add(UserAuditChanges.visible("firstName", beforeProfile.firstName(), afterProfile.firstName()));
+            changes.add(AuditChange.visible("firstName", beforeProfile.firstName(), afterProfile.firstName()));
         }
         if (!beforeProfile.lastName().equals(afterProfile.lastName())) {
-            changes.add(UserAuditChanges.visible("lastName", beforeProfile.lastName(), afterProfile.lastName()));
+            changes.add(AuditChange.visible("lastName", beforeProfile.lastName(), afterProfile.lastName()));
         }
 
         String afterPasswordHash = existing.credential().passwordHash();
         if (!Objects.equals(beforePasswordHash, afterPasswordHash)) {
-            changes.add(UserAuditChanges.visible("passwordHash", beforePasswordHash, afterPasswordHash));
+            changes.add(AuditChange.visible("passwordHash", beforePasswordHash, afterPasswordHash));
         }
 
         return new UserMutationResult(existing.id(), false, changed, changes);

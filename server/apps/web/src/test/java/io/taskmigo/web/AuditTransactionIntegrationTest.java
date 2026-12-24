@@ -127,14 +127,9 @@ class AuditTransactionIntegrationTest {
                 assertThat(row.get("operation")).isEqualTo("CREATE");
                 assertThat(row.get("executor")).isEqualTo("web-test");
                 assertThat(row.get("causation")).isEqualTo("TEST:runtime-registration");
-                assertThat(Objects.requireNonNull(row.get("changes_json")).toString()).contains(
-                    "username",
-                    "firstName",
-                    "lastName",
-                    "emails",
-                    "roleIds",
-                    "groupIds"
-                );
+                assertThat(Objects.requireNonNull(row.get("changes_json")).toString())
+                    .contains("username", "firstName", "lastName", "emails", "roleIds", "groupIds")
+                    .doesNotContain("audit@example.com");
             });
     }
 

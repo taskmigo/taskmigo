@@ -9,6 +9,7 @@
     "./state": "./src/state.ts",
     "./text": "./src/text.ts",
     "./url": "./src/url.ts",
+    "./node/redaction": "./src/node/redaction.ts",
     "./node/sealed-value": "./src/node/sealed-value.ts"
   },
   "dependencies": {

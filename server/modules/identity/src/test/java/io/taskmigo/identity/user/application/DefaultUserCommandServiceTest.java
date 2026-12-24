@@ -6,6 +6,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.audit.model.AuditChange;
 import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.application.internal.UserMutationResult;
 import io.taskmigo.identity.user.domain.User;
@@ -130,7 +131,7 @@ class DefaultUserCommandServiceTest {
      * Verifies that managed profile reconciliation reports deterministic field-level audit changes.
      *
      * Given: an existing User whose emails and names differ from managed desired state.
-     * Expect: the aggregate is saved and the result contains only the changed canonical fields.
+     * Expect: the aggregate is saved and the result contains only the changed fields, without the email addresses.
      */
     @Test
     @DisplayName("captures managed profile field changes")
@@ -157,8 +158,8 @@ class DefaultUserCommandServiceTest {
         assertThat(result.changes())
             .extracting(change -> change.field())
             .containsExactly("emails", "firstName", "lastName");
-        assertThat(result.changes().get(0).before()).isEqualTo(List.of("old@example.com"));
-        assertThat(result.changes().get(0).after()).isEqualTo(List.of("new@example.com"));
+        assertThat(result.changes().getFirst()).isEqualTo(AuditChange.sensitive("emails"));
+        assertThat(result.changes().getLast()).isEqualTo(AuditChange.visible("lastName", "Name", "User"));
         verify(users).save(existing);
     }
 }
