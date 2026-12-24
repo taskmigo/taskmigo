@@ -9,9 +9,19 @@ const tones = {
   neutral: "bg-muted text-muted-foreground",
 };
 
-const outcomeTones = { ALLOWS: "good", DENIES: "bad", FAILS: "bad", DOES_NOT_MATCH: "neutral" } as const;
+/** A Statement on a list shows or hides the objects that match its condition. */
+const meaning = ({ effect, outcome }: Pick<StatementRow, "effect" | "outcome">) =>
+  outcome === "FILTERS" ? (effect === "ALLOW" ? "SHOWS" : "HIDES") : outcome;
 
-function ToneBadge({ tone, children }: { tone: keyof typeof tones; children: ReactNode }) {
+const outcomeTones: Partial<Record<ReturnType<typeof meaning>, keyof typeof tones>> = {
+  ALLOWS: "good",
+  SHOWS: "good",
+  HIDES: "bad",
+  DENIES: "bad",
+  FAILS: "bad",
+};
+
+export function ToneBadge({ tone, children }: { tone: keyof typeof tones; children: ReactNode }) {
   return (
     <Badge variant="secondary" className={"rounded-md " + tones[tone]}>
       {children}
@@ -29,10 +39,11 @@ export function EffectBadge({ effect }: { effect: StatementRow["effect"] }) {
   return <ToneBadge tone={effect === "ALLOW" ? "good" : "bad"}>{effect === "ALLOW" ? "Allow" : "Deny"}</ToneBadge>;
 }
 
-export function OutcomeBadge({ outcome }: { outcome: StatementRow["outcome"] }) {
+export function OutcomeBadge(statement: Pick<StatementRow, "effect" | "outcome">) {
   const t = useTranslations("statementPlayground.outcome");
+  const outcome = meaning(statement);
 
-  return <ToneBadge tone={outcomeTones[outcome]}>{t(outcome)}</ToneBadge>;
+  return <ToneBadge tone={outcomeTones[outcome] ?? "neutral"}>{t(outcome)}</ToneBadge>;
 }
 
 /** Marks a Statement that made the decision. */

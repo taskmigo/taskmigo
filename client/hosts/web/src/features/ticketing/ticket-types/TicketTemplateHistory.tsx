@@ -13,6 +13,7 @@ import { LifecycleBadge } from "../LifecycleBadge";
 import { panel } from "../panel";
 import { TicketTemplateActivation } from "./TicketTemplateActivation";
 import { TicketTemplateSnapshot } from "./TicketTemplateSnapshot";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 type Selection = { id: string; mode: "view" | "edit" };
 
@@ -28,6 +29,7 @@ function VersionPanel({
   onActivated: (id: string) => void;
 }) {
   const t = useTranslations("ticketTypes.history");
+  const errorText = useErrorText();
   const sdk = useSDK();
 
   const query = useQuery({
@@ -70,7 +72,7 @@ function VersionPanel({
       {query.isPending && <p role="status">{t("loadingTemplate")}</p>}
       {query.isError && (
         <Alert variant="destructive">
-          <AlertTitle>{t("loadTemplateFailed")}</AlertTitle>
+          <AlertTitle>{errorText(query.error, t("loadTemplateFailed"))}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" onClick={() => void query.refetch()}>
               {t("retry")}
@@ -86,6 +88,7 @@ function VersionPanel({
 /** Inspect immutable versions side by side with their history; edit a full snapshot separately. */
 export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }) {
   const t = useTranslations("ticketTypes.history");
+  const errorText = useErrorText();
   const format = useFormatter();
   const sdk = useSDK();
   const client = useQueryClient();
@@ -143,7 +146,7 @@ export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }
       {query.isPending && <p role="status">{t("loadingVersions")}</p>}
       {query.isError && (
         <Alert variant="destructive">
-          <AlertTitle>{t("loadHistoryFailed")}</AlertTitle>
+          <AlertTitle>{errorText(query.error, t("loadHistoryFailed"))}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" onClick={() => void query.refetch()}>
               {t("retry")}

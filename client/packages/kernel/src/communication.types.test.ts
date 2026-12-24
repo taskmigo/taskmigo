@@ -29,6 +29,7 @@ test("public SDK signatures are inferred without widening", () => {
     | "roles"
     | "statements"
     | "statementPlayground"
+    | "aclLogs"
     | "audit"
     | "configuration"
     | "workspace"

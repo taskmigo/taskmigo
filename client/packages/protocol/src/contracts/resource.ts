@@ -28,10 +28,10 @@ export function resourceEnvelope<T extends z.ZodType>(data: T) {
   return z.object({ success: z.literal(true), data, meta });
 }
 
-/** HTTP failures retain status without exposing backend error bodies. */
+/** HTTP failures retain the status and the Request ID without exposing backend error bodies. */
 export function httpResult<T extends z.ZodType>(value: T) {
   return z.discriminatedUnion("ok", [
     z.object({ ok: z.literal(true), value }),
-    z.object({ ok: z.literal(false), status: z.number().int().min(400).max(599) }),
+    z.object({ ok: z.literal(false), status: z.number().int().min(400).max(599), requestId: z.string().optional() }),
   ]);
 }

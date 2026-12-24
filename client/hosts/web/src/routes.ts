@@ -13,6 +13,7 @@ export const routes = {
   roles: "/access/roles",
   accessRules: "/access/rules",
   statementPlayground: "/access/rules/playground",
+  aclLogs: "/access/logs",
   configuration: "/system/configuration",
   userAuditLogs: "/system/audit-logs/users",
   settings: "/settings",
@@ -21,6 +22,7 @@ export const routes = {
 
 export const personPath = (id: string) => routes.people + "/" + encodeURIComponent(id);
 export const editPersonPath = (id: string) => personPath(id) + "/edit";
+export const aclLogPath = (id: string) => routes.aclLogs + "/" + encodeURIComponent(id);
 export const ticketPath = (id: string) => routes.tickets + "/" + encodeURIComponent(id);
 export const ticketFieldPath = (id: string) => routes.ticketFields + "/" + encodeURIComponent(id);
 export const ticketTypePath = (id: string) => routes.ticketTypes + "/" + encodeURIComponent(id);

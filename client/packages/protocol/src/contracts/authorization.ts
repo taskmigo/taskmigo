@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { defineService } from "#/define-service.ts";
-import { assignablePage } from "#/contracts/identity.ts";
+import { assignablePage, sortRule } from "#/contracts/identity.ts";
 import { httpResult, offsetPage, resourceEnvelope } from "#/contracts/resource.ts";
 
 export const role = z.object({
@@ -86,6 +86,11 @@ export type PlaygroundInput = z.infer<typeof playgroundInput>;
 const playgroundDecision = z.object({ allowed: z.boolean(), decidedIn: z.enum(["REQUEST", "OBJECT"]) });
 const grant = z.object({ id: z.string(), name: z.string() });
 
+/** One way a Statement reaches a User. */
+const statementSource = z.object({ role: grant.nullish(), inheritedBy: grant.nullish(), groups: z.array(grant) });
+
+export type StatementSource = z.infer<typeof statementSource>;
+
 const playgroundStatementResult = z.object({
   /** Absent for the draft. */
   statementId: z.string().nullish(),
@@ -94,7 +99,7 @@ const playgroundStatementResult = z.object({
   error: z.string().nullish(),
   decidesCurrent: z.boolean(),
   decidesWithDraft: z.boolean(),
-  sources: z.array(z.object({ role: grant.nullish(), inheritedBy: grant.nullish(), groups: z.array(grant) })),
+  sources: z.array(statementSource),
 });
 
 const playgroundResult = z.object({
@@ -165,5 +170,109 @@ export const statementPlaygroundContract = defineService({
       statement: playgroundDraft,
     }),
     output: httpResult(statementCreationEnvelope),
+  },
+});
+
+const aclLogEntry = z.object({
+  /** The Request ID. */
+  id: z.string(),
+  occurredAt: z.string(),
+  actorId: z.string(),
+  /** Absent once the User was deleted for good. */
+  actorUsername: z.string().nullish(),
+  actorName: z.string().nullish(),
+  method: z.string(),
+  path: z.string(),
+  status: z.number().int(),
+  allowed: z.boolean(),
+  decidedIn: z.enum(["REQUEST", "OBJECT"]),
+});
+
+const aclLogHeader = z.object({ name: z.string(), value: z.string() });
+
+/** The input is masked before it is stored. */
+const aclLogDetail = z.object({
+  entry: aclLogEntry,
+  roles: z.array(grant),
+  groups: z.array(grant),
+  object: z.object({
+    state: z.enum(["NONE", "COLLECTION", "FOUND", "MISSING"]),
+    id: z.string().nullish(),
+    /** Only what a Statement compared. */
+    values: z.record(z.string(), z.unknown()),
+  }),
+  input: z.object({
+    url: z.string(),
+    requestHeaders: z.array(aclLogHeader),
+    cookies: z.string().nullish(),
+    body: z.unknown(),
+    responseHeaders: z.array(aclLogHeader),
+  }),
+  statements: z.object({ tookPart: z.number().int(), didNotTakePart: z.number().int(), deciding: z.number().int() }),
+});
+
+const aclLogStatement = z.object({
+  id: z.string(),
+  statement: playgroundStatement,
+  /** What the Statement said, or why it did not take part. */
+  result: z.enum([
+    "DENIES",
+    "ALLOWS",
+    "FAILS",
+    "FILTERS",
+    "DOES_NOT_MATCH",
+    "ALREADY_REFUSED",
+    "NO_OBJECT",
+    "OTHER_PATH",
+    "OTHER_METHOD",
+  ]),
+  decides: z.boolean(),
+  comparesAbsent: z.boolean(),
+  error: z.string().nullish(),
+  sources: z.array(statementSource),
+});
+
+export type AclLogEntry = z.infer<typeof aclLogEntry>;
+export type AclLogDetail = z.infer<typeof aclLogDetail>;
+export type AclLogStatement = z.infer<typeof aclLogStatement>;
+
+export const aclLogListEnvelope = resourceEnvelope(z.array(aclLogEntry));
+export const aclLogDetailEnvelope = resourceEnvelope(aclLogDetail);
+export const aclLogStatementsEnvelope = resourceEnvelope(z.array(aclLogStatement));
+
+export const aclLogsContract = defineService({
+  list: {
+    input: offsetPage.extend({
+      basic: z
+        .strictObject({
+          id: z.string().optional(),
+          /** Part of the name or the username. */
+          actorName: z.string().optional(),
+          method: z.string().optional(),
+          path: z.string().optional(),
+          allowed: z.enum(["true", "false"]).optional(),
+        })
+        .optional(),
+      expression: z.string().max(16_000).optional(),
+      sorts: z.array(sortRule).min(1).optional(),
+    }),
+    output: httpResult(aclLogListEnvelope),
+  },
+  get: { input: z.strictObject({ id: z.uuid() }), output: httpResult(aclLogDetailEnvelope) },
+  statements: {
+    input: offsetPage.extend({
+      id: z.uuid(),
+      tookPart: z.boolean(),
+      basic: z
+        .strictObject({
+          code: z.string().optional(),
+          effect: z.string().optional(),
+          result: z.string().optional(),
+          scope: z.enum(["REQUEST", "OBJECT"]).optional(),
+        })
+        .optional(),
+      sorts: z.array(sortRule).min(1).optional(),
+    }),
+    output: httpResult(aclLogStatementsEnvelope),
   },
 });

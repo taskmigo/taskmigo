@@ -16,6 +16,7 @@ const paths = {
   roles: "/roles?pageSize=1",
   statements: "/statements?pageSize=1",
   configuration: "/configuration",
+  aclLogs: "/acl-logs?pageSize=1",
   audit: "/audit/user/logs?pageSize=1",
 } as const satisfies Record<WorkspaceDestination, `/${string}`>;
 

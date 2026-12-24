@@ -62,7 +62,7 @@ public final class StatementArtifactFactory {
     /// Returns whether the target of a Statement includes the request.
     ///
     /// @throws AuthorizationException when the target path of a Statement for this method is invalid
-    static boolean covers(StatementInfo statement, String requestMethod, String requestPath) {
+    public static boolean covers(StatementInfo statement, String requestMethod, String requestPath) {
         return methodMatches(statement, requestMethod) && pathMatcher(statement).matches(requestPath);
     }
 

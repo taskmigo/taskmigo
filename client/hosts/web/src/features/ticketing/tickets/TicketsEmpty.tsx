@@ -4,6 +4,7 @@ import { ClipboardList } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 const frame = "flex min-h-72 flex-col items-center justify-center gap-3 rounded-lg border p-8 text-center";
 
@@ -28,18 +29,27 @@ export function EmptyPage({ onPrevious, onFirst }: { onPrevious: () => void; onF
   );
 }
 
-export function NoTickets({ failed, disabled, onClear }: { failed: boolean; disabled: boolean; onClear: () => void }) {
+export function NoTickets({
+  failure,
+  disabled,
+  onClear,
+}: {
+  failure?: Error | undefined;
+  disabled: boolean;
+  onClear: () => void;
+}) {
   const t = useTranslations("tickets.empty");
+  const errorText = useErrorText();
 
   return (
     <div className={frame}>
       <ClipboardList className="size-9 text-muted-foreground" />
       <h2 className="font-semibold">{t("noTicketsTitle")}</h2>
       <p className="max-w-sm text-sm text-muted-foreground">{t("noTicketsDescription")}</p>
-      {failed && (
+      {failure && (
         <Alert variant="destructive">
           <AlertTitle>{t("clearFailedTitle")}</AlertTitle>
-          <AlertDescription>{t("clearFailedDescription")}</AlertDescription>
+          <AlertDescription>{errorText(failure, t("clearFailedDescription"))}</AlertDescription>
         </Alert>
       )}
       <Button variant="outline" disabled={disabled} onClick={onClear}>

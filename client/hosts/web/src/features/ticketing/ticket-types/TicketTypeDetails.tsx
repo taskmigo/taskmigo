@@ -13,6 +13,7 @@ import { LifecycleBadge } from "../LifecycleBadge";
 import { TicketTemplateHistory } from "./TicketTemplateHistory";
 import { TicketTypeIdentityIcon } from "./TicketTypeBadge";
 import { TicketTypeSettings } from "./TicketTypeSettings";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 export function TicketTypeDetails({
   id,
@@ -23,6 +24,7 @@ export function TicketTypeDetails({
 }) {
   const t = useTranslations("ticketTypes.details");
   const names = useTranslations("ticketTypes.statusName");
+  const errorText = useErrorText();
   const sdk = useSDK();
 
   const resource = useQuery({
@@ -47,7 +49,7 @@ export function TicketTypeDetails({
       <>
         {title}
         <Alert variant="destructive">
-          <AlertTitle>{t("loadFailed")}</AlertTitle>
+          <AlertTitle>{errorText(resource.error, t("loadFailed"))}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" onClick={() => void resource.refetch()}>
               {t("retry")}

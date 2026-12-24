@@ -8,6 +8,8 @@ import { useTranslations } from "next-intl";
 import { memo, useMemo, useState } from "react";
 import { DecidesBadge, DecisionBadge, EffectBadge, OutcomeBadge } from "./OutcomeBadge.tsx";
 import { PlaygroundSection } from "./PlaygroundSection.tsx";
+import { runInput } from "./condition-values.ts";
+import { readInput } from "./input-document.ts";
 import type { InputRun } from "./playground-inputs.ts";
 import { statementRows, visibleRows, type StatementRow } from "./result-view.ts";
 import { StatementDialog } from "./StatementDialog.tsx";
@@ -15,7 +17,7 @@ import { StatementDialog } from "./StatementDialog.tsx";
 const columnHelper = createColumnHelper<DataTableFeatures, StatementRow>();
 const outcomes = ["DENIES", "ALLOWS", "DOES_NOT_MATCH", "FAILS"] as const;
 
-function StatementName({ row, onOpen }: { row: StatementRow; onOpen: (row: StatementRow) => void }) {
+export function StatementName({ row, onOpen }: { row: StatementRow; onOpen: (row: StatementRow) => void }) {
   const t = useTranslations("statementPlayground");
 
   return (
@@ -111,7 +113,7 @@ export const ResultSection = memo(function ResultSection({
               options: outcomes.map((value) => ({ value, label: t(`outcome.${value}`) })),
             },
           },
-          cell: ({ getValue }) => <OutcomeBadge outcome={getValue()} />,
+          cell: ({ row }) => <OutcomeBadge {...row.original} />,
         }),
         columnHelper.display({
           id: "grantedBy",
@@ -165,14 +167,19 @@ export const ResultSection = memo(function ResultSection({
               <StatementName row={row} onOpen={setOpened} />
               <div className="flex flex-wrap items-center gap-2">
                 <EffectBadge effect={row.effect} />
-                <OutcomeBadge outcome={row.outcome} />
+                <OutcomeBadge {...row} />
               </div>
             </div>
           )}
           empty={<p className="rounded-lg border p-6 text-center text-muted-foreground">{t("noStatements")}</p>}
         />
       </div>
-      <StatementDialog statement={opened} run={run} onClose={() => setOpened(undefined)} />
+      <StatementDialog
+        statement={opened}
+        input={runInput(run)}
+        users={[run.result.principal, readInput(run.source).madeUpUser].flatMap((user) => user ?? [])}
+        onClose={() => setOpened(undefined)}
+      />
     </PlaygroundSection>
   );
 });

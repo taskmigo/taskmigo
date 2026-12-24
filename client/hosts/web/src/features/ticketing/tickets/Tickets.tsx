@@ -52,7 +52,7 @@ export function Tickets({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
   const [applied, setApplied] = useState<TicketSearch>(emptySearch);
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: defaultPageSize });
-  const [clearFailed, setClearFailed] = useState(false);
+  const [clearFailure, setClearFailure] = useState<Error>();
   const [clearing, setClearing] = useState(false);
 
   const sortFields = useSchemaSortFields("tickets.list");
@@ -86,7 +86,7 @@ export function Tickets({ userId }: { userId: string }) {
 
   /** The new search is confirmed by the server before it replaces the applied one. */
   async function applySearch(patch: Partial<TicketSearch>) {
-    setClearFailed(false);
+    setClearFailure(undefined);
     const nextInput = listInput({ ...applied, ...patch }, 1, pagination.pageSize);
 
     await queryClient.query({
@@ -105,8 +105,8 @@ export function Tickets({ userId }: { userId: string }) {
     try {
       await applySearch({ columnFilters: [], globalFilter: "" });
       setPagination((previous) => ({ ...previous, pageIndex: 0 }));
-    } catch {
-      setClearFailed(true);
+    } catch (error) {
+      setClearFailure(error as Error);
     } finally {
       setClearing(false);
     }
@@ -127,7 +127,7 @@ export function Tickets({ userId }: { userId: string }) {
       />
     );
   } else if (emptyFirst) {
-    emptyState = <NoTickets failed={clearFailed} disabled={clearing} onClear={() => void clearFilters()} />;
+    emptyState = <NoTickets failure={clearFailure} disabled={clearing} onClear={() => void clearFilters()} />;
   }
 
   return (

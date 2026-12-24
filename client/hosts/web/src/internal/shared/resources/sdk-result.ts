@@ -1,16 +1,19 @@
 /** A backend HTTP failure reported through the typed SDK, not a transport failure. */
 export class SdkRequestError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    readonly requestId?: string,
+  ) {
     super(status === 403 ? "You do not have access to this resource." : "Unable to load this resource. Try again.");
   }
 }
 
-export type SdkResult<T> = { ok: true; value: T } | { ok: false; status: number };
+export type SdkResult<T> = { ok: true; value: T } | { ok: false; status: number; requestId?: string | undefined };
 
 /** Preserve the host's status-based presentation and session recovery. */
 export function unwrapSdkResult<T>(result: SdkResult<T>): T {
   if (!result.ok) {
-    throw new SdkRequestError(result.status);
+    throw new SdkRequestError(result.status, result.requestId);
   }
 
   return result.value;

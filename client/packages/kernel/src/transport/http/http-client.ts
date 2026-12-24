@@ -8,7 +8,7 @@ const rpcDebug =
   process.env.NODE_ENV === "production" && process.env.TASKMIGO_RPC_DIAGNOSTICS !== "1" ? null : diagnostics;
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-type HttpResult<T> = { ok: true; value: T } | { ok: false; status: number };
+type HttpResult<T> = { ok: true; value: T } | { ok: false; status: number; requestId?: string };
 
 interface HttpOptions<T> {
   readonly signal: AbortSignal;
@@ -93,7 +93,9 @@ export class HttpClient {
       if (!response.ok) {
         await response.text();
 
-        return { ok: false, status: response.status };
+        const requestId = response.headers.get("X-Request-Id");
+
+        return { ok: false, status: response.status, ...(requestId && { requestId }) };
       }
 
       return { ok: true, value: schema.parse(await response.json()) };

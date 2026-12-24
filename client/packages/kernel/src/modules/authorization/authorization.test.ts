@@ -17,6 +17,7 @@ afterEach(() => {
 /** A connected SDK whose backend answers every request alike and records what it was sent. */
 function open(data: unknown, status = 200) {
   const requests: { method: string; path: string; body: unknown }[] = [];
+  const queries: URLSearchParams[] = [];
 
   vi.stubGlobal(
     "fetch",
@@ -25,9 +26,12 @@ function open(data: unknown, status = 200) {
         throw new TypeError("Expected a native Request");
       }
 
+      const url = new URL(input.url);
+      queries.push(url.searchParams);
+
       requests.push({
         method: input.method,
-        path: new URL(input.url).pathname,
+        path: url.pathname,
         body: input.method === "GET" ? undefined : await input.json(),
       });
 
@@ -39,7 +43,7 @@ function open(data: unknown, status = 200) {
   const client = createClient(kernel.port);
   cleanups.push(client.close, kernel.close);
 
-  return { playground: client.sdk.statementPlayground, requests };
+  return { playground: client.sdk.statementPlayground, logs: client.sdk.aclLogs, requests, queries };
 }
 
 describe(
@@ -81,6 +85,65 @@ describe(
           body: { code: "ticket_deny", statement },
         },
       ]);
+    });
+  },
+);
+
+describe(
+  "ACL log transport",
+  { meta: { requirement: ["AUTHORIZATION-FR-0015"], issue: ["taskmigo/taskmigo#633"] } },
+  () => {
+    const id = "0198b1c2-0000-7000-8000-000000000001";
+    const page = { page: 1, pageSize: 20 };
+
+    it("turns the basic fields into one escaped expression and keeps the order of the sorts", async () => {
+      const { logs, requests, queries } = open([]);
+
+      await logs.list({
+        ...page,
+        basic: { id, actorName: ' li"nh ', method: "PATCH", path: "/tickets", allowed: "false" },
+        sorts: [
+          { field: "allowed", direction: "asc" },
+          { field: "occurredAt", direction: "desc" },
+        ],
+      });
+
+      expect(requests).toEqual([{ method: "GET", path: "/api/bff/v0/acl-logs", body: undefined }]);
+
+      expect(queries[0]?.get("filterBy")).toBe(
+        `object.id == "${id}"` +
+          String.raw` && (contains(object.actorName, "li\"nh") || contains(object.actorUsername, "li\"nh"))` +
+          ' && object.method == "PATCH" && contains(object.path, "/tickets") && object.allowed == false',
+      );
+
+      expect(queries[0]?.getAll("sortBy")).toEqual(["allowed", "-occurredAt"]);
+    });
+
+    it("an expression replaces the basic fields, and an empty search sends no filter", async () => {
+      const { logs, queries } = open([]);
+
+      await logs.list({ ...page, basic: { method: "GET" }, expression: "object.status == 403" });
+      await logs.list({ ...page, basic: { actorName: " " } });
+
+      expect(queries.map((query) => query.getAll("filterBy"))).toEqual([["object.status == 403"], []]);
+    });
+
+    it("asks for one side of the Statements of a request", async () => {
+      const { logs, requests, queries } = open([]);
+
+      await logs.statements({
+        ...page,
+        id,
+        tookPart: false,
+        basic: { code: "ticket", effect: "DENY", result: "OTHER_PATH" },
+      });
+
+      expect(requests[0]?.path).toBe(`/api/bff/v0/acl-logs/${id}/statements`);
+      expect(queries[0]?.get("tookPart")).toBe("false");
+
+      expect(queries[0]?.get("filterBy")).toBe(
+        'contains(object.code, "ticket") && object.effect == "DENY" && object.result == "OTHER_PATH"',
+      );
     });
   },
 );

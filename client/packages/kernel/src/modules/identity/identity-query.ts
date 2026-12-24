@@ -1,5 +1,3 @@
-import type { SortRule } from "@taskmigo/protocol";
-
 type UserFilterInput = {
   basic?:
     | {
@@ -41,8 +39,4 @@ export function userFilter({ basic, expression }: UserFilterInput) {
   }
 
   return parts.length > 0 ? parts.join(" && ") : undefined;
-}
-
-export function userSortQuery(sorts: readonly SortRule[] | undefined) {
-  return (sorts ?? []).map((rule) => (rule.direction === "desc" ? "-" : "") + rule.field);
 }

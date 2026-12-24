@@ -18,12 +18,14 @@ import { ArchiveTicketField } from "./ArchiveTicketField";
 import { DataTypeIcon } from "./DataTypeIcon";
 import { fieldMutationFailure, type FieldDetails } from "./ticket-field-management-model";
 import { useArchiveTicketField, useUpdateFieldLabels } from "./ticket-field-queries";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
   const t = useTranslations("ticketFields.properties");
   const types = useTranslations("ticketFields.dataTypes");
   const statusLabels = useTranslations("ticketAdministration");
   const failures = useTranslations("ticketFields.failure");
+  const errorText = useErrorText();
   const label = useLabel();
   const mutation = useUpdateFieldLabels(saved);
   const archive = useArchiveTicketField(saved);
@@ -84,7 +86,9 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
           {mutation.isError && (
             <Alert variant="destructive">
               <AlertTitle>{t("saveFailed")}</AlertTitle>
-              <AlertDescription>{failures(fieldMutationFailure(mutation.error))}</AlertDescription>
+              <AlertDescription>
+                {errorText(mutation.error, failures(fieldMutationFailure(mutation.error)))}
+              </AlertDescription>
             </Alert>
           )}
           <div className={panelActions}>

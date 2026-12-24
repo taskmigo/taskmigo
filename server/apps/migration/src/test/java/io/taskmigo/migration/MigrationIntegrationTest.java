@@ -40,6 +40,8 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.security.oauth2.server.authorization.autoconfigure.servlet.OAuth2AuthorizationServerProperties.Client;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -411,25 +413,27 @@ class MigrationIntegrationTest {
     }
 
     /**
-     * Verifies the Statement playground, which reveals the access of every User, stays with System Operator.
+     * Verifies the tools that reveal the access of every User stay with System Operator.
      *
      * Given: the managed Roles after migration.
-     * Expect: only Administrator carries the Request Deny that covers every playground operation.
+     * Expect: only Administrator carries the Request Deny that covers every operation of the tool.
      */
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = { "/api/v0/statement-playground(/.*)?", "/api/v0/acl-logs(/.*)?" })
     @Tag("requirement:AUTHORIZATION-FR-0010")
-    @DisplayName("keeps the Statement playground from Administrator")
-    void shouldDenyStatementPlaygroundToAdministratorWhenMigrationRuns() {
+    @Tag("requirement:AUTHORIZATION-FR-0015")
+    @DisplayName("keeps the tools that reveal access from Administrator")
+    void shouldDenyRevealingToolsToAdministratorWhenMigrationRuns(String path) {
         assertThat(
             this.jdbc.queryForList(
                 """
                 select r.code from roles r
                 join role_statements rs on rs.role_id = r.id
                 join statements s on s.id = rs.statement_id
-                where s.effect = 'DENY' and s.scope = 'REQUEST' and s.policy = 'return true;'
-                    and s.path = '/api/v0/statement-playground(/.*)?'
+                where s.effect = 'DENY' and s.scope = 'REQUEST' and s.policy = 'return true;' and s.path = ?
                 """,
-                String.class
+                String.class,
+                path
             )
         ).containsExactly("administrator");
     }

@@ -21,11 +21,13 @@ import { useCreateTicketField } from "./ticket-field-queries";
 import { LabelEditor } from "../labels/LabelEditor";
 import { validLabel } from "../labels/translations-model";
 import { panel, panelActions } from "../panel";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
   const t = useTranslations("ticketFields.create");
   const types = useTranslations("ticketFields.dataTypes");
   const failures = useTranslations("ticketFields.failure");
+  const errorText = useErrorText();
   const options = fieldDataType.options.map((value) => ({ value, label: types(value) }));
   const router = useRouter();
   const mutation = useCreateTicketField();
@@ -171,7 +173,9 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
         {mutation.isError && (
           <Alert variant="destructive">
             <AlertTitle>{t("failed")}</AlertTitle>
-            <AlertDescription>{failures(fieldMutationFailure(mutation.error))}</AlertDescription>
+            <AlertDescription>
+              {errorText(mutation.error, failures(fieldMutationFailure(mutation.error)))}
+            </AlertDescription>
           </Alert>
         )}
       </form>

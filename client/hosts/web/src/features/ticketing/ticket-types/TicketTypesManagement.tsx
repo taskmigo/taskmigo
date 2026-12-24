@@ -39,6 +39,7 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
   const failures = useTranslations("ticketTypes.failure");
   const sdk = useSDK();
   const recoverSession = useSessionRecovery();
+  const errorText = useErrorText();
   const router = useRouter();
   const registry = useTicketFields();
   const [key, setKey] = useState("");
@@ -73,7 +74,7 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
       router.push(ticketTypePath(created.id));
     } catch (error) {
       if (!recoverSession(error)) {
-        setFailure(failures(typeMutationFailure(error)));
+        setFailure(errorText(error, failures(typeMutationFailure(error))));
       }
       setSaving(false);
     }

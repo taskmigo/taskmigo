@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.log.application;
 
+import io.taskmigo.authorization.log.ObjectState;
 import io.taskmigo.authorization.log.RecordedRequest.Header;
 import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.request.StatementSource.Grant;
@@ -42,18 +43,6 @@ public record AclLogEntry(
 
     /// An effective Statement with every path that gives it to the user.
     public record HeldStatement(StatementInfo statement, List<StatementSource> sources) {}
-
-    /// Tells what Object Statements were applied to.
-    public enum ObjectState {
-        /// They were not consulted.
-        NONE,
-        /// They filtered a collection.
-        COLLECTION,
-        /// They were evaluated against one object.
-        FOUND,
-        /// The addressed object does not exist.
-        MISSING,
-    }
 
     /// The part one Statement had in the decision.
     ///

@@ -3,11 +3,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { DecidesBadge, EffectBadge, OutcomeBadge } from "./OutcomeBadge.tsx";
-import { conditionValues } from "./condition-values.ts";
-import { readInput } from "./input-document.ts";
-import type { InputRun } from "./playground-inputs.ts";
+import { conditionValues, type ConditionInput } from "./condition-values.ts";
 import { useUserNames } from "./playground-queries.ts";
 import { grantPaths, type GrantPath, type StatementRow } from "./result-view.ts";
+
+interface KnownUser {
+  id: string;
+  username: string;
+}
 
 function Entry({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -55,14 +58,9 @@ function Grants({ sources }: { sources: StatementRow["sources"] }) {
 }
 
 /** What the condition compared, with the names of Users beside their identifiers. */
-function Values({ values, run }: { values: ReturnType<typeof conditionValues>; run: InputRun }) {
+function Values({ values, users }: { values: ReturnType<typeof conditionValues>; users: readonly KnownUser[] }) {
   const t = useTranslations("statementPlayground");
-  const { principal } = run.result;
-
-  const known = new Map(
-    [principal, readInput(run.source).madeUpUser].flatMap((user) => (user ? [[user.id, user.username] as const] : [])),
-  );
-
+  const known = new Map(users.map(({ id, username }) => [id, username]));
   const names = useUserNames(values.flatMap(({ userId }) => (userId && !known.has(userId) ? [userId] : [])));
 
   return (
@@ -104,15 +102,19 @@ function Values({ values, run }: { values: ReturnType<typeof conditionValues>; r
 /** What one Statement says, what it decided and where the User has it from. */
 export function StatementDialog({
   statement,
-  run,
+  input,
+  users,
   onClose,
 }: {
   statement: StatementRow | undefined;
-  run: InputRun;
+  /** What the condition read. */
+  input: ConditionInput;
+  /** Users whose names need no lookup, such as a made-up one. */
+  users: readonly KnownUser[];
   onClose: () => void;
 }) {
   const t = useTranslations("statementPlayground");
-  const values = statement ? conditionValues(statement.policy, run) : [];
+  const values = statement ? conditionValues(statement.policy, input) : [];
 
   return (
     <Dialog open={statement !== undefined} onOpenChange={(open) => !open && onClose()}>
@@ -132,7 +134,7 @@ export function StatementDialog({
                 </Entry>
                 <Entry label={t("columns.outcome")}>
                   <span className="flex flex-wrap gap-2">
-                    <OutcomeBadge outcome={statement.outcome} />
+                    <OutcomeBadge {...statement} />
                     {statement.decides && <DecidesBadge {...statement} />}
                   </span>
                 </Entry>
@@ -151,7 +153,7 @@ export function StatementDialog({
               </Entry>
               {values.length > 0 && (
                 <Entry label={t("values")}>
-                  <Values values={values} run={run} />
+                  <Values values={values} users={users} />
                 </Entry>
               )}
               {statement.sources.length > 0 && (

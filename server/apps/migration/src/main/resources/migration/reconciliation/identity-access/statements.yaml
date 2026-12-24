@@ -218,3 +218,14 @@
       path: /api/v0/statement-playground(/.*)?
   policy: return true;
   absent: false
+
+- code: administrator_deny_acl_log
+  description: Prevents Administrator from reading the ACL log, which reveals the access and requests of every User.
+  effect: deny
+  scope: request
+  target:
+    api:
+      method: "*"
+      path: /api/v0/acl-logs(/.*)?
+  policy: return true;
+  absent: false

@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { useId, useMemo } from "react";
 import { highlightExpression } from "./expression-highlight";
 import type { useExpressionAnalysis } from "./use-expression-analysis";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 function LogicalNode({ node }: { node: LanguageNode }) {
   if (node.children.length === 0) {
@@ -80,6 +81,7 @@ export function ExpressionEditor({
   invalid?: boolean;
 }) {
   const t = useTranslations("expression");
+  const errorText = useErrorText();
   const { source, caret, checking, current, complete, completionScope, localDiagnostics, error, retry } = model;
   const editorId = useId();
   const hintId = useId();
@@ -166,7 +168,7 @@ export function ExpressionEditor({
         <Alert variant="destructive">
           <AlertTitle>{t("analysisUnavailable")}</AlertTitle>
           <AlertDescription>
-            <p>{t("draftPreserved", { message: error.message })}</p>
+            <p>{t("draftPreserved", { message: errorText(error) ?? error.message })}</p>
             <Button type="button" variant="outline" onClick={retry}>
               {t("retry")}
             </Button>

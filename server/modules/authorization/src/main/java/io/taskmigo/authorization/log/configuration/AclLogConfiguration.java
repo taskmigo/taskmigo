@@ -1,8 +1,11 @@
 package io.taskmigo.authorization.log.configuration;
 
+import io.taskmigo.authorization.log.application.AclLogAttributeSource;
+import io.taskmigo.authorization.log.application.AclLogQueryRepository;
 import io.taskmigo.authorization.log.application.AclLogQueue;
 import io.taskmigo.authorization.log.application.AclLogStore;
 import io.taskmigo.authorization.log.application.DefaultAclLogMaintenance;
+import io.taskmigo.authorization.log.application.DefaultAclLogService;
 import io.taskmigo.authorization.log.application.RequestBodyReader;
 import io.taskmigo.authorization.object.ObjectAttributeSource;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation;
@@ -21,6 +24,16 @@ class AclLogConfiguration {
     @Bean
     DefaultAclLogMaintenance aclLogMaintenance(AclLogStore store) {
         return new DefaultAclLogMaintenance(store);
+    }
+
+    @Bean
+    DefaultAclLogService aclLogService(AclLogQueryRepository log) {
+        return new DefaultAclLogService(log);
+    }
+
+    @Bean
+    AclLogAttributeSource aclLogAttributeSource(AclLogQueryRepository log) {
+        return new AclLogAttributeSource(log);
     }
 
     @Bean(initMethod = "start", destroyMethod = "stop")

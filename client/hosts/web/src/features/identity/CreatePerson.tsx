@@ -18,12 +18,14 @@ import { useCreatePerson } from "./people-queries.ts";
 import { PersonField } from "./PersonField.tsx";
 import { PersonSection } from "./PersonSection.tsx";
 import { registrationBody, registrationComplete } from "./registration-form.ts";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 /** An expired session redirects to sign-in instead of showing an error. */
 function expiredSession(error: unknown) {
   return error instanceof SdkRequestError && error.status === 401;
 }
 
+/** What the person can correct; any other failure keeps the general text. */
 function failureMessage(error: unknown, t: ReturnType<typeof useTranslations<"people.create">>) {
   if (error instanceof SdkRequestError && error.status === 409) {
     return t("conflict");
@@ -32,13 +34,14 @@ function failureMessage(error: unknown, t: ReturnType<typeof useTranslations<"pe
     return t("invalid");
   }
 
-  return error instanceof Error ? error.message : t("failed");
+  return;
 }
 
 export function CreatePerson() {
   const t = useTranslations("people.create");
   const router = useRouter();
   const recoverSession = useSessionRecovery();
+  const errorText = useErrorText();
   const mutation = useCreatePerson();
   const [picking, setPicking] = useState<AssignmentKind>();
 
@@ -91,7 +94,10 @@ export function CreatePerson() {
     </form.Field>
   );
 
-  const failure = mutation.isError && !expiredSession(mutation.error) ? failureMessage(mutation.error, t) : undefined;
+  const failure =
+    mutation.isError && !expiredSession(mutation.error)
+      ? errorText(mutation.error, failureMessage(mutation.error, t))
+      : undefined;
 
   const side = (current: readonly Choice[], kind: AssignmentKind): AccessSide => ({
     assigned: current,

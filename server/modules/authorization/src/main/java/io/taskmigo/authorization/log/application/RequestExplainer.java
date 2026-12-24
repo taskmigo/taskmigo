@@ -1,12 +1,12 @@
 package io.taskmigo.authorization.log.application;
 
+import io.taskmigo.authorization.log.ObjectState;
 import io.taskmigo.authorization.log.RecordedObject;
 import io.taskmigo.authorization.log.RecordedRequest;
 import io.taskmigo.authorization.log.application.AclLogEntry.Access;
 import io.taskmigo.authorization.log.application.AclLogEntry.Actor;
 import io.taskmigo.authorization.log.application.AclLogEntry.Evaluation;
 import io.taskmigo.authorization.log.application.AclLogEntry.HeldStatement;
-import io.taskmigo.authorization.log.application.AclLogEntry.ObjectState;
 import io.taskmigo.authorization.object.ObjectAttributeSource;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.ResourceReading;

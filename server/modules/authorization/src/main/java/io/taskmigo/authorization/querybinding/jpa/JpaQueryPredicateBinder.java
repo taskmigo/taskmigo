@@ -2,6 +2,7 @@ package io.taskmigo.authorization.querybinding.jpa;
 
 import io.taskmigo.jpaquery.JpaQueryExpressionBinder;
 import io.taskmigo.jpaquery.QuerySchema;
+import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QueryPredicate;
 import io.taskmigo.query.model.QueryPredicateModel;
 import org.springframework.data.jpa.domain.Specification;
@@ -29,15 +30,15 @@ public final class JpaQueryPredicateBinder<Q, E> implements QueryPredicateBinder
     }
 
     @Override
-    public Specification<E> bind(QueryPredicate<Q> predicate) {
+    public Specification<E> bind(QueryPredicate<Q> predicate, QueryFieldContext context) {
         if (!(predicate instanceof QueryPredicateModel model)) {
             throw new IllegalArgumentException("unsupported Query Predicate implementation");
         }
-        if (!model.schemaIdentity().equals(this.schema.identity())) {
+        if (!model.schemaIdentity().equals(this.schema.identity(context))) {
             throw new IllegalArgumentException(
                 "Query Predicate schema identity does not match the JPA operation schema"
             );
         }
-        return JpaQueryExpressionBinder.bind(model.expression(), this.schema);
+        return JpaQueryExpressionBinder.bind(model.expression(), this.schema, context);
     }
 }

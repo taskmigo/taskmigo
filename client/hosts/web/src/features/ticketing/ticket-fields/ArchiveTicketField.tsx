@@ -18,6 +18,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { fieldMutationFailure } from "./ticket-field-management-model";
 import type { useArchiveTicketField } from "./ticket-field-queries";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 /** Archiving cannot be undone, so it always asks first and never submits unsaved label edits. */
 export function ArchiveTicketField({
@@ -29,6 +30,7 @@ export function ArchiveTicketField({
 }) {
   const t = useTranslations("ticketFields.properties");
   const failures = useTranslations("ticketFields.failure");
+  const errorText = useErrorText();
   const [open, setOpen] = useState(false);
   const inFlight = useRef(false);
 
@@ -57,7 +59,9 @@ export function ArchiveTicketField({
         {archive.isError && (
           <Alert variant="destructive">
             <AlertTitle>{t("archiveFailed")}</AlertTitle>
-            <AlertDescription>{failures(fieldMutationFailure(archive.error))}</AlertDescription>
+            <AlertDescription>
+              {errorText(archive.error, failures(fieldMutationFailure(archive.error)))}
+            </AlertDescription>
           </Alert>
         )}
         <AlertDialogFooter>

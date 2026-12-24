@@ -18,6 +18,7 @@ import { AccessList } from "./AccessList.tsx";
 import { PersonSection } from "./PersonSection.tsx";
 import { EffectiveStatements } from "./EffectiveStatements.tsx";
 import { PersonAvatar, StatusBadge } from "./PersonParts.tsx";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 /** Access refusals and missing people read the same, so the page never confirms that someone exists. */
 function isUnavailable(error: unknown) {
@@ -87,6 +88,8 @@ export function PersonDetail({
   const t = useTranslations("people.detail");
   const sdk = useSDK();
 
+  const errorText = useErrorText();
+
   // Never reuse a cached person: access can change between visits.
   const resource = useQuery({
     queryKey: ["users", id],
@@ -112,7 +115,7 @@ export function PersonDetail({
         {renderTitle?.({ loading: false })}
         <Alert>
           <AlertTitle>{t("unavailableTitle")}</AlertTitle>
-          <AlertDescription>{t("unavailableDescription")}</AlertDescription>
+          <AlertDescription>{errorText(resource.error, t("unavailableDescription"))}</AlertDescription>
         </Alert>
       </>
     );
@@ -122,7 +125,7 @@ export function PersonDetail({
       <>
         {renderTitle?.({ loading: false })}
         <Alert variant="destructive">
-          <AlertTitle>{t("loadFailed")}</AlertTitle>
+          <AlertTitle>{errorText(resource.error, t("loadFailed"))}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" onClick={() => void resource.refetch()}>
               {t("retry")}

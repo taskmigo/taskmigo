@@ -6,9 +6,11 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 export function ConfigurationView() {
   const t = useTranslations("configuration");
+  const errorText = useErrorText();
   const sdk = useSDK();
 
   const resource = useQuery({
@@ -30,7 +32,7 @@ export function ConfigurationView() {
       )}
       {resource.isError && (
         <Alert variant="destructive">
-          <AlertTitle>{t("loadFailed")}</AlertTitle>
+          <AlertTitle>{errorText(resource.error, t("loadFailed"))}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" onClick={() => void resource.refetch()}>
               {t("retry")}

@@ -27,9 +27,7 @@ export function useDeletePeople() {
   return useMutation({
     mutationFn: (ids: readonly string[]) =>
       deletePeople(ids, async (id) => {
-        const outcome = await sdk.users.delete({ id });
-
-        return outcome.ok ? { ok: true } : { ok: false, status: outcome.status };
+        unwrapSdkResult(await sdk.users.delete({ id }));
       }),
     onSettled: () => client.invalidateQueries({ queryKey: usersKey }),
   });

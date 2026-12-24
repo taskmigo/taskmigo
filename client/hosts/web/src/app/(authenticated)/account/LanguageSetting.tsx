@@ -7,6 +7,8 @@ import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Sel
 import { useSDK } from "@taskmigo/sdk-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 export function LanguageSetting({
   preference,
@@ -16,9 +18,10 @@ export function LanguageSetting({
   setLanguage: (language: LocalePreference) => Promise<void>;
 }) {
   const t = useTranslations("account");
+  const errorText = useErrorText();
   const sdk = useSDK();
   const [pending, startTransition] = useTransition();
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<string>();
 
   const items = [
     { value: "provider", label: t("languageProvider") },
@@ -37,15 +40,15 @@ export function LanguageSetting({
             const language = value as LocalePreference;
 
             startTransition(async () => {
-              const saved = await sdk.accountSettings.change({ language }).then(
-                (result) => result.ok,
-                () => false,
-              );
+              try {
+                unwrapSdkResult(await sdk.accountSettings.change({ language }));
+              } catch (error) {
+                setFailure(errorText(error, t("languageFailed")));
 
-              setFailed(!saved);
-              if (saved) {
-                await setLanguage(language);
+                return;
               }
+              setFailure(undefined);
+              await setLanguage(language);
             });
           }
         }}
@@ -62,9 +65,9 @@ export function LanguageSetting({
         </SelectContent>
       </Select>
       <p className="text-sm text-muted-foreground">{t("languageHint")}</p>
-      {failed && (
+      {failure && (
         <p role="alert" className="text-sm text-destructive">
-          {t("languageFailed")}
+          {failure}
         </p>
       )}
     </div>

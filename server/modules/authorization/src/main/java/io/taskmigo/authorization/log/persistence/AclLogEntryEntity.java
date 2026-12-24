@@ -1,7 +1,8 @@
 package io.taskmigo.authorization.log.persistence;
 
+import io.taskmigo.authorization.log.AclLogEntryInfo;
+import io.taskmigo.authorization.log.ObjectState;
 import io.taskmigo.authorization.log.application.AclLogEntry;
-import io.taskmigo.authorization.log.application.AclLogEntry.ObjectState;
 import io.taskmigo.authorization.statement.Scope;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -48,7 +49,7 @@ class AclLogEntryEntity implements Persistable<UUID> {
     String path;
 
     @Column(name = "response_status", nullable = false)
-    int responseStatus;
+    int status;
 
     @Column(name = "allowed", nullable = false)
     boolean allowed;
@@ -100,7 +101,7 @@ class AclLogEntryEntity implements Persistable<UUID> {
         this.accessId = new UUID(0, 0);
         this.method = "";
         this.path = "";
-        this.responseStatus = 0;
+        this.status = 0;
         this.allowed = false;
         this.decidedIn = Scope.REQUEST;
         this.objectState = ObjectState.NONE;
@@ -120,7 +121,7 @@ class AclLogEntryEntity implements Persistable<UUID> {
         this.accessId = accessId;
         this.method = entry.method();
         this.path = entry.path();
-        this.responseStatus = entry.status();
+        this.status = entry.status();
         this.allowed = entry.allowed();
         this.decidedIn = entry.decidedIn();
         this.objectState = entry.objectState();
@@ -133,6 +134,21 @@ class AclLogEntryEntity implements Persistable<UUID> {
         this.requestBodyJson = exchange.body() == null ? null : json.write(exchange.body());
         this.responseHeadersJson = json.write(exchange.responseHeaders());
         this.created = true;
+    }
+
+    AclLogEntryInfo info() {
+        return new AclLogEntryInfo(
+            this.id,
+            this.occurredAt,
+            this.actorId,
+            this.actorUsername,
+            this.actorName,
+            this.method,
+            this.path,
+            this.status,
+            this.allowed,
+            this.decidedIn
+        );
     }
 
     @Override
