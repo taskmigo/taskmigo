@@ -33,7 +33,7 @@ Changed pixels: 32900 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 37154 (Playwright)
+Changed pixels: 34965 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-editor/desktop-light-candidate.webp)
 
@@ -58,7 +58,7 @@ Changed pixels: 37154 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 48070 (Playwright)
+Changed pixels: 50247 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-editor/large-desktop-dark-candidate.webp)
 
@@ -83,7 +83,7 @@ Changed pixels: 48070 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 51053 (Playwright)
+Changed pixels: 53244 (Playwright)
 
 [Open original capture candidate](../../../images/components/markdown-editor/large-desktop-light-candidate.webp)
 
