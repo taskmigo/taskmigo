@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { collectorFile, withRedaction } from "./collector-redaction.mjs";
 import { collectorStatus, droppedCounts } from "./collector-status.mjs";
 import { buildDiagnostics } from "./artifacts.mjs";
 import { run } from "./cli.mjs";
@@ -79,6 +80,11 @@ test("redaction removes credentials, query strings and sensitive keys", () => {
     errorFingerprint("Timeout 5000ms at 0xdeadbeef").fingerprint,
     errorFingerprint("Timeout 30ms at 0xcafebabe").fingerprint,
   );
+});
+
+test("the Collector applies the shared redaction rules", () => {
+  const configuration = readFileSync(collectorFile, "utf8");
+  assert.equal(withRedaction(configuration), configuration, "Run node diagnostics/collector-redaction.mjs");
 });
 
 test("reporter keeps the failed first attempt when the retry passes and never leaks secrets", () => {

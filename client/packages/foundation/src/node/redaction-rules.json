@@ -1,0 +1,147 @@
+{
+  "names": [
+    { "type": "password", "suffixes": ["password", "passwd", "passphrase", "password_hash"], "exact": ["pwd"] },
+    {
+      "type": "token",
+      "suffixes": [
+        "token",
+        "secret",
+        "api_key",
+        "apikey",
+        "private_key",
+        "signing_key",
+        "authorization",
+        "credential",
+        "credentials",
+        "code_verifier",
+        "jwt",
+        "bearer"
+      ],
+      "exact": []
+    },
+    { "type": "session", "suffixes": ["cookie", "cookies", "session_id", "sessionid"], "exact": [] },
+    { "type": "email", "suffixes": ["email", "emails", "email_address", "email_addresses"], "exact": ["mail"] },
+    {
+      "type": "contact",
+      "suffixes": ["phone", "phones", "phone_number", "phone_numbers", "mobile_number"],
+      "exact": ["mobile"]
+    }
+  ],
+  "headers": {
+    "safe": [
+      "accept",
+      "accept-encoding",
+      "accept-language",
+      "cache-control",
+      "connection",
+      "content-encoding",
+      "content-language",
+      "content-length",
+      "content-type",
+      "date",
+      "etag",
+      "expires",
+      "host",
+      "if-match",
+      "if-modified-since",
+      "if-none-match",
+      "last-modified",
+      "retry-after",
+      "traceparent",
+      "transfer-encoding",
+      "user-agent",
+      "vary",
+      "x-request-id"
+    ],
+    "urls": ["content-location", "location", "origin", "referer"]
+  },
+  "cookies": { "safeAttributes": ["domain", "expires", "httponly", "max-age", "path", "samesite", "secure"] },
+  "parameters": { "safe": ["page", "pageSize", "sortBy", "ticketTypeId"] },
+  "values": {
+    "keep": ["id", "enum", "number", "boolean", "date"],
+    "length": ["text"]
+  },
+  "text": [
+    {
+      "type": "credentials",
+      "pattern": "([A-Za-z][A-Za-z0-9+.\\-]{0,20}://)[^/\\s@\"']+@",
+      "replacement": "$1[masked:credentials]@"
+    },
+    {
+      "type": "token",
+      "pattern": "-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----[^\\-]*(?:-----END [A-Z ]{0,40}PRIVATE KEY-----)?",
+      "replacement": "[masked:token]"
+    },
+    {
+      "type": "token",
+      "pattern": "\\beyJ[\\w\\-]{8,}\\.[\\w\\-]{8,}\\.[\\w\\-]*",
+      "replacement": "[masked:token]"
+    },
+    {
+      "type": "token",
+      "pattern": "\\b(?:gh[oprsu]_[A-Za-z0-9]{20,}|github_pat_\\w{20,}|glpat-[\\w\\-]{20,}|xox[abeprs]-[\\w\\-]{10,}|AKIA[A-Z0-9]{16}|sk-[\\w\\-]{20,})",
+      "replacement": "[masked:token]"
+    },
+    {
+      "type": "token",
+      "pattern": "\\b((?i:bearer|basic))\\s+[\\w.~+/=\\-]{16,}",
+      "replacement": "$1 [masked:token]"
+    },
+    {
+      "type": "password",
+      "pattern": "((?i:password|passwd|passphrase))=[^&\\s?\"'][^&\\s\"']*",
+      "replacement": "$1=[masked:password]"
+    },
+    {
+      "type": "token",
+      "pattern": "((?i:token|secret|api_?key))=[^&\\s?\"'][^&\\s\"']*",
+      "replacement": "$1=[masked:token]"
+    },
+    {
+      "type": "password",
+      "pattern": "((?i:password|passwd|passphrase)\"\\s{0,5}:\\s{0,5}\")[^\"\\\\]*(?:\\\\.[^\"\\\\]*){0,64}",
+      "replacement": "$1[masked:password]"
+    },
+    {
+      "type": "token",
+      "pattern": "((?i:token|secret|api_?key)\"\\s{0,5}:\\s{0,5}\")[^\"\\\\]*(?:\\\\.[^\"\\\\]*){0,64}",
+      "replacement": "$1[masked:token]"
+    },
+    {
+      "type": "email",
+      "pattern": "[\\p{L}\\p{N}._%+\\-]{1,64}@(?:[\\p{L}\\p{N}\\-]{1,63}\\.){1,8}\\p{L}[\\p{L}\\p{N}\\-]{1,62}",
+      "replacement": "[masked:email]"
+    }
+  ],
+  "telemetry": {
+    "names": {
+      "suffixes": ["payload", "body", "content", "params", "parameters", "sql"],
+      "exact": ["code", "state"]
+    },
+    "text": [
+      { "type": "query", "pattern": "(https?://[^\\s?\"]+|/[\\w/.\\-]*)\\?[^\\s\"]+", "replacement": "$1" },
+      {
+        "type": "token",
+        "pattern": "\\b((?i:bearer))\\s+[\\w.~+/=\\-]{8,}",
+        "replacement": "$1 [masked:token]"
+      },
+      {
+        "type": "token",
+        "pattern": "\\b((?i:code|state|session))=[^&\\s?\"'][^&\\s\"']*",
+        "replacement": "$1=[masked:token]"
+      }
+    ],
+    "removedAttributes": [
+      "http.request.header.authorization",
+      "http.request.header.cookie",
+      "http.response.header.set-cookie",
+      "db.query.parameter",
+      "db.statement",
+      "rpc.payload",
+      "http.request.body",
+      "http.response.body",
+      "url.query",
+      "http.url"
+    ]
+  }
+}

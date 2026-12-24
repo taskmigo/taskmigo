@@ -18,7 +18,8 @@ processors:
     check_interval: 1s
     limit_mib: 400
     spike_limit_mib: 100
-  # Services redact before export; the collector removes what is never wanted.
+  # Services redact before export; the collector removes what is never wanted and scrubs the remaining text.
+  # Generated from the shared redaction rules by e2e/diagnostics/collector-redaction.mjs. Do not edit.
   attributes/redact:
     actions:
       - key: http.request.header.authorization
@@ -31,15 +32,6 @@ processors:
         action: delete
       - key: db.statement
         action: delete
-      # The same on every span of a service.
-      - key: jdbc.datasource.driver
-        action: delete
-      - key: jdbc.datasource.name
-        action: delete
-      - key: jdbc.datasource.pool
-        action: delete
-      - key: peer.service
-        action: delete
       - key: rpc.payload
         action: delete
       - key: http.request.body
@@ -50,7 +42,14 @@ processors:
         action: delete
       - key: http.url
         action: delete
-  # Free text can quote a credential or a URL query (OAuth code and state). SQL placeholders stay intact.
+      - key: jdbc.datasource.driver
+        action: delete
+      - key: jdbc.datasource.name
+        action: delete
+      - key: jdbc.datasource.pool
+        action: delete
+      - key: peer.service
+        action: delete
   transform/scrub:
     error_mode: ignore
     trace_statements:
@@ -61,21 +60,57 @@ processors:
           - >-
             replace_all_patterns(attributes, "value", "(https?://[^\\s?\"]+|/[\\w/.\\-]*)\\?[^\\s\"]+", "$$1")
           - >-
-            replace_all_patterns(attributes, "value", "(?i)\\bbearer\\s+[\\w.~+/=\\-]{8,}", "[redacted]")
+            replace_all_patterns(attributes, "value", "\\b((?i:bearer))\\s+[\\w.~+/=\\-]{8,}", "$$1 [masked:token]")
           - >-
-            replace_all_patterns(attributes, "value", "\\beyJ[\\w\\-]{8,}\\.[\\w\\-]{8,}\\.[\\w\\-]*", "[redacted]")
+            replace_all_patterns(attributes, "value", "\\b((?i:code|state|session))=[^&\\s?\"'][^&\\s\"']*", "$$1=[masked:token]")
           - >-
-            replace_all_patterns(attributes, "value", "(?i)\\b(password|passwd|secret|token|code|state|session)=[^&\\s?\"']+", "$$1=[redacted]")
+            replace_all_patterns(attributes, "value", "([A-Za-z][A-Za-z0-9+.\\-]{0,20}://)[^/\\s@\"']+@", "$$1[masked:credentials]@")
+          - >-
+            replace_all_patterns(attributes, "value", "-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----[^\\-]*(?:-----END [A-Z ]{0,40}PRIVATE KEY-----)?", "[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "\\beyJ[\\w\\-]{8,}\\.[\\w\\-]{8,}\\.[\\w\\-]*", "[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "\\b(?:gh[oprsu]_[A-Za-z0-9]{20,}|github_pat_\\w{20,}|glpat-[\\w\\-]{20,}|xox[abeprs]-[\\w\\-]{10,}|AKIA[A-Z0-9]{16}|sk-[\\w\\-]{20,})", "[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "\\b((?i:bearer|basic))\\s+[\\w.~+/=\\-]{16,}", "$$1 [masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "((?i:password|passwd|passphrase))=[^&\\s?\"'][^&\\s\"']*", "$$1=[masked:password]")
+          - >-
+            replace_all_patterns(attributes, "value", "((?i:token|secret|api_?key))=[^&\\s?\"'][^&\\s\"']*", "$$1=[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "((?i:password|passwd|passphrase)\"\\s{0,5}:\\s{0,5}\")[^\"\\\\]*(?:\\\\.[^\"\\\\]*){0,64}", "$$1[masked:password]")
+          - >-
+            replace_all_patterns(attributes, "value", "((?i:token|secret|api_?key)\"\\s{0,5}:\\s{0,5}\")[^\"\\\\]*(?:\\\\.[^\"\\\\]*){0,64}", "$$1[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "[\\p{L}\\p{N}._%+\\-]{1,64}@(?:[\\p{L}\\p{N}\\-]{1,63}\\.){1,8}\\p{L}[\\p{L}\\p{N}\\-]{1,62}", "[masked:email]")
       - context: spanevent
         statements:
           - >-
             replace_all_patterns(attributes, "value", "(https?://[^\\s?\"]+|/[\\w/.\\-]*)\\?[^\\s\"]+", "$$1")
           - >-
-            replace_all_patterns(attributes, "value", "(?i)\\bbearer\\s+[\\w.~+/=\\-]{8,}", "[redacted]")
+            replace_all_patterns(attributes, "value", "\\b((?i:bearer))\\s+[\\w.~+/=\\-]{8,}", "$$1 [masked:token]")
           - >-
-            replace_all_patterns(attributes, "value", "\\beyJ[\\w\\-]{8,}\\.[\\w\\-]{8,}\\.[\\w\\-]*", "[redacted]")
+            replace_all_patterns(attributes, "value", "\\b((?i:code|state|session))=[^&\\s?\"'][^&\\s\"']*", "$$1=[masked:token]")
           - >-
-            replace_all_patterns(attributes, "value", "(?i)\\b(password|passwd|secret|token|code|state|session)=[^&\\s?\"']+", "$$1=[redacted]")
+            replace_all_patterns(attributes, "value", "([A-Za-z][A-Za-z0-9+.\\-]{0,20}://)[^/\\s@\"']+@", "$$1[masked:credentials]@")
+          - >-
+            replace_all_patterns(attributes, "value", "-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----[^\\-]*(?:-----END [A-Z ]{0,40}PRIVATE KEY-----)?", "[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "\\beyJ[\\w\\-]{8,}\\.[\\w\\-]{8,}\\.[\\w\\-]*", "[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "\\b(?:gh[oprsu]_[A-Za-z0-9]{20,}|github_pat_\\w{20,}|glpat-[\\w\\-]{20,}|xox[abeprs]-[\\w\\-]{10,}|AKIA[A-Z0-9]{16}|sk-[\\w\\-]{20,})", "[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "\\b((?i:bearer|basic))\\s+[\\w.~+/=\\-]{16,}", "$$1 [masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "((?i:password|passwd|passphrase))=[^&\\s?\"'][^&\\s\"']*", "$$1=[masked:password]")
+          - >-
+            replace_all_patterns(attributes, "value", "((?i:token|secret|api_?key))=[^&\\s?\"'][^&\\s\"']*", "$$1=[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "((?i:password|passwd|passphrase)\"\\s{0,5}:\\s{0,5}\")[^\"\\\\]*(?:\\\\.[^\"\\\\]*){0,64}", "$$1[masked:password]")
+          - >-
+            replace_all_patterns(attributes, "value", "((?i:token|secret|api_?key)\"\\s{0,5}:\\s{0,5}\")[^\"\\\\]*(?:\\\\.[^\"\\\\]*){0,64}", "$$1[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "[\\p{L}\\p{N}._%+\\-]{1,64}@(?:[\\p{L}\\p{N}\\-]{1,63}\\.){1,8}\\p{L}[\\p{L}\\p{N}\\-]{1,62}", "[masked:email]")
     log_statements:
       - context: log
         statements:
@@ -84,17 +119,54 @@ processors:
           - >-
             replace_all_patterns(attributes, "value", "(https?://[^\\s?\"]+|/[\\w/.\\-]*)\\?[^\\s\"]+", "$$1")
           - >-
-            replace_pattern(body, "(?i)\\bbearer\\s+[\\w.~+/=\\-]{8,}", "[redacted]")
+            replace_pattern(body, "\\b((?i:bearer))\\s+[\\w.~+/=\\-]{8,}", "$$1 [masked:token]")
           - >-
-            replace_all_patterns(attributes, "value", "(?i)\\bbearer\\s+[\\w.~+/=\\-]{8,}", "[redacted]")
+            replace_all_patterns(attributes, "value", "\\b((?i:bearer))\\s+[\\w.~+/=\\-]{8,}", "$$1 [masked:token]")
           - >-
-            replace_pattern(body, "\\beyJ[\\w\\-]{8,}\\.[\\w\\-]{8,}\\.[\\w\\-]*", "[redacted]")
+            replace_pattern(body, "\\b((?i:code|state|session))=[^&\\s?\"'][^&\\s\"']*", "$$1=[masked:token]")
           - >-
-            replace_all_patterns(attributes, "value", "\\beyJ[\\w\\-]{8,}\\.[\\w\\-]{8,}\\.[\\w\\-]*", "[redacted]")
+            replace_all_patterns(attributes, "value", "\\b((?i:code|state|session))=[^&\\s?\"'][^&\\s\"']*", "$$1=[masked:token]")
           - >-
-            replace_pattern(body, "(?i)\\b(password|passwd|secret|token|code|state|session)=[^&\\s?\"']+", "$$1=[redacted]")
+            replace_pattern(body, "([A-Za-z][A-Za-z0-9+.\\-]{0,20}://)[^/\\s@\"']+@", "$$1[masked:credentials]@")
           - >-
-            replace_all_patterns(attributes, "value", "(?i)\\b(password|passwd|secret|token|code|state|session)=[^&\\s?\"']+", "$$1=[redacted]")
+            replace_all_patterns(attributes, "value", "([A-Za-z][A-Za-z0-9+.\\-]{0,20}://)[^/\\s@\"']+@", "$$1[masked:credentials]@")
+          - >-
+            replace_pattern(body, "-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----[^\\-]*(?:-----END [A-Z ]{0,40}PRIVATE KEY-----)?", "[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----[^\\-]*(?:-----END [A-Z ]{0,40}PRIVATE KEY-----)?", "[masked:token]")
+          - >-
+            replace_pattern(body, "\\beyJ[\\w\\-]{8,}\\.[\\w\\-]{8,}\\.[\\w\\-]*", "[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "\\beyJ[\\w\\-]{8,}\\.[\\w\\-]{8,}\\.[\\w\\-]*", "[masked:token]")
+          - >-
+            replace_pattern(body, "\\b(?:gh[oprsu]_[A-Za-z0-9]{20,}|github_pat_\\w{20,}|glpat-[\\w\\-]{20,}|xox[abeprs]-[\\w\\-]{10,}|AKIA[A-Z0-9]{16}|sk-[\\w\\-]{20,})", "[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "\\b(?:gh[oprsu]_[A-Za-z0-9]{20,}|github_pat_\\w{20,}|glpat-[\\w\\-]{20,}|xox[abeprs]-[\\w\\-]{10,}|AKIA[A-Z0-9]{16}|sk-[\\w\\-]{20,})", "[masked:token]")
+          - >-
+            replace_pattern(body, "\\b((?i:bearer|basic))\\s+[\\w.~+/=\\-]{16,}", "$$1 [masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "\\b((?i:bearer|basic))\\s+[\\w.~+/=\\-]{16,}", "$$1 [masked:token]")
+          - >-
+            replace_pattern(body, "((?i:password|passwd|passphrase))=[^&\\s?\"'][^&\\s\"']*", "$$1=[masked:password]")
+          - >-
+            replace_all_patterns(attributes, "value", "((?i:password|passwd|passphrase))=[^&\\s?\"'][^&\\s\"']*", "$$1=[masked:password]")
+          - >-
+            replace_pattern(body, "((?i:token|secret|api_?key))=[^&\\s?\"'][^&\\s\"']*", "$$1=[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "((?i:token|secret|api_?key))=[^&\\s?\"'][^&\\s\"']*", "$$1=[masked:token]")
+          - >-
+            replace_pattern(body, "((?i:password|passwd|passphrase)\"\\s{0,5}:\\s{0,5}\")[^\"\\\\]*(?:\\\\.[^\"\\\\]*){0,64}", "$$1[masked:password]")
+          - >-
+            replace_all_patterns(attributes, "value", "((?i:password|passwd|passphrase)\"\\s{0,5}:\\s{0,5}\")[^\"\\\\]*(?:\\\\.[^\"\\\\]*){0,64}", "$$1[masked:password]")
+          - >-
+            replace_pattern(body, "((?i:token|secret|api_?key)\"\\s{0,5}:\\s{0,5}\")[^\"\\\\]*(?:\\\\.[^\"\\\\]*){0,64}", "$$1[masked:token]")
+          - >-
+            replace_all_patterns(attributes, "value", "((?i:token|secret|api_?key)\"\\s{0,5}:\\s{0,5}\")[^\"\\\\]*(?:\\\\.[^\"\\\\]*){0,64}", "$$1[masked:token]")
+          - >-
+            replace_pattern(body, "[\\p{L}\\p{N}._%+\\-]{1,64}@(?:[\\p{L}\\p{N}\\-]{1,63}\\.){1,8}\\p{L}[\\p{L}\\p{N}\\-]{1,62}", "[masked:email]")
+          - >-
+            replace_all_patterns(attributes, "value", "[\\p{L}\\p{N}._%+\\-]{1,64}@(?:[\\p{L}\\p{N}\\-]{1,63}\\.){1,8}\\p{L}[\\p{L}\\p{N}\\-]{1,62}", "[masked:email]")
+  # End of the generated redaction.
   # Spring Security records two events for each of its 26 filters on every request; the spans keep the decision.
   filter/noise:
     error_mode: ignore

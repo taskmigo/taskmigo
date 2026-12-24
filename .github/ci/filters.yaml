@@ -59,6 +59,7 @@ client:
   - client/**
   - "!client/**/*.md"
   - testing/unicode/**
+  - testing/redaction/**
   - .github/workflows/client.yaml
 
 dockerfiles:
@@ -119,6 +120,7 @@ qodana:
   - server/**
   - "!server/**/*.md"
   - "!server/benchmarks/**"
+  - client/packages/foundation/src/node/redaction-rules.json
   - .github/workflows/qodana.yaml
 
 server:
@@ -130,6 +132,8 @@ server:
   - client/packages/language/**
   - client/packages/ui/**
   - testing/unicode/**
+  - testing/redaction/**
+  - client/packages/foundation/src/node/redaction-rules.json
   - client/hosts/authorization/**
   - client/hosts/web/package.json
   - client/tsconfig.base.json
