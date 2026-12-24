@@ -61,7 +61,7 @@ verifyCompletion(
     "statements",
     "audit",
     "configuration",
-    "workspace",
+    "apps",
   ],
   ["missing", "echo", "close", "onTerminated"],
 );
@@ -83,8 +83,7 @@ verifyCompletion(
   ["path", "method"],
 );
 
-verifyCompletion(kernelFile, direct + "sdk.workspace./*caret*/", ["canRead"], ["request"]);
-verifyCompletion(kernelFile, direct + "sdk.workspace.canRead({ /*caret*/ });", ["destination"], ["path"]);
+verifyCompletion(kernelFile, direct + "sdk.apps./*caret*/", ["list"], ["request"]);
 
 verifyCompletion(kernelFile, direct + "sdk.tickets./*caret*/", ["list", "get", "create", "update"], ["request"]);
 
@@ -122,7 +121,7 @@ verifyCompletion(
     "statements",
     "audit",
     "configuration",
-    "workspace",
+    "apps",
   ],
   ["missing", "close", "onTerminated"],
 );

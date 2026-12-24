@@ -64,6 +64,7 @@ public class WebDatabaseTestConfiguration {
         UUID rolesAccess = objectStatement(authorization, "system_roles_full_access", "/api/v0/roles");
         UUID groupsAccess = objectStatement(authorization, "system_groups_full_access", "/api/v0/groups");
         UUID statementsAccess = objectStatement(authorization, "system_statements_full_access", "/api/v0/statements");
+        UUID appsAccess = objectStatement(authorization, "system_apps_full_access", "/api/v0/apps");
         UUID auditAccess = objectStatement(authorization, "system_audit_full_access", "/api/v0/audit/.*");
         UUID ticketListAccess = objectStatement(
             authorization,
@@ -113,6 +114,7 @@ public class WebDatabaseTestConfiguration {
                     groupsAccess,
                     statementsAccess,
                     auditAccess,
+                    appsAccess,
                     ticketListAccess,
                     ticketReadAccess,
                     ticketUpdateAccess,

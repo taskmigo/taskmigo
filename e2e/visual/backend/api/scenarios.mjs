@@ -20,6 +20,18 @@ import { bugTemplates, bugValues, registry } from "./ticket-administration.ts";
 
 const json = HttpResponse.json;
 
+const apps = [
+  "tickets",
+  "users",
+  "groups",
+  "ticketTypes",
+  "ticketFields",
+  "roles",
+  "statements",
+  "configuration",
+  "audit",
+];
+
 const managedTypes = types.map((type) => (type.key === "bug" ? { ...type, currentTemplate: bugTemplates[1] } : type));
 const managedTickets = tickets.map((ticket, index) =>
   index === 0 ? { ...ticket, templateVersionId: bugTemplates[1].id, customFields: bugValues } : ticket,
@@ -437,6 +449,7 @@ export function createWorkspaceHandlers() {
     scopedTickets.get(scopeOf(request)) ?? (historical(request) ? historicalTickets : initialTickets(request));
 
   return [
+    http.get("/api/v0/apps", () => json(success(apps.map((code) => ({ code }))))),
     http.get("/api/v0/tickets", ({ request }) => filterTickets(new URL(request.url).searchParams, ticketsFor(request))),
     http.get("/api/v0/language/schema", ({ request }) => {
       const context = new URL(request.url).searchParams.get("context");

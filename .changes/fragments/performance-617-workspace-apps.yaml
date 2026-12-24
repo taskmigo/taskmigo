@@ -1,0 +1,4 @@
+---
+kind: performance
+body: Show workspace navigation from one app list that access Statements filter, instead of requesting data from nine lists on every load. A Role must now allow an app on `/api/v0/apps` for its Users to see it.
+time: 2026-12-23T18:52:00Z

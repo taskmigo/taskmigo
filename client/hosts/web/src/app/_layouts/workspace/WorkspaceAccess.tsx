@@ -5,7 +5,7 @@ import { Alert, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { useTranslations } from "next-intl";
 import { createContext, useContext, type ReactNode } from "react";
-import { destinations, type Destination } from "./navigation";
+import { destinations } from "./navigation";
 import { useConnection } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 
@@ -13,9 +13,7 @@ const accessKey = ["workspace", "access"];
 
 // The context carries the cached query result itself. Its identity changes only when the result does, so consumers
 // are not re-rendered by anything else and the value needs no memoization.
-const AccessContext = createContext<{ readable: Destination["capability"][]; incomplete: boolean } | undefined>(
-  undefined,
-);
+const AccessContext = createContext<{ readable: string[]; incomplete: boolean } | undefined>(undefined);
 
 export function useWorkspaceAccess() {
   const access = useContext(AccessContext);
@@ -38,28 +36,21 @@ export function WorkspaceAccessProvider({ children }: { children: ReactNode }) {
       if (connection.status !== "ready") {
         throw new Error("Workspace is disconnected");
       }
-      const { sdk } = connection;
+      let result;
+      try {
+        result = await connection.sdk.apps.list({ signal });
+      } catch {
+        return { readable: [], incomplete: true };
+      }
 
-      const results = await Promise.all(
-        destinations.map(async (destination) => {
-          try {
-            const result = await sdk.workspace.canRead({ destination: destination.capability }, { signal });
-
-            return { capability: destination.capability, result };
-          } catch {
-            return;
-          }
-        }),
-      );
-
-      if (results.some((item) => item && !item.result.ok && item.result.status === 401)) {
+      if (result.ok) {
+        return { readable: result.value.data.map((app) => app.code), incomplete: false };
+      }
+      if (result.status === 401) {
         throw new SdkRequestError(401);
       }
 
-      return {
-        readable: results.flatMap((item) => (item?.result.ok ? [item.capability] : [])),
-        incomplete: results.some((item) => !item || (!item.result.ok && item.result.status !== 403)),
-      };
+      return { readable: [], incomplete: result.status !== 403 };
     },
   });
 

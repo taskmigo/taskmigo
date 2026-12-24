@@ -31,7 +31,7 @@ test("public SDK signatures are inferred without widening", () => {
     | "statementPlayground"
     | "audit"
     | "configuration"
-    | "workspace"
+    | "apps"
   >();
 
   expectTypeOf<keyof SdkClient["language"]>().toEqualTypeOf<
@@ -62,8 +62,8 @@ export function rejectInvalidCalls(sdk: SdkClient, extended: ExtendedSdk) {
   void sdk.runtime.missing();
   // @ts-expect-error Archive does not accept a simultaneous rename or arbitrary status.
   void sdk.ticketFields.archive({ id: "field-one", label: "Other", status: "ACTIVE" });
-  // @ts-expect-error Navigation probes accept only declared destinations.
-  void sdk.workspace.canRead({ destination: "/api/bff/v0/users" });
+  // @ts-expect-error The app list accepts no destination or endpoint.
+  void sdk.apps.list({ path: "/api/bff/v0/users" });
   // @ts-expect-error Ticket queries cannot supply arbitrary filter expressions.
   void sdk.tickets.list({ page: 1, pageSize: 20, filterBy: "true" });
   // @ts-expect-error Ticket creation needs the expected Template version.

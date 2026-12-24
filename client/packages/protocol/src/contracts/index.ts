@@ -8,7 +8,7 @@ import { auditContract, configurationContract } from "#/contracts/system.ts";
 
 import { ticketsContract, ticketTypesContract } from "#/contracts/ticketing.ts";
 
-import { workspaceContract } from "#/contracts/workspace.ts";
+import { appsContract } from "#/contracts/apps.ts";
 
 export const contracts = Object.freeze({
   runtime: runtimeContract,
@@ -24,5 +24,5 @@ export const contracts = Object.freeze({
   statementPlayground: statementPlaygroundContract,
   audit: auditContract,
   configuration: configurationContract,
-  workspace: workspaceContract,
+  apps: appsContract,
 });

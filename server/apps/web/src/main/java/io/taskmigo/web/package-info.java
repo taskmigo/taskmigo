@@ -8,6 +8,7 @@
         "query",
         "authorization :: log",
         "authorization :: log-use-cases",
+        "authorization :: app",
         "authorization :: object",
         "authorization :: object-use-cases",
         "authorization :: object-target-resolution",
