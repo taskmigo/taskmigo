@@ -200,6 +200,9 @@ async function signIn(page: Page, destination = "/overview") {
     await page.getByLabel("Password").fill("preview");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL("http://127.0.0.1:4173" + destination);
+    // The page ignores focus and keys until the connecting screen has left. The server sends that screen with the page.
+    await page.waitForLoadState("domcontentloaded");
+    await expect(page.locator("[data-slot=status-screen]")).toHaveCount(0);
     if (destination === "/overview") {
       await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
