@@ -1,3 +1,60 @@
 ---
+actions:
+  openPeople:
+    navigate:
+      page: people
+
+  createPerson:
+    call: users.create
+    input:
+      firstName: $form.firstName
+      lastName: $form.lastName
+      username: $form.username
+      emails:
+        - $form.email
+      groupIds: $form.access.groups
+      roleIds: $form.access.roles
+    onSuccess:
+      navigate:
+        page: people
+    onError:
+      "400": $t(addPerson.invalid)
+      "403": $t(addPerson.forbidden)
+      "409": $t(addPerson.conflict)
+      default: $t(addPerson.unavailable)
+
 layout:
-  - component: PersonCreate
+  - component: Form
+    props:
+      icon: user-plus
+      title: $t(addPerson.title)
+      description: $t(addPerson.description)
+      submitLabel: $t(addPerson.title)
+      submittingLabel: $t(addPerson.submitting)
+      cancelLabel: $t(addPerson.cancel)
+      failed: $t(addPerson.failed)
+      sections:
+        - title: $t(person.profile)
+          fields:
+            - name: firstName
+              type: text
+              label: $t(person.fields.firstName)
+              required: true
+            - name: lastName
+              type: text
+              label: $t(person.fields.lastName)
+              required: true
+            - name: username
+              type: text
+              label: $t(person.fields.username)
+              required: true
+            - name: email
+              type: email
+              label: $t(person.fields.email)
+        - title: $t(person.access)
+          fields:
+            - name: access
+              type: access
+    on:
+      submit: createPerson
+      cancel: openPeople

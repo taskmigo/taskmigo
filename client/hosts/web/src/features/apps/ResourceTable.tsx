@@ -3,17 +3,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { createColumnHelper, type PaginationState } from "@tanstack/react-table";
 import { useSDK } from "@taskmigo/sdk-react";
+import { Badge } from "@taskmigo/ui/Badge";
 import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { useMemo, useState } from "react";
+import { z } from "zod";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { listOperation } from "./operations.ts";
 
 type Row = Record<string, unknown>;
 
-export interface ResourceTableColumn {
-  field: string;
-  label: string;
-}
+export const tableColumn = z.strictObject({
+  field: z.string(),
+  label: z.string(),
+  format: z.literal("badge").optional(),
+});
+
+export type ResourceTableColumn = z.output<typeof tableColumn>;
 
 const columnHelper = createColumnHelper<DataTableFeatures, Row>();
 
@@ -22,11 +27,15 @@ export function ResourceTable({ operation, columns }: { operation: string; colum
   const tableColumns = useMemo(
     () =>
       columnHelper.columns(
-        columns.map(({ field, label }) =>
+        columns.map(({ field, label, format }) =>
           columnHelper.accessor((row) => row[field], {
             id: field,
             header: label,
-            cell: ({ getValue }) => String(getValue() ?? "—"),
+            cell: ({ getValue }) => {
+              const value = String(getValue() ?? "—");
+
+              return format === "badge" ? <Badge variant="secondary">{value}</Badge> : value;
+            },
           }),
         ),
       ),

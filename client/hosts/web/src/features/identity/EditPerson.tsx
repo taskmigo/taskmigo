@@ -20,8 +20,8 @@ import { AccessList, changeCounts, type AccessSide } from "./AccessList.tsx";
 import { AssignmentPicker, type AssignmentKind, type Choice } from "./AssignmentPicker.tsx";
 import { updateBody } from "./person-update.ts";
 import { useUpdatePerson } from "./people-queries.ts";
-import { PersonField as Text } from "./PersonField.tsx";
-import { PersonSection } from "./PersonSection.tsx";
+import { Section } from "#/features/shared/Section.tsx";
+import { TextField } from "#/features/shared/form/TextField.tsx";
 import { PersonAvatar } from "./PersonParts.tsx";
 
 function toChoices(items: readonly { id: string; code: string; displayName: string }[] | undefined): Choice[] {
@@ -247,14 +247,14 @@ function Editor({
             <AlertTitle>{saveError}</AlertTitle>
           </Alert>
         )}
-        <PersonSection id="edit-profile" title={create("profile")}>
+        <Section title={create("profile")}>
           <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
             {fields.map(({ field, label, required }) => (
               <Fragment key={field}>
                 <form.Field name={field}>
                   {(state) => (
-                    <Text
-                      name={field}
+                    <TextField
+                      id={"person-" + field}
                       label={label}
                       required={required}
                       type={field === "email" ? "email" : "text"}
@@ -264,16 +264,16 @@ function Editor({
                   )}
                 </form.Field>
                 {field === "lastName" && (
-                  <Text name="username" label={create("username")} value={person.username ?? ""} readOnly />
+                  <TextField id="person-username" label={create("username")} value={person.username ?? ""} readOnly />
                 )}
               </Fragment>
             ))}
           </div>
-        </PersonSection>
-        <PersonSection id="edit-access" title={create("access")}>
+        </Section>
+        <Section title={create("access")}>
           <p className="mb-4 text-sm text-muted-foreground">{t("inheritedNote")}</p>
           <AccessList groups={groups} roles={roles} retained={retained} />
-        </PersonSection>
+        </Section>
       </form>
       <ConfirmPersonChanges
         open={confirming}

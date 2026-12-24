@@ -6,6 +6,7 @@ name: Access
 
 operations:
   - roles.list
+  - statements.list
 
 locales:
   default: en

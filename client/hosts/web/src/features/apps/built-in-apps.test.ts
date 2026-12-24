@@ -44,6 +44,7 @@ describe("the built-in apps", () => {
         title,
         parents: [],
         params: Object.fromEntries([...path.matchAll(/\{(\w+)\}/g)].map(([, name = ""]) => [name, "42"])),
+        pages: Object.fromEntries(manifest.pages.map((other) => [other.id, other.path])),
         operations: manifest.operations ?? [],
         definition: read(`${manifest.id}/${file}`) as AppPage["definition"],
         messages: read(`${manifest.id}/locales/${locale}.yaml`) as AppPage["messages"],

@@ -7,6 +7,7 @@ import java.util.Map;
 ///
 /// @param title the title in the requested language
 /// @param parents the pages that lead to this one, the first one first
+/// @param pages the address of each page of the app by its id, with its parameters in braces
 /// @param params the values of the parameters in the path
 /// @param operations the operations the app may call
 /// @param definition the page file; the server does not interpret it
@@ -17,6 +18,7 @@ public record AppPageInfo(
     String id,
     String title,
     List<Parent> parents,
+    Map<String, String> pages,
     Map<String, String> params,
     List<String> operations,
     Map<String, Object> definition,

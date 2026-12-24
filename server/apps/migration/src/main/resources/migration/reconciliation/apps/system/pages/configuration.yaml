@@ -1,3 +1,7 @@
 ---
 layout:
-  - component: ConfigurationView
+  - component: PageHeader
+    props:
+      title: $t(configuration.title)
+
+  - component: UserRetention

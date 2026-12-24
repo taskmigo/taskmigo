@@ -155,13 +155,7 @@
       "inheritedNote": "Mục kế thừa phát sinh từ các mục được gán và sẽ cập nhật sau khi lưu."
     },
     "create": {
-      "conflict": "Tên đăng nhập hoặc email này đã được sử dụng.",
-      "invalid": "Hãy kiểm tra thông tin đã nhập. Nhóm người dùng hoặc vai trò đã chọn có thể không còn tồn tại.",
-      "failed": "Không thể thêm thành viên",
       "remove": "Gỡ {name}",
-      "requiredMissing": "Thiếu các trường bắt buộc.",
-      "title": "Thêm thành viên",
-      "credentialsNote": "Việc thêm thành viên không tạo thông tin đăng nhập. Họ không thể đăng nhập cho đến khi thông tin đăng nhập được thiết lập riêng.",
       "profile": "Hồ sơ",
       "firstName": "Tên riêng",
       "lastName": "Họ",
@@ -172,8 +166,7 @@
       "roles": "Vai trò",
       "addGroups": "Thêm nhóm người dùng",
       "addRoles": "Thêm vai trò",
-      "cancel": "Huỷ",
-      "adding": "Đang thêm…"
+      "cancel": "Huỷ"
     },
     "picker": {
       "groups": {
@@ -199,16 +192,12 @@
       "done": "Xong"
     },
     "detail": {
-      "workspace": "Chi tiết người dùng",
       "loading": "Đang tải người dùng…",
       "loadFailed": "Không thể tải người dùng này",
-      "retry": "Thử lại",
       "unavailableTitle": "Không có người dùng này",
       "unavailableDescription": "Người dùng không tồn tại hoặc bạn không có quyền truy cập.",
-      "profile": "Hồ sơ",
       "edit": "Sửa",
       "access": "Quyền truy cập",
-      "displayName": "Tên hiển thị",
       "groups": "Nhóm",
       "roles": "Vai trò",
       "none": "Không có",
@@ -237,15 +226,6 @@
       "subjectOne": "statement",
       "defaultSort": "Mã, A đến Z"
     }
-  },
-  "accessRules": {
-    "rule": "Quy tắc",
-    "description": "Mô tả",
-    "effect": "Hiệu lực",
-    "scope": "Phạm vi",
-    "title": "Quy tắc truy cập",
-    "subtitle": "Các câu lệnh phân quyền được định nghĩa cho không gian làm việc này.",
-    "playground": "Statement playground"
   },
   "statementPlayground": {
     "title": "Statement playground",
@@ -427,7 +407,6 @@
     }
   },
   "configuration": {
-    "title": "Cấu hình",
     "userRetention": "Thời gian lưu giữ người dùng",
     "loadFailed": "Không thể tải cấu hình",
     "retry": "Thử lại",

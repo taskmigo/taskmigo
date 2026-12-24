@@ -3,9 +3,9 @@
 import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 
-/** A labelled text field shared by the Add person and Edit person forms. */
-export function PersonField({
-  name,
+/** A text field with its label. */
+export function TextField({
+  id,
   label,
   required,
   value,
@@ -14,7 +14,7 @@ export function PersonField({
   readOnly = false,
   disabled = false,
 }: {
-  name: string;
+  id: string;
   label: string;
   required?: boolean;
   value: string;
@@ -25,12 +25,12 @@ export function PersonField({
 }) {
   return (
     <div className="space-y-2">
-      <Label htmlFor={"person-" + name}>
+      <Label htmlFor={id}>
         {label}
         {required && <span className="text-destructive"> *</span>}
       </Label>
       <FormInput
-        id={"person-" + name}
+        id={id}
         type={type}
         value={value}
         required={required}

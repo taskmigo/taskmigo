@@ -110,6 +110,7 @@ class AppController {
         String id,
         String title,
         @Schema(description = "Pages that lead to this one, the first one first") List<ParentResponse> parents,
+        @Schema(description = "Address of each page of the app by its id") Map<String, String> pages,
         @Schema(description = "Values of the parameters in the path") Map<String, String> params,
         @Schema(description = "Operations the page may call") List<String> operations,
         @Schema(description = "Content of the page file") Map<String, Object> definition,
@@ -126,6 +127,7 @@ class AppController {
                     .stream()
                     .map(parent -> new ParentResponse(parent.title(), parent.path()))
                     .toList(),
+                page.pages(),
                 page.params(),
                 page.operations(),
                 page.definition(),

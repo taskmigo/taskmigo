@@ -155,13 +155,7 @@
       "inheritedNote": "Inherited entries follow from these assignments and refresh after you save."
     },
     "create": {
-      "conflict": "That username or email is already in use.",
-      "invalid": "Check the entered details. A selected Group or Role may no longer exist.",
-      "failed": "Unable to add person",
       "remove": "Remove {name}",
-      "requiredMissing": "Required fields are missing.",
-      "title": "Add person",
-      "credentialsNote": "Adding a person does not create sign-in credentials. They cannot sign in until credentials are set up separately.",
       "profile": "Profile",
       "firstName": "First name",
       "lastName": "Last name",
@@ -172,8 +166,7 @@
       "roles": "Roles",
       "addGroups": "Add groups",
       "addRoles": "Add roles",
-      "cancel": "Cancel",
-      "adding": "Adding…"
+      "cancel": "Cancel"
     },
     "picker": {
       "groups": {
@@ -199,16 +192,12 @@
       "done": "Done"
     },
     "detail": {
-      "workspace": "Person details",
       "loading": "Loading person…",
       "loadFailed": "Unable to load this person",
-      "retry": "Try again",
       "unavailableTitle": "This person is not available",
       "unavailableDescription": "The person does not exist or you do not have access to them.",
-      "profile": "Profile",
       "edit": "Edit",
       "access": "Access",
-      "displayName": "Display name",
       "groups": "Groups",
       "roles": "Roles",
       "none": "None",
@@ -237,15 +226,6 @@
       "subjectOne": "statement",
       "defaultSort": "Code, A to Z"
     }
-  },
-  "accessRules": {
-    "rule": "Rule",
-    "description": "Description",
-    "effect": "Effect",
-    "scope": "Scope",
-    "title": "Access rules",
-    "subtitle": "Authorization statements defined for this workspace.",
-    "playground": "Statement playground"
   },
   "statementPlayground": {
     "title": "Statement playground",
@@ -427,7 +407,6 @@
     }
   },
   "configuration": {
-    "title": "Configuration",
     "userRetention": "User retention",
     "loadFailed": "Unable to load configuration",
     "retry": "Try again",

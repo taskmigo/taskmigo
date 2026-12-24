@@ -6,6 +6,8 @@ name: People
 
 operations:
   - groups.list
+  - users.create
+  - users.get
 
 locales:
   default: en

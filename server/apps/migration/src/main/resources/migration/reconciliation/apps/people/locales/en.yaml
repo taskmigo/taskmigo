@@ -10,5 +10,27 @@ people:
   title: People
 addPerson:
   title: Add person
+  description: Adding a person does not create sign-in credentials. They cannot sign in until credentials are set up separately.
+  cancel: Cancel
+  submitting: Adding…
+  failed: Unable to add person
+  invalid: Check the entered details. A selected Group or Role may no longer exist.
+  forbidden: You are not allowed to add people.
+  conflict: That username or email is already in use.
+  unavailable: The person was not added. Try again.
 person:
   title: Person
+  profile: Profile
+  access: Access
+  fields:
+    firstName: First name
+    lastName: Last name
+    displayName: Display name
+    username: Username
+    email: Email
+    retainedAt: Retained at
+  loading: Loading person…
+  failed: Unable to load this person
+  unavailable:
+    title: This person is not available
+    description: The person does not exist or you do not have access to them.

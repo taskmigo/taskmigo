@@ -115,6 +115,7 @@ export async function appPage(path: string, locale: string) {
     parents: manifest.pages
       .filter(({ id }) => id === page.parent)
       .map((parent) => ({ title: translate(parent.title, messages), path: parent.path })),
+    pages: Object.fromEntries(manifest.pages.map(({ id, path }) => [id, path])),
     params,
     operations: manifest.operations ?? [],
     definition: await read(`${manifest.id}/${page.file}`),

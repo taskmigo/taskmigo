@@ -1,5 +1,52 @@
 ---
+data:
+  person:
+    operation: users.get
+    input:
+      id: $params.personId
+
+record:
+  data: $data.person
+  title: displayName
+  loading: $t(person.loading)
+  failed: $t(person.failed)
+  unavailable:
+    title: $t(person.unavailable.title)
+    description: $t(person.unavailable.description)
+
 layout:
-  - component: PersonDetail
+  - component: PersonHeader
+    data: $data.person
+
+  - component: DetailList
+    data: $data.person
+    props:
+      title: $t(person.profile)
+      fields:
+        - field: firstName
+          label: $t(person.fields.firstName)
+        - field: lastName
+          label: $t(person.fields.lastName)
+        - field: displayName
+          label: $t(person.fields.displayName)
+        - field: username
+          label: $t(person.fields.username)
+        - field: emails
+          label: $t(person.fields.email)
+          format: list
+          wide: true
+        - field: retainedAt
+          label: $t(person.fields.retainedAt)
+          visible:
+            field: status
+            in:
+              - RETAINED
+
+  - component: PersonAccess
+    data: $data.person
+    props:
+      title: $t(person.access)
+
+  - component: EffectiveStatements
     props:
       id: $params.personId

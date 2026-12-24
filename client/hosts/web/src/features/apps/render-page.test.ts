@@ -12,6 +12,47 @@ const table = {
 
 const data = { roles: { operation: "roles.list" } };
 
+const form = {
+  component: "Form",
+  props: {
+    title: "Add",
+    description: "Add a person",
+    icon: "user-plus",
+    submitLabel: "Add",
+    submittingLabel: "Adding",
+    cancelLabel: "Cancel",
+    failed: "Failed",
+    sections: [{ title: "Profile", fields: [{ name: "username", type: "text", label: "Username" }] }],
+  },
+  on: { submit: "create", cancel: "leave" },
+};
+
+const actions = {
+  leave: { navigate: { page: "roles" } },
+  create: {
+    call: "users.create",
+    input: { username: "$form.username" },
+    onSuccess: { navigate: { page: "role", params: { roleId: "$result.id" } } },
+    onError: { "409": "Taken", default: "Try again" },
+  },
+};
+
+const person = { person: { operation: "users.get", input: { id: "$params.personId" } } };
+
+const record = {
+  data: "$data.person",
+  title: "displayName",
+  loading: "Loading",
+  failed: "Failed",
+  unavailable: { title: "Not available", description: "" },
+};
+
+const details = {
+  component: "DetailList",
+  data: "$data.person",
+  props: { title: "Profile", fields: [{ field: "username", label: "Username" }] },
+};
+
 function render(definition: AppPage["definition"], operations = ["roles.list"], parameters: AppPage["params"] = {}) {
   const page = {
     app: "access",
@@ -22,6 +63,7 @@ function render(definition: AppPage["definition"], operations = ["roles.list"], 
     definition,
     messages: {},
     parents: [],
+    pages: { roles: "/access/roles", role: "/access/roles/{roleId}" },
     params: parameters,
   };
 
@@ -78,5 +120,49 @@ describe("renderPage", () => {
     ["an unknown key", { data, layout: [header], script: "x" }, ["roles.list"]],
   ])("shows nothing of a page with %s", (_, definition, operations) => {
     expect(render(definition, operations)).toEqual({ titled: true, blocks: [false] });
+  });
+
+  it("draws a form whose actions fit its fields, its operation and the pages of the app", () => {
+    expect(render({ actions, layout: [form] }, ["users.create"])).toEqual({ titled: true, blocks: [true] });
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a field that the form does not have", { username: "$form.email" }],
+    ["a value that the operation does not accept", { login: "$form.username" }],
+  ])("refuses a form that sends %s", (_, input) => {
+    const changed = { ...actions, create: { ...actions.create, input } };
+
+    expect(render({ actions: changed, layout: [form] }, ["users.create"]).blocks).toEqual([false]);
+  });
+
+  it.each([
+    ["to an unknown page", { leave: { navigate: { page: "people" } } }],
+    ["without a parameter of the address", { leave: { navigate: { page: "role" } } }],
+    ["with an unknown action", { create: actions.create }],
+  ])("refuses a page that navigates %s", (_, changed) => {
+    const broken = { create: actions.create, ...changed };
+
+    expect(render({ actions: broken, layout: [header, form] }, ["users.create"]).blocks).toEqual([false]);
+  });
+
+  it("names a page about one record after the record", () => {
+    expect(render({ data: person, record, layout: [details] }, ["users.get"], { personId: "42" })).toEqual({
+      titled: false,
+      blocks: [true],
+    });
+  });
+
+  it("refuses a part of a record on a page without one", () => {
+    expect(render({ data: person, layout: [details] }, ["users.get"], { personId: "42" }).blocks).toEqual([false]);
+  });
+
+  it.each([
+    ["data", { ...header, data: "$data.roles" }],
+    ["actions", { ...header, on: { press: "leave" } }],
+    ["slots", { ...table, slots: { actions: [header] } }],
+    ["an unknown slot", { ...header, slots: { footer: [header] } }],
+  ])("refuses %s that the component does not use", (_, block) => {
+    expect(render({ data, actions: { leave: actions.leave }, layout: [block] }).blocks).toEqual([false]);
   });
 });

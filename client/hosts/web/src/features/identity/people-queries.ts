@@ -5,19 +5,8 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { deletePeople } from "./delete-people.ts";
 import type { updateBody } from "./person-update.ts";
-import type { registrationBody } from "./registration-form.ts";
 
 const usersKey = ["users"] as const;
-
-export function useCreatePerson() {
-  const client = useQueryClient();
-  const sdk = useSDK();
-
-  return useMutation({
-    mutationFn: async (input: ReturnType<typeof registrationBody>) => unwrapSdkResult(await sdk.users.create(input)),
-    onSuccess: () => client.invalidateQueries({ queryKey: usersKey }),
-  });
-}
 
 /** Deletion is not atomic: the mutation resolves with a report of what was and was not deleted. */
 export function useDeletePeople() {

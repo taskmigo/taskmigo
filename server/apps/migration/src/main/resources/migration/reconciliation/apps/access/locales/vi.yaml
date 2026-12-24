@@ -10,5 +10,11 @@ roles:
 accessRules:
   title: Quy tắc truy cập
   navigationDescription: Quản lý các câu lệnh phân quyền và quyền hạn.
+  description: Các câu lệnh phân quyền được định nghĩa cho không gian làm việc này.
+  fields:
+    code: Quy tắc
+    description: Mô tả
+    effect: Hiệu lực
+    scope: Phạm vi
 statementPlayground:
   title: Statement playground

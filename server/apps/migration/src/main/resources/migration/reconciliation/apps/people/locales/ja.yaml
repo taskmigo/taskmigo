@@ -10,5 +10,27 @@ people:
   title: メンバー
 addPerson:
   title: メンバーを追加
+  description: メンバーを追加してもサインイン用の認証情報は作成されません。認証情報を別途設定するまで、サインインできません。
+  cancel: キャンセル
+  submitting: 追加中…
+  failed: メンバーを追加できません
+  invalid: 入力内容を確認してください。選択したグループまたはロールがすでに存在しない可能性があります。
+  forbidden: メンバーを追加する権限がありません。
+  conflict: そのユーザー名またはメールアドレスはすでに使用されています。
+  unavailable: メンバーは追加されませんでした。もう一度お試しください。
 person:
   title: ユーザー
+  profile: プロフィール
+  access: アクセス
+  fields:
+    firstName: 名
+    lastName: 姓
+    displayName: 表示名
+    username: ユーザー名
+    email: メール
+    retainedAt: 保持日時
+  loading: ユーザーを読み込み中…
+  failed: このユーザーを読み込めません
+  unavailable:
+    title: このユーザーは利用できません
+    description: ユーザーが存在しないか、アクセス権がありません。

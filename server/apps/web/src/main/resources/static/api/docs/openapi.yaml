@@ -5031,6 +5031,11 @@ components:
           description: "Pages that lead to this one, the first one first"
           items:
             $ref: "#/components/schemas/AppPageParent"
+        pages:
+          type: object
+          additionalProperties:
+            type: string
+          description: Address of each page of the app by its id
         params:
           type: object
           additionalProperties:

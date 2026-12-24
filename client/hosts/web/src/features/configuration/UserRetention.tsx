@@ -7,7 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 
-export function ConfigurationView() {
+/** How long the workspace keeps deleted Users. */
+export function UserRetention() {
   const t = useTranslations("configuration");
   const sdk = useSDK();
 
@@ -20,8 +21,7 @@ export function ConfigurationView() {
   const data = resource.data?.data;
 
   return (
-    <section className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+    <div className="max-w-3xl">
       {resource.isSuccess && data && (
         <div className="rounded-lg border p-5">
           <h2 className="font-medium">{t("userRetention")}</h2>
@@ -39,6 +39,6 @@ export function ConfigurationView() {
         </Alert>
       )}
       {resource.isPending && <p role="status">{t("loading")}</p>}
-    </section>
+    </div>
   );
 }

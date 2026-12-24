@@ -84,8 +84,8 @@ class AppApiIntegrationTest extends ApiIntegrationTestSupport {
      * Verifies that a page comes with everything needed to show it, in the requested language.
      *
      * Given: the page of one book, which follows the list of books.
-     * Expect: its title, its parent with the Vietnamese title, the parameter in the path, the declared operations,
-     * the page file as JSON, and the texts of the app with English in place of a missing translation.
+     * Expect: its title, its parent with the Vietnamese title, the addresses of the app, the parameter in the path, the declared
+     * operations, the page file as JSON, and the texts of the app with English in place of a missing translation.
      */
     @Test
     @DisplayName("reads a page with its parameters and texts")
@@ -99,6 +99,7 @@ class AppApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(page.path("title").asString()).isEqualTo("Book");
         assertThat(page.at("/parents/0/title").asString()).isEqualTo("Sách");
         assertThat(page.at("/parents/0/path").asString()).isEqualTo("/library/books");
+        assertThat(page.at("/pages/book").asString()).isEqualTo("/library/books/{bookId}");
         assertThat(page.at("/params/bookId").asString()).isEqualTo("42");
         assertThat(page.path("operations").valueStream().map(JsonNode::asString)).containsExactly("users.list");
         assertThat(page.at("/definition/layout/0/props/id").asString()).isEqualTo("$params.bookId");

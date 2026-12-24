@@ -31,6 +31,7 @@ export const appPageEnvelope = resourceEnvelope(
     id: z.string(),
     title: z.string(),
     parents: z.array(z.object({ title: z.string(), path: z.string() })),
+    pages: z.record(z.string(), z.string()),
     params: z.record(z.string(), z.string()),
     operations: z.array(z.string()),
     definition: z.record(z.string(), z.unknown()),

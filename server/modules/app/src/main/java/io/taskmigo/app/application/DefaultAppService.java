@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -118,6 +119,7 @@ public class DefaultAppService implements AppService {
                 .stream()
                 .map(parent -> new AppPageInfo.Parent(texts.resolve(parent.title()), parent.path()))
                 .toList(),
+            manifest.pages().stream().collect(Collectors.toMap(Page::id, Page::path)),
             match.params(),
             manifest.operations(),
             this.reader.mapping(

@@ -1,8 +1,12 @@
+"use client";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@taskmigo/ui/Card";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 /** A framed section with a ruled header, so the page reads as distinct blocks rather than loose text. */
-export function PersonSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+
   return (
     <Card size="sm" role="region" aria-labelledby={id}>
       <CardHeader className="border-b">

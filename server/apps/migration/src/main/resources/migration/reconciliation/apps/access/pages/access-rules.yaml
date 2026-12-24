@@ -1,3 +1,29 @@
 ---
+data:
+  statements:
+    operation: statements.list
+
 layout:
-  - component: StatementList
+  - component: PageHeader
+    props:
+      title: $t(accessRules.title)
+      description: $t(accessRules.description)
+    slots:
+      actions:
+        - component: PlaygroundLink
+          props:
+            label: $t(statementPlayground.title)
+
+  - component: ResourceTable
+    data: $data.statements
+    props:
+      columns:
+        - field: code
+          label: $t(accessRules.fields.code)
+        - field: description
+          label: $t(accessRules.fields.description)
+        - field: effect
+          label: $t(accessRules.fields.effect)
+          format: badge
+        - field: scope
+          label: $t(accessRules.fields.scope)

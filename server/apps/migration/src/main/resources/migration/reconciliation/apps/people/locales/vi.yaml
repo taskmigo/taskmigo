@@ -10,5 +10,27 @@ people:
   title: Thành viên
 addPerson:
   title: Thêm thành viên
+  description: Việc thêm thành viên không tạo thông tin đăng nhập. Họ không thể đăng nhập cho đến khi thông tin đăng nhập được thiết lập riêng.
+  cancel: Huỷ
+  submitting: Đang thêm…
+  failed: Không thể thêm thành viên
+  invalid: Hãy kiểm tra thông tin đã nhập. Nhóm người dùng hoặc vai trò đã chọn có thể không còn tồn tại.
+  forbidden: Bạn không có quyền thêm thành viên.
+  conflict: Tên đăng nhập hoặc email này đã được sử dụng.
+  unavailable: Chưa thêm được thành viên. Hãy thử lại.
 person:
   title: Người dùng
+  profile: Hồ sơ
+  access: Quyền truy cập
+  fields:
+    firstName: Tên riêng
+    lastName: Họ
+    displayName: Tên hiển thị
+    username: Tên đăng nhập
+    email: Email
+    retainedAt: Lưu giữ lúc
+  loading: Đang tải người dùng…
+  failed: Không thể tải người dùng này
+  unavailable:
+    title: Không có người dùng này
+    description: Người dùng không tồn tại hoặc bạn không có quyền truy cập.

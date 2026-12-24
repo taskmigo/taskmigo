@@ -155,13 +155,7 @@
       "inheritedNote": "継承された項目は割り当てから決まり、保存後に更新されます。"
     },
     "create": {
-      "conflict": "そのユーザー名またはメールアドレスはすでに使用されています。",
-      "invalid": "入力内容を確認してください。選択したグループまたはロールがすでに存在しない可能性があります。",
-      "failed": "メンバーを追加できません",
       "remove": "{name} を削除",
-      "requiredMissing": "必須項目が未入力です。",
-      "title": "メンバーを追加",
-      "credentialsNote": "メンバーを追加してもサインイン用の認証情報は作成されません。認証情報を別途設定するまで、サインインできません。",
       "profile": "プロフィール",
       "firstName": "名",
       "lastName": "姓",
@@ -172,8 +166,7 @@
       "roles": "ロール",
       "addGroups": "グループを追加",
       "addRoles": "ロールを追加",
-      "cancel": "キャンセル",
-      "adding": "追加中…"
+      "cancel": "キャンセル"
     },
     "picker": {
       "groups": {
@@ -199,16 +192,12 @@
       "done": "完了"
     },
     "detail": {
-      "workspace": "ユーザーの詳細",
       "loading": "ユーザーを読み込み中…",
       "loadFailed": "このユーザーを読み込めません",
-      "retry": "再試行",
       "unavailableTitle": "このユーザーは利用できません",
       "unavailableDescription": "ユーザーが存在しないか、アクセス権がありません。",
-      "profile": "プロフィール",
       "edit": "編集",
       "access": "アクセス",
-      "displayName": "表示名",
       "groups": "グループ",
       "roles": "ロール",
       "none": "なし",
@@ -237,15 +226,6 @@
       "subjectOne": "ステートメント",
       "defaultSort": "コード（昇順）"
     }
-  },
-  "accessRules": {
-    "rule": "ルール",
-    "description": "説明",
-    "effect": "効果",
-    "scope": "スコープ",
-    "title": "アクセスルール",
-    "subtitle": "このワークスペースに定義された認可ステートメントです。",
-    "playground": "Statement playground"
   },
   "statementPlayground": {
     "title": "Statement playground",
@@ -427,7 +407,6 @@
     }
   },
   "configuration": {
-    "title": "構成",
     "userRetention": "ユーザーの保持期間",
     "loadFailed": "構成を読み込めません",
     "retry": "再試行",

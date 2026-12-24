@@ -10,5 +10,11 @@ roles:
 accessRules:
   title: アクセスルール
   navigationDescription: 認可ステートメントと権限を管理します。
+  description: このワークスペースに定義された認可ステートメントです。
+  fields:
+    code: ルール
+    description: 説明
+    effect: 効果
+    scope: スコープ
 statementPlayground:
   title: Statement playground
