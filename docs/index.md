@@ -59,6 +59,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [Integration contracts](architecture/integration-contracts.md): shared protocol guarantees and query/security boundaries.
 - [Embedded Language](../server/modules/internal/language/README.md): typed expression semantics and consumer restrictions.
 - [Audit attribution](architecture/audit-attribution.md): actor, executor, cause, transaction ownership, and async propagation.
+- [ACL log](architecture/acl-log.md): how access decisions are recorded, explained, masked and deleted.
 - [Redaction](architecture/redaction.md): the shared rules that mask sensitive data before it is stored or sent.
 - [Native TypeScript](engineering/client/native-typescript.md) covers compiler policy, workspace boundaries, editor support and benchmarks.
 - [Test layers](engineering/standards/test-layers.md): which layer owns which behavior, and how to move a test.

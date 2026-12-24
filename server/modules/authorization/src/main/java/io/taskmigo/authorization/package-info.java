@@ -2,6 +2,7 @@
 @ApplicationModule(
     allowedDependencies = {
         "foundation",
+        "foundation :: redaction",
         "audit :: record",
         "audit :: context",
         "audit :: events",

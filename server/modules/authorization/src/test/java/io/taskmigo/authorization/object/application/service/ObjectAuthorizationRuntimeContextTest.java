@@ -115,7 +115,8 @@ class ObjectAuthorizationRuntimeContextTest {
                 Map.of()
             ),
             "GET",
-            "/api/v0/tickets"
+            "/api/v0/tickets",
+            null
         );
     }
 

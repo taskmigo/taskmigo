@@ -142,6 +142,8 @@ class StatementPlaygroundServiceTest {
                 Arrays.stream(statements)
                     .map(statement -> new SourcedStatement(statement, List.of()))
                     .toList(),
+                List.of(),
+                List.of(),
                 List.of()
             );
         StatementPlayground playground = new StatementPlaygroundService(

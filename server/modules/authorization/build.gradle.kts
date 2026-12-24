@@ -17,6 +17,7 @@ dependencies {
     implementation(libs.spring.boot.core.starter)
     implementation("io.micrometer:micrometer-observation")
     api(project(":modules:foundation:core"))
+    implementation(project(":modules:foundation:redaction"))
     implementation(project(":modules:audit"))
     implementation(project(":modules:internal:language"))
     api(project(":modules:query"))
@@ -25,6 +26,7 @@ dependencies {
     implementation(platform(libs.guava.bom))
     implementation(libs.guava)
     implementation(libs.re2j)
+    implementation(libs.jackson.databind)
 
     testImplementation(libs.spring.boot.starter.test)
     testImplementation("org.junit.jupiter:junit-jupiter")

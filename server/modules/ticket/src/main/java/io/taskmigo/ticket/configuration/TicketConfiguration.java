@@ -3,6 +3,7 @@ package io.taskmigo.ticket.configuration;
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.eav.schema.application.EavSchemaService;
 import io.taskmigo.eav.value.application.EavInstanceService;
+import io.taskmigo.ticket.application.TicketAttributeSource;
 import io.taskmigo.ticket.application.TicketQueryFieldCatalog;
 import io.taskmigo.ticket.application.TicketQueryRepository;
 import io.taskmigo.ticket.application.TicketRepository;
@@ -56,5 +57,10 @@ class TicketConfiguration {
         AuditRecorder audits
     ) {
         return new TicketServiceImpl(ticketTypes, schemas, instances, tickets, queries, audits, Clock.systemUTC());
+    }
+
+    @Bean
+    TicketAttributeSource ticketAttributeSource(TicketRepository tickets, EavInstanceService instances) {
+        return new TicketAttributeSource(tickets, instances);
     }
 }

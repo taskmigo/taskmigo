@@ -45,7 +45,7 @@ Audited actions retain the responsible actor. Only a user authorized for audit h
 
 ### AUDIT-FR-0009 — Browse User audit history
 
-- **AUDIT-FR-0001, AUDIT-FR-0002, AUDIT-FR-0003, AUDIT-FR-0009, AUDIT-BR-0007, AUDIT-BR-0003:** Supported collection is User history, newest occurrence first and event identity descending for ties, paginated. Caller needs audit permission and an unrestricted User object decision for the audit operation; a restricted decision denies the whole list rather than returning partial history. Permission is evaluated for this operation, not inferred from the People screen or a Role name. No independent authorization-decision log, generic entity history or custom audit filtering/sorting.
+- **AUDIT-FR-0001, AUDIT-FR-0002, AUDIT-FR-0003, AUDIT-FR-0009, AUDIT-BR-0007, AUDIT-BR-0003:** Supported collection is User history, newest occurrence first and event identity descending for ties, paginated. Caller needs audit permission and an unrestricted User object decision for the audit operation; a restricted decision denies the whole list rather than returning partial history. Permission is evaluated for this operation, not inferred from the People screen or a Role name. Access decisions are kept apart in the [ACL log](access.md#authorization-fr-0012--record-why-a-request-was-allowed-or-not). No generic entity history or custom audit filtering/sorting.
 
 ## User Experience
 

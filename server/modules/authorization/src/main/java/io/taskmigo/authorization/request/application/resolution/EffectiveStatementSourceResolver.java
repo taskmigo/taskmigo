@@ -2,6 +2,7 @@ package io.taskmigo.authorization.request.application.resolution;
 
 import io.taskmigo.authorization.request.AssumedAccess;
 import io.taskmigo.authorization.request.StatementSource;
+import io.taskmigo.authorization.request.StatementSource.Grant;
 import io.taskmigo.authorization.statement.StatementInfo;
 import java.util.Collection;
 import java.util.List;
@@ -17,11 +18,21 @@ public interface EffectiveStatementSourceResolver {
     /// @param candidateRoleIds Roles whose paths are wanted although no Statement of them is being asked about
     Resolution resolve(UUID userId, @Nullable AssumedAccess assumed, Collection<UUID> candidateRoleIds);
 
-    /// The effective Statements and the paths to the candidate Roles.
-    record Resolution(List<SourcedStatement> statements, List<StatementSource> candidates) {
+    /// The effective Statements, the paths to the candidate Roles, and everything the user holds.
+    ///
+    /// @param roles every granted or inherited Role, also one without a Statement
+    /// @param groups every direct or inherited Group
+    record Resolution(
+        List<SourcedStatement> statements,
+        List<StatementSource> candidates,
+        List<Grant> roles,
+        List<Grant> groups
+    ) {
         public Resolution {
             statements = List.copyOf(statements);
             candidates = List.copyOf(candidates);
+            roles = List.copyOf(roles);
+            groups = List.copyOf(groups);
         }
     }
 

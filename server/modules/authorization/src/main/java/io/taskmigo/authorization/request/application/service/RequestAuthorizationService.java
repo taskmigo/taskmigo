@@ -4,6 +4,7 @@ import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import io.taskmigo.authorization.core.AuthorizationException;
 import io.taskmigo.authorization.request.AuthorizationContext;
+import io.taskmigo.authorization.request.AuthorizationEvidence;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.RequestAuthorizationResult;
@@ -60,19 +61,29 @@ public final class RequestAuthorizationService implements RequestAuthorization {
     /// Authorizes typed request inputs and returns the same operation context used by the decision.
     @Override
     public RequestAuthorizationResult authorize(AuthorizationPrincipal principal, AuthorizationRequest request) {
-        Map<String, ?> roots = Map.of(
-            "principal",
-            Map.of("id", principal.id().toString(), "username", principal.username()),
-            "request",
-            Map.of("method", request.method(), "path", request.path(), "pathVariables", request.pathVariables())
-        );
+        Map<String, ?> roots = StatementAssessor.roots(principal, request);
+        List<EffectiveStatement> effective = List.of();
         try {
-            AuthorizationSnapshot snapshot = this.snapshot(principal.id(), request.method(), request.path(), roots);
-            AuthorizationOperation operation = new AuthorizationOperation(snapshot, request.method(), request.path());
-            boolean granted = this.observe("authorization.policies.evaluate", () ->
-                this.authorize(operation.snapshot(), operation.method(), operation.path()).allowed()
+            effective = this.resolve(principal.id());
+            AuthorizationSnapshot snapshot = this.snapshot(
+                principal.id(),
+                effective,
+                request.method(),
+                request.path(),
+                roots
             );
-            return new RequestAuthorizationResult(granted, operation);
+            boolean granted = this.observe("authorization.policies.evaluate", () ->
+                this.authorize(snapshot, request.method(), request.path()).allowed()
+            );
+            return new RequestAuthorizationResult(
+                granted,
+                new AuthorizationOperation(
+                    snapshot,
+                    request.method(),
+                    request.path(),
+                    evidence(principal, request, effective, granted)
+                )
+            );
         } catch (AuthorizationException exception) {
             LOGGER.warn(
                 "Denied {} {} because a Statement cannot be evaluated: {}",
@@ -80,7 +91,10 @@ public final class RequestAuthorizationService implements RequestAuthorization {
                 request.path(),
                 exception.getMessage()
             );
-            return new RequestAuthorizationResult(false, new FailedAuthorizationContext());
+            return new RequestAuthorizationResult(
+                false,
+                new FailedAuthorizationContext(evidence(principal, request, effective, false))
+            );
         }
     }
 
@@ -141,16 +155,25 @@ public final class RequestAuthorizationService implements RequestAuthorization {
     /// @param roots the approved principal and request values for the operation
     /// @return an immutable authorization snapshot
     AuthorizationSnapshot snapshot(UUID userId, String method, String path, Map<String, ?> roots) {
-        List<EffectiveStatement> effectiveStatements = this.observe("authorization.statements.resolve", () ->
-            this.statements.resolve(userId)
-        );
+        return this.snapshot(userId, this.resolve(userId), method, path, roots);
+    }
+
+    private AuthorizationSnapshot snapshot(
+        UUID userId,
+        List<EffectiveStatement> effective,
+        String method,
+        String path,
+        Map<String, ?> roots
+    ) {
         return new AuthorizationSnapshot(
             userId,
-            this.observe("authorization.policies.compile", () ->
-                this.artifacts.build(effectiveStatements, method, path)
-            ),
+            this.observe("authorization.policies.compile", () -> this.artifacts.build(effective, method, path)),
             roots
         );
+    }
+
+    private List<EffectiveStatement> resolve(UUID userId) {
+        return this.observe("authorization.statements.resolve", () -> this.statements.resolve(userId));
     }
 
     private <T> T observe(String name, Supplier<T> phase) {
@@ -173,7 +196,21 @@ public final class RequestAuthorizationService implements RequestAuthorization {
         return policy.constantBoolean().orElse(false);
     }
 
+    private static AuthorizationEvidence evidence(
+        AuthorizationPrincipal principal,
+        AuthorizationRequest request,
+        List<EffectiveStatement> effective,
+        boolean granted
+    ) {
+        return new AuthorizationEvidence(
+            principal,
+            request,
+            effective.stream().map(EffectiveStatement::statement).toList(),
+            granted
+        );
+    }
+
     private record PolicyRule(Effect effect, CompiledSource policy) {}
 
-    private static final class FailedAuthorizationContext implements AuthorizationContext {}
+    private record FailedAuthorizationContext(AuthorizationEvidence evidence) implements AuthorizationContext {}
 }

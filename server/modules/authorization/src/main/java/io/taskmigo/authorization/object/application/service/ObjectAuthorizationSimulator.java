@@ -67,14 +67,17 @@ public final class ObjectAuthorizationSimulator implements ObjectAuthorizationSi
                 resource.context()
             );
             ObjectAuthorizationExpression expression = ObjectAuthorizationService.partial(policy, roots);
-            return new Verdict(truth(expression, resource, missing), missing, null);
+            Truth truth = truth(expression, resource, missing);
+            Set<String> compared = new TreeSet<>();
+            collectAttributes(expression, compared);
+            return new Verdict(truth, compared, missing, null);
         } catch (
             AuthorizationException
             | EmbeddedLanguageException
             | IllegalArgumentException
             | DateTimeException exception
         ) {
-            return new Verdict(Truth.UNKNOWN, Set.of(), String.valueOf(exception.getMessage()));
+            return new Verdict(Truth.UNKNOWN, Set.of(), Set.of(), String.valueOf(exception.getMessage()));
         }
     }
 
@@ -96,6 +99,20 @@ public final class ObjectAuthorizationSimulator implements ObjectAuthorizationSi
             case Binary binary -> comparison(binary, resource, missing);
             default -> throw new IllegalArgumentException("a condition must be a comparison, contains, true or false");
         };
+    }
+
+    /// Collects the attributes of a condition that was evaluated, so it holds only operators that {@link #truth} knows.
+    private static void collectAttributes(ObjectAuthorizationExpression expression, Set<String> attributes) {
+        switch (expression) {
+            case Reference reference -> attributes.add(String.join(".", reference.path()));
+            case Unary unary -> collectAttributes(unary.operand(), attributes);
+            case Binary binary -> {
+                collectAttributes(binary.left(), attributes);
+                collectAttributes(binary.right(), attributes);
+            }
+            default -> {
+            }
+        }
     }
 
     private static Truth contains(Binary binary, Resource resource, Set<String> missing) {
