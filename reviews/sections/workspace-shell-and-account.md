@@ -1,0 +1,105 @@
+# Workspace shell and account
+
+[Back to review order](../../README.md)
+
+**76 screenshots to review:** ⚪ 76 Unverified
+
+Each state below is its desktop light capture. Every other viewport and theme is listed under *All variants*.
+
+## /account · Default
+
+**⚪ Unverified** · `desktop-light`
+
+![After](../../images/screens/account/desktop-light-candidate.webp)
+
+[Full evidence for this screenshot](../../reviews/screens/account/default.md#desktop-light)
+
+## screens/change-password · Default
+
+**⚪ Unverified** · `desktop-light`
+
+![After](../../images/screens/change-password/desktop-light-candidate.webp)
+
+[Full evidence for this screenshot](../../reviews/screens/change-password/default.md#desktop-light)
+
+## / · Default
+
+**⚪ Unverified** · `desktop-light`
+
+![After](../../images/screens/home/desktop-light-candidate.webp)
+
+[Full evidence for this screenshot](../../reviews/screens/home/default.md#desktop-light)
+
+## /login · Default
+
+**⚪ Unverified** · `desktop-light`
+
+![After](../../images/screens/login/desktop-light-candidate.webp)
+
+[Full evidence for this screenshot](../../reviews/screens/login/default.md#desktop-light)
+
+## /login · error
+
+**⚪ Unverified** · `desktop-light-error`
+
+![After](../../images/screens/login/desktop-light-error-candidate.webp)
+
+[Full evidence for this screenshot](../../reviews/screens/login/error.md#desktop-light-error)
+
+## /settings · Default
+
+**⚪ Unverified** · `desktop-light`
+
+![After](../../images/screens/settings/desktop-light-candidate.webp)
+
+[Full evidence for this screenshot](../../reviews/screens/settings/default.md#desktop-light)
+
+## screens/unsaved-changes · Default
+
+**⚪ Unverified** · `desktop-light`
+
+![After](../../images/screens/unsaved-changes/desktop-light-candidate.webp)
+
+[Full evidence for this screenshot](../../reviews/screens/unsaved-changes/default.md#desktop-light)
+
+## /overview · Default
+
+**⚪ Unverified** · `desktop-light`
+
+![After](../../images/screens/workspace/desktop-light-candidate.webp)
+
+[Full evidence for this screenshot](../../reviews/screens/workspace/default.md#desktop-light)
+
+## /overview · account menu
+
+**⚪ Unverified** · `desktop-light-account-menu`
+
+![After](../../images/screens/workspace/desktop-light-account-menu-candidate.webp)
+
+[Full evidence for this screenshot](../../reviews/screens/workspace/account-menu.md#desktop-light-account-menu)
+
+## /overview · navigation
+
+**⚪ Unverified** · `mobile-light-navigation`
+
+![After](../../images/screens/workspace/mobile-light-navigation-candidate.webp)
+
+[Full evidence for this screenshot](../../reviews/screens/workspace/navigation.md#mobile-light-navigation)
+
+<details>
+<summary>All variants (76)</summary>
+
+| Screen / state | Desktop | Large desktop | Tablet landscape | Tablet portrait | Mobile | Other |
+| --- | --- | --- | --- | --- | --- | --- |
+| [/account · Default](../../reviews/screens/account/default.md) | [L: ⚪](../../reviews/screens/account/default.md#desktop-light) · — | [L: ⚪](../../reviews/screens/account/default.md#large-desktop-light) · — | [L: ⚪](../../reviews/screens/account/default.md#tablet-landscape-light) · — | [L: ⚪](../../reviews/screens/account/default.md#tablet-portrait-light) · — | [L: ⚪](../../reviews/screens/account/default.md#mobile-light) · — | — |
+| [screens/change-password · Default](../../reviews/screens/change-password/default.md) | [L: ⚪](../../reviews/screens/change-password/default.md#desktop-light) · [D: ⚪](../../reviews/screens/change-password/default.md#desktop-dark) | [L: ⚪](../../reviews/screens/change-password/default.md#large-desktop-light) · [D: ⚪](../../reviews/screens/change-password/default.md#large-desktop-dark) | [L: ⚪](../../reviews/screens/change-password/default.md#tablet-landscape-light) · [D: ⚪](../../reviews/screens/change-password/default.md#tablet-landscape-dark) | [L: ⚪](../../reviews/screens/change-password/default.md#tablet-portrait-light) · [D: ⚪](../../reviews/screens/change-password/default.md#tablet-portrait-dark) | [L: ⚪](../../reviews/screens/change-password/default.md#mobile-light) · [D: ⚪](../../reviews/screens/change-password/default.md#mobile-dark) | — |
+| [/ · Default](../../reviews/screens/home/default.md) | [L: ⚪](../../reviews/screens/home/default.md#desktop-light) · [D: ⚪](../../reviews/screens/home/default.md#desktop-dark) | [L: ⚪](../../reviews/screens/home/default.md#large-desktop-light) · [D: ⚪](../../reviews/screens/home/default.md#large-desktop-dark) | [L: ⚪](../../reviews/screens/home/default.md#tablet-landscape-light) · [D: ⚪](../../reviews/screens/home/default.md#tablet-landscape-dark) | [L: ⚪](../../reviews/screens/home/default.md#tablet-portrait-light) · [D: ⚪](../../reviews/screens/home/default.md#tablet-portrait-dark) | [L: ⚪](../../reviews/screens/home/default.md#mobile-light) · [D: ⚪](../../reviews/screens/home/default.md#mobile-dark) | — |
+| [/login · Default](../../reviews/screens/login/default.md) | [L: ⚪](../../reviews/screens/login/default.md#desktop-light) · [D: ⚪](../../reviews/screens/login/default.md#desktop-dark) | [L: ⚪](../../reviews/screens/login/default.md#large-desktop-light) · [D: ⚪](../../reviews/screens/login/default.md#large-desktop-dark) | [L: ⚪](../../reviews/screens/login/default.md#tablet-landscape-light) · [D: ⚪](../../reviews/screens/login/default.md#tablet-landscape-dark) | [L: ⚪](../../reviews/screens/login/default.md#tablet-portrait-light) · [D: ⚪](../../reviews/screens/login/default.md#tablet-portrait-dark) | [L: ⚪](../../reviews/screens/login/default.md#mobile-light) · [D: ⚪](../../reviews/screens/login/default.md#mobile-dark) | — |
+| [/login · error](../../reviews/screens/login/error.md) | [L: ⚪](../../reviews/screens/login/error.md#desktop-light-error) · — | [L: ⚪](../../reviews/screens/login/error.md#large-desktop-light-error) · — | [L: ⚪](../../reviews/screens/login/error.md#tablet-landscape-light-error) · — | [L: ⚪](../../reviews/screens/login/error.md#tablet-portrait-light-error) · — | [L: ⚪](../../reviews/screens/login/error.md#mobile-light-error) · — | — |
+| [/settings · Default](../../reviews/screens/settings/default.md) | [L: ⚪](../../reviews/screens/settings/default.md#desktop-light) · [D: ⚪](../../reviews/screens/settings/default.md#desktop-dark) | [L: ⚪](../../reviews/screens/settings/default.md#large-desktop-light) · [D: ⚪](../../reviews/screens/settings/default.md#large-desktop-dark) | [L: ⚪](../../reviews/screens/settings/default.md#tablet-landscape-light) · [D: ⚪](../../reviews/screens/settings/default.md#tablet-landscape-dark) | [L: ⚪](../../reviews/screens/settings/default.md#tablet-portrait-light) · [D: ⚪](../../reviews/screens/settings/default.md#tablet-portrait-dark) | [L: ⚪](../../reviews/screens/settings/default.md#mobile-light) · [D: ⚪](../../reviews/screens/settings/default.md#mobile-dark) | — |
+| [screens/unsaved-changes · Default](../../reviews/screens/unsaved-changes/default.md) | [L: ⚪](../../reviews/screens/unsaved-changes/default.md#desktop-light) · [D: ⚪](../../reviews/screens/unsaved-changes/default.md#desktop-dark) | [L: ⚪](../../reviews/screens/unsaved-changes/default.md#large-desktop-light) · [D: ⚪](../../reviews/screens/unsaved-changes/default.md#large-desktop-dark) | [L: ⚪](../../reviews/screens/unsaved-changes/default.md#tablet-landscape-light) · [D: ⚪](../../reviews/screens/unsaved-changes/default.md#tablet-landscape-dark) | [L: ⚪](../../reviews/screens/unsaved-changes/default.md#tablet-portrait-light) · [D: ⚪](../../reviews/screens/unsaved-changes/default.md#tablet-portrait-dark) | [L: ⚪](../../reviews/screens/unsaved-changes/default.md#mobile-light) · [D: ⚪](../../reviews/screens/unsaved-changes/default.md#mobile-dark) | — |
+| [/overview · Default](../../reviews/screens/workspace/default.md) | [L: ⚪](../../reviews/screens/workspace/default.md#desktop-light) · [D: ⚪](../../reviews/screens/workspace/default.md#desktop-dark) | [L: ⚪](../../reviews/screens/workspace/default.md#large-desktop-light) · [D: ⚪](../../reviews/screens/workspace/default.md#large-desktop-dark) | [L: ⚪](../../reviews/screens/workspace/default.md#tablet-landscape-light) · [D: ⚪](../../reviews/screens/workspace/default.md#tablet-landscape-dark) | [L: ⚪](../../reviews/screens/workspace/default.md#tablet-portrait-light) · [D: ⚪](../../reviews/screens/workspace/default.md#tablet-portrait-dark) | [L: ⚪](../../reviews/screens/workspace/default.md#mobile-light) · [D: ⚪](../../reviews/screens/workspace/default.md#mobile-dark) | — |
+| [/overview · account menu](../../reviews/screens/workspace/account-menu.md) | [L: ⚪](../../reviews/screens/workspace/account-menu.md#desktop-light-account-menu) · — | [L: ⚪](../../reviews/screens/workspace/account-menu.md#large-desktop-light-account-menu) · — | [L: ⚪](../../reviews/screens/workspace/account-menu.md#tablet-landscape-light-account-menu) · — | [L: ⚪](../../reviews/screens/workspace/account-menu.md#tablet-portrait-light-account-menu) · — | [L: ⚪](../../reviews/screens/workspace/account-menu.md#mobile-light-account-menu) · — | — |
+| [/overview · navigation](../../reviews/screens/workspace/navigation.md) | — · — | — · — | — · — | — · — | [L: ⚪](../../reviews/screens/workspace/navigation.md#mobile-light-navigation) · — | — |
+
+</details>

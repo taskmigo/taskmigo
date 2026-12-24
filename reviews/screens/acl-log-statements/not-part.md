@@ -6,41 +6,61 @@
 
 ## desktop-light-not-part
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/acl-log-statements/desktop-light-not-part-candidate.webp)
+
+[![After](../../../images/screens/acl-log-statements/desktop-light-not-part-candidate.webp)](../../../images/screens/acl-log-statements/desktop-light-not-part-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## large-desktop-light-not-part
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/acl-log-statements/large-desktop-light-not-part-candidate.webp)
+
+[![After](../../../images/screens/acl-log-statements/large-desktop-light-not-part-candidate.webp)](../../../images/screens/acl-log-statements/large-desktop-light-not-part-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## mobile-light-not-part
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/acl-log-statements/mobile-light-not-part-candidate.webp)
+
+[![After](../../../images/screens/acl-log-statements/mobile-light-not-part-candidate.webp)](../../../images/screens/acl-log-statements/mobile-light-not-part-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-landscape-light-not-part
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/acl-log-statements/tablet-landscape-light-not-part-candidate.webp)
+
+[![After](../../../images/screens/acl-log-statements/tablet-landscape-light-not-part-candidate.webp)](../../../images/screens/acl-log-statements/tablet-landscape-light-not-part-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-portrait-light-not-part
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/acl-log-statements/tablet-portrait-light-not-part-candidate.webp)
+
+[![After](../../../images/screens/acl-log-statements/tablet-portrait-light-not-part-candidate.webp)](../../../images/screens/acl-log-statements/tablet-portrait-light-not-part-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 

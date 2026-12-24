@@ -6,81 +6,81 @@
 
 ## desktop-dark
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
 ## desktop-light
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
 ## large-desktop-dark
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
 ## large-desktop-light
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
 ## mobile-dark
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
 ## mobile-light
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
 ## tablet-landscape-dark
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
 ## tablet-landscape-light
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
 ## tablet-portrait-dark
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 
 ## tablet-portrait-light
 
-**🟢 Unchanged**
+**🔴 Not captured**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+No screenshot available: capture failed and did not produce this candidate. See the failed capture tests in the overview.
 
 ---
 

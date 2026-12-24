@@ -6,41 +6,61 @@
 
 ## desktop-light-unavailable
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/person-details/desktop-light-unavailable-candidate.webp)
+
+[![After](../../../images/screens/person-details/desktop-light-unavailable-candidate.webp)](../../../images/screens/person-details/desktop-light-unavailable-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## large-desktop-light-unavailable
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/person-details/large-desktop-light-unavailable-candidate.webp)
+
+[![After](../../../images/screens/person-details/large-desktop-light-unavailable-candidate.webp)](../../../images/screens/person-details/large-desktop-light-unavailable-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## mobile-light-unavailable
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/person-details/mobile-light-unavailable-candidate.webp)
+
+[![After](../../../images/screens/person-details/mobile-light-unavailable-candidate.webp)](../../../images/screens/person-details/mobile-light-unavailable-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-landscape-light-unavailable
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/person-details/tablet-landscape-light-unavailable-candidate.webp)
+
+[![After](../../../images/screens/person-details/tablet-landscape-light-unavailable-candidate.webp)](../../../images/screens/person-details/tablet-landscape-light-unavailable-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
 ## tablet-portrait-light-unavailable
 
-**🟢 Unchanged**
+**⚪ Unverified**
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[Open original capture candidate](../../../images/screens/person-details/tablet-portrait-light-unavailable-candidate.webp)
+
+[![After](../../../images/screens/person-details/tablet-portrait-light-unavailable-candidate.webp)](../../../images/screens/person-details/tablet-portrait-light-unavailable-candidate.webp)
+
+Candidate captured; comparison did not establish its result. This is not an approved visual result.
 
 ---
 
