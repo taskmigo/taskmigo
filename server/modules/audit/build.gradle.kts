@@ -14,6 +14,7 @@ dependencies {
     implementation(platform(libs.spring.boot.bom))
     api(project(":modules:foundation:core"))
 
+    implementation(project(":modules:foundation:redaction"))
     implementation(libs.spring.boot.core.starter)
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.jackson.databind)
