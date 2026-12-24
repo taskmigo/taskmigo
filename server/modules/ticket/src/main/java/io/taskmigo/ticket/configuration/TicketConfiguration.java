@@ -7,6 +7,7 @@ import io.taskmigo.ticket.application.TicketQueryFieldCatalog;
 import io.taskmigo.ticket.application.TicketQueryRepository;
 import io.taskmigo.ticket.application.TicketRepository;
 import io.taskmigo.ticket.application.TicketServiceImpl;
+import io.taskmigo.ticket.application.api.TicketQueryFieldSnapshotScope;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.field.application.TicketFieldRegistry;
 import io.taskmigo.ticket.field.application.TicketFieldServiceImpl;
@@ -15,6 +16,8 @@ import io.taskmigo.ticket.type.application.TicketTypeRepository;
 import io.taskmigo.ticket.type.application.TicketTypeServiceImpl;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import java.time.Clock;
+import java.util.function.Supplier;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -22,8 +25,11 @@ import org.springframework.context.annotation.Configuration;
 class TicketConfiguration {
 
     @Bean
-    TicketQueryFieldCatalog ticketQueryFieldCatalog(TicketFieldRegistry fields) {
-        return new TicketQueryFieldCatalog(fields);
+    TicketQueryFieldCatalog ticketQueryFieldCatalog(
+        TicketFieldRegistry fields,
+        ObjectProvider<TicketQueryFieldSnapshotScope> scope
+    ) {
+        return new TicketQueryFieldCatalog(fields, scope.getIfAvailable(() -> Supplier::get));
     }
 
     @Bean

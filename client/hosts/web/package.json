@@ -35,6 +35,7 @@
     "@taskmigo/sdk": "workspace:*",
     "@taskmigo/sdk-react": "workspace:*",
     "@taskmigo/ui": "workspace:*",
+    "jsonc-parser": "3.3.1",
     "lucide-react": "1.88.0",
     "next": "16.5.1",
     "next-intl": "4.17.4",

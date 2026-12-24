@@ -17,6 +17,7 @@ export type PageName =
   | "groups"
   | "people"
   | "accessRules"
+  | "statementPlayground"
   | "addPerson"
   | "person"
   | "settings"

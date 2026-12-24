@@ -14,8 +14,15 @@ type Completion = {
   insertText: string;
   start: number;
   end: number;
+  /** Groups candidates under a heading; groups keep the order of their first candidate. */
+  section?: string | undefined;
+  /** Where the caret goes inside the inserted text; its end by default. */
+  caret?: number | undefined;
   isCurrent?: () => boolean;
 };
+
+/** Muted text shown after a position, such as the name behind an identifier. It is not part of the value. */
+type Hint = { at: number; text: string };
 
 type CodeEditorProperties = {
   value: string;
@@ -27,17 +34,24 @@ type CodeEditorProperties = {
   placeholder?: string | undefined;
   highlight: (source: string) => readonly HighlightToken[];
   diagnostics?: readonly Diagnostic[];
+  hints?: readonly Hint[];
+  /**
+   * A document of several lines: numbered lines, paired brackets and quotes, a preselected candidate, and a
+   * taller surface.
+   */
+  multiline?: boolean;
   completionScope?: object | undefined;
   complete: (source: string, cursor: number, signal: AbortSignal) => Promise<readonly Completion[]>;
   onChange: (source: string, cursor: number) => void;
 };
 
 async function loadCodeMirror() {
-  const [state, view, autocomplete, commands, lint] = await Promise.all([
+  const [state, view, autocomplete, commands, language, lint] = await Promise.all([
     import("@codemirror/state"),
     import("@codemirror/view"),
     import("@codemirror/autocomplete"),
     import("@codemirror/commands"),
+    import("@codemirror/language"),
     import("@codemirror/lint"),
   ]);
 
@@ -46,9 +60,11 @@ async function loadCodeMirror() {
     view,
     autocomplete,
     commands,
+    language,
     lint,
     externalUpdate: state.Annotation.define<boolean>(),
     tappedDiagnostic: state.StateEffect.define<Tooltip | false>(),
+    shownHints: state.StateEffect.define<readonly Hint[]>(),
   };
 }
 
@@ -96,6 +112,72 @@ function syntaxHighlighting(runtime: CodeMirrorRuntime, highlight: CodeEditorPro
     },
     { decorations: (plugin) => plugin.decorations },
   );
+}
+
+/** Indents by the brackets around a new line, for documents without a grammar. */
+function bracketIndentation({ language }: CodeMirrorRuntime) {
+  return language.indentService.of((context, position) => {
+    // The context reports an empty line when a break splits a pair of brackets, so read the document.
+    const { doc } = context.state;
+    const line = doc.lineAt(position);
+
+    const before =
+      position === line.from && line.number > 1
+        ? doc.line(line.number - 1).text
+        : line.text.slice(0, position - line.from);
+
+    const base = context.countColumn(before, before.search(/\S|$/));
+
+    if (/[{[(]\s*$/.test(before)) {
+      return base + context.unit;
+    }
+
+    return /^\s*[}\])]/.test(context.textAfterPos(position)) ? Math.max(base - context.unit, 0) : base;
+  });
+}
+
+function hintDecorations(runtime: CodeMirrorRuntime) {
+  const { Decoration, EditorView, WidgetType } = runtime.view;
+
+  class HintWidget extends WidgetType {
+    constructor(readonly text: string) {
+      super();
+    }
+
+    override eq(other: HintWidget) {
+      return other.text === this.text;
+    }
+
+    toDOM() {
+      const element = document.createElement("span");
+      element.className = "x-code-hint";
+      element.textContent = this.text;
+
+      return element;
+    }
+  }
+
+  return runtime.state.StateField.define({
+    create: () => Decoration.none,
+    update(hints, transaction) {
+      const shown = transaction.effects.find((effect) => effect.is(runtime.shownHints));
+      if (!shown) {
+        // A DecorationSet maps through changes; it is not an array.
+        // eslint-disable-next-line unicorn/no-array-callback-reference
+        return hints.map(transaction.changes);
+      }
+
+      const length = transaction.newDoc.length;
+
+      return Decoration.set(
+        (shown.value as readonly Hint[])
+          .filter(({ at }) => at <= length)
+          .map(({ at, text }) => Decoration.widget({ widget: new HintWidget(text), side: 1 }).range(at)),
+        true,
+      );
+    },
+    provide: (field) => EditorView.decorations.from(field),
+  });
 }
 
 function completionSource(
@@ -150,6 +232,8 @@ function completionSource(
       return noCompletion;
     }
 
+    const sections = [...new Set(options.flatMap(({ section }) => section ?? []))];
+
     return {
       from: Math.min(...options.map((candidate) => candidate.start)),
       to: Math.max(...options.map((candidate) => candidate.end)),
@@ -157,6 +241,9 @@ function completionSource(
       options: options.map((candidate) => ({
         label: candidate.label,
         detail: candidate.detail,
+        ...(candidate.section !== undefined && {
+          section: { name: candidate.section, rank: sections.indexOf(candidate.section) },
+        }),
         apply(view, completion) {
           // A response can outlive its authorization or document; check both at selection time.
           if (
@@ -171,7 +258,7 @@ function completionSource(
 
           view.dispatch({
             changes: { from: candidate.start, to: candidate.end, insert: candidate.insertText },
-            selection: { anchor: candidate.start + candidate.insertText.length },
+            selection: { anchor: candidate.start + (candidate.caret ?? candidate.insertText.length) },
             annotations: runtime.autocomplete.pickedCompletion.of(completion),
             userEvent: "input.complete",
             scrollIntoView: true,
@@ -305,6 +392,8 @@ function CodeEditorSurface({
   placeholder,
   highlight,
   diagnostics,
+  hints,
+  multiline = false,
   completionScope,
   complete,
   onChange,
@@ -325,7 +414,17 @@ function CodeEditorSurface({
 
     const { Compartment, EditorState, Prec } = runtime.state;
     const { EditorView, keymap, placeholder: editorPlaceholder } = runtime.view;
-    const { autocompletion, completionKeymap, startCompletion, closeCompletion } = runtime.autocomplete;
+
+    const {
+      acceptCompletion,
+      autocompletion,
+      closeBrackets,
+      closeBracketsKeymap,
+      completionKeymap,
+      startCompletion,
+      closeCompletion,
+    } = runtime.autocomplete;
+
     const { defaultKeymap, history, historyKeymap } = runtime.commands;
     const initial = latest.current;
     const accessibility = new Compartment();
@@ -343,10 +442,19 @@ function CodeEditorSurface({
           history(),
           // Escape belongs to the innermost active popup; only an unhandled Escape reaches Filter.
           Prec.highest(keymap.of([{ key: "Escape", run: closeCompletion, stopPropagation: true }])),
+          ...(multiline
+            ? [
+                runtime.view.lineNumbers(),
+                closeBrackets(),
+                bracketIndentation(runtime),
+                keymap.of([...closeBracketsKeymap, { key: "Tab", run: acceptCompletion }]),
+              ]
+            : []),
           keymap.of([...completionKeymap, ...defaultKeymap, ...historyKeymap]),
           editorPlaceholder(placeholder ?? ""),
           syntaxHighlighting(runtime, highlight),
           touchDiagnostics(runtime),
+          hintDecorations(runtime),
           autocompletion({
             override: [
               completionSource(
@@ -359,8 +467,9 @@ function CodeEditorSurface({
             activateOnTypingDelay: 150,
             interactionDelay: 0,
             activateOnCompletion: () => true,
-            selectOnOpen: false,
-            maxRenderedOptions: 8,
+            // Enter means a new line in a document, so a candidate must be visibly chosen before Enter takes it.
+            selectOnOpen: multiline,
+            maxRenderedOptions: multiline ? 50 : 8,
             icons: false,
           }),
           EditorView.domEventHandlers({
@@ -405,7 +514,7 @@ function CodeEditorSurface({
       editor.current = undefined;
       view.destroy();
     };
-  }, [runtime, labelledBy, describedBy, maxLength, placeholder, highlight]);
+  }, [runtime, labelledBy, describedBy, maxLength, placeholder, highlight, multiline]);
 
   useLayoutEffect(() => {
     const view = editor.current?.view;
@@ -447,7 +556,21 @@ function CodeEditorSurface({
     }
   }, [runtime, value, diagnostics]);
 
-  return <div ref={parent} data-slot="code-editor" className="x-code-editor min-w-0 rounded-md" />;
+  useLayoutEffect(() => {
+    const view = editor.current?.view;
+    if (view && view.state.doc.toString() === value) {
+      view.dispatch({ effects: runtime.shownHints.of(hints ?? []) });
+    }
+  }, [runtime, value, hints]);
+
+  return (
+    <div
+      ref={parent}
+      data-slot="code-editor"
+      data-multiline={multiline || undefined}
+      className="x-code-editor min-w-0 rounded-md"
+    />
+  );
 }
 
 const LazyCodeEditor = lazy(async () => {

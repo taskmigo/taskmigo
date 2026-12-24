@@ -2,17 +2,12 @@ package io.taskmigo.web.security.objectauthorization;
 
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.statement.StatementTargetPathMatcher;
-import io.taskmigo.query.QueryOperation;
 import io.taskmigo.query.QuerySchemaView;
 import java.util.List;
-import java.util.Optional;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /// Derives Object Authorization target metadata from Spring MVC handler mappings and declared query operations.
@@ -36,12 +31,10 @@ public final class SpringMvcObjectAuthorizationTargetResolver
 
     @Override
     public void afterSingletonsInstantiated() {
-        this.routes = this.handlerMappings
-            .getObject()
-            .getHandlerMethods()
-            .entrySet()
+        this.routes = ApiRoute.discover(this.handlerMappings.getObject())
             .stream()
-            .flatMap(entry -> this.routes(entry.getKey(), entry.getValue()).stream())
+            .filter(route -> route.operation() != null)
+            .map(route -> new Route(route.method(), route.path(), this.schema(route)))
             .toList();
     }
 
@@ -55,42 +48,20 @@ public final class SpringMvcObjectAuthorizationTargetResolver
             .toList();
     }
 
-    private List<Route> routes(RequestMappingInfo mapping, HandlerMethod handler) {
-        Optional<QuerySchemaView> schema = this.schema(handler);
-        if (schema.isEmpty()) {
-            return List.of();
-        }
-        QuerySchemaView declaredSchema = schema.orElseThrow();
-        String version = mapping.getVersionCondition().getVersion();
-        List<String> methods = mapping.getMethodsCondition().getMethods().isEmpty()
-            ? List.of("*")
-            : mapping.getMethodsCondition().getMethods().stream().map(RequestMethod::name).toList();
-        return mapping
-            .getPatternValues()
-            .stream()
-            .map(pattern -> version == null ? pattern : pattern.replace("{version}", version))
-            .flatMap(route -> methods.stream().map(method -> new Route(method, route, declaredSchema)))
-            .toList();
-    }
-
-    private Optional<QuerySchemaView> schema(HandlerMethod handler) {
-        QueryOperation operation = handler.getMethodAnnotation(QueryOperation.class);
-        if (operation == null) {
-            return Optional.empty();
-        }
+    private QuerySchemaView schema(ApiRoute route) {
         List<QuerySchemaView> matches = this.schemas
             .stream()
-            .filter(candidate -> candidate.operation().equals(operation.value()))
+            .filter(candidate -> candidate.operation().equals(route.operation()))
             .toList();
         if (matches.size() != 1) {
             throw new IllegalStateException(
                 "Expected exactly one Object Authorization Query Schema for operation " +
-                    operation.value() +
+                    route.operation() +
                     ", found " +
                     matches.size()
             );
         }
-        return Optional.of(matches.getFirst());
+        return matches.getFirst();
     }
 
     private record Route(String method, String path, QuerySchemaView schema) {

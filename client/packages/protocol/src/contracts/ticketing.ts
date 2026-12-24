@@ -50,8 +50,12 @@ export type TypeStatus = z.infer<typeof typeStatus>;
 
 export const ticketDetail = z
   .object({
-    ticket: ticket.extend({ templateVersionId: z.string() }),
-    template: z.object({ id: z.string(), fields: z.array(templateField) }),
+    ticket: ticket.extend({
+      templateVersionId: z.string(),
+      createdBy: z.string().optional(),
+      createdAt: z.string().optional(),
+    }),
+    template: z.object({ id: z.string(), version: z.number().int().optional(), fields: z.array(templateField) }),
   })
   .refine(({ ticket, template }) => ticket.templateVersionId === template.id);
 

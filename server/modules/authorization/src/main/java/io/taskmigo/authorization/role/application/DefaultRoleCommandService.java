@@ -7,6 +7,7 @@ import io.taskmigo.authorization.role.domain.Role;
 import io.taskmigo.authorization.role.domain.RoleCode;
 import io.taskmigo.authorization.role.domain.hierarchy.RoleHierarchy;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -65,9 +66,24 @@ public final class DefaultRoleCommandService implements RoleCommandService {
 
     @Override
     public void replaceStatements(UUID roleId, Collection<UUID> statementIds) {
-        Role role = this.roles
+        this.save(this.require(roleId), statementIds);
+    }
+
+    @Override
+    public void addStatement(UUID roleId, UUID statementId) {
+        Role role = this.require(roleId);
+        Set<UUID> statementIds = new HashSet<>(role.statementIds());
+        statementIds.add(statementId);
+        this.save(role, statementIds);
+    }
+
+    private Role require(UUID roleId) {
+        return this.roles
             .find(roleId)
             .orElseThrow(() -> new RoleException(RoleException.Type.INVALID_INPUT, "Role does not exist"));
+    }
+
+    private void save(Role role, Collection<UUID> statementIds) {
         if (role.replaceStatements(statementIds)) {
             this.roles.save(role);
         }

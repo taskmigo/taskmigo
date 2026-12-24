@@ -1,0 +1,340 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { PlaygroundDraft, PlaygroundInput } from "@taskmigo/protocol";
+import { SDKProvider } from "@taskmigo/sdk-react";
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
+import { fields, operations } from "./playground-fixtures.ts";
+import { StatementPlayground } from "./StatementPlayground.tsx";
+
+afterEach(cleanup);
+
+const ok = <Data,>(data: Data) => ({ ok: true, value: { success: true, data } });
+const role = { id: "r1", name: "Administrator" };
+
+const allowUpdate = {
+  id: "s1",
+  code: "ticket_update",
+  description: "Allows updates.",
+  effect: "ALLOW",
+  scope: "OBJECT",
+  target: { api: { method: "PATCH", path: ".*" } },
+  policy: "true",
+};
+
+/** A server where everyone may update Tickets, and the draft refuses critical ones and those without a severity. */
+async function run({ draft, inputs }: { draft?: PlaygroundDraft; inputs: PlaygroundInput[] }) {
+  const draftError = draft?.policy.includes("==") ? undefined : "The condition is not complete";
+  const tested = draft && !draftError;
+
+  return ok({
+    draftError,
+    statements: [allowUpdate],
+    results: inputs.map(({ object }) => {
+      const severity = object?.["severity"];
+      const blocks = tested && (severity === null || severity === "critical");
+      const evaluation = { comparesAbsent: false, sources: [] };
+
+      return {
+        problems: [],
+        principal: { id: "0198b1c2-0000-7000-8000-000000000001", username: "linh.tran" },
+        current: { allowed: true, decidedIn: "OBJECT" },
+        ...(tested && { withDraft: { allowed: !blocks, decidedIn: "OBJECT" }, draftReach: "EVALUATED" }),
+        objectEvaluated: true,
+        statements: [
+          {
+            ...evaluation,
+            statementId: "s1",
+            outcome: "ALLOWS",
+            decidesCurrent: true,
+            decidesWithDraft: tested && !blocks,
+            sources: [
+              { role, groups: [] },
+              { role, groups: [{ id: "g1", name: "Operations" }] },
+            ],
+          },
+          ...(tested
+            ? [
+                {
+                  ...evaluation,
+                  outcome: blocks ? "DENIES" : "DOES_NOT_MATCH",
+                  comparesAbsent: severity === null,
+                  decidesCurrent: false,
+                  decidesWithDraft: blocks,
+                },
+              ]
+            : []),
+        ],
+      };
+    }),
+  });
+}
+
+const ticketTypeId = "0198b1c2-0000-7000-8000-0000000000b1";
+const versionId = "0198b1c2-0000-7000-8000-0000000000c1";
+
+/** One stored Ticket whose Type is one of many. */
+const ticketing = {
+  tickets: {
+    list: async () => ok([{ id: "t-7", title: "VPN is down", status: "Open" }]),
+    get: async () =>
+      ok({
+        ticket: { id: "t-7", title: "VPN is down", status: "Open", ticketTypeId, customFields: { severity: "low" } },
+        template: { id: versionId, version: 2, fields: [] },
+      }),
+  },
+  ticketTypes: {
+    list: vi.fn(async () =>
+      ok([{ id: ticketTypeId, key: "incident", name: "Incident" }, ...["a", "b", "c"].map((id) => ({ id, name: id }))]),
+    ),
+    listTemplates: vi.fn(async (_request: { id: string }) => ok([{ id: versionId, version: 2, status: "ACTIVE" }])),
+    getTemplate: vi.fn(async () => ok({ fields: [] })),
+  },
+};
+
+function open(overrides = {}) {
+  const statementPlayground = {
+    operations: vi.fn(async () => ok({ operations })),
+    run: vi.fn(run),
+    createStatement: vi.fn(async () => ok({ id: "s2" })),
+  };
+
+  const sdk = {
+    statementPlayground,
+    ticketFields: { list: async () => ok(fields) },
+    ticketTypes: { list: async () => ok([]) },
+    users: { list: async () => ok([]) },
+    ...overrides,
+  } as never;
+
+  render(
+    <IntlTestProvider>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <SDKProvider sdk={sdk}>
+          <StatementPlayground />
+        </SDKProvider>
+      </QueryClientProvider>
+    </IntlTestProvider>,
+  );
+
+  return statementPlayground;
+}
+
+const input = (severity: string) =>
+  `{"user": "linh.tran", "request": "PATCH /api/v0/tickets/t-42", "object": {"severity": ${severity}}}`;
+
+const row = (name: string) => page.getByRole("row", { name: new RegExp(name) });
+
+async function expectResult(name: string) {
+  await userEvent.click(page.getByRole("combobox", { name: "Expected" }));
+  await userEvent.click(page.getByRole("option", { name, exact: true }));
+}
+
+/** Clears the document with keys first: `fill` over several lines loses the text in Firefox. */
+async function writeInput(name: string, source: string) {
+  const editor = page.getByRole("textbox", { name: "JSON of " + name });
+  await userEvent.click(editor);
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}{Backspace}");
+  await userEvent.fill(editor, source);
+}
+
+/** A Deny on critical Tickets with one input. */
+async function writeDraft(policy = 'object.severity == "critical"') {
+  await userEvent.fill(page.getByRole("textbox", { name: "API path" }), "/api/v0/tickets/.*");
+  await userEvent.click(page.getByRole("combobox", { name: "Method" }));
+  await userEvent.click(page.getByRole("option", { name: "PATCH" }));
+  await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), policy);
+  await writeInput("Input 1", input('"critical"'));
+}
+
+const runAll = () => userEvent.click(page.getByRole("button", { name: "Run all" }));
+
+describe(
+  "Statement playground",
+  { meta: { requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"], issue: ["taskmigo/taskmigo#633"] } },
+  () => {
+    // The longest scenario also pays for the first render, which takes WebKit several seconds on a busy machine.
+    test("runs every input and compares each with its expected result", { timeout: 30_000 }, async () => {
+      const api = open();
+      await writeDraft();
+      await expectResult("Not allowed");
+      await userEvent.click(page.getByRole("button", { name: "Add input" }));
+      await userEvent.fill(page.getByRole("textbox", { name: "Name" }), "Low severity");
+      await writeInput("Low severity", input('"low"'));
+      await expectResult("Not allowed");
+      await runAll();
+
+      await expect.element(row("Input 1")).toHaveTextContent("Input 1AllowedNot allowedNot allowed");
+      await expect.element(row("Input 1").getByLabelText("As expected")).toBeVisible();
+      await expect.element(row("Low severity")).toHaveTextContent("Low severityAllowedAllowedNot allowedWrong");
+      await expect.element(page.getByText("2 inputs, 1 not as expected")).toBeVisible();
+
+      expect(api.run).toHaveBeenCalledExactlyOnceWith({
+        draft: {
+          effect: "deny",
+          scope: "object",
+          method: "PATCH",
+          path: "/api/v0/tickets/.*",
+          policy: 'object.severity == "critical"',
+        },
+        inputs: ["critical", "low"].map((severity) => ({
+          user: "linh.tran",
+          method: "PATCH",
+          path: "/api/v0/tickets/t-42",
+          object: { severity },
+        })),
+      });
+    });
+
+    test("explains a result by its Statements and shows one of them in a dialog", async () => {
+      open();
+      await writeDraft();
+      await runAll();
+
+      await expect.element(page.getByRole("heading", { name: "Result: Input 1" })).toBeVisible();
+
+      await expect
+        .element(row("Draft Statement"))
+        .toHaveTextContent("Draft StatementDecides the resultDeny0Not allowed");
+
+      await userEvent.click(page.getByRole("button", { name: "ticket_update" }));
+      const dialog = page.getByRole("dialog", { name: "ticket_update" });
+      await expect.element(dialog).toHaveTextContent("Allows updates.");
+      await expect.element(dialog).toHaveTextContent("Received from (2)");
+      await expect.element(dialog).toHaveTextContent("Role Administrator");
+      await expect.element(dialog).toHaveTextContent("Group Operations");
+    });
+
+    test("tests a User who does not exist and shows what the condition compared", async () => {
+      const api = open();
+      await writeDraft('object.severity == "critical" && object.createdBy == principal.id');
+      const madeUp = "00000000-0000-7000-8000-0000000000ff";
+
+      await writeInput(
+        "Input 1",
+        `{"user": {"username": "new.hire", "roles": ["developer"]}, "request": "PATCH /api/v0/tickets/t-42", "object": {"severity": "low", "createdBy": "${madeUp}"}}`,
+      );
+
+      await expect
+        .element(page.getByRole("textbox", { name: "JSON of Input 1" }))
+        .toHaveTextContent(/new\.hire.*new\.hire/);
+
+      await runAll();
+      await userEvent.click(page.getByRole("button", { name: "Draft Statement" }));
+      const dialog = page.getByRole("dialog", { name: "Draft Statement" });
+
+      await expect.element(dialog.getByRole("row", { name: "object.severity" })).toHaveTextContent(/low$/);
+
+      await expect
+        .element(dialog.getByRole("row", { name: "object.createdBy" }))
+        .toHaveTextContent("new.hire" + madeUp);
+
+      await expect.element(dialog.getByRole("row", { name: "principal.id" })).toHaveTextContent(/linh\.tran/);
+
+      expect(api.run).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          inputs: [
+            expect.objectContaining({
+              user: "new.hire",
+              assumed: { id: madeUp, roles: ["developer"], groups: [] },
+            }),
+          ],
+        }),
+      );
+    });
+
+    test("fills an input from a Ticket for the same User, reading only the Type of that Ticket", async () => {
+      open(ticketing);
+
+      await writeInput(
+        "Input 1",
+        '{"user": {"username": "new.hire", "roles": ["developer"]}, "request": "GET /api/v0/tickets"}',
+      );
+
+      await userEvent.click(page.getByRole("button", { name: "Fill from a Ticket" }));
+      await userEvent.click(page.getByRole("button", { name: /VPN is down/ }));
+
+      const editor = page.getByRole("textbox", { name: "JSON of Input 1" });
+      await expect.element(editor).toHaveTextContent('"title": "VPN is down"');
+      await expect.element(editor).toHaveTextContent('"username": "new.hire"');
+      await expect.element(editor).toHaveTextContent('"template": "incident@2"');
+      await vi.waitFor(() => expect(ticketing.ticketTypes.getTemplate).toHaveBeenCalledOnce());
+
+      expect(ticketing.ticketTypes.list).toHaveBeenCalledOnce();
+      expect(ticketing.ticketTypes.listTemplates.mock.calls.map(([{ id }]) => id)).toEqual([ticketTypeId]);
+    });
+
+    test("tells why a Deny blocks a resource that has no value to compare", async () => {
+      open();
+      await writeDraft();
+      await writeInput("Input 1", input("null"));
+      await runAll();
+
+      await expect.element(page.getByText(/compares an attribute that has no value/)).toBeVisible();
+    });
+
+    test("marks a result as outdated once the draft changes", async () => {
+      open();
+      await writeDraft();
+      await runAll();
+      await expect.element(page.getByRole("heading", { name: "Result: Input 1" })).toBeVisible();
+      await expect.element(page.getByText("Changed since this run")).not.toBeInTheDocument();
+
+      await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), 'object.severity == "low"');
+      await expect.element(page.getByText("Changed since this run")).toBeVisible();
+    });
+
+    test("shows why a draft is refused, judges no expected result with it and does not create it", async () => {
+      open();
+      await writeDraft("object.severity");
+      await expectResult("Not allowed");
+      await runAll();
+
+      await expect.element(page.getByText("The condition is not complete")).toBeVisible();
+      await expect.element(row("Input 1")).toHaveTextContent(/^Input 1AllowedNot allowed$/);
+      await expect.element(page.getByRole("button", { name: "Create Statement" })).toBeDisabled();
+    });
+
+    test("keeps an unreadable input out of the run and lists its problems by line", async () => {
+      const api = open();
+      await writeDraft();
+
+      await writeInput("Input 1", '{\n"user": 5,\n"request": "tickets"}');
+
+      await runAll();
+
+      await expect.element(row("Input 1")).toHaveTextContent("Not run");
+
+      expect(
+        page
+          .getByRole("list", { name: "Problems in the JSON" })
+          .getByRole("listitem")
+          .elements()
+          .map(({ textContent }) => textContent.slice(0, 6)),
+      ).toEqual(["Line 2", "Line 3"]);
+
+      expect(api.run).not.toHaveBeenCalled();
+
+      await userEvent.click(page.getByRole("button", { name: "Add input" }));
+      await expect.element(row("Input 2")).toHaveTextContent(/^Input 2$/);
+    });
+
+    test("creates the draft under a code", async () => {
+      const api = open();
+      await writeDraft();
+      await userEvent.click(page.getByRole("button", { name: "Create Statement" }));
+      const dialog = page.getByRole("dialog", { name: "Create Statement" });
+      await expect.element(dialog).toHaveTextContent("it applies to nobody until it is assigned");
+      await userEvent.fill(dialog.getByRole("textbox", { name: "Code" }), "ticket_critical_deny");
+      await userEvent.click(dialog.getByRole("button", { name: "Create" }));
+
+      await expect.element(page.getByText("Statement ticket_critical_deny was created.")).toBeVisible();
+
+      expect(api.createStatement).toHaveBeenCalledExactlyOnceWith({
+        code: "ticket_critical_deny",
+        statement: expect.objectContaining({ effect: "deny", policy: 'object.severity == "critical"' }),
+      });
+    });
+  },
+);

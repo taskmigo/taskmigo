@@ -6,13 +6,10 @@ import io.taskmigo.query.model.QueryExpression;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.time.Instant;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
-import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /// Projects the compiler's validated predicate and effective field capabilities for an editor.
@@ -40,7 +37,6 @@ final class FilterAssistance {
 
     private static QueryLanguageSchema.Field field(QueryFieldDescriptor descriptor) {
         String path = descriptor.path().text();
-        Class<?> type = descriptor.type().rawType();
         List<String> operators = descriptor
             .operators()
             .stream()
@@ -51,33 +47,12 @@ final class FilterAssistance {
         return new QueryLanguageSchema.Field(
             path,
             "object." + path,
-            valueType(type),
+            // Filters treat selected options as text; only access rules need to tell them apart.
+            descriptor.membership() ? "STRING" : descriptor.valueType(),
             descriptor.nullable(),
             descriptor.sortable(),
             operators
         );
-    }
-
-    private static String valueType(Class<?> type) {
-        if (type == UUID.class) {
-            return "UUID";
-        }
-        if (type == LocalDate.class) {
-            return "DATE";
-        }
-        if (type == Instant.class) {
-            return "DATETIME";
-        }
-        if (type == boolean.class || type == Boolean.class) {
-            return "BOOLEAN";
-        }
-        if (type.isEnum()) {
-            return "ENUM";
-        }
-        if (Number.class.isAssignableFrom(type) || (type.isPrimitive() && type != char.class)) {
-            return "NUMBER";
-        }
-        return "STRING";
     }
 
     private static String symbol(QueryOperator operator) {

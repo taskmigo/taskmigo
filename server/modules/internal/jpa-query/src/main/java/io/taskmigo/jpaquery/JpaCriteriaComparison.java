@@ -6,6 +6,7 @@ import jakarta.persistence.criteria.Predicate;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 /// Builds ordered JPA Criteria comparisons used by the JPA Query expression binder.
@@ -54,6 +55,10 @@ final class JpaCriteriaComparison {
         }
         if (type == Instant.class) {
             return compareComparable(builder, left.as(Instant.class), right.as(Instant.class), operator);
+        }
+        // #634: Date Ticket Fields offer ordering, so it must work for LocalDate too.
+        if (type == LocalDate.class) {
+            return compareComparable(builder, left.as(LocalDate.class), right.as(LocalDate.class), operator);
         }
         if (type == Character.class || type == char.class) {
             return compareComparable(builder, left.as(Character.class), right.as(Character.class), operator);

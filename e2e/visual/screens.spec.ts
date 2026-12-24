@@ -1469,6 +1469,90 @@ test("People details with Effective Statements and an unavailable person", async
   await captureScreenshot(page, ["screens", "person-details", testInfo.project.name + "-unavailable.webp"], true);
 });
 
+test("Statement playground", async ({ page }, testInfo) => {
+  // This scope has custom Fields and two versions of the Bug Template.
+  await page
+    .context()
+    .setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-type-management:" + testInfo.testId });
+  await signIn(page, "/access/rules");
+  await page.getByRole("link", { name: "Statement playground" }).click();
+  await expect(page.getByRole("heading", { name: "Statement playground", level: 1 })).toBeVisible();
+
+  await page.getByRole("combobox", { name: "Method" }).click();
+  await page.getByRole("option", { name: "PATCH", exact: true }).click();
+  await page.getByRole("textbox", { name: "API path" }).fill("/api/v0/tickets/.*");
+  await page
+    .getByRole("textbox", { name: "Condition" })
+    .fill('object.priority == "high"\n  && object.createdBy != principal.id');
+  await page.getByRole("button", { name: "Add Role" }).click();
+  await page.getByRole("dialog").getByText("Developer", { exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Done", exact: true }).click();
+
+  const json = page.getByRole("textbox", { name: /^JSON of/ });
+  const cases = [
+    {
+      name: "High priority",
+      user: { username: "new.developer", roles: ["developer"], groups: ["engineering"] },
+      priority: "high",
+      expected: "Not allowed",
+    },
+    { name: "Low priority", user: "ada.lovelace", priority: "low", expected: "Not allowed" },
+  ];
+  for (const [index, { name, user, priority, expected }] of cases.entries()) {
+    if (index > 0) await page.getByRole("button", { name: "Add input" }).click();
+    await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
+    await page.getByRole("combobox", { name: "Expected" }).click();
+    await page.getByRole("option", { name: expected, exact: true }).click();
+    const input = {
+      user,
+      request: "PATCH /api/v0/tickets/t-42",
+      template: "bug@2",
+      object: { title: "Sign-in fails", createdBy: "00000000-0000-4000-8000-000000000602", priority },
+    };
+    await json.fill(JSON.stringify(input, undefined, 2));
+  }
+  await expect(json.getByText("alan.turing", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Run all" }).click();
+  await expect(page.getByText("2 inputs, 1 not as expected", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "High priority", exact: true }).click();
+  const result = page.getByRole("region", { name: "Result: High priority" });
+  await expect(result.getByText("Decides the result", { exact: true }).locator("visible=true")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.mouse.move(0, 0);
+  await scrollToTop(page);
+  await captureThemes(page, testInfo, "statement-playground");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+
+  // The lower sections are taller than some screens, so hide the sticky header while capturing them.
+  const hideHeader = await page.addStyleTag({ content: "header { visibility: hidden !important; }" });
+  const inputs = page.getByRole("region", { name: "Input", exact: true });
+  await captureScreenshot(inputs, ["screens", "statement-playground-inputs", testInfo.project.name + ".webp"], true);
+  await captureScreenshot(result, ["screens", "statement-playground-result", testInfo.project.name + ".webp"], true);
+  await hideHeader.evaluate((element) => (element as Element).remove());
+
+  await result.getByRole("button", { name: "Draft Statement", exact: true }).locator("visible=true").click();
+  const dialog = page.getByRole("dialog", { name: "Draft Statement" });
+  await expect(dialog.getByText("Group Engineering", { exact: true })).toBeVisible();
+  await captureScreenshot(dialog, ["screens", "statement-playground-dialog", testInfo.project.name + ".webp"], true);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  // Suggestions name the Fields and Options of the chosen Template.
+  await json.fill(
+    '{"user": "ada.lovelace", "request": "PATCH /api/v0/tickets/t-42", "template": "bug@2", "object": {}}',
+  );
+  await json.press("ArrowLeft");
+  await json.press("ArrowLeft");
+  await json.pressSequentially('"');
+  const suggestions = page.getByRole("listbox");
+  await expect(suggestions.getByRole("option", { name: /priority/ })).toBeVisible();
+  await captureScreenshot(
+    suggestions,
+    ["screens", "statement-playground-suggestions", testInfo.project.name + ".webp"],
+    true,
+  );
+});
+
 test("Edit person", async ({ page }, testInfo) => {
   await page.context().setExtraHTTPHeaders(scenarioHeaders(testInfo));
   await signIn(page, "/team/people/00000000-0000-4000-8000-000000000601/edit");

@@ -1,5 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { useState } from "react";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { CodeEditor } from "./CodeEditor";
 
@@ -245,4 +246,81 @@ test("rejects a visible completion when its authorization is revoked before sele
 
   expect(changed).not.toHaveBeenCalled();
   await expect.element(input).toHaveTextContent(source);
+});
+
+const candidate = (label: string, section: string) => ({
+  label,
+  section,
+  detail: "",
+  insertText: `${label}()`,
+  caret: label.length + 1,
+  start: 0,
+  end: 1,
+});
+
+function MultilineEditor({ initial, ...rest }: { initial: string } & Partial<Parameters<typeof CodeEditor>[0]>) {
+  const [source, setSource] = useState({ value: initial, cursor: initial.length });
+
+  return (
+    <>
+      <span id="editor-label">Document</span>
+      <span id="editor-hint">Hint</span>
+      <CodeEditor
+        multiline
+        labelledBy="editor-label"
+        describedBy="editor-hint"
+        maxLength={16_000}
+        highlight={highlight}
+        complete={complete}
+        {...source}
+        {...rest}
+        onChange={(value, cursor) => setSource({ value, cursor })}
+      />
+      <output>{source.value}</output>
+    </>
+  );
+}
+
+describe("a document of several lines", { meta: { issue: ["taskmigo/taskmigo#633"] } }, () => {
+  test("numbers its lines, pairs brackets and indents between them", async () => {
+    const { container } = render(<MultilineEditor initial="" />);
+    await page.getByRole("textbox", { name: "Document" }).click();
+    await userEvent.keyboard("{{{Enter}a{Enter}[[{Enter}b");
+
+    await expect.element(page.getByRole("status")).toHaveTextContent("{ a [ b ] }");
+    expect(container.querySelector("output")?.textContent).toBe("{\n  a\n  [\n    b\n  ]\n}");
+    expect(container.querySelectorAll(".cm-lineNumbers .cm-gutterElement").length).toBeGreaterThanOrEqual(6);
+  });
+
+  test("takes the preselected candidate with Tab, groups candidates and places the caret inside", async () => {
+    const { container } = render(
+      <MultilineEditor
+        initial=""
+        complete={async (value) => (value === "a" ? [candidate("ask", "Used"), candidate("add", "Other")] : [])}
+      />,
+    );
+
+    await page.getByRole("textbox", { name: "Document" }).click();
+    await userEvent.keyboard("a");
+    await expect.element(page.getByRole("option", { name: "ask" })).toHaveAttribute("aria-selected", "true");
+
+    expect([...container.querySelectorAll("completion-section")].map(({ textContent }) => textContent)).toEqual([
+      "Used",
+      "Other",
+    ]);
+
+    await userEvent.keyboard("{Tab}");
+    await expect.element(page.getByRole("status")).toHaveTextContent("ask()");
+    await userEvent.keyboard("x");
+    await expect.element(page.getByRole("status")).toHaveTextContent("ask(x)");
+  });
+
+  test("shows hints beside the source without making them part of it", async () => {
+    const { container } = render(<MultilineEditor initial={'"42",'} hints={[{ at: 4, text: "minh.pham" }]} />);
+    await expect.element(page.getByText("minh.pham")).toBeVisible();
+    await page.getByRole("textbox", { name: "Document" }).click();
+    await userEvent.keyboard("{End} ");
+    await expect.element(page.getByRole("status")).toHaveTextContent('"42",');
+    expect(container.querySelector("output")?.textContent).toBe('"42", ');
+  });
 });

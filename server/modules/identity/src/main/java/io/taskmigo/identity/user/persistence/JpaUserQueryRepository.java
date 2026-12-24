@@ -66,6 +66,14 @@ public class JpaUserQueryRepository implements UserQueryRepository {
     }
 
     @Override
+    public Optional<UserInfo> findByUsername(String username) {
+        return this.users
+            .findByUsername(username)
+            .filter(user -> user.status() != UserStatus.TOMBSTONE)
+            .map(JpaUserQueryRepository::info);
+    }
+
+    @Override
     public Optional<User> findForDelete(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
         return this.authorizedFind(id, authorization, this.deleteAuthorizationBinder).map(UserEntity::toDomain);
     }

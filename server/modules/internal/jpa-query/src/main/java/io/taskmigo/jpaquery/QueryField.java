@@ -36,6 +36,7 @@ public final class QueryField<E, V> {
     private final Set<QueryOperator> operators;
     private final boolean sortable;
     private final String sourceIdentity;
+    private final boolean membership;
 
     private QueryField(
         QueryPath path,
@@ -46,7 +47,8 @@ public final class QueryField<E, V> {
         @Nullable JpaPath<E, V> staticPath,
         Set<QueryOperator> operators,
         boolean sortable,
-        String sourceIdentity
+        String sourceIdentity,
+        boolean membership
     ) {
         this.path = Objects.requireNonNull(path);
         this.type = Objects.requireNonNull(type);
@@ -57,6 +59,7 @@ public final class QueryField<E, V> {
         this.operators = Set.copyOf(operators);
         this.sortable = sortable;
         this.sourceIdentity = Objects.requireNonNull(sourceIdentity);
+        this.membership = membership;
     }
 
     /// Creates a static JPA-path field without expression capabilities until explicitly allow-listed.
@@ -83,7 +86,8 @@ public final class QueryField<E, V> {
             path,
             Set.of(),
             false,
-            path.queryPath().text()
+            path.queryPath().text(),
+            false
         );
     }
 
@@ -119,7 +123,8 @@ public final class QueryField<E, V> {
             null,
             Set.of(),
             false,
-            Objects.requireNonNull(sourceIdentity)
+            Objects.requireNonNull(sourceIdentity),
+            false
         );
     }
 
@@ -143,7 +148,8 @@ public final class QueryField<E, V> {
             this.staticPath,
             requested,
             this.sortable,
-            this.sourceIdentity
+            this.sourceIdentity,
+            this.membership
         );
     }
 
@@ -158,7 +164,24 @@ public final class QueryField<E, V> {
             this.staticPath,
             this.operators,
             true,
-            this.sourceIdentity
+            this.sourceIdentity,
+            this.membership
+        );
+    }
+
+    /// Marks this field as holding selected options, so containment tests exact membership.
+    public QueryField<E, V> membership() {
+        return new QueryField<>(
+            this.path,
+            this.type,
+            this.nullable,
+            this.javaType,
+            this.expression,
+            this.staticPath,
+            this.operators,
+            this.sortable,
+            this.sourceIdentity,
+            true
         );
     }
 
@@ -170,7 +193,8 @@ public final class QueryField<E, V> {
             this.nullable,
             this.operators,
             this.sortable,
-            this.sourceIdentity
+            this.sourceIdentity,
+            this.membership
         );
     }
 

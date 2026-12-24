@@ -44,6 +44,9 @@ public interface GroupService {
     /// Returns the named Groups only, without their children, ordered by display name.
     List<GroupInfo> groupsByIds(Collection<UUID> ids);
 
+    /// Returns the existing Groups among the codes.
+    List<GroupInfo> groupsByCodes(Collection<String> codes);
+
     void setChildGroups(UUID parentGroupId, Collection<UUID> childGroupIds);
 
     /// Returns the Role ids assigned directly to the Group, excluding Roles it only inherits.

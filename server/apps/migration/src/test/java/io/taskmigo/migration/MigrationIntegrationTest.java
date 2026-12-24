@@ -38,6 +38,7 @@ import java.util.concurrent.Executors;
 import org.flywaydb.core.Flyway;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.security.oauth2.server.authorization.autoconfigure.servlet.OAuth2AuthorizationServerProperties.Client;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -369,6 +370,30 @@ class MigrationIntegrationTest {
                 String.class
             )
         ).containsExactlyInAnyOrder("system-operator", "administrator");
+    }
+
+    /**
+     * Verifies the Statement playground, which reveals the access of every User, stays with System Operator.
+     *
+     * Given: the managed Roles after migration.
+     * Expect: only Administrator carries the Request Deny that covers every playground operation.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0010")
+    @DisplayName("keeps the Statement playground from Administrator")
+    void shouldDenyStatementPlaygroundToAdministratorWhenMigrationRuns() {
+        assertThat(
+            this.jdbc.queryForList(
+                """
+                select r.code from roles r
+                join role_statements rs on rs.role_id = r.id
+                join statements s on s.id = rs.statement_id
+                where s.effect = 'DENY' and s.scope = 'REQUEST' and s.policy = 'return true;'
+                    and s.path = '/api/v0/statement-playground(/.*)?'
+                """,
+                String.class
+            )
+        ).containsExactly("administrator");
     }
 
     /**

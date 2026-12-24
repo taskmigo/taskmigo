@@ -12,6 +12,7 @@ export const routes = {
   groups: "/team/groups",
   roles: "/access/roles",
   accessRules: "/access/rules",
+  statementPlayground: "/access/rules/playground",
   configuration: "/system/configuration",
   userAuditLogs: "/system/audit-logs/users",
   settings: "/settings",

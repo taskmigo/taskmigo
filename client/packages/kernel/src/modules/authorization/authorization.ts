@@ -1,9 +1,13 @@
 import {
+  playgroundOperationsEnvelope,
+  playgroundRunEnvelope,
   roleListEnvelope,
+  statementCreationEnvelope,
   statementListEnvelope,
   type HandlerInput,
   type OffsetPage,
   type rolesContract,
+  type statementPlaygroundContract,
   type statementsContract,
 } from "@taskmigo/protocol";
 import type { ContractHandler, HandlerContext } from "#/contract-handler.ts";
@@ -28,5 +32,22 @@ export class Roles implements ContractHandler<typeof rolesContract> {
 export class Statements implements ContractHandler<typeof statementsContract> {
   list(input: OffsetPage, { signal }: HandlerContext) {
     return http.get(`/statements?${pageQuery(input)}`, { signal, schema: statementListEnvelope });
+  }
+}
+
+type PlaygroundContract = typeof statementPlaygroundContract;
+
+/** Tests of draft Statements, and creation of a tested draft. */
+export class StatementPlayground implements ContractHandler<PlaygroundContract> {
+  operations(_input: HandlerInput<PlaygroundContract["operations"]>, { signal }: HandlerContext) {
+    return http.get("/statement-playground/operations", { signal, schema: playgroundOperationsEnvelope });
+  }
+
+  run(input: HandlerInput<PlaygroundContract["run"]>, { signal }: HandlerContext) {
+    return http.postQuery("/statement-playground/runs", { signal, schema: playgroundRunEnvelope, body: input });
+  }
+
+  createStatement(input: HandlerInput<PlaygroundContract["createStatement"]>, { signal }: HandlerContext) {
+    return http.post("/statement-playground/statements", { signal, schema: statementCreationEnvelope, body: input });
   }
 }

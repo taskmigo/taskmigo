@@ -2,15 +2,20 @@ package io.taskmigo.authorization.request.configuration;
 
 import io.micrometer.observation.ObservationRegistry;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorization;
+import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.request.application.api.EffectiveStatementDisplay;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
+import io.taskmigo.authorization.request.application.api.StatementPlayground;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
+import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver;
 import io.taskmigo.authorization.request.application.service.EffectiveStatementDisplayService;
 import io.taskmigo.authorization.request.application.service.RequestAuthorizationService;
 import io.taskmigo.authorization.request.application.service.RuntimeStatementPolicyValidator;
 import io.taskmigo.authorization.request.application.service.StatementArtifactFactory;
+import io.taskmigo.authorization.request.application.service.StatementPlaygroundService;
 import io.taskmigo.authorization.statement.application.StatementPolicyValidator;
+import io.taskmigo.authorization.statement.application.api.StatementService;
 import io.taskmigo.language.LanguageCompiler;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
@@ -52,5 +57,15 @@ class RequestAuthorizationConfiguration {
     @Bean
     EffectiveStatementDisplay effectiveStatementDisplay(EffectiveStatementResolver statements) {
         return new EffectiveStatementDisplayService(statements);
+    }
+
+    @Bean
+    StatementPlayground statementPlayground(
+        EffectiveStatementSourceResolver effective,
+        StatementArtifactFactory artifacts,
+        ObjectAuthorizationSimulation objects,
+        StatementService statements
+    ) {
+        return new StatementPlaygroundService(effective, artifacts, objects, statements);
     }
 }

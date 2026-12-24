@@ -71,6 +71,11 @@ public class JpaRoleQueryRepository implements RoleQueryRepository {
         return this.roles.findAllByIdIn(ids).stream().map(JpaRoleQueryRepository::info).toList();
     }
 
+    @Override
+    public List<RoleInfo> findByCodes(Collection<String> codes) {
+        return this.roles.findAllByCodeIn(codes).stream().map(JpaRoleQueryRepository::info).toList();
+    }
+
     private static RoleInfo info(RoleEntity role) {
         return info(role, Set.of());
     }

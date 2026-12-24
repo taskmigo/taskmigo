@@ -7,7 +7,7 @@ import type { LocalLanguageWorker } from "#/modules/language/local-language-work
 import { Language } from "#/modules/language/language.ts";
 import { TicketFields } from "#/modules/ticket-fields/ticket-fields.ts";
 import { Groups, Users } from "#/modules/identity/identity.ts";
-import { Roles, Statements } from "#/modules/authorization/authorization.ts";
+import { Roles, StatementPlayground, Statements } from "#/modules/authorization/authorization.ts";
 import { Tickets, TicketTypes } from "#/modules/ticketing/ticketing.ts";
 import { Audit, Configuration } from "#/modules/system/system.ts";
 import { Workspace } from "#/modules/workspace/workspace.ts";
@@ -37,6 +37,7 @@ export function createDefaultModules(language = new Language()): KernelModules {
     groups: new Groups(),
     roles: new Roles(),
     statements: new Statements(),
+    statementPlayground: new StatementPlayground(),
     audit: new Audit(),
     configuration: new Configuration(),
     workspace: new Workspace(),

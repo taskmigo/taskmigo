@@ -17,6 +17,8 @@ public interface GroupQueryRepository {
 
     List<GroupInfo> findByIds(Collection<UUID> ids);
 
+    List<GroupInfo> findByCodes(Collection<String> codes);
+
     OffsetPage<GroupInfo> list(
         int page,
         int perPage,

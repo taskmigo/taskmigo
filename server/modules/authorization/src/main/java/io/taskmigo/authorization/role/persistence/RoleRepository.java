@@ -18,6 +18,8 @@ public interface RoleRepository extends JpaRepository<RoleEntity, UUID>, JpaSpec
     @EntityGraph(attributePaths = "statementIds")
     Optional<RoleEntity> findDistinctById(UUID id);
 
+    List<RoleEntity> findAllByCodeIn(Collection<String> codes);
+
     List<RoleEntity> findAllByIdIn(Collection<UUID> ids);
 
     @EntityGraph(attributePaths = "statementIds")

@@ -14,6 +14,9 @@ import org.jspecify.annotations.Nullable;
 /// Applies canonical Statement mutations through a domain-shaped command repository.
 public final class DefaultStatementCommandService implements StatementCommandService {
 
+    /// Fills in the code that a Statement under test does not have yet.
+    private static final String UNNAMED = "unnamed-draft";
+
     private final StatementCommandRepository statements;
 
     private final StatementPolicyValidator policies;
@@ -46,14 +49,20 @@ public final class DefaultStatementCommandService implements StatementCommandSer
         if (this.statements.findByCode(statement.code()).isPresent()) {
             throw StatementRuleViolation.duplicateCode();
         }
-        this.policies.validate(
-            statement.scope(),
-            statement.target().method(),
-            statement.target().path(),
-            statement.policy().source()
-        );
+        this.validatePolicy(statement);
         this.statements.save(statement);
         return statement.id();
+    }
+
+    @Override
+    public void check(
+        @Nullable Effect effect,
+        @Nullable Scope scope,
+        @Nullable String method,
+        @Nullable String path,
+        @Nullable String policy
+    ) {
+        this.validatePolicy(Statement.create(UUID.randomUUID(), UNNAMED, null, effect, scope, method, path, policy));
     }
 
     @Override
@@ -103,5 +112,14 @@ public final class DefaultStatementCommandService implements StatementCommandSer
     @Override
     public void delete(Statement statement) {
         this.statements.delete(statement);
+    }
+
+    private void validatePolicy(Statement statement) {
+        this.policies.validate(
+            statement.scope(),
+            statement.target().method(),
+            statement.target().path(),
+            statement.policy().source()
+        );
     }
 }

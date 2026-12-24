@@ -16,7 +16,7 @@ const comparisonPart = new Set([
   "GREATER_EQUAL",
 ]);
 
-const operandStart = new Set(["AND", "OR", "LPAREN", "NOT"]);
+const operandStart = new Set(["AND", "OR", "LPAREN", "NOT", "RETURN"]);
 
 const words = [
   { label: "true", detail: "Match all" },
@@ -95,7 +95,7 @@ export function completeExpression(
   const reference = source.slice(referenceStart, referenceEnd);
   const partial = source.slice(operatorStart, cursor);
   const clipped = tokens.find(({ start, end }) => start <= cursor && cursor < end);
-  if (reference.startsWith("object.") && referenceEnd === cursor) {
+  if (reference.includes(".") && referenceEnd === cursor) {
     for (const field of fields) {
       if (field.reference.startsWith(reference)) {
         add(
