@@ -118,6 +118,44 @@ class MigrationIntegrationTest {
         this.jdbc = jdbc;
     }
 
+    /// Verifies that the largest value the columns of an index accept still fits into one entry of that index.
+    ///
+    /// PostgreSQL refuses to store a row whose index entry is larger than 2,704 bytes. A character takes up to four
+    /// bytes, a GIN index stores each array element on its own, and JSON input limits a number to 1,000 digits, which
+    /// PostgreSQL stores in about 510 bytes. A column without a known largest size, such as TEXT, is reported too.
+    @Test
+    @Tag("issue:653")
+    @DisplayName("every index accepts the largest value of its columns")
+    void shouldFitLargestValuesIntoEveryIndex() {
+        List<@Nullable String> oversized = this.jdbc.queryForList(
+            """
+            select index_class.relname
+            from pg_index indexed
+            join pg_class index_class on index_class.oid = indexed.indexrelid
+            join pg_am method on method.oid = index_class.relam
+            cross join lateral unnest(indexed.indkey::int2[]) as key(attribute)
+            left join pg_attribute attribute
+              on attribute.attrelid = indexed.indrelid and attribute.attnum = key.attribute
+            left join pg_type type on type.oid = attribute.atttypid
+            cross join lateral (
+              select case
+                when attribute.attlen > 0 then attribute.attlen
+                when type.typname = 'numeric' then 510
+                when attribute.atttypmod > 0
+                  and (type.typname in ('varchar', 'bpchar') or (type.typname = '_varchar' and method.amname = 'gin'))
+                  then (attribute.atttypmod - 4) * 4 + 4
+              end as bytes
+            ) largest
+            where index_class.relnamespace = 'public'::regnamespace
+            group by index_class.relname
+            having bool_or(largest.bytes is null) or sum(largest.bytes) + 16 > 2704
+            """,
+            String.class
+        );
+
+        assertThat(oversized).isEmpty();
+    }
+
     /**
      * Verifies: migration applies the canonical schema and managed clients.
      * Given: a fresh Testcontainers database and flat YAML resources.

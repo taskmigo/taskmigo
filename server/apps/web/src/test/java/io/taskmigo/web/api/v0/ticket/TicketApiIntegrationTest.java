@@ -23,11 +23,14 @@ import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementTarget;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Random;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -187,6 +190,71 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         String body = this.api().get("/api/v0/tickets/" + ticketId);
 
         assertThat(body).contains("Patch me").doesNotContain("remove me").contains("template").contains("\"note\"");
+    }
+
+    /// Verifies that text of any script is stored whole, stays searchable and is still held to the length of its Field.
+    ///
+    /// The text is random so that PostgreSQL cannot compress it: an index entry is limited to 2,704 bytes after
+    /// compression, and repeated characters would stay below that limit.
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({ "ASCII,a,z", "Vietnamese,Ạ,ỹ", "CJK,一,鿋", "Emoji,😀,🙏" })
+    @Tag("requirement:TICKET-FR-0004")
+    @Tag("requirement:TICKET-FR-0006")
+    @Tag("requirement:AUDIT-FR-0011")
+    @Tag("issue:653")
+    @DisplayName("a long text value is saved in full with its history, found by search and limited by its Field")
+    void shouldKeepLongTextValues(String script, String first, String last) {
+        // Arrange
+        int limit = 6540;
+        String created = randomText(1, limit, first, last);
+        String updated = randomText(2, limit, first, last);
+        String key = "longText" + script;
+        UUID fieldId = this.fieldService.create(key, Map.of("en", "Long text"), TicketFieldType.STRING).id();
+        UUID typeId = typeWithFields(
+            "api-long-text-" + UUID.randomUUID(),
+            List.of(new TicketFieldSpec(fieldId, null, false, Map.of("maxLength", limit)))
+        );
+        var json = JsonMapper.builder().build();
+        String creation = json.writeValueAsString(
+            Map.of("ticketTypeId", typeId, "title", "Long", "status", "OPEN", "customFields", Map.of(key, created))
+        );
+
+        // Act
+        this.api().postJson("/api/v0/tickets", creation);
+        String listPath = "/api/v0/tickets?ticketTypeId=" + typeId;
+        String path = "/api/v0/tickets/" + parse(this.api().get(listPath)).path("data").path(0).path("id").asString();
+        this.api().patchJson(path, json.writeValueAsString(Map.of("customFields", Map.of(key, updated))));
+
+        // Assert
+        String tooLong = json.writeValueAsString(
+            Map.of("title", "Rejected", "customFields", Map.of(key, updated + first))
+        );
+        assertThatThrownBy(() -> this.api().patchJson(path, tooLong)).isInstanceOfSatisfying(
+            HttpClientErrorException.BadRequest.class,
+            exception -> assertFailure(exception, HttpStatus.BAD_REQUEST, "INVALID_REQUEST")
+        );
+        JsonNode ticket = parse(this.api().get(path)).path("data").path("ticket");
+        assertThat(ticket.path("title").asString()).isEqualTo("Long");
+        assertThat(ticket.path("customFields").path(key).asString()).isEqualTo(updated);
+
+        JsonNode events = parse(this.api().get(path + "/history")).path("data");
+        assertThat(events).hasSize(2);
+        JsonNode change = events.path(0).path("changes").path(0);
+        assertThat(change.path("before").asString()).isEqualTo(created);
+        assertThat(change.path("after").asString()).isEqualTo(updated);
+
+        this.seedTicket(typeId, "Short", "OPEN", Map.of(key, first), systemUserId(), null);
+        String ending = updated.substring(updated.offsetByCodePoints(updated.length(), -20));
+        JsonNode found = parse(
+            this.api().get(listPath + "&filterBy=contains(object." + key + ", \"" + ending + "\")")
+        ).path("data");
+        assertThat(found)
+            .extracting(item -> item.path("title").asString())
+            .containsExactly("Long");
+        JsonNode sorted = parse(this.api().get(listPath + "&sortBy=" + key)).path("data");
+        assertThat(sorted)
+            .extracting(item -> item.path("title").asString())
+            .containsExactly("Short", "Long");
     }
 
     @Test
@@ -907,6 +975,20 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(response.path("statusCode").asInt()).isEqualTo(status.value());
         assertThat(response.path("error").path("code").asString()).isEqualTo(code);
         assertThat(response.path("data").isNull()).isTrue();
+    }
+
+    /// Returns words of random characters between two characters, one code point per user-perceived character.
+    private static String randomText(long seed, int length, String first, String last) {
+        var random = new Random(seed);
+        var text = new StringBuilder();
+        for (int index = 0; index < length; index++) {
+            text.appendCodePoint(
+                index % 8 == 7 && index < length - 1
+                    ? ' '
+                    : random.nextInt(first.codePointAt(0), last.codePointAt(0) + 1)
+            );
+        }
+        return text.toString();
     }
 
     private static JsonNode parse(String body) {

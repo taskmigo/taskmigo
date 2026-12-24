@@ -389,7 +389,8 @@ CREATE TABLE eav_field_values (
     )
 );
 
-CREATE INDEX ix_eav_field_values_string ON eav_field_values(field_id, string_value, schema_instance_id);
+-- #653: string_value has no index. A B-tree entry holds at most 2704 bytes, so indexing it rejects long text, and
+-- queries read each value through the primary key, never by searching for the text.
 CREATE INDEX ix_eav_field_values_number ON eav_field_values(field_id, number_value, schema_instance_id);
 CREATE INDEX ix_eav_field_values_boolean ON eav_field_values(field_id, boolean_value, schema_instance_id);
 CREATE INDEX ix_eav_field_values_date ON eav_field_values(field_id, date_value, schema_instance_id);
