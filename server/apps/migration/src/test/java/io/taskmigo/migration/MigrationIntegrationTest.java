@@ -22,6 +22,7 @@ import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningSer
 import io.taskmigo.identity.user.SystemUser;
 import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.migration.reconciliation.app.BuiltInAppLoader;
 import io.taskmigo.migration.reconciliation.identityaccess.IdentityAccessDefinition;
 import io.taskmigo.migration.reconciliation.identityaccess.IdentityAccessDefinitionLoader;
 import io.taskmigo.migration.reconciliation.oauth.OAuthClientDefinition;
@@ -61,7 +62,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
         "TM_BROWSER_AUTHENTICATION_ENABLED=true",
     }
 )
-@MockitoSpyBean(types = { IdentityAccessDefinitionLoader.class, OAuthClientDefinitionLoader.class })
+@MockitoSpyBean(
+    types = { IdentityAccessDefinitionLoader.class, OAuthClientDefinitionLoader.class, BuiltInAppLoader.class }
+)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class MigrationIntegrationTest {
 
@@ -71,6 +74,7 @@ class MigrationIntegrationTest {
     private final MigrationPipeline migration;
     private final IdentityAccessDefinitionLoader identityDefinitions;
     private final OAuthClientDefinitionLoader oauthDefinitions;
+    private final BuiltInAppLoader appManifests;
     private final PasswordEncoder passwordEncoder;
     private final UserService users;
     private final RoleService roles;
@@ -89,6 +93,7 @@ class MigrationIntegrationTest {
         MigrationPipeline migration,
         IdentityAccessDefinitionLoader identityDefinitions,
         OAuthClientDefinitionLoader oauthDefinitions,
+        BuiltInAppLoader appManifests,
         PasswordEncoder passwordEncoder,
         UserService users,
         RoleService roles,
@@ -106,6 +111,7 @@ class MigrationIntegrationTest {
         this.migration = migration;
         this.identityDefinitions = identityDefinitions;
         this.oauthDefinitions = oauthDefinitions;
+        this.appManifests = appManifests;
         this.passwordEncoder = passwordEncoder;
         this.users = users;
         this.roles = roles;
@@ -243,8 +249,8 @@ class MigrationIntegrationTest {
     /**
      * Verifies that a clean migration attributes every managed resource CREATE to its declared system actor.
      *
-     * Given: migration already installed the built-in User, Roles, Statements and Groups.
-     * Expect: the audit trail contains creation entries for all four types without requiring an actor User record.
+     * Given: migration already installed the built-in User, Roles, Statements, Groups and apps.
+     * Expect: the audit trail contains creation entries for all five types without requiring an actor User record.
      */
     @Test
     @DisplayName("records system actor for all managed resource creations")
@@ -261,12 +267,82 @@ class MigrationIntegrationTest {
         // Act + Assert
         assertThat(rows)
             .extracting(row -> row.get("entity_type"))
-            .contains("user", "role", "statement", "group");
+            .contains("user", "role", "statement", "group", "app");
         assertThat(rows).allSatisfy(row -> {
             assertThat(row.get("actor_type")).isEqualTo("SYSTEM");
             assertThat(row.get("executor")).isEqualTo("migration");
             assertThat(row.get("causation")).isEqualTo("INSTALLATION:startup");
         });
+    }
+
+    /**
+     * Verifies that a fresh installation contains the built-in apps with the codes that managed Statements refer to.
+     *
+     * Given: the manifests that come with the product.
+     * Expect: four active apps that hold the nine known codes, ordered by app and page.
+     */
+    @Test
+    @Tag("requirement:INSTALLATION-FR-0007")
+    @DisplayName("installs the built-in apps")
+    void shouldInstallBuiltInAppsWhenMigrationRuns() {
+        assertThat(this.appCodes()).containsExactly(
+            "access:roles",
+            "access:statements",
+            "people:users",
+            "people:groups",
+            "system:configuration",
+            "system:audit",
+            "ticket:tickets",
+            "ticket:ticketTypes",
+            "ticket:ticketFields"
+        );
+    }
+
+    /**
+     * Verifies that built-in apps follow the manifests of the release that runs.
+     *
+     * Given: installed apps, then a release where "ticket" has other pages and the other apps no longer exist.
+     * Expect: only "ticket" remains, with its new code, and the audit log has one update and three deletions.
+     */
+    @Test
+    @Tag("requirement:INSTALLATION-FR-0007")
+    @DisplayName("replaces and removes built-in apps when their manifests change")
+    void shouldReplaceBuiltInAppsWhenManifestsChange() {
+        // Arrange
+        String manifest = """
+        schemaVersion: 1
+        id: ticket
+        version: 1.1.0
+        name: Tickets
+        pages:
+          - id: board
+            path: /work/board
+        """;
+        doReturn(List.of(manifest)).when(this.appManifests).load();
+
+        // Act
+        this.migration.migrate();
+
+        // Assert
+        assertThat(this.appCodes()).containsExactly("ticket:ticket.board");
+        assertThat(
+            this.jdbc.queryForList(
+                "select operation from audit_logs where entity_type = 'app' and operation <> 'CREATE' order by operation",
+                String.class
+            )
+        ).containsExactly("DELETE", "DELETE", "DELETE", "UPDATE");
+    }
+
+    private List<@Nullable String> appCodes() {
+        return this.jdbc.queryForList(
+            """
+            select version.app_id || ':' || object.code
+            from app_objects object join app_versions version on version.id = object.app_version_id
+            where version.active
+            order by version.app_id, object.position
+            """,
+            String.class
+        );
     }
 
     /**

@@ -1,0 +1,34 @@
+---
+schemaVersion: 1
+id: ticket
+version: 1.0.0
+name: Tickets
+
+pages:
+  - id: tickets
+    path: /work/tickets
+    code: tickets
+
+  - id: createTicket
+    path: /work/tickets/new
+    code: tickets
+
+  - id: ticket
+    path: "/work/tickets/{ticketId}"
+    code: tickets
+
+  - id: ticketTypes
+    path: /work/ticket-types
+    code: ticketTypes
+
+  - id: ticketType
+    path: "/work/ticket-types/{ticketTypeId}"
+    code: ticketTypes
+
+  - id: ticketFields
+    path: /work/ticket-fields
+    code: ticketFields
+
+  - id: ticketField
+    path: "/work/ticket-fields/{fieldId}"
+    code: ticketFields

@@ -12,7 +12,7 @@ tags:
 
 Taskmigo is one web application with statically integrated business modules. Its client execution architecture separates feature presentation from Kernel operations through a typed SDK and a dedicated Worker.
 
-Three invariants define this boundary: the Worker belongs to the browser document, not an authenticated connection; the host owns transport and features consume capabilities; the backend owns identity, authorization and mutation outcomes. Separate frontend deployments, iframes, app installation and per-app permissions are not required. This document describes the Kernel path, not individual feature behavior.
+Three invariants define this boundary: the Worker belongs to the browser document, not an authenticated connection; the host owns transport and features consume capabilities; the backend owns identity, authorization and mutation outcomes. Separate frontend deployments and iframes are not required. This document describes the Kernel path, not individual feature behavior.
 
 ## Architecture
 

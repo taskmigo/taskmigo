@@ -1,5 +1,6 @@
 package io.taskmigo;
 
+import io.taskmigo.app.application.api.AppProvisioningService;
 import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
@@ -22,18 +23,48 @@ import org.springframework.security.oauth2.server.authorization.settings.ClientS
 @TestConfiguration(proxyBeanMethods = false)
 public class WebDatabaseTestConfiguration {
 
+    private static final String LIBRARY_APP = """
+    schemaVersion: 1
+    id: library
+    version: 1.0.0
+    name: Library
+    pages:
+      - id: books
+        path: /library/books
+        code: books
+      - id: book
+        path: "/library/books/{bookId}"
+        code: books
+      - id: authors
+        path: /library/authors
+    """;
+    private static final String CATALOG_APP = """
+    schemaVersion: 1
+    id: catalog
+    version: 1.0.0
+    name: Catalog
+    pages:
+      - id: search
+        path: /catalog
+    """;
+
     @Bean
     ApplicationRunner persistedRuntimeStateFixture(
         IdentityProvisioningService identity,
         AuthorizationProvisioningService authorization,
-        JdbcRegisteredClientRepository clients
+        JdbcRegisteredClientRepository clients,
+        AppProvisioningService apps
     ) {
         AuditContext context = AuditContext.system(
             "integration-fixture",
             AuditExecutor.test("web-test"),
             AuditCause.test("bootstrap")
         );
-        return arguments -> AuditContexts.run(context, () -> populateFixtures(identity, authorization, clients));
+        return arguments ->
+            AuditContexts.run(context, () -> {
+                populateFixtures(identity, authorization, clients);
+                apps.reconcile(List.of(LIBRARY_APP, CATALOG_APP));
+            });
     }
 
     /// Initializes the entire test fixture under the caller's trusted audit context.

@@ -31,26 +31,16 @@ class AppApiIntegrationTest extends ApiIntegrationTestSupport {
     /**
      * Verifies that Object Statements filter the apps in the response.
      *
-     * Given: a User whose Object Allow covers every app, then the same User with a deny for every app except two.
-     * Expect: all nine apps first, then only the two that remain visible.
+     * Given: two installed apps, a User whose Object Allow covers every page, then the same User with a deny.
+     * Expect: the codes of both apps, ordered by app and page, each once; then only the code without a deny.
      */
     @Test
     @DisplayName("filters the apps by object statements")
     void shouldFilterAppsWhenObjectStatementsRestrictVisibility() {
-        assertThat(this.apps()).containsExactly(
-            "tickets",
-            "users",
-            "groups",
-            "ticketTypes",
-            "ticketFields",
-            "roles",
-            "statements",
-            "configuration",
-            "audit"
-        );
+        assertThat(this.apps()).containsExactly("catalog.search", "books", "library.authors");
 
-        this.withDeny("object", "object.code != \"tickets\" && object.code != \"groups\"", () ->
-            assertThat(this.apps()).containsExactly("tickets", "groups")
+        this.withDeny("object", "contains(object.code, \"library\") || object.code == \"books\"", () ->
+            assertThat(this.apps()).containsExactly("catalog.search")
         );
     }
 

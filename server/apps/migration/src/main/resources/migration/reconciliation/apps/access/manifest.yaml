@@ -1,0 +1,18 @@
+---
+schemaVersion: 1
+id: access
+version: 1.0.0
+name: Access
+
+pages:
+  - id: roles
+    path: /access/roles
+    code: roles
+
+  - id: accessRules
+    path: /access/rules
+    code: statements
+
+  - id: statementPlayground
+    path: /access/rules/playground
+    code: statements

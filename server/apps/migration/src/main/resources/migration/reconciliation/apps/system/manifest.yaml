@@ -1,0 +1,14 @@
+---
+schemaVersion: 1
+id: system
+version: 1.0.0
+name: System
+
+pages:
+  - id: configuration
+    path: /system/configuration
+    code: configuration
+
+  - id: auditHistory
+    path: /system/audit-logs/users
+    code: audit

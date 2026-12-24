@@ -3,8 +3,8 @@ package io.taskmigo.web.api.v0.app;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.taskmigo.authorization.app.AppCatalog;
-import io.taskmigo.authorization.app.AppInfo;
+import io.taskmigo.app.application.api.AppInfo;
+import io.taskmigo.app.application.api.AppService;
 import io.taskmigo.query.QueryOperation;
 import io.taskmigo.web.api.support.objectauthorization.ObjectAuthorizationResolver;
 import io.taskmigo.web.api.support.objectauthorization.ResolvedObjectAuthorization;
@@ -27,11 +27,11 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "App")
 class AppController {
 
-    private final AppCatalog apps;
+    private final AppService apps;
     private final ObjectAuthorizationResolver objectAuthorization;
     private final ApiResponseFactory responses;
 
-    AppController(AppCatalog apps, ObjectAuthorizationResolver objectAuthorization, ApiResponseFactory responses) {
+    AppController(AppService apps, ObjectAuthorizationResolver objectAuthorization, ApiResponseFactory responses) {
         this.apps = apps;
         this.objectAuthorization = objectAuthorization;
         this.responses = responses;

@@ -1,0 +1,26 @@
+---
+schemaVersion: 1
+id: people
+version: 1.0.0
+name: People
+
+pages:
+  - id: people
+    path: /team/people
+    code: users
+
+  - id: addPerson
+    path: /team/people/new
+    code: users
+
+  - id: person
+    path: "/team/people/{personId}"
+    code: users
+
+  - id: editPerson
+    path: "/team/people/{personId}/edit"
+    code: users
+
+  - id: groups
+    path: /team/groups
+    code: groups

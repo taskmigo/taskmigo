@@ -40,6 +40,10 @@ Always initialize declared shared Fields and Types on first installation, indepe
 
 Disable only the example, not Fields or Types. Types referencing the same declared Field share identity. System Operator and Administrator may update Tickets through ordinary authorization; Basic User receives no special edit grant. Failure/concurrency cannot create partial or duplicate seed data. Restart, upgrade, later option changes and ordinary editing/deletion do not restore, duplicate or backfill business data. [Migration lifecycle](../architecture/migration-lifecycle.md) owns technical realization.
 
+### INSTALLATION-FR-0007 — Install the built-in apps
+
+**INSTALLATION-FR-0007:** Every workspace destination that a User can open or be denied belongs to an app. Taskmigo comes with four apps: Tickets, People, Access and System. Installation adds them, an upgrade brings each one to the version of the installed release, and Users cannot remove them. An app states its pages, and each page has a stable code that [Statements](access.md#installed-access-defaults) use to show or hide it; several pages may share one code. Two apps can never have the same page address or code. An invalid app stops the installation before anything changes.
+
 ## User Experience
 
 ### WORKSPACE-UI-0001 — Home

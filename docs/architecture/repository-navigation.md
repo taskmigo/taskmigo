@@ -20,7 +20,7 @@ This is a navigation guide to architecture and source ownership, not a new sourc
 - [Worker application](../../server/apps/worker/): background processing.
 - [Migration application](../../server/apps/migration/): database migration and initial provisioning.
 - [OpenAPI generator](../../server/apps/openapi-generator/): derives the checked-in API description from the implementation.
-- [Server modules](../../server/modules/): reusable domain, application and supporting code. Start with the feature-owning module (for example, identity, ticket, authorization or audit); inspect its dependencies rather than routing unrelated behavior through Web.
+- [Server modules](../../server/modules/): reusable domain, application and supporting code. Start with the feature-owning module (for example, identity, ticket, app, authorization or audit); inspect its dependencies rather than routing unrelated behavior through Web.
 - [Benchmarks](../../server/benchmarks/): performance experiments and regression measurements, separate from functional tests.
 - [E2E](../../e2e/): deployment-level automation, with a reusable SDK and Playwright scenarios.
 - [Helm](../../helm/) and [deployment resources](../../deploy/): application packaging and deployment.
