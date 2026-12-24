@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Save long Ticket text, such as a description of several thousand characters, instead of failing with an unexpected error. A database created by an earlier build must be recreated.
+time: 2026-12-24T14:39:32Z
