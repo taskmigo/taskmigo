@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Prove invalid input and simulated failures in server integration and client tests instead of 20 end-to-end scenarios, which shortens each end-to-end run. Vitest now unmounts components and resets mocks for every client test, and the test layers explain where compatibility with older browsers is proved.
+time: 2026-12-24T19:33:06.135077913Z

@@ -482,6 +482,7 @@ class TicketConcurrencyHistoryIntegrationTest {
 
     /// Verifies equivalent numeric values and missing optional fields do not rewrite Ticket or EAV rows.
     @Test
+    @Tag("requirement:TICKET-AC-0007")
     @DisplayName("no-op PATCH preserves timestamps, optimistic version and EAV rows")
     void shouldNotWriteEquivalentPatch() {
         var type = this.ticketTypes.create(
@@ -489,14 +490,15 @@ class TicketConcurrencyHistoryIntegrationTest {
             "No-op",
             List.of(
                 field("noopScore", "Score", TicketFieldType.NUMBER, false),
-                field("noopNote", "Note", TicketFieldType.STRING, false)
+                field("noopNote", "Note", TicketFieldType.STRING, false),
+                field("noopFlag", "Flag", TicketFieldType.BOOLEAN, false)
             )
         );
         UUID id = this.tickets.create(
             type.id(),
             "Same title",
             "OPEN",
-            Map.of("noopScore", 2),
+            Map.of("noopScore", 0, "noopFlag", false),
             insertUser("noop"),
             null
         );
@@ -504,13 +506,22 @@ class TicketConcurrencyHistoryIntegrationTest {
         select t.updated_at, t.version, v.xmin::text as row_revision
         from tickets t join eav_field_values v on v.schema_instance_id = t.schema_instance_id
         where t.id = ?
+        order by v.field_id
         """;
-        var before = this.jdbc.queryForMap(sql, id);
+        var before = this.jdbc.queryForList(sql, id);
+        TicketInfo stored = this.tickets.read(id, ALLOW_ALL, QueryFieldContext.empty());
         Map<String, @Nullable Object> values = new LinkedHashMap<>();
-        values.put("noopScore", new BigDecimal("2.00"));
+        values.put("noopScore", new BigDecimal("0.00"));
+        values.put("noopFlag", false);
         values.put("noopNote", null);
-        this.tickets.update(id, new TicketPatch("Same title", "OPEN", values), ALLOW_ALL, QueryFieldContext.empty());
-        assertThat(this.jdbc.queryForMap(sql, id)).isEqualTo(before);
+        TicketInfo saved = this.tickets.update(
+            id,
+            new TicketPatch("Same title", "OPEN", values),
+            ALLOW_ALL,
+            QueryFieldContext.empty()
+        );
+        assertThat(saved).isEqualTo(stored);
+        assertThat(this.jdbc.queryForList(sql, id)).isEqualTo(before);
 
         this.tickets.update(
             id,
@@ -518,7 +529,7 @@ class TicketConcurrencyHistoryIntegrationTest {
             ALLOW_ALL,
             QueryFieldContext.empty()
         );
-        assertThat(this.jdbc.queryForMap(sql, id)).isNotEqualTo(before);
+        assertThat(this.jdbc.queryForList(sql, id)).isNotEqualTo(before);
         assertThat(this.tickets.read(id, ALLOW_ALL, QueryFieldContext.empty()).customFields()).containsEntry(
             "noopScore",
             new BigDecimal("3")

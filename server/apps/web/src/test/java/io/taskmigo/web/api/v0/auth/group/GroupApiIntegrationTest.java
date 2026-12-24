@@ -1,5 +1,6 @@
 package io.taskmigo.web.api.v0.auth.group;
 
+import static io.taskmigo.web.api.v0.testing.ApiFailures.assertFailure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -11,10 +12,14 @@ import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateGroupRequest;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -87,22 +92,34 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
     /**
      * Verifies that duplicate runtime Group codes are reported as a stable conflict instead of a persistence failure.
      *
-     * Given: a Group has already been created through the public API with a generated code.
-     * Expect: creating another Group with the same code returns HTTP 409 and a domain conflict message.
+     * Given: a Group with a child Group has already been created through the public API with a generated code.
+     * Expect: creating another Group with the same code and no child returns HTTP 409 and a domain conflict message, and
+     * the first Group keeps its child.
      */
     @Test
+    @Tag("requirement:GROUP-BR-0001")
     @DisplayName("rejects duplicate group codes with a conflict")
     void shouldReturnConflictWhenGroupCodeAlreadyExists() {
         // Arrange
         String code = uniqueGroupCode("Duplicate");
-        CreateGroupRequest request = new CreateGroupRequest(code, null, null, null);
-        this.api().groups().create(request);
+        UUID child = this.api()
+            .groups()
+            .create(new CreateGroupRequest(uniqueGroupCode("Child"), null, null, null));
+        this.api()
+            .groups()
+            .create(new CreateGroupRequest(code, null, List.of(child), null));
+        var before = this.hierarchy();
 
         // Act + Assert
-        assertThatThrownBy(() -> this.api().groups().create(request)).isInstanceOfSatisfying(
-            HttpClientErrorException.Conflict.class,
-            exception -> assertThat(exception.getResponseBodyAsString()).contains("Group code already exists")
-        );
+        assertThatThrownBy(() ->
+            this.api()
+                .groups()
+                .create(new CreateGroupRequest(code, null, null, null))
+        ).isInstanceOfSatisfying(HttpClientErrorException.Conflict.class, exception -> {
+            assertFailure(exception, HttpStatus.CONFLICT, "DOMAIN_CONFLICT");
+            assertThat(exception.getResponseBodyAsString()).contains("Group code already exists");
+        });
+        assertThat(this.hierarchy()).isEqualTo(before);
     }
 
     @Test
@@ -128,27 +145,46 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
     }
 
     @Test
+    @Tag("requirement:GROUP-BR-0001")
     @DisplayName("rejects unknown group and role relationships without persisting the group")
     void shouldRollBackGroupCreationWhenRelationshipsAreUnknown() {
-        Integer before = this.jdbc.queryForObject("select count(*) from groups", Integer.class);
+        UUID known = this.api()
+            .groups()
+            .create(new CreateGroupRequest(uniqueGroupCode("Known"), null, null, null));
+        var before = this.hierarchy();
 
         assertThatThrownBy(() ->
             this.api()
                 .groups()
-                .create(new CreateGroupRequest("Invalid", null, List.of(UUID.randomUUID()), null))
-        ).isInstanceOfSatisfying(HttpClientErrorException.BadRequest.class, exception ->
-            assertThat(exception.getResponseBodyAsString()).contains("One or more child Groups do not exist")
-        );
+                .create(new CreateGroupRequest("Invalid", null, List.of(known, UUID.randomUUID()), null))
+        ).isInstanceOfSatisfying(HttpClientErrorException.BadRequest.class, exception -> {
+            assertFailure(exception, HttpStatus.BAD_REQUEST, "DOMAIN_BAD_REQUEST");
+            assertThat(exception.getResponseBodyAsString()).contains("One or more child Groups do not exist");
+        });
 
         assertThatThrownBy(() ->
             this.api()
                 .groups()
-                .create(new CreateGroupRequest("Invalid", null, null, List.of(UUID.randomUUID())))
-        ).isInstanceOfSatisfying(HttpClientErrorException.BadRequest.class, exception ->
-            assertThat(exception.getResponseBodyAsString()).contains("One or more Roles do not exist")
-        );
+                .create(new CreateGroupRequest("Invalid", null, List.of(known), List.of(UUID.randomUUID())))
+        ).isInstanceOfSatisfying(HttpClientErrorException.BadRequest.class, exception -> {
+            assertFailure(exception, HttpStatus.BAD_REQUEST, "DOMAIN_BAD_REQUEST");
+            assertThat(exception.getResponseBodyAsString()).contains("One or more Roles do not exist");
+        });
 
-        assertThat(this.jdbc.queryForObject("select count(*) from groups", Integer.class)).isEqualTo(before);
+        assertThat(this.hierarchy()).isEqualTo(before);
+    }
+
+    /// Returns every Group with the codes of its children.
+    private List<Map<String, @Nullable Object>> hierarchy() {
+        return this.jdbc.queryForList(
+            """
+            select parent.code, child.code as child_code
+            from groups parent
+            left join group_hierarchy link on link.parent_group_id = parent.id
+            left join groups child on child.id = link.child_group_id
+            order by parent.code, child.code
+            """
+        );
     }
 
     private static String uniqueRoleName(String prefix) {
