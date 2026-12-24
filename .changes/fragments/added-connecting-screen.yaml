@@ -1,0 +1,4 @@
+---
+kind: added
+body: Show a blurred full-window screen with a shimmering status line while the workspace connects, naming the current stage, and offer Try again and Sign out when the connection fails.
+time: 2026-12-24T18:45:00Z

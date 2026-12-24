@@ -18,7 +18,6 @@ import { animateThemeChange, setAppearance, themeColorPreference, usePreference 
 import { BreadcrumbSlot } from "./PageTitle";
 import { isSettingsRoute, overview, settings, type Destination } from "./navigation";
 import { DiscoveryFailure, useWorkspaceAccess, WorkspaceAccessProvider } from "./WorkspaceAccess.tsx";
-import { ConnectionFeedback } from "#/app/(authenticated)/ConnectionFeedback.tsx";
 import { SdkReady } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import { Skeleton } from "@taskmigo/ui/Skeleton";
 
@@ -266,13 +265,22 @@ function ShellFrame({
         </header>
         <main className="w-full p-2 sm:p-4 lg:p-6">
           <BreadcrumbSlot value={titleSlot}>
-            <SdkReady fallback={<ConnectionFeedback />}>
+            <SdkReady fallback={<PagePlaceholder />}>
               <DiscoveryFailure />
               {matchesRoute(pathname, routes.overview) ? children : <ContentCard>{children}</ContentCard>}
             </SdkReady>
           </BreadcrumbSlot>
         </main>
       </div>
+    </div>
+  );
+}
+
+function PagePlaceholder() {
+  return (
+    <div aria-hidden="true" className="space-y-4">
+      <Skeleton className="h-9 w-48" />
+      <Skeleton className="h-48 w-full" />
     </div>
   );
 }

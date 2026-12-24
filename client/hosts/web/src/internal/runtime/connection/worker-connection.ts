@@ -1,7 +1,7 @@
 import * as diagnostics from "@taskmigo/protocol/debug";
 import { globalSingleton } from "@taskmigo/foundation/runtime";
 import { createClient, type SdkClient } from "@taskmigo/sdk";
-import type { WorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
+import { isKernelAttached, type WorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
 
 const rpcDebug =
   // oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
@@ -17,7 +17,13 @@ export function createKernelWorker() {
 }
 
 /** Connect a fresh SDK port; disconnect never terminates the shared Worker. */
-export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void, onFailure: () => void) {
+export function connectWorker(
+  worker: Worker,
+  onReady: (sdk: SdkClient) => void,
+  onFailure: () => void,
+  /** The Worker is running and has attached this connection to the Kernel. */
+  onAttached?: () => void,
+) {
   const sequence = globalSingleton(CONNECTION_SEQUENCE, () => ({ value: 0 }));
   const id = ++sequence.value;
   const { port1, port2 } = new MessageChannel();
@@ -32,6 +38,7 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
     closed = true;
     worker.removeEventListener("error", fail);
     worker.removeEventListener("messageerror", fail);
+    worker.removeEventListener("message", attached);
     try {
       client.close();
     } catch {
@@ -60,10 +67,19 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
     onFailure();
   }
 
+  function attached(event: MessageEvent<unknown>) {
+    if (isKernelAttached(event.data, id)) {
+      worker.removeEventListener("message", attached);
+      onAttached?.();
+    }
+  }
+
   async function initialize() {
     try {
       await client.sdk.runtime.ping();
       if (!closed) {
+        // The ports are separate, so a late notice must not follow readiness.
+        worker.removeEventListener("message", attached);
         onReady(client.sdk);
       }
     } catch {
@@ -73,6 +89,7 @@ export function connectWorker(worker: Worker, onReady: (sdk: SdkClient) => void,
 
   worker.addEventListener("error", fail);
   worker.addEventListener("messageerror", fail);
+  worker.addEventListener("message", attached);
   client.onTerminated(fail);
   try {
     worker.postMessage(

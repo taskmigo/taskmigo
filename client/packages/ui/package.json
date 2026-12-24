@@ -32,6 +32,7 @@
     "./DataTable": "./src/entries/data-table.ts",
     "./Tabs": "./src/entries/tabs.ts",
     "./Switch": "./src/entries/switch.ts",
+    "./StatusScreen": "./src/entries/status-screen.ts",
     "./Progress": "./src/entries/progress.ts",
     "./ToggleGroup": "./src/entries/toggle-group.ts",
     "./MultiSelect": "./src/entries/multi-select.ts",

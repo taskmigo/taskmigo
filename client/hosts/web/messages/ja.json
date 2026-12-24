@@ -993,7 +993,9 @@
   "connection": {
     "retry": "再試行",
     "discoveryFailed": "ワークスペースの一部のリンクを読み込めませんでした。",
-    "failed": "ワークスペースに接続できません。ページを更新して再試行してください。",
+    "failed": "ワークスペースに接続できません",
+    "signOut": "サインアウト",
+    "starting": "Taskmigoを起動中…",
     "connecting": "ワークスペースに接続中…"
   },
   "ui": {

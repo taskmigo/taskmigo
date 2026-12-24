@@ -2,12 +2,12 @@
 
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { createContext, use, useCallback, useState, useSyncExternalStore, type ReactNode } from "react";
-import { createHostConnection, type Snapshot } from "#/internal/runtime/connection/connection.ts";
+import { createHostConnection, starting, type Snapshot } from "#/internal/runtime/connection/connection.ts";
 import { HostShutdownContext } from "#/internal/runtime/connection/connection-context.ts";
 import { useUnsavedChanges } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { QueryProvider } from "#/internal/runtime/query/QueryProvider.tsx";
 
-const ConnectionContext = createContext<Snapshot>({ status: "connecting" });
+const ConnectionContext = createContext<Snapshot>(starting);
 
 export function useConnection() {
   return use(ConnectionContext);

@@ -7,6 +7,7 @@
 @import "./colors/color-picker.css";
 @import "./colors/syntax.css";
 @import "./components/code-editor/code-editor.css";
+@import "./components/status-screen/status-screen.css";
 
 @source "../../shadcn/src";
 @source "./";

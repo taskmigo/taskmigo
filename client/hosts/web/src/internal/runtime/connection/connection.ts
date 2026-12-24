@@ -5,17 +5,19 @@ import { getDocumentWorker } from "#/internal/runtime/connection/document-worker
 import { connectWorker } from "#/internal/runtime/connection/worker-connection.ts";
 
 export type Snapshot =
-  | { readonly status: "connecting" }
+  /** The Worker loads first. The Kernel in it then answers the first call. */
+  | { readonly status: "connecting"; readonly stage: "worker" | "kernel" }
   | { readonly status: "ready"; readonly sdk: SdkClient }
   | { readonly status: "failed" };
 
-const connecting: Snapshot = { status: "connecting" };
+export const starting: Snapshot = { status: "connecting", stage: "worker" };
+const connecting: Snapshot = { status: "connecting", stage: "kernel" };
 const failed: Snapshot = { status: "failed" };
 
 /** Create a pure external store; only browser subscription opens a connection. */
 export function createHostConnection() {
   let connection: ReturnType<typeof connectWorker> | undefined;
-  let snapshot: Snapshot = connecting;
+  let snapshot: Snapshot = starting;
   const listeners = new Set<() => void>();
 
   function publish(next: Snapshot) {
@@ -36,13 +38,13 @@ export function createHostConnection() {
   function restore(event: PageTransitionEvent) {
     if (event.persisted) {
       close();
-      publish(connecting);
+      publish(starting);
     }
   }
 
   return {
     getSnapshot: () => snapshot,
-    getServerSnapshot: () => connecting,
+    getServerSnapshot: () => starting,
     subscribe(listener: () => void) {
       const first = listeners.size === 0;
 
@@ -53,6 +55,7 @@ export function createHostConnection() {
             getDocumentWorker(),
             (sdk) => publish({ status: "ready", sdk }),
             () => publish(failed),
+            () => publish(connecting),
           );
         } catch {
           publish(failed);
@@ -65,7 +68,7 @@ export function createHostConnection() {
         if (listeners.size === 0) {
           close();
           connection = undefined;
-          publish(connecting);
+          publish(starting);
           window.removeEventListener("pageshow", restore);
         }
       };

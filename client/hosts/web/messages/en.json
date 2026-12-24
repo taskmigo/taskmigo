@@ -993,7 +993,9 @@
   "connection": {
     "retry": "Try again",
     "discoveryFailed": "Some workspace links could not be loaded.",
-    "failed": "Unable to connect to workspace. Refresh the page to retry.",
+    "failed": "Unable to connect to workspace",
+    "signOut": "Sign out",
+    "starting": "Starting Taskmigo…",
     "connecting": "Connecting workspace…"
   },
   "ui": {

@@ -1,7 +1,7 @@
-import { ConnectionFeedback } from "../ConnectionFeedback";
 import { SdkReady } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import { Button, linkButtonVariants } from "@taskmigo/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@taskmigo/ui/Card";
+import { Skeleton } from "@taskmigo/ui/Skeleton";
 import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
 import type { LocalePreference } from "@taskmigo/foundation/locale";
 import { useTranslations } from "next-intl";
@@ -30,7 +30,7 @@ export function AccountView({ name, languagePreference }: { name: string; langua
         </CardHeader>
         <CardContent className="space-y-5">
           <p>{t("signedInAs", { name })}</p>
-          <SdkReady fallback={<ConnectionFeedback />}>
+          <SdkReady fallback={<Skeleton aria-hidden="true" className="h-9 w-48" />}>
             <LanguageSetting preference={languagePreference} />
           </SdkReady>
           <SignOutForm>
