@@ -16,27 +16,37 @@ function selectTracker(): TraversalTracker {
 }
 
 function watchTraversals(tracker: TraversalTracker) {
-  let returning = false;
+  /** Entries between the browser's position and the page that is still shown. Not zero only while returning to it. */
+  let away = 0;
+  let retry: ReturnType<typeof setTimeout> | undefined;
 
   globalThis.addEventListener("popstate", (event) => {
     const distance = tracker.measure();
 
-    // The router did not write an entry without state, such as one for a `#fragment`, and does not leave the page for it.
-    if (distance === undefined || !event.state) {
+    if (distance === undefined) {
       return;
     }
-    if (returning) {
-      returning = false;
+    if (away !== 0) {
       event.stopImmediatePropagation();
+      away += distance;
+      clearTimeout(retry);
+
+      // #663: The user pressed Back or Forward again before the return ended. The return can still arrive or be dropped, so
+      // correct the position only once the browser is quiet.
+      if (away !== 0) {
+        retry = setTimeout(() => history.go(-away), 100);
+      }
 
       return;
     }
-    if (distance === 0 || !gate?.(() => history.go(distance))) {
+
+    // The router did not write an entry without state, such as one for a `#fragment`, and does not leave the page for it.
+    if (distance === 0 || !event.state || !gate?.(() => history.go(distance))) {
       return;
     }
     // The address has changed but the router has not seen it: return to the entry of the page that is still shown.
     event.stopImmediatePropagation();
-    returning = true;
+    away = distance;
     history.go(-distance);
   });
 }

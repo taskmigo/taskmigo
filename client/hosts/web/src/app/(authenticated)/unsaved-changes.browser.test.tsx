@@ -60,6 +60,17 @@ function Editor() {
 const dialog = page.getByRole("alertdialog", { name: "Leave without saving?" });
 const edit = () => userEvent.fill(page.getByLabelText("Title"), "VPN is down");
 
+/** Leaves /first and /before behind the page, and /after ahead of it. */
+async function openEditorBetweenPages() {
+  history.replaceState({}, "", "/first");
+  history.pushState({}, "", "/before");
+  history.pushState({}, "", "/editor");
+  history.pushState({}, "", "/after");
+  history.back();
+  await expect.poll(() => location.pathname).toBe("/editor");
+  await expect.poll(() => routed.mock.calls.length).toBe(1);
+}
+
 beforeEach(() => {
   // The router's own listener, which must not see a blocked navigation.
   globalThis.addEventListener("popstate", routed);
@@ -130,13 +141,7 @@ describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () 
     { direction: "forward", destination: "/after", distance: 1 },
     { direction: "two pages back", destination: "/first", distance: -2 },
   ])("asks before going $direction and stays on the edited page until then", async ({ destination, distance }) => {
-    history.replaceState({}, "", "/first");
-    history.pushState({}, "", "/before");
-    history.pushState({}, "", "/editor");
-    history.pushState({}, "", "/after");
-    history.back();
-    await expect.poll(() => location.pathname).toBe("/editor");
-    await expect.poll(() => routed.mock.calls.length).toBe(1);
+    await openEditorBetweenPages();
     await edit();
 
     history.go(distance);
@@ -152,6 +157,90 @@ describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () 
 
     await expect.poll(() => location.pathname).toBe(destination);
     expect(routed).toHaveBeenCalledTimes(2);
+  });
+
+  test.for([
+    { presses: "Back twice", distances: [-1, -1] },
+    { presses: "Back three times", distances: [-1, -1, -1] },
+    { presses: "Back, then Forward twice", distances: [-1, 1, 1] },
+  ])(
+    "stays on the edited page when the user quickly presses $presses",
+    { meta: { issue: ["taskmigo/taskmigo#663"] } },
+    async ({ distances }) => {
+      await openEditorBetweenPages();
+      await edit();
+
+      for (const distance of distances) {
+        history.go(distance);
+      }
+      await expect.element(dialog).toBeVisible();
+      await expect.poll(() => location.pathname).toBe("/editor");
+      // A late correction must not move the page again.
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(location.pathname).toBe("/editor");
+      expect(routed).toHaveBeenCalledOnce();
+
+      await userEvent.click(dialog.getByRole("button", { name: "Keep editing" }));
+      await expect.element(page.getByLabelText("Title")).toHaveValue("VPN is down");
+
+      // The next press is still guarded.
+      history.back();
+      await expect.element(dialog).toBeVisible();
+      await expect.poll(() => location.pathname).toBe("/editor");
+      await userEvent.click(dialog.getByRole("button", { name: "Discard changes" }));
+      await expect.poll(() => location.pathname).toBe("/before");
+    },
+  );
+
+  test("asks about the latest way out when the user presses Back while the dialog is open", async () => {
+    await openEditorBetweenPages();
+    await edit();
+    await userEvent.click(page.getByRole("link", { name: "People" }));
+    await expect.element(dialog).toBeVisible();
+
+    history.back();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(location.pathname).toBe("/editor");
+    await userEvent.click(dialog.getByRole("button", { name: "Discard changes" }));
+
+    await expect.poll(() => location.pathname).toBe("/before");
+    expect(followed).not.toHaveBeenCalled();
+  });
+
+  test("asks before going back past the entry of a fragment", async () => {
+    await openEditorBetweenPages();
+    await edit();
+    location.hash = "details";
+    await expect.poll(() => location.hash).toBe("#details");
+
+    history.go(-2);
+    await expect.element(dialog).toBeVisible();
+    await expect.poll(() => location.pathname).toBe("/editor");
+    await userEvent.click(dialog.getByRole("button", { name: "Keep editing" }));
+
+    history.go(-2);
+    await expect.element(dialog).toBeVisible();
+    await expect.poll(() => location.pathname).toBe("/editor");
+  });
+
+  test("dismisses the dialog with Escape and keeps the edits", async () => {
+    await edit();
+    await userEvent.click(page.getByRole("link", { name: "People" }));
+    await expect.element(dialog).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(dialog).not.toBeInTheDocument();
+    await expect.element(page.getByLabelText("Title")).toHaveValue("VPN is down");
+    expect(followed).not.toHaveBeenCalled();
+  });
+
+  test("asks when the user follows a link with the keyboard", async () => {
+    await edit();
+    (page.getByRole("link", { name: "People" }).element() as HTMLElement).focus();
+    await userEvent.keyboard("{Enter}");
+
+    await expect.element(dialog).toBeVisible();
+    expect(followed).not.toHaveBeenCalled();
   });
 
   test("keeps the connection until the user agrees to sign out", async () => {
