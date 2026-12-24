@@ -2,7 +2,7 @@
 
 [Back to review order](../../README.md)
 
-**99 screenshots to review:** 🟠 99 Changed
+**147 screenshots to review:** 🟠 147 Changed
 
 Each state below is its desktop light capture. Every other viewport and theme is listed under *All variants*.
 
@@ -106,6 +106,26 @@ Each state below is its desktop light capture. Every other viewport and theme is
 
 [Full evidence for this screenshot](../../reviews/screens/people/empty.md#desktop-light-empty)
 
+## /team/people/new · Group and Role picker
+
+**🟠 Changed** · `desktop-light`
+
+| Before | After |
+| --- | --- |
+| ![Before](../../images/screens/person-assignment-picker/desktop-light-expected.webp) | ![After](../../images/diagnostics/screens/person-assignment-picker/desktop-light-highlighted.png) |
+
+[Full evidence for this screenshot](../../reviews/screens/person-assignment-picker/default.md#desktop-light)
+
+## /team/people/new · Default
+
+**🟠 Changed** · `desktop-light`
+
+| Before | After |
+| --- | --- |
+| ![Before](../../images/screens/person-create/desktop-light-expected.webp) | ![After](../../images/diagnostics/screens/person-create/desktop-light-highlighted.png) |
+
+[Full evidence for this screenshot](../../reviews/screens/person-create/default.md#desktop-light)
+
 ## screens/person-details-statements · Default
 
 **🟠 Changed** · `mobile-light`
@@ -116,8 +136,58 @@ Each state below is its desktop light capture. Every other viewport and theme is
 
 [Full evidence for this screenshot](../../reviews/screens/person-details-statements/default.md#mobile-light)
 
+## screens/person-edit-confirm · Default
+
+**🟠 Changed** · `desktop-light`
+
+| Before | After |
+| --- | --- |
+| ![Before](../../images/screens/person-edit-confirm/desktop-light-expected.webp) | ![After](../../images/diagnostics/screens/person-edit-confirm/desktop-light-highlighted.png) |
+
+[Full evidence for this screenshot](../../reviews/screens/person-edit-confirm/default.md#desktop-light)
+
+## screens/person-edit-crowded · Default
+
+**🟠 Changed** · `desktop-light`
+
+| Before | After |
+| --- | --- |
+| ![Before](../../images/screens/person-edit-crowded/desktop-light-expected.webp) | ![After](../../images/diagnostics/screens/person-edit-crowded/desktop-light-highlighted.png) |
+
+[Full evidence for this screenshot](../../reviews/screens/person-edit-crowded/default.md#desktop-light)
+
+## screens/person-edit-picked · Default
+
+**🟠 Changed** · `desktop-light`
+
+| Before | After |
+| --- | --- |
+| ![Before](../../images/screens/person-edit-picked/desktop-light-expected.webp) | ![After](../../images/diagnostics/screens/person-edit-picked/desktop-light-highlighted.png) |
+
+[Full evidence for this screenshot](../../reviews/screens/person-edit-picked/default.md#desktop-light)
+
+## screens/person-edit-picker · Default
+
+**🟠 Changed** · `desktop-light`
+
+| Before | After |
+| --- | --- |
+| ![Before](../../images/screens/person-edit-picker/desktop-light-expected.webp) | ![After](../../images/diagnostics/screens/person-edit-picker/desktop-light-highlighted.png) |
+
+[Full evidence for this screenshot](../../reviews/screens/person-edit-picker/default.md#desktop-light)
+
+## screens/person-edit · Default
+
+**🟠 Changed** · `desktop-light`
+
+| Before | After |
+| --- | --- |
+| ![Before](../../images/screens/person-edit/desktop-light-expected.webp) | ![After](../../images/diagnostics/screens/person-edit/desktop-light-highlighted.png) |
+
+[Full evidence for this screenshot](../../reviews/screens/person-edit/default.md#desktop-light)
+
 <details>
-<summary>All variants (99)</summary>
+<summary>All variants (147)</summary>
 
 | Screen / state | Desktop | Large desktop | Tablet landscape | Tablet portrait | Mobile | Other |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -131,6 +201,13 @@ Each state below is its desktop light capture. Every other viewport and theme is
 | [/team/people · Sort](../../reviews/screens/people-sort/default.md) | [L: 🟠](../../reviews/screens/people-sort/default.md#desktop-light) · [D: 🟠](../../reviews/screens/people-sort/default.md#desktop-dark) | [L: 🟠](../../reviews/screens/people-sort/default.md#large-desktop-light) · [D: 🟠](../../reviews/screens/people-sort/default.md#large-desktop-dark) | [L: 🟠](../../reviews/screens/people-sort/default.md#tablet-landscape-light) · [D: 🟠](../../reviews/screens/people-sort/default.md#tablet-landscape-dark) | [L: 🟠](../../reviews/screens/people-sort/default.md#tablet-portrait-light) · [D: 🟠](../../reviews/screens/people-sort/default.md#tablet-portrait-dark) | [L: 🟠](../../reviews/screens/people-sort/default.md#mobile-light) · [D: 🟠](../../reviews/screens/people-sort/default.md#mobile-dark) | — |
 | [/team/people · Default](../../reviews/screens/people/default.md) | [L: 🟠](../../reviews/screens/people/default.md#desktop-light) · [D: 🟠](../../reviews/screens/people/default.md#desktop-dark) | [L: 🟠](../../reviews/screens/people/default.md#large-desktop-light) · [D: 🟠](../../reviews/screens/people/default.md#large-desktop-dark) | [L: 🟠](../../reviews/screens/people/default.md#tablet-landscape-light) · [D: 🟠](../../reviews/screens/people/default.md#tablet-landscape-dark) | [L: 🟠](../../reviews/screens/people/default.md#tablet-portrait-light) · [D: 🟠](../../reviews/screens/people/default.md#tablet-portrait-dark) | [L: 🟠](../../reviews/screens/people/default.md#mobile-light) · [D: 🟠](../../reviews/screens/people/default.md#mobile-dark) | — |
 | [/team/people · empty](../../reviews/screens/people/empty.md) | [L: 🟠](../../reviews/screens/people/empty.md#desktop-light-empty) · — | [L: 🟠](../../reviews/screens/people/empty.md#large-desktop-light-empty) · — | [L: 🟠](../../reviews/screens/people/empty.md#tablet-landscape-light-empty) · — | [L: 🟠](../../reviews/screens/people/empty.md#tablet-portrait-light-empty) · — | [L: 🟠](../../reviews/screens/people/empty.md#mobile-light-empty) · — | — |
+| [/team/people/new · Group and Role picker](../../reviews/screens/person-assignment-picker/default.md) | [L: 🟠](../../reviews/screens/person-assignment-picker/default.md#desktop-light) · [D: 🟠](../../reviews/screens/person-assignment-picker/default.md#desktop-dark) | [L: 🟠](../../reviews/screens/person-assignment-picker/default.md#large-desktop-light) · [D: 🟠](../../reviews/screens/person-assignment-picker/default.md#large-desktop-dark) | [L: 🟠](../../reviews/screens/person-assignment-picker/default.md#tablet-landscape-light) · [D: 🟠](../../reviews/screens/person-assignment-picker/default.md#tablet-landscape-dark) | [L: 🟠](../../reviews/screens/person-assignment-picker/default.md#tablet-portrait-light) · [D: 🟠](../../reviews/screens/person-assignment-picker/default.md#tablet-portrait-dark) | [L: 🟠](../../reviews/screens/person-assignment-picker/default.md#mobile-light) · [D: 🟠](../../reviews/screens/person-assignment-picker/default.md#mobile-dark) | — |
+| [/team/people/new · Default](../../reviews/screens/person-create/default.md) | [L: 🟠](../../reviews/screens/person-create/default.md#desktop-light) · [D: 🟠](../../reviews/screens/person-create/default.md#desktop-dark) | [L: 🟠](../../reviews/screens/person-create/default.md#large-desktop-light) · [D: 🟠](../../reviews/screens/person-create/default.md#large-desktop-dark) | [L: 🟠](../../reviews/screens/person-create/default.md#tablet-landscape-light) · [D: 🟠](../../reviews/screens/person-create/default.md#tablet-landscape-dark) | [L: 🟠](../../reviews/screens/person-create/default.md#tablet-portrait-light) · [D: 🟠](../../reviews/screens/person-create/default.md#tablet-portrait-dark) | [L: 🟠](../../reviews/screens/person-create/default.md#mobile-light) · [D: 🟠](../../reviews/screens/person-create/default.md#mobile-dark) | — |
 | [screens/person-details-statements · Default](../../reviews/screens/person-details-statements/default.md) | — · — | — · — | — · — | [L: 🟠](../../reviews/screens/person-details-statements/default.md#tablet-portrait-light) · [D: 🟠](../../reviews/screens/person-details-statements/default.md#tablet-portrait-dark) | [L: 🟠](../../reviews/screens/person-details-statements/default.md#mobile-light) · [D: 🟠](../../reviews/screens/person-details-statements/default.md#mobile-dark) | — |
+| [screens/person-edit-confirm · Default](../../reviews/screens/person-edit-confirm/default.md) | [L: 🟠](../../reviews/screens/person-edit-confirm/default.md#desktop-light) · — | [L: 🟠](../../reviews/screens/person-edit-confirm/default.md#large-desktop-light) · — | — · — | [L: 🟠](../../reviews/screens/person-edit-confirm/default.md#tablet-portrait-light) · — | — · — | — |
+| [screens/person-edit-crowded · Default](../../reviews/screens/person-edit-crowded/default.md) | [L: 🟠](../../reviews/screens/person-edit-crowded/default.md#desktop-light) · — | [L: 🟠](../../reviews/screens/person-edit-crowded/default.md#large-desktop-light) · — | [L: 🟠](../../reviews/screens/person-edit-crowded/default.md#tablet-landscape-light) · — | [L: 🟠](../../reviews/screens/person-edit-crowded/default.md#tablet-portrait-light) · — | [L: 🟠](../../reviews/screens/person-edit-crowded/default.md#mobile-light) · — | — |
+| [screens/person-edit-picked · Default](../../reviews/screens/person-edit-picked/default.md) | [L: 🟠](../../reviews/screens/person-edit-picked/default.md#desktop-light) · — | [L: 🟠](../../reviews/screens/person-edit-picked/default.md#large-desktop-light) · — | [L: 🟠](../../reviews/screens/person-edit-picked/default.md#tablet-landscape-light) · — | [L: 🟠](../../reviews/screens/person-edit-picked/default.md#tablet-portrait-light) · — | [L: 🟠](../../reviews/screens/person-edit-picked/default.md#mobile-light) · — | — |
+| [screens/person-edit-picker · Default](../../reviews/screens/person-edit-picker/default.md) | [L: 🟠](../../reviews/screens/person-edit-picker/default.md#desktop-light) · — | [L: 🟠](../../reviews/screens/person-edit-picker/default.md#large-desktop-light) · — | [L: 🟠](../../reviews/screens/person-edit-picker/default.md#tablet-landscape-light) · — | [L: 🟠](../../reviews/screens/person-edit-picker/default.md#tablet-portrait-light) · — | [L: 🟠](../../reviews/screens/person-edit-picker/default.md#mobile-light) · — | — |
+| [screens/person-edit · Default](../../reviews/screens/person-edit/default.md) | [L: 🟠](../../reviews/screens/person-edit/default.md#desktop-light) · [D: 🟠](../../reviews/screens/person-edit/default.md#desktop-dark) | [L: 🟠](../../reviews/screens/person-edit/default.md#large-desktop-light) · [D: 🟠](../../reviews/screens/person-edit/default.md#large-desktop-dark) | [L: 🟠](../../reviews/screens/person-edit/default.md#tablet-landscape-light) · [D: 🟠](../../reviews/screens/person-edit/default.md#tablet-landscape-dark) | [L: 🟠](../../reviews/screens/person-edit/default.md#tablet-portrait-light) · [D: 🟠](../../reviews/screens/person-edit/default.md#tablet-portrait-dark) | [L: 🟠](../../reviews/screens/person-edit/default.md#mobile-light) · [D: 🟠](../../reviews/screens/person-edit/default.md#mobile-dark) | — |
 
 </details>

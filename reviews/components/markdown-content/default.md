@@ -114,7 +114,11 @@ No visual difference. The candidate exists; the compact page intentionally omits
 
 ## mobile-dark
 
-**🟢 Unchanged**
+**🟠 Changed**
+
+Changed pixels: 2 (Playwright)
+
+[Open original capture candidate](../../../images/components/markdown-content/mobile-dark-candidate.webp)
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -135,13 +139,30 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[![After](../../../images/diagnostics/components/markdown-content/mobile-dark-highlighted.png)](../../../images/components/markdown-content/mobile-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/components/markdown-content/mobile-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/components/markdown-content/mobile-dark-diff.png)
+
+</details>
 
 ---
 
 ## mobile-light
 
-**🟢 Unchanged**
+**🟠 Changed**
+
+Changed pixels: 2 (Playwright)
+
+[Open original capture candidate](../../../images/components/markdown-content/mobile-light-candidate.webp)
 
 **Computed CSS differences: Lexical editor → native Streamdown**
 
@@ -162,7 +183,20 @@ Actual editor and read-only views of the same editable Markdown fixture, measure
 | code block | padding-left | 12px | 0px |
 | code block | overflow-x | auto | visible |
 
-No visual difference. The candidate exists; the compact page intentionally omits unchanged images. Open the full evidence artifact for the original.
+[![After](../../../images/diagnostics/components/markdown-content/mobile-light-highlighted.png)](../../../images/components/markdown-content/mobile-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/components/markdown-content/mobile-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/components/markdown-content/mobile-light-diff.png)
+
+</details>
 
 ---
 
