@@ -271,7 +271,6 @@
       "code": "Code",
       "description": "Description",
       "subject": "statements",
-      "subjectOne": "statement",
       "defaultSort": "Code, A to Z"
     }
   },
@@ -339,7 +338,6 @@
     "note": "Note",
     "comparesAbsent": "The condition compares an attribute that has no value. An Allow then does not match, and a Deny blocks the object.",
     "subject": "Statements",
-    "subjectOne": "Statement",
     "noStatements": "No Statement applies.",
     "any": "Any",
     "defaultSort": "Deciding first",
@@ -491,7 +489,6 @@
     "time": "Time",
     "any": "Any",
     "subject": "requests",
-    "subjectOne": "request",
     "newestFirst": "Newest first",
     "empty": "No requests found.",
     "erasedUser": "Deleted user",
@@ -640,9 +637,7 @@
   },
   "ticketAdministration": {
     "ticketTypes": "ticket types",
-    "ticketType": "ticket type",
     "ticketFields": "ticket fields",
-    "ticketField": "ticket field",
     "defaultSort": "Key ascending",
     "noMatches": "No matches found",
     "clear": "Clear filters",
@@ -997,7 +992,6 @@
       "tryAgain": "Try again",
       "loading": "Loading…",
       "loadingSubject": "Loading {subject}…",
-      "count": "{total} {subject}",
       "showing": "Showing {first}–{last} of {total}",
       "showingSubject": "Showing {first}–{last} of {total} {subject}",
       "filter": "Filter",

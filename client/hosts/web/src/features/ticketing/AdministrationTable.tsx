@@ -56,11 +56,10 @@ export function AdministrationTable<T extends { name: string; status: string; ke
       columns={columns}
       data={rows}
       status={status}
-      subject={{ plural: t(resource), singular: t(resource === "ticketTypes" ? "ticketType" : "ticketField") }}
+      subject={{ plural: t(resource) }}
       toolbar={{
         defaultVisible: defaults,
         defaultSort: { id: "key", desc: false, description: t("defaultSort") },
-        count: rows?.length,
       }}
       state={{ ...search, columnVisibility }}
       onSearchChange={commit}

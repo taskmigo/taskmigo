@@ -215,7 +215,7 @@ Use a 4px-based spacing scale. Workspace form inputs, Base UI select triggers an
 
 - Mobile: full-width ticket list, compact navigation, full-screen ticket detail and creation flows; no forced horizontal page scroll. Provide at least 44px touch targets for interactive actions.
 - `md`: collapsible icon sidebar, compact list, stacked details as needed. People uses the same list controls as Tickets on compact screens, with touch targets of at least 44px.
-- `lg`: persistent sidebar and data table with a consistent page toolbar.
+- `lg`: persistent sidebar and data table with a consistent page toolbar: Filter, Sort and Columns start at the left edge above the table, and the total appears only in the pagination footer.
 - `xl` and above: optional split-pane details when the viewport has enough usable width; keep the standalone detail route available.
 
 Separate everyday workspace navigation from administration. Display only destinations supported by the product and appropriate to the user's permissions. Use Overview as the signed-in entry, with direct access to Tickets, People, Groups and Settings according to backend access. Use Tickets as the everyday working view; do not require navigating through an analytics dashboard. A search control in the ticket list searches supported ticket fields; a global search is not implied.

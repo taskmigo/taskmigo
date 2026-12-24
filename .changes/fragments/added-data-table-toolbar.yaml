@@ -1,0 +1,4 @@
+---
+kind: added
+body: Place Filter, Sort and Columns at the left above every list and remove the total beside them. Paged lists keep the total beside Previous and Next.
+time: 2026-12-24T16:20:00Z

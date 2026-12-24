@@ -149,7 +149,7 @@ function StatementTable({ detail, part }: { detail: AclLogDetail; part: Part }) 
         {...list.table}
         data={useMemo(() => rows?.map((row) => statementRow(row)), [rows])}
         columns={columns}
-        subject={{ plural: t("subject"), singular: t("subjectOne") }}
+        subject={{ plural: t("subject") }}
         toolbar={{ defaultSort: { id: "result", desc: false, description: tookPart ? t("defaultSort") : answer } }}
         renderCard={({ original: row }) => (
           <div className="space-y-2 px-3 py-3">

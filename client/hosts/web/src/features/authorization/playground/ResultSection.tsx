@@ -153,7 +153,7 @@ export const ResultSection = memo(function ResultSection({
         <DataTable
           columns={columns}
           data={view.page}
-          subject={{ plural: t("subject"), singular: t("subjectOne") }}
+          subject={{ plural: t("subject") }}
           state={{ pagination, sorting, columnFilters: filters }}
           rowCount={view.total}
           onPaginationChange={setPagination}

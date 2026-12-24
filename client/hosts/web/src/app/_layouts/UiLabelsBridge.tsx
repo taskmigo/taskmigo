@@ -27,7 +27,6 @@ function createLabels(t: UiTranslator): UiLabels {
       unableToLoad: (subject) => t("dataTable.unableToLoad", { subject: subject ?? t("dataTable.resource") }),
       tryAgain: t("dataTable.tryAgain"),
       loading: (subject) => (subject ? t("dataTable.loadingSubject", { subject }) : t("dataTable.loading")),
-      count: (total, subject) => t("dataTable.count", { total, subject }),
       showing: (first, last, total, subject) =>
         subject
           ? t("dataTable.showingSubject", { first, last, total, subject })

@@ -160,7 +160,7 @@ export function PeopleList({ userId }: { userId: string }) {
       <DataTable
         columns={columns}
         data={rows}
-        subject={{ plural: t("subjectPlural"), singular: t("person") }}
+        subject={{ plural: t("subjectPlural") }}
         status={{ loading: query.isPending, error: errorText(query.error), retry: () => void query.refetch() }}
         state={{
           pagination,
