@@ -32,3 +32,23 @@ it("round-trips a thousand body cells", () => {
 
   expect(canRoundTripMarkdown(source)).toBe(true);
 });
+
+it.each(["\n", "\r\n"])("accepts tables interleaved with task lists and %j line endings", (newline) => {
+  const source = [
+    "## Summary",
+    "",
+    "| Status |",
+    "|---|",
+    "| Open |",
+    "",
+    "- [x] Reported",
+    "- [ ] Resolved",
+    "",
+    "| Owner |",
+    "|---|",
+    "| Team |",
+    "",
+  ].join(newline);
+
+  expect(canRoundTripMarkdown(source)).toBe(true);
+});

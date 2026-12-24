@@ -1,13 +1,15 @@
 "use client";
 
+import { markdownTransformers } from "./markdown-transformers";
 import { RichTextExtension } from "@lexical/rich-text";
 import { $getTableCellNodeFromLexicalNode } from "@lexical/table";
-import { TRANSFORMERS, type Transformer } from "@lexical/markdown";
+import type { Transformer } from "@lexical/markdown";
 import { LexicalExtensionComposer } from "@lexical/react/LexicalExtensionComposer";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { TablePlugin } from "@lexical/react/LexicalTablePlugin";
 import { MarkdownTableControls } from "./MarkdownTableControls";
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
+import { CheckListPlugin } from "@lexical/react/LexicalCheckListPlugin";
 import { ListPlugin } from "@lexical/react/LexicalListPlugin";
 import { MarkdownShortcutPlugin } from "@lexical/react/LexicalMarkdownShortcutPlugin";
 import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
@@ -43,6 +45,11 @@ const theme = {
   list: {
     ul: "list-inside list-disc space-y-1",
     ol: "list-inside list-decimal space-y-1",
+    checklist: "list-none",
+    listitemChecked:
+      "relative list-none ps-7 before:absolute before:start-0 before:top-0.5 before:size-5 before:cursor-pointer before:rounded-sm before:bg-primary before:text-center before:leading-5 before:text-primary-foreground before:content-['✓']",
+    listitemUnchecked:
+      "relative list-none ps-7 before:absolute before:start-0 before:top-0.5 before:size-5 before:cursor-pointer before:rounded-sm before:border before:border-foreground before:content-['']",
     nested: { listitem: "list-none pl-6" },
   },
   text: {
@@ -54,7 +61,7 @@ const theme = {
   code: "block max-w-full overflow-x-auto rounded-lg border bg-muted p-3 font-mono text-sm whitespace-pre",
 } satisfies EditorThemeClasses;
 
-const shortcuts = TRANSFORMERS.map((transformer): Transformer => {
+const shortcuts = markdownTransformers.map((transformer): Transformer => {
   if (transformer.type === "element") {
     return {
       ...transformer,
@@ -130,6 +137,7 @@ function VisualDocument({
         <MarkdownTableControls />
         <HistoryPlugin />
         <ListPlugin />
+        <CheckListPlugin />
         <MarkdownShortcutPlugin transformers={shortcuts} />
         <OnChangePlugin
           ignoreSelectionChange

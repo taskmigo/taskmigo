@@ -183,7 +183,7 @@ export function MarkdownTableControls() {
 
               return true;
             }
-            const source = text.trimEnd();
+            const source = text.replaceAll("\r\n", "\n").trimEnd();
             const parsed = canRoundTripMarkdown(source) ? $parseTables(source) : undefined;
             if (parsed) {
               $insertNodes(parsed.nodes);

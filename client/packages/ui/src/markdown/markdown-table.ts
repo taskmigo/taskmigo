@@ -1,4 +1,5 @@
-import { $generateNodesFromMarkdownString, TRANSFORMERS, type ElementTransformer } from "@lexical/markdown";
+import { markdownTransformers } from "./markdown-transformers";
+import { $generateNodesFromMarkdownString, type ElementTransformer } from "@lexical/markdown";
 import {
   $createTableNode,
   $createTableCellNode,
@@ -18,7 +19,7 @@ import { gfmTableFromMarkdown } from "mdast-util-gfm-table";
 import { safeMarkdownUrl } from "./markdown-url";
 
 export const tableNodes = [TableNode, TableRowNode, TableCellNode];
-const inline = TRANSFORMERS.filter((t) => t.type === "text-format" || t.type === "text-match");
+const inline = markdownTransformers.filter((t) => t.type === "text-format" || t.type === "text-match");
 const delimiter = { left: ":---", center: ":---:", right: "---:", default: "---" };
 
 function serialize(rows: string[][], align: string[]) {
@@ -93,7 +94,7 @@ export function $parseTables(source: string) {
     }
     const before = source.slice(offset, block.position?.start.offset);
     if (before.trim()) {
-      nodes.push(...$generateNodesFromMarkdownString(before.trimEnd(), TRANSFORMERS));
+      nodes.push(...$generateNodesFromMarkdownString(before.trimEnd(), markdownTransformers));
     }
     const table = $createTableNode();
     const align = block.align ?? [];
@@ -146,7 +147,7 @@ export function $parseTables(source: string) {
   }
   const after = source.slice(offset);
   if (after.trim()) {
-    nodes.push(...$generateNodesFromMarkdownString(after.trimStart(), TRANSFORMERS));
+    nodes.push(...$generateNodesFromMarkdownString(after.trimStart(), markdownTransformers));
   }
 
   return { nodes, normalized: normalized + (after.trim() ? after : "") };

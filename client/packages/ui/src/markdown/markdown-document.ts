@@ -1,7 +1,8 @@
+import { markdownTransformers } from "./markdown-transformers";
 import { CodeHighlightNode, CodeNode } from "@lexical/code";
 import { LinkNode } from "@lexical/link";
 import { ListItemNode, ListNode } from "@lexical/list";
-import { $convertFromMarkdownString, $convertToMarkdownString, TRANSFORMERS } from "@lexical/markdown";
+import { $convertFromMarkdownString, $convertToMarkdownString } from "@lexical/markdown";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
 import { tableNodes, tableExport, $parseTables } from "./markdown-table";
 import { $getRoot, createEditor } from "lexical";
@@ -17,7 +18,8 @@ export const markdownNodes = [
   CodeHighlightNode,
 ];
 
-export function $importMarkdown(value: string) {
+export function $importMarkdown(source: string) {
+  const value = source.replaceAll("\r\n", "\n");
   const parsed = $parseTables(value);
   if (parsed) {
     $getRoot()
@@ -26,13 +28,13 @@ export function $importMarkdown(value: string) {
 
     return parsed.normalized;
   }
-  $convertFromMarkdownString(value, TRANSFORMERS);
+  $convertFromMarkdownString(value, markdownTransformers);
 
   return value;
 }
 
 export function $exportMarkdown() {
-  return $convertToMarkdownString([tableExport, ...TRANSFORMERS]);
+  return $convertToMarkdownString([tableExport, ...markdownTransformers]);
 }
 
 export function canRoundTripMarkdown(value: string) {

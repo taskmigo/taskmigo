@@ -107,3 +107,23 @@ test("leaves a header-only table with Tab and keeps typed text outside", async (
   await button("Markdown").click();
   await expect.element(page.getByRole("textbox")).toHaveValue("| Only |\n| --- |\n\nOutside");
 });
+
+test("preserves task status when editing a table surrounded by incident notes", async () => {
+  const source = ["## Summary", "", "| Status |", "|---|", "| Open |", "", "- [x] Reported", "- [ ] Resolved"].join(
+    "\r\n",
+  );
+
+  render(<DocumentEditor source={source} />);
+  await expect.element(page.getByRole("checkbox", { name: "Reported" })).toBeChecked();
+  await expect.element(page.getByRole("checkbox", { name: "Resolved" })).not.toBeChecked();
+  await page.getByText("Open", { exact: true }).click();
+  await userEvent.keyboard("{End} now");
+  await button("Markdown").click();
+
+  await expect
+    .element(page.getByRole("textbox"))
+    .toHaveValue("## Summary\n\n| Status |\n| --- |\n| Open now |\n\n- [x] Reported\n- [ ] Resolved");
+
+  await button("Visual").click();
+  await expect.element(page.getByRole("checkbox", { name: "Reported" })).toBeChecked();
+});
