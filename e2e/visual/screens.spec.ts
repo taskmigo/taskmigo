@@ -839,6 +839,8 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   const editableSource = editableMarkdown();
   await page.getByLabel("Description", { exact: true }).fill(editableSource);
   await page.getByRole("button", { name: "Visual", exact: true }).click();
+  // The page can scroll the button back under the pointer, which would capture its hover state.
+  await page.mouse.move(0, 0);
   const visualDocument = description.locator("[data-lexical-editor]");
   await expect(visualDocument).toBeVisible();
   await expect(visualDocument.locator("h1")).toHaveText("Markdown typography");
