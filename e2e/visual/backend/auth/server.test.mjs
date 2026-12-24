@@ -20,10 +20,14 @@ test("renders only server-owned context into the actual production HTML shell", 
       rendered
         .replace('content="synthetic-interaction"', 'th:content="${loginCsrf.token}"')
         .replace('content="_csrf"', 'th:content="${loginCsrf.parameterName}"')
-        .replace('data-login-failed="' + failed + '"', 'th:attr="data-login-failed=${loginFailed}"'),
+        .replace(
+          'data-login-failed="' + failed + '" data-password-change="false" data-password-changed="false"',
+          'th:attr="data-login-failed=${loginFailed},data-password-change=${passwordChange},data-password-changed=${passwordChanged}"',
+        ),
       html,
     );
   }
+  assert.match(renderContext(html, "synthetic-interaction", false, true), /data-password-change="true"/);
   assert.throws(() => renderContext(html, "<script>", false), /Invalid fixture interaction identifier/);
   assert.throws(() => renderContext("", "synthetic-interaction", false), /Missing server context marker/);
 });

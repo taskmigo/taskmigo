@@ -31,6 +31,7 @@ public final class ObjectAuthorizationResolver {
         this.recording = Objects.requireNonNull(recording);
     }
 
+    /// Resolves which objects the current request may address and records it for the ACL log.
     public <Q> ResolvedObjectAuthorization<Q> resolve() {
         ResolvedQueryRequestContext queryContext = this.queryContexts.resolve();
         Object value = this.request.getAttribute(AuthorizationContext.ATTRIBUTE);
@@ -38,6 +39,20 @@ public final class ObjectAuthorizationResolver {
             throw new IllegalStateException("authorization context is missing for object access");
         }
         this.recording.object(this.request, queryContext.schema(), queryContext.queryContext());
+        return this.authorize(context, queryContext);
+    }
+
+    /// Resolves which objects another operation may address, without presenting it as the access of this request.
+    ///
+    /// @param context the request authorization already granted for that operation
+    public <Q> ResolvedObjectAuthorization<Q> resolve(AuthorizationContext context) {
+        return this.authorize(context, this.queryContexts.resolve());
+    }
+
+    private <Q> ResolvedObjectAuthorization<Q> authorize(
+        AuthorizationContext context,
+        ResolvedQueryRequestContext queryContext
+    ) {
         ObjectAuthorizationPredicate<Q> predicate = this.authorization.authorize(
             context,
             queryContext.schema(),

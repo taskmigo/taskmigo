@@ -21,6 +21,10 @@
     - user_update_deny_retained
     - user_update_deny_system
     - user_update_deny_self
+    - user_password_request_allow
+    - user_password_permission_request_allow
+    - user_password_object_allow
+    - user_password_object_deny_ineligible
     - ticket_update_object_allow
 
 - code: administrator
@@ -39,6 +43,10 @@
     - user_update_deny_retained
     - user_update_deny_system
     - user_update_deny_self
+    - user_password_request_allow
+    - user_password_permission_request_allow
+    - user_password_object_allow
+    - user_password_object_deny_ineligible
     - ticket_update_object_allow
     - administrator_deny_ticket_history
     - administrator_deny_user_effective_statements

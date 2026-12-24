@@ -115,6 +115,22 @@
     "tagline": "Bring clarity to complexity."
   },
   "people": {
+    "password": {
+      "title": "Set password",
+      "description": "Set a new password for {name}.",
+      "current": "Your current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "temporary": "Temporary password",
+      "temporaryHelp": "Require this person to change their password when signing in.",
+      "warning": "Existing sessions will be revoked.",
+      "policy": "At least 15 characters and at most 72 UTF-8 bytes.",
+      "mismatch": "Passwords do not match.",
+      "failed": "Unable to set password. Check your current password and permissions and try again.",
+      "success": "Password set successfully.",
+      "cancel": "Cancel",
+      "saving": "Setting password…"
+    },
     "empty": {
       "pageTitle": "This page is empty",
       "pageDescription": "This page has no people.",

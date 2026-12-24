@@ -229,3 +229,47 @@
       path: /api/v0/acl-logs(/.*)?
   policy: return true;
   absent: false
+
+- code: user_password_request_allow
+  description: Allows authorized managers to replace another User's password.
+  effect: allow
+  scope: request
+  target:
+    api:
+      method: POST
+      path: /api/v0/users/[^/]+/password
+  policy: return true;
+  absent: false
+
+- code: user_password_permission_request_allow
+  description: Allows checking permission for another User's password replacement.
+  effect: allow
+  scope: request
+  target:
+    api:
+      method: GET
+      path: /api/v0/users/[^/]+/password
+  policy: return true;
+  absent: false
+
+- code: user_password_object_allow
+  description: Allows authorized managers to replace eligible User credentials.
+  effect: allow
+  scope: object
+  target:
+    api:
+      method: POST
+      path: /api/v0/users/[^/]+/password
+  policy: true
+  absent: false
+
+- code: user_password_object_deny_ineligible
+  description: Prevents replacing self, system or inactive User credentials.
+  effect: deny
+  scope: object
+  target:
+    api:
+      method: POST
+      path: /api/v0/users/[^/]+/password
+  policy: object.id == principal.id || object.username == "system" || object.status != "ACTIVE"
+  absent: false

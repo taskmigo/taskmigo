@@ -3,12 +3,15 @@ package io.taskmigo.web.security;
 import io.taskmigo.web.oauth.TokenEndpointCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.CredentialsExpiredException;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.web.DefaultRedirectStrategy;
+import org.springframework.security.web.RedirectStrategy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.util.matcher.RequestMatcher;
@@ -30,6 +33,8 @@ class ApiSecurityConfiguration {
         RequestMatcher authEndpointMatcher = request ->
             authorizationServerSettings.getAuthorizationEndpoint().equals(request.getServletPath());
 
+        RedirectStrategy redirects = new DefaultRedirectStrategy();
+
         http.authorizeHttpRequests(authorize ->
             authorize
                 .requestMatchers(authEndpointMatcher)
@@ -46,7 +51,17 @@ class ApiSecurityConfiguration {
                     authEndpointMatcher
                 )
             )
-            .formLogin(form -> form.loginPage("/login").permitAll())
+            .formLogin(form ->
+                form
+                    .loginPage("/login")
+                    .failureHandler((request, response, failure) -> {
+                        String destination =
+                            failure instanceof CredentialsExpiredException ? "/change-password" : "/login?error";
+                        // The failure holds the submitted credential, so it must not be kept in the session.
+                        redirects.sendRedirect(request, response, destination);
+                    })
+                    .permitAll()
+            )
             .oauth2AuthorizationServer(authorizationServer ->
                 authorizationServer.oidc(Customizer.withDefaults()).tokenEndpoint(tokenEndpoint)
             )

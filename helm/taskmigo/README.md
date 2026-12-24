@@ -157,7 +157,7 @@ gateway:
 ```
 
 When `clientHost` and `webHost` are identical, the chart creates one public listener. `/api/auth` remains on the client
-BFF; `/api`, `/.well-known`, `/oauth2`, `/login`, `/connect`, `/logout`, and `/error` route to the web backend; and every
+BFF; `/api`, `/.well-known`, `/oauth2`, `/login`, `/change-password`, `/connect`, `/logout`, and `/error` route to the web backend; and every
 other path routes to the browser client. The longest `PathPrefix` match keeps `/api/auth` on the client ahead of `/api`.
 The client listener settings provide TLS for this shared-host mode. Distinct host values retain the two-listener behavior.
 

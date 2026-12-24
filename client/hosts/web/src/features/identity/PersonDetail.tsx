@@ -17,6 +17,7 @@ import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sd
 import { AccessList } from "./AccessList.tsx";
 import { PersonSection } from "./PersonSection.tsx";
 import { EffectiveStatements } from "./EffectiveStatements.tsx";
+import { SetPersonPassword } from "./SetPersonPassword.tsx";
 import { PersonAvatar, StatusBadge } from "./PersonParts.tsx";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
@@ -150,6 +151,7 @@ export function PersonDetail({
             <StatusBadge status={person.status} />
           </div>
         </div>
+        {person.status === "ACTIVE" && <SetPersonPassword id={id} name={person.displayName ?? person.username ?? ""} />}
         {person.status !== "RETAINED" && (
           <Link href={editPersonPath(id)} className={formLinkVariants("outline") + " w-full sm:w-auto"}>
             <Pencil />

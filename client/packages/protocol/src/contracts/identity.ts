@@ -98,6 +98,16 @@ export const usersContract = defineService({
   },
   create: { input: userCreation, output: httpResult(userCreationEnvelope) },
   update: { input: userUpdate, output: httpResult(userUpdateEnvelope) },
+  passwordPermission: { input: z.strictObject({ id: resourceId }), output: httpResult(userUpdateEnvelope) },
+  setPassword: {
+    input: z.strictObject({
+      id: resourceId,
+      currentPassword: z.string(),
+      password: z.string(),
+      changeRequired: z.boolean(),
+    }),
+    output: httpResult(userUpdateEnvelope),
+  },
   delete: { input: z.strictObject({ id: resourceId }), output: httpResult(userDeletionEnvelope) },
 });
 

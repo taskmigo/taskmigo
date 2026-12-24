@@ -6,7 +6,7 @@ import io.taskmigo.identity.user.application.internal.UserCommandService;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 
-/// Keeps authenticated-state writes ordered with User deletion using the existing persistent row lock.
+/// Keeps authenticated-state writes ordered with User deletion and credential replacement using the existing persistent row lock.
 @Transactional
 public class DefaultUserSessionLifecycleService implements UserSessionLifecycleService {
 
@@ -17,9 +17,13 @@ public class DefaultUserSessionLifecycleService implements UserSessionLifecycleS
     }
 
     @Override
-    public boolean runIfActive(UUID userId, Runnable write) {
+    public boolean runIfCredentialCurrent(UUID userId, long credentialRevision, Runnable write) {
         var user = this.users.findByIdForUpdate(userId);
         if (user.isEmpty() || user.get().status() != UserStatus.ACTIVE) {
+            return false;
+        }
+        var credential = user.get().credential();
+        if (credential.changeRequired() || credential.revision() != credentialRevision) {
             return false;
         }
         write.run();

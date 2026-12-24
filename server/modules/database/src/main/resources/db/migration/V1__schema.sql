@@ -15,6 +15,12 @@ CREATE TABLE users (
     retained_at timestamptz(3),
     tombstoned_at timestamptz(3),
     password_hash VARCHAR(255),
+    password_change_required BOOLEAN NOT NULL DEFAULT FALSE,
+    credential_revision BIGINT NOT NULL DEFAULT 0,
+    CONSTRAINT ck_users_credential CHECK (
+        credential_revision >= 0 AND
+        (password_hash IS NOT NULL OR (NOT password_change_required AND credential_revision = 0))
+    ),
     CONSTRAINT uk_users_username UNIQUE (username),
     CONSTRAINT ck_users_status CHECK (status IN ('ACTIVE', 'SUSPENDED', 'DISABLED', 'RETAINED', 'TOMBSTONE')),
     CONSTRAINT ck_users_identity CHECK ((status = 'TOMBSTONE' AND username IS NULL AND first_name IS NULL AND last_name IS NULL AND password_hash IS NULL) OR (status <> 'TOMBSTONE' AND username IS NOT NULL AND first_name IS NOT NULL AND last_name IS NOT NULL AND btrim(first_name) <> '' AND btrim(last_name) <> '')),

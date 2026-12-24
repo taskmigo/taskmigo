@@ -31,11 +31,25 @@ public final class UserSessionPrincipal implements UserDetails, CredentialsConta
 
     private final UUID userId;
     private final UserDetails user;
+    private final long credentialRevision;
+
+    public UserSessionPrincipal(UUID userId, UserDetails user) {
+        this(userId, user, 0);
+    }
 
     @JsonCreator
-    public UserSessionPrincipal(@JsonProperty("userId") UUID userId, @JsonProperty("user") UserDetails user) {
+    public UserSessionPrincipal(
+        @JsonProperty("userId") UUID userId,
+        @JsonProperty("user") UserDetails user,
+        @JsonProperty("credentialRevision") long credentialRevision
+    ) {
         this.userId = Objects.requireNonNull(userId);
         this.user = Objects.requireNonNull(user);
+        this.credentialRevision = credentialRevision;
+    }
+
+    public long credentialRevision() {
+        return this.credentialRevision;
     }
 
     public UUID userId() {

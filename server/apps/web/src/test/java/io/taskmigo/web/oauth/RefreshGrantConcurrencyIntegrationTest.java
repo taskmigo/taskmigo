@@ -507,7 +507,7 @@ class RefreshGrantConcurrencyIntegrationTest extends ApiIntegrationTestSupport {
         CountDownLatch held = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         Thread.ofVirtual().start(() ->
-            this.lifecycle.runIfActive(user.id(), () -> {
+            this.lifecycle.runIfCredentialCurrent(user.id(), 0, () -> {
                 held.countDown();
                 awaitUninterruptibly(release);
                 change.run();

@@ -101,6 +101,12 @@ public class DefaultUserService implements UserService {
 
     @Transactional(readOnly = true)
     @Override
+    public Optional<AuthenticationInfo> findForAuthentication(UUID id) {
+        return this.users.findForAuthentication(id);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
     public OffsetPage<UserInfo> list(
         int page,
         int perPage,

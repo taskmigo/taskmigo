@@ -41,7 +41,9 @@ final class GuardedOAuth2AuthorizationService implements OAuth2AuthorizationServ
         if (
             principal == null ||
             !authorization.getPrincipalName().equals(principal.getUsername()) ||
-            !this.lifecycle.runIfActive(principal.userId(), () -> this.replace(authorization))
+            !this.lifecycle.runIfCredentialCurrent(principal.userId(), principal.credentialRevision(), () ->
+                this.replace(authorization)
+            )
         ) {
             throw new OAuth2AuthenticationException(OAuth2ErrorCodes.INVALID_GRANT);
         }

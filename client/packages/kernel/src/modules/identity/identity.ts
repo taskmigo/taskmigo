@@ -45,6 +45,14 @@ export class Users implements ContractHandler<UserContract> {
     return http.patch(`/users/${encodeURIComponent(id)}`, { signal, schema: userUpdateEnvelope, body: changes });
   }
 
+  passwordPermission({ id }: HandlerInput<UserContract["passwordPermission"]>, { signal }: HandlerContext) {
+    return http.get(`/users/${encodeURIComponent(id)}/password`, { signal, schema: userUpdateEnvelope });
+  }
+
+  setPassword({ id, ...body }: HandlerInput<UserContract["setPassword"]>, { signal }: HandlerContext) {
+    return http.post(`/users/${encodeURIComponent(id)}/password`, { signal, schema: userUpdateEnvelope, body });
+  }
+
   delete({ id }: HandlerInput<UserContract["delete"]>, { signal }: HandlerContext) {
     return http.delete(`/users/${encodeURIComponent(id)}`, { signal, schema: userDeletionEnvelope });
   }

@@ -31,7 +31,9 @@ final class GuardedOAuth2AuthorizationConsentService implements OAuth2Authorizat
         if (
             principal == null ||
             !consent.getPrincipalName().equals(principal.getUsername()) ||
-            !this.lifecycle.runIfActive(principal.userId(), () -> this.delegate.save(consent))
+            !this.lifecycle.runIfCredentialCurrent(principal.userId(), principal.credentialRevision(), () ->
+                this.delegate.save(consent)
+            )
         ) {
             throw new OAuth2AuthenticationException(OAuth2ErrorCodes.ACCESS_DENIED);
         }

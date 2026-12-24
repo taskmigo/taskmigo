@@ -18,6 +18,8 @@ class LoginPageController {
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         model.addAttribute("loginFailed", request.getParameterMap().containsKey("error"));
         model.addAttribute("loginCsrf", csrfToken);
+        model.addAttribute("passwordChange", false);
+        model.addAttribute("passwordChanged", request.getParameterMap().containsKey("passwordChanged"));
         return "login";
     }
 }

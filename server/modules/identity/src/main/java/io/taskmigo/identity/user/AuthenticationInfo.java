@@ -9,5 +9,35 @@ public record AuthenticationInfo(
     String username,
     String displayName,
     boolean active,
-    @Nullable String passwordHash
-) {}
+    @Nullable String passwordHash,
+    boolean passwordChangeRequired,
+    long credentialRevision
+) {
+    public AuthenticationInfo(
+        UUID id,
+        String username,
+        String displayName,
+        boolean active,
+        @Nullable String passwordHash
+    ) {
+        this(id, username, displayName, active, passwordHash, false, 0);
+    }
+
+    /// Normal access is valid only against the current credential revision and outside a forced-change flow.
+    public boolean permitsNormalAuthentication(long revision) {
+        return this.active && !this.passwordChangeRequired && this.credentialRevision == revision;
+    }
+
+    @Override
+    public String toString() {
+        return (
+            "AuthenticationInfo[id=" +
+            this.id +
+            ", active=" +
+            this.active +
+            ", credentialRevision=" +
+            this.credentialRevision +
+            "]"
+        );
+    }
+}

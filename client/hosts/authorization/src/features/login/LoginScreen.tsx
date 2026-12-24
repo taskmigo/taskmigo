@@ -1,4 +1,8 @@
 import { useEffect } from "react";
+import { Alert, AlertDescription } from "@taskmigo/ui/Alert";
+import { Button } from "@taskmigo/ui/Button";
+import { Input } from "@taskmigo/ui/Input";
+import { Label } from "@taskmigo/ui/Label";
 
 import { CredentialError, CredentialFields } from "@taskmigo/ui/Credentials";
 import { englishLabels, UiLabelsProvider } from "@taskmigo/ui/Labels";
@@ -9,14 +13,16 @@ import type { LoginContext } from "./login-context";
 import { loginText, pickLoginLocale } from "./login-text";
 
 /** React owns the native form; Spring Security owns authentication and verifies the supplied token. */
-export function LoginScreen({ loginFailed, csrf }: LoginContext) {
+export function LoginScreen({ loginFailed, csrf, passwordChange, passwordChanged }: LoginContext) {
   const locale = pickLoginLocale(navigator.languages);
   const text = loginText[locale];
 
+  const title = passwordChange ? text.change.title : text.title;
+
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.title = `${text.title} · Taskmigo`;
-  }, [locale, text.title]);
+    document.title = `${title} · Taskmigo`;
+  }, [locale, title]);
 
   return (
     <UiLabelsProvider labels={{ ...englishLabels, credentials: text.credentials }}>
@@ -33,20 +39,94 @@ export function LoginScreen({ loginFailed, csrf }: LoginContext) {
           <div className="-mt-6 flex flex-1 flex-col rounded-t-3xl border-t bg-background px-6 pt-10 pb-8 sm:px-12 lg:mt-0 lg:items-center lg:justify-center lg:rounded-none lg:border-0 lg:py-12">
             <section className="mx-auto w-full max-w-sm" aria-labelledby="login-title">
               <p className="mb-3 text-xs font-medium tracking-widest text-primary uppercase">{text.eyebrow}</p>
-              <h1 id="login-title" className="text-4xl font-semibold tracking-tight sm:text-5xl">
-                {text.title}
+              <h1
+                id="login-title"
+                className={
+                  passwordChange
+                    ? "text-3xl font-semibold tracking-tight sm:text-4xl"
+                    : "text-4xl font-semibold tracking-tight sm:text-5xl"
+                }
+              >
+                {title}
               </h1>
-              <p className="mt-3 text-base leading-relaxed text-muted-foreground">{text.intro}</p>
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+                {passwordChange ? text.change.intro : text.intro}
+              </p>
 
               {loginFailed && (
                 <div className="mt-6">
-                  <CredentialError />
+                  {passwordChange ? (
+                    <Alert variant="destructive">
+                      <AlertDescription>{text.change.failed}</AlertDescription>
+                    </Alert>
+                  ) : (
+                    <CredentialError />
+                  )}
                 </div>
               )}
 
-              <form action="/login" method="post" className="mt-8 grid gap-5">
+              {passwordChanged && (
+                <Alert className="mt-6">
+                  <AlertDescription>{text.change.success}</AlertDescription>
+                </Alert>
+              )}
+              <form
+                action={passwordChange ? "/change-password" : "/login"}
+                method="post"
+                className={passwordChange ? "mt-6 grid gap-4" : "mt-8 grid gap-5"}
+              >
                 {csrf && <input type="hidden" name={csrf.parameterName} value={csrf.token} />}
-                <CredentialFields />
+                {passwordChange ? (
+                  <>
+                    <div className="grid gap-2">
+                      <Label htmlFor="username">{text.credentials.username}</Label>
+                      <Input id="username" name="username" autoComplete="username" className="h-12" required />
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="temporaryPassword">{text.change.temporary}</Label>
+                      <Input
+                        id="temporaryPassword"
+                        name="temporaryPassword"
+                        type="password"
+                        autoComplete="current-password"
+                        className="h-12"
+                        required
+                      />
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="password">{text.change.password}</Label>
+                      <Input
+                        id="password"
+                        name="password"
+                        type="password"
+                        autoComplete="new-password"
+                        className="h-12"
+                        required
+                      />
+                      <p className="text-xs text-muted-foreground">{text.change.policy}</p>
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="confirmation">{text.change.confirm}</Label>
+                      <Input
+                        id="confirmation"
+                        name="confirmation"
+                        type="password"
+                        autoComplete="new-password"
+                        className="h-12"
+                        required
+                      />
+                    </div>
+                    <Button type="submit" size="lg" className="mt-1 h-12">
+                      {text.change.submit}
+                    </Button>
+                    {/* oxlint-disable-next-line next/no-html-link-for-pages -- standalone Spring authorization host, not Next.js */}
+                    <a href="/login" className="text-center text-sm text-muted-foreground underline">
+                      {text.change.back}
+                    </a>
+                  </>
+                ) : (
+                  <CredentialFields />
+                )}
               </form>
             </section>
             <footer className="mx-auto mt-auto w-full max-w-sm pt-12 text-xs text-muted-foreground lg:mt-0 lg:pt-10">
