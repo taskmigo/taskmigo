@@ -236,7 +236,7 @@ Use 6px controls, 8px panels, and 12px larger dialogs. Pills are appropriate for
 
 ## Motion & Micro-interaction
 
-Use brief transitions for hover, focus, and panel changes. Honor reduced-motion preferences. Do not animate layout changes in ways that interrupt typing, scrolling, or reading. Preserve the visible content when a filter refreshes if possible; avoid flicker. The connecting screen may loop its text shimmer and glow while it waits, stays for at least 800 ms so that it does not flicker, and fades out with the panel duration. Show progress for asynchronous mutations, prevent accidental duplicate submissions, and display a success state only after a confirmed server response.
+Use brief transitions for hover, focus, and panel changes. Honor reduced-motion preferences. Do not animate layout changes in ways that interrupt typing, scrolling, or reading. Preserve the visible content when a filter refreshes if possible; avoid flicker. The connecting screen may loop its text shimmer and glow while it waits, stays for at least one second so that it does not flicker, and fades out with the panel duration. Show progress for asynchronous mutations, prevent accidental duplicate submissions, and display a success state only after a confirmed server response.
 
 ## Voice & Content Strategy
 

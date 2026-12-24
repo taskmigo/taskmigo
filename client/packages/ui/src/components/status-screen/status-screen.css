@@ -1,6 +1,6 @@
 /* Counts how long the screen has been on display, from its first paint, before any script runs. */
 .status-screen {
-  animation: status-screen-hold 800ms;
+  animation: status-screen-hold 1s;
 }
 
 .status-screen-glow {

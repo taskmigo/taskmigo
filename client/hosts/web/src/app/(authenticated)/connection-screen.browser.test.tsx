@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { SdkClient } from "@taskmigo/sdk";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { HostShutdownContext } from "#/internal/runtime/connection/connection-context.ts";
@@ -14,7 +14,10 @@ vi.mock("#/internal/runtime/connection/SdkConnectionProvider.tsx", () => ({
   useConnection: () => connection.snapshot,
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const meta = { requirement: ["WORKSPACE-UI-0008"], issue: [] };
 
@@ -30,6 +33,10 @@ function holds() {
 function finishHold() {
   expect(holds()).toHaveLength(1);
   holds()[0]?.finish();
+}
+
+function statusLine() {
+  return page.getByRole("status", { includeHidden: true }).element().textContent;
 }
 
 /** Whether the browser keeps the page behind the screen out of reach. */
@@ -53,16 +60,30 @@ function screen(snapshot: Snapshot) {
   );
 }
 
-test("names each connection stage and reveals the page when it is ready", { meta }, async () => {
+test("names a slow second stage and reveals the page when it is ready", { meta }, async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const view = render(screen({ status: "connecting", stage: "worker" }));
 
   await expect.element(page.getByRole("status")).toHaveTextContent("Starting Taskmigo…");
   expect(pageIsInert()).toBe(true);
 
   view.rerender(screen({ status: "connecting", stage: "kernel" }));
-  await expect.element(page.getByRole("status")).toHaveTextContent("Connecting workspace…");
+
+  act(() => {
+    vi.advanceTimersByTime(999);
+  });
+
+  expect(statusLine()).toBe("Starting Taskmigo…");
+
+  act(() => {
+    vi.advanceTimersByTime(1);
+  });
+
+  expect(statusLine()).toBe("Connecting workspace…");
+  vi.useRealTimers();
 
   view.rerender(screen({ status: "ready", sdk: {} as SdkClient }));
+  expect(statusLine()).toBe("Connecting workspace…");
   // A quick connection still shows the screen for its minimum time.
   expect(pageIsInert()).toBe(true);
   finishHold();
@@ -78,14 +99,16 @@ test("names each connection stage and reveals the page when it is ready", { meta
   expect(document.querySelector("[data-slot=status-screen]")).toBeNull();
 });
 
-test("a connection that took longer than the minimum time reveals the page at once", { meta }, async () => {
+test("a connection past the minimum time reveals the page at once and keeps its only line", { meta }, async () => {
   const view = render(screen({ status: "connecting", stage: "worker" }));
 
   finishHold();
+  view.rerender(screen({ status: "connecting", stage: "kernel" }));
   view.rerender(screen({ status: "ready", sdk: {} as SdkClient }));
   await Promise.resolve();
   await expect.poll(pageIsInert, { interval: 1 }).toBe(false);
   expect(holds()).toHaveLength(0);
+  expect(statusLine()).toBe("Starting Taskmigo…");
 });
 
 test("a failed connection offers a retry and sign-out", { meta }, async () => {

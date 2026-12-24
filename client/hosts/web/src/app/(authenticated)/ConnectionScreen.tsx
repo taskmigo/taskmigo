@@ -8,6 +8,9 @@ import type { Snapshot } from "#/internal/runtime/connection/connection.ts";
 import { useConnection } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 
+/** How long the second step must last before it gets its own line. A sooner change is too quick to read. */
+const SECOND_LINE_DELAY_MS = 1000;
+
 /** Blurs the page and says what it is waiting for until the Kernel is connected. */
 export function ConnectionScreen({ children }: { children: ReactNode }) {
   const snapshot = useConnection();
@@ -61,6 +64,17 @@ function ConnectionStatus({
   onLeft: () => void;
 }) {
   const t = useTranslations("connection");
+  const [secondLine, setSecondLine] = useState(false);
+  const stage = snapshot.status === "connecting" ? snapshot.stage : undefined;
+
+  useEffect(() => {
+    if (stage !== "kernel") {
+      return;
+    }
+    const timer = setTimeout(() => setSecondLine(true), SECOND_LINE_DELAY_MS);
+
+    return () => clearTimeout(timer);
+  }, [stage]);
 
   if (snapshot.status === "failed") {
     return (
@@ -77,9 +91,8 @@ function ConnectionStatus({
     );
   }
 
-  const starting = snapshot.status === "connecting" && snapshot.stage === "worker";
+  // Once ready, the line stays as it is while the screen leaves.
+  const line = secondLine && stage !== "worker" ? "connecting" : "starting";
 
-  return (
-    <StatusScreen ref={screen} status={t(starting ? "starting" : "connecting")} leaving={leaving} onLeft={onLeft} />
-  );
+  return <StatusScreen ref={screen} status={t(line)} leaving={leaving} onLeft={onLeft} />;
 }
