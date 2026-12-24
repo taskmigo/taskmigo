@@ -1,16 +1,31 @@
-import type { AnimationEvent, ReactNode } from "react";
+import type { AnimationEvent, ReactNode, Ref } from "react";
+
+/** Resolves once the screen has been on display for its minimum time, at once when it already has. A shorter show flickers. */
+export async function statusScreenHeld(screen: HTMLElement) {
+  const hold = screen
+    .getAnimations()
+    .find((animation) => animation instanceof CSSAnimation && animation.animationName === "status-screen-hold");
+
+  try {
+    await hold?.finished;
+  } catch {
+    // The browser dropped the animation, for example because the screen is hidden.
+  }
+}
 
 /**
  * Covers the window with a soft color glow and one status line in the middle. The owner blurs the page behind it and
  * makes that page inert.
  */
 export function StatusScreen({
+  ref,
   status,
   tone = "progress",
   leaving = false,
   onLeft,
   children,
 }: {
+  ref?: Ref<HTMLDivElement>;
   status: string;
   /** Progress shimmers and is announced politely. A failure stands still and is announced at once. */
   tone?: "progress" | "failure";
@@ -29,9 +44,10 @@ export function StatusScreen({
 
   return (
     <div
+      ref={ref}
       data-slot="status-screen"
       aria-hidden={leaving}
-      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-background/50 p-6 text-center${leaving ? " pointer-events-none animate-out fade-out fill-mode-forwards duration-180 ease-out" : ""}`}
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-background/50 p-6 text-center${leaving ? " pointer-events-none animate-out fade-out fill-mode-forwards duration-180 ease-out" : " status-screen"}`}
       onAnimationEnd={finish}
     >
       <div aria-hidden="true" className="status-screen-glow" />

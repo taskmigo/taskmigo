@@ -1,1 +1,1 @@
-export { StatusScreen } from "../components/status-screen/StatusScreen";
+export { StatusScreen, statusScreenHeld } from "../components/status-screen/StatusScreen";

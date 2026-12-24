@@ -1,3 +1,8 @@
+/* Counts how long the screen has been on display, from its first paint, before any script runs. */
+.status-screen {
+  animation: status-screen-hold 800ms;
+}
+
 .status-screen-glow {
   --x-glow: var(--primary);
   --x-glow-cool: var(--primary);
@@ -34,6 +39,12 @@
 
   @media (prefers-reduced-motion: no-preference) {
     animation: status-screen-drift 9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes status-screen-hold {
+  from {
+    visibility: visible;
   }
 }
 

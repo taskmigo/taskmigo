@@ -20,6 +20,18 @@ const meta = { requirement: ["WORKSPACE-UI-0008"], issue: [] };
 
 const client = new QueryClient();
 
+function holds() {
+  return document
+    .getAnimations()
+    .filter((animation) => animation instanceof CSSAnimation && animation.animationName === "status-screen-hold");
+}
+
+/** Ends the minimum time now, so that the test does not depend on how fast the machine draws. */
+function finishHold() {
+  expect(holds()).toHaveLength(1);
+  holds()[0]?.finish();
+}
+
 /** Whether the browser keeps the page behind the screen out of reach. */
 function pageIsInert() {
   return page.getByRole("button", { name: "Page action" }).element().closest("[inert]") !== null;
@@ -51,7 +63,10 @@ test("names each connection stage and reveals the page when it is ready", { meta
   await expect.element(page.getByRole("status")).toHaveTextContent("Connecting workspace…");
 
   view.rerender(screen({ status: "ready", sdk: {} as SdkClient }));
-  expect(pageIsInert()).toBe(false);
+  // A quick connection still shows the screen for its minimum time.
+  expect(pageIsInert()).toBe(true);
+  finishHold();
+  await expect.poll(pageIsInert).toBe(false);
 
   // A busy machine draws few frames, so end the fade here instead of waiting for it. The visual tests run the real one.
   const leaving = document.querySelector("[data-slot=status-screen]");
@@ -61,6 +76,16 @@ test("names each connection stage and reveals the page when it is ready", { meta
     fireEvent.animationEnd(leaving);
   }
   expect(document.querySelector("[data-slot=status-screen]")).toBeNull();
+});
+
+test("a connection that took longer than the minimum time reveals the page at once", { meta }, async () => {
+  const view = render(screen({ status: "connecting", stage: "worker" }));
+
+  finishHold();
+  view.rerender(screen({ status: "ready", sdk: {} as SdkClient }));
+  await Promise.resolve();
+  await expect.poll(pageIsInert, { interval: 1 }).toBe(false);
+  expect(holds()).toHaveLength(0);
 });
 
 test("a failed connection offers a retry and sign-out", { meta }, async () => {
