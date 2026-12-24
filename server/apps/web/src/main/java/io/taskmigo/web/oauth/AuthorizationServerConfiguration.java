@@ -8,7 +8,9 @@ import com.nimbusds.jose.proc.SecurityContext;
 import io.taskmigo.identity.user.SystemUser;
 import io.taskmigo.identity.user.application.api.UserLanguageService;
 import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.web.security.CredentialRevisionClaim;
 import io.taskmigo.web.security.session.UserSessionPrincipal;
+import java.security.Principal;
 import java.time.Duration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.security.oauth2.server.authorization.autoconfigure.servlet.OAuth2AuthorizationServerProperties;
@@ -17,6 +19,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.integration.redis.util.RedisLockRegistry;
 import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -51,7 +54,9 @@ class AuthorizationServerConfiguration {
                     .password(passwordHash)
                     .roles(SystemUser.USERNAME.equals(user.username()) ? "SYSTEM" : "USER")
                     .disabled(!user.active())
-                    .build()
+                    .credentialsExpired(user.passwordChangeRequired())
+                    .build(),
+                user.credentialRevision()
             );
         };
     }
@@ -109,13 +114,24 @@ class AuthorizationServerConfiguration {
             if (authorization == null) {
                 return;
             }
+            Object attribute = authorization.getAttribute(Principal.class.getName());
+            UserSessionPrincipal principal =
+                attribute instanceof Authentication authentication
+                    ? UserSessionPrincipal.fromAuthentication(authentication)
+                    : null;
+            if (principal == null || !authorization.getPrincipalName().equals(principal.getUsername())) {
+                return;
+            }
             userService
-                .findForAuthentication(authorization.getPrincipalName())
-                .filter(user -> user.active())
+                .findForAuthentication(principal.userId())
+                .filter(user -> user.permitsNormalAuthentication(principal.credentialRevision()))
                 .ifPresent(user -> {
                     context.getClaims().claim("principal_type", "user");
                     context.getClaims().claim("user_id", user.id().toString());
                     context.getClaims().claim("principal_username", user.username());
+                    context
+                        .getClaims()
+                        .claim(CredentialRevisionClaim.NAME, Long.toString(principal.credentialRevision()));
                 });
         };
     }

@@ -242,6 +242,14 @@ test("Account", async ({ page }, testInfo) => {
   expect(await signedOut.json()).toEqual({ authenticated: false });
 });
 
+test("Mandatory password change", async ({ page }, testInfo) => {
+  await page.goto("http://127.0.0.1:4174/change-password");
+  await expect(page.getByRole("heading", { name: "Change password" })).toBeVisible();
+  await expect(page.getByLabel("New password", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Confirm new password")).toBeVisible();
+  await captureThemes(page, testInfo, "change-password");
+});
+
 test("Login", async ({ page }, testInfo) => {
   await test.step("Navigate page", () => page.goto("/"));
   const signInLink = page.getByRole("link", { name: "Sign in", exact: true });
@@ -1327,7 +1335,14 @@ test("People details with Effective Statements and an unavailable person", async
   await expect(page.getByRole("heading", { name: "Ada Lovelace", level: 1 })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(page.getByRole("button", { name: "Effective Statements", expanded: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Set password" })).toBeVisible();
   await captureThemes(page, testInfo, "person-details");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.getByRole("button", { name: "Set password" }).click();
+  await expect(page.getByRole("dialog", { name: "Set password" })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Temporary password" })).toBeChecked();
+  await captureThemes(page, testInfo, "person-set-password");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   // Assigned entries come first, then inherited ones, each naming where it comes from.
   const access = page.getByRole("region", { name: "Access", exact: true });

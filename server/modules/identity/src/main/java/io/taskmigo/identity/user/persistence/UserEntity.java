@@ -2,6 +2,7 @@ package io.taskmigo.identity.user.persistence;
 
 import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.domain.User;
+import io.taskmigo.identity.user.domain.UserCredential;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -61,6 +62,12 @@ public class UserEntity {
     @Column(name = "password_hash")
     String passwordHash;
 
+    @Column(name = "password_change_required", nullable = false)
+    boolean passwordChangeRequired;
+
+    @Column(name = "credential_revision", nullable = false)
+    long credentialRevision;
+
     protected UserEntity() {}
 
     private UserEntity(
@@ -72,7 +79,7 @@ public class UserEntity {
         UserStatus status,
         @Nullable Instant retainedAt,
         @Nullable Instant tombstonedAt,
-        @Nullable String passwordHash
+        UserCredential credential
     ) {
         this.id = id;
         this.username = username;
@@ -82,7 +89,9 @@ public class UserEntity {
         this.status = status;
         this.retainedAt = retainedAt;
         this.tombstonedAt = tombstonedAt;
-        this.passwordHash = passwordHash;
+        this.passwordHash = credential.passwordHash();
+        this.passwordChangeRequired = credential.changeRequired();
+        this.credentialRevision = credential.revision();
     }
 
     static UserEntity from(User user) {
@@ -95,7 +104,7 @@ public class UserEntity {
             user.status(),
             user.retainedAt(),
             user.tombstonedAt(),
-            user.credential().passwordHash()
+            user.credential()
         );
     }
 
@@ -103,7 +112,7 @@ public class UserEntity {
         if (this.status == UserStatus.TOMBSTONE) {
             return User.restoreTombstone(this.id, this.retainedAt, Objects.requireNonNull(this.tombstonedAt));
         }
-        return User.restore(
+        return User.restoreWithCredential(
             this.id,
             Objects.requireNonNull(this.username),
             Set.copyOf(this.emails),
@@ -112,7 +121,7 @@ public class UserEntity {
             this.status,
             this.retainedAt,
             this.tombstonedAt,
-            this.passwordHash
+            new UserCredential(this.passwordHash, this.passwordChangeRequired, this.credentialRevision)
         );
     }
 
@@ -151,6 +160,14 @@ public class UserEntity {
     @Nullable
     Instant tombstonedAt() {
         return this.tombstonedAt;
+    }
+
+    boolean passwordChangeRequired() {
+        return this.passwordChangeRequired;
+    }
+
+    long credentialRevision() {
+        return this.credentialRevision;
     }
 
     @Nullable

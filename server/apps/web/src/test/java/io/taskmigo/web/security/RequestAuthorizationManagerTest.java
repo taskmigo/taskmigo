@@ -12,14 +12,12 @@ import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.RequestAuthorizationResult;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
-import io.taskmigo.identity.user.UserInfo;
-import io.taskmigo.identity.user.UserStatus;
+import io.taskmigo.identity.user.AuthenticationInfo;
 import io.taskmigo.identity.user.application.api.UserService;
 import jakarta.servlet.http.HttpServletRequest;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -63,7 +61,9 @@ class RequestAuthorizationManagerTest {
             .build();
         JwtAuthenticationToken authentication = new JwtAuthenticationToken(jwt, List.of(), "alice");
         UserService users = mock(UserService.class);
-        when(users.require(userId)).thenReturn(new UserInfo(userId, "alice", "Alice", "User", Set.of(), "Alice User"));
+        when(users.findForAuthentication(userId)).thenReturn(
+            Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
+        );
         RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users);
 
         // Act
@@ -104,7 +104,9 @@ class RequestAuthorizationManagerTest {
             .build();
         JwtAuthenticationToken authentication = new JwtAuthenticationToken(jwt, List.of());
         UserService users = mock(UserService.class);
-        when(users.require(userId)).thenReturn(new UserInfo(userId, "alice", "Alice", "User", Set.of(), "Alice User"));
+        when(users.findForAuthentication(userId)).thenReturn(
+            Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
+        );
         RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users);
 
         // Act
@@ -141,7 +143,9 @@ class RequestAuthorizationManagerTest {
             .build();
         JwtAuthenticationToken authentication = new JwtAuthenticationToken(jwt, List.of());
         UserService users = mock(UserService.class);
-        when(users.require(userId)).thenReturn(new UserInfo(userId, "alice", "Alice", "User", Set.of(), "Alice User"));
+        when(users.findForAuthentication(userId)).thenReturn(
+            Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
+        );
         RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users);
 
         // Act
@@ -173,17 +177,8 @@ class RequestAuthorizationManagerTest {
             .build();
         JwtAuthenticationToken authentication = new JwtAuthenticationToken(jwt, List.of(), "alice");
         UserService users = mock(UserService.class);
-        when(users.require(userId)).thenReturn(
-            new UserInfo(
-                userId,
-                "alice",
-                "Alice",
-                "User",
-                Set.of(),
-                "Alice User",
-                UserStatus.RETAINED,
-                Instant.parse("2026-10-03T00:00:00Z")
-            )
+        when(users.findForAuthentication(userId)).thenReturn(
+            Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", false, "{bcrypt}hash"))
         );
         RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users);
 
@@ -219,7 +214,9 @@ class RequestAuthorizationManagerTest {
             .build();
         JwtAuthenticationToken authentication = new JwtAuthenticationToken(jwt, List.of());
         UserService users = mock(UserService.class);
-        when(users.require(userId)).thenReturn(new UserInfo(userId, "alice", "Alice", "User", Set.of(), "Alice User"));
+        when(users.findForAuthentication(userId)).thenReturn(
+            Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
+        );
         RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users);
 
         // Act
@@ -228,5 +225,37 @@ class RequestAuthorizationManagerTest {
         // Assert
         assertThat(decision.isGranted()).isTrue();
         verify(authorization, Mockito.never()).authorize(any(), any());
+    }
+
+    /// Verifies credential fencing precedes even automatically allowed account-settings access.
+    /// Given: a revision-zero JWT and a persisted credential replaced at revision one.
+    /// Expect: no normal API access or ACL evaluation.
+    @Test
+    @DisplayName("denies a stale credential revision before self-service authorization")
+    void shouldDenySettingsWhenCredentialRevisionIsStale() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        var context = new RequestAuthorizationContext(request, Map.of());
+        RequestAuthorization authorization = mock(RequestAuthorization.class);
+        Jwt jwt = Jwt.withTokenValue("token")
+            .header("alg", "none")
+            .claim("principal_type", "user")
+            .claim("user_id", userId.toString())
+            .claim("credential_revision", "0")
+            .build();
+        var authentication = new JwtAuthenticationToken(jwt, List.of());
+        UserService users = mock(UserService.class);
+        when(users.findForAuthentication(userId)).thenReturn(
+            Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash", false, 1))
+        );
+        var manager = new RequestAuthorizationManager(authorization, users);
+
+        // Act
+        var decision = manager.authorize(() -> authentication, context);
+
+        // Assert
+        assertThat(decision.isGranted()).isFalse();
+        verifyNoInteractions(authorization);
     }
 }

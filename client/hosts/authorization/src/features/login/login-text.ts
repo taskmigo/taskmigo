@@ -11,6 +11,17 @@ export interface LoginText {
   vision: string;
   visionLine: string;
   credentials: UiLabels["credentials"];
+  change: {
+    title: string;
+    intro: string;
+    password: string;
+    confirm: string;
+    policy: string;
+    submit: string;
+    failed: string;
+    success: string;
+    back: string;
+  };
 }
 
 const en: LoginText = {
@@ -22,6 +33,17 @@ const en: LoginText = {
   brand: "Taskmigo brand",
   vision: "Our vision",
   visionLine: "Bring clarity to complexity.",
+  change: {
+    title: "Change password",
+    intro: "Your temporary password must be replaced before you can sign in.",
+    password: "New password",
+    confirm: "Confirm new password",
+    policy: "At least 15 characters and at most 72 UTF-8 bytes. Choose a different password.",
+    submit: "Change password",
+    failed: "Unable to change password. Enter the same new password twice and make sure it meets the requirements.",
+    success: "Password changed. Sign in with your new password.",
+    back: "Return to sign in",
+  },
   credentials: englishLabels.credentials,
 };
 
@@ -36,6 +58,17 @@ export const loginText: Readonly<Record<Locale, LoginText>> = {
     brand: "Thương hiệu Taskmigo",
     vision: "Tầm nhìn của chúng tôi",
     visionLine: "Mang lại sự rõ ràng cho những điều phức tạp.",
+    change: {
+      title: "Đổi mật khẩu",
+      intro: "Bạn cần thay mật khẩu tạm thời trước khi đăng nhập.",
+      password: "Mật khẩu mới",
+      confirm: "Xác nhận mật khẩu mới",
+      policy: "Tối thiểu 15 ký tự và tối đa 72 byte UTF-8. Chọn mật khẩu khác.",
+      submit: "Đổi mật khẩu",
+      failed: "Không thể đổi mật khẩu. Nhập mật khẩu mới giống nhau ở cả hai ô và đáp ứng yêu cầu.",
+      success: "Đã đổi mật khẩu. Hãy đăng nhập bằng mật khẩu mới.",
+      back: "Quay lại đăng nhập",
+    },
     credentials: {
       username: "Tên đăng nhập",
       usernamePlaceholder: "Tên đăng nhập của bạn",
@@ -54,6 +87,17 @@ export const loginText: Readonly<Record<Locale, LoginText>> = {
     brand: "Taskmigo ブランド",
     vision: "私たちのビジョン",
     visionLine: "複雑さに、明快さを。",
+    change: {
+      title: "パスワードを変更",
+      intro: "サインインする前に一時パスワードを変更してください。",
+      password: "新しいパスワード",
+      confirm: "新しいパスワードの確認",
+      policy: "15文字以上、UTF-8で72バイト以下の異なるパスワードを選択してください。",
+      submit: "パスワードを変更",
+      failed: "変更できませんでした。要件を満たす同じ新しいパスワードを両方の欄に入力してください。",
+      success: "パスワードを変更しました。新しいパスワードでサインインしてください。",
+      back: "サインインに戻る",
+    },
     credentials: {
       username: "ユーザー名",
       usernamePlaceholder: "ユーザー名を入力",

@@ -131,10 +131,12 @@ public final class User {
         @Nullable Instant tombstonedAt,
         @Nullable String passwordHash
     ) {
-        return new User(
+        return restoreWithCredential(
             id,
-            Username.of(username),
-            UserProfile.of(emails, firstName, lastName),
+            username,
+            emails,
+            firstName,
+            lastName,
             status,
             retainedAt,
             tombstonedAt,
@@ -153,6 +155,29 @@ public final class User {
         @Nullable String passwordHash
     ) {
         return restore(id, username, emails, firstName, lastName, status, null, null, passwordHash);
+    }
+
+    /// Reconstitutes the full persisted credential, including the authentication fence.
+    public static User restoreWithCredential(
+        UUID id,
+        String username,
+        Set<String> emails,
+        String firstName,
+        String lastName,
+        UserStatus status,
+        @Nullable Instant retainedAt,
+        @Nullable Instant tombstonedAt,
+        UserCredential credential
+    ) {
+        return new User(
+            id,
+            Username.of(username),
+            UserProfile.of(emails, firstName, lastName),
+            status,
+            retainedAt,
+            tombstonedAt,
+            credential
+        );
     }
 
     public UUID id() {
@@ -220,6 +245,15 @@ public final class User {
         }
         this.credential = requested;
         return true;
+    }
+
+    /// Replaces the encoded password for an eligible human User, invalidating earlier authentication revisions.
+    /// Authorization and password validation belong to the calling application use case.
+    public void replaceCredential(String passwordHash, boolean changeRequired) {
+        if (this.status != UserStatus.ACTIVE || this.username().system()) {
+            throw new IllegalStateException("Only active non-system Users may replace credentials");
+        }
+        this.credential = this.credential.replace(passwordHash, changeRequired);
     }
 
     /// Moves an ordinary User into retained read-only state, preserving the first retention timestamp.

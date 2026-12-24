@@ -68,6 +68,16 @@ Automatic Global membership is an approved pending change tracked in [#453](http
 
 **Expected outcome:** The User holds exactly the requested profile and direct assignments, and one audit entry records what changed. A request that changes nothing records nothing.
 
+### USER-FR-0009 — Set a person's password
+
+**Actor:** An authorized manager.
+
+**Preconditions:** The target is another ACTIVE human User. The signed-in User, the protected System User and inactive Users cannot be targeted. Request and Object Statements decide eligibility, including other Administrators; no additional Role hierarchy is imposed.
+
+**Business rules (USER-FR-0009):** The manager enters only the new password and its confirmation, never the User's current password or their own. The new password follows the [shared policy](workspace.md#authentication-fr-0006--mandatory-password-change). A temporary password must be replaced before normal sign-in; a permanent password clears that requirement. Profile, Roles, Groups and state do not change. The password, the end of all previous interactive sessions and grants, and the audit entry succeed or fail together. Password values and hashes are never returned, audited, logged or available to rules.
+
+**Expected outcome:** Only the new password works, and history records that the password changed, never its value.
+
 ### GROUP-FR-0002 — Create and list Groups
 
 - **GROUP-FR-0002, GROUP-FR-0001, GROUP-BR-0001:** An authorized manager creates a Group with stable identity, unique nonblank code, nonblank display name, optional description and optional child Groups and Roles. Parent-to-child relationships are directed and acyclic. Unknown references, duplicate code or invalid hierarchy prevent creation and partial assignments. Authorized lists expose the hierarchy.
@@ -90,7 +100,7 @@ Selecting People never moves the table. **Delete**, the only delete action, sits
 
 Selecting a person's name in Team > People opens that person's page at a stable, bookmarkable address; the row checkbox stays independent and never navigates. The page shows a breadcrumb **Workspace / People / {display name}**, a header with the display name, username and a readable status, and an **Edit** action (absent for retained people). Below it sit a read-only **Profile** (first and last name, display name, username, email addresses, and, for retained people, the retention date) and an **Access** section.
 
-Access lists the person's Groups and Roles in one list that can be searched and narrowed to Groups or Roles, so a long list stays usable. The list has two parts: what is **assigned** to the person directly, and what is only **inherited** through Group or Role hierarchy or through a Group's Roles. A switch shows or hides the inherited part, and each inherited entry names the Group or Role it comes from, or the first of them with a count when several lead to it, so a deep hierarchy never nests. Only labels are shown, never codes. Missing values read as empty rather than invented. There is no credential, restore or delete action on this page; deletion stays in the list.
+Access lists the person's Groups and Roles in one list that can be searched and narrowed to Groups or Roles, so a long list stays usable. The list has two parts: what is **assigned** to the person directly, and what is only **inherited** through Group or Role hierarchy or through a Group's Roles. A switch shows or hides the inherited part, and each inherited entry names the Group or Role it comes from, or the first of them with a count when several lead to it, so a deep hierarchy never nests. Only labels are shown, never codes. Missing values read as empty rather than invented. There is no restore or delete action on this page; deletion stays in the list. See [USER-UI-0006](#user-ui-0006--set-password) for **Set password**.
 
 A person the viewer may not see, an unknown or deleted person, and a viewer without permission all get the same non-disclosing unavailable or denied state, with no identity attributes. Loading, error with retry, and narrow layouts are covered, and the page is operable by keyboard.
 
@@ -105,6 +115,10 @@ Only a viewer holding the System Operator Role sees **Effective Statements** on 
 Removing an assignment keeps the entry in place, struck through in red, with **Undo**, so the person sees what will be unassigned before saving. An inherited entry is struck through only when every assignment leading to it is removed; while any other source remains it stays as it is. The page shows no running summary of changes.
 
 **Save changes** opens a confirmation that lists every change: each changed profile value from old to new, the Groups and Roles removed and added, and the inherited entries that will be lost. **Keep editing** returns to the form with nothing saved; **Confirm and save** saves, and then the page returns to the person's details in view mode with the new values. With nothing changed, **Save changes** simply returns to the details. A rejected save (for example a duplicate email, or a person who is no longer editable) keeps the form and the entered values and says why. Retained people and the signed-in person's own account cannot be edited. Loading, error with retry, unavailable and narrow layouts are covered, and the page is operable by keyboard.
+
+### USER-UI-0006 — Set password
+
+**Set password** on a person's page appears only when the viewer may set that person's password. Its dialog names the person and has masked fields for the new password and its confirmation, a **Temporary password** checkbox that is checked initially, and a warning that existing sessions will be revoked. A failure keeps the dialog open, says what to correct and clears the passwords; success closes it and shows a confirmation without the password. Leaving the page while the dialog holds an entry asks first, as in [WORKSPACE-UI-0007](workspace.md#workspace-ui-0007--warn-before-losing-unsaved-changes); closing the dialog itself does not.
 
 ### GROUP-UI-0001 — Groups
 
@@ -159,3 +173,7 @@ USER-AC-0002, USER-AC-0003, USER-AC-0004, USER-AC-0005, USER-AC-0006, USER-AC-00
 ### USER-AC-0011 — Save a person's changes
 
 **Given** a person assigned Engineering, Product team and Developer, **when** a manager removes Product team and Developer, adds Customer support and changes the last name, **then** Save changes lists exactly those changes and the inherited entries that would be lost, and after **Confirm and save** the details page shows the new last name with only the remaining and added assignments. **Given** the same edit with an email already used by another person, **when** it is confirmed, **then** nothing changes and the form stays open with the entered values. **Given** a retained person or the signed-in account, **when** an update is requested by any route, **then** it is refused and nothing changes.
+
+### USER-AC-0012 — Set another person's password
+
+**Given** a manager and an ACTIVE person, **when** the manager sets a valid new password, **then** the person's old password, sessions and grants stop working and the new password signs in, after a mandatory change if it was temporary. **Given** an invalid new password, a denied or ineligible target, or a failed audit, **when** the change is requested by any route, **then** the person's credentials stay as they were. No response, history entry or log contains a password.

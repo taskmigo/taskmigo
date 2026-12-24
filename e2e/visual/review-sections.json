@@ -33,7 +33,7 @@
   },
   {
     "title": "Workspace shell and account",
-    "screens": ["workspace", "unsaved-changes", "settings", "account", "home", "login"]
+    "screens": ["workspace", "unsaved-changes", "settings", "account", "home", "login", "change-password"]
   },
   {
     "title": "Shared components",

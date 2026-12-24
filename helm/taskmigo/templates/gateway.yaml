@@ -116,6 +116,9 @@ spec:
             value: /login
         - path:
             type: PathPrefix
+            value: /change-password
+        - path:
+            type: PathPrefix
             value: /connect
         - path:
             type: PathPrefix

@@ -591,6 +591,13 @@ export function createWorkspaceHandlers() {
       scopedPeople.set(scope, [...current, created]);
       return json(success({ id: created.id }), { status: 201 });
     }),
+    http.get("/api/v0/users/:id/password", ({ params, request }) => {
+      const person = peopleFor(request).find((item) => item.id === params.id);
+      if (!person || person.status !== "ACTIVE" || person.username === "system") {
+        return json({ error: "Not found" }, { status: 404 });
+      }
+      return json({ ...success(null), data: undefined });
+    }),
     http.get("/api/v0/users/:id/effective-statements", ({ params, request }) => {
       if (!peopleFor(request).some((item) => item.id === params.id))
         return json({ error: "Not found" }, { status: 404 });

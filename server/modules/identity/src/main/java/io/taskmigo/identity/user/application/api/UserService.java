@@ -23,6 +23,7 @@ public interface UserService {
     void requireEffectiveStatementsTarget(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
 
     Optional<AuthenticationInfo> findForAuthentication(String username);
+    Optional<AuthenticationInfo> findForAuthentication(UUID id);
     OffsetPage<UserInfo> list(
         int page,
         int perPage,

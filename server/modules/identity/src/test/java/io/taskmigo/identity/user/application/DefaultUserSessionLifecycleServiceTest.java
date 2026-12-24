@@ -34,7 +34,7 @@ class DefaultUserSessionLifecycleServiceTest {
         when(this.users.findByIdForUpdate(id)).thenReturn(Optional.of(user(id, UserStatus.ACTIVE)));
         AtomicBoolean called = new AtomicBoolean();
         // Act
-        boolean result = this.service.runIfActive(id, () -> called.set(true));
+        boolean result = this.service.runIfCredentialCurrent(id, 0, () -> called.set(true));
         // Assert
         assertThat(result).isTrue();
         assertThat(called).isTrue();
@@ -52,7 +52,7 @@ class DefaultUserSessionLifecycleServiceTest {
         when(this.users.findByIdForUpdate(id)).thenReturn(Optional.of(user(id, status)));
         AtomicBoolean called = new AtomicBoolean();
         // Act
-        boolean result = this.service.runIfActive(id, () -> called.set(true));
+        boolean result = this.service.runIfCredentialCurrent(id, 0, () -> called.set(true));
         // Assert
         assertThat(result).isFalse();
         assertThat(called).isFalse();
@@ -68,7 +68,7 @@ class DefaultUserSessionLifecycleServiceTest {
         UUID id = UUID.randomUUID();
         AtomicBoolean called = new AtomicBoolean();
         // Act
-        boolean result = this.service.runIfActive(id, () -> called.set(true));
+        boolean result = this.service.runIfCredentialCurrent(id, 0, () -> called.set(true));
         // Assert
         assertThat(result).isFalse();
         assertThat(called).isFalse();
@@ -85,12 +85,75 @@ class DefaultUserSessionLifecycleServiceTest {
         when(this.users.findByIdForUpdate(id)).thenReturn(Optional.of(user(id, UserStatus.ACTIVE)));
         // Act + Assert
         assertThatThrownBy(() ->
-            this.service.runIfActive(id, () -> {
+            this.service.runIfCredentialCurrent(id, 0, () -> {
                 throw new IllegalStateException("write failed");
             })
         )
             .isInstanceOf(IllegalStateException.class)
             .hasMessage("write failed");
+    }
+
+    /// Verifies revision mismatches prevent authenticated writes while the User row is locked.
+    /// Given: a credential replaced after a normal session was issued.
+    /// Expect: the old revision cannot execute the persistence callback.
+    @Test
+    @DisplayName("rejects a late write from an earlier credential revision")
+    void shouldRejectWriteWhenCredentialWasReplaced() {
+        // Arrange
+        UUID id = UUID.randomUUID();
+        User user = user(id, UserStatus.ACTIVE);
+        user.replaceCredential("{bcrypt}new", false);
+        when(this.users.findByIdForUpdate(id)).thenReturn(Optional.of(user));
+        AtomicBoolean called = new AtomicBoolean();
+
+        // Act
+        boolean result = this.service.runIfCredentialCurrent(id, 0, () -> called.set(true));
+
+        // Assert
+        assertThat(result).isFalse();
+        assertThat(called).isFalse();
+    }
+
+    /// Verifies that even the current revision cannot persist ordinary authentication during forced change.
+    /// Given: an ACTIVE User with revision one and a temporary password.
+    /// Expect: the normal credential gate refuses to run the callback.
+    @Test
+    @DisplayName("rejects ordinary authentication when password change is required")
+    void shouldRejectWriteWhenCredentialRequiresChange() {
+        // Arrange
+        UUID id = UUID.randomUUID();
+        User user = user(id, UserStatus.ACTIVE);
+        user.replaceCredential("{bcrypt}temporary", true);
+        when(this.users.findByIdForUpdate(id)).thenReturn(Optional.of(user));
+        AtomicBoolean called = new AtomicBoolean();
+
+        // Act
+        boolean result = this.service.runIfCredentialCurrent(id, 1, () -> called.set(true));
+
+        // Assert
+        assertThat(result).isFalse();
+        assertThat(called).isFalse();
+    }
+
+    /// Verifies the current permanent password revision can still save normal sessions.
+    /// Given: an ACTIVE User with a replacement permanent credential.
+    /// Expect: the matching revision executes the callback.
+    @Test
+    @DisplayName("allows ordinary authentication for the current permanent revision")
+    void shouldAllowWriteWhenCredentialIsCurrent() {
+        // Arrange
+        UUID id = UUID.randomUUID();
+        User user = user(id, UserStatus.ACTIVE);
+        user.replaceCredential("{bcrypt}permanent", false);
+        when(this.users.findByIdForUpdate(id)).thenReturn(Optional.of(user));
+        AtomicBoolean called = new AtomicBoolean();
+
+        // Act
+        boolean result = this.service.runIfCredentialCurrent(id, 1, () -> called.set(true));
+
+        // Assert
+        assertThat(result).isTrue();
+        assertThat(called).isTrue();
     }
 
     private static User user(UUID id, UserStatus status) {

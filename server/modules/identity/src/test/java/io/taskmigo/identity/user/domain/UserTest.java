@@ -255,4 +255,53 @@ class UserTest {
                 assertThat(exception.reason()).isEqualTo(UserRuleViolation.Reason.SYSTEM_USER_DELETION_FORBIDDEN)
         );
     }
+
+    /// Verifies credential replacement is not overwritten by managed provisioning.
+    /// Given: a runtime User whose password was replaced in temporary mode.
+    /// Expect: managed input leaves the hash, forced-change flag and revision intact.
+    @Test
+    @DisplayName("preserves a temporary credential during managed reconciliation")
+    void shouldPreserveCredentialWhenManagedInputFollowsReplacement() {
+        // Arrange
+        User user = User.register(UUID.randomUUID(), "alice", Set.of(), "Alice", "User");
+        user.replaceCredential("{bcrypt}temporary", true);
+
+        // Act
+        boolean changed = user.initializeCredential("{bcrypt}managed");
+
+        // Assert
+        assertThat(changed).isFalse();
+        assertThat(user.credential()).isEqualTo(new UserCredential("{bcrypt}temporary", true, 1));
+    }
+
+    /// Verifies successive replacements advance the fence and can clear forced change.
+    /// Given: an ACTIVE User with a temporary credential.
+    /// Expect: a later permanent credential has a different revision and no change requirement.
+    @Test
+    @DisplayName("clears forced change and rotates the credential revision")
+    void shouldRotateRevisionWhenPermanentPasswordReplacesTemporary() {
+        // Arrange
+        User user = User.register(UUID.randomUUID(), "alice", Set.of(), "Alice", "User");
+        user.replaceCredential("{bcrypt}temporary", true);
+
+        // Act
+        user.replaceCredential("{bcrypt}permanent", false);
+
+        // Assert
+        assertThat(user.credential()).isEqualTo(new UserCredential("{bcrypt}permanent", false, 2));
+    }
+
+    /// Verifies the protected system account never enters the runtime password workflow.
+    /// Given: the installed System User with an initialized credential.
+    /// Expect: runtime replacement is rejected without changing the original credential.
+    @Test
+    @DisplayName("protects the installed System User credential")
+    void shouldRejectReplacementWhenUserIsSystem() {
+        // Arrange
+        User user = User.managed(UUID.randomUUID(), "system", "{bcrypt}initial", Set.of(), "System", "User");
+
+        // Act + Assert
+        assertThatThrownBy(() -> user.replaceCredential("{bcrypt}new", true)).isInstanceOf(IllegalStateException.class);
+        assertThat(user.credential()).isEqualTo(UserCredential.initial("{bcrypt}initial"));
+    }
 }
