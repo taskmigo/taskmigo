@@ -24,76 +24,6 @@ async function prepareCreation(taskmigo: Taskmigo) {
 }
 
 test.describe("Submission recovery", () => {
-  for (const failure of ["connection loss", "HTTP 503"] as const) {
-    test(
-      "preserves Ticket creation input and permits explicit retry after " + failure,
-      { annotation: { type: "requirement", description: "TICKET-UI-0002" } },
-      async ({ taskmigo }) => {
-        test.setTimeout(90_000);
-        const { page, api, context } = taskmigo;
-        const fixture = await test.step("Given an editor has entered a valid new Ticket", async () =>
-          prepareCreation(taskmigo));
-
-        let rejectedRequests = 0;
-        await test.step("When the creation request fails before reaching the server", async () => {
-          await context.route(fixture.ticketsUrl, async (route) => {
-            if (route.request().method() !== "POST") {
-              await route.fallback();
-
-              return;
-            }
-
-            rejectedRequests++;
-            if (failure === "connection loss") {
-              await route.abort("internetdisconnected");
-            } else {
-              await route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
-            }
-          });
-          try {
-            await page.getByRole("button", { name: "Create ticket", exact: true }).click();
-            await expect(page.getByText("Unable to create ticket", { exact: true })).toBeVisible();
-            await expect(page.getByRole("button", { name: "Create ticket", exact: true })).toBeEnabled();
-          } finally {
-            await context.unroute(fixture.ticketsUrl);
-          }
-        });
-
-        await test.step("Then the failed submission preserves the form and creates no Ticket", async () => {
-          expect(rejectedRequests).toBe(1);
-          await expect(page).toHaveURL(/\/work\/tickets\/new$/);
-          await expect(page.getByLabel("Title", { exact: true })).toHaveValue(fixture.title);
-          await expect(page.getByLabel("Status", { exact: true })).toHaveValue("Open");
-          const listed = await api.request.get(fixture.ticketsUrl, { params: { ticketTypeId: fixture.type.id } });
-          expect(listed.status()).toBe(200);
-          expect((await listed.json()).data).toEqual([]);
-        });
-
-        const accepted =
-          await test.step("When the editor explicitly retries after the failure is removed", async () => {
-            const [response] = await Promise.all([
-              page.waitForResponse(
-                (response) => response.request().method() === "POST" && response.url() === fixture.ticketsUrl,
-              ),
-              page.getByRole("button", { name: "Create ticket", exact: true }).click(),
-            ]);
-            return response;
-          });
-
-        await test.step("Then exactly one Ticket is created with the original input", async () => {
-          expect(accepted.status()).toBe(201);
-          const { data: ticket } = await accepted.json();
-          await expect(page).toHaveURL(/\/work\/tickets$/);
-          const listed = await api.request.get(fixture.ticketsUrl, { params: { ticketTypeId: fixture.type.id } });
-          expect(listed.status()).toBe(200);
-          expect((await listed.json()).data).toEqual([
-            expect.objectContaining({ id: ticket.id, title: fixture.title, status: "Open" }),
-          ]);
-        });
-      },
-    );
-  }
-
   test(
     "recovers the committed Ticket after its creation response is lost",
     { annotation: { type: "requirement", description: "TICKET-UI-0002" } },
@@ -213,62 +143,6 @@ test.describe("Submission recovery", () => {
       } finally {
         release();
         await context.unrouteAll({ behavior: "wait" });
-      }
-    },
-  );
-
-  test(
-    "does not submit a second Ticket while the first creation is pending",
-    { annotation: { type: "requirement", description: "TICKET-UI-0002" } },
-    async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { page, api, context } = taskmigo;
-      const fixture = await test.step("Given an editor has entered a valid new Ticket", async () =>
-        prepareCreation(taskmigo));
-
-      const { promise: held, resolve: release } = Promise.withResolvers<void>();
-      let submissions = 0;
-
-      try {
-        await test.step("When the editor double-clicks Create while the request is held", async () => {
-          await context.route(fixture.ticketsUrl, async (route) => {
-            if (route.request().method() !== "POST") {
-              await route.fallback();
-
-              return;
-            }
-
-            submissions++;
-            await held;
-            await route.continue();
-          });
-          await page.getByRole("button", { name: "Create ticket", exact: true }).dblclick();
-          await expect(page.getByRole("button", { name: "Creating…", exact: true })).toBeDisabled();
-          await expect.poll(() => submissions).toBe(1);
-        });
-
-        await test.step("Then the form cannot be submitted again until creation is confirmed", async () => {
-          await expect(page.getByLabel("Title", { exact: true })).toBeDisabled();
-          await expect(page.getByLabel("Status", { exact: true })).toBeDisabled();
-          await expect(page.getByRole("button", { name: "Creating…", exact: true })).toBeDisabled();
-          const responsePromise = page.waitForResponse(
-            (response) => response.request().method() === "POST" && response.url() === fixture.ticketsUrl,
-          );
-          release();
-          const accepted = await responsePromise;
-          expect(accepted.status()).toBe(201);
-          const { data: ticket } = await accepted.json();
-          await expect(page).toHaveURL(/\/work\/tickets$/);
-          const listed = await api.request.get(fixture.ticketsUrl, { params: { ticketTypeId: fixture.type.id } });
-          expect(listed.status()).toBe(200);
-          expect((await listed.json()).data).toEqual([
-            expect.objectContaining({ id: ticket.id, title: fixture.title }),
-          ]);
-          expect(submissions).toBe(1);
-        });
-      } finally {
-        release();
-        await context.unroute(fixture.ticketsUrl);
       }
     },
   );

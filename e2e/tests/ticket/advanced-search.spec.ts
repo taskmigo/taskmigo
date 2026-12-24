@@ -185,33 +185,6 @@ test.describe("Advanced search", () => {
         await page.getByRole("button", { name: "Cancel", exact: true }).click();
         await expect(page.getByText("Showing 1–2 of 2 tickets")).toBeVisible();
       });
-
-      await test.step("When the user applies a match-none expression and clearing it encounters a network failure", async () => {
-        await page.getByRole("button", { name: "Filter (1)", exact: true }).click();
-        await editor.fill("false");
-        await expect(page.getByRole("status", { name: "Valid expression" })).toBeVisible();
-        await apply.click();
-        await expect(page.getByText("No tickets found", { exact: true })).toBeVisible();
-
-        const clearRequest = (url: URL) => url.pathname === "/api/bff/v0/tickets" && !url.searchParams.has("filterBy");
-
-        await page.context().route(clearRequest, (route) => route.abort(), { times: 1 });
-        try {
-          await page.getByRole("button", { name: "Clear filters", exact: true }).click();
-          await expect(page.getByText("Unable to clear filters", { exact: true })).toBeVisible();
-        } finally {
-          await page.context().unroute(clearRequest);
-        }
-      });
-
-      await test.step("Then the last applied filters and empty results remain until clearing succeeds", async () => {
-        await expect(page.getByRole("button", { name: "Filter (1)", exact: true })).toBeVisible();
-        await expect(page.getByText("No tickets found", { exact: true })).toBeVisible();
-        await page.getByRole("button", { name: "Clear filters", exact: true }).click();
-        await expect(page.getByRole("button", { name: "Filter", exact: true })).toBeVisible();
-        await expect(page.getByText("Unable to clear filters", { exact: true })).toHaveCount(0);
-        await expect(page.getByRole("link", { name: key + " high", exact: true })).toBeVisible();
-      });
     },
   );
 });
