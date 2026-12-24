@@ -109,6 +109,11 @@ describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () 
 
       await expect.poll(() => followed.mock.calls.length).toBe(1);
       await expect.element(dialog).not.toBeInTheDocument();
+
+      // The page can stay, for example when the user turns back before the other page appears.
+      await userEvent.fill(page.getByLabelText("Title"), "VPN is slow");
+      await userEvent.click(page.getByRole("link", { name: "People" }));
+      await expect.element(dialog).toBeVisible();
     },
   );
 

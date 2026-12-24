@@ -62,7 +62,9 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   const [leave, setLeave] = useState<() => void>();
 
   const guard = useMemo(() => {
-    const unsaved = () => [...checks].some((check) => check());
+    // A navigation that is overtaken by another leaves the form on the screen, so the next edit is guarded again.
+    let released = false;
+    const unsaved = () => !released && [...checks].some((check) => check());
 
     const ask = (action: () => void) => {
       setLeave(() => action);
@@ -72,18 +74,25 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
     const value: UnsavedChanges = {
       register(check) {
         checks.add(check);
+        released = false;
 
         return () => checks.delete(check);
       },
       confirmLeave: (action) => (unsaved() ? ask(action) : action()),
-      release: () => checks.clear(),
+      release() {
+        released = true;
+      },
     };
 
-    return { unsaved, ask, value };
+    const rearm = () => {
+      released = false;
+    };
+
+    return { unsaved, ask, rearm, value };
   }, [checks]);
 
   useEffect(() => {
-    const { unsaved, ask } = guard;
+    const { unsaved, ask, rearm } = guard;
     function click(event: MouseEvent) {
       const link = leavingLink(event);
 
@@ -114,11 +123,13 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
 
     globalThis.addEventListener("click", click, { capture: true });
     window.addEventListener("beforeunload", unload);
+    globalThis.addEventListener("input", rearm);
 
     return () => {
       openTraversals();
       globalThis.removeEventListener("click", click, { capture: true });
       window.removeEventListener("beforeunload", unload);
+      globalThis.removeEventListener("input", rearm);
     };
   }, [guard, router]);
 
