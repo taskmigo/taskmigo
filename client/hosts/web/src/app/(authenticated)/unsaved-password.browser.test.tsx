@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { SetPersonPassword } from "#/features/identity/SetPersonPassword.tsx";
@@ -43,7 +43,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  cleanup();
   history.replaceState(undefined, "", start);
 });
 

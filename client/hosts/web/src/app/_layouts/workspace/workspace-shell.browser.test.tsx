@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { afterEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { useWorkspaceAccess } from "./WorkspaceAccess.tsx";
@@ -38,8 +38,6 @@ vi.mock("#/internal/runtime/connection/SdkConnectionProvider.tsx", () => ({
   useConnection: () => ({ status: "ready", sdk }),
   SdkReady: ({ children }: ComponentProps<"div">) => children,
 }));
-
-afterEach(cleanup);
 
 const contentRendered = vi.fn();
 

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 import { FetchBrowserApiBackend } from "./backend";
@@ -6,10 +6,6 @@ import { FetchBrowserApiBackend } from "./backend";
 const appUrl = new URL("https://app.example/");
 const fetchBackend = vi.fn();
 const meta = { requirement: ["AUTHORIZATION-FR-0012"], issue: ["taskmigo/taskmigo#633"] };
-
-beforeEach(() => {
-  vi.resetAllMocks();
-});
 
 const forward = (init: { method: string; body?: string }) =>
   new FetchBrowserApiBackend(appUrl, fetchBackend).forward(

@@ -1,15 +1,13 @@
 import type { LocalePreference } from "@taskmigo/foundation/locale";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { useCallback, useState } from "react";
 import { page, userEvent } from "vitest/browser";
-import { afterEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { LanguageSetting } from "./account/LanguageSetting.tsx";
 import { AccountSettingsSync } from "./AccountSettingsSync.tsx";
-
-afterEach(cleanup);
 
 const setLanguage = vi.fn<(language: LocalePreference) => void>();
 
@@ -40,7 +38,6 @@ function open({
   cookie?: LocalePreference;
   firstRead?: Promise<object>;
 }) {
-  setLanguage.mockClear();
   let saved = { language: account, themeColor: "indigo" };
   const answer = () => ({ ok: true, value: { success: true, data: saved } });
   const get = vi.fn(async (): Promise<object> => firstRead ?? answer());

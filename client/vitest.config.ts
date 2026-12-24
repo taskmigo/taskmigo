@@ -9,12 +9,16 @@ import { configDefaults, defineConfig } from "vitest/config";
 // Lower CSS for the minimum browsers, as both hosts do in production.
 const cssTargets = browserslistToTargets(browserslist(undefined, { path: import.meta.dirname }));
 
+// Undo every mock, spy and stub before each test. Projects inherit these only with `extends`.
+const freshMocks = { mockReset: true, restoreMocks: true, unstubEnvs: true, unstubGlobals: true };
+
 const colorRoundTrips = "test/appearance-color-roundtrip-*.test.ts";
 
 export default defineConfig({
   test: {
     reporters: process.env["GITHUB_ACTIONS"] === "true" ? ["agent", "github-actions"] : ["agent"],
     environment: "node",
+    ...freshMocks,
     setupFiles: ["./test/setup.ts"],
     projects: [
       {
@@ -60,6 +64,7 @@ export default defineConfig({
             "hosts/web/src/app/**/*.browser.test.tsx",
             "hosts/authorization/src/**/*.browser.test.tsx",
           ],
+          ...freshMocks,
           setupFiles: ["./test/browser-setup.ts"],
           sequence: { groupOrder: 2 },
           browser: {

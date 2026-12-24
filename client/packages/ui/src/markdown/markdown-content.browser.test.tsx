@@ -1,10 +1,8 @@
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { MarkdownContent } from "./MarkdownContent";
 import { MarkdownEditor } from "./MarkdownEditor";
-
-afterEach(cleanup);
 
 function read(source: string) {
   const { container } = render(<MarkdownContent value={source} />);
@@ -89,7 +87,6 @@ describe.each([
     expect(write).toHaveBeenLastCalledWith("const a = 1;\n\n\tindented();");
     await page.getByRole("button", { name: "Copy code" }).last().click();
     expect(write).toHaveBeenLastCalledWith("plain");
-    write.mockRestore();
   });
 });
 
@@ -101,12 +98,11 @@ it("colors a whole line when compiling the grammar takes longer than Shiki allow
   // On this clock, each of the first readings is one second after the last one.
   const now = Date.now.bind(Date);
   let delay = 0;
-  const clock = vi.spyOn(Date, "now").mockImplementation(() => now() + (delay = Math.min(delay + 1000, 16_000)));
+  vi.spyOn(Date, "now").mockImplementation(() => now() + (delay = Math.min(delay + 1000, 16_000)));
 
   // No other test uses this language, so its grammar is not compiled yet.
   rerender(<MarkdownContent value={'```kotlin\nval name = "a"\n```'} />);
   await expect.element(page.getByText('"a"', { exact: true })).toBeVisible();
-  clock.mockRestore();
 });
 
 it("keeps the source of a highlighted code block that is edited", async () => {
@@ -147,7 +143,6 @@ it("copies code with the keyboard without editing it", async () => {
   await userEvent.keyboard("{Delete}x");
   await expect.element(page.getByRole("code")).toHaveTextContent("const a = 1;");
   expect(onChange).not.toHaveBeenCalled();
-  write.mockRestore();
 });
 
 describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, () => {

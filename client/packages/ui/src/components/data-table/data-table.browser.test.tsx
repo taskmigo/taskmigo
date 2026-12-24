@@ -1,7 +1,7 @@
 import { createColumnHelper, type PaginationState } from "@tanstack/react-table";
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, expect, test } from "vitest";
+import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { DataTable, type DataTableFeatures } from "./DataTable";
 
@@ -10,8 +10,6 @@ type Row = { name: string };
 const columnHelper = createColumnHelper<DataTableFeatures, Row>();
 
 const columns = columnHelper.columns([columnHelper.accessor("name", { header: "Name" })]);
-
-afterEach(cleanup);
 
 function PagedTable() {
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 20 });

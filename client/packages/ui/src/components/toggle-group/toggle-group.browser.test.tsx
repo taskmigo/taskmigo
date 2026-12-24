@@ -1,14 +1,12 @@
 import axe from "axe-core";
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Badge } from "../badge/Badge";
 import { Progress } from "../progress/Progress";
 import { ToggleGroup, ToggleGroupItem } from "./ToggleGroup";
-
-afterEach(cleanup);
 
 function Filter({ onChange }: { onChange?: (value: string) => void }) {
   const [value, setValue] = useState("all");

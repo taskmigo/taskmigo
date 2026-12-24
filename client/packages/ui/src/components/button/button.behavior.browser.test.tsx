@@ -1,12 +1,10 @@
 import type { FormEvent } from "react";
 
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Button } from "./index";
-
-afterEach(cleanup);
 
 test("forwards native props and submits the form exactly once", async () => {
   const submit = vi.fn((event: FormEvent<HTMLFormElement>) => event.preventDefault());

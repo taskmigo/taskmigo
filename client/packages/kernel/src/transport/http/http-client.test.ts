@@ -1,8 +1,7 @@
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { HttpClient } from "#/transport/http/http-client.ts";
 
 beforeEach(() => vi.stubGlobal("location", new URL("https://taskmigo.test")));
-afterEach(() => vi.unstubAllGlobals());
 
 const schema = { parse: (value: unknown) => value };
 const methods = ["get", "postQuery", "post", "put", "patch", "delete"] as const;

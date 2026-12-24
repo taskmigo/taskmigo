@@ -1,12 +1,7 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { attach, begin, bindTrace, createTrace, hostOptions, hostTrace, requestHeaders } from "./debug";
 import { isTraceConfig } from "./worker";
 import { wirePayload, isBoundedPayload } from "./limits";
-
-afterEach(() => {
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-});
 
 test("tracing is opt-in and host configuration is bounded", () => {
   const log = vi.spyOn(console, "debug").mockImplementation(() => {});

@@ -10,7 +10,6 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0)) {
     cleanup();
   }
-  vi.unstubAllGlobals();
 });
 
 function open(respond: (request: Request) => Response) {

@@ -1,10 +1,8 @@
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { bundledThemesInfo } from "shiki/themes";
-import { afterEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { MarkdownContent } from "./MarkdownContent";
-
-afterEach(cleanup);
 
 // Themes stay loaded for the whole file, so this test needs a file of its own. Vitest also fails it
 // when the failed request is left unhandled.

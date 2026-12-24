@@ -19,22 +19,18 @@ test("assigns purpose-based names to the Kernel and nested Language Workers", as
 
   vi.stubGlobal("Worker", construct);
   vi.stubGlobal("addEventListener", vi.fn());
-  try {
-    createKernelWorker();
-    await import("#/internal/runtime/connection/kernel.worker.ts");
+  createKernelWorker();
+  await import("#/internal/runtime/connection/kernel.worker.ts");
 
-    expect(captureLanguageFactory).toHaveBeenCalledOnce();
-    const createLanguageWorker = captureLanguageFactory.mock.calls[0]?.[0];
+  expect(captureLanguageFactory).toHaveBeenCalledOnce();
+  const createLanguageWorker = captureLanguageFactory.mock.calls[0]?.[0];
 
-    if (!createLanguageWorker) {
-      throw new Error("Expected a Language Worker factory");
-    }
-    createLanguageWorker();
-
-    expect(construct).toHaveBeenCalledTimes(2);
-    expect(construct).toHaveBeenNthCalledWith(1, expect.any(URL), { type: "module", name: "Kernel" });
-    expect(construct).toHaveBeenNthCalledWith(2, expect.any(URL), { type: "module", name: "Language" });
-  } finally {
-    vi.unstubAllGlobals();
+  if (!createLanguageWorker) {
+    throw new Error("Expected a Language Worker factory");
   }
+  createLanguageWorker();
+
+  expect(construct).toHaveBeenCalledTimes(2);
+  expect(construct).toHaveBeenNthCalledWith(1, expect.any(URL), { type: "module", name: "Kernel" });
+  expect(construct).toHaveBeenNthCalledWith(2, expect.any(URL), { type: "module", name: "Language" });
 });

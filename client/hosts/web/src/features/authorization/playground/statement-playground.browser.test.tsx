@@ -1,14 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PlaygroundDraft, PlaygroundInput } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { fields, operations } from "./playground-fixtures.ts";
 import { StatementPlayground } from "./StatementPlayground.tsx";
-
-afterEach(cleanup);
 
 const ok = <Data,>(data: Data) => ({ ok: true, value: { success: true, data } });
 const role = { id: "r1", name: "Administrator" };

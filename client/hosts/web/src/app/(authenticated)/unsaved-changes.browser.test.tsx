@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import Link from "next/link";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -89,10 +89,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  cleanup();
   globalThis.removeEventListener("popstate", routed);
   history.replaceState(undefined, "", start);
-  vi.clearAllMocks();
 });
 
 describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () => {
@@ -255,7 +253,6 @@ describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () 
     await expect.poll(() => submit.mock.contexts).toHaveLength(1);
     expect(disconnect).toHaveBeenCalledOnce();
     expect(submit.mock.contexts[0]).toMatchObject({ method: "post", action: new URL("/api/auth/logout", start).href });
-    submit.mockRestore();
   });
 
   test("lets the browser ask before the tab closes, only while there are edits", async () => {

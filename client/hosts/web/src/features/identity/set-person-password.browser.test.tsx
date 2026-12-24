@@ -1,12 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { page, userEvent } from "vitest/browser";
-import { afterEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { SetPersonPassword } from "./SetPersonPassword.tsx";
-
-afterEach(cleanup);
 
 const meta = { requirement: ["USER-UI-0006"] };
 const ok = { ok: true, value: { success: true } };

@@ -1,5 +1,6 @@
 package io.taskmigo.web.api.v0.auth.user;
 
+import static io.taskmigo.web.api.v0.testing.ApiFailures.assertFailure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -32,6 +33,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -178,22 +180,27 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
     }
 
     @Test
-    @DisplayName("rejects unknown assignments without persisting a user")
+    @Tag("requirement:USER-AC-0001")
+    @DisplayName("rejects unknown assignments without persisting a user or an audit event")
     void shouldRollBackUserCreationWhenAssignmentsAreUnknown() {
         Integer before = this.jdbc.queryForObject("select count(*) from users", Integer.class);
+        Integer auditedBefore = this.jdbc.queryForObject("select count(*) from audit_logs", Integer.class);
 
         assertThatThrownBy(() ->
             this.create("invalid-role", List.of(UUID.randomUUID()), Set.of())
-        ).isInstanceOfSatisfying(HttpClientErrorException.BadRequest.class, exception ->
-            assertThat(exception.getResponseBodyAsString()).contains("One or more Roles do not exist")
-        );
+        ).isInstanceOfSatisfying(HttpClientErrorException.BadRequest.class, exception -> {
+            assertFailure(exception, HttpStatus.BAD_REQUEST, "DOMAIN_BAD_REQUEST");
+            assertThat(exception.getResponseBodyAsString()).contains("One or more Roles do not exist");
+        });
         assertThatThrownBy(() ->
             this.create("invalid-group", Set.of(), List.of(UUID.randomUUID()))
-        ).isInstanceOfSatisfying(HttpClientErrorException.BadRequest.class, exception ->
-            assertThat(exception.getResponseBodyAsString()).contains("One or more Groups do not exist")
-        );
+        ).isInstanceOfSatisfying(HttpClientErrorException.BadRequest.class, exception -> {
+            assertFailure(exception, HttpStatus.BAD_REQUEST, "DOMAIN_BAD_REQUEST");
+            assertThat(exception.getResponseBodyAsString()).contains("One or more Groups do not exist");
+        });
 
         assertThat(this.jdbc.queryForObject("select count(*) from users", Integer.class)).isEqualTo(before);
+        assertThat(this.jdbc.queryForObject("select count(*) from audit_logs", Integer.class)).isEqualTo(auditedBefore);
     }
 
     @Test
@@ -344,10 +351,13 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
      * Verifies that a retained User is outside the authorized delete target space and its retention clock is immutable.
      *
      * Given: an active User deleted once through the public API with non-zero retention configured.
-     * Expect: a second DELETE returns HTTP 404 and retainedAt remains exactly unchanged.
+     * Expect: a second DELETE returns HTTP 404, retainedAt remains exactly unchanged, and the audit log still holds only
+     * the creation and the first deletion.
      */
     @Test
-    @DisplayName("hides a retained user from repeated deletion without resetting retainedAt")
+    @Tag("requirement:USER-RETENTION-FR-0002")
+    @Tag("requirement:AUDIT-FR-0004")
+    @DisplayName("hides a retained user from repeated deletion without resetting retainedAt or auditing it again")
     void shouldReturnNotFoundForRepeatedRetainedUserDeletionWithoutResettingRetainedAt() {
         // Arrange
         UUID userId = this.create("repeated-delete-" + UUID.randomUUID(), Set.of(), Set.of());
@@ -357,14 +367,26 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
         var retained = this.users.require(userId);
         assertThat(retained.retainedAt()).isNotNull();
 
-        assertThatThrownBy(() -> this.api().users().delete(userId)).isInstanceOf(
-            HttpClientErrorException.NotFound.class
+        assertThatThrownBy(() -> this.api().users().delete(userId)).isInstanceOfSatisfying(
+            HttpClientErrorException.NotFound.class,
+            exception -> assertFailure(exception, HttpStatus.NOT_FOUND, "DOMAIN_NOT_FOUND")
         );
+        // Direct Statements of a User have no route.
+        assertThatThrownBy(() ->
+            this.api().patchJson("/api/v0/users/" + userId + "/statements", "{\"statementIds\":[]}")
+        ).isInstanceOf(HttpClientErrorException.NotFound.class);
 
         // Assert
         var afterRepeatedDelete = this.users.require(userId);
         assertThat(afterRepeatedDelete.status()).isEqualTo(retained.status());
         assertThat(afterRepeatedDelete.retainedAt()).isEqualTo(retained.retainedAt());
+        assertThat(
+            this.jdbc.queryForList(
+                "select operation from audit_logs where entity_id = ? order by occurred_at, id",
+                String.class,
+                userId.toString()
+            )
+        ).containsExactly("CREATE", "DELETE");
     }
 
     /**

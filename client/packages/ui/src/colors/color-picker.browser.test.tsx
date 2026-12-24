@@ -1,6 +1,6 @@
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Label } from "../entries/label";
@@ -11,8 +11,6 @@ const red = "oklch(0.637 0.237 25.331)";
 const picker = page.getByRole("button", { name: "Color", exact: true });
 const popup = page.getByRole("dialog", { name: "Choose color" });
 const hex = popup.getByLabelText("HEX", { exact: true });
-
-afterEach(cleanup);
 
 function preset(name: string) {
   return popup.getByRole("button", { name, exact: true });

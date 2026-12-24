@@ -16,7 +16,6 @@ const session = { user: { id: "me" }, expiresAt: 1, authorizationState: "sealed"
 const request = new NextRequest("http://internal/work/tickets?q=a%20b");
 
 beforeEach(() => {
-  vi.clearAllMocks();
   auth.sessions.read.mockReturnValue("login");
   auth.manager.authorize.mockResolvedValue({ session, accessToken: "token" });
   auth.isActive.mockResolvedValue(true);

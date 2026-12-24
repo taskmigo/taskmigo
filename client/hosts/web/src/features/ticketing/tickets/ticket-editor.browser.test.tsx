@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
   UnsavedChangesContext,
@@ -15,8 +15,6 @@ import { TicketDetail } from "./TicketDetail.tsx";
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
 vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ useSessionRecovery: () => () => false }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
-
-afterEach(cleanup);
 
 const id = "0198b1c2-0000-7000-8000-000000000001";
 const pagination = { offset: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 } };

@@ -40,7 +40,6 @@ function createProxy(): BrowserApiProxy {
 }
 
 beforeEach(() => {
-  vi.resetAllMocks();
   vi.mocked(policy.allows).mockReturnValue(true);
   vi.mocked(policy.resolveBackendUrl).mockReturnValue(new URL("http://backend/api/v0/users"));
   vi.mocked(authorizer.authorize).mockResolvedValue(authorization);

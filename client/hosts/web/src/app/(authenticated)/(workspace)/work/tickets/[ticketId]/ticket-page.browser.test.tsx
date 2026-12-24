@@ -1,0 +1,79 @@
+import { render } from "@testing-library/react";
+import { useState } from "react";
+import { expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { BreadcrumbSlot } from "#/app/_layouts/workspace/PageTitle.tsx";
+import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
+import { TicketPageContent } from "./TicketPageContent.tsx";
+
+// next/link reads build-time variables that only the Next.js compiler replaces.
+vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
+vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ useSessionRecovery: () => () => false }));
+
+const id = "0198b1c2-0000-7000-8000-000000000001";
+const template = { id: "v1", version: 1, status: "ACTIVE", fields: [] };
+const ticket = { id, title: "VPN is down", status: "Open", ticketTypeId: "incident", customFields: {} };
+const success = (data: unknown) => ({ ok: true, value: { success: true, data, meta: {} } });
+
+const breadcrumb = page.getByRole("navigation", { name: "breadcrumb" });
+const skeleton = () => breadcrumb.element().querySelector('[data-slot="skeleton"]');
+
+function Page({ get }: { get: () => Promise<unknown> }) {
+  const [slot, setSlot] = useState<HTMLOListElement | null>();
+
+  const sdk = {
+    tickets: { get, history: async () => success([]) },
+    ticketTypes: { list: async () => success([]) },
+  };
+
+  return (
+    <FeatureTestProvider sdk={sdk}>
+      <nav aria-label="breadcrumb">
+        <ol ref={setSlot} />
+      </nav>
+      <BreadcrumbSlot value={slot ?? undefined}>
+        <TicketPageContent id={id} />
+      </BreadcrumbSlot>
+    </FeatureTestProvider>
+  );
+}
+
+const meta = { requirement: ["TICKET-UI-0003"] };
+
+test("the breadcrumb shows a skeleton until the Ticket title is loaded", { meta }, async () => {
+  const response = Promise.withResolvers<unknown>();
+  render(<Page get={() => response.promise} />);
+
+  await expect.element(page.getByRole("status")).toHaveTextContent("Loading ticket");
+  expect(skeleton()).not.toBeNull();
+  await expect.element(breadcrumb).not.toHaveTextContent(ticket.title);
+
+  response.resolve(success({ ticket, template }));
+
+  await expect.element(breadcrumb).toHaveTextContent(ticket.title);
+  expect(skeleton()).toBeNull();
+});
+
+test("a Ticket that failed to load appears after an explicit retry", { meta }, async () => {
+  const get = vi.fn().mockResolvedValueOnce({ ok: false, status: 503 });
+  get.mockResolvedValue(success({ ticket, template }));
+  render(<Page get={get} />);
+  const failure = page.getByText(/^Unable to load ticket\b/);
+  const heading = page.getByRole("heading", { name: ticket.title, exact: true });
+  const edit = page.getByRole("button", { name: "Edit ticket", exact: true });
+
+  await expect.element(failure).toBeVisible();
+  expect(get).toHaveBeenCalledOnce();
+  await expect.element(heading).not.toBeInTheDocument();
+  await expect.element(edit).not.toBeInTheDocument();
+  await expect.element(breadcrumb).not.toHaveTextContent(ticket.title);
+  expect(skeleton()).toBeNull();
+
+  await userEvent.click(page.getByRole("button", { name: "Try again", exact: true }));
+
+  await expect.element(heading).toBeVisible();
+  await expect.element(breadcrumb).toHaveTextContent(ticket.title);
+  await expect.element(edit).toBeVisible();
+  await expect.element(failure).not.toBeInTheDocument();
+  await expect.element(page.getByLabelText("Title", { exact: true })).not.toBeInTheDocument();
+});
