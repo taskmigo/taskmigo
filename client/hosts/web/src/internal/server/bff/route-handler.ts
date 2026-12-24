@@ -18,7 +18,7 @@ export class BrowserApiRouteHandler {
     return new BrowserApiProxy(
       new SameOriginBrowserApiRequestPolicy(appUrl, apiInternalUrl),
       new SessionBrowserApiAuthorizer(manager, sessions),
-      new FetchBrowserApiBackend(fetch),
+      new FetchBrowserApiBackend(appUrl, fetch),
     ).handle(request, context);
   };
 }

@@ -3,14 +3,16 @@ import { NextRequest } from "next/server";
 
 import { FetchBrowserApiBackend } from "./backend";
 
+const appUrl = new URL("https://app.example/");
 const fetchBackend = vi.fn();
+const meta = { requirement: ["AUTHORIZATION-FR-0012"], issue: ["taskmigo/taskmigo#633"] };
 
 beforeEach(() => {
   vi.resetAllMocks();
 });
 
 const forward = (init: { method: string; body?: string }) =>
-  new FetchBrowserApiBackend(fetchBackend).forward(
+  new FetchBrowserApiBackend(appUrl, fetchBackend).forward(
     new NextRequest("https://app.example/api/bff/v0/users", init),
     new URL("http://backend/api/v0/users"),
     "access-token",
@@ -32,7 +34,7 @@ describe("FetchBrowserApiBackend", () => {
       });
     });
 
-    const backend = new FetchBrowserApiBackend(fetchBackend);
+    const backend = new FetchBrowserApiBackend(appUrl, fetchBackend);
 
     const request = new NextRequest("https://app.example/api/bff/v0/users", {
       headers: {
@@ -58,7 +60,7 @@ describe("FetchBrowserApiBackend", () => {
       return new Response(undefined, { status: 201 });
     });
 
-    const backend = new FetchBrowserApiBackend(fetchBackend);
+    const backend = new FetchBrowserApiBackend(appUrl, fetchBackend);
 
     const request = new NextRequest("https://app.example/api/bff/v0/users", {
       method: "POST",
@@ -73,7 +75,7 @@ describe("FetchBrowserApiBackend", () => {
 
   test("returns no response when the backend is unreachable", async () => {
     fetchBackend.mockRejectedValueOnce(new Error("network unavailable"));
-    const backend = new FetchBrowserApiBackend(fetchBackend);
+    const backend = new FetchBrowserApiBackend(appUrl, fetchBackend);
 
     await expect(
       backend.forward(
@@ -104,5 +106,45 @@ describe("FetchBrowserApiBackend", () => {
       await expect(forward({ method: "POST", body: "{}" })).resolves.toBeUndefined();
       expect(fetchBackend).toHaveBeenCalledTimes(1);
     });
+  });
+
+  test("describes the browser request to the ACL log without cookie values", { meta }, async () => {
+    fetchBackend.mockResolvedValueOnce(new Response());
+
+    const request = new NextRequest("http://0.0.0.0:3000/api/bff/v0/users?page=2", {
+      headers: {
+        Cookie: "taskmigo_session=opaque; theme=dark",
+        "X-Taskmigo-Cookies": "forged",
+        "X-Taskmigo-Original-Url": "https://attacker.example/",
+      },
+    });
+
+    await new FetchBrowserApiBackend(appUrl, fetchBackend).forward(
+      request,
+      new URL("http://backend/api/v0/users?page=2"),
+      "access-token",
+    );
+
+    const [upstream] = fetchBackend.mock.lastCall ?? [];
+    expect(upstream.headers.get("x-taskmigo-original-url")).toBe("https://app.example/api/bff/v0/users?page=2");
+    expect(upstream.headers.get("x-taskmigo-cookies")).toBe("taskmigo_session=[masked:cookie]; theme=[masked:cookie]");
+  });
+
+  test("leaves out an address that could exceed the header limit of the API", { meta }, async () => {
+    fetchBackend.mockResolvedValueOnce(new Response());
+
+    const request = new NextRequest(`https://app.example/api/bff/v0/users?filterBy=${"a".repeat(3000)}`, {
+      headers: { "X-Taskmigo-Original-Url": "https://attacker.example/" },
+    });
+
+    await new FetchBrowserApiBackend(appUrl, fetchBackend).forward(
+      request,
+      new URL("http://backend/api/v0/users"),
+      "access-token",
+    );
+
+    const [upstream] = fetchBackend.mock.lastCall ?? [];
+    expect(upstream.headers.has("x-taskmigo-original-url")).toBe(false);
+    expect(upstream.headers.has("x-taskmigo-cookies")).toBe(false);
   });
 });
