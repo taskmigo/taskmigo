@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Cover reloading the page and entering an address in the browser in the end-to-end test for unsaved changes.
+time: 2026-12-24T18:15:00Z
