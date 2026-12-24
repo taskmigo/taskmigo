@@ -271,7 +271,6 @@
       "code": "Mã",
       "description": "Mô tả",
       "subject": "statement",
-      "subjectOne": "statement",
       "defaultSort": "Mã, A đến Z"
     }
   },
@@ -339,7 +338,6 @@
     "note": "Ghi chú",
     "comparesAbsent": "Điều kiện so sánh với thuộc tính không có giá trị. Allow sẽ không khớp, còn Deny sẽ chặn object.",
     "subject": "Statement",
-    "subjectOne": "Statement",
     "noStatements": "Không có Statement nào áp dụng.",
     "any": "Tất cả",
     "defaultSort": "Quyết định kết quả trước",
@@ -640,9 +638,7 @@
   },
   "ticketAdministration": {
     "ticketTypes": "loại Ticket",
-    "ticketType": "loại Ticket",
     "ticketFields": "trường Ticket",
-    "ticketField": "trường Ticket",
     "defaultSort": "Khóa tăng dần",
     "noMatches": "Không có kết quả phù hợp",
     "clear": "Xóa bộ lọc",
@@ -997,7 +993,6 @@
       "tryAgain": "Thử lại",
       "loading": "Đang tải…",
       "loadingSubject": "Đang tải {subject}…",
-      "count": "{total} {subject}",
       "showing": "Hiển thị {first}–{last} trên {total}",
       "showingSubject": "Hiển thị {first}–{last} trên {total} {subject}",
       "filter": "Lọc",

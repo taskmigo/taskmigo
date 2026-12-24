@@ -1200,7 +1200,7 @@ test("Single and Multiple ENUM values on a Ticket", async ({ page, context }, te
 test("People list, filter, empty state and deletion confirmation", async ({ page }, testInfo) => {
   await signIn(page, "/team/people");
   await expect(page.getByRole("heading", { name: "People", exact: true })).toBeVisible();
-  await expect(page.getByText("7 people", { exact: true })).toBeVisible();
+  await expect(page.getByText("Showing 1–7 of 7 people")).toBeVisible();
   // The API never lists the signed-in User, and retained People cannot be selected.
   await expect(page.getByText("preview", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("checkbox", { name: "Select Dennis Ritchie" })).toBeDisabled();
@@ -1219,7 +1219,7 @@ test("People list, filter, empty state and deletion confirmation", async ({ page
   await expect(page.getByText("No people match this filter.")).toBeVisible();
   await captureScreenshot(page, ["screens", "people", testInfo.project.name + "-empty.webp"], true);
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await expect(page.getByText("7 people", { exact: true })).toBeVisible();
+  await expect(page.getByText("Showing 1–7 of 7 people")).toBeVisible();
 
   await page.getByRole("checkbox", { name: "Select Ada Lovelace" }).check();
   await page.getByRole("checkbox", { name: "Select Alan Turing" }).check();
@@ -1242,7 +1242,7 @@ test("People list, filter, empty state and deletion confirmation", async ({ page
 
 test("People selection, sort, columns and expression filter", async ({ page }, testInfo) => {
   await signIn(page, "/team/people");
-  await expect(page.getByText("7 people", { exact: true })).toBeVisible();
+  await expect(page.getByText("Showing 1–7 of 7 people")).toBeVisible();
 
   await page.getByRole("checkbox", { name: "Select Ada Lovelace" }).check();
   await page.getByRole("checkbox", { name: "Select Alan Turing" }).check();
@@ -1309,12 +1309,12 @@ test("People selection, sort, columns and expression filter", async ({ page }, t
   if (!isInteractionReference(testInfo)) return;
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(page.getByText("7 people", { exact: true })).toBeVisible();
+  await expect(page.getByText("Showing 1–7 of 7 people")).toBeVisible();
 });
 
 test("People details with Effective Statements and an unavailable person", async ({ page }, testInfo) => {
   await signIn(page, "/team/people");
-  await expect(page.getByText("7 people", { exact: true })).toBeVisible();
+  await expect(page.getByText("Showing 1–7 of 7 people")).toBeVisible();
   await page.getByRole("link", { name: "Ada Lovelace" }).click();
   await expect(page).toHaveURL("http://127.0.0.1:4173/team/people/00000000-0000-4000-8000-000000000601");
   await expect(page.getByRole("heading", { name: "Ada Lovelace", level: 1 })).toBeVisible();

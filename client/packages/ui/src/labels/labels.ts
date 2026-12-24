@@ -15,8 +15,6 @@ export interface UiLabels {
     unableToLoad: (subject: string | undefined) => string;
     tryAgain: string;
     loading: (subject: string | undefined) => string;
-    /// The total with its subject, for example "1 person" or "5 people".
-    count: (total: number, subject: string) => string;
     showing: (first: number, last: number, total: number, subject: string | undefined) => string;
     filter: string;
     sort: string;
@@ -131,7 +129,6 @@ export const englishLabels: UiLabels = {
     unableToLoad: (subject) => "Unable to load " + (subject ?? "resource"),
     tryAgain: "Try again",
     loading: (subject) => (subject ? "Loading " + subject + "…" : "Loading…"),
-    count: (total, subject) => total + " " + subject,
     showing: (first, last, total, subject) => `Showing ${first}–${last} of ${total}${subject ? " " + subject : ""}`,
     filter: "Filter",
     sort: "Sort",

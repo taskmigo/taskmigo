@@ -74,7 +74,7 @@ Automatic Global membership is an approved pending change tracked in [#453](http
 
 ### USER-UI-0001 — People
 
-Team > People displays display name, username and state in a paginated list of 20 entries with result count and Previous/Next. Use aligned desktop columns, compact stacked rows, readable state labels and clear loading/empty/error/denied states with retry.
+Team > People displays display name, username and state in a paginated list of 20 entries with the displayed range and total beside Previous/Next below the list. Filter, Sort and Columns start at the left above the list. Use aligned desktop columns, compact stacked rows, readable state labels and clear loading/empty/error/denied states with retry.
 
 Authorized managers add a person from **Add person**: first name, last name and username are required, one email is optional, and Groups and Roles are chosen explicitly from searchable pickers whose selection survives searching and paging. The form states that registration creates no sign-in credentials. Server validation is authoritative: a failure keeps everything entered and shows the reason, and success returns to the list.
 

@@ -271,7 +271,6 @@
       "code": "コード",
       "description": "説明",
       "subject": "ステートメント",
-      "subjectOne": "ステートメント",
       "defaultSort": "コード（昇順）"
     }
   },
@@ -339,7 +338,6 @@
     "note": "補足",
     "comparesAbsent": "条件が値のない属性を比較しています。Allow は一致せず、Deny は object を拒否します。",
     "subject": "Statement",
-    "subjectOne": "Statement",
     "noStatements": "適用される Statement はありません。",
     "any": "すべて",
     "defaultSort": "結果を決定したものが先",
@@ -640,9 +638,7 @@
   },
   "ticketAdministration": {
     "ticketTypes": "チケットタイプ",
-    "ticketType": "チケットタイプ",
     "ticketFields": "チケットフィールド",
-    "ticketField": "チケットフィールド",
     "defaultSort": "キーの昇順",
     "noMatches": "一致する結果がありません",
     "clear": "フィルターをクリア",
@@ -997,7 +993,6 @@
       "tryAgain": "再試行",
       "loading": "読み込み中…",
       "loadingSubject": "{subject}を読み込み中…",
-      "count": "{total} 件の{subject}",
       "showing": "{total} 件中 {first}–{last} 件を表示",
       "showingSubject": "{subject} {total} 件中 {first}–{last} 件を表示",
       "filter": "フィルター",

@@ -68,7 +68,6 @@ export interface DataTableToolbarProperties {
   columns: readonly ToolbarColumn[];
   /** Plural subject used in accessible names, for example "people". */
   subject: string;
-  count?: string | undefined;
   sorting: SortingState | undefined;
   columnFilters: ColumnFiltersState | undefined;
   globalFilter: string | undefined;
@@ -213,7 +212,6 @@ export function DataTableToolbar(properties: DataTableToolbarProperties) {
   const {
     columns,
     subject,
-    count,
     sorting,
     columnFilters,
     globalFilter,
@@ -233,49 +231,42 @@ export function DataTableToolbar(properties: DataTableToolbarProperties) {
   const sortingOn =
     onCommit !== undefined && sorting !== undefined && (sortable.length > 0 || sortFields !== undefined);
 
-  if (!filtering && !sortingOn && !visibility && !count) {
+  if (!filtering && !sortingOn && !visibility) {
     return;
   }
 
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-      {Boolean(count) && <p className="text-sm text-muted-foreground">{count}</p>}
-      <div
-        className="grid grid-cols-3 gap-2 sm:order-2 sm:ml-auto sm:flex"
-        role="group"
-        aria-label={labels.listControls(subject)}
-      >
-        {filtering && (
-          <FilterMenu
-            panels={panels}
-            subject={subject}
-            columns={filterable}
-            columnFilters={columnFilters}
-            globalFilter={globalFilter}
-            expression={expression}
-          />
-        )}
-        {sortingOn && (
-          <SortMenu
-            panels={panels}
-            subject={subject}
-            columns={sortable}
-            sorting={sorting}
-            defaultSort={defaultSort}
-            sortFields={sortFields}
-          />
-        )}
-        {visibility && (
-          <ColumnsMenu
-            columns={columns.filter((column) => !column.filterOnly)}
-            defaults={visibility.defaults}
-            open={panels.panel === "columns"}
-            disabled={panels.applying}
-            onOpenChange={(open) => panels.change("columns", open)}
-            onChange={visibility.onChange}
-          />
-        )}
-      </div>
+    <div className="grid grid-cols-3 gap-2 sm:flex" role="group" aria-label={labels.listControls(subject)}>
+      {filtering && (
+        <FilterMenu
+          panels={panels}
+          subject={subject}
+          columns={filterable}
+          columnFilters={columnFilters}
+          globalFilter={globalFilter}
+          expression={expression}
+        />
+      )}
+      {sortingOn && (
+        <SortMenu
+          panels={panels}
+          subject={subject}
+          columns={sortable}
+          sorting={sorting}
+          defaultSort={defaultSort}
+          sortFields={sortFields}
+        />
+      )}
+      {visibility && (
+        <ColumnsMenu
+          columns={columns.filter((column) => !column.filterOnly)}
+          defaults={visibility.defaults}
+          open={panels.panel === "columns"}
+          disabled={panels.applying}
+          onOpenChange={(open) => panels.change("columns", open)}
+          onChange={visibility.onChange}
+        />
+      )}
     </div>
   );
 }
@@ -312,7 +303,7 @@ function MenuShell({
       </PopoverTrigger>
       <PopoverContent
         aria-label={label}
-        align="end"
+        align="start"
         className="max-h-(--available-height) w-96 max-w-[calc(100vw-2rem)] gap-2.5 overflow-y-auto p-3"
       >
         <div className="flex shrink-0 items-center justify-between gap-2">
@@ -401,7 +392,7 @@ function ColumnsMenu({
       </PopoverTrigger>
       <PopoverContent
         aria-label={labels.visibleColumns}
-        align="end"
+        align="start"
         className="max-h-(--available-height) w-64 max-w-[calc(100vw-2rem)] gap-1 overflow-y-auto p-3"
       >
         <div className="flex items-center justify-between gap-2">

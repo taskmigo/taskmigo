@@ -83,7 +83,7 @@ function Table({
         }}
         onColumnVisibilityChange={setColumnVisibility}
         rowCount={1}
-        subject={{ plural: "people", singular: "person" }}
+        subject={{ plural: "people" }}
         toolbar={{
           ...(sortFields && {
             sortFields,
@@ -109,10 +109,34 @@ function field(name: string) {
   return all[name];
 }
 
-test("filter-only columns are never rendered and the toolbar reports the subject count", async () => {
+function left(element: Element) {
+  return element.getBoundingClientRect().left;
+}
+
+test(
+  "the controls start at the left above the table and the total appears only in the footer",
+  { meta: { requirement: ["USER-UI-0001", "TICKET-UI-0001", "TICKET-TYPE-UI-0001"] } },
+  async () => {
+    render(<Table />);
+
+    const controls = page.getByRole("group", { name: "people list controls" });
+
+    await expect.element(controls).toBeVisible();
+    expect(controls.element().textContent).toBe("FilterSortColumns");
+
+    expect(left(page.getByRole("button", { name: "Filter", exact: true }).element())).toBeCloseTo(
+      left(page.getByRole("table").element().closest(".border")!),
+      0,
+    );
+
+    await expect.element(page.getByText("1 results")).toBeVisible();
+    expect(document.body.textContent).not.toContain("1 people");
+  },
+);
+
+test("filter-only columns are never rendered", async () => {
   render(<Table />);
 
-  await expect.element(page.getByText("1 person")).toBeVisible();
   await expect.element(page.getByRole("columnheader", { name: "Hidden" })).not.toBeInTheDocument();
   await expect.element(page.getByRole("columnheader", { name: "Computed" })).not.toBeInTheDocument();
   await expect.poll(() => document.querySelector("thead")?.textContent).not.toContain("Status");

@@ -90,8 +90,7 @@ export function EffectiveStatements({ id }: { id: string }) {
           <DataTable
             columns={columns}
             data={view.page}
-            subject={{ plural: t("subject"), singular: t("subjectOne") }}
-            hideCount
+            subject={{ plural: t("subject") }}
             status={{
               loading: resource.isPending,
               error: errorText(resource.error),

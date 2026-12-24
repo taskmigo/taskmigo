@@ -24,7 +24,6 @@ import { cn } from "cn";
 import { Skeleton } from "@taskmigo/shadcn/skeleton";
 import { Button } from "../button";
 import { useUiLabels } from "../../labels/UiLabels";
-import type { UiLabels } from "../../labels/labels";
 import { DataTablePager, type Pager } from "./DataTablePager";
 import { columnMeta, type DefaultSort, type SortFieldsModel, type ToolbarColumn } from "./data-table-model";
 import { DataTableToolbar, type DataTableSearch, type ExpressionFilterSlot } from "./DataTableToolbar";
@@ -52,8 +51,6 @@ export interface DataTableState {
 }
 
 export interface DataTableToolbarOptions {
-  /** Result count for a complete, unpaged collection. */
-  count?: number | undefined;
   /** Optional columns shown before the viewer chooses; Reset restores them. */
   defaultVisible?: readonly string[];
   expression?: ExpressionFilterSlot;
@@ -63,11 +60,9 @@ export interface DataTableToolbarOptions {
   sortFields?: SortFieldsModel;
 }
 
-/** What the rows are called, for accessible names, messages and the total. */
+/** What the rows are called, for accessible names, messages and the footer total. */
 export interface DataTableSubject {
   plural: string;
-  /** Used for a total of one. Defaults to the plural. */
-  singular?: string;
 }
 
 export interface DataTableStatus {
@@ -100,8 +95,6 @@ interface DataTableProperties<TData extends RowData> {
   empty?: ReactNode;
   /** Lists each row with this renderer below the `lg` breakpoint, in a framed card with the pagination inside. */
   renderCard?: (row: Row<DataTableFeatures, TData>) => ReactNode;
-  /** Leaves the total out of the toolbar, for tables inside a card whose heading already says what they list. */
-  hideCount?: boolean;
   /** Shown at the start of the footer, beside the total, with a fixed footer height so it never shifts the table. */
   footerStart?: ReactNode;
 }
@@ -370,10 +363,6 @@ function Content<TData extends RowData>({
   );
 }
 
-function countText(total: number, subject: DataTableSubject, labels: UiLabels) {
-  return labels.dataTable.count(total, total === 1 ? (subject.singular ?? subject.plural) : subject.plural);
-}
-
 /** Shadcn Table composition with native TanStack Table state and server-side paging, sorting, filtering and columns. */
 export function DataTable<TData extends RowData>({
   columns,
@@ -388,11 +377,8 @@ export function DataTable<TData extends RowData>({
   toolbar,
   empty,
   renderCard,
-  hideCount,
   footerStart,
 }: DataTableProperties<TData>) {
-  const labels = useUiLabels();
-
   const filterOnly = columns.flatMap((column) => {
     const id = column.id ?? ("accessorKey" in column ? String(column.accessorKey) : undefined);
 
@@ -422,13 +408,10 @@ export function DataTable<TData extends RowData>({
     onPaginationChange?.((previous) => ({ ...previous, pageIndex: 0 }));
   }
 
-  const total = rowCount ?? toolbar?.count;
-
   const toolbarView = toolbar && (
     <DataTableToolbar
       columns={toolbarColumns}
       subject={subject?.plural ?? "rows"}
-      count={!hideCount && subject && total !== undefined ? countText(total, subject, labels) : undefined}
       sorting={state?.sorting}
       columnFilters={state?.columnFilters}
       globalFilter={state?.globalFilter}
