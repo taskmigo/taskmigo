@@ -67,6 +67,8 @@ export interface UiLabels {
     editorMode: string;
     visual: string;
     markdown: string;
+    tableColumns: (count: number) => string;
+    tableRows: (count: number) => string;
     characters: (count: number) => string;
     cannotConvert: string;
     selectionCommands: string;
@@ -183,6 +185,8 @@ export const englishLabels: UiLabels = {
     editorMode: "Editor mode",
     visual: "Visual",
     markdown: "Markdown",
+    tableColumns: (count) => count + (count === 1 ? " column" : " columns"),
+    tableRows: (count) => count + (count === 1 ? " row" : " rows"),
     characters: (count) => count + " characters",
     cannotConvert: "This Markdown cannot be converted without changing its source. Continue in Markdown mode.",
     selectionCommands: "Markdown selection commands",

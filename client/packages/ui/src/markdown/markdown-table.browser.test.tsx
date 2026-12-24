@@ -21,7 +21,9 @@ test("creates, navigates and edits a table through localized controls", async ()
   await page.getByRole("textbox").click();
   await userEvent.keyboard("/table");
   await page.getByRole("option", { name: "Table", exact: true }).click();
-  await button("Insert table").click();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await page.getByRole("option", { name: "2 columns", exact: true }).click();
+  await page.getByRole("option", { name: "2 rows", exact: true }).click();
   await expect.element(page.getByRole("table")).toBeVisible();
   await userEvent.keyboard("A{Tab}B{Tab}C");
   await expect.element(page.getByRole("cell").first()).toHaveTextContent("C");
@@ -126,4 +128,35 @@ test("preserves task status when editing a table surrounded by incident notes", 
 
   await button("Visual").click();
   await expect.element(page.getByRole("checkbox", { name: "Reported" })).toBeChecked();
+});
+
+test("picks two columns and three body rows without leaving the slash menu", async () => {
+  render(<DocumentEditor />);
+  const editor = page.getByRole("textbox");
+  await editor.click();
+  await userEvent.keyboard("/table");
+  await expect.element(page.getByRole("option", { name: "Table", exact: true })).toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByText("Slash / Table / Columns", { exact: true })).toBeVisible();
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  await expect.element(page.getByText("Slash / Table / Columns / Rows", { exact: true })).toBeVisible();
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+  await expect.element(page.getByRole("table")).toBeVisible();
+  expect(page.getByRole("columnheader").elements()).toHaveLength(2);
+  expect(page.getByRole("cell").elements()).toHaveLength(6);
+  await userEvent.keyboard("Name");
+  await expect.element(page.getByRole("columnheader").first()).toHaveTextContent("Name");
+});
+
+test("cancels table sizing without deleting the query", async () => {
+  render(<DocumentEditor />);
+  const editor = page.getByRole("textbox");
+  await editor.click();
+  await userEvent.keyboard("/table");
+  await expect.element(page.getByRole("option", { name: "Table", exact: true })).toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("option", { name: "1 column", exact: true })).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(page.getByRole("option", { name: "1 column", exact: true })).not.toBeInTheDocument();
+  await expect.element(editor).toHaveTextContent("/table");
 });

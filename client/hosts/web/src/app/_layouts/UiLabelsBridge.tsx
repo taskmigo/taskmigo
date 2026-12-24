@@ -84,6 +84,8 @@ function createLabels(t: UiTranslator): UiLabels {
       editorMode: t("markdown.editorMode"),
       visual: t("markdown.visual"),
       markdown: t("markdown.markdown"),
+      tableColumns: (count) => t("markdown.tableColumns", { count }),
+      tableRows: (count) => t("markdown.tableRows", { count }),
       characters: (count) => t("markdown.characters", { count }),
       cannotConvert: t("markdown.cannotConvert"),
       selectionCommands: t("markdown.selectionCommands"),

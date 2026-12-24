@@ -17,9 +17,8 @@ import {
   type RangeSelection,
 } from "lexical";
 import { $getTableCellNodeFromLexicalNode } from "@lexical/table";
-import { Dialog, DialogContent, DialogTitle } from "../entries/dialog";
 import { Ellipsis } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../components/button";
 import { useUiLabels } from "../labels/UiLabels";
@@ -33,9 +32,30 @@ import {
 } from "./markdown-commands";
 
 class SlashOption extends MenuOption {
-  constructor(readonly command: (typeof markdownCommands)[number]) {
-    super(command.id);
+  constructor(
+    readonly id: string,
+    readonly label: string,
+    readonly count?: number,
+  ) {
+    super(count === undefined ? id : id + "-" + count);
   }
+}
+
+type TableStep = { stage: "columns" } | { stage: "rows"; columns: number };
+
+function TableStepTitle({ title, highlight }: { title: string; highlight: (index: number) => void }) {
+  const [editor] = useLexicalComposerContext();
+
+  useLayoutEffect(() => {
+    highlight(0);
+    editor.getRootElement()?.setAttribute("aria-activedescendant", "typeahead-item-0");
+  }, [editor, highlight]);
+
+  return (
+    <div aria-live="polite" className="sticky top-0 z-10 border-b bg-popover px-3 py-2 text-xs text-muted-foreground">
+      {title}
+    </div>
+  );
 }
 
 export function MarkdownSlashCommands() {
@@ -43,10 +63,19 @@ export function MarkdownSlashCommands() {
   const [editor] = useLexicalComposerContext();
   const [query, setQuery] = useState("");
 
-  const [target, setTarget] = useState<string>();
+  const [step, setStep] = useState<TableStep>();
+  const resetStep = useCallback(() => setStep(undefined), []);
   const matchSlash = useBasicTypeaheadTriggerMatch("/", { minLength: 0, allowWhitespace: true });
 
-  const onQueryChange = useCallback((value: string | null) => setQuery(value ?? ""), []);
+  const onQueryChange = useCallback(
+    (value: string | null) => {
+      if (value !== query) {
+        setStep(undefined);
+      }
+      setQuery(value ?? "");
+    },
+    [query],
+  );
 
   const trigger = useCallback(
     (text: string) => {
@@ -64,122 +93,106 @@ export function MarkdownSlashCommands() {
     [editor, matchSlash],
   );
 
-  const options = useMemo(
-    () =>
-      searchMarkdownCommands(
-        query,
-        markdownCommands.filter((command) => command.group === "block"),
-        (command) => labels.command(command.id, command.label),
-      ).map((command) => new SlashOption(command)),
-    [query, labels],
-  );
+  const options = useMemo(() => {
+    if (step) {
+      const columns = step.stage === "columns";
+
+      return Array.from({ length: columns ? 30 : 101 }, (_, index) => {
+        const count = index === 100 ? 0 : index + 1;
+
+        return new SlashOption(step.stage, columns ? labels.tableColumns(count) : labels.tableRows(count), count);
+      });
+    }
+
+    return searchMarkdownCommands(
+      query,
+      markdownCommands.filter((command) => command.group === "block"),
+      (command) => labels.command(command.id, command.label),
+    ).map((command) => new SlashOption(command.id, labels.command(command.id, command.label)));
+  }, [step, query, labels]);
+
+  const path = [
+    labels.command("slash", "Slash"),
+    labels.command("table", "Table"),
+    labels.command("columns", "Columns"),
+  ];
+
+  if (step?.stage === "rows") {
+    path.push(labels.command("rows", "Rows"));
+  }
 
   return (
-    <>
-      <Dialog
-        open={!!target}
-        onOpenChange={(next) => {
-          if (!next) {
-            setTarget(undefined);
-          }
-        }}
-      >
-        <DialogContent finalFocus={false}>
-          <DialogTitle>{labels.command("table", "Table")}</DialogTitle>
-          <form
-            className="grid gap-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              const data = new FormData(event.currentTarget);
-              setTarget(undefined);
-
-              editor.update(
-                () => {
-                  const block = target && $getNodeByKey(target);
-                  if (!block || !$isParagraphNode(block)) {
-                    return;
-                  }
-                  block.selectStart();
-
-                  $runMarkdownCommand(editor, "table", {
-                    rows: Number(data.get("rows")),
-                    columns: Number(data.get("columns")),
-                  });
-                },
-                { onUpdate: () => editor.focus() },
-              );
-            }}
-          >
-            <label>
-              {labels.command("columns", "Columns")}
-              <Input type="number" required min={1} max={30} name="columns" defaultValue={2} />
-            </label>
-            <label>
-              {labels.command("rows", "Body rows")}
-              <Input type="number" required min={0} max={100} name="rows" defaultValue={2} />
-            </label>
-            <Button type="submit">{labels.command("insert", "Insert table")}</Button>
-          </form>
-        </DialogContent>
-      </Dialog>
-      <LexicalTypeaheadMenuPlugin
-        onQueryChange={onQueryChange}
-        triggerFn={trigger}
-        options={options}
-        anchorClassName="z-50"
-        onSelectOption={(option, queryNode, close) => {
-          if (!queryNode) {
-            return;
-          }
-          // Lexical invokes this handler inside its own editor update.
-          const block = queryNode.getTopLevelElement();
-          if (!$isParagraphNode(block)) {
-            return;
-          }
-          queryNode.remove();
-          block.selectStart();
-          if (option.command.id === "table") {
-            setTarget(block.getKey());
-          } else {
-            $runMarkdownCommand(editor, option.command.id);
-          }
-          close();
-        }}
-        menuRenderFn={(anchor, { options: entries, selectedIndex, setHighlightedIndex, selectOptionAndCleanUp }) =>
-          anchor.current && entries.length > 0
-            ? createPortal(
-                <div className="max-h-64 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
-                  {entries.map((entry, index) => (
-                    <div
-                      key={entry.key}
-                      ref={entry.setRefElement}
-                      id={"typeahead-item-" + index}
-                      role="option"
-                      aria-selected={selectedIndex === index}
-                    >
-                      <Button
-                        type="button"
-                        tabIndex={-1}
-                        variant={selectedIndex === index ? "secondary" : "ghost"}
-                        className="w-full justify-start max-md:h-11 pointer-coarse:h-11"
-                        onMouseDown={(event) => event.preventDefault()}
-                        onMouseEnter={() => setHighlightedIndex(index)}
-                        onClick={() => selectOptionAndCleanUp(entry)}
-                      >
-                        {labels.command(entry.command.id, entry.command.label)}
-                      </Button>
-                    </div>
-                  ))}
-                </div>,
-                anchor.current,
-              )
-            : /* Lexical requires a null menu when there are no options. */
-              // oxlint-disable-next-line unicorn/no-null
-              null
+    <LexicalTypeaheadMenuPlugin
+      onClose={resetStep}
+      onQueryChange={onQueryChange}
+      triggerFn={trigger}
+      options={options}
+      anchorClassName="z-50"
+      onSelectOption={(option, queryNode, close) => {
+        if (!queryNode) {
+          return;
         }
-      />
-    </>
+        // Lexical invokes this handler inside its own editor update.
+        const block = queryNode.getTopLevelElement();
+        if (!$isParagraphNode(block)) {
+          return;
+        }
+        if (option.id === "table") {
+          setStep({ stage: "columns" });
+
+          return;
+        }
+        if (step?.stage === "columns" && option.count !== undefined) {
+          setStep({ stage: "rows", columns: option.count });
+
+          return;
+        }
+        queryNode.remove();
+        block.selectStart();
+        if (step?.stage === "rows" && option.count !== undefined) {
+          $runMarkdownCommand(editor, "table", { columns: step.columns, rows: option.count });
+        } else {
+          $runMarkdownCommand(editor, option.id);
+        }
+        close();
+      }}
+      menuRenderFn={(anchor, { options: entries, selectedIndex, setHighlightedIndex, selectOptionAndCleanUp }) =>
+        anchor.current && entries.length > 0
+          ? createPortal(
+              <div
+                key={step?.stage ?? "commands"}
+                className="max-h-64 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+              >
+                {step && <TableStepTitle title={path.join(" / ")} highlight={setHighlightedIndex} />}
+                {entries.map((entry, index) => (
+                  <div
+                    key={entry.key}
+                    ref={entry.setRefElement}
+                    id={"typeahead-item-" + index}
+                    role="option"
+                    aria-selected={selectedIndex === index}
+                  >
+                    <Button
+                      type="button"
+                      tabIndex={-1}
+                      variant={selectedIndex === index ? (step ? "default" : "secondary") : "ghost"}
+                      className="w-full justify-start max-md:h-11 pointer-coarse:h-11"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onMouseEnter={() => setHighlightedIndex(index)}
+                      onClick={() => selectOptionAndCleanUp(entry)}
+                    >
+                      {entry.label}
+                    </Button>
+                  </div>
+                ))}
+              </div>,
+              anchor.current,
+            )
+          : /* Lexical requires a null menu when there are no options. */
+            // oxlint-disable-next-line unicorn/no-null
+            null
+      }
+    />
   );
 }
 
