@@ -1,5 +1,4 @@
-import { expect, type Locator, type TestInfo } from "@playwright/test";
-import { writeFile } from "node:fs/promises";
+import { expect, type Locator } from "@playwright/test";
 
 // Rich, deterministic CommonMark/GFM content, saved through the real Ticket form.
 const wideText = "W".repeat(256);
@@ -33,39 +32,37 @@ export function stylingMarkdown() {
 }
 
 export async function expectMarkdownStyling(description: Locator) {
-  const documentRoot = description.locator("[data-markdown-document]");
-  const renderer = documentRoot.locator("[data-markdown-renderer]");
-  const heading = renderer.locator('[data-streamdown="heading-1"]');
-  const code = renderer.locator('[data-streamdown="code-block"]').first();
-  const table = renderer.locator('[data-streamdown="table-wrapper"]');
+  const renderer = description.locator("[data-markdown-document]");
+  const heading = renderer.locator("h1");
+  const code = renderer.locator("code[data-language]").first();
   const link = renderer.getByRole("link", { name: "Help" });
   await expect(heading).toHaveText("Markdown typography");
   await expect(code).toContainText("Example code");
-  await expect(table.locator("table")).toBeVisible();
+  await expect(renderer.locator("table")).toBeVisible();
   await expect(renderer.locator('input[type="checkbox"]')).toHaveCount(2);
   await expect(renderer.locator('input[type="checkbox"]').first()).toBeChecked();
   await expect(renderer.locator('input[type="checkbox"]').last()).not.toBeChecked();
   for (const checkbox of await renderer.locator('input[type="checkbox"]').all()) {
     await expect(checkbox).toBeDisabled();
   }
-  await expect(renderer.locator('[data-streamdown="strong"]').first()).toHaveCSS("font-weight", "600");
+  await expect(renderer.locator("strong").first()).toHaveCSS("font-weight", "600");
   await expect(renderer.locator("em").first()).toHaveCSS("font-style", "italic");
-  await expect(renderer.locator("del")).toHaveCSS("text-decoration-line", "line-through");
+  await expect(renderer.getByText("old", { exact: true })).toHaveCSS("text-decoration-line", "line-through");
   await expect(link).toHaveAttribute("href", "/work/tickets");
   await expect(renderer.locator("h1, h2, h3, h4, h5, h6").first()).toHaveText("Markdown typography");
   await expect(renderer.getByText("Image reference", { exact: true })).toBeVisible();
   await expect(renderer.locator("img, b")).toHaveCount(0);
 
-  const result = await documentRoot.evaluate((root) => {
+  const result = await renderer.evaluate((root) => {
     const heading = root.querySelector("h1");
     const paragraph = root.querySelector("p");
     const link = root.querySelector('a[href="/work/tickets"]');
     const quote = root.querySelector("blockquote");
     const list = root.querySelector("ul");
-    const code = root.querySelector('[data-streamdown="code-block"]');
-    const table = root.querySelector('[data-streamdown="table-wrapper"]');
+    const code = root.querySelector("code[data-language]");
+    const table = root.querySelector("table")?.parentElement;
     if (!heading || !paragraph || !link || !quote || !list || !code || !table) {
-      throw new Error("Missing native Markdown styling fixtures");
+      throw new Error("Missing Markdown styling fixtures");
     }
     const rootWidth = root.getBoundingClientRect().width;
     const contains = (node: Element) => node.getBoundingClientRect().width <= rootWidth + 1;
@@ -102,8 +99,8 @@ export async function expectMarkdownStyling(description: Locator) {
   });
 }
 
-// Only the nodes supported by the current visual editor. GFM-only content
-// continues to use the full read-only fixture above.
+// Only the nodes that Visual mode can edit. The full fixture above also holds
+// content that only the read-only view formats.
 export function editableMarkdown() {
   return [
     "# Markdown typography",
@@ -130,14 +127,14 @@ export async function readMarkdownStyles(root: Locator) {
         selector,
         properties: typography,
       })),
-      { name: "strong", selector: "strong, [data-streamdown=strong]", properties: typography },
+      { name: "strong", selector: "strong", properties: typography },
       { name: "a", selector: "a", properties: [...typography, "text-decoration-line"] },
-      { name: "p code", selector: "p code", properties: [...typography, ...box] },
-      { name: "del", selector: "del, .line-through", properties: ["text-decoration-line"] },
+      { name: "p code", selector: "p code > span", properties: [...typography, ...box] },
+      { name: "del", selector: ".line-through", properties: ["text-decoration-line"] },
       { name: "blockquote", selector: "blockquote", properties: [...typography, ...box] },
       { name: "ul", selector: "ul", properties: ["list-style-type", "padding-left"] },
       { name: "ol", selector: "ol", properties: ["list-style-type", "padding-left"] },
-      { name: "code block", selector: "pre, code[data-language]", properties: [...typography, ...box, "overflow-x"] },
+      { name: "code block", selector: "code[data-language]", properties: [...typography, ...box, "overflow-x"] },
     ];
     return targets.flatMap(({ name, selector, properties }) => {
       const node = element.querySelector(selector);
@@ -148,25 +145,10 @@ export async function readMarkdownStyles(root: Locator) {
   });
 }
 
-export async function recordMarkdownStyles(
+/** The read-only view must look like Visual mode for the same Markdown. */
+export async function expectVisualModeStyles(
   description: Locator,
   editorStyles: Awaited<ReturnType<typeof readMarkdownStyles>>,
-  testInfo: TestInfo,
-  theme: "light" | "dark",
 ) {
-  const rendererStyles = await readMarkdownStyles(description.locator("[data-markdown-document]"));
-  const rows = editorStyles.flatMap((editor) => {
-    const renderer = rendererStyles.find((row) => row.element === editor.element && row.property === editor.property);
-    if (!renderer) throw new Error("Missing read-only style: " + editor.element + " " + editor.property);
-    if (editor.value === renderer.value) return [];
-    return [{ element: editor.element, property: editor.property, editor: editor.value, streamdown: renderer.value }];
-  });
-  // These typography properties are intentionally aligned. Other computed
-  // differences are diagnostic (the editable and static DOMs are not identical).
-  const hierarchy = rows.filter(
-    (row) => /^h[1-6]$/.test(row.element) || (row.element === "p" && row.property === "line-height"),
-  );
-  expect(hierarchy, "Heading typography and paragraph line height must agree").toEqual([]);
-  const variant = testInfo.project.name.replace(/-light$/, "-" + theme);
-  await writeFile(testInfo.outputPath("markdown-styles-" + variant + ".json"), JSON.stringify(rows), "utf8");
+  expect(await readMarkdownStyles(description.locator("[data-markdown-document]"))).toEqual(editorStyles);
 }

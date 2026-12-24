@@ -1,7 +1,6 @@
 import { $isCodeNode } from "@lexical/code";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
-  TableCellNode,
   $getTableCellNodeFromLexicalNode,
   $getNodeTriplet,
   $isTableCellNode,
@@ -27,7 +26,7 @@ import { Popover, PopoverContent, PopoverTrigger, PopoverTitle } from "@taskmigo
 import { Button } from "../components/button";
 import { useUiLabels } from "../labels/UiLabels";
 import { $tableActions } from "./table-actions";
-import { $parseTables } from "./markdown-table";
+import { $parseTables, registerTableHeaders } from "./markdown-table";
 import { canRoundTripMarkdown } from "./markdown-document";
 
 function $cell() {
@@ -51,21 +50,7 @@ export function MarkdownTableControls() {
   useEffect(
     () =>
       mergeRegister(
-        editor.registerMutationListener(
-          TableCellNode,
-          (mutations) => {
-            for (const [key, status] of mutations) {
-              if (status === "destroyed") {
-                continue;
-              }
-              const element = editor.getElementByKey(key);
-              if (element?.tagName === "TH") {
-                element.setAttribute("scope", "col");
-              }
-            }
-          },
-          { skipInitialization: false },
-        ),
+        registerTableHeaders(editor),
         editor.registerUpdateListener(({ editorState }) =>
           editorState.read(() => {
             const cell = $cell();

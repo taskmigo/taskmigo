@@ -12,13 +12,30 @@ import {
   TableNode,
   TableRowNode,
 } from "@lexical/table";
-import { $createParagraphNode, $isParagraphNode, type LexicalNode } from "lexical";
+import { $createParagraphNode, $isParagraphNode, type LexicalEditor, type LexicalNode } from "lexical";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmTable } from "micromark-extension-gfm-table";
 import { gfmTableFromMarkdown } from "mdast-util-gfm-table";
 import { safeMarkdownUrl } from "./markdown-url";
 
 export const tableNodes = [TableNode, TableRowNode, TableCellNode];
+
+/** Lexical does not tell assistive technology which cells a header cell describes. */
+export function registerTableHeaders(editor: LexicalEditor) {
+  return editor.registerMutationListener(
+    TableCellNode,
+    (mutations) => {
+      for (const [key, status] of mutations) {
+        const element = status === "destroyed" ? undefined : editor.getElementByKey(key);
+        if (element?.tagName === "TH") {
+          element.setAttribute("scope", "col");
+        }
+      }
+    },
+    { skipInitialization: false },
+  );
+}
+
 const inline = markdownTransformers.filter((t) => t.type === "text-format" || t.type === "text-match");
 const delimiter = { left: ":---", center: ":---:", right: "---:", default: "---" };
 

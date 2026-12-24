@@ -1,6 +1,6 @@
 "use client";
 
-import { taskItem, checkedMarker, uncheckedMarker } from "./markdown-checklist";
+import { markdownDocumentClassName, markdownTheme } from "./markdown-theme";
 import { markdownTransformers } from "./markdown-transformers";
 import { RichTextExtension } from "@lexical/rich-text";
 import { $getTableCellNodeFromLexicalNode } from "@lexical/table";
@@ -14,7 +14,7 @@ import { CheckListPlugin } from "@lexical/react/LexicalCheckListPlugin";
 import { ListPlugin } from "@lexical/react/LexicalListPlugin";
 import { MarkdownShortcutPlugin } from "@lexical/react/LexicalMarkdownShortcutPlugin";
 import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
-import { defineExtension, type EditorThemeClasses } from "lexical";
+import { defineExtension } from "lexical";
 import { useMemo, useState } from "react";
 import { CodeXml, Eye } from "lucide-react";
 import { Button } from "../components/button";
@@ -23,42 +23,6 @@ import { Textarea } from "@taskmigo/shadcn/textarea";
 import { countCharacters } from "@taskmigo/foundation/text";
 import { $exportMarkdown, $importMarkdown, canRoundTripMarkdown, markdownNodes } from "./markdown-document";
 import { MarkdownCommandControls, MarkdownSlashCommands } from "./MarkdownCommandControls";
-
-// Lexical owns editable node presentation; use the shared design tokens and
-// the native renderer's measured heading scale without depending on its internals.
-const theme = {
-  table: "border-collapse",
-  tableScrollableWrapper: "max-w-full overflow-x-auto",
-  tableCell: "min-w-28 border border-border p-2 align-top",
-  tableCellHeader: "bg-muted font-semibold",
-  tableCellSelected: "bg-accent",
-  paragraph: "leading-6",
-  heading: {
-    h1: "text-3xl font-semibold",
-    h2: "text-2xl font-semibold",
-    h3: "text-xl font-semibold",
-    h4: "text-lg font-semibold",
-    h5: "text-base font-semibold",
-    h6: "text-sm font-semibold",
-  },
-  quote: "border-l-4 border-border pl-4 text-muted-foreground",
-  link: "text-primary underline",
-  list: {
-    ul: "list-inside list-disc space-y-1",
-    ol: "list-inside list-decimal space-y-1",
-    checklist: "list-none",
-    listitemChecked: [taskItem, checkedMarker, "before:cursor-pointer"].join(" "),
-    listitemUnchecked: [taskItem, uncheckedMarker, "before:cursor-pointer"].join(" "),
-    nested: { listitem: "list-none pl-6" },
-  },
-  text: {
-    bold: "font-semibold",
-    italic: "italic",
-    strikethrough: "line-through",
-    code: "rounded bg-muted px-1.5 font-mono text-sm",
-  },
-  code: "block max-w-full overflow-x-auto rounded-lg border bg-muted p-3 font-mono text-sm whitespace-pre",
-} satisfies EditorThemeClasses;
 
 const shortcuts = markdownTransformers.map((transformer): Transformer => {
   if (transformer.type === "element") {
@@ -98,7 +62,7 @@ function VisualDocument({
       dependencies: [RichTextExtension],
       namespace: "TaskmigoMarkdown",
       nodes: () => markdownNodes,
-      theme,
+      theme: markdownTheme,
       editable: true,
       $initialEditorState: () => {
         canonical = $importMarkdown(value);
@@ -121,7 +85,7 @@ function VisualDocument({
             {labels.placeholder}
           </div>
         }
-        className="min-h-40 min-w-0 space-y-4 overflow-x-auto p-4 text-base leading-6 break-words outline-none sm:p-5"
+        className={markdownDocumentClassName + " min-h-40 p-4 outline-none sm:p-5"}
       />
     ),
     [label, labels.placeholder],
