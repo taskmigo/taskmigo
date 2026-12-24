@@ -29,3 +29,5 @@ jdbc:
 taskmigo:
   audit:
     enabled: true
+  acl-log:
+    retention: ${TASKMIGO_ACL_LOG_RETENTION:30d}

@@ -4,19 +4,17 @@ import io.taskmigo.authorization.core.AuthorizationException;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.InvalidAttribute;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.ResourceReading;
-import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.Truth;
-import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.Verdict;
 import io.taskmigo.authorization.request.AssumedAccess;
-import io.taskmigo.authorization.request.StatementSource;
+import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.StatementPlayground;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.AttributeProblem.Kind;
-import io.taskmigo.authorization.request.application.model.StatementExecutionArtifact;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver.Resolution;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver.SourcedStatement;
+import io.taskmigo.authorization.request.application.service.StatementAssessor.Assessment;
+import io.taskmigo.authorization.request.application.service.StatementAssessor.Compiled;
+import io.taskmigo.authorization.request.application.service.StatementAssessor.Ruling;
 import io.taskmigo.authorization.statement.ApiInfo;
-import io.taskmigo.authorization.statement.Effect;
-import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.TargetInfo;
 import io.taskmigo.authorization.statement.application.api.StatementService;
@@ -29,7 +27,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
-import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
 /// Evaluates hypothetical requests with the compilation, evaluation and precedence rules of the live authorization.
@@ -39,7 +36,7 @@ public final class StatementPlaygroundService implements StatementPlayground {
     private static final UUID DRAFT_ID = new UUID(0L, 0L);
 
     private final EffectiveStatementSourceResolver effective;
-    private final StatementArtifactFactory artifacts;
+    private final StatementAssessor assessor;
     private final ObjectAuthorizationSimulation objects;
     private final StatementService statements;
 
@@ -50,7 +47,7 @@ public final class StatementPlaygroundService implements StatementPlayground {
         StatementService statements
     ) {
         this.effective = effective;
-        this.artifacts = artifacts;
+        this.assessor = new StatementAssessor(artifacts, objects);
         this.objects = objects;
         this.statements = statements;
     }
@@ -60,7 +57,7 @@ public final class StatementPlaygroundService implements StatementPlayground {
         String draftError = draft == null ? null : this.error(draft);
         Draft valid = draftError == null ? draft : null;
         Map<Tested, Resolution> byUser = new HashMap<>();
-        Map<UUID, Compiled> compiled = new HashMap<>();
+        Map<StatementInfo, Compiled> compiled = new HashMap<>();
         Map<UUID, StatementInfo> referenced = new LinkedHashMap<>();
         List<Result> results = new ArrayList<>();
         for (Request request : requests) {
@@ -94,13 +91,11 @@ public final class StatementPlaygroundService implements StatementPlayground {
         @Nullable Draft draft,
         Request request,
         Resolution resolution,
-        Map<UUID, Compiled> compiled
+        Map<StatementInfo, Compiled> compiled
     ) {
-        Map<String, ?> roots = Map.of(
-            "principal",
-            Map.of("id", request.principal().id().toString(), "username", request.principal().username()),
-            "request",
-            Map.of("method", request.method(), "path", request.path(), "pathVariables", Map.of())
+        Map<String, ?> roots = StatementAssessor.roots(
+            request.principal(),
+            new AuthorizationRequest(request.method(), request.path(), Map.of())
         );
         ResourceReading reading =
             request.resource() == null
@@ -124,7 +119,16 @@ public final class StatementPlaygroundService implements StatementPlayground {
         if (draft != null) {
             boolean held = draft.roleIds().isEmpty() || !resolution.candidates().isEmpty();
             Assessment assessment = held
-                ? this.assess(info(draft), resolution.candidates(), request, compiled, roots, reading, missing)
+                ? this.assessor.assess(
+                      info(draft),
+                      resolution.candidates(),
+                      request.method(),
+                      request.path(),
+                      compiled,
+                      roots,
+                      reading,
+                      missing
+                  )
                 : null;
             if (assessment != null) {
                 assessments.add(assessment);
@@ -136,10 +140,11 @@ public final class StatementPlaygroundService implements StatementPlayground {
                   : DraftReach.EVALUATED;
         }
         for (SourcedStatement sourced : resolution.statements()) {
-            Assessment assessment = this.assess(
+            Assessment assessment = this.assessor.assess(
                 sourced.statement(),
                 sourced.sources(),
-                request,
+                request.method(),
+                request.path(),
                 compiled,
                 roots,
                 reading,
@@ -157,7 +162,10 @@ public final class StatementPlaygroundService implements StatementPlayground {
 
         boolean withResource = reading != null;
         Ruling current = Ruling.of(
-            assessments.stream().filter(Predicate.not(Assessment::draft)).toList(),
+            assessments
+                .stream()
+                .filter(assessment -> !isDraft(assessment))
+                .toList(),
             withResource
         );
         Ruling withDraft = draft == null ? null : Ruling.of(assessments, withResource);
@@ -168,76 +176,9 @@ public final class StatementPlaygroundService implements StatementPlayground {
             reach,
             assessments
                 .stream()
-                .map(assessment -> assessment.publish(current, withDraft))
+                .map(assessment -> publish(assessment, current, withDraft))
                 .toList()
         );
-    }
-
-    /// Compiles a Statement once for a whole run, because every input reads the same policy.
-    private Compiled compile(StatementInfo statement) {
-        try {
-            return new Compiled(this.artifacts.build(statement), null);
-        } catch (AuthorizationException exception) {
-            return new Compiled(null, exception.getMessage());
-        }
-    }
-
-    /// Evaluates one Statement, or returns null when its target does not cover the request.
-    private @Nullable Assessment assess(
-        StatementInfo statement,
-        List<StatementSource> sources,
-        Request request,
-        Map<UUID, Compiled> compiled,
-        Map<String, ?> roots,
-        @Nullable ResourceReading reading,
-        Set<String> missing
-    ) {
-        Compiled policy;
-        try {
-            if (!StatementArtifactFactory.covers(statement, request.method(), request.path())) {
-                return null;
-            }
-            policy = compiled.computeIfAbsent(statement.id(), _ -> this.compile(statement));
-        } catch (AuthorizationException exception) {
-            policy = new Compiled(null, exception.getMessage());
-        }
-        StatementExecutionArtifact artifact = policy.artifact();
-        if (artifact == null) {
-            // The live authorization compiles every matching Statement first, so one that fails denies the action.
-            return new Assessment(statement, sources, Scope.REQUEST, Outcome.FAILS, false, policy.error());
-        }
-        if (statement.scope() == Scope.REQUEST) {
-            Outcome outcome = switch (RequestAuthorizationService.evaluate(artifact.policy(), roots)) {
-                case MATCHES -> matched(statement);
-                case DOES_NOT_MATCH -> Outcome.DOES_NOT_MATCH;
-                case ERROR -> Outcome.FAILS;
-            };
-            String error = outcome == Outcome.FAILS ? "The condition cannot be evaluated for this request" : null;
-            return new Assessment(statement, sources, Scope.REQUEST, outcome, false, error);
-        }
-        if (reading == null) {
-            return null;
-        }
-        Verdict verdict = this.objects.evaluate(artifact.policy(), roots, reading.resource());
-        missing.addAll(verdict.missing());
-        if (verdict.error() != null) {
-            return new Assessment(statement, sources, Scope.OBJECT, Outcome.FAILS, false, verdict.error());
-        }
-        boolean unknown = verdict.truth() == Truth.UNKNOWN;
-        // The database keeps a resource only when no Deny is true or unknown.
-        boolean matches = verdict.truth() == Truth.TRUE || (unknown && statement.effect() == Effect.DENY);
-        return new Assessment(
-            statement,
-            sources,
-            Scope.OBJECT,
-            matches ? matched(statement) : Outcome.DOES_NOT_MATCH,
-            unknown,
-            null
-        );
-    }
-
-    private static Outcome matched(StatementInfo statement) {
-        return statement.effect() == Effect.ALLOW ? Outcome.ALLOWS : Outcome.DENIES;
     }
 
     private static StatementInfo info(Draft draft) {
@@ -252,54 +193,21 @@ public final class StatementPlaygroundService implements StatementPlayground {
         );
     }
 
-    private record Compiled(@Nullable StatementExecutionArtifact artifact, @Nullable String error) {}
-
     private record Tested(UUID id, @Nullable AssumedAccess assumed) {}
 
-    private record Assessment(
-        StatementInfo statement,
-        List<StatementSource> sources,
-        Scope stage,
-        Outcome outcome,
-        boolean comparesAbsent,
-        @Nullable String error
-    ) {
-        boolean draft() {
-            return this.statement.id().equals(DRAFT_ID);
-        }
-
-        Evaluation publish(Ruling current, @Nullable Ruling withDraft) {
-            return new Evaluation(
-                this.draft() ? null : this.statement.id(),
-                this.outcome,
-                this.comparesAbsent,
-                this.error,
-                !this.draft() && current.isDecidedBy(this),
-                withDraft != null && withDraft.isDecidedBy(this),
-                this.sources
-            );
-        }
+    private static boolean isDraft(Assessment assessment) {
+        return assessment.statement().id().equals(DRAFT_ID);
     }
 
-    /// The decision about one request and the outcomes that produced it.
-    private record Ruling(Decision decision, @Nullable Outcome deciding, Scope stage) {
-        static Ruling of(List<Assessment> assessments, boolean withResource) {
-            Ruling action = of(assessments, Scope.REQUEST);
-            return action.decision().allowed() && withResource ? of(assessments, Scope.OBJECT) : action;
-        }
-
-        private static Ruling of(List<Assessment> assessments, Scope stage) {
-            // A failure and a matching Deny both deny; a failure stops the live authorization first.
-            for (Outcome outcome : List.of(Outcome.FAILS, Outcome.DENIES, Outcome.ALLOWS)) {
-                if (assessments.stream().anyMatch(each -> each.stage() == stage && each.outcome() == outcome)) {
-                    return new Ruling(new Decision(outcome == Outcome.ALLOWS, stage), outcome, stage);
-                }
-            }
-            return new Ruling(new Decision(false, stage), null, stage);
-        }
-
-        boolean isDecidedBy(Assessment assessment) {
-            return assessment.stage() == this.stage && assessment.outcome() == this.deciding;
-        }
+    private static Evaluation publish(Assessment assessment, Ruling current, @Nullable Ruling withDraft) {
+        return new Evaluation(
+            isDraft(assessment) ? null : assessment.statement().id(),
+            assessment.outcome(),
+            assessment.comparesAbsent(),
+            assessment.error(),
+            !isDraft(assessment) && current.isDecidedBy(assessment),
+            withDraft != null && withDraft.isDecidedBy(assessment),
+            assessment.sources()
+        );
     }
 }

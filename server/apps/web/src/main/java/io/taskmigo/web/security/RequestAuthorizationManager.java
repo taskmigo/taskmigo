@@ -6,8 +6,10 @@ import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.RequestAuthorizationResult;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.identity.user.UserException;
+import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.web.request.RequestRecording;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
@@ -70,9 +72,11 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
             return new AuthorizationDecision(false);
         }
         try {
-            if (this.users.require(id).status() != UserStatus.ACTIVE) {
+            UserInfo user = this.users.require(id);
+            if (user.status() != UserStatus.ACTIVE) {
                 return new AuthorizationDecision(false);
             }
+            RequestRecording.actorName(context.getRequest(), user.displayName());
             String requestPath = context.getRequest().getRequestURI();
             if ("user".equals(principalType) && SELF_SERVICE_PATH.equals(requestPath)) {
                 return new AuthorizationDecision(true);

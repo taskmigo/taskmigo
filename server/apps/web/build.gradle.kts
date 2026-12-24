@@ -64,6 +64,11 @@ dependencies {
     testImplementation(libs.testcontainers.postgresql)
 }
 
+tasks.test {
+    // The log writes in the background and would hold connections while the test database is replaced.
+    systemProperty("taskmigo.acl-log.recording", "false")
+}
+
 tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-parameters")
 }

@@ -7,6 +7,8 @@ import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QueryOperation;
 import io.taskmigo.query.QuerySchemaView;
 import io.taskmigo.web.api.support.query.QueryFieldContextResolver;
+import io.taskmigo.web.request.RequestRecording;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.MethodParameter;
@@ -24,15 +26,18 @@ public final class ObjectAuthorizationPredicateArgumentResolver implements Handl
     private final ObjectAuthorization authorization;
     private final List<QuerySchemaView> schemas;
     private final QueryFieldContextResolver contexts;
+    private final RequestRecording recording;
 
     public ObjectAuthorizationPredicateArgumentResolver(
         ObjectAuthorization authorization,
         List<QuerySchemaView> schemas,
-        QueryFieldContextResolver contexts
+        QueryFieldContextResolver contexts,
+        RequestRecording recording
     ) {
         this.authorization = authorization;
         this.schemas = List.copyOf(schemas);
         this.contexts = contexts;
+        this.recording = recording;
     }
 
     @Override
@@ -52,6 +57,10 @@ public final class ObjectAuthorizationPredicateArgumentResolver implements Handl
         Object value = webRequest.getAttribute(AuthorizationContext.ATTRIBUTE, RequestAttributes.SCOPE_REQUEST);
         if (!(value instanceof AuthorizationContext context)) {
             throw new IllegalStateException("authorization context is missing for object access");
+        }
+        HttpServletRequest request = webRequest.getNativeRequest(HttpServletRequest.class);
+        if (request != null) {
+            this.recording.object(request, schema, queryContext);
         }
         return this.authorization.authorize(context, schema, queryContext);
     }

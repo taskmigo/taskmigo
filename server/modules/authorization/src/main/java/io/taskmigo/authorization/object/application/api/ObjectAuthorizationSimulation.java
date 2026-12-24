@@ -55,11 +55,13 @@ public interface ObjectAuthorizationSimulation {
 
     /// Reports the outcome of one policy.
     ///
+    /// @param compared every attribute the policy compares
     /// @param missing mandatory attributes the policy reads that the resource does not supply
     /// @param error why the policy cannot be evaluated, or null when it can
-    record Verdict(Truth truth, Set<String> missing, @Nullable String error) {
+    record Verdict(Truth truth, Set<String> compared, Set<String> missing, @Nullable String error) {
         public Verdict {
             Objects.requireNonNull(truth);
+            compared = Set.copyOf(compared);
             missing = Set.copyOf(missing);
         }
     }

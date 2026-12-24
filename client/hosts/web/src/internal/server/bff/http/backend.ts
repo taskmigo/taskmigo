@@ -1,3 +1,4 @@
+import { redactHeader } from "@taskmigo/foundation/node/redaction";
 import { type NextRequest, NextResponse } from "next/server";
 
 import type { BrowserApiBackend } from "../proxy";
@@ -11,6 +12,11 @@ function isClosedConnection(error: unknown): boolean {
 }
 
 export class FetchBrowserApiBackend implements BrowserApiBackend {
+  // The ACL log shows the request as the browser sent it. The API sees neither the browser's address nor its cookies.
+  static readonly #ORIGINAL_URL = "x-taskmigo-original-url";
+  static readonly #COOKIES = "x-taskmigo-cookies";
+  /** Leaves room below the API's limit for all headers, so a long address never makes a request fail. */
+  static readonly #MAX_LOG_HEADER_LENGTH = 2048;
   static readonly #HOP_BY_HOP_HEADERS = new Set([
     "connection",
     "keep-alive",
@@ -32,13 +38,17 @@ export class FetchBrowserApiBackend implements BrowserApiBackend {
     // Outgoing instrumentation sets the trace parent; the browser's own would arrive twice.
     "traceparent",
     "tracestate",
+    FetchBrowserApiBackend.#ORIGINAL_URL,
+    FetchBrowserApiBackend.#COOKIES,
   ]);
   static readonly #RESPONSE_HEADERS_TO_REMOVE = new Set([...FetchBrowserApiBackend.#HOP_BY_HOP_HEADERS, "set-cookie"]);
   static readonly #PRIVATE_NO_STORE = "private, no-store";
 
+  readonly #appOrigin: string;
   readonly #fetch: FetchBackend;
 
-  constructor(fetchBackend: FetchBackend) {
+  constructor(appUrl: URL, fetchBackend: FetchBackend) {
+    this.#appOrigin = appUrl.origin;
     this.#fetch = fetchBackend;
   }
 
@@ -70,8 +80,25 @@ export class FetchBrowserApiBackend implements BrowserApiBackend {
     this.#removeHeaders(upstream.headers, FetchBrowserApiBackend.#REQUEST_HEADERS_TO_REMOVE, "x-forwarded-");
     upstream.headers.set("Accept-Encoding", "identity");
     upstream.headers.set("Authorization", `Bearer ${accessToken}`);
+    this.#describeBrowserRequest(request, upstream.headers);
 
     return upstream;
+  }
+
+  #describeBrowserRequest(request: NextRequest, headers: Headers): void {
+    const cookies = request.headers.get("cookie");
+
+    const values = {
+      [FetchBrowserApiBackend.#ORIGINAL_URL]: `${this.#appOrigin}${request.nextUrl.pathname}${request.nextUrl.search}`,
+      // Only the names leave this host. The values are credentials.
+      [FetchBrowserApiBackend.#COOKIES]: cookies === null ? "" : redactHeader("cookie", cookies),
+    };
+
+    for (const [name, value] of Object.entries(values)) {
+      if (value !== "" && value.length <= FetchBrowserApiBackend.#MAX_LOG_HEADER_LENGTH) {
+        headers.set(name, value);
+      }
+    }
   }
 
   #toBrowserResponse(upstream: Response): NextResponse {

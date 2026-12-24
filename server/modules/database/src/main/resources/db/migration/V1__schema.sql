@@ -224,6 +224,53 @@ CREATE TABLE audit_logs (
 CREATE INDEX ix_audit_logs_entity_order ON audit_logs (entity_type, occurred_at DESC, id DESC);
 CREATE INDEX ix_audit_logs_entity_identity ON audit_logs (entity_type, entity_id);
 
+-- ACL log. Entries refer to shared rows without foreign keys: old shared rows are deleted by their last use, and
+-- checking every reference would scan the entries.
+CREATE TABLE acl_log_statements (
+    id UUID PRIMARY KEY,
+    statement_id UUID NOT NULL,
+    code VARCHAR(255) NOT NULL,
+    description VARCHAR(1000),
+    effect VARCHAR(16) NOT NULL,
+    scope VARCHAR(16) NOT NULL,
+    method VARCHAR(16) NOT NULL,
+    path VARCHAR(2000) NOT NULL,
+    policy TEXT NOT NULL,
+    last_used_at timestamptz(3) NOT NULL
+);
+CREATE TABLE acl_log_access (
+    id UUID PRIMARY KEY,
+    content_json TEXT NOT NULL,
+    last_used_at timestamptz(3) NOT NULL
+);
+CREATE TABLE acl_log_entries (
+    request_id UUID PRIMARY KEY,
+    occurred_at timestamptz(3) NOT NULL,
+    actor_id UUID NOT NULL,
+    actor_username VARCHAR(100),
+    actor_name VARCHAR(201),
+    access_id UUID NOT NULL,
+    method VARCHAR(16) NOT NULL,
+    path TEXT NOT NULL,
+    response_status INTEGER NOT NULL,
+    allowed BOOLEAN NOT NULL,
+    decided_in VARCHAR(16) NOT NULL,
+    object_state VARCHAR(16) NOT NULL,
+    object_id UUID,
+    object_values_json TEXT,
+    evaluations_json TEXT NOT NULL,
+    url TEXT NOT NULL,
+    request_headers_json TEXT NOT NULL,
+    cookies TEXT,
+    request_body_json TEXT,
+    response_headers_json TEXT NOT NULL,
+    CONSTRAINT ck_acl_log_entries_decided_in CHECK (decided_in IN ('OBJECT', 'REQUEST')),
+    CONSTRAINT ck_acl_log_entries_object_state CHECK (object_state IN ('NONE', 'COLLECTION', 'FOUND', 'MISSING'))
+);
+CREATE INDEX ix_acl_log_entries_order ON acl_log_entries (occurred_at DESC, request_id DESC);
+CREATE INDEX ix_acl_log_entries_actor ON acl_log_entries (actor_id, occurred_at DESC);
+CREATE INDEX ix_acl_log_entries_object ON acl_log_entries (object_id) WHERE object_id IS NOT NULL;
+
 -- Spring Session JDBC PostgreSQL schema; the principal index stores the immutable User UUID.
 CREATE TABLE spring_session (
     primary_id CHAR(36) NOT NULL PRIMARY KEY,

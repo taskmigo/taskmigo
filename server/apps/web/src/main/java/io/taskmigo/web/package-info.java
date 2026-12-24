@@ -6,6 +6,8 @@
         "audit :: model",
         "audit :: query",
         "query",
+        "authorization :: log",
+        "authorization :: log-use-cases",
         "authorization :: object",
         "authorization :: object-use-cases",
         "authorization :: object-target-resolution",

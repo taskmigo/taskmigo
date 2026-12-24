@@ -1,14 +1,19 @@
 package io.taskmigo.web.api.v0.testing;
 
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.util.StreamUtils;
 import org.springframework.web.client.RestClient;
 
 /// Provides authenticated, typed access to Taskmigo's v0 HTTP APIs for integration tests.
@@ -154,6 +159,31 @@ public final class TaskmigoApiClient {
     /// @param json the raw JSON request body
     public void patchJson(String path, String json) {
         this.client.patch().uri(path).contentType(MediaType.APPLICATION_JSON).body(json).retrieve().toBodilessEntity();
+    }
+
+    /// Sends an authenticated request with extra headers and returns the whole response, whatever its status.
+    ///
+    /// @param json the raw JSON request body, or null for none
+    public ResponseEntity<String> send(
+        HttpMethod method,
+        String path,
+        Map<String, String> headers,
+        @Nullable String json
+    ) {
+        RestClient.RequestBodySpec request = this.client
+            .method(method)
+            .uri(path)
+            .headers(all -> headers.forEach(all::set));
+        if (json != null) {
+            request.contentType(MediaType.APPLICATION_JSON).body(json);
+        }
+        return Objects.requireNonNull(
+            request.exchange((_, response) ->
+                ResponseEntity.status(response.getStatusCode())
+                    .headers(response.getHeaders())
+                    .body(StreamUtils.copyToString(response.getBody(), StandardCharsets.UTF_8))
+            )
+        );
     }
 
     private UUID create(String path, Object request) {

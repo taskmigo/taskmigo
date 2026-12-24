@@ -1,5 +1,6 @@
 package io.taskmigo.web.security;
 
+import io.taskmigo.web.request.RequestRecording;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -40,6 +41,7 @@ final class VersionedApiSecurityErrorHandler implements AuthenticationEntryPoint
         HttpServletResponse response,
         AccessDeniedException accessDeniedException
     ) throws IOException {
+        RequestRecording.refused(request);
         this.write(request, response, HttpStatus.FORBIDDEN, "security.forbidden", "Access is forbidden");
     }
 

@@ -1,0 +1,4 @@
+---
+kind: added
+body: Record why access rules allowed or refused each API request, with sensitive data masked and entries deleted after 30 days, and return a unique Request ID with every API response.
+time: 2026-12-24T04:45:00Z

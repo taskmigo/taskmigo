@@ -44,6 +44,7 @@ class WebPackageArchitectureTest {
             .resideInAnyPackage(
                 "io.taskmigo.web.api..",
                 "io.taskmigo.web.security..",
+                "io.taskmigo.web.request..",
                 "io.taskmigo.web.oauth..",
                 "io.taskmigo.web.configuration.."
             );

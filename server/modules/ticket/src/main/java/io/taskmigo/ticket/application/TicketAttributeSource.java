@@ -1,0 +1,59 @@
+package io.taskmigo.ticket.application;
+
+import io.taskmigo.authorization.object.ObjectAttributeSource;
+import io.taskmigo.eav.value.application.EavInstanceService;
+import io.taskmigo.query.QuerySchemaView;
+import io.taskmigo.ticket.domain.Ticket;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+/// Reads the attributes of a Ticket, including its custom Fields, that Object Statements can compare.
+public class TicketAttributeSource implements ObjectAttributeSource {
+
+    private final TicketRepository tickets;
+    private final EavInstanceService instances;
+
+    public TicketAttributeSource(TicketRepository tickets, EavInstanceService instances) {
+        this.tickets = Objects.requireNonNull(tickets);
+        this.instances = Objects.requireNonNull(instances);
+    }
+
+    @Override
+    public boolean owns(QuerySchemaView schema) {
+        return schema.operation().startsWith("tickets.");
+    }
+
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
+    @Override
+    public Optional<Map<String, Object>> read(UUID id) {
+        return this.tickets.findById(id).map(this::attributes);
+    }
+
+    private Map<String, Object> attributes(Ticket ticket) {
+        Map<String, Object> attributes = new HashMap<>(this.instances.get(ticket.schemaInstanceId()).values());
+        attributes.putAll(
+            Map.of(
+                "id",
+                ticket.id(),
+                "ticketTypeId",
+                ticket.ticketTypeId(),
+                "title",
+                ticket.title(),
+                "status",
+                ticket.status(),
+                "createdBy",
+                ticket.createdBy(),
+                "createdAt",
+                ticket.createdAt(),
+                "updatedAt",
+                ticket.updatedAt()
+            )
+        );
+        return attributes;
+    }
+}

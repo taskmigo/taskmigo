@@ -58,6 +58,8 @@ The v0 envelope distinguishes success, actual HTTP status, machine message code/
 | Recognized Ticket lifecycle conflict  | 409  | resource.state.conflict | STATE_CONFLICT    |
 | Unexpected error                      | 500  | internal.error          | INTERNAL_ERROR    |
 
+Every response, including a failure outside the envelope, carries the server-generated UUID of the request in `X-Request-Id`; the server ignores a value sent by the caller. The [ACL log](acl-log.md) uses the same identifier.
+
 Typed domain failures map INVALID_INPUT, NOT_FOUND, CONFLICT, UNPROCESSABLE to 400, 404, 409, 422 respectively; they do not imply one universal machine code. The registry uses DOMAIN_BAD_REQUEST, DOMAIN_NOT_FOUND and DOMAIN_CONFLICT for its domain categories. Field validation may contain formErrors keyed by field. Missing/invalid authentication uses 401 with the configured versioned renderer, not an invented universal error code. Do not leak stack traces or turn invalid input into successful unrestricted retrieval. Verify actual status and both codes, not message text. Audit supports the user entity type only and requires unrestricted User object visibility.
 
 Resource-specific schemas and allowlists belong to the generated snapshot and resource-owned source. Do not infer general mutation routes from an internal use case. Preserve resource-specific semantics against their authoritative contracts:

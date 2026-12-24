@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -73,17 +74,21 @@ public class JpaEffectiveStatementSourceResolver implements EffectiveStatementSo
 
         Map<UUID, List<StatementSource>> sources = new LinkedHashMap<>();
         List<StatementSource> candidates = new ArrayList<>();
+        Map<UUID, Grant> heldRoles = new TreeMap<>();
+        Map<UUID, Grant> heldGroups = new TreeMap<>();
         for (EffectiveSubjectPathResolver.Path path : paths) {
             SubjectGrants direct = Objects.requireNonNull(bySubject.get(path.subject()));
-            List<Grant> groups = path
+            List<Grant> through = path
                 .through()
                 .stream()
                 .map(step -> new Grant(step.id(), step.name()))
                 .toList();
-            direct.statementIds().forEach(id -> add(sources, id, new StatementSource(null, null, groups)));
+            through.forEach(group -> heldGroups.put(group.id(), group));
+            direct.statementIds().forEach(id -> add(sources, id, new StatementSource(null, null, through)));
             for (UUID grantedRoleId : direct.roleIds()) {
                 for (ReachableRole role : reachable.getOrDefault(grantedRoleId, List.of())) {
-                    StatementSource source = source(role, groups);
+                    StatementSource source = source(role, through);
+                    heldRoles.put(role.id(), new Grant(role.id(), role.name()));
                     role.statementIds().forEach(id -> add(sources, id, source));
                     if (candidateRoleIds.contains(role.id())) {
                         candidates.add(source);
@@ -91,8 +96,10 @@ public class JpaEffectiveStatementSourceResolver implements EffectiveStatementSo
                 }
             }
         }
+        List<Grant> roles = List.copyOf(heldRoles.values());
+        List<Grant> groups = List.copyOf(heldGroups.values());
         if (sources.isEmpty()) {
-            return new Resolution(List.of(), candidates);
+            return new Resolution(List.of(), candidates, roles, groups);
         }
         List<SourcedStatement> resolved = this.statements
             .findAllByIdIn(sources.keySet())
@@ -100,7 +107,7 @@ public class JpaEffectiveStatementSourceResolver implements EffectiveStatementSo
             .sorted(Comparator.comparing(StatementEntity::id))
             .map(entity -> new SourcedStatement(entity.info(), sources.getOrDefault(entity.id(), List.of())))
             .toList();
-        return new Resolution(resolved, candidates);
+        return new Resolution(resolved, candidates, roles, groups);
     }
 
     private static StatementSource source(ReachableRole role, List<Grant> groups) {

@@ -11,6 +11,7 @@
         "jpaquery",
         "query",
         "query :: model",
+        "authorization :: log-use-cases",
         "authorization :: object",
         "authorization :: object-model",
         "authorization :: subject-resolution",

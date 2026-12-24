@@ -26,6 +26,11 @@ spring:
   config:
     import: classpath:application-database.yaml
 
+# Puts the identifier that users see in X-Request-Id on every line that a request logs.
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] [%X{traceId:-}-%X{spanId:-}] "
+
 scalar:
   enabled: true
   sources:
@@ -65,6 +70,9 @@ jdbc:
 taskmigo:
   audit:
     enabled: true
+  acl-log:
+    # Records why Access Control allowed or refused each request. The worker deletes old entries.
+    recording: ${TASKMIGO_ACL_LOG_RECORDING:true}
   oauth:
     refresh-lock-key: ${TASKMIGO_REDIS_KEY_PREFIX:taskmigo}:web:lock:refresh-grant
     signing-key-file: ${TASKMIGO_OAUTH_SIGNING_KEY_FILE:./data/oauth-signing-key.pem}

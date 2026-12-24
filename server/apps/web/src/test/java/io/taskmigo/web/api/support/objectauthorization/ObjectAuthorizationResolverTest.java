@@ -12,6 +12,7 @@ import io.taskmigo.query.QueryOperation;
 import io.taskmigo.query.QuerySchemaView;
 import io.taskmigo.web.api.support.query.QueryFieldContextResolver;
 import io.taskmigo.web.api.support.query.QueryRequestContextResolver;
+import io.taskmigo.web.request.RequestRecording;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -26,6 +27,9 @@ import org.springframework.web.servlet.HandlerMapping;
 
 @ExtendWith(MockitoExtension.class)
 class ObjectAuthorizationResolverTest {
+
+    @Mock
+    private RequestRecording recording;
 
     @Mock
     private ObjectAuthorization authorization;
@@ -72,7 +76,8 @@ class ObjectAuthorizationResolverTest {
         ObjectAuthorizationResolver resolver = new ObjectAuthorizationResolver(
             this.authorization,
             queryContexts,
-            request
+            request,
+            this.recording
         );
 
         // Act
@@ -82,6 +87,7 @@ class ObjectAuthorizationResolverTest {
         assertThat(resolved.predicate()).isSameAs(this.predicate);
         assertThat(resolved.queryContext()).isSameAs(queryContext);
         verify(this.authorization).authorize(this.authorizationContext, this.schema, queryContext);
+        verify(this.recording).object(request, this.schema, queryContext);
     }
 
     private static final class TestController {

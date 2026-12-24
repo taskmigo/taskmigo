@@ -41,7 +41,7 @@ System Operator and Administrator have broad action grants and read visibility t
 
 ### AUTHORIZATION-FR-0009 — Manage Statements and Roles
 
-**AUTHORIZATION-FR-0001, AUTHORIZATION-FR-0002, AUTHORIZATION-FR-0003, AUTHORIZATION-FR-0004, AUTHORIZATION-FR-0005:** Authorized managers create, list and delete Statements; create and list Roles with child relationships; replace a Role's direct Statements. A new Role requires a unique code and nonblank display name. Unknown child references and duplicate codes prevent creation; unknown Statement references leave the previous assignment set intact. Empty replacement removes direct grants without changing inheritance or other relationships. Deleting a Statement removes its assignments, not its associated Roles or Users. Reject unauthorized mutations, cycles and invalid targets/conditions (AUTHORIZATION-BR-0030). See [search](search.md). No generic Role detail/edit/delete or independent authorization-decision ledger is promised.
+**AUTHORIZATION-FR-0001, AUTHORIZATION-FR-0002, AUTHORIZATION-FR-0003, AUTHORIZATION-FR-0004, AUTHORIZATION-FR-0005:** Authorized managers create, list and delete Statements; create and list Roles with child relationships; replace a Role's direct Statements. A new Role requires a unique code and nonblank display name. Unknown child references and duplicate codes prevent creation; unknown Statement references leave the previous assignment set intact. Empty replacement removes direct grants without changing inheritance or other relationships. Deleting a Statement removes its assignments, not its associated Roles or Users. Reject unauthorized mutations, cycles and invalid targets/conditions (AUTHORIZATION-BR-0030). See [search](search.md). No generic Role detail/edit/delete is promised.
 
 ### AUTHORIZATION-FR-0010 — Test a draft Statement
 
@@ -56,6 +56,24 @@ Nothing about a test is retained, including a made-up User.
 ### AUTHORIZATION-FR-0011 — Create a Statement from a draft
 
 An authorized manager stores a draft under a unique code and adds it to the chosen Roles in one step. Existing direct Statements of those Roles stay. If the draft is invalid (AUTHORIZATION-BR-0030), the code is taken or a Role does not exist, nothing is stored or assigned.
+
+### AUTHORIZATION-FR-0012 — Record why a request was allowed or not
+
+The ACL log keeps one entry for every request that access rules decided, whether it was allowed or not. It exists for investigation and never changes a decision, delays the response or makes a request fail. Requests that end before the rules are consulted, such as those of a visitor who is not signed in, have no entry.
+
+An entry contains the time, the User as they were then, the action, the result and the Statements that decided it. It keeps every effective Statement with its content at that time, what it said, and every Role and Group through which the User received it. When the request concerned one resource, the entry keeps the resource attributes that a Statement compared, with their values from before the request changed them. A resource that does not exist and one that is hidden from the User are recorded differently, although the User gets the same answer. For a collection, the entry names the Statements that filtered it.
+
+The input is kept with sensitive data masked by the [shared rules](../architecture/redaction.md): full address, request and response headers, cookie names without values, and the request body with its free text hidden.
+
+The page that shows the log is tracked in [#633](https://github.com/taskmigo/taskmigo/issues/633).
+
+### AUTHORIZATION-FR-0013 — Identify every request
+
+Every response of the API carries a Request ID that is unique across restarts and servers, also when the request failed. The caller cannot choose it. The same ID names the ACL log entry, the cause of an audited change and the server's own log lines, so a User can send it to an administrator to find what happened.
+
+### AUTHORIZATION-FR-0014 — Limit what the ACL log keeps
+
+Entries are deleted after 30 days, or after another period set by the operator of the installation. When a User is erased for good ([USER-RETENTION-FR-0010](people.md#business-rules)), the log keeps their stable identity but loses their username, their name and the attribute values recorded about them.
 
 ## User Experience
 
@@ -79,7 +97,7 @@ Use [shared design](../../DESIGN.md). Navigation visibility is not a permission 
 
 ## Acceptance Criteria
 
-AUTHORIZATION-AC-0004, AUTHORIZATION-AC-0005, AUTHORIZATION-AC-0006, AUTHORIZATION-AC-0007, AUTHORIZATION-AC-0008, AUTHORIZATION-AC-0009, AUTHORIZATION-AC-0010, AUTHORIZATION-AC-0011: Verify default-deny, deny precedence, invalid rules, direct/inherited access, cycles, scope restrictions, authorized membership/counts, fresh effective grants and absence of an independent decision-log capability. [Entity Audit](audit.md) is separate.
+AUTHORIZATION-AC-0004, AUTHORIZATION-AC-0005, AUTHORIZATION-AC-0006, AUTHORIZATION-AC-0007, AUTHORIZATION-AC-0008, AUTHORIZATION-AC-0009, AUTHORIZATION-AC-0010, AUTHORIZATION-AC-0011: Verify default-deny, deny precedence, invalid rules, direct/inherited access, cycles, scope restrictions, authorized membership/counts, and fresh effective grants. [Entity Audit](audit.md) is separate from the ACL log.
 
 ### AUTHORIZATION-AC-0001 — Deny overrides inherited Allow
 
@@ -128,3 +146,11 @@ AUTHORIZATION-AC-0004, AUTHORIZATION-AC-0005, AUTHORIZATION-AC-0006, AUTHORIZATI
 **When** a manager creates the Statement,
 
 **Then** both Roles have it in addition to their earlier Statements; and if one Role does not exist, no Statement is stored and no Role changes.
+
+### AUTHORIZATION-AC-0015 — Find out why a request was refused
+
+**Given** a User whose request is refused by a Deny,
+
+**When** the response arrives,
+
+**Then** it carries a Request ID whose log entry names that Deny as the deciding Statement and shows the request without any credential.

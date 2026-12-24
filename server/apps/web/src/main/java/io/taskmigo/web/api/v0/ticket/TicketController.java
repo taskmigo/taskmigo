@@ -30,6 +30,7 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonError
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
+import io.taskmigo.web.request.RequestIds;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -230,7 +231,7 @@ class TicketController {
             actorId(authentication),
             username == null ? authentication.getName() : username,
             AuditExecutor.web("web"),
-            AuditCause.request(request.getRequestId())
+            AuditCause.request(RequestIds.of(request).toString())
         );
     }
 

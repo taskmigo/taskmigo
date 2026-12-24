@@ -52,7 +52,8 @@ class ObjectAuthorizationServiceTest {
         AuthorizationOperation operation = new AuthorizationOperation(
             new AuthorizationSnapshot(UUID.randomUUID(), List.of(), Map.of()),
             "GET",
-            "/api/v0/objects"
+            "/api/v0/objects",
+            null
         );
         ObjectAuthorizationPredicate<TestObject> predicate = this.service.authorize(operation, this.schema);
         assertThat(predicate.isAlwaysFalse()).isTrue();
@@ -106,7 +107,8 @@ class ObjectAuthorizationServiceTest {
                 Map.of()
             ),
             "GET",
-            "/api/v0/objects"
+            "/api/v0/objects",
+            null
         );
     }
 

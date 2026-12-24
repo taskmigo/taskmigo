@@ -1,6 +1,7 @@
 package io.taskmigo.web.api.support.objectauthorization;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -13,6 +14,7 @@ import io.taskmigo.query.QueryOperation;
 import io.taskmigo.query.QuerySchemaView;
 import io.taskmigo.web.api.support.query.QueryFieldContextResolver;
 import io.taskmigo.web.api.support.query.QueryFieldContextSource;
+import io.taskmigo.web.request.RequestRecording;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -74,7 +76,8 @@ class ObjectAuthorizationPredicateArgumentResolverTest {
         ObjectAuthorizationPredicateArgumentResolver resolver = new ObjectAuthorizationPredicateArgumentResolver(
             this.authorization,
             List.of(this.otherSchema, this.schema),
-            contexts
+            contexts,
+            mock(RequestRecording.class)
         );
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setAttribute(AuthorizationContext.ATTRIBUTE, this.context);
@@ -110,7 +113,8 @@ class ObjectAuthorizationPredicateArgumentResolverTest {
         ObjectAuthorizationPredicateArgumentResolver resolver = new ObjectAuthorizationPredicateArgumentResolver(
             this.authorization,
             List.of(this.schema),
-            new QueryFieldContextResolver(List.of())
+            new QueryFieldContextResolver(List.of()),
+            mock(RequestRecording.class)
         );
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setParameter("authorization", "client-allow-all");
