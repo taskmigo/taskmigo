@@ -27,7 +27,8 @@
       "roles": "ロール",
       "accessRules": "アクセスルール",
       "configuration": "構成",
-      "auditHistory": "監査履歴"
+      "auditHistory": "監査履歴",
+      "aclLog": "ACL ログ"
     },
     "breadcrumb": "パンくずリスト"
   },
@@ -50,7 +51,9 @@
     "auditHistory": "監査履歴",
     "configuration": "構成",
     "person": "ユーザー",
-    "statementPlayground": "Statement playground"
+    "statementPlayground": "Statement playground",
+    "aclLog": "ACL ログ",
+    "aclLogEntry": "Request"
   },
   "account": {
     "title": "アカウント",
@@ -99,7 +102,8 @@
       "roles": "ロールで付与されるアクセスを管理します。",
       "accessRules": "認可ステートメントと権限を管理します。",
       "configuration": "アプリケーション設定を管理します。",
-      "auditHistory": "ユーザーの変更履歴を確認します。"
+      "auditHistory": "ユーザーの変更履歴を確認します。",
+      "aclLog": "リクエストが許可または拒否された理由を確認します。"
     }
   },
   "home": {
@@ -359,7 +363,13 @@
       "ALLOWS": "許可",
       "DENIES": "不許可",
       "DOES_NOT_MATCH": "不一致",
-      "FAILS": "エラー"
+      "FAILS": "エラー",
+      "SHOWS": "一致するレコードを表示",
+      "HIDES": "一致するレコードを非表示",
+      "ALREADY_REFUSED": "先に拒否済み",
+      "NO_OBJECT": "対象オブジェクトなし",
+      "OTHER_PATH": "別の API",
+      "OTHER_METHOD": "別のメソッド"
     },
     "why": {
       "noRequestAllow": "この API 呼び出しに一致する Allow の Statement がありません。",
@@ -472,6 +482,38 @@
         "unconfirmed": "結果を確認できませんでした。再試行する前にアクセスルールを確認してください。"
       }
     }
+  },
+  "aclLog": {
+    "title": "ACL ログ",
+    "subtitle": "アクセスルールが許可または拒否したリクエストです。",
+    "actor": "実行者",
+    "result": "結果",
+    "time": "日時",
+    "any": "すべて",
+    "subject": "件のリクエスト",
+    "subjectOne": "件のリクエスト",
+    "newestFirst": "新しい順",
+    "empty": "リクエストはありません。",
+    "erasedUser": "削除済みユーザー",
+    "copyId": "Request ID をコピー",
+    "readByStatements": "Statement が参照する値",
+    "none": "ありません。",
+    "tookPart": "判定に関与",
+    "didNotTakePart": "関与なし",
+    "reason": "理由",
+    "noStatements": "Statement はありません。",
+    "step": {
+      "label": "段階",
+      "REQUEST": "API の呼び出し",
+      "OBJECT": "データへのアクセス",
+      "filters": "一覧を絞り込み",
+      "notReached": "未判定",
+      "notApplicable": "対象外",
+      "missing": "オブジェクトが存在しません"
+    },
+    "loading": "リクエストを読み込み中…",
+    "notFound": "リクエストが見つかりません",
+    "notFoundHint": "Request ID を確認してください。古い記録は自動的に削除されます。"
   },
   "audit": {
     "when": "日時",
@@ -908,7 +950,8 @@
   },
   "errors": {
     "forbidden": "このリソースにアクセスする権限がありません。",
-    "unavailable": "このリソースを読み込めません。もう一度お試しください。"
+    "unavailable": "このリソースを読み込めません。もう一度お試しください。",
+    "withRequestId": "{message} Request ID: {requestId}"
   },
   "expression": {
     "previewUnavailable": "プレビューを利用できません。式は保持されています。",

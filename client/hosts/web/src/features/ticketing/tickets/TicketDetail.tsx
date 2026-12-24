@@ -19,6 +19,7 @@ import { TicketFieldInputs } from "./TicketFieldInputs";
 import { optionText, readTicketPatch, selectedKeys, type TemplateField } from "./ticket-form-values";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
 import { propertyGrid, TicketWorkspace } from "./TicketWorkspace";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 function TicketFieldValue({ field, value }: { field: TemplateField; value: unknown }) {
   const label = useLabel();
@@ -116,6 +117,7 @@ export function TicketDetail({
 }) {
   const t = useTranslations("tickets.detail");
   const sdk = useSDK();
+  const errorText = useErrorText();
 
   const resource = useQuery({
     queryKey: ["tickets", id],
@@ -147,7 +149,7 @@ export function TicketDetail({
       <>
         {renderTitle?.({ loading: false })}
         <Alert variant="destructive">
-          <AlertTitle>{t("loadFailed")}</AlertTitle>
+          <AlertTitle>{errorText(resource.error, t("loadFailed"))}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" onClick={() => void resource.refetch()}>
               {t("retry")}
@@ -206,6 +208,7 @@ function TicketEditor({
   const t = useTranslations("tickets.detail");
   const sdk = useSDK();
   const recoverSession = useSessionRecovery();
+  const errorText = useErrorText();
   const label = useLabel();
   const [failure, setFailure] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -232,7 +235,7 @@ function TicketEditor({
       onSaved();
     } catch (error) {
       if (!recoverSession(error)) {
-        setFailure(error instanceof Error ? error.message : t("updateFailed"));
+        setFailure(errorText(error) ?? t("updateFailed"));
       }
     } finally {
       setSaving(false);

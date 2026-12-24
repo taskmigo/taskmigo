@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { useCreateStatement } from "./playground-queries.ts";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 const failures = new Map([
   [400, "rejected"],
@@ -35,6 +36,7 @@ function CreateForm({
 }) {
   const t = useTranslations("statementPlayground.create");
   const mutation = useCreateStatement();
+  const errorText = useErrorText();
   const [code, setCode] = useState("");
   const [description, setDescription] = useState("");
   const id = useId();
@@ -60,7 +62,7 @@ function CreateForm({
       </DialogHeader>
       {mutation.error && (
         <Alert variant="destructive">
-          <AlertDescription>{t(`failure.${failure(mutation.error)}`)}</AlertDescription>
+          <AlertDescription>{errorText(mutation.error, t(`failure.${failure(mutation.error)}`))}</AlertDescription>
         </Alert>
       )}
       <div className="space-y-2">

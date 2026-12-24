@@ -1,14 +1,16 @@
 import type { ColumnFiltersState, PaginationState, SortingState } from "@tanstack/react-table";
 import type {
+  AclLogStatement,
   PlaygroundDraft,
   PlaygroundResult,
   PlaygroundStatement,
   PlaygroundStatementResult,
+  StatementSource,
 } from "@taskmigo/protocol";
 
 type Outcome = PlaygroundStatementResult["outcome"];
 
-/** One Statement of a tested input, stored or draft. */
+/** One Statement of a request, stored or draft. */
 export interface StatementRow {
   id: string;
   /** Absent for the draft, which has no code yet. */
@@ -16,16 +18,17 @@ export interface StatementRow {
   description: string | undefined;
   effect: "ALLOW" | "DENY";
   policy: string;
-  outcome: Outcome;
+  /** The ACL log also says why a Statement did not take part. */
+  outcome: Outcome | AclLogStatement["result"];
   comparesAbsent: boolean;
   error: string | undefined;
   /** Whether it made the decision, with the draft when there is one. */
   decides: boolean;
-  sources: PlaygroundStatementResult["sources"];
+  sources: StatementSource[];
 }
 
 const draftId = "draft";
-const outcomeOrder: Outcome[] = ["FAILS", "DENIES", "ALLOWS", "DOES_NOT_MATCH"];
+const outcomeOrder: StatementRow["outcome"][] = ["FAILS", "DENIES", "ALLOWS", "DOES_NOT_MATCH"];
 
 /** The Statements that cover an input, the deciding ones first. */
 export function statementRows(

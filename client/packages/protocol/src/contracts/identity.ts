@@ -48,7 +48,7 @@ export const userDeletionEnvelope = z.object({ success: z.literal(true) }).loose
 /** An update answers with an envelope that carries no data; the page reads the person again. */
 export const userUpdateEnvelope = z.object({ success: z.literal(true) }).loose();
 
-const sortRule = z.strictObject({
+export const sortRule = z.strictObject({
   field: z.string().min(1).max(200),
   direction: z.enum(["asc", "desc"]),
 });

@@ -24,6 +24,7 @@ import {
   ticketTypeIcons,
   type TicketTypeIcon,
 } from "./TicketTypeBadge";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 function IconOption({ icon, label }: { icon: TicketTypeIcon; label: string }) {
   return (
@@ -40,6 +41,7 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
   const sdk = useSDK();
   const client = useQueryClient();
   const recoverSession = useSessionRecovery();
+  const errorText = useErrorText();
   const [saved, setSaved] = useState(() => resolveTicketTypeAppearance(type));
   const [color, setColor] = useState(saved.color);
   const [icon, setIcon] = useState(saved.icon);
@@ -84,7 +86,7 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
       void client.invalidateQueries({ queryKey: ["ticketTypes"], exact: true });
     } catch (error) {
       if (!recoverSession(error)) {
-        setFailure(error instanceof Error ? error.message : t("failed"));
+        setFailure(errorText(error) ?? t("failed"));
       }
     } finally {
       setSaving(false);

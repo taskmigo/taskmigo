@@ -66,7 +66,7 @@ export function CreateTicket() {
       router.push(routes.tickets);
     } catch (error) {
       if (!recoverSession(error)) {
-        setFailure(error instanceof Error ? error.message : t("failed"));
+        setFailure(errorText(error) ?? t("failed"));
       }
     } finally {
       setSaving(false);

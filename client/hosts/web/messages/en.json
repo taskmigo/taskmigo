@@ -27,7 +27,8 @@
       "roles": "Roles",
       "accessRules": "Access rules",
       "configuration": "Configuration",
-      "auditHistory": "Audit history"
+      "auditHistory": "Audit history",
+      "aclLog": "ACL log"
     },
     "breadcrumb": "breadcrumb"
   },
@@ -50,7 +51,9 @@
     "auditHistory": "Audit history",
     "configuration": "Configuration",
     "person": "Person",
-    "statementPlayground": "Statement playground"
+    "statementPlayground": "Statement playground",
+    "aclLog": "ACL log",
+    "aclLogEntry": "Request"
   },
   "account": {
     "title": "Account",
@@ -99,7 +102,8 @@
       "roles": "Manage access granted through roles.",
       "accessRules": "Manage authorization statements and permissions.",
       "configuration": "Manage application settings.",
-      "auditHistory": "Inspect user change history."
+      "auditHistory": "Inspect user change history.",
+      "aclLog": "See why requests were allowed or refused."
     }
   },
   "home": {
@@ -359,7 +363,13 @@
       "ALLOWS": "Allowed",
       "DENIES": "Not allowed",
       "DOES_NOT_MATCH": "No match",
-      "FAILS": "Error"
+      "FAILS": "Error",
+      "SHOWS": "Shows matching records",
+      "HIDES": "Hides matching records",
+      "ALREADY_REFUSED": "Already refused",
+      "NO_OBJECT": "No object to check",
+      "OTHER_PATH": "Different API",
+      "OTHER_METHOD": "Different method"
     },
     "why": {
       "noRequestAllow": "No Allow Statement matches this API call.",
@@ -472,6 +482,38 @@
         "unconfirmed": "The result is unknown. Check Access rules before you try again."
       }
     }
+  },
+  "aclLog": {
+    "title": "ACL log",
+    "subtitle": "Requests that access rules allowed or refused.",
+    "actor": "Actor",
+    "result": "Result",
+    "time": "Time",
+    "any": "Any",
+    "subject": "requests",
+    "subjectOne": "request",
+    "newestFirst": "Newest first",
+    "empty": "No requests found.",
+    "erasedUser": "Deleted user",
+    "copyId": "Copy Request ID",
+    "readByStatements": "Read by Statements",
+    "none": "None.",
+    "tookPart": "Took part",
+    "didNotTakePart": "Did not take part",
+    "reason": "Reason",
+    "noStatements": "No Statements found.",
+    "step": {
+      "label": "Step",
+      "REQUEST": "Calling the API",
+      "OBJECT": "Access to the data",
+      "filters": "Filters the list",
+      "notReached": "Not reached",
+      "notApplicable": "Not applicable",
+      "missing": "Object does not exist"
+    },
+    "loading": "Loading request…",
+    "notFound": "Request not found",
+    "notFoundHint": "Check the Request ID. Old entries are deleted automatically."
   },
   "audit": {
     "when": "When",
@@ -908,7 +950,8 @@
   },
   "errors": {
     "forbidden": "You do not have access to this resource.",
-    "unavailable": "Unable to load this resource. Try again."
+    "unavailable": "Unable to load this resource. Try again.",
+    "withRequestId": "{message} Request ID: {requestId}"
   },
   "expression": {
     "previewUnavailable": "Preview unavailable. Your expression is preserved.",

@@ -36,7 +36,15 @@ flowchart LR
 
 `acl_log_entries` has one row per request. What many requests share is stored once under the hash of its content: a set of grants in `acl_log_access`, a version of a Statement in `acl_log_statements`. An entry therefore still shows a Statement that was changed or deleted later.
 
+## Reading
+
+- **The lists use the shared query language**, so filters, sorts and pages run in the database and a Statement can limit which entries a User reads.
+- **Whether a Statement took part is computed when it is read.** An entry stores the grants and the evaluated Statements; the others follow from the difference, and their reason from the recorded action.
+- **The Statements of an entry are authorized as reading that entry.** They have no Statement scope of their own.
+
 ## Limits
+
+- Permission probes of the navigation and reads of the log are recorded like any other request.
 
 - Roles and Groups are read right after the request, normally within a second. A grant that is removed in that moment appears without its source.
 - Entries that wait in memory are lost when the process is killed. A normal shutdown writes them first.

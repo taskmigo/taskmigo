@@ -29,6 +29,8 @@ export type PageName =
   | "tickets"
   | "createTicket"
   | "ticket"
+  | "aclLog"
+  | "aclLogEntry"
   | "auditHistory"
   | "configuration";
 

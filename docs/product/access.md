@@ -35,7 +35,7 @@ A Statement describes a unique code, effect, scope, action target and condition.
 
 The default managed roles are Basic User, System Operator and Administrator. These are ordinary policy-controlled Roles, not bypass identities. The Global Group has Basic User; the protected System User has System Operator and belongs to Global; admin has Administrator and belongs to Global. The only Statements of Basic User let a Ticket's creator request that Ticket's history ([AUDIT-FR-0012](audit.md#audit-fr-0012--browse-ticket-audit-history)); the Administrator role has a Deny so that it sees history only for Tickets it created. Its description is not evidence of any other allowed operation. See [User registration](people.md#user-fr-0004--register-a-user) for current initial membership and the pending default-Global change.
 
-System Operator and Administrator have broad action grants and read visibility through their configured rules, subject to explicit denies, target-specific mutation rules and business invariants. The installed Administrator rule excludes System User from the People collection; System Operator can see that account. Both roles also hide the signed-in User from the People collection. Only System Operator may read another person's effective Statements ([USER-UI-0004](people.md#user-ui-0004--effective-statements)) or use the Statement playground ([AUTHORIZATION-UI-0003](#authorization-ui-0003--statement-playground)), which reveals the Statements of any User; the installed Administrator rules deny both. Both may update Tickets under the installed rules, but neither may delete the protected System User or repeat retained-user deletion. Other object mutations require their applicable allow rules; do not infer blanket permission from a role name.
+System Operator and Administrator have broad action grants and read visibility through their configured rules, subject to explicit denies, target-specific mutation rules and business invariants. The installed Administrator rule excludes System User from the People collection; System Operator can see that account. Both roles also hide the signed-in User from the People collection. Only System Operator may read another person's effective Statements ([USER-UI-0004](people.md#user-ui-0004--effective-statements)), use the Statement playground ([AUTHORIZATION-UI-0003](#authorization-ui-0003--statement-playground)) or read the ACL log ([AUTHORIZATION-UI-0004](#authorization-ui-0004--acl-log)), which reveal the Statements of any User; the installed Administrator rules deny all three. Both may update Tickets under the installed rules, but neither may delete the protected System User or repeat retained-user deletion. Other object mutations require their applicable allow rules; do not infer blanket permission from a role name.
 
 ## Functional Requirements
 
@@ -65,8 +65,6 @@ An entry contains the time, the User as they were then, the action, the result a
 
 The input is kept with sensitive data masked by the [shared rules](../architecture/redaction.md): full address, request and response headers, cookie names without values, and the request body with its free text hidden.
 
-The page that shows the log is tracked in [#633](https://github.com/taskmigo/taskmigo/issues/633).
-
 ### AUTHORIZATION-FR-0013 — Identify every request
 
 Every response of the API carries a Request ID that is unique across restarts and servers, also when the request failed. The caller cannot choose it. The same ID names the ACL log entry, the cause of an audited change and the server's own log lines, so a User can send it to an administrator to find what happened.
@@ -74,6 +72,14 @@ Every response of the API carries a Request ID that is unique across restarts an
 ### AUTHORIZATION-FR-0014 — Limit what the ACL log keeps
 
 Entries are deleted after 30 days, or after another period set by the operator of the installation. When a User is erased for good ([USER-RETENTION-FR-0010](people.md#business-rules)), the log keeps their stable identity but loses their username, their name and the attribute values recorded about them.
+
+### AUTHORIZATION-FR-0015 — Read the ACL log
+
+An authorized manager lists the entries, the newest first, and filters and sorts them by Request ID, User, action, result and time. A request ID leads to exactly one entry.
+
+For one entry, the manager sees who sent the request, its masked input and every effective Statement, split into those that took part and those that did not. Those that took part are grouped by the decision they belong to: first whether the User may call the API, then what data the request may reach. Each decision has its own result and its own deciding Statements. The second is about one resource, or about which records a collection shows; it says so when it was not reached, does not apply or found no resource. A Statement that took part allowed, denied, did not match or failed; for a collection it shows or hides the records that match its condition. One that did not take part has a reason: it covers another action or method, the request was already refused, or there was no resource to judge. When no Statement refused the request, the decision that refused it says that no Allow matched. A stored entry shows Statements as they were then, also when they were changed or deleted later.
+
+Reading the log is itself a request, so it has entries too.
 
 ## User Experience
 
@@ -92,6 +98,14 @@ Settings opens the playground from Access rules. The page has a draft, a list of
 JSON input and the draft condition offer suggestions while typing: Users by name, a made-up User with Role and Group codes, actions the draft covers, resource attributes, the custom Fields of a chosen Ticket Template version including archived ones, and the Options of a Field by label. The chosen Template only guides suggestions and checks; it is not part of the decision. Errors appear at their position. An input may be duplicated or filled from an existing Ticket.
 
 The result lists Statements with effect, source and decision, the deciding ones first and marked. Selecting a Statement opens a dialog with its description, condition, the value that each reference in the condition had in that run, and every Role and Group it comes from. Drafts and inputs are lost when the manager leaves the page. See [#633](https://github.com/taskmigo/taskmigo/issues/633).
+
+### AUTHORIZATION-UI-0004 — ACL log
+
+Settings lists requests with Request ID, User, action, result and time, in the layout of [People](people.md). A Request ID opens a page of its own, titled with the ID, which can be copied. The page shows the User, the input in tabs and the Statements in two tabs with their counts. Those that took part are in two numbered steps, the API call and the data, each with its result; the deciding Statements of a step come first and are marked. For a collection, the second step shows the conditions beside the Statements. Selecting a Statement opens the same dialog as in the playground. Times are in the time zone of the viewer.
+
+### AUTHORIZATION-UI-0005 — Request ID in errors
+
+A message about a failed request ends with its Request ID, whatever the cause. It never gives the reason for a refusal; an administrator finds that in the ACL log.
 
 Use [shared design](../../DESIGN.md). Navigation visibility is not a permission grant.
 
@@ -154,3 +168,11 @@ AUTHORIZATION-AC-0004, AUTHORIZATION-AC-0005, AUTHORIZATION-AC-0006, AUTHORIZATI
 **When** the response arrives,
 
 **Then** it carries a Request ID whose log entry names that Deny as the deciding Statement and shows the request without any credential.
+
+### AUTHORIZATION-AC-0016 — Investigate from a Request ID
+
+**Given** a User who sends the Request ID of a refused request to a manager,
+
+**When** the manager opens that request in the ACL log,
+
+**Then** they see the deciding Statement, its condition with the values it compared, and every Role and Group it comes from; and a User without access to the log cannot open it.

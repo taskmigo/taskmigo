@@ -24,6 +24,7 @@ import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementApiTarget;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementTarget;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -328,6 +329,174 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
 
         this.retention.deleteBefore(Instant.now().plusSeconds(1));
         assertThat(this.rows(requestId(response))).isEmpty();
+    }
+
+    /**
+     * Verifies an operator can read why a request was refused.
+     *
+     * Given: a User update that a Request Deny refuses, while the actor also holds an Object Statement for User updates
+     * and Statements for another path and another method.
+     * Expect: the log lists the request; its detail has the masked input; the Deny comes first
+     * among the Statements that took part, with its own content and source; the others say why they did not.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0015")
+    @Tag("requirement:AUTHORIZATION-AC-0015")
+    @DisplayName("shows an operator why a request was refused")
+    void shouldExplainRefusalWhenOperatorReadsTheLog() {
+        // Arrange
+        String path = "/api/v0/users/" + UUID.randomUUID();
+        UUID deny = this.grant("deny", "request", "PATCH", "/api/v0/users/.*", "return true;");
+        UUID unreached = this.grant("allow", "object", "PATCH", "/api/v0/users/.*", "true");
+        UUID otherPath = this.grant("allow", "request", "PATCH", "/api/v0/groups/.*", "return true;");
+        UUID otherMethod = this.allowReading();
+        ResponseEntity<String> refused = this.send(HttpMethod.PATCH, path, "{\"password\":\"new-secret\"}");
+        UUID id = requestId(refused);
+        this.entry(refused);
+
+        // Act
+        JsonNode list = this.read("?filterBy=object.path == \"" + path + "\" && object.allowed == false");
+        String detailBody = this.api().get("/api/v0/acl-logs/" + id);
+        JsonNode detail = JSON.readTree(detailBody).path("data");
+        JsonNode tookPart = this.read("/" + id + "/statements?tookPart=true");
+        JsonNode others = this.read("/" + id + "/statements?tookPart=false&pageSize=100");
+
+        // Assert
+        assertThat(list.path("data")).singleElement().isEqualTo(detail.path("entry"));
+        assertThat(detail.path("entry").path("id").asString()).isEqualTo(id.toString());
+        assertThat(detail.path("entry").path("status").asInt()).isEqualTo(403);
+        assertThat(detail.path("roles").isArray()).isTrue();
+        assertThat(detail.path("object").path("state").asString()).isEqualTo("NONE");
+        assertThat(detail.path("input").path("requestHeaders").findValuesAsString("name")).contains("authorization");
+        assertThat(detailBody).contains("password").doesNotContain("new-secret");
+        assertThat(detail.path("statements").path("deciding").asInt()).isEqualTo(1);
+        assertThat(detail.path("statements").path("tookPart").asInt()).isEqualTo(total(tookPart));
+        assertThat(detail.path("statements").path("didNotTakePart").asInt()).isEqualTo(total(others));
+
+        JsonNode first = tookPart.path("data").path(0);
+        assertThat(first.path("statement").path("id").asString()).isEqualTo(deny.toString());
+        assertThat(first.path("statement").path("policy").asString()).isEqualTo("return true;");
+        assertThat(first.path("result").asString()).isEqualTo("DENIES");
+        assertThat(first.path("decides").asBoolean()).isTrue();
+        assertThat(first.path("sources")).hasSize(1);
+        assertThat(result(others, unreached)).isEqualTo("ALREADY_REFUSED");
+        assertThat(result(others, otherPath)).isEqualTo("OTHER_PATH");
+        assertThat(result(others, otherMethod)).isEqualTo("OTHER_METHOD");
+    }
+
+    /**
+     * Verifies the Statements of a request are filtered, sorted and paged by the server.
+     *
+     * Given: a recorded request of a User with many Statements.
+     * Expect: a filter on the result keeps only matching Statements, sorting by result and by code orders the whole
+     * list, and pages do not overlap.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0015")
+    @DisplayName("filters, sorts and pages the statements of a request")
+    void shouldFilterSortAndPageWhenStatementsAreListed() {
+        // Arrange
+        this.allowReading();
+        for (String method : List.of("POST", "PATCH")) {
+            this.grant("allow", "request", method, "/api/v0/roles", "return true;");
+        }
+        this.grant("allow", "request", "GET", "/api/v0/roles", "return true;");
+        ResponseEntity<String> response = this.send(HttpMethod.GET, "/api/v0/groups", null);
+        this.entry(response);
+        String statements = "/" + requestId(response) + "/statements?tookPart=false&pageSize=";
+
+        // Act
+        JsonNode filtered = this.read(statements + "100&filterBy=object.result == \"OTHER_PATH\"");
+        JsonNode ofObjects = this.read(statements + "100&filterBy=object.scope == \"OBJECT\"");
+        List<String> byResult = this.read(statements + "100&sortBy=-result")
+            .path("data")
+            .findValuesAsString("result");
+        JsonNode firstPage = this.read(statements + "2&sortBy=-code");
+        JsonNode secondPage = this.read(statements + "2&page=2&sortBy=-code");
+
+        // Assert
+        assertThat(filtered.path("data").findValuesAsString("result")).isNotEmpty().containsOnly("OTHER_PATH");
+        assertThat(total(filtered)).isLessThan(total(firstPage));
+        assertThat(ofObjects.path("data").findValuesAsString("scope")).isNotEmpty().containsOnly("OBJECT");
+        assertThat(byResult).containsSubsequence("OTHER_METHOD", "OTHER_PATH").first().isEqualTo("OTHER_METHOD");
+        assertThat(codes(firstPage, secondPage))
+            .hasSize(4)
+            .doesNotHaveDuplicates()
+            .isSortedAccordingTo(Comparator.reverseOrder());
+    }
+
+    /**
+     * Verifies Object Statements hide entries, and that reading the log is recorded like any other request.
+     *
+     * Given: a recorded request that the operator may read, and then an Object Deny for entries of the system User.
+     * Expect: the first reading is recorded with the entry as its object; after the Deny, detail and Statements answer
+     * as if the entry did not exist, and an unknown Request ID gets the same answer.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0015")
+    @Tag("requirement:AUTHORIZATION-FR-0012")
+    @DisplayName("hides entries by object statements and records its own readers")
+    void shouldHideEntryWhenObjectStatementDeniesIt() {
+        // Arrange
+        this.allowReading();
+        for (String method : List.of("POST", "PATCH")) {
+            this.grant("allow", "request", method, "/api/v0/roles", "return true;");
+        }
+        this.grant("allow", "request", "GET", "/api/v0/roles", "return true;");
+        ResponseEntity<String> response = this.send(HttpMethod.GET, "/api/v0/groups", null);
+        this.entry(response);
+        String path = "/api/v0/acl-logs/" + requestId(response);
+
+        // Act
+        ResponseEntity<String> visible = this.send(HttpMethod.GET, path, null);
+        Map<String, @Nullable Object> reading = this.entry(visible);
+        this.grant(
+            "deny",
+            "object",
+            "GET",
+            "/api/v0/acl-logs/[^/]+(/statements)?",
+            "object.actorUsername == \"system\""
+        );
+
+        // Assert
+        assertThat(visible.getStatusCode().value()).isEqualTo(200);
+        assertThat(reading)
+            .containsEntry("object_state", "FOUND")
+            .containsEntry("object_id", requestId(response))
+            .containsEntry("allowed", true);
+        assertThat(this.api().getStatus(path)).isEqualTo(404);
+        assertThat(this.api().getStatus(path + "/statements?tookPart=true")).isEqualTo(404);
+        assertThat(this.api().getStatus("/api/v0/acl-logs/" + UUID.randomUUID())).isEqualTo(404);
+    }
+
+    /// Lets the system User see every entry; the test data grants it nothing about the log.
+    private UUID allowReading() {
+        return this.grant("allow", "object", "GET", "/api/v0/acl-logs(/.*)?", "true");
+    }
+
+    private JsonNode read(String suffix) {
+        return JSON.readTree(this.api().get("/api/v0/acl-logs" + suffix));
+    }
+
+    private static int total(JsonNode page) {
+        return page.path("meta").path("pagination").path("offset").path("totalItems").asInt();
+    }
+
+    private static List<String> codes(JsonNode... pages) {
+        return Stream.of(pages)
+            .flatMap(page -> page.path("data").valueStream())
+            .map(row -> row.path("statement").path("code").asString())
+            .toList();
+    }
+
+    private static String result(JsonNode page, UUID statement) {
+        return page
+            .path("data")
+            .valueStream()
+            .filter(row -> row.path("statement").path("id").asString().equals(statement.toString()))
+            .map(row -> row.path("result").asString())
+            .findFirst()
+            .orElse("");
     }
 
     private ResponseEntity<String> send(HttpMethod method, String path, @Nullable String json) {

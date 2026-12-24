@@ -30,6 +30,7 @@ import {
   type ManagedTicketType,
   type TypeStatus,
 } from "./ticket-type-management-model";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 const statusValues = ["ACTIVE", "RETIRED"] satisfies TypeStatus[];
 
@@ -41,6 +42,7 @@ export function TicketTypeSettings({ initial }: { initial: ManagedTicketType }) 
   const sdk = useSDK();
   const client = useQueryClient();
   const recoverSession = useSessionRecovery();
+  const errorText = useErrorText();
   const [saved, setSaved] = useState(initial);
   const [name, setName] = useState(initial.name);
   const [status, setStatus] = useState(initial.status);
@@ -77,7 +79,7 @@ export function TicketTypeSettings({ initial }: { initial: ManagedTicketType }) 
       void client.invalidateQueries({ queryKey: ["ticketTypes"], exact: true });
     } catch (error) {
       if (!recoverSession(error)) {
-        setFailure(failures(typeMutationFailure(error)));
+        setFailure(errorText(error, failures(typeMutationFailure(error))));
       }
     } finally {
       setSaving(false);

@@ -12,24 +12,18 @@ import {
 } from "@taskmigo/protocol";
 import type { ContractHandler, HandlerContext } from "#/contract-handler.ts";
 import { http } from "#/transport/http/index.ts";
-import { pageQuery } from "#/modules/page-query.ts";
-import { assignableFilter, userFilter, userSortQuery } from "./identity-query.ts";
+import { listQuery, pageQuery } from "#/modules/page-query.ts";
+import { assignableFilter, userFilter } from "./identity-query.ts";
 
 type UserContract = typeof usersContract;
 
 /** People operations: search, details, effective Statements, registration, update and deletion. */
 export class Users implements ContractHandler<UserContract> {
   list(input: HandlerInput<UserContract["list"]>, { signal }: HandlerContext) {
-    const query = new URLSearchParams(pageQuery(input));
-    for (const sort of userSortQuery(input.sorts)) {
-      query.append("sortBy", sort);
-    }
-    const filterBy = userFilter(input);
-    if (filterBy) {
-      query.set("filterBy", filterBy);
-    }
-
-    return http.get(`/users?${query}`, { signal, schema: userListEnvelope });
+    return http.get(`/users?${listQuery({ ...input, filterBy: userFilter(input) })}`, {
+      signal,
+      schema: userListEnvelope,
+    });
   }
 
   get({ id }: HandlerInput<UserContract["get"]>, { signal }: HandlerContext) {

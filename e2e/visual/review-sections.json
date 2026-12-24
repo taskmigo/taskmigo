@@ -29,7 +29,7 @@
   },
   {
     "title": "Access",
-    "screens": ["statement-playground", "statement-playground-*"]
+    "screens": ["statement-playground", "statement-playground-*", "acl-log", "acl-log-*"]
   },
   {
     "title": "Workspace shell and account",

@@ -1437,6 +1437,54 @@ test("Statement playground", async ({ page }, testInfo) => {
   );
 });
 
+test("ACL log", async ({ page }, testInfo) => {
+  await signIn(page, "/access/logs");
+  await expect(page.getByRole("heading", { name: "ACL log", level: 1 })).toBeVisible();
+  await expect(page.getByText("8 requests", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await captureThemes(page, testInfo, "acl-log");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+
+  const id = "019b4f0a-7c31-7a52-8e1d-000000000001";
+  await page.getByRole("link", { name: id }).locator("visible=true").click();
+  await expect(page.getByRole("heading", { name: id, level: 1 })).toBeVisible();
+  await expect(page.getByText("Decides the result", { exact: true }).locator("visible=true")).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.mouse.move(0, 0);
+  await scrollToTop(page);
+  await captureThemes(page, testInfo, "acl-log-detail");
+  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+
+  // The lower sections are taller than some screens, so hide the sticky header while capturing them.
+  const hideHeader = await page.addStyleTag({ content: "header { visibility: hidden !important; }" });
+  const statements = page.getByRole("region", { name: "Statement", exact: true });
+  const statementsName = ["screens", "acl-log-statements"];
+  await captureScreenshot(statements, [...statementsName, testInfo.project.name + ".webp"], true);
+  await page.getByRole("tab", { name: /Did not take part/ }).click();
+  await expect(page.getByText("role_read", { exact: true }).locator("visible=true")).toBeVisible();
+  await page.mouse.move(0, 0);
+  await captureScreenshot(statements, [...statementsName, testInfo.project.name + "-not-part.webp"], true);
+
+  const input = page.getByRole("region", { name: "Input", exact: true });
+  await page.getByRole("tab", { name: "Request Header" }).click();
+  await expect(input.getByText("authorization", { exact: true })).toBeVisible();
+  await page.mouse.move(0, 0);
+  await captureScreenshot(input, ["screens", "acl-log-input", testInfo.project.name + ".webp"], true);
+  await hideHeader.evaluate((element) => (element as Element).remove());
+
+  await page.getByRole("tab", { name: /^Took part/ }).click();
+  await page.getByRole("button", { name: "ticket_high_priority_locked" }).locator("visible=true").click();
+  const dialog = page.getByRole("dialog", { name: "ticket_high_priority_locked" });
+  await expect(dialog.getByText("Group Engineering", { exact: true })).toBeVisible();
+  await captureScreenshot(dialog, ["screens", "acl-log-statement", testInfo.project.name + ".webp"], true);
+
+  await page.goto("/access/logs/019b4f0a-7c31-7a52-8e1d-000000000004");
+  await expect(page.getByText("ticket_hide_security", { exact: true }).locator("visible=true")).toBeVisible();
+  await expect(page.getByText("ticket_read_request", { exact: true }).locator("visible=true")).toBeVisible();
+  await page.addStyleTag({ content: "header { visibility: hidden !important; }" });
+  await captureScreenshot(statements, [...statementsName, testInfo.project.name + "-list.webp"], true);
+});
+
 test("Edit person", async ({ page }, testInfo) => {
   await page.context().setExtraHTTPHeaders(scenarioHeaders(testInfo));
   await signIn(page, "/team/people/00000000-0000-4000-8000-000000000601/edit");

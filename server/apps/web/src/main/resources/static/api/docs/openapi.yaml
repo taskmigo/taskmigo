@@ -2606,6 +2606,363 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/acl-logs:
+    get:
+      tags:
+      - ACL log
+      summary: List requests that Access Control decided
+      description: The newest request comes first unless sortBy is given.
+      operationId: listAclLogs
+      parameters:
+      - name: page
+        in: query
+        description: Page number to retrieve (1-based index)
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+          description: Page number to retrieve (1-based index)
+          minimum: 1
+      - name: pageSize
+        in: query
+        description: Number of items per page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          description: Number of items per page
+          maximum: 100
+          minimum: 1
+      - name: filterBy
+        in: query
+        description: Filter expression using the Taskmigo FilterBy DSL.
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          description: Filter expression using the Taskmigo FilterBy DSL.
+        x-filter-by:
+          actorId:
+          - EQ
+          - NE
+          actorName:
+          - EQ
+          - NE
+          - CONTAINS
+          actorUsername:
+          - EQ
+          - NE
+          - CONTAINS
+          allowed:
+          - EQ
+          - NE
+          id:
+          - EQ
+          - NE
+          method:
+          - EQ
+          - NE
+          - CONTAINS
+          occurredAt:
+          - EQ
+          - NE
+          - GT
+          - GTE
+          - LT
+          - LTE
+          path:
+          - EQ
+          - NE
+          - CONTAINS
+          status:
+          - EQ
+          - NE
+          - GT
+          - GTE
+          - LT
+          - LTE
+      - name: sortBy
+        in: query
+        description: Sort fields in priority order. Prefix a field with '-' for descending
+          order; ascending is the default. Repeat the parameter for multiple fields.
+        required: false
+        schema:
+          type: array
+          description: Sort fields in priority order. Prefix a field with '-' for
+            descending order; ascending is the default. Repeat the parameter for multiple
+            fields.
+          items:
+            type: string
+            description: Sort fields in priority order. Prefix a field with '-' for
+              descending order; ascending is the default. Repeat the parameter for
+              multiple fields.
+        x-sort-by:
+        - actorName
+        - actorUsername
+        - allowed
+        - id
+        - method
+        - occurredAt
+        - path
+        - status
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAclLogEntryOffsetMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/acl-logs/{requestId}:
+    get:
+      tags:
+      - ACL log
+      summary: Explain the access decision of one request
+      operationId: readAclLog
+      parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseAclLogDetailBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/acl-logs/{requestId}/statements:
+    get:
+      tags:
+      - ACL log
+      summary: List the Statements that the actor held during one request
+      description: Statements that decided come first unless sortBy is given.
+      operationId: listAclLogStatements
+      parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: tookPart
+        in: query
+        required: true
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        description: Page number to retrieve (1-based index)
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+          description: Page number to retrieve (1-based index)
+          minimum: 1
+      - name: pageSize
+        in: query
+        description: Number of items per page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          description: Number of items per page
+          maximum: 100
+          minimum: 1
+      - name: filterBy
+        in: query
+        description: Filter expression using the Taskmigo FilterBy DSL.
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          description: Filter expression using the Taskmigo FilterBy DSL.
+        x-filter-by:
+          actorId:
+          - EQ
+          - NE
+          actorName:
+          - EQ
+          - NE
+          - CONTAINS
+          actorUsername:
+          - EQ
+          - NE
+          - CONTAINS
+          allowed:
+          - EQ
+          - NE
+          id:
+          - EQ
+          - NE
+          method:
+          - EQ
+          - NE
+          - CONTAINS
+          occurredAt:
+          - EQ
+          - NE
+          - GT
+          - GTE
+          - LT
+          - LTE
+          path:
+          - EQ
+          - NE
+          - CONTAINS
+          status:
+          - EQ
+          - NE
+          - GT
+          - GTE
+          - LT
+          - LTE
+      - name: sortBy
+        in: query
+        description: Sort fields in priority order. Prefix a field with '-' for descending
+          order; ascending is the default. Repeat the parameter for multiple fields.
+        required: false
+        schema:
+          type: array
+          description: Sort fields in priority order. Prefix a field with '-' for
+            descending order; ascending is the default. Repeat the parameter for multiple
+            fields.
+          items:
+            type: string
+            description: Sort fields in priority order. Prefix a field with '-' for
+              descending order; ascending is the default. Repeat the parameter for
+              multiple fields.
+        x-sort-by:
+        - actorName
+        - actorUsername
+        - allowed
+        - id
+        - method
+        - occurredAt
+        - path
+        - status
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAclLogStatementOffsetMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/statements/{statementId}:
     delete:
       tags:
@@ -4808,6 +5165,235 @@ components:
           type: string
         causation:
           type: string
+    AclLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        occurredAt:
+          type: string
+          format: date-time
+        actorId:
+          type: string
+          format: uuid
+        actorUsername:
+          type: string
+        actorName:
+          type: string
+        method:
+          type: string
+        path:
+          type: string
+        status:
+          type: integer
+          format: int32
+        allowed:
+          type: boolean
+        decidedIn:
+          type: string
+          enum:
+          - OBJECT
+          - REQUEST
+    ApiResponseListAclLogEntryOffsetMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/OffsetMeta"
+          description: Execution and pagination metadata
+        data:
+          type:
+          - array
+          - "null"
+          description: Response payload
+          items:
+            $ref: "#/components/schemas/AclLogEntry"
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    AclLogDetail:
+      type: object
+      properties:
+        entry:
+          $ref: "#/components/schemas/AclLogEntry"
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatementGrant"
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatementGrant"
+        object:
+          $ref: "#/components/schemas/AclLogObject"
+        input:
+          $ref: "#/components/schemas/AclLogInput"
+        statements:
+          $ref: "#/components/schemas/AclLogStatementCounts"
+    AclLogHeader:
+      type: object
+      properties:
+        name:
+          type: string
+        value:
+          type: string
+    AclLogInput:
+      type: object
+      properties:
+        url:
+          type: string
+        requestHeaders:
+          type: array
+          items:
+            $ref: "#/components/schemas/AclLogHeader"
+        cookies:
+          type: string
+        body: {}
+        responseHeaders:
+          type: array
+          items:
+            $ref: "#/components/schemas/AclLogHeader"
+    AclLogObject:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+          - NONE
+          - COLLECTION
+          - FOUND
+          - MISSING
+        id:
+          type: string
+          format: uuid
+        values:
+          type: object
+          additionalProperties: {}
+    AclLogStatementCounts:
+      type: object
+      properties:
+        tookPart:
+          type: integer
+          format: int32
+        didNotTakePart:
+          type: integer
+          format: int32
+        deciding:
+          type: integer
+          format: int32
+    ApiResponseAclLogDetailBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/AclLogDetail"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    AclLogStatement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        statement:
+          $ref: "#/components/schemas/StatementInfo"
+        result:
+          type: string
+          enum:
+          - DENIES
+          - ALLOWS
+          - FAILS
+          - FILTERS
+          - DOES_NOT_MATCH
+          - ALREADY_REFUSED
+          - NO_OBJECT
+          - OTHER_PATH
+          - OTHER_METHOD
+        decides:
+          type: boolean
+        comparesAbsent:
+          type: boolean
+        error:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatementSource"
+    ApiResponseListAclLogStatementOffsetMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/OffsetMeta"
+          description: Execution and pagination metadata
+        data:
+          type:
+          - array
+          - "null"
+          description: Response payload
+          items:
+            $ref: "#/components/schemas/AclLogStatement"
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
   securitySchemes:
     taskmigoOAuth:
       type: oauth2

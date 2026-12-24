@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 
 import { http, HttpResponse } from "msw/http";
+import { createAclLog } from "./acl-log.ts";
 import {
   groups,
   historicalTemplate,
@@ -19,6 +20,7 @@ import { playgroundOperations, runPlayground } from "./statement-playground.ts";
 import { bugTemplates, bugValues, registry } from "./ticket-administration.ts";
 
 const json = HttpResponse.json;
+const aclLog = createAclLog({ people, roles, groups });
 
 const managedTypes = types.map((type) => (type.key === "bug" ? { ...type, currentTemplate: bugTemplates[1] } : type));
 const managedTickets = tickets.map((ticket, index) =>
@@ -651,6 +653,26 @@ export function createWorkspaceHandlers() {
     http.get("/api/v0/groups", ({ request }) => listAssignable(request, groups)),
     http.get("/api/v0/roles", ({ request }) => listAssignable(request, roles)),
     http.get("/api/v0/statements", ({ request }) => json(pageOf([], new URL(request.url).searchParams))),
+    http.get("/api/v0/acl-logs", ({ request }) => {
+      const query = new URL(request.url).searchParams;
+      const filter = query.get("filterBy") ?? "";
+      const allowed = filter.match(/object\.allowed == (true|false)/)?.[1];
+      return json(
+        pageOf(
+          aclLog.entries.filter((entry) => !allowed || String(entry.allowed) === allowed),
+          query,
+        ),
+      );
+    }),
+    http.get("/api/v0/acl-logs/:id/statements", ({ params, request }) => {
+      const query = new URL(request.url).searchParams;
+      const scope = query.get("filterBy")?.match(/object\.scope == "(\w+)"/)?.[1];
+      return json(pageOf(aclLog.statements(params.id, query.get("tookPart") === "true", scope), query));
+    }),
+    http.get("/api/v0/acl-logs/:id", ({ params }) => {
+      const detail = aclLog.detail(params.id);
+      return detail ? json(success(detail)) : json({ error: "Not found" }, { status: 404 });
+    }),
     http.get("/api/v0/statement-playground/operations", () => json(success(playgroundOperations))),
     http.post("/api/v0/statement-playground/runs", async ({ request }) =>
       json(success(runPlayground(await request.json(), roles[1], groups[1]))),

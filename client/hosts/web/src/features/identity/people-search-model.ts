@@ -1,15 +1,3 @@
-import type { ColumnFiltersState, SortingState } from "@tanstack/react-table";
-import type { SortRule } from "@taskmigo/protocol";
-
-export type PeopleSearch = {
-  columnFilters: ColumnFiltersState;
-  /** A server query expression; when present it replaces the basic column filters. */
-  globalFilter: string;
-  sorting: SortingState;
-};
-
-export const emptySearch: PeopleSearch = { columnFilters: [], globalFilter: "", sorting: [] };
-
 export const statuses = ["ACTIVE", "SUSPENDED", "DISABLED", "RETAINED"] as const;
 
 /** The stored column names stay stable so saved preferences keep working. */
@@ -24,27 +12,6 @@ export const columnIds: Record<PeopleColumn, string> = {
   Status: "status",
   "Retained at": "retainedAt",
 };
-
-export function filterInput({ columnFilters, globalFilter }: Pick<PeopleSearch, "columnFilters" | "globalFilter">) {
-  const expression = globalFilter.trim();
-  if (expression) {
-    return { expression };
-  }
-
-  const basic = Object.fromEntries(
-    columnFilters.flatMap(({ id, value }) => {
-      const text = typeof value === "string" ? value.trim() : "";
-
-      return text ? [[id, text]] : [];
-    }),
-  );
-
-  return Object.keys(basic).length > 0 ? { basic } : {};
-}
-
-export function sortRules(sorting: SortingState): SortRule[] {
-  return sorting.map(({ id, desc }) => ({ field: id, direction: desc ? "desc" : "asc" }));
-}
 
 export function visibilityOf(columns: readonly PeopleColumn[]) {
   const shown = new Set<string>(columns);

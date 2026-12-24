@@ -17,6 +17,7 @@ import { TemplateChangeSummary } from "./TemplateChangeSummary";
 import { panelActions } from "../panel";
 import { ResponsiveDialog } from "../ResponsiveDialog";
 import { draftFromSnapshot, serializeField, templateChanges, templateValid } from "./ticket-template-management-model";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 const snapshotDraft = (version: TemplateVersion) => version.fields.map((field) => draftFromSnapshot(field));
 
@@ -35,6 +36,7 @@ export function TicketTemplateActivation({
   const t = useTranslations("ticketTypes.activation");
   const sdk = useSDK();
   const recoverSession = useSessionRecovery();
+  const errorText = useErrorText();
   const registry = useTicketFields();
   const lock = useRef(false);
   const [base, setBase] = useState(initial);
@@ -75,7 +77,7 @@ export function TicketTemplateActivation({
       await registry.refetch();
     } catch (error) {
       if (!recoverSession(error)) {
-        setFailure(t("refreshFailed"));
+        setFailure(errorText(error, t("refreshFailed")));
       }
     } finally {
       lock.current = false;
@@ -112,13 +114,18 @@ export function TicketTemplateActivation({
     } catch (error) {
       if (!recoverSession(error)) {
         if (error instanceof SdkRequestError && error.status === 403) {
-          setFailure(t("forbidden"));
+          setFailure(errorText(error, t("forbidden")));
         } else if (error instanceof SdkRequestError && (error.status === 400 || error.status === 422)) {
-          setFailure(t("rejected"));
+          setFailure(errorText(error, t("rejected")));
         } else {
           setNeedsReview(true);
 
-          setFailure(error instanceof SdkRequestError && error.status === 409 ? t("conflict") : t("unconfirmed"));
+          setFailure(
+            errorText(
+              error,
+              error instanceof SdkRequestError && error.status === 409 ? t("conflict") : t("unconfirmed"),
+            ),
+          );
         }
       }
     } finally {

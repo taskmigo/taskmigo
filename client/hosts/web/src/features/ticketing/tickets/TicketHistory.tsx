@@ -14,6 +14,7 @@ import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { optionText, selectedKeys, type TemplateField } from "./ticket-form-values";
 import { HistoryDiffView } from "./HistoryDiffView";
 import { compareText, describeValue, isLongText, pageItems, type HistoryValue } from "./ticket-history-model";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 const pageSize = 10;
 const customFieldPrefix = "customFields.";
@@ -30,6 +31,7 @@ export function TicketHistory({ ticketId, fields }: { ticketId: string; fields: 
   const sdk = useSDK();
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string>();
+  const errorText = useErrorText();
 
   const resource = useQuery({
     queryKey: ["tickets", ticketId, "history", page],
@@ -49,11 +51,11 @@ export function TicketHistory({ ticketId, fields }: { ticketId: string; fields: 
   if (resource.isPending) {
     body = <p role="status">{t("loading")}</p>;
   } else if (denied) {
-    body = <p role="status">{t("denied")}</p>;
+    body = <p role="status">{errorText(resource.error, t("denied"))}</p>;
   } else if (resource.isError) {
     body = (
       <Alert variant="destructive">
-        <AlertTitle>{t("failed")}</AlertTitle>
+        <AlertTitle>{errorText(resource.error, t("failed"))}</AlertTitle>
         <AlertDescription>
           <Button variant="outline" onClick={() => void resource.refetch()}>
             {t("retry")}

@@ -13,15 +13,17 @@ import {
 } from "@taskmigo/ui/AlertDialog";
 import { Button } from "@taskmigo/ui/Button";
 import { useDeletePeople } from "./people-queries.ts";
+import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 type Person = { id?: string | null | undefined; displayName?: string | null | undefined };
 
-function failureReason(status: number | undefined): "unavailable" | "incomplete" | "failed" {
-  if (status === 403 || status === 404) {
-    return "unavailable";
+function failureReason(error: unknown): "unavailable" | "incomplete" | "failed" {
+  if (!(error instanceof SdkRequestError)) {
+    return "incomplete";
   }
 
-  return status === undefined ? "incomplete" : "failed";
+  return error.status === 403 || error.status === 404 ? "unavailable" : "failed";
 }
 
 export function DeletePeopleDialog({
@@ -37,6 +39,7 @@ export function DeletePeopleDialog({
   onSettled: (failedIds: string[]) => void;
 }) {
   const t = useTranslations("people.delete");
+  const errorText = useErrorText();
   const mutation = useDeletePeople();
   const running = mutation.isPending;
   const report = mutation.data;
@@ -82,7 +85,7 @@ export function DeletePeopleDialog({
               <ul className="max-h-48 list-disc space-y-1 overflow-y-auto pl-5 text-sm" aria-label={t("failedList")}>
                 {report.failed.map((failure) => (
                   <li key={failure.id}>
-                    {nameOf(failure.id)}: {t(`reason.${failureReason(failure.status)}`)}
+                    {nameOf(failure.id)}: {errorText(failure.error, t(`reason.${failureReason(failure.error)}`))}
                   </li>
                 ))}
               </ul>

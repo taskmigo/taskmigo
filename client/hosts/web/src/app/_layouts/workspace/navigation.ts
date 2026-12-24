@@ -4,6 +4,7 @@ import {
   History,
   House,
   Layers,
+  ScrollText,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
@@ -43,6 +44,13 @@ export const destinations = [
     href: routes.accessRules,
     capability: "statements",
     icon: ShieldCheck,
+    group: "peopleAccess",
+  },
+  {
+    label: "aclLog",
+    href: routes.aclLogs,
+    capability: "aclLogs",
+    icon: ScrollText,
     group: "peopleAccess",
   },
   {

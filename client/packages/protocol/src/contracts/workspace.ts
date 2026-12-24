@@ -11,6 +11,7 @@ export const workspaceDestination = z.enum([
   "roles",
   "statements",
   "configuration",
+  "aclLogs",
   "audit",
 ]);
 

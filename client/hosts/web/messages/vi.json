@@ -27,7 +27,8 @@
       "roles": "Vai trò",
       "accessRules": "Quy tắc truy cập",
       "configuration": "Cấu hình",
-      "auditHistory": "Lịch sử kiểm toán"
+      "auditHistory": "Lịch sử kiểm toán",
+      "aclLog": "Nhật ký ACL"
     },
     "breadcrumb": "đường dẫn"
   },
@@ -50,7 +51,9 @@
     "auditHistory": "Lịch sử kiểm toán",
     "configuration": "Cấu hình",
     "person": "Người dùng",
-    "statementPlayground": "Statement playground"
+    "statementPlayground": "Statement playground",
+    "aclLog": "Nhật ký ACL",
+    "aclLogEntry": "Request"
   },
   "account": {
     "title": "Tài khoản",
@@ -99,7 +102,8 @@
       "roles": "Quản lý quyền truy cập được cấp qua vai trò.",
       "accessRules": "Quản lý các câu lệnh phân quyền và quyền hạn.",
       "configuration": "Quản lý cài đặt ứng dụng.",
-      "auditHistory": "Xem lịch sử thay đổi người dùng."
+      "auditHistory": "Xem lịch sử thay đổi người dùng.",
+      "aclLog": "Xem vì sao một request được hoặc không được cho phép."
     }
   },
   "home": {
@@ -359,7 +363,13 @@
       "ALLOWS": "Cho phép",
       "DENIES": "Không cho phép",
       "DOES_NOT_MATCH": "Không khớp",
-      "FAILS": "Lỗi"
+      "FAILS": "Lỗi",
+      "SHOWS": "Hiện record khớp",
+      "HIDES": "Ẩn record khớp",
+      "ALREADY_REFUSED": "Đã bị từ chối trước",
+      "NO_OBJECT": "Không có object",
+      "OTHER_PATH": "Khác API",
+      "OTHER_METHOD": "Khác method"
     },
     "why": {
       "noRequestAllow": "Không có Statement Allow nào khớp với API này.",
@@ -472,6 +482,38 @@
         "unconfirmed": "Chưa rõ kết quả. Hãy xem Quy tắc truy cập trước khi thử lại."
       }
     }
+  },
+  "aclLog": {
+    "title": "Nhật ký ACL",
+    "subtitle": "Các request đã được ACL cho phép hoặc không cho phép.",
+    "actor": "Actor",
+    "result": "Kết quả",
+    "time": "Thời gian",
+    "any": "Tất cả",
+    "subject": "request",
+    "subjectOne": "request",
+    "newestFirst": "Mới nhất trước",
+    "empty": "Không có request nào.",
+    "erasedUser": "User đã xoá",
+    "copyId": "Sao chép Request ID",
+    "readByStatements": "Statement đọc được",
+    "none": "Không có.",
+    "tookPart": "Có tham gia",
+    "didNotTakePart": "Không tham gia",
+    "reason": "Lý do",
+    "noStatements": "Không có Statement nào.",
+    "step": {
+      "label": "Phần",
+      "REQUEST": "Gọi API",
+      "OBJECT": "Dữ liệu",
+      "filters": "Lọc danh sách",
+      "notReached": "Chưa xét tới",
+      "notApplicable": "Không áp dụng",
+      "missing": "Object không tồn tại"
+    },
+    "loading": "Đang tải request…",
+    "notFound": "Không tìm thấy request",
+    "notFoundHint": "Hãy kiểm tra lại Request ID. Nhật ký cũ được xoá tự động."
   },
   "audit": {
     "when": "Thời điểm",
@@ -908,7 +950,8 @@
   },
   "errors": {
     "forbidden": "Bạn không có quyền truy cập tài nguyên này.",
-    "unavailable": "Không thể tải tài nguyên này. Hãy thử lại."
+    "unavailable": "Không thể tải tài nguyên này. Hãy thử lại.",
+    "withRequestId": "{message} Request ID: {requestId}"
   },
   "expression": {
     "previewUnavailable": "Không có bản xem trước. Biểu thức của bạn vẫn được giữ nguyên.",

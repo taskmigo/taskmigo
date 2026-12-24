@@ -23,6 +23,7 @@ import { useUpdatePerson } from "./people-queries.ts";
 import { PersonField as Text } from "./PersonField.tsx";
 import { PersonSection } from "./PersonSection.tsx";
 import { PersonAvatar } from "./PersonParts.tsx";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 function toChoices(items: readonly { id: string; code: string; displayName: string }[] | undefined): Choice[] {
   return (items ?? []).map(({ id, code, displayName }) => ({ id, code, displayName }));
@@ -39,6 +40,7 @@ export function EditPerson({
   const t = useTranslations("people.edit");
   const create = useTranslations("people.create");
   const detail = useTranslations("people.detail");
+  const errorText = useErrorText();
   const sdk = useSDK();
   const router = useRouter();
   const [picking, setPicking] = useState<AssignmentKind>();
@@ -69,8 +71,12 @@ export function EditPerson({
       <>
         {renderTitle?.({ loading: false })}
         <Alert variant={unavailable ? "default" : "destructive"}>
-          <AlertTitle>{unavailable ? detail("unavailableTitle") : detail("loadFailed")}</AlertTitle>
-          {unavailable && <AlertDescription>{detail("unavailableDescription")}</AlertDescription>}
+          <AlertTitle>
+            {unavailable ? detail("unavailableTitle") : errorText(resource.error, detail("loadFailed"))}
+          </AlertTitle>
+          {unavailable && (
+            <AlertDescription>{errorText(resource.error, detail("unavailableDescription"))}</AlertDescription>
+          )}
         </Alert>
       </>
     );
@@ -125,7 +131,8 @@ function Editor({
   });
 
   const [confirming, setConfirming] = useState(false);
-  const [saveStatus, setSaveStatus] = useState<number>();
+  const errorText = useErrorText();
+  const [saveFailure, setSaveFailure] = useState<Error>();
   const update = useUpdatePerson(id);
   const values = useSelector(form.store, (state) => state.values);
   // Groups and Roles that stay assigned decide which inherited entries survive saving.
@@ -193,23 +200,30 @@ function Editor({
       values,
     );
 
-    setSaveStatus(undefined);
+    setSaveFailure(undefined);
 
     update.mutate(changes, {
       onSuccess: done,
       onError: (error) => {
         setConfirming(false);
-        setSaveStatus(error instanceof SdkRequestError ? error.status : 0);
+        setSaveFailure(error);
       },
     });
   };
 
+  const saveMessages: Record<number, string> = {
+    409: t("saveConflict"),
+    400: t("saveInvalid"),
+    403: t("saveUnavailable"),
+    404: t("saveUnavailable"),
+  };
+
   const saveError =
-    saveStatus === undefined
-      ? undefined
-      : ({ 409: t("saveConflict"), 400: t("saveInvalid"), 403: t("saveUnavailable"), 404: t("saveUnavailable") }[
-          saveStatus
-        ] ?? t("saveFailed"));
+    saveFailure &&
+    errorText(
+      saveFailure,
+      (saveFailure instanceof SdkRequestError && saveMessages[saveFailure.status]) || t("saveFailed"),
+    );
 
   return (
     <section aria-label={t("title", { name })} className="min-w-0 space-y-6">

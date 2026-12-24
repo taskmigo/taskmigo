@@ -21,6 +21,7 @@ import {
   templateChanges,
   type TemplateDraftField,
 } from "./ticket-template-management-model";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 type Registry = ReturnType<typeof useTicketFields>;
 
@@ -45,6 +46,7 @@ export function TicketTemplateEditor({
   const [adding, setAdding] = useState(false);
   const wide = useMediaQuery("(min-width: 64rem)");
   const addButton = useRef<HTMLButtonElement>(null);
+  const errorText = useErrorText();
   const label = useLabel();
   const registered = registry.data?.data ?? [];
   const selected = fields.find((field) => field.fieldId === selectedId);
@@ -97,7 +99,7 @@ export function TicketTemplateEditor({
         {registry.isPending && <p role="status">{t("loadingFields")}</p>}
         {registry.isError && (
           <Alert variant="destructive">
-            <AlertTitle>{t("loadFieldsFailed")}</AlertTitle>
+            <AlertTitle>{errorText(registry.error, t("loadFieldsFailed"))}</AlertTitle>
             <AlertDescription>
               <Button variant="outline" disabled={disabled} onClick={() => void registry.refetch()}>
                 {t("retry")}

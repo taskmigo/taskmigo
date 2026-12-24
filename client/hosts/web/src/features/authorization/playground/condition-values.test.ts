@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conditionValues } from "./condition-values.ts";
+import { conditionValues, runInput } from "./condition-values.ts";
 
 const meta = { requirement: ["AUTHORIZATION-UI-0003"], issue: ["taskmigo/taskmigo#633"] };
 const admin = { id: "0198b1c2-0000-7000-8000-000000000001", username: "admin" };
@@ -11,7 +11,7 @@ const run = (object: string) => ({
 });
 
 const values = (policy: string, object = "") =>
-  conditionValues(policy, run(object)).map(({ reference, value, userId }) => [reference, value, userId]);
+  conditionValues(policy, runInput(run(object))).map(({ reference, value, userId }) => [reference, value, userId]);
 
 describe("Values of a condition", { meta }, () => {
   it("gives both sides of a comparison, and tells which values are Users", () => {

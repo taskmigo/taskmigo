@@ -98,3 +98,20 @@ test("rejects an invalid successful response using the supplied schema", async (
 
   expect(fetcher).toHaveBeenCalledOnce();
 });
+
+test(
+  "a failure keeps the Request ID, which leads an administrator to the reason",
+  { meta: { requirement: ["AUTHORIZATION-FR-0014"], issue: ["taskmigo/taskmigo#633"] } },
+  async () => {
+    const requestId = "0198b1c2-0000-7000-8000-000000000001";
+    const response = Response.json({ detail: "private" }, { status: 403, headers: { "X-Request-Id": requestId } });
+
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(response));
+
+    await expect(new HttpClient().get("/example", { signal: new AbortController().signal, schema })).resolves.toEqual({
+      ok: false,
+      status: 403,
+      requestId,
+    });
+  },
+);

@@ -168,7 +168,7 @@ test.describe("Read recovery", () => {
         });
         try {
           await page.goto("/work/tickets/" + fixture.firstId);
-          await expect(page.getByText("Unable to load ticket", { exact: true })).toBeVisible();
+          await expect(page.getByText(/^Unable to load ticket\b/)).toBeVisible();
           await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible();
         } finally {
           await context.unroute(detailUrl);
@@ -193,7 +193,7 @@ test.describe("Read recovery", () => {
         await expect(page.getByRole("heading", { name: fixture.first, exact: true })).toBeVisible();
         await expect(page.getByRole("navigation", { name: "breadcrumb" })).toContainText(fixture.first);
         await expect(page.getByRole("button", { name: "Edit ticket", exact: true })).toBeVisible();
-        await expect(page.getByText("Unable to load ticket", { exact: true })).toHaveCount(0);
+        await expect(page.getByText(/^Unable to load ticket\b/)).toHaveCount(0);
         await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
       });
     },

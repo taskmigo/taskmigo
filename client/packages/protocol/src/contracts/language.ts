@@ -41,6 +41,7 @@ export const languageContext = z.enum([
   "identity.groups.list",
   "access-control.roles.list",
   "access-control.statements.list",
+  "access-control.acl-logs.list",
 ]);
 export type LanguageContext = z.infer<typeof languageContext>;
 

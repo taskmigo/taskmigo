@@ -54,6 +54,14 @@ export {
   type SortRule,
 } from "#/contracts/identity.ts";
 export {
+  aclLogListEnvelope,
+  aclLogDetailEnvelope,
+  aclLogStatementsEnvelope,
+  aclLogsContract,
+  type AclLogEntry,
+  type AclLogDetail,
+  type AclLogStatement,
+  type StatementSource,
   roleListEnvelope,
   statementListEnvelope,
   rolesContract,

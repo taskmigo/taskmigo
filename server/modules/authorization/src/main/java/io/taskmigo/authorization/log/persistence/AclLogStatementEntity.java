@@ -1,8 +1,14 @@
 package io.taskmigo.authorization.log.persistence;
 
+import io.taskmigo.authorization.statement.ApiInfo;
+import io.taskmigo.authorization.statement.Effect;
+import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
+import io.taskmigo.authorization.statement.TargetInfo;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
@@ -30,11 +36,13 @@ class AclLogStatementEntity implements Persistable<UUID> {
     @Nullable
     String description;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "effect", nullable = false, length = 16)
-    String effect;
+    Effect effect;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "scope", nullable = false, length = 16)
-    String scope;
+    Scope scope;
 
     @Column(name = "method", nullable = false, length = 16)
     String method;
@@ -56,8 +64,8 @@ class AclLogStatementEntity implements Persistable<UUID> {
         this.id = new UUID(0, 0);
         this.statementId = new UUID(0, 0);
         this.code = "";
-        this.effect = "";
-        this.scope = "";
+        this.effect = Effect.DENY;
+        this.scope = Scope.REQUEST;
         this.method = "";
         this.path = "";
         this.policy = "";
@@ -69,13 +77,25 @@ class AclLogStatementEntity implements Persistable<UUID> {
         this.statementId = statement.id();
         this.code = statement.code();
         this.description = statement.description();
-        this.effect = statement.effect().name();
-        this.scope = statement.scope().name();
+        this.effect = statement.effect();
+        this.scope = statement.scope();
         this.method = statement.target().api().method();
         this.path = statement.target().api().path();
         this.policy = statement.policy();
         this.lastUsedAt = lastUsedAt;
         this.created = true;
+    }
+
+    StatementInfo info() {
+        return new StatementInfo(
+            this.statementId,
+            this.code,
+            this.description,
+            this.effect,
+            this.scope,
+            new TargetInfo(new ApiInfo(this.method, this.path)),
+            this.policy
+        );
     }
 
     @Override

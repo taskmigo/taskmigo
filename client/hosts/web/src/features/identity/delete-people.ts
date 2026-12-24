@@ -1,31 +1,22 @@
-type Removal = { ok: boolean; status?: number };
-
 export type DeletionReport = {
   deleted: string[];
-  failed: { id: string; status?: number }[];
+  failed: { id: string; error: unknown }[];
 };
 
 /**
- * Delete Users with one request each. Deletion is not atomic: a failure, a denial or a
- * thrown error never stops the remaining requests, and the report keeps the input order.
+ * Delete Users with one request each. Deletion is not atomic: a failure never stops the
+ * remaining requests, and the report keeps the input order.
  */
-export async function deletePeople(ids: readonly string[], remove: (id: string) => Promise<Removal>) {
-  const outcomes = await Promise.all(
-    ids.map(async (id): Promise<Removal & { id: string }> => {
-      try {
-        return { id, ...(await remove(id)) };
-      } catch {
-        return { id, ok: false };
-      }
-    }),
-  );
+export async function deletePeople(ids: readonly string[], remove: (id: string) => Promise<void>) {
+  const outcomes = await Promise.allSettled(ids.map((id) => remove(id)));
 
   const report: DeletionReport = { deleted: [], failed: [] };
-  for (const { id, ok, status } of outcomes) {
-    if (ok) {
-      report.deleted.push(id);
+  for (const [index, id] of ids.entries()) {
+    const outcome = outcomes[index];
+    if (outcome?.status === "rejected") {
+      report.failed.push({ id, error: outcome.reason });
     } else {
-      report.failed.push(status === undefined ? { id } : { id, status });
+      report.deleted.push(id);
     }
   }
 

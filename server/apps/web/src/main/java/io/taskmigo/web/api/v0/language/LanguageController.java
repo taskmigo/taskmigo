@@ -53,7 +53,9 @@ class LanguageController {
         "access-control.roles.list",
         "/api/v0/roles",
         "access-control.statements.list",
-        "/api/v0/statements"
+        "/api/v0/statements",
+        "access-control.acl-logs.list",
+        "/api/v0/acl-logs"
     );
 
     private final QueryRequestContextResolver contexts;

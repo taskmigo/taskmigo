@@ -13,6 +13,7 @@ import { formLinkVariants } from "@taskmigo/ui/Form";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { expressionFilter } from "#/features/shared/list/ExpressionFilterField.tsx";
+import { emptySearch, listInput, type ListSearch } from "#/features/shared/list/list-search.ts";
 import { useColumns } from "#/features/shared/list/use-columns.ts";
 import { routes } from "#/routes.ts";
 import { DeletePeopleDialog } from "./DeletePeopleDialog.tsx";
@@ -22,35 +23,22 @@ import { usePeopleColumns } from "./PeopleColumns.tsx";
 import {
   columnIds,
   defaultColumns,
-  emptySearch,
-  filterInput,
   namesOf,
   optionalColumns,
-  sortRules,
   visibilityOf,
   type PeopleColumn,
-  type PeopleSearch,
 } from "./people-search-model.ts";
 import { selectableIds } from "./people-selection.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 const peopleExpression = expressionFilter("identity.users.list", 'object.status == "ACTIVE"');
 
-function listInput(search: PeopleSearch, page: number, pageSize: number) {
-  return {
-    page,
-    pageSize,
-    ...filterInput(search),
-    ...(search.sorting.length > 0 && { sorts: sortRules(search.sorting) }),
-  };
-}
-
 export function PeopleList({ userId }: { userId: string }) {
   const t = useTranslations("people.list");
   const sdk = useSDK();
   const errorText = useErrorText();
   const queryClient = useQueryClient();
-  const [applied, setApplied] = useState<PeopleSearch>(emptySearch);
+  const [applied, setApplied] = useState<ListSearch>(emptySearch);
   const columnModel = useColumns<PeopleColumn>("taskmigo:people-columns:v1:" + userId, optionalColumns, defaultColumns);
   const shown = new Set<string>(columnModel.visible);
   const columnVisibility = visibilityOf(columnModel.visible);
@@ -67,7 +55,7 @@ export function PeopleList({ userId }: { userId: string }) {
   });
 
   /** The new search is confirmed by the server before it replaces the applied one. */
-  async function applySearch(patch: Partial<PeopleSearch>) {
+  async function applySearch(patch: Partial<ListSearch>) {
     const nextInput = listInput({ ...applied, ...patch }, 1, pagination.pageSize);
 
     await queryClient.query({
@@ -81,7 +69,7 @@ export function PeopleList({ userId }: { userId: string }) {
     apply(patch);
   }
 
-  function apply(patch: Partial<PeopleSearch>) {
+  function apply(patch: Partial<ListSearch>) {
     setApplied((previous) => ({ ...previous, ...patch }));
     setSelected(new Set());
   }
