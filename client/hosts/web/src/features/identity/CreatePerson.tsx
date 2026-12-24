@@ -19,6 +19,7 @@ import { PersonField } from "./PersonField.tsx";
 import { PersonSection } from "./PersonSection.tsx";
 import { registrationBody, registrationComplete } from "./registration-form.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useUnsavedChanges, useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
 /** An expired session redirects to sign-in instead of showing an error. */
 function expiredSession(error: unknown) {
@@ -43,6 +44,7 @@ export function CreatePerson() {
   const recoverSession = useSessionRecovery();
   const errorText = useErrorText();
   const mutation = useCreatePerson();
+  const { release } = useUnsavedChanges();
   const [picking, setPicking] = useState<AssignmentKind>();
 
   const defaultValues: {
@@ -67,6 +69,7 @@ export function CreatePerson() {
     onSubmit: async ({ value }) => {
       try {
         await mutation.mutateAsync(registrationBody(value));
+        release();
         router.push(routes.people);
       } catch (error) {
         // The mutation keeps the error and the form keeps every entered value.
@@ -74,6 +77,8 @@ export function CreatePerson() {
       }
     },
   });
+
+  useWarnBeforeLeaving(() => !form.state.isDefaultValue);
 
   const text = (name: "firstName" | "lastName" | "username" | "email", label: string, required: boolean) => (
     <form.Field name={name}>
@@ -135,7 +140,11 @@ export function CreatePerson() {
           <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
             {([canSubmit, submitting]) => (
               <div className="flex w-full gap-2 sm:w-auto">
-                <Link href={routes.people} className={formLinkVariants("outline") + " flex-1 sm:flex-none"}>
+                <Link
+                  href={routes.people}
+                  data-discards-changes
+                  className={formLinkVariants("outline") + " flex-1 sm:flex-none"}
+                >
                   {t("cancel")}
                 </Link>
                 <Button

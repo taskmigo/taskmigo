@@ -29,6 +29,7 @@ import { serializeField, templateValid, type TemplateDraftField } from "./ticket
 import { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
 import { typeMutationFailure } from "./ticket-type-management-model";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useUnsavedChanges, useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
 type TicketTypeRow = z.infer<typeof ticketTypeListEnvelope>["data"][number];
 
@@ -47,6 +48,9 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
   const [selected, setSelected] = useState<TemplateDraftField[]>([]);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string>();
+
+  const { release } = useUnsavedChanges();
+  useWarnBeforeLeaving(() => key !== "" || name !== "" || selected.length > 0);
 
   const selectionsValid = templateValid(selected, registry.data?.data ?? []);
 
@@ -71,6 +75,7 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
       );
 
       const created = response.data;
+      release();
       router.push(ticketTypePath(created.id));
     } catch (error) {
       if (!recoverSession(error)) {

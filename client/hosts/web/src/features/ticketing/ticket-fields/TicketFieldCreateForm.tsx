@@ -22,6 +22,7 @@ import { LabelEditor } from "../labels/LabelEditor";
 import { validLabel } from "../labels/translations-model";
 import { panel, panelActions } from "../panel";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useUnsavedChanges, useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
 export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
   const t = useTranslations("ticketFields.create");
@@ -31,6 +32,7 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
   const options = fieldDataType.options.map((value) => ({ value, label: types(value) }));
   const router = useRouter();
   const mutation = useCreateTicketField();
+  const { release } = useUnsavedChanges();
 
   const defaultValues: { key: string; labels: LocalizedLabels; dataType: FieldDataType | "" } = {
     key: "",
@@ -50,6 +52,7 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
       }
       try {
         const created = await mutation.mutateAsync({ ...value, dataType: value.dataType });
+        release();
         router.push(ticketFieldPath(created.id));
       } catch {
         // Mutation state retains the error and the form retains its values.
@@ -57,6 +60,8 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
       }
     },
   });
+
+  useWarnBeforeLeaving(() => !form.state.isDefaultValue);
 
   return (
     <section className="space-y-6">

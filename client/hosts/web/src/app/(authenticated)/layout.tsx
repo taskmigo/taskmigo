@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AccountSettingsSync } from "./AccountSettingsSync";
+import { UnsavedChangesProvider } from "./UnsavedChangesProvider.tsx";
 import { requirePageSession } from "#/internal/server/auth/page-session.ts";
 import { readLocalePreference } from "#/internal/server/i18n/preference.ts";
 import { setLanguage } from "#/internal/server/i18n/set-language.ts";
@@ -13,11 +14,13 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
   const preference = await readLocalePreference();
 
   return (
-    <SdkConnectionProvider>
-      <SdkReady>
-        <AccountSettingsSync preference={preference} setLanguage={setLanguage} />
-      </SdkReady>
-      {children}
-    </SdkConnectionProvider>
+    <UnsavedChangesProvider>
+      <SdkConnectionProvider>
+        <SdkReady>
+          <AccountSettingsSync preference={preference} setLanguage={setLanguage} />
+        </SdkReady>
+        {children}
+      </SdkConnectionProvider>
+    </UnsavedChangesProvider>
   );
 }

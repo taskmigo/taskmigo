@@ -31,6 +31,7 @@ import {
   type TypeStatus,
 } from "./ticket-type-management-model";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
 const statusValues = ["ACTIVE", "RETIRED"] satisfies TypeStatus[];
 
@@ -53,6 +54,7 @@ export function TicketTypeSettings({ initial }: { initial: ManagedTicketType }) 
   const patch = typeUpdate(saved, name, status);
   const changed = Object.keys(patch).length > 0;
   const valid = !!name.trim() && changed && !saving;
+  useWarnBeforeLeaving(() => changed);
 
   function clearFeedback() {
     setFailure(undefined);

@@ -24,6 +24,7 @@ import { PersonField as Text } from "./PersonField.tsx";
 import { PersonSection } from "./PersonSection.tsx";
 import { PersonAvatar } from "./PersonParts.tsx";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useUnsavedChanges, useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
 function toChoices(items: readonly { id: string; code: string; displayName: string }[] | undefined): Choice[] {
   return (items ?? []).map(({ id, code, displayName }) => ({ id, code, displayName }));
@@ -188,6 +189,8 @@ function Editor({
   );
 
   const nothingChanged = profileChanges.length === 0 && changeCount === 0;
+  const { release } = useUnsavedChanges();
+  useWarnBeforeLeaving(() => !nothingChanged);
 
   const save = () => {
     const changes = updateBody(
@@ -203,7 +206,10 @@ function Editor({
     setSaveFailure(undefined);
 
     update.mutate(changes, {
-      onSuccess: done,
+      onSuccess: () => {
+        release();
+        done();
+      },
       onError: (error) => {
         setConfirming(false);
         setSaveFailure(error);
@@ -248,7 +254,11 @@ function Editor({
             <p className="mt-1 font-mono text-sm break-words text-muted-foreground">{person.username}</p>
           </div>
           <div className="flex w-full gap-2 sm:w-auto">
-            <Link href={personPath(id)} className={formLinkVariants("outline") + " flex-1 sm:flex-none"}>
+            <Link
+              href={personPath(id)}
+              data-discards-changes
+              className={formLinkVariants("outline") + " flex-1 sm:flex-none"}
+            >
               {create("cancel")}
             </Link>
             <Button type="submit" className="flex-1 sm:flex-none">

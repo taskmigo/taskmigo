@@ -9,6 +9,7 @@ test.describe("Creation and editing", () => {
         { type: "requirement", description: "TICKET-FR-0006" },
         { type: "requirement", description: "TICKET-UI-0004" },
         { type: "requirement", description: "TICKET-UI-0003" },
+        { type: "requirement", description: "WORKSPACE-AC-0001" },
       ],
     },
     async ({ taskmigo }) => {
@@ -66,6 +67,31 @@ test.describe("Creation and editing", () => {
       await test.step("Then the original title is still displayed", async () => {
         await expect(page.getByRole("heading", { name: original })).toBeVisible();
         await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
+      });
+
+      await test.step("When the editor goes back in the browser with an unsaved title", async () => {
+        await page.getByRole("button", { name: "Edit ticket" }).click();
+        await page.getByLabel("Title", { exact: true }).fill("Forgotten title");
+        await page.goBack();
+      });
+
+      const leaving = page.getByRole("alertdialog", { name: "Leave without saving?" });
+
+      await test.step("Then the editor can stay with the entered title", async () => {
+        await leaving.getByRole("button", { name: "Keep editing" }).click();
+        await expect(page).toHaveURL(detailUrl);
+        await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Forgotten title");
+      });
+
+      await test.step("When the editor goes back again and discards the change", async () => {
+        await page.goBack();
+        await leaving.getByRole("button", { name: "Discard changes" }).click();
+      });
+
+      await test.step("Then the list opens and the stored title is unchanged", async () => {
+        await expect(page).toHaveURL(/\/work\/tickets(\?|$)/);
+        await page.goto(detailUrl);
+        await expect(page.getByRole("heading", { name: original })).toBeVisible();
       });
 
       const updated =

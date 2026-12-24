@@ -352,7 +352,7 @@ The interface supports English, Vietnamese and Japanese. Account shows a Languag
 
 ### Shared feedback
 
-Use the required feedback mappings above for inline errors, recoverable page problems and confirmed transient outcomes. Provide labeled loading states, clear error recovery, predictable tab order, visible focus, and semantic controls. Confirm high-impact operations; do not use confirmation dialogs for ordinary reversible edits. Use the same primitives and token mapping in administrative surfaces after their capabilities are verified.
+Use the required feedback mappings above for inline errors, recoverable page problems and confirmed transient outcomes. Provide labeled loading states, clear error recovery, predictable tab order, visible focus, and semantic controls. Confirm high-impact operations; do not use confirmation dialogs for ordinary reversible edits. Leaving a page with unsaved changes is confirmed by the shared Alert Dialog of `UnsavedChangesProvider`; a form reports its state with `useWarnBeforeLeaving` and its Cancel link carries `data-discards-changes`. Use the same primitives and token mapping in administrative surfaces after their capabilities are verified.
 
 ## Do's and Don'ts
 

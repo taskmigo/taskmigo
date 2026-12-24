@@ -19,6 +19,7 @@ import { DataTypeIcon } from "./DataTypeIcon";
 import { fieldMutationFailure, type FieldDetails } from "./ticket-field-management-model";
 import { useArchiveTicketField, useUpdateFieldLabels } from "./ticket-field-queries";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
 export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
   const t = useTranslations("ticketFields.properties");
@@ -33,6 +34,7 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
   const patch = labelPatch(saved.labels, labels);
   const changed = Object.keys(patch).length > 0;
   const pending = mutation.isPending || archive.isPending;
+  useWarnBeforeLeaving(() => changed);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
