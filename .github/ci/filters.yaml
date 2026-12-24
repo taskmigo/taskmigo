@@ -60,6 +60,7 @@ client:
   - "!client/**/*.md"
   - testing/unicode/**
   - testing/redaction/**
+  - server/apps/migration/src/main/resources/migration/reconciliation/apps/**
   - .github/workflows/client.yaml
 
 dockerfiles:
@@ -175,6 +176,7 @@ ui_visual:
   - e2e/package.json
   - e2e/tsconfig.json
   - server/apps/web/src/main/resources/static/api/docs/openapi.yaml
+  - server/apps/migration/src/main/resources/migration/reconciliation/apps/**
   - DESIGN.md
   - docs/design/**
   - docs/evidence/visual-performance.md

@@ -1,0 +1,102 @@
+---
+groups:
+  title: Groups
+  description: How people are organized.
+  fields:
+    name: Name
+    code: Code
+    description: Description
+people:
+  title: People
+  description: People in your workspace.
+  one: person
+  many: people
+  add: Add person
+  select: Select {displayName}
+  selectAll: Select all people on this page
+  selected: Selected people
+  anyStatus: Any status
+  fields:
+    name: Name
+    status: Status
+  status:
+    active: ACTIVE
+    suspended: SUSPENDED
+    disabled: DISABLED
+    retained: RETAINED
+  delete:
+    label: Delete
+    title: Delete {count, plural, one {# person} other {# people}}?
+    description: "They lose access immediately and cannot be restored. Identifying data is erased after the configured retention period, or immediately when none is configured. Deleting is not atomic: if a deletion fails, the others still continue."
+    list: People to delete
+    submitting: Deleting…
+    done: People deleted
+    partial: Some people were not deleted
+    summary: "{done} deleted, {failed} failed."
+    failures: Failed deletions
+    unavailable: not allowed or no longer available
+    failed: request failed
+addPerson:
+  title: Add person
+  description: Adding a person does not create sign-in credentials. They cannot sign in until credentials are set up separately.
+  cancel: Cancel
+  submitting: Adding…
+  failed: Unable to add person
+  invalid: Check the entered details. A selected Group or Role may no longer exist.
+  forbidden: You are not allowed to add people.
+  conflict: That username or email is already in use.
+  unavailable: The person was not added. Try again.
+  chooseGroups: Choose groups for the new person.
+  chooseRoles: Choose roles for the new person.
+person:
+  title: Person
+  profile: Profile
+  access: Access
+  fields:
+    firstName: First name
+    lastName: Last name
+    displayName: Display name
+    username: Username
+    email: Email
+    retainedAt: Retained at
+  loading: Loading person…
+  failed: Unable to load this person
+  unavailable:
+    title: This person is not available
+    description: The person does not exist or you do not have access to them.
+  edit: Edit
+  statements:
+    title: Effective Statements
+    note: Statements that currently apply to this person. They are grant candidates, not a guarantee that a request is allowed.
+    empty: This person has no effective Statements.
+    code: Code
+    description: Description
+    defaultSort: Code, A to Z
+    many: statements
+    one: statement
+  relations:
+    groups: Groups
+    roles: Roles
+    search: Search groups and roles
+    viaGroup: via group {name}
+    viaRole: via role {name}
+    addGroups: Add groups
+    addRoles: Add roles
+    selectedGroups: Selected groups
+    selectedRoles: Selected roles
+    searchGroups: Search groups
+    searchRoles: Search roles
+    noGroups: No groups found.
+    noRoles: No roles found.
+editPerson:
+  title: Edit {displayName}
+  submit: Save changes
+  submitting: Saving…
+  review: Review what will change for {displayName} before saving.
+  inheritedNote: Inherited entries follow from these assignments and refresh after you save.
+  chooseGroups: Choose the groups for this person.
+  chooseRoles: Choose the roles for this person.
+  conflict: That email is already in use by another person. Nothing was saved.
+  invalid: Check the entered details. A selected Group or Role may no longer exist. Nothing was saved.
+  unavailable: This person can no longer be edited. Nothing was saved.
+  failed: Unable to save the changes. Nothing was saved.

@@ -31,6 +31,7 @@ include(
     ":modules:identity",
     ":modules:internal:eav",
     ":modules:ticket",
+    ":modules:app",
     ":benchmarks:authorization",
     ":testing:architecture",
     ":testing:postgres",

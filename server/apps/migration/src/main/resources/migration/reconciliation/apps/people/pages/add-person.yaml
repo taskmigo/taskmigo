@@ -1,0 +1,85 @@
+---
+actions:
+  openPeople:
+    navigate:
+      page: people
+
+  createPerson:
+    call: users.create
+    input:
+      firstName: $form.firstName
+      lastName: $form.lastName
+      username: $form.username
+      emails: $form.email
+      groupIds: $form.access.group
+      roleIds: $form.access.role
+    onSuccess:
+      navigate:
+        page: people
+    onError:
+      "400": $t(addPerson.invalid)
+      "403": $t(addPerson.forbidden)
+      "409": $t(addPerson.conflict)
+      default: $t(addPerson.unavailable)
+
+layout:
+  - component: Form
+    props:
+      icon: user-plus
+      title: $t(addPerson.title)
+      description: $t(addPerson.description)
+      submitLabel: $t(addPerson.title)
+      submittingLabel: $t(addPerson.submitting)
+      cancelLabel: $t(addPerson.cancel)
+      failed: $t(addPerson.failed)
+      sections:
+        - title: $t(person.profile)
+          fields:
+            - name: firstName
+              type: text
+              label: $t(person.fields.firstName)
+              required: true
+            - name: lastName
+              type: text
+              label: $t(person.fields.lastName)
+              required: true
+            - name: username
+              type: text
+              label: $t(person.fields.username)
+              required: true
+            - name: email
+              type: email
+              list: first
+              label: $t(person.fields.email)
+        - title: $t(person.access)
+          fields:
+            - name: access
+              type: relations
+              label: $t(person.access)
+              searchLabel: $t(person.relations.search)
+              relations:
+                - name: group
+                  label: $t(person.relations.groups)
+                  icon: users
+                  addLabel: $t(person.relations.addGroups)
+                  picker:
+                    operation: groups.list
+                    title: $t(person.relations.addGroups)
+                    description: $t(addPerson.chooseGroups)
+                    selectedLabel: $t(person.relations.selectedGroups)
+                    searchLabel: $t(person.relations.searchGroups)
+                    empty: $t(person.relations.noGroups)
+                - name: role
+                  label: $t(person.relations.roles)
+                  icon: shield
+                  addLabel: $t(person.relations.addRoles)
+                  picker:
+                    operation: roles.list
+                    title: $t(person.relations.addRoles)
+                    description: $t(addPerson.chooseRoles)
+                    selectedLabel: $t(person.relations.selectedRoles)
+                    searchLabel: $t(person.relations.searchRoles)
+                    empty: $t(person.relations.noRoles)
+    on:
+      submit: createPerson
+      cancel: openPeople

@@ -6,6 +6,7 @@
         "audit :: model",
         "audit :: query",
         "query",
+        "app :: app-use-cases",
         "authorization :: log",
         "authorization :: log-use-cases",
         "authorization :: object",

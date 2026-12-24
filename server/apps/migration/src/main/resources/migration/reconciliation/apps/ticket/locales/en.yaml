@@ -1,0 +1,206 @@
+---
+tickets:
+  title: Tickets
+  create: Create ticket
+  many: tickets
+  defaultSort: "Default: Updated, newest first."
+  open: Open
+  openTicket: Open {title}
+  searchByTitle: Search by title
+  filterStatus: Filter status
+  anyStatus: Any status
+  ticketType: Ticket type
+  allTypes: All types
+  unknownType: Unknown type
+  fields:
+    title: Title
+    status: Status
+    type: Type
+    updated: Updated
+  one: ticket
+createTicket:
+  title: Create ticket
+  failed: Unable to create ticket
+  cancel: Cancel
+  creating: Creating…
+  loadingTypes: Loading ticket types…
+  loadTypesFailed: Unable to load ticket types
+  noTypes: No active ticket types are available.
+  chooseType: Choose a type
+  conflict: This ticket type has a newer template. Reload the page and try again.
+ticket:
+  title: Ticket
+  properties: Properties
+  propertiesLabel: Ticket properties
+  descriptionLabel: Ticket description
+  historyLabel: Ticket history
+  history: History
+  fields:
+    type: Ticket type
+    status: Status
+    title: Title
+  loading: Loading ticket…
+  failed: Unable to load ticket
+  edit: Edit ticket
+  updateFailed: Unable to update ticket
+  cancel: Cancel
+  saving: Saving…
+  save: Save changes
+  failure:
+    rejected: The server rejected the submitted values. Review the form and try again.
+    forbidden: You do not have permission to make this change.
+    unconfirmed: The change could not be confirmed. Review the persisted state before trying again.
+  unavailable: It no longer exists, or you cannot open it.
+ticketTypes:
+  title: Ticket types
+  navigationDescription: Define the kinds of tickets your team tracks. Manage templates within each type.
+  description: The types of work and their active templates.
+  one: ticket type
+  many: ticket types
+  defaultSort: Key ascending
+  anyStatus: Any status
+  fields:
+    name: Name
+    key: Key
+    status: Status
+  status:
+    active: Active
+    retired: Retired
+ticketType:
+  title: Ticket type
+  failure:
+    conflict: The changes conflict with existing data. Check the key and selected fields, then try again.
+    forbidden: You do not have permission to make this change.
+    rejected: The server rejected the submitted values. Review the form and try again.
+    unconfirmed: The change could not be confirmed. Review the persisted state before trying again.
+  loading: Loading ticket type…
+  failed: Unable to load ticket type
+  settings: Ticket type settings
+  general: General
+  properties: Properties
+  key: Key
+  name: Name
+  status: Status
+  retiredNote: New Tickets cannot use a retired Type.
+  saving: Saving…
+  save: Save changes
+  cancel: Cancel
+  saved: Ticket type saved.
+  saveFailed: Unable to save ticket type
+  retire:
+    title: Retire this ticket type?
+    description: New Tickets cannot use a retired Type. Existing Tickets and their Templates are preserved, and the Type can be reactivated later.
+    confirm: Confirm retirement
+    cancel: Keep editing
+  appearance:
+    failed: Unable to save appearance
+    title: Appearance
+    color: Color
+    invalidColor: Choose a valid HEX color.
+    icon: Icon
+    saving: Saving…
+    save: Save appearance
+    reset: Reset appearance
+    saved: Appearance saved.
+    preview: Preview
+  icons:
+    ticket: Ticket
+    bug: Bug
+    checkSquare: Check square
+    bookOpen: Book
+    fileText: Document
+    flag: Flag
+    lightbulb: Lightbulb
+    wrench: Wrench
+    shield: Shield
+  templates:
+    title: Templates
+    description: Existing tickets retain their original template.
+    create: Create new version
+    failed: Unable to activate template
+    activated: Template activated.
+    forbidden: You do not have permission to activate a Template.
+    rejected: The server rejected these field rules. Review the values and try again.
+    conflict: Activation conflicts with the current Template or Field registry. Your draft is preserved.
+    unconfirmed: The activation could not be confirmed. Refresh persisted state before trying again.
+  unavailable: It no longer exists, or you cannot open it.
+ticketFields:
+  title: Ticket fields
+  navigationDescription: Configure reusable fields for ticket templates.
+  description: Shared field definitions available to templates.
+  one: ticket field
+  many: ticket fields
+  defaultSort: Key ascending
+  anyStatus: Any status
+  fields:
+    name: Name
+    key: Key
+    status: Status
+    dataType: Data type
+  status:
+    active: Active
+    archived: Archived
+  anyType: Any data type
+ticketField:
+  title: Ticket field
+  failure:
+    conflict: The changes conflict with an existing field. Check the key and try again.
+    forbidden: You do not have permission to make this change.
+    rejected: The server rejected the submitted values. Review the form and try again.
+    missing: This ticket field no longer exists or is unavailable.
+    unconfirmed: The change could not be confirmed. Review the persisted state before trying again.
+  archivedNote: Archived Fields cannot be added to new Templates. Existing Templates and Tickets are preserved.
+  saving: Saving…
+  save: Save changes
+  cancel: Cancel
+  saved: Ticket field saved.
+  saveFailed: Unable to save ticket field
+  archive: Archive ticket field
+  archiveTitle: Archive this ticket field?
+  archiveDescription: Archiving is irreversible. This field cannot be added to new Templates. Existing Tickets and Templates are preserved. Unsaved label changes will not be saved.
+  archiveFailed: Unable to archive ticket field
+  archiving: Archiving…
+  archiveConfirm: Archive field
+  capabilities: Query capabilities
+  operators: Operators
+  sortable: Sortable
+  nullable: Nullable
+  missingTranslations: Missing translations use English.
+  immutable: Key and data type cannot be changed.
+  key: Key
+  dataType: Data type
+  properties: Properties
+  loading: Loading ticket field…
+  failed: Unable to load ticket field
+  unavailable: It no longer exists, or you cannot open it.
+createTicketType:
+  title: Create ticket type
+  properties: Properties
+  key: Key
+  name: Name
+  keyHelp: The key cannot be changed after creation.
+  initialTemplate: Initial template
+  initialTemplateHelp: Configure registered fields and their rules.
+  creating: Creating…
+  cancel: Cancel
+  failed: Unable to create ticket type
+createTicketField:
+  title: Create ticket field
+  properties: Properties
+  key: Key
+  keyHelp: Start with a letter; use letters, digits and underscores. The key cannot be changed after creation.
+  dataType: Data type
+  chooseDataType: Choose a data type
+  dataTypeHelp: The data type cannot be changed after creation.
+  creating: Creating…
+  cancel: Cancel
+  failed: Unable to create ticket field
+  label: Field label
+dataTypes:
+  string: STRING
+  number: NUMBER
+  boolean: BOOLEAN
+  date: DATE
+  datetime: DATETIME
+  uuid: UUID
+  enum: ENUM

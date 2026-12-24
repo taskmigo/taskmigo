@@ -7,7 +7,7 @@ export function ListHeading({
   action,
 }: {
   title: string;
-  description: string;
+  description?: string | undefined;
   headingLevel?: "h1" | "h2";
   action?: ReactNode;
 }) {
@@ -17,7 +17,7 @@ export function ListHeading({
         <Heading className={Heading === "h1" ? "text-2xl font-semibold tracking-tight" : "font-semibold"}>
           {title}
         </Heading>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       {action}
     </div>

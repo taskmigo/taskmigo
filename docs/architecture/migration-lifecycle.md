@@ -44,7 +44,7 @@ Arrows represent execution order. Flyway runs before the data transaction; the s
 ## Boundaries
 
 - The pipeline owns ordering and transaction scope; domain steps own their configuration, loading and provider-owned APIs. There is no global business plan or context shared by InstallStep and UpgradeStep.
-- Reconciliation validates both Identity/Access and OAuth definitions before mutation, then applies Identity/Access before OAuth. Statements, Roles, Groups and Users are applied in dependency order; explicit removal uses reverse order.
+- Reconciliation validates Identity/Access, OAuth and built-in app definitions before mutation, then applies them in that order. A built-in app is replaced when its [manifest](../../server/apps/migration/src/main/resources/migration/reconciliation/apps) differs from the installed one, and removed when the product no longer has it. Statements, Roles, Groups and Users are applied in dependency order; explicit removal uses reverse order.
 - The installation_state row is the sole lifecycle authority. No row means first installation; an existing row means pending upgrades only. The target build version is stored even when no historical step is required.
 - First-install definitions are read only on the install path. The example Ticket flag affects only the example, not required registry initialization; no example is backfilled on upgrade. See [TicketBootstrapStep](../../server/apps/migration/src/main/java/io/taskmigo/migration/install/ticket/TicketBootstrapStep.java) and [Workspace specification](../product/workspace.md) for the consumer-specific behavior.
 - Managed definitions and ordinary user data have distinct ownership. Do not introduce nontransactional effects into a retryable data transaction.

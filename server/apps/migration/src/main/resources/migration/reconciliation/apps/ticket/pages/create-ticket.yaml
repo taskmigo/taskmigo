@@ -1,0 +1,78 @@
+---
+data:
+  types:
+    operation: ticketTypes.list
+
+actions:
+  create:
+    call: tickets.create
+    input:
+      ticketTypeId: $form.ticketTypeId
+      expectedTemplateVersionId: $choice.ticketTypeId.currentTemplate.id
+      title: $form.title
+      status: $form.status
+      customFields: $form.customFields
+    onSuccess:
+      navigate:
+        page: tickets
+    onError:
+      "400": $t(ticket.failure.rejected)
+      "403": $t(ticket.failure.forbidden)
+      "409": $t(createTicket.conflict)
+      "422": $t(ticket.failure.rejected)
+      default: $t(ticket.failure.unconfirmed)
+  cancel:
+    navigate:
+      page: tickets
+
+layout:
+  - component: Form
+    props:
+      title: $t(createTicket.title)
+      submitLabel: $t(createTicket.title)
+      submittingLabel: $t(createTicket.creating)
+      cancelLabel: $t(createTicket.cancel)
+      failed: $t(createTicket.failed)
+      workspace:
+        main: $t(ticket.descriptionLabel)
+        aside: $t(ticket.propertiesLabel)
+      sections:
+        - fields:
+            - name: title
+              type: text
+              label: $t(ticket.fields.title)
+              required: true
+        - title: $t(ticket.properties)
+          aside: true
+          fields:
+            - name: ticketTypeId
+              type: select
+              label: $t(ticket.fields.type)
+              placeholder: $t(createTicket.chooseType)
+              required: true
+              options:
+                data: $data.types
+                label: name
+                format: appearance
+                having:
+                  - field: status
+                    in:
+                      - ACTIVE
+                  - field: currentTemplate
+                    present: true
+                loading: $t(createTicket.loadingTypes)
+                failed: $t(createTicket.loadTypesFailed)
+                empty: $t(createTicket.noTypes)
+            - name: status
+              type: text
+              label: $t(ticket.fields.status)
+              required: true
+            - name: customFields
+              type: dynamic
+              label: $t(ticket.properties)
+              definitions: $choice.ticketTypeId.currentTemplate.fields
+              markdown:
+                - description
+    on:
+      submit: create
+      cancel: cancel

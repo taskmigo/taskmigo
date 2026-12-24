@@ -108,12 +108,7 @@ export {
   type ManagedTicketType,
   type TypeStatus,
 } from "#/contracts/ticketing.ts";
-export {
-  workspaceContract,
-  workspaceProbeEnvelope,
-  workspaceDestination,
-  type WorkspaceDestination,
-} from "#/contracts/workspace.ts";
+export { appsContract, appListEnvelope, appPageEnvelope, type AppLink, type AppPage } from "#/contracts/apps.ts";
 
 export {
   languageAnalysisEnvelope,

@@ -108,7 +108,7 @@ jobs:
           authorization_naming_probe=hosts/authorization/src/features/login/naming-guard-probe.tsx
           ui_naming_probe=packages/ui/src/forms/naming-guard-probe.tsx
           kernel_probe=hosts/web/src/internal/server/bff/kernel-guard-probe.ts
-          feature_probe=hosts/web/src/features/ticketing/kernel-guard-probe.ts
+          feature_probe=hosts/web/src/features/apps/kernel-guard-probe.ts
           segmenter_probe=packages/foundation/src/segmenter-guard-probe.ts
           test ! -e "$segmenter_probe"
           test ! -e "$probe" && test ! -e "$auth_probe"
@@ -147,8 +147,8 @@ jobs:
           done
 
           cat > "$kernel_probe" <<'EOF'
-          import "#/features/ticketing/model.ts";
-          import "../../../features/ticketing/model";
+          import "#/features/apps/operations.ts";
+          import "../../../features/apps/operations";
           import "#/app/_layouts/workspace/navigation.ts";
           import "#/app/page.tsx";
           import "#/internal/shared/resources/ResourceList.tsx";

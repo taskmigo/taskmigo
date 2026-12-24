@@ -1,12 +1,23 @@
 "use client";
 
+import type { AppLink } from "@taskmigo/protocol";
 import { Breadcrumb, BreadcrumbList } from "@taskmigo/ui/Breadcrumb";
 import { Button, linkButtonVariants } from "@taskmigo/ui/Button";
 import { ContentCard } from "@taskmigo/ui/ContentCard";
 import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui/Popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@taskmigo/ui/Sheet";
 import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
-import { LogOut, Menu, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-react";
+import {
+  House,
+  LogOut,
+  Menu,
+  MoreHorizontal,
+  PanelLeft,
+  Settings,
+  Sun,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
@@ -16,7 +27,7 @@ import { matchesRoute, routes } from "#/routes.ts";
 import { DisplayPreferences } from "./DisplayPreferences";
 import { animateThemeChange, setAppearance, themeColorPreference, usePreference } from "./display-preferences";
 import { BreadcrumbSlot } from "./PageTitle";
-import { isSettingsRoute, overview, settings, type Destination } from "./navigation";
+import { isSettingsLink, isSettingsRoute, linkIcon } from "./navigation";
 import { DiscoveryFailure, useWorkspaceAccess, WorkspaceAccessProvider } from "./WorkspaceAccess.tsx";
 import { ConnectionFeedback } from "#/app/(authenticated)/ConnectionFeedback.tsx";
 import { SdkReady } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
@@ -89,47 +100,52 @@ const AccountMenu = memo(function AccountMenu({ name, compact = false }: { name:
 function Navigation({ close }: { close?: () => void }) {
   const t = useTranslations("shell");
   const pathname = usePathname();
-  const { items } = useWorkspaceAccess();
-  const access = items ?? [];
-  const settingsAvailable = access.some((item) => "group" in item);
+  const { links } = useWorkspaceAccess();
+  const inGroup = (group: string) => links?.filter((link) => link.group === group) ?? [];
+  const team = inGroup("team");
 
-  const link = (item: typeof overview | typeof settings | Destination) => {
-    const title = t(`nav.${item.label}`);
-    const selected = item.href === routes.settings ? isSettingsRoute(pathname) : matchesRoute(pathname, item.href);
+  const entry = (title: string, href: string, Icon: LucideIcon, selected: boolean) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={selected ? "page" : undefined}
+      title={title}
+      aria-label={title}
+      className={linkButtonVariants(
+        selected ? "secondary" : "ghost",
+        `h-11 w-full justify-start gap-3 px-3 md:max-lg:justify-center md:max-lg:px-0 lg:group-data-[compact=true]/shell:justify-center lg:group-data-[compact=true]/shell:px-0 ${selected ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`,
+      )}
+      {...(close ? { onClick: close } : {})}
+    >
+      <Icon className="size-5 shrink-0" />
+      <span className="md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">{title}</span>
+    </Link>
+  );
 
-    return (
-      <Link
-        key={item.href}
-        href={item.href}
-        aria-current={selected ? "page" : undefined}
-        title={title}
-        aria-label={title}
-        className={linkButtonVariants(
-          selected ? "secondary" : "ghost",
-          `h-11 w-full justify-start gap-3 px-3 md:max-lg:justify-center md:max-lg:px-0 lg:group-data-[compact=true]/shell:justify-center lg:group-data-[compact=true]/shell:px-0 ${selected ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`,
-        )}
-        {...(close ? { onClick: close } : {})}
-      >
-        <item.icon className="size-5 shrink-0" />
-        <span className="md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">{title}</span>
-      </Link>
-    );
-  };
+  const appEntry = (link: AppLink) => entry(link.label, link.path, linkIcon(link), matchesRoute(pathname, link.path));
 
   return (
     <nav aria-label={t("workspaceNavigation")} className="flex flex-col gap-1">
       <p className="px-3 py-2 text-xs font-semibold text-muted-foreground md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
         {t("workspace")}
       </p>
-      {items ? link(overview) : <Skeleton aria-hidden="true" className="h-11 w-full" />}
-      {access.filter((item) => item.href === routes.tickets).map((item) => link(item))}
-      {access.some((item) => item.href === routes.people || item.href === routes.groups) && (
+      {links ? (
+        entry(t("nav.overview"), routes.overview, House, matchesRoute(pathname, routes.overview))
+      ) : (
+        <Skeleton aria-hidden="true" className="h-11 w-full" />
+      )}
+      {inGroup("workspace").map((link) => appEntry(link))}
+      {team.length > 0 && (
         <p className="mt-4 px-3 py-2 text-xs font-semibold text-muted-foreground md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
           {t("team")}
         </p>
       )}
-      {access.filter((item) => item.href === routes.people || item.href === routes.groups).map((item) => link(item))}
-      {settingsAvailable && <div className="mt-4 border-t pt-3">{link(settings)}</div>}
+      {team.map((link) => appEntry(link))}
+      {links?.some((link) => isSettingsLink(link)) && (
+        <div className="mt-4 border-t pt-3">
+          {entry(t("nav.settings"), routes.settings, Settings, isSettingsRoute(pathname, links))}
+        </div>
+      )}
     </nav>
   );
 }

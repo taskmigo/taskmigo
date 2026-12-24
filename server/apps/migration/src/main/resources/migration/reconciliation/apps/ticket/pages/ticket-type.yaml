@@ -1,0 +1,189 @@
+---
+data:
+  type:
+    operation: ticketTypes.get
+    input:
+      id: $params.ticketTypeId
+  templates:
+    operation: ticketTypes.listTemplates
+    input:
+      id: $params.ticketTypeId
+  template:
+    operation: ticketTypes.getTemplate
+    input:
+      id: $params.ticketTypeId
+      templateVersionId: $version.id
+  registry:
+    operation: ticketFields.list
+
+record:
+  data: $data.type
+  title: name
+  loading: $t(ticketType.loading)
+  failed: $t(ticketType.failed)
+  unavailable:
+    title: $t(ticketType.failed)
+    description: $t(ticketType.unavailable)
+
+actions:
+  saveProperties:
+    call: ticketTypes.update
+    input:
+      id: $params.ticketTypeId
+      patch:
+        name: $form.name
+        status: $form.status
+    onlyChanged: true
+    confirm:
+      title: $t(ticketType.retire.title)
+      description: $t(ticketType.retire.description)
+      submitLabel: $t(ticketType.retire.confirm)
+      submittingLabel: $t(ticketType.saving)
+      cancelLabel: $t(ticketType.retire.cancel)
+      when:
+        field: status
+        in:
+          - RETIRED
+    onSuccess:
+      message: $t(ticketType.saved)
+    onError:
+      "400": $t(ticketType.failure.rejected)
+      "403": $t(ticketType.failure.forbidden)
+      "409": $t(ticketType.failure.conflict)
+      "422": $t(ticketType.failure.rejected)
+      default: $t(ticketType.failure.unconfirmed)
+  saveAppearance:
+    call: ticketTypes.update
+    input:
+      id: $params.ticketTypeId
+      patch:
+        color: $form.appearance.color
+        icon: $form.appearance.icon
+    onlyChanged: true
+    onSuccess:
+      message: $t(ticketType.appearance.saved)
+    onError:
+      "400": $t(ticketType.failure.rejected)
+      "403": $t(ticketType.failure.forbidden)
+      "409": $t(ticketType.failure.conflict)
+      "422": $t(ticketType.failure.rejected)
+      default: $t(ticketType.failure.unconfirmed)
+  activateTemplate:
+    call: ticketTypes.createTemplate
+    input:
+      id: $params.ticketTypeId
+      expectedTemplateVersionId: $version.id
+      fields: $form.fields
+    onSuccess:
+      message: $t(ticketType.templates.activated)
+    onError:
+      "400": $t(ticketType.templates.rejected)
+      "403": $t(ticketType.templates.forbidden)
+      "409": $t(ticketType.templates.conflict)
+      "422": $t(ticketType.templates.rejected)
+      default: $t(ticketType.templates.unconfirmed)
+
+layout:
+  - component: RecordHeader
+    data: $data.type
+    props:
+      title: name
+      subtitle: key
+      tile:
+        color: color
+        icon: icon
+      badge:
+        field: status
+        values:
+          ACTIVE: $t(ticketTypes.status.active)
+          RETIRED: $t(ticketTypes.status.retired)
+        tones:
+          ACTIVE: success
+
+  - component: Tabs
+    props:
+      label: $t(ticketType.settings)
+      tabs:
+        - slot: general
+          label: $t(ticketType.general)
+        - slot: templates
+          label: $t(ticketType.templates.title)
+    slots:
+      general:
+        - component: Columns
+          slots:
+            main:
+              - component: PanelForm
+                data: $data.type
+                props:
+                  title: $t(ticketType.properties)
+                  submitLabel: $t(ticketType.save)
+                  submittingLabel: $t(ticketType.saving)
+                  cancelLabel: $t(ticketType.cancel)
+                  failed: $t(ticketType.saveFailed)
+                  fields:
+                    - name: name
+                      type: text
+                      label: $t(ticketType.name)
+                      required: true
+                    - name: status
+                      type: select
+                      label: $t(ticketType.status)
+                      required: true
+                      options:
+                        ACTIVE: $t(ticketTypes.status.active)
+                        RETIRED: $t(ticketTypes.status.retired)
+                    - name: key
+                      type: text
+                      label: $t(ticketType.key)
+                      readOnly: true
+                  notes:
+                    - text: $t(ticketType.retiredNote)
+                      visible:
+                        field: status
+                        in:
+                          - RETIRED
+                on:
+                  submit: saveProperties
+            aside:
+              - component: PanelForm
+                data: $data.type
+                props:
+                  title: $t(ticketType.appearance.title)
+                  submitLabel: $t(ticketType.appearance.save)
+                  submittingLabel: $t(ticketType.appearance.saving)
+                  cancelLabel: $t(ticketType.cancel)
+                  failed: $t(ticketType.appearance.failed)
+                  fields:
+                    - name: appearance
+                      type: appearance
+                      label: $t(ticketType.appearance.color)
+                      title: name
+                      iconLabel: $t(ticketType.appearance.icon)
+                      invalid: $t(ticketType.appearance.invalidColor)
+                      preview: $t(ticketType.appearance.preview)
+                      reset: $t(ticketType.appearance.reset)
+                      icons:
+                        TICKET: $t(ticketType.icons.ticket)
+                        BUG: $t(ticketType.icons.bug)
+                        CHECK_SQUARE: $t(ticketType.icons.checkSquare)
+                        BOOK_OPEN: $t(ticketType.icons.bookOpen)
+                        FILE_TEXT: $t(ticketType.icons.fileText)
+                        FLAG: $t(ticketType.icons.flag)
+                        LIGHTBULB: $t(ticketType.icons.lightbulb)
+                        WRENCH: $t(ticketType.icons.wrench)
+                        SHIELD: $t(ticketType.icons.shield)
+                on:
+                  submit: saveAppearance
+      templates:
+        - component: VersionHistory
+          data: $data.templates
+          props:
+            title: $t(ticketType.templates.title)
+            description: $t(ticketType.templates.description)
+            createLabel: $t(ticketType.templates.create)
+            failed: $t(ticketType.templates.failed)
+            version: $data.template
+            registry: $data.registry
+          on:
+            activate: activateTemplate

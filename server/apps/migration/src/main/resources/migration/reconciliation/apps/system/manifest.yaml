@@ -1,0 +1,34 @@
+---
+schemaVersion: 1
+id: system
+version: 1.0.0
+name: System
+
+operations:
+  - audit.listUserLogs
+  - configuration.get
+
+locales:
+  default: en
+  supported: [en, vi, ja]
+
+pages:
+  - id: configuration
+    path: /system/configuration
+    code: configuration
+    title: $t(configuration.title)
+    file: pages/configuration.yaml
+    navigation:
+      group: system
+      icon: sliders-horizontal
+      description: $t(configuration.navigationDescription)
+
+  - id: auditHistory
+    path: /system/audit-logs/users
+    code: audit
+    title: $t(auditHistory.title)
+    file: pages/audit-history.yaml
+    navigation:
+      group: system
+      icon: history
+      description: $t(auditHistory.navigationDescription)

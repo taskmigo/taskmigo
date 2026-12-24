@@ -40,6 +40,10 @@ Always initialize declared shared Fields and Types on first installation, indepe
 
 Disable only the example, not Fields or Types. Types referencing the same declared Field share identity. System Operator and Administrator may update Tickets through ordinary authorization; Basic User receives no special edit grant. Failure/concurrency cannot create partial or duplicate seed data. Restart, upgrade, later option changes and ordinary editing/deletion do not restore, duplicate or backfill business data. [Migration lifecycle](../architecture/migration-lifecycle.md) owns technical realization.
 
+### INSTALLATION-FR-0007 — Install the built-in apps
+
+**INSTALLATION-FR-0007:** Every workspace destination that a User can open or be denied belongs to an app. Taskmigo comes with four apps: Tickets, People, Access and System. Installation adds them, an upgrade brings each one to the version of the installed release, and Users cannot remove them. An app states its pages with their titles, translations and places in the navigation, and each page has a stable code that [Statements](access.md#installed-access-defaults) use to show or hide it; several pages may share one code. Two apps can never have the same page address or code. An invalid app stops the installation before anything changes.
+
 ## User Experience
 
 ### WORKSPACE-UI-0001 — Home
@@ -52,7 +56,7 @@ Focused form, shown in the language the sign-in provider or browser prefers, wit
 
 ### WORKSPACE-UI-0002 — Workspace shell
 
-Overview is the signed-in entry; show permitted Tickets, Team (People and Groups) and Settings. Current destination has readable accent treatment. Desktop uses persistent collapsible sidebar and top bar; tablet compact rail; mobile navigation drawer. Content uses the full available width. Account menu offers account access, System/Light/Dark appearance, Theme color (Indigo or Blue) and Sign out. Theme color belongs to the account ([GENERAL-FR-0003](general.md#general-fr-0003--keep-display-preferences-on-the-account)). The desktop sidebar is 256 pixels wide. Sign out ends the user's current signed-in access. Show confirmed readable destinations only; denied or failed discovery must never grant access. The current navigation conflates failed discovery with unavailable destinations; recovery is tracked in [#457](https://github.com/taskmigo/taskmigo/issues/457). [Desktop](../design/screens/workspace/desktop-light.webp), [mobile](../design/screens/workspace/mobile-light.webp).
+Overview is the signed-in entry; show permitted Tickets, Team (People and Groups) and Settings. Current destination has readable accent treatment. Desktop uses persistent collapsible sidebar and top bar; tablet compact rail; mobile navigation drawer. Content uses the full available width. Account menu offers account access, System/Light/Dark appearance, Theme color (Indigo or Blue) and Sign out. Theme color belongs to the account ([GENERAL-FR-0003](general.md#general-fr-0003--keep-display-preferences-on-the-account)). The desktop sidebar is 256 pixels wide. Sign out ends the user's current signed-in access. Show only the apps that the User's effective [Statements](access.md#installed-access-defaults) let them see. Seeing an app never grants access to its data, and opening one without that access shows the denied state. When the app list cannot be loaded, say so and offer to try again; never present it as having no access. [Desktop](../design/screens/workspace/desktop-light.webp), [mobile](../design/screens/workspace/mobile-light.webp).
 
 ### WORKSPACE-UI-0003 — Overview
 

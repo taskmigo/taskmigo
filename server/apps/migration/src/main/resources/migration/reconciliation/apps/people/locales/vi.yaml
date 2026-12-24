@@ -1,0 +1,102 @@
+---
+groups:
+  title: Nhóm người dùng
+  description: Cách các thành viên được tổ chức.
+  fields:
+    name: Tên
+    code: Mã
+    description: Mô tả
+people:
+  title: Thành viên
+  description: Các thành viên trong không gian làm việc của bạn.
+  one: thành viên
+  many: thành viên
+  add: Thêm thành viên
+  select: Chọn {displayName}
+  selectAll: Chọn tất cả thành viên trên trang này
+  selected: Thành viên đã chọn
+  anyStatus: Mọi trạng thái
+  fields:
+    name: Tên
+    status: Trạng thái
+  status:
+    active: Đang hoạt động
+    suspended: Tạm ngưng
+    disabled: Đã vô hiệu hoá
+    retained: Đang lưu giữ
+  delete:
+    label: Xoá
+    title: Xoá {count} thành viên?
+    description: "Họ mất quyền truy cập ngay lập tức và không thể khôi phục. Dữ liệu nhận dạng bị xoá sau thời gian lưu giữ đã cấu hình, hoặc xoá ngay nếu chưa cấu hình. Việc xoá không mang tính nguyên tử: nếu một lần xoá thất bại, các lần còn lại vẫn tiếp tục."
+    list: Thành viên sẽ bị xoá
+    submitting: Đang xoá…
+    done: Đã xoá thành viên
+    partial: Một số thành viên chưa được xoá
+    summary: Đã xoá {done}, thất bại {failed}.
+    failures: Các lần xoá thất bại
+    unavailable: không được phép hoặc không còn tồn tại
+    failed: yêu cầu thất bại
+addPerson:
+  title: Thêm thành viên
+  description: Việc thêm thành viên không tạo thông tin đăng nhập. Họ không thể đăng nhập cho đến khi thông tin đăng nhập được thiết lập riêng.
+  cancel: Huỷ
+  submitting: Đang thêm…
+  failed: Không thể thêm thành viên
+  invalid: Hãy kiểm tra thông tin đã nhập. Nhóm người dùng hoặc vai trò đã chọn có thể không còn tồn tại.
+  forbidden: Bạn không có quyền thêm thành viên.
+  conflict: Tên đăng nhập hoặc email này đã được sử dụng.
+  unavailable: Chưa thêm được thành viên. Hãy thử lại.
+  chooseGroups: Chọn nhóm người dùng cho thành viên mới.
+  chooseRoles: Chọn vai trò cho thành viên mới.
+person:
+  title: Người dùng
+  profile: Hồ sơ
+  access: Quyền truy cập
+  fields:
+    firstName: Tên riêng
+    lastName: Họ
+    displayName: Tên hiển thị
+    username: Tên đăng nhập
+    email: Email
+    retainedAt: Lưu giữ lúc
+  loading: Đang tải người dùng…
+  failed: Không thể tải người dùng này
+  unavailable:
+    title: Không có người dùng này
+    description: Người dùng không tồn tại hoặc bạn không có quyền truy cập.
+  edit: Sửa
+  statements:
+    title: Statement hiệu lực
+    note: Các Statement đang áp dụng cho người này. Đây là các quyền ứng viên, không bảo đảm một yêu cầu được cho phép.
+    empty: Người này không có Statement hiệu lực.
+    code: Mã
+    description: Mô tả
+    defaultSort: Mã, A đến Z
+    many: statement
+    one: statement
+  relations:
+    groups: Nhóm
+    roles: Vai trò
+    search: Tìm nhóm và vai trò
+    viaGroup: qua nhóm {name}
+    viaRole: qua vai trò {name}
+    addGroups: Thêm nhóm người dùng
+    addRoles: Thêm vai trò
+    selectedGroups: Nhóm người dùng đã chọn
+    selectedRoles: Vai trò đã chọn
+    searchGroups: Tìm nhóm người dùng
+    searchRoles: Tìm vai trò
+    noGroups: Không tìm thấy nhóm người dùng.
+    noRoles: Không tìm thấy vai trò.
+editPerson:
+  title: Sửa {displayName}
+  submit: Lưu thay đổi
+  submitting: Đang lưu…
+  review: Xem lại những gì sẽ thay đổi cho {displayName} trước khi lưu.
+  inheritedNote: Mục kế thừa phát sinh từ các mục được gán và sẽ cập nhật sau khi lưu.
+  chooseGroups: Chọn nhóm cho người này.
+  chooseRoles: Chọn vai trò cho người này.
+  conflict: Email này đã được người khác sử dụng. Chưa có gì được lưu.
+  invalid: Hãy kiểm tra thông tin đã nhập. Nhóm hoặc vai trò đã chọn có thể không còn tồn tại. Chưa có gì được lưu.
+  unavailable: Không thể chỉnh sửa người này nữa. Chưa có gì được lưu.
+  failed: Không thể lưu thay đổi. Chưa có gì được lưu.

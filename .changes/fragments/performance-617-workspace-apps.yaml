@@ -1,0 +1,4 @@
+---
+kind: performance
+body: Show workspace navigation from one app list that access Statements filter, instead of requesting data from nine lists on every load. Every workspace page, its menu entry and its title now come from the files of four built-in apps, which installation and upgrades keep up to date. The pages work as before, with small differences in spacing and headings.
+time: 2026-12-23T18:52:00Z

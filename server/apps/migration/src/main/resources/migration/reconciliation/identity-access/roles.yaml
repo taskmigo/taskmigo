@@ -3,6 +3,8 @@
   displayName: Basic User
   description: The default role for all users. This role allows users to access the system and perform basic operations.
   statements:
+    - app_list_request_allow
+    - app_list_object_basic_user
     - ticket_history_request_creator
     - ticket_history_object_creator
 

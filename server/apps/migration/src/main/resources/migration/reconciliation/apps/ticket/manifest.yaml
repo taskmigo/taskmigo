@@ -1,0 +1,100 @@
+---
+schemaVersion: 1
+id: ticket
+version: 1.0.0
+name: Tickets
+
+locales:
+  default: en
+  supported: [en, vi, ja]
+
+operations:
+  - ticketFields.archive
+  - ticketFields.create
+  - ticketFields.get
+  - ticketFields.list
+  - ticketFields.updateLabels
+  - ticketTypes.create
+  - ticketTypes.createTemplate
+  - ticketTypes.get
+  - ticketTypes.getTemplate
+  - ticketTypes.list
+  - ticketTypes.listTemplates
+  - ticketTypes.update
+  - tickets.create
+  - tickets.get
+  - tickets.history
+  - tickets.list
+  - tickets.update
+
+pages:
+  - id: tickets
+    path: /work/tickets
+    code: tickets
+    title: $t(tickets.title)
+    file: pages/tickets.yaml
+    navigation:
+      group: workspace
+      icon: clipboard-list
+
+  - id: createTicket
+    path: /work/tickets/new
+    code: tickets
+    title: $t(createTicket.title)
+    file: pages/create-ticket.yaml
+    parent: tickets
+
+  - id: ticket
+    path: "/work/tickets/{ticketId}"
+    code: tickets
+    title: $t(ticket.title)
+    file: pages/ticket.yaml
+    parent: tickets
+
+  - id: ticketTypes
+    path: /work/ticket-types
+    code: ticketTypes
+    title: $t(ticketTypes.title)
+    file: pages/ticket-types.yaml
+    navigation:
+      group: ticketManagement
+      icon: layers
+      description: $t(ticketTypes.navigationDescription)
+
+  - id: createTicketType
+    path: /work/ticket-types/new
+    code: ticketTypes
+    title: $t(createTicketType.title)
+    file: pages/create-ticket-type.yaml
+    parent: ticketTypes
+
+  - id: ticketType
+    path: "/work/ticket-types/{ticketTypeId}"
+    code: ticketTypes
+    title: $t(ticketType.title)
+    file: pages/ticket-type.yaml
+    parent: ticketTypes
+
+  - id: ticketFields
+    path: /work/ticket-fields
+    code: ticketFields
+    title: $t(ticketFields.title)
+    file: pages/ticket-fields.yaml
+    navigation:
+      group: ticketManagement
+      icon: file-text
+      description: $t(ticketFields.navigationDescription)
+
+  - id: createTicketField
+    path: /work/ticket-fields/new
+    code: ticketFields
+    title: $t(createTicketField.title)
+    file: pages/create-ticket-field.yaml
+    parent: ticketFields
+
+  - id: ticketField
+    path: "/work/ticket-fields/{fieldId}"
+    code: ticketFields
+    title: $t(ticketField.title)
+    file: pages/ticket-field.yaml
+    parent: ticketFields

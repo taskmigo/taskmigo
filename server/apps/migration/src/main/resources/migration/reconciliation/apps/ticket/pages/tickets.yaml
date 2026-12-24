@@ -1,0 +1,105 @@
+---
+data:
+  tickets:
+    operation: tickets.list
+  types:
+    operation: ticketTypes.list
+
+actions:
+  openCreateTicket:
+    navigate:
+      page: createTicket
+
+layout:
+  - component: PageHeader
+    props:
+      title: $t(tickets.title)
+    slots:
+      actions:
+        - component: Button
+          data: $data.types
+          props:
+            label: $t(tickets.create)
+            icon: plus
+            primary: true
+            having:
+              - field: status
+                in:
+                  - ACTIVE
+              - field: currentTemplate
+                present: true
+          on:
+            press: openCreateTicket
+
+  - component: ResourceTable
+    data: $data.tickets
+    props:
+      subject:
+        one: $t(tickets.one)
+        many: $t(tickets.many)
+      emptyIcon: clipboard-list
+      chooseColumns: true
+      search:
+        filters:
+          title: search
+          status: status
+          ticketTypeId: ticketTypeId
+        sorts: sorts
+        unsorted:
+          sortBy: "-updatedAt"
+        expression:
+          input: expression
+          language: tickets.list
+          placeholder: object.status == "Open"
+          sortFields: true
+      defaultSort:
+        column: updatedAt
+        descending: true
+        description: $t(tickets.defaultSort)
+      open:
+        heading: $t(tickets.open)
+        label: $t(tickets.openTicket)
+        navigate:
+          page: ticket
+          params:
+            ticketId: $row.id
+      card:
+        title: title
+        details:
+          - status
+          - ticketTypeId
+          - updatedAt
+      columns:
+        - field: title
+          label: $t(tickets.fields.title)
+          shown: always
+          leadingIcon: clipboard-list
+          wide: true
+          link:
+            page: ticket
+            params:
+              ticketId: $row.id
+          filter:
+            type: text
+            label: $t(tickets.searchByTitle)
+        - field: status
+          label: $t(tickets.fields.status)
+          format: badge
+          filter:
+            type: text
+            label: $t(tickets.filterStatus)
+            hint: $t(tickets.anyStatus)
+        - field: ticketTypeId
+          label: $t(tickets.fields.type)
+          format: appearance
+          reference:
+            data: $data.types
+            label: name
+            missing: $t(tickets.unknownType)
+          filter:
+            type: select
+            label: $t(tickets.ticketType)
+            any: $t(tickets.allTypes)
+        - field: updatedAt
+          label: $t(tickets.fields.updated)
+          format: date

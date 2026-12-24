@@ -1,0 +1,81 @@
+---
+data:
+  fields:
+    operation: ticketFields.list
+
+actions:
+  openCreateTicketField:
+    navigate:
+      page: createTicketField
+
+layout:
+  - component: PageHeader
+    props:
+      title: $t(ticketFields.title)
+      description: $t(ticketFields.description)
+    slots:
+      actions:
+        - component: Button
+          props:
+            label: $t(createTicketField.title)
+            icon: plus
+            primary: true
+          on:
+            press: openCreateTicketField
+
+  - component: ResourceTable
+    data: $data.fields
+    props:
+      paging: none
+      keepSearch: true
+      chooseColumns: true
+      subject:
+        one: $t(ticketFields.one)
+        many: $t(ticketFields.many)
+      defaultSort:
+        column: key
+        description: $t(ticketFields.defaultSort)
+      columns:
+        - field: labels
+          label: $t(ticketFields.fields.name)
+          shown: always
+          sortable: true
+          wide: true
+          link:
+            page: ticketField
+            params:
+              fieldId: $row.id
+          filter:
+            type: text
+        - field: key
+          label: $t(ticketFields.fields.key)
+          shown: wide
+          sortable: true
+          filter:
+            type: text
+        - field: dataType
+          label: $t(ticketFields.fields.dataType)
+          sortable: true
+          values:
+            STRING: $t(dataTypes.string)
+            NUMBER: $t(dataTypes.number)
+            BOOLEAN: $t(dataTypes.boolean)
+            DATE: $t(dataTypes.date)
+            DATETIME: $t(dataTypes.datetime)
+            UUID: $t(dataTypes.uuid)
+            ENUM: $t(dataTypes.enum)
+          filter:
+            type: select
+            any: $t(ticketFields.anyType)
+        - field: status
+          label: $t(ticketFields.fields.status)
+          format: badge
+          sortable: true
+          values:
+            ACTIVE: $t(ticketFields.status.active)
+            ARCHIVED: $t(ticketFields.status.archived)
+          tones:
+            ACTIVE: success
+          filter:
+            type: select
+            any: $t(ticketFields.anyStatus)

@@ -1,0 +1,21 @@
+---
+data:
+  roles:
+    operation: roles.list
+
+layout:
+  - component: PageHeader
+    props:
+      title: $t(roles.title)
+      description: $t(roles.description)
+
+  - component: ResourceTable
+    data: $data.roles
+    props:
+      columns:
+        - field: displayName
+          label: $t(roles.fields.name)
+        - field: code
+          label: $t(roles.fields.code)
+        - field: description
+          label: $t(roles.fields.description)

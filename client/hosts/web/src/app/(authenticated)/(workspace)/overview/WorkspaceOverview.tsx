@@ -6,11 +6,12 @@ import { ArrowRight, ClipboardList, Settings, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { routes } from "#/routes.ts";
+import { isSettingsLink } from "#/app/_layouts/workspace/navigation.ts";
 import { useWorkspaceAccess } from "#/app/_layouts/workspace/WorkspaceAccess.tsx";
 
 export function WorkspaceOverview() {
   const t = useTranslations("overview");
-  const { items: access, incomplete } = useWorkspaceAccess();
+  const { links: access, incomplete } = useWorkspaceAccess();
 
   const cards = [
     {
@@ -19,15 +20,15 @@ export function WorkspaceOverview() {
       href: routes.tickets,
       action: t("tickets.action"),
       icon: ClipboardList,
-      available: access?.some((item) => item.href === routes.tickets),
+      available: access?.some((item) => item.path === routes.tickets),
     },
     {
       title: t("team.title"),
       description: t("team.description"),
-      href: access?.some((item) => item.href === routes.people) ? routes.people : routes.groups,
+      href: access?.some((item) => item.path === routes.people) ? routes.people : routes.groups,
       action: t("team.action"),
       icon: Users,
-      available: access?.some((item) => item.href === routes.people || item.href === routes.groups),
+      available: access?.some((item) => item.path === routes.people || item.path === routes.groups),
     },
     {
       title: t("settings.title"),
@@ -35,7 +36,7 @@ export function WorkspaceOverview() {
       href: routes.settings,
       action: t("settings.action"),
       icon: Settings,
-      available: access?.some((item) => "group" in item),
+      available: access?.some((item) => isSettingsLink(item)),
     },
   ];
 

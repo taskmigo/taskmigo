@@ -450,6 +450,38 @@ CREATE INDEX ix_tickets_ticket_type_id ON tickets(ticket_type_id);
 CREATE INDEX ix_tickets_status_id ON tickets(status, id);
 CREATE INDEX ix_tickets_created_at_id ON tickets(created_at, id);
 
+CREATE TABLE apps (
+    id VARCHAR(63) PRIMARY KEY,
+    built_in BOOLEAN NOT NULL,
+    CONSTRAINT ck_apps_id CHECK (id ~ '^[a-z][a-z0-9-]+$')
+);
+
+CREATE TABLE app_versions (
+    id UUID PRIMARY KEY,
+    app_id VARCHAR(63) NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
+    version VARCHAR(200) NOT NULL,
+    manifest TEXT NOT NULL,
+    active BOOLEAN NOT NULL,
+    CONSTRAINT uk_app_versions_app_version UNIQUE (app_id, version)
+);
+CREATE UNIQUE INDEX uk_app_versions_active ON app_versions(app_id) WHERE active;
+
+CREATE TABLE app_objects (
+    id UUID PRIMARY KEY,
+    app_version_id UUID NOT NULL REFERENCES app_versions(id) ON DELETE CASCADE,
+    code VARCHAR(200) NOT NULL,
+    position INTEGER NOT NULL,
+    CONSTRAINT uk_app_objects_version_code UNIQUE (app_version_id, code)
+);
+
+CREATE TABLE app_files (
+    id UUID PRIMARY KEY,
+    app_version_id UUID NOT NULL REFERENCES app_versions(id) ON DELETE CASCADE,
+    path VARCHAR(200) NOT NULL,
+    content TEXT NOT NULL,
+    CONSTRAINT uk_app_files_version_path UNIQUE (app_version_id, path)
+);
+
 CREATE TABLE migration_history (
     migration_id VARCHAR(100) PRIMARY KEY,
     outcome VARCHAR(16) NOT NULL CHECK (outcome IN ('APPLIED', 'BASELINED')),

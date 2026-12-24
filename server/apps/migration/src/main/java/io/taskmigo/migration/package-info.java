@@ -4,6 +4,7 @@
     allowedDependencies = {
         "foundation",
         "audit :: context",
+        "app :: app-use-cases",
         "authorization :: object",
         "authorization :: object-target-resolution",
         "authorization :: provisioning",

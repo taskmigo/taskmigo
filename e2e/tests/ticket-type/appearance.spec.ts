@@ -51,12 +51,12 @@ test.describe("Appearance", () => {
       const hex = popup.getByLabel("HEX", { exact: true });
       const icon = page.getByLabel("Icon", { exact: true });
       const save = page.getByRole("button", { name: "Save appearance" });
-      const badge = page.locator("[data-ticket-type-badge]").filter({ hasText: name, visible: true }).first();
+      const badge = page.locator("[data-appearance-badge]").filter({ hasText: name, visible: true }).first();
 
       const expectBadge = async (color: string, glyph: string) => {
         await expect(badge).toBeVisible();
         await expect(badge).toHaveText(name);
-        await expect(badge).toHaveAttribute("data-ticket-type-icon", glyph);
+        await expect(badge).toHaveAttribute("data-appearance-icon", glyph);
         await expect(badge.locator("svg")).toBeVisible();
         await expect
           .poll(() =>

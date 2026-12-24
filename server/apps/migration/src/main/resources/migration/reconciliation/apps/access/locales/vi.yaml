@@ -1,0 +1,20 @@
+---
+roles:
+  title: Vai trò
+  navigationDescription: Quản lý quyền truy cập được cấp qua vai trò.
+  description: Các vai trò truy cập trong không gian làm việc này.
+  fields:
+    name: Tên
+    code: Mã
+    description: Mô tả
+accessRules:
+  title: Quy tắc truy cập
+  navigationDescription: Quản lý các câu lệnh phân quyền và quyền hạn.
+  description: Các câu lệnh phân quyền được định nghĩa cho không gian làm việc này.
+  fields:
+    code: Quy tắc
+    description: Mô tả
+    effect: Hiệu lực
+    scope: Phạm vi
+statementPlayground:
+  title: Statement playground

@@ -1,0 +1,40 @@
+---
+data:
+  statements:
+    operation: statements.list
+  playground:
+    operation: statementPlayground.operations
+
+actions:
+  openPlayground:
+    navigate:
+      page: workspace.statementPlayground
+
+layout:
+  - component: PageHeader
+    props:
+      title: $t(accessRules.title)
+      description: $t(accessRules.description)
+    slots:
+      actions:
+        - component: Button
+          data: $data.playground
+          props:
+            label: $t(statementPlayground.title)
+            icon: flask
+          on:
+            press: openPlayground
+
+  - component: ResourceTable
+    data: $data.statements
+    props:
+      columns:
+        - field: code
+          label: $t(accessRules.fields.code)
+        - field: description
+          label: $t(accessRules.fields.description)
+        - field: effect
+          label: $t(accessRules.fields.effect)
+          format: badge
+        - field: scope
+          label: $t(accessRules.fields.scope)

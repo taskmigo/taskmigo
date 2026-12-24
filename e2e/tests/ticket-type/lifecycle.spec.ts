@@ -29,7 +29,7 @@ test.describe("Lifecycle", () => {
       const createdType = await test.step("When the manager creates a Ticket Type with an initial field", async () => {
         await page.goto("/work/ticket-types");
         const createType = page.getByRole("button", { name: "Create ticket type", exact: true });
-        await createType.click();
+        await page.getByRole("link", { name: "Create ticket type", exact: true }).click();
         await page.getByLabel("Key", { exact: true }).fill(key);
         await page.getByLabel("Name", { exact: true }).fill(original);
         await page.getByRole("button", { name: "Add field", exact: true }).click();
@@ -57,7 +57,7 @@ test.describe("Lifecycle", () => {
             fields: [{ key: "description", labels: { en: "Description" }, dataType: "STRING", required: false }],
           });
           expect(template.fields).toHaveLength(1);
-          await expect(page).toHaveURL(/\/work\/ticket-types\/[^/]+$/);
+          await expect(page).toHaveURL(/\/work\/ticket-types\/(?!new$)[^/]+$/);
           const typePage = page.url();
           await expect(page.getByLabel("Key", { exact: true })).toHaveValue(key);
           await expect(page.getByLabel("Key", { exact: true })).toHaveAttribute("readonly", "");
@@ -143,7 +143,10 @@ test.describe("Lifecycle", () => {
 
       await test.step("When the manager dismisses retirement and discards the edit", async () => {
         await page.getByRole("button", { name: "Keep editing" }).click();
-        await page.getByRole("button", { name: "Cancel", exact: true }).click();
+        await page
+          .getByRole("region", { name: "Properties", exact: true })
+          .getByRole("button", { name: "Cancel", exact: true })
+          .click();
       });
 
       await test.step("Then retirement is canceled without changing persisted metadata", async () => {
@@ -242,9 +245,9 @@ test.describe("Lifecycle", () => {
         await expect(page.getByText("New Tickets cannot use a retired Type.", { exact: true })).toHaveCount(0);
         await page.goto(typePage);
         await expect(page.getByLabel("Key", { exact: true })).toHaveValue(key);
-        const badge = page.locator("[data-ticket-type-badge]").filter({ hasText: renamed, visible: true }).first();
+        const badge = page.locator("[data-appearance-badge]").filter({ hasText: renamed, visible: true }).first();
         await expect(badge).toHaveText(renamed);
-        await expect(badge).toHaveAttribute("data-ticket-type-icon", type.icon);
+        await expect(badge).toHaveAttribute("data-appearance-icon", type.icon);
         await expect
           .poll(() =>
             badge.evaluate((element) =>

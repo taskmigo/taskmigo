@@ -1,0 +1,102 @@
+---
+groups:
+  title: グループ
+  description: メンバーの組織構成です。
+  fields:
+    name: 名前
+    code: コード
+    description: 説明
+people:
+  title: メンバー
+  description: ワークスペースのメンバーです。
+  one: メンバー
+  many: メンバー
+  add: メンバーを追加
+  select: "{displayName} を選択"
+  selectAll: このページのメンバーをすべて選択
+  selected: 選択したメンバー
+  anyStatus: すべてのステータス
+  fields:
+    name: 名前
+    status: ステータス
+  status:
+    active: 有効
+    suspended: 一時停止
+    disabled: 無効
+    retained: 保持中
+  delete:
+    label: 削除
+    title: "{count} 人のメンバーを削除しますか？"
+    description: メンバーはただちにアクセスを失い、元に戻せません。個人を特定できるデータは、設定された保持期間の後、または未設定の場合はただちに消去されます。削除はアトミックではありません。1 件の削除が失敗しても、ほかの削除は続行されます。
+    list: 削除するメンバー
+    submitting: 削除中…
+    done: メンバーを削除しました
+    partial: 一部のメンバーは削除されませんでした
+    summary: "{done} 件削除、{failed} 件失敗。"
+    failures: 削除に失敗した項目
+    unavailable: 許可されていないか、すでに存在しません
+    failed: リクエストに失敗しました
+addPerson:
+  title: メンバーを追加
+  description: メンバーを追加してもサインイン用の認証情報は作成されません。認証情報を別途設定するまで、サインインできません。
+  cancel: キャンセル
+  submitting: 追加中…
+  failed: メンバーを追加できません
+  invalid: 入力内容を確認してください。選択したグループまたはロールがすでに存在しない可能性があります。
+  forbidden: メンバーを追加する権限がありません。
+  conflict: そのユーザー名またはメールアドレスはすでに使用されています。
+  unavailable: メンバーは追加されませんでした。もう一度お試しください。
+  chooseGroups: 新しいメンバーのグループを選択します。
+  chooseRoles: 新しいメンバーのロールを選択します。
+person:
+  title: ユーザー
+  profile: プロフィール
+  access: アクセス
+  fields:
+    firstName: 名
+    lastName: 姓
+    displayName: 表示名
+    username: ユーザー名
+    email: メール
+    retainedAt: 保持日時
+  loading: ユーザーを読み込み中…
+  failed: このユーザーを読み込めません
+  unavailable:
+    title: このユーザーは利用できません
+    description: ユーザーが存在しないか、アクセス権がありません。
+  edit: 編集
+  statements:
+    title: 有効なステートメント
+    note: このユーザーに現在適用されているステートメントを表示します。許可の候補であり、リクエストが許可されることを保証するものではありません。
+    empty: このユーザーに有効なステートメントはありません。
+    code: コード
+    description: 説明
+    defaultSort: コード（昇順）
+    many: ステートメント
+    one: ステートメント
+  relations:
+    groups: グループ
+    roles: ロール
+    search: グループとロールを検索
+    viaGroup: グループ {name} 経由
+    viaRole: ロール {name} 経由
+    addGroups: グループを追加
+    addRoles: ロールを追加
+    selectedGroups: 選択したグループ
+    selectedRoles: 選択したロール
+    searchGroups: グループを検索
+    searchRoles: ロールを検索
+    noGroups: グループが見つかりません。
+    noRoles: ロールが見つかりません。
+editPerson:
+  title: "{displayName} を編集"
+  submit: 変更を保存
+  submitting: 保存中…
+  review: 保存する前に {displayName} の変更内容を確認してください。
+  inheritedNote: 継承された項目は割り当てから決まり、保存後に更新されます。
+  chooseGroups: この人物のグループを選択します。
+  chooseRoles: この人物のロールを選択します。
+  conflict: このメールアドレスは別の人が使用しています。何も保存されていません。
+  invalid: 入力内容を確認してください。選択したグループまたはロールが存在しない可能性があります。何も保存されていません。
+  unavailable: この人はもう編集できません。何も保存されていません。
+  failed: 変更を保存できませんでした。何も保存されていません。

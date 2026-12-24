@@ -1,0 +1,13 @@
+---
+auditHistory:
+  title: Audit history
+  navigationDescription: Inspect user change history.
+  description: Review changes to user identities.
+  fields:
+    when: When
+    user: User
+    action: Action
+configuration:
+  title: Configuration
+  navigationDescription: Manage application settings.
+  userRetention: User retention

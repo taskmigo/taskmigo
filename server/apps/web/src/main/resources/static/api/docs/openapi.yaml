@@ -2606,6 +2606,122 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/apps:
+    get:
+      tags:
+      - App
+      summary: List the workspace apps the caller may see
+      operationId: listApps
+      parameters:
+      - name: locale
+        in: query
+        required: false
+        schema:
+          type: string
+          default: en
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAppBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/apps/pages:
+    get:
+      tags:
+      - App
+      summary: Read a page of an app the caller may see
+      operationId: getAppPage
+      parameters:
+      - name: path
+        in: query
+        description: "Path of the page in the workspace, such as /work/tickets"
+        required: true
+        schema:
+          type: string
+      - name: locale
+        in: query
+        required: false
+        schema:
+          type: string
+          default: en
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseAppPageBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/statements/{statementId}:
     delete:
       tags:
@@ -4807,6 +4923,143 @@ components:
         executor:
           type: string
         causation:
+          type: string
+    ApiResponseListAppBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type:
+          - array
+          - "null"
+          description: Response payload
+          items:
+            $ref: "#/components/schemas/App"
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    App:
+      type: object
+      properties:
+        code:
+          type: string
+          description: "Stable code, which Statements read as object.code"
+        links:
+          type: array
+          description: Pages with this code that belong in the navigation
+          items:
+            $ref: "#/components/schemas/AppLink"
+    AppLink:
+      type: object
+      properties:
+        label:
+          type: string
+        description:
+          type: string
+        path:
+          type: string
+        group:
+          type: string
+          description: Part of the navigation that holds the link
+        icon:
+          type: string
+          description: Name of an icon of the workspace
+    ApiResponseAppPageBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/AppPage"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    AppPage:
+      type: object
+      properties:
+        app:
+          type: string
+        version:
+          type: string
+        id:
+          type: string
+        title:
+          type: string
+        parents:
+          type: array
+          description: "Pages that lead to this one, the first one first"
+          items:
+            $ref: "#/components/schemas/AppPageParent"
+        pages:
+          type: object
+          additionalProperties:
+            type: string
+          description: Address of each page of the app by its id
+        params:
+          type: object
+          additionalProperties:
+            type: string
+          description: Values of the parameters in the path
+        operations:
+          type: array
+          description: Operations the page may call
+          items:
+            type: string
+        definition:
+          type: object
+          additionalProperties: {}
+          description: Content of the page file
+        messages:
+          type: object
+          additionalProperties: {}
+          description: Texts of the app in the requested language
+    AppPageParent:
+      type: object
+      properties:
+        title:
+          type: string
+        path:
           type: string
   securitySchemes:
     taskmigoOAuth:

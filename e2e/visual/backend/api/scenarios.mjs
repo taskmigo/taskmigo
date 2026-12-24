@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 
 import { http, HttpResponse } from "msw/http";
+import { appPage, listApps } from "./apps.ts";
 import {
   groups,
   historicalTemplate,
@@ -19,6 +20,8 @@ import { playgroundOperations, runPlayground } from "./statement-playground.ts";
 import { bugTemplates, bugValues, registry } from "./ticket-administration.ts";
 
 const json = HttpResponse.json;
+
+const localeOf = (request) => new URL(request.url).searchParams.get("locale") ?? "en";
 
 const managedTypes = types.map((type) => (type.key === "bug" ? { ...type, currentTemplate: bugTemplates[1] } : type));
 const managedTickets = tickets.map((ticket, index) =>
@@ -437,6 +440,12 @@ export function createWorkspaceHandlers() {
     scopedTickets.get(scopeOf(request)) ?? (historical(request) ? historicalTickets : initialTickets(request));
 
   return [
+    http.get("/api/v0/apps", async ({ request }) => json(success(await listApps(localeOf(request))))),
+    http.get("/api/v0/apps/pages", async ({ request }) => {
+      const page = await appPage(new URL(request.url).searchParams.get("path") ?? "", localeOf(request));
+
+      return page ? json(success(page)) : json({ error: "App page not found" }, { status: 404 });
+    }),
     http.get("/api/v0/tickets", ({ request }) => filterTickets(new URL(request.url).searchParams, ticketsFor(request))),
     http.get("/api/v0/language/schema", ({ request }) => {
       const context = new URL(request.url).searchParams.get("context");

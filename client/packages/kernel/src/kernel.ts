@@ -10,7 +10,7 @@ import { Groups, Users } from "#/modules/identity/identity.ts";
 import { Roles, StatementPlayground, Statements } from "#/modules/authorization/authorization.ts";
 import { Tickets, TicketTypes } from "#/modules/ticketing/ticketing.ts";
 import { Audit, Configuration } from "#/modules/system/system.ts";
-import { Workspace } from "#/modules/workspace/workspace.ts";
+import { Apps } from "#/modules/apps/apps.ts";
 import {
   attachDispatcher,
   createDispatcher,
@@ -40,7 +40,7 @@ export function createDefaultModules(language = new Language()): KernelModules {
     statementPlayground: new StatementPlayground(),
     audit: new Audit(),
     configuration: new Configuration(),
-    workspace: new Workspace(),
+    apps: new Apps(),
   };
 }
 

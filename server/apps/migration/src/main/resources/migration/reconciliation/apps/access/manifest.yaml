@@ -1,0 +1,35 @@
+---
+schemaVersion: 1
+id: access
+version: 1.0.0
+name: Access
+
+operations:
+  - roles.list
+  - statementPlayground.operations
+  - statements.list
+
+locales:
+  default: en
+  supported: [en, vi, ja]
+
+pages:
+  - id: roles
+    path: /access/roles
+    code: roles
+    title: $t(roles.title)
+    file: pages/roles.yaml
+    navigation:
+      group: peopleAccess
+      icon: shield-check
+      description: $t(roles.navigationDescription)
+
+  - id: accessRules
+    path: /access/rules
+    code: statements
+    title: $t(accessRules.title)
+    file: pages/access-rules.yaml
+    navigation:
+      group: peopleAccess
+      icon: shield-check
+      description: $t(accessRules.navigationDescription)

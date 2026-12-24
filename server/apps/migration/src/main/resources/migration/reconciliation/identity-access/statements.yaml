@@ -164,6 +164,28 @@
   policy: true
   absent: false
 
+- code: app_list_request_allow
+  description: Lets users call the APIs that list apps and read their pages; Object Statements then choose what they see.
+  effect: allow
+  scope: request
+  target:
+    api:
+      method: GET
+      path: /api/v0/apps(/.*)?
+  policy: return true;
+  absent: false
+
+- code: app_list_object_basic_user
+  description: Shows Basic User the Tickets app. It does not grant access to Tickets.
+  effect: allow
+  scope: object
+  target:
+    api:
+      method: GET
+      path: /api/v0/apps(/.*)?
+  policy: object.code == "tickets"
+  absent: false
+
 - code: ticket_history_request_creator
   description: Lets users call the Ticket history API; Object Statements then limit it to the Ticket's creator.
   effect: allow

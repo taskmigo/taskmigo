@@ -1,0 +1,57 @@
+---
+data:
+  registry:
+    operation: ticketFields.list
+
+actions:
+  create:
+    call: ticketTypes.create
+    input:
+      key: $form.key
+      name: $form.name
+      fields: $form.fields
+    onSuccess:
+      navigate:
+        page: ticketType
+        params:
+          ticketTypeId: $result.id
+    onError:
+      "400": $t(ticketType.failure.rejected)
+      "403": $t(ticketType.failure.forbidden)
+      "409": $t(ticketType.failure.conflict)
+      "422": $t(ticketType.failure.rejected)
+      default: $t(ticketType.failure.unconfirmed)
+  cancel:
+    navigate:
+      page: ticketTypes
+
+layout:
+  - component: Form
+    props:
+      title: $t(createTicketType.title)
+      submitLabel: $t(createTicketType.title)
+      submittingLabel: $t(createTicketType.creating)
+      cancelLabel: $t(createTicketType.cancel)
+      failed: $t(createTicketType.failed)
+      sections:
+        - title: $t(createTicketType.properties)
+          fields:
+            - name: key
+              type: text
+              label: $t(createTicketType.key)
+              help: $t(createTicketType.keyHelp)
+              required: true
+            - name: name
+              type: text
+              label: $t(createTicketType.name)
+              required: true
+        - title: $t(createTicketType.initialTemplate)
+          description: $t(createTicketType.initialTemplateHelp)
+          fields:
+            - name: fields
+              type: schema
+              label: $t(createTicketType.initialTemplate)
+              registry: $data.registry
+    on:
+      submit: create
+      cancel: cancel

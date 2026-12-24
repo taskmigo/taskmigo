@@ -30,6 +30,8 @@ class AuthorizationObjectSchemaConfiguration {
 
     private static List<Route> routes(QuerySchemaView schema) {
         return switch (schema.operation()) {
+            case "apps.list" -> List.of(new Route("GET", "/api/v0/apps", schema));
+            case "apps.pages.read" -> List.of(new Route("GET", "/api/v0/apps/pages", schema));
             case "identity.users.list" -> List.of(new Route("GET", "/api/v0/users", schema));
             case "identity.users.read" -> List.of(new Route("GET", "/api/v0/users/{userId}", schema));
             case "identity.users.effective-statements" -> List.of(

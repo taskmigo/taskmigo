@@ -5,8 +5,8 @@ import type { SortFieldsModel } from "@taskmigo/ui/DataTable";
 import { useLanguageSchema } from "#/features/shared/language/use-language-schema.ts";
 
 /** The sortable fields of a server query schema, labelled with their path and value type. */
-export function useSchemaSortFields(context: LanguageContext): SortFieldsModel {
-  const schema = useLanguageSchema(context);
+export function useSchemaSortFields(context: LanguageContext, enabled = true): SortFieldsModel {
+  const schema = useLanguageSchema(context, enabled);
 
   if (schema.isError || schema.data === null) {
     return { fields: [], state: "unavailable", retry: () => void schema.refetch() };

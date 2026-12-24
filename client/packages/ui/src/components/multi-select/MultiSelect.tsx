@@ -19,6 +19,7 @@ export function MultiSelect({
   name,
   options,
   defaultValue = [],
+  onValueChange,
   placeholder,
   required = false,
   disabled = false,
@@ -27,6 +28,7 @@ export function MultiSelect({
   name?: string;
   options: readonly MultiSelectOption[];
   defaultValue?: readonly string[];
+  onValueChange?: (values: string[]) => void;
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
@@ -43,11 +45,14 @@ export function MultiSelect({
       isItemEqualToValue={(option: MultiSelectOption, selected: MultiSelectOption) => option.value === selected.value}
       required={required}
       disabled={disabled}
-      onValueChange={(_, details) => {
+      onValueChange={(selected: MultiSelectOption[], details) => {
         // Escape closes the options; pressed again it must not drop every selection.
         if (details.reason === "escape-key") {
           details.cancel();
+
+          return;
         }
+        onValueChange?.(selected.map(({ value }) => value));
       }}
       {...(name !== undefined && { name })}
     >

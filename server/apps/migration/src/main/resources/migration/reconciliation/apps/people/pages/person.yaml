@@ -1,0 +1,145 @@
+---
+data:
+  person:
+    operation: users.get
+    input:
+      id: $params.personId
+  statements:
+    operation: users.effectiveStatements
+    input:
+      id: $params.personId
+
+record:
+  data: $data.person
+  title: displayName
+  loading: $t(person.loading)
+  failed: $t(person.failed)
+  unavailable:
+    title: $t(person.unavailable.title)
+    description: $t(person.unavailable.description)
+
+actions:
+  editPerson:
+    navigate:
+      page: editPerson
+      params:
+        personId: $params.personId
+
+layout:
+  - component: RecordHeader
+    data: $data.person
+    props:
+      title: displayName
+      subtitle: username
+      avatar: true
+      badge:
+        field: status
+        values:
+          ACTIVE: $t(people.status.active)
+          SUSPENDED: $t(people.status.suspended)
+          DISABLED: $t(people.status.disabled)
+          RETAINED: $t(people.status.retained)
+        tones:
+          ACTIVE: success
+          RETAINED: destructive
+          default: outline
+    slots:
+      actions:
+        - component: Button
+          props:
+            label: $t(person.edit)
+            icon: pencil
+            visible:
+              field: status
+              notIn:
+                - RETAINED
+          on:
+            press: editPerson
+
+  - component: DetailList
+    data: $data.person
+    props:
+      title: $t(person.profile)
+      fields:
+        - field: firstName
+          label: $t(person.fields.firstName)
+        - field: lastName
+          label: $t(person.fields.lastName)
+        - field: displayName
+          label: $t(person.fields.displayName)
+        - field: username
+          label: $t(person.fields.username)
+        - field: emails
+          label: $t(person.fields.email)
+          format: list
+          wide: true
+        - field: retainedAt
+          label: $t(person.fields.retainedAt)
+          visible:
+            field: status
+            in:
+              - RETAINED
+
+  - component: Section
+    props:
+      title: $t(person.access)
+    slots:
+      content:
+        - component: RelationList
+          data: $data.person
+          props:
+            label: $t(person.access)
+            searchLabel: $t(person.relations.search)
+            sources:
+              GROUP: $t(person.relations.viaGroup)
+              ROLE: $t(person.relations.viaRole)
+            relations:
+              - name: group
+                label: $t(person.relations.groups)
+                icon: users
+                assigned: groups.assigned
+                inherited: groups.inherited
+              - name: role
+                label: $t(person.relations.roles)
+                icon: shield
+                assigned: roles.assigned
+                inherited: roles.inherited
+
+  - component: Section
+    props:
+      title: $t(person.statements.title)
+      description: $t(person.statements.note)
+      collapsed: true
+    slots:
+      content:
+        - component: ResourceTable
+          data: $data.statements
+          props:
+            rows: statements
+            paging: local
+            pageSize: 10
+            hideCount: true
+            subject:
+              one: $t(person.statements.one)
+              many: $t(person.statements.many)
+            emptyText: $t(person.statements.empty)
+            defaultSort:
+              column: code
+              description: $t(person.statements.defaultSort)
+            card:
+              title: code
+              subtitle:
+                - description
+              wrap: true
+            columns:
+              - field: code
+                label: $t(person.statements.code)
+                format: code
+                sortable: true
+                filter:
+                  type: text
+              - field: description
+                label: $t(person.statements.description)
+                sortable: true
+                filter:
+                  type: text
