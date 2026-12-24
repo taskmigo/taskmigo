@@ -7,6 +7,7 @@ import { setScrollableTablesActive } from "@lexical/table";
 import { defineExtension, mergeRegister, setDOMUnmanaged, type LexicalEditor } from "lexical";
 import { useMemo } from "react";
 import { useUiLabels } from "../labels/UiLabels";
+import { MarkdownCodeControls } from "./MarkdownCodeControls";
 import { markdownCodeExtension } from "./markdown-code";
 import { $readMarkdown, markdownReaderNodes } from "./markdown-reader";
 import { registerTableHeaders } from "./markdown-table";
@@ -69,5 +70,9 @@ export function MarkdownContent({ value }: { value: string }) {
     [value, taskCompleted, taskNotCompleted],
   );
 
-  return <LexicalExtensionComposer extension={extension} contentEditable={content} />;
+  return (
+    <LexicalExtensionComposer extension={extension} contentEditable={content}>
+      <MarkdownCodeControls />
+    </LexicalExtensionComposer>
+  );
 }

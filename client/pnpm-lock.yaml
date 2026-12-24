@@ -591,6 +591,9 @@ importers:
       '@lexical/extension':
         specifier: 0.54.0
         version: 0.54.0(typescript@7.1.2)
+      '@lexical/html':
+        specifier: 0.54.0
+        version: 0.54.0(typescript@7.1.2)
       '@lexical/link':
         specifier: 0.54.0
         version: 0.54.0(typescript@7.1.2)

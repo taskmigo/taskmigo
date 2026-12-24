@@ -1082,6 +1082,7 @@
       "noAvailableCommands": "Đặt con trỏ vào một khối để xem các lệnh khả dụng.",
       "taskCompleted": "Đã hoàn thành",
       "taskNotCompleted": "Chưa hoàn thành",
+      "copyCode": "Sao chép code",
       "commands": {
         "table": "Bảng",
         "columns": "Cột",

@@ -84,6 +84,7 @@ export interface UiLabels {
     /// The accessible names of a read-only task list checkbox.
     taskCompleted: string;
     taskNotCompleted: string;
+    copyCode: string;
     /// The name of a command; `fallback` is its English name.
     command: (id: string, fallback: string) => string;
   };
@@ -202,6 +203,7 @@ export const englishLabels: UiLabels = {
     noAvailableCommands: "Place the cursor in a block to see available commands.",
     taskCompleted: "Completed",
     taskNotCompleted: "Not completed",
+    copyCode: "Copy code",
     command: (_id, fallback) => fallback,
   },
   colorPicker: {

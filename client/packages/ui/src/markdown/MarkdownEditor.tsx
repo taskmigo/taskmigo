@@ -1,5 +1,6 @@
 "use client";
 
+import { MarkdownCodeControls } from "./MarkdownCodeControls";
 import { markdownCodeExtension } from "./markdown-code";
 import { markdownDocumentClassName, markdownTheme } from "./markdown-theme";
 import { markdownTransformers } from "./markdown-transformers";
@@ -99,6 +100,7 @@ function VisualDocument({
         <MarkdownSlashCommands />
         <TablePlugin hasCellMerge={false} hasCellBackgroundColor={false} hasHorizontalScroll hasTabHandler={false} />
         <MarkdownTableControls />
+        <MarkdownCodeControls />
         <HistoryPlugin />
         <ListPlugin />
         <CheckListPlugin />

@@ -1,6 +1,6 @@
-import { $isCodeHighlightNode, type CodeNode } from "@lexical/code";
+import { $isCodeHighlightNode, CodeNode } from "@lexical/code";
 import { CodeShikiExtension, loadCodeTheme, ShikiTokenizer, type Tokenizer } from "@lexical/code-shiki";
-import type { LexicalEditor } from "lexical";
+import { mergeRegister, type LexicalEditor } from "lexical";
 import { bundledLanguagesInfo } from "shiki/langs";
 
 // Lexical writes the colors of one Shiki theme into each token, which cannot follow the light or
@@ -73,6 +73,26 @@ for (const language of bundledLanguagesInfo) {
   };
 }
 
+// The header first shows the language as written, such as "ts". Show its full name instead, unless
+// Shiki does not know the language.
+function registerLanguageNames(editor: LexicalEditor) {
+  return editor.registerMutationListener(
+    CodeNode,
+    (mutations) => {
+      for (const key of mutations.keys()) {
+        const block = editor.getElementByKey(key);
+        const label = block?.querySelector("[data-code-language]");
+        const written = block?.querySelector("code")?.dataset["language"];
+        const language = bundledLanguagesInfo.find(({ id, aliases }) => id === written || aliases?.includes(written!));
+        if (label && language) {
+          label.textContent = language.name;
+        }
+      }
+    },
+    { skipInitialization: false },
+  );
+}
+
 /**
  * Loads the theme that registerCodeColors needs. Otherwise Lexical requests it on every change to a
  * code block and leaves a failed request unhandled.
@@ -81,7 +101,7 @@ export async function loadCodeColors() {
   await loadCodeTheme(shikiTheme);
 }
 
-/** Colors the code blocks of an editor, and returns a function that stops it. */
+/** Colors and names the code blocks of an editor, and returns a function that stops it. */
 export function registerCodeColors(editor: LexicalEditor) {
   const { build, register } = CodeShikiExtension;
   const config = { disabled: false, tokenizer };
@@ -89,5 +109,5 @@ export function registerCodeColors(editor: LexicalEditor) {
 
   // registerCodeHighlighting would also make Tab indent code, but Tab must move the focus out of a
   // code block for keyboard users.
-  return register!(editor, config, { getOutput: () => output } as never);
+  return mergeRegister(register!(editor, config, { getOutput: () => output } as never), registerLanguageNames(editor));
 }

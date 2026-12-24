@@ -56,28 +56,40 @@ describe.each([
   ["the read-only view", (source: string) => <MarkdownContent value={source} />],
 ])("code in %s", { meta: { requirement: ["TICKET-UI-0003"] } }, (_, show) => {
   it.each([
-    ["ts", 'const name = "a";', "const"],
-    ["json", '{ "done": true }', "true"],
-    ["bash", "if true; then exit; fi", "if"],
-    ["yaml", "enabled: true", "true"],
-    ["java", "class Ticket {}", "class"],
-    ["sql", "SELECT id", "SELECT"],
-  ])("colors %s", async (language, code, keyword) => {
+    ["ts", 'const name = "a";', "const", "TypeScript"],
+    ["json", '{ "done": true }', "true", "JSON"],
+    ["bash", "if true; then exit; fi", "if", "Shell"],
+    ["yaml", "enabled: true", "true", "YAML"],
+    ["java", "class Ticket {}", "class", "Java"],
+    ["sql", "SELECT id", "SELECT", "SQL"],
+  ])("names and colors %s", async (language, code, keyword, name) => {
     render(show("```" + language + "\n" + code + "\n```"));
     const token = page.getByRole("code").getByText(keyword, { exact: true });
     await expect.element(token).toBeVisible();
+    await expect.element(page.getByText(name, { exact: true })).toBeVisible();
 
     await expect
       .poll(() => getComputedStyle(token.element()).color)
       .not.toBe(getComputedStyle(token.element().parentElement!).color);
   });
 
-  it.each(["", "text", "unknown"])("keeps a fence with the language %j plain", (language) => {
+  it.each(["", "text", "unknown"])("shows the language %j of a plain fence", (language) => {
     const { container } = render(show("```" + language + "\nconst a = 1;\n```"));
     const code = container.querySelector("code")!;
     expect(code).toHaveTextContent("const a = 1;");
     expect(code.querySelector("[style]")).toBeNull();
     expect(code.getAttribute("style") ?? "").toBe("");
+    expect(code.previousElementSibling).toHaveTextContent(new RegExp("^" + language + "$"));
+  });
+
+  it("copies the code without the language", async () => {
+    const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    render(<div className="pt-16">{show("```ts\nconst a = 1;\n\n\tindented();\n```\n\n```\nplain\n```")}</div>);
+    await page.getByRole("button", { name: "Copy code" }).first().click();
+    expect(write).toHaveBeenLastCalledWith("const a = 1;\n\n\tindented();");
+    await page.getByRole("button", { name: "Copy code" }).last().click();
+    expect(write).toHaveBeenLastCalledWith("plain");
+    write.mockRestore();
   });
 });
 
@@ -114,6 +126,28 @@ it("keeps the source of a highlighted code block that is edited", async () => {
   await expect
     .element(page.getByText("// one", { exact: true }))
     .toHaveAttribute("style", "color: var(--x-syntax-comment);");
+});
+
+it("copies code with the keyboard without editing it", async () => {
+  const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+  const onChange = vi.fn<(value: string) => void>();
+
+  render(
+    <div className="pt-16">
+      <MarkdownEditor value={"```ts\nconst a = 1;\n```"} onChange={onChange} label="Description" />
+    </div>,
+  );
+
+  await page.getByText("const", { exact: true }).click();
+  onChange.mockClear();
+  const copy = page.getByRole("button", { name: "Copy code" });
+  (copy.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => write.mock.calls).toEqual([["const a = 1;"]]);
+  await userEvent.keyboard("{Delete}x");
+  await expect.element(page.getByRole("code")).toHaveTextContent("const a = 1;");
+  expect(onChange).not.toHaveBeenCalled();
+  write.mockRestore();
 });
 
 describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, () => {

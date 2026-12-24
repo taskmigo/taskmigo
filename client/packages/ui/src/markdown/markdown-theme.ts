@@ -46,7 +46,8 @@ export const markdownTheme = {
     superscript: "text-xs",
     code: "rounded bg-muted px-1.5 font-mono text-sm",
   },
-  code: "x-code-block block max-w-full overflow-x-auto rounded-lg border bg-muted p-3 font-mono text-sm whitespace-pre",
+  // The box of the block and its header are in markdown-code.ts.
+  code: "x-code-block block overflow-x-auto px-3 pt-1 pb-3 font-mono text-sm whitespace-pre",
   // The line prefixes of a `diff-<language>` block. Shiki colors all other tokens.
   codeHighlight: { inserted: "text-x-success", deleted: "text-destructive" },
 } satisfies EditorThemeClasses;

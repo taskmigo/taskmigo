@@ -1082,6 +1082,7 @@
       "noAvailableCommands": "ブロック内にカーソルを置くと、利用できるコマンドが表示されます。",
       "taskCompleted": "完了",
       "taskNotCompleted": "未完了",
+      "copyCode": "コードをコピー",
       "commands": {
         "table": "表",
         "columns": "列数",

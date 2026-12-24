@@ -1082,6 +1082,7 @@
       "noAvailableCommands": "Place the cursor in a block to see available commands.",
       "taskCompleted": "Completed",
       "taskNotCompleted": "Not completed",
+      "copyCode": "Copy code",
       "commands": {
         "table": "Table",
         "columns": "Columns",
