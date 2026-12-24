@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Keep the interface language chosen in Account, which returned to the previous language after half a second.
+time: 2026-12-24T19:28:00Z

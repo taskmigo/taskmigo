@@ -4,24 +4,15 @@ import { localeNames, supportedLocales, type LocalePreference } from "@taskmigo/
 import { FormSelectTrigger } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
-import { useSDK } from "@taskmigo/sdk-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
-import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useAccountSettings, useChangeAccountSettings } from "../account-settings-queries.ts";
 
-export function LanguageSetting({
-  preference,
-  setLanguage,
-}: {
-  preference: LocalePreference;
-  setLanguage: (language: LocalePreference) => Promise<void>;
-}) {
+export function LanguageSetting({ preference }: { preference: LocalePreference }) {
   const t = useTranslations("account");
   const errorText = useErrorText();
-  const sdk = useSDK();
-  const [pending, startTransition] = useTransition();
-  const [failure, setFailure] = useState<string>();
+  const { data: account } = useAccountSettings();
+  const change = useChangeAccountSettings();
 
   const items = [
     { value: "provider", label: t("languageProvider") },
@@ -33,23 +24,11 @@ export function LanguageSetting({
       <Label htmlFor="language">{t("language")}</Label>
       <Select
         items={items}
-        value={preference}
-        disabled={pending}
+        value={account?.language ?? preference}
+        disabled={change.isPending}
         onValueChange={(value) => {
           if (value) {
-            const language = value as LocalePreference;
-
-            startTransition(async () => {
-              try {
-                unwrapSdkResult(await sdk.accountSettings.change({ language }));
-              } catch (error) {
-                setFailure(errorText(error, t("languageFailed")));
-
-                return;
-              }
-              setFailure(undefined);
-              await setLanguage(language);
-            });
+            change.mutate({ language: value as LocalePreference });
           }
         }}
       >
@@ -65,9 +44,9 @@ export function LanguageSetting({
         </SelectContent>
       </Select>
       <p className="text-sm text-muted-foreground">{t("languageHint")}</p>
-      {failure && (
+      {change.error && (
         <p role="alert" className="text-sm text-destructive">
-          {failure}
+          {errorText(change.error, t("languageFailed"))}
         </p>
       )}
     </div>
