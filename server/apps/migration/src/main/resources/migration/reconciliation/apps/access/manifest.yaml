@@ -33,10 +33,3 @@ pages:
       group: peopleAccess
       icon: shield-check
       description: $t(accessRules.navigationDescription)
-
-  - id: statementPlayground
-    path: /access/rules/playground
-    code: statements
-    title: $t(statementPlayground.title)
-    file: pages/statement-playground.yaml
-    parent: accessRules

@@ -7,9 +7,6 @@ const sources = readdirSync(root, { recursive: true, encoding: "utf8" }).filter(
   (path) => /\.tsx?$/.test(path) && !path.includes(".test."),
 );
 
-/** Screens that still wait for common components. This list only gets shorter. */
-const remaining = new Set(["#/features/authorization/playground/StatementPlayground.tsx"]);
-
 /** Code of the host that knows nothing about one business. */
 const common = /^#\/(?:features\/shared|internal)\//;
 
@@ -17,7 +14,5 @@ const common = /^#\/(?:features\/shared|internal)\//;
 it.each(sources)("%s only imports common code", (path) => {
   const imports = [...readFileSync(new URL(path, root), "utf8").matchAll(/(?:from|import\()\s*"(#[^"]+)"/g)];
 
-  expect(
-    imports.map(([, module = ""]) => module).filter((module) => !common.test(module) && !remaining.has(module)),
-  ).toEqual([]);
+  expect(imports.map(([, module = ""]) => module).filter((module) => !common.test(module))).toEqual([]);
 });

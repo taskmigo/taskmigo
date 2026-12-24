@@ -25,7 +25,8 @@
   "pages": {
     "workspace": "Workspace",
     "overview": "Overview",
-    "settings": "Settings"
+    "settings": "Settings",
+    "accessRules": "Access rules"
   },
   "account": {
     "title": "Account",

@@ -25,7 +25,8 @@
   "pages": {
     "workspace": "Không gian làm việc",
     "overview": "Tổng quan",
-    "settings": "Cài đặt"
+    "settings": "Cài đặt",
+    "accessRules": "Quy tắc truy cập"
   },
   "account": {
     "title": "Tài khoản",

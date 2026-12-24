@@ -3,6 +3,7 @@ import type { AppPage } from "@taskmigo/protocol";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { renderPage } from "./AppPageView.tsx";
+import { workspacePages } from "#/routes.ts";
 
 const root = new URL(
   "../../../../../../server/apps/migration/src/main/resources/migration/reconciliation/apps/",
@@ -44,7 +45,10 @@ describe("the built-in apps", () => {
         title,
         parents: [],
         params: Object.fromEntries([...path.matchAll(/\{(\w+)\}/g)].map(([, name = ""]) => [name, "42"])),
-        pages: Object.fromEntries(manifest.pages.map((other) => [other.id, other.path])),
+        pages: {
+          ...Object.fromEntries(manifest.pages.map((other) => [other.id, other.path])),
+          ...workspacePages,
+        },
         operations: manifest.operations ?? [],
         definition: read(`${manifest.id}/${file}`) as AppPage["definition"],
         messages: read(`${manifest.id}/locales/${locale}.yaml`) as AppPage["messages"],

@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { AppPageView } from "#/features/apps/AppPageView.tsx";
 import type { SdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { workspacePages } from "#/routes.ts";
 import { PageTitle } from "./PageTitle.tsx";
 
 /** Shows a page that an installed app describes, or why it cannot be shown. */
@@ -20,7 +21,7 @@ export function AppPage({ result, userId }: { result: SdkResult<AppPageContent>;
 
   return (
     <AppPageView
-      page={result.value}
+      page={{ ...result.value, pages: { ...result.value.pages, ...workspacePages } }}
       userId={userId}
       renderTitle={(state) => (
         <PageTitle parents={parents} title={state?.title ?? title} loading={state?.loading ?? false} />

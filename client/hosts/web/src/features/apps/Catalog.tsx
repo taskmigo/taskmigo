@@ -1,8 +1,6 @@
-import type { ComponentType, ReactNode } from "react";
-import { lazy } from "react";
-import { z } from "zod";
+import type { ReactNode } from "react";
 import { button } from "./catalog/Actions.tsx";
-import { component, type CatalogEntry, type PageContext } from "./catalog/Block.tsx";
+import { type CatalogEntry, type PageContext } from "./catalog/Block.tsx";
 import { form, panelForm } from "./catalog/Form.tsx";
 import { columns, pageHeader, sectionBlock, tabs, workspace } from "./catalog/Layout.tsx";
 import {
@@ -15,11 +13,6 @@ import {
 } from "./catalog/Record.tsx";
 import { resourceTable } from "./catalog/Table.tsx";
 import type { Block } from "./definition.ts";
-
-/** A whole screen without props. */
-function screen(Screen: ComponentType) {
-  return component(z.strictObject({}), () => <Screen />);
-}
 
 /** The components that a page of an app can use. */
 const catalog: Readonly<Record<string, CatalogEntry>> = {
@@ -38,15 +31,6 @@ const catalog: Readonly<Record<string, CatalogEntry>> = {
   Tabs: tabs,
   VersionHistory: versionHistory,
   Workspace: workspace,
-
-  // Whole screens. Their texts, forms and actions stay in React.
-  StatementPlayground: screen(
-    lazy(async () => {
-      const { StatementPlayground } = await import("#/features/authorization/playground/StatementPlayground.tsx");
-
-      return { default: StatementPlayground };
-    }),
-  ),
 };
 
 function entryOf(name: string) {
