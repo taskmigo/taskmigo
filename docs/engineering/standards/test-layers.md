@@ -34,6 +34,16 @@ Storybook belongs to the component layer. A story shows one state of a `@taskmig
 
 [Test traceability](test-traceability.md) owns requirement and issue metadata and the rules against duplicates. The [UI testing standard](../../design/README.md) owns screenshots and their approval, [server tests](../server/testing.md) the server conventions, and the [E2E guide](../../../e2e/README.md) the deployed suite.
 
+## Browser compatibility
+
+Only the component and feature layers run in the oldest supported versions of Chromium, Firefox and WebKit. Visual and end-to-end tests run in the current Chromium, so they do not show that an older browser works. The [browser support policy](../client/native-typescript.md#browser-support-policy) owns the versions and the CI jobs.
+
+- **The behavior depends on the browser**, such as input, focus, navigation, Workers or CSS: prove it in a component or feature test, even when an end-to-end journey also passes through it.
+- **An end-to-end test operates the screen:** its browser part moves to a component or feature test, never only to a server integration test. A server test proves nothing about the browser.
+- **The behavior needs the production build or the deployed system in a browser**, such as sign-in redirects, cookies or the session: keep it end-to-end.
+
+No layer runs the production build in the oldest supported browsers yet.
+
 ## Move a test
 
 - Add the new test and remove the old one in the same pull request, and list in the description where each removed behavior is now proved.
