@@ -22,6 +22,18 @@ export const TaskList = meta.story({
   args: { value: "- [x] Build the release\n- [ ] Announce the release" },
 });
 
+export const CodeBlocks = meta.story({
+  args: {
+    value: [
+      "```ts\n// Retry once\nexport async function load(id: number) {\n  return fetch(`/tickets/${id}`, { retry: 1 });\n}\n```",
+      '```json\n{ "status": "Open", "count": 2, "done": false }\n```',
+      "```sql\nSELECT id, title FROM tickets WHERE status = 'Open' LIMIT 10;\n```",
+      "```diff\n- const retries = 0;\n+ const retries = 1;\n```",
+      "```\nNo language\n```",
+    ].join("\n\n"),
+  },
+});
+
 /** The address of a remote image is a link, so that reading a page never contacts its host. */
 export const RemoteImage = meta.story({
   args: { value: "![Screenshot of the error](https://example.com/error.png)" },

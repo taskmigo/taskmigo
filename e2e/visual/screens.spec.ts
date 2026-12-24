@@ -3,7 +3,7 @@ import {
   editableMarkdown,
   expectMarkdownStyling,
   readMarkdownStyles,
-  recordMarkdownStyles,
+  expectVisualModeStyles,
   stylingMarkdown,
 } from "./markdown-styling.js";
 
@@ -749,7 +749,7 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await expect(page.getByRole("heading", { name: "Login error message is difficult to understand" })).toBeVisible();
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
   const readOnlyDescription = page.getByRole("region", { name: "Ticket description" });
-  await expect(readOnlyDescription.locator("[contenteditable], [data-lexical-editor]")).toHaveCount(0);
+  await expect(readOnlyDescription.locator('[contenteditable="true"], [role="textbox"]')).toHaveCount(0);
   await expectTicketWorkspaceLayout(page, true);
   await captureThemes(page, testInfo, "ticket-detail");
   await expectTicketWorkspaceLayout(page, true);
@@ -839,6 +839,8 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   const editableSource = editableMarkdown();
   await page.getByLabel("Description", { exact: true }).fill(editableSource);
   await page.getByRole("button", { name: "Visual", exact: true }).click();
+  // The page can scroll the button back under the pointer, which would capture its hover state.
+  await page.mouse.move(0, 0);
   const visualDocument = description.locator("[data-lexical-editor]");
   await expect(visualDocument).toBeVisible();
   await expect(visualDocument.locator("h1")).toHaveText("Markdown typography");
@@ -860,7 +862,7 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
     await page.emulateMedia({ colorScheme });
     const styles = editorStyles.get(colorScheme);
     if (!styles) throw new Error("Missing editor style measurements");
-    await recordMarkdownStyles(description, styles, testInfo, colorScheme);
+    await expectVisualModeStyles(description, styles);
   }
   await page.emulateMedia({ colorScheme: "light" });
   await page.getByRole("button", { name: "Edit ticket" }).click();
@@ -870,7 +872,7 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
   await save.click();
   await expect(page.getByRole("heading", { name: "Updated historical ticket" })).toBeVisible();
   await expect(description.getByText("Description review complete.", { exact: true })).toBeVisible();
-  await expect(description.locator("[contenteditable], [data-lexical-editor]")).toHaveCount(0);
+  await expect(description.locator('[contenteditable="true"], [role="textbox"]')).toHaveCount(0);
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     await expectMarkdownStyling(description);

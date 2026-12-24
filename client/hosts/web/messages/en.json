@@ -1069,6 +1069,8 @@
       "visual": "Visual",
       "markdown": "Markdown",
       "characters": "{count} characters",
+      "tableColumns": "{count, plural, one {# column} other {# columns}}",
+      "tableRows": "{count, plural, one {# row} other {# rows}}",
       "cannotConvert": "This Markdown cannot be converted without changing its source. Continue in Markdown mode.",
       "selectionCommands": "Markdown selection commands",
       "selectionFormatting": "Selection formatting",
@@ -1080,7 +1082,25 @@
       "noAvailableCommands": "Place the cursor in a block to see available commands.",
       "taskCompleted": "Completed",
       "taskNotCompleted": "Not completed",
+      "copyCode": "Copy code",
       "commands": {
+        "table": "Table",
+        "columns": "Columns",
+        "rows": "Rows",
+        "slash": "Slash",
+        "tableActions": "Table actions",
+        "rowAbove": "Insert row above",
+        "rowBelow": "Insert row below",
+        "columnLeft": "Insert column left",
+        "columnRight": "Insert column right",
+        "align-default": "Align default",
+        "align-left": "Align left",
+        "align-center": "Align center",
+        "align-right": "Align right",
+        "deleteRow": "Delete row",
+        "deleteColumn": "Delete column",
+        "leave": "Leave table",
+        "deleteTable": "Delete table",
         "paragraph": "Text",
         "heading-1": "Heading 1",
         "heading-2": "Heading 2",
@@ -1104,6 +1124,11 @@
         "undo": "Undo",
         "redo": "Redo"
       }
+    },
+    "copy": {
+      "copying": "Copying…",
+      "copied": "Copied",
+      "failed": "Copy failed"
     },
     "colorPicker": {
       "noHex": "No HEX equivalent",

@@ -1,0 +1,11 @@
+/* Syntax colors of source code, in the code editor and in Markdown. */
+.x-code-editor,
+.x-code-block {
+  --x-syntax-property: var(--primary);
+  --x-syntax-string: var(--x-success);
+  --x-syntax-number: light-dark(#92400e, #fcd34d);
+  --x-syntax-keyword: light-dark(#7e22ce, #d8b4fe);
+  --x-syntax-comment: var(--muted-foreground);
+  --x-syntax-operator: var(--foreground);
+  --x-syntax-function: light-dark(#1d4ed8, #bfdbfe);
+}

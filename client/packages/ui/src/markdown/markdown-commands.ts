@@ -1,3 +1,4 @@
+import { $createTableNodeWithDimensions, $getTableCellNodeFromLexicalNode } from "@lexical/table";
 import { $createCodeNode } from "@lexical/code";
 import { $insertList } from "@lexical/list";
 import { $createHeadingNode, $createQuoteNode, $isHeadingNode, $isQuoteNode } from "@lexical/rich-text";
@@ -22,6 +23,7 @@ type CommandGroup = "block" | "format" | "action" | "history";
 interface CommandContext {
   selection: RangeSelection;
   block: ElementNode;
+  cell: boolean;
   textBlock: boolean;
 }
 
@@ -30,7 +32,7 @@ interface MarkdownCommand {
   label: string;
   group: CommandGroup;
   available: (context: CommandContext) => boolean;
-  $run: (context: CommandContext, editor: LexicalEditor) => void;
+  $run: (context: CommandContext, editor: LexicalEditor, size?: { rows: number; columns: number }) => void;
 }
 
 function $context(): CommandContext | undefined {
@@ -44,19 +46,20 @@ function $context(): CommandContext | undefined {
   }
 
   return {
+    cell: !!$getTableCellNodeFromLexicalNode(block),
     selection,
     block,
     textBlock: $isParagraphNode(block) || $isHeadingNode(block) || $isQuoteNode(block),
   };
 }
 
-const textBlock = (context: CommandContext) => context.textBlock;
+const textBlock = (context: CommandContext) => !context.cell && context.textBlock;
 
 const convertibleBlock = (context: CommandContext) =>
   textBlock(context) && !context.block.getTextContent().includes("\n");
 
 const selectedText = (context: CommandContext) =>
-  textBlock(context) && !context.selection.isCollapsed() && !context.selection.getTextContent().includes("\n");
+  context.textBlock && !context.selection.isCollapsed() && !context.selection.getTextContent().includes("\n");
 
 const always = () => true;
 
@@ -105,8 +108,23 @@ export const markdownCommands: readonly MarkdownCommand[] = [
     id: "code-block",
     label: "Code block",
     group: "block",
-    available: ({ block }) => $isParagraphNode(block) && block.getTextContentSize() === 0,
+    available: ({ block, cell }) => !cell && $isParagraphNode(block) && block.getTextContentSize() === 0,
     $run: ({ selection }) => $setBlocksType(selection, () => $createCodeNode("text")),
+  },
+  {
+    id: "table",
+    label: "Table",
+    group: "block",
+    available: ({ cell, block }) => !cell && $isParagraphNode(block) && block.isEmpty(),
+    $run: ({ block }, _, size) => {
+      const table = $createTableNodeWithDimensions((size?.rows ?? 2) + 1, size?.columns ?? 2, {
+        rows: true,
+        columns: false,
+      });
+
+      block.replace(table);
+      table.selectStart();
+    },
   },
   ...(
     [
@@ -126,7 +144,7 @@ export const markdownCommands: readonly MarkdownCommand[] = [
     id: "add",
     label: "Add block below",
     group: "action",
-    available: always,
+    available: ({ cell }) => !cell,
     $run: ({ block }) => block.insertAfter($createParagraphNode()).selectStart(),
   },
   {
@@ -140,7 +158,7 @@ export const markdownCommands: readonly MarkdownCommand[] = [
     id: "remove",
     label: "Remove block",
     group: "action",
-    available: always,
+    available: ({ cell }) => !cell,
     $run: ({ block }) => {
       const next = block.getNextSibling() ?? block.getPreviousSibling();
       if (next) {
@@ -199,13 +217,13 @@ export function $availableMarkdownCommands() {
   return context ? markdownCommands.filter((command) => command.available(context)) : [];
 }
 
-export function $runMarkdownCommand(editor: LexicalEditor, id: string) {
+export function $runMarkdownCommand(editor: LexicalEditor, id: string, size?: { rows: number; columns: number }) {
   const context = $context();
   const command = markdownCommands.find((candidate) => candidate.id === id);
   if (!context || !command || !command.available(context)) {
     return false;
   }
-  command.$run(context, editor);
+  command.$run(context, editor, size);
 
   return true;
 }

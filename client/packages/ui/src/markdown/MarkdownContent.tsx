@@ -1,93 +1,78 @@
-import { createElement, type ComponentProps } from "react";
-import { defaultComponents, defaultRehypePlugins, Streamdown, type StreamdownProps } from "streamdown";
+"use client";
 
-import { useUiLabels } from "../labels";
+import { ListItemNode } from "@lexical/list";
+import { ContentEditable } from "@lexical/react/LexicalContentEditable";
+import { LexicalExtensionComposer } from "@lexical/react/LexicalExtensionComposer";
+import { setScrollableTablesActive } from "@lexical/table";
+import { defineExtension, mergeRegister, setDOMUnmanaged, type LexicalEditor } from "lexical";
+import { useMemo } from "react";
+import { useUiLabels } from "../labels/UiLabels";
+import { MarkdownCodeControls } from "./MarkdownCodeControls";
+import { markdownCodeExtension } from "./markdown-code";
+import { $readMarkdown, markdownReaderNodes } from "./markdown-reader";
+import { registerTableHeaders } from "./markdown-table";
+import { markdownDocumentClassName, markdownTheme } from "./markdown-theme";
 
-function safeMarkdownUrl(url: string) {
-  const candidate = url.trim();
-  if (!candidate || candidate.includes("\\") || candidate.startsWith("//") || /[\t\r\n]/.test(candidate)) {
-    return "";
-  }
-  const colon = candidate.indexOf(":");
-  const boundary = candidate.search(/[/?#]/);
-  if (colon === -1 || (boundary !== -1 && boundary < colon)) {
-    return candidate;
-  }
+// A new element here would rebuild the Lexical editor on every render.
+const content = <ContentEditable data-markdown-document className={markdownDocumentClassName} />;
 
-  return ["http", "https", "mailto"].includes(candidate.slice(0, colon).toLowerCase()) ? candidate : "";
-}
-
-// Streamdown accepts both intrinsic element props and an open custom-tag prop
-// record. Accommodate both signatures without casting the component registry.
-type MarkdownComponentProperties<Tag extends "a" | "img" | "input"> =
-  | ComponentProps<Tag>
-  | (ComponentProps<Tag> & Record<string, unknown>);
-
-function MarkdownLink({ href, children, title }: MarkdownComponentProperties<"a">) {
-  if (href) {
-    return createElement(defaultComponents.a, { href, title, target: "_self" }, children);
-  }
-
-  return <span>{children}</span>;
-}
-
-// Do not disclose the viewer's network address to remote image hosts on read-only page loads.
-function MarkdownImage({ src, alt, title }: MarkdownComponentProperties<"img">) {
-  const label = alt || "Image reference";
-  if (typeof src === "string" && src) {
-    return (
-      <MarkdownLink href={src} title={title}>
-        {label}
-      </MarkdownLink>
-    );
-  }
-
-  return <span>{label}</span>;
-}
-
-// #628: Streamdown renders task list checkboxes without an accessible name.
-function MarkdownTaskCheckbox({ checked, disabled, type }: MarkdownComponentProperties<"input">) {
-  const labels = useUiLabels().markdown;
-
-  return (
-    <input
-      type={type}
-      checked={checked}
-      disabled={disabled}
-      readOnly
-      aria-label={checked ? labels.taskCompleted : labels.taskNotCompleted}
-    />
+// #628: Lexical makes the whole task item a checkbox, which hides links in it from assistive
+// technology and breaks the list. A reader gets a list item with its own named checkbox.
+function registerTaskStates(editor: LexicalEditor, completed: string, notCompleted: string) {
+  return editor.registerMutationListener(
+    ListItemNode,
+    (mutations) => {
+      for (const key of mutations.keys()) {
+        const item = editor.getElementByKey(key);
+        if (item?.getAttribute("role") !== "checkbox") {
+          continue;
+        }
+        const state = document.createElement("input");
+        state.type = "checkbox";
+        state.className = "sr-only";
+        state.disabled = true;
+        state.defaultChecked = item.getAttribute("aria-checked") === "true";
+        state.setAttribute("aria-label", state.defaultChecked ? completed : notCompleted);
+        setDOMUnmanaged(state);
+        item.prepend(state);
+        for (const name of ["role", "aria-checked", "tabindex"]) {
+          item.removeAttribute(name);
+        }
+      }
+    },
+    { skipInitialization: false },
   );
 }
 
-// Exclude the raw-HTML parser and permissive URL hardener. Streamdown escapes
-// HTML when raw parsing is absent; retain its sanitizer and footnote ID repair.
-const rehypePlugins = Object.entries(defaultRehypePlugins)
-  .filter(([name]) => name === "sanitize" || name === "undoubleClobberPrefix")
-  .map(([, plugin]) => plugin);
-
-// Only override behavior required by the URL and remote-image privacy policy, and the missing checkbox names.
-export const markdownComponents = {
-  a: MarkdownLink,
-  img: MarkdownImage,
-  input: MarkdownTaskCheckbox,
-} satisfies NonNullable<StreamdownProps["components"]>;
-
+/** Shows Markdown in a read-only Lexical editor with the nodes and theme of Visual mode. */
 export function MarkdownContent({ value }: { value: string }) {
+  const { taskCompleted, taskNotCompleted } = useUiLabels().markdown;
+
+  const extension = useMemo(
+    () =>
+      defineExtension({
+        name: "taskmigo/markdown-content",
+        dependencies: [markdownCodeExtension],
+        namespace: "TaskmigoMarkdownContent",
+        nodes: () => markdownReaderNodes,
+        theme: markdownTheme,
+        editable: false,
+        $initialEditorState: () => $readMarkdown(value),
+        register: (editor) => {
+          setScrollableTablesActive(editor, true);
+
+          return mergeRegister(
+            registerTaskStates(editor, taskCompleted, taskNotCompleted),
+            registerTableHeaders(editor),
+          );
+        },
+      }),
+    [value, taskCompleted, taskNotCompleted],
+  );
+
   return (
-    <div className="min-w-0 break-words" data-markdown-document>
-      <Streamdown
-        data-markdown-renderer
-        mode="static"
-        parseIncompleteMarkdown={false}
-        controls={false}
-        linkSafety={{ enabled: false }}
-        rehypePlugins={rehypePlugins}
-        urlTransform={safeMarkdownUrl}
-        components={markdownComponents}
-      >
-        {value}
-      </Streamdown>
-    </div>
+    <LexicalExtensionComposer extension={extension} contentEditable={content}>
+      <MarkdownCodeControls />
+    </LexicalExtensionComposer>
   );
 }

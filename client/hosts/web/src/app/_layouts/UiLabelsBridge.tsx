@@ -14,6 +14,7 @@ function presetKey(name: string) {
 function createLabels(t: UiTranslator): UiLabels {
   return {
     close: t("close"),
+    copy: { copying: t("copy.copying"), copied: t("copy.copied"), failed: t("copy.failed") },
     pagination: {
       label: t("pagination.label"),
       previous: t("pagination.previous"),
@@ -84,6 +85,8 @@ function createLabels(t: UiTranslator): UiLabels {
       editorMode: t("markdown.editorMode"),
       visual: t("markdown.visual"),
       markdown: t("markdown.markdown"),
+      tableColumns: (count) => t("markdown.tableColumns", { count }),
+      tableRows: (count) => t("markdown.tableRows", { count }),
       characters: (count) => t("markdown.characters", { count }),
       cannotConvert: t("markdown.cannotConvert"),
       selectionCommands: t("markdown.selectionCommands"),
@@ -96,6 +99,7 @@ function createLabels(t: UiTranslator): UiLabels {
       noAvailableCommands: t("markdown.noAvailableCommands"),
       taskCompleted: t("markdown.taskCompleted"),
       taskNotCompleted: t("markdown.taskNotCompleted"),
+      copyCode: t("markdown.copyCode"),
       command: (id, fallback) => {
         const key = `markdown.commands.${id}` as never;
 

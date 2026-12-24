@@ -2,6 +2,8 @@
 /// `UiLabelsProvider`; the English defaults keep every component usable on its own.
 export interface UiLabels {
   close: string;
+  /// What a copy button is doing or has done.
+  copy: { copying: string; copied: string; failed: string };
   pagination: {
     label: string;
     previous: string;
@@ -67,6 +69,8 @@ export interface UiLabels {
     editorMode: string;
     visual: string;
     markdown: string;
+    tableColumns: (count: number) => string;
+    tableRows: (count: number) => string;
     characters: (count: number) => string;
     cannotConvert: string;
     selectionCommands: string;
@@ -80,6 +84,7 @@ export interface UiLabels {
     /// The accessible names of a read-only task list checkbox.
     taskCompleted: string;
     taskNotCompleted: string;
+    copyCode: string;
     /// The name of a command; `fallback` is its English name.
     command: (id: string, fallback: string) => string;
   };
@@ -116,6 +121,7 @@ export interface UiLabels {
 
 export const englishLabels: UiLabels = {
   close: "Close",
+  copy: { copying: "Copying…", copied: "Copied", failed: "Copy failed" },
   pagination: {
     label: "pagination",
     previous: "Previous",
@@ -183,6 +189,8 @@ export const englishLabels: UiLabels = {
     editorMode: "Editor mode",
     visual: "Visual",
     markdown: "Markdown",
+    tableColumns: (count) => count + (count === 1 ? " column" : " columns"),
+    tableRows: (count) => count + (count === 1 ? " row" : " rows"),
     characters: (count) => count + " characters",
     cannotConvert: "This Markdown cannot be converted without changing its source. Continue in Markdown mode.",
     selectionCommands: "Markdown selection commands",
@@ -195,6 +203,7 @@ export const englishLabels: UiLabels = {
     noAvailableCommands: "Place the cursor in a block to see available commands.",
     taskCompleted: "Completed",
     taskNotCompleted: "Not completed",
+    copyCode: "Copy code",
     command: (_id, fallback) => fallback,
   },
   colorPicker: {

@@ -1,14 +1,22 @@
 "use client";
 
+import { MarkdownCodeControls } from "./MarkdownCodeControls";
+import { markdownCodeExtension } from "./markdown-code";
+import { markdownDocumentClassName, markdownTheme } from "./markdown-theme";
+import { markdownTransformers } from "./markdown-transformers";
 import { RichTextExtension } from "@lexical/rich-text";
-import { TRANSFORMERS } from "@lexical/markdown";
+import { $getTableCellNodeFromLexicalNode } from "@lexical/table";
+import type { Transformer } from "@lexical/markdown";
 import { LexicalExtensionComposer } from "@lexical/react/LexicalExtensionComposer";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
+import { TablePlugin } from "@lexical/react/LexicalTablePlugin";
+import { MarkdownTableControls } from "./MarkdownTableControls";
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
+import { CheckListPlugin } from "@lexical/react/LexicalCheckListPlugin";
 import { ListPlugin } from "@lexical/react/LexicalListPlugin";
 import { MarkdownShortcutPlugin } from "@lexical/react/LexicalMarkdownShortcutPlugin";
 import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
-import { defineExtension, type EditorThemeClasses } from "lexical";
+import { defineExtension } from "lexical";
 import { useMemo, useState } from "react";
 import { CodeXml, Eye } from "lucide-react";
 import { Button } from "../components/button";
@@ -18,33 +26,24 @@ import { countCharacters } from "@taskmigo/foundation/text";
 import { $exportMarkdown, $importMarkdown, canRoundTripMarkdown, markdownNodes } from "./markdown-document";
 import { MarkdownCommandControls, MarkdownSlashCommands } from "./MarkdownCommandControls";
 
-// Lexical owns editable node presentation; use the shared design tokens and
-// the native renderer's measured heading scale without depending on its internals.
-const theme = {
-  paragraph: "leading-6",
-  heading: {
-    h1: "text-3xl font-semibold",
-    h2: "text-2xl font-semibold",
-    h3: "text-xl font-semibold",
-    h4: "text-lg font-semibold",
-    h5: "text-base font-semibold",
-    h6: "text-sm font-semibold",
-  },
-  quote: "border-l-4 border-border pl-4 text-muted-foreground",
-  link: "text-primary underline",
-  list: {
-    ul: "list-inside list-disc space-y-1",
-    ol: "list-inside list-decimal space-y-1",
-    nested: { listitem: "list-none pl-6" },
-  },
-  text: {
-    bold: "font-semibold",
-    italic: "italic",
-    strikethrough: "line-through",
-    code: "rounded bg-muted px-1.5 font-mono text-sm",
-  },
-  code: "block max-w-full overflow-x-auto rounded-lg border bg-muted p-3 font-mono text-sm whitespace-pre",
-} satisfies EditorThemeClasses;
+const shortcuts = markdownTransformers.map((transformer): Transformer => {
+  if (transformer.type === "element") {
+    return {
+      ...transformer,
+      replace: (...arguments_: Parameters<typeof transformer.replace>) =>
+        $getTableCellNodeFromLexicalNode(arguments_[0]) ? false : transformer.replace(...arguments_),
+    };
+  }
+  if (transformer.type === "multiline-element") {
+    return {
+      ...transformer,
+      replace: (...arguments_: Parameters<typeof transformer.replace>) =>
+        $getTableCellNodeFromLexicalNode(arguments_[0]) ? false : transformer.replace(...arguments_),
+    };
+  }
+
+  return transformer;
+});
 
 function VisualDocument({
   value,
@@ -57,17 +56,23 @@ function VisualDocument({
 }) {
   const labels = useUiLabels().markdown;
 
-  const [extension] = useState(() =>
-    defineExtension({
+  const [{ extension, restoreSource }] = useState(() => {
+    let canonical = value;
+
+    const extension = defineExtension({
       name: "taskmigo/markdown",
-      dependencies: [RichTextExtension],
+      dependencies: [RichTextExtension, markdownCodeExtension],
       namespace: "TaskmigoMarkdown",
       nodes: () => markdownNodes,
-      theme,
+      theme: markdownTheme,
       editable: true,
-      $initialEditorState: () => $importMarkdown(value),
-    }),
-  );
+      $initialEditorState: () => {
+        canonical = $importMarkdown(value);
+      },
+    });
+
+    return { extension, restoreSource: (edited: string) => (edited === canonical ? value : edited) };
+  });
 
   // LexicalExtensionComposer rebuilds the editor if contentEditable changes.
   // Keep this element stable across controlled Markdown updates.
@@ -82,7 +87,7 @@ function VisualDocument({
             {labels.placeholder}
           </div>
         }
-        className="min-h-40 min-w-0 space-y-4 p-4 text-base leading-6 break-words outline-none sm:p-5"
+        className={markdownDocumentClassName + " min-h-40 p-4 outline-none sm:p-5"}
       />
     ),
     [label, labels.placeholder],
@@ -93,10 +98,22 @@ function VisualDocument({
       <LexicalExtensionComposer extension={extension} contentEditable={contentEditable}>
         <MarkdownCommandControls />
         <MarkdownSlashCommands />
+        <TablePlugin hasCellMerge={false} hasCellBackgroundColor={false} hasHorizontalScroll hasTabHandler={false} />
+        <MarkdownTableControls />
+        <MarkdownCodeControls />
         <HistoryPlugin />
         <ListPlugin />
-        <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
-        <OnChangePlugin ignoreSelectionChange onChange={(state) => state.read(() => onChange($exportMarkdown()))} />
+        <CheckListPlugin />
+        <MarkdownShortcutPlugin transformers={shortcuts} />
+        <OnChangePlugin
+          ignoreSelectionChange
+          onChange={(state) =>
+            state.read(() => {
+              const edited = $exportMarkdown();
+              onChange(restoreSource(edited));
+            })
+          }
+        />
       </LexicalExtensionComposer>
     </div>
   );

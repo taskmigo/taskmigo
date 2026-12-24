@@ -132,7 +132,7 @@ describe("Markdown command capabilities", () => {
 
   it("does not offer unrepresentable commands or format an unselected range", () => {
     expect(new Set(markdownCommands.map((command) => command.id)).size).toBe(markdownCommands.length);
-    for (const name of ["table", "image", "highlight", "underline", "embed"]) {
+    for (const name of ["image", "highlight", "underline", "embed"]) {
       expect(searchMarkdownCommands(name)).toEqual([]);
     }
     const editor = createEditor({ nodes: markdownNodes });

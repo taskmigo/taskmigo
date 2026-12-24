@@ -1069,6 +1069,8 @@
       "visual": "ビジュアル",
       "markdown": "Markdown",
       "characters": "{count} 文字",
+      "tableColumns": "{count} 列",
+      "tableRows": "{count} 行",
       "cannotConvert": "この Markdown は、ソースを変更せずに変換できません。Markdown モードで続けてください。",
       "selectionCommands": "Markdown の選択範囲コマンド",
       "selectionFormatting": "選択範囲の書式",
@@ -1080,7 +1082,25 @@
       "noAvailableCommands": "ブロック内にカーソルを置くと、利用できるコマンドが表示されます。",
       "taskCompleted": "完了",
       "taskNotCompleted": "未完了",
+      "copyCode": "コードをコピー",
       "commands": {
+        "table": "表",
+        "columns": "列数",
+        "rows": "本文の行数",
+        "slash": "スラッシュ",
+        "tableActions": "表の操作",
+        "rowAbove": "上に行を挿入",
+        "rowBelow": "下に行を挿入",
+        "columnLeft": "左に列を挿入",
+        "columnRight": "右に列を挿入",
+        "align-default": "標準の配置",
+        "align-left": "左揃え",
+        "align-center": "中央揃え",
+        "align-right": "右揃え",
+        "deleteRow": "行を削除",
+        "deleteColumn": "列を削除",
+        "leave": "表から出る",
+        "deleteTable": "表を削除",
         "paragraph": "テキスト",
         "heading-1": "見出し 1",
         "heading-2": "見出し 2",
@@ -1104,6 +1124,11 @@
         "undo": "元に戻す",
         "redo": "やり直し"
       }
+    },
+    "copy": {
+      "copying": "コピー中…",
+      "copied": "コピーしました",
+      "failed": "コピーできませんでした"
     },
     "colorPicker": {
       "noHex": "対応する HEX がありません",
