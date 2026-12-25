@@ -32,21 +32,34 @@ Requirements: [general.md](../../docs/product/general.md).
 - [x] The account stores each offered color, and refuses others. (GENERAL-FR-0003; unit; medium)
   - `DefaultUserDisplayServiceTest.shouldStoreOfferedPreferences`
   - `DefaultUserDisplayServiceTest.shouldRejectUnsupportedValues`
-- [ ] A chosen color stays with a slow first read and after the connection restarts. (GENERAL-AC-0005; feature; medium)
-- [ ] The color of the account applies on a device that shows another one. (GENERAL-AC-0005; feature; medium)
-- [ ] The chosen color changes the whole page, not only the choice in the menu, and a refused one changes it back. (GENERAL-FR-0003; feature; medium)
+- [x] A chosen color stays with a slow first read and after the connection restarts. (GENERAL-AC-0005; feature; medium)
+  - `account-theme-color.browser.test.tsx › a chosen color stays after the connection restarts`
+  - `account-theme-color.browser.test.tsx › a slow first read of the account does not undo the color`
+- [x] The color of the account applies on a device that shows another one. (GENERAL-AC-0005; feature; medium)
+  - `account-theme-color.browser.test.tsx › the color of the account applies on another device`
+- [x] The chosen color changes the whole page, not only the choice in the menu, and a refused one changes it back. (GENERAL-FR-0003; feature; medium)
+  - `workspace-shell.browser.test.tsx › the page shows a chosen theme color at once, and the previous one after a refusal`
 - [ ] A color chosen in one tab stays when another tab that is still open restarts its connection. (GENERAL-AC-0005; feature; low)
-- [ ] A color that could not be saved is explained in the open menu and not shown as chosen. (GENERAL-FR-0003; feature; medium)
-- [ ] A color that is refused after the menu closed is not shown as chosen. (GENERAL-FR-0003; feature; medium)
-- [ ] A color that is refused after the menu closed is explained when the menu opens again. (GENERAL-FR-0003; feature; medium)
-- [ ] A color that is chosen without a connection is refused at once. (GENERAL-FR-0003; feature; medium)
-- [ ] When the account stored a color but the answer was lost, the color of the account shows. (GENERAL-FR-0003; feature; medium)
+- [x] A color that could not be saved is explained in the open menu and not shown as chosen. (GENERAL-FR-0003; feature; medium)
+  - `account-theme-color.browser.test.tsx › a color that could not be saved is explained and not kept`
+- [x] A color that is refused after the menu closed is not shown as chosen. (GENERAL-FR-0003; feature; medium)
+  - `account-theme-color.browser.test.tsx › a color that is refused after the menu closed is not kept`
+- [x] A color that is refused after the menu closed is explained when the menu opens again. (GENERAL-FR-0003; feature; medium)
+  - `account-theme-color.browser.test.tsx › a color that is refused after the menu closed is not kept, and explained when the menu opens again`
+- [x] A color that is chosen without a connection is refused at once. (GENERAL-FR-0003; feature; medium)
+  - `account-theme-color.browser.test.tsx › a color that is chosen without a connection is refused at once`
+- [x] When the account stored a color but the answer was lost, the color of the account shows. (GENERAL-FR-0003; feature; medium)
+  - `account-theme-color.browser.test.tsx › a color that the account stored stays when the answer is lost`
 - [ ] When the answer to a stored color is lost while the first read of the account is still running, the color of the account shows. (GENERAL-FR-0003; feature; low)
-- [ ] After a refusal the color of the account shows, also when the browser showed another color before. (GENERAL-FR-0003; feature; medium)
+- [x] After a refusal the color of the account shows, also when the browser showed another color before. (GENERAL-FR-0003; feature; medium)
+  - `account-theme-color.browser.test.tsx › a refused color shows the color of the account, not the one that the browser showed before`
 - [ ] When a second color is chosen before the first is refused, and both are refused, the color of the account shows. (GENERAL-FR-0003; feature; low)
-- [ ] When two choices overlap, the last one stays, whichever answer comes first. (GENERAL-FR-0003; feature; low)
-- [ ] A choice does not flash back while it is being saved. (GENERAL-FR-0003; feature; low)
-- [ ] Choosing a color with the keyboard keeps the focus on it, also while a slow answer is awaited. (GENERAL-FR-0003, WORKSPACE-UI-0002; feature; medium)
+- [x] When two choices overlap, the last one stays, whichever answer comes first. (GENERAL-FR-0003; feature; low)
+  - `account-theme-color.browser.test.tsx › the last of two choices stays and nothing flashes back while they are saved`
+- [x] A choice does not flash back while it is being saved. (GENERAL-FR-0003; feature; low)
+  - `account-theme-color.browser.test.tsx › the last of two choices stays and nothing flashes back while they are saved`
+- [x] Choosing a color with the keyboard keeps the focus on it, also while a slow answer is awaited. (GENERAL-FR-0003, WORKSPACE-UI-0002; feature; medium)
+  - `account-theme-color.browser.test.tsx › choosing a color with the keyboard keeps the focus`
 
 ## Every screen
 

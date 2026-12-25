@@ -385,3 +385,32 @@ test("a refused creation keeps the values and can be sent again", async () => {
   await expect.poll(() => push.mock.calls).toEqual([["/work/tickets"]]);
   expect(create).toHaveBeenCalledTimes(2);
 });
+
+test(
+  "a number with too many digits is explained and kept, for a new Ticket and for an edit",
+  { meta: { requirement: ["TICKET-FIELD-BR-0002", "TICKET-UI-0002"], issue: ["taskmigo/taskmigo#680"] } },
+  async () => {
+    await edit();
+    await userEvent.fill(input("effort"), "12345678901234567890");
+    await userEvent.click(button("Save changes"));
+
+    await expect.element(page.getByRole("alert")).toHaveTextContent("effort has too many digits to be saved exactly.");
+    expect((input("effort").element() as HTMLInputElement).value).toBe("12345678901234567890");
+    expect(update).not.toHaveBeenCalled();
+
+    cleanup();
+    show(<CreateTicket />);
+    await userEvent.fill(input("Title"), "Printer jam");
+    await choose("Ticket type", "Request");
+    await userEvent.fill(input("Status"), "Open");
+    await userEvent.fill(input("effort"), "0.12345678901234567890");
+    await userEvent.click(button("Create ticket"));
+
+    await expect.element(page.getByRole("alert")).toHaveTextContent("effort has too many digits to be saved exactly.");
+    expect(create).not.toHaveBeenCalled();
+    await userEvent.fill(input("effort"), "0.125");
+    await userEvent.click(button("Create ticket"));
+    await expect.poll(() => create.mock.calls.length).toBe(1);
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ customFields: { effort: 0.125 } }));
+  },
+);

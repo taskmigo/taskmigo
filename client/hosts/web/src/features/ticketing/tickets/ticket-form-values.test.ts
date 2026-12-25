@@ -214,10 +214,7 @@ describe("Ticket form serialization", () => {
 });
 
 function readEffort(raw: string) {
-  const form = existingForm();
-  form.set("field:effort", raw);
-
-  return readTicketCreation(form, fields, english).customFields["effort"];
+  return readTicketCreation(entered({ effort: raw }), fields, english).customFields["effort"];
 }
 
 describe("long numbers", { meta: { requirement: ["TICKET-FIELD-BR-0002"], issue: ["taskmigo/taskmigo#680"] } }, () => {
