@@ -30,7 +30,7 @@ Independent and combined checks at [the migration baseline](https://github.com/t
 
 ES2022, ES2023 and ES2025 each passed on the historical migration baseline client with DOM libraries. The target depends on where the code runs. The compiler does not emit JavaScript or polyfill APIs, so `lib` is what keeps an unavailable built-in out of the source:
 
-- **Browser code** uses the values in `client/tsconfig.base.json`: ES2024, the newest edition that the minimum browsers cover. Two rare ES2024 APIs are exceptions that the compiler still accepts: Firefox gained resizable `ArrayBuffer` in version 128 and `Atomics.waitAsync` in version 145.
+- **Browser code** uses the values in `client/tsconfig.base.json`: ES2024, the newest edition that the minimum browsers cover. One rare ES2024 API is an exception that the compiler still accepts: Firefox gained `Atomics.waitAsync` in version 145.
 - **Node.js code** uses the values in `client/tsconfig.node.json`: ES2026 plus the ESNext libraries that the pinned Node implements, such as Temporal. It leaves out `ESNext.Iterator` and `ESNext.Promise`, which Node 26 lacks. `Math.sumPrecise` is the one ES2026 API that Node 26 lacks but the compiler accepts. E2E uses the same list. Review it when the pinned Node changes.
 
 Two workspaces hold both kinds of code, so the solution checks each of them twice:
@@ -42,26 +42,19 @@ Editors use `tsconfig.json`, so a built-in that browsers lack is reported by `pn
 
 ### Browser support policy
 
-[`.browserslistrc`](../../../client/.browserslistrc) defines fixed minimum browser versions for both hosts: Chrome and Edge 125+, Firefox 127+, Safari 17.5+ and Safari on iOS/iPadOS 17.5+. They are a snapshot of [Baseline Widely available](https://web.dev/baseline), taken on 2026-12-23 with this command:
+[`.browserslistrc`](../../../client/.browserslistrc) defines fixed minimum browser versions for both hosts: Chrome and Edge 125+, Firefox 137+, Safari 17.5+ and Safari on iOS/iPadOS 17.5+. They are a snapshot of [Baseline Widely available](https://web.dev/baseline) with a higher minimum for Firefox, taken on 2026-12-25 with this command:
 
 ```bash
-pnpm dlx browserslist --mobile-to-desktop "baseline widely available"
+pnpm dlx browserslist --mobile-to-desktop "baseline widely available, not firefox < 137, not and_ff < 137"
 ```
 
-The file is the unchanged output of the command, and the lowest version of each browser is its minimum. Chrome and Firefox for Android have the same minimums as on desktop. Take a new snapshot every six months in an explicit maintenance PR: replace the whole list and update `browserslist` and `caniuse-lite` in the lockfile. If the installed `caniuse-lite` does not know a listed version, Next.js silently uses its default browsers; Client CI tests for this. Browser database updates must not change the declared minimums.
+The file is the unchanged output of the command, and the lowest version of each browser is its minimum. Chrome and Firefox for Android have the same minimums as on desktop. Baseline alone would allow Firefox 127, but Firefox 136 and older can take a `304 Not Modified` answer for an empty module, which made the component tests fail at random ([#659](https://github.com/taskmigo/taskmigo/issues/659)). Drop the two Firefox conditions from the command once Baseline itself starts at Firefox 137 or later. Take a new snapshot every six months in an explicit maintenance PR: replace the whole list and update `browserslist` and `caniuse-lite` in the lockfile. If the installed `caniuse-lite` does not know a listed version, Next.js silently uses its default browsers; Client CI tests for this. Browser database updates must not change the declared minimums.
 
 Next.js reads the workspace Browserslist configuration; the [Authorization Vite config](../../../client/hosts/authorization/vite.config.ts) derives its production `build.target` from the same file with `browserslist-to-esbuild`. These targets address syntax transformation, not native API polyfills or every CSS feature. Check new runtime APIs (including Worker APIs) against the minimums and Tailwind's compatibility requirements. Existing Client CI builds both hosts and checks the target mapping. Browsers below the floor are not actively supported; no user-agent blocking or legacy bundle is introduced.
 
-CI tests two sets of browsers. The minimum set is Chromium 125, Firefox 127 and WebKit 17.4, because no Playwright release bundles WebKit 17.5; the modern set is what the current Playwright release bundles. [Client CI](../../../.github/workflows/client.yaml) runs the same component tests on both, each job in the Playwright Docker image that contains its browsers. Each minimum job first installs the Playwright version of its image, so every browser runs with the release that supports it. E2E uses only the modern Chromium, because the Playwright release that bundles Chromium 125 lacks APIs that the scenarios need. Chromium stands in for Edge, and WebKit for Safari and iOS; Playwright's builds are not the branded browsers. Visual tests and the adaptive color check also use only the modern set, and so do local tests by default.
+CI tests two sets of browsers. The minimum set is Chromium 125, Firefox 137 and WebKit 17.4, because no Playwright release bundles WebKit 17.5; the modern set is what the current Playwright release bundles. [Client CI](../../../.github/workflows/client.yaml) runs the same component tests on both, each job in the Playwright Docker image that contains its browsers. Each minimum job first installs the Playwright version of its image, so every browser runs with the release that supports it. E2E uses only the modern Chromium, because the Playwright release that bundles Chromium 125 lacks APIs that the scenarios need. Chromium stands in for Edge, and WebKit for Safari and iOS; Playwright's builds are not the branded browsers. Visual tests and the adaptive color check also use only the modern set, and so do local tests by default.
 
-Firefox 127 needs two exceptions:
-
-- Base UI checkboxes, switches and radios do not respond there without [`@taskmigo/ui/firefox-128-click-workaround`](../../../client/packages/ui/src/firefox-128-click-workaround.ts). Each host imports it first in its page entry point.
-- It lacks CSS relative colors, so text with an adaptive color uses the foreground color.
-
-In Firefox 127 only, the component tests also turn off `network.http.rcwn.enabled`. With it, this version asks its cache and the network at the same time, and sometimes takes a `304 Not Modified` answer for an empty module, so an import fails ([#659](https://github.com/taskmigo/taskmigo/issues/659)). The Vite test server makes Firefox revalidate every module, so almost every import is exposed to it. Production is not affected: hashed files are `immutable`, and pages and API answers are `no-store`, so Firefox never gets a `304` there. The current Firefox keeps its default, because CI has not shown the failure there. The Vitest configuration recognizes Firefox 127 by the Playwright release that bundles it.
-
-To change a minimum, update Browserslist, the browser projects' compiler `target` and `lib`, and the job matrix in Client CI together, and remove the exceptions that are no longer needed.
+To change a minimum, update Browserslist, the browser projects' compiler `target` and `lib`, and the job matrix in Client CI together.
 
 ### Upstream declaration checks
 

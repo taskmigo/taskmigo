@@ -4,19 +4,12 @@ import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
-import playwrightPackage from "playwright/package.json" with { type: "json" };
 import { configDefaults, defineConfig } from "vitest/config";
 
 // Lower CSS for the minimum browsers, as both hosts do in production.
 const cssTargets = browserslistToTargets(browserslist(undefined, { path: import.meta.dirname }));
 
 const colorRoundTrips = "test/appearance-color-roundtrip-*.test.ts";
-
-// #659: Firefox 127, which Playwright 1.45 bundles, races its cache against the network and can then take a 304 for an
-// empty module.
-const firefoxUserPrefs: Record<string, boolean> = playwrightPackage.version.startsWith("1.45.")
-  ? { "network.http.rcwn.enabled": false }
-  : {};
 
 export default defineConfig({
   test: {
@@ -76,11 +69,7 @@ export default defineConfig({
             viewport: { width: 1024, height: 768 },
             instances: [
               { browser: "chromium", name: "chromium-fine" },
-              {
-                browser: "firefox",
-                name: "firefox-fine",
-                provider: playwright({ launchOptions: { firefoxUserPrefs } }),
-              },
+              { browser: "firefox", name: "firefox-fine" },
               { browser: "webkit", name: "webkit-fine" },
               {
                 browser: "chromium",

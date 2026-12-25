@@ -4,10 +4,7 @@
   initial-value: oklch(0.55 0 0);
 }
 
-/*
- * The browser owns interpolation, gamut mapping and theme adaptation. Firefox before 128 lacks relative colors, so its
- * text inherits the foreground color.
- */
+/* The browser owns interpolation, gamut mapping and theme adaptation. */
 .adaptive-color {
   --x-adaptive-surface: var(--x-appearance-surface, var(--background));
   background-color: color-mix(in oklab, var(--x-appearance-color) 12%, var(--x-adaptive-surface));

@@ -262,8 +262,8 @@ jobs:
             playwright: 1.44.1
             ubuntu: jammy
             project: chromium-*
-          - browsers: Firefox 127
-            playwright: 1.45.3
+          - browsers: Firefox 137
+            playwright: 1.52.0
             project: firefox-*
             # This release reports that a page has no focus while another page is active.
             options: --no-file-parallelism

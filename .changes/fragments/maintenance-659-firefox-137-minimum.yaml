@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Taskmigo now supports Firefox 137+ instead of 127+, because older versions can take an unchanged file for an empty one. The minimums of the other browsers stay the same, and CI runs the component tests on Firefox 137. SQL and other code with case-insensitive keywords is also colored again in Chrome 128 to 138 and Firefox 137 to 148.
+time: 2026-12-25T09:40:00Z
