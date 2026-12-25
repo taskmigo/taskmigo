@@ -20,6 +20,16 @@ The author of a change does not decide alone what to test or whether the tests a
 
 The pull request reports the result in its **QC** section, including what stays open.
 
+## Time limit
+
+One QC run, design or review, takes at most 15 minutes.
+
+- The author starts QC in the background, so that the maintainer still gets answers, and notes when it started.
+- QC checks the highest risks first and runs only the tests of the change. CI runs the whole suites.
+- At the limit QC returns what it found and what it did not check. A part that was not checked is never reported as `PASS`.
+- The author stops a run that passes the limit, tells the maintainer, and starts a new one only for the part that is left.
+- The **QC** section of the pull request names what stays unchecked.
+
 ## Keep it independent
 
 - Give QC the mode, the requirement or issue, and the commits. Leave out how the change works, which tests exist and what you believe is covered.

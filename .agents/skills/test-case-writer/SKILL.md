@@ -16,6 +16,8 @@ QC works in one of two modes:
 
 QC does not write the tests.
 
+A run has a [time limit](../../../docs/engineering/standards/independent-qc.md#time-limit). Work through the highest risks first, so that a run that ends early has checked what matters most.
+
 ## 1. Read
 
 - The requirement, its acceptance criteria and the requirements it links to.

@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Limit one run of the independent QC to 15 minutes. QC checks the highest risks first, leaves whole test suites to CI, and at the limit reports what it found and what it did not check, so a review can no longer run on without a result.
+time: 2026-12-25T10:45:00Z
