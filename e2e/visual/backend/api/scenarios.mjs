@@ -26,6 +26,7 @@ import {
   types,
 } from "./fixtures.ts";
 import { playgroundOperations, runPlayground } from "./statement-playground.ts";
+import { createDiscussionHandlers } from "./ticket-discussions.ts";
 import { bugTemplates, bugValues, registry } from "./ticket-administration.ts";
 
 const json = HttpResponse.json;
@@ -505,6 +506,7 @@ export function createWorkspaceHandlers() {
     scopedTickets.get(scopeOf(request)) ?? (historical(request) ? historicalTickets : initialTickets(request));
 
   return [
+    ...createDiscussionHandlers({ people, signedInUserId, pageOf, success, scopeOf }),
     http.get("/api/v0/tickets", ({ request }) => filterTickets(new URL(request.url).searchParams, ticketsFor(request))),
     http.get("/api/v0/language/schema", ({ request }) => {
       const context = new URL(request.url).searchParams.get("context");

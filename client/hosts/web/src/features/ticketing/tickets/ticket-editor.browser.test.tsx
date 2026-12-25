@@ -49,6 +49,13 @@ const ticket = {
   customFields: { description: "Since *Monday*", due: "2026-12-24T09:30:15.123456Z", urgent: false, areas: ["vpn"] },
 };
 
+const created = Promise.withResolvers();
+const createDiscussion = vi.fn(() => created.promise);
+const instant = "2026-12-25T02:00:00Z";
+const discussion = { id: "topic", title: "Root cause", description: "Seen twice", author: { id }, commentCount: 0 };
+
+const button = (name: string) => page.getByRole("button", { name, exact: true });
+
 /** Renders the screen and returns whether leaving it would lose something. */
 function open(screen: "create" | "detail") {
   const checks = new Set<UnsavedCheck>();
@@ -61,6 +68,12 @@ function open(screen: "create" | "detail") {
 
   const sdk = {
     tickets: { get: ok({ ticket, template }), history: ok([]) },
+    ticketDiscussions: {
+      list: ok([]),
+      create: createDiscussion,
+      get: ok({ ...discussion, createdAt: instant, lastActivityAt: instant }),
+      listComments: ok([]),
+    },
     ticketTypes: { list: ok([type]) },
   } as never;
 
@@ -110,3 +123,33 @@ test("a new Ticket is unsaved once something is entered", { meta }, async () => 
   await userEvent.fill(status, "Open");
   expect(unsaved()).toBe(true);
 });
+
+test(
+  "a discussion sent before editing the Ticket is kept, sent once and opened",
+  { meta: { requirement: ["TICKET-UI-0006"] } },
+  async () => {
+    const unsaved = open("detail");
+    const title = page.getByLabelText("Title", { exact: true });
+    await userEvent.click(button("New discussion"));
+    await userEvent.fill(title, "Root cause");
+    await userEvent.click(button("Markdown"));
+    await userEvent.fill(page.getByRole("textbox", { name: "Description" }), "Seen twice");
+    expect(unsaved()).toBe(true);
+
+    await userEvent.click(button("Create discussion"));
+    await userEvent.click(button("Edit ticket"));
+    await expect.element(title).toHaveValue("VPN is down");
+    await userEvent.click(button("Cancel"));
+
+    await expect.element(title).toHaveValue("Root cause");
+    await expect.element(button("Creating…")).toBeDisabled();
+    expect(createDiscussion).toHaveBeenCalledOnce();
+    expect(unsaved()).toBe(true);
+
+    await userEvent.click(button("Edit ticket"));
+    created.resolve({ ok: true, value: { success: true, data: { id: "topic" }, meta: {} } });
+    await userEvent.click(button("Cancel"));
+    await expect.element(page.getByRole("heading", { name: "Root cause" })).toBeVisible();
+    expect(unsaved()).toBe(false);
+  },
+);

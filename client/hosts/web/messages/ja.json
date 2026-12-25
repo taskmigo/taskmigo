@@ -692,7 +692,7 @@
       "description": "チケットの説明",
       "propertiesLabel": "チケットのプロパティ",
       "descriptionLabel": "チケットの説明",
-      "historyLabel": "チケットの履歴"
+      "activityLabel": "チケットのアクティビティ"
     },
     "detail": {
       "ticketType": "チケットタイプ",
@@ -738,9 +738,6 @@
       "failed": "履歴を読み込めません",
       "retry": "再試行",
       "pagination": "履歴のページ",
-      "previous": "前へ",
-      "next": "次へ",
-      "page": "{page} ページ",
       "operation": {
         "CREATE": "作成",
         "UPDATE": "更新",
@@ -763,6 +760,70 @@
       "showDiff": "変更を表示",
       "unchanged": "変更のない行を表示 ({count})",
       "diffLabel": "{field} の変更"
+    },
+    "pagination": {
+      "previous": "前へ",
+      "next": "次へ",
+      "page": "{page} ページ"
+    },
+    "activity": {
+      "discussions": "ディスカッション",
+      "history": "履歴",
+      "label": "アクティビティ"
+    },
+    "discussions": {
+      "label": "チケットのディスカッション",
+      "new": "新しいディスカッション",
+      "loading": "ディスカッションを読み込み中…",
+      "failed": "ディスカッションを読み込めません",
+      "retry": "再試行",
+      "empty": "ディスカッションはまだありません",
+      "emptyHint": "このチケットについて質問や進捗を共有するには、ディスカッションを始めてください。",
+      "denied": "このチケットのディスカッションは表示できません。",
+      "pagination": "ディスカッションのページ",
+      "unknownAuthor": "不明なユーザー",
+      "lastActivity": "最終アクティビティ {date}",
+      "comments": "{count, plural, other {コメント#件}}",
+      "back": "ディスカッション一覧に戻る",
+      "create": {
+        "title": "新しいディスカッション",
+        "titleLabel": "タイトル",
+        "description": "説明",
+        "submit": "ディスカッションを作成",
+        "saving": "作成中…",
+        "cancel": "キャンセル",
+        "failed": "ディスカッションを作成できません"
+      },
+      "view": {
+        "loading": "ディスカッションを読み込み中…",
+        "failed": "ディスカッションを読み込めません",
+        "missing": "このディスカッションは表示できません。",
+        "commentsFailed": "コメントを読み込めません",
+        "commentsLoading": "コメントを読み込み中…",
+        "pagination": "コメントのページ",
+        "comments": "コメント"
+      },
+      "comment": {
+        "field": "コメント",
+        "label": "コメントを追加",
+        "submit": "コメントする",
+        "saving": "送信中…",
+        "failed": "コメントを追加できません",
+        "write": "コメントを書く",
+        "cancel": "キャンセル"
+      },
+      "problem": {
+        "blank": "{field}を入力してください。",
+        "long": "{field}は{max, number}文字までです。現在{count, number}文字です。"
+      },
+      "discard": {
+        "discussion": "このディスカッションを破棄しますか？",
+        "comment": "このコメントを破棄しますか？",
+        "description": "入力した内容は失われます。",
+        "keep": "書き続ける",
+        "confirm": "破棄"
+      },
+      "startedBy": "{author}さんが{date}にこのディスカッションを開始"
     }
   },
   "ticketAdministration": {

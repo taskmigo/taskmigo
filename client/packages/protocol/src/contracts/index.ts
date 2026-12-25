@@ -11,6 +11,7 @@ import {
 } from "#/contracts/authorization.ts";
 import { auditContract, configurationContract } from "#/contracts/system.ts";
 
+import { ticketDiscussionsContract } from "#/contracts/ticket-discussions.ts";
 import { ticketsContract, ticketTypesContract } from "#/contracts/ticketing.ts";
 
 import { workspaceContract } from "#/contracts/workspace.ts";
@@ -22,6 +23,7 @@ export const contracts = Object.freeze({
   ticketFields: ticketFieldsContract,
   tickets: ticketsContract,
   ticketTypes: ticketTypesContract,
+  ticketDiscussions: ticketDiscussionsContract,
   users: usersContract,
   groups: groupsContract,
   roles: rolesContract,
