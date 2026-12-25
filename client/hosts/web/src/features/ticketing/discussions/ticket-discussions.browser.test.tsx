@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope, useDialogs } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
@@ -121,9 +122,16 @@ function createServer(discussions: StoredDiscussion[], comments: string[] = []) 
 
 function Activity() {
   const [discussions, setDiscussions] = useState(initialDiscussions);
+  const { confirm } = useDialogs();
+  const question = { title: "Leave?", description: "", confirmLabel: "Yes", cancelLabel: "Stay" };
 
   return (
-    <TicketActivity ticketId="ticket" fields={[]} discussions={discussions} onDiscussionsChange={setDiscussions} />
+    <>
+      <button type="button" onClick={() => void confirm(question)}>
+        Leave
+      </button>
+      <TicketActivity ticketId="ticket" fields={[]} discussions={discussions} onDiscussionsChange={setDiscussions} />
+    </>
   );
 }
 
@@ -132,7 +140,9 @@ function open(server: ReturnType<typeof createServer>) {
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SDKProvider sdk={server.sdk as never}>
-          <Activity />
+          <DialogScope>
+            <Activity />
+          </DialogScope>
         </SDKProvider>
       </QueryClientProvider>
     </IntlTestProvider>,
@@ -287,6 +297,36 @@ test("a comment is sent once, and its answer is shown after coming back", { meta
   expect(server.sdk.ticketDiscussions.addComment).toHaveBeenCalledOnce();
 });
 
+test("an answer that arrives behind an open question leaves the focus in the question", { meta }, async () => {
+  const server = createServer([discussion("one", "Rollback")]);
+  let release = server.hold();
+  open(server);
+
+  await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
+  await userEvent.click(button("Write a comment"));
+  await write("Add a comment", "Done");
+  await userEvent.click(button("Comment"));
+  await userEvent.click(button("Leave"));
+  await expect.element(button("Stay")).toHaveFocus();
+  release();
+  // An open question hides the page from assistive technology, so its content is found by text only.
+  await expect.element(page.getByText("1 comment", { exact: true })).toBeInTheDocument();
+  await expect.element(button("Stay")).toHaveFocus();
+  await userEvent.click(button("Stay"));
+
+  await userEvent.click(button("Back to discussions"));
+  await userEvent.click(button("New discussion"));
+  await userEvent.fill(page.getByLabelText("Title", { exact: true }), "Root cause");
+  await write("Description", "Seen twice");
+  release = server.hold();
+  await userEvent.click(button("Create discussion"));
+  await userEvent.click(button("Leave"));
+  await expect.element(button("Stay")).toHaveFocus();
+  release();
+  await expect.element(page.getByText(/^Jane Miller started this discussion/)).toBeInTheDocument();
+  await expect.element(button("Stay")).toHaveFocus();
+});
+
 test("a refusal is explained to a user who left while the comment was sent", { meta }, async () => {
   const server = createServer([discussion("one", "Rollback")]);
   const release = server.hold();
@@ -321,6 +361,7 @@ test("too long texts name the field and the limit before they are sent", { meta 
   expect(server.sdk.ticketDiscussions.create).not.toHaveBeenCalled();
   await userEvent.click(button("Cancel"));
   await userEvent.click(button("Discard"));
+  await expect.element(page.getByRole("heading", { name: "Discussions" })).toHaveFocus();
 
   await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
   await userEvent.click(button("Write a comment"));

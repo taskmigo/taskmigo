@@ -106,7 +106,7 @@ function Editor({ kind, id, data }: { kind: AccessResourceKind; id: string; data
       subtitle={<span className="font-mono">{data.code}</span>}
       submitLabel={t("save")}
       cancelHref={detail(id)}
-      pending={update.isPending}
+      pending={update.isPending || update.isSuccess}
       failure={failure}
       onChange={() => update.reset()}
       onSubmit={(values) => {

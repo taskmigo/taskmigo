@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-/** Heading of a view that replaced another one; it takes focus, so that keyboard and screen reader users follow. */
+/**
+ * Heading of a view that replaced another one; it takes focus, so that keyboard and screen reader users follow. An open
+ * question keeps the focus, because the view can change behind it when an answer from the server arrives.
+ */
 export function ViewHeading({
   children,
   focus,
@@ -15,7 +18,7 @@ export function ViewHeading({
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (focus) {
+    if (focus && !document.activeElement?.closest("[role=alertdialog][data-open]")) {
       heading.current?.focus();
     }
   }, [focus]);

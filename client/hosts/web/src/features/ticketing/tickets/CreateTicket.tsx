@@ -1,5 +1,6 @@
 "use client";
 
+import { useForm, useSelector } from "@tanstack/react-form";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { formLinkVariants, FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
@@ -8,16 +9,16 @@ import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Sel
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { routes } from "#/routes.ts";
 import { useQuery } from "@tanstack/react-query";
-import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
-import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
+import { Form } from "#/internal/shared/Form.tsx";
+import { isExpiredSession, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { isMarkdownDescription } from "#/features/ticketing/model.ts";
 import { TicketFieldInputs } from "./TicketFieldInputs";
-import { readTicketCreation } from "./ticket-form-values";
+import { initialFieldValues, readingProblem, readTicketCreation, type TicketValues } from "./ticket-form-values";
+import { useCreateTicket } from "./ticket-queries";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
 import { propertyGrid, TicketWorkspace } from "./TicketWorkspace";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
@@ -28,7 +29,6 @@ export function CreateTicket() {
   const sdk = useSDK();
   const label = useLabel();
   const errorText = useErrorText();
-  const recoverSession = useSessionRecovery();
 
   const resource = useQuery({
     queryKey: ["ticketTypes"],
@@ -37,54 +37,78 @@ export function CreateTicket() {
   });
 
   const router = useRouter();
-  const [typeId, setTypeId] = useState("");
-  const [failure, setFailure] = useState<string>();
-  const [saving, setSaving] = useState(false);
-
+  const mutation = useCreateTicket();
+  const { release } = useUnsavedChanges();
   const types = resource.data?.data.filter((type) => type.status === "ACTIVE" && type.currentTemplate) ?? [];
   const loadFailure = errorText(resource.error);
+  const templateOf = (typeId: string) => types.find((type) => type.id === typeId)?.currentTemplate;
+  const defaultValues: TicketValues & { typeId: string } = { typeId: "", title: "", status: "", fields: {} };
+
+  const form = useForm({
+    defaultValues,
+    validators: {
+      onSubmit: ({ value }) =>
+        readingProblem(() => readTicketCreation(value, templateOf(value.typeId)?.fields ?? [], label)),
+    },
+    onSubmitInvalid: () => mutation.reset(),
+    onSubmit: async ({ value }) => {
+      const template = templateOf(value.typeId);
+      if (!template) {
+        return;
+      }
+
+      // The mutation keeps the error, and the form keeps its values.
+      await mutation
+        .mutateAsync(
+          {
+            ticketTypeId: value.typeId,
+            expectedTemplateVersionId: template.id,
+            ...readTicketCreation(value, template.fields, label),
+          },
+          {
+            // Skipped when the user has left meanwhile.
+            onSuccess: () => {
+              release();
+              router.push(routes.tickets);
+            },
+          },
+        )
+        .catch(() => {});
+    },
+  });
+
+  const typeId = useSelector(form.store, (state) => state.values.typeId);
+  const problem = useSelector(form.store, (state) => state.errorMap.onSubmit);
   const selected = types.find((type) => type.id === typeId);
   const fields = selected?.currentTemplate?.fields ?? [];
   const hasDescription = fields.some((field) => isMarkdownDescription(field));
-  const editor = useRef<HTMLFormElement>(null);
-  const { release } = useUnsavedChanges();
+  // The form stays closed until the next page replaces it, so that one Ticket is not created twice.
+  const saving = mutation.isPending || mutation.isSuccess;
 
-  // Disabled controls have no form data, so a pending creation counts as unsaved by itself.
-  useWarnBeforeLeaving(
-    () => saving || (!!editor.current && [...new FormData(editor.current).values()].some((value) => value !== "")),
+  const failure =
+    problem ??
+    (mutation.isError && !isExpiredSession(mutation.error) ? (errorText(mutation.error) ?? t("failed")) : undefined);
+
+  useWarnBeforeLeaving(() => !form.state.isDefaultValue);
+
+  const fieldInputs = (markdown: boolean) => (
+    <form.Field name="fields">
+      {(field) => (
+        <TicketFieldInputs
+          key={typeId}
+          fields={fields}
+          values={field.state.value}
+          markdown={markdown}
+          disabled={saving}
+          onChange={(key, value) => field.handleChange((previous) => ({ ...previous, [key]: value }))}
+        />
+      )}
+    </form.Field>
   );
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!selected?.currentTemplate || saving) {
-      return;
-    }
-    const form = new FormData(event.currentTarget);
-    setSaving(true);
-    setFailure(undefined);
-    try {
-      unwrapSdkResult(
-        await sdk.tickets.create({
-          ticketTypeId: selected.id,
-          expectedTemplateVersionId: selected.currentTemplate.id,
-          ...readTicketCreation(form, fields, label),
-        }),
-      );
-
-      release();
-      router.push(routes.tickets);
-    } catch (error) {
-      if (!recoverSession(error)) {
-        setFailure(errorText(error) ?? t("failed"));
-      }
-    } finally {
-      setSaving(false);
-    }
-  }
 
   return (
     <section aria-label={t("workspace")} className="min-w-0 space-y-6">
-      <form ref={editor} className="space-y-4" onSubmit={submit}>
+      <Form form={form} className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
           {types.length > 0 && (
@@ -126,15 +150,23 @@ export function CreateTicket() {
         )}
         {resource.isSuccess && types.length > 0 && (
           <>
-            <div className="space-y-2">
-              <Label htmlFor="work-title">{t("titleLabel")}</Label>
-              <FormInput id="work-title" name="title" required disabled={saving} />
-            </div>
+            <form.Field name="title">
+              {(field) => (
+                <div className="space-y-2">
+                  <Label htmlFor="work-title">{t("titleLabel")}</Label>
+                  <FormInput
+                    id="work-title"
+                    value={field.state.value}
+                    required
+                    disabled={saving}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                  />
+                </div>
+              )}
+            </form.Field>
             <TicketWorkspace
               editableDescription
-              description={
-                hasDescription && <TicketFieldInputs key={typeId} fields={fields} markdown disabled={saving} />
-              }
+              description={hasDescription && fieldInputs(true)}
               properties={
                 <div className={propertyGrid(hasDescription)}>
                   <div className="min-w-0 space-y-2">
@@ -142,12 +174,17 @@ export function CreateTicket() {
                     <Select
                       items={types.map((type) => ({ value: type.id, label: type.name }))}
                       value={typeId}
-                      name="ticketTypeId"
                       required
                       disabled={saving}
                       onValueChange={(value) => {
-                        setTypeId(value ?? "");
-                        setFailure(undefined);
+                        // Also called for the type that is already chosen, which must keep the entered values.
+                        if (!value || value === typeId) {
+                          return;
+                        }
+
+                        mutation.reset();
+                        form.setFieldValue("typeId", value);
+                        form.setFieldValue("fields", initialFieldValues(templateOf(value)?.fields ?? []));
                       }}
                     >
                       <FormSelectTrigger
@@ -165,17 +202,27 @@ export function CreateTicket() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="min-w-0 space-y-2">
-                    <Label htmlFor="work-status">{t("status")}</Label>
-                    <FormInput id="work-status" name="status" required disabled={saving} />
-                  </div>
-                  <TicketFieldInputs key={typeId} fields={fields} disabled={saving} />
+                  <form.Field name="status">
+                    {(field) => (
+                      <div className="min-w-0 space-y-2">
+                        <Label htmlFor="work-status">{t("status")}</Label>
+                        <FormInput
+                          id="work-status"
+                          value={field.state.value}
+                          required
+                          disabled={saving}
+                          onChange={(event) => field.handleChange(event.target.value)}
+                        />
+                      </div>
+                    )}
+                  </form.Field>
+                  {fieldInputs(false)}
                 </div>
               }
             />
           </>
         )}
-      </form>
+      </Form>
     </section>
   );
 }

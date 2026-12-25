@@ -179,6 +179,7 @@ export function AccessResourceForm({
           <AccessList
             searchLabel={t(`${kind}.search`)}
             retained={retained}
+            disabled={pending}
             sides={accessResources[kind].assignments.map((assignment) => ({
               kind: accessKinds[assignment],
               label: labels(assignment).name,

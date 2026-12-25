@@ -156,12 +156,6 @@ test.describe("Custom field values", () => {
 
       await test.step("Then false satisfies the required field and is submitted unchanged", async () => {
         expect(await form.evaluate((element) => (element as HTMLFormElement).checkValidity())).toBe(true);
-        expect(
-          await form.evaluate(
-            (element, field) => new FormData(element as HTMLFormElement).get("field:" + field),
-            requiredKey,
-          ),
-        ).toBe("false");
         const [response] = await Promise.all([
           page.waitForResponse((value) => value.request().method() === "POST" && value.url() === ticketsUrl),
           page.getByRole("button", { name: "Create ticket", exact: true }).click(),

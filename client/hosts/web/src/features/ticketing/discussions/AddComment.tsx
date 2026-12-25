@@ -1,5 +1,6 @@
 "use client";
 
+import { useForm, useSelector } from "@tanstack/react-form";
 import { MessageSquarePlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -7,10 +8,10 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { MarkdownEditor } from "@taskmigo/ui/Markdown";
+import { Form } from "#/internal/shared/Form.tsx";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
-import { DiscardDraft } from "./DiscardDraft";
 import {
   maxTextLength,
   textProblem,
@@ -21,11 +22,17 @@ import {
 } from "./discussion-state";
 import { discussionKeys, useSendText } from "./discussion-queries";
 import { useProblemText } from "./use-problem-text";
+import { useConfirmDiscard } from "./use-confirm-discard";
 
-/** The button takes focus back from the closed editor, unless the user has moved on. */
+/** The user closed the editor, so the button takes focus, also from the closing question. */
 function focusButton(button: HTMLElement | null) {
+  button?.focus({ preventScroll: true });
+}
+
+/** The comment was sent, so the button takes focus back from the closed editor, unless the user has moved on. */
+function focusIdleButton(button: HTMLElement | null) {
   if (document.activeElement === document.body) {
-    button?.focus({ preventScroll: true });
+    focusButton(button);
   }
 }
 
@@ -49,22 +56,18 @@ export function AddComment({
   onAdded: () => void;
 }) {
   const t = useTranslations("tickets.discussions.comment");
-  const discussions = useTranslations("tickets.discussions");
   const sdk = useSDK();
   const recoverSession = useSessionRecovery();
   const errorText = useErrorText();
-  const problemText = useProblemText();
   const draft = state.comments[discussionId];
-  const failure = state.failures[discussionId];
-  const [closed, setClosed] = useState(false);
-  const [discarding, setDiscarding] = useState(false);
+  const [closed, setClosed] = useState<"sent" | "cancelled">();
 
   const write = (text: string) => onChange((current) => withComment(current, discussionId, text));
-  const explain = (reason: string | undefined) => onChange((current) => withFailure(current, discussionId, reason));
+  const explain = (reason?: string) => onChange((current) => withFailure(current, discussionId, reason));
 
-  const close = () => {
+  const close = (reason: "sent" | "cancelled") => {
     onChange((current) => withFailure(withComment(current, discussionId), discussionId));
-    setClosed(true);
+    setClosed(reason);
   };
 
   const { saving, send } = useSendText({
@@ -72,7 +75,7 @@ export function AddComment({
     mutationFn: async (body: string) =>
       unwrapSdkResult(await sdk.ticketDiscussions.addComment({ ticketId, discussionId, body })),
     onSuccess: () => {
-      close();
+      close("sent");
       onAdded();
     },
     onError: (error) => {
@@ -82,21 +85,12 @@ export function AddComment({
     },
   });
 
-  function submit(text: string) {
-    if (saving) {
-      return;
-    }
-    const problem = problemText(t("field"), textProblem(text, maxTextLength));
-    explain(problem);
-    if (!problem) {
-      send(text);
-    }
-  }
-
   if (draft === undefined) {
+    const focus = closed === "cancelled" ? focusButton : focusIdleButton;
+
     return (
       <Button
-        ref={closed ? focusButton : undefined}
+        ref={closed && focus}
         type="button"
         variant="outline"
         className="w-full justify-start font-normal text-muted-foreground"
@@ -109,43 +103,86 @@ export function AddComment({
   }
 
   return (
-    <form
-      ref={focusEditor}
-      className="space-y-3"
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        submit(draft);
-      }}
-    >
-      <div className="min-w-0" inert={saving}>
-        <MarkdownEditor label={t("label")} value={draft} onChange={write} />
-      </div>
-      {failure && (
+    <CommentForm
+      draft={draft}
+      failure={state.failures[discussionId]}
+      saving={saving}
+      onWrite={write}
+      onSubmit={() => explain()}
+      onSend={send}
+      onCancel={() => close("cancelled")}
+    />
+  );
+}
+
+/** Holds the text while it is written. Each change also goes to the page, which keeps the draft when this form is gone. */
+function CommentForm({
+  draft,
+  failure,
+  saving,
+  onWrite,
+  onSubmit,
+  onSend,
+  onCancel,
+}: {
+  draft: string;
+  failure: string | undefined;
+  saving: boolean;
+  onWrite: (text: string) => void;
+  /** Called on each submission, also when the text cannot be sent. */
+  onSubmit: () => void;
+  onSend: (text: string) => void;
+  onCancel: () => void;
+}) {
+  const t = useTranslations("tickets.discussions.comment");
+  const discard = useTranslations("tickets.discussions.discard");
+  const problemText = useProblemText();
+  const confirmDiscard = useConfirmDiscard();
+  const [defaultValues] = useState({ body: draft });
+
+  const form = useForm({
+    defaultValues,
+    validators: { onSubmit: ({ value }) => problemText(t("field"), textProblem(value.body, maxTextLength)) },
+    listeners: { onChange: ({ formApi }) => onWrite(formApi.state.values.body) },
+    onSubmitInvalid: onSubmit,
+    onSubmit: ({ value }) => {
+      onSubmit();
+      onSend(value.body);
+    },
+  });
+
+  const problem = useSelector(form.store, (state) => state.errorMap.onSubmit);
+  const reason = problem ?? failure;
+
+  async function cancel() {
+    if (!form.state.values.body.trim() || (await confirmDiscard(discard("comment")))) {
+      onCancel();
+    }
+  }
+
+  return (
+    <Form form={form} ref={focusEditor} className="space-y-3" noValidate>
+      <form.Field name="body">
+        {(field) => (
+          <div className="min-w-0" inert={saving}>
+            <MarkdownEditor label={t("label")} value={field.state.value} onChange={field.handleChange} />
+          </div>
+        )}
+      </form.Field>
+      {reason && (
         <Alert variant="destructive">
           <AlertTitle>{t("failed")}</AlertTitle>
-          <AlertDescription>{failure}</AlertDescription>
+          <AlertDescription>{reason}</AlertDescription>
         </Alert>
       )}
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={saving}
-          onClick={() => (draft.trim() ? setDiscarding(true) : close())}
-        >
+        <Button type="button" variant="outline" disabled={saving} onClick={() => void cancel()}>
           {t("cancel")}
         </Button>
         <Button type="submit" disabled={saving}>
           {saving ? t("saving") : t("submit")}
         </Button>
       </div>
-      <DiscardDraft
-        title={discussions("discard.comment")}
-        open={discarding}
-        onOpenChange={setDiscarding}
-        onDiscard={close}
-      />
-    </form>
+    </Form>
   );
 }

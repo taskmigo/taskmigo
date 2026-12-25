@@ -1,5 +1,6 @@
 "use client";
 
+import { useForm, useSelector } from "@tanstack/react-form";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
@@ -7,18 +8,27 @@ import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { MarkdownContent } from "@taskmigo/ui/Markdown";
 import { useTranslations } from "next-intl";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
-import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
-import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
+import { Form } from "#/internal/shared/Form.tsx";
+import { isExpiredSession, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { Instant } from "#/features/account/time-zone/Instant.tsx";
 import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { isMarkdownDescription, type Ticket, type TicketType } from "#/features/ticketing/model.ts";
 import { hasDrafts, initialDiscussions } from "../discussions/discussion-state";
 import { TicketActivity } from "./TicketActivity";
 import { TicketFieldInputs } from "./TicketFieldInputs";
-import { optionText, readTicketPatch, selectedKeys, type TemplateField } from "./ticket-form-values";
+import {
+  initialFieldValues,
+  optionText,
+  readingProblem,
+  readTicketPatch,
+  selectedKeys,
+  type TemplateField,
+  type TicketValues,
+} from "./ticket-form-values";
+import { useUpdateTicket } from "./ticket-queries";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
 import { propertyGrid, TicketWorkspace } from "./TicketWorkspace";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
@@ -193,7 +203,8 @@ export function TicketDetail({
         <>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h1 className="min-w-0 flex-1 text-2xl font-semibold tracking-tight break-words">{ticket.title}</h1>
-            <Button type="button" onClick={() => setEditing(true)}>
+            {/* The Ticket is read again after a save, or once back online. A form opened before would send the old values. */}
+            <Button type="button" disabled={resource.fetchStatus !== "idle"} onClick={() => setEditing(true)}>
               {t("edit")}
             </Button>
           </div>
@@ -230,57 +241,70 @@ function TicketEditor({
   onSaved: () => void;
 }) {
   const t = useTranslations("tickets.detail");
-  const sdk = useSDK();
-  const recoverSession = useSessionRecovery();
   const errorText = useErrorText();
   const label = useLabel();
-  const [failure, setFailure] = useState<string>();
-  const [saving, setSaving] = useState(false);
+  const mutation = useUpdateTicket(ticket.id);
+  const read = (values: TicketValues) => readTicketPatch(values, fields, ticket, label);
+
+  const [defaultValues] = useState<TicketValues>(() => ({
+    title: ticket.title,
+    status: ticket.status,
+    fields: initialFieldValues(fields, ticket.customFields),
+  }));
+
+  const form = useForm({
+    defaultValues,
+    validators: { onSubmit: ({ value }) => readingProblem(() => read(value)) },
+    onSubmitInvalid: () => mutation.reset(),
+    onSubmit: async ({ value }) => {
+      const patch = read(value);
+      if (Object.keys(patch).length === 0) {
+        onCancel();
+
+        return;
+      }
+
+      // The mutation keeps the error, and the form keeps its values.
+      await mutation.mutateAsync(patch, { onSuccess: onSaved }).catch(() => {});
+    },
+  });
+
+  const problem = useSelector(form.store, (state) => state.errorMap.onSubmit);
+  const saving = mutation.isPending;
+
+  const failure =
+    problem ??
+    (mutation.isError && !isExpiredSession(mutation.error)
+      ? (errorText(mutation.error) ?? t("updateFailed"))
+      : undefined);
+
   const hasDescription = fields.some((field) => isMarkdownDescription(field));
-  const editor = useRef<HTMLFormElement>(null);
 
   useWarnBeforeLeaving(() => {
-    if (!editor.current) {
-      return false;
-    }
     try {
-      return Object.keys(readTicketPatch(new FormData(editor.current), fields, ticket, label)).length > 0;
+      return Object.keys(read(form.state.values)).length > 0;
     } catch {
       // Stored values always read back, so a value that cannot be read was edited.
       return true;
     }
   });
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (saving) {
-      return;
-    }
-    const form = new FormData(event.currentTarget);
-    setFailure(undefined);
-    try {
-      const patch = readTicketPatch(form, fields, ticket, label);
-      if (Object.keys(patch).length === 0) {
-        onCancel();
-
-        return;
-      }
-      setSaving(true);
-
-      unwrapSdkResult(await sdk.tickets.update({ id: ticket.id, patch }));
-
-      onSaved();
-    } catch (error) {
-      if (!recoverSession(error)) {
-        setFailure(errorText(error) ?? t("updateFailed"));
-      }
-    } finally {
-      setSaving(false);
-    }
-  }
+  const fieldInputs = (markdown: boolean) => (
+    <form.Field name="fields">
+      {(field) => (
+        <TicketFieldInputs
+          fields={fields}
+          values={field.state.value}
+          markdown={markdown}
+          disabled={saving}
+          onChange={(key, value) => field.handleChange((previous) => ({ ...previous, [key]: value }))}
+        />
+      )}
+    </form.Field>
+  );
 
   return (
-    <form ref={editor} className="space-y-4" onSubmit={submit}>
+    <Form form={form} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">{t("edit")}</h1>
         <div className="flex flex-wrap items-center gap-2">
@@ -298,31 +322,47 @@ function TicketEditor({
           <AlertDescription>{failure}</AlertDescription>
         </Alert>
       )}
-      <div className="space-y-2">
-        <Label htmlFor="work-title">{t("titleLabel")}</Label>
-        <FormInput id="work-title" name="title" defaultValue={ticket.title} required disabled={saving} />
-      </div>
+      <form.Field name="title">
+        {(field) => (
+          <div className="space-y-2">
+            <Label htmlFor="work-title">{t("titleLabel")}</Label>
+            <FormInput
+              id="work-title"
+              value={field.state.value}
+              required
+              disabled={saving}
+              onChange={(event) => field.handleChange(event.target.value)}
+            />
+          </div>
+        )}
+      </form.Field>
       <TicketWorkspace
         editableDescription
-        description={
-          hasDescription && (
-            <TicketFieldInputs fields={fields} values={ticket.customFields} markdown disabled={saving} />
-          )
-        }
+        description={hasDescription && fieldInputs(true)}
         properties={
           <div className={propertyGrid(hasDescription)}>
             <div className="min-w-0 space-y-2">
               <p className="text-sm font-medium">{t("ticketType")}</p>
               <TicketTypeBadge type={type} surface="card" />
             </div>
-            <div className="min-w-0 space-y-2">
-              <Label htmlFor="work-status">{t("status")}</Label>
-              <FormInput id="work-status" name="status" defaultValue={ticket.status} required disabled={saving} />
-            </div>
-            <TicketFieldInputs fields={fields} values={ticket.customFields} disabled={saving} />
+            <form.Field name="status">
+              {(field) => (
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="work-status">{t("status")}</Label>
+                  <FormInput
+                    id="work-status"
+                    value={field.state.value}
+                    required
+                    disabled={saving}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                  />
+                </div>
+              )}
+            </form.Field>
+            {fieldInputs(false)}
           </div>
         }
       />
-    </form>
+    </Form>
   );
 }

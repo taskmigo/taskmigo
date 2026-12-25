@@ -10,46 +10,46 @@ export interface MultiSelectOption {
   label: string;
 }
 
-/**
- * A searchable field that holds several distinct options, each shown as a removable chip.
- * It submits one form entry per selected value under `name`.
- */
+/** A searchable field that holds several distinct options, each shown as a removable chip. */
 export function MultiSelect({
   id,
-  name,
   options,
-  defaultValue = [],
+  value,
+  onChange,
   placeholder,
   required = false,
   disabled = false,
 }: {
   id?: string;
-  name?: string;
   options: readonly MultiSelectOption[];
-  defaultValue?: readonly string[];
+  value: readonly string[];
+  /** Receives the selected values in the order in which they were chosen. */
+  onChange: (value: string[]) => void;
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
 }) {
   const labels = useUiLabels().multiSelect;
   const anchor = useRef<HTMLDivElement>(null);
-  const initial = new Set(defaultValue);
+
+  const selected = value.flatMap((key) => options.find((option) => option.value === key) ?? []);
 
   return (
     <Combobox.Root
       multiple
       items={options}
-      defaultValue={options.filter((option) => initial.has(option.value))}
+      value={selected}
       isItemEqualToValue={(option: MultiSelectOption, selected: MultiSelectOption) => option.value === selected.value}
       required={required}
       disabled={disabled}
-      onValueChange={(_, details) => {
+      onValueChange={(next: MultiSelectOption[], details) => {
         // Escape closes the options; pressed again it must not drop every selection.
         if (details.reason === "escape-key") {
           details.cancel();
+        } else {
+          onChange(next.map((option) => option.value));
         }
       }}
-      {...(name !== undefined && { name })}
     >
       <Combobox.Chips
         ref={anchor}

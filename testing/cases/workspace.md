@@ -102,7 +102,15 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
   - `ticket-editor.browser.test.tsx › a new Ticket is unsaved once something is entered`
 - [x] The Set password dialog asks before its entry is lost. (WORKSPACE-UI-0007; feature; medium)
   - `unsaved-password.browser.test.tsx › leaving the page asks first and keeps the password dialog with its entry`
-- [ ] The forms for people, Types, Templates and Fields and the playground ask before their entries are lost, and not after a save. (WORKSPACE-UI-0007; feature; high)
+- [x] Creating and editing a Type or a Field ask only while something is not saved, and not after a save. (WORKSPACE-UI-0007; feature; high)
+  - `administration-forms.browser.test.tsx › a refusal keeps the entries, and the next attempt opens the new Type`
+  - `administration-forms.browser.test.tsx › saves only what changed and compares later edits with the saved values`
+  - `administration-forms.browser.test.tsx › appearance is saved on its own, and a refusal keeps the choice`
+  - `administration-forms.browser.test.tsx › a Field needs a key, a label and a data type, and a refusal keeps them`
+  - `administration-forms.browser.test.tsx › renaming sends the changed label and starts again from the saved one`
+- [x] Leaving while a new person, Group, Ticket Field or Ticket is sent does not pull the user back or drop what they enter on the next page. (WORKSPACE-UI-0007; feature; high)
+  - `leave-while-saving.browser.test.tsx › does not disturb the page the user left for`
+- [ ] The forms for people and Templates and the playground ask before their entries are lost, and not after a save. (WORKSPACE-UI-0007; feature; high)
 
 ## Connecting
 

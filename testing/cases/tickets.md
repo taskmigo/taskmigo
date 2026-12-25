@@ -110,6 +110,33 @@ Requirements: [tickets.md](../../docs/product/tickets.md).
   - `AclLogIntegrationTest.shouldTellObjectsApartWhenResponseDoesNot`
 - [ ] A Ticket hidden by an access rule cannot be changed by its address. (TICKET-FR-0006; integration; high)
 
+## Discussions
+
+- [x] A comment moves its discussion to the top, counts, and changes neither the Ticket nor its history. (TICKET-AC-0008; integration; high)
+  - `TicketDiscussionApiIntegrationTest.shouldListDiscussionsAndCommentsWhenPeopleDiscussTicket`
+- [x] Comments sent at the same time are all kept, counted and ordered. (TICKET-FR-0009; integration; high)
+  - `TicketDiscussionApiIntegrationTest.shouldCountEveryCommentWhenSentInParallel`
+- [x] A comment never comes before the one it follows, also when server clocks differ. (TICKET-FR-0009; unit; medium)
+  - `TicketDiscussionServiceTest.shouldKeepOrderWhenClockIsBehindLatestActivity`
+- [x] Texts of exactly the longest length are accepted, and blank or longer ones store nothing. (TICKET-FR-0008, TICKET-FR-0009; unit; high)
+  - `TicketDiscussionServiceTest.shouldAcceptTextsWhenLengthEqualsLimit`
+  - `TicketDiscussionServiceTest.shouldRejectTextsWhenBlankOrTooLong`
+- [ ] A text of only non-breaking spaces is refused by a direct request, as it is in the form. (TICKET-FR-0008, TICKET-FR-0009; unit; low)
+- [ ] The longest Vietnamese, Japanese and emoji texts are stored, audited and read back unchanged. (TICKET-FR-0008, GENERAL-FR-0001; integration; high)
+- [x] Whoever may not view a Ticket cannot list, read, start or comment, and learns nothing. (TICKET-AC-0009; integration; high)
+  - `TicketDiscussionApiIntegrationTest.shouldHideDiscussionsWhenTicketIsNotReadable`
+- [x] A discussion of another Ticket reads like an unknown one. (TICKET-FR-0010; integration; high)
+  - `TicketDiscussionApiIntegrationTest.shouldReturnNotFoundWhenDiscussionDoesNotBelongToTicket`
+- [x] Adding can be denied while reading stays allowed. (TICKET-FR-0010; integration; high)
+  - `TicketDiscussionApiIntegrationTest.shouldKeepDiscussionsReadableWhenAddingIsDenied`
+- [x] Commenting stays allowed when starting a discussion is denied. (TICKET-FR-0010; integration; medium)
+  - `TicketDiscussionApiIntegrationTest.shouldAcceptCommentWhenStartingDiscussionIsDenied`
+- [x] Discussing needs no permission to edit the Ticket. (TICKET-FR-0010; integration; medium)
+  - `TicketDiscussionApiIntegrationTest.shouldAcceptDiscussionWhenEditingTicketIsDenied`
+- [x] A discussion stays readable without a name after its author was erased. (TICKET-FR-0011; integration; high)
+  - `TicketDiscussionApiIntegrationTest.shouldOmitAuthorNameWhenAccountWasErased`
+- [ ] An author sent by the client is ignored. (TICKET-FR-0011; integration; high)
+
 ## Finding Tickets
 
 - [x] One Field finds Tickets across Types and versions, also when it is archived. (TICKET-QUERY-AC-0002; integration; high)

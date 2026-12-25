@@ -18,6 +18,8 @@ export function CreateAccessResource({ kind }: { kind: AccessResourceKind }) {
   const errorText = useErrorText();
   const { release } = useUnsavedChanges();
   const mutation = useCreateAccessResource(kind);
+  // Stays set after success, until the list opens.
+  const saving = mutation.isPending || mutation.isSuccess;
   const { list } = accessResources[kind];
   const status = mutation.error instanceof SdkRequestError ? mutation.error.status : undefined;
   // What the user can correct; any other failure keeps the general text.
@@ -38,9 +40,9 @@ export function CreateAccessResource({ kind }: { kind: AccessResourceKind }) {
       original={emptyValues}
       title={t(`${kind}.add`)}
       subtitle={t(`${kind}.addNote`)}
-      submitLabel={mutation.isPending ? t("adding") : t(`${kind}.add`)}
+      submitLabel={saving ? t("adding") : t(`${kind}.add`)}
       cancelHref={list}
-      pending={mutation.isPending}
+      pending={saving}
       failure={failure}
       onChange={() => mutation.reset()}
       onSubmit={(values) =>

@@ -18,6 +18,11 @@ Requirements: [audit.md](../../docs/product/audit.md).
 - [x] Creating, changing and deleting a Group records one event each. (AUDIT-FR-0010; integration; medium)
   - `GroupApiIntegrationTest.shouldReplaceProfileAndLinksWhenGroupIsUpdated`
   - `GroupApiIntegrationTest.shouldRemoveOnlyGroupAndLinksWhenGroupIsDeleted`
+- [x] Starting a discussion and commenting each record one event with the text and its author. (AUDIT-FR-0014; unit; high)
+  - `TicketDiscussionServiceTest.shouldStartDiscussionWhenTicketIsVisible`
+  - `TicketDiscussionServiceTest.shouldMoveLatestActivityWhenCommentIsAdded`
+  - `TicketDiscussionApiIntegrationTest.shouldRecordActorWhenDiscussionAndCommentAreAdded`
+- [ ] A discussion or comment is not stored when its event cannot be recorded. (AUDIT-FR-0014; integration; high)
 
 ## Privacy
 

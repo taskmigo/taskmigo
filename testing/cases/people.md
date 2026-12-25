@@ -13,7 +13,13 @@ Requirements: [people.md](../../docs/product/people.md).
 - [ ] Two registrations of one username or email at once create one User, and the other conflicts. (USER-FR-0004; integration; medium)
 - [x] A username that exists keeps everything entered. (USER-UI-0001; e2e; medium)
   - `people-create.spec.ts › registers a person and rejects a duplicate username while keeping the entered data`
-- [ ] The form keeps its Groups and Roles when saving fails, and sends once on a double click. (USER-UI-0001; feature; medium)
+- [ ] The form keeps its Groups and Roles when saving fails. (USER-UI-0001; feature; medium)
+- [x] A form that is submitted again while it is saving sends once. (USER-UI-0001, GROUP-UI-0002; feature; medium)
+  - `form.browser.test.tsx › a second submission is ignored until the first one has settled`
+- [x] After a person is added, another click before the list opens sends nothing. (USER-UI-0001; feature; low)
+  - `leave-while-saving.browser.test.tsx › sends it once, also while the next page is still opening`
+- [x] Groups and Roles cannot be changed on the screen while a new person is sent, so that it never shows other access than the person gets. (USER-UI-0001; feature; medium)
+  - `leave-while-saving.browser.test.tsx › sends it once, also while the next page is still opening`
 
 ## Update a User
 
@@ -28,6 +34,10 @@ Requirements: [people.md](../../docs/product/people.md).
   - `UserUpdateApplicationServiceTest.shouldRecordNothingWhenNothingChanges`
 - [ ] The confirmation lists each changed value, assignment and lost inherited entry. (USER-UI-0005; feature; high)
 - [ ] A refused save keeps every entered value and says why. (USER-AC-0011; feature; high)
+- [x] With nothing changed, or every change undone, Save changes returns to the details without a question. (USER-UI-0005; feature; low)
+  - `edit-person.browser.test.tsx › saving after every change was undone returns to the details without a question`
+- [x] After a person, Group or Role is saved, another click on Save changes before the details open does nothing. (USER-UI-0005, GROUP-UI-0002; feature; low)
+  - `leave-while-saving.browser.test.tsx › keeps the confirmation until the answer is there`
 - [x] After saving, the details show the new values. (USER-UI-0005; e2e; medium)
   - `people-edit.spec.ts › confirms the changes, saves them and returns to the details page`
 
@@ -42,6 +52,13 @@ Requirements: [people.md](../../docs/product/people.md).
 - [x] No audit entry or log holds a password. (USER-AC-0012; integration; high)
   - `ManagedPasswordIntegrationTest.shouldMaskPasswordsWhenChangeIsRecorded`
 - [x] The dialog explains a failure, stays open and clears the passwords. (USER-UI-0006; feature; medium)
+  - `set-person-password.browser.test.tsx › a refused change keeps the dialog open and clears the passwords`
+- [x] A mismatch and a weak password are explained, and nothing is sent. (USER-UI-0006; feature; medium)
+  - `set-person-password.browser.test.tsx › a mismatch or a weak password is explained without sending anything`
+- [x] After Cancel, the dialog opens again empty, with Temporary password checked. (USER-UI-0006; feature; medium)
+  - `set-person-password.browser.test.tsx › after Cancel the dialog opens again as it was at first`
+- [ ] After a success, the dialog opens again empty, with Temporary password checked. (USER-UI-0006; feature; medium)
+- [x] After a refusal, the choice for Temporary password stays as the manager left it. (USER-UI-0006; feature; medium)
   - `set-person-password.browser.test.tsx › a refused change keeps the dialog open and clears the passwords`
 
 ## Delete and retain
@@ -98,6 +115,10 @@ Requirements: [people.md](../../docs/product/people.md).
 - [x] A refused save keeps the form, and a hidden Group reads the same as a missing one. (GROUP-UI-0002; feature; medium)
   - `access-resource.browser.test.tsx › a refused update keeps the form and says why`
   - `access-resource.browser.test.tsx › a Group that is missing or not allowed reads the same`
+- [x] After a Group is added, another click before the list opens sends nothing. (GROUP-UI-0002; feature; medium)
+  - `leave-while-saving.browser.test.tsx › sends it once, also while the next page is still opening`
+- [x] The access of a new Group or Role cannot be changed while it is sent and before the list opens, and the list opens. (GROUP-UI-0002, AUTHORIZATION-UI-0002; feature; medium)
+  - `leave-while-saving.browser.test.tsx › sends it once, also while the next page is still opening`
 
 ## People list
 

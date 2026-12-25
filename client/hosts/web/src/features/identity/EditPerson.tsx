@@ -261,7 +261,7 @@ function Editor({
             >
               {create("cancel")}
             </Link>
-            <Button type="submit" className="flex-1 sm:flex-none">
+            <Button type="submit" className="flex-1 sm:flex-none" disabled={update.isSuccess}>
               {t("save")}
             </Button>
           </div>
@@ -296,7 +296,7 @@ function Editor({
         </PersonSection>
         <PersonSection id="edit-access" title={create("access")}>
           <p className="mb-4 text-sm text-muted-foreground">{t("inheritedNote")}</p>
-          <AccessList sides={[groups, roles]} retained={retained} />
+          <AccessList sides={[groups, roles]} retained={retained} disabled={update.isSuccess} />
         </PersonSection>
       </Form>
     </section>
