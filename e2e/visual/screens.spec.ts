@@ -1024,6 +1024,13 @@ test("Ticket Type creation and retirement confirmation", async ({ page, context 
   await expectAppearance(typeBadge(page, "Incident response"), "Incident response", "oklch(0.55 0 0)", "TICKET");
   await page.getByLabel("Status", { exact: true }).click();
   await page.getByRole("option", { name: "Retired", exact: true }).click();
+
+  if (testInfo.project.name === "mobile-light") {
+    // Clicking the option scrolls the page or not, depending on how far the list has opened; capture at one position.
+    await page.evaluate(() => window.scrollTo(0, 65));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(65);
+  }
+
   await save.click();
   await expect(page.getByRole("button", { name: "Confirm retirement" })).toBeVisible();
   await captureThemes(page, testInfo, "ticket-type-retire-confirmation");
