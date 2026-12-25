@@ -30,6 +30,9 @@ function failureMessage(error: unknown, t: ReturnType<typeof useTranslations<"pe
   if (error instanceof SdkRequestError && error.status === 400) {
     return t("invalid");
   }
+  if (error instanceof SdkRequestError && error.status === 403) {
+    return t("refused");
+  }
 
   return;
 }

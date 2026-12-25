@@ -154,17 +154,20 @@ test("saving lists every change first and sends only those", { meta: detailMeta 
   expect(update).toHaveBeenCalledWith({ id: "engineering", displayName: "Platform", groupIds: [] });
 });
 
-test("a refused update keeps the form and says why", { meta: detailMeta }, async () => {
+test.each([
+  [400, "it may already contain this one"],
+  [403, "You are not allowed to save this. Nothing was saved."],
+])("a refused update keeps the form and says why (%i)", { meta: detailMeta }, async (status, message) => {
   open(<EditAccessResource kind="groups" id="engineering" />, {
     get: async () => ok(engineering),
-    update: async () => refused(400),
+    update: async () => refused(status),
   });
 
   await userEvent.fill(page.getByLabelText(/^Name/), "Platform");
   await userEvent.click(page.getByRole("button", { name: "Save changes" }));
   await userEvent.click(page.getByRole("button", { name: "Confirm and save" }));
 
-  await expect.element(page.getByRole("alert")).toHaveTextContent("it may already contain this one");
+  await expect.element(page.getByRole("alert")).toHaveTextContent(message);
   await expect.element(page.getByLabelText(/^Name/)).toHaveValue("Platform");
   expect(push).not.toHaveBeenCalled();
 });
@@ -181,6 +184,9 @@ test("adding needs a name and a code, and a taken code keeps what was entered", 
 
   await expect.element(page.getByText("That code is already in use by another role.")).toBeVisible();
   await expect.element(page.getByLabelText(/^Name/)).toHaveValue("Tester");
+  create.mockResolvedValue(refused(403));
+  await userEvent.click(submit);
+  await expect.element(page.getByText("You are not allowed to save this. Nothing was saved.")).toBeVisible();
   create.mockResolvedValue(ok({ id: "tester" }));
   await userEvent.click(submit);
 

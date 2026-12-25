@@ -1,0 +1,4 @@
+---
+kind: security
+body: Only System Operators can give the System Operator Role. Statements can now read the lists that a request sends and the effective Roles of Users, Groups and Roles.
+time: 2026-12-25T11:20:00Z

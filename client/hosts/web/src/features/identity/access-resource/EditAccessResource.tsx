@@ -47,7 +47,7 @@ function Editor({ kind, id, data }: { kind: AccessResourceKind; id: string; data
 
   const messages: Record<number, string> = {
     400: t("saveInvalid"),
-    403: unavailable,
+    403: t("saveRefused"),
     404: unavailable,
     409: unavailable,
   };

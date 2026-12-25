@@ -439,6 +439,38 @@ class MigrationIntegrationTest {
     }
 
     /**
+     * Verifies that everyone but a System Operator carries the rule about giving that Role.
+     *
+     * Given: the managed Roles after migration.
+     * Expect: Basic User and Administrator have every Deny of the rule, and System Operator has none.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0017")
+    @DisplayName("installs the rule about giving the system operator role")
+    void shouldInstallSystemOperatorRuleWhenMigrationRuns() {
+        assertThat(
+            this.jdbc.queryForList(
+                """
+                select r.code || ' ' || s.method || ' ' || s.path from roles r
+                join role_statements rs on rs.role_id = r.id
+                join statements s on s.id = rs.statement_id
+                where s.effect = 'DENY' and s.scope = 'REQUEST' and s.policy like '%rolesOfRoles(request.body.roleIds)%'
+                """,
+                String.class
+            )
+        ).containsExactlyInAnyOrder(
+            "basic-user POST /api/v0/(users|groups|roles)",
+            "basic-user PATCH /api/v0/users/[^/]+",
+            "basic-user PATCH /api/v0/groups/[^/]+",
+            "basic-user PATCH /api/v0/roles/[^/]+",
+            "administrator POST /api/v0/(users|groups|roles)",
+            "administrator PATCH /api/v0/users/[^/]+",
+            "administrator PATCH /api/v0/groups/[^/]+",
+            "administrator PATCH /api/v0/roles/[^/]+"
+        );
+    }
+
+    /**
      * Verifies: embedded policies and scopes survive YAML provisioning.
      * Given: every built-in statement in statements.yaml.
      * Expect: each statement keeps its declared scope and uses program syntax for Request or expression syntax for Object.

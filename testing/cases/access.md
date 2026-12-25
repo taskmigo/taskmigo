@@ -34,9 +34,12 @@ Requirements: [access.md](../../docs/product/access.md).
   - `ObjectAuthorizationRuntimeContextTest.shouldFailClosedWhenRuntimeContextHidesField`
 - [x] The client cannot supply or change its own authorization data. (AUTHORIZATION-BR-0004; unit; high)
   - `ObjectAuthorizationResolverTest.shouldIgnoreClientAuthorizationWhenResolvingCurrentHandlerPredicate`
-- [x] A condition can read only the inputs that its scope allows. (AUTHORIZATION-BR-0009; unit; high)
+- [x] A Request condition can use only the approved operators. (AUTHORIZATION-BR-0009; unit; high)
   - `AuthorizationCompilationProfileTest.shouldLimitRequestAuthorizationToApprovedExpressionOperators`
+- [x] A resource condition can use only the approved operators. (AUTHORIZATION-BR-0009; unit; high)
   - `AuthorizationCompilationProfileTest.shouldLimitObjectAuthorizationToApprovedExpressionOperators`
+- [x] A resource condition that reads what the request sends or asks for Roles is refused when it is created. (AUTHORIZATION-BR-0009; unit; high)
+  - `AuthorizationCompilationProfileTest.shouldRejectBodyAndRolesWhenConditionIsAboutAnObject`
 - [x] A filter with OR cannot reach records that access rules hide. (AUTHORIZATION-BR-0004; unit; high)
   - `JpaQuerySpecificationsTest.shouldKeepAuthorizationOutsideClientOrWhenComposing`
 - [ ] Every operator on every attribute type that a new Statement may use also runs in the database. (AUTHORIZATION-BR-0030; integration; high)
@@ -51,6 +54,42 @@ Requirements: [access.md](../../docs/product/access.md).
 - [ ] An Administrator never finds the System User in People, by list, filter, address or total. (AUTHORIZATION-BR-0004; integration; high)
 - [x] Administrator carries the Deny for the playground and the ACL log. (AUTHORIZATION-FR-0010, AUTHORIZATION-FR-0015; integration; high)
   - `MigrationIntegrationTest.shouldDenyRevealingToolsToAdministratorWhenMigrationRuns`
+
+## Giving the System Operator Role
+
+- [x] An Administrator, and a manager with a custom Role in the Global Group, cannot give it to a person, Group or Role, new or existing, directly or through what brings it, and nothing is stored. (AUTHORIZATION-FR-0017, AUTHORIZATION-AC-0019; integration; high)
+  - `SystemOperatorAssignmentIntegrationTest.shouldRefuseEveryRequestWhenManagerIsNoSystemOperator`
+- [x] A System Operator gives it in all these ways, and the person who got it can give it on. (AUTHORIZATION-FR-0017, AUTHORIZATION-AC-0019; integration; high)
+  - `SystemOperatorAssignmentIntegrationTest.shouldAcceptEveryRequestWhenManagerIsSystemOperator`
+- [x] Whoever has it only through a Group, a child Group or a parent Role can give it. (AUTHORIZATION-FR-0017; integration; medium)
+  - `SystemOperatorAssignmentIntegrationTest.shouldAcceptRequestWhenRoleOfManagerIsInherited`
+- [x] A manager who lost it cannot give it with the sign-in they still have. (AUTHORIZATION-FR-0017; integration; high)
+  - `SystemOperatorAssignmentIntegrationTest.shouldRefuseRequestWhenRoleOfManagerWasRemoved`
+- [x] A person, Group or Role that has it directly keeps it when an Administrator changes something else. (AUTHORIZATION-FR-0017, AUTHORIZATION-AC-0019; integration; high)
+  - `SystemOperatorAssignmentIntegrationTest.shouldKeepRoleWhenManagerChangesSomethingElse`
+- [x] The same holds for one that has it only through a Group or another Role. (AUTHORIZATION-FR-0017; integration; medium)
+  - `SystemOperatorAssignmentIntegrationTest.shouldKeepInheritedRoleWhenManagerChangesSomethingElse`
+- [x] An Administrator can remove it, but not add it again. (AUTHORIZATION-FR-0017; integration; medium)
+  - `SystemOperatorAssignmentIntegrationTest.shouldRefuseRoleWhenManagerRemovedItBefore`
+- [x] An Administrator still gives every other Role. (AUTHORIZATION-FR-0017; integration; high)
+  - `SystemOperatorAssignmentIntegrationTest.shouldAcceptRequestWhenAdministratorGivesAnotherRole`
+- [x] A request whose lists are repeated, malformed or in another character set is refused, and nothing is stored. (AUTHORIZATION-FR-0017, AUTHORIZATION-BR-0009; integration; high)
+  - `SystemOperatorAssignmentIntegrationTest.shouldRefuseRequestWhenBodyCannotBeRead`
+- [x] A failed search for the Roles refuses the request. (AUTHORIZATION-BR-0009; unit; high)
+  - `RequestConditionsTest.shouldRefuseRequestWhenConditionCannotBeAnswered`
+- [x] After a rule has read the request, the operation still gets all of it, also when it is very large. (AUTHORIZATION-FR-0017; unit; high)
+  - `RepeatableBodyRequestTest.shouldRepeatBodyWhenConditionHasReadIt`
+  - `RepeatableBodyRequestTest.shouldFailForConditionWhenBodyIsTooLong`
+- [x] A signed-in person without this access who sends thousands of made-up Groups is refused after a few queries. (AUTHORIZATION-FR-0017, AUTHORIZATION-BR-0009; integration; high)
+  - `SystemOperatorAssignmentIntegrationTest.shouldRefuseWithFewQueriesWhenListOfGroupsIsLong`
+- [x] A migration gives Basic User and Administrator the Denies of this rule. (AUTHORIZATION-FR-0017; integration; high)
+  - `MigrationIntegrationTest.shouldInstallSystemOperatorRuleWhenMigrationRuns`
+- [x] A refused save of a Group or Role says that it is not allowed and keeps what was entered. (AUTHORIZATION-FR-0017; feature; medium)
+  - `access-resource.browser.test.tsx › a refused update keeps the form and says why`
+- [x] A refused save of a person, and a refused creation of a person, Group or Role, does the same. (AUTHORIZATION-FR-0017; feature; medium)
+  - `edit-person.browser.test.tsx › a change that is not allowed says so and keeps what was entered`
+  - `create-person.browser.test.tsx › a person that may not be added keeps what was entered and says why`
+  - `access-resource.browser.test.tsx › adding needs a name and a code, and a taken code keeps what was entered`
 
 ## Statements
 
@@ -103,6 +142,8 @@ Requirements: [access.md](../../docs/product/access.md).
   - `StatementPlaygroundApiIntegrationTest.shouldDecideLikeStoredUserWhenUserIsMadeUp`
 - [x] A wrong input is reported on that input, and the others still run. (AUTHORIZATION-FR-0010; integration; medium)
   - `StatementPlaygroundApiIntegrationTest.shouldExplainProblemWhenInputCannotBeDecided`
+- [x] The tested decision about giving the System Operator Role equals that of the real request, also for a made-up User. (AUTHORIZATION-FR-0010; integration; medium)
+  - `SystemOperatorAssignmentIntegrationTest.shouldPredictRefusalWhenPlaygroundHasBody`
 - [x] Creating from a draft adds to the Roles, and an unknown Role stores nothing. (AUTHORIZATION-FR-0011, AUTHORIZATION-AC-0014; integration; high)
   - `StatementPlaygroundApiIntegrationTest.shouldAddStatementToRolesWhenCreatedFromPlayground`
 - [x] A code that is taken keeps the entries, and the next attempt creates the Statement. (AUTHORIZATION-FR-0011; feature; medium)
@@ -110,6 +151,8 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] The page compares each result with its expected decision and marks results that are out of date. (AUTHORIZATION-UI-0003; feature; medium)
   - `statement-playground.browser.test.tsx › runs every input and compares each with its expected result`
   - `statement-playground.browser.test.tsx › marks a result as outdated once the draft changes`
+- [x] The dialog of a Statement shows the lists that the request sends. (AUTHORIZATION-UI-0003; unit; medium)
+  - `condition-values.test.ts › reads the lists that the request sends`
 
 ## ACL log
 
@@ -121,6 +164,8 @@ Requirements: [access.md](../../docs/product/access.md).
   - `AclLogIntegrationTest.shouldKeepValuesFromBeforeWhenObjectIsChanged`
 - [x] One entry that cannot be written does not lose the others. (AUTHORIZATION-FR-0012; unit; medium)
   - `AclLogQueueTest.shouldKeepOthersWhenOneEntryCannotBeWritten`
+- [x] What the request sent and the Roles that decided are kept as they were for the decision. (AUTHORIZATION-FR-0012; unit; medium)
+  - `RequestConditionsTest.shouldKeepValuesWhenRequestHasEnded`
 - [ ] A full queue neither fails nor delays the request. (AUTHORIZATION-FR-0012; unit; medium)
 - [x] Entries are deleted after the retention period. (AUTHORIZATION-FR-0014; integration; medium)
   - `AclLogIntegrationTest.shouldForgetActorAndDeleteEntriesWhenAsked`

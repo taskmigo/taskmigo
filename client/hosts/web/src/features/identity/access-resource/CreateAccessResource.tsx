@@ -22,8 +22,13 @@ export function CreateAccessResource({ kind }: { kind: AccessResourceKind }) {
   const saving = mutation.isPending || mutation.isSuccess;
   const { list } = accessResources[kind];
   const status = mutation.error instanceof SdkRequestError ? mutation.error.status : undefined;
+
   // What the user can correct; any other failure keeps the general text.
-  const messages: Record<number, string> = { 409: t(`${kind}.codeTaken`), 400: t("saveInvalid") };
+  const messages: Record<number, string> = {
+    400: t("saveInvalid"),
+    403: t("saveRefused"),
+    409: t(`${kind}.codeTaken`),
+  };
 
   // An expired session redirects to sign-in instead of showing an error.
   const failure =
