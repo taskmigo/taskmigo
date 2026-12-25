@@ -10,3 +10,9 @@ allowBuilds:
   # Its script only prints a version warning.
   protobufjs: false
   unrs-resolver: true
+
+patchedDependencies:
+  # Shiki matches code with regular expressions that this package writes. In Chrome 127 to 138 and Firefox 134 to 148,
+  # "(?i:select|insert)" does not match "SELECT", so SQL keywords lost their color. The patch makes the package avoid
+  # such groups there. Remove it once no supported browser has the bug, or once the package checks this itself.
+  oniguruma-to-es@4.3.6: patches/oniguruma-to-es@4.3.6.patch

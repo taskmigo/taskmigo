@@ -11,6 +11,7 @@ WORKDIR /client
 RUN npm install --global pnpm@12.29.0
 
 COPY --from=ui_source package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --from=ui_source patches ./patches
 COPY --from=ui_source packages/auth/package.json ./packages/auth/package.json
 COPY --from=ui_source packages/config/package.json ./packages/config/package.json
 COPY --from=ui_source packages/foundation/package.json ./packages/foundation/package.json

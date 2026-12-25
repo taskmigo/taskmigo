@@ -1,5 +1,5 @@
-# Snapshot taken on 2026-12-23 with this command. Replace the whole list to update it:
-#   pnpm dlx browserslist --mobile-to-desktop "baseline widely available"
+# Snapshot taken on 2026-12-25 with this command. Replace the whole list to update it:
+#   pnpm dlx browserslist --mobile-to-desktop "baseline widely available, not firefox < 137, not and_ff < 137"
 and_chr 159
 and_chr 158
 and_chr 157
@@ -61,16 +61,6 @@ and_ff 140
 and_ff 139
 and_ff 138
 and_ff 137
-and_ff 136
-and_ff 135
-and_ff 134
-and_ff 133
-and_ff 132
-and_ff 131
-and_ff 130
-and_ff 129
-and_ff 128
-and_ff 127
 chrome 159
 chrome 158
 chrome 157
@@ -167,16 +157,6 @@ firefox 140
 firefox 139
 firefox 138
 firefox 137
-firefox 136
-firefox 135
-firefox 134
-firefox 133
-firefox 132
-firefox 131
-firefox 130
-firefox 129
-firefox 128
-firefox 127
 ios_saf 27.3
 ios_saf 27.2
 ios_saf 27.1
