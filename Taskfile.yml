@@ -341,7 +341,7 @@ tasks:
       - |
         set -euo pipefail
 
-        # Access tokens last five minutes. This refresh skew makes a login due for renewal after ten seconds, so E2E
+        # Access tokens last five minutes. This refresh skew makes a login due for renewal after five seconds, so E2E
         # scenarios meet renewals.
         {{.HELM}} upgrade --install "{{.RELEASE}}" helm/taskmigo \
           --kube-context "{{.KUBE_CONTEXT}}" \
@@ -371,7 +371,7 @@ tasks:
           --set client.image.tag={{.IMAGE_TAG}} \
           --set client.image.pullPolicy=Never \
           --set-string client.publicUrl="http://{{.PUBLIC_HOST}}" \
-          --set client.auth.refreshSkewMilliseconds=290000 \
+          --set client.auth.refreshSkewMilliseconds=295000 \
           --set-string client.auth.issuer="http://{{.PUBLIC_HOST}}" \
           --set-string 'client.hostAliases[0].ip={{.GATEWAY_IP}}' \
           --set-string 'client.hostAliases[0].hostnames[0]={{.PUBLIC_HOST}}' \

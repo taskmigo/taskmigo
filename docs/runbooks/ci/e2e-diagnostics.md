@@ -47,7 +47,7 @@ Each job uploads `e2e-diagnostics-<run id>-<attempt>-<environment>` (7 days), wh
 - `summary.json`: failed executions (including ones that passed on retry), error fingerprints and evidence pointers, never a guessed cause.
 - `test-index.json`: execution to trace mapping.
 - `telemetry/`: raw OTLP/JSON. `traces.jsonl`, `logs.jsonl` and `metrics.jsonl` come from the services, `*.playwright.jsonl` from the reporter and `*.browser.jsonl` from the fixture.
-- `kubernetes/events.json`, `kubernetes/pod-status.json`. Screenshots, videos and Playwright traces stay in the existing `playwright-report-<environment>` artifact.
+- `kubernetes/events.json`, `kubernetes/pod-status.json`. Screenshots and Playwright traces stay in the existing `playwright-report-<environment>` artifact, with a video of the retry when a test failed.
 
 The offline reader includes the active Collector files and timestamped rotated chunks (for example, `traces-2026-12-23T15-53-04.279.jsonl`), as well as reporter and browser files. Spans are counted once per trace and span ID. Truncation of any chunk makes the capture incomplete.
 

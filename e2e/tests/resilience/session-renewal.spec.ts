@@ -4,8 +4,8 @@ import { expect, test } from "#/sdk";
 
 const ROUNDS = 3;
 const REQUESTS = 45;
-// The Kind deployment makes a login due for renewal ten seconds after it was last renewed.
-const DUE_AFTER_MILLISECONDS = 11_000;
+// The Kind deployment makes a login due for renewal five seconds after it was last renewed.
+const DUE_AFTER_MILLISECONDS = 6_000;
 
 test.describe("Session renewal", () => {
   test(
@@ -16,7 +16,7 @@ test.describe("Session renewal", () => {
       test.setTimeout(120_000);
 
       const username = await test.step("Given a signed-in user without an open page", async () => {
-        const name = await taskmigo.signIn();
+        const name = await taskmigo.web.signIn();
         await taskmigo.page.goto("about:blank");
         return name;
       });

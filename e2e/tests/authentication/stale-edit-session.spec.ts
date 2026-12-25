@@ -16,7 +16,7 @@ test.describe("Session loss during editing", () => {
 
       try {
         const fixture = await test.step("Given a signed-in editor has opened a Ticket in a second tab", async () => {
-          await taskmigo.signIn();
+          await taskmigo.web.signIn();
           const createdType = await api.request.post(typesUrl, { headers, data: { key, name: key, fields: [] } });
           expect(createdType.status()).toBe(201);
           const { data: type } = await createdType.json();
@@ -63,7 +63,7 @@ test.describe("Session loss during editing", () => {
         await test.step("When the user starts a new authenticated session", async () => {
           await other.close();
           await context.clearCookies();
-          await taskmigo.signIn();
+          await taskmigo.web.signIn();
         });
 
         await test.step("Then the persisted Ticket is identical to its state before sign-out", async () => {

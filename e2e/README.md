@@ -48,7 +48,7 @@ test.describe("Browser session", () => {
     "Authenticated session survives a page reload",
     { annotation: { type: "requirement", description: "AUTHENTICATION-FR-0001" } },
     async ({ taskmigo }) => {
-      const username = await test.step("Given an authenticated user", async () => taskmigo.signIn());
+      const username = await test.step("Given an authenticated user", async () => taskmigo.web.signIn());
 
       await test.step("When the user reloads the page", async () => {
         await taskmigo.web.account.reload();
@@ -127,7 +127,11 @@ The SDK does not implement its own HTTP engine, cookie store, locator abstractio
 
 ## Authentication
 
-`taskmigo.signIn()` performs the real browser OAuth Authorization Code + PKCE flow. After login, SDK API calls reuse the authenticated BrowserContext and traverse the same BFF boundary used by browser code. The authorization page object verifies the configured authorization-server origin and exact /login route before entering credentials. The deployed login tests cover invalid credentials, password clearing, successful retry of the original OAuth request, and missing or invalid CSRF tokens. The Playwright report includes actual authorization-server login and error screenshots, distinct from frontend-preview candidates.
+`taskmigo.web.signIn()` performs the real browser OAuth Authorization Code + PKCE flow. `taskmigo.signIn()` performs it once for each worker and gives that login to every later scenario of the worker, which shortens the suite. It opens no page. If the login has ended, it signs in again, so no scenario depends on an earlier one.
+
+Use `taskmigo.web.signIn()` when the scenario is about signing in, signing out, renewal or losing a session, and `taskmigo.signIn()` for everything else.
+
+After login, SDK API calls reuse the authenticated BrowserContext and traverse the same BFF boundary used by browser code. The authorization page object verifies the configured authorization-server origin and exact /login route before entering credentials. The deployed login tests cover invalid credentials, password clearing, successful retry of the original OAuth request, and missing or invalid CSRF tokens. The Playwright report includes actual authorization-server login and error screenshots, distinct from frontend-preview candidates.
 
 ## Environment
 

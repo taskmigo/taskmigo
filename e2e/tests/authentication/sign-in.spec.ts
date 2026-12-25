@@ -9,7 +9,7 @@ test.describe("Sign-in", () => {
         expect(await taskmigo.web.account.sessionCookie()).toBeUndefined();
       });
 
-      const username = await test.step("When the System User signs in", async () => taskmigo.signIn());
+      const username = await test.step("When the System User signs in", async () => taskmigo.web.signIn());
 
       await test.step("Then the System User has an authenticated session", async () => {
         const session = await taskmigo.web.account.session();

@@ -49,7 +49,8 @@ case $mode in
     ready "$base"
     ;;
   sentinel)
-    server "$base" "replica-announce-ip $ip"
+    # By default a primary waits five seconds for more replicas before the first synchronization.
+    server "$base" "replica-announce-ip $ip" "repl-diskless-sync-delay 0"
     server $((base + 1)) "replica-announce-ip $ip" "replicaof $ip $base"
     ready "$base"
     for offset in 2 3 4; do

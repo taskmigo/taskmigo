@@ -6,7 +6,7 @@ test.describe("Redis failover", { lock: "-exclusive-" }, () => {
     test.skip(!(await cluster.hasRedisSentinel()), "Standalone Redis has no replica to promote.");
     test.setTimeout(240_000);
     const { account } = taskmigo.web;
-    const username = await test.step("Given a signed-in user", async () => taskmigo.signIn());
+    const username = await test.step("Given a signed-in user", async () => taskmigo.web.signIn());
     const traffic = await taskmigo.sessionTraffic();
 
     try {

@@ -9,7 +9,7 @@ async function prepareTicket(taskmigo: Taskmigo) {
   const origin = new URL(api.browserApiBaseUrl).origin;
   const headers = { Origin: origin, "Content-Type": "application/json" };
 
-  await taskmigo.signIn();
+  await taskmigo.web.signIn();
   const createdType = await api.request.post(typesUrl, { headers, data: { key, name: key, fields: [] } });
   expect(createdType.status()).toBe(201);
   const { data: type } = await createdType.json();
@@ -171,7 +171,7 @@ test.describe("Access rejection and recovery", () => {
         await test.step("When the user establishes a fresh session", async () => {
           await other.close();
           await context.clearCookies();
-          await taskmigo.signIn();
+          await taskmigo.web.signIn();
         });
 
         await test.step("Then the rejected edit has not changed the persisted Ticket", async () => {

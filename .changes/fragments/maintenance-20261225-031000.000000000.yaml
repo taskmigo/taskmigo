@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Shorten each end-to-end run without removing a scenario. The scenarios of one worker share one login, web and client pods restart together, the resilience scenarios wait less between their steps, and a video is recorded only when a scenario is retried.
+time: 2026-12-25T03:10:00.000000000Z
