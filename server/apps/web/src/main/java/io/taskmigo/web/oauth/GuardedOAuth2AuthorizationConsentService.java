@@ -8,9 +8,13 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationConsent;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationConsentService;
+import org.springframework.transaction.annotation.Transactional;
 
 /// Keeps interactive consent writes ordered with deletion of the same stable User identity.
-final class GuardedOAuth2AuthorizationConsentService implements OAuth2AuthorizationConsentService {
+///
+/// #677: runs in a transaction for the same reason as [GuardedOAuth2AuthorizationService].
+@Transactional
+class GuardedOAuth2AuthorizationConsentService implements OAuth2AuthorizationConsentService {
 
     private final OAuth2AuthorizationConsentService delegate;
     private final UserSessionLifecycleService lifecycle;
@@ -44,6 +48,7 @@ final class GuardedOAuth2AuthorizationConsentService implements OAuth2Authorizat
         this.delegate.remove(consent);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public @Nullable OAuth2AuthorizationConsent findById(String registeredClientId, String principalName) {
         return this.delegate.findById(registeredClientId, principalName);

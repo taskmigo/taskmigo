@@ -11,13 +11,18 @@ import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
 import org.springframework.security.oauth2.server.authorization.OAuth2Authorization;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
+import org.springframework.transaction.annotation.Transactional;
 
 /// Prevents interactive grants from recreating OAuth state after their persisted User is deleted, and refresh grants
 /// from replacing a token that another request already consumed.
 ///
 /// Every interactive write holds the User row lock until commit. The comparison with the persisted refresh token and
 /// the write that follows are therefore one atomic step, even when the distributed lock has been lost.
-final class GuardedOAuth2AuthorizationService implements OAuth2AuthorizationService {
+///
+/// #677: the delegate looks up the client while it still reads the authorization. Only a transaction makes both
+/// queries share one connection; otherwise concurrent reads can take the whole pool and wait for each other.
+@Transactional
+class GuardedOAuth2AuthorizationService implements OAuth2AuthorizationService {
 
     private final OAuth2AuthorizationService delegate;
     private final UserSessionLifecycleService lifecycle;
@@ -61,11 +66,13 @@ final class GuardedOAuth2AuthorizationService implements OAuth2AuthorizationServ
         this.delegate.remove(authorization);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public @Nullable OAuth2Authorization findById(String id) {
         return this.delegate.findById(id);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public @Nullable OAuth2Authorization findByToken(String token, @Nullable OAuth2TokenType tokenType) {
         return this.delegate.findByToken(token, tokenType);
