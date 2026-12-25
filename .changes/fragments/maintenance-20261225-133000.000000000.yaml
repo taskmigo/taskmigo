@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Update mise from 2026.11.9 to 2026.12.16, raising the minimum version in mise.toml and the version installed by CI. Local installations older than 2026.12.16 need `mise self-update`.
+time: 2026-12-25T13:30:00Z

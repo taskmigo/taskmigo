@@ -100,7 +100,7 @@ jobs:
         uses: jdx/mise-action@v5.5.0
         id: mise
         with:
-          version: 2026.11.9
+          version: 2026.12.16
           cache_key_prefix: mise-node-pnpm-task-helm-kind-kubectl
           working_directory: e2e
 

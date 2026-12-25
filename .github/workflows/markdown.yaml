@@ -25,7 +25,7 @@ jobs:
         env:
           MISE_ENABLE_TOOLS: node,pnpm
         with:
-          version: 2026.11.9
+          version: 2026.12.16
           cache_key_prefix: mise-node-pnpm
 
       - name: Lint DESIGN.md
