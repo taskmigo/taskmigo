@@ -4,7 +4,6 @@ import { join } from "node:path";
 
 export const requiredWorkflows = [
   "Policy",
-  "Authorization performance",
   "Client",
   "Dockerfiles",
   "Formatting",
@@ -26,12 +25,11 @@ export function missingChecks(runs, sha) {
   });
 }
 
-// Release checks retain the original twelve verification requirements. Visual
+// Release checks retain the verification requirements except the retired JMH benchmark. Visual
 // review is part of CI but is not a release prerequisite under the existing policy.
 export const centralReleaseJobs = [
   "Change impact",
   "Policy / Check",
-  "Authorization performance / JMH language performance",
   "Client / Verify client",
   "Dockerfiles / Lint",
   "Formatting / Check",

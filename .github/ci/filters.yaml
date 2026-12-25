@@ -16,7 +16,6 @@ shared:
   - "!.github/docker-bake.integration.hcl"
   - "!.github/ci/integration/**"
   - "!.github/workflows/policy.yaml"
-  - "!.github/workflows/authorization-performance.yaml"
   - "!.github/workflows/client.yaml"
   - "!.github/workflows/dockerfiles.yaml"
   - "!.github/workflows/kubernetes-integration.yaml"
@@ -51,13 +50,6 @@ policy:
   - .github/workflows/server.yaml
   - .github/workflows/qodana.yaml
   - .github/workflows/formatting.yaml
-
-authorization_performance:
-  - VERSION
-  - mise.toml
-  - mise.lock
-  - server/**
-  - .github/workflows/authorization-performance.yaml
 
 client:
   - VERSION

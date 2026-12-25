@@ -16,13 +16,11 @@ const cases = {
   ".github/ci/integration/prepare.test.mjs": ["kubernetes_integration"],
   // Architecture and canonical artifact owners must reach their existing verification jobs.
   "server/testing/architecture/src/main/java/io/taskmigo/architecture/OnionArchitectureRules.java": [
-    "authorization_performance",
     "kubernetes_integration",
     "qodana",
     "server",
   ],
   "server/apps/web/src/test/java/io/taskmigo/ModulithArchitectureTest.java": [
-    "authorization_performance",
     "kubernetes_integration",
     "policy",
     "qodana",
@@ -32,13 +30,11 @@ const cases = {
   "client/packages/kernel/src/communication.test.ts": ["client", "kubernetes_integration", "policy", "ui_visual"],
   "testing/cases/tickets.md": ["markdown", "policy"],
   "server/apps/openapi-generator/src/main/java/io/taskmigo/openapi/OpenApiGenerationConfiguration.java": [
-    "authorization_performance",
     "kubernetes_integration",
     "qodana",
     "server",
   ],
   "server/apps/web/src/main/resources/static/api/docs/openapi.yaml": [
-    "authorization_performance",
     "kubernetes_integration",
     "qodana",
     "server",
@@ -46,7 +42,6 @@ const cases = {
     "yaml",
   ],
   ".github/workflows/policy.yaml": ["policy", "yaml"],
-  ".github/workflows/authorization-performance.yaml": ["authorization_performance", "yaml"],
   ".github/workflows/client.yaml": ["client", "yaml"],
   ".github/workflows/dockerfiles.yaml": ["dockerfiles", "yaml"],
   ".github/workflows/kubernetes-integration.yaml": ["kubernetes_integration", "yaml"],
