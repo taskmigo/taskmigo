@@ -43,6 +43,9 @@ const sdk = vi.hoisted(() => ({
   workspace: { canRead: vi.fn(async () => ({ ok: true, status: 200 })) },
 }));
 
+// The notice has its own tests; here it would only add requests.
+vi.mock("#/features/account/time-zone/TimeZoneNotice.tsx", () => ({ TimeZoneNotice: () => false }));
+
 vi.mock("#/internal/runtime/connection/SdkConnectionProvider.tsx", () => ({
   useConnection: () => ({ status: "ready", sdk }),
   SdkReady: ({ children }: ComponentProps<"div">) => children,

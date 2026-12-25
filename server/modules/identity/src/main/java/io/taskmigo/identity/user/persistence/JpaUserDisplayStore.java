@@ -11,9 +11,11 @@ import org.springframework.stereotype.Repository;
 class JpaUserDisplayStore implements UserDisplayRepository {
 
     private final JpaUserSettingsRepository settings;
+    private final JpaUserSettingsStore store;
 
-    JpaUserDisplayStore(JpaUserSettingsRepository settings) {
+    JpaUserDisplayStore(JpaUserSettingsRepository settings, JpaUserSettingsStore store) {
         this.settings = settings;
+        this.store = store;
     }
 
     @Override
@@ -23,8 +25,6 @@ class JpaUserDisplayStore implements UserDisplayRepository {
 
     @Override
     public void save(UUID userId, UserDisplay display) {
-        UserSettingsEntity entity = this.settings.findById(userId).orElseGet(() -> new UserSettingsEntity(userId));
-        entity.themeColor(display.themeColor());
-        this.settings.save(entity);
+        this.store.change(userId, settings -> settings.themeColor(display.themeColor()));
     }
 }

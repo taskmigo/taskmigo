@@ -15,6 +15,7 @@ import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "
 import { useOpenAccount } from "./account-dialog-context.ts";
 import { AccountDialogProvider } from "./AccountDialogProvider.tsx";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
+import { TimeZoneNotice } from "#/features/account/time-zone/TimeZoneNotice.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
 import { DisplayPreferences } from "./DisplayPreferences";
 import { animateThemeChange, setAppearance, themeColorPreference, usePreference } from "./display-preferences";
@@ -306,6 +307,7 @@ function ShellFrame({
           <BreadcrumbSlot value={titleSlot}>
             <SdkReady fallback={<PagePlaceholder />}>
               <DiscoveryFailure />
+              <TimeZoneNotice />
               {matchesRoute(pathname, routes.overview) ? children : <ContentCard>{children}</ContentCard>}
             </SdkReady>
           </BreadcrumbSlot>

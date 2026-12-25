@@ -2,11 +2,12 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { MessageSquare } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { DiscussionSummary } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
+import { useInstantText } from "#/features/account/time-zone/use-time-zone.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { NumberedPagination } from "../NumberedPagination";
 import { discussionListQuery, isDenied } from "./discussion-queries";
@@ -83,7 +84,7 @@ export function DiscussionList({
 
 function DiscussionRow({ discussion, onOpen }: { discussion: DiscussionSummary; onOpen: () => void }) {
   const t = useTranslations("tickets.discussions");
-  const format = useFormatter();
+  const instant = useInstantText();
 
   return (
     <li className="min-w-0 overflow-hidden rounded-lg border bg-card text-card-foreground">
@@ -97,7 +98,7 @@ function DiscussionRow({ discussion, onOpen }: { discussion: DiscussionSummary; 
           <span className="mt-0.5 block text-sm break-words text-muted-foreground">
             {discussion.author.displayName ?? t("unknownAuthor")} ·{" "}
             {t("lastActivity", {
-              date: format.dateTime(new Date(discussion.lastActivityAt), { dateStyle: "medium", timeStyle: "short" }),
+              date: instant(discussion.lastActivityAt),
             })}
           </span>
         </span>

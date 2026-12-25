@@ -22,7 +22,14 @@ function open() {
   return client.sdk;
 }
 
-const envelope = { success: true, data: { language: "ja", themeColor: "blue" }, meta: {} };
+const settings = {
+  language: "ja",
+  themeColor: "blue",
+  timeZone: "Asia/Ho_Chi_Minh",
+  timeZoneRules: { name: "Asia/Ho_Chi_Minh", initialOffset: 25_590, changes: [{ at: 171_820_800, offset: 25_200 }] },
+};
+
+const envelope = { success: true, data: settings, meta: {} };
 
 test(
   "reads every account setting with one request",
@@ -34,13 +41,28 @@ test(
 
     await expect(open().accountSettings.get()).resolves.toEqual({
       ok: true,
-      value: expect.objectContaining({ data: { language: "ja", themeColor: "blue" } }),
+      value: expect.objectContaining({ data: settings }),
     });
 
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect((fetcher.mock.calls[0]?.[0] as Request).url).toBe("https://taskmigo.test/api/bff/v0/me/settings");
   },
 );
+
+test("lists the time zones to choose from", { meta: { requirement: ["GENERAL-FR-0004"] } }, async () => {
+  const zones = [{ name: "Asia/Ho_Chi_Minh", formerNames: ["Asia/Saigon"], offset: 25_200 }];
+  const answer = () => Promise.resolve(Response.json({ success: true, data: zones, meta: {} }));
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(answer);
+
+  vi.stubGlobal("fetch", fetcher);
+
+  await expect(open().accountSettings.timeZones()).resolves.toEqual({
+    ok: true,
+    value: expect.objectContaining({ data: zones }),
+  });
+
+  expect((fetcher.mock.calls[0]?.[0] as Request).url).toBe("https://taskmigo.test/api/bff/v0/me/settings/time-zones");
+});
 
 test(
   "changes only the settings it carries",

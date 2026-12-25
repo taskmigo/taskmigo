@@ -8,6 +8,7 @@ import type { z } from "zod";
 import type { userAuditLogListEnvelope } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
+import { OptionalInstant } from "#/features/account/time-zone/Instant.tsx";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
@@ -22,7 +23,10 @@ export function UserAuditLog() {
   const columns = useMemo(
     () =>
       columnHelper.columns([
-        columnHelper.accessor("occurredAt", { header: t("when"), cell: ({ getValue }) => getValue() ?? "—" }),
+        columnHelper.accessor("occurredAt", {
+          header: t("when"),
+          cell: ({ getValue }) => <OptionalInstant at={getValue()} />,
+        }),
         columnHelper.accessor("entityId", { header: t("user"), cell: ({ getValue }) => getValue() ?? "—" }),
         columnHelper.accessor("operation", { header: t("action"), cell: ({ getValue }) => getValue() ?? "—" }),
       ]),

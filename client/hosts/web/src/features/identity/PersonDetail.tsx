@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { editPersonPath } from "#/routes.ts";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { AccessList } from "./AccessList.tsx";
+import { OptionalInstant } from "#/features/account/time-zone/Instant.tsx";
 import { DetailField } from "./DetailField.tsx";
 import { PersonSection } from "./PersonSection.tsx";
 import { EffectiveStatements } from "./EffectiveStatements.tsx";
@@ -53,7 +54,9 @@ function Profile({ person }: { person: PersonDetails }) {
           )}
         </DetailField>
         {person.status === "RETAINED" && (
-          <DetailField label={columns("retainedAt")}>{person.retainedAt || "—"}</DetailField>
+          <DetailField label={columns("retainedAt")}>
+            <OptionalInstant at={person.retainedAt} />
+          </DetailField>
         )}
       </dl>
     </PersonSection>

@@ -13,7 +13,8 @@ import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { DecisionBadge } from "../playground/OutcomeBadge.tsx";
 import { PlaygroundSection } from "../playground/PlaygroundSection.tsx";
 import { AclLogInput } from "./AclLogInput.tsx";
-import { Api, Moment, useActorName } from "./AclLogParts.tsx";
+import { Instant } from "#/features/account/time-zone/Instant.tsx";
+import { Api, useActorName } from "./AclLogParts.tsx";
 import { AclLogStatements } from "./AclLogStatements.tsx";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -57,7 +58,7 @@ function Content({ detail }: { detail: Detail }) {
           </div>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <Api entry={entry} />
-            <Moment at={entry.occurredAt} />
+            <Instant at={entry.occurredAt} precise />
             <span>HTTP {entry.status}</span>
           </p>
         </div>

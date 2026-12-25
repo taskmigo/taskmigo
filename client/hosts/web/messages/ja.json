@@ -71,7 +71,29 @@
     "language": "言語",
     "languageProvider": "サインインプロバイダーに合わせる",
     "languageHint": "サインインするすべてのデバイスのインターフェースに適用されます。入力したチケットのデータは翻訳されません。",
-    "languageFailed": "言語を変更できませんでした。もう一度お試しください。"
+    "languageFailed": "言語を変更できませんでした。もう一度お試しください。",
+    "timeZone": "タイムゾーン",
+    "timeZoneHint": "すべてのデバイスで、日時はこのタイムゾーンで表示されます。",
+    "timeZoneNow": "現在は <now></now> です。",
+    "timeZoneSearch": "都市、地域、時差で検索",
+    "timeZonesLoading": "タイムゾーンを読み込んでいます…",
+    "timeZonesFailed": "タイムゾーンを読み込めませんでした。現在の設定は変わっていません。",
+    "timeZoneUnknown": "利用できません",
+    "loading": "読み込んでいます…",
+    "timeZoneSaved": "タイムゾーンを保存しました。",
+    "timeZoneFailed": "タイムゾーンを変更できませんでした。設定は変わっていません。もう一度お試しください。",
+    "saving": "保存しています…",
+    "retry": "再試行"
+  },
+  "timeZone": {
+    "suggestionLabel": "タイムゾーンの提案",
+    "suggestion": "このデバイスは {timeZone} を使用しています。このタイムゾーンで時刻を表示しますか？",
+    "use": "{timeZone} を使う",
+    "keepUtc": "UTC のままにする",
+    "saveFailed": "回答を保存できませんでした。もう一度お試しください。",
+    "unreadable": "タイムゾーンを読み込めなかったため、時刻は UTC で表示されています。",
+    "unsupported": "{timeZone} はサポートされなくなったため、時刻は UTC で表示されています。アカウントで別のタイムゾーンを選んでください。",
+    "retry": "再試行"
   },
   "overview": {
     "heading": "あなたのワークスペース",

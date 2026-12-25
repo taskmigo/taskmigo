@@ -13,7 +13,8 @@ import { useServerList } from "#/features/shared/list/use-server-list.ts";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { aclLogPath } from "#/routes.ts";
 import { DecisionBadge } from "../playground/OutcomeBadge.tsx";
-import { Actor, Api, Moment } from "./AclLogParts.tsx";
+import { Instant } from "#/features/account/time-zone/Instant.tsx";
+import { Actor, Api } from "./AclLogParts.tsx";
 
 const columnHelper = createColumnHelper<DataTableFeatures, AclLogEntry>();
 const expression = expressionFilter("access-control.acl-logs.list", "object.allowed == false");
@@ -88,7 +89,7 @@ export function AclLogList({ userId }: { userId: string }) {
         columnHelper.accessor("occurredAt", {
           header: t("time"),
           meta: { label: t("time") },
-          cell: ({ getValue }) => <Moment at={getValue()} />,
+          cell: ({ getValue }) => <Instant at={getValue()} precise />,
         }),
       ]),
     [t, decision],
@@ -126,7 +127,7 @@ export function AclLogList({ userId }: { userId: string }) {
             </p>
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <Actor entry={entry} />
-              <Moment at={entry.occurredAt} />
+              <Instant at={entry.occurredAt} precise />
             </div>
           </div>
         )}

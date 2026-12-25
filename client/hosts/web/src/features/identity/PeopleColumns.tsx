@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { Checkbox } from "@taskmigo/ui/Checkbox";
 import type { DataTableFeatures } from "@taskmigo/ui/DataTable";
+import { OptionalInstant } from "#/features/account/time-zone/Instant.tsx";
 import { PersonAvatar, PersonLink, RowCheckbox, StatusBadge, type Person, type RowSelection } from "./PersonParts.tsx";
 import { statuses } from "./people-search-model.ts";
 
@@ -87,7 +88,7 @@ export function usePeopleColumns(row: RowSelection, page: PageSelection & { sele
         columnHelper.accessor("retainedAt", {
           header: t("retainedAt"),
           meta: { label: t("retainedAt") },
-          cell: ({ getValue }) => getValue() ?? "—",
+          cell: ({ getValue }) => <OptionalInstant at={getValue()} />,
         }),
       ]),
     // `row` is rebuilt every render; its parts below are what the cells depend on.

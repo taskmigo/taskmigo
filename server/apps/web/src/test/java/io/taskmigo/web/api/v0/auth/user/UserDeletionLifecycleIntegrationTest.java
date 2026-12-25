@@ -109,6 +109,7 @@ class UserDeletionLifecycleIntegrationTest extends ApiIntegrationTestSupport {
         this.api().patchJson("/api/v0/configuration", "{\"retention\":{\"user\":\"P0D\"}}");
         ManagedUser managed = this.createManagedUser("tombstone");
         this.insertOAuthState(managed.username());
+        this.jdbc.update("insert into user_settings (user_id, time_zone) values (?, 'Asia/Tokyo')", managed.id());
         UUID historicalAuditId = this.insertHistoricalPiiAudit(managed);
 
         // Act
@@ -131,6 +132,7 @@ class UserDeletionLifecycleIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(this.statementCount(managed.id())).isZero();
         assertThat(this.oauthAuthorizationCount(managed.username())).isZero();
         assertThat(this.oauthConsentCount(managed.username())).isZero();
+        assertThat(this.settingsCount(managed.id())).isZero();
 
         String usersResponse = this.api().get("/api/v0/users?page=1&pageSize=100");
         assertThat(usersResponse).doesNotContain(managed.id().toString());
@@ -290,6 +292,10 @@ class UserDeletionLifecycleIntegrationTest extends ApiIntegrationTestSupport {
 
     private int emailCount(UUID userId) {
         return this.count("select count(*) from user_emails where user_id = ?", userId);
+    }
+
+    private int settingsCount(UUID userId) {
+        return this.count("select count(*) from user_settings where user_id = ?", userId);
     }
 
     private int groupCount(UUID userId) {

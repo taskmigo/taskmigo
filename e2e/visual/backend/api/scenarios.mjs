@@ -28,6 +28,7 @@ import {
 import { playgroundOperations, runPlayground } from "./statement-playground.ts";
 import { createDiscussionHandlers } from "./ticket-discussions.ts";
 import { bugTemplates, bugValues, registry } from "./ticket-administration.ts";
+import { settingsWith, timeZones } from "./time-zones.ts";
 
 const json = HttpResponse.json;
 const aclLog = createAclLog({ people, roles, groups });
@@ -471,6 +472,7 @@ export function createWorkspaceHandlers() {
   const scopedPeople = new Map();
   const scopedAccess = new Map();
   const scopedTemplates = new Map();
+  const scopedTimeZones = new Map();
   const pick = (source, keys) =>
     Object.fromEntries(keys.filter((key) => key in source).map((key) => [key, source[key]]));
   const scopeOf = (request) => request.headers.get("x-taskmigo-visual-scenario");
@@ -504,9 +506,25 @@ export function createWorkspaceHandlers() {
     });
   const ticketsFor = (request) =>
     scopedTickets.get(scopeOf(request)) ?? (historical(request) ? historicalTickets : initialTickets(request));
+  // Accounts have chosen UTC unless a scenario starts without a choice.
+  const settingsFor = (request) => {
+    const scope = scopeOf(request);
+    return settingsWith(scopedTimeZones.get(scope) ?? (scope?.startsWith("time-zone-unset:") ? null : "UTC"));
+  };
 
   return [
     ...createDiscussionHandlers({ people, signedInUserId, pageOf, success, scopeOf }),
+    http.get("/api/v0/me/settings", ({ request }) => json(success(settingsFor(request)))),
+    http.patch("/api/v0/me/settings", async ({ request }) => {
+      const scope = scopeOf(request);
+      const { timeZone } = await request.json();
+      if (timeZone) {
+        if (!scope) return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
+        scopedTimeZones.set(scope, timeZone);
+      }
+      return json(success(settingsFor(request)));
+    }),
+    http.get("/api/v0/me/settings/time-zones", () => json(success(timeZones))),
     http.get("/api/v0/tickets", ({ request }) => filterTickets(new URL(request.url).searchParams, ticketsFor(request))),
     http.get("/api/v0/language/schema", ({ request }) => {
       const context = new URL(request.url).searchParams.get("context");

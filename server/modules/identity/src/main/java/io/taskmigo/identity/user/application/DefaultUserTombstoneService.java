@@ -9,24 +9,27 @@ import io.taskmigo.identity.user.domain.User;
 import java.time.Instant;
 import java.util.List;
 
-/// Permanently removes User PII/access data while preserving the stable tombstone row and audit history.
+/// Permanently removes User PII, settings and access data while preserving the stable tombstone row and audit history.
 public final class DefaultUserTombstoneService implements UserTombstoneService {
 
     private static final String ENTITY_TYPE = "user";
 
     private final UserCommandService users;
     private final UserAccessRevocationService access;
+    private final UserSettingsRepository settings;
     private final UserAuditScrubber auditScrubber;
     private final AuditRecorder audits;
 
     public DefaultUserTombstoneService(
         UserCommandService users,
         UserAccessRevocationService access,
+        UserSettingsRepository settings,
         UserAuditScrubber auditScrubber,
         AuditRecorder audits
     ) {
         this.users = users;
         this.access = access;
+        this.settings = settings;
         this.auditScrubber = auditScrubber;
         this.audits = audits;
     }
@@ -37,6 +40,7 @@ public final class DefaultUserTombstoneService implements UserTombstoneService {
         this.access.revoke(target);
         target.tombstone(tombstonedAt);
         this.users.save(target);
+        this.settings.delete(target.id());
 
         List<AuditChange> changes = List.of(
             AuditChange.sensitive("username"),

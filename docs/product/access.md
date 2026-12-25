@@ -111,7 +111,7 @@ The result lists Statements with effect, source and decision, the deciding ones 
 
 ### AUTHORIZATION-UI-0004 — ACL log
 
-Settings lists requests with Request ID, User, action, result and time, in the layout of [People](people.md). A Request ID opens a page of its own, titled with the ID, which can be copied. The page shows the User, the input in tabs and the Statements in two tabs with their counts. Those that took part are in two numbered steps, the API call and the data, each with its result; the deciding Statements of a step come first and are marked. For a collection, the second step shows the conditions beside the Statements. Selecting a Statement opens the same dialog as in the playground. Times are in the time zone of the viewer.
+Settings lists requests with Request ID, User, action, result and time, in the layout of [People](people.md). A Request ID opens a page of its own, titled with the ID, which can be copied. The page shows the User, the input in tabs and the Statements in two tabs with their counts. Those that took part are in two numbered steps, the API call and the data, each with its result; the deciding Statements of a step come first and are marked. For a collection, the second step shows the conditions beside the Statements. Selecting a Statement opens the same dialog as in the playground. Times are in the [time zone of the account](general.md#general-fr-0004--show-times-in-the-accounts-time-zone), with seconds and their offset.
 
 ### AUTHORIZATION-UI-0005 — Request ID in errors
 

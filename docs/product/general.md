@@ -33,6 +33,16 @@ Taskmigo displays its interface in English, Vietnamese or Japanese. Each user ha
 
 Each user has a theme color, Indigo or Blue. Indigo applies until the user chooses otherwise. The preferences belong to the account, so they apply on every device the user signs in from. They change only how screens look, never what a user may see or do, and every signed-in user manages their own.
 
+### GENERAL-FR-0004 — Show times in the account's time zone
+
+Each user has a time zone, and Taskmigo shows every date and time in it. It belongs to the account, so it applies on every device the user signs in from, whatever the language or the device says. Every signed-in user manages their own, without a permission, and choosing one records no audit event. UTC applies until the user chooses; Taskmigo never applies another time zone without that choice, but offers the one of the device once ([WORKSPACE-UI-0009](workspace.md#workspace-ui-0009--time-zone-of-the-workspace)).
+
+- **Display:** A date with a time carries the offset that applied at that moment, such as Dec 20, 2026, 09:30 (UTC+07:00), visible without a tooltip. UTC shows (UTC+00:00). The value of a date and time Field also shows its seconds when it has some. Where a list shows only the date, it is the local date without an offset. A DATE value has no time zone and never changes. JSON shown as data keeps its ISO text. The language decides the date format, not the time zone.
+- **Names:** Each place appears once, under its current IANA name, such as Asia/Ho_Chi_Minh. An old name, such as Asia/Saigon, is accepted and saved as the current one. Technical names, such as Etc/GMT+7, are neither offered nor accepted, except UTC.
+- **Rules:** One set of time zone rules, supplied by the server, decides every offset, including daylight saving time and offsets that are not whole hours. Different rules in a browser change nothing. The rules cover changes up to 2100; later dates keep the last offset.
+- **Meaning:** Changing the time zone changes only how times look. Stored times, Ticket versions, history, retention, sorting and filter expressions stay as they are.
+- **Failure:** While the time zone loads, a placeholder stands in for each time. If it cannot be read, times show in UTC with their offset. A stored time zone that Taskmigo no longer supports stays stored, and times show in UTC. In both cases the workspace says so. A rejected or failed change keeps the previous time zone.
+
 ## Acceptance Criteria
 
 ### GENERAL-AC-0001 — Count user-perceived characters
@@ -74,3 +84,35 @@ Each user has a theme color, Indigo or Blue. Indigo applies until the user choos
 **When** the user signs in on another device,
 
 **Then** screens use Blue there until the user chooses otherwise.
+
+### GENERAL-AC-0006 — Show the same moment in another time zone
+
+**Given** a Ticket date and time stored as 2026-12-20T00:30:00Z,
+
+**When** the user changes their time zone from UTC to America/New_York,
+
+**Then** it shows Dec 19, 2026, 19:30 (UTC-05:00) instead of Dec 20, 2026, 00:30 (UTC+00:00), a summer time shows (UTC-04:00), and the stored value is unchanged.
+
+### GENERAL-AC-0007 — Answer the time zone suggestion once
+
+**Given** a user who never chose a time zone and whose device uses Asia/Ho_Chi_Minh, also when the device reports it as Asia/Saigon,
+
+**When** the user chooses Use Asia/Ho_Chi_Minh or Keep UTC,
+
+**Then** that time zone is saved for the account, and the suggestion does not return on any device.
+
+### GENERAL-AC-0008 — Keep the time zone when a change is refused
+
+**Given** a user whose time zone is Asia/Ho_Chi_Minh,
+
+**When** an unsupported or technical name is submitted, or saving fails,
+
+**Then** the time zone stays Asia/Ho_Chi_Minh, and an old name such as Asia/Saigon is saved as Asia/Ho_Chi_Minh.
+
+### GENERAL-AC-0009 — Use current time zone rules
+
+**Given** a release of Taskmigo,
+
+**When** 2026-12-25T03:00:00Z is shown,
+
+**Then** America/Winnipeg is UTC-05:00, America/Edmonton UTC-06:00, Africa/Casablanca UTC+00:00 and America/Havana UTC-04:00, as published in IANA 2026f.

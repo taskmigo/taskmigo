@@ -2,13 +2,14 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { TicketHistoryChange, TicketHistoryEvent } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { Instant } from "#/features/account/time-zone/Instant.tsx";
 import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { optionText, selectedKeys, type TemplateField } from "./ticket-form-values";
 import { NumberedPagination } from "../NumberedPagination";
@@ -112,7 +113,6 @@ function HistoryEvent({
   onToggle: () => void;
 }) {
   const t = useTranslations("tickets.history");
-  const format = useFormatter();
   const panelId = `history-${event.id}`;
 
   return (
@@ -136,8 +136,7 @@ function HistoryEvent({
             <span className="min-w-0 font-medium break-words">{event.actor.username}</span>
           </span>
           <span className="text-sm text-muted-foreground">
-            {format.dateTime(new Date(event.occurredAt), { dateStyle: "medium", timeStyle: "short" })} ·{" "}
-            {t("changeCount", { count: event.changes.length })}
+            <Instant at={event.occurredAt} /> · {t("changeCount", { count: event.changes.length })}
           </span>
         </span>
       </button>
@@ -159,12 +158,21 @@ function HistoryChange({ change, fields }: { change: TicketHistoryChange; fields
   const label = fieldLabel(change.field, field && resolve(field.labels), (key) => t(`fields.${key}`));
 
   // Recorded option keys stay readable: each one shows the label of this Ticket's own Template version.
-  const describe = (value: unknown) =>
-    describeValue(
-      field?.dataType === "ENUM" && value !== null && value !== undefined
-        ? selectedKeys(value).map((key) => optionText(field, key, resolve))
-        : value,
+  const show = (value: unknown) => {
+    if (field?.dataType === "DATETIME" && typeof value === "string") {
+      return <Instant at={value} precise="auto" />;
+    }
+
+    return (
+      <ValueText
+        value={describeValue(
+          field?.dataType === "ENUM" && value !== null && value !== undefined
+            ? selectedKeys(value).map((key) => optionText(field, key, resolve))
+            : value,
+        )}
+      />
     );
+  };
 
   let body;
   if (change.sensitive) {
@@ -174,15 +182,11 @@ function HistoryChange({ change, fields }: { change: TicketHistoryChange; fields
   } else {
     body = (
       <p className="flex flex-wrap items-center gap-2 break-words">
-        <span className="min-w-0 rounded-md bg-red-500/10 px-2 py-0.5">
-          <ValueText value={describe(change.before)} />
-        </span>
+        <span className="min-w-0 rounded-md bg-red-500/10 px-2 py-0.5">{show(change.before)}</span>
         <span aria-label={t("changedTo")} className="text-muted-foreground">
           →
         </span>
-        <span className="min-w-0 rounded-md bg-emerald-500/10 px-2 py-0.5">
-          <ValueText value={describe(change.after)} />
-        </span>
+        <span className="min-w-0 rounded-md bg-emerald-500/10 px-2 py-0.5">{show(change.after)}</span>
       </p>
     );
   }
