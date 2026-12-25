@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Open the Ticket Field and Ticket Type lists in development without a missing queryFn error in the browser console, so that real errors stay visible.
+time: 2026-12-24T19:31:00Z
