@@ -8,6 +8,7 @@ import type { TemplateVersion } from "@taskmigo/protocol";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
+import { useDialogs, type DialogControl } from "@taskmigo/ui/Dialogs";
 import { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
@@ -16,7 +17,13 @@ import { TicketTemplateSnapshot } from "./TicketTemplateSnapshot";
 import { TemplateChangeSummary } from "./TemplateChangeSummary";
 import { panelActions } from "../panel";
 import { ResponsiveDialog } from "../ResponsiveDialog";
-import { draftFromSnapshot, serializeField, templateChanges, templateValid } from "./ticket-template-management-model";
+import {
+  draftFromSnapshot,
+  serializeField,
+  templateChanges,
+  templateValid,
+  type TemplateDraftField,
+} from "./ticket-template-management-model";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
@@ -35,6 +42,7 @@ export function TicketTemplateActivation({
   onActivated: (id: string) => void;
 }) {
   const t = useTranslations("ticketTypes.activation");
+  const { open } = useDialogs();
   const sdk = useSDK();
   const recoverSession = useSessionRecovery();
   const errorText = useErrorText();
@@ -42,7 +50,6 @@ export function TicketTemplateActivation({
   const lock = useRef(false);
   const [base, setBase] = useState(initial);
   const [fields, setFields] = useState(() => snapshotDraft(initial));
-  const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string>();
   const [needsReview, setNeedsReview] = useState(initial.status !== "ACTIVE");
@@ -88,12 +95,11 @@ export function TicketTemplateActivation({
   }
 
   async function activate() {
-    if (!canActivate || !confirming || lock.current) {
+    if (!canActivate || lock.current) {
       return;
     }
     lock.current = true;
     setPending(true);
-    setConfirming(false);
     setFailure(undefined);
     try {
       const result = unwrapSdkResult(
@@ -133,6 +139,12 @@ export function TicketTemplateActivation({
     } finally {
       lock.current = false;
       setPending(false);
+    }
+  }
+
+  async function review() {
+    if (await open(TemplateReview, { version: base.version, base: original, fields })) {
+      await activate();
     }
   }
 
@@ -201,35 +213,51 @@ export function TicketTemplateActivation({
           <Button variant="outline" disabled={pending} onClick={onCancel}>
             {t("cancel")}
           </Button>
-          <Button disabled={!canActivate} onClick={() => setConfirming(true)}>
+          <Button disabled={!canActivate} onClick={() => void review()}>
             {pending ? t("working") : t("reviewChanges")}
           </Button>
         </div>
       </footer>
-      <ResponsiveDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        title={t("reviewTitle")}
-        description={t("changesFrom", { version: base.version })}
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setConfirming(false)}>
-              {t("keepEditing")}
-            </Button>
-            <Button disabled={!canActivate} onClick={() => void activate()}>
-              {t("activate", { version: base.version + 1 })}
-            </Button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <TemplateChangeSummary base={original} fields={fields} />
-          <p className="flex items-start gap-2 rounded-md border bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
-            <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            {t("reviewNote", { version: base.version + 1 })}
-          </p>
-        </div>
-      </ResponsiveDialog>
     </section>
+  );
+}
+
+/** Lists what the new version changes. Resolves to `true` when it should be activated. */
+function TemplateReview({
+  version,
+  base,
+  fields,
+  dialog,
+}: {
+  /** The version that the changes are compared with. */
+  version: number;
+  base: readonly TemplateDraftField[];
+  fields: readonly TemplateDraftField[];
+  dialog: DialogControl<true>;
+}) {
+  const t = useTranslations("ticketTypes.activation");
+
+  return (
+    <ResponsiveDialog
+      dialog={dialog}
+      title={t("reviewTitle")}
+      description={t("changesFrom", { version })}
+      footer={
+        <>
+          <Button variant="outline" onClick={() => dialog.close()}>
+            {t("keepEditing")}
+          </Button>
+          <Button onClick={() => dialog.close(true)}>{t("activate", { version: version + 1 })}</Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <TemplateChangeSummary base={base} fields={fields} />
+        <p className="flex items-start gap-2 rounded-md border bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
+          <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          {t("reviewNote", { version: version + 1 })}
+        </p>
+      </div>
+    </ResponsiveDialog>
   );
 }

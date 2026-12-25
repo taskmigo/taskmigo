@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { page, userEvent } from "vitest/browser";
@@ -65,7 +66,9 @@ function open(children: ReactNode, groups: Record<string, unknown>, others: Reco
   render(
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <SDKProvider sdk={{ groups, ...others } as never}>{children}</SDKProvider>
+        <SDKProvider sdk={{ groups, ...others } as never}>
+          <DialogScope>{children}</DialogScope>
+        </SDKProvider>
       </QueryClientProvider>
     </IntlTestProvider>,
   );
@@ -81,9 +84,13 @@ test(
     await expect.element(page.getByRole("checkbox", { name: "Select Global" })).toBeDisabled();
     await userEvent.click(page.getByRole("checkbox", { name: "Select all on this page" }));
     await expect.element(page.getByText("2 selected")).toBeVisible();
-    await userEvent.click(page.getByRole("button", { name: "Delete" }));
 
     const dialog = page.getByRole("alertdialog");
+    await userEvent.click(page.getByRole("button", { name: "Delete" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    await expect.element(dialog).not.toBeInTheDocument();
+    await expect.element(page.getByText("2 selected")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Delete" }));
     await expect.element(dialog.getByRole("heading", { name: "Delete 2 groups?" })).toBeVisible();
     await expect.element(dialog.getByText("Global")).not.toBeInTheDocument();
     await userEvent.click(dialog.getByRole("button", { name: "Delete" }));

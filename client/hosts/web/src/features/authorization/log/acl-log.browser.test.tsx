@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { AclLogDetail as Detail, AclLogStatement } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -40,7 +41,9 @@ function open(content: ReactNode, overrides = {}) {
   render(
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <SDKProvider sdk={{ aclLogs } as never}>{content}</SDKProvider>
+        <SDKProvider sdk={{ aclLogs } as never}>
+          <DialogScope>{content}</DialogScope>
+        </SDKProvider>
       </QueryClientProvider>
     </IntlTestProvider>,
   );

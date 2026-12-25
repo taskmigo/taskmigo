@@ -1,6 +1,5 @@
 "use client";
 
-import type { UseMutationResult } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -13,6 +12,7 @@ import {
   AlertDialogTitle,
 } from "@taskmigo/ui/AlertDialog";
 import { Button } from "@taskmigo/ui/Button";
+import type { DialogControl } from "@taskmigo/ui/Dialogs";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import type { DeletionReport } from "./delete-each.ts";
@@ -33,53 +33,33 @@ function failureReason(error: unknown): "unavailable" | "incomplete" | "failed" 
 /** Confirms deleting the listed records, then reports each one that could not be deleted. */
 export function DeleteDialog({
   copy,
-  mutation,
-  open,
   items,
-  onOpenChange,
+  remove,
   onSettled,
+  dialog,
 }: {
   copy: Copy;
-  mutation: UseMutationResult<DeletionReport, Error, readonly string[]>;
-  open: boolean;
   items: readonly Item[];
-  onOpenChange: (open: boolean) => void;
+  remove: (ids: readonly string[]) => Promise<DeletionReport>;
   /** Called after every attempt with the ids that could not be deleted. */
   onSettled: (failedIds: string[]) => void;
+  dialog: DialogControl;
 }) {
   const t = useTranslations(copy);
   const errorText = useErrorText();
-  const running = mutation.isPending;
-  const report = mutation.data;
-  // Keep the names visible after a refetch removed deleted rows from `items`.
-  const [snapshot, setSnapshot] = useState<readonly Item[]>([]);
+  const [report, setReport] = useState<DeletionReport>();
+  const nameOf = (id: string) => items.find((item) => item.id === id)?.displayName ?? t("unknown");
 
-  const listed = report ? snapshot : items;
-  const nameOf = (id: string) => listed.find((item) => item.id === id)?.displayName ?? t("unknown");
-
-  function close(next: boolean) {
-    if (running) {
-      return;
-    }
-    if (!next) {
-      mutation.reset();
-    }
-    onOpenChange(next);
-  }
-
-  async function confirm() {
-    setSnapshot(items);
-    const ids = items.flatMap((item) => (item.id ? [item.id] : []));
-    try {
-      const result = await mutation.mutateAsync(ids);
+  // An unexpected failure leaves the selection and the confirmation untouched.
+  const confirm = async () =>
+    dialog.run(async () => {
+      const result = await remove(items.flatMap((item) => (item.id ? [item.id] : [])));
+      setReport(result);
       onSettled(result.failed.map((failure) => failure.id));
-    } catch {
-      // Unexpected failures leave the selection and the confirmation untouched.
-    }
-  }
+    });
 
   return (
-    <AlertDialog open={open} onOpenChange={close}>
+    <AlertDialog {...dialog.root}>
       <AlertDialogContent>
         {report ? (
           <>
@@ -114,14 +94,14 @@ export function DeleteDialog({
               ))}
             </ul>
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={running}>{t("cancel")}</AlertDialogCancel>
+              <AlertDialogCancel disabled={dialog.pending}>{t("cancel")}</AlertDialogCancel>
               <Button
                 type="button"
                 variant="destructive"
-                disabled={running || items.length === 0}
+                disabled={dialog.pending || items.length === 0}
                 onClick={() => void confirm()}
               >
-                {running ? t("deleting") : t("delete")}
+                {dialog.pending ? t("deleting") : t("delete")}
               </Button>
             </AlertDialogFooter>
           </>

@@ -5,9 +5,10 @@ import type { AclLogDetail, AclLogEntry, AclLogStatement } from "@taskmigo/proto
 import { useSDK } from "@taskmigo/sdk-react";
 import { Badge } from "@taskmigo/ui/Badge";
 import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@taskmigo/ui/Tabs";
 import { useTranslations } from "next-intl";
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useId, useMemo, type ReactNode } from "react";
 import { useServerList } from "#/features/shared/list/use-server-list.ts";
 import { EffectBadge, ToneBadge } from "#/features/shared/access/EffectBadge.tsx";
 import { DecisionBadge, OutcomeBadge } from "../playground/OutcomeBadge.tsx";
@@ -47,7 +48,7 @@ function StatementTable({ detail, part }: { detail: AclLogDetail; part: Part }) 
   const log = useTranslations("aclLog");
   const sdk = useSDK();
   const { id, actorId, actorUsername } = detail.entry;
-  const [opened, setOpened] = useState<StatementRow>();
+  const { open } = useDialogs();
   const tookPart = part !== "NONE";
   // A list has no single answer: each Statement shows or hides the objects that match its condition.
   const filters = part === "OBJECT" && detail.object.state === "COLLECTION";
@@ -65,13 +66,23 @@ function StatementTable({ detail, part }: { detail: AclLogDetail; part: Part }) 
     ),
   );
 
+  const openStatement = useCallback(
+    (statement: StatementRow) =>
+      void open(StatementDialog, {
+        statement,
+        input: conditionInput(detail),
+        users: actorUsername ? [{ id: actorId, username: actorUsername }] : [],
+      }),
+    [open, detail, actorId, actorUsername],
+  );
+
   const columns = useMemo(
     () =>
       columnHelper.columns([
         columnHelper.accessor("code", {
           header: "Statement",
           meta: { label: "Statement", filter: { kind: "text" } },
-          cell: ({ row }) => <StatementName row={row.original} onOpen={setOpened} />,
+          cell: ({ row }) => <StatementName row={row.original} onOpen={openStatement} />,
         }),
         columnHelper.accessor("effect", {
           header: "Effect",
@@ -139,38 +150,30 @@ function StatementTable({ detail, part }: { detail: AclLogDetail; part: Part }) 
           cell: ({ row }) => <OutcomeBadge {...row.original} />,
         }),
       ]),
-    [t, log, answer, tookPart, filters],
+    [t, log, answer, tookPart, filters, openStatement],
   );
 
   const rows = list.table.data;
 
   return (
-    <>
-      <DataTable
-        {...list.table}
-        data={useMemo(() => rows?.map((row) => statementRow(row)), [rows])}
-        columns={columns}
-        subject={{ plural: t("subject") }}
-        toolbar={{ defaultSort: { id: "result", desc: false, description: tookPart ? t("defaultSort") : answer } }}
-        renderCard={({ original: row }) => (
-          <div className="space-y-2 px-3 py-3">
-            <StatementName row={row} onOpen={setOpened} />
-            <div className="flex flex-wrap items-center gap-2">
-              <EffectBadge effect={row.effect} />
-              <OutcomeBadge {...row} />
-            </div>
-            {filters && <Condition policy={row.policy} />}
+    <DataTable
+      {...list.table}
+      data={useMemo(() => rows?.map((row) => statementRow(row)), [rows])}
+      columns={columns}
+      subject={{ plural: t("subject") }}
+      toolbar={{ defaultSort: { id: "result", desc: false, description: tookPart ? t("defaultSort") : answer } }}
+      renderCard={({ original: row }) => (
+        <div className="space-y-2 px-3 py-3">
+          <StatementName row={row} onOpen={openStatement} />
+          <div className="flex flex-wrap items-center gap-2">
+            <EffectBadge effect={row.effect} />
+            <OutcomeBadge {...row} />
           </div>
-        )}
-        empty={<p className="rounded-lg border p-6 text-center text-muted-foreground">{log("noStatements")}</p>}
-      />
-      <StatementDialog
-        statement={opened}
-        input={conditionInput(detail)}
-        users={actorUsername ? [{ id: actorId, username: actorUsername }] : []}
-        onClose={() => setOpened(undefined)}
-      />
-    </>
+          {filters && <Condition policy={row.policy} />}
+        </div>
+      )}
+      empty={<p className="rounded-lg border p-6 text-center text-muted-foreground">{log("noStatements")}</p>}
+    />
   );
 }
 

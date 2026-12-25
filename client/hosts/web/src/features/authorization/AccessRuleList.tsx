@@ -52,7 +52,7 @@ export function AccessRuleList() {
       ),
   });
 
-  const playground = usePlaygroundOperations();
+  const { query: playground } = usePlaygroundOperations();
   const rowCount = query.data?.meta.pagination?.offset?.totalItems;
 
   return (

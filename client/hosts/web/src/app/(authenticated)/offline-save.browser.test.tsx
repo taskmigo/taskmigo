@@ -1,5 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
@@ -49,7 +50,9 @@ test(
       <IntlTestProvider>
         <QueryClientProvider client={createAppQueryClient()}>
           <SDKProvider sdk={{ ticketTypes: { update } } as never}>
-            <Page />
+            <DialogScope>
+              <Page />
+            </DialogScope>
           </SDKProvider>
         </QueryClientProvider>
       </IntlTestProvider>,

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -42,7 +43,9 @@ test(
       <IntlTestProvider>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
           <SDKProvider sdk={{ users: { get, update } } as never}>
-            <EditPerson id="p1" />
+            <DialogScope>
+              <EditPerson id="p1" />
+            </DialogScope>
           </SDKProvider>
         </QueryClientProvider>
       </IntlTestProvider>,

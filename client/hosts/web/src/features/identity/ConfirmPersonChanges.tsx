@@ -2,6 +2,7 @@
 
 import { Button } from "@taskmigo/ui/Button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@taskmigo/ui/Dialog";
+import type { DialogControl } from "@taskmigo/ui/Dialogs";
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -49,31 +50,28 @@ function Names({ items, tone }: { items: readonly { id: string; displayName: str
 
 /** Lists every change a save would make, so the person confirms them before anything is written. */
 export function ConfirmPersonChanges({
-  open,
-  onOpenChange,
-  onConfirm,
-  pending,
   name,
   profileTitle,
   profile,
   access,
   lost,
+  onConfirm,
+  dialog,
 }: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onConfirm: () => void;
-  pending: boolean;
   name: string;
   /** Replaces the default copy, which speaks of a person's profile. */
   profileTitle?: string | undefined;
   profile: readonly ProfileChange[];
   access: readonly AccessChange[];
   lost: readonly { id: string; displayName: string }[];
+  /** Saves the changes. The page behind shows a failure, so this never rejects. */
+  onConfirm: () => Promise<void>;
+  dialog: DialogControl;
 }) {
   const t = useTranslations("people.edit");
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog {...dialog.root}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{t("confirmTitle")}</DialogTitle>
@@ -115,11 +113,20 @@ export function ConfirmPersonChanges({
           )}
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
+          <Button type="button" variant="outline" disabled={dialog.pending} onClick={() => dialog.close()}>
             {t("keepEditing")}
           </Button>
-          <Button type="button" disabled={pending} onClick={onConfirm}>
-            {pending ? t("saving") : t("confirmSave")}
+          <Button
+            type="button"
+            disabled={dialog.pending}
+            onClick={() =>
+              void dialog.run(async () => {
+                await onConfirm();
+                dialog.close();
+              })
+            }
+          >
+            {dialog.pending ? t("saving") : t("confirmSave")}
           </Button>
         </DialogFooter>
       </DialogContent>

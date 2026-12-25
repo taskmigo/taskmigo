@@ -3,6 +3,7 @@
 import { translationLanguages, type TranslationLanguage } from "@taskmigo/foundation/locale";
 import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
+import type { DialogControl } from "@taskmigo/ui/Dialogs";
 import { FormInput, SearchInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Progress } from "@taskmigo/ui/Progress";
@@ -221,58 +222,22 @@ function coverageVariant(done: number, total: number) {
 
 /**
  * Edits the optional translations of a field and its ENUM options, one language at a time. Edits stay inside the
- * editor until Done hands them to the enclosing form; Cancel and dismissal drop only them.
+ * editor until Done returns them to the enclosing form; Cancel and dismissal drop only them.
  */
 export function TranslationEditor({
-  open,
-  onOpenChange,
   subject,
-  targets,
+  targets: initialTargets,
   languages = translationLanguages,
-  onDone,
+  dialog,
 }: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   subject: string;
   targets: readonly TranslationTarget[];
   languages?: readonly TranslationLanguage[];
-  onDone: (targets: TranslationTarget[]) => void;
-}) {
-  return (
-    // An accidental press outside must not drop staged translations.
-    <Sheet open={open} onOpenChange={onOpenChange} disablePointerDismissal>
-      <SheetContent size="workspace">
-        <EditorSession
-          subject={subject}
-          initial={targets}
-          languages={languages}
-          onCancel={() => onOpenChange(false)}
-          onDone={(edited) => {
-            onDone(edited);
-            onOpenChange(false);
-          }}
-        />
-      </SheetContent>
-    </Sheet>
-  );
-}
-
-function EditorSession({
-  subject,
-  initial,
-  languages,
-  onCancel,
-  onDone,
-}: {
-  subject: string;
-  initial: readonly TranslationTarget[];
-  languages: readonly TranslationLanguage[];
-  onCancel: () => void;
-  onDone: (targets: TranslationTarget[]) => void;
+  dialog: DialogControl<TranslationTarget[]>;
 }) {
   const t = useTranslations("translations");
   const wide = useMediaQuery("(min-width: 48rem)");
-  const [targets, setTargets] = useState(() => [...initial]);
+  const [targets, setTargets] = useState(() => [...initialTargets]);
   const [selected, setSelected] = useState(languages[0]?.id);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<CoverageFilter>("all");
@@ -315,8 +280,8 @@ function EditorSession({
     />
   );
 
-  if (!wide && picking) {
-    return (
+  const content =
+    !wide && picking ? (
       <>
         <SheetHeader className="border-b pr-14">
           <div className="flex items-center gap-1">
@@ -328,51 +293,55 @@ function EditorSession({
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col p-4">{list}</div>
       </>
+    ) : (
+      <>
+        <SheetHeader className="border-b pr-14 md:px-6">
+          <SheetTitle className="text-lg font-semibold">{t("title")}</SheetTitle>
+          <SheetDescription className="break-words">{subject}</SheetDescription>
+        </SheetHeader>
+        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+          {wide && <div className="flex min-h-0 w-[270px] shrink-0 flex-col border-r p-4">{list}</div>}
+          <div className="min-h-0 min-w-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 md:p-6">
+            {!wide && (
+              <Button
+                ref={trigger}
+                variant="outline"
+                className="w-full justify-between"
+                aria-label={t("changeLanguage", { language: language?.name ?? "" })}
+                onClick={() => setPicking(true)}
+              >
+                <span lang={language?.id}>{language?.name}</span>
+                <ChevronsUpDown aria-hidden="true" className="text-muted-foreground" />
+              </Button>
+            )}
+            {editor}
+          </div>
+        </div>
+        <footer className="space-y-2 border-t p-4 md:px-6">
+          {invalid[0] && (
+            <p role="alert" className="text-sm text-destructive">
+              {t("invalid", {
+                language: invalid[0].language.name,
+                label: invalid[0].target.optionKey ?? t("fieldLabel"),
+              })}
+            </p>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" className="max-md:flex-1" onClick={() => dialog.close()}>
+              {t("cancel")}
+            </Button>
+            <Button className="max-md:flex-1" disabled={invalid.length > 0} onClick={() => dialog.close(targets)}>
+              {t("done")}
+            </Button>
+          </div>
+        </footer>
+      </>
     );
-  }
 
   return (
-    <>
-      <SheetHeader className="border-b pr-14 md:px-6">
-        <SheetTitle className="text-lg font-semibold">{t("title")}</SheetTitle>
-        <SheetDescription className="break-words">{subject}</SheetDescription>
-      </SheetHeader>
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        {wide && <div className="flex min-h-0 w-[270px] shrink-0 flex-col border-r p-4">{list}</div>}
-        <div className="min-h-0 min-w-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 md:p-6">
-          {!wide && (
-            <Button
-              ref={trigger}
-              variant="outline"
-              className="w-full justify-between"
-              aria-label={t("changeLanguage", { language: language?.name ?? "" })}
-              onClick={() => setPicking(true)}
-            >
-              <span lang={language?.id}>{language?.name}</span>
-              <ChevronsUpDown aria-hidden="true" className="text-muted-foreground" />
-            </Button>
-          )}
-          {editor}
-        </div>
-      </div>
-      <footer className="space-y-2 border-t p-4 md:px-6">
-        {invalid[0] && (
-          <p role="alert" className="text-sm text-destructive">
-            {t("invalid", {
-              language: invalid[0].language.name,
-              label: invalid[0].target.optionKey ?? t("fieldLabel"),
-            })}
-          </p>
-        )}
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" className="max-md:flex-1" onClick={onCancel}>
-            {t("cancel")}
-          </Button>
-          <Button className="max-md:flex-1" disabled={invalid.length > 0} onClick={() => onDone(targets)}>
-            {t("done")}
-          </Button>
-        </div>
-      </footer>
-    </>
+    // An accidental press outside must not drop staged translations.
+    <Sheet {...dialog.root} disablePointerDismissal>
+      <SheetContent size="workspace">{content}</SheetContent>
+    </Sheet>
   );
 }

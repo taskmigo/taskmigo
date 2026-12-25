@@ -1,12 +1,12 @@
 "use client";
 
 import type { LocalePreference } from "@taskmigo/foundation/locale";
-import { useCallback, useRef, useState, type ReactNode } from "react";
-import { SdkReady } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
+import { useCallback, type ReactNode } from "react";
 import { AccountDialog } from "#/features/account/AccountDialog.tsx";
 import { AccountDialogContext } from "./account-dialog-context.ts";
 
-/** Holds the one Account dialog of the workspace, so it outlives the menu or drawer that opens it. */
+/** Opens the Account dialog from here, so it outlives the menu or drawer that asked for it. */
 export function AccountDialogProvider({
   name,
   languagePreference,
@@ -16,26 +16,13 @@ export function AccountDialogProvider({
   languagePreference: LocalePreference;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
-  const opener = useRef<HTMLElement>(null);
+  const { open } = useDialogs();
 
-  const openAccount = useCallback((element: HTMLElement | null) => {
-    opener.current = element;
-    setOpen(true);
-  }, []);
-
-  return (
-    <AccountDialogContext value={openAccount}>
-      {children}
-      <SdkReady>
-        <AccountDialog
-          open={open}
-          onOpenChange={setOpen}
-          name={name}
-          languagePreference={languagePreference}
-          finalFocus={opener}
-        />
-      </SdkReady>
-    </AccountDialogContext>
+  const openAccount = useCallback(
+    (opener: HTMLElement | null) =>
+      void open(AccountDialog, { name, languagePreference, finalFocus: { current: opener } }),
+    [open, name, languagePreference],
   );
+
+  return <AccountDialogContext value={openAccount}>{children}</AccountDialogContext>;
 }
