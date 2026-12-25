@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 export const checks = [
-  "authorization_performance",
   "client",
   "dockerfiles",
   "formatting",

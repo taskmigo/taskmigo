@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Remove automatic authorization JMH benchmarks from CI and release qualification to reduce verification time while retaining local benchmark tooling.
+time: 2026-12-25T09:18:00Z

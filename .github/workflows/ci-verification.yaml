@@ -76,7 +76,6 @@ jobs:
           FILES_ALL: ${{ steps.changes.outputs.all_files }}
           FILES_SHARED: ${{ steps.changes.outputs.shared_files }}
           FILES_POLICY: ${{ steps.changes.outputs.policy_files }}
-          FILES_AUTHORIZATION_PERFORMANCE: ${{ steps.changes.outputs.authorization_performance_files }}
           FILES_CLIENT: ${{ steps.changes.outputs.client_files }}
           FILES_DOCKERFILES: ${{ steps.changes.outputs.dockerfiles_files }}
           FILES_KUBERNETES_INTEGRATION: ${{ steps.changes.outputs.kubernetes_integration_files }}
@@ -107,14 +106,6 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/policy.yaml
-
-  authorization_performance:
-    name: Authorization performance
-    needs: plan
-    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'authorization_performance') }}
-    permissions:
-      contents: read
-    uses: ./.github/workflows/authorization-performance.yaml
 
   client:
     name: Client
@@ -228,7 +219,6 @@ jobs:
     needs:
       - plan
       - policy
-      - authorization_performance
       - client
       - dockerfiles
       - formatting
