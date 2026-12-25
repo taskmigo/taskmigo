@@ -105,6 +105,8 @@ Requirements: [access.md](../../docs/product/access.md).
   - `StatementPlaygroundApiIntegrationTest.shouldExplainProblemWhenInputCannotBeDecided`
 - [x] Creating from a draft adds to the Roles, and an unknown Role stores nothing. (AUTHORIZATION-FR-0011, AUTHORIZATION-AC-0014; integration; high)
   - `StatementPlaygroundApiIntegrationTest.shouldAddStatementToRolesWhenCreatedFromPlayground`
+- [x] A code that is taken keeps the entries, and the next attempt creates the Statement. (AUTHORIZATION-FR-0011; feature; medium)
+  - `create-statement-dialog.browser.test.tsx › a taken code keeps the entries, the trimmed values are sent`
 - [x] The page compares each result with its expected decision and marks results that are out of date. (AUTHORIZATION-UI-0003; feature; medium)
   - `statement-playground.browser.test.tsx › runs every input and compares each with its expected result`
   - `statement-playground.browser.test.tsx › marks a result as outdated once the draft changes`
