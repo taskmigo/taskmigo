@@ -31,7 +31,7 @@ Taskmigo displays its interface in English, Vietnamese or Japanese. Each user ha
 
 ### GENERAL-FR-0003 — Keep display preferences on the account
 
-Each user has a theme color, Indigo or Blue. Indigo applies until the user chooses otherwise. The preferences belong to the account, so they apply on every device the user signs in from. They change only how screens look, never what a user may see or do, and every signed-in user manages their own.
+Each user has a theme color, Indigo or Blue. Indigo applies until the user chooses otherwise. A color that cannot be saved is explained, and the color of the account shows again. The preferences belong to the account, so they apply on every device the user signs in from. They change only how screens look, never what a user may see or do, and every signed-in user manages their own.
 
 ### GENERAL-FR-0004 — Show times in the account's time zone
 

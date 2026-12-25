@@ -9,6 +9,7 @@
     "themeColor": "テーマカラー",
     "themeColorIndigo": "インディゴ",
     "themeColorBlue": "ブルー",
+    "themeColorFailed": "テーマカラーを変更できませんでした。もう一度お試しください。",
     "signOut": "サインアウト",
     "workspaceNavigation": "ワークスペースのナビゲーション",
     "workspace": "ワークスペース",

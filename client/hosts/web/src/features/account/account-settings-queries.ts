@@ -5,7 +5,7 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 
-const accountSettingsKey = ["account", "settings"] as const;
+export const accountSettingsKey = ["account", "settings"] as const;
 
 export function useAccountSettings() {
   const sdk = useSDK();
@@ -24,15 +24,17 @@ export function useChangeAccountSettings() {
 
   return useMutation({
     mutationKey: accountSettingsKey,
-    // One after the other, so that a late answer to an earlier choice cannot replace the later one.
+    // #681: one after the other, so that a late answer to an earlier choice cannot replace the later one.
     scope: { id: accountSettingsKey.join("/") },
+    // Without a connection a choice fails at once instead of looking saved.
+    networkMode: "always",
     mutationFn: async (change: AccountSettingsChange) => unwrapSdkResult(await sdk.accountSettings.change(change)).data,
-    // #665: AccountSettingsSync applies the cached settings, so an old copy would undo the change.
+    // #665, #681: AccountSettingsSync applies the cached settings, so an old copy would undo the change.
     onSuccess: async (settings) => {
       await client.cancelQueries({ queryKey: accountSettingsKey, exact: true });
       client.setQueryData(accountSettingsKey, settings);
     },
-    // The account may have stored the change although its answer was lost.
+    // #681: the account may have stored the change although its answer was lost.
     onError: () => client.invalidateQueries({ queryKey: accountSettingsKey, exact: true }),
   });
 }

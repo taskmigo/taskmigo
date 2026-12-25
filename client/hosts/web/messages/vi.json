@@ -9,6 +9,7 @@
     "themeColor": "Màu chủ đề",
     "themeColorIndigo": "Chàm",
     "themeColorBlue": "Xanh dương",
+    "themeColorFailed": "Không thể đổi màu chủ đề. Hãy thử lại.",
     "signOut": "Đăng xuất",
     "workspaceNavigation": "Điều hướng không gian làm việc",
     "workspace": "Không gian làm việc",

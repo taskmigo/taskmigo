@@ -9,6 +9,7 @@
     "themeColor": "Theme color",
     "themeColorIndigo": "Indigo",
     "themeColorBlue": "Blue",
+    "themeColorFailed": "Unable to change the theme color. Try again.",
     "signOut": "Sign out",
     "workspaceNavigation": "Workspace navigation",
     "workspace": "Workspace",

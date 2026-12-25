@@ -18,7 +18,8 @@ import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { TimeZoneNotice } from "#/features/account/time-zone/TimeZoneNotice.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
 import { DisplayPreferences } from "./DisplayPreferences";
-import { animateThemeChange, setAppearance, themeColorPreference, usePreference } from "./display-preferences";
+import { animateThemeChange, setAppearance } from "./display-preferences";
+import { useThemeColor } from "./theme-color.ts";
 import { BreadcrumbSlot } from "./PageTitle";
 import { isSettingsRoute, overview, settings, type Destination } from "./navigation";
 import { DiscoveryFailure, useWorkspaceAccess, WorkspaceAccessProvider } from "./WorkspaceAccess.tsx";
@@ -226,7 +227,7 @@ function ShellFrame({
   const t = useTranslations("shell");
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
-  const themeColor = usePreference(themeColorPreference);
+  const themeColor = useThemeColor();
   const [titleSlot, setTitleSlot] = useState<HTMLOListElement>();
   const titleReference = useCallback((element: HTMLOListElement | null) => setTitleSlot(element ?? undefined), []);
 
