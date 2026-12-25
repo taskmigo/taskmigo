@@ -151,7 +151,7 @@ test("React Doctor blocks introduced warnings and errors through the selected Cl
   const doctor = workflow.split("\n  react-doctor:\n")[1]?.split("\n  verify:\n")[0] ?? "";
   assert.match(doctor, /fetch-depth: 0/);
   assert.match(doctor, /MISE_ENABLE_TOOLS: node,pnpm/);
-  assert.match(doctor, /uses: jdx\/mise-action@v5\.5\.0/);
+  assert.match(doctor, /uses: jdx\/mise-action@v5\.6\.2/);
   assert.match(
     doctor,
     /uses: millionco\/react-doctor@v2\n        with:\n          node-version: \$\{\{ steps\.runtime\.outputs\.node \}\}\n          blocking: warning\n          scope: changed\n/,
