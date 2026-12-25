@@ -45,7 +45,12 @@ Requirements: [audit.md](../../docs/product/audit.md).
 - [ ] A caller who may see only some Users gets no history and no totals at all. (AUDIT-AC-0003; integration; high)
 - [x] Ticket history lists before and after values, newest first. (AUDIT-FR-0012; integration; medium)
   - `TicketApiIntegrationTest.shouldListTicketHistoryNewestFirst`
-- [ ] A Ticket's creator sees its history. An Administrator who did not create it gets the same answer as for an unknown Ticket. (AUDIT-FR-0012; integration; high)
+- [x] A Ticket's creator who may view the Ticket sees its history, also as Administrator. System Operator sees the history of every Ticket. (AUDIT-FR-0012; integration; high)
+  - `InstalledRoleAccessIntegrationTest.shouldHideHistoryWhenReaderDidNotCreateTicket`
+- [x] An Administrator or Basic User who did not create the Ticket gets the same answer as for an unknown Ticket, also with permission to read and edit it. (AUDIT-FR-0012; integration; high)
+  - `InstalledRoleAccessIntegrationTest.shouldHideHistoryWhenReaderDidNotCreateTicket`
 - [x] An unknown Ticket's history reads as not found. (AUDIT-FR-0012; integration; medium)
   - `TicketApiIntegrationTest.shouldReturnNotFoundForUnknownTicketHistory`
+- [x] The User history page shows each time in the account's time zone with its offset. (AUDIT-UI-0001, GENERAL-FR-0004; feature; low)
+  - `screens.browser.test.tsx › the User audit history shows when each change happened`
 - [ ] The User history page tells loading, empty, denied and failed apart. (AUDIT-UI-0001; feature; low)

@@ -85,6 +85,7 @@ Requirements: [tickets.md](../../docs/product/tickets.md).
   - `concurrent-activation.spec.ts › allows only one activation from the same starting Template`
 - [x] Invalid membership or rules leave every version unchanged. (TICKET-TEMPLATE-FR-0004; integration; high)
   - `TicketConcurrencyHistoryIntegrationTest.shouldRollbackInvalidInitialSchema`
+- [ ] A Field that is sent without saying whether it is required is optional in the new version. (TICKET-TEMPLATE-FR-0005; integration; medium)
 - [x] A denied activation changes no version. (TICKET-TEMPLATE-FR-0004; integration; high)
   - `TicketApiIntegrationTest.shouldPreserveTemplateHistoryWhenActivationIsDenied`
 
