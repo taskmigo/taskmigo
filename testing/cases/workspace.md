@@ -84,11 +84,49 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
   - `workspace-shell.browser.test.tsx › My account opens over the page and gives focus back to the account menu`
   - `workspace-shell.browser.test.tsx › My account in the navigation drawer replaces the drawer`
 - [ ] Text that is entered but not saved is still there after Account was opened and closed. (WORKSPACE-UI-0004; feature; medium)
+- [x] Searching the time zones by city, region, current or old name, or offset finds the place. (WORKSPACE-UI-0004; unit; medium)
+  - `time-zone-rules.test.ts › “%s” finds the right places`
+- [x] A time zone chosen in Account applies to every time at once and says saved, and the list loads again at each opening but not for a search. (WORKSPACE-UI-0004; feature; high)
+  - `time-zone.browser.test.tsx › an old name finds the current one, and choosing it applies to every time at once`
+- [x] A list of time zones that cannot be loaded says so, offers a retry and leaves the time zone alone. (WORKSPACE-UI-0004; feature; medium)
+  - `time-zone.browser.test.tsx › a list that cannot be loaded leaves the time zone alone and can be retried`
+- [x] A time zone that could not be saved is explained, and the earlier one stays. (WORKSPACE-UI-0004, GENERAL-AC-0008; feature; medium)
+  - `time-zone.browser.test.tsx › a failed change keeps the time zone and says so`
+- [x] The time shown beside the time zone stays the current time while Account is open. (WORKSPACE-UI-0004; feature; low)
+  - `time-zone.browser.test.tsx › the current time keeps up with the clock`
+- [x] After a time zone was chosen with the keyboard, the focus is on the field again, also while it is saved. (WORKSPACE-UI-0004; feature; medium)
+  - `time-zone.browser.test.tsx › a choice by keyboard keeps the focus on the field while it is saved`
+- [x] A long list is searched and chosen from with the keyboard, and leaving it or typing on the closed field changes nothing. (WORKSPACE-UI-0004; component; medium)
+  - `search-select.browser.test.tsx › the keyboard searches beyond the label and chooses one option`
+  - `search-select.browser.test.tsx › leaving, or choosing the same option again, changes nothing`
+  - `search-select.browser.test.tsx › typing on the closed field starts the search and chooses nothing by itself`
+- [x] What is typed on the closed field or right after opening a long list reaches the search, in every supported browser. (WORKSPACE-UI-0004; component; low)
+  - `search-select.browser.test.tsx › typing on the closed field starts the search and chooses nothing by itself`
+- [x] Enter chooses the first match of a long list, also when the search was typed before the search box or the options were ready. (WORKSPACE-UI-0004; component; medium)
+  - `search-select.browser.test.tsx › Enter after typing on the closed field chooses the first match`
+  - `search-select.browser.test.tsx › Enter while the options load keeps the search, and works once they are there`
+- [x] A long list opens at the current choice. (WORKSPACE-UI-0004; component; low)
+  - `search-select.browser.test.tsx › a long list that loads late opens at the choice`
+- [x] A city is found when its name is typed with spaces or hyphens, such as port au prince. (WORKSPACE-UI-0004; unit; low)
+  - `time-zone-rules.test.ts › finds a name with a hyphen or an abbreviation, or an offset behind UTC`
 - [x] Home and Account look as approved. (WORKSPACE-UI-0001, WORKSPACE-UI-0004; visual; low)
   - `screens.spec.ts › Home`
   - `screens.spec.ts › Account`
 - [x] Pages sit in one Content Card. (WORKSPACE-UI-0006; unit; low)
   - `content-card.test.tsx › renders its children on a bordered surface and accepts extra classes`
+
+## Time zone suggestion
+
+- [x] The device's time zone is offered under its current name, and either answer is saved and ends the question. (WORKSPACE-UI-0009, GENERAL-AC-0007; feature; medium)
+  - `time-zone.browser.test.tsx › %s saves the answer and ends the question`
+- [x] Choosing UTC in Account also ends the question, and ends the warning about a time zone that is no longer supported. (WORKSPACE-UI-0009, GENERAL-FR-0004; feature; medium)
+  - `time-zone.browser.test.tsx › UTC can be chosen while nothing is chosen, which ends the question`
+  - `time-zone.browser.test.tsx › UTC can be chosen in place of a time zone that is no longer supported`
+- [x] A device in UTC or with a technical name gets no question. (WORKSPACE-UI-0009; feature; low)
+  - `time-zone.browser.test.tsx › a device in %s gets no question`
+- [x] An answer that could not be saved keeps the question and says so. (WORKSPACE-UI-0009; feature; medium)
+  - `time-zone.browser.test.tsx › a failed save keeps the question and says so`
+- [ ] The question shows above the content of workspace pages, looks as approved, and goes away once answered. (WORKSPACE-UI-0009; visual; medium)
 
 ## Unsaved changes
 

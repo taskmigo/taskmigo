@@ -1,0 +1,274 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { TemplateVersion } from "@taskmigo/protocol";
+import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { TimeZoneSetting } from "#/features/account/TimeZoneSetting.tsx";
+import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
+import { settingsIn, testZones, type TestZone } from "#/test/time-zones.ts";
+import { typePlainly } from "#/test/type-plainly.ts";
+import { TicketTemplateActivation } from "./TicketTemplateActivation.tsx";
+import { TicketTypesManagement } from "./TicketTypesManagement.tsx";
+
+const push = vi.hoisted(() => {
+  // next/link reads build-time variables that only the Next.js compiler replaces.
+  Object.assign(globalThis, { process: { env: {} } });
+
+  return vi.fn();
+});
+
+vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ useSessionRecovery: () => () => false }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), useSearchParams: () => new URLSearchParams() }));
+
+const pagination = { offset: { currentPage: 1, pageSize: 20, totalItems: 0, totalPages: 0 } };
+const ok = (data: unknown) => ({ ok: true, value: { success: true, data, meta: { pagination } } });
+const minimum = "2026-12-20T02:00:00.123456Z";
+
+const registered = (id: string, dataType: string) => ({
+  id,
+  key: id,
+  labels: { en: id },
+  dataType,
+  status: "ACTIVE",
+  publishedOptions: [],
+  operators: [],
+  sortable: true,
+  nullable: true,
+});
+
+const version = {
+  id: "v1",
+  version: 1,
+  status: "ACTIVE",
+  fields: [
+    {
+      fieldId: "due",
+      key: "due",
+      dataType: "DATETIME",
+      labels: { en: "due" },
+      required: false,
+      constraints: { minimum },
+    },
+    { fieldId: "day", key: "day", dataType: "DATE", labels: { en: "day" }, required: false, constraints: {} },
+  ],
+} as unknown as TemplateVersion;
+
+const account = vi.fn<() => Promise<unknown>>();
+const activate = vi.fn<(input: { fields: unknown }) => Promise<unknown>>();
+const create = vi.fn<(input: { fields: unknown }) => Promise<unknown>>();
+
+beforeEach(() => {
+  account.mockReset();
+  activate.mockReset().mockResolvedValue(ok({ ...version, id: "v2", version: 2 }));
+  create.mockReset().mockResolvedValue(ok({ id: "t1" }));
+});
+
+afterEach(cleanup);
+
+function open(zone?: TestZone, screen: "version" | "type" = "version") {
+  account.mockResolvedValue(zone ? ok(settingsIn(zone)) : { ok: false, status: 503 });
+
+  const sdk = {
+    ticketTypes: { list: async () => ok([]), createTemplate: activate, create },
+    ticketFields: { list: async () => ok([registered("due", "DATETIME"), registered("day", "DATE")]) },
+    accountSettings: {
+      get: account,
+      timeZones: async () => ok(testZones),
+      change: async ({ timeZone }: { timeZone: TestZone }) => ok(settingsIn(timeZone)),
+    },
+  };
+
+  render(
+    <IntlTestProvider>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <SDKProvider sdk={sdk as never}>
+          <DialogScope>
+            <TimeZoneSetting />
+            {screen === "version" ? (
+              <TicketTemplateActivation
+                ticketTypeId="t1"
+                initial={version}
+                onCancel={() => {}}
+                onActivated={() => {}}
+              />
+            ) : (
+              <TicketTypesManagement />
+            )}
+          </DialogScope>
+        </SDKProvider>
+      </QueryClientProvider>
+    </IntlTestProvider>,
+  );
+}
+
+const button = (name: string) => page.getByRole("button", { name, exact: true });
+const input = (name: string) => page.getByLabelText(name, { exact: true });
+const limit = (name: string) => page.getByRole("group", { name, exact: true });
+
+async function enter(name: string, date: string, time: string) {
+  await userEvent.fill(input(`${name}, date`), date);
+  await userEvent.fill(input(`${name}, time`), time);
+}
+
+async function closeSheet() {
+  if (button("Done").query()) {
+    await userEvent.click(button("Done"));
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  }
+}
+
+async function edit(name: string) {
+  await closeSheet();
+  await userEvent.click(button(`Edit ${name}`));
+}
+
+async function review() {
+  await closeSheet();
+  await userEvent.click(button("Review changes"));
+
+  return page.getByRole("dialog");
+}
+
+const constraints = () => activate.mock.calls.map(([{ fields }]) => fields);
+
+describe(
+  "date and time limits of a Template",
+  { meta: { requirement: ["TICKET-FIELD-UI-0001", "GENERAL-FR-0005"] } },
+  () => {
+    test("are entered, reviewed and stored in the time zone of the account", async () => {
+      open("Asia/Ho_Chi_Minh");
+      await edit("due");
+      await expect.element(limit("Minimum")).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+      await expect.element(input("Minimum, time")).toHaveValue("09:00:00.123");
+      await enter("Maximum", "2026-12-31", "18:30");
+      await edit("day");
+      await userEvent.fill(input("Maximum"), "2026-12-31");
+      const dialog = await review();
+      await expect.element(dialog).toHaveTextContent("Dec 31, 2026, 18:30 (UTC+07:00)");
+      await userEvent.click(button("Activate version 2"));
+
+      await expect
+        .poll(constraints)
+        .toMatchObject([
+          [
+            { constraints: { minimum, maximum: "2026-12-31T11:30:00.000Z" } },
+            { constraints: { maximum: "2026-12-31" } },
+          ],
+        ]);
+    });
+
+    test("keep a stored limit exactly when the same moment is entered again", async () => {
+      open("Asia/Ho_Chi_Minh");
+      await edit("due");
+      await userEvent.fill(input("Minimum, time"), "10:00");
+      await userEvent.fill(input("Minimum, time"), "09:00:00.123");
+      await closeSheet();
+      await expect.element(button("Review changes")).toBeDisabled();
+      await edit("due");
+      await userEvent.click(page.getByRole("switch", { name: "Required" }));
+      await review();
+      await userEvent.click(button("Activate version 2"));
+
+      await expect.poll(constraints).toMatchObject([[{ required: true, constraints: { minimum } }, {}]]);
+    });
+
+    test("keep one time zone when the account changes, also in the review", async () => {
+      open("Asia/Ho_Chi_Minh");
+      await userEvent.click(page.getByRole("combobox", { name: "Time zone" }));
+      await userEvent.click(page.getByRole("option", { name: "Asia/Tokyo (UTC+09:00)" }));
+      await expect.element(page.getByText("Time zone saved.")).toBeVisible();
+      await edit("due");
+      await expect.element(limit("Minimum")).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+      await enter("Maximum", "2026-12-31", "18:30");
+
+      await expect.element(await review()).toHaveTextContent("Dec 31, 2026, 18:30 (UTC+07:00)");
+    });
+
+    test("block the review while one is unfinished, and keep it while another Field is edited", async () => {
+      open("America/New_York");
+      await edit("due");
+      for (const [date, time, reason] of [
+        ["2026-12-31", "", "Enter both a date and a time."],
+        ["2026-03-08", "02:30", "This time does not exist"],
+        ["2026-11-01", "01:30", "this time occurs twice"],
+        ["9999-12-31", "23:59", "This is after the last accepted time."],
+      ] as const) {
+        await enter("Maximum", date, time);
+        await edit("day");
+        await closeSheet();
+        await expect.element(button("Edit due")).toHaveTextContent("Enter valid bounds for this field type.");
+        await expect.element(button("Review changes")).toBeDisabled();
+        await edit("due");
+        await expect.element(input("Maximum, date")).toHaveValue(date);
+        await expect.element(limit("Maximum")).toHaveTextContent(reason);
+      }
+    });
+
+    test.each(["{Escape}", "{Tab}"])("block the review while only a part of one is typed, then %s", async (key) => {
+      const { halfTyped } = await typePlainly("date", "", "12/31");
+      open("America/New_York");
+      await edit("due");
+      await userEvent.click(page.getByRole("switch", { name: "Required" }));
+      await expect.element(input("Maximum, date")).toBeVisible();
+      (input("Maximum, date").element() as HTMLElement).focus();
+      await userEvent.keyboard("12/31" + key);
+      if (key === "{Tab}") {
+        await edit("day");
+        await closeSheet();
+      }
+
+      const review = button("Review changes");
+      await (halfTyped ? expect.element(review).toBeDisabled() : expect.element(review).toBeEnabled());
+    });
+
+    test("refuse a minimum after the maximum, but not the same moment", async () => {
+      open("America/New_York");
+      await edit("due");
+      await enter("Minimum", "2026-11-01", "01:30");
+      await userEvent.click(limit("Minimum").getByRole("button", { name: "UTC-05:00" }));
+      await enter("Maximum", "2026-11-01", "01:30");
+      await userEvent.click(limit("Maximum").getByRole("button", { name: "UTC-04:00" }));
+      await expect.element(page.getByRole("alert")).toHaveTextContent("Minimum cannot exceed maximum.");
+      await userEvent.click(limit("Maximum").getByRole("button", { name: "UTC-05:00" }));
+      await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    });
+
+    test("stay as they are while the time zone cannot be read", async () => {
+      open();
+      await edit("due");
+      await expect.element(limit("Minimum")).toHaveTextContent("Dec 20, 2026, 02:00 (UTC+00:00)");
+      await expect.element(input("Minimum, date")).not.toBeInTheDocument();
+      await userEvent.click(page.getByRole("switch", { name: "Required" }));
+      await review();
+      await userEvent.click(button("Activate version 2"));
+
+      await expect.poll(constraints).toMatchObject([[{ required: true, constraints: { minimum } }, {}]]);
+    });
+
+    test("work the same in the first Template of a new Type, and an emptied one is removed", async () => {
+      open("Asia/Ho_Chi_Minh", "type");
+      await userEvent.click(button("Create ticket type"));
+      await userEvent.fill(input("Key"), "release");
+      await userEvent.fill(input("Name"), "Release");
+      await userEvent.click(button("Add field"));
+      await userEvent.click(page.getByRole("checkbox", { name: /due/ }));
+      await userEvent.click(button("Add 1 field"));
+      await edit("due");
+      await enter("Minimum", "2026-12-20", "09:00");
+      await enter("Maximum", "2026-12-31", "18:30");
+      await enter("Minimum", "", "");
+      await closeSheet();
+      await userEvent.click(button("Create ticket type"));
+
+      await expect.poll(() => create.mock.calls.length).toBe(1);
+
+      expect(create.mock.calls[0]?.[0].fields).toMatchObject([
+        { fieldId: "due", constraints: { maximum: "2026-12-31T11:30:00.000Z" } },
+      ]);
+
+      expect(create.mock.calls[0]?.[0].fields).not.toMatchObject([{ constraints: { minimum: expect.anything() } }]);
+    });
+  },
+);

@@ -6,12 +6,13 @@ import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Sel
 import { MarkdownEditor } from "@taskmigo/ui/Markdown";
 import { MultiSelect } from "@taskmigo/ui/MultiSelect";
 import { useTranslations } from "next-intl";
+import { DateTimeInput } from "#/features/account/time-zone/DateTimeInput.tsx";
 import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { isMarkdownDescription } from "#/features/ticketing/model.ts";
 import {
   allowsMultiple,
+  dateTimeLimits,
   enumOptions,
-  fieldInputValue,
   optionText,
   type TemplateField,
   type TicketValues,
@@ -25,10 +26,8 @@ function inputType(field: TemplateField) {
     case "DATE": {
       return "date";
     }
-    case "DATETIME": {
-      return "datetime-local";
-    }
     case "BOOLEAN":
+    case "DATETIME":
     case "ENUM":
     case "STRING":
     case "UUID": {
@@ -46,7 +45,7 @@ function numericConstraint(field: TemplateField, name: string) {
 function rangeConstraint(field: TemplateField, name: string) {
   const value = field.constraints?.[name];
 
-  return typeof value === "number" || typeof value === "string" ? fieldInputValue(field, value) : undefined;
+  return typeof value === "number" || typeof value === "string" ? value : undefined;
 }
 
 /** The controls of the Ticket Fields in a Template; the description has its own place, so `markdown` picks one part. */
@@ -105,6 +104,19 @@ export function TicketFieldInputs({
           </div>
         );
       }
+      if (field.dataType === "DATETIME") {
+        return (
+          <DateTimeInput
+            key={field.key}
+            label={label(field.labels)}
+            value={text}
+            onChange={change}
+            required={field.required}
+            disabled={disabled}
+            {...dateTimeLimits(field)}
+          />
+        );
+      }
       const options = choices(field);
       const selection = field.dataType === "BOOLEAN" || field.dataType === "ENUM";
 
@@ -141,7 +153,7 @@ export function TicketFieldInputs({
               disabled={disabled}
               onChange={(event) => change(event.target.value)}
               required={field.required}
-              step={field.dataType === "NUMBER" || field.dataType === "DATETIME" ? "any" : undefined}
+              step={field.dataType === "NUMBER" ? "any" : undefined}
               min={rangeConstraint(field, "minimum")}
               max={rangeConstraint(field, "maximum")}
               minLength={numericConstraint(field, "minLength")}

@@ -17,6 +17,7 @@
       "create-work-item",
       "ticket-detail",
       "ticket-history",
+      "ticket-date-time-*",
       "ticket-discussion*",
       "ticket-edit",
       "ticket-enum-*",

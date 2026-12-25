@@ -75,8 +75,22 @@ export const registry = [
   field(505, "verified", "BOOLEAN", { en: "Verified", vi: "Đã xác minh" }),
 ] satisfies RegisteredTicketField[];
 
+/** Date-times are only in their own scenario, so the other screens keep their fields. */
+export const dateTimeRegistry = [
+  ...registry,
+  field(
+    506,
+    "cutover",
+    "DATETIME",
+    { en: "Cutover", vi: "Chuyển đổi" },
+    { operators: [...comparable], sortable: true },
+  ),
+  field(507, "maintenance", "DATETIME", { en: "Maintenance starts" }, { operators: [...comparable], sortable: true }),
+  field(508, "reminder", "DATETIME", { en: "Reminder" }, { operators: [...comparable], sortable: true }),
+] satisfies RegisteredTicketField[];
+
 const member = (key: string, rest: Partial<TicketTemplateField> = {}): TicketTemplateField => {
-  const registered = registry.find((item) => item.key === key);
+  const registered = dateTimeRegistry.find((item) => item.key === key);
   if (!registered) throw new Error("Unknown visual fixture field " + key);
   return {
     fieldId: registered.id,
@@ -121,3 +135,22 @@ export const bugValues = {
   effort: 5,
   dueDate: "2026-12-31",
 };
+
+export const dateTimeTemplates = bugTemplates.map((template) =>
+  template.version === 1
+    ? template
+    : {
+        ...template,
+        fields: [
+          member("cutover", {
+            required: true,
+            constraints: { minimum: "2026-10-25T04:00:00Z", maximum: "2026-11-02T04:59:59Z" },
+          }),
+          member("maintenance"),
+          member("reminder", { constraints: { maximum: "2026-12-31T22:00:00Z" } }),
+        ],
+      },
+) satisfies TicketTemplateVersion[];
+
+/** In New York the cutover is in the hour that comes twice, the second time. */
+export const dateTimeValues = { cutover: "2026-11-01T06:30:00Z", maintenance: "2026-03-07T07:30:00Z" };

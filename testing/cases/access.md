@@ -128,6 +128,10 @@ Requirements: [access.md](../../docs/product/access.md).
   - `AclLogIntegrationTest.shouldForgetUserWhenUserIsDeletedForGood`
 - [x] A Request ID leads to its entry with every source of the deciding Statement. (AUTHORIZATION-AC-0016; integration; medium)
   - `AclLogIntegrationTest.shouldExplainRefusalWhenOperatorReadsTheLog`
+- [x] The list and the page of a request show the time in the account's time zone, with seconds and offset. (AUTHORIZATION-UI-0004, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › the ACL log shows the second of each request, in rows, in cards and on its page`
+- [x] On a narrow screen, the list of requests shows the same time. (AUTHORIZATION-UI-0004, GENERAL-FR-0004; feature; low)
+  - `screens.browser.test.tsx › the ACL log shows the second of each request, in rows, in cards and on its page`
 - [x] The page shows the two decisions apart, with the reason for each Statement that did not take part. (AUTHORIZATION-UI-0004; feature; medium)
   - `acl-log.browser.test.tsx › keeps the decision about the API call apart from the one about the object`
   - `acl-log.browser.test.tsx › separates the Statements that did not take part and says why`

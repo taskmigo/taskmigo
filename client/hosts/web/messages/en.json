@@ -93,7 +93,21 @@
     "saveFailed": "Unable to save your answer. Try again.",
     "unreadable": "Your time zone could not be loaded, so times are shown in UTC.",
     "unsupported": "{timeZone} is no longer supported, so times are shown in UTC. Choose another time zone in your account.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "entry": {
+      "date": "{label}, date",
+      "time": "{label}, time",
+      "loading": "Loading your time zone…",
+      "locked": "This cannot be changed until your time zone is loaded.",
+      "incomplete": "Enter both a date and a time.",
+      "skipped": "This time does not exist: the clocks go from {from} to {to}. Enter a time from {to} on, or an earlier one.",
+      "repeated": "The clocks go back, so this time occurs twice. Choose one:",
+      "between": "From {minimum} to {maximum}",
+      "atLeast": "{minimum} or later",
+      "atMost": "{maximum} or earlier",
+      "early": "This is before the first accepted time.",
+      "late": "This is after the last accepted time."
+    }
   },
   "overview": {
     "heading": "Your workspace",
@@ -1081,7 +1095,6 @@
         "optionLabel": "Enter an English label of 1 to 200 characters for each option.",
         "optionReserved": "A published option already uses this key. Reuse that option or enter another key."
       },
-      "isoHint": "ISO instant, e.g. 2026-12-14T12:00:00Z",
       "required": "Required",
       "minimumLength": "Minimum length",
       "minimum": "Minimum",

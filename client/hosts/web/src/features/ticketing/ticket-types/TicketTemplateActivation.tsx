@@ -9,6 +9,8 @@ import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
 import { useDialogs, type DialogControl } from "@taskmigo/ui/Dialogs";
+import { hasDateTime } from "#/features/ticketing/tickets/ticket-form-values.ts";
+import { FormTimeZoneContext, useFormTimeZone, type FormTimeZone } from "#/features/account/time-zone/use-time-zone.ts";
 import { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
@@ -54,6 +56,8 @@ export function TicketTemplateActivation({
   const [failure, setFailure] = useState<string>();
   const [needsReview, setNeedsReview] = useState(initial.status !== "ACTIVE");
   const [latest, setLatest] = useState<TemplateVersion>();
+
+  const timeZone = useFormTimeZone(hasDateTime(fields));
 
   const valid = registry.isSuccess && templateValid(fields, registry.data.data);
 
@@ -143,82 +147,84 @@ export function TicketTemplateActivation({
   }
 
   async function review() {
-    if (await open(TemplateReview, { version: base.version, base: original, fields })) {
+    if (await open(TemplateReview, { version: base.version, base: original, fields, timeZone })) {
       await activate();
     }
   }
 
   return (
-    <section aria-labelledby="template-activation-heading" className="min-w-0 space-y-4">
-      <header className="flex flex-wrap items-start justify-between gap-2">
-        <div className="space-y-1">
-          <h3 id="template-activation-heading" className="font-semibold">
-            {t("createVersion")}
-          </h3>
-          <p className="text-sm text-muted-foreground">{t("basedOn", { version: base.version })}</p>
-        </div>
-        {changed && <Badge variant="warning">{t("unsaved")}</Badge>}
-      </header>
-      {failure && (
-        <Alert variant="destructive">
-          <AlertTitle>{t("failed")}</AlertTitle>
-          <AlertDescription>{failure}</AlertDescription>
-        </Alert>
-      )}
-      {needsReview && (
-        <div className="space-y-3 rounded-lg border p-3">
-          <p role="alert">{t("reviewLatest")}</p>
-          <Button variant="outline" disabled={pending} onClick={() => void refresh()}>
-            {pending ? t("refreshing") : t("refresh")}
-          </Button>
-          {latest && <TicketTemplateSnapshot template={latest} />}
-          {latest && (
-            <>
-              <div className="space-y-3">
-                <h4 className="text-sm font-semibold">{t("changesFrom", { version: latest.version })}</h4>
-                <TemplateChangeSummary base={snapshotDraft(latest)} fields={fields} />
-              </div>
-              <p className="text-sm text-muted-foreground">{t("reconcile")}</p>
-              <Button
-                disabled={pending}
-                onClick={() => {
-                  setBase(latest);
-                  setLatest(undefined);
-                  setNeedsReview(false);
-                  setFailure(undefined);
-                }}
-              >
-                {t("useAsBase")}
-              </Button>
-            </>
-          )}
-        </div>
-      )}
-      <TicketTemplateEditor
-        fields={fields}
-        base={original}
-        registry={registry}
-        disabled={pending}
-        onChange={setFields}
-      />
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-        <div className="min-w-0 text-sm text-muted-foreground">
-          {t("summary", {
-            added: changes.added.length,
-            modified: changes.changed.length,
-            removed: changes.removed.length,
-          })}
-        </div>
-        <div className={panelActions}>
-          <Button variant="outline" disabled={pending} onClick={onCancel}>
-            {t("cancel")}
-          </Button>
-          <Button disabled={!canActivate} onClick={() => void review()}>
-            {pending ? t("working") : t("reviewChanges")}
-          </Button>
-        </div>
-      </footer>
-    </section>
+    <FormTimeZoneContext value={timeZone}>
+      <section aria-labelledby="template-activation-heading" className="min-w-0 space-y-4">
+        <header className="flex flex-wrap items-start justify-between gap-2">
+          <div className="space-y-1">
+            <h3 id="template-activation-heading" className="font-semibold">
+              {t("createVersion")}
+            </h3>
+            <p className="text-sm text-muted-foreground">{t("basedOn", { version: base.version })}</p>
+          </div>
+          {changed && <Badge variant="warning">{t("unsaved")}</Badge>}
+        </header>
+        {failure && (
+          <Alert variant="destructive">
+            <AlertTitle>{t("failed")}</AlertTitle>
+            <AlertDescription>{failure}</AlertDescription>
+          </Alert>
+        )}
+        {needsReview && (
+          <div className="space-y-3 rounded-lg border p-3">
+            <p role="alert">{t("reviewLatest")}</p>
+            <Button variant="outline" disabled={pending} onClick={() => void refresh()}>
+              {pending ? t("refreshing") : t("refresh")}
+            </Button>
+            {latest && <TicketTemplateSnapshot template={latest} />}
+            {latest && (
+              <>
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold">{t("changesFrom", { version: latest.version })}</h4>
+                  <TemplateChangeSummary base={snapshotDraft(latest)} fields={fields} />
+                </div>
+                <p className="text-sm text-muted-foreground">{t("reconcile")}</p>
+                <Button
+                  disabled={pending}
+                  onClick={() => {
+                    setBase(latest);
+                    setLatest(undefined);
+                    setNeedsReview(false);
+                    setFailure(undefined);
+                  }}
+                >
+                  {t("useAsBase")}
+                </Button>
+              </>
+            )}
+          </div>
+        )}
+        <TicketTemplateEditor
+          fields={fields}
+          base={original}
+          registry={registry}
+          disabled={pending}
+          onChange={setFields}
+        />
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+          <div className="min-w-0 text-sm text-muted-foreground">
+            {t("summary", {
+              added: changes.added.length,
+              modified: changes.changed.length,
+              removed: changes.removed.length,
+            })}
+          </div>
+          <div className={panelActions}>
+            <Button variant="outline" disabled={pending} onClick={onCancel}>
+              {t("cancel")}
+            </Button>
+            <Button disabled={!canActivate} onClick={() => void review()}>
+              {pending ? t("working") : t("reviewChanges")}
+            </Button>
+          </div>
+        </footer>
+      </section>
+    </FormTimeZoneContext>
   );
 }
 
@@ -227,12 +233,15 @@ function TemplateReview({
   version,
   base,
   fields,
+  timeZone,
   dialog,
 }: {
   /** The version that the changes are compared with. */
   version: number;
   base: readonly TemplateDraftField[];
   fields: readonly TemplateDraftField[];
+  /** The limits read as they were entered. */
+  timeZone: FormTimeZone;
   dialog: DialogControl<true>;
 }) {
   const t = useTranslations("ticketTypes.activation");
@@ -252,7 +261,9 @@ function TemplateReview({
       }
     >
       <div className="space-y-4">
-        <TemplateChangeSummary base={base} fields={fields} />
+        <FormTimeZoneContext value={timeZone}>
+          <TemplateChangeSummary base={base} fields={fields} />
+        </FormTimeZoneContext>
         <p className="flex items-start gap-2 rounded-md border bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
           <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           {t("reviewNote", { version: version + 1 })}

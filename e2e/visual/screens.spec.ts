@@ -1289,6 +1289,46 @@ test("Single and Multiple ENUM values on a Ticket", async ({ page, context }, te
   await captureThemes(page, testInfo, "ticket-enum-edit");
 });
 
+test("Date-times of a Ticket in the account's time zone", async ({ page, context }, testInfo) => {
+  await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-date-time:" + testInfo.testId });
+  await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
+  await expect(page.getByText("Nov 1, 2026, 01:30 (UTC-05:00)")).toBeVisible();
+  await page.getByRole("button", { name: "Edit ticket" }).click();
+
+  // The first of these times comes twice and the second never comes, because New York changes its clocks.
+  const cutover = page.getByRole("group", { name: "Cutover", exact: true });
+  await expect(cutover.getByRole("button", { name: "UTC-05:00" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByLabel("Maintenance starts, date").fill("2026-03-08");
+  await expect(page.getByRole("alert").filter({ hasText: "02:00" })).toBeVisible();
+  for (const control of await cutover.locator("input").all()) await expectControl(control);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await scrollToTop(page);
+  await captureThemes(page, testInfo, "ticket-date-time-edit");
+});
+
+test("Date-times of a Ticket without the account's time zone", async ({ page, context }, testInfo) => {
+  await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-date-time-locked:" + testInfo.testId });
+  await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
+  // The notice moves the page down, so it has to be there before the click leaves the pointer somewhere.
+  await expect(page.getByText("Your time zone could not be loaded")).toBeVisible();
+  await page.getByRole("button", { name: "Edit ticket" }).click();
+  await expect(page.getByLabel("Title", { exact: true })).toBeEnabled();
+  await expect(page.getByLabel("Cutover, date")).toHaveCount(0);
+  await scrollToTop(page);
+  await captureThemes(page, testInfo, "ticket-date-time-locked");
+});
+
+test("Date-time limits of a Ticket Template", async ({ page, context }, testInfo) => {
+  await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-date-time-limits:" + testInfo.testId });
+  await signIn(page, "/work/ticket-types/00000000-0000-4000-8000-000000000100");
+  await page.getByRole("tab", { name: "Templates" }).click();
+  await page.getByRole("button", { name: "Create new version" }).click();
+  await page.getByRole("button", { name: "Edit Cutover" }).click();
+  await expect(page.getByLabel("Minimum, date")).toHaveValue("2026-10-25");
+  await expect(page.getByLabel("Maximum, time")).toHaveValue("23:59:59");
+  await captureThemes(page, testInfo, "ticket-template-date-time-limits");
+});
+
 test("People list, filter, empty state and deletion confirmation", async ({ page }, testInfo) => {
   await signIn(page, "/team/people");
   await expect(page.getByRole("heading", { name: "People", exact: true })).toBeVisible();
