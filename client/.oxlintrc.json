@@ -2047,6 +2047,29 @@
           }
         ]
       }
+    },
+    {
+      "files": ["hosts/web/src/**/*.tsx"],
+      "excludeFiles": [
+        "**/*.test.tsx",
+        "hosts/web/src/internal/shared/Form.tsx",
+        "hosts/web/src/internal/runtime/session/SignOutForm.tsx",
+        "hosts/web/src/features/ticketing/{tickets,discussions}/**"
+      ],
+      "plugins": ["react"],
+      "rules": {
+        "react/forbid-elements": [
+          "error",
+          {
+            "forbid": [
+              {
+                "element": "form",
+                "message": "Use TanStack Form with Form from #/internal/shared/Form.tsx, as client/AGENTS.md describes."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "jsPlugins": [

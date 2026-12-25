@@ -11,6 +11,14 @@
 
 - In Web, group features by business domain and colocate their components, queries, models and tests. Keep route-only presentation in `app/`, application shell/navigation in `app/_layouts/`, and Web implementation details in `internal/` (`runtime/` for browser lifecycle, `server/` for server-only authentication and BFF, `shared/` for Web-specific reusable modules); the framework-independent Kernel, Protocol and SDK live in `packages/`. Introduce subfolders only when ownership or complexity justifies them; shared components must not import business features.
 
+- In Web, build every form that submits entered values with TanStack Form and `Form` from `#/internal/shared/Form.tsx`; lint rejects a raw `<form>`. Follow [TicketTypeSettings.tsx](hosts/web/src/features/ticketing/ticket-types/TicketTypeSettings.tsx).
+  - **Values:** the form owns them. Bind inputs with `form.Field` and derive the rest with `useSelector(form.store, …)` or `form.Subscribe`; do not copy values to `useState` or read `FormData`. `form.state` does not cause a render, so read it only in callbacks.
+  - **Validation:** put rules about entered values in `validators.onChange` and disable the submit button with `canSubmit`. Repeat the rule as `onMount` when the empty form must not be submittable, or use only `onSubmit` when the message should wait for a submission. Keep native attributes such as `required`. Check a rule that needs data loaded outside the form while rendering, because validators run only when a value changes.
+  - **Submission and server errors:** await `mutation.mutateAsync` in `onSubmit` and catch the rejection. Take pending and error from the mutation, and keep the entered values. Do not put a server error in the form's errors: it would disable a retry with the same values. In a new form, clear it on the next edit with `listeners.onChange`. When a confirmation dialog saves, save only while it is open, because its button still takes clicks while it closes. Do not send a secret through a mutation, because the query client keeps its variables.
+  - **Reset:** `defaultValues` come from the saved data. After a save, update that data and then call `form.reset(saved)`; without the first step the next render brings the old values back. Cancel calls `form.reset()`.
+  - **Unsaved changes:** call `useWarnBeforeLeaving(() => !form.state.isDefaultValue)`, and `release()` from `useUnsavedChanges` before navigating away after a save.
+  - **Not for:** a control that saves at once, filters, pickers and editors that hand their value to a parent form, and native posts such as sign-in and sign-out.
+
 - Name component files after their primary exported component. Keep related secondary components colocated.
 
 - Deployable hosts under `hosts/` own their manifests, source and build outputs. Keep reusable primitives in `packages/`, not in an application. Gradle consumes the built authorization artifact and must not invoke or inspect frontend internals.
