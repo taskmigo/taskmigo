@@ -35,9 +35,9 @@ jobs:
           persist-credentials: false
 
       - name: Set up mise
-        uses: jdx/mise-action@v5.5.0
+        uses: jdx/mise-action@v5.6.2
         with:
-          version: 2026.11.9
+          version: 2026.12.16
 
       - name: Install locked tooling
         run: pnpm install --frozen-lockfile --ignore-scripts

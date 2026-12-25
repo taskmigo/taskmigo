@@ -52,9 +52,9 @@ jobs:
 
       - name: Set up trusted toolchain
         if: steps.verifier.outputs.available == 'true'
-        uses: jdx/mise-action@v5.5.0
+        uses: jdx/mise-action@v5.6.2
         with:
-          version: 2026.11.9
+          version: 2026.12.16
           cache_key_prefix: mise-node-pnpm-shadcn
           working_directory: trusted/client
 

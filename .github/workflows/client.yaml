@@ -23,9 +23,9 @@ jobs:
         with:
           fetch-depth: 0
       - name: Set up mise
-        uses: jdx/mise-action@v5.5.0
+        uses: jdx/mise-action@v5.6.2
         with:
-          version: 2026.11.9
+          version: 2026.12.16
           cache_key_prefix: mise-node-pnpm-client
           working_directory: client
       - name: Resolve React Doctor runtime
@@ -52,9 +52,9 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Set up mise
-        uses: jdx/mise-action@v5.5.0
+        uses: jdx/mise-action@v5.6.2
         with:
-          version: 2026.11.9
+          version: 2026.12.16
           cache_key_prefix: mise-node-pnpm-client
           working_directory: client
 
@@ -282,9 +282,9 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Set up mise
-        uses: jdx/mise-action@v5.5.0
+        uses: jdx/mise-action@v5.6.2
         with:
-          version: 2026.11.9
+          version: 2026.12.16
           cache_key_prefix: mise-node-pnpm-client
           working_directory: client
 
