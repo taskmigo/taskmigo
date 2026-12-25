@@ -50,10 +50,15 @@ Requirements: [tickets.md](../../docs/product/tickets.md).
   - `EavValueValidatorTest.shouldTreatMissingOptionalValueAsAbsentAndRejectMissingRequiredValue`
 - [x] Several options are stored once each, in the order of the version. (TICKET-FIELD-FR-0009; integration; medium)
   - `TicketApiIntegrationTest.shouldStoreMultipleEnumSelectionOverHttp`
-- [ ] A number entered in a Ticket or as a limit with more digits than the browser can hold is refused, and any other is saved unchanged. (TICKET-FIELD-BR-0002; unit; high)
+- [x] A number entered in a Ticket or as a limit with more digits than the browser can hold is refused, and any other is saved unchanged. (TICKET-FIELD-BR-0002; unit; high)
+  - `ticket-form-values.test.ts › refuses %s, which would be saved as another number`
+  - `ticket-form-values.test.ts › saves %s unchanged`
+  - `ticket-template-management-model.test.ts › refuses number bounds that would be saved as another number`
 - [ ] A new Template version never rounds a longer number limit that was set through the API. (TICKET-FIELD-BR-0002; unit; high)
-- [ ] The Ticket form says why it refuses a long number and keeps the input. (TICKET-FIELD-BR-0002, TICKET-UI-0002; feature; medium)
-- [ ] The Template editor says that a number limit has too many digits. (TICKET-FIELD-BR-0002, TICKET-FIELD-UI-0001; feature; medium)
+- [x] The Ticket form says why it refuses a long number and keeps the input. (TICKET-FIELD-BR-0002, TICKET-UI-0002; feature; medium)
+  - `ticket-forms.browser.test.tsx › a number with too many digits is explained and kept, for a new Ticket and for an edit`
+- [x] The Template editor says that a number limit has too many digits. (TICKET-FIELD-BR-0002, TICKET-FIELD-UI-0001; feature; medium)
+  - `template-field-rules.browser.test.tsx › a limit with too many digits is explained until it is shortened`
 - [ ] A refused Ticket value is explained in the interface language. (GENERAL-FR-0002, TICKET-UI-0002; feature; medium)
 
 ## Types

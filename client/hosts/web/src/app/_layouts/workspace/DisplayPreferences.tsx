@@ -1,18 +1,13 @@
 "use client";
 
 import type { AccountSettings } from "@taskmigo/protocol";
-import { useSDK } from "@taskmigo/sdk-react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
-import {
-  appearancePreference,
-  setAppearance,
-  themeColorPreference,
-  usePreference,
-  type Appearance,
-} from "./display-preferences";
+import { appearancePreference, setAppearance, usePreference, type Appearance } from "./display-preferences";
+import { useChooseThemeColor, useThemeColor } from "./theme-color.ts";
 
 type ThemeColor = AccountSettings["themeColor"];
 
@@ -33,9 +28,10 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 /** Appearance and theme color choices shown in the account menu. */
 export function DisplayPreferences() {
   const t = useTranslations("shell");
-  const sdk = useSDK();
+  const errorText = useErrorText();
   const appearance = usePreference(appearancePreference);
-  const themeColor = usePreference(themeColorPreference);
+  const themeColor = useThemeColor();
+  const { choose, error } = useChooseThemeColor();
 
   const appearances = [
     { value: "system", label: t("appearanceSystem"), icon: Monitor },
@@ -73,14 +69,16 @@ export function DisplayPreferences() {
               aria-pressed={themeColor === option.value}
               className="size-6 rounded-full outline-offset-2 transition-shadow aria-pressed:ring-2 aria-pressed:ring-foreground/70 aria-pressed:ring-offset-2 aria-pressed:ring-offset-popover focus-visible:outline-2 focus-visible:outline-ring"
               style={{ background: option.swatch }}
-              onClick={() => {
-                themeColorPreference.store(option.value);
-                void sdk.accountSettings.change({ themeColor: option.value }).catch(() => {});
-              }}
+              onClick={() => choose(option.value)}
             />
           ))}
         </div>
       </Row>
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {errorText(error, t("themeColorFailed"))}
+        </p>
+      )}
     </div>
   );
 }

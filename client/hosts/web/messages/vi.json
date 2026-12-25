@@ -9,6 +9,7 @@
     "themeColor": "Màu chủ đề",
     "themeColorIndigo": "Chàm",
     "themeColorBlue": "Xanh dương",
+    "themeColorFailed": "Không thể đổi màu chủ đề. Hãy thử lại.",
     "signOut": "Đăng xuất",
     "workspaceNavigation": "Điều hướng không gian làm việc",
     "workspace": "Không gian làm việc",
@@ -1074,6 +1075,7 @@
       "errors": {
         "label": "Hãy nhập nhãn English từ 1 đến 200 ký tự.",
         "bounds": "Hãy nhập giới hạn hợp lệ cho kiểu trường này.",
+        "digits": "Giới hạn có quá nhiều chữ số nên không thể lưu chính xác. Hãy dùng tối đa 15 chữ số.",
         "order": "Giá trị tối thiểu không được lớn hơn tối đa.",
         "optionsUnique": "Mỗi lựa chọn cần một khoá khác nhau.",
         "translation": "Hãy rút gọn các bản dịch còn tối đa 200 ký tự.",

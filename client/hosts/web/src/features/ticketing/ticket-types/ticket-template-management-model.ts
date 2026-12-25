@@ -8,6 +8,7 @@ import type {
   TemplateVersion,
 } from "@taskmigo/protocol";
 import { z } from "zod";
+import { keepsEveryDigit } from "#/features/ticketing/exact-number.ts";
 import { validLabel } from "#/features/ticketing/labels/translations-model.ts";
 
 export type DraftOption = {
@@ -105,6 +106,7 @@ export type FieldErrorReason =
   | "label"
   | "translation"
   | "bounds"
+  | "digits"
   | "order"
   | "optionKey"
   | "optionLabel"
@@ -151,6 +153,9 @@ export function fieldError(
   }
   if (!validBound(field.dataType, field.minimum) || !validBound(field.dataType, field.maximum)) {
     return "bounds";
+  }
+  if (field.dataType === "NUMBER" && !(keepsEveryDigit(field.minimum) && keepsEveryDigit(field.maximum))) {
+    return "digits";
   }
   if (field.minimum && field.maximum) {
     const numeric = field.dataType === "NUMBER" || field.dataType === "STRING";

@@ -35,6 +35,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/work/tickets" }));
 
 const sdk = vi.hoisted(() => ({
   accountSettings: {
+    change: vi.fn(async (): Promise<object> => ({ ok: false, status: 503 })),
     get: vi.fn(async () => ({
       ok: true,
       value: { success: true, data: { language: "provider", themeColor: "indigo" } },
@@ -148,5 +149,24 @@ test(
 
     await expect.element(account).not.toBeInTheDocument();
     await expect.element(navigation).toHaveFocus();
+  },
+);
+
+test(
+  "the page shows a chosen theme color at once, and the previous one after a refusal",
+  { meta: { requirement: ["GENERAL-FR-0003"], issue: ["taskmigo/taskmigo#681"] } },
+  async () => {
+    const answer = Promise.withResolvers<object>();
+    sdk.accountSettings.change.mockReturnValueOnce(answer.promise);
+    localStorage.clear();
+    renderShell();
+    expect(document.documentElement.dataset["themeColor"]).toBe("indigo");
+
+    await userEvent.click(page.getByRole("banner").getByRole("button", { name: "Account menu" }));
+    await userEvent.click(page.getByRole("button", { name: "Blue" }));
+    await vi.waitFor(() => expect(document.documentElement.dataset["themeColor"]).toBe("blue"));
+
+    answer.resolve({ ok: false, status: 503 });
+    await vi.waitFor(() => expect(document.documentElement.dataset["themeColor"]).toBe("indigo"));
   },
 );

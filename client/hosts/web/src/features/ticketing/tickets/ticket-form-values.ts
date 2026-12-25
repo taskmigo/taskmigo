@@ -1,6 +1,7 @@
 import { countCharacters } from "@taskmigo/foundation/text";
 import type { z } from "zod";
 import { enumOption, type EnumOption, type LocalizedLabels } from "@taskmigo/protocol";
+import { keepsEveryDigit } from "#/features/ticketing/exact-number.ts";
 import type { templateField, Ticket } from "#/features/ticketing/model.ts";
 
 export type TemplateField = z.infer<typeof templateField>;
@@ -78,6 +79,9 @@ function parseFieldValue(field: TemplateField, label: string, raw: string): Excl
       const value = Number(raw);
       if (!Number.isFinite(value)) {
         throw new TypeError(label + " must be a number.");
+      }
+      if (!keepsEveryDigit(raw)) {
+        throw new Error(label + " has too many digits to be saved exactly. Use up to 15 digits.");
       }
 
       return value;

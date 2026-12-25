@@ -212,3 +212,28 @@ describe("Ticket form serialization", () => {
     },
   );
 });
+
+function readEffort(raw: string) {
+  return readTicketCreation(entered({ effort: raw }), fields, english).customFields["effort"];
+}
+
+describe("long numbers", { meta: { requirement: ["TICKET-FIELD-BR-0002"], issue: ["taskmigo/taskmigo#680"] } }, () => {
+  it.each(["12345678901234567890", "9007199254740993", "0.12345678901234567890", "1e-400"])(
+    "refuses %s, which would be saved as another number",
+    (raw) => {
+      expect(() => readEffort(raw)).toThrow("Effort has too many digits to be saved exactly.");
+    },
+  );
+
+  it.each([
+    ["9007199254740992", 9_007_199_254_740_992],
+    ["0.1", 0.1],
+    ["-007.50", -7.5],
+    ["1.5e3", 1500],
+    ["1e21", 1e21],
+    ["12345678901234500000", 12_345_678_901_234_500_000],
+    ["0.000", 0],
+  ])("saves %s unchanged", (raw, value) => {
+    expect(readEffort(raw)).toBe(value);
+  });
+});
