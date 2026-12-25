@@ -459,6 +459,32 @@ CREATE INDEX ix_tickets_ticket_type_id ON tickets(ticket_type_id);
 CREATE INDEX ix_tickets_status_id ON tickets(status, id);
 CREATE INDEX ix_tickets_created_at_id ON tickets(created_at, id);
 
+CREATE TABLE ticket_discussions (
+    id UUID PRIMARY KEY,
+    ticket_id UUID NOT NULL REFERENCES tickets(id) ON DELETE RESTRICT,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL,
+    created_by UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    created_at timestamptz(3) NOT NULL,
+    last_activity_at timestamptz(3) NOT NULL,
+    comment_count BIGINT DEFAULT 0 NOT NULL,
+    CONSTRAINT ck_ticket_discussions_title_nonblank CHECK (btrim(title) <> ''),
+    CONSTRAINT ck_ticket_discussions_description_nonblank CHECK (btrim(description) <> ''),
+    CONSTRAINT ck_ticket_discussions_last_activity CHECK (last_activity_at >= created_at),
+    CONSTRAINT ck_ticket_discussions_comment_count CHECK (comment_count >= 0)
+);
+CREATE INDEX ix_ticket_discussions_activity ON ticket_discussions(ticket_id, last_activity_at DESC, id DESC);
+
+CREATE TABLE ticket_comments (
+    id UUID PRIMARY KEY,
+    discussion_id UUID NOT NULL REFERENCES ticket_discussions(id) ON DELETE RESTRICT,
+    body TEXT NOT NULL,
+    created_by UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    created_at timestamptz(3) NOT NULL,
+    CONSTRAINT ck_ticket_comments_body_nonblank CHECK (btrim(body) <> '')
+);
+CREATE INDEX ix_ticket_comments_order ON ticket_comments(discussion_id, created_at, id);
+
 CREATE TABLE migration_history (
     migration_id VARCHAR(100) PRIMARY KEY,
     outcome VARCHAR(16) NOT NULL CHECK (outcome IN ('APPLIED', 'BASELINED')),

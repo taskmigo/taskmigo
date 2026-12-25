@@ -7,12 +7,17 @@ import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.domain.User;
 import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryPredicate;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 /// Reads User projections and resolves authorized mutation targets for application use cases.
 public interface UserQueryRepository {
     Optional<UserInfo> find(UUID id);
+
+    /// Finds the Users among these identities that still have a profile.
+    List<UserInfo> findAll(Collection<UUID> ids);
 
     Optional<UserInfo> findByUsername(String username);
     Optional<User> findForDelete(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);

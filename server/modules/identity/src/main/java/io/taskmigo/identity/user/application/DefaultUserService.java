@@ -22,9 +22,11 @@ import io.taskmigo.query.ListQuerySpec;
 import java.time.Clock;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 
 /// Implements the User application API while serializing mutations per persisted User row.
@@ -85,6 +87,15 @@ public class DefaultUserService implements UserService {
     @Override
     public Optional<UserInfo> find(UUID id) {
         return this.users.find(id);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Map<UUID, String> displayNames(Collection<UUID> ids) {
+        return this.users
+            .findAll(Set.copyOf(ids))
+            .stream()
+            .collect(Collectors.toUnmodifiableMap(UserInfo::id, UserInfo::displayName));
     }
 
     @Transactional(readOnly = true)

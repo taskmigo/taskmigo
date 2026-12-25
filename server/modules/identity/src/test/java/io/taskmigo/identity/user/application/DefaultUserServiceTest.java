@@ -1,5 +1,6 @@
 package io.taskmigo.identity.user.application;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -15,6 +16,7 @@ import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import io.taskmigo.identity.authorization.IdentitySubjects;
+import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.application.internal.UserCommandService;
 import io.taskmigo.identity.user.application.internal.UserDeletionLifecycleService;
@@ -23,6 +25,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -108,6 +111,37 @@ class DefaultUserServiceTest {
         verify(commands).findByIdForUpdate(userId);
         verify(assignments, never()).setRoles(any(), any());
         verify(audits, never()).record(any(), any(UUID.class), any(), any());
+    }
+
+    /**
+     * Verifies that names are looked up once per User and only for Users that still have one.
+     *
+     * Given: the identity of an existing User twice and the identity of an erased one.
+     * Expect: one lookup with the two distinct identities and only the name of the existing User.
+     */
+    @Test
+    @DisplayName("returns the names of the Users that still have one")
+    void shouldReturnDisplayNamesWhenUsersStillHaveAName() {
+        // Arrange
+        UUID existing = UUID.randomUUID();
+        UUID erased = UUID.randomUUID();
+        UserQueryRepository users = Mockito.mock(UserQueryRepository.class);
+        when(users.findAll(Set.of(existing, erased))).thenReturn(
+            List.of(new UserInfo(existing, "jane", "Jane", "Miller", Set.of(), "Jane Miller"))
+        );
+        DefaultUserService service = service(
+            users,
+            Mockito.mock(UserCommandService.class),
+            Mockito.mock(SubjectGrantQueryService.class),
+            Mockito.mock(SubjectGrantAssignmentService.class),
+            Mockito.mock(AuditRecorder.class)
+        );
+
+        // Act
+        Map<UUID, String> names = service.displayNames(List.of(existing, erased, existing));
+
+        // Assert
+        assertThat(names).containsExactly(Map.entry(existing, "Jane Miller"));
     }
 
     private static DefaultUserService service(
