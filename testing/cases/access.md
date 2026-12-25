@@ -19,6 +19,18 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] A target matches the whole path without its query, and the exact method or every method. (AUTHORIZATION-BR-0012; unit; high)
   - `StatementExecutionArtifactTest.shouldMatchCompletePathWhenQueryStringIsPresent`
   - `StatementExecutionArtifactTest.shouldMatchEveryMethodWhenTargetMethodIsWildcard`
+- [x] Every operation refuses an address that is written differently, such as with an encoded letter, another version or an identifier in capitals. (AUTHORIZATION-BR-0012, AUTHORIZATION-BR-0014; integration; high)
+  - `ApiAddressIntegrationTest.shouldRefuseEveryOperationWhenAddressIsWrittenDifferently`
+  - `ApiAddressIntegrationTest.shouldRefuseWhenAddressMustBeResolved`
+  - `ApiAddressTest.shouldRefuseWhenAddressIsWrittenDifferently`
+- [x] A denied change that is sent to such an address stores nothing. (AUTHORIZATION-BR-0014; integration; high)
+  - `ApiAddressIntegrationTest.shouldCreateNothingWhenDeniedAddressIsEncoded`
+- [x] The addresses that the product uses stay accepted, also with encoded text in the query. (AUTHORIZATION-BR-0012; integration; high)
+  - `ApiAddressIntegrationTest.shouldAcceptEncodedQueryWhenPathIsPlain`
+  - `ApiAddressTest.shouldAcceptWhenAddressIsPlain`
+- [x] A request for headers only is allowed and denied like the request for the content. (AUTHORIZATION-BR-0012, AUTHORIZATION-BR-0014; integration; high)
+  - `ApiAddressIntegrationTest.shouldDecideHeadLikeGetWhenStatementNamesGet`
+  - `RequestAuthorizationManagerTest.shouldAuthorizeAsGetWhenRequestAsksForHeaders`
 - [x] A request uses the Statements that are in force when it arrives, not those of an earlier request. (AUTHORIZATION-BR-0014; unit; high)
   - `RequestAuthorizationServiceTest.shouldResolveEffectiveStatementsForEveryAuthorizationOperation`
 
@@ -144,6 +156,8 @@ Requirements: [access.md](../../docs/product/access.md).
   - `StatementPlaygroundApiIntegrationTest.shouldExplainProblemWhenInputCannotBeDecided`
 - [x] The tested decision about giving the System Operator Role equals that of the real request, also for a made-up User. (AUTHORIZATION-FR-0010; integration; medium)
   - `SystemOperatorAssignmentIntegrationTest.shouldPredictRefusalWhenPlaygroundHasBody`
+- [x] An address that the server refuses is no operation in the playground either. (AUTHORIZATION-FR-0010; integration; low)
+  - `ApiAddressIntegrationTest.shouldFindOperationOnlyWhenAddressIsAccepted`
 - [x] Creating from a draft adds to the Roles, and an unknown Role stores nothing. (AUTHORIZATION-FR-0011, AUTHORIZATION-AC-0014; integration; high)
   - `StatementPlaygroundApiIntegrationTest.shouldAddStatementToRolesWhenCreatedFromPlayground`
 - [x] A code that is taken keeps the entries, and the next attempt creates the Statement. (AUTHORIZATION-FR-0011; feature; medium)
@@ -162,6 +176,7 @@ Requirements: [access.md](../../docs/product/access.md).
   - `AclLogIntegrationTest.shouldTellObjectsApartWhenResponseDoesNot`
 - [x] The entry keeps the values from before the change. (AUTHORIZATION-FR-0012; integration; medium)
   - `AclLogIntegrationTest.shouldKeepValuesFromBeforeWhenObjectIsChanged`
+- [ ] A request for headers only has an entry like the request for the content. (AUTHORIZATION-FR-0012; integration; low)
 - [x] One entry that cannot be written does not lose the others. (AUTHORIZATION-FR-0012; unit; medium)
   - `AclLogQueueTest.shouldKeepOthersWhenOneEntryCannotBeWritten`
 - [x] What the request sent and the Roles that decided are kept as they were for the decision. (AUTHORIZATION-FR-0012; unit; medium)

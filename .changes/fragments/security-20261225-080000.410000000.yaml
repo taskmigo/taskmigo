@@ -1,0 +1,4 @@
+---
+kind: security
+body: Refuse an API request whose address is not written in its plain form, so that a Deny cannot be avoided, and decide HEAD requests like GET.
+time: 2026-12-25T08:00:00.41Z

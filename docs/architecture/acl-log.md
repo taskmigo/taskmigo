@@ -30,7 +30,7 @@ flowchart LR
 - **The explanation uses the Statements that the request really used**, evaluated by the same code as the Statement playground. It also uses the real response: when a request succeeded although its object no longer matches, the entry is marked allowed and names no deciding Object Statement.
 - **Values of a changed object are read before the change.** Values of an object that is only read are fetched in the background, so the response time does not reveal whether a hidden object exists.
 - **Resource owners provide values** through [`ObjectAttributeSource`](../../server/modules/authorization/src/main/java/io/taskmigo/authorization/object/ObjectAttributeSource.java). An operation with its own Query Schema and an identifier in its path needs one.
-- **The web host describes the browser request** in `X-Taskmigo-Original-Url` and `X-Taskmigo-Cookies`, because the API does not see the browser's address or cookies. Cookie values never leave the web host. Another API client can send any value, so treat both as a hint; method and path always come from the real request.
+- **The web host describes the browser request** in `X-Taskmigo-Original-Url` and `X-Taskmigo-Cookies`, because the API does not see the browser's address or cookies. Cookie values never leave the web host. Another API client can send any value, so treat both as a hint; method and path always come from the real request. A HEAD request is decided and recorded as the GET request it stands for.
 
 ## Storage
 
