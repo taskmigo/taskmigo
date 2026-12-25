@@ -79,6 +79,9 @@ Requirements: [people.md](../../docs/product/people.md).
 - [x] Only expired Users are erased, by the period in force now. (USER-RETENTION-AC-0002; integration; high)
   - `UserRetentionWorkerIntegrationTest.shouldTombstoneOnlyExpiredRetainedUsers`
   - `UserRetentionWorkerIntegrationTest.shouldUseCurrentRetentionWithoutChangingOriginalTimestamp`
+- [x] Erasing a User also erases their account settings, and a late change does not bring them back. (USER-RETENTION-FR-0010; integration; high)
+  - `UserRetentionWorkerIntegrationTest.shouldEraseSettingsWhenUserIsTombstoned`
+  - `UserDeletionLifecycleIntegrationTest.shouldTombstoneSynchronouslyWhenRetentionIsZero`
 - [x] A retained User is read-only, and an erased one keeps the date of its retention. (USER-BR-0001; unit; medium)
   - `UserTest.shouldMakeUserReadOnlyWhenRetained`
   - `UserTest.shouldPreserveRetentionTimestampWhenTombstoned`
@@ -134,6 +137,8 @@ Requirements: [people.md](../../docs/product/people.md).
 
 ## Person details
 
+- [x] The retention time shows in the account's time zone with its offset, in the list and on the page. (USER-UI-0001, USER-UI-0003, GENERAL-FR-0004; feature; low)
+  - `screens.browser.test.tsx › People shows when a person was retained, in the list and on their page`
 - [x] The name opens the person, the checkbox does not, and an unknown person reads as unavailable. (USER-UI-0003, USER-AC-0008; e2e; medium)
   - `people-details.spec.ts › opens a person from the list name, keeps the checkbox independent and hides unknown people`
 - [x] Assigned and inherited access are apart, and each inherited entry names every source. (USER-AC-0010; integration; medium)

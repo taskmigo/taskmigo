@@ -48,6 +48,57 @@ Requirements: [general.md](../../docs/product/general.md).
 - [ ] A choice does not flash back while it is being saved. (GENERAL-FR-0003; feature; low)
 - [ ] Choosing a color with the keyboard keeps the focus on it, also while a slow answer is awaited. (GENERAL-FR-0003, WORKSPACE-UI-0002; feature; medium)
 
+## Time zone
+
+- [x] Each time shows in the time zone of the account with its offset, and a lone date is the local day, whatever the device says. (GENERAL-FR-0004, GENERAL-AC-0006; feature; high)
+  - `time-zone.browser.test.tsx › show in the account's time zone, whatever the device says`
+- [x] The offset is the one of that moment, also at a daylight saving change and for offsets that are not whole hours. (GENERAL-FR-0004, GENERAL-AC-0006; unit; high)
+  - `time-zone-rules.test.ts › the offset at %s is %i seconds`
+  - `time-zone-rules.test.ts › a local time keeps the moment's own offset`
+  - `time-zone-rules.test.ts › %i seconds reads %s`
+  - `TimeZoneCatalogTest.shouldApplyChangeWhenItsSecondIsReached`
+- [x] The rules include the changes of 2026. (GENERAL-AC-0009; unit; high)
+  - `TimeZoneCatalogTest.shouldKnowCurrentOffsetWhenRulesChangedIn2026`
+- [x] UTC applies until a time zone is chosen. (GENERAL-FR-0004; unit; medium)
+  - `DefaultUserTimeZoneServiceTest.shouldApplyUtcWhenNothingIsStored`
+- [x] Each place is offered once under its current name, and technical names are neither offered nor accepted. (GENERAL-FR-0004, GENERAL-AC-0008; unit; medium)
+  - `TimeZoneCatalogTest.shouldListEveryPlaceOnce`
+  - `TimeZoneCatalogTest.shouldFindCurrentNameWhenFormerNameIsGiven`
+  - `TimeZoneCatalogTest.shouldFindNothingWhenNameIsTechnical`
+  - `DefaultUserTimeZoneServiceTest.shouldRejectUnsupportedTimeZone`
+- [x] An old name is stored as the current one. (GENERAL-AC-0008; unit; medium)
+  - `DefaultUserTimeZoneServiceTest.shouldStoreCurrentNameWhenTimeZoneIsChosen`
+- [x] A chosen time zone is stored for that User alone, without a permission or an audit event. (GENERAL-FR-0004; integration; high)
+  - `UserTimeZoneIntegrationTest.shouldKeepOwnTimeZoneWhenUserChoosesOne`
+- [x] An unsupported name is refused as a bad request, not as a server error, and the time zone stays. (GENERAL-AC-0008; integration; medium)
+  - `UserTimeZoneIntegrationTest.shouldKeepOwnTimeZoneWhenUserChoosesOne`
+- [x] Any signed-in User gets the list to choose from, and nobody else does. (GENERAL-FR-0004; integration; medium)
+  - `UserTimeZoneIntegrationTest.shouldListTimeZonesWhenUserHasNoPermission`
+- [x] No time shows in another time zone while the one of the account loads. (GENERAL-FR-0004; feature; medium)
+  - `time-zone.browser.test.tsx › wait for the time zone instead of showing another one`
+- [x] When the time zone cannot be read, times show in UTC with a notice, a retry works, and nothing is saved. (GENERAL-FR-0004, WORKSPACE-UI-0009; feature; high)
+  - `time-zone.browser.test.tsx › show in UTC with one notice when the time zone cannot be read`
+- [x] A stored time zone that is no longer supported stays stored, and times show in UTC. (GENERAL-FR-0004; unit; medium)
+  - `DefaultUserTimeZoneServiceTest.shouldApplyUtcWhenStoredTimeZoneIsNoLongerSupported`
+- [x] The page says that the stored time zone is no longer supported. (GENERAL-FR-0004, WORKSPACE-UI-0009; feature; medium)
+  - `time-zone.browser.test.tsx › show in UTC with a warning when the chosen time zone is no longer supported`
+- [x] A stored time zone that was renamed later still applies and is reported under its current name. (GENERAL-FR-0004; unit; medium)
+  - `DefaultUserTimeZoneServiceTest.shouldReportCurrentNameWhenStoredTimeZoneWasRenamed`
+- [x] Changing the language and then the time zone keeps both on the page, however late the first answer comes. (GENERAL-FR-0002, GENERAL-FR-0004; feature; medium)
+  - `time-zone.browser.test.tsx › a language and a time zone chosen right after each other are both kept`
+- [x] Of two quick choices of a time zone, the last one stays, however late the first answer comes. (GENERAL-FR-0004; feature; medium)
+  - `time-zone.browser.test.tsx › the last of two quick choices wins, however late the first answer comes`
+- [x] Choosing the earlier time zone again while another one is being saved brings the earlier one back. (GENERAL-FR-0004; feature; medium)
+  - `time-zone.browser.test.tsx › a choice can be taken back while it is being saved`
+- [ ] The earlier time zone can also be chosen again after Account was closed and opened while the other one is being saved. (GENERAL-FR-0004, WORKSPACE-UI-0004; feature; low)
+- [x] When the account stored a time zone but the answer was lost, it shows as saved. (GENERAL-FR-0004, WORKSPACE-UI-0004; feature; medium)
+  - `time-zone.browser.test.tsx › a change whose answer was lost shows as saved when the account has it`
+- [ ] A time zone that is chosen without a connection is refused at once. (GENERAL-FR-0004, WORKSPACE-UI-0004; feature; medium)
+- [x] A language, a color and a time zone that are saved at the same moment are all stored. (GENERAL-FR-0002, GENERAL-FR-0003, GENERAL-FR-0004; integration; medium)
+  - `UserTimeZoneIntegrationTest.shouldStoreEverySettingWhenSavedAtTheSameMoment`
+- [x] In Vietnamese and Japanese, only the format of a time changes, not its day, hour or offset. (GENERAL-FR-0004; feature; low)
+  - `time-zone.browser.test.tsx › follow the format of the language %s with the same time and offset`
+
 ## Every screen
 
 - [ ] Opening and leaving any screen in development logs no console error or warning. (none; feature; medium)

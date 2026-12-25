@@ -15,7 +15,10 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
   - `read-recovery.spec.ts › preserves applied results and serializes filter submissions during a delayed read`
 - [ ] A later page that became empty offers Previous and First page, and keeps the filter. (TICKET-UI-0001; feature; medium)
 - [ ] When Ticket Types cannot be loaded, the list says so and stays readable. (TICKET-UI-0001; feature; medium)
-- [ ] Dates show the same UTC day in every device time zone. (TICKET-UI-0001; feature; medium)
+- [x] Updated shows the day of the account's time zone. (TICKET-UI-0001, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › the Ticket list shows the date of the last update in the account's time zone, in rows and in cards`
+- [x] On a compact screen, Updated shows the same day. (TICKET-UI-0001, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › the Ticket list shows the date of the last update in the account's time zone, in rows and in cards`
 - [ ] Column choices of one User do not appear for the next User of the same browser. (TICKET-UI-0001; feature; low)
 
 ## Create a Ticket
@@ -66,7 +69,9 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
   - `markdown-content.browser.test.tsx › shows the state of each task and keeps its links`
 - [x] An older Ticket shows its own fields, labels and values. (TICKET-TEMPLATE-AC-0003; unit; high)
   - `ticket-form-values.test.ts › shows each stored key with the label of its own Template version`
-- [ ] A date-time shows and saves the same instant in every device time zone, also over a clock change. (TICKET-UI-0003; feature; high)
+- [x] A date-time shows in the account's time zone with its offset, with seconds only when it has some, and a date never changes. (TICKET-UI-0003, GENERAL-FR-0004; feature; high)
+  - `screens.browser.test.tsx › a Ticket shows its DATETIME values, with seconds only when there are some, and leaves a DATE alone`
+- [ ] A date-time that is edited or left alone saves the same instant in every device time zone, also over a clock change. (TICKET-UI-0004; feature; high)
 
 ## Edit a Ticket
 
@@ -98,6 +103,8 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 
 ## Ticket history
 
+- [x] Event times and date-time values are in the account's time zone, and a date stays. (TICKET-UI-0005, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › history shows each time in the account's time zone and leaves a date alone`
 - [x] Missing, empty, zero and false read differently. (TICKET-UI-0005; unit; medium)
   - `ticket-history-model.test.ts › keeps absent values distinct from empty text, zero and false`
 - [x] Long text shows a diff, and text that is too large shows both values. (TICKET-UI-0005; unit; low)
@@ -151,6 +158,8 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
   - `ticket-discussions.browser.test.tsx › too long texts name the field and the limit before they are sent`
   - `ticket-discussions.browser.test.tsx › an unsent comment survives other views and is dropped only when confirmed`
 - [ ] An open discussion tells failed from denied, and comments that failed to load offer a retry. (TICKET-UI-0006; feature; medium)
+- [x] The last activity in the list, the start of a discussion and each comment show their time in the account's time zone with its offset. (TICKET-UI-0006, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › Ticket discussions show when each was started, last active and commented on`
 
 ## Ticket Types
 
@@ -201,6 +210,14 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
   - `template-versions.spec.ts › activates field rules without rewriting Tickets and requires review after a stale activation`
 - [x] An archived member blocks activation until it is removed. (TICKET-FIELD-UI-0001; e2e; medium)
   - `template-versions.spec.ts › blocks archived field activation and preserves a retired type`
+- [x] A version shows its times and date-time limits in the account's time zone, and a date limit stays. (TICKET-FIELD-UI-0001, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › a Template version shows its times and its DATETIME limits, and keeps DATE limits`
+- [x] The list of versions shows the day of the account's time zone. (TICKET-FIELD-UI-0001, GENERAL-FR-0004; feature; low)
+  - `screens.browser.test.tsx › the list of Template versions shows the date of each activation`
+- [x] The review before an activation shows date-time limits in the account's time zone, before and after. (TICKET-FIELD-UI-0001, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › the review of a Template shows the DATETIME limits before and after, and an incomplete one as typed`
+- [x] The comparison with a newer version stays readable while a date-time limit is typed. (TICKET-FIELD-UI-0001, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › the review of a Template shows the DATETIME limits before and after, and an incomplete one as typed`
 - [x] The review lists each changed language, rule and option. (TICKET-FIELD-UI-0001; unit; medium)
   - `ticket-template-management-model.test.ts › reports each changed language, rule and bound but not number formatting`
 - [ ] An activation whose answer is lost shows the version that is active now and does not activate twice. (TICKET-FIELD-UI-0001; feature; high)

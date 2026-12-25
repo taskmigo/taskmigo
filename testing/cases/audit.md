@@ -51,4 +51,6 @@ Requirements: [audit.md](../../docs/product/audit.md).
   - `InstalledRoleAccessIntegrationTest.shouldHideHistoryWhenReaderDidNotCreateTicket`
 - [x] An unknown Ticket's history reads as not found. (AUDIT-FR-0012; integration; medium)
   - `TicketApiIntegrationTest.shouldReturnNotFoundForUnknownTicketHistory`
+- [x] The User history page shows each time in the account's time zone with its offset. (AUDIT-UI-0001, GENERAL-FR-0004; feature; low)
+  - `screens.browser.test.tsx › the User audit history shows when each change happened`
 - [ ] The User history page tells loading, empty, denied and failed apart. (AUDIT-UI-0001; feature; low)
