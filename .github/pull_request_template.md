@@ -46,6 +46,13 @@ Otherwise: only what CI cannot cover (manual scenarios, operational checks, scre
 Not applicable: `N/A`. No vague "OK"/"Done", invented results or diff statistics.
 -->
 
+## QC
+
+<!--
+The result of the independent QC (docs/engineering/standards/independent-qc.md): PASS or what stays open, what QC found and how it was solved, and the test cases it added.
+Report what QC returned, including findings you disagree with. `N/A` with a reason when users cannot notice the change.
+-->
+
 ## Breaking Changes & Risk Assessment
 
 <!--

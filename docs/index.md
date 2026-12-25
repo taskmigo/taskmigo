@@ -63,6 +63,9 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [Redaction](architecture/redaction.md): the shared rules that mask sensitive data before it is stored or sent.
 - [Native TypeScript](engineering/client/native-typescript.md) covers compiler policy, workspace boundaries, editor support and benchmarks.
 - [Test layers](engineering/standards/test-layers.md): which layer owns which behavior, and how to move a test.
+- [Independent QC](engineering/standards/independent-qc.md): how an author and a separate QC agent work together on every change.
+- [Test case writer](../.agents/skills/test-case-writer/SKILL.md): how QC finds test cases, ranks what is missing and reviews a change.
+- [Test cases](../testing/cases/README.md): what must be true for each capability and which test proves it.
 - [E2E test writer](../.agents/skills/e2e-test-writer/SKILL.md): specification-driven business scenarios and requirement traceability.
 - [E2E SDK and testing](../e2e/README.md): browser and API transport, SDK boundaries, and running tests.
 

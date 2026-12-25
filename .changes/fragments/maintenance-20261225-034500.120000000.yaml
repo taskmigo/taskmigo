@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Add an independent QC agent that agents call before and after every product change, the test cases of every capability with the tests that prove them, and a check that keeps both in step.
+time: 2026-12-25T03:45:00.12Z

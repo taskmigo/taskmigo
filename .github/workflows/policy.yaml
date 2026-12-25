@@ -30,6 +30,9 @@ jobs:
       - name: Test policy routing
         run: node --test .github/policy/*.test.mjs
 
+      - name: Check the test case catalogue
+        run: node .github/policy/test-cases.mjs --gaps >> "$GITHUB_STEP_SUMMARY"
+
       - name: Verify requirement identity
         env:
           REQUIREMENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

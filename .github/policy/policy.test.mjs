@@ -17,6 +17,9 @@ const files = execFileSync("git", ["ls-files", "-z"], {
 const writer = ".agents/skills/product-specification-writer/SKILL.md";
 const template = ".agents/skills/product-specification-writer/references/template.md";
 const e2eWriter = ".agents/skills/e2e-test-writer/SKILL.md";
+const testCaseWriter = ".agents/skills/test-case-writer/SKILL.md";
+const qcAgent = ".claude/agents/qc.md";
+const qcStandard = "docs/engineering/standards/independent-qc.md";
 const componentWriter = ".agents/skills/component-specification-writer/SKILL.md";
 const componentTemplate = ".agents/skills/component-specification-writer/references/template.md";
 const componentExample = ".agents/skills/component-specification-writer/references/example.md";
@@ -34,6 +37,10 @@ const required = [
   template,
   componentWriter,
   e2eWriter,
+  testCaseWriter,
+  qcAgent,
+  qcStandard,
+  "testing/cases/README.md",
   componentTemplate,
   componentExample,
   architectureWriter,
@@ -52,7 +59,7 @@ const required = [
 test("only approved lifecycle and specification-authoring skills are tracked", () => {
   assert.deepEqual(
     files.filter((path) => /^\.agents\/skills\/.*\/SKILL\.md$/.test(path)).sort(),
-    [writer, componentWriter, e2eWriter, architectureWriter].sort(),
+    [writer, componentWriter, e2eWriter, testCaseWriter, architectureWriter].sort(),
   );
   for (const path of required) {
     assert.ok(files.includes(path), "Missing policy owner: " + path);
@@ -76,6 +83,21 @@ test("component authoring has a discoverable skill and visual-first template", (
   assert.ok(read(componentTemplate).includes("## Accessibility"));
   assert.ok(read(componentTemplate).includes("## Props"));
   assert.ok(read(componentTemplate).includes("## Architecture"));
+});
+
+test("agents are routed to an independent QC that knows its method", () => {
+  assert.ok(read("AGENTS.md").includes(qcStandard));
+  assert.ok(read(qcStandard).includes(qcAgent));
+  assert.ok(read(qcAgent).includes(testCaseWriter));
+  assert.match(read(".github/pull_request_template.md"), /^## QC$/m);
+});
+
+test("every product specification has one file of test cases", () => {
+  const names = (directory) =>
+    files
+      .filter((path) => dirname(path) === directory && path.endsWith(".md") && !path.endsWith("/README.md"))
+      .map((path) => path.slice(directory.length));
+  assert.deepEqual(names("testing/cases"), names("docs/product"));
 });
 
 test("architecture authoring has a discoverable skill, template and evaluation scenarios", () => {
