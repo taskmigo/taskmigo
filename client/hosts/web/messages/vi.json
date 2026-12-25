@@ -93,7 +93,21 @@
     "saveFailed": "Không thể lưu câu trả lời. Hãy thử lại.",
     "unreadable": "Không thể tải múi giờ của bạn, nên giờ đang hiện theo UTC.",
     "unsupported": "{timeZone} không còn được hỗ trợ, nên giờ đang hiện theo UTC. Hãy chọn múi giờ khác trong tài khoản.",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "entry": {
+      "date": "{label}, ngày",
+      "time": "{label}, giờ",
+      "loading": "Đang tải múi giờ của bạn…",
+      "locked": "Chưa thể sửa cho đến khi tải được múi giờ của bạn.",
+      "incomplete": "Hãy nhập cả ngày và giờ.",
+      "skipped": "Giờ này không tồn tại: đồng hồ chuyển từ {from} sang {to}. Hãy nhập từ {to} trở đi, hoặc một giờ sớm hơn.",
+      "repeated": "Đồng hồ lùi lại nên giờ này xuất hiện hai lần. Hãy chọn một:",
+      "between": "Từ {minimum} đến {maximum}",
+      "atLeast": "Từ {minimum} trở đi",
+      "atMost": "Không muộn hơn {maximum}",
+      "early": "Giá trị này sớm hơn thời điểm sớm nhất được chấp nhận.",
+      "late": "Giá trị này muộn hơn thời điểm muộn nhất được chấp nhận."
+    }
   },
   "overview": {
     "heading": "Không gian làm việc của bạn",
@@ -1081,7 +1095,6 @@
         "optionLabel": "Hãy nhập nhãn English từ 1 đến 200 ký tự cho mỗi lựa chọn.",
         "optionReserved": "Một lựa chọn đã phát hành đang dùng khoá này. Hãy dùng lại lựa chọn đó hoặc nhập khoá khác."
       },
-      "isoHint": "Thời điểm ISO, ví dụ 2026-12-14T12:00:00Z",
       "required": "Bắt buộc",
       "minimumLength": "Độ dài tối thiểu",
       "minimum": "Tối thiểu",

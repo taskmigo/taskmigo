@@ -15,7 +15,10 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
   - `read-recovery.spec.ts › preserves applied results and serializes filter submissions during a delayed read`
 - [ ] A later page that became empty offers Previous and First page, and keeps the filter. (TICKET-UI-0001; feature; medium)
 - [ ] When Ticket Types cannot be loaded, the list says so and stays readable. (TICKET-UI-0001; feature; medium)
-- [ ] Dates show the same UTC day in every device time zone. (TICKET-UI-0001; feature; medium)
+- [x] Updated shows the day of the account's time zone. (TICKET-UI-0001, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › the Ticket list shows the date of the last update in the account's time zone, in rows and in cards`
+- [x] On a compact screen, Updated shows the same day. (TICKET-UI-0001, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › the Ticket list shows the date of the last update in the account's time zone, in rows and in cards`
 - [ ] Column choices of one User do not appear for the next User of the same browser. (TICKET-UI-0001; feature; low)
 
 ## Create a Ticket
@@ -69,7 +72,8 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 - [ ] Keywords of other languages that ignore case, such as PHP, PowerShell and HTML, have the same colors in capitals and in small letters. (TICKET-UI-0003; component; low)
 - [x] An older Ticket shows its own fields, labels and values. (TICKET-TEMPLATE-AC-0003; unit; high)
   - `ticket-form-values.test.ts › shows each stored key with the label of its own Template version`
-- [ ] A date-time shows and saves the same instant in every device time zone, also over a clock change. (TICKET-UI-0003; feature; high)
+- [x] A date-time shows in the account's time zone with its offset, with seconds only when it has some, and a date never changes. (TICKET-UI-0003, GENERAL-FR-0004; feature; high)
+  - `screens.browser.test.tsx › a Ticket shows its DATETIME values, with seconds only when there are some, and leaves a DATE alone`
 
 ## Edit a Ticket
 
@@ -99,8 +103,95 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
   - `ticket-forms.browser.test.tsx › saving an unchanged Ticket closes the editor without a request`
 - [ ] After a save, the history shows the new event without a reload. (TICKET-UI-0005; feature; medium)
 
+## Date and time in the Ticket form
+
+- [x] A date and time in a new Ticket is read in the account's time zone, whatever the device says. (TICKET-UI-0002, GENERAL-FR-0005; feature; high)
+  - `ticket-forms.browser.test.tsx › of a new Ticket is in the time zone of the account; a date has none`
+  - `ticket-forms.browser.test.tsx › follows the rules of the server in %s, not the browser's`
+- [x] In an account without a time zone, or with UTC, it is read in UTC. (TICKET-UI-0004, GENERAL-FR-0005; feature; high)
+  - `ticket-forms.browser.test.tsx › an edit sends each changed value with its type and clears the emptied ones`
+- [x] The field names the time zone and shows the offset of the entered value, which follows when the date moves across a clock change. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005; feature; medium)
+  - `date-time-input.browser.test.tsx › reads the entry in the account's time zone and names it with the offset of that date`
+- [x] A DATE field shows neither a time zone nor an offset. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005; feature; low)
+  - `ticket-forms.browser.test.tsx › of a new Ticket is in the time zone of the account; a date has none`
+- [x] A time that does not exist is explained at the field and not saved, and can be corrected. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005, GENERAL-AC-0010; feature; high)
+  - `date-time-input.browser.test.tsx › explains a time that does not exist`
+  - `ticket-forms.browser.test.tsx › is not sent while it does not exist or can mean two moments`
+- [x] A time that occurs twice is not saved until one of its two offsets is chosen, and each choice saves its own moment. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005, GENERAL-AC-0011; feature; high)
+  - `date-time-input.browser.test.tsx › asks which of two moments is meant`
+  - `ticket-forms.browser.test.tsx › is not sent while it does not exist or can mean two moments`
+- [x] An offset chosen for a repeated time is not used for another date or time that occurs once. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005; feature; high)
+  - `date-time-input.browser.test.tsx › asks which of two moments is meant`
+- [x] A chosen offset stays for another time of that day that occurs twice, also after a time in between that occurs once. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005; feature; medium)
+  - `date-time-input.browser.test.tsx › keeps the chosen offset while another time that occurs twice is entered`
+- [x] Editing a stored repeated time shows its own offset as chosen, and choosing the other one saves it although the date and time read the same. (TICKET-UI-0004, TICKET-FR-0006, GENERAL-FR-0005; feature; high)
+  - `ticket-forms.browser.test.tsx › that occurs twice can move to its other offset`
+- [x] Opening and saving a Ticket unchanged sends no date-time, also for (UTC+05:45), a repeated time, seconds and fractions of a second, and after a value was changed and typed back. (TICKET-UI-0004, TICKET-FR-0006, GENERAL-FR-0005; feature; high)
+  - `ticket-forms.browser.test.tsx › in %s that is entered again as it was is not sent`
+  - `ticket-forms.browser.test.tsx › saving an unchanged Ticket closes the editor without a request`
+- [x] A date-time that is the same moment in another spelling does not change the update time. (TICKET-FR-0006; integration; medium)
+  - `TicketConcurrencyHistoryIntegrationTest.shouldNotWriteEquivalentPatch`
+- [x] Such a date-time adds nothing to the history of the Ticket. (TICKET-FR-0006; e2e; medium)
+  - `time-zone.spec.ts › are entered in the time zone of one account and read in the time zone of another`
+- [x] An open form keeps its time zone, its label and the meaning of what was typed when the time zone changes in Account. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005, GENERAL-AC-0012; feature; high)
+  - `date-time-input.browser.test.tsx › stays when the account changes`
+  - `ticket-forms.browser.test.tsx › keeps the time zone of its form, and shows in the new one after the save`
+  - `ticket-forms.browser.test.tsx › of a new Ticket keeps the time zone that applied when the first one appeared`
+- [x] After such a form is saved, the Ticket shows the same moment in the new time zone, and the next form uses the new one. (TICKET-UI-0004, GENERAL-FR-0005; feature; medium)
+  - `ticket-forms.browser.test.tsx › keeps the time zone of its form, and shows in the new one after the save`
+- [x] While the time zone loads, no date-time can be entered in UTC by mistake, and what was typed in other fields stays when it arrives. (TICKET-UI-0002, GENERAL-FR-0005; feature; high)
+  - `ticket-forms.browser.test.tsx › can be entered once the time zone is there, and other values stay`
+  - `date-time-input.browser.test.tsx › locks the value until the time zone can be read`
+- [x] When the time zone cannot be read, date-time fields are locked with the reason, a changed title or DATE is saved, and no date-time changes. (TICKET-UI-0004, GENERAL-FR-0005; feature; high)
+  - `ticket-forms.browser.test.tsx › stays as it is while the time zone cannot be read, and other values are saved`
+- [x] A retry that reads the time zone unlocks the date-time fields in that time zone, not in UTC, and keeps everything that was typed. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005; feature; high)
+  - `ticket-forms.browser.test.tsx › can be entered once the time zone is there, and other values stay`
+- [x] While the time zone cannot be read, a new Ticket that needs a date-time is refused with the reason, and one that does not need it is created. (TICKET-UI-0002, GENERAL-FR-0005; feature; medium)
+  - `ticket-forms.browser.test.tsx › that is required stops a new Ticket while the time zone cannot be read`
+  - `ticket-forms.browser.test.tsx › that is optional does not stop a new Ticket while the time zone cannot be read`
+- [x] The minimum and maximum of a date-time can be read in the form in the reader's own time zone, each with the offset of its own date. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005; feature; medium)
+  - `date-time-input.browser.test.tsx › states its limits, each with the offset of its own date`
+  - `ticket-forms.browser.test.tsx › outside its limits is refused, and the limits read in the time zone of the account`
+- [x] A date-time outside its limits is refused with the limit in the time zone of the form, and the limit itself is accepted. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005, TICKET-FIELD-BR-0002; feature; medium)
+  - `ticket-forms.browser.test.tsx › outside its limits is refused, and the limits read in the time zone of the account`
+  - `date-time-input.browser.test.tsx › refuses %s outside its limits, but not the limits themselves`
+- [x] In a repeated hour, limits compare moments and not clock times: the valid one of the two times is accepted and the other is refused. (TICKET-UI-0002, TICKET-FIELD-BR-0002, GENERAL-FR-0005; feature; medium)
+  - `ticket-forms.browser.test.tsx › that occurs twice is within its limits only with the offset that is`
+- [x] A date without a time is refused and never saved as empty, and only clearing the whole value removes it from the Ticket. (TICKET-UI-0004, TICKET-FR-0006, GENERAL-FR-0005; feature; high)
+  - `ticket-forms.browser.test.tsx › without its time is refused, and an emptied one is removed`
+- [x] After a failed save, the date-time and the chosen offset are still there, and saving again sends the same moment. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005; feature; medium)
+  - `ticket-forms.browser.test.tsx › is not sent while it does not exist or can mean two moments`
+- [x] An empty form or a changed time zone does not count as unsaved, and an unfinished date-time or another offset does. (WORKSPACE-UI-0007, TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005; feature; medium)
+  - `ticket-editor.browser.test.tsx › a new Ticket is unsaved once something is entered`
+  - `ticket-editor.browser.test.tsx › a date-time is unsaved once it is entered differently, finished or not, but not in another zone`
+  - `ticket-editor.browser.test.tsx › the other offset of a date-time that occurs twice is unsaved`
+- [x] Typing a date and a time that occurs twice key by key keeps every key in each supported browser. (TICKET-UI-0002, GENERAL-FR-0005; feature; medium)
+  - `date-time-input.browser.test.tsx › keeps every key while a date and a time are typed`
+- [x] Typing or stepping the seconds of a stored time changes only the seconds, also when they pass through zero. (TICKET-UI-0004, TICKET-FIELD-UI-0001, GENERAL-FR-0005; feature; medium)
+  - `date-time-input.browser.test.tsx › keeps the hour and minute while %s is typed as seconds`
+- [ ] Clearing one part of a stored date or time, such as the month, and typing it again changes only that part in each supported browser. (TICKET-UI-0004, TICKET-FIELD-UI-0001, GENERAL-FR-0005; feature; medium)
+- [x] A date of which only a part is typed is refused and not taken for no value. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005; feature; medium)
+  - `date-time-input.browser.test.tsx › does not take a date of which only a part is typed for no value`
+- [x] A stored date-time that is cleared part by part with the keyboard counts as removed at the last part, before the input is left. (TICKET-UI-0004, GENERAL-FR-0005; feature; low)
+  - `date-time-input.browser.test.tsx › removes a stored value as soon as its last part is cleared, before the input is left`
+- [ ] Enter pressed in the input whose last part was just cleared saves the form with the date-time removed, in each supported browser. (TICKET-UI-0004, GENERAL-FR-0005; feature; low)
+- [x] A date-time after the end of the year 9999 in UTC is explained and not sent; the last minute before it is. (TICKET-UI-0002, GENERAL-FR-0005; feature; low)
+  - `ticket-forms.browser.test.tsx › after the last moment that the server can read is not sent`
+- [x] The time zone, limits and explanation are read out with their field. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005; feature; medium)
+  - `date-time-input.browser.test.tsx › explains a time that does not exist`
+  - `date-time-input.browser.test.tsx › states its limits, each with the offset of its own date`
+  - `date-time-input.browser.test.tsx › refuses a date without a time and allows no value at all`
+- [x] The offset of a repeated time can be chosen with the keyboard alone, and the choice is read out with its field. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005; feature; low)
+  - `date-time-input.browser.test.tsx › lets the keyboard choose which of two moments is meant`
+- [ ] The forms with a date-time, an explanation, a choice of offset and locked fields look as approved, also on a phone. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005; visual; medium)
+- [ ] The longest time zone name fits beside a date-time on a phone. (TICKET-UI-0002, TICKET-UI-0004, GENERAL-FR-0005; visual; low)
+- [x] After a time zone is chosen in Account, a date-time entered in a Ticket is stored as that moment, reads the same after a reload, and shows the same moment to a User in another time zone. (TICKET-UI-0002, GENERAL-FR-0004, GENERAL-FR-0005; e2e; high)
+  - `time-zone.spec.ts › are entered in the time zone of one account and read in the time zone of another`
+
 ## Ticket history
 
+- [x] Event times and date-time values are in the account's time zone, and a date stays. (TICKET-UI-0005, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › history shows each time in the account's time zone and leaves a date alone`
 - [x] Missing, empty, zero and false read differently. (TICKET-UI-0005; unit; medium)
   - `ticket-history-model.test.ts › keeps absent values distinct from empty text, zero and false`
 - [x] Long text shows a diff, and text that is too large shows both values. (TICKET-UI-0005; unit; low)
@@ -154,6 +245,8 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
   - `ticket-discussions.browser.test.tsx › too long texts name the field and the limit before they are sent`
   - `ticket-discussions.browser.test.tsx › an unsent comment survives other views and is dropped only when confirmed`
 - [ ] An open discussion tells failed from denied, and comments that failed to load offer a retry. (TICKET-UI-0006; feature; medium)
+- [x] The last activity in the list, the start of a discussion and each comment show their time in the account's time zone with its offset. (TICKET-UI-0006, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › Ticket discussions show when each was started, last active and commented on`
 
 ## Ticket Types
 
@@ -204,8 +297,48 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
   - `template-versions.spec.ts › activates field rules without rewriting Tickets and requires review after a stale activation`
 - [x] An archived member blocks activation until it is removed. (TICKET-FIELD-UI-0001; e2e; medium)
   - `template-versions.spec.ts › blocks archived field activation and preserves a retired type`
+- [x] A version shows its times and date-time limits in the account's time zone, and a date limit stays. (TICKET-FIELD-UI-0001, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › a Template version shows its times and its DATETIME limits, and keeps DATE limits`
+- [x] The list of versions shows the day of the account's time zone. (TICKET-FIELD-UI-0001, GENERAL-FR-0004; feature; low)
+  - `screens.browser.test.tsx › the list of Template versions shows the date of each activation`
+- [x] The review before an activation shows date-time limits in the account's time zone, before and after. (TICKET-FIELD-UI-0001, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › the review of a Template shows the DATETIME limits before and after, and an incomplete one as typed`
+- [x] The comparison with a newer version stays readable while a date-time limit is typed. (TICKET-FIELD-UI-0001, GENERAL-FR-0004; feature; medium)
+  - `screens.browser.test.tsx › the review of a Template shows the DATETIME limits before and after, and an incomplete one as typed`
 - [x] The review lists each changed language, rule and option. (TICKET-FIELD-UI-0001; unit; medium)
   - `ticket-template-management-model.test.ts › reports each changed language, rule and bound but not number formatting`
 - [ ] An activation whose answer is lost shows the version that is active now and does not activate twice. (TICKET-FIELD-UI-0001; feature; high)
 - [ ] Archiving with unsaved labels archives only, and a second click sends nothing. (TICKET-FIELD-UI-0001; feature; medium)
 - [ ] In Translations, Cancel, Escape and Close drop only the edits of the panel, Done keeps them, and focus returns. (TICKET-FIELD-UI-0002; feature; medium)
+
+## Date and time limits in a Template
+
+- [x] A manager enters the minimum and maximum of a date-time in the account's time zone, and the new version holds these moments, while a DATE limit stays the date that was entered. (TICKET-FIELD-UI-0001, GENERAL-FR-0005; feature; high)
+  - `template-limits.browser.test.tsx › are entered, reviewed and stored in the time zone of the account`
+- [x] The first Template of a new Type takes its date-time limits the same way. (TICKET-TYPE-UI-0001, TICKET-FIELD-UI-0001, GENERAL-FR-0005; feature; medium)
+  - `template-limits.browser.test.tsx › work the same in the first Template of a new Type, and an emptied one is removed`
+- [x] A new version keeps every date-time limit that was not touched exactly, also with seconds and fractions of a second. (TICKET-FIELD-UI-0001, GENERAL-FR-0005, TICKET-FIELD-BR-0002; feature; high)
+  - `template-limits.browser.test.tsx › are entered, reviewed and stored in the time zone of the account`
+  - `template-limits.browser.test.tsx › keep a stored limit exactly when the same moment is entered again`
+- [x] The editor and its review keep one time zone for every limit when the account's time zone changes. (TICKET-FIELD-UI-0001, GENERAL-FR-0005; feature; high)
+  - `template-limits.browser.test.tsx › keep one time zone when the account changes, also in the review`
+- [ ] The comparison with a newer version keeps that time zone as well. (TICKET-FIELD-UI-0001, GENERAL-FR-0005; feature; low)
+- [x] A limit without a time, that does not exist or lacks its offset marks the Field and blocks the review, and is still there after another Field was opened. (TICKET-TYPE-UI-0001, TICKET-FIELD-UI-0001, GENERAL-FR-0005; feature; medium)
+  - `template-limits.browser.test.tsx › block the review while one is unfinished, and keep it while another Field is edited`
+- [x] A limit of which only a part is typed, such as a date without its year, blocks the review after another Field was opened, and does not count as no limit. (TICKET-FIELD-UI-0001, GENERAL-FR-0005; feature; medium)
+  - `template-limits.browser.test.tsx › block the review while only a part of one is typed`
+- [x] Such a limit also blocks the review when the sheet was closed with Escape. (TICKET-FIELD-UI-0001, GENERAL-FR-0005; feature; medium)
+  - `template-limits.browser.test.tsx › block the review while only a part of one is typed`
+- [x] An unfinished limit says what is missing when its Field is opened again. (TICKET-FIELD-UI-0001, GENERAL-FR-0005; feature; low)
+  - `template-limits.browser.test.tsx › block the review while one is unfinished, and keep it while another Field is edited`
+- [x] When the time zone cannot be read, date-time limits are locked, and a version with other changes keeps them. (TICKET-FIELD-UI-0001, GENERAL-FR-0005; feature; high)
+  - `template-limits.browser.test.tsx › stay as they are while the time zone cannot be read`
+- [x] A minimum may equal the maximum but not be later, compared as moments, also inside a repeated hour. (TICKET-FIELD-UI-0001, GENERAL-FR-0005, TICKET-FIELD-BR-0002; feature; medium)
+  - `template-limits.browser.test.tsx › refuse a minimum after the maximum, but not the same moment`
+- [x] A date-time limit entered again as the same moment is no change, and its other offset is one. (TICKET-FIELD-UI-0001, GENERAL-FR-0005; unit; medium)
+  - `local-date-time.test.ts › the same moment in another precision or offset is the same entry`
+  - `template-limits.browser.test.tsx › keep a stored limit exactly when the same moment is entered again`
+- [x] Clearing a date-time limit removes it from the new version, and a date without a time does not. (TICKET-FIELD-UI-0001, GENERAL-FR-0005; feature; medium)
+  - `template-limits.browser.test.tsx › work the same in the first Template of a new Type, and an emptied one is removed`
+  - `template-limits.browser.test.tsx › block the review while one is unfinished, and keep it while another Field is edited`
+- [ ] The editor with date-time limits looks as approved beside the list and in the sheet on a phone. (TICKET-FIELD-UI-0001, GENERAL-FR-0005; visual; medium)

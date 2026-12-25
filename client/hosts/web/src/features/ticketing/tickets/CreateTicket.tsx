@@ -14,10 +14,17 @@ import { routes } from "#/routes.ts";
 import { useQuery } from "@tanstack/react-query";
 import { Form } from "#/internal/shared/Form.tsx";
 import { isExpiredSession, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { FormTimeZoneContext, useFormTimeZone } from "#/features/account/time-zone/use-time-zone.ts";
 import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { isMarkdownDescription } from "#/features/ticketing/model.ts";
 import { TicketFieldInputs } from "./TicketFieldInputs";
-import { initialFieldValues, readingProblem, readTicketCreation, type TicketValues } from "./ticket-form-values";
+import {
+  hasDateTime,
+  initialFieldValues,
+  readingProblem,
+  readTicketCreation,
+  type TicketValues,
+} from "./ticket-form-values";
 import { useCreateTicket } from "./ticket-queries";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
 import { propertyGrid, TicketWorkspace } from "./TicketWorkspace";
@@ -82,6 +89,7 @@ export function CreateTicket() {
   const selected = types.find((type) => type.id === typeId);
   const fields = selected?.currentTemplate?.fields ?? [];
   const hasDescription = fields.some((field) => isMarkdownDescription(field));
+  const timeZone = useFormTimeZone(hasDateTime(fields));
   // The form stays closed until the next page replaces it, so that one Ticket is not created twice.
   const saving = mutation.isPending || mutation.isSuccess;
 
@@ -107,122 +115,124 @@ export function CreateTicket() {
   );
 
   return (
-    <section aria-label={t("workspace")} className="min-w-0 space-y-6">
-      <Form form={form} className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-          {types.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Link href={routes.tickets} data-discards-changes className={formLinkVariants("outline")}>
+    <FormTimeZoneContext value={timeZone}>
+      <section aria-label={t("workspace")} className="min-w-0 space-y-6">
+        <Form form={form} className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+            {types.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <Link href={routes.tickets} data-discards-changes className={formLinkVariants("outline")}>
+                  {t("cancel")}
+                </Link>
+                <Button disabled={!selected || saving} type="submit">
+                  {saving ? t("creating") : t("title")}
+                </Button>
+              </div>
+            )}
+          </div>
+          {failure && (
+            <Alert variant="destructive">
+              <AlertTitle>{t("failed")}</AlertTitle>
+              <AlertDescription>{failure}</AlertDescription>
+            </Alert>
+          )}
+          {resource.isPending && <p role="status">{t("loadingTypes")}</p>}
+          {loadFailure && (
+            <Alert variant="destructive">
+              <AlertTitle>{t("loadTypesFailed")}</AlertTitle>
+              <AlertDescription>
+                {loadFailure}
+                <Button type="button" variant="outline" className="mt-3" onClick={() => void resource.refetch()}>
+                  {t("retry")}
+                </Button>
+              </AlertDescription>
+            </Alert>
+          )}
+          {resource.isSuccess && !loadFailure && types.length === 0 && (
+            <div className="space-y-3">
+              <p>{t("noTypes")}</p>
+              <Link href={routes.tickets} className={formLinkVariants("outline")}>
                 {t("cancel")}
               </Link>
-              <Button disabled={!selected || saving} type="submit">
-                {saving ? t("creating") : t("title")}
-              </Button>
             </div>
           )}
-        </div>
-        {failure && (
-          <Alert variant="destructive">
-            <AlertTitle>{t("failed")}</AlertTitle>
-            <AlertDescription>{failure}</AlertDescription>
-          </Alert>
-        )}
-        {resource.isPending && <p role="status">{t("loadingTypes")}</p>}
-        {loadFailure && (
-          <Alert variant="destructive">
-            <AlertTitle>{t("loadTypesFailed")}</AlertTitle>
-            <AlertDescription>
-              {loadFailure}
-              <Button type="button" variant="outline" className="mt-3" onClick={() => void resource.refetch()}>
-                {t("retry")}
-              </Button>
-            </AlertDescription>
-          </Alert>
-        )}
-        {resource.isSuccess && !loadFailure && types.length === 0 && (
-          <div className="space-y-3">
-            <p>{t("noTypes")}</p>
-            <Link href={routes.tickets} className={formLinkVariants("outline")}>
-              {t("cancel")}
-            </Link>
-          </div>
-        )}
-        {resource.isSuccess && types.length > 0 && (
-          <>
-            <form.Field name="title">
-              {(field) => (
-                <div className="space-y-2">
-                  <Label htmlFor="work-title">{t("titleLabel")}</Label>
-                  <FormInput
-                    id="work-title"
-                    value={field.state.value}
-                    required
-                    disabled={saving}
-                    onChange={(event) => field.handleChange(event.target.value)}
-                  />
-                </div>
-              )}
-            </form.Field>
-            <TicketWorkspace
-              editableDescription
-              description={hasDescription && fieldInputs(true)}
-              properties={
-                <div className={propertyGrid(hasDescription)}>
-                  <div className="min-w-0 space-y-2">
-                    <Label htmlFor="ticket-type">{t("ticketType")}</Label>
-                    <Select
-                      items={types.map((type) => ({ value: type.id, label: type.name }))}
-                      value={typeId}
+          {resource.isSuccess && types.length > 0 && (
+            <>
+              <form.Field name="title">
+                {(field) => (
+                  <div className="space-y-2">
+                    <Label htmlFor="work-title">{t("titleLabel")}</Label>
+                    <FormInput
+                      id="work-title"
+                      value={field.state.value}
                       required
                       disabled={saving}
-                      onValueChange={(value) => {
-                        // Also called for the type that is already chosen, which must keep the entered values.
-                        if (!value || value === typeId) {
-                          return;
-                        }
-
-                        mutation.reset();
-                        form.setFieldValue("typeId", value);
-                        form.setFieldValue("fields", initialFieldValues(templateOf(value)?.fields ?? []));
-                      }}
-                    >
-                      <FormSelectTrigger
-                        id="ticket-type"
-                        className="bg-background dark:bg-background dark:hover:bg-background"
-                      >
-                        <SelectValue>{selected ? <TicketTypeBadge type={selected} /> : t("chooseType")}</SelectValue>
-                      </FormSelectTrigger>
-                      <SelectContent>
-                        {types.map((type) => (
-                          <SelectItem key={type.id} value={type.id}>
-                            <TicketTypeBadge type={type} surface="popover" />
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      onChange={(event) => field.handleChange(event.target.value)}
+                    />
                   </div>
-                  <form.Field name="status">
-                    {(field) => (
-                      <div className="min-w-0 space-y-2">
-                        <Label htmlFor="work-status">{t("status")}</Label>
-                        <FormInput
-                          id="work-status"
-                          value={field.state.value}
-                          required
-                          disabled={saving}
-                          onChange={(event) => field.handleChange(event.target.value)}
-                        />
-                      </div>
-                    )}
-                  </form.Field>
-                  {fieldInputs(false)}
-                </div>
-              }
-            />
-          </>
-        )}
-      </Form>
-    </section>
+                )}
+              </form.Field>
+              <TicketWorkspace
+                editableDescription
+                description={hasDescription && fieldInputs(true)}
+                properties={
+                  <div className={propertyGrid(hasDescription)}>
+                    <div className="min-w-0 space-y-2">
+                      <Label htmlFor="ticket-type">{t("ticketType")}</Label>
+                      <Select
+                        items={types.map((type) => ({ value: type.id, label: type.name }))}
+                        value={typeId}
+                        required
+                        disabled={saving}
+                        onValueChange={(value) => {
+                          // Also called for the type that is already chosen, which must keep the entered values.
+                          if (!value || value === typeId) {
+                            return;
+                          }
+
+                          mutation.reset();
+                          form.setFieldValue("typeId", value);
+                          form.setFieldValue("fields", initialFieldValues(templateOf(value)?.fields ?? []));
+                        }}
+                      >
+                        <FormSelectTrigger
+                          id="ticket-type"
+                          className="bg-background dark:bg-background dark:hover:bg-background"
+                        >
+                          <SelectValue>{selected ? <TicketTypeBadge type={selected} /> : t("chooseType")}</SelectValue>
+                        </FormSelectTrigger>
+                        <SelectContent>
+                          {types.map((type) => (
+                            <SelectItem key={type.id} value={type.id}>
+                              <TicketTypeBadge type={type} surface="popover" />
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <form.Field name="status">
+                      {(field) => (
+                        <div className="min-w-0 space-y-2">
+                          <Label htmlFor="work-status">{t("status")}</Label>
+                          <FormInput
+                            id="work-status"
+                            value={field.state.value}
+                            required
+                            disabled={saving}
+                            onChange={(event) => field.handleChange(event.target.value)}
+                          />
+                        </div>
+                      )}
+                    </form.Field>
+                    {fieldInputs(false)}
+                  </div>
+                }
+              />
+            </>
+          )}
+        </Form>
+      </section>
+    </FormTimeZoneContext>
   );
 }

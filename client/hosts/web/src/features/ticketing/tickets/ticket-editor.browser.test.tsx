@@ -4,11 +4,13 @@ import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { TimeZoneSetting } from "#/features/account/TimeZoneSetting.tsx";
 import {
   UnsavedChangesContext,
   type UnsavedCheck,
 } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
+import { settingsIn, testZones, type TestZone } from "#/test/time-zones.ts";
 import { CreateTicket } from "./CreateTicket.tsx";
 import { TicketDetail } from "./TicketDetail.tsx";
 
@@ -58,7 +60,7 @@ const discussion = { id: "topic", title: "Root cause", description: "Seen twice"
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 
 /** Renders the screen and returns whether leaving it would lose something. */
-function open(screen: "create" | "detail") {
+function open(screen: "create" | "detail", due = ticket.customFields.due, zone: TestZone = "Asia/Ho_Chi_Minh") {
   const checks = new Set<UnsavedCheck>();
 
   const register = (check: UnsavedCheck) => {
@@ -68,7 +70,10 @@ function open(screen: "create" | "detail") {
   };
 
   const sdk = {
-    tickets: { get: ok({ ticket, template }), history: ok([]) },
+    tickets: {
+      get: ok({ ticket: { ...ticket, customFields: { ...ticket.customFields, due } }, template }),
+      history: ok([]),
+    },
     ticketDiscussions: {
       list: ok([]),
       create: createDiscussion,
@@ -76,6 +81,11 @@ function open(screen: "create" | "detail") {
       listComments: ok([]),
     },
     ticketTypes: { list: ok([type]) },
+    accountSettings: {
+      get: ok(settingsIn(zone)),
+      timeZones: ok(testZones),
+      change: async ({ timeZone }: { timeZone: TestZone }) => ok(settingsIn(timeZone))(),
+    },
   } as never;
 
   render(
@@ -83,7 +93,10 @@ function open(screen: "create" | "detail") {
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SDKProvider sdk={sdk}>
           <UnsavedChangesContext value={{ register, confirmLeave: (leave) => leave(), release: () => checks.clear() }}>
-            <DialogScope>{screen === "create" ? <CreateTicket /> : <TicketDetail id={id} />}</DialogScope>
+            <DialogScope>
+              <TimeZoneSetting />
+              {screen === "create" ? <CreateTicket /> : <TicketDetail id={id} />}
+            </DialogScope>
           </UnsavedChangesContext>
         </SDKProvider>
       </QueryClientProvider>
@@ -112,6 +125,40 @@ test("a Ticket edit is unsaved while a value differs from the stored one, valid 
   await userEvent.fill(title, "VPN is slow");
   await userEvent.click(page.getByRole("button", { name: "Cancel" }));
   await expect.element(title).not.toBeInTheDocument();
+  expect(unsaved()).toBe(false);
+});
+
+test(
+  "a date-time is unsaved once it is entered differently, finished or not, but not in another zone",
+  { meta },
+  async () => {
+    const unsaved = open("detail");
+    await userEvent.click(button("Edit ticket"));
+    const time = page.getByLabelText("due, time");
+    await expect.element(time).toHaveValue("16:30:15.123");
+    await userEvent.click(page.getByRole("combobox", { name: "Time zone" }));
+    await userEvent.click(page.getByRole("option", { name: "Asia/Tokyo (UTC+09:00)" }));
+    await expect.element(page.getByText("Time zone saved.")).toBeVisible();
+
+    expect(unsaved()).toBe(false);
+    await userEvent.fill(time, "");
+    expect(unsaved()).toBe(true);
+    await userEvent.fill(time, "16:30:15.123");
+    expect(unsaved()).toBe(false);
+    await userEvent.fill(time, "17:30");
+    expect(unsaved()).toBe(true);
+  },
+);
+
+test("the other offset of a date-time that occurs twice is unsaved", { meta }, async () => {
+  const unsaved = open("detail", "2026-11-01T06:30:00Z", "America/New_York");
+  await userEvent.click(button("Edit ticket"));
+
+  await expect.element(button("UTC-05:00")).toHaveAttribute("aria-pressed", "true");
+  expect(unsaved()).toBe(false);
+  await userEvent.click(button("UTC-04:00"));
+  expect(unsaved()).toBe(true);
+  await userEvent.click(button("UTC-05:00"));
   expect(unsaved()).toBe(false);
 });
 

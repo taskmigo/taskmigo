@@ -1,6 +1,7 @@
 import { countCharacters } from "@taskmigo/foundation/text";
 import type { z } from "zod";
 import { enumOption, type EnumOption, type LocalizedLabels } from "@taskmigo/protocol";
+import { isInstant, latestInstant, sameEntry } from "#/features/account/time-zone/local-date-time.ts";
 import type { templateField, Ticket } from "#/features/ticketing/model.ts";
 
 export type TemplateField = z.infer<typeof templateField>;
@@ -14,22 +15,9 @@ export interface TicketValues {
   fields: Readonly<Record<string, string | readonly string[]>>;
 }
 
-export function fieldInputValue(field: TemplateField, value: unknown): string {
+function fieldInputValue(value: unknown): string {
   if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") {
     return "";
-  }
-  if (field.dataType === "DATETIME" && typeof value === "string") {
-    const date = new Date(value);
-    if (!Number.isFinite(date.getTime())) {
-      throw new TypeError("Invalid stored date and time for " + field.key + ".");
-    }
-
-    return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
-      .toISOString()
-      .slice(0, -1)
-      .replace(/(\.\d*?[1-9])0+$/, "$1")
-      .replace(/\.0+$/, "")
-      .replace(/:00$/, "");
   }
 
   return String(value);
@@ -56,7 +44,7 @@ export function initialFieldValues(fields: TemplateField[], stored?: Record<stri
     fields.map((field) => {
       const value = stored?.[field.key];
       if (!allowsMultiple(field)) {
-        return [field.key, fieldInputValue(field, value)];
+        return [field.key, fieldInputValue(value)];
       }
       const selected = new Set(selectedKeys(value));
 
@@ -70,6 +58,21 @@ export function optionText(field: TemplateField, key: string, resolve: ResolveLa
   const option = enumOptions(field).find((candidate) => candidate.key === key);
 
   return option ? resolve(option.labels) : key;
+}
+
+/** The first and last instant that a DATETIME field accepts. */
+export function dateTimeLimits(field: TemplateField) {
+  const [minimum, maximum] = ["minimum", "maximum"].map((name) => {
+    const limit = field.constraints?.[name];
+
+    return typeof limit === "string" ? limit : undefined;
+  });
+
+  return { minimum, maximum };
+}
+
+export function hasDateTime(fields: readonly Pick<TemplateField, "dataType">[]): boolean {
+  return fields.some(({ dataType }) => dataType === "DATETIME");
 }
 
 function parseFieldValue(field: TemplateField, label: string, raw: string): Exclude<FieldValue, null | string[]> {
@@ -90,12 +93,18 @@ function parseFieldValue(field: TemplateField, label: string, raw: string): Excl
       return raw === "true";
     }
     case "DATETIME": {
-      const value = new Date(raw);
-      if (!Number.isFinite(value.getTime())) {
-        throw new TypeError(label + " must be a valid date and time.");
+      // The control itself says what is missing.
+      if (!isInstant(raw)) {
+        throw new TypeError(label + " is not a complete date and time.");
       }
 
-      return value.toISOString();
+      const { minimum, maximum } = dateTimeLimits(field);
+      const last = Date.parse(maximum ?? latestInstant);
+      if ((minimum && Date.parse(raw) < Date.parse(minimum)) || Date.parse(raw) > last) {
+        throw new RangeError(label + " is outside its limits.");
+      }
+
+      return raw;
     }
     case "ENUM": {
       if (!enumOptions(field).some(({ key }) => key === raw)) {
@@ -166,8 +175,9 @@ function readFields(
         // oxlint-disable-next-line unicorn/no-null -- null clears the stored selection
         return original ? [[field.key, null]] : [];
       }
-      // Compare the displayed value before conversion so an unchanged instant is never rounded or reinterpreted.
-      if (original && raw === fieldInputValue(field, previous)) {
+      const stored = fieldInputValue(previous);
+      // An instant that means the same is never sent, because the stored one can be more precise.
+      if (original && (raw === stored || (field.dataType === "DATETIME" && sameEntry(raw, stored)))) {
         return [];
       }
       if (raw === "") {

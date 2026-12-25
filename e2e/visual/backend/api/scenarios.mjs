@@ -27,16 +27,26 @@ import {
 } from "./fixtures.ts";
 import { playgroundOperations, runPlayground } from "./statement-playground.ts";
 import { createDiscussionHandlers } from "./ticket-discussions.ts";
-import { bugTemplates, bugValues, registry } from "./ticket-administration.ts";
+import {
+  bugTemplates,
+  bugValues,
+  dateTimeRegistry,
+  dateTimeTemplates,
+  dateTimeValues,
+  registry,
+} from "./ticket-administration.ts";
 import { settingsWith, timeZones } from "./time-zones.ts";
 
 const json = HttpResponse.json;
 const aclLog = createAclLog({ people, roles, groups });
 
-const managedTypes = types.map((type) => (type.key === "bug" ? { ...type, currentTemplate: bugTemplates[1] } : type));
-const managedTickets = tickets.map((ticket, index) =>
-  index === 0 ? { ...ticket, templateVersionId: bugTemplates[1].id, customFields: bugValues } : ticket,
-);
+const typesWith = (bug) => types.map((type) => (type.key === "bug" ? { ...type, currentTemplate: bug } : type));
+const ticketsWith = (bug, customFields) =>
+  tickets.map((ticket, index) => (index === 0 ? { ...ticket, templateVersionId: bug.id, customFields } : ticket));
+const managedTypes = typesWith(bugTemplates[1]);
+const managedTickets = ticketsWith(bugTemplates[1], bugValues);
+const dateTimeTypes = typesWith(dateTimeTemplates[1]);
+const dateTimeTickets = ticketsWith(dateTimeTemplates[1], dateTimeValues);
 
 // Deterministic analysis responses for visual scenarios, not a second query compiler.
 const visualQueryFields = [
@@ -477,18 +487,27 @@ export function createWorkspaceHandlers() {
     Object.fromEntries(keys.filter((key) => key in source).map((key) => [key, source[key]]));
   const scopeOf = (request) => request.headers.get("x-taskmigo-visual-scenario");
   const fieldScenario = (request) => scopeOf(request)?.startsWith("ticket-field-management:");
-  const fieldsFor = (request) => scopedFields.get(scopeOf(request)) ?? registry;
+  const dateTimes = (request) => scopeOf(request)?.startsWith("ticket-date-time");
+  const fieldsFor = (request) =>
+    scopedFields.get(scopeOf(request)) ?? (dateTimes(request) ? dateTimeRegistry : registry);
   const historical = (request) => scopeOf(request)?.startsWith("ticket-edit:");
   const peopleFor = (request) =>
     scopedPeople.get(scopeOf(request)) ?? people.filter((item) => item.id !== signedInUserId);
   const typeScenario = (request) => scopeOf(request)?.startsWith("ticket-type-management:");
   const managed = (request) => typeScenario(request) || scopeOf(request)?.startsWith("ticket-enum:");
-  const initialTypes = (request) => (managed(request) ? managedTypes : types);
+  const initialTypes = (request) => {
+    if (dateTimes(request)) return dateTimeTypes;
+    return managed(request) ? managedTypes : types;
+  };
   const typesFor = (request) =>
     scopedTypes.get(scopeOf(request)) ?? (historical(request) ? historicalTypes : initialTypes(request));
-  const initialTickets = (request) => (managed(request) ? managedTickets : tickets);
+  const initialTickets = (request) => {
+    if (dateTimes(request)) return dateTimeTickets;
+    return managed(request) ? managedTickets : tickets;
+  };
   const templatesFor = (request, typeId) => {
     const type = typesFor(request).find((item) => item.id === typeId);
+    if (dateTimes(request) && type?.key === "bug") return dateTimeTemplates;
     if (managed(request) && type?.key === "bug") return scopedTemplates.get(scopeOf(request)) ?? bugTemplates;
     return type?.currentTemplate ? [type.currentTemplate] : [];
   };
@@ -506,15 +525,20 @@ export function createWorkspaceHandlers() {
     });
   const ticketsFor = (request) =>
     scopedTickets.get(scopeOf(request)) ?? (historical(request) ? historicalTickets : initialTickets(request));
-  // Accounts have chosen UTC unless a scenario starts without a choice.
-  const settingsFor = (request) => {
-    const scope = scopeOf(request);
-    return settingsWith(scopedTimeZones.get(scope) ?? (scope?.startsWith("time-zone-unset:") ? null : "UTC"));
+  // Accounts have chosen UTC unless a scenario starts without a choice, or is about entering times.
+  const initialTimeZone = (request) => {
+    if (dateTimes(request)) return "America/New_York";
+    return scopeOf(request)?.startsWith("time-zone-unset:") ? null : "UTC";
   };
+  const settingsFor = (request) => settingsWith(scopedTimeZones.get(scopeOf(request)) ?? initialTimeZone(request));
 
   return [
     ...createDiscussionHandlers({ people, signedInUserId, pageOf, success, scopeOf }),
-    http.get("/api/v0/me/settings", ({ request }) => json(success(settingsFor(request)))),
+    http.get("/api/v0/me/settings", ({ request }) =>
+      scopeOf(request)?.startsWith("ticket-date-time-locked:")
+        ? json({ error: "Settings unavailable" }, { status: 503 })
+        : json(success(settingsFor(request))),
+    ),
     http.patch("/api/v0/me/settings", async ({ request }) => {
       const scope = scopeOf(request);
       const { timeZone } = await request.json();
@@ -609,7 +633,7 @@ export function createWorkspaceHandlers() {
       return json(success(updated));
     }),
     http.get("/api/v0/ticket-fields", ({ request }) =>
-      json(success(fieldScenario(request) || typeScenario(request) ? fieldsFor(request) : [])),
+      json(success(fieldScenario(request) || typeScenario(request) || dateTimes(request) ? fieldsFor(request) : [])),
     ),
     http.post("/api/v0/ticket-fields", async ({ request }) => {
       if (!fieldScenario(request))

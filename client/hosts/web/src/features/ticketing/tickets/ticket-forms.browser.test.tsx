@@ -1,11 +1,15 @@
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import type { AccountSettings } from "@taskmigo/protocol";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, beforeEach, expect, onTestFinished, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { TimeZoneNotice } from "#/features/account/time-zone/TimeZoneNotice.tsx";
+import { TimeZoneSetting } from "#/features/account/TimeZoneSetting.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
+import { settingsIn, testZones, type TestZone } from "#/test/time-zones.ts";
 import { CreateTicket } from "./CreateTicket.tsx";
 import { TicketDetail } from "./TicketDetail.tsx";
 
@@ -73,12 +77,14 @@ const ticketWith = (changes: object) => ok({ ticket: { ...ticket, ...changes }, 
 const read = vi.fn<() => Promise<unknown>>();
 const create = vi.fn<(input: unknown) => Promise<unknown>>();
 const update = vi.fn<(input: { patch: unknown }) => Promise<unknown>>();
+const account = vi.fn<() => Promise<unknown>>();
 
 beforeEach(() => {
   push.mockReset();
   read.mockReset().mockResolvedValue(ticketWith({}));
   create.mockReset().mockResolvedValue(ok({ id }));
   update.mockReset().mockResolvedValue(ok({}));
+  account.mockReset().mockResolvedValue(ok(settingsIn("UTC")));
 });
 
 afterEach(cleanup);
@@ -90,7 +96,7 @@ function clickTwice(name: string) {
   target.click();
 }
 
-function show(screen: ReactNode) {
+function show(screen: ReactNode, types: unknown[] = [incident, request]) {
   const sdk = {
     tickets: {
       get: read,
@@ -99,7 +105,12 @@ function show(screen: ReactNode) {
       update,
     },
     ticketDiscussions: { list: answer([]) },
-    ticketTypes: { list: answer([incident, request]) },
+    ticketTypes: { list: answer(types) },
+    accountSettings: {
+      get: account,
+      timeZones: answer(testZones),
+      change: async ({ timeZone }: { timeZone: TestZone }) => ok(settingsIn(timeZone)),
+    },
   };
 
   return render(
@@ -134,8 +145,6 @@ async function edit() {
   await expect.element(input("Title")).toHaveValue("VPN is down");
 }
 
-const local = (text: string) => new Date(text).toISOString();
-
 test(
   "an edit sends each changed value with its type and clears the emptied ones",
   { meta: { requirement: ["TICKET-UI-0002", "TICKET-FIELD-FR-0009"] } },
@@ -146,7 +155,8 @@ test(
     await userEvent.fill(input("team"), "");
     await userEvent.fill(input("effort"), "0.50");
     await userEvent.fill(input("day"), "2026-12-31");
-    await userEvent.fill(input("due"), "2027-01-02T10:15");
+    await userEvent.fill(input("due, date"), "2027-01-02");
+    await userEvent.fill(input("due, time"), "10:15");
     await choose("urgent", "Yes");
     await choose("severity", "Choose a value");
     await userEvent.click(button("Remove VPN"));
@@ -164,7 +174,7 @@ test(
           team: null,
           effort: 0.5,
           day: "2026-12-31",
-          due: local("2027-01-02T10:15"),
+          due: "2027-01-02T10:15:00.000Z",
           urgent: true,
           // oxlint-disable-next-line unicorn/no-null -- null clears the stored value
           severity: null,
@@ -384,4 +394,305 @@ test("a refused creation keeps the values and can be sent again", async () => {
   await userEvent.click(button("Create ticket"));
   await expect.poll(() => push.mock.calls).toEqual([["/work/tickets"]]);
   expect(create).toHaveBeenCalledTimes(2);
+});
+
+const due = page.getByRole("group", { name: "due", exact: true });
+
+const deployment = type("deployment", "Deployment", [
+  field("due", "DATETIME", { minimum: "2026-01-01T00:00:00Z", maximum: "2026-12-31T00:00:00Z" }),
+]);
+
+const cutover = type("cutover", "Cutover", [field("due", "DATETIME", { minimum: "2026-11-01T06:00:00Z" })]);
+
+async function enterDue(date: string, time: string) {
+  await userEvent.fill(input("due, date"), date);
+  await userEvent.fill(input("due, time"), time);
+}
+
+async function createIn(settings: Pick<AccountSettings, "timeZone" | "timeZoneRules">, typeName: string) {
+  account.mockResolvedValue(ok(settings));
+  show(<CreateTicket />, [incident, deployment, cutover]);
+  await userEvent.fill(input("Title"), "Release");
+  await choose("Ticket type", typeName);
+  await userEvent.fill(input("Status"), "Open");
+}
+
+async function editIn(zone: TestZone, dueAt: string) {
+  account.mockResolvedValue(ok(settingsIn(zone)));
+  read.mockResolvedValue(ticketWith({ customFields: { ...stored, due: dueAt } }));
+
+  show(
+    <>
+      <TimeZoneSetting />
+      <TicketDetail id={id} />
+    </>,
+  );
+
+  await userEvent.click(button("Edit ticket"));
+}
+
+async function moveAccountTo(name: string) {
+  await userEvent.click(page.getByRole("combobox", { name: "Time zone" }));
+  await userEvent.click(page.getByRole("option", { name }));
+  await expect.element(page.getByText("Time zone saved.")).toBeVisible();
+}
+
+const patches = () => update.mock.calls.map(([{ patch }]) => patch);
+
+describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-UI-0002", "TICKET-UI-0004"] } }, () => {
+  test("of a new Ticket is in the time zone of the account; a date has none", async () => {
+    await createIn(settingsIn("America/New_York"), "Incident");
+    await userEvent.fill(input("day"), "2026-07-01");
+    await enterDue("2026-07-01", "21:30");
+    await expect.element(due).toHaveTextContent("America/New_York (UTC-04:00)");
+    await expect.element(page.getByText("America/New_York")).toHaveLength(1);
+    await userEvent.click(button("Create ticket"));
+
+    await expect.poll(() => push.mock.calls.length).toBe(1);
+
+    expect(create.mock.calls[0]?.[0]).toMatchObject({
+      customFields: { day: "2026-07-01", due: "2026-07-02T01:30:00.000Z" },
+    });
+  });
+
+  test.each(["America/New_York", "Asia/Nowhere"])(
+    "follows the rules of the server in %s, not the browser's",
+    async (name) => {
+      await createIn({ timeZone: name, timeZoneRules: { name, initialOffset: 7.5 * 3600, changes: [] } }, "Incident");
+      await enterDue("2026-07-01", "21:30");
+      await expect.element(due).toHaveTextContent(`${name} (UTC+07:30)`);
+      await userEvent.click(button("Create ticket"));
+
+      await expect.poll(() => push.mock.calls.length).toBe(1);
+      expect(create.mock.calls[0]?.[0]).toMatchObject({ customFields: { due: "2026-07-01T14:00:00.000Z" } });
+    },
+  );
+
+  test(
+    "is not sent while it does not exist or can mean two moments",
+    { meta: { requirement: ["GENERAL-AC-0010", "GENERAL-AC-0011"] } },
+    async () => {
+      await createIn(settingsIn("America/New_York"), "Incident");
+      for (const [date, time] of [
+        ["2026-03-08", "02:30"],
+        ["2026-11-01", "01:30"],
+      ] as const) {
+        await enterDue(date, time);
+        await expect.element(page.getByText("due is not a complete date and time.")).not.toBeInTheDocument();
+        await userEvent.click(button("Create ticket"));
+        await expect.element(page.getByText("due is not a complete date and time.")).toBeVisible();
+      }
+      expect(create).not.toHaveBeenCalled();
+
+      await userEvent.click(button("UTC-05:00"));
+      create.mockResolvedValueOnce({ ok: false, status: 503 });
+      await userEvent.click(button("Create ticket"));
+      await expect.element(page.getByText("Unable to create ticket")).toBeVisible();
+      await expect.element(button("UTC-05:00")).toHaveAttribute("aria-pressed", "true");
+      await userEvent.click(button("Create ticket"));
+      await expect.poll(() => push.mock.calls.length).toBe(1);
+
+      expect(create.mock.calls).toMatchObject(
+        Array.from({ length: 2 }, () => [{ customFields: { due: "2026-11-01T06:30:00.000Z" } }]),
+      );
+    },
+  );
+
+  test("outside its limits is refused, and the limits read in the time zone of the account", async () => {
+    await createIn(settingsIn("Asia/Tokyo"), "Deployment");
+
+    await expect
+      .element(due)
+      .toHaveTextContent("From Jan 1, 2026, 09:00 (UTC+09:00) to Dec 31, 2026, 09:00 (UTC+09:00)");
+
+    await enterDue("2026-12-31", "09:01");
+    await userEvent.click(button("Create ticket"));
+    await expect.element(page.getByText("due is outside its limits.")).toBeVisible();
+    await userEvent.fill(input("due, time"), "09:00");
+    await userEvent.click(button("Create ticket"));
+
+    await expect.poll(() => push.mock.calls.length).toBe(1);
+    expect(create.mock.calls[0]?.[0]).toMatchObject({ customFields: { due: "2026-12-31T00:00:00.000Z" } });
+  });
+
+  test("after the last moment that the server can read is not sent", async () => {
+    await createIn(settingsIn("America/New_York"), "Incident");
+    await enterDue("9999-12-31", "19:00");
+    await expect.element(page.getByText("This is after the last accepted time.")).toBeVisible();
+    await userEvent.click(button("Create ticket"));
+    await expect.element(page.getByText("due is outside its limits.")).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+    await userEvent.fill(input("due, time"), "18:59");
+    await userEvent.click(button("Create ticket"));
+
+    await expect.poll(() => push.mock.calls.length).toBe(1);
+    expect(create.mock.calls[0]?.[0]).toMatchObject({ customFields: { due: "9999-12-31T23:59:00.000Z" } });
+  });
+
+  test("that occurs twice is within its limits only with the offset that is", async () => {
+    await createIn(settingsIn("America/New_York"), "Cutover");
+    await enterDue("2026-11-01", "01:30");
+    await userEvent.click(button("UTC-04:00"));
+    await userEvent.click(button("Create ticket"));
+    await expect.element(page.getByText("due is outside its limits.")).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+    await userEvent.click(button("UTC-05:00"));
+    await userEvent.click(button("Create ticket"));
+
+    await expect.poll(() => push.mock.calls.length).toBe(1);
+    expect(create.mock.calls[0]?.[0]).toMatchObject({ customFields: { due: "2026-11-01T06:30:00.000Z" } });
+  });
+
+  test.each([
+    ["Asia/Kathmandu", "2026-12-24T09:30:15.123456Z", "(UTC+05:45)", "15:15:15.123"],
+    ["America/New_York", "2026-11-01T06:30:00Z", "(UTC-05:00)", "01:30"],
+  ] as const)("in %s that is entered again as it was is not sent", async (zone, dueAt, offset, time) => {
+    await editIn(zone, dueAt);
+    await expect.element(due).toHaveTextContent(`${zone} ${offset}`);
+    await expect.element(input("due, time")).toHaveValue(time);
+    await userEvent.fill(input("due, time"), "05:00");
+    await userEvent.fill(input("due, time"), time);
+    if (zone === "America/New_York") {
+      await userEvent.click(button("UTC-05:00"));
+    }
+    await userEvent.click(button("Save changes"));
+
+    await expect.element(button("Edit ticket")).toBeVisible();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  test("that occurs twice can move to its other offset", async () => {
+    await editIn("America/New_York", "2026-11-01T06:30:00Z");
+    await expect.element(button("UTC-05:00")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(button("UTC-04:00"));
+    await userEvent.click(button("Save changes"));
+
+    await expect.element(button("Edit ticket")).toBeVisible();
+    expect(patches()).toEqual([{ customFields: { due: "2026-11-01T05:30:00.000Z" } }]);
+  });
+
+  test("without its time is refused, and an emptied one is removed", async () => {
+    await editIn("Asia/Ho_Chi_Minh", "2026-12-24T09:30:00Z");
+    await userEvent.fill(input("due, time"), "");
+    await userEvent.click(button("Save changes"));
+    await expect.element(page.getByText("Enter both a date and a time.")).toBeVisible();
+    expect(update).not.toHaveBeenCalled();
+    await userEvent.fill(input("due, date"), "");
+    await userEvent.click(button("Save changes"));
+
+    await expect.element(button("Edit ticket")).toBeVisible();
+    // oxlint-disable-next-line unicorn/no-null -- null clears the stored value
+    expect(patches()).toEqual([{ customFields: { due: null } }]);
+  });
+
+  test(
+    "keeps the time zone of its form, and shows in the new one after the save",
+    { meta: { requirement: ["GENERAL-AC-0012"] } },
+    async () => {
+      await editIn("Asia/Ho_Chi_Minh", "2026-12-24T09:30:00Z");
+      await userEvent.fill(input("due, time"), "10:00");
+      await moveAccountTo("Asia/Tokyo (UTC+09:00)");
+      await expect.element(due).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+      await expect.element(input("due, time")).toHaveValue("10:00");
+      read.mockResolvedValue(ticketWith({ customFields: { ...stored, due: "2026-12-24T03:00:00Z" } }));
+      await userEvent.click(button("Save changes"));
+
+      await expect.element(page.getByText("Dec 24, 2026, 12:00")).toBeVisible();
+      expect(patches()).toEqual([{ customFields: { due: "2026-12-24T03:00:00.000Z" } }]);
+      await userEvent.click(button("Edit ticket"));
+      await expect.element(due).toHaveTextContent("Asia/Tokyo (UTC+09:00)");
+      await expect.element(input("due, time")).toHaveValue("12:00");
+    },
+  );
+
+  test("of a new Ticket keeps the time zone that applied when the first one appeared", async () => {
+    show(
+      <>
+        <TimeZoneSetting />
+        <CreateTicket />
+      </>,
+      [incident, deployment],
+    );
+
+    await userEvent.fill(input("Title"), "Release");
+    await moveAccountTo("Asia/Ho_Chi_Minh (UTC+07:00)");
+    await choose("Ticket type", "Incident");
+    await expect.element(due).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+    await moveAccountTo("Asia/Tokyo (UTC+09:00)");
+    await choose("Ticket type", "Deployment");
+    await expect.element(due).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+  });
+
+  test("stays as it is while the time zone cannot be read, and other values are saved", async () => {
+    account.mockResolvedValue({ ok: false, status: 503 });
+    show(<TicketDetail id={id} />);
+    await userEvent.click(button("Edit ticket"));
+    await expect.element(due).toHaveTextContent("Dec 24, 2026, 09:30:15 (UTC+00:00)");
+    await expect.element(due).toHaveTextContent("This cannot be changed until your time zone is loaded.");
+    await expect.element(input("due, date")).not.toBeInTheDocument();
+    await userEvent.fill(input("Title"), "VPN is slow");
+    await userEvent.fill(input("day"), "2026-12-31");
+    await userEvent.click(button("Save changes"));
+
+    await expect.element(button("Edit ticket")).toBeVisible();
+    expect(patches()).toEqual([{ title: "VPN is slow", customFields: { day: "2026-12-31" } }]);
+  });
+
+  test("can be entered once the time zone is there, and other values stay", async () => {
+    const first = Promise.withResolvers<unknown>();
+    account.mockReturnValueOnce(first.promise).mockResolvedValue(ok(settingsIn("Asia/Ho_Chi_Minh")));
+
+    show(
+      <>
+        <TimeZoneNotice />
+        <CreateTicket />
+      </>,
+    );
+
+    await choose("Ticket type", "Incident");
+    await expect.element(due).toHaveTextContent("Loading your time zone…");
+    await expect.element(input("due, date")).not.toBeInTheDocument();
+    await userEvent.fill(input("Title"), "Release");
+    await userEvent.fill(input("day"), "2026-12-31");
+    first.resolve({ ok: false, status: 503 });
+    await expect.element(due).toHaveTextContent("This cannot be changed until your time zone is loaded.");
+    await userEvent.fill(input("Status"), "Open");
+    await userEvent.click(button("Try again"));
+    await enterDue("2026-12-31", "09:00");
+    await expect.element(due).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+    await userEvent.click(button("Create ticket"));
+
+    await expect.poll(() => push.mock.calls.length).toBe(1);
+
+    expect(create.mock.calls[0]?.[0]).toMatchObject({
+      title: "Release",
+      status: "Open",
+      customFields: { day: "2026-12-31", due: "2026-12-31T02:00:00.000Z" },
+    });
+  });
+
+  test("that is optional does not stop a new Ticket while the time zone cannot be read", async () => {
+    account.mockResolvedValue({ ok: false, status: 503 });
+    show(<CreateTicket />);
+    await userEvent.fill(input("Title"), "Release");
+    await choose("Ticket type", "Incident");
+    await userEvent.fill(input("Status"), "Open");
+    await expect.element(due).toHaveTextContent("This cannot be changed until your time zone is loaded.");
+    await userEvent.click(button("Create ticket"));
+
+    await expect.poll(() => push.mock.calls.length).toBe(1);
+    expect(create.mock.calls[0]?.[0]).toMatchObject({ title: "Release", customFields: {} });
+  });
+
+  test("that is required stops a new Ticket while the time zone cannot be read", async () => {
+    account.mockResolvedValue({ ok: false, status: 503 });
+    show(<CreateTicket />, [type("release", "Release", [field("due", "DATETIME", {}, true)])]);
+    await userEvent.fill(input("Title"), "Release");
+    await choose("Ticket type", "Release");
+    await userEvent.fill(input("Status"), "Open");
+    await userEvent.click(button("Create ticket"));
+
+    await expect.element(page.getByText("due is required.")).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+  });
 });

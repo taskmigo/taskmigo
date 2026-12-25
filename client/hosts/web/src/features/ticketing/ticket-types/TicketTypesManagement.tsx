@@ -27,6 +27,8 @@ import { isExpiredSession, unwrapSdkResult } from "#/internal/shared/resources/s
 import { TicketTypeBadge } from "./TicketTypeBadge";
 import { TicketTemplateEditor } from "./TicketTemplateEditor";
 import { serializeField, templateValid, type TemplateDraftField } from "./ticket-template-management-model";
+import { hasDateTime } from "#/features/ticketing/tickets/ticket-form-values.ts";
+import { FormTimeZoneContext, useFormTimeZone } from "#/features/account/time-zone/use-time-zone.ts";
 import { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
 import { typeMutationFailure } from "./ticket-type-management-model";
 import { useCreateTicketType } from "./ticket-type-queries";
@@ -74,6 +76,8 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
 
   const canSubmit = useSelector(form.store, (state) => state.canSubmit);
   const selected = useSelector(form.store, (state) => state.values.fields);
+
+  const timeZone = useFormTimeZone(hasDateTime(selected));
 
   // Depends on the registry, which loads apart from the form, so it cannot be a validator of the form.
   const selectionUsable =
@@ -132,12 +136,14 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
           </div>
           <form.Field name="fields">
             {(field) => (
-              <TicketTemplateEditor
-                fields={field.state.value}
-                registry={registry}
-                disabled={saving}
-                onChange={field.handleChange}
-              />
+              <FormTimeZoneContext value={timeZone}>
+                <TicketTemplateEditor
+                  fields={field.state.value}
+                  registry={registry}
+                  disabled={saving}
+                  onChange={field.handleChange}
+                />
+              </FormTimeZoneContext>
             )}
           </form.Field>
         </section>

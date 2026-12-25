@@ -14,12 +14,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Form } from "#/internal/shared/Form.tsx";
 import { isExpiredSession, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { Instant } from "#/features/account/time-zone/Instant.tsx";
+import { FormTimeZoneContext, useFormTimeZone } from "#/features/account/time-zone/use-time-zone.ts";
 import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { isMarkdownDescription, type Ticket, type TicketType } from "#/features/ticketing/model.ts";
 import { hasDrafts, initialDiscussions } from "../discussions/discussion-state";
 import { TicketActivity } from "./TicketActivity";
 import { TicketFieldInputs } from "./TicketFieldInputs";
 import {
+  hasDateTime,
   initialFieldValues,
   optionText,
   readingProblem,
@@ -278,6 +280,7 @@ function TicketEditor({
       ? (errorText(mutation.error) ?? t("updateFailed"))
       : undefined);
 
+  const timeZone = useFormTimeZone(hasDateTime(fields));
   const hasDescription = fields.some((field) => isMarkdownDescription(field));
 
   useWarnBeforeLeaving(() => {
@@ -304,65 +307,67 @@ function TicketEditor({
   );
 
   return (
-    <Form form={form} className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("edit")}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
-            {t("cancel")}
-          </Button>
-          <Button type="submit" disabled={saving}>
-            {saving ? t("saving") : t("save")}
-          </Button>
+    <FormTimeZoneContext value={timeZone}>
+      <Form form={form} className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight">{t("edit")}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
+              {t("cancel")}
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? t("saving") : t("save")}
+            </Button>
+          </div>
         </div>
-      </div>
-      {failure && (
-        <Alert variant="destructive">
-          <AlertTitle>{t("updateFailed")}</AlertTitle>
-          <AlertDescription>{failure}</AlertDescription>
-        </Alert>
-      )}
-      <form.Field name="title">
-        {(field) => (
-          <div className="space-y-2">
-            <Label htmlFor="work-title">{t("titleLabel")}</Label>
-            <FormInput
-              id="work-title"
-              value={field.state.value}
-              required
-              disabled={saving}
-              onChange={(event) => field.handleChange(event.target.value)}
-            />
-          </div>
+        {failure && (
+          <Alert variant="destructive">
+            <AlertTitle>{t("updateFailed")}</AlertTitle>
+            <AlertDescription>{failure}</AlertDescription>
+          </Alert>
         )}
-      </form.Field>
-      <TicketWorkspace
-        editableDescription
-        description={hasDescription && fieldInputs(true)}
-        properties={
-          <div className={propertyGrid(hasDescription)}>
-            <div className="min-w-0 space-y-2">
-              <p className="text-sm font-medium">{t("ticketType")}</p>
-              <TicketTypeBadge type={type} surface="card" />
+        <form.Field name="title">
+          {(field) => (
+            <div className="space-y-2">
+              <Label htmlFor="work-title">{t("titleLabel")}</Label>
+              <FormInput
+                id="work-title"
+                value={field.state.value}
+                required
+                disabled={saving}
+                onChange={(event) => field.handleChange(event.target.value)}
+              />
             </div>
-            <form.Field name="status">
-              {(field) => (
-                <div className="min-w-0 space-y-2">
-                  <Label htmlFor="work-status">{t("status")}</Label>
-                  <FormInput
-                    id="work-status"
-                    value={field.state.value}
-                    required
-                    disabled={saving}
-                    onChange={(event) => field.handleChange(event.target.value)}
-                  />
-                </div>
-              )}
-            </form.Field>
-            {fieldInputs(false)}
-          </div>
-        }
-      />
-    </Form>
+          )}
+        </form.Field>
+        <TicketWorkspace
+          editableDescription
+          description={hasDescription && fieldInputs(true)}
+          properties={
+            <div className={propertyGrid(hasDescription)}>
+              <div className="min-w-0 space-y-2">
+                <p className="text-sm font-medium">{t("ticketType")}</p>
+                <TicketTypeBadge type={type} surface="card" />
+              </div>
+              <form.Field name="status">
+                {(field) => (
+                  <div className="min-w-0 space-y-2">
+                    <Label htmlFor="work-status">{t("status")}</Label>
+                    <FormInput
+                      id="work-status"
+                      value={field.state.value}
+                      required
+                      disabled={saving}
+                      onChange={(event) => field.handleChange(event.target.value)}
+                    />
+                  </div>
+                )}
+              </form.Field>
+              {fieldInputs(false)}
+            </div>
+          }
+        />
+      </Form>
+    </FormTimeZoneContext>
   );
 }

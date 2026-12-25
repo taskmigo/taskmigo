@@ -8,6 +8,7 @@ import type {
   TemplateVersion,
 } from "@taskmigo/protocol";
 import { z } from "zod";
+import { sameEntry } from "#/features/account/time-zone/local-date-time.ts";
 import { validLabel } from "#/features/ticketing/labels/translations-model.ts";
 
 export type DraftOption = {
@@ -173,7 +174,7 @@ export function serializeField(field: TemplateDraftField, base?: TemplateDraftFi
     throw new Error("Invalid Template field.");
   }
   const constraints: NonNullable<TemplateFieldInput["constraints"]> = {};
-  const { minimum, maximum } = normalizedBounds(field);
+  const { minimum, maximum } = normalizedBounds(base ? withStoredBounds(base, field) : field);
   if (field.dataType === "STRING") {
     if (minimum !== undefined) {
       constraints.minLength = Number(minimum);
@@ -201,6 +202,17 @@ export function serializeField(field: TemplateDraftField, base?: TemplateDraftFi
   }
 
   return { fieldId: field.fieldId, labels: field.labels, required: field.required, constraints };
+}
+
+/** Entering the same moment again keeps the stored text, which can be more precise than what a person can enter. */
+function withStoredBounds(base: TemplateDraftField, field: TemplateDraftField): TemplateDraftField {
+  return field.dataType === "DATETIME"
+    ? {
+        ...field,
+        minimum: sameEntry(base.minimum, field.minimum) ? base.minimum : field.minimum,
+        maximum: sameEntry(base.maximum, field.maximum) ? base.maximum : field.maximum,
+      }
+    : field;
 }
 
 function normalizedBounds({ dataType, minimum, maximum }: TemplateDraftField) {
@@ -261,7 +273,7 @@ function labelDifferences(before: LocalizedLabels, after: LocalizedLabels) {
 export function fieldDifferences(before: TemplateDraftField, after: TemplateDraftField): FieldDifference[] {
   const text = before.dataType === "STRING";
   const previousBounds = normalizedBounds(before);
-  const nextBounds = normalizedBounds(after);
+  const nextBounds = normalizedBounds(withStoredBounds(before, after));
 
   const differences: FieldDifference[] = labelDifferences(before.labels, after.labels).map((difference) => ({
     property: "label",

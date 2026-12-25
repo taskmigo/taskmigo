@@ -43,6 +43,17 @@ Each user has a time zone, and Taskmigo shows every date and time in it. It belo
 - **Meaning:** Changing the time zone changes only how times look. Stored times, Ticket versions, history, retention, sorting and filter expressions stay as they are.
 - **Failure:** While the time zone loads, a placeholder stands in for each time. If it cannot be read, times show in UTC with their offset. A stored time zone that Taskmigo no longer supports stays stored, and times show in UTC. In both cases the workspace says so. A rejected or failed change keeps the previous time zone.
 
+### GENERAL-FR-0005 — Enter times in the account's time zone
+
+Every date and time is entered in the time zone of the account, by the same rules that show it ([GENERAL-FR-0004](#general-fr-0004--show-times-in-the-accounts-time-zone)), whatever the device says. The value is stored as a moment, so each reader sees it in their own time zone.
+
+- **Input:** A date and time has one input for the date and one for the time. Below them stand the name of the time zone and the offset of the entered value. Seconds are possible but not asked for. A date without a time, or a time without a date, is refused, not saved as empty. The inputs themselves follow the language of the browser; every text around them follows the interface language. A DATE input shows neither a time zone nor an offset.
+- **Clock changes:** A local time that does not exist, because the clocks jump over it, is refused, and the input names the jump. When a local time occurs twice, both offsets are offered, the earlier moment first and none preselected, and the value counts only once the user has chosen. The choice stays for other times of that day that occur twice.
+- **Limits:** The minimum and maximum of a value stand beside the input, each with the offset of its own date, and compare as moments. The last moment that can be entered is the end of the year 9999 in UTC.
+- **Open forms:** A form keeps the time zone that applied when its first date and time input appeared, until it is saved or closed. Changing the time zone of the account meanwhile changes neither the form nor its label.
+- **Unchanged values:** A value that is not changed, or is entered again as the same moment, keeps its exact stored moment.
+- **Failure:** While the time zone loads, or when it cannot be read, a date and time shows its stored value but cannot be changed. The other values can still be changed and saved. When the account's time zone is no longer supported, times are entered in UTC.
+
 ## Acceptance Criteria
 
 ### GENERAL-AC-0001 — Count user-perceived characters
@@ -116,3 +127,27 @@ Each user has a time zone, and Taskmigo shows every date and time in it. It belo
 **When** 2026-12-25T03:00:00Z is shown,
 
 **Then** America/Winnipeg is UTC-05:00, America/Edmonton UTC-06:00, Africa/Casablanca UTC+00:00 and America/Havana UTC-04:00, as published in IANA 2026f.
+
+### GENERAL-AC-0010 — Refuse a time that does not exist
+
+**Given** a user whose time zone is America/New_York,
+
+**When** the user enters March 8, 2026, 02:30,
+
+**Then** it is refused, with the reason that the clocks go from 02:00 to 03:00.
+
+### GENERAL-AC-0011 — Choose between two moments of the same time
+
+**Given** a user whose time zone is America/New_York,
+
+**When** the user enters November 1, 2026, 01:30,
+
+**Then** the user chooses UTC-04:00 or UTC-05:00 before it can be saved, which stores 2026-11-01T05:30:00Z or 2026-11-01T06:30:00Z.
+
+### GENERAL-AC-0012 — Keep the time zone of an open form
+
+**Given** a form with an entered date and time, opened in Asia/Ho_Chi_Minh,
+
+**When** the user changes the time zone of the account to Asia/Tokyo and then saves the form,
+
+**Then** the form still names Asia/Ho_Chi_Minh, and the stored moment is the one that was entered there.

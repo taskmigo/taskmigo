@@ -8,6 +8,7 @@ import { Switch } from "@taskmigo/ui/Switch";
 import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
+import { DateTimeInput } from "#/features/account/time-zone/DateTimeInput.tsx";
 import { LabelEditor } from "../labels/LabelEditor";
 import {
   fieldError,
@@ -115,27 +116,39 @@ function FieldBounds({
   }
 
   const reason = fieldError(field);
-  const invalid = reason === "bounds" || reason === "order";
+  const dateTime = field.dataType === "DATETIME";
+  // A date and time says itself what is wrong with it.
+  const invalid = reason === "order" || (reason === "bounds" && !dateTime);
 
   return (
     <div className="space-y-2">
       <div className="grid gap-3 sm:grid-cols-2">
-        {(["minimum", "maximum"] as const).map((bound) => (
-          <div key={bound} className="min-w-0 space-y-2">
-            <Label htmlFor={id + bound}>{t(field.dataType === "STRING" ? `${bound}Length` : bound)}</Label>
-            <FormInput
-              id={id + bound}
-              type={field.dataType === "DATE" ? "date" : "text"}
-              inputMode={field.dataType === "STRING" ? "numeric" : undefined}
-              aria-invalid={invalid || undefined}
-              aria-describedby={invalid ? id + "error" : undefined}
-              placeholder={field.dataType === "DATETIME" ? t("isoHint") : undefined}
+        {(["minimum", "maximum"] as const).map((bound) =>
+          dateTime ? (
+            <DateTimeInput
+              key={bound}
+              label={t(bound)}
               value={field[bound]}
               disabled={disabled}
-              onChange={(event) => onChange({ ...field, [bound]: event.target.value })}
+              errorId={invalid ? id + "error" : undefined}
+              onChange={(value) => onChange({ ...field, [bound]: value })}
             />
-          </div>
-        ))}
+          ) : (
+            <div key={bound} className="min-w-0 space-y-2">
+              <Label htmlFor={id + bound}>{t(field.dataType === "STRING" ? `${bound}Length` : bound)}</Label>
+              <FormInput
+                id={id + bound}
+                type={field.dataType === "DATE" ? "date" : "text"}
+                inputMode={field.dataType === "STRING" ? "numeric" : undefined}
+                aria-invalid={invalid || undefined}
+                aria-describedby={invalid ? id + "error" : undefined}
+                value={field[bound]}
+                disabled={disabled}
+                onChange={(event) => onChange({ ...field, [bound]: event.target.value })}
+              />
+            </div>
+          ),
+        )}
       </div>
       {invalid && (
         <p id={id + "error"} role="alert" className="text-sm text-destructive">
