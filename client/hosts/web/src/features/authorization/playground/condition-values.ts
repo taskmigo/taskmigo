@@ -16,17 +16,19 @@ const text = (value: unknown) => (typeof value === "string" ? value : JSON.strin
 export interface ConditionInput {
   principal: { id: string; username?: string | undefined } | undefined;
   request: { method: string; path: string } | undefined;
+  /** What the request sends, when it is known. */
+  body?: Record<string, unknown> | undefined;
   object: Record<string, unknown> | undefined;
 }
 
 export function runInput({ source, result }: Pick<InputRun, "source" | "result">): ConditionInput {
   const { input } = readInput(source);
 
-  return { principal: result.principal ?? undefined, request: input, object: input?.object };
+  return { principal: result.principal ?? undefined, request: input, body: input?.body, object: input?.object };
 }
 
 /** What a condition compared, so that a Statement that did not match explains itself. */
-export function conditionValues(policy: string, { principal, request, object }: ConditionInput) {
+export function conditionValues(policy: string, { principal, request, body, object }: ConditionInput) {
   const values = new Map<string, unknown>();
 
   if (principal) {
@@ -34,6 +36,13 @@ export function conditionValues(policy: string, { principal, request, object }: 
   }
   if (request) {
     values.set("request.method", request.method).set("request.path", request.path);
+  }
+  if (body) {
+    for (const reference of policyReferences(policy)) {
+      if (reference.startsWith("request.body.")) {
+        values.set(reference, body[reference.slice("request.body.".length)]);
+      }
+    }
   }
 
   return policyReferences(policy).flatMap((reference): ConditionValue[] => {

@@ -5,7 +5,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.taskmigo.authorization.request.AssumedAccess;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
+import io.taskmigo.authorization.request.AuthorizationRequest;
+import io.taskmigo.authorization.request.RequestBodyReader;
 import io.taskmigo.authorization.request.StatementSource;
+import io.taskmigo.authorization.request.UnreadableBodyException;
 import io.taskmigo.authorization.request.application.api.StatementPlayground;
 import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.application.api.RoleAuthorizationService;
@@ -266,9 +269,33 @@ class StatementPlaygroundController {
             resource = new StatementPlayground.Resource(context.schema(), context.queryContext(), input.object());
         }
         return new Prepared(
-            new StatementPlayground.Request(principal, assumed, input.method(), input.path(), resource),
+            new StatementPlayground.Request(
+                principal,
+                assumed,
+                new AuthorizationRequest(
+                    input.method(),
+                    input.path(),
+                    this.routes.variables(input.method(), input.path()),
+                    body(input.body())
+                ),
+                resource
+            ),
             null
         );
+    }
+
+    /// Reads the lists of a hypothetical body with the rules for a real one.
+    private static RequestBodyReader body(@Nullable Map<String, @Nullable Object> content) {
+        return field -> {
+            Object value = content == null ? null : content.get(field);
+            if (value == null) {
+                return null;
+            }
+            if (!(value instanceof List<?> elements) || !elements.stream().allMatch(String.class::isInstance)) {
+                throw new UnreadableBodyException();
+            }
+            return elements.stream().map(String::valueOf).toList();
+        };
     }
 
     private static <T> Map<String, UUID> ids(List<T> items, Function<T, String> code, Function<T, UUID> id) {
@@ -357,6 +384,7 @@ class StatementPlaygroundController {
 
     /// @param user the username, or the id of a stored User
     /// @param assumed makes the user a made-up one with this access instead of a stored User
+    /// @param body what the request sends, for conditions that read {@code request.body}
     @Schema(name = "PlaygroundInput")
     record Input(
         @NotBlank @Size(max = 200) String user,
@@ -366,6 +394,7 @@ class StatementPlaygroundController {
         @Pattern(regexp = "/[^?#\\s]*", message = "must be a path without a query")
         @Size(max = 2000)
         String path,
+        @Nullable Map<String, @Nullable Object> body,
         @Nullable Map<String, @Nullable Object> object
     ) {}
 

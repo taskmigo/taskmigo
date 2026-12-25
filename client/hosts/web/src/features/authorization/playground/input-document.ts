@@ -4,7 +4,7 @@ import { referencedKind, type AttributeCatalog, type NamedTemplate, type Suggest
 import { coveredOperations, findOperation, requestMethods, sampleRequest } from "./operations.ts";
 
 const strict = { allowTrailingComma: false, disallowComments: true };
-const rootKeys = ["user", "request", "template", "object"] as const;
+const rootKeys = ["user", "request", "body", "template", "object"] as const;
 type RootKey = (typeof rootKeys)[number];
 const userKeys = ["username", "roles", "groups", "id"] as const;
 type UserKey = (typeof userKeys)[number];
@@ -100,7 +100,10 @@ export function readInput(source: string): InputDocument {
   const user = readUser(root);
   const request = parseRequest(stringAt(root, "request"));
   const object = root && findNodeAtLocation(root, ["object"]);
-  const readable = errors.length === 0 && user && request && (!object || object.type === "object");
+  const body = root && findNodeAtLocation(root, ["body"]);
+
+  const readable =
+    errors.length === 0 && user && request && [body, object].every((node) => !node || node.type === "object");
 
   return {
     source,
@@ -109,7 +112,12 @@ export function readInput(source: string): InputDocument {
     template: stringAt(root, "template") || undefined,
     madeUpUser: user?.assumed && { id: user.assumed.id, username: user.user },
     input: readable
-      ? { ...user, ...request, ...(object && { object: getNodeValue(object) as Record<string, unknown> }) }
+      ? {
+          ...user,
+          ...request,
+          ...(body && { body: getNodeValue(body) as Record<string, unknown> }),
+          ...(object && { object: getNodeValue(object) as Record<string, unknown> }),
+        }
       : undefined,
   };
 }
@@ -261,7 +269,7 @@ export function inspectInput(document: InputDocument, knowledge: InputKnowledge)
 
   const user = named.get("user")?.value;
 
-  for (const scope of [entries, properties(object), properties(user)]) {
+  for (const scope of [entries, properties(named.get("body")?.value), properties(object), properties(user)]) {
     for (const [index, { key, name }] of scope.entries()) {
       if (scope.findIndex((entry) => entry.name === name) !== index) {
         issues.push({ ...range(key), code: "duplicateKey", name });
@@ -276,8 +284,12 @@ export function inspectInput(document: InputDocument, knowledge: InputKnowledge)
       if (value.type !== "string" && value.type !== "object") {
         issues.push({ ...range(value), code: "userFormat" });
       }
-    } else if (name === "object" ? value.type !== "object" : value.type !== "string") {
-      issues.push({ ...range(value), code: "wrongType", expected: name === "object" ? "OBJECT" : "STRING" });
+    } else {
+      const expected = name === "object" || name === "body" ? "object" : "string";
+
+      if (value.type !== expected) {
+        issues.push({ ...range(value), code: "wrongType", expected: expected === "object" ? "OBJECT" : "STRING" });
+      }
     }
   }
 
@@ -470,6 +482,7 @@ function keyCandidates(source: string, slot: Slot, context: CompletionContext): 
       .filter((name) => !present.has(name))
       .filter((name) => (name !== "template" && name !== "object") || !operation || operation.attributes.length > 0)
       .filter((name) => name !== "template" || !operation || isTicket(operation))
+      .filter((name) => name !== "body" || operation?.method !== "GET")
       .map((name) => ({ label: name, detail: context.words.keys[name], insertText: `"${name}": ` }));
   }
   if (slot.path.length === 2 && slot.path[0] === "user") {
@@ -677,6 +690,7 @@ async function valueCandidates(
           search: `${label} ${detail}`,
         }));
       }
+      case "body":
       case "object": {
         return slot.typed ? [] : [{ label: "{ }", detail: "", insertText: "{\n    \n  }", caret: 6 }];
       }

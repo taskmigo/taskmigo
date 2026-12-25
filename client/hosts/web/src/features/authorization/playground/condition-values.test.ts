@@ -45,6 +45,17 @@ describe("Values of a condition", { meta }, () => {
     ]);
   });
 
+  it("reads the lists that the request sends", () => {
+    const policy = 'return "a" in rolesOfRoles(request.body.roleIds) || "a" in rolesOfGroups(request.body.groupIds);';
+
+    expect(values(policy, ', "body": {"roleIds": ["r-1"]}')).toEqual([
+      ["request.body.roleIds", '["r-1"]', undefined],
+      ["request.body.groupIds", undefined, undefined],
+    ]);
+
+    expect(values(policy)).toEqual([]);
+  });
+
   it("has nothing to show for a condition without references", () => {
     expect(values("true")).toEqual([]);
   });

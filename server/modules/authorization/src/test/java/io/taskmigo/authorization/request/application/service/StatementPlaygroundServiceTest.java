@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.object.application.service.ObjectAuthorizationSimulator;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
+import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.StatementPlayground;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.Decision;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.Evaluation;
@@ -12,6 +13,7 @@ import io.taskmigo.authorization.request.application.api.StatementPlayground.Out
 import io.taskmigo.authorization.request.application.api.StatementPlayground.Request;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.Resource;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.Result;
+import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver.Resolution;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver.SourcedStatement;
@@ -150,11 +152,13 @@ class StatementPlaygroundServiceTest {
             effective,
             new StatementArtifactFactory(ObjectAuthorizationTargetResolver.all(List.of(TICKETS))),
             new ObjectAuthorizationSimulator(),
-            Mockito.mock(StatementService.class)
+            Mockito.mock(StatementService.class),
+            Mockito.mock(EffectiveRoleResolver.class)
         );
         Resource resource = object == null ? null : new Resource(TICKETS, QueryFieldContext.empty(), object);
+        AuthorizationRequest action = new AuthorizationRequest("GET", "/tickets", Map.of());
         return playground
-            .run(null, List.of(new Request(USER, null, "GET", "/tickets", resource)))
+            .run(null, List.of(new Request(USER, null, action, resource)))
             .results()
             .getFirst();
     }

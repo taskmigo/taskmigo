@@ -11,9 +11,11 @@ import io.taskmigo.language.EmbeddedLanguageException;
 import io.taskmigo.language.EnvironmentSchema;
 import io.taskmigo.language.LanguageCompiler;
 import io.taskmigo.language.LanguageType;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class AuthorizationCompilationProfileTest {
@@ -45,7 +47,9 @@ class AuthorizationCompilationProfileTest {
                 CompilationFeature.LOGICAL_OPERATORS,
                 CompilationFeature.EQUALITY_OPERATORS,
                 CompilationFeature.ORDERING_OPERATORS,
-                CompilationFeature.CONTAINS_INTRINSIC
+                CompilationFeature.CONTAINS_INTRINSIC,
+                CompilationFeature.MEMBERSHIP,
+                CompilationFeature.UNARY_NOT
             )
         );
 
@@ -82,16 +86,14 @@ class AuthorizationCompilationProfileTest {
     }
 
     @Test
-    @DisplayName("request authorization accepts contains and rejects legacy expression operators")
+    @DisplayName("request authorization accepts contains, membership and negation, and rejects other operators")
     void shouldLimitRequestAuthorizationToApprovedExpressionOperators() {
         LanguageCompiler compiler = new LanguageCompiler();
         CompilationProfile profile = AuthorizationCompilationProfile.requestPolicy();
 
         assertThatCode(() ->
-            compiler.compile("return contains(\"alice\", \"ali\");", TEST_SCHEMA, profile)
+            compiler.compile("return contains(\"alice\", \"ali\") && !(\"alice\" in [\"bob\"]);", TEST_SCHEMA, profile)
         ).doesNotThrowAnyException();
-        assertRejected(compiler, profile, "return !true;");
-        assertRejected(compiler, profile, "return \"alice\" in [\"alice\"];");
         assertRejected(compiler, profile, "return 1 + 1 == 2;");
         assertRejected(compiler, profile, "return any([1], value => value == 1);");
         assertRejected(compiler, profile, "return len(\"alice\") == 5;");
@@ -111,6 +113,38 @@ class AuthorizationCompilationProfileTest {
         assertRejected(compiler, profile, "1 + 1 == 2");
         assertRejected(compiler, profile, "any([1], value => value == 1)");
         assertRejected(compiler, profile, "len(\"alice\") == 5");
+    }
+
+    /// Verifies that what a request sends and the Roles behind it stay out of conditions about an object.
+    /// Given: conditions that read the body or call a Role function, for an object and for a request.
+    /// Expect: an object condition is rejected, while the same request condition compiles.
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0009")
+    @DisplayName("only request conditions read the body and ask for roles")
+    void shouldRejectBodyAndRolesWhenConditionIsAboutAnObject() {
+        LanguageCompiler compiler = new LanguageCompiler();
+
+        assertThatThrownBy(() ->
+            compiler.compile(
+                "request.body.roleIds == null",
+                AuthorizationEmbeddedLanguageSchemas.object(List.of()),
+                AuthorizationCompilationProfile.objectPolicy()
+            )
+        ).hasMessageContaining("unknown program reference");
+        assertThatThrownBy(() ->
+            compiler.compile(
+                "rolesOfUsers([principal.id]) == [\"a\"]",
+                AuthorizationEmbeddedLanguageSchemas.object(List.of()),
+                AuthorizationCompilationProfile.objectPolicy()
+            )
+        ).hasMessageContaining("unknown function");
+        assertThatCode(() ->
+            compiler.compile(
+                "return request.body.roleIds == null || \"a\" in rolesOfUsers([principal.id]);",
+                AuthorizationEmbeddedLanguageSchemas.request(),
+                AuthorizationCompilationProfile.requestPolicy()
+            )
+        ).doesNotThrowAnyException();
     }
 
     private static void assertRejected(LanguageCompiler compiler, CompilationProfile profile, String source) {

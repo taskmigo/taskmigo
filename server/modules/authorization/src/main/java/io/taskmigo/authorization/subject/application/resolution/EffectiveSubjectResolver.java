@@ -1,6 +1,7 @@
 package io.taskmigo.authorization.subject.application.resolution;
 
 import io.taskmigo.authorization.subject.SubjectRef;
+import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
 
@@ -11,4 +12,8 @@ public interface EffectiveSubjectResolver {
 
     /// Expands one opaque subject to itself and every transitive subject that contributes authorization grants.
     Set<SubjectRef> expand(SubjectRef subject);
+
+    /// Returns the given Groups and every Group whose grants their members get. An unknown Group is left out, and the
+    /// work does not grow with the number of Groups.
+    Set<SubjectRef> expandGroups(Collection<UUID> groupIds);
 }

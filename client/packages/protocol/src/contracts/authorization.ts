@@ -131,6 +131,8 @@ const playgroundInput = z.strictObject({
     .optional(),
   method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]),
   path: z.string().max(2000).startsWith("/"),
+  /** What the request sends, for conditions that read `request.body`. */
+  body: z.record(z.string(), z.unknown()).optional(),
   object: z.record(z.string(), z.unknown()).optional(),
 });
 

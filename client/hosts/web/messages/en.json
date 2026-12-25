@@ -234,6 +234,7 @@
     "edit": {
       "saveConflict": "That email is already in use by another person. Nothing was saved.",
       "saveInvalid": "Check the entered details. A selected Group or Role may no longer exist. Nothing was saved.",
+      "saveRefused": "You are not allowed to save these changes. Nothing was saved.",
       "saveUnavailable": "This person can no longer be edited. Nothing was saved.",
       "saveFailed": "Unable to save the changes. Nothing was saved.",
       "confirmTitle": "Confirm changes",
@@ -253,6 +254,7 @@
     "create": {
       "conflict": "That username or email is already in use.",
       "invalid": "Check the entered details. A selected Group or Role may no longer exist.",
+      "refused": "You are not allowed to add this person with the selected access.",
       "failed": "Unable to add person",
       "remove": "Remove {name}",
       "requiredMissing": "Required fields are missing.",
@@ -366,6 +368,7 @@
     "addStatements": "Add statements",
     "addRoles": "Add roles",
     "saveInvalid": "Check the entered details. A selected entry may no longer exist, or it may already contain this one. Nothing was saved.",
+    "saveRefused": "You are not allowed to save this. Nothing was saved.",
     "saveFailed": "Unable to save the changes. Nothing was saved.",
     "groups": {
       "title": "Groups",
@@ -554,6 +557,7 @@
     "keys": {
       "user": "Who sends the request",
       "request": "API to call",
+      "body": "What the request sends",
       "template": "Ticket Template, for suggestions",
       "object": "Object the request touches",
       "username": "Name of the made-up user",

@@ -2,6 +2,7 @@ package io.taskmigo.authorization.request.application.api;
 
 import io.taskmigo.authorization.request.AssumedAccess;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
+import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
@@ -41,8 +42,7 @@ public interface StatementPlayground {
     record Request(
         AuthorizationPrincipal principal,
         @Nullable AssumedAccess assumed,
-        String method,
-        String path,
+        AuthorizationRequest action,
         @Nullable Resource resource
     ) {}
 

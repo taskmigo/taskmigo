@@ -11,6 +11,7 @@ import io.taskmigo.authorization.request.RequestAuthorizationResult;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.authorization.request.application.model.AuthorizationOperation;
 import io.taskmigo.authorization.request.application.model.AuthorizationSnapshot;
+import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
 import io.taskmigo.authorization.request.domain.RequestAuthorizationDecider;
@@ -21,12 +22,13 @@ import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.language.CompiledSource;
-import io.taskmigo.language.EmbeddedLanguageException;
+import io.taskmigo.language.FunctionCalls;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,28 +42,36 @@ public final class RequestAuthorizationService implements RequestAuthorization {
 
     private final EffectiveStatementResolver statements;
     private final StatementArtifactFactory artifacts;
+    private final EffectiveRoleResolver roles;
 
     private final ObservationRegistry observations;
 
-    public RequestAuthorizationService(EffectiveStatementResolver statements, StatementArtifactFactory artifacts) {
-        this(statements, artifacts, ObservationRegistry.NOOP);
+    public RequestAuthorizationService(
+        EffectiveStatementResolver statements,
+        StatementArtifactFactory artifacts,
+        EffectiveRoleResolver roles
+    ) {
+        this(statements, artifacts, roles, ObservationRegistry.NOOP);
     }
 
     /// Creates the service with observations around the phases of one authorization.
     public RequestAuthorizationService(
         EffectiveStatementResolver statements,
         StatementArtifactFactory artifacts,
+        EffectiveRoleResolver roles,
         ObservationRegistry observations
     ) {
         this.statements = statements;
         this.artifacts = artifacts;
+        this.roles = roles;
         this.observations = observations;
     }
 
     /// Authorizes typed request inputs and returns the same operation context used by the decision.
     @Override
     public RequestAuthorizationResult authorize(AuthorizationPrincipal principal, AuthorizationRequest request) {
-        Map<String, ?> roots = StatementAssessor.roots(principal, request);
+        FunctionCalls functions = new RoleFunctions(this.roles);
+        AuthorizationRequest known = request.withBody(BodyLists.none());
         List<EffectiveStatement> effective = List.of();
         try {
             effective = this.resolve(principal.id());
@@ -70,10 +80,12 @@ public final class RequestAuthorizationService implements RequestAuthorization {
                 effective,
                 request.method(),
                 request.path(),
-                roots
+                new RequestConditions(principal, known, functions).roots()
             );
+            known = request.withBody(BodyLists.read(request.body(), snapshot.executableStatements()));
+            RequestConditions conditions = new RequestConditions(principal, known, functions);
             boolean granted = this.observe("authorization.policies.evaluate", () ->
-                this.authorize(snapshot, request.method(), request.path()).allowed()
+                this.authorize(snapshot, request.method(), request.path(), conditions::evaluate).allowed()
             );
             return new RequestAuthorizationResult(
                 granted,
@@ -81,7 +93,7 @@ public final class RequestAuthorizationService implements RequestAuthorization {
                     snapshot,
                     request.method(),
                     request.path(),
-                    evidence(principal, request, effective, granted)
+                    evidence(principal, known, effective, granted, functions)
                 )
             );
         } catch (AuthorizationException exception) {
@@ -93,7 +105,7 @@ public final class RequestAuthorizationService implements RequestAuthorization {
             );
             return new RequestAuthorizationResult(
                 false,
-                new FailedAuthorizationContext(evidence(principal, request, effective, false))
+                new FailedAuthorizationContext(evidence(principal, known, effective, false, functions))
             );
         }
     }
@@ -123,7 +135,17 @@ public final class RequestAuthorizationService implements RequestAuthorization {
     /// @param path the request path without a query string
     /// @return the transport-neutral authorization decision
     RequestAuthorizationDecision authorize(AuthorizationSnapshot snapshot, String method, String path) {
-        Map<String, ?> approvedRoots = snapshot.roots();
+        return this.authorize(snapshot, method, path, policy ->
+            RequestConditions.evaluate(policy, snapshot.roots(), FunctionCalls.NONE)
+        );
+    }
+
+    private RequestAuthorizationDecision authorize(
+        AuthorizationSnapshot snapshot,
+        String method,
+        String path,
+        Function<CompiledSource, Evaluation> conditions
+    ) {
         List<PolicyRule> rules = new ArrayList<>();
         for (var artifact : snapshot.executableStatements()) {
             StatementInfo statement = artifact.statement();
@@ -142,7 +164,7 @@ public final class RequestAuthorizationService implements RequestAuthorization {
             if (state.terminal()) {
                 break;
             }
-            state = DECIDER.apply(state, rule.effect(), evaluate(rule.policy(), approvedRoots));
+            state = DECIDER.apply(state, rule.effect(), conditions.apply(rule.policy()));
         }
         return new RequestAuthorizationDecision(DECIDER.finish(state).allowed());
     }
@@ -180,18 +202,6 @@ public final class RequestAuthorizationService implements RequestAuthorization {
         return Objects.requireNonNull(Observation.createNotStarted(name, this.observations).observe(phase));
     }
 
-    static Evaluation evaluate(CompiledSource policy, Map<String, ?> roots) {
-        try {
-            Object value = policy.evaluate(roots);
-            if (!(value instanceof Boolean matches)) {
-                return Evaluation.ERROR;
-            }
-            return matches ? Evaluation.MATCHES : Evaluation.DOES_NOT_MATCH;
-        } catch (AuthorizationException | EmbeddedLanguageException exception) {
-            return Evaluation.ERROR;
-        }
-    }
-
     private static boolean constantTrue(CompiledSource policy) {
         return policy.constantBoolean().orElse(false);
     }
@@ -200,13 +210,15 @@ public final class RequestAuthorizationService implements RequestAuthorization {
         AuthorizationPrincipal principal,
         AuthorizationRequest request,
         List<EffectiveStatement> effective,
-        boolean granted
+        boolean granted,
+        FunctionCalls functions
     ) {
         return new AuthorizationEvidence(
             principal,
             request,
             effective.stream().map(EffectiveStatement::statement).toList(),
-            granted
+            granted,
+            functions
         );
     }
 

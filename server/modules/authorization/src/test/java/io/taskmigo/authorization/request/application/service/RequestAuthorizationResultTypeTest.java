@@ -5,6 +5,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
+import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
 import io.taskmigo.authorization.statement.ApiInfo;
@@ -45,7 +46,8 @@ class RequestAuthorizationResultTypeTest {
         when(resolver.resolve(userId)).thenReturn(List.of(new EffectiveStatement(statement)));
         RequestAuthorizationService service = new RequestAuthorizationService(
             resolver,
-            new StatementArtifactFactory(new LanguageCompiler(), ObjectAuthorizationTargetResolver.all(List.of()))
+            new StatementArtifactFactory(new LanguageCompiler(), ObjectAuthorizationTargetResolver.all(List.of())),
+            mock(EffectiveRoleResolver.class)
         );
 
         // Act

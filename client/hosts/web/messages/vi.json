@@ -234,6 +234,7 @@
     "edit": {
       "saveConflict": "Email này đã được người khác sử dụng. Chưa có gì được lưu.",
       "saveInvalid": "Hãy kiểm tra thông tin đã nhập. Nhóm hoặc vai trò đã chọn có thể không còn tồn tại. Chưa có gì được lưu.",
+      "saveRefused": "Bạn không có quyền lưu các thay đổi này. Chưa có gì được lưu.",
       "saveUnavailable": "Không thể chỉnh sửa người này nữa. Chưa có gì được lưu.",
       "saveFailed": "Không thể lưu thay đổi. Chưa có gì được lưu.",
       "confirmTitle": "Xác nhận thay đổi",
@@ -253,6 +254,7 @@
     "create": {
       "conflict": "Tên đăng nhập hoặc email này đã được sử dụng.",
       "invalid": "Hãy kiểm tra thông tin đã nhập. Nhóm người dùng hoặc vai trò đã chọn có thể không còn tồn tại.",
+      "refused": "Bạn không có quyền thêm người này với quyền truy cập đã chọn.",
       "failed": "Không thể thêm thành viên",
       "remove": "Gỡ {name}",
       "requiredMissing": "Thiếu các trường bắt buộc.",
@@ -366,6 +368,7 @@
     "addStatements": "Thêm Statement",
     "addRoles": "Thêm vai trò",
     "saveInvalid": "Hãy kiểm tra thông tin đã nhập. Một mục đã chọn có thể không còn tồn tại, hoặc đã chứa chính mục này. Chưa có gì được lưu.",
+    "saveRefused": "Bạn không có quyền lưu nội dung này. Chưa có gì được lưu.",
     "saveFailed": "Không thể lưu thay đổi. Chưa có gì được lưu.",
     "groups": {
       "title": "Nhóm người dùng",
@@ -554,6 +557,7 @@
     "keys": {
       "user": "Người gửi request",
       "request": "API được gọi",
+      "body": "Nội dung mà yêu cầu gửi đi",
       "template": "Ticket Template, để gợi ý",
       "object": "Đối tượng được truy cập",
       "username": "Tên user giả",

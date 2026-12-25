@@ -5,8 +5,6 @@ import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimul
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.ResourceReading;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.Truth;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.Verdict;
-import io.taskmigo.authorization.request.AuthorizationPrincipal;
-import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.Decision;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.Outcome;
@@ -34,16 +32,6 @@ public final class StatementAssessor {
         this.objects = objects;
     }
 
-    /// Returns the values that a policy can read about the user and the request.
-    public static Map<String, ?> roots(AuthorizationPrincipal principal, AuthorizationRequest request) {
-        return Map.of(
-            "principal",
-            Map.of("id", principal.id().toString(), "username", principal.username()),
-            "request",
-            Map.of("method", request.method(), "path", request.path(), "pathVariables", request.pathVariables())
-        );
-    }
-
     /// Evaluates one Statement, or returns null when its target does not cover the request or it needs a resource that
     /// is not given.
     ///
@@ -55,7 +43,7 @@ public final class StatementAssessor {
         String method,
         String path,
         Map<StatementInfo, Compiled> compiled,
-        Map<String, ?> roots,
+        RequestConditions conditions,
         @Nullable ResourceReading reading,
         Set<String> missing
     ) {
@@ -74,7 +62,7 @@ public final class StatementAssessor {
             return new Assessment(statement, sources, Scope.REQUEST, Outcome.FAILS, false, Set.of(), policy.error());
         }
         if (statement.scope() == Scope.REQUEST) {
-            Outcome outcome = switch (RequestAuthorizationService.evaluate(artifact.policy(), roots)) {
+            Outcome outcome = switch (conditions.evaluate(artifact.policy())) {
                 case MATCHES -> matched(statement);
                 case DOES_NOT_MATCH -> Outcome.DOES_NOT_MATCH;
                 case ERROR -> Outcome.FAILS;
@@ -85,7 +73,7 @@ public final class StatementAssessor {
         if (reading == null) {
             return null;
         }
-        Verdict verdict = this.objects.evaluate(artifact.policy(), roots, reading.resource());
+        Verdict verdict = this.objects.evaluate(artifact.policy(), conditions.roots(), reading.resource());
         missing.addAll(verdict.missing());
         if (verdict.error() != null) {
             return new Assessment(statement, sources, Scope.OBJECT, Outcome.FAILS, false, Set.of(), verdict.error());

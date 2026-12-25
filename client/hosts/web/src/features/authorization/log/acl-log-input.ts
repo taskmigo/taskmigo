@@ -10,6 +10,11 @@ export function conditionInput({ entry, object }: AclLogDetail): ConditionInput 
   };
 }
 
+/** What the request sent, when it is an object whose fields a condition could read. */
+export function sentBody({ input: { body } }: AclLogDetail) {
+  return body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : undefined;
+}
+
 /** The cookies of a Cookie header. */
 export function cookiePairs(header: string) {
   return header.split(/;\s*/).flatMap((pair) => {

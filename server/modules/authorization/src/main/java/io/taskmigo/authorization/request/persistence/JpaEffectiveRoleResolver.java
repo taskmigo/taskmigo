@@ -1,0 +1,63 @@
+package io.taskmigo.authorization.request.persistence;
+
+import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
+import io.taskmigo.authorization.role.application.RoleEffectiveStatementRepository;
+import io.taskmigo.authorization.subject.SubjectRef;
+import io.taskmigo.authorization.subject.application.SubjectGrantRepository;
+import io.taskmigo.authorization.subject.application.resolution.EffectiveSubjectResolver;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+/// Resolves effective Roles from the same grants and hierarchies as {@link JpaEffectiveStatementResolver}.
+///
+/// Whoever sends a request chooses the Groups and Roles in it, also without any access, so a long list must not cost a
+/// query for each of them.
+@Service
+@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, propagation = Propagation.REQUIRES_NEW)
+public class JpaEffectiveRoleResolver implements EffectiveRoleResolver {
+
+    private final EffectiveSubjectResolver subjects;
+    private final SubjectGrantRepository grants;
+    private final RoleEffectiveStatementRepository roles;
+
+    JpaEffectiveRoleResolver(
+        EffectiveSubjectResolver subjects,
+        SubjectGrantRepository grants,
+        RoleEffectiveStatementRepository roles
+    ) {
+        this.subjects = subjects;
+        this.grants = grants;
+        this.roles = roles;
+    }
+
+    @Override
+    public List<String> ofUsers(Collection<UUID> userIds) {
+        return this.granted(
+            Set.copyOf(userIds)
+                .stream()
+                .flatMap(id -> this.subjects.resolve(id).stream())
+                .collect(Collectors.toSet())
+        );
+    }
+
+    @Override
+    public List<String> ofGroups(Collection<UUID> groupIds) {
+        return this.granted(this.subjects.expandGroups(groupIds));
+    }
+
+    @Override
+    public List<String> ofRoles(Collection<UUID> roleIds) {
+        return this.roles.codesForRoles(roleIds).stream().sorted().toList();
+    }
+
+    private List<String> granted(Set<SubjectRef> effective) {
+        return this.ofRoles(this.grants.roleIdsOf(effective));
+    }
+}

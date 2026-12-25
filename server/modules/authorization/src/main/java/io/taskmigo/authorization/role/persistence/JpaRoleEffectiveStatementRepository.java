@@ -28,9 +28,21 @@ public class JpaRoleEffectiveStatementRepository implements RoleEffectiveStateme
 
     @Override
     public Set<UUID> statementIdsForRoles(Collection<UUID> roleIds) {
+        return this.rolesReachableFrom(roleIds)
+            .stream()
+            .flatMap(role -> role.statementIds().stream())
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    @Override
+    public Set<String> codesForRoles(Collection<UUID> roleIds) {
+        return this.rolesReachableFrom(roleIds).stream().map(RoleEntity::code).collect(Collectors.toUnmodifiableSet());
+    }
+
+    private List<RoleEntity> rolesReachableFrom(Collection<UUID> roleIds) {
         Set<UUID> requestedRoleIds = Set.copyOf(roleIds);
         if (requestedRoleIds.isEmpty()) {
-            return Set.of();
+            return List.of();
         }
 
         Set<UUID> reachableRoleIds = new HashSet<>(requestedRoleIds);
@@ -40,11 +52,7 @@ public class JpaRoleEffectiveStatementRepository implements RoleEffectiveStateme
             .map(RoleHierarchyClosureEntity::descendantRoleId)
             .forEach(reachableRoleIds::add);
 
-        return this.roles
-            .findDistinctByIdIn(reachableRoleIds)
-            .stream()
-            .flatMap(role -> role.statementIds().stream())
-            .collect(Collectors.toUnmodifiableSet());
+        return this.roles.findDistinctByIdIn(reachableRoleIds);
     }
 
     @Override

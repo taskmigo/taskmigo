@@ -4633,6 +4633,9 @@ components:
           maxLength: 2000
           minLength: 0
           pattern: "/[^?#\\s]*"
+        body:
+          type: object
+          additionalProperties: {}
         object:
           type: object
           additionalProperties: {}

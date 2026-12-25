@@ -14,6 +14,7 @@ import io.taskmigo.authorization.request.RequestAuthorizationResult;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.identity.user.AuthenticationInfo;
 import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.web.security.objectauthorization.ApiRouteCatalog;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,8 @@ import org.springframework.security.web.access.intercept.RequestAuthorizationCon
 
 class RequestAuthorizationManagerTest {
 
+    private final ApiRouteCatalog routes = mock(ApiRouteCatalog.class);
+
     /**
      * Verifies that security delegates the available typed principal and request values to Request Authorization.
      *
@@ -49,7 +52,7 @@ class RequestAuthorizationManagerTest {
         when(request.getRequestURI()).thenReturn("/api/v0/users/target/statements");
         RequestAuthorizationContext context = mock(RequestAuthorizationContext.class);
         when(context.getRequest()).thenReturn(request);
-        when(context.getVariables()).thenReturn(Map.of("userId", "target"));
+        when(this.routes.variables("GET", "/api/v0/users/target/statements")).thenReturn(Map.of("userId", "target"));
         AuthorizationContext authorizationContext = new AuthorizationContext() {};
         RequestAuthorization authorization = mock(RequestAuthorization.class);
         when(authorization.authorize(any(), any())).thenReturn(
@@ -66,7 +69,7 @@ class RequestAuthorizationManagerTest {
         when(users.findForAuthentication(userId)).thenReturn(
             Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
         );
-        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users);
+        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users, this.routes);
 
         // Act
         AuthorizationDecision decision = manager.authorize(() -> authentication, context);
@@ -77,9 +80,10 @@ class RequestAuthorizationManagerTest {
         verify(authorization).authorize(principal.capture(), authorizationRequest.capture());
         assertThat(decision.isGranted()).isTrue();
         assertThat(principal.getValue()).isEqualTo(new AuthorizationPrincipal(userId, "alice"));
-        assertThat(authorizationRequest.getValue()).isEqualTo(
-            new AuthorizationRequest("GET", "/api/v0/users/target/statements", Map.of("userId", "target"))
-        );
+        assertThat(authorizationRequest.getValue())
+            .usingRecursiveComparison()
+            .ignoringFields("body")
+            .isEqualTo(new AuthorizationRequest("GET", "/api/v0/users/target/statements", Map.of("userId", "target")));
         verify(request).setAttribute(AuthorizationContext.ATTRIBUTE, authorizationContext);
     }
 
@@ -111,7 +115,7 @@ class RequestAuthorizationManagerTest {
         when(users.findForAuthentication(userId)).thenReturn(
             Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
         );
-        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users);
+        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users, this.routes);
 
         // Act
         AuthorizationDecision decision = manager.authorize(() -> authentication, context);
@@ -150,7 +154,7 @@ class RequestAuthorizationManagerTest {
         when(users.findForAuthentication(userId)).thenReturn(
             Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
         );
-        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users);
+        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users, this.routes);
 
         // Act
         AuthorizationDecision decision = manager.authorize(() -> authentication, context);
@@ -184,7 +188,7 @@ class RequestAuthorizationManagerTest {
         when(users.findForAuthentication(userId)).thenReturn(
             Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", false, "{bcrypt}hash"))
         );
-        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users);
+        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users, this.routes);
 
         // Act
         AuthorizationDecision decision = manager.authorize(() -> authentication, context);
@@ -221,7 +225,7 @@ class RequestAuthorizationManagerTest {
         when(users.findForAuthentication(userId)).thenReturn(
             Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
         );
-        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users);
+        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users, this.routes);
 
         // Act
         AuthorizationDecision decision = manager.authorize(() -> authentication, context);
@@ -253,7 +257,7 @@ class RequestAuthorizationManagerTest {
         when(users.findForAuthentication(userId)).thenReturn(
             Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash", false, 1))
         );
-        var manager = new RequestAuthorizationManager(authorization, users);
+        var manager = new RequestAuthorizationManager(authorization, users, this.routes);
 
         // Act
         var decision = manager.authorize(() -> authentication, context);
