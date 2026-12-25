@@ -1,9 +1,11 @@
 package io.taskmigo.language;
 
 import io.taskmigo.language.ast.ExpressionVisitor;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /// Represents one immutable, statically checked Language source ready for repeated execution.
@@ -44,6 +46,16 @@ public final class CompiledSource {
     /// Evaluates this source against approved runtime roots.
     public @Nullable Object evaluate(Map<String, ?> roots) {
         return EVALUATOR.evaluate(this.program, roots);
+    }
+
+    /// Evaluates this source against approved runtime roots and the functions that its environment declares.
+    public @Nullable Object evaluate(Map<String, ?> roots, FunctionCalls functions) {
+        return EVALUATOR.evaluate(this.program, roots, functions);
+    }
+
+    /// Returns every path that this source reads below a root, so a consumer can supply only those values.
+    public Set<List<String>> pathsBelow(String root) {
+        return RequiredRoots.pathsBelow(root, this.program.expression());
     }
 
     /// Partially evaluates this source against the roots currently known to the consumer.

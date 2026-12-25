@@ -14,7 +14,12 @@ final class EmbeddedLanguageEvaluator {
 
     @Nullable
     Object evaluate(SemanticAst program, Map<String, ?> roots) {
-        EvaluationFrame frame = EvaluationFrame.of(roots, program.rootSlotCount(), program.localSlotCount());
+        return this.evaluate(program, roots, FunctionCalls.NONE);
+    }
+
+    @Nullable
+    Object evaluate(SemanticAst program, Map<String, ?> roots, FunctionCalls functions) {
+        EvaluationFrame frame = EvaluationFrame.of(roots, functions, program.rootSlotCount(), program.localSlotCount());
         try {
             Object result = value(program.expression(), frame);
             if (!conforms(result, program.resultType(), program.resultNullable())) {
@@ -105,13 +110,18 @@ final class EmbeddedLanguageEvaluator {
                 : value(conditional.whenFalse(), frame);
             case SemanticAst.Quantifier quantifier -> quantifier(quantifier, frame);
             case SemanticAst.Length length -> length(length, frame);
+            case SemanticAst.Call call -> frame.call(call, values(call.arguments(), frame));
         };
     }
 
     private static List<@Nullable Object> list(SemanticAst.ListLiteral expression, EvaluationFrame frame) {
-        List<@Nullable Object> result = new ArrayList<>(expression.values().size());
-        for (SemanticAst.Expression value : expression.values()) {
-            result.add(value(value, frame));
+        return values(expression.values(), frame);
+    }
+
+    private static List<@Nullable Object> values(List<SemanticAst.Expression> expressions, EvaluationFrame frame) {
+        List<@Nullable Object> result = new ArrayList<>(expressions.size());
+        for (SemanticAst.Expression expression : expressions) {
+            result.add(value(expression, frame));
         }
         return Collections.unmodifiableList(result);
     }

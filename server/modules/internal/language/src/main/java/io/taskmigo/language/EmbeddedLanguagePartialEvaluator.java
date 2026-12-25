@@ -61,6 +61,7 @@ final class EmbeddedLanguagePartialEvaluator {
             case SemanticAst.Conditional conditional -> conditional(conditional, frame);
             case SemanticAst.Quantifier quantifier -> quantifier(quantifier, frame);
             case SemanticAst.Length length -> length(length, frame);
+            case SemanticAst.Call call -> call(call, frame);
         };
     }
 
@@ -238,6 +239,22 @@ final class EmbeddedLanguagePartialEvaluator {
             return expression;
         }
         return new SemanticAst.Length(operand, expression.type(), operand.dependencies(), expression.span());
+    }
+
+    /// A call always remains, because only a full evaluation can answer it.
+    private static SemanticAst.Expression call(SemanticAst.Call expression, EvaluationFrame frame) {
+        List<SemanticAst.Expression> arguments = expression
+            .arguments()
+            .stream()
+            .map(argument -> simplify(argument, frame))
+            .toList();
+        return new SemanticAst.Call(
+            expression.name(),
+            arguments,
+            expression.type(),
+            SemanticAst.dependencies(arguments),
+            expression.span()
+        );
     }
 
     private static SemanticAst.Expression literal(

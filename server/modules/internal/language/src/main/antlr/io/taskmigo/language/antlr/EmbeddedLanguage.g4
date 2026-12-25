@@ -16,13 +16,14 @@ membershipExpression: additiveExpression (IN additiveExpression)?;
 additiveExpression: multiplicativeExpression ((PLUS | MINUS) multiplicativeExpression)*;
 multiplicativeExpression: unaryExpression ((STAR | SLASH | PERCENT) unaryExpression)*;
 unaryExpression: (NOT | PLUS | MINUS) unaryExpression | primary;
-primary: literal | listLiteral | reference | quantifierExpression | lengthExpression | containsExpression | LPAREN expression RPAREN;
+primary: literal | listLiteral | reference | quantifierExpression | lengthExpression | containsExpression | callExpression | LPAREN expression RPAREN;
 reference: IDENT (DOT IDENT)*;
 listLiteral: LBRACKET (expression (COMMA expression)*)? RBRACKET;
 quantifierExpression: quantifier LPAREN expression COMMA IDENT ARROW expression RPAREN;
 quantifier: ALL | ANY | NONE;
 lengthExpression: LEN LPAREN expression RPAREN;
 containsExpression: CONTAINS LPAREN expression COMMA expression RPAREN;
+callExpression: IDENT LPAREN (expression (COMMA expression)*)? RPAREN;
 literal: TRUE | FALSE | NULL | NUMBER | STRING;
 
 CONST: 'const'; IF: 'if'; ELSE: 'else'; RETURN: 'return'; IN: 'in'; TRUE: 'true'; FALSE: 'false'; NULL: 'null';

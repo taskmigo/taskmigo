@@ -331,6 +331,9 @@ final class LanguageCompilerVisitor {
         if (context.containsExpression() != null) {
             return this.contains(context.containsExpression());
         }
+        if (context.callExpression() != null) {
+            return this.call(context.callExpression());
+        }
         return this.expression(context.expression());
     }
 
@@ -574,6 +577,42 @@ final class LanguageCompilerVisitor {
         SemanticAst.Expression value = this.expression(context.expression(0));
         SemanticAst.Expression substring = this.expression(context.expression(1));
         return this.binary(SemanticAst.BinaryOperator.CONTAINS, value, substring, span(context));
+    }
+
+    private SemanticAst.Expression call(EmbeddedLanguageParser.CallExpressionContext context) {
+        String name = context.IDENT().getText();
+        EnvironmentSchema.Function function = this.schema.function(name);
+        if (function == null) {
+            throw failure(LanguageDiagnostic.Category.BindingError, "unknown function: " + name, span(context));
+        }
+        List<SemanticAst.Expression> arguments = context.expression().stream().map(this::expression).toList();
+        List<EnvironmentSchema.Field> parameters = function.parameters();
+        if (arguments.size() != parameters.size()) {
+            throw failure(
+                LanguageDiagnostic.Category.TypeError,
+                name + " requires " + parameters.size() + " argument(s)",
+                span(context)
+            );
+        }
+        for (int index = 0; index < arguments.size(); index++) {
+            if (!accepts(parameters.get(index), arguments.get(index))) {
+                throw failure(
+                    LanguageDiagnostic.Category.TypeError,
+                    name + " has an incompatible argument",
+                    arguments.get(index).span()
+                );
+            }
+        }
+        return this.node(
+            new SemanticAst.Call(name, arguments, function.result(), SemanticAst.dependencies(arguments), span(context))
+        );
+    }
+
+    private static boolean accepts(EnvironmentSchema.Field parameter, SemanticAst.Expression argument) {
+        return (
+            (parameter.nullable() || !argument.nullable()) &&
+            (argument.type().equals(parameter.type()) || argument.type() == LanguageType.Scalar.NULL)
+        );
     }
 
     private CompilationFeature feature(SemanticAst.BinaryOperator operator) {
