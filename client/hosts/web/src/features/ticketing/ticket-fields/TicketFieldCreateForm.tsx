@@ -53,9 +53,16 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
         return;
       }
       try {
-        const created = await mutation.mutateAsync({ ...value, dataType: value.dataType });
-        release();
-        router.push(ticketFieldPath(created.id));
+        await mutation.mutateAsync(
+          { ...value, dataType: value.dataType },
+          {
+            // Skipped when the user has left meanwhile.
+            onSuccess: (created) => {
+              release();
+              router.push(ticketFieldPath(created.id));
+            },
+          },
+        );
       } catch {
         // Mutation state retains the error and the form retains its values.
         return;
@@ -63,6 +70,8 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
     },
   });
 
+  // Stays set after success, until the page of the new Field opens.
+  const saving = mutation.isPending || mutation.isSuccess;
   useWarnBeforeLeaving(() => !form.state.isDefaultValue);
 
   return (
@@ -83,7 +92,7 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
                     maxLength={200}
                     pattern={fieldKeyPattern}
                     aria-describedby="new-field-key-help"
-                    disabled={mutation.isPending}
+                    disabled={saving}
                     onBlur={field.handleBlur}
                     onChange={(event) => field.handleChange(event.target.value)}
                   />
@@ -101,7 +110,7 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
                     items={options}
                     value={field.state.value}
                     required
-                    disabled={mutation.isPending}
+                    disabled={saving}
                     onValueChange={(value) => {
                       const parsed = fieldDataType.safeParse(value);
                       field.handleChange(parsed.success ? parsed.data : "");
@@ -132,7 +141,7 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
                   <LabelEditor
                     fieldKey={key}
                     targets={[{ id: "field", labels: field.state.value }]}
-                    disabled={mutation.isPending}
+                    disabled={saving}
                     onChange={([edited]) => {
                       if (edited) {
                         field.handleChange(edited.labels);
@@ -144,14 +153,14 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
             )}
           </form.Subscribe>
         </div>
-        <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
-          {([canSubmit, submitting]) => (
+        <form.Subscribe selector={(state) => state.canSubmit}>
+          {(canSubmit) => (
             <div className={panelActions}>
-              <Button type="button" variant="outline" disabled={submitting || mutation.isPending} onClick={onCancel}>
+              <Button type="button" variant="outline" disabled={saving} onClick={onCancel}>
                 {t("cancel")}
               </Button>
-              <Button type="submit" disabled={!canSubmit || submitting || mutation.isPending}>
-                {submitting ? t("creating") : t("title")}
+              <Button type="submit" disabled={!canSubmit || saving}>
+                {saving ? t("creating") : t("title")}
               </Button>
             </div>
           )}

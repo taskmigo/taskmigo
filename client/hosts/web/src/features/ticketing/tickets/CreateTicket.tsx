@@ -82,7 +82,8 @@ export function CreateTicket() {
   const selected = types.find((type) => type.id === typeId);
   const fields = selected?.currentTemplate?.fields ?? [];
   const hasDescription = fields.some((field) => isMarkdownDescription(field));
-  const saving = mutation.isPending;
+  // The form stays closed until the next page replaces it, so that one Ticket is not created twice.
+  const saving = mutation.isPending || mutation.isSuccess;
 
   const failure =
     problem ??

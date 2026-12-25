@@ -64,9 +64,13 @@ export function CreatePerson() {
     validators: { onChange: ({ value }) => (registrationComplete(value) ? undefined : t("requiredMissing")) },
     onSubmit: async ({ value }) => {
       try {
-        await mutation.mutateAsync(registrationBody(value));
-        release();
-        router.push(routes.people);
+        await mutation.mutateAsync(registrationBody(value), {
+          // Skipped when the user has left meanwhile.
+          onSuccess: () => {
+            release();
+            router.push(routes.people);
+          },
+        });
       } catch (error) {
         // The mutation keeps the error and the form keeps every entered value.
         recoverSession(error);
@@ -74,6 +78,8 @@ export function CreatePerson() {
     },
   });
 
+  // Stays set after success, until the list of people opens.
+  const saving = mutation.isPending || mutation.isSuccess;
   useWarnBeforeLeaving(() => !form.state.isDefaultValue);
 
   const text = (name: "firstName" | "lastName" | "username" | "email", label: string, required: boolean) => (
@@ -85,7 +91,7 @@ export function CreatePerson() {
           required={required}
           type={name === "email" ? "email" : "text"}
           value={field.state.value}
-          disabled={mutation.isPending}
+          disabled={saving}
           onChange={(next) => {
             mutation.reset();
             field.handleChange(next);
@@ -134,8 +140,8 @@ export function CreatePerson() {
             <h1 className="text-3xl font-bold tracking-tight break-words">{t("title")}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{t("credentialsNote")}</p>
           </div>
-          <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
-            {([canSubmit, submitting]) => (
+          <form.Subscribe selector={(state) => state.canSubmit}>
+            {(canSubmit) => (
               <div className="flex w-full gap-2 sm:w-auto">
                 <Link
                   href={routes.people}
@@ -144,12 +150,8 @@ export function CreatePerson() {
                 >
                   {t("cancel")}
                 </Link>
-                <Button
-                  type="submit"
-                  className="flex-1 sm:flex-none"
-                  disabled={!canSubmit || submitting || mutation.isPending}
-                >
-                  {submitting || mutation.isPending ? t("adding") : t("title")}
+                <Button type="submit" className="flex-1 sm:flex-none" disabled={!canSubmit || saving}>
+                  {saving ? t("adding") : t("title")}
                 </Button>
               </div>
             )}
@@ -171,7 +173,9 @@ export function CreatePerson() {
         </PersonSection>
         <PersonSection id="create-access" title={t("access")}>
           <form.Subscribe selector={(state) => state.values}>
-            {(values) => <AccessList sides={[side(values.groups, "groups"), side(values.roles, "roles")]} />}
+            {(values) => (
+              <AccessList sides={[side(values.groups, "groups"), side(values.roles, "roles")]} disabled={saving} />
+            )}
           </form.Subscribe>
         </PersonSection>
       </Form>

@@ -5,8 +5,12 @@ import { cleanup, render } from "@testing-library/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { CreateAccessResource } from "#/features/identity/access-resource/CreateAccessResource.tsx";
 import { EditAccessResource } from "#/features/identity/access-resource/EditAccessResource.tsx";
+import { CreatePerson } from "#/features/identity/CreatePerson.tsx";
 import { EditPerson } from "#/features/identity/EditPerson.tsx";
+import { TicketFieldCreateForm } from "#/features/ticketing/ticket-fields/TicketFieldCreateForm.tsx";
+import { CreateTicket } from "#/features/ticketing/tickets/CreateTicket.tsx";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { UnsavedChangesProvider } from "./UnsavedChangesProvider.tsx";
@@ -22,7 +26,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ useSessionRecovery: () => () => false }));
 
 const start = location.href;
-const ok = (data: unknown) => ({ ok: true, value: { success: true, data } });
+const ok = (data: unknown) => ({ ok: true, value: { success: true, data, meta: {} } });
 const access = { groups: { assigned: [], inherited: [] }, roles: { assigned: [], inherited: [] } };
 const ada = { id: "p1", username: "ada", firstName: "Ada", lastName: "Lovelace", displayName: "Ada Lovelace" };
 const support = { id: "g1", code: "SUPPORT", displayName: "Support", description: "Answers", managed: false };
@@ -71,16 +75,7 @@ const confirmation = page.getByRole("dialog");
 /** Outlasts the closing animation and whatever follows the answer. */
 const settle = async () => new Promise((resolve) => setTimeout(resolve, 300));
 
-/** Changes and confirms the shown form, and returns the function that answers the save. */
-async function save(screen: ReactNode, field: string | RegExp) {
-  const answer = Promise.withResolvers<unknown>();
-  const update = vi.fn(async () => answer.promise);
-
-  const sdk = {
-    users: { get: async () => ok({ ...ada, emails: [], status: "ACTIVE", ...access }), update },
-    groups: { get: async () => ok({ ...support, ...access }), update },
-  };
-
+function show(screen: ReactNode, sdk: unknown) {
   render(
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient()}>
@@ -95,6 +90,25 @@ async function save(screen: ReactNode, field: string | RegExp) {
       </QueryClientProvider>
     </IntlTestProvider>,
   );
+}
+
+/** Goes back without saving and starts to write on the other page. */
+async function leave() {
+  history.back();
+  await userEvent.click(page.getByRole("button", { name: "Discard changes" }));
+  await expect.element(confirmation).not.toBeInTheDocument();
+  await userEvent.fill(page.getByRole("textbox", { name: "Title" }), "VPN is down");
+}
+
+/** Changes and confirms the shown form, and returns the function that answers the save. */
+async function save(screen: ReactNode, field: string | RegExp) {
+  const answer = Promise.withResolvers<unknown>();
+  const update = vi.fn(async () => answer.promise);
+
+  show(screen, {
+    users: { get: async () => ok({ ...ada, emails: [], status: "ACTIVE", ...access }), update },
+    groups: { get: async () => ok({ ...support, ...access }), update },
+  });
 
   await userEvent.fill(page.getByRole("textbox", { name: field }), "Augusta");
   await userEvent.click(page.getByRole("button", { name: "Save changes" }));
@@ -120,14 +134,13 @@ describe.for([
       answer();
       await expect.element(confirmation).not.toBeInTheDocument();
       expect(push).toHaveBeenCalledOnce();
+      // The next page is still opening.
+      await expect.element(page.getByRole("button", { name: "Save changes" })).toBeDisabled();
     });
 
     test("does not disturb the page the user left for", async () => {
       const answer = await save(screen, field);
-      history.back();
-      await userEvent.click(page.getByRole("button", { name: "Discard changes" }));
-      await expect.element(confirmation).not.toBeInTheDocument();
-      await userEvent.fill(page.getByRole("textbox", { name: "Title" }), "VPN is down");
+      await leave();
 
       answer();
       await settle();
@@ -136,3 +149,130 @@ describe.for([
     });
   },
 );
+
+const type = {
+  id: "incident",
+  key: "incident",
+  name: "Incident",
+  status: "ACTIVE",
+  currentTemplate: { id: "v1", version: 1, status: "ACTIVE", fields: [] },
+};
+
+const fill = async (name: string | RegExp, text: string) =>
+  userEvent.fill(page.getByRole("textbox", { name, exact: true }), text);
+
+async function choose(name: string, option: string) {
+  await userEvent.click(page.getByRole("combobox", { name }));
+  await userEvent.click(page.getByRole("option", { name: option }));
+}
+
+async function assignRole() {
+  await userEvent.click(page.getByRole("button", { name: "Add roles" }));
+  await userEvent.click(page.getByRole("checkbox", { name: /Support/ }));
+  await userEvent.click(page.getByRole("button", { name: "Done" }));
+  await expect.element(page.getByRole("button", { name: "Remove Support" })).toBeVisible();
+}
+
+describe.for([
+  {
+    name: "person",
+    screen: <CreatePerson />,
+    submit: "Add person",
+    locked: ["Remove Support", "Add roles"],
+    enter: async () => {
+      await fill(/^First name/, "Ada");
+      await fill(/^Last name/, "Lovelace");
+      await fill(/^Username/, "ada");
+      await assignRole();
+    },
+  },
+  {
+    name: "Group",
+    screen: <CreateAccessResource kind="groups" />,
+    submit: "Add group",
+    locked: ["Remove Support", "Add roles"],
+    enter: async () => {
+      await fill(/^Name/, "Support");
+      await fill(/^Code/, "SUPPORT");
+      await assignRole();
+    },
+  },
+  {
+    name: "Ticket Field",
+    screen: <TicketFieldCreateForm onCancel={() => {}} />,
+    submit: "Create ticket field",
+    locked: [],
+    enter: async () => {
+      await fill("Key", "effort");
+      await fill(/English/, "Effort");
+      await choose("Data type", "NUMBER");
+    },
+  },
+  {
+    name: "Ticket",
+    screen: <CreateTicket />,
+    submit: "Create ticket",
+    locked: [],
+    enter: async () => {
+      await fill("Title", "Printer jam");
+      await fill("Status", "Open");
+      await choose("Ticket type", "Incident");
+    },
+  },
+])("creating a $name", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, ({ screen, submit, locked, enter }) => {
+  /** Enters and submits the form, and returns the request and the function that answers it. */
+  async function send() {
+    const answer = Promise.withResolvers<unknown>();
+    const create = vi.fn(async () => answer.promise);
+
+    show(screen, {
+      users: { create },
+      groups: { create },
+      roles: { list: async () => ok([support]) },
+      ticketFields: { create },
+      language: {},
+      tickets: { create },
+      ticketTypes: { list: async () => ok([type]) },
+    });
+
+    await enter();
+    const button = page.getByRole("button", { name: submit, exact: true }).element() as HTMLElement;
+    // Both clicks arrive before the page renders again, like a double click on a busy page.
+    button.click();
+    button.click();
+    await expect.poll(() => create.mock.calls.length).toBe(1);
+
+    return { button, create, answer: () => answer.resolve({ ok: true, value: { id: "created" } }) };
+  }
+
+  /** What is already on its way can no longer be changed. */
+  async function expectLocked() {
+    for (const name of locked) {
+      await expect.element(page.getByRole("button", { name })).toBeDisabled();
+    }
+  }
+
+  test("sends it once, also while the next page is still opening", async () => {
+    const { button, create, answer } = await send();
+    await expectLocked();
+
+    answer();
+    await expect.poll(() => push.mock.calls.length).toBe(1);
+    await settle();
+    await expectLocked();
+    expect(button).toHaveProperty("disabled", true);
+    button.click();
+    await settle();
+    expect(create).toHaveBeenCalledOnce();
+  });
+
+  test("does not disturb the page the user left for", async () => {
+    const { answer } = await send();
+    await leave();
+
+    answer();
+    await settle();
+    expect(push).not.toHaveBeenCalled();
+    expect(asksToClose()).toBe(true);
+  });
+});

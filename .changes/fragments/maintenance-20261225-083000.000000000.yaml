@@ -1,4 +1,4 @@
 ---
 kind: maintenance
-body: Build the forms for creating and editing a Ticket, a discussion and a comment with TanStack Form, which every form in Web that submits entered values now uses. A double click can no longer create a Ticket twice, a new person, Group, Role, Ticket Field or Ticket cannot be sent again while the next page opens, and leaving while one is created no longer pulls the user back.
+body: Build the forms for creating and editing a Ticket, a discussion and a comment with TanStack Form, which every form in Web that submits entered values now uses. A double click can no longer create a Ticket twice, a new person, Group, Role, Ticket Field or Ticket cannot be changed or sent again while it is saved and the next page opens, and leaving while one is created no longer pulls the user back.
 time: 2026-12-25T08:30:00Z

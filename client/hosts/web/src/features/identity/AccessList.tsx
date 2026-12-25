@@ -187,12 +187,15 @@ export function AccessList({
   sides,
   retained,
   searchLabel,
+  disabled = false,
 }: {
   sides: readonly AccessSide[];
   /** Ids of the Groups and Roles that stay assigned; set while editing to preview what would be lost. */
   retained?: ReadonlySet<string> | undefined;
   /** Replaces the default copy, which speaks of Groups and Roles. */
   searchLabel?: string | undefined;
+  /** Locks what is assigned while it is saved; searching and filtering still work. */
+  disabled?: boolean;
 }) {
   const t = useTranslations("people.detail");
   const create = useTranslations("people.create");
@@ -262,6 +265,7 @@ export function AccessList({
             type="button"
             variant="ghost"
             size="sm"
+            disabled={disabled}
             onClick={() => owner.edit.onChange([...owner.assigned, row.item])}
           >
             <Undo2 />
@@ -271,7 +275,8 @@ export function AccessList({
         {owner && row.state === "assigned" && (
           <button
             type="button"
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:size-11"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50 pointer-coarse:size-11"
+            disabled={disabled}
             aria-label={create("remove", { name: row.item.displayName })}
             onClick={() => owner.edit.onChange(owner.assigned.filter((other) => other.id !== row.item.id))}
           >
@@ -300,7 +305,7 @@ export function AccessList({
           />
         </div>
         {edits.map(({ edit, kind }) => (
-          <Button key={kind} type="button" variant="outline" onClick={edit.onAdd} data-kind={kind}>
+          <Button key={kind} type="button" variant="outline" disabled={disabled} onClick={edit.onAdd} data-kind={kind}>
             <Plus />
             {edit.addLabel}
           </Button>
