@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  oniguruma-to-es@4.3.6: 200046ec242df4042ed3534f8f3c19006673fbb1936df5cdabc04fb7dd4d5219
+
 importers:
 
   .:
@@ -7736,7 +7739,7 @@ snapshots:
     dependencies:
       '@shikijs/types': 4.8.2
       '@shikijs/vscode-textmate': 10.1.0
-      oniguruma-to-es: 4.3.6
+      oniguruma-to-es: 4.3.6(patch_hash=200046ec242df4042ed3534f8f3c19006673fbb1936df5cdabc04fb7dd4d5219)
 
   '@shikijs/engine-oniguruma@4.8.2':
     dependencies:
@@ -10113,7 +10116,7 @@ snapshots:
 
   oniguruma-parser@0.12.2: {}
 
-  oniguruma-to-es@4.3.6:
+  oniguruma-to-es@4.3.6(patch_hash=200046ec242df4042ed3534f8f3c19006673fbb1936df5cdabc04fb7dd4d5219):
     dependencies:
       oniguruma-parser: 0.12.2
       regex: 6.1.0

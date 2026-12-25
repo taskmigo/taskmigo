@@ -64,6 +64,9 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
   - `markdown-content.browser.test.tsx › links to images instead of requesting them`
 - [x] Task checkboxes have a name for screen readers. (TICKET-UI-0003; component; medium)
   - `markdown-content.browser.test.tsx › shows the state of each task and keeps its links`
+- [x] A code block colors the keywords of its language, also when they are in capitals such as SQL `SELECT`, in the oldest supported Firefox. (TICKET-UI-0003; component; medium)
+  - `markdown-content.browser.test.tsx › names and colors`
+- [ ] Keywords of other languages that ignore case, such as PHP, PowerShell and HTML, have the same colors in capitals and in small letters. (TICKET-UI-0003; component; low)
 - [x] An older Ticket shows its own fields, labels and values. (TICKET-TEMPLATE-AC-0003; unit; high)
   - `ticket-form-values.test.ts › shows each stored key with the label of its own Template version`
 - [ ] A date-time shows and saves the same instant in every device time zone, also over a clock change. (TICKET-UI-0003; feature; high)

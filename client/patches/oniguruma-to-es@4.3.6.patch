@@ -1,0 +1,19 @@
+diff --git a/dist/esm/index.js b/dist/esm/index.js
+index 29f79326d54a15d4168bd22d28b57bc482a311dd..64185e8da4aaadff54ebbe3f0ff4473f9bf5b217 100644
+--- a/dist/esm/index.js
++++ b/dist/esm/index.js
+@@ -5,11 +5,12 @@ var envFlags = {};
+ var globalRegExp = globalThis.RegExp;
+ envFlags.flagGroups = (() => {
+   try {
+-    new globalRegExp("(?i:)");
++    // Taskmigo: Chrome 138 and Firefox 148 accept "(?i:...)" but do not match every letter case in it. Keep the words
++    // long: with "ab|cd", Chrome matches from the second run on.
++    return new globalRegExp("(?i:select|insert)").test("SELECT");
+   } catch {
+     return false;
+   }
+-  return true;
+ })();
+ envFlags.unicodeSets = (() => {
+   try {

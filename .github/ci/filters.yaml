@@ -115,6 +115,7 @@ mise:
   - client/**/package.json
   - client/pnpm-lock.yaml
   - client/pnpm-workspace.yaml
+  - client/patches/**
   - e2e/package.json
   - e2e/pnpm-lock.yaml
   - e2e/pnpm-workspace.yaml
@@ -148,6 +149,7 @@ server:
   - client/package.json
   - client/pnpm-lock.yaml
   - client/pnpm-workspace.yaml
+  - client/patches/**
   - "!server/**/*.md"
   - "!client/packages/ui/**/*.stories.tsx"
   - "!client/packages/ui/.storybook/**"

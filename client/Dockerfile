@@ -5,6 +5,7 @@ WORKDIR /app
 RUN npm install --global pnpm@12.29.0
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 COPY packages/auth/package.json ./packages/auth/package.json
 COPY packages/config/package.json ./packages/config/package.json
 COPY packages/foundation/package.json ./packages/foundation/package.json
