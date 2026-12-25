@@ -1,0 +1,256 @@
+# screens/ticket-history-edge-values
+
+**State:** Default · **Screen key:** `ticket-history-edge-values`
+
+[Back to overview](../../../README.md)
+
+## desktop-dark
+
+**🟠 Changed**
+
+Changed pixels: 364956 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-history-edge-values/desktop-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-history-edge-values/desktop-dark-actual.webp)](../../../images/screens/ticket-history-edge-values/desktop-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-history-edge-values/desktop-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-history-edge-values/desktop-dark-diff.png)
+
+</details>
+
+---
+
+## desktop-light
+
+**🟠 Changed**
+
+Changed pixels: 362797 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-history-edge-values/desktop-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-history-edge-values/desktop-light-actual.webp)](../../../images/screens/ticket-history-edge-values/desktop-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-history-edge-values/desktop-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-history-edge-values/desktop-light-diff.png)
+
+</details>
+
+---
+
+## large-desktop-dark
+
+**🟠 Changed**
+
+Changed pixels: 494558 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-history-edge-values/large-desktop-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-history-edge-values/large-desktop-dark-actual.webp)](../../../images/screens/ticket-history-edge-values/large-desktop-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-history-edge-values/large-desktop-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-history-edge-values/large-desktop-dark-diff.png)
+
+</details>
+
+---
+
+## large-desktop-light
+
+**🟠 Changed**
+
+Changed pixels: 492075 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-history-edge-values/large-desktop-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-history-edge-values/large-desktop-light-actual.webp)](../../../images/screens/ticket-history-edge-values/large-desktop-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-history-edge-values/large-desktop-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-history-edge-values/large-desktop-light-diff.png)
+
+</details>
+
+---
+
+## mobile-dark
+
+**🟠 Changed**
+
+Changed pixels: 223177 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-history-edge-values/mobile-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-history-edge-values/mobile-dark-actual.webp)](../../../images/screens/ticket-history-edge-values/mobile-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-history-edge-values/mobile-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-history-edge-values/mobile-dark-diff.png)
+
+</details>
+
+---
+
+## mobile-light
+
+**🟠 Changed**
+
+Changed pixels: 220635 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-history-edge-values/mobile-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-history-edge-values/mobile-light-actual.webp)](../../../images/screens/ticket-history-edge-values/mobile-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-history-edge-values/mobile-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-history-edge-values/mobile-light-diff.png)
+
+</details>
+
+---
+
+## tablet-landscape-dark
+
+**🟠 Changed**
+
+Changed pixels: 419040 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-history-edge-values/tablet-landscape-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-history-edge-values/tablet-landscape-dark-actual.webp)](../../../images/screens/ticket-history-edge-values/tablet-landscape-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-history-edge-values/tablet-landscape-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-history-edge-values/tablet-landscape-dark-diff.png)
+
+</details>
+
+---
+
+## tablet-landscape-light
+
+**🟠 Changed**
+
+Changed pixels: 415391 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-history-edge-values/tablet-landscape-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-history-edge-values/tablet-landscape-light-actual.webp)](../../../images/screens/ticket-history-edge-values/tablet-landscape-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-history-edge-values/tablet-landscape-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-history-edge-values/tablet-landscape-light-diff.png)
+
+</details>
+
+---
+
+## tablet-portrait-dark
+
+**🟠 Changed**
+
+Changed pixels: 360431 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-history-edge-values/tablet-portrait-dark-candidate.webp)
+
+[![After](../../../images/screens/ticket-history-edge-values/tablet-portrait-dark-actual.webp)](../../../images/screens/ticket-history-edge-values/tablet-portrait-dark-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-history-edge-values/tablet-portrait-dark-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-history-edge-values/tablet-portrait-dark-diff.png)
+
+</details>
+
+---
+
+## tablet-portrait-light
+
+**🟠 Changed**
+
+Changed pixels: 357067 (Playwright)
+
+[Open original capture candidate](../../../images/screens/ticket-history-edge-values/tablet-portrait-light-candidate.webp)
+
+[![After](../../../images/screens/ticket-history-edge-values/tablet-portrait-light-actual.webp)](../../../images/screens/ticket-history-edge-values/tablet-portrait-light-actual.webp)
+
+<details>
+<summary>Before / Diff</summary>
+
+**Before**
+
+![Before](../../../images/screens/ticket-history-edge-values/tablet-portrait-light-expected.webp)
+
+**Diff**
+
+![Diff](../../../images/screens/ticket-history-edge-values/tablet-portrait-light-diff.png)
+
+</details>
+
+---
+
