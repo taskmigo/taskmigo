@@ -6,7 +6,6 @@ import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Sel
 import { MarkdownEditor } from "@taskmigo/ui/Markdown";
 import { MultiSelect } from "@taskmigo/ui/MultiSelect";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { isMarkdownDescription } from "#/features/ticketing/model.ts";
 import {
@@ -14,8 +13,8 @@ import {
   enumOptions,
   fieldInputValue,
   optionText,
-  selectedKeys,
   type TemplateField,
+  type TicketValues,
 } from "./ticket-form-values";
 
 function inputType(field: TemplateField) {
@@ -50,34 +49,17 @@ function rangeConstraint(field: TemplateField, name: string) {
   return typeof value === "number" || typeof value === "string" ? fieldInputValue(field, value) : undefined;
 }
 
-function MarkdownField({
-  field,
-  initialValue,
-  disabled,
-}: {
-  field: TemplateField;
-  initialValue: string;
-  disabled: boolean;
-}) {
-  const label = useLabel();
-  const [value, setValue] = useState(initialValue);
-
-  return (
-    <div className="h-full min-w-0" inert={disabled}>
-      <input type="hidden" name={"field:" + field.key} value={value} />
-      <MarkdownEditor label={label(field.labels)} value={value} onChange={setValue} required={field.required} />
-    </div>
-  );
-}
-
+/** The controls of the Ticket Fields in a Template; the description has its own place, so `markdown` picks one part. */
 export function TicketFieldInputs({
   fields,
   values,
+  onChange,
   markdown = false,
   disabled = false,
 }: {
   fields: TemplateField[];
-  values?: Record<string, unknown> | undefined;
+  values: TicketValues["fields"];
+  onChange: (key: string, value: string | readonly string[]) => void;
   markdown?: boolean;
   disabled?: boolean;
 }) {
@@ -95,26 +77,31 @@ export function TicketFieldInputs({
   return fields
     .filter((field) => isMarkdownDescription(field) === markdown)
     .map((field) => {
-      const name = "field:" + field.key;
-      const initialValue = fieldInputValue(field, values?.[field.key]);
-      if (markdown) {
-        return <MarkdownField key={field.key} field={field} initialValue={initialValue} disabled={disabled} />;
-      }
+      const id = "field:" + field.key;
+      const value = values[field.key];
+      const change = (next: string | readonly string[]) => onChange(field.key, next);
+
       if (allowsMultiple(field)) {
         return (
           <div key={field.key} className="min-w-0 space-y-2">
-            <Label htmlFor={name}>{label(field.labels)}</Label>
-            {/* Marks the control as rendered, so that an empty selection reads as a deliberate clear. */}
-            <input type="hidden" name={name} value="" />
+            <Label htmlFor={id}>{label(field.labels)}</Label>
             <MultiSelect
-              id={name}
-              name={name}
+              id={id}
               options={choices(field)}
-              defaultValue={selectedKeys(values?.[field.key])}
+              value={typeof value === "object" ? value : []}
+              onChange={change}
               placeholder={t("chooseValues")}
               required={field.required}
               disabled={disabled}
             />
+          </div>
+        );
+      }
+      const text = typeof value === "string" ? value : "";
+      if (markdown) {
+        return (
+          <div key={field.key} className="h-full min-w-0" inert={disabled}>
+            <MarkdownEditor label={label(field.labels)} value={text} onChange={change} required={field.required} />
           </div>
         );
       }
@@ -123,16 +110,16 @@ export function TicketFieldInputs({
 
       return (
         <div key={field.key} className="min-w-0 space-y-2">
-          <Label htmlFor={name}>{label(field.labels)}</Label>
+          <Label htmlFor={id}>{label(field.labels)}</Label>
           {selection ? (
             <Select
               items={[{ value: "", label: t("chooseValue") }, ...options]}
-              name={name}
               required={field.required}
-              defaultValue={initialValue}
+              value={text}
               disabled={disabled}
+              onValueChange={(next) => change(next ?? "")}
             >
-              <FormSelectTrigger id={name}>
+              <FormSelectTrigger id={id}>
                 <SelectValue placeholder={t("chooseValue")} />
               </FormSelectTrigger>
               <SelectContent>
@@ -148,11 +135,11 @@ export function TicketFieldInputs({
             </Select>
           ) : (
             <FormInput
-              id={name}
-              name={name}
+              id={id}
               type={inputType(field)}
-              defaultValue={initialValue}
+              value={text}
               disabled={disabled}
+              onChange={(event) => change(event.target.value)}
               required={field.required}
               step={field.dataType === "NUMBER" || field.dataType === "DATETIME" ? "any" : undefined}
               min={rangeConstraint(field, "minimum")}

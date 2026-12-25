@@ -7,6 +7,13 @@ export type TemplateField = z.infer<typeof templateField>;
 type FieldValue = string | number | boolean | string[] | null;
 type ResolveLabel = (labels: LocalizedLabels) => string;
 
+/** What a Ticket form holds: the text of each control, or the chosen option keys where a field allows several. */
+export interface TicketValues {
+  title: string;
+  status: string;
+  fields: Readonly<Record<string, string | readonly string[]>>;
+}
+
 export function fieldInputValue(field: TemplateField, value: unknown): string {
   if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") {
     return "";
@@ -41,6 +48,21 @@ export function allowsMultiple(field: TemplateField): boolean {
 /** The option keys a Ticket holds for an ENUM field, whichever selection mode its Template version uses. */
 export function selectedKeys(value: unknown): string[] {
   return (Array.isArray(value) ? value : [value]).filter((key): key is string => typeof key === "string");
+}
+
+/** What the controls of these fields show for the stored values, or while nothing is entered. */
+export function initialFieldValues(fields: TemplateField[], stored?: Record<string, unknown>): TicketValues["fields"] {
+  return Object.fromEntries(
+    fields.map((field) => {
+      const value = stored?.[field.key];
+      if (!allowsMultiple(field)) {
+        return [field.key, fieldInputValue(field, value)];
+      }
+      const selected = new Set(selectedKeys(value));
+
+      return [field.key, enumOptions(field).flatMap(({ key }) => (selected.has(key) ? [key] : []))];
+    }),
+  );
 }
 
 /** Shows a stored option key with the label its own Template version gives it. */
@@ -90,13 +112,11 @@ function parseFieldValue(field: TemplateField, label: string, raw: string): Excl
   }
 }
 
-function readCommon(form: FormData) {
-  const title = form.get("title");
-  const status = form.get("status");
-  if (typeof title !== "string" || !title.trim()) {
+function readCommon({ title, status }: TicketValues) {
+  if (!title.trim()) {
     throw new Error("Title is required.");
   }
-  if (typeof status !== "string" || !status.trim()) {
+  if (!status.trim()) {
     throw new Error("Status is required.");
   }
 
@@ -104,9 +124,9 @@ function readCommon(form: FormData) {
 }
 
 /** The selected keys in the order of the declared options, so the same selection always reads the same. */
-function readSelection(form: FormData, field: TemplateField, label: string): string[] {
-  const submitted = new Set(form.getAll("field:" + field.key).filter((key) => key !== ""));
-  const declared = new Set<FormDataEntryValue>(enumOptions(field).map(({ key }) => key));
+function readSelection(entered: readonly string[], field: TemplateField, label: string): string[] {
+  const submitted = new Set(entered);
+  const declared = new Set(enumOptions(field).map(({ key }) => key));
   if ([...submitted].some((key) => !declared.has(key))) {
     throw new Error(label + " must be a declared option.");
   }
@@ -115,7 +135,7 @@ function readSelection(form: FormData, field: TemplateField, label: string): str
 }
 
 function readFields(
-  form: FormData,
+  entered: TicketValues["fields"],
   fields: TemplateField[],
   resolve: ResolveLabel,
   original?: Ticket,
@@ -123,14 +143,15 @@ function readFields(
   return Object.fromEntries(
     fields.flatMap<[string, FieldValue]>((field) => {
       const label = resolve(field.labels);
-      const raw = form.get("field:" + field.key);
-      if (typeof raw !== "string") {
+      const raw = entered[field.key];
+      // A value that was never shown must not read as a deliberate clear.
+      if (raw === undefined) {
         throw new TypeError("Missing form control for " + label + ".");
       }
       const values = original?.customFields;
       const previous = values && Object.hasOwn(values, field.key) ? values[field.key] : undefined;
-      if (allowsMultiple(field)) {
-        const selection = readSelection(form, field, label);
+      if (typeof raw !== "string") {
+        const selection = readSelection(raw, field, label);
         const stored = new Set(selectedKeys(previous));
         if (original && selection.length === stored.size && selection.every((key) => stored.has(key))) {
           return [];
@@ -179,17 +200,33 @@ function readFields(
   );
 }
 
-export function readTicketCreation(form: FormData, fields: TemplateField[], resolve: ResolveLabel) {
-  return { ...readCommon(form), customFields: readFields(form, fields, resolve) };
+export function readTicketCreation(values: TicketValues, fields: TemplateField[], resolve: ResolveLabel) {
+  return { ...readCommon(values), customFields: readFields(values.fields, fields, resolve) };
 }
 
-export function readTicketPatch(form: FormData, fields: TemplateField[], original: Ticket, resolve: ResolveLabel) {
-  const { title, status } = readCommon(form);
-  const customFields = readFields(form, fields, resolve, original);
+export function readTicketPatch(
+  values: TicketValues,
+  fields: TemplateField[],
+  original: Ticket,
+  resolve: ResolveLabel,
+) {
+  const { title, status } = readCommon(values);
+  const customFields = readFields(values.fields, fields, resolve, original);
 
   return {
     ...(title === original.title ? {} : { title }),
     ...(status === original.status ? {} : { status }),
     ...(Object.keys(customFields).length > 0 ? { customFields } : {}),
   };
+}
+
+/** Why the values cannot be sent, for the validator of a form. */
+export function readingProblem(read: () => unknown): string | undefined {
+  try {
+    read();
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+
+  return undefined;
 }

@@ -615,7 +615,7 @@ test("Create ticket form controls", async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await expectMarkdownEditorFocus(page, markdownInput);
   await page.emulateMedia({ colorScheme: "light" });
-  await expect(page.locator('input[name="field:description"]')).toHaveValue("## Issue");
+  await expect(markdownInput).toHaveValue("## Issue");
   await page.getByRole("button", { name: "Visual", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Issue", exact: true })).toBeVisible();
   expect(Math.abs((await controlBounds(visualInput)).height - shortVisualHeight)).toBeLessThanOrEqual(1);

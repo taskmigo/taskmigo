@@ -1,18 +1,19 @@
 "use client";
 
+import { useForm, useSelector } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { MarkdownEditor } from "@taskmigo/ui/Markdown";
+import { Form } from "#/internal/shared/Form.tsx";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
-import { DiscardDraft } from "./DiscardDraft";
 import {
   maxTextLength,
   maxTitleLength,
@@ -22,6 +23,7 @@ import {
   type DiscussionState,
 } from "./discussion-state";
 import { discussionKeys, useSendText } from "./discussion-queries";
+import { useConfirmDiscard } from "./use-confirm-discard";
 import { useProblemText } from "./use-problem-text";
 import { ViewHeading } from "./ViewHeading";
 
@@ -42,17 +44,12 @@ export function CreateDiscussion({
   const recoverSession = useSessionRecovery();
   const errorText = useErrorText();
   const problemText = useProblemText();
-  const [discarding, setDiscarding] = useState(false);
-  const { title, description } = state;
-  const failure = state.failures["create"];
-  const explain = (reason: string | undefined) => onChange((current) => withFailure(current, "create", reason));
+  const confirmDiscard = useConfirmDiscard();
+  // The page keeps the draft when this form is gone, so the form starts from it and reports each change.
+  const [defaultValues] = useState({ title: state.title, description: state.description });
 
+  const explain = (reason?: string) => onChange((current) => withFailure(current, "create", reason));
   const clear = () => onChange((current) => withFailure({ ...current, title: "", description: "" }, "create"));
-
-  const discard = () => {
-    clear();
-    onCancel();
-  };
 
   const { saving, send } = useSendText({
     mutationKey: discussionKeys.create(ticketId),
@@ -76,73 +73,83 @@ export function CreateDiscussion({
     },
   });
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (saving) {
-      return;
-    }
+  const form = useForm({
+    defaultValues,
+    validators: {
+      onSubmit: ({ value }) =>
+        problemText(t("create.titleLabel"), textProblem(value.title, maxTitleLength)) ??
+        problemText(t("create.description"), textProblem(value.description, maxTextLength)),
+    },
+    listeners: {
+      onChange: ({ formApi }) => {
+        const { values } = formApi.state;
+        onChange((current) => ({ ...current, ...values }));
+      },
+    },
+    onSubmitInvalid: () => explain(),
+    onSubmit: ({ value }) => {
+      explain();
+      send(value);
+    },
+  });
 
-    const problem =
-      problemText(t("create.titleLabel"), textProblem(title, maxTitleLength)) ??
-      problemText(t("create.description"), textProblem(description, maxTextLength));
+  const problem = useSelector(form.store, (current) => current.errorMap.onSubmit);
+  const reason = problem ?? state.failures["create"];
 
-    explain(problem);
-    if (!problem) {
-      send({ title, description });
+  async function cancel() {
+    const { title, description } = form.state.values;
+
+    if (!(title + description).trim() || (await confirmDiscard(t("discard.discussion")))) {
+      clear();
+      onCancel();
     }
   }
 
   return (
-    <form className="space-y-4" noValidate onSubmit={submit}>
+    <Form form={form} className="space-y-4" noValidate>
       <ViewHeading focus className="text-lg font-semibold">
         {t("create.title")}
       </ViewHeading>
-      <div className="space-y-2">
-        <Label htmlFor="discussion-title">{t("create.titleLabel")}</Label>
-        <FormInput
-          id="discussion-title"
-          value={title}
-          required
-          disabled={saving}
-          onChange={({ target }) => {
-            const { value } = target;
-            onChange((current) => ({ ...current, title: value }));
-          }}
-        />
-      </div>
-      <div className="min-w-0" inert={saving}>
-        <MarkdownEditor
-          label={t("create.description")}
-          value={description}
-          required
-          onChange={(value) => onChange((current) => ({ ...current, description: value }))}
-        />
-      </div>
-      {failure && (
+      <form.Field name="title">
+        {(field) => (
+          <div className="space-y-2">
+            <Label htmlFor="discussion-title">{t("create.titleLabel")}</Label>
+            <FormInput
+              id="discussion-title"
+              value={field.state.value}
+              required
+              disabled={saving}
+              onChange={(event) => field.handleChange(event.target.value)}
+            />
+          </div>
+        )}
+      </form.Field>
+      <form.Field name="description">
+        {(field) => (
+          <div className="min-w-0" inert={saving}>
+            <MarkdownEditor
+              label={t("create.description")}
+              value={field.state.value}
+              required
+              onChange={field.handleChange}
+            />
+          </div>
+        )}
+      </form.Field>
+      {reason && (
         <Alert variant="destructive">
           <AlertTitle>{t("create.failed")}</AlertTitle>
-          <AlertDescription>{failure}</AlertDescription>
+          <AlertDescription>{reason}</AlertDescription>
         </Alert>
       )}
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={saving}
-          onClick={() => (title.trim() || description.trim() ? setDiscarding(true) : discard())}
-        >
+        <Button type="button" variant="outline" disabled={saving} onClick={() => void cancel()}>
           {t("create.cancel")}
         </Button>
         <Button type="submit" disabled={saving}>
           {saving ? t("create.saving") : t("create.submit")}
         </Button>
       </div>
-      <DiscardDraft
-        title={t("discard.discussion")}
-        open={discarding}
-        onOpenChange={setDiscarding}
-        onDiscard={discard}
-      />
-    </form>
+    </Form>
   );
 }

@@ -1,6 +1,7 @@
 import axe from "axe-core";
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { useState } from "react";
+import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Label } from "../../entries/label";
@@ -14,40 +15,50 @@ const options = [
   { value: "api", label: "Public API" },
 ];
 
-function renderField(defaultValue: string[] = []) {
-  const { container } = render(
-    <form>
+function Field({ initial, onChange }: { initial: string[]; onChange: (value: string[]) => void }) {
+  const [value, setValue] = useState(initial);
+
+  return (
+    <>
       <Label htmlFor="components">Components</Label>
-      <MultiSelect id="components" name="components" options={options} defaultValue={defaultValue} />
-    </form>,
+      <MultiSelect
+        id="components"
+        options={options}
+        value={value}
+        onChange={(next) => {
+          setValue(next);
+          onChange(next);
+        }}
+      />
+    </>
   );
-
-  const form = container.querySelector("form");
-  if (!form) {
-    throw new Error("Expected a form");
-  }
-
-  return { container, submitted: () => new FormData(form).getAll("components") };
 }
 
-test("the keyboard filters, selects and removes options, and the form submits one entry per option", async () => {
-  const { submitted } = renderField(["api"]);
+function renderField(initial: string[] = []) {
+  const onChange = vi.fn<(value: string[]) => void>();
+  const { container } = render(<Field initial={initial} onChange={onChange} />);
+
+  return { container, onChange };
+}
+
+test("the keyboard filters, selects and removes options, and each change reports the selected values", async () => {
+  const { onChange } = renderField(["api"]);
   const input = page.getByLabelText("Components");
   await input.click();
   await userEvent.keyboard("mob{ArrowDown}{Enter}{Escape}{Escape}");
   await expect.element(page.getByRole("button", { name: "Remove Mobile application" })).toBeVisible();
-  expect(submitted()).toEqual(["api", "mobile"]);
+  expect(onChange).toHaveBeenLastCalledWith(["api", "mobile"]);
 
   await input.click();
   await userEvent.keyboard("{Backspace}");
   await expect.element(page.getByRole("button", { name: "Remove Mobile application" })).not.toBeInTheDocument();
-  expect(submitted()).toEqual(["api"]);
+  expect(onChange).toHaveBeenLastCalledWith(["api"]);
 });
 
 test("a chip's own button removes its option", async () => {
-  const { submitted } = renderField(["web", "api"]);
+  const { onChange } = renderField(["web", "api"]);
   await page.getByRole("button", { name: "Remove Web application" }).click();
-  expect(submitted()).toEqual(["api"]);
+  expect(onChange).toHaveBeenLastCalledWith(["api"]);
 });
 
 test.each(["light", "dark"])("closed and open fields pass WCAG checks in %s theme", async (theme) => {

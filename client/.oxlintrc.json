@@ -2053,8 +2053,7 @@
       "excludeFiles": [
         "**/*.test.tsx",
         "hosts/web/src/internal/shared/Form.tsx",
-        "hosts/web/src/internal/runtime/session/SignOutForm.tsx",
-        "hosts/web/src/features/ticketing/{tickets,discussions}/**"
+        "hosts/web/src/internal/runtime/session/SignOutForm.tsx"
       ],
       "plugins": ["react"],
       "rules": {

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -82,7 +83,7 @@ function open(screen: "create" | "detail") {
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SDKProvider sdk={sdk}>
           <UnsavedChangesContext value={{ register, confirmLeave: (leave) => leave(), release: () => checks.clear() }}>
-            {screen === "create" ? <CreateTicket /> : <TicketDetail id={id} />}
+            <DialogScope>{screen === "create" ? <CreateTicket /> : <TicketDetail id={id} />}</DialogScope>
           </UnsavedChangesContext>
         </SDKProvider>
       </QueryClientProvider>

@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import type { Ticket } from "#/features/ticketing/model.ts";
 import type { LocalizedLabels } from "@taskmigo/protocol";
 import {
-  fieldInputValue,
+  initialFieldValues,
   optionText,
+  readingProblem,
   readTicketCreation,
   readTicketPatch,
   selectedKeys,
   type TemplateField,
+  type TicketValues,
 } from "./ticket-form-values";
 
 const fields: TemplateField[] = [
@@ -51,29 +53,24 @@ const original: Ticket = {
   },
 };
 
-function existingForm() {
-  const form = new FormData();
-  form.set("title", original.title);
-  form.set("status", original.status);
-  for (const field of fields) {
-    form.set("field:" + field.key, fieldInputValue(field, original.customFields?.[field.key]));
-  }
-
-  return form;
+/** The values of an unchanged form, with the given fields replaced. */
+function entered(changes: TicketValues["fields"] = {}): TicketValues {
+  return {
+    title: original.title,
+    status: original.status,
+    fields: { ...initialFieldValues(fields, original.customFields), ...changes },
+  };
 }
 
 describe("Ticket form serialization", () => {
   it("omits unchanged values, including false, zero and a sub-millisecond historical instant", () => {
-    expect(readTicketPatch(existingForm(), fields, original, english)).toEqual({});
+    expect(readTicketPatch(entered(), fields, original, english)).toEqual({});
   });
 
   it("sends only changed common fields and explicitly clears optional values", () => {
-    const form = existingForm();
-    form.set("title", "Changed");
-    form.set("field:description", "");
-    form.set("field:severity", "high");
+    const values = { ...entered({ description: "", severity: "high" }), title: "Changed" };
 
-    expect(readTicketPatch(form, fields, original, english)).toEqual({
+    expect(readTicketPatch(values, fields, original, english)).toEqual({
       title: "Changed",
       // oxlint-disable-next-line unicorn/no-null
       customFields: { description: null, severity: "high" },
@@ -81,40 +78,40 @@ describe("Ticket form serialization", () => {
   });
 
   it("preserves zero and false as typed creation values", () => {
-    const form = existingForm();
-    form.set("field:description", "");
-    const created = readTicketCreation(form, fields, english);
+    const created = readTicketCreation(entered({ description: "" }), fields, english);
     expect(created.customFields).toMatchObject({ effort: 0, approved: false, severity: "low" });
     expect(created.customFields).not.toHaveProperty("description");
   });
 
   it("sends false and zero rather than removing them on update", () => {
-    const form = existingForm();
     const previous = { ...original, customFields: { ...original.customFields, effort: 3, approved: true } };
-    expect(readTicketPatch(form, fields, previous, english)).toEqual({ customFields: { effort: 0, approved: false } });
+
+    expect(readTicketPatch(entered(), fields, previous, english)).toEqual({
+      customFields: { effort: 0, approved: false },
+    });
   });
 
   it("rejects clearing required fields and undeclared ENUM options", () => {
-    const form = existingForm();
-    form.set("field:approved", "");
-    expect(() => readTicketPatch(form, fields, original, english)).toThrow("Approved is required.");
-    form.set("field:approved", "false");
-    form.set("field:severity", "unknown");
-    expect(() => readTicketPatch(form, fields, original, english)).toThrow("Severity must be a declared option.");
+    expect(() => readTicketPatch(entered({ approved: "" }), fields, original, english)).toThrow(
+      "Approved is required.",
+    );
+
+    expect(() => readTicketPatch(entered({ severity: "unknown" }), fields, original, english)).toThrow(
+      "Severity must be a declared option.",
+    );
   });
 
   it(
     "validates Markdown length without relying on native input attributes",
     { meta: { requirement: ["TICKET-FIELD-BR-0002", "TICKET-UI-0002"] } },
     () => {
-      const form = existingForm();
-      form.set("field:description", "x");
+      const values = entered({ description: "x" });
 
       const constrained = fields.map((field) =>
         field.key === "description" ? { ...field, constraints: { minLength: 3 } } : field,
       );
 
-      expect(() => readTicketPatch(form, constrained, original, english)).toThrow(
+      expect(() => readTicketPatch(values, constrained, original, english)).toThrow(
         "Description must contain at least 3 characters.",
       );
     },
@@ -124,26 +121,28 @@ describe("Ticket form serialization", () => {
     "counts emoji as single characters against the maximum length",
     { meta: { requirement: ["GENERAL-AC-0001"], issue: ["taskmigo/taskmigo#560"] } },
     () => {
-      const form = existingForm();
-      form.set("field:description", "\u{1F923}".repeat(10));
+      const values = entered({ description: "\u{1F923}".repeat(10) });
 
       const constrained = fields.map((field) =>
         field.key === "description" ? { ...field, constraints: { maxLength: 10 } } : field,
       );
 
-      expect(() => readTicketPatch(form, constrained, original, english)).not.toThrow();
+      expect(() => readTicketPatch(values, constrained, original, english)).not.toThrow();
     },
   );
 
   it("does not accept a missing rendered input as a clear operation", () => {
-    const form = existingForm();
-    const incomplete = new FormData();
-    incomplete.set("title", String(form.get("title")));
-    incomplete.set("status", String(form.get("status")));
-
-    expect(() => readTicketPatch(incomplete, fields, original, english)).toThrow(
+    expect(() => readTicketPatch({ ...entered(), fields: {} }, fields, original, english)).toThrow(
       "Missing form control for Description.",
     );
+  });
+
+  it("names the reason why the values cannot be sent", () => {
+    expect(readingProblem(() => readTicketCreation({ ...entered(), title: " " }, fields, english))).toBe(
+      "Title is required.",
+    );
+
+    expect(readingProblem(() => readTicketCreation(entered(), fields, english))).toBeUndefined();
   });
 
   describe(
@@ -162,46 +161,47 @@ describe("Ticket form serialization", () => {
 
       const stored: Ticket = { ...original, customFields: { components: ["web", "mobile"] } };
 
-      // The empty entry marks the control as rendered.
-      function selection(...keys: string[]) {
-        const form = new FormData();
-        form.set("title", original.title);
-        form.set("status", original.status);
-        for (const key of ["", ...keys]) {
-          form.append("field:components", key);
-        }
-
-        return form;
-      }
-
       it("sends distinct keys in the declared order and skips a selection that did not change", () => {
-        expect(readTicketCreation(selection("mobile", "web"), [components], english).customFields).toEqual({
+        expect(
+          readTicketCreation(entered({ components: ["mobile", "web"] }), [components], english).customFields,
+        ).toEqual({
           components: ["web", "mobile"],
         });
 
-        expect(readTicketPatch(selection("mobile", "web"), [components], stored, english)).toEqual({});
+        expect(readTicketPatch(entered({ components: ["mobile", "web"] }), [components], stored, english)).toEqual({});
 
-        expect(readTicketPatch(selection("api"), [components], stored, english)).toEqual({
+        expect(readTicketPatch(entered({ components: ["api"] }), [components], stored, english)).toEqual({
           customFields: { components: ["api"] },
         });
       });
 
       it("clears an optional selection explicitly and omits it on creation", () => {
-        expect(readTicketPatch(selection(), [components], stored, english)).toEqual({
+        expect(readTicketPatch(entered({ components: [] }), [components], stored, english)).toEqual({
           // oxlint-disable-next-line unicorn/no-null
           customFields: { components: null },
         });
 
-        expect(readTicketCreation(selection(), [components], english).customFields).toEqual({});
+        expect(readTicketCreation(entered({ components: [] }), [components], english).customFields).toEqual({});
       });
 
       it("requires at least one declared key", () => {
         const required = { ...components, required: true };
-        expect(() => readTicketPatch(selection(), [required], stored, english)).toThrow("Components is required.");
+
+        expect(() => readTicketPatch(entered({ components: [] }), [required], stored, english)).toThrow(
+          "Components is required.",
+        );
 
         expect(() =>
-          readTicketPatch(selection("unknown"), [components], stored, (labels) => labels["vi"] ?? ""),
+          readTicketPatch(entered({ components: ["unknown"] }), [components], stored, (labels) => labels["vi"] ?? ""),
         ).toThrow("Thành phần must be a declared option.");
+      });
+
+      it("starts with the stored keys that its Template version declares", () => {
+        expect(initialFieldValues([components], { components: ["mobile", "retired", "web"] })).toEqual({
+          components: ["web", "mobile"],
+        });
+
+        expect(initialFieldValues([components])).toEqual({ components: [] });
       });
 
       it("shows each stored key with the label of its own Template version", () => {
