@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Stop the Firefox 127 component tests from failing at random when Firefox takes an unchanged module for an empty one.
+time: 2026-12-25T03:25:00Z

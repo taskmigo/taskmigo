@@ -59,6 +59,8 @@ Firefox 127 needs two exceptions:
 - Base UI checkboxes, switches and radios do not respond there without [`@taskmigo/ui/firefox-128-click-workaround`](../../../client/packages/ui/src/firefox-128-click-workaround.ts). Each host imports it first in its page entry point.
 - It lacks CSS relative colors, so text with an adaptive color uses the foreground color.
 
+In Firefox 127 only, the component tests also turn off `network.http.rcwn.enabled`. With it, this version asks its cache and the network at the same time, and sometimes takes a `304 Not Modified` answer for an empty module, so an import fails ([#659](https://github.com/taskmigo/taskmigo/issues/659)). The Vite test server makes Firefox revalidate every module, so almost every import is exposed to it. Production is not affected: hashed files are `immutable`, and pages and API answers are `no-store`, so Firefox never gets a `304` there. The current Firefox keeps its default, because CI has not shown the failure there. The Vitest configuration recognizes Firefox 127 by the Playwright release that bundles it.
+
 To change a minimum, update Browserslist, the browser projects' compiler `target` and `lib`, and the job matrix in Client CI together, and remove the exceptions that are no longer needed.
 
 ### Upstream declaration checks
