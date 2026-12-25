@@ -22,7 +22,8 @@ export default defineConfig({
     baseURL: process.env["E2E_BASE_URL"] ?? "http://taskmigo-client:3000",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    video: "retain-on-failure",
+    // Encoding a video of every scenario slows the whole suite down. The trace of the first failure holds screenshots.
+    video: "on-first-retry",
   },
   projects: [
     {
