@@ -38,9 +38,16 @@ policy:
   - Taskfile.yml
   - .github/workflows/policy.yaml
   - .agents/skills/**
+  - .claude/agents/**
   - .github/policy/**
   - docs/product/**
   - docs/engineering/**
+  # Test cases name the tests that prove them.
+  - testing/cases/**
+  - client/**/*.test.ts
+  - client/**/*.test.tsx
+  - e2e/**/*.spec.ts
+  - server/**/src/test/java/**
   - .github/workflows/server.yaml
   - .github/workflows/qodana.yaml
   - .github/workflows/formatting.yaml

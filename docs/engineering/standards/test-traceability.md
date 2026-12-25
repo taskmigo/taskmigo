@@ -28,7 +28,7 @@ Declare the metadata on the test, not on a comment. A `///` or `//` line may add
 
 ## Do not duplicate
 
-Before adding a test, search for tests that already exercise the same behavior and extend them when they fit.
+Before adding a test, look for its case in the [test cases](../../../testing/cases/README.md) and search for tests that already exercise the same behavior. Extend them when they fit.
 
 - Add one test per layer whose behavior the fix changed, for example the form validation and the server validator. Do not repeat the same cases at both layers.
 - When an official conformance suite exists, run it as the test and do not add hand-written cases on top. Make each case its own test so a failure names the case. The grapheme counters run Unicode's `GraphemeBreakTest.txt` from `testing/unicode/` on both client and server.

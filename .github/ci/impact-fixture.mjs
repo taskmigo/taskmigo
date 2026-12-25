@@ -24,11 +24,13 @@ const cases = {
   "server/apps/web/src/test/java/io/taskmigo/ModulithArchitectureTest.java": [
     "authorization_performance",
     "kubernetes_integration",
+    "policy",
     "qodana",
     "server",
   ],
   "client/.oxlintrc.json": ["client", "kubernetes_integration", "ui_visual"],
-  "client/packages/kernel/src/communication.test.ts": ["client", "kubernetes_integration", "ui_visual"],
+  "client/packages/kernel/src/communication.test.ts": ["client", "kubernetes_integration", "policy", "ui_visual"],
+  "testing/cases/tickets.md": ["markdown", "policy"],
   "server/apps/openapi-generator/src/main/java/io/taskmigo/openapi/OpenApiGenerationConfiguration.java": [
     "authorization_performance",
     "kubernetes_integration",
