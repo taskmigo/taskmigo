@@ -8,6 +8,11 @@ export class SdkRequestError extends Error {
   }
 }
 
+/** An expired session leads to sign-in, so a form shows no error for it. */
+export function isExpiredSession(error: unknown) {
+  return error instanceof SdkRequestError && error.status === 401;
+}
+
 export type SdkResult<T> = { ok: true; value: T } | { ok: false; status: number; requestId?: string | undefined };
 
 /** Preserve the host's status-based presentation and session recovery. */

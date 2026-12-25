@@ -61,11 +61,29 @@ test("a refused change keeps the dialog open and clears the passwords", { meta }
   open({ result: refused });
   await userEvent.click(page.getByRole("button", { name: "Set password" }));
 
+  await userEvent.click(page.getByRole("checkbox", { name: "Temporary password" }));
   await submit(passphrase, passphrase);
 
   await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to set password.");
+  await expect.element(page.getByRole("checkbox", { name: "Temporary password" })).not.toBeChecked();
   await expect.element(field("New password")).toHaveValue("");
   await expect.element(field("Confirm new password")).toHaveValue("");
+});
+
+test("after Cancel the dialog opens again as it was at first", { meta }, async () => {
+  open();
+  await userEvent.click(page.getByRole("button", { name: "Set password" }));
+  await userEvent.click(page.getByRole("checkbox", { name: "Temporary password" }));
+  await submit("short", "short");
+  await expect.element(page.getByRole("alert")).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Cancel" }));
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+
+  await userEvent.click(page.getByRole("button", { name: "Set password" }));
+  await expect.element(field("New password")).toHaveValue("");
+  await expect.element(field("Confirm new password")).toHaveValue("");
+  await expect.element(page.getByRole("checkbox", { name: "Temporary password" })).toBeChecked();
+  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
 });
 
 test("a temporary password is the default and success closes the dialog", { meta }, async () => {
@@ -82,4 +100,8 @@ test("a temporary password is the default and success closes the dialog", { meta
     password: passphrase,
     changeRequired: true,
   });
+
+  await userEvent.click(page.getByRole("button", { name: "Set password" }));
+  await expect.element(field("New password")).toHaveValue("");
+  await expect.element(field("Confirm new password")).toHaveValue("");
 });

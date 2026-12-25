@@ -1,5 +1,6 @@
 "use client";
 
+import { useForm } from "@tanstack/react-form";
 import type { PlaygroundDraft } from "@taskmigo/protocol";
 import { Alert, AlertDescription } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
@@ -7,7 +8,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId } from "react";
+import { Form } from "#/internal/shared/Form.tsx";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { useCreateStatement } from "./playground-queries.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
@@ -23,6 +25,9 @@ const failures = new Map([
 const failure = (error: Error) =>
   (error instanceof SdkRequestError && failures.get(error.status as 400)) || "unconfirmed";
 
+const emptyStatement = { code: "", description: "" };
+const requireCode = ({ value }: { value: typeof emptyStatement }) => (value.code.trim() ? undefined : "blank");
+
 function CreateForm({
   draft,
   roleNames,
@@ -37,23 +42,27 @@ function CreateForm({
   const t = useTranslations("statementPlayground.create");
   const mutation = useCreateStatement();
   const errorText = useErrorText();
-  const [code, setCode] = useState("");
-  const [description, setDescription] = useState("");
   const id = useId();
-  const name = code.trim();
+
+  const form = useForm({
+    defaultValues: emptyStatement,
+    validators: { onMount: requireCode, onChange: requireCode },
+    onSubmit: async ({ value }) => {
+      const code = value.code.trim();
+      const description = value.description.trim();
+
+      // The mutation keeps the error, and the form keeps every entered value.
+      await mutation
+        .mutateAsync(
+          { code, ...(description && { description }), statement: draft },
+          { onSuccess: () => onCreated(code) },
+        )
+        .catch(() => {});
+    },
+  });
 
   return (
-    <form
-      className="space-y-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-
-        mutation.mutate(
-          { code: name, ...(description.trim() && { description: description.trim() }), statement: draft },
-          { onSuccess: () => onCreated(name) },
-        );
-      }}
-    >
+    <Form form={form} className="space-y-4">
       <DialogHeader>
         <DialogTitle>{t("title")}</DialogTitle>
         <DialogDescription>
@@ -67,37 +76,49 @@ function CreateForm({
       )}
       <div className="space-y-2">
         <Label htmlFor={id + "-code"}>{t("code")}</Label>
-        <FormInput
-          id={id + "-code"}
-          required
-          minLength={6}
-          maxLength={255}
-          spellCheck={false}
-          autoComplete="off"
-          className="font-mono text-sm"
-          placeholder="ticket_critical_deny"
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-        />
+        <form.Field name="code">
+          {(field) => (
+            <FormInput
+              id={id + "-code"}
+              required
+              minLength={6}
+              maxLength={255}
+              spellCheck={false}
+              autoComplete="off"
+              className="font-mono text-sm"
+              placeholder="ticket_critical_deny"
+              value={field.state.value}
+              onChange={(event) => field.handleChange(event.target.value)}
+            />
+          )}
+        </form.Field>
       </div>
       <div className="space-y-2">
         <Label htmlFor={id + "-description"}>{t("description")}</Label>
-        <FormInput
-          id={id + "-description"}
-          maxLength={1000}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
+        <form.Field name="description">
+          {(field) => (
+            <FormInput
+              id={id + "-description"}
+              maxLength={1000}
+              value={field.state.value}
+              onChange={(event) => field.handleChange(event.target.value)}
+            />
+          )}
+        </form.Field>
       </div>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>
           {t("cancel")}
         </Button>
-        <Button type="submit" disabled={!name || mutation.isPending}>
-          {t(mutation.isPending ? "creating" : "submit")}
-        </Button>
+        <form.Subscribe selector={(state) => state.canSubmit}>
+          {(canSubmit) => (
+            <Button type="submit" disabled={!canSubmit || mutation.isPending}>
+              {t(mutation.isPending ? "creating" : "submit")}
+            </Button>
+          )}
+        </form.Subscribe>
       </DialogFooter>
-    </form>
+    </Form>
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useForm, useSelector } from "@tanstack/react-form";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { AdministrationTable } from "../AdministrationTable";
@@ -15,103 +16,110 @@ import type { ticketTypeListEnvelope } from "@taskmigo/protocol";
 import type { z } from "zod";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
+import { Form } from "#/internal/shared/Form.tsx";
 import { ticketTypePath } from "#/routes.ts";
 import { knownMessage } from "#/internal/shared/known-message.ts";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
-import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
-import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
+import { isExpiredSession, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { TicketTypeBadge } from "./TicketTypeBadge";
 import { TicketTemplateEditor } from "./TicketTemplateEditor";
 import { serializeField, templateValid, type TemplateDraftField } from "./ticket-template-management-model";
 import { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
 import { typeMutationFailure } from "./ticket-type-management-model";
+import { useCreateTicketType } from "./ticket-type-queries";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useUnsavedChanges, useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
 type TicketTypeRow = z.infer<typeof ticketTypeListEnvelope>["data"][number];
+
+const emptyType: { key: string; name: string; fields: TemplateDraftField[] } = { key: "", name: "", fields: [] };
+
+const requireKeyAndName = ({ value }: { value: typeof emptyType }) =>
+  value.key.trim() && value.name.trim() ? undefined : "blank";
 
 const columnHelper = createColumnHelper<DataTableFeatures, TicketTypeRow>();
 
 function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
   const t = useTranslations("ticketTypes.create");
   const failures = useTranslations("ticketTypes.failure");
-  const sdk = useSDK();
-  const recoverSession = useSessionRecovery();
   const errorText = useErrorText();
   const router = useRouter();
   const registry = useTicketFields();
-  const [key, setKey] = useState("");
-  const [name, setName] = useState("");
-  const [selected, setSelected] = useState<TemplateDraftField[]>([]);
-  const [saving, setSaving] = useState(false);
-  const [failure, setFailure] = useState<string>();
-
+  const mutation = useCreateTicketType();
   const { release } = useUnsavedChanges();
-  useWarnBeforeLeaving(() => key !== "" || name !== "" || selected.length > 0);
 
-  const selectionsValid = templateValid(selected, registry.data?.data ?? []);
+  const form = useForm({
+    defaultValues: emptyType,
+    validators: { onMount: requireKeyAndName, onChange: requireKeyAndName },
+    onSubmit: async ({ value: { key, name, fields } }) => {
+      // The mutation keeps the error, and the form keeps every entered value.
+      await mutation
+        .mutateAsync(
+          { key, name, fields: fields.map((field) => serializeField(field)) },
+          {
+            onSuccess: (created) => {
+              release();
+              router.push(ticketTypePath(created.id));
+            },
+          },
+        )
+        .catch(() => {});
+    },
+  });
 
-  const canCreate =
-    !!key.trim() &&
-    !!name.trim() &&
+  useWarnBeforeLeaving(() => !form.state.isDefaultValue);
+
+  const canSubmit = useSelector(form.store, (state) => state.canSubmit);
+  const selected = useSelector(form.store, (state) => state.values.fields);
+
+  // Depends on the registry, which loads apart from the form, so it cannot be a validator of the form.
+  const selectionUsable =
     !registry.isPending &&
     (selected.length === 0 || registry.isSuccess) &&
-    selectionsValid &&
-    !saving;
+    templateValid(selected, registry.data?.data ?? []);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!canCreate) {
-      return;
-    }
-    setSaving(true);
-    setFailure(undefined);
-    try {
-      const response = unwrapSdkResult(
-        await sdk.ticketTypes.create({ key, name, fields: selected.map((field) => serializeField(field)) }),
-      );
-
-      const created = response.data;
-      release();
-      router.push(ticketTypePath(created.id));
-    } catch (error) {
-      if (!recoverSession(error)) {
-        setFailure(errorText(error, failures(typeMutationFailure(error))));
-      }
-      setSaving(false);
-    }
-  }
+  // Stays set after success, until the page of the new Type opens.
+  const saving = mutation.isPending || mutation.isSuccess;
+  const failure = mutation.isError && !isExpiredSession(mutation.error);
 
   return (
     <section className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-      <form className="space-y-6" onSubmit={submit}>
+      <Form form={form} className="space-y-6">
         <div className={`space-y-4 ${panel}`}>
           <h2 className="font-semibold">{t("properties")}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="min-w-0 space-y-2">
               <Label htmlFor="new-type-key">{t("key")}</Label>
-              <FormInput
-                id="new-type-key"
-                value={key}
-                required
-                disabled={saving}
-                onChange={(event) => setKey(event.target.value)}
-              />
+              <form.Field name="key">
+                {(field) => (
+                  <FormInput
+                    id="new-type-key"
+                    value={field.state.value}
+                    required
+                    disabled={saving}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                  />
+                )}
+              </form.Field>
               <p className="text-sm text-muted-foreground">{t("keyHelp")}</p>
             </div>
             <div className="min-w-0 space-y-2">
               <Label htmlFor="new-type-name">{t("name")}</Label>
-              <FormInput
-                id="new-type-name"
-                value={name}
-                required
-                disabled={saving}
-                onChange={(event) => setName(event.target.value)}
-              />
+              <form.Field name="name">
+                {(field) => (
+                  <FormInput
+                    id="new-type-name"
+                    value={field.state.value}
+                    required
+                    disabled={saving}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                  />
+                )}
+              </form.Field>
             </div>
           </div>
         </div>
@@ -122,23 +130,34 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
             </h2>
             <p className="text-sm text-muted-foreground">{t("initialTemplateHelp")}</p>
           </div>
-          <TicketTemplateEditor fields={selected} registry={registry} disabled={saving} onChange={setSelected} />
+          <form.Field name="fields">
+            {(field) => (
+              <TicketTemplateEditor
+                fields={field.state.value}
+                registry={registry}
+                disabled={saving}
+                onChange={field.handleChange}
+              />
+            )}
+          </form.Field>
         </section>
         {failure && (
           <Alert variant="destructive">
             <AlertTitle>{t("failed")}</AlertTitle>
-            <AlertDescription>{failure}</AlertDescription>
+            <AlertDescription>
+              {errorText(mutation.error, failures(typeMutationFailure(mutation.error)))}
+            </AlertDescription>
           </Alert>
         )}
         <div className={`border-t pt-4 ${panelActions}`}>
           <Button variant="outline" disabled={saving} onClick={onCancel}>
             {t("cancel")}
           </Button>
-          <Button type="submit" disabled={!canCreate}>
+          <Button type="submit" disabled={!canSubmit || !selectionUsable || saving}>
             {saving ? t("creating") : t("title")}
           </Button>
         </div>
-      </form>
+      </Form>
     </section>
   );
 }

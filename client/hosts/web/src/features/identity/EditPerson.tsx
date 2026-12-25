@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Fragment, useState, type ReactNode } from "react";
+import { Form } from "#/internal/shared/Form.tsx";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { personPath } from "#/routes.ts";
 import { ConfirmPersonChanges } from "./ConfirmPersonChanges.tsx";
@@ -128,7 +129,13 @@ function Editor({
       groups: toChoices(person.groups?.assigned),
       roles: toChoices(person.roles?.assigned),
     },
-    onSubmit: () => setConfirming(true),
+    onSubmit: () => {
+      if (nothingChanged) {
+        done();
+      } else {
+        setConfirming(true);
+      }
+    },
   });
 
   const [confirming, setConfirming] = useState(false);
@@ -234,20 +241,7 @@ function Editor({
 
   return (
     <section aria-label={t("title", { name })} className="min-w-0 space-y-6">
-      {/* react-doctor-disable-next-line react-doctor/no-prevent-default */}
-      <form
-        className="space-y-6"
-        onSubmit={(event) => {
-          event.preventDefault();
-
-          if (nothingChanged) {
-            done();
-
-            return;
-          }
-          void form.handleSubmit();
-        }}
-      >
+      <Form form={form} className="space-y-6">
         <header className="flex flex-wrap items-center gap-4 sm:gap-5">
           <PersonAvatar person={person} className="size-16 text-xl" />
           <div className="min-w-48 flex-1">
@@ -299,7 +293,7 @@ function Editor({
           <p className="mb-4 text-sm text-muted-foreground">{t("inheritedNote")}</p>
           <AccessList sides={[groups, roles]} retained={retained} />
         </PersonSection>
-      </form>
+      </Form>
       <ConfirmPersonChanges
         open={confirming}
         onOpenChange={setConfirming}

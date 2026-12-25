@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Build the web forms with TanStack Form and one shared form element that ignores a second submission while the first is running, and add the matching rule and lint check for coding agents. Saving without a connection now fails at once instead of being sent when the connection returns. The two Ticket forms follow later.
+time: 2026-12-25T03:45:00Z

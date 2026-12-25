@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Sel
 import type { LocalizedLabels } from "@taskmigo/protocol";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { Form } from "#/internal/shared/Form.tsx";
 import { ticketFieldPath } from "#/routes.ts";
 import {
   fieldDataType,
@@ -40,12 +41,13 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
     dataType: "",
   };
 
+  const check = ({ value }: { value: typeof defaultValues }) =>
+    validFieldKey(value.key) && validLabel(value.labels.en) && value.dataType ? undefined : t("invalid");
+
   const form = useForm({
     defaultValues,
-    validators: {
-      onChange: ({ value }) =>
-        validFieldKey(value.key) && validLabel(value.labels.en) && value.dataType ? undefined : t("invalid"),
-    },
+    validators: { onMount: check, onChange: check },
+    listeners: { onChange: () => mutation.reset() },
     onSubmit: async ({ value }) => {
       if (!value.dataType) {
         return;
@@ -66,13 +68,7 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
   return (
     <section className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-      <form
-        className="space-y-6"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void form.handleSubmit();
-        }}
-      >
+      <Form form={form} className="space-y-6">
         <div className={`space-y-4 ${panel}`}>
           <h2 className="font-semibold">{t("properties")}</h2>
           <div className="grid gap-4 md:grid-cols-2">
@@ -89,10 +85,7 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
                     aria-describedby="new-field-key-help"
                     disabled={mutation.isPending}
                     onBlur={field.handleBlur}
-                    onChange={(event) => {
-                      mutation.reset();
-                      field.handleChange(event.target.value);
-                    }}
+                    onChange={(event) => field.handleChange(event.target.value)}
                   />
                   <p id="new-field-key-help" className="text-sm text-muted-foreground">
                     {t("keyHelp")}
@@ -111,7 +104,6 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
                     disabled={mutation.isPending}
                     onValueChange={(value) => {
                       const parsed = fieldDataType.safeParse(value);
-                      mutation.reset();
                       field.handleChange(parsed.success ? parsed.data : "");
                     }}
                   >
@@ -143,7 +135,6 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
                     disabled={mutation.isPending}
                     onChange={([edited]) => {
                       if (edited) {
-                        mutation.reset();
                         field.handleChange(edited.labels);
                       }
                     }}
@@ -153,23 +144,13 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
             )}
           </form.Subscribe>
         </div>
-        <form.Subscribe selector={(state) => [state.values, state.canSubmit, state.isSubmitting] as const}>
-          {([values, canSubmit, submitting]) => (
+        <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting] as const}>
+          {([canSubmit, submitting]) => (
             <div className={panelActions}>
               <Button type="button" variant="outline" disabled={submitting || mutation.isPending} onClick={onCancel}>
                 {t("cancel")}
               </Button>
-              <Button
-                type="submit"
-                disabled={
-                  !canSubmit ||
-                  submitting ||
-                  mutation.isPending ||
-                  !validFieldKey(values.key) ||
-                  !validLabel(values.labels.en) ||
-                  !values.dataType
-                }
-              >
+              <Button type="submit" disabled={!canSubmit || submitting || mutation.isPending}>
                 {submitting ? t("creating") : t("title")}
               </Button>
             </div>
@@ -183,7 +164,7 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
             </AlertDescription>
           </Alert>
         )}
-      </form>
+      </Form>
     </section>
   );
 }

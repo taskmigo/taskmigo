@@ -1,5 +1,6 @@
 "use client";
 
+import { useForm, useSelector } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription } from "@taskmigo/ui/Alert";
@@ -10,9 +11,22 @@ import { Label } from "@taskmigo/ui/Label";
 import { Checkbox } from "@taskmigo/ui/Checkbox";
 import { KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
+import { Form } from "#/internal/shared/Form.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+
+const emptyPassword = { password: "", confirmation: "", temporary: true };
+
+function passwordProblem({ value: { password, confirmation } }: { value: typeof emptyPassword }) {
+  if (password !== confirmation) {
+    return "mismatch";
+  }
+
+  return password.trim().length === 0 || [...password].length < 15 || new TextEncoder().encode(password).length > 72
+    ? "policy"
+    : undefined;
+}
 
 export function SetPersonPassword({ id, name }: { id: string; name: string }) {
   const t = useTranslations("people.password");
@@ -26,21 +40,35 @@ export function SetPersonPassword({ id, name }: { id: string; name: string }) {
   });
 
   const [open, setOpen] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [temporary, setTemporary] = useState(true);
-  const [error, setError] = useState<"mismatch" | "policy" | "failed">();
+  const [failed, setFailed] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  const form = useRef<HTMLFormElement>(null);
+  const form = useForm({
+    defaultValues: emptyPassword,
+    validators: { onSubmit: passwordProblem },
+    listeners: { onChange: () => setFailed(false) },
+    // Not a mutation, because the query client would keep the password after the dialog is closed.
+    onSubmit: async ({ value: { password, temporary } }) => {
+      setFailed(false);
 
-  useWarnBeforeLeaving(() => {
-    if (!open || !form.current) {
-      return false;
-    }
-    const entered = new FormData(form.current);
-
-    return !temporary || entered.get("password") !== "" || entered.get("confirmation") !== "";
+      try {
+        unwrapSdkResult(await sdk.users.setPassword({ id, password, changeRequired: temporary }));
+        setSuccess(true);
+        setOpen(false);
+        form.reset();
+      } catch {
+        setFailed(true);
+        form.resetField("password");
+        form.resetField("confirmation");
+      }
+    },
   });
+
+  const pending = useSelector(form.store, (state) => state.isSubmitting);
+  const problem = useSelector(form.store, (state) => state.errorMap.onSubmit);
+  const error = failed ? "failed" : problem;
+
+  useWarnBeforeLeaving(() => open && !form.state.isDefaultValue);
 
   function changeOpen(next: boolean) {
     if (pending) {
@@ -48,52 +76,10 @@ export function SetPersonPassword({ id, name }: { id: string; name: string }) {
     }
 
     setOpen(next);
-    setError(undefined);
-    setTemporary(true);
+    setFailed(false);
+    form.reset();
     if (next) {
       setSuccess(false);
-    }
-  }
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending) {
-      return;
-    }
-
-    const form = event.currentTarget;
-    const values = new FormData(form);
-    const password = String(values.get("password"));
-    if (password !== values.get("confirmation")) {
-      setError("mismatch");
-
-      return;
-    }
-
-    if (password.trim().length === 0 || [...password].length < 15 || new TextEncoder().encode(password).length > 72) {
-      setError("policy");
-
-      return;
-    }
-
-    setPending(true);
-    setError(undefined);
-    try {
-      unwrapSdkResult(
-        await sdk.users.setPassword({
-          id,
-          password,
-          changeRequired: temporary,
-        }),
-      );
-
-      setSuccess(true);
-      setOpen(false);
-    } catch {
-      setError("failed");
-    } finally {
-      form.reset();
-      setPending(false);
     }
   }
 
@@ -118,37 +104,53 @@ export function SetPersonPassword({ id, name }: { id: string; name: string }) {
             <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription>{t("description", { name })}</DialogDescription>
           </DialogHeader>
-          <form ref={form} className="grid gap-4" onSubmit={(event) => void submit(event)}>
+          <Form form={form} className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="new-password">{t("new")}</Label>
-              <Input
-                id="new-password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                required
-                disabled={pending}
-              />
+              <form.Field name="password">
+                {(field) => (
+                  <Input
+                    id="new-password"
+                    name="password"
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    disabled={pending}
+                    value={field.state.value}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                  />
+                )}
+              </form.Field>
               <p className="text-xs text-muted-foreground">{t("policy")}</p>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="confirm-password">{t("confirm")}</Label>
-              <Input
-                id="confirm-password"
-                name="confirmation"
-                type="password"
-                autoComplete="new-password"
-                required
-                disabled={pending}
-              />
+              <form.Field name="confirmation">
+                {(field) => (
+                  <Input
+                    id="confirm-password"
+                    name="confirmation"
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    disabled={pending}
+                    value={field.state.value}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                  />
+                )}
+              </form.Field>
             </div>
             <div className="flex items-start gap-3 rounded-lg border p-3">
-              <Checkbox
-                id="temporary-password"
-                checked={temporary}
-                onCheckedChange={(checked) => setTemporary(checked === true)}
-                disabled={pending}
-              />
+              <form.Field name="temporary">
+                {(field) => (
+                  <Checkbox
+                    id="temporary-password"
+                    checked={field.state.value}
+                    onCheckedChange={(checked) => field.handleChange(checked === true)}
+                    disabled={pending}
+                  />
+                )}
+              </form.Field>
               <div className="grid gap-1">
                 <Label htmlFor="temporary-password">{t("temporary")}</Label>
                 <p className="text-sm text-muted-foreground">{t("temporaryHelp")}</p>
@@ -168,7 +170,7 @@ export function SetPersonPassword({ id, name }: { id: string; name: string }) {
                 {pending ? t("saving") : t("title")}
               </Button>
             </DialogFooter>
-          </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </>

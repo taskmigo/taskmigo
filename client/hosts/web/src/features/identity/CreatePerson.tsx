@@ -10,7 +10,8 @@ import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { formLinkVariants } from "@taskmigo/ui/Form";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
-import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
+import { isExpiredSession, SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
+import { Form } from "#/internal/shared/Form.tsx";
 import { routes } from "#/routes.ts";
 import { AccessList, type AccessSide } from "./AccessList.tsx";
 import { AssignmentPicker, type AssignmentKind, type Choice } from "./AssignmentPicker.tsx";
@@ -20,11 +21,6 @@ import { PersonSection } from "./PersonSection.tsx";
 import { registrationBody, registrationComplete } from "./registration-form.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useUnsavedChanges, useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
-
-/** An expired session redirects to sign-in instead of showing an error. */
-function expiredSession(error: unknown) {
-  return error instanceof SdkRequestError && error.status === 401;
-}
 
 /** What the person can correct; any other failure keeps the general text. */
 function failureMessage(error: unknown, t: ReturnType<typeof useTranslations<"people.create">>) {
@@ -100,7 +96,7 @@ export function CreatePerson() {
   );
 
   const failure =
-    mutation.isError && !expiredSession(mutation.error)
+    mutation.isError && !isExpiredSession(mutation.error)
       ? errorText(mutation.error, failureMessage(mutation.error, t))
       : undefined;
 
@@ -118,15 +114,7 @@ export function CreatePerson() {
 
   return (
     <section aria-label={t("title")} className="min-w-0 space-y-6">
-      {/* react-doctor-disable-next-line react-doctor/no-prevent-default */}
-      <form
-        className="space-y-6"
-        onSubmit={(event) => {
-          // TanStack Form owns submission; the browser must not also submit the form.
-          event.preventDefault();
-          void form.handleSubmit();
-        }}
-      >
+      <Form form={form} className="space-y-6">
         <header className="flex flex-wrap items-center gap-4 sm:gap-5">
           <span
             aria-hidden="true"
@@ -178,7 +166,7 @@ export function CreatePerson() {
             {(values) => <AccessList sides={[side(values.groups, "groups"), side(values.roles, "roles")]} />}
           </form.Subscribe>
         </PersonSection>
-      </form>
+      </Form>
       <form.Field name="groups">
         {(groups) => (
           <form.Field name="roles">
