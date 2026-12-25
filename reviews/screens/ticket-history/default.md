@@ -108,7 +108,7 @@ Changed pixels: 11383 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 171349 (Playwright)
+Changed pixels: 163820 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-history/mobile-dark-candidate.webp)
 
@@ -133,7 +133,7 @@ Changed pixels: 171349 (Playwright)
 
 **🟠 Changed**
 
-Changed pixels: 168633 (Playwright)
+Changed pixels: 160877 (Playwright)
 
 [Open original capture candidate](../../../images/screens/ticket-history/mobile-light-candidate.webp)
 
