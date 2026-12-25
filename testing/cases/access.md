@@ -49,6 +49,8 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] Installing grants the installed Statements to System Operator and Administrator. (AUTHORIZATION-FR-0009; integration; medium)
   - `MigrationIntegrationTest.shouldAssignBuiltInStatementsWhenMigrationRuns`
   - `MigrationIntegrationTest.shouldProvisionTicketUpdateAccess`
+- [x] An upgrade still replaces the name and the Statements of an installed Role. (AUTHORIZATION-FR-0009; unit; high)
+  - `RoleTest.shouldReconcileProfileAndStatementsWhenManagedStateChanges`
 - [ ] Signed in as Administrator, every operation answers as the installed rules say. (AUTHORIZATION-FR-0009; integration; high)
 - [ ] Signed in as Basic User, every operation is refused except the history of a Ticket they created. (AUTHORIZATION-FR-0009; integration; high)
 - [ ] An Administrator never finds the System User in People, by list, filter, address or total. (AUTHORIZATION-BR-0004; integration; high)
@@ -126,6 +128,10 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] Deleting removes only the Role and its links, and an installed Role is refused. (AUTHORIZATION-AC-0018; integration; high)
   - `RoleApiIntegrationTest.shouldRemoveOnlyRoleAndLinksWhenRoleIsDeleted`
   - `RoleApiIntegrationTest.shouldReturnConflictWhenInstalledRoleIsChangedOrDeleted`
+- [x] Nobody changes what an installed Role allows: replacing its Statements, adding one from a draft or deleting one that it has is refused, also when a custom Role shares it, and nothing changes. (AUTHORIZATION-AC-0018, AUTHORIZATION-FR-0009, AUTHORIZATION-FR-0011; integration; high)
+  - `RoleApiIntegrationTest.shouldReturnConflictWhenPermissionsOfInstalledRoleAreChanged`
+  - `DefaultRoleCommandServiceTest.shouldRejectStatementChangeWhenRoleIsInstalled`
+  - `DefaultRoleAuthorizationServiceTest.shouldRejectDeletionWhenInstalledRoleHasStatement`
 - [x] A Role gives the access of all its descendants once, also with shared paths. (AUTHORIZATION-BR-0023; integration; high)
   - `RoleHierarchyIntegrationTest.shouldResolveTransitiveDescendantsWhenUniqueRoleEdgesArePersisted`
   - `RoleHierarchyTest.shouldResolveTransitiveDescendantsOnceWhenHierarchyHasSharedPaths`
@@ -146,8 +152,9 @@ Requirements: [access.md](../../docs/product/access.md).
   - `SystemOperatorAssignmentIntegrationTest.shouldPredictRefusalWhenPlaygroundHasBody`
 - [x] Creating from a draft adds to the Roles, and an unknown Role stores nothing. (AUTHORIZATION-FR-0011, AUTHORIZATION-AC-0014; integration; high)
   - `StatementPlaygroundApiIntegrationTest.shouldAddStatementToRolesWhenCreatedFromPlayground`
-- [x] A code that is taken keeps the entries, and the next attempt creates the Statement. (AUTHORIZATION-FR-0011; feature; medium)
-  - `create-statement-dialog.browser.test.tsx › a taken code keeps the entries, the trimmed values are sent`
+- [x] A refused creation keeps the entries, names a built-in Role as the reason, and another attempt creates the Statement. (AUTHORIZATION-FR-0011; feature; medium)
+  - `create-statement-dialog.browser.test.tsx › a refused built-in Role keeps the entries, the trimmed values are sent`
+- [ ] A code that is taken, also by somebody at the same moment, is reported as a problem of the code and never of a Role. (AUTHORIZATION-FR-0011; feature; low)
 - [x] The page compares each result with its expected decision and marks results that are out of date. (AUTHORIZATION-UI-0003; feature; medium)
   - `statement-playground.browser.test.tsx › runs every input and compares each with its expected result`
   - `statement-playground.browser.test.tsx › marks a result as outdated once the draft changes`

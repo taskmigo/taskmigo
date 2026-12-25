@@ -4,6 +4,7 @@ import io.taskmigo.authorization.role.application.api.RoleAuthorizationService;
 import io.taskmigo.authorization.role.application.internal.RoleCommandService;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementException;
 import io.taskmigo.authorization.statement.application.api.StatementService;
 import java.util.Collection;
 import java.util.Set;
@@ -16,10 +17,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class DefaultRoleAuthorizationService implements RoleAuthorizationService {
 
     private final RoleCommandService roles;
+    private final RoleQueryRepository queries;
     private final StatementService statements;
 
-    public DefaultRoleAuthorizationService(RoleCommandService roles, StatementService statements) {
+    public DefaultRoleAuthorizationService(
+        RoleCommandService roles,
+        RoleQueryRepository queries,
+        StatementService statements
+    ) {
         this.roles = roles;
+        this.queries = queries;
         this.statements = statements;
     }
 
@@ -28,6 +35,18 @@ public class DefaultRoleAuthorizationService implements RoleAuthorizationService
         Set<UUID> requestedIds = Set.copyOf(statementIds);
         this.statements.requireStatements(requestedIds);
         this.roles.replaceStatements(roleId, requestedIds);
+    }
+
+    @Override
+    public void deleteStatement(UUID statementId) {
+        // #690: Deleting a Statement takes it from every Role, so an installed Role would allow something else.
+        if (this.queries.installedRoleHas(statementId)) {
+            throw new StatementException(
+                StatementException.Type.CONFLICT,
+                "Statement belongs to a Role that is installed with the product and cannot be deleted"
+            );
+        }
+        this.statements.deleteStatement(statementId);
     }
 
     @Override

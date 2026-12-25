@@ -45,7 +45,7 @@ Every migration sets these installed Roles and the Global Group back to their de
 
 ### AUTHORIZATION-FR-0009 — Manage Statements and Roles
 
-**AUTHORIZATION-FR-0001, AUTHORIZATION-FR-0002, AUTHORIZATION-FR-0003, AUTHORIZATION-FR-0004, AUTHORIZATION-FR-0005:** Authorized managers create, list and delete Statements; create and list Roles with child relationships; replace a Role's direct Statements. A new Role requires a unique code and nonblank display name. Unknown child references and duplicate codes prevent creation; unknown Statement references leave the previous assignment set intact. Empty replacement removes direct grants without changing inheritance or other relationships. Deleting a Statement removes its assignments, not its associated Roles or Users. Reject unauthorized mutations, cycles and invalid targets/conditions (AUTHORIZATION-BR-0030). See [search](search.md). See [AUTHORIZATION-FR-0016](#authorization-fr-0016--view-change-and-delete-a-role) for changing and deleting a Role.
+**AUTHORIZATION-FR-0001, AUTHORIZATION-FR-0002, AUTHORIZATION-FR-0003, AUTHORIZATION-FR-0004, AUTHORIZATION-FR-0005:** Authorized managers create, list and delete Statements; create and list Roles with child relationships; replace a Role's direct Statements. A new Role requires a unique code and nonblank display name. Unknown child references and duplicate codes prevent creation; unknown Statement references leave the previous assignment set intact. Empty replacement removes direct grants without changing inheritance or other relationships. Deleting a Statement removes its assignments, not its associated Roles or Users. The Statements of an installed Role are fixed: replacing them, adding one or deleting a Statement that such a Role has is refused and changes nothing. Reject unauthorized mutations, cycles and invalid targets/conditions (AUTHORIZATION-BR-0030). See [search](search.md). See [AUTHORIZATION-FR-0016](#authorization-fr-0016--view-change-and-delete-a-role) for changing and deleting a Role.
 
 ### AUTHORIZATION-FR-0010 — Test a draft Statement
 
@@ -59,7 +59,7 @@ Nothing about a test is retained, including a made-up User.
 
 ### AUTHORIZATION-FR-0011 — Create a Statement from a draft
 
-An authorized manager stores a draft under a unique code and adds it to the chosen Roles in one step. Existing direct Statements of those Roles stay. If the draft is invalid (AUTHORIZATION-BR-0030), the code is taken or a Role does not exist, nothing is stored or assigned.
+An authorized manager stores a draft under a unique code and adds it to the chosen Roles in one step. Existing direct Statements of those Roles stay. If the draft is invalid (AUTHORIZATION-BR-0030), the code is taken, a Role does not exist or a chosen Role is installed, nothing is stored or assigned.
 
 ### AUTHORIZATION-FR-0012 — Record why a request was allowed or not
 
@@ -89,7 +89,7 @@ Reading the log is itself a request, so it has entries too.
 
 An authorized manager views one Role with its child Roles and Statements, changes its display name, description, child Roles and Statements, and deletes it. Viewing a Role shows the code, description and effect of its Statements, never the effective access of a person.
 
-**Business rules (AUTHORIZATION-FR-0016):** The code is the Role's identity and does not change. A supplied child Role or Statement list replaces the direct assignments; omitted parts stay as they are, and an empty description clears it. All changes and their audit succeed or fail together; an unknown reference or a cycle leaves the Role unchanged. Deleting a Role removes it from every person, Group and parent Role at once and cannot be undone; its child Roles and Statements stay. A Role that Taskmigo installs can be viewed and assigned, but this requirement neither changes nor deletes it. A Role that the manager may not see reads the same as one that does not exist.
+**Business rules (AUTHORIZATION-FR-0016):** The code is the Role's identity and does not change. A supplied child Role or Statement list replaces the direct assignments; omitted parts stay as they are, and an empty description clears it. All changes and their audit succeed or fail together; an unknown reference or a cycle leaves the Role unchanged. Deleting a Role removes it from every person, Group and parent Role at once and cannot be undone; its child Roles and Statements stay. A Role that Taskmigo installs can be viewed and assigned, but nobody changes it, its child Roles or its Statements, or deletes it, on any route. A Role that the manager may not see reads the same as one that does not exist.
 
 ### AUTHORIZATION-FR-0017 — Give the System Operator Role
 
@@ -199,7 +199,7 @@ AUTHORIZATION-AC-0004, AUTHORIZATION-AC-0005, AUTHORIZATION-AC-0006, AUTHORIZATI
 
 ### AUTHORIZATION-AC-0018 — Delete a Role
 
-**Given** a Role that is assigned to a person, **when** a manager deletes it, **then** the Role is gone and the person no longer has its access, while its child Roles and Statements still exist. **Given** an installed Role, **when** a manager requests its change or deletion under AUTHORIZATION-FR-0016, **then** it is refused and nothing changes.
+**Given** a Role that is assigned to a person, **when** a manager deletes it, **then** the Role is gone and the person no longer has its access, while its child Roles and Statements still exist. **Given** an installed Role, **when** a manager requests its change or deletion, replaces its Statements, adds one from a draft or deletes a Statement that it has, **then** it is refused and nothing changes.
 
 ### AUTHORIZATION-AC-0019 — Give the System Operator Role
 

@@ -25,6 +25,8 @@ public interface RoleRepository extends JpaRepository<RoleEntity, UUID>, JpaSpec
     @EntityGraph(attributePaths = "statementIds")
     List<RoleEntity> findDistinctByIdIn(Collection<UUID> ids);
 
+    boolean existsByManagedTrueAndStatementIdsContains(UUID statementId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<RoleEntity> findAllBy();
 }

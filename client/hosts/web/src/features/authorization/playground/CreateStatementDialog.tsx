@@ -20,7 +20,7 @@ const failures = new Map([
   [422, "rejected"],
   [403, "forbidden"],
   [404, "roleMissing"],
-  [409, "codeTaken"],
+  [409, "roleBuiltIn"],
 ] as const);
 
 const failure = (error: Error) =>

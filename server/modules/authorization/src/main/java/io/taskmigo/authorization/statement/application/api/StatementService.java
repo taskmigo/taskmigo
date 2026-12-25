@@ -35,6 +35,8 @@ public interface StatementService {
         @Nullable String policy
     );
 
+    /// Deletes a Statement and its assignments, whatever has it. A request of a person goes through the Roles, which
+    /// protect the Statements of installed Roles.
     void deleteStatement(UUID id);
     OffsetPage<StatementInfo> list(int page, int perPage);
     OffsetPage<StatementInfo> list(

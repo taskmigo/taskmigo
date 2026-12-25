@@ -646,7 +646,7 @@
         "rejected": "Statement không hợp lệ. Hãy kiểm tra mã và nội dung.",
         "forbidden": "Bạn không có quyền tạo Statement.",
         "roleMissing": "Một Role đã chọn không còn tồn tại. Chưa tạo gì.",
-        "codeTaken": "Đã có Statement dùng mã này.",
+        "roleBuiltIn": "Một Role đã chọn là Role có sẵn và không thể thay đổi. Chưa tạo gì.",
         "unconfirmed": "Chưa rõ kết quả. Hãy xem Quy tắc truy cập trước khi thử lại."
       }
     }

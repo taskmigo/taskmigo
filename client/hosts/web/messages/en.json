@@ -646,7 +646,7 @@
         "rejected": "The Statement is not valid. Check the code and the condition.",
         "forbidden": "You are not allowed to create Statements.",
         "roleMissing": "A chosen Role no longer exists. Nothing was created.",
-        "codeTaken": "Another Statement already has this code.",
+        "roleBuiltIn": "A chosen Role is built in and cannot be changed. Nothing was created.",
         "unconfirmed": "The result is unknown. Check Access rules before you try again."
       }
     }

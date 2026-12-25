@@ -34,8 +34,12 @@ class RoleApplicationConfiguration {
     }
 
     @Bean
-    RoleAuthorizationService defaultRoleAuthorizationService(RoleCommandService roles, StatementService statements) {
-        return new DefaultRoleAuthorizationService(roles, statements);
+    RoleAuthorizationService defaultRoleAuthorizationService(
+        RoleCommandService roles,
+        RoleQueryRepository queries,
+        StatementService statements
+    ) {
+        return new DefaultRoleAuthorizationService(roles, queries, statements);
     }
 
     @Bean
