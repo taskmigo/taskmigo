@@ -46,9 +46,30 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] Installing grants the installed Statements to System Operator and Administrator. (AUTHORIZATION-FR-0009; integration; medium)
   - `MigrationIntegrationTest.shouldAssignBuiltInStatementsWhenMigrationRuns`
   - `MigrationIntegrationTest.shouldProvisionTicketUpdateAccess`
-- [ ] Signed in as Administrator, every operation answers as the installed rules say. (AUTHORIZATION-FR-0009; integration; high)
-- [ ] Signed in as Basic User, every operation is refused except the history of a Ticket they created. (AUTHORIZATION-FR-0009; integration; high)
-- [ ] An Administrator never finds the System User in People, by list, filter, address or total. (AUTHORIZATION-BR-0004; integration; high)
+- [ ] After installation the System User holds only System Operator, admin holds only Administrator, and both belong to Global. (AUTHORIZATION-FR-0009; integration; high)
+- [ ] Installing again sets a changed installed Role and the Global Group back to their definition. (AUTHORIZATION-FR-0009; integration; medium)
+- [x] Signed in as Administrator, every operation succeeds except Effective Statements, the playground, the ACL log and the history of a Ticket that somebody else created. (AUTHORIZATION-FR-0009, AUTHORIZATION-FR-0010, AUTHORIZATION-FR-0015, AUDIT-FR-0012, USER-AC-0009; integration; high)
+  - `InstalledRoleAccessIntegrationTest.shouldAnswerAsInstalledRulesSayWhenPersonCallsOperation`
+  - `InstalledRoleAccessIntegrationTest.shouldChangeNothingWhenRequestIsRefused`
+  - `InstalledRoleAccessIntegrationTest.shouldNameEveryOperationWhenApiServesIt`
+  - `InstalledRoleAccessIntegrationTest.shouldHideHistoryWhenReaderDidNotCreateTicket`
+- [x] Signed in as Basic User or without any Role, every operation is refused and changes nothing, except one's own settings and, for Basic User, asking for a Ticket's history. (AUTHORIZATION-FR-0009, AUTHORIZATION-BR-0014, GENERAL-FR-0003; integration; high)
+  - `InstalledRoleAccessIntegrationTest.shouldAnswerAsInstalledRulesSayWhenPersonCallsOperation`
+  - `InstalledRoleAccessIntegrationTest.shouldChangeNothingWhenRequestIsRefused`
+  - `InstalledRoleAccessIntegrationTest.shouldHideHistoryWhenReaderDidNotCreateTicket`
+- [x] Signed in as System Operator, every operation succeeds, also Effective Statements, the playground and the ACL log. (AUTHORIZATION-FR-0009, AUTHORIZATION-FR-0010, AUTHORIZATION-FR-0015, USER-AC-0009; integration; medium)
+  - `InstalledRoleAccessIntegrationTest.shouldAnswerAsInstalledRulesSayWhenPersonCallsOperation`
+  - `InstalledRoleAccessIntegrationTest.shouldHideHistoryWhenReaderDidNotCreateTicket`
+  - `InstalledRoleAccessIntegrationTest.shouldListRecordedDecisionWhenSystemOperatorOpensAclLog`
+- [x] Administrator and System Operator find the stored Groups, Roles, Statements and Tickets in their lists and totals. (AUTHORIZATION-FR-0009, AUTHORIZATION-BR-0004; integration; high)
+  - `InstalledRoleAccessIntegrationTest.shouldListStoredRecordsWhenManagerOpensList`
+- [x] An Administrator never finds the System User in People, by list, filter, address or total. (AUTHORIZATION-BR-0004; integration; high)
+  - `InstalledRoleAccessIntegrationTest.shouldHideSystemUserWhenAdministratorLooksForPeople`
+- [x] The signed-in person is missing from the People list and its total, and a System Operator finds the System User there. (AUTHORIZATION-BR-0004; integration; medium)
+  - `InstalledRoleAccessIntegrationTest.shouldShowSystemUserWhenSystemOperatorLooksForPeople`
+  - `InstalledRoleAccessIntegrationTest.shouldHideSystemUserWhenAdministratorLooksForPeople`
+- [x] Neither Administrator nor System Operator can change, delete or give a password to the System User or a retained person. (AUTHORIZATION-BR-0004, USER-RETENTION-FR-0002, USER-FR-0008, USER-FR-0009; integration; high)
+  - `InstalledRoleAccessIntegrationTest.shouldKeepProtectedAccountsWhenManagerTargetsThem`
 - [x] Administrator carries the Deny for the playground and the ACL log. (AUTHORIZATION-FR-0010, AUTHORIZATION-FR-0015; integration; high)
   - `MigrationIntegrationTest.shouldDenyRevealingToolsToAdministratorWhenMigrationRuns`
 

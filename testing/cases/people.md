@@ -141,5 +141,5 @@ Requirements: [people.md](../../docs/product/people.md).
   - `UserApiIntegrationTest.shouldListEverySourceOfInheritedGroup`
 - [x] Effective Statements are listed once with code and description. (USER-UI-0004; integration; medium)
   - `UserApiIntegrationTest.shouldListEffectiveStatementsAsFlatList`
-- [ ] An Administrator sees no Effective Statements section and gets no Statement data by a direct request. (USER-AC-0009; integration; high)
+- [ ] A person's page has no Effective Statements section for an Administrator. (USER-AC-0009; feature; medium)
 - [ ] After an edit, the same person opened again shows the new access, not the earlier one. (USER-UI-0004; feature; medium)

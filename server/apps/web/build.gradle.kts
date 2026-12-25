@@ -69,6 +69,15 @@ tasks.test {
     systemProperty("taskmigo.acl-log.recording", "false")
 }
 
+// Tests that check what an installed Role may do read the definitions that the migration application installs.
+tasks.processTestResources {
+    val definitions = "apps/migration/src/main/resources/migration/reconciliation/identity-access"
+    from(rootProject.layout.projectDirectory.dir(definitions)) {
+        include("groups.yaml", "roles.yaml", "statements.yaml")
+        into("installed-access")
+    }
+}
+
 tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-parameters")
 }
