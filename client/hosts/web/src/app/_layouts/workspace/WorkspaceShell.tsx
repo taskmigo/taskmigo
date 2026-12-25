@@ -1,5 +1,6 @@
 "use client";
 
+import type { LocalePreference } from "@taskmigo/foundation/locale";
 import { Breadcrumb, BreadcrumbList } from "@taskmigo/ui/Breadcrumb";
 import { Button, linkButtonVariants } from "@taskmigo/ui/Button";
 import { ContentCard } from "@taskmigo/ui/ContentCard";
@@ -10,7 +11,9 @@ import { LogOut, Menu, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
-import { memo, useCallback, useEffect, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useOpenAccount } from "./account-dialog-context.ts";
+import { AccountDialogProvider } from "./AccountDialogProvider.tsx";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
 import { DisplayPreferences } from "./DisplayPreferences";
@@ -22,13 +25,24 @@ import { SdkReady } from "#/internal/runtime/connection/SdkConnectionProvider.ts
 import { Skeleton } from "@taskmigo/ui/Skeleton";
 
 // The shell frame renders on every sidebar, drawer, theme and breadcrumb change; keep the menu out of those commits.
-const AccountMenu = memo(function AccountMenu({ name, compact = false }: { name: string; compact?: boolean }) {
+const AccountMenu = memo(function AccountMenu({
+  name,
+  compact = false,
+  onOpenAccount,
+}: {
+  name: string;
+  compact?: boolean;
+  onOpenAccount?: () => void;
+}) {
   const t = useTranslations("shell");
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const openAccount = useOpenAccount();
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
+        ref={trigger}
         aria-label={t("accountMenu")}
         render={
           <Button
@@ -66,13 +80,20 @@ const AccountMenu = memo(function AccountMenu({ name, compact = false }: { name:
       >
         <p className="px-2 py-2 text-sm font-medium">{name}</p>
         <SdkReady>
-          <Link
-            href={routes.account}
-            className={linkButtonVariants("ghost", "w-full justify-start")}
-            onClick={() => setOpen(false)}
+          <Button
+            variant="ghost"
+            className="w-full justify-start"
+            onClick={() => {
+              setOpen(false);
+              if (onOpenAccount) {
+                onOpenAccount();
+              } else {
+                openAccount(trigger.current);
+              }
+            }}
           >
             <UserRound /> {t("myAccount")}
-          </Link>
+          </Button>
           <DisplayPreferences />
         </SdkReady>
         <SignOutForm className="border-t pt-1">
@@ -136,10 +157,18 @@ function Navigation({ close }: { close?: () => void }) {
 function NavigationDrawer({ name }: { name: string }) {
   const t = useTranslations("shell");
   const [drawer, setDrawer] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const openAccount = useOpenAccount();
+
+  function showAccount() {
+    setDrawer(false);
+    openAccount(trigger.current);
+  }
 
   return (
     <Sheet open={drawer} onOpenChange={setDrawer}>
       <SheetTrigger
+        ref={trigger}
         aria-label={t("openNavigation")}
         render={<Button variant="ghost" size="md" iconOnly className="size-11 md:hidden" />}
       >
@@ -154,7 +183,7 @@ function NavigationDrawer({ name }: { name: string }) {
         </SheetHeader>
         <Navigation close={() => setDrawer(false)} />
         <div className="mt-auto">
-          <AccountMenu name={name} />
+          <AccountMenu name={name} onOpenAccount={showAccount} />
         </div>
       </SheetContent>
     </Sheet>
@@ -162,12 +191,22 @@ function NavigationDrawer({ name }: { name: string }) {
 }
 
 // Holds no state, so these elements keep their identity and React skips them when the frame's state changes.
-export function WorkspaceShell({ name, children }: { name: string; children: ReactNode }) {
+export function WorkspaceShell({
+  name,
+  languagePreference,
+  children,
+}: {
+  name: string;
+  languagePreference: LocalePreference;
+  children: ReactNode;
+}) {
   return (
     <WorkspaceAccessProvider>
-      <ShellFrame name={name} navigation={<Navigation />} drawer={<NavigationDrawer name={name} />}>
-        {children}
-      </ShellFrame>
+      <AccountDialogProvider name={name} languagePreference={languagePreference}>
+        <ShellFrame name={name} navigation={<Navigation />} drawer={<NavigationDrawer name={name} />}>
+          {children}
+        </ShellFrame>
+      </AccountDialogProvider>
     </WorkspaceAccessProvider>
   );
 }

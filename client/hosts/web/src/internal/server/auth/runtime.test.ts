@@ -89,7 +89,7 @@ const config = {
     allowInsecureRequests: true,
     callbackPath: "/callback",
     postLogoutRedirectPath: "/signed-out",
-    defaultReturnTo: "/account",
+    defaultReturnTo: "/overview",
     returnToParameter: "next",
     scope: "openid profile api",
     oidcStateVersion: "oidc-v2",
@@ -157,7 +157,7 @@ describe("auth runtime", () => {
       appUrl: config.appUrl,
       callbackUrl: new URL("https://app.example/callback"),
       postLogoutRedirectUrl: new URL("https://app.example/signed-out"),
-      defaultReturnTo: "/account",
+      defaultReturnTo: "/overview",
     });
 
     expect(calls.manager).toHaveBeenCalledWith(

@@ -42,7 +42,7 @@ test.describe("Administrator-managed passwords", () => {
 
         const visitor = await targetContext.newPage();
         await test.step("When the User signs in with the temporary credential", async () => {
-          await visitor.goto("/account");
+          await visitor.goto("/overview");
           await visitor.getByLabel("Username").fill(username);
           await visitor.getByLabel("Password", { exact: true }).fill(temporary);
           await visitor.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -68,7 +68,7 @@ test.describe("Administrator-managed passwords", () => {
           await visitor.getByLabel("Username").fill(username);
           await visitor.getByLabel("Password", { exact: true }).fill(permanent);
           await visitor.getByRole("button", { name: "Sign in", exact: true }).click();
-          await expect(visitor).toHaveURL(new URL("/account", config.appUrl).href);
+          await expect(visitor).toHaveURL(new URL("/overview", config.appUrl).href);
           const session = await targetContext.request.get(new URL("/api/auth/session", config.appUrl).href);
           expect((await session.json()).authenticated).toBe(true);
         });
@@ -88,11 +88,11 @@ test.describe("Administrator-managed passwords", () => {
 
         await test.step("Then fresh sign-in with the permanent replacement needs no mandatory change", async () => {
           await targetContext.clearCookies();
-          await visitor.goto("/account");
+          await visitor.goto("/overview");
           await visitor.getByLabel("Username").fill(username);
           await visitor.getByLabel("Password", { exact: true }).fill(replacement);
           await visitor.getByRole("button", { name: "Sign in", exact: true }).click();
-          await expect(visitor).toHaveURL(new URL("/account", config.appUrl).href);
+          await expect(visitor).toHaveURL(new URL("/overview", config.appUrl).href);
         });
       } finally {
         await targetContext.close();

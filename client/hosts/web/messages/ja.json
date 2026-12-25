@@ -67,9 +67,7 @@
   },
   "account": {
     "title": "アカウント",
-    "workspace": "ワークスペース",
     "signedInAs": "{name} としてサインイン中",
-    "signOut": "サインアウト",
     "language": "言語",
     "languageProvider": "サインインプロバイダーに合わせる",
     "languageHint": "サインインするすべてのデバイスのインターフェースに適用されます。入力したチケットのデータは翻訳されません。",

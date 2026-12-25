@@ -55,7 +55,7 @@ function navigation(options: Partial<ConstructorParameters<typeof AuthNavigation
     appUrl,
     callbackUrl: new URL("/oauth/callback", appUrl),
     postLogoutRedirectUrl: new URL("/signed-out", appUrl),
-    defaultReturnTo: "/account",
+    defaultReturnTo: "/overview",
     ...options,
   });
 }
@@ -130,19 +130,19 @@ describe("AuthNavigation", () => {
   test.each([undefined, "", "projects", "https://attacker.example/path", "//attacker.example/path"])(
     "falls back for unsafe return target %s",
     (candidate) => {
-      expect(navigation().resolveReturnTo(candidate)).toBe("/account");
+      expect(navigation().resolveReturnTo(candidate)).toBe("/overview");
     },
   );
 
   test("falls back for a null return target", () => {
     const candidate = JSON.parse("null") as Parameters<AuthNavigation["resolveReturnTo"]>[0];
-    expect(navigation().resolveReturnTo(candidate)).toBe("/account");
+    expect(navigation().resolveReturnTo(candidate)).toBe("/overview");
   });
 
   test("rejects backslash and malformed authority redirects", () => {
     const target = navigation();
-    expect(target.resolveReturnTo(String.raw`/\\attacker.example/path`)).toBe("/account");
-    expect(target.resolveReturnTo("//[invalid")).toBe("/account");
+    expect(target.resolveReturnTo(String.raw`/\\attacker.example/path`)).toBe("/overview");
+    expect(target.resolveReturnTo("//[invalid")).toBe("/overview");
   });
 
   test.each([

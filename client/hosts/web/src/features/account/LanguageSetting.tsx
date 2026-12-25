@@ -6,7 +6,7 @@ import { Label } from "@taskmigo/ui/Label";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
-import { useAccountSettings, useChangeAccountSettings } from "../account-settings-queries.ts";
+import { useAccountSettings, useChangeAccountSettings } from "./account-settings-queries.ts";
 
 export function LanguageSetting({ preference }: { preference: LocalePreference }) {
   const t = useTranslations("account");

@@ -40,8 +40,7 @@ test.describe("Session loss during editing", () => {
         });
 
         await test.step("When the user signs out in the first tab", async () => {
-          await page.getByRole("button", { name: "Sign out", exact: true }).click();
-          await expect.poll(() => taskmigo.web.account.sessionCookie()).toBeUndefined();
+          await taskmigo.web.account.signOut();
         });
 
         const rejected = await test.step("And the stale tab attempts a same-origin mutation", async () =>

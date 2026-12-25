@@ -67,9 +67,7 @@
   },
   "account": {
     "title": "Tài khoản",
-    "workspace": "Không gian làm việc",
     "signedInAs": "Đã đăng nhập với tên {name}",
-    "signOut": "Đăng xuất",
     "language": "Ngôn ngữ",
     "languageProvider": "Theo nhà cung cấp đăng nhập",
     "languageHint": "Áp dụng cho giao diện trên mọi thiết bị bạn đăng nhập. Dữ liệu Ticket bạn đã nhập không bao giờ bị dịch.",

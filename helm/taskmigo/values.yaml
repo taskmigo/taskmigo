@@ -134,7 +134,7 @@ client:
     oidcStateVersion: v1
     callbackPath: /api/auth/callback
     postLogoutRedirectPath: /
-    defaultReturnTo: /account
+    defaultReturnTo: /overview
     returnToParameter: returnTo
     refreshSkewMilliseconds: 30000
     cookie:

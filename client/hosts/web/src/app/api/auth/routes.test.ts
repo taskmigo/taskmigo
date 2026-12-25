@@ -41,7 +41,7 @@ const session = {
 };
 
 const reference = "3f0c4a52-7a1e-4d0c-9a55-0d6f0a6c0001";
-const transaction = { state: "state", returnTo: "/account" };
+const transaction = { state: "state", returnTo: "/overview" };
 
 function request(path: string): NextRequest {
   return new NextRequest(new URL(path, "https://app.example"));
@@ -125,7 +125,7 @@ describe("callback route", () => {
     auth.transactions.read.mockReturnValue(transaction);
 
     auth.manager.completeSignIn.mockResolvedValue({
-      redirectTo: new URL("https://app.example/account"),
+      redirectTo: new URL("https://app.example/overview"),
       reference,
     });
 
@@ -136,7 +136,7 @@ describe("callback route", () => {
     const response = await callback(requestValue);
 
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("https://app.example/account");
+    expect(response.headers.get("location")).toBe("https://app.example/overview");
     expect(auth.manager.completeSignIn).toHaveBeenCalledWith(new URL(requestValue.url), transaction, "replaced");
     expect(auth.sessions.write).toHaveBeenCalledWith(response.cookies, reference);
     expect(auth.transactions.clear).toHaveBeenCalledWith(response.cookies);

@@ -83,7 +83,7 @@ Workspace V4 and the Home design are approved design directions, not baseline ap
 
 ## Browser routes
 
-Use domain-oriented, explicit page routes. The authenticated route group is a layout boundary, not a URL prefix. The public Home is `/`; the signed-in landing page is `/overview`. The Ticket domain uses `/work/tickets`, `/work/tickets/new`, `/work/tickets/[ticketId]`, `/work/ticket-types`, `/work/ticket-types/[ticketTypeId]`, and `/work/ticket-fields`. Team is `/team/people` and `/team/groups`. Access is `/access/roles` and `/access/rules`. System is `/system/configuration` and `/system/audit-logs/users`. `/settings` is a navigation hub and `/account` remains a personal account page. Domain prefixes are namespaces, not additional landing pages.
+Use domain-oriented, explicit page routes. The authenticated route group is a layout boundary, not a URL prefix. The public Home is `/`; the signed-in landing page is `/overview`. The Ticket domain uses `/work/tickets`, `/work/tickets/new`, `/work/tickets/[ticketId]`, `/work/ticket-types`, `/work/ticket-types/[ticketTypeId]`, and `/work/ticket-fields`. Team is `/team/people` and `/team/groups`. Access is `/access/roles` and `/access/rules`. System is `/system/configuration` and `/system/audit-logs/users`. `/settings` is a navigation hub; the personal account opens as a dialog from the account menu and has no route. Domain prefixes are namespaces, not additional landing pages.
 
 Keep navigation paths in the Web app route module. Preserve the original authenticated page path and query through sign-in, using the existing same-origin OAuth return-target validation. Backend authorization and `/api/auth/*` and `/api/bff/*` remain unchanged. Do not add compatibility routes before the first release.
 

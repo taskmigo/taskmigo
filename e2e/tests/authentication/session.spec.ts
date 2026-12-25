@@ -30,8 +30,7 @@ test.describe("Browser session", () => {
       });
 
       await test.step("When the user signs out in the first tab", async () => {
-        await taskmigo.page.getByRole("button", { name: "Sign out", exact: true }).click();
-        await expect.poll(() => taskmigo.web.account.sessionCookie()).toBeUndefined();
+        await taskmigo.web.account.signOut();
       });
 
       await test.step("Then the second tab cannot read the protected registry", async () => {

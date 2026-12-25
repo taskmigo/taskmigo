@@ -1,0 +1,4 @@
+---
+kind: added
+body: Account settings open in a dialog over the current page, from My account in the account menu, so changing the language no longer leaves the work on screen. The separate Account page and its /account address are gone, and a sign-in without a requested page now opens Overview. Deployments that set TASKMIGO_AUTH_DEFAULT_RETURN_TO, or client.auth.defaultReturnTo in Helm, to /account must change it to /overview.
+time: 2026-12-25T02:57:24.350626232Z

@@ -152,8 +152,7 @@ test.describe("Access rejection and recovery", () => {
         });
 
         await test.step("When the user signs out and submits the stale form", async () => {
-          await page.getByRole("button", { name: "Sign out", exact: true }).click();
-          await expect.poll(() => taskmigo.web.account.sessionCookie()).toBeUndefined();
+          await taskmigo.web.account.signOut();
           const [response] = await Promise.all([
             other.waitForResponse(
               (response) => response.url() === fixture.url && response.request().method() === "PATCH",
