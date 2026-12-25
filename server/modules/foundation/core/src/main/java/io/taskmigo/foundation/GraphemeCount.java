@@ -1,4 +1,4 @@
-package io.taskmigo.eav.schema.domain;
+package io.taskmigo.foundation;
 
 import java.text.BreakIterator;
 import java.util.Locale;
@@ -7,11 +7,12 @@ import java.util.Locale;
 ///
 /// The web client counts text length the same way with `unicode-segmenter`, so the limit a user sees is the limit
 /// enforced here. Keep the cases in `GraphemeCountTest` aligned with the client's `text.test.ts`.
-final class GraphemeCount {
+public final class GraphemeCount {
 
     private GraphemeCount() {}
 
-    static int of(String text) {
+    /// Returns how many characters a person perceives in the text.
+    public static int of(String text) {
         BreakIterator boundaries = BreakIterator.getCharacterInstance(Locale.ROOT);
         boundaries.setText(text);
         int count = 0;

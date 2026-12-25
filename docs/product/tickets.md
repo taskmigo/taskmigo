@@ -20,7 +20,7 @@ Users may create, find, read or update Tickets only when their effective [access
 
 ## Business Model
 
-A registered Field defines stable identity, key, labels and value type. Labels have a mandatory English text and optional texts in the other supported languages. A Type owns its Template history. A Template version resolves Field membership, labels in every language and constraints independently of later registry changes. Each Ticket belongs to one Type and retains its original Template.
+A registered Field defines stable identity, key, labels and value type. Labels have a mandatory English text and optional texts in the other supported languages. A Type owns its Template history. A Template version resolves Field membership, labels in every language and constraints independently of later registry changes. Each Ticket belongs to one Type and retains its original Template. A Ticket has any number of discussions, and each discussion has any number of comments.
 
 ## Lifecycle
 
@@ -90,6 +90,22 @@ Present the Type's name, icon and color in lists, details, creation/type selecti
 
 - **TICKET-FR-0006, TICKET-FR-0007, TICKET-FR-0002:** Authorized users read the exact original Template's field definitions even without separate Template-management access. Editing changes only supplied Title, Status and custom values; unspecified values remain, optional clearing removes the value and required clearing fails. A no-op, including equivalent numeric values or clearing an absent optional value, must not change the Ticket or its update time. Validate before committing changes.
 - **TICKET-BR-0001:** Status is an arbitrary nonblank value, not an enforced workflow or transition graph.
+
+### TICKET-FR-0008 — Discuss a Ticket by topic
+
+- **TICKET-FR-0008:** A discussion holds one topic about one Ticket. It has a title of 1 to 200 characters in plain text and a description of 1 to 10,000 characters in Markdown. Both reject blank text and count characters as defined in [GENERAL-FR-0001](general.md#general-fr-0001--support-unicode-text). A discussion keeps its author, its creation time, the time of its latest activity and its number of comments. The discussions of a Ticket are listed with the latest activity first and in pages. An invalid or refused attempt creates nothing.
+
+### TICKET-FR-0009 — Comment in a discussion
+
+- **TICKET-FR-0009:** A comment belongs to one discussion and has 1 to 10,000 characters of Markdown, with the same rules for blank text and counting. It keeps its author and creation time and becomes the latest activity of its discussion. Comments are listed oldest first and in pages. Comments sent at the same time are all kept, counted and ordered. Starting a discussion or commenting does not change the Ticket, its update time or its history.
+
+### TICKET-FR-0010 — Limit discussions to people who can view the Ticket
+
+- **TICKET-FR-0010:** Only a user who may view the Ticket under the current [access rules](access.md) can read its discussions and comments or add to them; a discussion never reveals a Ticket the user may not view. Reading, starting a discussion and commenting are separate actions that Statements allow or deny, and none of them requires permission to edit the Ticket. An unknown discussion and one that belongs to another Ticket return the same not-found result.
+
+### TICKET-FR-0011 — Attribute discussions and comments
+
+- **TICKET-FR-0011:** The author is the signed-in user who sends the text; a client cannot name another one. Readers see the author's current name, or that the author is unknown once the account has been erased, and the text stays. Starting a discussion and adding a comment are [audited](audit.md#audit-fr-0014--record-discussions-and-comments).
 
 ### Finding Tickets
 
@@ -170,6 +186,22 @@ Every registered Field is potentially absent. Common Ticket identity, Type ident
 
 **Then** both Tickets are found, while filtering for equality finds only the Single one.
 
+### TICKET-AC-0008 — Continue an older discussion
+
+**Given** a Ticket has two discussions,
+
+**When** a user who can view the Ticket comments in the older one,
+
+**Then** that discussion moves to the top of the list with one more comment, the comment appears after the earlier ones, and the Ticket's values, update time and history stay the same.
+
+### TICKET-AC-0009 — Hide the discussions of a hidden Ticket
+
+**Given** a Ticket has a discussion and a user may comment but may not view this Ticket,
+
+**When** the user requests the discussions or sends a comment,
+
+**Then** the request is refused without revealing a title, text or count, and no comment is added.
+
 ## Scope boundaries
 
-Project association, workflow transitions, assignment, comments, attachments, relationships, bulk changes and Ticket deletion are not yet specified. The [approved shared registry and atomic activation decision](https://github.com/taskmigo/taskmigo/issues/342) supersedes the old draft/publish/retire model. No implicit legacy-data conversion. See [Ticket screens](ticket-screens.md) and [workspace setup](workspace.md).
+Replies to a comment, mentions, editing or deleting a discussion or comment, and resolving, reopening or locking a discussion are planned in [#570](https://github.com/taskmigo/taskmigo/issues/570) and not available yet. So is recognizing a text that is sent again after its answer was lost; until then it is added twice. The ACL log does not yet explain a discussion request that is refused because of the access to its Ticket. Project association, workflow transitions, assignment, attachments, relationships, bulk changes and Ticket deletion are not yet specified. The [approved shared registry and atomic activation decision](https://github.com/taskmigo/taskmigo/issues/342) supersedes the old draft/publish/retire model. No implicit legacy-data conversion. See [Ticket screens](ticket-screens.md) and [workspace setup](workspace.md).

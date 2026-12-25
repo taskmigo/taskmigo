@@ -692,7 +692,7 @@
       "description": "Ticket description",
       "propertiesLabel": "Ticket properties",
       "descriptionLabel": "Ticket description",
-      "historyLabel": "Ticket history"
+      "activityLabel": "Ticket activity"
     },
     "detail": {
       "ticketType": "Ticket type",
@@ -738,9 +738,6 @@
       "failed": "Unable to load history",
       "retry": "Try again",
       "pagination": "History pages",
-      "previous": "Previous",
-      "next": "Next",
-      "page": "Page {page}",
       "operation": {
         "CREATE": "Created",
         "UPDATE": "Updated",
@@ -763,6 +760,70 @@
       "showDiff": "Show changes",
       "unchanged": "Show unchanged lines ({count})",
       "diffLabel": "Changes to {field}"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page}"
+    },
+    "activity": {
+      "discussions": "Discussions",
+      "history": "History",
+      "label": "Activity"
+    },
+    "discussions": {
+      "label": "Ticket discussions",
+      "new": "New discussion",
+      "loading": "Loading discussions…",
+      "failed": "Unable to load discussions",
+      "retry": "Try again",
+      "empty": "No discussions yet",
+      "emptyHint": "Start one to ask a question or share an update about this ticket.",
+      "denied": "You cannot view the discussions of this ticket.",
+      "pagination": "Discussion pages",
+      "unknownAuthor": "Unknown user",
+      "lastActivity": "Last activity {date}",
+      "comments": "{count, plural, one {# comment} other {# comments}}",
+      "back": "Back to discussions",
+      "create": {
+        "title": "New discussion",
+        "titleLabel": "Title",
+        "description": "Description",
+        "submit": "Create discussion",
+        "saving": "Creating…",
+        "cancel": "Cancel",
+        "failed": "Unable to create discussion"
+      },
+      "view": {
+        "loading": "Loading discussion…",
+        "failed": "Unable to load discussion",
+        "missing": "This discussion is not available.",
+        "commentsFailed": "Unable to load comments",
+        "commentsLoading": "Loading comments…",
+        "pagination": "Comment pages",
+        "comments": "Comments"
+      },
+      "comment": {
+        "field": "Comment",
+        "label": "Add a comment",
+        "submit": "Comment",
+        "saving": "Sending…",
+        "failed": "Unable to add comment",
+        "write": "Write a comment",
+        "cancel": "Cancel"
+      },
+      "problem": {
+        "blank": "Enter {field}.",
+        "long": "{field} can have at most {max, number} characters. It has {count, number}."
+      },
+      "discard": {
+        "discussion": "Discard this discussion?",
+        "comment": "Discard this comment?",
+        "description": "The text you entered will be lost.",
+        "keep": "Keep writing",
+        "confirm": "Discard"
+      },
+      "startedBy": "{author} started this discussion on {date}"
     }
   },
   "ticketAdministration": {

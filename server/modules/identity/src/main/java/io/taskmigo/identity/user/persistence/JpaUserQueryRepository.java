@@ -15,6 +15,8 @@ import io.taskmigo.identity.user.domain.UserProfile;
 import io.taskmigo.jpaquery.JpaQuerySortSpecifications;
 import io.taskmigo.jpaquery.JpaQuerySpecifications;
 import io.taskmigo.query.ListQuerySpec;
+import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -66,6 +68,16 @@ public class JpaUserQueryRepository implements UserQueryRepository {
             .findById(id)
             .filter(user -> user.status() != UserStatus.TOMBSTONE)
             .map(JpaUserQueryRepository::info);
+    }
+
+    @Override
+    public List<UserInfo> findAll(Collection<UUID> ids) {
+        return this.users
+            .findAllById(ids)
+            .stream()
+            .filter(user -> user.status() != UserStatus.TOMBSTONE)
+            .map(JpaUserQueryRepository::info)
+            .toList();
     }
 
     @Override

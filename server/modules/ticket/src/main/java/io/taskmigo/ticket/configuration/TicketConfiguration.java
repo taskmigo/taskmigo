@@ -10,6 +10,9 @@ import io.taskmigo.ticket.application.TicketRepository;
 import io.taskmigo.ticket.application.TicketServiceImpl;
 import io.taskmigo.ticket.application.api.TicketQueryFieldSnapshotScope;
 import io.taskmigo.ticket.application.api.TicketService;
+import io.taskmigo.ticket.discussion.application.TicketDiscussionRepository;
+import io.taskmigo.ticket.discussion.application.TicketDiscussionServiceImpl;
+import io.taskmigo.ticket.discussion.application.api.TicketDiscussionService;
 import io.taskmigo.ticket.field.application.TicketFieldRegistry;
 import io.taskmigo.ticket.field.application.TicketFieldServiceImpl;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
@@ -57,6 +60,15 @@ class TicketConfiguration {
         AuditRecorder audits
     ) {
         return new TicketServiceImpl(ticketTypes, schemas, instances, tickets, queries, audits, Clock.systemUTC());
+    }
+
+    @Bean
+    TicketDiscussionService ticketDiscussionService(
+        TicketQueryRepository tickets,
+        TicketDiscussionRepository discussions,
+        AuditRecorder audits
+    ) {
+        return new TicketDiscussionServiceImpl(tickets, discussions, audits, Clock.systemUTC());
     }
 
     @Bean

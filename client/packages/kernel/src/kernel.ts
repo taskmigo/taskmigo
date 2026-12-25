@@ -8,6 +8,7 @@ import { Language } from "#/modules/language/language.ts";
 import { TicketFields } from "#/modules/ticket-fields/ticket-fields.ts";
 import { Groups, Users } from "#/modules/identity/identity.ts";
 import { AclLogs, Roles, StatementPlayground, Statements } from "#/modules/authorization/authorization.ts";
+import { TicketDiscussions } from "#/modules/ticketing/ticket-discussions.ts";
 import { Tickets, TicketTypes } from "#/modules/ticketing/ticketing.ts";
 import { Audit, Configuration } from "#/modules/system/system.ts";
 import { Workspace } from "#/modules/workspace/workspace.ts";
@@ -33,6 +34,7 @@ export function createDefaultModules(language = new Language()): KernelModules {
     ticketFields: new TicketFields(),
     tickets: new Tickets(),
     ticketTypes: new TicketTypes(),
+    ticketDiscussions: new TicketDiscussions(),
     users: new Users(),
     groups: new Groups(),
     roles: new Roles(),

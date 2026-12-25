@@ -8,12 +8,12 @@ import type { TicketHistoryChange, TicketHistoryEvent } from "@taskmigo/protocol
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
-import { Pagination, PaginationContent, PaginationItem } from "@taskmigo/ui/Pagination";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { optionText, selectedKeys, type TemplateField } from "./ticket-form-values";
+import { NumberedPagination } from "../NumberedPagination";
 import { HistoryDiffView } from "./HistoryDiffView";
-import { compareText, describeValue, isLongText, pageItems, type HistoryValue } from "./ticket-history-model";
+import { compareText, describeValue, isLongText, type HistoryValue } from "./ticket-history-model";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 const pageSize = 10;
@@ -83,10 +83,11 @@ export function TicketHistory({ ticketId, fields }: { ticketId: string; fields: 
 
   return (
     <div className="space-y-3">
-      <h2 className="font-semibold">{t("title")}</h2>
+      <h2 className="sr-only">{t("title")}</h2>
       {body}
       {total > 1 && (
-        <HistoryPagination
+        <NumberedPagination
+          label={t("pagination")}
           current={page}
           total={total}
           onChange={(next) => {
@@ -96,53 +97,6 @@ export function TicketHistory({ ticketId, fields }: { ticketId: string; fields: 
         />
       )}
     </div>
-  );
-}
-
-function HistoryPagination({
-  current,
-  total,
-  onChange,
-}: {
-  current: number;
-  total: number;
-  onChange: (page: number) => void;
-}) {
-  const t = useTranslations("tickets.history");
-
-  return (
-    <Pagination aria-label={t("pagination")} className="justify-end">
-      <PaginationContent className="flex-wrap justify-end">
-        <PaginationItem>
-          <Button variant="ghost" disabled={current <= 1} onClick={() => onChange(current - 1)}>
-            {t("previous")}
-          </Button>
-        </PaginationItem>
-        {pageItems(current, total).map((item, index, items) => (
-          <PaginationItem key={item === "gap" ? `gap-after-${items[index - 1]}` : item}>
-            {item === "gap" ? (
-              <span aria-hidden className="px-2 text-muted-foreground">
-                …
-              </span>
-            ) : (
-              <Button
-                variant={item === current ? "outline" : "ghost"}
-                aria-current={item === current ? "page" : undefined}
-                aria-label={t("page", { page: item })}
-                onClick={() => onChange(item)}
-              >
-                {item}
-              </Button>
-            )}
-          </PaginationItem>
-        ))}
-        <PaginationItem>
-          <Button variant="ghost" disabled={current >= total} onClick={() => onChange(current + 1)}>
-            {t("next")}
-          </Button>
-        </PaginationItem>
-      </PaginationContent>
-    </Pagination>
   );
 }
 

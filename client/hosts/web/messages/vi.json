@@ -692,7 +692,7 @@
       "description": "Mô tả Ticket",
       "propertiesLabel": "Thuộc tính của Ticket",
       "descriptionLabel": "Mô tả Ticket",
-      "historyLabel": "Lịch sử ticket"
+      "activityLabel": "Hoạt động của ticket"
     },
     "detail": {
       "ticketType": "Loại Ticket",
@@ -738,9 +738,6 @@
       "failed": "Không thể tải lịch sử",
       "retry": "Thử lại",
       "pagination": "Các trang lịch sử",
-      "previous": "Trước",
-      "next": "Sau",
-      "page": "Trang {page}",
       "operation": {
         "CREATE": "Đã tạo",
         "UPDATE": "Đã cập nhật",
@@ -763,6 +760,70 @@
       "showDiff": "Xem thay đổi",
       "unchanged": "Hiện các dòng không đổi ({count})",
       "diffLabel": "Thay đổi của {field}"
+    },
+    "pagination": {
+      "previous": "Trước",
+      "next": "Sau",
+      "page": "Trang {page}"
+    },
+    "activity": {
+      "discussions": "Thảo luận",
+      "history": "Lịch sử",
+      "label": "Hoạt động"
+    },
+    "discussions": {
+      "label": "Thảo luận của Ticket",
+      "new": "Thảo luận mới",
+      "loading": "Đang tải thảo luận…",
+      "failed": "Không thể tải thảo luận",
+      "retry": "Thử lại",
+      "empty": "Chưa có thảo luận nào",
+      "emptyHint": "Hãy bắt đầu một thảo luận để đặt câu hỏi hoặc cập nhật tình hình của Ticket này.",
+      "denied": "Bạn không thể xem thảo luận của Ticket này.",
+      "pagination": "Các trang thảo luận",
+      "unknownAuthor": "Người dùng không xác định",
+      "lastActivity": "Hoạt động gần nhất {date}",
+      "comments": "{count, plural, other {# bình luận}}",
+      "back": "Quay lại danh sách thảo luận",
+      "create": {
+        "title": "Thảo luận mới",
+        "titleLabel": "Tiêu đề",
+        "description": "Mô tả",
+        "submit": "Tạo thảo luận",
+        "saving": "Đang tạo…",
+        "cancel": "Huỷ",
+        "failed": "Không thể tạo thảo luận"
+      },
+      "view": {
+        "loading": "Đang tải thảo luận…",
+        "failed": "Không thể tải thảo luận",
+        "missing": "Thảo luận này không còn xem được.",
+        "commentsFailed": "Không thể tải bình luận",
+        "commentsLoading": "Đang tải bình luận…",
+        "pagination": "Các trang bình luận",
+        "comments": "Bình luận"
+      },
+      "comment": {
+        "field": "Bình luận",
+        "label": "Thêm bình luận",
+        "submit": "Bình luận",
+        "saving": "Đang gửi…",
+        "failed": "Không thể thêm bình luận",
+        "write": "Viết bình luận",
+        "cancel": "Huỷ"
+      },
+      "problem": {
+        "blank": "Hãy nhập {field}.",
+        "long": "{field} có tối đa {max, number} ký tự. Hiện có {count, number}."
+      },
+      "discard": {
+        "discussion": "Bỏ thảo luận này?",
+        "comment": "Bỏ bình luận này?",
+        "description": "Nội dung bạn đã nhập sẽ mất.",
+        "keep": "Viết tiếp",
+        "confirm": "Bỏ"
+      },
+      "startedBy": "{author} mở thảo luận này ngày {date}"
     }
   },
   "ticketAdministration": {

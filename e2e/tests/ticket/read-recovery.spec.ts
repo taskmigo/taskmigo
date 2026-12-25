@@ -131,7 +131,7 @@ test.describe("Read recovery", () => {
 
         await test.step("Then the breadcrumb shows a skeleton and the page announces loading", async () => {
           await expect(breadcrumb.locator('[data-slot="skeleton"]')).toBeVisible();
-          await expect(page.getByRole("status")).toContainText("Loading ticket");
+          await expect(page.getByRole("status").filter({ hasText: "Loading ticket" })).toBeVisible();
           await expect(breadcrumb).not.toContainText(fixture.first);
         });
 

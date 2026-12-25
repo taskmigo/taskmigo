@@ -19,7 +19,7 @@ Audited actions retain the responsible actor. Only a user authorized for audit h
 
 ## Business Rules
 
-- **AUDIT-FR-0010:** Recording depends on audit capability being enabled. When enabled, missing responsible actor context or append failure prevents successful audited mutation. Do not represent disabled auditing as successful recording. Current audited User actions include creation, direct-Statement changes, retention/deletion and managed User provisioning; creation, changes and deletion of Groups ([GROUP-FR-0003](people.md#group-fr-0003--view-change-and-delete-a-group)) and Roles ([AUTHORIZATION-FR-0016](access.md#authorization-fr-0016--view-change-and-delete-a-role)) are audited; Ticket creation and update are audited as described in AUDIT-FR-0011; do not infer Field or Type audit coverage from the generic recording model.
+- **AUDIT-FR-0010:** Recording depends on audit capability being enabled. When enabled, missing responsible actor context or append failure prevents successful audited mutation. Do not represent disabled auditing as successful recording. Current audited User actions include creation, direct-Statement changes, retention/deletion and managed User provisioning; creation, changes and deletion of Groups ([GROUP-FR-0003](people.md#group-fr-0003--view-change-and-delete-a-group)) and Roles ([AUTHORIZATION-FR-0016](access.md#authorization-fr-0016--view-change-and-delete-a-role)) are audited; Ticket creation and update are audited as described in AUDIT-FR-0011, and starting a discussion and adding a comment as described in AUDIT-FR-0014; do not infer Field or Type audit coverage from the generic recording model.
 
 ## Functional Requirements
 
@@ -29,7 +29,11 @@ Audited actions retain the responsible actor. Only a user authorized for audit h
 
 ### AUDIT-FR-0011 — Record Ticket creation and updates
 
-- **AUDIT-FR-0011:** When audit is enabled, each successful Ticket creation records exactly one Create event for the Ticket's stable identity with its original Type and Template version, initial title, status and every supplied custom value. Each successful, effective Ticket update records exactly one Update event containing only the changed title, status and custom values, each with before and after values; an omitted field is unchanged. A cleared or never-set optional value is absent and is distinct from empty text, zero and No. Custom values are identified by their stable Field key, which is never reused. Invalid, unauthorized, failed or unchanged requests record nothing. The event and the Ticket change commit or fail together (AUDIT-AC-0001), the actor is the initiating User, and values are masked as described in AUDIT-FR-0013. Existing Tickets are not backfilled, and Ticket deletion, comments, attachments and Type, Field or Template changes are not audited here.
+- **AUDIT-FR-0011:** When audit is enabled, each successful Ticket creation records exactly one Create event for the Ticket's stable identity with its original Type and Template version, initial title, status and every supplied custom value. Each successful, effective Ticket update records exactly one Update event containing only the changed title, status and custom values, each with before and after values; an omitted field is unchanged. A cleared or never-set optional value is absent and is distinct from empty text, zero and No. Custom values are identified by their stable Field key, which is never reused. Invalid, unauthorized, failed or unchanged requests record nothing. The event and the Ticket change commit or fail together (AUDIT-AC-0001), the actor is the initiating User, and values are masked as described in AUDIT-FR-0013. Existing Tickets are not backfilled, and Ticket deletion, attachments and Type, Field or Template changes are not audited here.
+
+### AUDIT-FR-0014 — Record discussions and comments
+
+- **AUDIT-FR-0014:** When audit is enabled, starting a [discussion](tickets.md#ticket-fr-0008--discuss-a-ticket-by-topic) and adding a comment each record exactly one Create event for the new discussion or comment, with its Ticket and the text as entered. The event commits or fails with the change, the actor is the author, and values are masked as described in AUDIT-FR-0013. These events do not appear in the Ticket history.
 
 ### AUDIT-FR-0013 — Keep credentials and contact details out of history
 

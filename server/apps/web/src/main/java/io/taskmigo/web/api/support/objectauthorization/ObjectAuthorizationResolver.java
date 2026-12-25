@@ -49,6 +49,14 @@ public final class ObjectAuthorizationResolver {
         return this.authorize(context, this.queryContexts.resolve());
     }
 
+    /// Resolves which objects an operation of another route may address, for a handler that acts on part of such an object.
+    ///
+    /// @param context the request authorization already granted for that operation
+    /// @param operation the query operation of that route
+    public <Q> ResolvedObjectAuthorization<Q> resolve(AuthorizationContext context, String operation) {
+        return this.authorize(context, this.queryContexts.resolveOperation(operation));
+    }
+
     private <Q> ResolvedObjectAuthorization<Q> authorize(
         AuthorizationContext context,
         ResolvedQueryRequestContext queryContext

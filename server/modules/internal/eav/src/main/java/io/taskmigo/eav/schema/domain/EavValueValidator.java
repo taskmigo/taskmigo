@@ -1,5 +1,6 @@
 package io.taskmigo.eav.schema.domain;
 
+import io.taskmigo.foundation.GraphemeCount;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;

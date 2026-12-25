@@ -14,7 +14,8 @@ import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { isMarkdownDescription, type Ticket, type TicketType } from "#/features/ticketing/model.ts";
-import { TicketHistory } from "./TicketHistory";
+import { hasDrafts, initialDiscussions } from "../discussions/discussion-state";
+import { TicketActivity } from "./TicketActivity";
 import { TicketFieldInputs } from "./TicketFieldInputs";
 import { optionText, readTicketPatch, selectedKeys, type TemplateField } from "./ticket-form-values";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
@@ -55,10 +56,12 @@ function TicketProperties({
   ticket,
   type,
   fields,
+  activity,
 }: {
   ticket: Ticket;
   type: TicketType | undefined;
   fields: TemplateField[];
+  activity: ReactNode;
 }) {
   const t = useTranslations("tickets.detail");
   const label = useLabel();
@@ -66,7 +69,7 @@ function TicketProperties({
 
   return (
     <TicketWorkspace
-      history={<TicketHistory ticketId={ticket.id} fields={fields} />}
+      activity={activity}
       description={
         description && (
           <div className="space-y-3">
@@ -127,6 +130,9 @@ export function TicketDetail({
   });
 
   const [editing, setEditing] = useState(false);
+  // Kept here, so that editing the Ticket in between does not lose an unsent comment.
+  const [discussions, setDiscussions] = useState(initialDiscussions);
+  useWarnBeforeLeaving(() => hasDrafts(discussions));
 
   const typesResource = useQuery({
     queryKey: ["ticketTypes"],
@@ -186,7 +192,19 @@ export function TicketDetail({
               {t("edit")}
             </Button>
           </div>
-          <TicketProperties ticket={ticket} type={type} fields={template.fields} />
+          <TicketProperties
+            ticket={ticket}
+            type={type}
+            fields={template.fields}
+            activity={
+              <TicketActivity
+                ticketId={ticket.id}
+                fields={template.fields}
+                discussions={discussions}
+                onDiscussionsChange={setDiscussions}
+              />
+            }
+          />
         </>
       )}
     </section>

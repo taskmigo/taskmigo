@@ -1,4 +1,4 @@
-package io.taskmigo.eav.schema.domain;
+package io.taskmigo.foundation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

@@ -711,29 +711,34 @@ async function expectTicketWorkspaceLayout(page: Page, shortDescription = false)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
 
+/** Captures one region of the page in both themes and leaves the light one active. */
+async function captureRegion(page: Page, region: Locator, testInfo: TestInfo, screen: string) {
+  // The pointer would keep the control it pressed in its hover state.
+  await page.mouse.move(0, 0);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  for (const colorScheme of ["light", "dark"] as const) {
+    await test.step("Switch theme", () => page.emulateMedia({ colorScheme }));
+    const variant = testInfo.project.name.replace(/-light$/, "-" + colorScheme);
+    await captureScreenshot(region, ["screens", screen, variant + ".webp"], true);
+  }
+  await page.emulateMedia({ colorScheme: "light" });
+}
+
 async function captureHistory(page: Page, testInfo: TestInfo, screen: string, eventIndex: number, diffs: number) {
   const history = page.getByRole("region", { name: "Ticket history" });
   await history.getByRole("button", { expanded: false }).nth(eventIndex).click();
   await expect(history.getByRole("button", { expanded: true })).toHaveCount(1);
   // The diff editor loads on demand.
   await expect(history.locator(".cm-editor")).toHaveCount(diffs);
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-  });
-  const name = ["screens", screen, testInfo.project.name + ".webp"];
-  await captureScreenshot(history, name, true);
-  await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "dark" }));
-  await captureScreenshot(
-    history,
-    ["screens", screen, testInfo.project.name.replace(/-light$/, "-dark") + ".webp"],
-    true,
-  );
-  await page.emulateMedia({ colorScheme: "light" });
+  await captureRegion(page, history, testInfo, screen);
 }
 
 test("Ticket history shows multi-field, long text and edge value changes", async ({ page }, testInfo) => {
   await page.context().setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-edit:" + testInfo.testId });
   await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
+  await page.getByRole("tab", { name: "History" }).click();
   const history = page.getByRole("region", { name: "Ticket history" });
   await expect(history.getByRole("navigation", { name: "History pages" })).toBeVisible();
   await history.scrollIntoViewIfNeeded();
@@ -744,6 +749,35 @@ test("Ticket history shows multi-field, long text and edge value changes", async
   await captureHistory(page, testInfo, "ticket-history-long-text", 1, 1);
   await history.getByRole("button", { expanded: true }).click();
   await captureHistory(page, testInfo, "ticket-history-edge-values", 2, 1);
+});
+
+test("Ticket discussions show the list, a new discussion and its comments", async ({ page }, testInfo) => {
+  await page.context().setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "ticket-edit:" + testInfo.testId });
+  await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
+  const activity = page.getByRole("region", { name: "Ticket activity" });
+  // The sticky workspace bar and editor header would cover the top of a region taller than the viewport.
+  await page.addStyleTag({
+    content: "header.sticky, [data-markdown-editor] > .sticky { position: static !important; }",
+  });
+
+  await expect(activity.getByText("3 comments")).toBeVisible();
+  await captureRegion(page, activity, testInfo, "ticket-discussions");
+
+  await activity.getByRole("button", { name: "New discussion" }).click();
+  await activity.getByLabel("Title").fill("Do we log failed sign-ins?");
+  await activity.getByRole("button", { name: "Markdown", exact: true }).click();
+  await activity.getByRole("textbox", { name: "Description" }).fill("Support asks for the **time** and the *reason*.");
+  await activity.getByRole("button", { name: "Visual", exact: true }).click();
+  await expect(activity.locator("[data-lexical-editor] strong, [data-lexical-editor] .font-semibold")).toHaveText(
+    "time",
+  );
+  await captureRegion(page, activity, testInfo, "ticket-discussion-create");
+  await activity.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Discard" }).click();
+
+  await activity.getByRole("button", { name: /Which wording should the sign-in error use/ }).click();
+  await expect(activity.getByText("It must not reveal whether the username exists.")).toBeVisible();
+  await captureRegion(page, activity, testInfo, "ticket-discussion-detail");
 });
 
 test("Ticket detail shows the current Ticket Type appearance", async ({ page }, testInfo) => {

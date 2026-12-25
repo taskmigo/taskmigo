@@ -122,6 +122,17 @@ export {
   type TypeStatus,
 } from "#/contracts/ticketing.ts";
 export {
+  ticketDiscussionsContract,
+  discussionListEnvelope,
+  discussionEnvelope,
+  discussionCommentListEnvelope,
+  discussionCreationEnvelope,
+  type Discussion,
+  type DiscussionAuthor,
+  type DiscussionComment,
+  type DiscussionSummary,
+} from "#/contracts/ticket-discussions.ts";
+export {
   workspaceContract,
   workspaceProbeEnvelope,
   workspaceDestination,
