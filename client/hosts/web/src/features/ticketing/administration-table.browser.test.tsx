@@ -35,8 +35,8 @@ test.each([
   ["Ticket Fields", TicketFieldsManagement],
   ["Ticket Types", TicketTypesManagement],
 ])(
-  "the %s list keeps its filter on return and reports no console error",
-  { meta: { requirement: ["TICKET-TYPE-UI-0001"], issue: ["taskmigo/taskmigo#667"] } },
+  "the %s list drops its filter and sorting when it is left, and reports no console error",
+  { meta: { requirement: ["TICKET-TYPE-UI-0001"], issue: ["taskmigo/taskmigo#667", "taskmigo/taskmigo#671"] } },
   async (_, Management) => {
     const consoleError = vi.spyOn(console, "error");
     const client = new QueryClient();
@@ -58,14 +58,19 @@ test.each([
     await page.getByLabelText("Name", { exact: true }).fill("hard");
     await page.getByRole("button", { name: "Apply filters" }).click();
     await expect.element(software).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Sort", exact: true }).click();
+    await page.getByRole("button", { name: "Sort direction 1: Ascending" }).click();
+    await page.getByRole("button", { name: "Apply sorting" }).click();
+    await expect.element(page.getByRole("button", { name: "Sort (1)" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Filter (1)" })).toBeVisible();
 
     rerender(screen(false));
     await expect.element(hardware).not.toBeInTheDocument();
     rerender(screen(true));
 
-    await expect.element(hardware).toBeVisible();
-    await expect.element(software).not.toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "Filter (1)" })).toBeVisible();
+    await expect.element(software).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Filter", exact: true })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Sort", exact: true })).toBeVisible();
     expect(consoleError).not.toHaveBeenCalled();
   },
 );

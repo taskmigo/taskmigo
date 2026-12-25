@@ -1,8 +1,8 @@
 "use client";
 
-import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 import { DataTable, type DataTableFeatures, type DataTableSearch, type DataTableStatus } from "@taskmigo/ui/DataTable";
 import { Button } from "@taskmigo/ui/Button";
 import { useColumns } from "#/features/shared/list/use-columns.ts";
@@ -38,16 +38,13 @@ export function AdministrationTable<T extends { name: string; status: string; ke
 
   const shown = new Set(visible);
   const columnVisibility = Object.fromEntries(optional.map((id) => [id, shown.has(id)]));
-  // Keep only the viewer's search in the session cache. Resource queries recheck permissions on return.
-  const client = useQueryClient();
-  const queryKey = ["ticketAdministration", resource];
-
-  // #667: skipToken says that nothing is fetched; a query without a function is reported as an error.
-  const { data: search = emptySearch } = useQuery<DataTableSearch>({ queryKey, queryFn: skipToken });
+  // #671: the search ends with the visit, as in every other list.
+  const [search, setSearch] = useState(emptySearch);
 
   function commit(patch: DataTableSearch) {
-    client.setQueryData(queryKey, { ...search, ...patch });
+    setSearch((previous) => ({ ...previous, ...patch }));
   }
+
   const rows = status.error || status.loading ? undefined : data && administrationRows(data, search, locale);
 
   return (
