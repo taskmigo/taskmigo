@@ -10,15 +10,17 @@ test.describe("Pod replacement", { lock: "-exclusive-" }, () => {
 
     const answers = await test.step("When web and client restart while the user keeps working", async () =>
       traffic.during(async () => {
-        for (const application of ["web", "client"] as const) {
-          await cluster.restart(application);
-          await account.reload();
-          await account.expectSignedIn(username);
-        }
+        // An update of the release replaces both at the same time.
+        await Promise.all([cluster.restart("web"), cluster.restart("client")]);
       }));
 
     await test.step("Then every request succeeds", async () => {
       expect(Object.keys(answers), JSON.stringify(answers)).toEqual(["200"]);
+    });
+
+    await test.step("And the user continues without a new sign-in", async () => {
+      await account.reload();
+      await account.expectSignedIn(username);
     });
   });
 

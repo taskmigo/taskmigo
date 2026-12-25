@@ -33,7 +33,8 @@ export class SessionTraffic {
     const visitors = Array.from({ length: 6 }, async (_, index) => {
       while (working) {
         answers.push(await this.answer(PATHS[index % 3]!));
-        await delay(20);
+        // The pods start on the same machine, so denser traffic would mostly slow down what the scenario waits for.
+        await delay(100);
       }
     });
     try {

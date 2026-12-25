@@ -4,8 +4,8 @@ import { expect, test } from "#/sdk";
 
 const ROUNDS = 3;
 const REQUESTS = 45;
-// The Kind deployment makes a login due for renewal ten seconds after it was last renewed.
-const DUE_AFTER_MILLISECONDS = 11_000;
+// The Kind deployment makes a login due for renewal five seconds after it was last renewed.
+const DUE_AFTER_MILLISECONDS = 6_000;
 
 test.describe("Session renewal", () => {
   test(
