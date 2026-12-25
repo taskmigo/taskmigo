@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AccountSettingsSync } from "./AccountSettingsSync";
+import { ConnectionScreen } from "./ConnectionScreen.tsx";
 import { UnsavedChangesProvider } from "./UnsavedChangesProvider.tsx";
 import { requirePageSession } from "#/internal/server/auth/page-session.ts";
 import { readLocalePreference } from "#/internal/server/i18n/preference.ts";
@@ -19,7 +20,7 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
         <SdkReady>
           <AccountSettingsSync preference={preference} setLanguage={setLanguage} />
         </SdkReady>
-        {children}
+        <ConnectionScreen>{children}</ConnectionScreen>
       </SdkConnectionProvider>
     </UnsavedChangesProvider>
   );

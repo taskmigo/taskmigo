@@ -84,7 +84,7 @@ afterEach(() => {
 test("host connection is absent before subscription", () => {
   const host = createHostConnection();
 
-  expect(host.getServerSnapshot()).toEqual({ status: "connecting" });
+  expect(host.getServerSnapshot()).toEqual({ status: "connecting", stage: "worker" });
   expect(host.getSnapshot()).toBe(host.getServerSnapshot());
 });
 
@@ -114,6 +114,24 @@ test(
     await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
   },
 );
+
+test("host reports the Kernel stage once the Worker has attached the connection", async () => {
+  const host = createHostConnection();
+  const seen: unknown[] = [host.getSnapshot()];
+  const unsubscribe = host.subscribe(() => seen.push(host.getSnapshot()));
+
+  try {
+    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
+
+    expect(seen).toEqual([
+      { status: "connecting", stage: "worker" },
+      { status: "connecting", stage: "kernel" },
+      host.getSnapshot(),
+    ]);
+  } finally {
+    unsubscribe();
+  }
+});
 
 test("host closes before worker readiness without publishing a stale SDK", async () => {
   const host = createHostConnection();

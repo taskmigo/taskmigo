@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { isWorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
+import { isKernelAttached, isWorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
 
 test.each(["kernel.connect", "kernel.disconnect"])("accepts %s with a positive safe integer ID", (kind) => {
   expect(isWorkerControlMessage({ jsonrpc: "2.0", method: kind, params: { id: 1 } })).toBe(true);
@@ -17,4 +17,12 @@ test.each([
   { jsonrpc: "2.0", method: "kernel.connect", params: { id: 1, port: {} } },
 ])("rejects invalid control input %j", (value) => {
   expect(isWorkerControlMessage(value)).toBe(false);
+});
+
+test("matches an attach notice to its own connection only", () => {
+  const notice = { jsonrpc: "2.0", method: "kernel.attached", params: { id: 2 } };
+
+  expect(isKernelAttached(notice, 2)).toBe(true);
+  expect(isKernelAttached(notice, 1)).toBe(false);
+  expect(isKernelAttached({ ...notice, method: "kernel.connect" }, 2)).toBe(false);
 });

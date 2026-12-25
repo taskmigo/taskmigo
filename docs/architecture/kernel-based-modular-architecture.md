@@ -75,7 +75,7 @@ For example, the readiness request and reply are two messages.
 
 - The JSON-RPC version is fixed. The independent application revision in `params.version` must equal `contractVersion` on every call. Readiness checks this before the host publishes the SDK. IDs are bounded strings or safe integers scoped to one connection. SDK IDs are decimal strings. Missing IDs mean notifications. The dispatcher never answers a notification. Active duplicates cannot take over the original reply.
 - Use JSON data only. Optional undefined object properties are omitted. Sparse arrays, undefined elements, cycles and non-finite numbers fail the payload check. A void result travels as `null` and becomes undefined only for a declared undefined output. A nullable schema retains null.
-- Only `kernel.connect` and `language.open` transfer exactly one native port in `event.ports[0]`. The notification parameters identify the connection or session. Disposal and disconnect carry no ports. Unaccepted attachments are closed. The dedicated LSP port carries native LSP messages alongside `language.ready` and `language.consumed` notifications.
+- Only `kernel.connect` and `language.open` transfer exactly one native port in `event.ports[0]`. The notification parameters identify the connection or session. Disposal and disconnect carry no ports. The Worker answers `kernel.connect` with a `kernel.attached` notification that carries the same connection ID. Unaccepted attachments are closed. The dedicated LSP port carries native LSP messages alongside `language.ready` and `language.consumed` notifications.
 - On the business port a batch contains 1–16 entries. Check the entire structural budget before executing any member. Each operation uses ordinary connection and realm admission, with no waiting queue. The dispatcher collects replies by ID, bounds retained results, sends one array and suppresses empty replies. Empty arrays yield an invalid request. Oversized batches yield a single payload error with unknown ID. SDK methods issue individual calls.
 - Standard errors are invalid request (-32600), method missing (-32601), invalid parameters (-32602) and internal failure (-32603). Structured clone has no JSON text parse stage. The SDK preserves its public INVALID_REQUEST classification for invalid arguments. Unsupported revision (-32001), capacity (-32002), payload (-32003), execution timeout (-32004) and cancellation (-32800) are extensions. HTTP failure status remains a business result.
 - `$/cancelRequest` carries the original ID in parameters. The original call can receive a cancellation error. No acknowledgement is sent for the notification itself. `runtime.disconnect` and `runtime.terminated` end the connection from opposite sides. Host control also sends `kernel.disconnect` to release the connection map entry.
@@ -137,6 +137,7 @@ sequenceDiagram
     Host->>SDK: Create fresh channel
     Host->>Worker: Transfer port
     Worker->>Kernel: Attach modules and dispatcher
+    Worker-->>Host: kernel.attached
     SDK->>Kernel: runtime.ping
     Kernel-->>SDK: Ready
     SDK-->>Host: Publish SDK
@@ -146,7 +147,7 @@ sequenceDiagram
     Note over Worker,Kernel: Worker survives and issued writes may settle
 ```
 
-The Worker starts after mount, never during server rendering or React render. Readiness is a synchronous, I/O-free Kernel operation. Reconnect creates a new SDK, port, dispatcher and module instances in the same Worker; old replies cannot satisfy new requests. Disconnect does not await a shutdown acknowledgement.
+The Worker starts after mount, never during server rendering or React render. `kernel.attached` only tells the host that the Worker has loaded, so that the connecting screen can name the current stage; it never publishes the SDK. Readiness is a synchronous, I/O-free Kernel operation. Reconnect creates a new SDK, port, dispatcher and module instances in the same Worker; old replies cannot satisfy new requests. Disconnect does not await a shutdown acknowledgement.
 
 Unsubscription resets the host snapshot. Worker errors invalidate the Worker owner and close affected SDKs; a later connection can create a replacement. Silent peer loss may only be detected by a request deadline. Reload or tab close destroys the execution realm.
 

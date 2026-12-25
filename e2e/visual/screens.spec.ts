@@ -200,6 +200,9 @@ async function signIn(page: Page, destination = "/overview") {
     await page.getByLabel("Password").fill("preview");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL("http://127.0.0.1:4173" + destination);
+    // The page ignores focus and keys until the connecting screen has left. The server sends that screen with the page.
+    await page.waitForLoadState("domcontentloaded");
+    await expect(page.locator("[data-slot=status-screen]")).toHaveCount(0);
     if (destination === "/overview") {
       await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
@@ -1604,13 +1607,18 @@ test("Add person form, assignment picker and duplicate username", async ({ page 
   await captureScreenshot(page, ["screens", "person-create", testInfo.project.name + "-error.webp"], true);
 });
 
-test("Workspace startup preserves the shell through delayed readiness and Worker failure", async ({
-  page,
-}, testInfo) => {
+/** Browsers add fine noise to wide gradients, which makes a lossless image several times larger. */
+async function smoothGlow(page: Page) {
+  await page.addStyleTag({ content: ".status-screen-glow { filter: blur(8px) }" });
+}
+
+test("Workspace startup covers the shell through delayed readiness and Worker failure", async ({ page }, testInfo) => {
   await signIn(page);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const workerUrl = page.workers()[0]!.url().split("#")[0]!;
+  // Hold the SDK response deadline while the connecting screen is captured.
+  await page.clock.install();
   const release = Promise.withResolvers<void>();
   const requested = Promise.withResolvers<void>();
   const context = page.context();
@@ -1625,23 +1633,29 @@ test("Workspace startup preserves the shell through delayed readiness and Worker
   expect(html).toContain('data-slot="skeleton"');
   expect(html).toContain("Preview User");
   await requested.promise;
+  await page.clock.pauseAt(Date.now() + 1000);
   const header = await page.locator("header").elementHandle();
-  await expect(page.locator("main [role=status]")).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("Starting Taskmigo…");
+  // The page behind the status cannot be used yet.
+  await expect(page.locator("[inert] header")).toHaveCount(1);
   await expect(page.getByRole("link", { name: "Browse tickets" })).toHaveCount(0);
+  await smoothGlow(page);
   await captureThemes(page, testInfo, "workspace-connecting");
   await page.emulateMedia({ colorScheme: "light" });
+  await page.clock.resume();
   release.resolve();
   await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
   expect(await header.evaluate((element) => element.isConnected)).toBe(true);
+  await expect(page.locator("[data-slot=status-screen]")).toHaveCount(0);
+  await expect(page.locator("[inert] header")).toHaveCount(0);
   expect(errors).toEqual([]);
   await context.unroute(workerUrl);
   await context.route(workerUrl, (route) => route.abort());
   await page.reload();
-  await expect(page.locator("main").getByRole("alert")).toContainText("Unable to connect");
+  await expect(page.getByRole("alert").filter({ hasText: "Unable to connect to workspace" })).toBeVisible();
+  await smoothGlow(page);
   await captureThemes(page, testInfo, "workspace-failed");
-  await page.getByRole("button", { name: "Account menu" }).click();
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
-  await page.keyboard.press("Escape");
   await context.unroute(workerUrl);
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();

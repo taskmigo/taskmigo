@@ -993,7 +993,9 @@
   "connection": {
     "retry": "Thử lại",
     "discoveryFailed": "Không thể tải một số liên kết trong không gian làm việc.",
-    "failed": "Không thể kết nối với không gian làm việc. Hãy tải lại trang để thử lại.",
+    "failed": "Không thể kết nối với không gian làm việc",
+    "signOut": "Đăng xuất",
+    "starting": "Đang khởi động Taskmigo…",
     "connecting": "Đang kết nối không gian làm việc…"
   },
   "ui": {

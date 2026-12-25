@@ -1,0 +1,59 @@
+/* Counts how long the screen has been on display, from its first paint, before any script runs. */
+.status-screen {
+  animation: status-screen-hold 1s;
+}
+
+.status-screen-glow {
+  --x-glow: var(--primary);
+  --x-glow-cool: var(--primary);
+  --x-glow-warm: var(--primary);
+  --x-glow-strength: 34%;
+
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(
+      38% 46% at 30% 34%,
+      color-mix(in oklab, var(--x-glow) var(--x-glow-strength), transparent),
+      transparent 100%
+    ),
+    radial-gradient(
+      34% 42% at 72% 62%,
+      color-mix(in oklab, var(--x-glow-cool) var(--x-glow-strength), transparent),
+      transparent 100%
+    ),
+    radial-gradient(
+      30% 36% at 58% 20%,
+      color-mix(in oklab, var(--x-glow-warm) calc(var(--x-glow-strength) * 0.7), transparent),
+      transparent 100%
+    );
+
+  @variant dark {
+    --x-glow-strength: 30%;
+  }
+
+  @supports (color: oklch(from white l c h)) {
+    --x-glow-cool: oklch(from var(--primary) l c calc(h - 42));
+    --x-glow-warm: oklch(from var(--primary) l c calc(h + 28));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: status-screen-drift 9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes status-screen-hold {
+  from {
+    visibility: visible;
+  }
+}
+
+@keyframes status-screen-drift {
+  from {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(5%, 4%, 0) scale(1.12);
+  }
+}

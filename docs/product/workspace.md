@@ -84,6 +84,12 @@ When a user has entered or changed something that is not saved and is about to l
 
 It applies to creating and editing Tickets, Ticket Types, Templates, Ticket Fields and People, to the Statement playground, and to the **Set password** dialog ([USER-UI-0006](people.md#user-ui-0006--set-password)). Do not ask when nothing was entered, when every value is back to the saved one, after a successful save, when the user chooses the form's own Cancel, or when a link opens in a new tab. An expired session leads to sign-in without asking, because nothing can be saved any more.
 
+### WORKSPACE-UI-0008 — Connecting to the workspace
+
+While a signed-in page connects, blur the whole page behind a soft glow in the theme color and show one line in the middle of the window that says what is happening: Starting Taskmigo…. The line changes to Connecting workspace… only when that second step itself lasts longer than one second, so a quick connection shows a single line. A light sweep moves across the line. The page behind cannot be used until the connection is ready; the screen then fades out. To avoid a flicker, the screen stays for at least one second before it fades. A connection that takes longer adds no wait. With reduced motion, the line and the glow stand still.
+
+If the connection fails, the line says Unable to connect to workspace, without the sweep, and offers Try again and Sign out. The screen covers both themes and all supported sizes. [Desktop](../design/screens/workspace-connecting/desktop-light.webp), [dark](../design/screens/workspace-connecting/desktop-dark.webp), [mobile](../design/screens/workspace-connecting/mobile-light.webp), [failure](../design/screens/workspace-failed/desktop-light.webp).
+
 Use common color roles, typography, readable text/icons, visible focus and accessible progress/error/empty feedback. New actions require approved business behavior; evaluate both themes and five desktop/tablet/mobile sizes.
 
 ## Acceptance Criteria

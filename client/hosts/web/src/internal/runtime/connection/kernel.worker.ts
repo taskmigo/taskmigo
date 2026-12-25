@@ -1,6 +1,6 @@
 import * as diagnostics from "@taskmigo/protocol/debug";
 import { attachKernel, LocalLanguageWorker, type KernelExecution } from "@taskmigo/kernel";
-import { isWorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
+import { isWorkerControlMessage, type KernelAttachedMessage } from "#/internal/runtime/connection/worker-control.ts";
 
 const rpcDebug =
   // oxlint-disable-next-line unicorn/no-null -- Turbopack retains optional calls with undefined.
@@ -8,6 +8,7 @@ const rpcDebug =
 
 const scope = globalThis as unknown as {
   addEventListener(type: "message", listener: (event: MessageEvent<unknown>) => void): void;
+  postMessage(message: KernelAttachedMessage): void;
 };
 
 const language = new LocalLanguageWorker(
@@ -29,6 +30,7 @@ scope.addEventListener("message", (event) => {
       const port = event.ports[0];
       if (port) {
         connections.set(id, attachKernel(port, rpcDebug?.workerOptions(id, event.data.params.debug), language));
+        scope.postMessage({ jsonrpc: "2.0", method: "kernel.attached", params: { id } });
 
         return;
       }
