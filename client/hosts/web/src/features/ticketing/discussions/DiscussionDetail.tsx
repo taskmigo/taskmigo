@@ -2,11 +2,12 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { MarkdownContent } from "@taskmigo/ui/Markdown";
+import { useInstantText } from "#/features/account/time-zone/use-time-zone.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { NumberedPagination } from "../NumberedPagination";
 import { AddComment } from "./AddComment";
@@ -31,7 +32,7 @@ export function DiscussionDetail({
   onBack: () => void;
 }) {
   const t = useTranslations("tickets.discussions");
-  const format = useFormatter();
+  const instant = useInstantText();
   const sdk = useSDK();
   const queries = useQueryClient();
   const errorText = useErrorText();
@@ -64,7 +65,7 @@ export function DiscussionDetail({
           <p className="text-sm break-words text-muted-foreground">
             {t("startedBy", {
               author: discussion.author.displayName ?? t("unknownAuthor"),
-              date: format.dateTime(new Date(discussion.createdAt), { dateStyle: "medium", timeStyle: "short" }),
+              date: instant(discussion.createdAt),
             })}
           </p>
         </div>

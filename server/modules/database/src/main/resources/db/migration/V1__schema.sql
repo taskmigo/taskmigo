@@ -35,6 +35,7 @@ CREATE TABLE user_settings (
     user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     language VARCHAR(16) NOT NULL DEFAULT 'provider',
     theme_color VARCHAR(16) NOT NULL DEFAULT 'indigo',
+    time_zone VARCHAR(64),
     CONSTRAINT ck_user_settings_language CHECK (language IN ('provider', 'en', 'vi', 'ja')),
     CONSTRAINT ck_user_settings_theme_color CHECK (theme_color IN ('indigo', 'blue'))
 );

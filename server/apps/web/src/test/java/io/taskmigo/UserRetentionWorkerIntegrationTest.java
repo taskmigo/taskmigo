@@ -1,13 +1,16 @@
 package io.taskmigo;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.identity.user.UserException;
 import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.application.api.UserRetentionService;
+import io.taskmigo.identity.user.application.api.UserTimeZoneService;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -20,6 +23,7 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -41,11 +45,17 @@ class UserRetentionWorkerIntegrationTest {
 
     private final JdbcTemplate jdbc;
     private final UserRetentionService retention;
+    private final UserTimeZoneService timeZones;
     private final List<UUID> users = new ArrayList<>();
 
-    UserRetentionWorkerIntegrationTest(JdbcTemplate jdbc, UserRetentionService retention) {
+    UserRetentionWorkerIntegrationTest(
+        JdbcTemplate jdbc,
+        UserRetentionService retention,
+        UserTimeZoneService timeZones
+    ) {
         this.jdbc = jdbc;
         this.retention = retention;
+        this.timeZones = timeZones;
     }
 
     @BeforeEach
@@ -84,6 +94,28 @@ class UserRetentionWorkerIntegrationTest {
         assertThat(this.status(unexpired)).isEqualTo(UserStatus.RETAINED);
         assertThat(this.tombstonedAt(expired)).isEqualTo(NOW);
         assertThat(this.retainedAt(unexpired)).isEqualTo(NOW.minusSeconds(5L * 24 * 60 * 60));
+    }
+
+    /// Verifies that the account settings of an erased User do not stay behind.
+    /// Given: an expired and an unexpired retained User with settings, and a change that arrives after the erasure.
+    /// Expect: only the expired User's settings are gone, and the late change is refused and stores nothing.
+    @Test
+    @Tag("requirement:USER-RETENTION-FR-0010")
+    @DisplayName("erases the account settings with the user and refuses a late change")
+    void shouldEraseSettingsWhenUserIsTombstoned() {
+        // Arrange
+        UUID expired = this.insertRetained(NOW.minusSeconds(31L * 24 * 60 * 60));
+        UUID unexpired = this.insertRetained(NOW.minusSeconds(5L * 24 * 60 * 60));
+        this.insertSettings(expired);
+        this.insertSettings(unexpired);
+
+        // Act
+        this.purge();
+
+        // Assert
+        assertThatThrownBy(() -> this.timeZones.set(expired, "Asia/Tokyo")).isInstanceOf(UserException.class);
+        assertThat(this.settingsCount(expired)).isZero();
+        assertThat(this.settingsCount(unexpired)).isOne();
     }
 
     @Test
@@ -176,6 +208,19 @@ class UserRetentionWorkerIntegrationTest {
             "retention-purge",
             AuditExecutor.worker("worker"),
             AuditCause.scheduled("retention-purge-job")
+        );
+    }
+
+    private void insertSettings(UUID userId) {
+        this.jdbc.update(
+            "insert into user_settings (user_id, language, time_zone) values (?, 'vi', 'Asia/Ho_Chi_Minh')",
+            userId
+        );
+    }
+
+    private int settingsCount(UUID userId) {
+        return Objects.requireNonNull(
+            this.jdbc.queryForObject("select count(*) from user_settings where user_id = ?", Integer.class, userId)
         );
     }
 

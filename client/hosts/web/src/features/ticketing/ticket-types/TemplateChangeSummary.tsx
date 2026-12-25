@@ -4,10 +4,12 @@ import { localeNames, isLocale } from "@taskmigo/foundation/locale";
 import { Badge } from "@taskmigo/ui/Badge";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { Instant } from "#/features/account/time-zone/Instant.tsx";
 import { useLabel } from "../labels/use-label";
 import {
   fieldDifferences,
   templateChanges,
+  validBound,
   type FieldDifference,
   type TemplateDraftField,
 } from "./ticket-template-management-model";
@@ -98,8 +100,16 @@ function AddedField({ field }: { field: TemplateDraftField }) {
       {field.dataType === "ENUM" && (
         <Row name={t("property.multiple")}>{t(field.multiple ? "multiple" : "single")}</Row>
       )}
-      {field.minimum && <Row name={t(text ? "property.minimumLength" : "property.minimum")}>{field.minimum}</Row>}
-      {field.maximum && <Row name={t(text ? "property.maximumLength" : "property.maximum")}>{field.maximum}</Row>}
+      {field.minimum && (
+        <Row name={t(text ? "property.minimumLength" : "property.minimum")}>
+          <Bound field={field} value={field.minimum} />
+        </Row>
+      )}
+      {field.maximum && (
+        <Row name={t(text ? "property.maximumLength" : "property.maximum")}>
+          <Bound field={field} value={field.maximum} />
+        </Row>
+      )}
       {field.options.length > 0 && (
         <Row name={t("allowedOptions")}>
           <ul className="space-y-1">
@@ -110,6 +120,21 @@ function AddedField({ field }: { field: TemplateDraftField }) {
         </Row>
       )}
     </Rows>
+  );
+}
+
+/** A limit of a DATETIME Field is a moment, so it is read in the account's time zone. */
+function Bound({ field, value }: { field: TemplateDraftField; value: string | number | undefined }) {
+  const t = useTranslations("ticketTypes.review");
+  if (value === undefined) {
+    return t("none");
+  }
+
+  // The comparison with a newer version follows the typing, so a limit can still be incomplete.
+  return field.dataType === "DATETIME" && validBound("DATETIME", String(value)) ? (
+    <Instant at={String(value)} precise="auto" />
+  ) : (
+    value
   );
 }
 
@@ -235,7 +260,10 @@ function Differences({
           case "maximum": {
             return (
               <Row key={difference.property} name={t(`property.${difference.property}`)}>
-                <Change before={difference.before ?? t("none")} after={difference.after ?? t("none")} />
+                <Change
+                  before={<Bound field={before} value={difference.before} />}
+                  after={<Bound field={after} value={difference.after} />}
+                />
               </Row>
             );
           }

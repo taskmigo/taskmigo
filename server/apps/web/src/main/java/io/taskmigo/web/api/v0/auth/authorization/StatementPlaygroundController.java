@@ -19,6 +19,7 @@ import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.query.QueryFieldDescriptor;
 import io.taskmigo.query.QueryOperator;
+import io.taskmigo.web.api.support.SelfServiceRoutes;
 import io.taskmigo.web.api.support.query.QueryRequestContextResolver;
 import io.taskmigo.web.api.support.query.ResolvedQueryRequestContext;
 import io.taskmigo.web.api.v0.support.response.ApiResponse;
@@ -67,9 +68,6 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Statement playground")
 class StatementPlaygroundController {
 
-    /// A signed-in User always reaches their own settings, whatever Statements say.
-    private static final String SELF_SERVICE_PATH = "/api/v0/me/settings";
-
     private final StatementPlayground playground;
     private final RoleAuthorizationService roles;
     private final RoleService roleCatalog;
@@ -109,7 +107,7 @@ class StatementPlaygroundController {
         List<GovernedOperation> operations = this.routes
             .routes()
             .stream()
-            .filter(route -> !SELF_SERVICE_PATH.equals(route.path()))
+            .filter(route -> !SelfServiceRoutes.contains(route.path()))
             .map(route -> new GovernedOperation(route.method(), route.path(), this.attributes(route)))
             .toList();
         return this.responses.ok(
@@ -256,7 +254,7 @@ class StatementPlaygroundController {
         if (route == null) {
             return Prepared.invalid(InputProblem.of(InputProblem.Code.OPERATION_NOT_FOUND));
         }
-        if (SELF_SERVICE_PATH.equals(route.path())) {
+        if (SelfServiceRoutes.contains(route.path())) {
             return Prepared.invalid(InputProblem.of(InputProblem.Code.OPERATION_NOT_GOVERNED));
         }
         StatementPlayground.Resource resource = null;

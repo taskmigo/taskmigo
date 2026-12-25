@@ -3360,6 +3360,52 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/me/settings/time-zones:
+    get:
+      tags:
+      - User
+      summary: "List the time zones the signed-in user can choose, with their offsets\
+        \ at this moment"
+      operationId: listTimeZones
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListTimeZoneOptionBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/language/schema:
     get:
       tags:
@@ -5142,6 +5188,10 @@ components:
           - indigo
           - blue
           pattern: indigo|blue
+        timeZone:
+          type: string
+          maxLength: 64
+          minLength: 0
     ApiResponseUserSettingsBasicMeta:
       type: object
       properties:
@@ -5173,6 +5223,31 @@ components:
       - meta
       - statusCode
       - success
+    TimeZoneOffsetChange:
+      type: object
+      properties:
+        at:
+          type: integer
+          format: int64
+          description: Epoch second from which the offset applies
+        offset:
+          type: integer
+          format: int32
+          description: UTC offset in seconds
+    TimeZoneRules:
+      type: object
+      properties:
+        name:
+          type: string
+        initialOffset:
+          type: integer
+          format: int32
+          description: UTC offset in seconds before the first change
+        changes:
+          type: array
+          description: "Every change of the UTC offset, oldest first"
+          items:
+            $ref: "#/components/schemas/TimeZoneOffsetChange"
     UserSettings:
       type: object
       properties:
@@ -5188,6 +5263,12 @@ components:
           enum:
           - indigo
           - blue
+        timeZone:
+          type: string
+          description: The time zone the user chose; null until they choose one
+        timeZoneRules:
+          $ref: "#/components/schemas/TimeZoneRules"
+          description: "The rules that apply: UTC when no supported time zone is chosen"
     UpdateGroupRequest:
       type: object
       description: "Changes to a Group. Omitted fields stay as they are, an empty\
@@ -6210,6 +6291,54 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/StatementInherited"
+    ApiResponseListTimeZoneOptionBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type:
+          - array
+          - "null"
+          description: Response payload
+          items:
+            $ref: "#/components/schemas/TimeZoneOption"
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    TimeZoneOption:
+      type: object
+      properties:
+        name:
+          type: string
+        formerNames:
+          type: array
+          description: Older names of the same place
+          items:
+            type: string
+        offset:
+          type: integer
+          format: int32
+          description: UTC offset in seconds at this moment
     ApiResponseQueryLanguageSchemaBasicMeta:
       type: object
       properties:

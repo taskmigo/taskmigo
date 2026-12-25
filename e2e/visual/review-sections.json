@@ -38,7 +38,17 @@
   },
   {
     "title": "Workspace shell and account",
-    "screens": ["workspace", "unsaved-changes", "settings", "account", "home", "login", "change-password"]
+    "screens": [
+      "workspace",
+      "unsaved-changes",
+      "settings",
+      "account",
+      "account-time-zone",
+      "time-zone-suggestion",
+      "home",
+      "login",
+      "change-password"
+    ]
   },
   {
     "title": "Shared components",

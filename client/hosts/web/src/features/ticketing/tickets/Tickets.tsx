@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PaginationState } from "@tanstack/react-table";
 import { ChevronRight, ClipboardList, Plus } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -11,6 +11,7 @@ import { Badge } from "@taskmigo/ui/Badge";
 import { DataTable } from "@taskmigo/ui/DataTable";
 import { formLinkVariants } from "@taskmigo/ui/Form";
 import { routes, ticketPath } from "#/routes.ts";
+import { InstantDate } from "#/features/account/time-zone/Instant.tsx";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { expressionFilter } from "#/features/shared/list/ExpressionFilterField.tsx";
@@ -46,7 +47,6 @@ function listInput(query: TicketSearch, currentPage: number, pageSize: number) {
 
 export function Tickets({ userId }: { userId: string }) {
   const t = useTranslations("tickets.list");
-  const format = useFormatter();
   const sdk = useSDK();
   const errorText = useErrorText();
   const queryClient = useQueryClient();
@@ -181,8 +181,7 @@ export function Tickets({ userId }: { userId: string }) {
                     </Badge>
                   )}
                   {shown.has("Type") && <TicketTypeBadge type={findType(item.ticketTypeId)} />}
-                  {shown.has("Updated") &&
-                    format.dateTime(new Date(item.updatedAt), { dateStyle: "medium", timeZone: "UTC" })}
+                  {shown.has("Updated") && <InstantDate at={item.updatedAt} />}
                 </div>
               )}
             </div>

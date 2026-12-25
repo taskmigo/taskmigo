@@ -71,7 +71,29 @@
     "language": "Language",
     "languageProvider": "Follow sign-in provider",
     "languageHint": "Applies to the interface on every device you sign in from. Ticket data you entered is never translated.",
-    "languageFailed": "Unable to change the language. Try again."
+    "languageFailed": "Unable to change the language. Try again.",
+    "timeZone": "Time zone",
+    "timeZoneHint": "Every date and time appears in this time zone, on every device.",
+    "timeZoneNow": "It is now <now></now>.",
+    "timeZoneSearch": "Search by city, region or offset",
+    "timeZonesLoading": "Loading time zones…",
+    "timeZonesFailed": "Unable to load the time zones. Your time zone has not changed.",
+    "timeZoneUnknown": "Not available",
+    "loading": "Loading…",
+    "timeZoneSaved": "Time zone saved.",
+    "timeZoneFailed": "Unable to change the time zone. It has not changed. Try again.",
+    "saving": "Saving…",
+    "retry": "Try again"
+  },
+  "timeZone": {
+    "suggestionLabel": "Time zone suggestion",
+    "suggestion": "Your device uses {timeZone}. Show times in this time zone?",
+    "use": "Use {timeZone}",
+    "keepUtc": "Keep UTC",
+    "saveFailed": "Unable to save your answer. Try again.",
+    "unreadable": "Your time zone could not be loaded, so times are shown in UTC.",
+    "unsupported": "{timeZone} is no longer supported, so times are shown in UTC. Choose another time zone in your account.",
+    "retry": "Try again"
   },
   "overview": {
     "heading": "Your workspace",

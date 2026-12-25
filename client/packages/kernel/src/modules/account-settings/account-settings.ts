@@ -1,4 +1,9 @@
-import { accountSettingsEnvelope, type AccountSettingsChange, type accountSettingsContract } from "@taskmigo/protocol";
+import {
+  accountSettingsEnvelope,
+  timeZoneListEnvelope,
+  type AccountSettingsChange,
+  type accountSettingsContract,
+} from "@taskmigo/protocol";
 import type { ContractHandler, HandlerContext } from "#/contract-handler.ts";
 import { http } from "#/transport/http/index.ts";
 
@@ -6,6 +11,10 @@ import { http } from "#/transport/http/index.ts";
 export class AccountSettings implements ContractHandler<typeof accountSettingsContract> {
   get(_input: Record<string, never>, { signal }: HandlerContext) {
     return http.get("/me/settings", { signal, schema: accountSettingsEnvelope });
+  }
+
+  timeZones(_input: Record<string, never>, { signal }: HandlerContext) {
+    return http.get("/me/settings/time-zones", { signal, schema: timeZoneListEnvelope });
   }
 
   change(input: AccountSettingsChange, { signal }: HandlerContext) {

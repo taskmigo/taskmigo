@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,6 +13,7 @@ import { LifecycleBadge } from "../LifecycleBadge";
 import { panel } from "../panel";
 import { TicketTemplateActivation } from "./TicketTemplateActivation";
 import { TicketTemplateSnapshot } from "./TicketTemplateSnapshot";
+import { InstantDate } from "#/features/account/time-zone/Instant.tsx";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 type Selection = { id: string; mode: "view" | "edit" };
@@ -89,7 +90,6 @@ function VersionPanel({
 export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }) {
   const t = useTranslations("ticketTypes.history");
   const errorText = useErrorText();
-  const format = useFormatter();
   const sdk = useSDK();
   const client = useQueryClient();
   const [selection, setSelection] = useState<Selection>();
@@ -180,7 +180,7 @@ export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }
                     <span className="min-w-0 flex-1 space-y-0.5">
                       <span className="block text-sm font-medium">{t("version", { version: version.version })}</span>
                       <span className="block text-xs text-muted-foreground">
-                        {format.dateTime(new Date(version.activatedAt), { dateStyle: "medium" })}
+                        <InstantDate at={version.activatedAt} />
                       </span>
                     </span>
                     <LifecycleBadge

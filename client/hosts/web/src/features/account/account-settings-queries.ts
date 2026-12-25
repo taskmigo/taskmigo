@@ -23,11 +23,16 @@ export function useChangeAccountSettings() {
   const sdk = useSDK();
 
   return useMutation({
+    mutationKey: accountSettingsKey,
+    // One after the other, so that a late answer to an earlier choice cannot replace the later one.
+    scope: { id: accountSettingsKey.join("/") },
     mutationFn: async (change: AccountSettingsChange) => unwrapSdkResult(await sdk.accountSettings.change(change)).data,
     // #665: AccountSettingsSync applies the cached settings, so an old copy would undo the change.
     onSuccess: async (settings) => {
       await client.cancelQueries({ queryKey: accountSettingsKey, exact: true });
       client.setQueryData(accountSettingsKey, settings);
     },
+    // The account may have stored the change although its answer was lost.
+    onError: () => client.invalidateQueries({ queryKey: accountSettingsKey, exact: true }),
   });
 }

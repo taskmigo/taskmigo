@@ -22,6 +22,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.security.authorization.AuthorizationDecision;
@@ -84,17 +86,19 @@ class RequestAuthorizationManagerTest {
     /**
      * Verifies that a signed-in User can always manage their own settings without a Statement.
      *
-     * Given: a valid user JWT requesting the self-service settings path and no granting Statement.
+     * Given: a valid user JWT requesting a self-service settings path and no granting Statement.
      * Expect: the request is granted without consulting Request Authorization.
      */
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = { "/api/v0/me/settings", "/api/v0/me/settings/time-zones" })
     @Tag("requirement:GENERAL-AC-0003")
+    @Tag("requirement:GENERAL-FR-0004")
     @DisplayName("grants the settings self-service path to signed-in users")
-    void shouldGrantSettingsPathWhenPrincipalIsUser() {
+    void shouldGrantSettingsPathWhenPrincipalIsUser(String path) {
         // Arrange
         UUID userId = UUID.randomUUID();
         HttpServletRequest request = mock(HttpServletRequest.class);
-        when(request.getRequestURI()).thenReturn("/api/v0/me/settings");
+        when(request.getRequestURI()).thenReturn(path);
         RequestAuthorizationContext context = new RequestAuthorizationContext(request, Map.of());
         RequestAuthorization authorization = mock(RequestAuthorization.class);
         Jwt jwt = Jwt.withTokenValue("token")

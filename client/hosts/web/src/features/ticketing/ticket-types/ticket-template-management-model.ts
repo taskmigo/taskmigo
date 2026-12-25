@@ -80,7 +80,7 @@ export function draftFromRegistry(field: RegisteredField): TemplateDraftField {
   };
 }
 
-function validBound(type: FieldDataType, value: string): boolean {
+export function validBound(type: FieldDataType, value: string): boolean {
   if (!value) {
     return true;
   }

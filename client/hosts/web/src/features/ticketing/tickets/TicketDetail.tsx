@@ -12,6 +12,7 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
+import { Instant } from "#/features/account/time-zone/Instant.tsx";
 import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { isMarkdownDescription, type Ticket, type TicketType } from "#/features/ticketing/model.ts";
 import { hasDrafts, initialDiscussions } from "../discussions/discussion-state";
@@ -47,6 +48,10 @@ function TicketFieldValue({ field, value }: { field: TemplateField; value: unkno
   }
   if (isMarkdownDescription(field) && typeof value === "string") {
     return <MarkdownContent value={value} />;
+  }
+
+  if (field.dataType === "DATETIME") {
+    return <Instant at={String(value)} precise="auto" />;
   }
 
   return String(value);

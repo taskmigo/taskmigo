@@ -5,8 +5,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
-/// One row of account settings per User: interface language and theme color.
+/// One row of account settings per User: interface language, theme color and time zone.
 @Entity
 @Table(name = "user_settings")
 @SuppressWarnings("NotNullFieldNotInitialized")
@@ -24,6 +25,11 @@ public class UserSettingsEntity {
 
     @Column(name = "theme_color", nullable = false, length = 16)
     String themeColor;
+
+    /// Null until the User chooses a time zone.
+    @Column(name = "time_zone", length = 64)
+    @Nullable
+    String timeZone;
 
     protected UserSettingsEntity() {}
 
@@ -47,5 +53,14 @@ public class UserSettingsEntity {
 
     void themeColor(String themeColor) {
         this.themeColor = themeColor;
+    }
+
+    @Nullable
+    String timeZone() {
+        return this.timeZone;
+    }
+
+    void timeZone(String timeZone) {
+        this.timeZone = timeZone;
     }
 }

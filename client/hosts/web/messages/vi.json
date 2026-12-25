@@ -71,7 +71,29 @@
     "language": "Ngôn ngữ",
     "languageProvider": "Theo nhà cung cấp đăng nhập",
     "languageHint": "Áp dụng cho giao diện trên mọi thiết bị bạn đăng nhập. Dữ liệu Ticket bạn đã nhập không bao giờ bị dịch.",
-    "languageFailed": "Không thể đổi ngôn ngữ. Hãy thử lại."
+    "languageFailed": "Không thể đổi ngôn ngữ. Hãy thử lại.",
+    "timeZone": "Múi giờ",
+    "timeZoneHint": "Mọi ngày giờ hiện theo múi giờ này, trên mọi thiết bị.",
+    "timeZoneNow": "Bây giờ là <now></now>.",
+    "timeZoneSearch": "Tìm theo thành phố, khu vực hoặc độ lệch",
+    "timeZonesLoading": "Đang tải các múi giờ…",
+    "timeZonesFailed": "Không thể tải các múi giờ. Múi giờ của bạn vẫn giữ nguyên.",
+    "timeZoneUnknown": "Không có dữ liệu",
+    "loading": "Đang tải…",
+    "timeZoneSaved": "Đã lưu múi giờ.",
+    "timeZoneFailed": "Không thể đổi múi giờ. Múi giờ vẫn giữ nguyên. Hãy thử lại.",
+    "saving": "Đang lưu…",
+    "retry": "Thử lại"
+  },
+  "timeZone": {
+    "suggestionLabel": "Gợi ý múi giờ",
+    "suggestion": "Thiết bị của bạn dùng {timeZone}. Hiện giờ theo múi giờ này?",
+    "use": "Dùng {timeZone}",
+    "keepUtc": "Giữ UTC",
+    "saveFailed": "Không thể lưu câu trả lời. Hãy thử lại.",
+    "unreadable": "Không thể tải múi giờ của bạn, nên giờ đang hiện theo UTC.",
+    "unsupported": "{timeZone} không còn được hỗ trợ, nên giờ đang hiện theo UTC. Hãy chọn múi giờ khác trong tài khoản.",
+    "retry": "Thử lại"
   },
   "overview": {
     "heading": "Không gian làm việc của bạn",

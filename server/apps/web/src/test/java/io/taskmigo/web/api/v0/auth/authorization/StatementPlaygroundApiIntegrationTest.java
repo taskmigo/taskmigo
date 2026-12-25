@@ -576,6 +576,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
         );
         assertThat(operation(operations, "POST", "/api/v0/roles").path("attributes")).isEmpty();
         assertThat(operation(operations, "GET", "/api/v0/me/settings").isMissingNode()).isTrue();
+        assertThat(operation(operations, "GET", "/api/v0/me/settings/time-zones").isMissingNode()).isTrue();
     }
 
     private static JsonNode operation(JsonNode operations, String method, String path) {

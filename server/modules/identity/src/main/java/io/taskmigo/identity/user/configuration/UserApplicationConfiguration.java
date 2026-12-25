@@ -15,7 +15,9 @@ import io.taskmigo.identity.user.application.DefaultUserLanguageService;
 import io.taskmigo.identity.user.application.DefaultUserRetentionService;
 import io.taskmigo.identity.user.application.DefaultUserService;
 import io.taskmigo.identity.user.application.DefaultUserSessionLifecycleService;
+import io.taskmigo.identity.user.application.DefaultUserTimeZoneService;
 import io.taskmigo.identity.user.application.DefaultUserTombstoneService;
+import io.taskmigo.identity.user.application.TimeZoneCatalog;
 import io.taskmigo.identity.user.application.UserAccessRevocationService;
 import io.taskmigo.identity.user.application.UserAuditScrubber;
 import io.taskmigo.identity.user.application.UserCommandRepository;
@@ -26,6 +28,8 @@ import io.taskmigo.identity.user.application.UserQueryRepository;
 import io.taskmigo.identity.user.application.UserRegistrationApplicationService;
 import io.taskmigo.identity.user.application.UserRetentionBatchService;
 import io.taskmigo.identity.user.application.UserSessionStore;
+import io.taskmigo.identity.user.application.UserSettingsRepository;
+import io.taskmigo.identity.user.application.UserTimeZoneRepository;
 import io.taskmigo.identity.user.application.UserUpdateApplicationService;
 import io.taskmigo.identity.user.application.api.UserCredentialService;
 import io.taskmigo.identity.user.application.api.UserDisplayService;
@@ -34,6 +38,7 @@ import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.identity.user.application.api.UserRetentionService;
 import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.identity.user.application.api.UserSessionLifecycleService;
+import io.taskmigo.identity.user.application.api.UserTimeZoneService;
 import io.taskmigo.identity.user.application.api.UserUpdateService;
 import io.taskmigo.identity.user.application.internal.UserCommandService;
 import io.taskmigo.identity.user.application.internal.UserDeletionLifecycleService;
@@ -70,10 +75,11 @@ class UserApplicationConfiguration {
     UserTombstoneService defaultUserTombstoneService(
         UserCommandService users,
         UserAccessRevocationService access,
+        UserSettingsRepository settings,
         UserAuditScrubber auditScrubber,
         AuditRecorder audits
     ) {
-        return new DefaultUserTombstoneService(users, access, auditScrubber, audits);
+        return new DefaultUserTombstoneService(users, access, settings, auditScrubber, audits);
     }
 
     @Bean
@@ -89,6 +95,11 @@ class UserApplicationConfiguration {
     @Bean
     UserDisplayService userDisplayService(UserDisplayRepository displays) {
         return new DefaultUserDisplayService(displays);
+    }
+
+    @Bean
+    UserTimeZoneService userTimeZoneService(UserTimeZoneRepository timeZones) {
+        return new DefaultUserTimeZoneService(timeZones, new TimeZoneCatalog());
     }
 
     @Bean

@@ -1,25 +1,17 @@
 import type { TemplateVersion } from "@taskmigo/protocol";
 import { Badge } from "@taskmigo/ui/Badge";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useInstantText } from "#/features/account/time-zone/use-time-zone.ts";
 import { useLabel } from "../labels/use-label";
 import { LifecycleBadge } from "../LifecycleBadge";
 
 type SnapshotField = TemplateVersion["fields"][number];
 
-const instant = {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZoneName: "short",
-} as const;
-
 /** Read a resolved snapshot without relying on the current Field registry. */
 export function TicketTemplateSnapshot({ template }: { template: TemplateVersion }) {
   const t = useTranslations("ticketTypes.snapshot");
   const statuses = useTranslations("ticketTypes.history");
-  const format = useFormatter();
+  const instant = useInstantText();
 
   return (
     <div className="space-y-4">
@@ -32,11 +24,11 @@ export function TicketTemplateSnapshot({ template }: { template: TemplateVersion
           />
         </div>
         <p className="text-sm break-words text-muted-foreground">
-          {t("activated", { at: format.dateTime(new Date(template.activatedAt), instant) })}
+          {t("activated", { at: instant(template.activatedAt) })}
         </p>
         {template.supersededAt && (
           <p className="text-sm break-words text-muted-foreground">
-            {t("superseded", { at: format.dateTime(new Date(template.supersededAt), instant) })}
+            {t("superseded", { at: instant(template.supersededAt) })}
           </p>
         )}
       </div>
@@ -57,13 +49,20 @@ function SnapshotEntry({ field }: { field: SnapshotField }) {
   const t = useTranslations("ticketTypes.snapshot");
   const types = useTranslations("ticketFields.dataTypes");
   const label = useLabel();
+  const instant = useInstantText("auto");
   const { options, multiple, ...bounds } = field.constraints ?? {};
+
+  const boundText = (value: unknown) => {
+    const text = String(value);
+
+    return field.dataType === "DATETIME" ? instant(text) : text;
+  };
 
   const details = [
     field.key,
     types(field.dataType),
     ...(["minLength", "maxLength", "minimum", "maximum"] as const).flatMap((bound) =>
-      bounds[bound] === undefined ? [] : [t(bound, { value: String(bounds[bound]) })],
+      bounds[bound] === undefined ? [] : [t(bound, { value: boundText(bounds[bound]) })],
     ),
     ...(field.dataType === "ENUM" ? [t(multiple ? "multiple" : "single")] : []),
   ];

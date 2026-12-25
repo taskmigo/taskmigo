@@ -10,9 +10,11 @@ import org.springframework.stereotype.Repository;
 class JpaUserLanguageStore implements UserLanguageRepository {
 
     private final JpaUserSettingsRepository settings;
+    private final JpaUserSettingsStore store;
 
-    JpaUserLanguageStore(JpaUserSettingsRepository settings) {
+    JpaUserLanguageStore(JpaUserSettingsRepository settings, JpaUserSettingsStore store) {
         this.settings = settings;
+        this.store = store;
     }
 
     @Override
@@ -22,8 +24,6 @@ class JpaUserLanguageStore implements UserLanguageRepository {
 
     @Override
     public void save(UUID userId, String language) {
-        UserSettingsEntity entity = this.settings.findById(userId).orElseGet(() -> new UserSettingsEntity(userId));
-        entity.language(language);
-        this.settings.save(entity);
+        this.store.change(userId, settings -> settings.language(language));
     }
 }

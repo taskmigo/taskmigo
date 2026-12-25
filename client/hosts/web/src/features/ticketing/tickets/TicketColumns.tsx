@@ -2,7 +2,7 @@
 
 import { createColumnHelper } from "@tanstack/react-table";
 import { ChevronRight, ClipboardList } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo } from "react";
 import type { Ticket, TicketType } from "@taskmigo/protocol";
@@ -10,6 +10,7 @@ import { Badge } from "@taskmigo/ui/Badge";
 import { linkButtonVariants } from "@taskmigo/ui/Button";
 import type { DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { ticketPath } from "#/routes.ts";
+import { InstantDate } from "#/features/account/time-zone/Instant.tsx";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
 
 const columnHelper = createColumnHelper<DataTableFeatures, Ticket>();
@@ -17,10 +18,8 @@ const columnHelper = createColumnHelper<DataTableFeatures, Ticket>();
 /** Columns filter and sort on the server; the viewer's choice only hides the optional ones. */
 export function useTicketColumns(types: readonly TicketType[]) {
   const t = useTranslations("tickets.columns");
-  const format = useFormatter();
 
   return useMemo(() => {
-    const date = { format: (value: Date) => format.dateTime(value, { dateStyle: "medium", timeZone: "UTC" }) };
     const findType = (id: string) => types.find((type) => type.id === id);
 
     return columnHelper.columns([
@@ -77,7 +76,7 @@ export function useTicketColumns(types: readonly TicketType[]) {
         header: t("updated"),
         enableSorting: false,
         meta: { label: t("updated"), cellClassName: "text-muted-foreground" },
-        cell: ({ getValue }) => date.format(new Date(getValue())),
+        cell: ({ getValue }) => <InstantDate at={getValue()} />,
       }),
       columnHelper.display({
         id: "open",
@@ -94,5 +93,5 @@ export function useTicketColumns(types: readonly TicketType[]) {
         ),
       }),
     ]);
-  }, [types, t, format]);
+  }, [types, t]);
 }
