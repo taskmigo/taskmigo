@@ -5,6 +5,7 @@ import { DialogClose, DialogContent as UpstreamDialogContent } from "@taskmigo/s
 import { XIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useUiLabels } from "../../labels/UiLabels";
+import { DialogScope } from "../dialogs/DialogProvider";
 
 /// The upstream dialog with its close button named in the viewer's language.
 export function DialogContent({
@@ -16,7 +17,7 @@ export function DialogContent({
 
   return (
     <UpstreamDialogContent showCloseButton={false} {...properties}>
-      {children}
+      <DialogScope>{children}</DialogScope>
       {showCloseButton && (
         <DialogClose render={<Button variant="ghost" className="absolute top-4 right-4" size="icon-sm" />}>
           <XIcon />

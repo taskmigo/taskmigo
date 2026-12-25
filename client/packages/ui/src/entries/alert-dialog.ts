@@ -2,10 +2,10 @@ export {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
-  AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@taskmigo/shadcn/alert-dialog";
+export { AlertDialogContent } from "../components/overlay/AlertDialogContent";
