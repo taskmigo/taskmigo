@@ -203,7 +203,8 @@ export function TicketDetail({
         <>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h1 className="min-w-0 flex-1 text-2xl font-semibold tracking-tight break-words">{ticket.title}</h1>
-            <Button type="button" onClick={() => setEditing(true)}>
+            {/* The Ticket is read again after a save, or once back online. A form opened before would send the old values. */}
+            <Button type="button" disabled={resource.fetchStatus !== "idle"} onClick={() => setEditing(true)}>
               {t("edit")}
             </Button>
           </div>

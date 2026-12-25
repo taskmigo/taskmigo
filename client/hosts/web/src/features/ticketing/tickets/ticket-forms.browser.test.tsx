@@ -1,9 +1,9 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { CreateTicket } from "./CreateTicket.tsx";
@@ -186,6 +186,67 @@ test("saving an unchanged Ticket closes the editor without a request", async () 
   await expect.element(button("Edit ticket")).toBeVisible();
   expect(update).not.toHaveBeenCalled();
 });
+
+test(
+  "a saved Ticket can be edited again once its saved values are read back",
+  { meta: { requirement: ["TICKET-UI-0004"] } },
+  async () => {
+    const reading = Promise.withResolvers<unknown>();
+    await edit();
+    await userEvent.fill(input("team"), "Network and support");
+    read.mockReturnValueOnce(reading.promise);
+    await userEvent.click(button("Save changes"));
+    await expect.element(button("Edit ticket")).toBeDisabled();
+
+    reading.resolve(ticketWith({ customFields: { ...stored, team: "Network and support" } }));
+    await userEvent.click(button("Edit ticket"));
+    await expect.element(input("team")).toHaveValue("Network and support");
+    await userEvent.fill(input("Status"), "Closed");
+    await userEvent.click(button("Save changes"));
+    await expect.element(button("Edit ticket")).toBeVisible();
+    expect(update).toHaveBeenLastCalledWith({ id, patch: { status: "Closed" } });
+  },
+);
+
+test(
+  "a Ticket saved while the connection drops can be edited again once it is read back online",
+  { meta: { requirement: ["TICKET-UI-0004"] } },
+  async () => {
+    const saving = Promise.withResolvers<unknown>();
+    onTestFinished(() => onlineManager.setOnline(true));
+    await edit();
+    await userEvent.fill(input("team"), "Support");
+    update.mockReturnValueOnce(saving.promise);
+    await userEvent.click(button("Save changes"));
+
+    onlineManager.setOnline(false);
+    read.mockResolvedValue(ticketWith({ customFields: { ...stored, team: "Support" } }));
+    saving.resolve(ok({}));
+    await expect.element(button("Edit ticket")).toBeDisabled();
+
+    onlineManager.setOnline(true);
+    await userEvent.click(button("Edit ticket"));
+    await expect.element(input("team")).toHaveValue("Support");
+  },
+);
+
+test(
+  "a saved Ticket that cannot be read back offers a retry and no form with the old values",
+  { meta: { requirement: ["TICKET-UI-0004"] } },
+  async () => {
+    await edit();
+    await userEvent.fill(input("team"), "Support");
+    read.mockRejectedValueOnce(new Error("no answer"));
+    await userEvent.click(button("Save changes"));
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to load ticket");
+    await expect.element(button("Edit ticket")).not.toBeInTheDocument();
+
+    read.mockResolvedValue(ticketWith({ customFields: { ...stored, team: "Support" } }));
+    await userEvent.click(button("Try again"));
+    await userEvent.click(button("Edit ticket"));
+    await expect.element(input("team")).toHaveValue("Support");
+  },
+);
 
 test(
   "a refused edit keeps every value and can be sent again unchanged",
