@@ -12,6 +12,8 @@ export function createAppQueryClient(onError?: (error: unknown, client: QueryCli
       },
       mutations: {
         retry: false,
+        // The default holds a save back while offline and sends it later, even after the user left without saving.
+        networkMode: "always",
       },
     },
   });

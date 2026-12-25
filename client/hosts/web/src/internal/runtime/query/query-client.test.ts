@@ -1,6 +1,9 @@
+import { onlineManager } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { createAppQueryClient } from "./query-client";
+
+const send = async (_input?: unknown) => "sent";
 
 describe("Application query client", () => {
   it("does not share cached data between application instances", () => {
@@ -43,5 +46,17 @@ describe("Application query client", () => {
     expect(client.getDefaultOptions().queries?.retry).toBe(false);
     expect(client.getDefaultOptions().mutations?.retry).toBe(false);
     client.clear();
+  });
+
+  it("does not hold a save back until the connection returns", async () => {
+    const client = createAppQueryClient();
+    onlineManager.setOnline(false);
+
+    try {
+      await expect(client.getMutationCache().build(client, { mutationFn: send }).execute({})).resolves.toBe("sent");
+    } finally {
+      onlineManager.setOnline(true);
+      client.clear();
+    }
   });
 });
