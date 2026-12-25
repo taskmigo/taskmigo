@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Stop returning 503 and 504 when many signed-in requests arrive together. The server now checks a sign-in with one database connection instead of two, so concurrent checks can no longer use up the connection pool and wait for each other.
+time: 2026-12-25T03:25:00Z
