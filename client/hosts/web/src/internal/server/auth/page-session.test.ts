@@ -10,7 +10,10 @@ const { getSession, SessionRenewalError } = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("./index", () => ({ getSession, SessionRenewalError }));
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ [returnToHeader]: "/account?tab=language" }) }));
+
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ [returnToHeader]: "/work/tickets?source=link" }),
+}));
 
 describe("requirePageSession", () => {
   beforeEach(() => getSession.mockReset());
@@ -30,7 +33,7 @@ describe("requirePageSession", () => {
     getSession.mockRejectedValueOnce(new SessionRenewalError());
 
     await expect(requirePageSession()).rejects.toMatchObject({
-      digest: expect.stringContaining(";/account?tab=language;"),
+      digest: expect.stringContaining(";/work/tickets?source=link;"),
     });
   });
 });

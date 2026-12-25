@@ -3,7 +3,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import type { BrowserContext } from "@playwright/test";
 
 const SESSION_PATH = "/api/auth/session";
-const PATHS = [SESSION_PATH, "/api/bff/v0/me/settings", "/account"];
+const PATHS = [SESSION_PATH, "/api/bff/v0/me/settings", "/overview"];
 
 /**
  * Sends many requests with the login of a browser. They bypass Playwright's request API, which would record each of

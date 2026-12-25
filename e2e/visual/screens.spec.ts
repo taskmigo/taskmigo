@@ -219,26 +219,26 @@ test("Home", async ({ page }, testInfo) => {
 
 test("Account", async ({ page }, testInfo) => {
   await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
-  await test.step("Navigate page", () => page.goto("/account"));
-  await page.getByLabel("Username").fill("preview");
-  await page.getByLabel("Password").fill("preview");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Account", exact: true })).toBeVisible();
-  await expect(page.getByText("Signed in as Preview User")).toBeVisible();
-  await expectControl(page.getByRole("button", { name: "Sign out" }));
-  await expect(page).toHaveURL("http://127.0.0.1:4173/account");
+  await signIn(page);
   if (isProtocolReference(testInfo)) {
     const session = await page.request.get("/api/auth/session");
     expect(await session.json()).toEqual({ authenticated: true, user: { id: "preview-user", name: "Preview User" } });
     const cookies = await page.context().cookies();
     expect(cookies.some((cookie) => cookie.name === "taskmigo_session" && cookie.httpOnly)).toBe(true);
   }
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-  });
-  await captureScreenshot(page, ["screens", "account", `${testInfo.project.name}.webp`], true);
+  const menu = page.getByRole("button", { name: "Account menu" }).filter({ visible: true });
+  await menu.click();
+  await page.getByRole("button", { name: "My account", exact: true }).click();
+  const account = page.getByRole("dialog", { name: "Account", exact: true });
+  await expect(account.getByText("Signed in as Preview User")).toBeVisible();
+  await expectControl(account.getByRole("combobox", { name: "Language" }));
+  await expect(page.getByRole("button", { name: "My account", exact: true })).toHaveCount(0);
+  await captureThemes(page, testInfo, "account");
   if (!isInteractionReference(testInfo)) return;
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.keyboard.press("Escape");
+  await expect(account).toHaveCount(0);
+  await menu.click();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page).toHaveURL("http://127.0.0.1:4173/");
   await expect(page.getByRole("heading", { name: "Work, made clear.", exact: true })).toBeVisible();
   const signedOut = await page.request.get("/api/auth/session");
@@ -340,7 +340,7 @@ test("Workspace overview, settings, navigation and account menu", async ({ page 
     await expect(navigation).toBeFocused();
   }
   await page.getByRole("button", { name: "Account menu" }).filter({ visible: true }).click();
-  await expect(page.getByRole("link", { name: "My account", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "My account", exact: true })).toBeVisible();
   await captureScreenshot(page, ["screens", "workspace", testInfo.project.name + "-account-menu.webp"], true);
 });
 

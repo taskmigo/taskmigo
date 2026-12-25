@@ -11,7 +11,7 @@ const imagePath = /^(?:screens|components)\/[a-z0-9-]+\/[a-z0-9-]+-(?:actual|exp
 
 const screenUrls = new Map([
   ["home", "/"],
-  ["account", "/account"],
+  ["account", "/overview"],
   ["login", "/login"],
   ["workspace", "/overview"],
   // Historical snapshot keys retain the approved Before images across the terminology change.
@@ -109,7 +109,7 @@ export function plannedScreens() {
   const compact = both.filter((variant) => /^(?:tablet-portrait|mobile)-/.test(variant));
   for (const screen of screenUrls.keys()) {
     // The template field editor opens inline on wide viewports; its own capture exists only on compact ones.
-    add(screen, screen === "account" ? light : screen === "ticket-template-field-properties" ? compact : both);
+    add(screen, screen === "ticket-template-field-properties" ? compact : both);
   }
   add(
     "login",

@@ -16,9 +16,9 @@ test.describe("Redis outage", { lock: "-exclusive-" }, () => {
       });
 
       await test.step("And the page does not send the user to sign-in", async () => {
-        const response = await taskmigo.page.goto("/account");
+        const response = await taskmigo.page.goto("/overview");
         expect(response?.status()).toBe(503);
-        await expect(taskmigo.page).toHaveURL(/\/account$/);
+        await expect(taskmigo.page).toHaveURL(/\/overview$/);
       });
     } finally {
       await cluster.startRedis();

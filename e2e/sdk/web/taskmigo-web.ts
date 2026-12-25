@@ -1,11 +1,11 @@
 import { test, type BrowserContext, type Page } from "@playwright/test";
 
 import type { TaskmigoConfig } from "../config.js";
-import { AccountPage } from "./account-page.js";
+import { Account } from "./account.js";
 import { AuthorizationPage } from "./authorization-page.js";
 
 export class TaskmigoWeb {
-  readonly account: AccountPage;
+  readonly account: Account;
   readonly authorization: AuthorizationPage;
 
   constructor(
@@ -13,7 +13,7 @@ export class TaskmigoWeb {
     readonly context: BrowserContext,
     private readonly config: TaskmigoConfig,
   ) {
-    this.account = new AccountPage(page, context);
+    this.account = new Account(page, context);
     this.authorization = new AuthorizationPage(page, config.authorizationOrigin);
   }
 
@@ -36,7 +36,7 @@ export class TaskmigoWeb {
       await this.authorization.signIn(
         this.config.credentials.username,
         this.config.credentials.password,
-        new URL("/account", this.config.appUrl).href,
+        new URL("/overview", this.config.appUrl).href,
       );
       await this.account.expectSignedIn(this.config.credentials.username);
       return this.config.credentials.username;

@@ -169,7 +169,7 @@ test("planned inventory contains all ten open color picker variants and no dupli
   const planned = plannedScreens();
   assert.equal(new Set(planned).size, planned.length);
   assert.equal(planned.filter((key) => key.startsWith("screens/ticket-type-color-picker/")).length, 10);
-  assert.equal(planned.filter((key) => key.startsWith("screens/account/")).length, 5);
+  assert.equal(planned.filter((key) => key.startsWith("screens/account/")).length, 10);
   for (const screen of ["ticket-query-completion", "ticket-query-analysis", "ticket-query-invalid"]) {
     assert.equal(planned.filter((key) => key.startsWith("screens/" + screen + "/")).length, 10);
   }

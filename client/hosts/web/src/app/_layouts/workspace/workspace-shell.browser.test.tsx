@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SDKProvider } from "@taskmigo/sdk-react";
 import { cleanup, render } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
+import { HostShutdownContext } from "#/internal/runtime/connection/connection-context.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { useWorkspaceAccess } from "./WorkspaceAccess.tsx";
 import { WorkspaceShell } from "./WorkspaceShell.tsx";
@@ -31,6 +33,12 @@ vi.mock("@taskmigo/ui/Button", async (importOriginal) => {
 vi.mock("next/navigation", () => ({ usePathname: () => "/work/tickets" }));
 
 const sdk = vi.hoisted(() => ({
+  accountSettings: {
+    get: vi.fn(async () => ({
+      ok: true,
+      value: { success: true, data: { language: "provider", themeColor: "indigo" } },
+    })),
+  },
   workspace: { canRead: vi.fn(async () => ({ ok: true, status: 200 })) },
 }));
 
@@ -54,9 +62,13 @@ function renderShell() {
   render(
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient()}>
-        <WorkspaceShell name="Ada Lovelace">
-          <Content />
-        </WorkspaceShell>
+        <HostShutdownContext value={() => {}}>
+          <SDKProvider sdk={sdk as never}>
+            <WorkspaceShell name="Ada Lovelace" languagePreference="provider">
+              <Content />
+            </WorkspaceShell>
+          </SDKProvider>
+        </HostShutdownContext>
       </QueryClientProvider>
     </IntlTestProvider>,
   );
@@ -85,3 +97,50 @@ test("retrying after an incomplete discovery asks again and clears the failure",
 
   await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
 });
+
+test(
+  "My account opens over the page and gives focus back to the account menu",
+  { meta: { requirement: ["WORKSPACE-UI-0004"] } },
+  async () => {
+    renderShell();
+    // Without the host's responsive utilities only the menu in the top bar is visible.
+    const menu = page.getByRole("banner").getByRole("button", { name: "Account menu" });
+    await userEvent.click(menu);
+    await userEvent.click(page.getByRole("button", { name: "My account" }));
+
+    const account = page.getByRole("dialog", { name: "Account" });
+    await expect.element(account).toHaveAccessibleDescription("Signed in as Ada Lovelace");
+
+    await expect
+      .element(account.getByRole("combobox", { name: "Language" }))
+      .toHaveTextContent("Follow sign-in provider");
+
+    await expect.element(page.getByRole("button", { name: "My account" })).not.toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(account).not.toBeInTheDocument();
+    await expect.element(menu).toHaveFocus();
+  },
+);
+
+test(
+  "My account in the navigation drawer replaces the drawer",
+  { meta: { requirement: ["WORKSPACE-UI-0004"] } },
+  async () => {
+    renderShell();
+    const navigation = page.getByRole("button", { name: "Open navigation" });
+    const drawer = page.getByRole("dialog", { name: "Taskmigo" });
+    await userEvent.click(navigation);
+    await userEvent.click(drawer.getByRole("button", { name: "Account menu" }));
+    await userEvent.click(page.getByRole("button", { name: "My account" }));
+
+    const account = page.getByRole("dialog", { name: "Account" });
+    await expect.element(account).toBeVisible();
+    await expect.element(drawer).not.toBeInTheDocument();
+    await userEvent.click(account.getByRole("button", { name: "Close" }));
+
+    await expect.element(account).not.toBeInTheDocument();
+    await expect.element(navigation).toHaveFocus();
+  },
+);

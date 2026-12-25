@@ -19,7 +19,6 @@ export const routes = {
   configuration: "/system/configuration",
   userAuditLogs: "/system/audit-logs/users",
   settings: "/settings",
-  account: "/account",
 } as const;
 
 export const personPath = (id: string) => routes.people + "/" + encodeURIComponent(id);

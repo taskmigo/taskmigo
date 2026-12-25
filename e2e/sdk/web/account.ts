@@ -7,32 +7,40 @@ export interface BrowserSession {
   };
 }
 
-export class AccountPage {
-  readonly heading: Locator;
+/** The signed-in account as the workspace shows it. */
+export class Account {
+  readonly menu: Locator;
 
   constructor(
     readonly page: Page,
     private readonly context: BrowserContext,
   ) {
-    this.heading = page.getByRole("heading", { name: "Account" });
+    this.menu = page.getByRole("button", { name: "Account menu" }).filter({ visible: true });
   }
 
   async open(): Promise<void> {
-    await test.step("Open account", async () => {
-      await this.page.goto("/account");
+    await test.step("Open the workspace", async () => {
+      await this.page.goto("/overview");
     });
   }
 
   async reload(): Promise<void> {
-    await test.step("Reload account", async () => {
+    await test.step("Reload the workspace", async () => {
       await this.page.reload();
     });
   }
 
   async expectSignedIn(username: string): Promise<void> {
     await test.step(`Verify signed in as ${username}`, async () => {
-      await expect(this.heading).toBeVisible();
-      await expect(this.page.getByText(`Signed in as ${username}`)).toBeVisible();
+      await expect(this.menu).toContainText(username);
+    });
+  }
+
+  async signOut(): Promise<void> {
+    await test.step("Sign out from the account menu", async () => {
+      await this.menu.click();
+      await this.page.getByRole("button", { name: "Sign out", exact: true }).click();
+      await expect.poll(() => this.sessionCookie()).toBeUndefined();
     });
   }
 

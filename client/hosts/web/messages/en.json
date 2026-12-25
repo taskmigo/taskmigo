@@ -67,9 +67,7 @@
   },
   "account": {
     "title": "Account",
-    "workspace": "Workspace",
     "signedInAs": "Signed in as {name}",
-    "signOut": "Sign out",
     "language": "Language",
     "languageProvider": "Follow sign-in provider",
     "languageHint": "Applies to the interface on every device you sign in from. Ticket data you entered is never translated.",
