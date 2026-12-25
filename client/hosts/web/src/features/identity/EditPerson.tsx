@@ -140,7 +140,8 @@ function Editor({
   const retained = new Set([...values.groups, ...values.roles].map((item) => item.id));
   const name = person.displayName ?? person.username ?? "";
 
-  const side = (current: readonly Choice[], source: PersonData["groups"], kind: AssignmentKind): AccessSide => ({
+  const side = (current: readonly Choice[], source: PersonData["groups"], kind: "groups" | "roles"): AccessSide => ({
+    kind: kind === "groups" ? "group" : "role",
     assigned: current,
     inherited: source?.inherited ?? [],
     edit: {
@@ -296,7 +297,7 @@ function Editor({
         </PersonSection>
         <PersonSection id="edit-access" title={create("access")}>
           <p className="mb-4 text-sm text-muted-foreground">{t("inheritedNote")}</p>
-          <AccessList groups={groups} roles={roles} retained={retained} />
+          <AccessList sides={[groups, roles]} retained={retained} />
         </PersonSection>
       </form>
       <ConfirmPersonChanges

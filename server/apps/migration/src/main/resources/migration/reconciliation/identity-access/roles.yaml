@@ -26,6 +26,10 @@
     - user_password_object_allow
     - user_password_object_deny_ineligible
     - ticket_update_object_allow
+    - group_update_object_allow
+    - group_delete_object_allow
+    - role_update_object_allow
+    - role_delete_object_allow
 
 - code: administrator
   displayName: Administrator
@@ -48,6 +52,10 @@
     - user_password_object_allow
     - user_password_object_deny_ineligible
     - ticket_update_object_allow
+    - group_update_object_allow
+    - group_delete_object_allow
+    - role_update_object_allow
+    - role_delete_object_allow
     - administrator_deny_ticket_history
     - administrator_deny_user_effective_statements
     - administrator_deny_statement_playground

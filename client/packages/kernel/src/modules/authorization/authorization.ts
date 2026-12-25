@@ -1,42 +1,60 @@
 import {
+  accessCreationEnvelope,
+  accessMutationEnvelope,
   aclLogDetailEnvelope,
   aclLogListEnvelope,
   aclLogStatementsEnvelope,
   playgroundOperationsEnvelope,
   playgroundRunEnvelope,
+  roleDetailEnvelope,
   roleListEnvelope,
   statementCreationEnvelope,
   statementListEnvelope,
   type aclLogsContract,
   type HandlerInput,
-  type OffsetPage,
   type rolesContract,
   type statementPlaygroundContract,
   type statementsContract,
 } from "@taskmigo/protocol";
 import type { ContractHandler, HandlerContext } from "#/contract-handler.ts";
 import { http } from "#/transport/http/index.ts";
-import { listQuery, pageQuery } from "#/modules/page-query.ts";
-import { assignableFilter } from "#/modules/identity/identity-query.ts";
+import { listQuery } from "#/modules/page-query.ts";
+import { assignableFilter, statementFilter } from "#/modules/identity/identity-query.ts";
 import { aclLogFilter, aclLogStatementFilter } from "./acl-log-query.ts";
 
-/** Existing authorized roles read operations. */
-export class Roles implements ContractHandler<typeof rolesContract> {
-  list(input: HandlerInput<(typeof rolesContract)["list"]>, { signal }: HandlerContext) {
-    const query = new URLSearchParams(pageQuery(input));
-    const filterBy = assignableFilter(input.search);
-    if (filterBy) {
-      query.set("filterBy", filterBy);
-    }
+type RoleContract = typeof rolesContract;
+
+/** Role operations: search, details, creation, update and deletion. */
+export class Roles implements ContractHandler<RoleContract> {
+  list({ search, ...page }: HandlerInput<RoleContract["list"]>, { signal }: HandlerContext) {
+    const query = listQuery({ ...page, filterBy: assignableFilter(search) });
 
     return http.get(`/roles?${query}`, { signal, schema: roleListEnvelope });
+  }
+
+  get({ id }: HandlerInput<RoleContract["get"]>, { signal }: HandlerContext) {
+    return http.get(`/roles/${encodeURIComponent(id)}`, { signal, schema: roleDetailEnvelope });
+  }
+
+  create(input: HandlerInput<RoleContract["create"]>, { signal }: HandlerContext) {
+    return http.post("/roles", { signal, schema: accessCreationEnvelope, body: input });
+  }
+
+  update({ id, ...changes }: HandlerInput<RoleContract["update"]>, { signal }: HandlerContext) {
+    return http.patch(`/roles/${encodeURIComponent(id)}`, { signal, schema: accessMutationEnvelope, body: changes });
+  }
+
+  delete({ id }: HandlerInput<RoleContract["delete"]>, { signal }: HandlerContext) {
+    return http.delete(`/roles/${encodeURIComponent(id)}`, { signal, schema: accessMutationEnvelope });
   }
 }
 
 /** Existing authorized statements read operations. */
 export class Statements implements ContractHandler<typeof statementsContract> {
-  list(input: OffsetPage, { signal }: HandlerContext) {
-    return http.get(`/statements?${pageQuery(input)}`, { signal, schema: statementListEnvelope });
+  list({ search, ...page }: HandlerInput<(typeof statementsContract)["list"]>, { signal }: HandlerContext) {
+    const query = listQuery({ ...page, filterBy: statementFilter(search) });
+
+    return http.get(`/statements?${query}`, { signal, schema: statementListEnvelope });
   }
 }
 

@@ -56,6 +56,14 @@ public class DefaultGroupService implements GroupService {
         return this.groups.list(page, perPage, query, authorization);
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public GroupInfo read(UUID groupId, ObjectAuthorizationPredicate<GroupInfo> authorization) {
+        return this.groups
+            .findForRead(groupId, authorization)
+            .orElseThrow(() -> new GroupException(GroupException.Type.NOT_FOUND, "Group not found"));
+    }
+
     @Override
     public UUID create(@Nullable String code, @Nullable String displayName, @Nullable String description) {
         return this.create(code, displayName, description, Set.of(), Set.of());

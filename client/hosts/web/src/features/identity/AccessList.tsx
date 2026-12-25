@@ -5,25 +5,40 @@ import { Button } from "@taskmigo/ui/Button";
 import { Input } from "@taskmigo/ui/Input";
 import { Switch } from "@taskmigo/ui/Switch";
 import { Tabs, TabsList, TabsTrigger } from "@taskmigo/ui/Tabs";
-import { Plus, Search, ShieldCheck, Undo2, Users, X } from "lucide-react";
+import { KeyRound, Plus, Search, ShieldCheck, Undo2, Users, X, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
+import { EffectBadge } from "#/features/shared/access/EffectBadge.tsx";
 
-export type AccessKind = "group" | "role";
+export type AccessKind = "group" | "role" | "statement";
+
+/** An entry that can be assigned. Only a Statement has a description and an effect to show. */
+export interface AccessEntry extends AccessReference {
+  description?: string | null | undefined;
+  effect?: string | null | undefined;
+}
+
+export interface InheritedEntry extends AccessEntry {
+  via: AccessInherited["via"];
+}
+
 type Source = AccessInherited["via"][number];
 type Filter = "all" | AccessKind;
 
 /** Editing state: what was assigned when the page loaded, plus how to change and extend the current selection. */
 export interface AccessEdit {
-  original: readonly AccessReference[];
+  original: readonly AccessEntry[];
   addLabel: string;
-  onChange: (next: AccessReference[]) => void;
+  onChange: (next: AccessEntry[]) => void;
   onAdd: () => void;
 }
 
 export interface AccessSide {
-  assigned: readonly AccessReference[];
-  inherited: readonly AccessInherited[];
+  kind: AccessKind;
+  /** Replaces the plain name of the kind on the filter, such as "Child groups". */
+  label?: string | undefined;
+  assigned: readonly AccessEntry[];
+  inherited: readonly InheritedEntry[];
   edit?: AccessEdit | undefined;
 }
 
@@ -43,10 +58,11 @@ export function changeCounts(side: AccessSide) {
 }
 
 type Row =
-  | { key: string; kind: AccessKind; item: AccessReference; state: "assigned" | "removed" }
-  | { key: string; kind: AccessKind; item: AccessInherited; state: "inherited" | "lost"; sources: readonly Source[] };
+  | { key: string; kind: AccessKind; item: AccessEntry; state: "assigned" | "removed" }
+  | { key: string; kind: AccessKind; item: InheritedEntry; state: "inherited" | "lost"; sources: readonly Source[] };
 
-function assignedRows(kind: AccessKind, side: AccessSide): Row[] {
+function assignedRows(side: AccessSide): Row[] {
+  const { kind } = side;
   const current = new Set(side.assigned.map((item) => item.id));
   const original = side.edit?.original ?? side.assigned;
   const known = new Set(original.map((item) => item.id));
@@ -65,7 +81,9 @@ function assignedRows(kind: AccessKind, side: AccessSide): Row[] {
   ];
 }
 
-function inheritedRows(kind: AccessKind, side: AccessSide, retained?: ReadonlySet<string>): Row[] {
+function inheritedRows(side: AccessSide, retained?: ReadonlySet<string>): Row[] {
+  const { kind } = side;
+
   return side.inherited.map((item) => {
     const remaining = retained ? item.via.filter((source) => retained.has(source.id)) : item.via;
 
@@ -79,7 +97,9 @@ function inheritedRows(kind: AccessKind, side: AccessSide, retained?: ReadonlySe
   });
 }
 
-const filterLabels = { all: "filterAll", group: "groups", role: "roles" } as const;
+const filterLabels = { group: "groups", role: "roles", statement: "statements" } as const;
+
+const kindIcons: Record<AccessKind, LucideIcon> = { group: Users, role: ShieldCheck, statement: KeyRound };
 
 const rowTones: Record<Row["state"], string> = {
   assigned: "bg-primary/10 text-primary",
@@ -96,8 +116,7 @@ const labelTones: Record<Row["state"], string> = {
 };
 
 function KindIcon({ kind, state }: { kind: AccessKind; state: Row["state"] }) {
-  const Icon = kind === "group" ? Users : ShieldCheck;
-
+  const Icon = kindIcons[kind];
   const tone = rowTones[state];
 
   return (
@@ -114,7 +133,15 @@ function sourceText(source: Source, t: ReturnType<typeof useTranslations<"people
 }
 
 /** The first source in full and a count for the rest, so many sources never widen the row. */
-function Sources({ sources, struck }: { sources: readonly Source[]; struck: boolean }) {
+function Sources({
+  sources,
+  struck,
+  className = "max-w-[50%]",
+}: {
+  sources: readonly Source[];
+  struck: boolean;
+  className?: string | undefined;
+}) {
   const t = useTranslations("people.detail");
   const [first, ...rest] = sources;
 
@@ -125,7 +152,7 @@ function Sources({ sources, struck }: { sources: readonly Source[]; struck: bool
   return (
     <span
       title={sources.map((source) => sourceText(source, t)).join("\n")}
-      className={`flex max-w-[50%] shrink-0 items-center gap-1 text-xs text-muted-foreground ${struck ? "line-through" : ""}`}
+      className={`flex ${className} shrink-0 items-center gap-1 text-xs text-muted-foreground ${struck ? "line-through" : ""}`}
     >
       <span className="truncate">{sourceText(first, t)}</span>
       {rest.length > 0 && (
@@ -149,21 +176,23 @@ function SectionHeader({ children }: { children: string }) {
 }
 
 /**
- * A person's Groups and Roles in one searchable list that stays usable with hundreds of entries.
+ * The Groups, Roles or Statements of a person, Group or Role in one searchable list that stays usable with hundreds
+ * of entries.
  *
  * Assigned entries come first, then those only inherited, each naming where it comes from. The kind filter, search and
  * the inherited switch narrow one bounded, scrolling list. While editing, removals stay in place struck through in red
  * until undone, and inherited entries that would no longer have any source are struck through too.
  */
 export function AccessList({
-  groups,
-  roles,
+  sides,
   retained,
+  searchLabel,
 }: {
-  groups: AccessSide;
-  roles: AccessSide;
+  sides: readonly AccessSide[];
   /** Ids of the Groups and Roles that stay assigned; set while editing to preview what would be lost. */
   retained?: ReadonlySet<string> | undefined;
+  /** Replaces the default copy, which speaks of Groups and Roles. */
+  searchLabel?: string | undefined;
 }) {
   const t = useTranslations("people.detail");
   const create = useTranslations("people.create");
@@ -173,13 +202,19 @@ export function AccessList({
   const [filter, setFilter] = useState<Filter>("all");
   const [showInherited, setShowInherited] = useState(true);
 
-  const assigned = [...assignedRows("group", groups), ...assignedRows("role", roles)];
+  const search = searchLabel ?? t("searchAccess");
+  const term = query.trim().toLowerCase();
+  const assigned = sides.flatMap((side) => assignedRows(side));
+  const inherited = sides.flatMap((side) => inheritedRows(side, retained));
 
-  const inherited = [...inheritedRows("group", groups, retained), ...inheritedRows("role", roles, retained)];
+  const filters = [
+    { value: "all" as const, label: t("filterAll") },
+    ...sides.map(({ kind, label }) => ({ value: kind, label: label ?? t(filterLabels[kind]) })),
+  ];
 
-  const visible = (row: Row) =>
-    (filter === "all" || row.kind === filter) &&
-    row.item.displayName.toLowerCase().includes(query.trim().toLowerCase());
+  const visible = ({ kind, item }: Row) =>
+    (filter === "all" || kind === filter) &&
+    [item.displayName, item.description].some((text) => text?.toLowerCase().includes(term));
 
   const shownAssigned = assigned.filter((row) => visible(row));
 
@@ -188,10 +223,7 @@ export function AccessList({
   const count = (kind: Filter) =>
     [...assigned, ...inherited].filter((row) => kind === "all" || row.kind === kind).length;
 
-  const edits = [
-    { side: groups, kind: "group" as const },
-    { side: roles, kind: "role" as const },
-  ].flatMap(({ side, kind }) => (side.edit ? [{ edit: side.edit, kind, assigned: side.assigned }] : []));
+  const edits = sides.flatMap(({ edit, kind, assigned }) => (edit ? [{ edit, kind, assigned }] : []));
 
   const renderRow = (row: Row) => {
     const struck = row.state === "removed" || row.state === "lost";
@@ -200,15 +232,31 @@ export function AccessList({
     return (
       <li key={row.key} className="flex items-center gap-3 py-2" data-state={row.state} data-kind={row.kind}>
         <KindIcon kind={row.kind} state={row.state} />
+        {/* A Statement has more to show, so on a phone its effect and sources go below its code and description. */}
         <span
-          title={row.item.displayName}
-          className={`line-clamp-2 min-w-0 flex-1 text-sm break-words ${labelTones[row.state]}`}
+          className={
+            row.item.effect
+              ? "flex min-w-0 flex-1 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3"
+              : "contents"
+          }
         >
-          {row.item.displayName}
+          <span className={row.item.effect ? "max-w-full text-sm sm:min-w-0 sm:flex-1" : "min-w-0 flex-1 text-sm"}>
+            <span title={row.item.displayName} className={`line-clamp-2 break-words ${labelTones[row.state]}`}>
+              {row.item.displayName}
+            </span>
+            {row.item.description && (
+              <span title={row.item.description} className="line-clamp-2 text-xs break-words text-muted-foreground">
+                {row.item.description}
+              </span>
+            )}
+          </span>
+          <span className={row.item.effect ? "flex max-w-full shrink-0 items-center gap-3" : "contents"}>
+            {row.item.effect && <EffectBadge effect={row.item.effect} />}
+            {(row.state === "inherited" || row.state === "lost") && "sources" in row && (
+              <Sources sources={row.sources} struck={struck} className={row.item.effect ? "max-w-60" : undefined} />
+            )}
+          </span>
         </span>
-        {(row.state === "inherited" || row.state === "lost") && "sources" in row && (
-          <Sources sources={row.sources} struck={struck} />
-        )}
         {owner && row.state === "removed" && (
           <Button
             type="button"
@@ -246,8 +294,8 @@ export function AccessList({
             type="search"
             value={query}
             className="pl-8"
-            placeholder={t("searchAccess")}
-            aria-label={t("searchAccess")}
+            placeholder={search}
+            aria-label={search}
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
@@ -261,14 +309,14 @@ export function AccessList({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Tabs value={filter} onValueChange={(next) => setFilter(next as Filter)}>
           <TabsList appearance="segmented" aria-label={t("access")}>
-            {(["all", "group", "role"] as const).map((value) => (
+            {filters.map(({ value, label }) => (
               <TabsTrigger
                 key={value}
                 value={value}
                 className="group"
-                aria-label={t("filterCount", { label: t(filterLabels[value]), count: count(value) })}
+                aria-label={t("filterCount", { label, count: count(value) })}
               >
-                {t(filterLabels[value])}
+                {label}
                 <span className="ml-2 inline-flex min-w-5 items-center justify-center rounded-full bg-muted-foreground/15 px-1.5 text-xs font-medium text-muted-foreground tabular-nums group-data-[state=active]:bg-primary/10 group-data-[state=active]:text-primary">
                   {count(value)}
                 </span>

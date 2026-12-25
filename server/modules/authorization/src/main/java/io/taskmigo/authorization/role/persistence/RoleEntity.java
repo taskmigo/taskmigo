@@ -35,6 +35,9 @@ public class RoleEntity {
     @Nullable
     String description;
 
+    @Column(nullable = false)
+    boolean managed;
+
     @ElementCollection
     @CollectionTable(name = "role_statements", joinColumns = @JoinColumn(name = "role_id"))
     @Column(name = "statement_id", nullable = false)
@@ -59,6 +62,7 @@ public class RoleEntity {
         this.code = role.code().value();
         this.displayName = role.profile().displayName();
         this.description = role.profile().description();
+        this.managed = role.managed();
         this.statementIds.addAll(role.statementIds());
     }
 
@@ -67,12 +71,13 @@ public class RoleEntity {
     }
 
     Role toDomain() {
-        return Role.restore(this.id, this.code, this.displayName, this.description, this.statementIds);
+        return Role.restore(this.id, this.code, this.displayName, this.description, this.statementIds, this.managed);
     }
 
     void update(Role role) {
         this.displayName = role.profile().displayName();
         this.description = role.profile().description();
+        this.managed = role.managed();
         this.statementIds.clear();
         this.statementIds.addAll(role.statementIds());
     }
@@ -92,6 +97,10 @@ public class RoleEntity {
     @Nullable
     String description() {
         return this.description;
+    }
+
+    boolean managed() {
+        return this.managed;
     }
 
     /// Returns direct Statement ids for the optimized effective-authorization read path.

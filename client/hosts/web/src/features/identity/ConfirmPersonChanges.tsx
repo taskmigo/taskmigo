@@ -1,11 +1,11 @@
 "use client";
 
-import type { AccessReference } from "@taskmigo/protocol";
 import { Button } from "@taskmigo/ui/Button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@taskmigo/ui/Dialog";
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import type { AccessEntry } from "./AccessList.tsx";
 
 export interface ProfileChange {
   label: string;
@@ -15,8 +15,8 @@ export interface ProfileChange {
 
 export interface AccessChange {
   title: string;
-  removed: readonly AccessReference[];
-  added: readonly AccessReference[];
+  removed: readonly AccessEntry[];
+  added: readonly AccessEntry[];
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -54,6 +54,7 @@ export function ConfirmPersonChanges({
   onConfirm,
   pending,
   name,
+  profileTitle,
   profile,
   access,
   lost,
@@ -63,6 +64,8 @@ export function ConfirmPersonChanges({
   onConfirm: () => void;
   pending: boolean;
   name: string;
+  /** Replaces the default copy, which speaks of a person's profile. */
+  profileTitle?: string | undefined;
   profile: readonly ProfileChange[];
   access: readonly AccessChange[];
   lost: readonly { id: string; displayName: string }[];
@@ -78,7 +81,7 @@ export function ConfirmPersonChanges({
         </DialogHeader>
         <div className="space-y-5">
           {profile.length > 0 && (
-            <Section title={t("confirmProfile")}>
+            <Section title={profileTitle ?? t("confirmProfile")}>
               <ul className="divide-y rounded-lg border px-3">
                 {profile.map((change) => (
                   <li key={change.label} className="grid gap-x-3 gap-y-0.5 py-2 text-sm sm:grid-cols-[8rem_1fr]">

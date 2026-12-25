@@ -13,12 +13,14 @@ public final class Role {
     private final RoleCode code;
     private RoleProfile profile;
     private Set<UUID> statementIds;
+    private boolean managed;
 
-    private Role(UUID id, RoleCode code, RoleProfile profile, Collection<UUID> statementIds) {
+    private Role(UUID id, RoleCode code, RoleProfile profile, Collection<UUID> statementIds, boolean managed) {
         this.id = Objects.requireNonNull(id);
         this.code = Objects.requireNonNull(code);
         this.profile = Objects.requireNonNull(profile);
         this.statementIds = Set.copyOf(statementIds);
+        this.managed = managed;
     }
 
     /// Creates a new Role with canonical stable identity, profile, and direct Statement assignments.
@@ -29,7 +31,18 @@ public final class Role {
         @Nullable String description,
         Collection<UUID> statementIds
     ) {
-        return new Role(id, RoleCode.of(code), RoleProfile.of(displayName, description), statementIds);
+        return new Role(id, RoleCode.of(code), RoleProfile.of(displayName, description), statementIds, false);
+    }
+
+    /// Creates a Role that the product installs and keeps reconciled.
+    public static Role install(
+        UUID id,
+        @Nullable String code,
+        @Nullable String displayName,
+        @Nullable String description,
+        Collection<UUID> statementIds
+    ) {
+        return new Role(id, RoleCode.of(code), RoleProfile.of(displayName, description), statementIds, true);
     }
 
     /// Reconstitutes canonical persisted Role state.
@@ -38,9 +51,10 @@ public final class Role {
         String code,
         String displayName,
         @Nullable String description,
-        Collection<UUID> statementIds
+        Collection<UUID> statementIds,
+        boolean managed
     ) {
-        return new Role(id, RoleCode.of(code), RoleProfile.of(displayName, description), statementIds);
+        return new Role(id, RoleCode.of(code), RoleProfile.of(displayName, description), statementIds, managed);
     }
 
     public UUID id() {
@@ -59,12 +73,37 @@ public final class Role {
         return this.statementIds;
     }
 
-    /// Reconciles mutable profile and direct Statement assignment while preserving the stable Role code.
+    /// Returns whether the product installed this Role, which makes it read-only outside reconciliation.
+    public boolean managed() {
+        return this.managed;
+    }
+
+    /// Rejects a change or deletion requested by a person when the product owns this Role.
+    public void requireChangeable() {
+        if (this.managed) {
+            throw RoleRuleViolation.managed();
+        }
+    }
+
+    /// Applies a change requested by a person while preserving the stable Role code.
+    public boolean update(@Nullable String displayName, @Nullable String description, Collection<UUID> statementIds) {
+        this.requireChangeable();
+        return this.replace(displayName, description, statementIds);
+    }
+
+    /// Reconciles installed state while preserving the stable Role code; the Role becomes managed.
     public boolean reconcile(
         @Nullable String displayName,
         @Nullable String description,
         Collection<UUID> statementIds
     ) {
+        boolean adopted = !this.managed;
+        boolean changed = this.replace(displayName, description, statementIds);
+        this.managed = true;
+        return adopted || changed;
+    }
+
+    private boolean replace(@Nullable String displayName, @Nullable String description, Collection<UUID> statementIds) {
         RoleProfile requestedProfile = RoleProfile.of(displayName, description);
         Set<UUID> requestedStatements = Set.copyOf(statementIds);
         boolean changed = !this.profile.equals(requestedProfile) || !this.statementIds.equals(requestedStatements);

@@ -8,6 +8,7 @@ import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryPredicate;
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
@@ -53,4 +54,7 @@ public interface StatementService {
     }
 
     void requireStatements(Collection<UUID> ids);
+
+    /// Returns the existing Statements among the ids, ordered by code.
+    List<StatementInfo> statementsByIds(Collection<UUID> ids);
 }

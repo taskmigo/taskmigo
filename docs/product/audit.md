@@ -19,7 +19,7 @@ Audited actions retain the responsible actor. Only a user authorized for audit h
 
 ## Business Rules
 
-- **AUDIT-FR-0010:** Recording depends on audit capability being enabled. When enabled, missing responsible actor context or append failure prevents successful audited mutation. Do not represent disabled auditing as successful recording. Current audited User actions include creation, direct-Statement changes, retention/deletion and managed User provisioning; Ticket creation and update are audited as described in AUDIT-FR-0011; do not infer Field or Type audit coverage from the generic recording model.
+- **AUDIT-FR-0010:** Recording depends on audit capability being enabled. When enabled, missing responsible actor context or append failure prevents successful audited mutation. Do not represent disabled auditing as successful recording. Current audited User actions include creation, direct-Statement changes, retention/deletion and managed User provisioning; creation, changes and deletion of Groups ([GROUP-FR-0003](people.md#group-fr-0003--view-change-and-delete-a-group)) and Roles ([AUTHORIZATION-FR-0016](access.md#authorization-fr-0016--view-change-and-delete-a-role)) are audited; Ticket creation and update are audited as described in AUDIT-FR-0011; do not infer Field or Type audit coverage from the generic recording model.
 
 ## Functional Requirements
 

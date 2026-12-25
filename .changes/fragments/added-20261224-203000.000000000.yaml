@@ -1,0 +1,4 @@
+---
+kind: added
+body: View, add, edit and delete Groups and Roles in the workspace, including child Groups, child Roles and the Statements of a Role. The Groups and Roles installed with Taskmigo stay read-only.
+time: 2026-12-24T20:30:00.000000000Z

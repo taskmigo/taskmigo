@@ -68,7 +68,7 @@ const userListInput = offsetPage.extend({
   sorts: z.array(sortRule).min(1).optional(),
 });
 
-const resourceId = z.uuid();
+export const resourceId = z.uuid();
 
 const userCreation = z.strictObject({
   username: z.string().min(1),
@@ -110,7 +110,7 @@ export const usersContract = defineService({
   delete: { input: z.strictObject({ id: resourceId }), output: httpResult(userDeletionEnvelope) },
 });
 
-/** Pick-list query shared by Group and Role pickers. */
+/** Pick-list query shared by the Group, Role and Statement pickers. */
 export const assignablePage = offsetPage.extend({ search: z.string().optional() });
 
 export const group = z.object({
@@ -118,10 +118,45 @@ export const group = z.object({
   displayName: z.string().nullish(),
   code: z.string().nullish(),
   description: z.string().nullish(),
+  /** Installed with the product: it can be read and assigned, but not changed or deleted. */
+  managed: z.boolean().nullish(),
+  get children() {
+    return z.array(group).nullish();
+  },
 });
 
 export const groupListEnvelope = resourceEnvelope(z.array(group));
 
+/** The Group itself, its child Groups and its Roles; children are described by `groups` instead of nested. */
+export const groupDetailEnvelope = resourceEnvelope(
+  group.omit({ children: true }).extend({ groups: accessSet, roles: accessSet }),
+);
+
+export const accessCreationEnvelope = resourceEnvelope(z.object({ id: z.string().min(1) }));
+/** An update or deletion answers with an envelope that carries no data. */
+export const accessMutationEnvelope = z.object({ success: z.literal(true) }).loose();
+
+const groupCreation = z.strictObject({
+  code: z.string().min(1),
+  displayName: z.string().min(1),
+  description: z.string().optional(),
+  groupIds: z.array(resourceId).optional(),
+  roleIds: z.array(resourceId).optional(),
+});
+
+/** Omitted fields stay as they are, an empty description clears it, and a present list replaces the assignments. */
+const groupUpdate = z.strictObject({
+  id: resourceId,
+  displayName: z.string().min(1).optional(),
+  description: z.string().optional(),
+  groupIds: z.array(resourceId).optional(),
+  roleIds: z.array(resourceId).optional(),
+});
+
 export const groupsContract = defineService({
   list: { input: assignablePage, output: httpResult(groupListEnvelope) },
+  get: { input: z.strictObject({ id: resourceId }), output: httpResult(groupDetailEnvelope) },
+  create: { input: groupCreation, output: httpResult(accessCreationEnvelope) },
+  update: { input: groupUpdate, output: httpResult(accessMutationEnvelope) },
+  delete: { input: z.strictObject({ id: resourceId }), output: httpResult(accessMutationEnvelope) },
 });

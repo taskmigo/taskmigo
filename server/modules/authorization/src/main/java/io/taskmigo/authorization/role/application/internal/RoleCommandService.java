@@ -24,5 +24,7 @@ public interface RoleCommandService {
     /// Adds one Statement to the direct Statements of a Role.
     void addStatement(UUID roleId, UUID statementId);
 
+    void save(Role role);
+
     void delete(Role role);
 }

@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { editPersonPath } from "#/routes.ts";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { AccessList } from "./AccessList.tsx";
+import { DetailField } from "./DetailField.tsx";
 import { PersonSection } from "./PersonSection.tsx";
 import { EffectiveStatements } from "./EffectiveStatements.tsx";
 import { SetPersonPassword } from "./SetPersonPassword.tsx";
@@ -24,15 +25,6 @@ import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 /** Access refusals and missing people read the same, so the page never confirms that someone exists. */
 function isUnavailable(error: unknown) {
   return error instanceof SdkRequestError && (error.status === 403 || error.status === 404);
-}
-
-function Field({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
-  return (
-    <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
-      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</dt>
-      <dd className="mt-1.5 text-base font-medium break-words text-foreground">{children}</dd>
-    </div>
-  );
 }
 
 type PersonDetails = z.infer<typeof userDetailEnvelope>["data"];
@@ -45,11 +37,11 @@ function Profile({ person }: { person: PersonDetails }) {
   return (
     <PersonSection id="person-profile" title={t("profile")}>
       <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-        <Field label={columns("firstName")}>{person.firstName || "—"}</Field>
-        <Field label={columns("lastName")}>{person.lastName || "—"}</Field>
-        <Field label={t("displayName")}>{person.displayName || "—"}</Field>
-        <Field label={columns("username")}>{person.username || "—"}</Field>
-        <Field label={columns("email")} wide>
+        <DetailField label={columns("firstName")}>{person.firstName || "—"}</DetailField>
+        <DetailField label={columns("lastName")}>{person.lastName || "—"}</DetailField>
+        <DetailField label={t("displayName")}>{person.displayName || "—"}</DetailField>
+        <DetailField label={columns("username")}>{person.username || "—"}</DetailField>
+        <DetailField label={columns("email")} wide>
           {emails.length > 0 ? (
             <ul className="space-y-1">
               {emails.map((email) => (
@@ -59,8 +51,10 @@ function Profile({ person }: { person: PersonDetails }) {
           ) : (
             "—"
           )}
-        </Field>
-        {person.status === "RETAINED" && <Field label={columns("retainedAt")}>{person.retainedAt || "—"}</Field>}
+        </DetailField>
+        {person.status === "RETAINED" && (
+          <DetailField label={columns("retainedAt")}>{person.retainedAt || "—"}</DetailField>
+        )}
       </dl>
     </PersonSection>
   );
@@ -72,8 +66,10 @@ function Access({ person }: { person: PersonDetails }) {
   return (
     <PersonSection id="person-access" title={t("access")}>
       <AccessList
-        groups={{ assigned: person.groups?.assigned ?? [], inherited: person.groups?.inherited ?? [] }}
-        roles={{ assigned: person.roles?.assigned ?? [], inherited: person.roles?.inherited ?? [] }}
+        sides={[
+          { kind: "group", assigned: person.groups?.assigned ?? [], inherited: person.groups?.inherited ?? [] },
+          { kind: "role", assigned: person.roles?.assigned ?? [], inherited: person.roles?.inherited ?? [] },
+        ]}
       />
     </PersonSection>
   );

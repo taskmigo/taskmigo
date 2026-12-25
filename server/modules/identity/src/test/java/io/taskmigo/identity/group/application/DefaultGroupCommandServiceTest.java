@@ -54,7 +54,7 @@ class DefaultGroupCommandServiceTest {
     void shouldNotSaveManagedGroupWhenProfileAlreadyMatches() {
         // Arrange
         GroupCommandRepository groups = mock(GroupCommandRepository.class);
-        Group existing = Group.restore(UUID.randomUUID(), "engineering", "Engineering", null);
+        Group existing = Group.restore(UUID.randomUUID(), "engineering", "Engineering", null, true);
         when(groups.findByCode(GroupCode.of("engineering"))).thenReturn(Optional.of(existing));
         var service = new DefaultGroupCommandService(groups);
 

@@ -20,13 +20,63 @@ import { Label } from "@taskmigo/ui/Label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@taskmigo/ui/Dialog";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { EffectBadge } from "#/features/shared/access/EffectBadge.tsx";
+import type { AccessEntry } from "./AccessList.tsx";
 
-export type Choice = { id: string; displayName: string; code: string };
-export type AssignmentKind = "groups" | "roles";
+export type Choice = AccessEntry;
+export type AssignmentKind = "groups" | "roles" | "statements";
 
 const pageSize = 10;
 
-/** Pick Groups or Roles. The draft survives searching and paging and is only kept on Done. */
+type Item = {
+  id?: string | null | undefined;
+  code?: string | null | undefined;
+  displayName?: string | null | undefined;
+  description?: string | null | undefined;
+  effect?: string | null | undefined;
+  children?: readonly Item[] | null | undefined;
+};
+
+/** A Statement has no display name: its code names it, and its description and effect tell what it does. */
+function toChoice({ id, code, displayName, description, effect }: Item): Choice | undefined {
+  if (!id) {
+    return;
+  }
+
+  return effect
+    ? { id, code: code ?? "", displayName: code ?? id, description, effect }
+    : { id, code: code ?? "", displayName: displayName ?? code ?? id };
+}
+
+/** Whether the item is the given Group or Role, or contains it at any depth. */
+function reaches(item: Item, id: string): boolean {
+  return item.id === id || (item.children ?? []).some((child) => reaches(child, id));
+}
+
+function ChoiceText({ choice }: { choice: Choice }) {
+  if (!choice.effect) {
+    return (
+      <>
+        <span className="break-words">{choice.displayName}</span>
+        <span className="ml-auto text-xs text-muted-foreground">{choice.code}</span>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <span className="min-w-0 flex-1 py-0.5">
+        <span className="block break-all">{choice.displayName}</span>
+        {choice.description && (
+          <span className="line-clamp-2 text-xs font-normal text-muted-foreground">{choice.description}</span>
+        )}
+      </span>
+      <EffectBadge effect={choice.effect} />
+    </>
+  );
+}
+
+/** Pick Groups, Roles or Statements. The draft survives searching and paging and is only kept on Done. */
 export function AssignmentPicker({
   kind,
   selected,
@@ -34,11 +84,14 @@ export function AssignmentPicker({
   onOpenChange,
   onDone,
   description,
+  excludeId,
 }: {
   kind: AssignmentKind;
   selected: readonly Choice[];
   /** Replaces the default copy, which speaks of a new person. */
-  description?: string;
+  description?: string | undefined;
+  /** The Group or Role being edited. It is not offered, and neither is one that contains it, as that would be a loop. */
+  excludeId?: string | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDone: (next: Choice[]) => void;
@@ -52,6 +105,7 @@ export function AssignmentPicker({
             kind={kind}
             selected={selected}
             description={description}
+            excludeId={excludeId}
             onCancel={() => onOpenChange(false)}
             onDone={onDone}
           />
@@ -67,10 +121,12 @@ function PickerBody({
   onCancel,
   onDone,
   description,
+  excludeId,
 }: {
   kind: AssignmentKind;
   selected: readonly Choice[];
   description?: string | undefined;
+  excludeId?: string | undefined;
   onCancel: () => void;
   onDone: (next: Choice[]) => void;
 }) {
@@ -88,9 +144,11 @@ function PickerBody({
       unwrapSdkResult(await sdk[kind].list({ page, pageSize, ...(search.trim() && { search }) }, { signal })),
   });
 
-  const items = (query.data?.data ?? []).flatMap((item) =>
-    item.id ? [{ id: item.id, displayName: item.displayName ?? item.code ?? item.id, code: item.code ?? "" }] : [],
-  );
+  const items = (query.data?.data ?? []).flatMap((item) => {
+    const choice = toChoice(item);
+
+    return choice ? [{ choice, loops: excludeId !== undefined && reaches(item, excludeId) }] : [];
+  });
 
   const totalPages = query.data?.meta.pagination?.offset?.totalPages ?? 1;
 
@@ -137,15 +195,15 @@ function PickerBody({
       {query.isPending && <p role="status">{t("loading")}</p>}
       {query.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{t(`${kind}.none`)}</p>}
       <ul className="min-h-0 flex-1 overflow-y-auto">
-        {items.map((choice) => (
+        {items.map(({ choice, loops }) => (
           <li key={choice.id}>
             <Label className="min-h-8 cursor-pointer gap-2 rounded-md px-2 py-1 hover:bg-accent pointer-coarse:min-h-11">
               <Checkbox
                 checked={draft.some((item) => item.id === choice.id)}
+                disabled={loops}
                 onCheckedChange={(on) => toggle(choice, on)}
               />
-              <span className="break-words">{choice.displayName}</span>
-              <span className="ml-auto text-xs text-muted-foreground">{choice.code}</span>
+              <ChoiceText choice={loops ? { ...choice, code: t("loop") } : choice} />
             </Label>
           </li>
         ))}

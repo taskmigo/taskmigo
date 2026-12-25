@@ -276,7 +276,7 @@ public final class TaskmigoApiClient {
     /// HTTP method and regular-expression path embedded in a Statement target.
     public record StatementApiTarget(String method, String path) {}
 
-    /// Creates Roles through the public HTTP API.
+    /// Creates and deletes Roles through the public HTTP API.
     public final class Roles {
 
         private Roles() {}
@@ -289,6 +289,11 @@ public final class TaskmigoApiClient {
             return TaskmigoApiClient.this.create("/api/v0/roles", request);
         }
 
+        /// Deletes a Role through the public HTTP API.
+        public void delete(UUID roleId) {
+            TaskmigoApiClient.this.delete("/api/v0/roles/" + roleId);
+        }
+
         /// Replaces the complete set of Statements directly assigned to a Role.
         public void replaceStatements(UUID roleId, Collection<UUID> statementIds) {
             TaskmigoApiClient.this.patch(
@@ -298,7 +303,7 @@ public final class TaskmigoApiClient {
         }
     }
 
-    /// Creates Groups through the public HTTP API.
+    /// Creates and deletes Groups through the public HTTP API.
     public final class Groups {
 
         private Groups() {}
@@ -309,6 +314,11 @@ public final class TaskmigoApiClient {
         /// @return the created Group id
         public UUID create(CreateGroupRequest request) {
             return TaskmigoApiClient.this.create("/api/v0/groups", request);
+        }
+
+        /// Deletes a Group through the public HTTP API.
+        public void delete(UUID groupId) {
+            TaskmigoApiClient.this.delete("/api/v0/groups/" + groupId);
         }
     }
 

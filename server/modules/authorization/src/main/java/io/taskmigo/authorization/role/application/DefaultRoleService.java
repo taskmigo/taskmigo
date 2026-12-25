@@ -13,6 +13,7 @@ import io.taskmigo.query.ListQuerySpec;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -63,6 +64,20 @@ public class DefaultRoleService implements RoleService {
 
         this.hierarchies.replaceChildren(id, requestedChildIds, requested);
         return id;
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public RoleInfo readRole(UUID roleId, ObjectAuthorizationPredicate<RoleInfo> authorization) {
+        return this.roles
+            .findForRead(roleId, authorization)
+            .orElseThrow(() -> new RoleException(RoleException.Type.NOT_FOUND, "Role not found"));
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Map<UUID, Set<UUID>> statementIds(Collection<UUID> roleIds) {
+        return roleIds.isEmpty() ? Map.of() : this.roles.statementIdsByRole(Set.copyOf(roleIds));
     }
 
     @Transactional(readOnly = true)

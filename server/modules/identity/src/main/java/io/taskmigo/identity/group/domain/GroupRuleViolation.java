@@ -10,6 +10,7 @@ public final class GroupRuleViolation extends RuntimeException {
 
     public enum Reason {
         REQUIRED_FIELD,
+        MANAGED,
     }
 
     private final Reason reason;
@@ -31,5 +32,9 @@ public final class GroupRuleViolation extends RuntimeException {
 
     static GroupRuleViolation required(String field) {
         return new GroupRuleViolation(Reason.REQUIRED_FIELD, field + " is required");
+    }
+
+    static GroupRuleViolation managed() {
+        return new GroupRuleViolation(Reason.MANAGED, "Group is installed with the product and cannot be changed");
     }
 }

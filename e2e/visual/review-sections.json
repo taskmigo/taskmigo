@@ -4,6 +4,10 @@
     "screens": ["people*", "person-*"]
   },
   {
+    "title": "Groups and Roles",
+    "screens": ["groups*", "group-*", "roles*", "role-*"]
+  },
+  {
     "title": "Tickets list",
     "screens": ["work-items", "ticket-filter-basic", "ticket-sort", "ticket-columns", "ticket-query-*"]
   },

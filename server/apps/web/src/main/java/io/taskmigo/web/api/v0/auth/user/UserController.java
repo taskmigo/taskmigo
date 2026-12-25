@@ -3,11 +3,9 @@ package io.taskmigo.web.api.v0.auth.user;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.taskmigo.audit.context.AuditCause;
-import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
-import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.foundation.OffsetPage;
+import io.taskmigo.identity.membership.application.api.MembershipService;
 import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.identity.user.application.api.UserService;
@@ -18,6 +16,9 @@ import io.taskmigo.web.api.support.objectauthorization.ObjectAuthorizationResolv
 import io.taskmigo.web.api.support.objectauthorization.ResolvedObjectAuthorization;
 import io.taskmigo.web.api.support.query.ListQueryOptions;
 import io.taskmigo.web.api.support.query.ListQueryResolver;
+import io.taskmigo.web.api.v0.support.access.AccessAssembler;
+import io.taskmigo.web.api.v0.support.access.AccessSet;
+import io.taskmigo.web.api.v0.support.audit.RequestAuditContexts;
 import io.taskmigo.web.api.v0.support.pagination.OffsetPageRequest;
 import io.taskmigo.web.api.v0.support.response.ApiResponse;
 import io.taskmigo.web.api.v0.support.response.ApiResponseFactory;
@@ -25,7 +26,6 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonError
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
-import io.taskmigo.web.request.RequestIds;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
@@ -35,7 +35,6 @@ import java.net.URI;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -61,7 +60,8 @@ import org.springframework.web.bind.annotation.RestController;
 class UserController {
 
     private final UserService users;
-    private final UserAccessAssembler access;
+    private final MembershipService memberships;
+    private final AccessAssembler access;
     private final UserRegistrationService registrations;
     private final UserUpdateService updates;
     private final ListQueryResolver queryResolver;
@@ -70,7 +70,8 @@ class UserController {
 
     UserController(
         UserService users,
-        UserAccessAssembler access,
+        MembershipService memberships,
+        AccessAssembler access,
         UserRegistrationService registrations,
         UserUpdateService updates,
         ListQueryResolver queryResolver,
@@ -78,6 +79,7 @@ class UserController {
         ApiResponseFactory responses
     ) {
         this.users = users;
+        this.memberships = memberships;
         this.access = access;
         this.registrations = registrations;
         this.updates = updates;
@@ -118,7 +120,10 @@ class UserController {
     ResponseEntity<ApiResponse<Detail, ApiResponse.BasicMeta>> read(@PathVariable UUID userId) {
         ResolvedObjectAuthorization<UserInfo> authorization = this.objectAuthorization.resolve();
         UserInfo user = this.users.read(userId, authorization.predicate());
-        UserAccessAssembler.Result access = this.access.assemble(userId);
+        AccessAssembler.Result access = this.access.assemble(
+            this.memberships.groupsForUser(userId),
+            this.users.roleIds(userId)
+        );
         return this.responses.ok(Detail.from(user, access.groups(), access.roles()), "resource.user.read", "User read");
     }
 
@@ -136,7 +141,7 @@ class UserController {
         HttpServletRequest httpRequest
     ) {
         ResolvedObjectAuthorization<UserInfo> authorization = this.objectAuthorization.resolve();
-        AuditContexts.run(context(authentication, httpRequest), () ->
+        AuditContexts.run(RequestAuditContexts.of(authentication, httpRequest), () ->
             this.updates.update(
                 userId,
                 authorization.predicate(),
@@ -161,7 +166,9 @@ class UserController {
         HttpServletRequest request
     ) {
         ResolvedObjectAuthorization<UserInfo> authorization = this.objectAuthorization.resolve();
-        AuditContexts.run(context(authentication, request), () -> this.users.delete(userId, authorization.predicate()));
+        AuditContexts.run(RequestAuditContexts.of(authentication, request), () ->
+            this.users.delete(userId, authorization.predicate())
+        );
         return this.responses.ok("resource.user.deleted", "User deleted");
     }
 
@@ -175,7 +182,7 @@ class UserController {
         JwtAuthenticationToken authentication,
         HttpServletRequest httpRequest
     ) {
-        UUID id = AuditContexts.call(context(authentication, httpRequest), () ->
+        UUID id = AuditContexts.call(RequestAuditContexts.of(authentication, httpRequest), () ->
             this.registrations.register(
                 request.username(),
                 request.emails(),
@@ -190,17 +197,6 @@ class UserController {
             Map.of("id", id),
             "resource.user.created",
             "User created"
-        );
-    }
-
-    private static AuditContext context(JwtAuthenticationToken authentication, HttpServletRequest request) {
-        String userId = Objects.requireNonNull(authentication.getToken().getClaimAsString("user_id"));
-        String username = authentication.getToken().getClaimAsString("principal_username");
-        return AuditContext.user(
-            UUID.fromString(userId),
-            username == null ? authentication.getName() : username,
-            AuditExecutor.web("web"),
-            AuditCause.request(RequestIds.of(request).toString())
         );
     }
 
@@ -229,18 +225,6 @@ class UserController {
         }
     }
 
-    @Schema(name = "AccessReference", description = "A Group or Role the User is assigned directly.")
-    record Reference(UUID id, String code, String displayName) {}
-
-    @Schema(name = "AccessVia", description = "A directly assigned Group or Role that leads to this inherited entry.")
-    record Via(@Schema(allowableValues = { "GROUP", "ROLE" }) String kind, UUID id, String displayName) {}
-
-    @Schema(name = "AccessInherited", description = "A Group or Role the User only has through another assignment.")
-    record Inherited(UUID id, String code, String displayName, List<Via> via) {}
-
-    @Schema(name = "AccessSet", description = "Direct assignments, kept apart from what is only inherited.")
-    record Access(List<Reference> assigned, List<Inherited> inherited) {}
-
     @Schema(name = "UserDetail")
     record Detail(
         UUID id,
@@ -251,10 +235,10 @@ class UserController {
         String displayName,
         @Schema(allowableValues = { "ACTIVE", "SUSPENDED", "DISABLED", "RETAINED" }) String status,
         @Nullable Instant retainedAt,
-        Access groups,
-        Access roles
+        AccessSet groups,
+        AccessSet roles
     ) {
-        static Detail from(UserInfo user, Access groups, Access roles) {
+        static Detail from(UserInfo user, AccessSet groups, AccessSet roles) {
             return new Detail(
                 user.id(),
                 user.username(),

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class RoleTest {
@@ -68,7 +69,7 @@ class RoleTest {
         // Arrange
         UUID oldStatement = UUID.randomUUID();
         UUID newStatement = UUID.randomUUID();
-        Role role = Role.restore(UUID.randomUUID(), "reader", "Reader", null, Set.of(oldStatement));
+        Role role = Role.restore(UUID.randomUUID(), "reader", "Reader", null, Set.of(oldStatement), true);
 
         // Act
         boolean changed = role.reconcile("Updated Reader", "managed", Set.of(newStatement));
@@ -78,5 +79,30 @@ class RoleTest {
         assertThat(role.code().value()).isEqualTo("reader");
         assertThat(role.profile().displayName()).isEqualTo("Updated Reader");
         assertThat(role.statementIds()).containsExactly(newStatement);
+    }
+
+    /**
+     * Verifies that people cannot change what the product installs.
+     *
+     * Given: a managed Role and an ordinary one, both named Reader.
+     * Expect: a requested change is refused with reason MANAGED for the managed Role only.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0016")
+    @DisplayName("lets people change only Roles that the product did not install")
+    void shouldRejectUpdateWhenRoleIsManaged() {
+        // Arrange
+        Role managed = Role.restore(UUID.randomUUID(), "administrator", "Reader", null, Set.of(), true);
+        Role ordinary = Role.create(UUID.randomUUID(), "reader", "Reader", null, Set.of());
+        UUID statementId = UUID.randomUUID();
+
+        // Act + Assert
+        assertThatThrownBy(() -> managed.update("Writer", null, Set.of(statementId))).isInstanceOfSatisfying(
+            RoleRuleViolation.class,
+            exception -> assertThat(exception.reason()).isEqualTo(RoleRuleViolation.Reason.MANAGED)
+        );
+        assertThat(managed.statementIds()).isEmpty();
+        assertThat(ordinary.update("Writer", null, Set.of(statementId))).isTrue();
+        assertThat(ordinary.statementIds()).containsExactly(statementId);
     }
 }

@@ -17,5 +17,7 @@ public interface GroupCommandService {
 
     Optional<Group> findByCode(@Nullable String code);
 
+    void save(Group group);
+
     void delete(Group group);
 }

@@ -12,6 +12,8 @@ import io.taskmigo.authorization.statement.domain.StatementRuleViolation;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.query.ListQuerySpec;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -93,6 +95,19 @@ public class DefaultStatementService implements StatementService {
         if (!this.statements.containsAll(Set.copyOf(ids))) {
             throw new AuthorizationException("One or more Statements do not exist");
         }
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<StatementInfo> statementsByIds(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return this.statements
+            .findByIds(Set.copyOf(ids))
+            .stream()
+            .sorted(Comparator.comparing(StatementInfo::code))
+            .toList();
     }
 
     private static AuthorizationException badRequest(StatementRuleViolation exception) {

@@ -51,7 +51,8 @@ CREATE TABLE groups (
     id UUID PRIMARY KEY,
     code VARCHAR(200) NOT NULL UNIQUE,
     display_name VARCHAR(200) NOT NULL,
-    description VARCHAR(1000)
+    description VARCHAR(1000),
+    managed BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE group_members (
@@ -65,7 +66,8 @@ CREATE TABLE roles (
     id UUID PRIMARY KEY,
     code VARCHAR(255) NOT NULL UNIQUE,
     display_name VARCHAR(255) NOT NULL,
-    description VARCHAR(1000)
+    description VARCHAR(1000),
+    managed BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE role_hierarchy (

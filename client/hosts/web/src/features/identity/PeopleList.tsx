@@ -14,9 +14,9 @@ import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { expressionFilter } from "#/features/shared/list/ExpressionFilterField.tsx";
 import { emptySearch, listInput, type ListSearch } from "#/features/shared/list/list-search.ts";
+import { DeleteDialog } from "#/features/shared/list/DeleteDialog.tsx";
 import { useColumns } from "#/features/shared/list/use-columns.ts";
 import { routes } from "#/routes.ts";
-import { DeletePeopleDialog } from "./DeletePeopleDialog.tsx";
 import { EmptyPage, NoMatches } from "./PeopleEmpty.tsx";
 import { PersonCard, type RowSelection } from "./PersonParts.tsx";
 import { usePeopleColumns } from "./PeopleColumns.tsx";
@@ -28,6 +28,7 @@ import {
   visibilityOf,
   type PeopleColumn,
 } from "./people-search-model.ts";
+import { useDeletePeople } from "./people-queries.ts";
 import { selectableIds } from "./people-selection.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
@@ -45,6 +46,7 @@ export function PeopleList({ userId }: { userId: string }) {
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 20 });
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [deleting, setDeleting] = useState(false);
+  const deletion = useDeletePeople();
 
   const input = listInput(applied, pagination.pageIndex + 1, pagination.pageSize);
 
@@ -210,9 +212,11 @@ export function PeopleList({ userId }: { userId: string }) {
           />
         )}
       />
-      <DeletePeopleDialog
+      <DeleteDialog
+        copy="people.delete"
+        mutation={deletion}
         open={deleting}
-        people={people}
+        items={people}
         onOpenChange={setDeleting}
         onSettled={(failedIds) => {
           setSelected(new Set(failedIds));
