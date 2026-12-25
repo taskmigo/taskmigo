@@ -299,7 +299,7 @@ test("a comment is sent once, and its answer is shown after coming back", { meta
 
 test("an answer that arrives behind an open question leaves the focus in the question", { meta }, async () => {
   const server = createServer([discussion("one", "Rollback")]);
-  const release = server.hold();
+  let release = server.hold();
   open(server);
 
   await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
@@ -311,6 +311,19 @@ test("an answer that arrives behind an open question leaves the focus in the que
   release();
   // An open question hides the page from assistive technology, so its content is found by text only.
   await expect.element(page.getByText("1 comment", { exact: true })).toBeInTheDocument();
+  await expect.element(button("Stay")).toHaveFocus();
+  await userEvent.click(button("Stay"));
+
+  await userEvent.click(button("Back to discussions"));
+  await userEvent.click(button("New discussion"));
+  await userEvent.fill(page.getByLabelText("Title", { exact: true }), "Root cause");
+  await write("Description", "Seen twice");
+  release = server.hold();
+  await userEvent.click(button("Create discussion"));
+  await userEvent.click(button("Leave"));
+  await expect.element(button("Stay")).toHaveFocus();
+  release();
+  await expect.element(page.getByText(/^Jane Miller started this discussion/)).toBeInTheDocument();
   await expect.element(button("Stay")).toHaveFocus();
 });
 
