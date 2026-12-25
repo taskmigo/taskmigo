@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, expect, test, vi } from "vitest";
@@ -64,9 +65,11 @@ function renderShell() {
       <QueryClientProvider client={new QueryClient()}>
         <HostShutdownContext value={() => {}}>
           <SDKProvider sdk={sdk as never}>
-            <WorkspaceShell name="Ada Lovelace" languagePreference="provider">
-              <Content />
-            </WorkspaceShell>
+            <DialogScope>
+              <WorkspaceShell name="Ada Lovelace" languagePreference="provider">
+                <Content />
+              </WorkspaceShell>
+            </DialogScope>
           </SDKProvider>
         </HostShutdownContext>
       </QueryClientProvider>

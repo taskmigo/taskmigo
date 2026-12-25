@@ -3,9 +3,10 @@
 import type { ColumnFiltersState, PaginationState, SortingState } from "@tanstack/react-table";
 import { createColumnHelper } from "@tanstack/react-table";
 import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { memo, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { EffectBadge } from "#/features/shared/access/EffectBadge.tsx";
 import { DecidesBadge, DecisionBadge, OutcomeBadge } from "./OutcomeBadge.tsx";
 import { PlaygroundSection } from "./PlaygroundSection.tsx";
@@ -69,9 +70,19 @@ export const ResultSection = memo(function ResultSection({
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
-  const [opened, setOpened] = useState<StatementRow>();
+  const { open } = useDialogs();
   const explanations = useExplanations(run);
   const { current, withDraft } = run.result;
+
+  const openStatement = useCallback(
+    (statement: StatementRow) =>
+      void open(StatementDialog, {
+        statement,
+        input: runInput(run),
+        users: [run.result.principal, readInput(run.source).madeUpUser].flatMap((user) => user ?? []),
+      }),
+    [open, run],
+  );
 
   const columns = useMemo(
     () =>
@@ -80,7 +91,7 @@ export const ResultSection = memo(function ResultSection({
           id: "code",
           header: "Statement",
           meta: { label: "Statement", filter: { kind: "text" } },
-          cell: ({ row }) => <StatementName row={row.original} onOpen={setOpened} />,
+          cell: ({ row }) => <StatementName row={row.original} onOpen={openStatement} />,
         }),
         columnHelper.accessor("effect", {
           header: "Effect",
@@ -121,7 +132,7 @@ export const ResultSection = memo(function ResultSection({
           meta: { label: t("columns.grantedBy"), filterOnly: true, filter: { kind: "text" } },
         }),
       ]),
-    [t],
+    [t, openStatement],
   );
 
   const rows = useMemo(() => statementRows(run.result, run.statements, run.draft), [run]);
@@ -165,7 +176,7 @@ export const ResultSection = memo(function ResultSection({
           toolbar={{ defaultSort: { id: "outcome", desc: false, description: t("defaultSort") } }}
           renderCard={({ original: row }) => (
             <div className="space-y-2 px-3 py-3">
-              <StatementName row={row} onOpen={setOpened} />
+              <StatementName row={row} onOpen={openStatement} />
               <div className="flex flex-wrap items-center gap-2">
                 <EffectBadge effect={row.effect} />
                 <OutcomeBadge {...row} />
@@ -175,12 +186,6 @@ export const ResultSection = memo(function ResultSection({
           empty={<p className="rounded-lg border p-6 text-center text-muted-foreground">{t("noStatements")}</p>}
         />
       </div>
-      <StatementDialog
-        statement={opened}
-        input={runInput(run)}
-        users={[run.result.principal, readInput(run.source).madeUpUser].flatMap((user) => user ?? [])}
-        onClose={() => setOpened(undefined)}
-      />
     </PlaygroundSection>
   );
 });

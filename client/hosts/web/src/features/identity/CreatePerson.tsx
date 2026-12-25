@@ -2,19 +2,19 @@
 
 import { useForm } from "@tanstack/react-form";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { formLinkVariants } from "@taskmigo/ui/Form";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { isExpiredSession, SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { Form } from "#/internal/shared/Form.tsx";
 import { routes } from "#/routes.ts";
 import { AccessList, type AccessSide } from "./AccessList.tsx";
-import { AssignmentPicker, type AssignmentKind, type Choice } from "./AssignmentPicker.tsx";
+import { AssignmentPicker, type Choice } from "./AssignmentPicker.tsx";
 import { useCreatePerson } from "./people-queries.ts";
 import { PersonField } from "./PersonField.tsx";
 import { PersonSection } from "./PersonSection.tsx";
@@ -41,7 +41,7 @@ export function CreatePerson() {
   const errorText = useErrorText();
   const mutation = useCreatePerson();
   const { release } = useUnsavedChanges();
-  const [picking, setPicking] = useState<AssignmentKind>();
+  const { open } = useDialogs();
 
   const defaultValues: {
     firstName: string;
@@ -100,6 +100,14 @@ export function CreatePerson() {
       ? errorText(mutation.error, failureMessage(mutation.error, t))
       : undefined;
 
+  async function pick(kind: "groups" | "roles") {
+    const picked = await open(AssignmentPicker, { kind, selected: form.state.values[kind] });
+
+    if (picked) {
+      form.setFieldValue(kind, picked);
+    }
+  }
+
   const side = (current: readonly Choice[], kind: "groups" | "roles"): AccessSide => ({
     kind: kind === "groups" ? "group" : "role",
     assigned: current,
@@ -108,7 +116,7 @@ export function CreatePerson() {
       original: [],
       addLabel: t(kind === "groups" ? "addGroups" : "addRoles"),
       onChange: (next) => form.setFieldValue(kind, next),
-      onAdd: () => setPicking(kind),
+      onAdd: () => void pick(kind),
     },
   });
 
@@ -167,32 +175,6 @@ export function CreatePerson() {
           </form.Subscribe>
         </PersonSection>
       </Form>
-      <form.Field name="groups">
-        {(groups) => (
-          <form.Field name="roles">
-            {(roles) => (
-              <AssignmentPicker
-                kind={picking ?? "groups"}
-                selected={picking === "roles" ? roles.state.value : groups.state.value}
-                open={picking !== undefined}
-                onOpenChange={(open) => {
-                  if (!open) {
-                    setPicking(undefined);
-                  }
-                }}
-                onDone={(next) => {
-                  if (picking === "roles") {
-                    roles.handleChange(next);
-                  } else {
-                    groups.handleChange(next);
-                  }
-                  setPicking(undefined);
-                }}
-              />
-            )}
-          </form.Field>
-        )}
-      </form.Field>
     </section>
   );
 }

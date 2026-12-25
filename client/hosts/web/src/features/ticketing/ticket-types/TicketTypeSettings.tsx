@@ -2,17 +2,8 @@
 
 import { useForm, useSelector } from "@tanstack/react-form";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@taskmigo/ui/AlertDialog";
 import { Button } from "@taskmigo/ui/Button";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { FormInput, FormSelectTrigger, LockedInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
@@ -43,7 +34,7 @@ export function TicketTypeSettings({ initial }: { initial: ManagedTicketType }) 
   const statuses = statusValues.map((value) => ({ value, label: names(value) }));
   const errorText = useErrorText();
   const [saved, setSaved] = useState(initial);
-  const [confirming, setConfirming] = useState(false);
+  const { confirm, isOpen: confirming } = useDialogs();
 
   const mutation = useUpdateTicketType(saved.id, (updated) => {
     if (updated.id !== saved.id || updated.key !== saved.key) {
@@ -59,7 +50,7 @@ export function TicketTypeSettings({ initial }: { initial: ManagedTicketType }) 
     listeners: { onChange: () => mutation.reset() },
     onSubmit: async ({ value }) => {
       if (saved.status === "ACTIVE" && value.status === "RETIRED") {
-        setConfirming(true);
+        void retire();
       } else {
         await save();
       }
@@ -85,6 +76,19 @@ export function TicketTypeSettings({ initial }: { initial: ManagedTicketType }) 
         },
       })
       .catch(() => {});
+  }
+
+  async function retire() {
+    const agreed = await confirm({
+      title: t("retireTitle"),
+      description: t("retireConfirm"),
+      confirmLabel: t("confirmRetirement"),
+      cancelLabel: t("keepEditing"),
+    });
+
+    if (agreed) {
+      await save();
+    }
   }
 
   return (
@@ -173,29 +177,6 @@ export function TicketTypeSettings({ initial }: { initial: ManagedTicketType }) 
         </div>
       </Form>
       <TicketTypeAppearanceForm type={saved} />
-      <AlertDialog open={confirming} onOpenChange={setConfirming}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("retireTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>{t("retireConfirm")}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("keepEditing")}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => {
-                // The button still takes clicks while the dialog fades out.
-                if (confirming) {
-                  setConfirming(false);
-                  void save();
-                }
-              }}
-            >
-              {t("confirmRetirement")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

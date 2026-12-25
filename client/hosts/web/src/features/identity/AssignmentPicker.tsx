@@ -18,6 +18,7 @@ import {
 import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@taskmigo/ui/Dialog";
+import type { DialogControl } from "@taskmigo/ui/Dialogs";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { EffectBadge } from "#/features/shared/access/EffectBadge.tsx";
@@ -76,15 +77,13 @@ function ChoiceText({ choice }: { choice: Choice }) {
   );
 }
 
-/** Pick Groups, Roles or Statements. The draft survives searching and paging and is only kept on Done. */
+/** Picks Groups, Roles or Statements. The draft survives searching and paging and is only returned on Done. */
 export function AssignmentPicker({
   kind,
   selected,
-  open,
-  onOpenChange,
-  onDone,
   description,
   excludeId,
+  dialog,
 }: {
   kind: AssignmentKind;
   selected: readonly Choice[];
@@ -92,43 +91,7 @@ export function AssignmentPicker({
   description?: string | undefined;
   /** The Group or Role being edited. It is not offered, and neither is one that contains it, as that would be a loop. */
   excludeId?: string | undefined;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onDone: (next: Choice[]) => void;
-}) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-3 overflow-y-auto">
-        {/* Remount per opening so Cancel and Escape discard every draft change. */}
-        {open && (
-          <PickerBody
-            kind={kind}
-            selected={selected}
-            description={description}
-            excludeId={excludeId}
-            onCancel={() => onOpenChange(false)}
-            onDone={onDone}
-          />
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function PickerBody({
-  kind,
-  selected,
-  onCancel,
-  onDone,
-  description,
-  excludeId,
-}: {
-  kind: AssignmentKind;
-  selected: readonly Choice[];
-  description?: string | undefined;
-  excludeId?: string | undefined;
-  onCancel: () => void;
-  onDone: (next: Choice[]) => void;
+  dialog: DialogControl<Choice[]>;
 }) {
   const t = useTranslations("people.picker");
   const sdk = useSDK();
@@ -161,101 +124,103 @@ function PickerBody({
   }
 
   return (
-    <>
-      <DialogHeader>
-        <DialogTitle>{t(`${kind}.title`)}</DialogTitle>
-        <DialogDescription>{description ?? t(`${kind}.description`)}</DialogDescription>
-      </DialogHeader>
-      <div className="flex flex-wrap gap-1" aria-label={t(`${kind}.selected`)}>
-        {draft.map((choice) => (
-          <Badge key={choice.id} variant="secondary">
-            {choice.displayName}
-          </Badge>
-        ))}
-      </div>
-      <FormInput
-        aria-label={t(`${kind}.search`)}
-        placeholder={t("searchPlaceholder")}
-        value={search}
-        onChange={(event) => {
-          setSearch(event.target.value);
-          setPage(1);
-        }}
-      />
-      {query.error && (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {errorText(query.error)}
-            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => void query.refetch()}>
-              {t("retry")}
-            </Button>
-          </AlertDescription>
-        </Alert>
-      )}
-      {query.isPending && <p role="status">{t("loading")}</p>}
-      {query.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{t(`${kind}.none`)}</p>}
-      <ul className="min-h-0 flex-1 overflow-y-auto">
-        {items.map(({ choice, loops }) => (
-          <li key={choice.id}>
-            <Label className="min-h-8 cursor-pointer gap-2 rounded-md px-2 py-1 hover:bg-accent pointer-coarse:min-h-11">
-              <Checkbox
-                checked={draft.some((item) => item.id === choice.id)}
-                disabled={loops}
-                onCheckedChange={(on) => toggle(choice, on)}
-              />
-              <ChoiceText choice={loops ? { ...choice, code: t("loop") } : choice} />
-            </Label>
-          </li>
-        ))}
-      </ul>
-      <div className="flex items-center justify-between gap-2 text-sm">
-        <span>{t("page", { page, total: Math.max(totalPages, 1) })}</span>
-        <Pagination className="mx-0 w-auto">
-          <PaginationContent>
-            <PaginationItem>
-              <PaginationPrevious
-                href="#"
-                aria-disabled={page <= 1}
-                tabIndex={page <= 1 ? -1 : undefined}
-                className={page <= 1 ? "pointer-events-none opacity-50" : undefined}
-                onClick={(event) => {
-                  event.preventDefault();
-                  if (page > 1) {
-                    setPage(page - 1);
-                  }
-                }}
-              />
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationNext
-                href="#"
-                aria-disabled={page >= totalPages}
-                tabIndex={page >= totalPages ? -1 : undefined}
-                className={page >= totalPages ? "pointer-events-none opacity-50" : undefined}
-                onClick={(event) => {
-                  event.preventDefault();
-                  if (page < totalPages) {
-                    setPage(page + 1);
-                  }
-                }}
-              />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
-      </div>
-      <DialogFooter className="items-center sm:justify-between">
-        <p className="text-sm" aria-live="polite">
-          {t("count", { count: draft.length })}
-        </p>
-        <div className="flex gap-2">
-          <Button type="button" variant="outline" onClick={onCancel}>
-            {t("cancel")}
-          </Button>
-          <Button type="button" onClick={() => onDone(draft)}>
-            {t("done")}
-          </Button>
+    <Dialog {...dialog.root}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-3 overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{t(`${kind}.title`)}</DialogTitle>
+          <DialogDescription>{description ?? t(`${kind}.description`)}</DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-wrap gap-1" aria-label={t(`${kind}.selected`)}>
+          {draft.map((choice) => (
+            <Badge key={choice.id} variant="secondary">
+              {choice.displayName}
+            </Badge>
+          ))}
         </div>
-      </DialogFooter>
-    </>
+        <FormInput
+          aria-label={t(`${kind}.search`)}
+          placeholder={t("searchPlaceholder")}
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1);
+          }}
+        />
+        {query.error && (
+          <Alert variant="destructive">
+            <AlertDescription>
+              {errorText(query.error)}
+              <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => void query.refetch()}>
+                {t("retry")}
+              </Button>
+            </AlertDescription>
+          </Alert>
+        )}
+        {query.isPending && <p role="status">{t("loading")}</p>}
+        {query.isSuccess && items.length === 0 && <p className="text-sm text-muted-foreground">{t(`${kind}.none`)}</p>}
+        <ul className="min-h-0 flex-1 overflow-y-auto">
+          {items.map(({ choice, loops }) => (
+            <li key={choice.id}>
+              <Label className="min-h-8 cursor-pointer gap-2 rounded-md px-2 py-1 hover:bg-accent pointer-coarse:min-h-11">
+                <Checkbox
+                  checked={draft.some((item) => item.id === choice.id)}
+                  disabled={loops}
+                  onCheckedChange={(on) => toggle(choice, on)}
+                />
+                <ChoiceText choice={loops ? { ...choice, code: t("loop") } : choice} />
+              </Label>
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <span>{t("page", { page, total: Math.max(totalPages, 1) })}</span>
+          <Pagination className="mx-0 w-auto">
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  href="#"
+                  aria-disabled={page <= 1}
+                  tabIndex={page <= 1 ? -1 : undefined}
+                  className={page <= 1 ? "pointer-events-none opacity-50" : undefined}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    if (page > 1) {
+                      setPage(page - 1);
+                    }
+                  }}
+                />
+              </PaginationItem>
+              <PaginationItem>
+                <PaginationNext
+                  href="#"
+                  aria-disabled={page >= totalPages}
+                  tabIndex={page >= totalPages ? -1 : undefined}
+                  className={page >= totalPages ? "pointer-events-none opacity-50" : undefined}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    if (page < totalPages) {
+                      setPage(page + 1);
+                    }
+                  }}
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        </div>
+        <DialogFooter className="items-center sm:justify-between">
+          <p className="text-sm" aria-live="polite">
+            {t("count", { count: draft.length })}
+          </p>
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" onClick={() => dialog.close()}>
+              {t("cancel")}
+            </Button>
+            <Button type="button" onClick={() => dialog.close(draft)}>
+              {t("done")}
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

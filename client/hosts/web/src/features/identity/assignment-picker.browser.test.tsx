@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope, useDialogs } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
@@ -16,7 +17,26 @@ const catalog = Array.from({ length: 12 }, (_, index) => ({
   children: index === 3 ? [{ id: "id-2", children: [{ id: "id-1" }] }] : [],
 }));
 
-function open(selected: Choice[] = [], excludeId?: string) {
+function Opener({
+  selected,
+  excludeId,
+  onPicked,
+}: {
+  selected: readonly Choice[];
+  excludeId: string | undefined;
+  onPicked: (choices: Choice[] | undefined) => void;
+}) {
+  const { open } = useDialogs();
+  const pick = async () => onPicked(await open(AssignmentPicker, { kind: "groups", selected, excludeId }));
+
+  return (
+    <button type="button" onClick={() => void pick()}>
+      Pick
+    </button>
+  );
+}
+
+async function open(selected: Choice[] = [], excludeId?: string) {
   const list = vi.fn(async (input: { page: number; pageSize: number; search?: string }) => {
     const matches = catalog.filter(
       (item) => !input.search || item.displayName.includes(input.search) || item.code.includes(input.search),
@@ -44,31 +64,27 @@ function open(selected: Choice[] = [], excludeId?: string) {
   });
 
   const sdk = { groups: { list }, roles: { list } } as never;
-  const onDone = vi.fn();
-  const onOpenChange = vi.fn();
+  const picked = vi.fn();
 
   render(
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SDKProvider sdk={sdk}>
-          <AssignmentPicker
-            kind="groups"
-            selected={selected}
-            excludeId={excludeId}
-            open
-            onOpenChange={onOpenChange}
-            onDone={onDone}
-          />
+          <DialogScope>
+            <Opener selected={selected} excludeId={excludeId} onPicked={picked} />
+          </DialogScope>
         </SDKProvider>
       </QueryClientProvider>
     </IntlTestProvider>,
   );
 
-  return { onDone, onOpenChange, list };
+  await userEvent.click(page.getByRole("button", { name: "Pick" }));
+
+  return { picked, list };
 }
 
 test("selection survives searching and paging, and a new search returns to page 1", async () => {
-  const { onDone } = open();
+  const { picked } = await open();
 
   await userEvent.click(page.getByRole("checkbox", { name: /Group 0/ }));
   await userEvent.click(page.getByRole("button", { name: "Go to next page" }));
@@ -82,28 +98,27 @@ test("selection survives searching and paging, and a new search returns to page 
 
   await userEvent.click(page.getByRole("button", { name: "Done" }));
 
-  expect(onDone).toHaveBeenCalledWith([
+  expect(picked).toHaveBeenCalledWith([
     expect.objectContaining({ id: "id-0" }),
     expect.objectContaining({ id: "id-11" }),
   ]);
 });
 
 test("Cancel discards the draft", async () => {
-  const { onDone, onOpenChange } = open([{ id: "id-1", displayName: "Group 1", code: "code-1" }]);
+  const { picked } = await open([{ id: "id-1", displayName: "Group 1", code: "code-1" }]);
 
   await userEvent.click(page.getByRole("checkbox", { name: /Group 2/ }));
   await expect.element(page.getByText("2 selected")).toBeVisible();
   await userEvent.click(page.getByRole("button", { name: "Cancel" }));
 
-  expect(onDone).not.toHaveBeenCalled();
-  expect(onOpenChange).toHaveBeenCalledWith(false);
+  expect(picked.mock.calls).toEqual([[undefined]]);
 });
 
 test(
   "a Group cannot be put inside itself or a Group it is already in",
   { meta: { requirement: ["GROUP-UI-0002"] } },
   async () => {
-    open([], "id-1");
+    await open([], "id-1");
 
     await expect.element(page.getByRole("checkbox", { name: /Group 0/ })).toBeEnabled();
     await expect.element(page.getByRole("checkbox", { name: /Group 1/ })).toBeDisabled();

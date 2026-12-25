@@ -3,6 +3,7 @@
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@taskmigo/ui/Sheet";
 import { Minus, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -43,7 +44,7 @@ export function TicketTemplateEditor({
   const t = useTranslations("ticketTypes.editor");
   const types = useTranslations("ticketFields.dataTypes");
   const [selectedId, setSelectedId] = useState<string>();
-  const [adding, setAdding] = useState(false);
+  const { open } = useDialogs();
   const wide = useMediaQuery("(min-width: 64rem)");
   const addButton = useRef<HTMLButtonElement>(null);
   const errorText = useErrorText();
@@ -52,6 +53,17 @@ export function TicketTemplateEditor({
   const selected = fields.find((field) => field.fieldId === selectedId);
   const members = new Set(fields.map((field) => field.fieldId));
   const available = registered.filter((field) => field.status === "ACTIVE" && !members.has(field.id));
+
+  async function add() {
+    const added = await open(AddTemplateFields, { available });
+
+    if (added) {
+      onChange([...fields, ...added.map((field) => draftFromRegistry(field))]);
+      if (wide) {
+        setSelectedId(added[0]?.id);
+      }
+    }
+  }
 
   function remove(field: TemplateDraftField) {
     setSelectedId(undefined);
@@ -90,7 +102,7 @@ export function TicketTemplateEditor({
             ref={addButton}
             variant="outline"
             disabled={disabled || !registry.isSuccess}
-            onClick={() => setAdding(true)}
+            onClick={() => void add()}
           >
             <Plus aria-hidden="true" />
             {t("addField")}
@@ -160,17 +172,6 @@ export function TicketTemplateEditor({
           </SheetContent>
         </Sheet>
       )}
-      <AddTemplateFields
-        open={adding}
-        onOpenChange={setAdding}
-        available={available}
-        onAdd={(added) => {
-          onChange([...fields, ...added.map((field) => draftFromRegistry(field))]);
-          if (wide) {
-            setSelectedId(added[0]?.id);
-          }
-        }}
-      />
       <span className="sr-only" role="status">
         {selected && wide ? t("editing", { name: label(selected.labels) }) : ""}
       </span>

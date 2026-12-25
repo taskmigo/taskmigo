@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogOutlet, DialogProvider } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -33,9 +34,12 @@ beforeEach(() => {
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient()}>
         <SDKProvider sdk={{ users: { passwordPermission: succeed, setPassword: succeed } } as never}>
-          <UnsavedChangesProvider>
-            <SetPersonPassword id="person-1" name="Ada Lovelace" />
-          </UnsavedChangesProvider>
+          <DialogProvider>
+            <UnsavedChangesProvider>
+              <SetPersonPassword id="person-1" name="Ada Lovelace" />
+              <DialogOutlet />
+            </UnsavedChangesProvider>
+          </DialogProvider>
         </SDKProvider>
       </QueryClientProvider>
     </IntlTestProvider>,
@@ -58,6 +62,13 @@ test("leaving the page asks first and keeps the password dialog with its entry",
 
   await expect.element(warning).not.toBeInTheDocument();
   expect(location.pathname).toBe("/person");
+  await expect.element(password).toHaveValue(passphrase);
+
+  // Escape answers the question and leaves the dialog behind it open.
+  history.back();
+  await expect.element(warning.getByRole("button", { name: "Keep editing" })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(warning).not.toBeInTheDocument();
   await expect.element(password).toHaveValue(passphrase);
 
   history.back();

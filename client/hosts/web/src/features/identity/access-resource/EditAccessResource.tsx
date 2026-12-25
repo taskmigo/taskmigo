@@ -1,6 +1,7 @@
 "use client";
 
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -23,6 +24,7 @@ function Editor({ kind, id, data }: { kind: AccessResourceKind; id: string; data
   const recoverSession = useSessionRecovery();
   const errorText = useErrorText();
   const { release } = useUnsavedChanges();
+  const { open } = useDialogs();
 
   // The values the form opened with, so a refetch in the background never changes what counts as an edit.
   const [original] = useState<AccessResourceValues>(() => ({
@@ -32,8 +34,6 @@ function Editor({ kind, id, data }: { kind: AccessResourceKind; id: string; data
     ...data.assigned,
   }));
 
-  const [submitted, setSubmitted] = useState(original);
-  const [confirming, setConfirming] = useState(false);
   const update = useUpdateAccessResource(kind, id, original);
   const { assignments, detail } = accessResources[kind];
 
@@ -41,27 +41,6 @@ function Editor({ kind, id, data }: { kind: AccessResourceKind; id: string; data
     release();
     router.push(detail(id));
   };
-
-  const profile = (["displayName", "description"] as const)
-    .map((field) => ({
-      label: t(field === "displayName" ? "name" : "description"),
-      from: original[field],
-      to: submitted[field].trim(),
-    }))
-    .filter(({ from, to }) => from !== to);
-
-  const access = assignments.map((assignment) => ({
-    title: labels(assignment).name,
-    removed: original[assignment].filter((item) => !submitted[assignment].some((other) => other.id === item.id)),
-    added: submitted[assignment].filter((item) => !original[assignment].some((other) => other.id === item.id)),
-  }));
-
-  const retained = new Set([...submitted.groups, ...submitted.roles].map((item) => item.id));
-  const assignedNow = new Set(assignments.flatMap((assignment) => submitted[assignment].map((item) => item.id)));
-
-  const lost = assignments
-    .flatMap((assignment) => data.inherited[assignment])
-    .filter((item) => !assignedNow.has(item.id) && !item.via.some((source) => retained.has(source.id)));
 
   const status = update.error instanceof SdkRequestError ? update.error.status : undefined;
   const unavailable = t(`${kind}.saveUnavailable`);
@@ -78,49 +57,67 @@ function Editor({ kind, id, data }: { kind: AccessResourceKind; id: string; data
       ? { title: errorText(update.error, (status && messages[status]) || t("saveFailed")) ?? t("saveFailed") }
       : undefined;
 
-  return (
-    <>
-      <AccessResourceForm
-        kind={kind}
-        original={original}
-        editing={{ id, inherited: data.inherited }}
-        title={t("editTitle", { name: data.displayName })}
-        subtitle={<span className="font-mono">{data.code}</span>}
-        submitLabel={t("save")}
-        cancelHref={detail(id)}
-        pending={update.isPending}
-        failure={failure}
-        onChange={() => update.reset()}
-        onSubmit={(values) => {
-          if (!hasChanges(original, values)) {
-            done();
+  /** Lists every change before it is saved. A failure shows in the form. */
+  function review(values: AccessResourceValues) {
+    const profile = (["displayName", "description"] as const)
+      .map((field) => ({
+        label: t(field === "displayName" ? "name" : "description"),
+        from: original[field],
+        to: values[field].trim(),
+      }))
+      .filter(({ from, to }) => from !== to);
 
-            return;
-          }
-          setSubmitted(values);
-          setConfirming(true);
-        }}
-      />
-      <ConfirmPersonChanges
-        open={confirming}
-        onOpenChange={setConfirming}
-        pending={update.isPending}
-        name={data.displayName}
-        profileTitle={t("details")}
-        profile={profile}
-        access={access}
-        lost={lost}
-        onConfirm={() =>
-          update.mutate(submitted, {
-            onSuccess: done,
-            onError: (error) => {
-              setConfirming(false);
-              recoverSession(error);
-            },
-          })
+    const access = assignments.map((assignment) => ({
+      title: labels(assignment).name,
+      removed: original[assignment].filter((item) => !values[assignment].some((other) => other.id === item.id)),
+      added: values[assignment].filter((item) => !original[assignment].some((other) => other.id === item.id)),
+    }));
+
+    const retained = new Set([...values.groups, ...values.roles].map((item) => item.id));
+    const assignedNow = new Set(assignments.flatMap((assignment) => values[assignment].map((item) => item.id)));
+
+    const lost = assignments
+      .flatMap((assignment) => data.inherited[assignment])
+      .filter((item) => !assignedNow.has(item.id) && !item.via.some((source) => retained.has(source.id)));
+
+    void open(ConfirmPersonChanges, {
+      name: data.displayName,
+      profileTitle: t("details"),
+      profile,
+      access,
+      lost,
+      onConfirm: async () => {
+        try {
+          // The callback is skipped when the user has left meanwhile.
+          await update.mutateAsync(values, { onSuccess: done });
+        } catch (error) {
+          recoverSession(error);
         }
-      />
-    </>
+      },
+    });
+  }
+
+  return (
+    <AccessResourceForm
+      kind={kind}
+      original={original}
+      editing={{ id, inherited: data.inherited }}
+      title={t("editTitle", { name: data.displayName })}
+      subtitle={<span className="font-mono">{data.code}</span>}
+      submitLabel={t("save")}
+      cancelHref={detail(id)}
+      pending={update.isPending}
+      failure={failure}
+      onChange={() => update.reset()}
+      onSubmit={(values) => {
+        if (!hasChanges(original, values)) {
+          done();
+
+          return;
+        }
+        review(values);
+      }}
+    />
   );
 }
 

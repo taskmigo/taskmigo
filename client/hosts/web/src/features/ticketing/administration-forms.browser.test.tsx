@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -73,7 +74,7 @@ function open(screen: ReactNode, sdk: { ticketTypes?: object; ticketFields?: obj
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SDKProvider sdk={services as never}>
           <UnsavedChangesContext value={{ register, confirmLeave: (leave) => leave(), release: () => checks.clear() }}>
-            {screen}
+            <DialogScope>{screen}</DialogScope>
           </UnsavedChangesContext>
         </SDKProvider>
       </QueryClientProvider>

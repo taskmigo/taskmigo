@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
@@ -21,7 +22,9 @@ function open({ permission = ok, result = ok }: { permission?: object; result?: 
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient()}>
         <SDKProvider sdk={{ users: { passwordPermission, setPassword } } as never}>
-          <SetPersonPassword id="person-1" name="Ada Lovelace" />
+          <DialogScope>
+            <SetPersonPassword id="person-1" name="Ada Lovelace" />
+          </DialogScope>
         </SDKProvider>
       </QueryClientProvider>
     </IntlTestProvider>,

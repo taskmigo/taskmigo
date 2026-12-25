@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Button } from "@taskmigo/ui/Button";
 import { DataTable } from "@taskmigo/ui/DataTable";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { formLinkVariants } from "@taskmigo/ui/Form";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
@@ -45,7 +46,7 @@ export function PeopleList({ userId }: { userId: string }) {
   const columnVisibility = visibilityOf(columnModel.visible);
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 20 });
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const [deleting, setDeleting] = useState(false);
+  const { open, isOpen } = useDialogs();
   const deletion = useDeletePeople();
 
   const input = listInput(applied, pagination.pageIndex + 1, pagination.pageSize);
@@ -98,7 +99,7 @@ export function PeopleList({ userId }: { userId: string }) {
     [],
   );
 
-  const rowSelection: RowSelection = { selected, selectable: selectableSet, disabled: deleting, onToggle };
+  const rowSelection: RowSelection = { selected, selectable: selectableSet, disabled: isOpen, onToggle };
 
   const columns = usePeopleColumns(rowSelection, {
     allChecked,
@@ -133,6 +134,18 @@ export function PeopleList({ userId }: { userId: string }) {
     );
   }
 
+  async function deleteSelected() {
+    await open(DeleteDialog, {
+      copy: "people.delete",
+      items: people,
+      remove: deletion.mutateAsync,
+      onSettled: (failedIds) => {
+        setSelected(new Set(failedIds));
+        void query.refetch();
+      },
+    });
+  }
+
   return (
     <section className="space-y-4">
       <ListHeading
@@ -147,8 +160,8 @@ export function PeopleList({ userId }: { userId: string }) {
                 "h-9 min-h-9 gap-2 px-3 text-sm pointer-coarse:min-h-11" +
                 (checked.length > 0 ? " border-destructive text-destructive hover:bg-destructive/10" : "")
               }
-              disabled={checked.length === 0 || deleting}
-              onClick={() => setDeleting(true)}
+              disabled={checked.length === 0 || isOpen}
+              onClick={() => void deleteSelected()}
             >
               {t("delete")}
             </Button>
@@ -191,13 +204,7 @@ export function PeopleList({ userId }: { userId: string }) {
           <div className="flex items-center gap-2" role="group" aria-label={t("selectedGroup")}>
             <span aria-live="polite">{t("selected", { count: checked.length })}</span>
             {checked.length > 0 && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={deleting}
-                onClick={() => setSelected(new Set())}
-              >
+              <Button type="button" variant="ghost" size="sm" disabled={isOpen} onClick={() => setSelected(new Set())}>
                 {t("clear")}
               </Button>
             )}
@@ -211,17 +218,6 @@ export function PeopleList({ userId }: { userId: string }) {
             showStatus={shown.has("Status")}
           />
         )}
-      />
-      <DeleteDialog
-        copy="people.delete"
-        mutation={deletion}
-        open={deleting}
-        items={people}
-        onOpenChange={setDeleting}
-        onSettled={(failedIds) => {
-          setSelected(new Set(failedIds));
-          void query.refetch();
-        }}
       />
     </section>
   );

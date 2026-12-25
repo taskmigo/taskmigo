@@ -4,6 +4,7 @@ import type { PlaygroundDraft } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { getNodeValue } from "jsonc-parser";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
@@ -40,9 +41,10 @@ const nextId = () => "input-" + ++created;
 /** Try a draft Statement against made-up or real cases before it affects anyone. */
 export function StatementPlayground() {
   const t = useTranslations("statementPlayground");
+  const { open } = useDialogs();
   const errorText = useErrorText();
   const sdk = useSDK();
-  const operationsQuery = usePlaygroundOperations();
+  const { query: operationsQuery, load: loadOperations } = usePlaygroundOperations();
   const operations = useMemo(() => operationsQuery.data ?? [], [operationsQuery.data]);
   const [model, setModel] = useState(emptyDraft);
 
@@ -58,8 +60,6 @@ export function StatementPlayground() {
   const [refused, setRefused] = useState<{ draft: PlaygroundDraft | undefined; error: string }>();
   // Inputs of the last run. One that is still being written is not reported as incomplete.
   const [attempted, setAttempted] = useState<ReadonlySet<string>>(new Set());
-  const [creating, setCreating] = useState(false);
-  const [pickingTicket, setPickingTicket] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const mutation = useRunPlayground();
 
@@ -155,18 +155,20 @@ export function StatementPlayground() {
   }
 
   async function fillFromTicket(id: string) {
+    // The picker can open before the actions are there.
+    const actions = await loadOperations();
     const detail = unwrapSdkResult(await sdk.tickets.get({ id })).data;
     const { input: current, root } = readInput(selected?.source ?? "");
     const edited = (root && (getNodeValue(root) as { user?: unknown } | undefined)) ?? {};
-    const covered = coveredOperations(operations, model);
+    const covered = coveredOperations(actions, model);
 
     const operation =
-      (current && isTicketAction(current.path) && findOperation(operations, current.method, current.path)) ||
+      (current && isTicketAction(current.path) && findOperation(actions, current.method, current.path)) ||
       covered.find(({ path, attributes }) => isTicketAction(path) && attributes.length > 0) ||
-      operations.find(({ path, attributes }) => isTicketAction(path) && attributes.length > 0);
+      actions.find(({ path, attributes }) => isTicketAction(path) && attributes.length > 0);
 
     if (!operation || !selected) {
-      return;
+      return false;
     }
 
     const name = await nameTemplate(detail.ticket.ticketTypeId, detail.template.version);
@@ -181,7 +183,23 @@ export function StatementPlayground() {
       }),
     });
 
-    setPickingTicket(false);
+    return true;
+  }
+
+  async function createStatement() {
+    if (!draft) {
+      return;
+    }
+
+    const code = await open(CreateStatementDialog, {
+      draft,
+      roleNames: model.roles.map(({ displayName }) => displayName),
+    });
+
+    if (code) {
+      setKept({ model, inputs });
+      setAnnouncement(t("created", { code }));
+    }
   }
 
   const failure = errorText(operationsQuery.error ?? mutation.error);
@@ -193,7 +211,7 @@ export function StatementPlayground() {
         title={t("title")}
         description={t("subtitle")}
         action={
-          <Button type="button" disabled={!draft || draftError !== undefined} onClick={() => setCreating(true)}>
+          <Button type="button" disabled={!draft || draftError !== undefined} onClick={() => void createStatement()}>
             {t("createStatement")}
           </Button>
         }
@@ -234,25 +252,11 @@ export function StatementPlayground() {
           setInputs(inputs.filter(({ id }) => id !== selected.id));
           setSelectedId((inputs[index + 1] ?? inputs[index - 1])?.id);
         }}
-        onFromTicket={() => setPickingTicket(true)}
+        onFromTicket={() => void open(TicketPicker, { onPick: fillFromTicket })}
         onRun={() => void runAll()}
       />
       {run?.result.current && (
         <ResultSection key={selected.id} name={selected.name || t("unnamed")} run={run} stale={stale} />
-      )}
-      <TicketPicker open={pickingTicket} onOpenChange={setPickingTicket} onPick={fillFromTicket} />
-      {draft && (
-        <CreateStatementDialog
-          open={creating}
-          onOpenChange={setCreating}
-          draft={draft}
-          roleNames={model.roles.map(({ displayName }) => displayName)}
-          onCreated={(code) => {
-            setCreating(false);
-            setKept({ model, inputs });
-            setAnnouncement(t("created", { code }));
-          }}
-        />
       )}
     </section>
   );

@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Dialogs open through one shared mechanism, so a screen calls a function and waits for the answer instead of keeping its own open, pending and error state. Creating a Statement, filling an input from a Ticket, and confirming the changes to a person, Group or Role can no longer be dismissed while the request runs.
+time: 2026-12-25T03:40:00Z

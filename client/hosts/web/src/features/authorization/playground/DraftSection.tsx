@@ -3,6 +3,7 @@
 import type { PlaygroundDraft, PlaygroundOperation } from "@taskmigo/protocol";
 import { Button } from "@taskmigo/ui/Button";
 import { CodeEditor } from "@taskmigo/ui/CodeEditor";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import { Plus, X } from "lucide-react";
@@ -74,12 +75,24 @@ export const DraftSection = memo(function DraftSection({
   onChange: (patch: Partial<DraftModel>) => void;
 }) {
   const t = useTranslations("statementPlayground");
-  const [picking, setPicking] = useState(false);
+  const { open } = useDialogs();
   const [caret, setCaret] = useState(draft.policy.length);
   const labelId = useId();
   const messageId = useId();
   const targetId = useId();
   const covered = coveredOperations(operations, draft);
+
+  async function addRoles() {
+    const roles = await open(AssignmentPicker, {
+      kind: "roles",
+      description: t("pickRoles"),
+      selected: draft.roles,
+    });
+
+    if (roles) {
+      onChange({ roles });
+    }
+  }
 
   return (
     <PlaygroundSection
@@ -100,7 +113,7 @@ export const DraftSection = memo(function DraftSection({
               <X />
             </Button>
           ))}
-          <Button type="button" variant="outline" onClick={() => setPicking(true)}>
+          <Button type="button" variant="outline" onClick={() => void addRoles()}>
             <Plus /> {t("addRole")}
           </Button>
         </>
@@ -173,17 +186,6 @@ export const DraftSection = memo(function DraftSection({
           {error}
         </p>
       </div>
-      <AssignmentPicker
-        kind="roles"
-        description={t("pickRoles")}
-        selected={draft.roles}
-        open={picking}
-        onOpenChange={setPicking}
-        onDone={(roles) => {
-          onChange({ roles });
-          setPicking(false);
-        }}
-      />
     </PlaygroundSection>
   );
 });

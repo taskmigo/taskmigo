@@ -2,6 +2,7 @@
 
 import { translationLanguages, type TranslationLanguage } from "@taskmigo/foundation/locale";
 import { Button } from "@taskmigo/ui/Button";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Languages } from "lucide-react";
@@ -30,10 +31,22 @@ export function LabelEditor({
   const t = useTranslations("translations");
   const id = useId();
   const [touched, setTouched] = useState(false);
-  const [open, setOpen] = useState(false);
+  const { open } = useDialogs();
   const [field, ...options] = targets;
   const english = field.labels.en;
   const invalid = !validLabel(english) && (touched || english !== "");
+
+  async function translate() {
+    const edited = await open(TranslationEditor, {
+      subject: [english.trim(), fieldKey].filter(Boolean).join(" · "),
+      targets,
+      languages,
+    });
+
+    if (edited) {
+      onChange(edited);
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -70,18 +83,10 @@ export function LabelEditor({
             {t("started", { started: startedLanguages(targets, languages), total: languages.length })}
           </p>
         </div>
-        <Button variant="outline" disabled={disabled} aria-label={t("manageLabel")} onClick={() => setOpen(true)}>
+        <Button variant="outline" disabled={disabled} aria-label={t("manageLabel")} onClick={() => void translate()}>
           {t("manage")}
         </Button>
       </div>
-      <TranslationEditor
-        open={open}
-        onOpenChange={setOpen}
-        subject={[english.trim(), fieldKey].filter(Boolean).join(" · ")}
-        targets={targets}
-        languages={languages}
-        onDone={onChange}
-      />
     </div>
   );
 }

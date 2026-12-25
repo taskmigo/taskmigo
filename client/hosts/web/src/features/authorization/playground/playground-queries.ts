@@ -21,12 +21,17 @@ type NamedType = TicketType & { key?: string | undefined };
 /** Only those who may test Statements can read the actions they govern, so a refusal also hides the page. */
 export function usePlaygroundOperations() {
   const { statementPlayground } = useSDK();
+  const client = useQueryClient();
 
-  return useQuery({
+  const read = {
     queryKey: [key, "operations"],
     ...reference,
-    queryFn: async ({ signal }) => unwrapSdkResult(await statementPlayground.operations({ signal })).data.operations,
-  });
+    queryFn: async ({ signal }: { signal: AbortSignal }) =>
+      unwrapSdkResult(await statementPlayground.operations({ signal })).data.operations,
+  };
+
+  /** `load` waits for the actions, for work that can start before they are shown. */
+  return { query: useQuery(read), load: async () => client.query(read) };
 }
 
 const templateName = (type: NamedType, version: number) => `${type.key ?? type.id}@${version}`;

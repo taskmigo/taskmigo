@@ -1,4 +1,5 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@taskmigo/ui/Dialog";
+import type { DialogControl } from "@taskmigo/ui/Dialogs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@taskmigo/ui/Table";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -105,66 +106,62 @@ export function StatementDialog({
   statement,
   input,
   users,
-  onClose,
+  dialog,
 }: {
-  statement: StatementRow | undefined;
+  statement: StatementRow;
   /** What the condition read. */
   input: ConditionInput;
   /** Users whose names need no lookup, such as a made-up one. */
   users: readonly KnownUser[];
-  onClose: () => void;
+  dialog: DialogControl;
 }) {
   const t = useTranslations("statementPlayground");
-  const values = statement ? conditionValues(statement.policy, input) : [];
+  const values = conditionValues(statement.policy, input);
 
   return (
-    <Dialog open={statement !== undefined} onOpenChange={(open) => !open && onClose()}>
+    <Dialog {...dialog.root}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
-        {statement && (
-          <>
-            <DialogHeader className="border-b pr-8 pb-4">
-              <DialogTitle className={statement.code ? "font-mono break-all" : undefined}>
-                {statement.code ?? t("draftName")}
-              </DialogTitle>
-              {statement.description && <DialogDescription>{statement.description}</DialogDescription>}
-            </DialogHeader>
-            <dl className="min-w-0 space-y-5">
-              <div className="grid grid-cols-2 gap-x-6">
-                <Entry label="Effect">
-                  <EffectBadge effect={statement.effect} />
-                </Entry>
-                <Entry label={t("columns.outcome")}>
-                  <span className="flex flex-wrap gap-2">
-                    <OutcomeBadge {...statement} />
-                    {statement.decides && <DecidesBadge {...statement} />}
-                  </span>
-                </Entry>
-              </div>
-              {(statement.error || statement.comparesAbsent) && (
-                <Entry label={t("note")}>
-                  <p className={statement.error ? "text-sm break-words text-destructive" : "text-sm"}>
-                    {statement.error ?? t("comparesAbsent")}
-                  </p>
-                </Entry>
-              )}
-              <Entry label={t("condition")}>
-                <pre className="rounded-md border bg-card px-3 py-2.5 font-mono text-sm leading-6 break-words whitespace-pre-wrap">
-                  {statement.policy}
-                </pre>
-              </Entry>
-              {values.length > 0 && (
-                <Entry label={t("values")}>
-                  <Values values={values} users={users} />
-                </Entry>
-              )}
-              {statement.sources.length > 0 && (
-                <Entry label={t("source.title", { count: statement.sources.length })}>
-                  <Grants sources={statement.sources} />
-                </Entry>
-              )}
-            </dl>
-          </>
-        )}
+        <DialogHeader className="border-b pr-8 pb-4">
+          <DialogTitle className={statement.code ? "font-mono break-all" : undefined}>
+            {statement.code ?? t("draftName")}
+          </DialogTitle>
+          {statement.description && <DialogDescription>{statement.description}</DialogDescription>}
+        </DialogHeader>
+        <dl className="min-w-0 space-y-5">
+          <div className="grid grid-cols-2 gap-x-6">
+            <Entry label="Effect">
+              <EffectBadge effect={statement.effect} />
+            </Entry>
+            <Entry label={t("columns.outcome")}>
+              <span className="flex flex-wrap gap-2">
+                <OutcomeBadge {...statement} />
+                {statement.decides && <DecidesBadge {...statement} />}
+              </span>
+            </Entry>
+          </div>
+          {(statement.error || statement.comparesAbsent) && (
+            <Entry label={t("note")}>
+              <p className={statement.error ? "text-sm break-words text-destructive" : "text-sm"}>
+                {statement.error ?? t("comparesAbsent")}
+              </p>
+            </Entry>
+          )}
+          <Entry label={t("condition")}>
+            <pre className="rounded-md border bg-card px-3 py-2.5 font-mono text-sm leading-6 break-words whitespace-pre-wrap">
+              {statement.policy}
+            </pre>
+          </Entry>
+          {values.length > 0 && (
+            <Entry label={t("values")}>
+              <Values values={values} users={users} />
+            </Entry>
+          )}
+          {statement.sources.length > 0 && (
+            <Entry label={t("source.title", { count: statement.sources.length })}>
+              <Grants sources={statement.sources} />
+            </Entry>
+          )}
+        </dl>
       </DialogContent>
     </Dialog>
   );
