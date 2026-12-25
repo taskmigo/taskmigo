@@ -5,7 +5,7 @@ test.describe("Pod replacement", { lock: "-exclusive-" }, () => {
   test("a rolling restart fails no request and keeps the user signed in", async ({ taskmigo, cluster }) => {
     test.setTimeout(420_000);
     const { account } = taskmigo.web;
-    const username = await test.step("Given a signed-in user", async () => taskmigo.signIn());
+    const username = await test.step("Given a signed-in user", async () => taskmigo.web.signIn());
     const traffic = await taskmigo.sessionTraffic();
 
     const answers = await test.step("When web and client restart while the user keeps working", async () =>
@@ -25,7 +25,7 @@ test.describe("Pod replacement", { lock: "-exclusive-" }, () => {
   test("losing a pod of each application does not sign the user out", async ({ taskmigo, cluster }) => {
     test.setTimeout(300_000);
     const { account } = taskmigo.web;
-    const username = await test.step("Given a signed-in user", async () => taskmigo.signIn());
+    const username = await test.step("Given a signed-in user", async () => taskmigo.web.signIn());
     const traffic = await taskmigo.sessionTraffic();
 
     const answers = await test.step("When a web pod and a client pod are killed", async () =>

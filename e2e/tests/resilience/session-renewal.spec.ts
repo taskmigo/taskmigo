@@ -16,7 +16,7 @@ test.describe("Session renewal", () => {
       test.setTimeout(120_000);
 
       const username = await test.step("Given a signed-in user without an open page", async () => {
-        const name = await taskmigo.signIn();
+        const name = await taskmigo.web.signIn();
         await taskmigo.page.goto("about:blank");
         return name;
       });

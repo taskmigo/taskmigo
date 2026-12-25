@@ -5,7 +5,7 @@ test.describe("Browser session", () => {
     "authenticated session survives a page reload",
     { annotation: { type: "requirement", description: "AUTHENTICATION-FR-0001" } },
     async ({ taskmigo }) => {
-      const username = await test.step("Given an authenticated user", async () => taskmigo.signIn());
+      const username = await test.step("Given an authenticated user", async () => taskmigo.web.signIn());
 
       await test.step("When the user reloads the page", async () => {
         await taskmigo.web.account.reload();
@@ -22,7 +22,7 @@ test.describe("Browser session", () => {
 
     try {
       await test.step("Given two tabs sharing an authenticated browser session", async () => {
-        await taskmigo.signIn();
+        await taskmigo.web.signIn();
         await other.goto(new URL("/work/ticket-fields", fieldsUrl).href);
         await expect(other.getByRole("heading", { name: "Ticket fields", exact: true })).toBeVisible();
         const status = await other.evaluate(async (url) => (await fetch(url, { cache: "no-store" })).status, fieldsUrl);

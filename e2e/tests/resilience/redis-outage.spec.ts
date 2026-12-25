@@ -5,7 +5,7 @@ test.describe("Redis outage", { lock: "-exclusive-" }, () => {
   test("an outage is reported as temporary and ends by itself", async ({ taskmigo, cluster }) => {
     test.setTimeout(240_000);
     const { account } = taskmigo.web;
-    const username = await test.step("Given a signed-in user", async () => taskmigo.signIn());
+    const username = await test.step("Given a signed-in user", async () => taskmigo.web.signIn());
     const traffic = await taskmigo.sessionTraffic();
 
     try {
