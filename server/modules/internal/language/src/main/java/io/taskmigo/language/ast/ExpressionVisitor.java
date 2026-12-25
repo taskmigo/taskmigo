@@ -22,4 +22,9 @@ public interface ExpressionVisitor<R> {
     R quantifier(QuantifierOperator operator, R collection, String elementName, R predicate, SourceSpan span);
 
     R length(R operand, SourceSpan span);
+
+    /// Translates a call. Only a consumer whose environment declares functions can meet one.
+    default R call(String name, List<R> arguments, LanguageType type, SourceSpan span) {
+        throw new IllegalArgumentException("function calls are not supported here: " + name);
+    }
 }

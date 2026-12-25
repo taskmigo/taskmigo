@@ -233,7 +233,7 @@ function Editor({
   const saveMessages: Record<number, string> = {
     409: t("saveConflict"),
     400: t("saveInvalid"),
-    403: t("saveUnavailable"),
+    403: t("saveRefused"),
     404: t("saveUnavailable"),
   };
 

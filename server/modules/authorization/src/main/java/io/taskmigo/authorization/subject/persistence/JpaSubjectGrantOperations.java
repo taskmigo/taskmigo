@@ -3,6 +3,9 @@ package io.taskmigo.authorization.subject.persistence;
 import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.application.SubjectGrantRepository;
 import io.taskmigo.authorization.subject.domain.SubjectGrants;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -26,6 +29,21 @@ public class JpaSubjectGrantOperations implements SubjectGrantRepository {
     @Override
     public SubjectGrants load(SubjectRef subject) {
         return new SubjectGrants(subject, this.roleIds(subject), this.statementIds(subject));
+    }
+
+    @Override
+    public Set<UUID> roleIdsOf(Collection<SubjectRef> subjects) {
+        Map<String, List<UUID>> idsByType = subjects
+            .stream()
+            .collect(Collectors.groupingBy(SubjectRef::type, Collectors.mapping(SubjectRef::id, Collectors.toList())));
+        return idsByType
+            .entrySet()
+            .stream()
+            .flatMap(entry ->
+                this.roleBindings.findAllBySubjectTypeAndSubjectIdIn(entry.getKey(), entry.getValue()).stream()
+            )
+            .map(SubjectRoleBindingEntity::roleId)
+            .collect(Collectors.toUnmodifiableSet());
     }
 
     @Override

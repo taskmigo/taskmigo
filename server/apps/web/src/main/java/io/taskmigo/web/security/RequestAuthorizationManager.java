@@ -11,7 +11,9 @@ import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.web.api.support.SelfServiceRoutes;
+import io.taskmigo.web.request.JsonRequestBody;
 import io.taskmigo.web.request.RequestRecording;
+import io.taskmigo.web.security.objectauthorization.ApiRouteCatalog;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
@@ -35,10 +37,12 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
 
     private final RequestAuthorization authorization;
     private final UserService users;
+    private final ApiRouteCatalog routes;
 
-    RequestAuthorizationManager(RequestAuthorization authorization, UserService users) {
+    RequestAuthorizationManager(RequestAuthorization authorization, UserService users, ApiRouteCatalog routes) {
         this.authorization = authorization;
         this.users = users;
+        this.routes = routes;
     }
 
     @Override
@@ -99,7 +103,12 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
             String path = context.getRequest().getRequestURI();
             RequestAuthorizationResult result = this.authorization.authorize(
                 new AuthorizationPrincipal(id, principalUsername(jwt, current)),
-                new AuthorizationRequest(method, path, context.getVariables())
+                new AuthorizationRequest(
+                    method,
+                    path,
+                    this.routes.variables(method, path),
+                    new JsonRequestBody(context.getRequest())
+                )
             );
             context.getRequest().setAttribute(AuthorizationContext.ATTRIBUTE, result.context());
             context.getRequest().setAttribute(DECISION_ATTRIBUTE, result.granted());

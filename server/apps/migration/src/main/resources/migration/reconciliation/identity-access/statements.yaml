@@ -317,3 +317,66 @@
       path: /api/v0/users/[^/]+/password
   policy: object.id == principal.id || object.username == "system" || object.status != "ACTIVE"
   absent: false
+
+- code: system_operator_role_deny_create
+  description: Lets only a System Operator create a User, Group or Role that has the System Operator Role.
+  effect: deny
+  scope: request
+  target:
+    api:
+      method: POST
+      path: /api/v0/(users|groups|roles)
+  policy: |
+    const role = "system-operator";
+    const mayGive = role in rolesOfUsers([principal.id]);
+    const gives = role in rolesOfRoles(request.body.roleIds) || role in rolesOfGroups(request.body.groupIds);
+    return !mayGive && gives;
+  absent: false
+
+- code: system_operator_role_deny_user_update
+  description: Lets only a System Operator give the System Operator Role to a User that does not have it.
+  effect: deny
+  scope: request
+  target:
+    api:
+      method: PATCH
+      path: /api/v0/users/[^/]+
+  policy: |
+    const role = "system-operator";
+    const mayGive = role in rolesOfUsers([principal.id]);
+    const gives = role in rolesOfRoles(request.body.roleIds) || role in rolesOfGroups(request.body.groupIds);
+    const has = role in rolesOfUsers([request.pathVariables.userId]);
+    return !mayGive && gives && !has;
+  absent: false
+
+- code: system_operator_role_deny_group_update
+  description: Lets only a System Operator give the System Operator Role to a Group that does not have it.
+  effect: deny
+  scope: request
+  target:
+    api:
+      method: PATCH
+      path: /api/v0/groups/[^/]+
+  policy: |
+    const role = "system-operator";
+    const mayGive = role in rolesOfUsers([principal.id]);
+    const gives = role in rolesOfRoles(request.body.roleIds) || role in rolesOfGroups(request.body.groupIds);
+    const has = role in rolesOfGroups([request.pathVariables.groupId]);
+    return !mayGive && gives && !has;
+  absent: false
+
+- code: system_operator_role_deny_role_update
+  description: Lets only a System Operator give the System Operator Role to a Role that does not have it.
+  effect: deny
+  scope: request
+  target:
+    api:
+      method: PATCH
+      path: /api/v0/roles/[^/]+
+  policy: |
+    const role = "system-operator";
+    const mayGive = role in rolesOfUsers([principal.id]);
+    const gives = role in rolesOfRoles(request.body.roleIds) || role in rolesOfGroups(request.body.groupIds);
+    const has = role in rolesOfRoles([request.pathVariables.roleId]);
+    return !mayGive && gives && !has;
+  absent: false

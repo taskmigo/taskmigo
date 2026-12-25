@@ -16,14 +16,20 @@ import java.util.UUID;
 /// Builds the consumer-owned Language schemas used by authorization.
 public final class AuthorizationEmbeddedLanguageSchemas {
 
+    /// The functions of Request conditions. Each takes a list of ids and returns the codes of the effective Roles.
+    public static final String ROLES_OF_USERS = "rolesOfUsers";
+    public static final String ROLES_OF_GROUPS = "rolesOfGroups";
+    public static final String ROLES_OF_ROLES = "rolesOfRoles";
+
     private static final EnvironmentSchema REQUEST = new EnvironmentSchema(
-        "taskmigo.authorization.request.0.3.2",
+        "taskmigo.authorization.request.0.4.0",
         Map.of(
             "principal",
             root(Map.of("id", string(), "username", string())),
             "request",
-            root(Map.of("method", string(), "path", string(), "pathVariables", dynamicString()))
-        )
+            root(Map.of("method", string(), "path", string(), "pathVariables", dynamicString(), "body", body()))
+        ),
+        Map.of(ROLES_OF_USERS, effectiveRoles(), ROLES_OF_GROUPS, effectiveRoles(), ROLES_OF_ROLES, effectiveRoles())
     );
 
     private AuthorizationEmbeddedLanguageSchemas() {}
@@ -138,6 +144,24 @@ public final class AuthorizationEmbeddedLanguageSchemas {
 
     private static EnvironmentSchema.Field string() {
         return new EnvironmentSchema.Field(LanguageType.Scalar.STRING, false, false);
+    }
+
+    private static EnvironmentSchema.Field strings(boolean nullable) {
+        return new EnvironmentSchema.Field(new LanguageType.ListType(LanguageType.Scalar.STRING), nullable, false);
+    }
+
+    /// A condition reads any list of a body by its name; a list that the request leaves out is null.
+    private static EnvironmentSchema.Field body() {
+        return new EnvironmentSchema.Field(
+            new LanguageType.StructuredType("request.body", Map.of()),
+            true,
+            false,
+            new LanguageType.ListType(LanguageType.Scalar.STRING)
+        );
+    }
+
+    private static EnvironmentSchema.Function effectiveRoles() {
+        return new EnvironmentSchema.Function(List.of(strings(true)), strings(false).type());
     }
 
     private static EnvironmentSchema.Field dynamicString() {

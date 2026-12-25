@@ -1,13 +1,14 @@
 package io.taskmigo.authorization.request.application.service;
 
 import io.taskmigo.authorization.core.AuthorizationException;
+import io.taskmigo.authorization.embeddedlanguage.AuthorizationEmbeddedLanguageSchemas;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.InvalidAttribute;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.ResourceReading;
 import io.taskmigo.authorization.request.AssumedAccess;
-import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.StatementPlayground;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.AttributeProblem.Kind;
+import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver.Resolution;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver.SourcedStatement;
@@ -18,6 +19,7 @@ import io.taskmigo.authorization.statement.ApiInfo;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.TargetInfo;
 import io.taskmigo.authorization.statement.application.api.StatementService;
+import io.taskmigo.language.FunctionCalls;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -27,6 +29,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /// Evaluates hypothetical requests with the compilation, evaluation and precedence rules of the live authorization.
@@ -39,17 +42,20 @@ public final class StatementPlaygroundService implements StatementPlayground {
     private final StatementAssessor assessor;
     private final ObjectAuthorizationSimulation objects;
     private final StatementService statements;
+    private final EffectiveRoleResolver roles;
 
     public StatementPlaygroundService(
         EffectiveStatementSourceResolver effective,
         StatementArtifactFactory artifacts,
         ObjectAuthorizationSimulation objects,
-        StatementService statements
+        StatementService statements,
+        EffectiveRoleResolver roles
     ) {
         this.effective = effective;
         this.assessor = new StatementAssessor(artifacts, objects);
         this.objects = objects;
         this.statements = statements;
+        this.roles = roles;
     }
 
     @Override
@@ -93,9 +99,10 @@ public final class StatementPlaygroundService implements StatementPlayground {
         Resolution resolution,
         Map<StatementInfo, Compiled> compiled
     ) {
-        Map<String, ?> roots = StatementAssessor.roots(
+        RequestConditions conditions = new RequestConditions(
             request.principal(),
-            new AuthorizationRequest(request.method(), request.path(), Map.of())
+            request.action(),
+            this.functions(request)
         );
         ResourceReading reading =
             request.resource() == null
@@ -122,10 +129,10 @@ public final class StatementPlaygroundService implements StatementPlayground {
                 ? this.assessor.assess(
                       info(draft),
                       resolution.candidates(),
-                      request.method(),
-                      request.path(),
+                      request.action().method(),
+                      request.action().path(),
                       compiled,
-                      roots,
+                      conditions,
                       reading,
                       missing
                   )
@@ -143,10 +150,10 @@ public final class StatementPlaygroundService implements StatementPlayground {
             Assessment assessment = this.assessor.assess(
                 sourced.statement(),
                 sourced.sources(),
-                request.method(),
-                request.path(),
+                request.action().method(),
+                request.action().path(),
                 compiled,
-                roots,
+                conditions,
                 reading,
                 missing
             );
@@ -179,6 +186,25 @@ public final class StatementPlaygroundService implements StatementPlayground {
                 .map(assessment -> publish(assessment, current, withDraft))
                 .toList()
         );
+    }
+
+    /// Answers functions about stored data, except about a made-up user, who has only what the input assumes.
+    private FunctionCalls functions(Request request) {
+        AssumedAccess assumed = request.assumed();
+        FunctionCalls stored = new RoleFunctions(this.roles);
+        if (assumed == null) {
+            return stored;
+        }
+        List<Object> madeUp = List.of(List.of(request.principal().id().toString()));
+        return (String name, List<@Nullable Object> arguments) ->
+            name.equals(AuthorizationEmbeddedLanguageSchemas.ROLES_OF_USERS) && arguments.equals(madeUp)
+                ? Stream.concat(
+                      this.roles.ofRoles(assumed.roleIds()).stream(),
+                      this.roles.ofGroups(assumed.groupIds()).stream()
+                  )
+                      .distinct()
+                      .toList()
+                : stored.call(name, arguments);
     }
 
     private static StatementInfo info(Draft draft) {

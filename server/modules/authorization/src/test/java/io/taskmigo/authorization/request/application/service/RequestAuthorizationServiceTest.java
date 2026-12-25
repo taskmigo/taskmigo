@@ -13,6 +13,7 @@ import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.RequestAuthorizationResult;
 import io.taskmigo.authorization.request.application.model.AuthorizationSnapshot;
+import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
 import io.taskmigo.authorization.statement.ApiInfo;
@@ -36,9 +37,11 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 class RequestAuthorizationServiceTest {
 
     private final EffectiveStatementResolver statements = mock(EffectiveStatementResolver.class);
+    private final EffectiveRoleResolver roles = mock(EffectiveRoleResolver.class);
     private final RequestAuthorizationService service = new RequestAuthorizationService(
         this.statements,
-        new StatementArtifactFactory(new LanguageCompiler(), ObjectAuthorizationTargetResolver.all(List.of()))
+        new StatementArtifactFactory(new LanguageCompiler(), ObjectAuthorizationTargetResolver.all(List.of())),
+        this.roles
     );
 
     /**

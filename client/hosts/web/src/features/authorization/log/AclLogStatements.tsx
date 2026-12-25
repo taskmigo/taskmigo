@@ -15,7 +15,7 @@ import { DecisionBadge, OutcomeBadge } from "../playground/OutcomeBadge.tsx";
 import { StatementName } from "../playground/ResultSection.tsx";
 import { StatementDialog } from "../playground/StatementDialog.tsx";
 import type { StatementRow } from "../playground/result-view.ts";
-import { conditionInput } from "./acl-log-input.ts";
+import { conditionInput, sentBody } from "./acl-log-input.ts";
 
 const columnHelper = createColumnHelper<DataTableFeatures, Row>();
 const answers = ["DENIES", "ALLOWS", "FAILS", "DOES_NOT_MATCH"] as const;
@@ -70,7 +70,7 @@ function StatementTable({ detail, part }: { detail: AclLogDetail; part: Part }) 
     (statement: StatementRow) =>
       void open(StatementDialog, {
         statement,
-        input: conditionInput(detail),
+        input: { ...conditionInput(detail), body: sentBody(detail) },
         users: actorUsername ? [{ id: actorId, username: actorUsername }] : [],
       }),
     [open, detail, actorId, actorUsername],

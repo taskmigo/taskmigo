@@ -1,0 +1,61 @@
+package io.taskmigo.authorization.request.application.service;
+
+import io.taskmigo.authorization.embeddedlanguage.AuthorizationEmbeddedLanguageSchemas;
+import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
+import io.taskmigo.language.FunctionCalls;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/// Answers the functions of Request conditions for one request.
+///
+/// It keeps every answer, so all conditions of the request, and whoever explains the decision afterwards, see the same.
+public final class RoleFunctions implements FunctionCalls {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(RoleFunctions.class);
+
+    private final EffectiveRoleResolver roles;
+    private final Map<Call, List<String>> answers = new HashMap<>();
+
+    public RoleFunctions(EffectiveRoleResolver roles) {
+        this.roles = roles;
+    }
+
+    @Override
+    public Object call(String name, List<@Nullable Object> arguments) {
+        // A list that the request leaves out gives nothing.
+        List<UUID> ids =
+            arguments.getFirst() instanceof List<?> texts
+                ? texts
+                      .stream()
+                      .map(text -> UUID.fromString(String.valueOf(text)))
+                      .toList()
+                : List.of();
+        return ids.isEmpty() ? List.of() : this.answers.computeIfAbsent(new Call(name, ids), this::answer);
+    }
+
+    private List<String> answer(Call call) {
+        try {
+            return this.find(call);
+        } catch (RuntimeException exception) {
+            // The condition fails, which refuses the request, and that alone would not show why.
+            LOGGER.warn("Cannot find the Roles that {} asks for", call.name(), exception);
+            throw exception;
+        }
+    }
+
+    private List<String> find(Call call) {
+        return switch (call.name()) {
+            case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_USERS -> this.roles.ofUsers(call.ids());
+            case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_GROUPS -> this.roles.ofGroups(call.ids());
+            case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_ROLES -> this.roles.ofRoles(call.ids());
+            default -> throw new IllegalArgumentException("unknown function: " + call.name());
+        };
+    }
+
+    private record Call(String name, List<UUID> ids) {}
+}

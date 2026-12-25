@@ -5,6 +5,10 @@
   statements:
     - ticket_history_request_creator
     - ticket_history_object_creator
+    - system_operator_role_deny_create
+    - system_operator_role_deny_user_update
+    - system_operator_role_deny_group_update
+    - system_operator_role_deny_role_update
 
 - code: system-operator
   displayName: System Operator
@@ -60,3 +64,7 @@
     - administrator_deny_user_effective_statements
     - administrator_deny_statement_playground
     - administrator_deny_acl_log
+    - system_operator_role_deny_create
+    - system_operator_role_deny_user_update
+    - system_operator_role_deny_group_update
+    - system_operator_role_deny_role_update

@@ -19,6 +19,7 @@ import io.taskmigo.authorization.request.application.resolution.EffectiveStateme
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver.Resolution;
 import io.taskmigo.authorization.request.application.service.StatementArtifactFactory;
 import io.taskmigo.authorization.request.application.service.StatementAssessor;
+import io.taskmigo.language.FunctionCalls;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QuerySchemaView;
 import java.nio.charset.StandardCharsets;
@@ -163,7 +164,8 @@ class AclLogQueueTest {
                 new AuthorizationPrincipal(UUID.randomUUID(), "alice"),
                 new AuthorizationRequest("GET", path, Map.of()),
                 List.of(),
-                granted
+                granted,
+                FunctionCalls.NONE
             ),
             object,
             exchange("", false)

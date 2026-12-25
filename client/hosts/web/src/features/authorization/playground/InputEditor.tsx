@@ -121,6 +121,7 @@ export function InputEditor({
                 keys: {
                   user: t("keys.user"),
                   request: t("keys.request"),
+                  body: t("keys.body"),
                   template: t("keys.template"),
                   object: t("keys.object"),
                   username: t("keys.username"),

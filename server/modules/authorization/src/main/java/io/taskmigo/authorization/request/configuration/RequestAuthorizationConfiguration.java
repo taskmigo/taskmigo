@@ -7,6 +7,7 @@ import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizati
 import io.taskmigo.authorization.request.application.api.EffectiveStatementDisplay;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.authorization.request.application.api.StatementPlayground;
+import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver;
 import io.taskmigo.authorization.request.application.service.EffectiveStatementDisplayService;
@@ -45,11 +46,13 @@ class RequestAuthorizationConfiguration {
     RequestAuthorization requestAuthorization(
         EffectiveStatementResolver statements,
         StatementArtifactFactory artifacts,
+        EffectiveRoleResolver roles,
         ObjectProvider<ObservationRegistry> observations
     ) {
         return new RequestAuthorizationService(
             statements,
             artifacts,
+            roles,
             observations.getIfAvailable(() -> ObservationRegistry.NOOP)
         );
     }
@@ -64,8 +67,9 @@ class RequestAuthorizationConfiguration {
         EffectiveStatementSourceResolver effective,
         StatementArtifactFactory artifacts,
         ObjectAuthorizationSimulation objects,
-        StatementService statements
+        StatementService statements,
+        EffectiveRoleResolver roles
     ) {
-        return new StatementPlaygroundService(effective, artifacts, objects, statements);
+        return new StatementPlaygroundService(effective, artifacts, objects, statements, roles);
     }
 }

@@ -32,6 +32,7 @@ const words: CompletionContext["words"] = {
   keys: {
     user: "who",
     request: "action",
+    body: "content",
     template: "version",
     object: "resource",
     username: "name",
@@ -112,6 +113,8 @@ const madeUp = (user: string) => readInput(`{"user": ${user}, "request": "GET /a
 const createdByMadeUp = (createdBy: string) =>
   `{"user": {"username": "new"}, "request": "GET /api/v0/tickets", "object": {"createdBy": ${createdBy}}}`;
 
+const sends = (body: string) => `{"user": "linh.tran", "request": "PATCH /api/v0/tickets/t-42", "body": ${body}}`;
+
 describe("Playground input", { meta }, () => {
   it("reads who does what to which resource", () => {
     expect(readInput(ticket('"title": "VPN", "customerImpact": null')).input).toEqual({
@@ -123,6 +126,13 @@ describe("Playground input", { meta }, () => {
     });
 
     expect(readInput('{"user": "linh.tran", "request": "GET /api/v0/roles"}').input).not.toHaveProperty("object");
+  });
+
+  it("reads what the request sends", () => {
+    expect(readInput(sends('{"roleIds": ["r-1"]}')).input).toMatchObject({ body: { roleIds: ["r-1"] } });
+    expect(issues(sends('{"roleIds": ["r-1"]}'))).toEqual([]);
+    expect(readInput(sends("[]")).input).toBeUndefined();
+    expect(issues(sends("[]"))).toEqual([{ text: "[]", code: "wrongType", expected: "OBJECT" }]);
   });
 
   it.each(['{"user": "linh.tran"}', '{"user": "", "request": "GET /a"}', '{"user": "a", "request": "GET /a",}', "[]"])(
@@ -231,9 +241,9 @@ describe("Playground input", { meta }, () => {
 describe("Playground input suggestions", { meta }, () => {
   it("starts an input and offers only the parts that are missing", async () => {
     expect(await choose("{ }", "|")).toBe("{\n  \n}");
-    expect(await labels("{|}")).toEqual(["user", "request", "template", "object"]);
-    expect(await labels('{"user": "a", "|}')).toEqual(["request", "template", "object"]);
-    expect(await labels('{"request": "POST /api/v0/roles", |}')).toEqual(["user"]);
+    expect(await labels("{|}")).toEqual(["user", "request", "body", "template", "object"]);
+    expect(await labels('{"user": "a", "|}')).toEqual(["request", "body", "template", "object"]);
+    expect(await labels('{"request": "POST /api/v0/roles", |}')).toEqual(["user", "body"]);
     expect(await labels('{"request": "GET /api/v0/users", |}')).toEqual(["user", "object"]);
   });
 

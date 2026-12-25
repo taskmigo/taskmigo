@@ -16,6 +16,7 @@ import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.Outcome;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver.Resolution;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver.SourcedStatement;
+import io.taskmigo.authorization.request.application.service.RequestConditions;
 import io.taskmigo.authorization.request.application.service.StatementAssessor;
 import io.taskmigo.authorization.request.application.service.StatementAssessor.Assessment;
 import io.taskmigo.authorization.request.application.service.StatementAssessor.Compiled;
@@ -160,7 +161,11 @@ final class RequestExplainer {
         Map<StatementInfo, Compiled> compiled,
         @Nullable ResourceReading reading
     ) {
-        Map<String, ?> roots = StatementAssessor.roots(evidence.principal(), evidence.request());
+        RequestConditions conditions = new RequestConditions(
+            evidence.principal(),
+            evidence.request(),
+            evidence.functions()
+        );
         List<Assessment> assessments = new ArrayList<>();
         for (StatementInfo statement : evidence.statements()) {
             Assessment assessment = this.assessor.assess(
@@ -169,7 +174,7 @@ final class RequestExplainer {
                 evidence.request().method(),
                 evidence.request().path(),
                 compiled,
-                roots,
+                conditions,
                 reading,
                 new HashSet<>()
             );

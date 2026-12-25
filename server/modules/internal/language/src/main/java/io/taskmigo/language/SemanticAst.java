@@ -72,7 +72,7 @@ record SemanticAst(
     }
 
     sealed interface Expression
-        permits Literal, Reference, ListLiteral, Binary, Unary, Conditional, Quantifier, Length
+        permits Literal, Reference, ListLiteral, Binary, Unary, Conditional, Quantifier, Length, Call
     {
         LanguageType type();
 
@@ -309,6 +309,23 @@ record SemanticAst(
     ) implements Expression {
         Length {
             Objects.requireNonNull(operand);
+            Objects.requireNonNull(type);
+            dependencies = immutableDependencies(dependencies);
+            Objects.requireNonNull(span);
+        }
+    }
+
+    /// A call of a function that the environment declares.
+    record Call(
+        String name,
+        List<Expression> arguments,
+        LanguageType type,
+        Set<String> dependencies,
+        LanguageDiagnostic.SourceSpan span
+    ) implements Expression {
+        Call {
+            Objects.requireNonNull(name);
+            arguments = List.copyOf(arguments);
             Objects.requireNonNull(type);
             dependencies = immutableDependencies(dependencies);
             Objects.requireNonNull(span);

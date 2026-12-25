@@ -57,6 +57,12 @@ final class SemanticExpressionMapper {
                 quantifier.span()
             );
             case SemanticAst.Length length -> visitor.length(map(length.operand(), visitor), length.span());
+            case SemanticAst.Call call -> visitor.call(
+                call.name(),
+                mapList(call.arguments(), visitor),
+                call.type(),
+                call.span()
+            );
         };
     }
 

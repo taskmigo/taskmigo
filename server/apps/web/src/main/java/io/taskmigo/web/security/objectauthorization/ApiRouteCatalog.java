@@ -2,6 +2,7 @@ package io.taskmigo.web.security.objectauthorization;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.SmartInitializingSingleton;
@@ -9,6 +10,7 @@ import org.springframework.http.server.PathContainer;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import org.springframework.web.util.pattern.PathPattern;
+import org.springframework.web.util.pattern.PathPattern.PathMatchInfo;
 import org.springframework.web.util.pattern.PathPatternParser;
 
 /// Lists the routes that Statements govern and finds the one that would serve a request.
@@ -39,13 +41,24 @@ public final class ApiRouteCatalog implements SmartInitializingSingleton {
 
     /// Returns the most specific route for a concrete path.
     public Optional<ApiRoute> find(String method, String path) {
+        return this.entry(method, PathContainer.parsePath(path)).map(Entry::route);
+    }
+
+    /// Returns the values that a concrete path has for the variables of its route, such as {@code userId}.
+    public Map<String, String> variables(String method, String path) {
         PathContainer container = PathContainer.parsePath(path);
+        return this.entry(method, container)
+            .flatMap(entry -> Optional.ofNullable(entry.pattern().matchAndExtract(container)))
+            .map(PathMatchInfo::getUriVariables)
+            .orElse(Map.of());
+    }
+
+    private Optional<Entry> entry(String method, PathContainer container) {
         return this.entries
             .stream()
             .filter(entry -> entry.route().method().equals("*") || entry.route().method().equals(method))
             .filter(entry -> entry.pattern().matches(container))
-            .min(Comparator.comparing(Entry::pattern))
-            .map(Entry::route);
+            .min(Comparator.comparing(Entry::pattern));
     }
 
     private record Entry(ApiRoute route, PathPattern pattern) {}

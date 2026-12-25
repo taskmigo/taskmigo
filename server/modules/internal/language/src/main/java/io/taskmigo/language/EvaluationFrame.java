@@ -18,6 +18,7 @@ final class EvaluationFrame {
     private static final Object[] EMPTY_BINDING_VALUES = new Object[0];
 
     private final Map<String, ?> roots;
+    private final FunctionCalls functions;
     private final @Nullable Object[] rootValues;
     private final byte[] rootStates;
     private final @Nullable Object[] localValues;
@@ -26,8 +27,9 @@ final class EvaluationFrame {
     private @Nullable Object[] bindingValues = EMPTY_BINDING_VALUES;
     private int bindingCount;
 
-    private EvaluationFrame(Map<String, ?> roots, int rootSlots, int localSlots) {
+    private EvaluationFrame(Map<String, ?> roots, FunctionCalls functions, int rootSlots, int localSlots) {
         this.roots = Objects.requireNonNull(roots);
+        this.functions = Objects.requireNonNull(functions);
         this.rootValues = new Object[rootSlots];
         this.rootStates = new byte[rootSlots];
         this.localValues = new Object[localSlots];
@@ -35,11 +37,23 @@ final class EvaluationFrame {
     }
 
     static EvaluationFrame of(Map<String, ?> roots) {
-        return new EvaluationFrame(roots, 0, 0);
+        return new EvaluationFrame(roots, FunctionCalls.NONE, 0, 0);
     }
 
     static EvaluationFrame of(Map<String, ?> roots, int rootSlots, int localSlots) {
-        return new EvaluationFrame(roots, rootSlots, localSlots);
+        return new EvaluationFrame(roots, FunctionCalls.NONE, rootSlots, localSlots);
+    }
+
+    static EvaluationFrame of(Map<String, ?> roots, FunctionCalls functions, int rootSlots, int localSlots) {
+        return new EvaluationFrame(roots, functions, rootSlots, localSlots);
+    }
+
+    Object call(SemanticAst.Call call, List<@Nullable Object> arguments) {
+        Object answer = this.functions.call(call.name(), arguments);
+        if (!EmbeddedLanguageEvaluator.matchesType(answer, call.type())) {
+            throw failure("function answer has an incompatible type: " + call.name(), call.span());
+        }
+        return answer;
     }
 
     Set<String> rootNames() {

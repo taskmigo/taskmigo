@@ -13,17 +13,24 @@ public final class EnvironmentSchema {
 
     private final String identity;
     private final Map<String, Root> roots;
+    private final Map<String, Function> functions;
     private final Map<String, PathNode> paths;
     private final DependencyCatalog dependencies;
     private final String fingerprint;
 
+    /// Creates an environment without functions.
     public EnvironmentSchema(String identity, Map<String, Root> roots) {
+        this(identity, roots, Map.of());
+    }
+
+    public EnvironmentSchema(String identity, Map<String, Root> roots, Map<String, Function> functions) {
         Objects.requireNonNull(identity);
         if (identity.isBlank() || roots.isEmpty()) {
             throw new IllegalArgumentException("schema requires an identity and roots");
         }
         this.identity = identity;
         this.roots = Map.copyOf(roots);
+        this.functions = Map.copyOf(functions);
         this.dependencies = new DependencyCatalog(this.roots.keySet());
         HashMap<String, PathNode> indexed = new HashMap<>();
         this.roots.forEach((rootName, root) -> indexed.put(rootName, PathNode.root(root)));
@@ -39,6 +46,12 @@ public final class EnvironmentSchema {
     /// Returns immutable root declarations.
     public Map<String, Root> roots() {
         return this.roots;
+    }
+
+    /// Returns the declaration of a function, or null when the environment has no such function.
+    @Nullable
+    Function function(String name) {
+        return this.functions.get(name);
     }
 
     /// Resolves a static path or a member of a declared dynamic map.
@@ -60,7 +73,11 @@ public final class EnvironmentSchema {
             if (child == null) {
                 Field currentField = current.field();
                 if (currentField != null && currentField.dynamicMemberType() != null) {
-                    return new Field(currentField.dynamicMemberType(), false, currentField.symbolic());
+                    return new Field(
+                        currentField.dynamicMemberType(),
+                        currentField.nullable(),
+                        currentField.symbolic()
+                    );
                 }
                 return null;
             }
@@ -112,6 +129,9 @@ public final class EnvironmentSchema {
                     value.append('|').append(path).append(':').append(field)
                 );
             });
+        new TreeMap<>(this.functions).forEach((name, function) ->
+            value.append('|').append(name).append("()").append(function)
+        );
         return LanguageFingerprint.of(value.toString());
     }
 
@@ -123,7 +143,17 @@ public final class EnvironmentSchema {
         }
     }
 
+    /// Describes one function that the consumer answers through {@link FunctionCalls}. Its result is never null.
+    public record Function(List<Field> parameters, LanguageType result) {
+        public Function {
+            parameters = List.copyOf(parameters);
+            Objects.requireNonNull(result);
+        }
+    }
+
     /// Describes one typed path and whether its value may be null or remain symbolic.
+    ///
+    /// @param dynamicMemberType the type of every member of a map, whose members may be null when the map may be null
     public record Field(
         LanguageType type,
         boolean nullable,

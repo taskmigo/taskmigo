@@ -10,6 +10,9 @@ import java.util.UUID;
 public interface RoleEffectiveStatementRepository {
     Set<UUID> statementIdsForRoles(Collection<UUID> roleIds);
 
+    /// Returns the codes of the given Roles and of every Role they inherit. An unknown Role is left out.
+    Set<String> codesForRoles(Collection<UUID> roleIds);
+
     /// Returns, for each granted Role, that Role and every Role it inherits, with the direct Statements of each.
     Map<UUID, List<ReachableRole>> reachableRoles(Collection<UUID> grantedRoleIds);
 

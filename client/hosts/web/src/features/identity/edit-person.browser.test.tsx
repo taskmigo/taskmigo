@@ -61,3 +61,32 @@ test(
     expect(update).not.toHaveBeenCalled();
   },
 );
+
+test(
+  "a change that is not allowed says so and keeps what was entered",
+  { meta: { requirement: ["AUTHORIZATION-FR-0017", "USER-UI-0005"] } },
+  async () => {
+    render(
+      <IntlTestProvider>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <SDKProvider sdk={{ users: { get, update: async () => ({ ok: false, status: 403 }) } } as never}>
+            <DialogScope>
+              <EditPerson id="p1" />
+            </DialogScope>
+          </SDKProvider>
+        </QueryClientProvider>
+      </IntlTestProvider>,
+    );
+
+    const name = page.getByRole("textbox", { name: /^First name/ });
+    await userEvent.fill(name, "Grace");
+    await userEvent.click(page.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(page.getByRole("button", { name: "Confirm and save" }));
+
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("You are not allowed to save these changes. Nothing was saved.");
+
+    await expect.element(name).toHaveValue("Grace");
+  },
+);

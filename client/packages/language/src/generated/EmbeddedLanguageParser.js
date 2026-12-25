@@ -1,71 +1,76 @@
 // Generated from EmbeddedLanguage.g4 by ANTLR 4.13.2
 // jshint ignore: start
 import antlr4 from 'antlr4';
-const serializedATN = [4,1,44,214,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,
+const serializedATN = [4,1,44,231,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,
 4,2,5,7,5,2,6,7,6,2,7,7,7,2,8,7,8,2,9,7,9,2,10,7,10,2,11,7,11,2,12,7,12,
 2,13,7,13,2,14,7,14,2,15,7,15,2,16,7,16,2,17,7,17,2,18,7,18,2,19,7,19,2,
-20,7,20,2,21,7,21,2,22,7,22,2,23,7,23,1,0,5,0,50,8,0,10,0,12,0,53,9,0,1,
-0,1,0,1,1,1,1,1,1,1,2,1,2,1,2,3,2,63,8,2,1,3,1,3,5,3,67,8,3,10,3,12,3,70,
-9,3,1,3,1,3,1,4,1,4,1,4,1,4,1,4,1,4,1,5,1,5,1,5,1,5,1,6,1,6,1,6,1,6,1,6,
-1,6,1,6,1,6,3,6,92,8,6,3,6,94,8,6,1,7,1,7,1,8,1,8,1,8,5,8,101,8,8,10,8,12,
-8,104,9,8,1,9,1,9,1,9,5,9,109,8,9,10,9,12,9,112,9,9,1,10,1,10,1,10,5,10,
-117,8,10,10,10,12,10,120,9,10,1,11,1,11,1,11,5,11,125,8,11,10,11,12,11,128,
-9,11,1,12,1,12,1,12,3,12,133,8,12,1,13,1,13,1,13,5,13,138,8,13,10,13,12,
-13,141,9,13,1,14,1,14,1,14,5,14,146,8,14,10,14,12,14,149,9,14,1,15,1,15,
-1,15,3,15,154,8,15,1,16,1,16,1,16,1,16,1,16,1,16,1,16,1,16,1,16,1,16,3,16,
-166,8,16,1,17,1,17,1,17,5,17,171,8,17,10,17,12,17,174,9,17,1,18,1,18,1,18,
-1,18,5,18,180,8,18,10,18,12,18,183,9,18,3,18,185,8,18,1,18,1,18,1,19,1,19,
-1,19,1,19,1,19,1,19,1,19,1,19,1,19,1,20,1,20,1,21,1,21,1,21,1,21,1,21,1,
-22,1,22,1,22,1,22,1,22,1,22,1,22,1,23,1,23,1,23,0,0,24,0,2,4,6,8,10,12,14,
-16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,0,7,1,0,14,15,2,0,16,17,
-20,21,1,0,24,25,1,0,26,28,2,0,24,25,29,29,1,0,9,11,2,0,6,8,39,40,212,0,51,
-1,0,0,0,2,56,1,0,0,0,4,62,1,0,0,0,6,64,1,0,0,0,8,73,1,0,0,0,10,79,1,0,0,
-0,12,83,1,0,0,0,14,95,1,0,0,0,16,97,1,0,0,0,18,105,1,0,0,0,20,113,1,0,0,
-0,22,121,1,0,0,0,24,129,1,0,0,0,26,134,1,0,0,0,28,142,1,0,0,0,30,153,1,0,
-0,0,32,165,1,0,0,0,34,167,1,0,0,0,36,175,1,0,0,0,38,188,1,0,0,0,40,197,1,
-0,0,0,42,199,1,0,0,0,44,204,1,0,0,0,46,211,1,0,0,0,48,50,3,4,2,0,49,48,1,
-0,0,0,50,53,1,0,0,0,51,49,1,0,0,0,51,52,1,0,0,0,52,54,1,0,0,0,53,51,1,0,
-0,0,54,55,5,0,0,1,55,1,1,0,0,0,56,57,3,14,7,0,57,58,5,0,0,1,58,3,1,0,0,0,
-59,63,3,8,4,0,60,63,3,12,6,0,61,63,3,10,5,0,62,59,1,0,0,0,62,60,1,0,0,0,
-62,61,1,0,0,0,63,5,1,0,0,0,64,68,5,32,0,0,65,67,3,4,2,0,66,65,1,0,0,0,67,
-70,1,0,0,0,68,66,1,0,0,0,68,69,1,0,0,0,69,71,1,0,0,0,70,68,1,0,0,0,71,72,
-5,33,0,0,72,7,1,0,0,0,73,74,5,1,0,0,74,75,5,41,0,0,75,76,5,22,0,0,76,77,
-3,14,7,0,77,78,5,38,0,0,78,9,1,0,0,0,79,80,5,4,0,0,80,81,3,14,7,0,81,82,
-5,38,0,0,82,11,1,0,0,0,83,84,5,2,0,0,84,85,5,30,0,0,85,86,3,14,7,0,86,87,
-5,31,0,0,87,93,3,6,3,0,88,91,5,3,0,0,89,92,3,12,6,0,90,92,3,6,3,0,91,89,
-1,0,0,0,91,90,1,0,0,0,92,94,1,0,0,0,93,88,1,0,0,0,93,94,1,0,0,0,94,13,1,
-0,0,0,95,96,3,16,8,0,96,15,1,0,0,0,97,102,3,18,9,0,98,99,5,19,0,0,99,101,
-3,18,9,0,100,98,1,0,0,0,101,104,1,0,0,0,102,100,1,0,0,0,102,103,1,0,0,0,
-103,17,1,0,0,0,104,102,1,0,0,0,105,110,3,20,10,0,106,107,5,18,0,0,107,109,
-3,20,10,0,108,106,1,0,0,0,109,112,1,0,0,0,110,108,1,0,0,0,110,111,1,0,0,
-0,111,19,1,0,0,0,112,110,1,0,0,0,113,118,3,22,11,0,114,115,7,0,0,0,115,117,
-3,22,11,0,116,114,1,0,0,0,117,120,1,0,0,0,118,116,1,0,0,0,118,119,1,0,0,
-0,119,21,1,0,0,0,120,118,1,0,0,0,121,126,3,24,12,0,122,123,7,1,0,0,123,125,
-3,24,12,0,124,122,1,0,0,0,125,128,1,0,0,0,126,124,1,0,0,0,126,127,1,0,0,
-0,127,23,1,0,0,0,128,126,1,0,0,0,129,132,3,26,13,0,130,131,5,5,0,0,131,133,
-3,26,13,0,132,130,1,0,0,0,132,133,1,0,0,0,133,25,1,0,0,0,134,139,3,28,14,
-0,135,136,7,2,0,0,136,138,3,28,14,0,137,135,1,0,0,0,138,141,1,0,0,0,139,
-137,1,0,0,0,139,140,1,0,0,0,140,27,1,0,0,0,141,139,1,0,0,0,142,147,3,30,
-15,0,143,144,7,3,0,0,144,146,3,30,15,0,145,143,1,0,0,0,146,149,1,0,0,0,147,
-145,1,0,0,0,147,148,1,0,0,0,148,29,1,0,0,0,149,147,1,0,0,0,150,151,7,4,0,
-0,151,154,3,30,15,0,152,154,3,32,16,0,153,150,1,0,0,0,153,152,1,0,0,0,154,
-31,1,0,0,0,155,166,3,46,23,0,156,166,3,36,18,0,157,166,3,34,17,0,158,166,
-3,38,19,0,159,166,3,42,21,0,160,166,3,44,22,0,161,162,5,30,0,0,162,163,3,
-14,7,0,163,164,5,31,0,0,164,166,1,0,0,0,165,155,1,0,0,0,165,156,1,0,0,0,
-165,157,1,0,0,0,165,158,1,0,0,0,165,159,1,0,0,0,165,160,1,0,0,0,165,161,
-1,0,0,0,166,33,1,0,0,0,167,172,5,41,0,0,168,169,5,36,0,0,169,171,5,41,0,
-0,170,168,1,0,0,0,171,174,1,0,0,0,172,170,1,0,0,0,172,173,1,0,0,0,173,35,
-1,0,0,0,174,172,1,0,0,0,175,184,5,34,0,0,176,181,3,14,7,0,177,178,5,37,0,
-0,178,180,3,14,7,0,179,177,1,0,0,0,180,183,1,0,0,0,181,179,1,0,0,0,181,182,
-1,0,0,0,182,185,1,0,0,0,183,181,1,0,0,0,184,176,1,0,0,0,184,185,1,0,0,0,
-185,186,1,0,0,0,186,187,5,35,0,0,187,37,1,0,0,0,188,189,3,40,20,0,189,190,
-5,30,0,0,190,191,3,14,7,0,191,192,5,37,0,0,192,193,5,41,0,0,193,194,5,23,
-0,0,194,195,3,14,7,0,195,196,5,31,0,0,196,39,1,0,0,0,197,198,7,5,0,0,198,
-41,1,0,0,0,199,200,5,12,0,0,200,201,5,30,0,0,201,202,3,14,7,0,202,203,5,
-31,0,0,203,43,1,0,0,0,204,205,5,13,0,0,205,206,5,30,0,0,206,207,3,14,7,0,
-207,208,5,37,0,0,208,209,3,14,7,0,209,210,5,31,0,0,210,45,1,0,0,0,211,212,
-7,6,0,0,212,47,1,0,0,0,17,51,62,68,91,93,102,110,118,126,132,139,147,153,
-165,172,181,184];
+20,7,20,2,21,7,21,2,22,7,22,2,23,7,23,2,24,7,24,1,0,5,0,52,8,0,10,0,12,0,
+55,9,0,1,0,1,0,1,1,1,1,1,1,1,2,1,2,1,2,3,2,65,8,2,1,3,1,3,5,3,69,8,3,10,
+3,12,3,72,9,3,1,3,1,3,1,4,1,4,1,4,1,4,1,4,1,4,1,5,1,5,1,5,1,5,1,6,1,6,1,
+6,1,6,1,6,1,6,1,6,1,6,3,6,94,8,6,3,6,96,8,6,1,7,1,7,1,8,1,8,1,8,5,8,103,
+8,8,10,8,12,8,106,9,8,1,9,1,9,1,9,5,9,111,8,9,10,9,12,9,114,9,9,1,10,1,10,
+1,10,5,10,119,8,10,10,10,12,10,122,9,10,1,11,1,11,1,11,5,11,127,8,11,10,
+11,12,11,130,9,11,1,12,1,12,1,12,3,12,135,8,12,1,13,1,13,1,13,5,13,140,8,
+13,10,13,12,13,143,9,13,1,14,1,14,1,14,5,14,148,8,14,10,14,12,14,151,9,14,
+1,15,1,15,1,15,3,15,156,8,15,1,16,1,16,1,16,1,16,1,16,1,16,1,16,1,16,1,16,
+1,16,1,16,3,16,169,8,16,1,17,1,17,1,17,5,17,174,8,17,10,17,12,17,177,9,17,
+1,18,1,18,1,18,1,18,5,18,183,8,18,10,18,12,18,186,9,18,3,18,188,8,18,1,18,
+1,18,1,19,1,19,1,19,1,19,1,19,1,19,1,19,1,19,1,19,1,20,1,20,1,21,1,21,1,
+21,1,21,1,21,1,22,1,22,1,22,1,22,1,22,1,22,1,22,1,23,1,23,1,23,1,23,1,23,
+5,23,220,8,23,10,23,12,23,223,9,23,3,23,225,8,23,1,23,1,23,1,24,1,24,1,24,
+0,0,25,0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,
+48,0,7,1,0,14,15,2,0,16,17,20,21,1,0,24,25,1,0,26,28,2,0,24,25,29,29,1,0,
+9,11,2,0,6,8,39,40,231,0,53,1,0,0,0,2,58,1,0,0,0,4,64,1,0,0,0,6,66,1,0,0,
+0,8,75,1,0,0,0,10,81,1,0,0,0,12,85,1,0,0,0,14,97,1,0,0,0,16,99,1,0,0,0,18,
+107,1,0,0,0,20,115,1,0,0,0,22,123,1,0,0,0,24,131,1,0,0,0,26,136,1,0,0,0,
+28,144,1,0,0,0,30,155,1,0,0,0,32,168,1,0,0,0,34,170,1,0,0,0,36,178,1,0,0,
+0,38,191,1,0,0,0,40,200,1,0,0,0,42,202,1,0,0,0,44,207,1,0,0,0,46,214,1,0,
+0,0,48,228,1,0,0,0,50,52,3,4,2,0,51,50,1,0,0,0,52,55,1,0,0,0,53,51,1,0,0,
+0,53,54,1,0,0,0,54,56,1,0,0,0,55,53,1,0,0,0,56,57,5,0,0,1,57,1,1,0,0,0,58,
+59,3,14,7,0,59,60,5,0,0,1,60,3,1,0,0,0,61,65,3,8,4,0,62,65,3,12,6,0,63,65,
+3,10,5,0,64,61,1,0,0,0,64,62,1,0,0,0,64,63,1,0,0,0,65,5,1,0,0,0,66,70,5,
+32,0,0,67,69,3,4,2,0,68,67,1,0,0,0,69,72,1,0,0,0,70,68,1,0,0,0,70,71,1,0,
+0,0,71,73,1,0,0,0,72,70,1,0,0,0,73,74,5,33,0,0,74,7,1,0,0,0,75,76,5,1,0,
+0,76,77,5,41,0,0,77,78,5,22,0,0,78,79,3,14,7,0,79,80,5,38,0,0,80,9,1,0,0,
+0,81,82,5,4,0,0,82,83,3,14,7,0,83,84,5,38,0,0,84,11,1,0,0,0,85,86,5,2,0,
+0,86,87,5,30,0,0,87,88,3,14,7,0,88,89,5,31,0,0,89,95,3,6,3,0,90,93,5,3,0,
+0,91,94,3,12,6,0,92,94,3,6,3,0,93,91,1,0,0,0,93,92,1,0,0,0,94,96,1,0,0,0,
+95,90,1,0,0,0,95,96,1,0,0,0,96,13,1,0,0,0,97,98,3,16,8,0,98,15,1,0,0,0,99,
+104,3,18,9,0,100,101,5,19,0,0,101,103,3,18,9,0,102,100,1,0,0,0,103,106,1,
+0,0,0,104,102,1,0,0,0,104,105,1,0,0,0,105,17,1,0,0,0,106,104,1,0,0,0,107,
+112,3,20,10,0,108,109,5,18,0,0,109,111,3,20,10,0,110,108,1,0,0,0,111,114,
+1,0,0,0,112,110,1,0,0,0,112,113,1,0,0,0,113,19,1,0,0,0,114,112,1,0,0,0,115,
+120,3,22,11,0,116,117,7,0,0,0,117,119,3,22,11,0,118,116,1,0,0,0,119,122,
+1,0,0,0,120,118,1,0,0,0,120,121,1,0,0,0,121,21,1,0,0,0,122,120,1,0,0,0,123,
+128,3,24,12,0,124,125,7,1,0,0,125,127,3,24,12,0,126,124,1,0,0,0,127,130,
+1,0,0,0,128,126,1,0,0,0,128,129,1,0,0,0,129,23,1,0,0,0,130,128,1,0,0,0,131,
+134,3,26,13,0,132,133,5,5,0,0,133,135,3,26,13,0,134,132,1,0,0,0,134,135,
+1,0,0,0,135,25,1,0,0,0,136,141,3,28,14,0,137,138,7,2,0,0,138,140,3,28,14,
+0,139,137,1,0,0,0,140,143,1,0,0,0,141,139,1,0,0,0,141,142,1,0,0,0,142,27,
+1,0,0,0,143,141,1,0,0,0,144,149,3,30,15,0,145,146,7,3,0,0,146,148,3,30,15,
+0,147,145,1,0,0,0,148,151,1,0,0,0,149,147,1,0,0,0,149,150,1,0,0,0,150,29,
+1,0,0,0,151,149,1,0,0,0,152,153,7,4,0,0,153,156,3,30,15,0,154,156,3,32,16,
+0,155,152,1,0,0,0,155,154,1,0,0,0,156,31,1,0,0,0,157,169,3,48,24,0,158,169,
+3,36,18,0,159,169,3,34,17,0,160,169,3,38,19,0,161,169,3,42,21,0,162,169,
+3,44,22,0,163,169,3,46,23,0,164,165,5,30,0,0,165,166,3,14,7,0,166,167,5,
+31,0,0,167,169,1,0,0,0,168,157,1,0,0,0,168,158,1,0,0,0,168,159,1,0,0,0,168,
+160,1,0,0,0,168,161,1,0,0,0,168,162,1,0,0,0,168,163,1,0,0,0,168,164,1,0,
+0,0,169,33,1,0,0,0,170,175,5,41,0,0,171,172,5,36,0,0,172,174,5,41,0,0,173,
+171,1,0,0,0,174,177,1,0,0,0,175,173,1,0,0,0,175,176,1,0,0,0,176,35,1,0,0,
+0,177,175,1,0,0,0,178,187,5,34,0,0,179,184,3,14,7,0,180,181,5,37,0,0,181,
+183,3,14,7,0,182,180,1,0,0,0,183,186,1,0,0,0,184,182,1,0,0,0,184,185,1,0,
+0,0,185,188,1,0,0,0,186,184,1,0,0,0,187,179,1,0,0,0,187,188,1,0,0,0,188,
+189,1,0,0,0,189,190,5,35,0,0,190,37,1,0,0,0,191,192,3,40,20,0,192,193,5,
+30,0,0,193,194,3,14,7,0,194,195,5,37,0,0,195,196,5,41,0,0,196,197,5,23,0,
+0,197,198,3,14,7,0,198,199,5,31,0,0,199,39,1,0,0,0,200,201,7,5,0,0,201,41,
+1,0,0,0,202,203,5,12,0,0,203,204,5,30,0,0,204,205,3,14,7,0,205,206,5,31,
+0,0,206,43,1,0,0,0,207,208,5,13,0,0,208,209,5,30,0,0,209,210,3,14,7,0,210,
+211,5,37,0,0,211,212,3,14,7,0,212,213,5,31,0,0,213,45,1,0,0,0,214,215,5,
+41,0,0,215,224,5,30,0,0,216,221,3,14,7,0,217,218,5,37,0,0,218,220,3,14,7,
+0,219,217,1,0,0,0,220,223,1,0,0,0,221,219,1,0,0,0,221,222,1,0,0,0,222,225,
+1,0,0,0,223,221,1,0,0,0,224,216,1,0,0,0,224,225,1,0,0,0,225,226,1,0,0,0,
+226,227,5,31,0,0,227,47,1,0,0,0,228,229,7,6,0,0,229,49,1,0,0,0,19,53,64,
+70,93,95,104,112,120,128,134,141,149,155,168,175,184,187,221,224];
 
 
 const atn = new antlr4.atn.ATNDeserializer().deserialize(serializedATN);
@@ -100,7 +105,7 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
                          "additiveExpression", "multiplicativeExpression", 
                          "unaryExpression", "primary", "reference", "listLiteral", 
                          "quantifierExpression", "quantifier", "lengthExpression", 
-                         "containsExpression", "literal" ];
+                         "containsExpression", "callExpression", "literal" ];
 
     constructor(input) {
         super(input);
@@ -118,17 +123,17 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 51;
+	        this.state = 53;
 	        this._errHandler.sync(this);
 	        _la = this._input.LA(1);
 	        while((((_la) & ~0x1f) === 0 && ((1 << _la) & 22) !== 0)) {
-	            this.state = 48;
+	            this.state = 50;
 	            this.statement();
-	            this.state = 53;
+	            this.state = 55;
 	            this._errHandler.sync(this);
 	            _la = this._input.LA(1);
 	        }
-	        this.state = 54;
+	        this.state = 56;
 	        this.match(EmbeddedLanguageParser.EOF);
 	    } catch (re) {
 	    	if(re instanceof antlr4.error.RecognitionException) {
@@ -151,9 +156,9 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    this.enterRule(localctx, 2, EmbeddedLanguageParser.RULE_expressionSource);
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 56;
+	        this.state = 58;
 	        this.expression();
-	        this.state = 57;
+	        this.state = 59;
 	        this.match(EmbeddedLanguageParser.EOF);
 	    } catch (re) {
 	    	if(re instanceof antlr4.error.RecognitionException) {
@@ -175,22 +180,22 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    let localctx = new StatementContext(this, this._ctx, this.state);
 	    this.enterRule(localctx, 4, EmbeddedLanguageParser.RULE_statement);
 	    try {
-	        this.state = 62;
+	        this.state = 64;
 	        this._errHandler.sync(this);
 	        switch(this._input.LA(1)) {
 	        case 1:
 	            this.enterOuterAlt(localctx, 1);
-	            this.state = 59;
+	            this.state = 61;
 	            this.constDecl();
 	            break;
 	        case 2:
 	            this.enterOuterAlt(localctx, 2);
-	            this.state = 60;
+	            this.state = 62;
 	            this.ifStatement();
 	            break;
 	        case 4:
 	            this.enterOuterAlt(localctx, 3);
-	            this.state = 61;
+	            this.state = 63;
 	            this.returnStatement();
 	            break;
 	        default:
@@ -218,19 +223,19 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 64;
+	        this.state = 66;
 	        this.match(EmbeddedLanguageParser.LBRACE);
-	        this.state = 68;
+	        this.state = 70;
 	        this._errHandler.sync(this);
 	        _la = this._input.LA(1);
 	        while((((_la) & ~0x1f) === 0 && ((1 << _la) & 22) !== 0)) {
-	            this.state = 65;
+	            this.state = 67;
 	            this.statement();
-	            this.state = 70;
+	            this.state = 72;
 	            this._errHandler.sync(this);
 	            _la = this._input.LA(1);
 	        }
-	        this.state = 71;
+	        this.state = 73;
 	        this.match(EmbeddedLanguageParser.RBRACE);
 	    } catch (re) {
 	    	if(re instanceof antlr4.error.RecognitionException) {
@@ -253,15 +258,15 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    this.enterRule(localctx, 8, EmbeddedLanguageParser.RULE_constDecl);
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 73;
-	        this.match(EmbeddedLanguageParser.CONST);
-	        this.state = 74;
-	        this.match(EmbeddedLanguageParser.IDENT);
 	        this.state = 75;
-	        this.match(EmbeddedLanguageParser.ASSIGN);
+	        this.match(EmbeddedLanguageParser.CONST);
 	        this.state = 76;
-	        this.expression();
+	        this.match(EmbeddedLanguageParser.IDENT);
 	        this.state = 77;
+	        this.match(EmbeddedLanguageParser.ASSIGN);
+	        this.state = 78;
+	        this.expression();
+	        this.state = 79;
 	        this.match(EmbeddedLanguageParser.SEMICOLON);
 	    } catch (re) {
 	    	if(re instanceof antlr4.error.RecognitionException) {
@@ -284,11 +289,11 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    this.enterRule(localctx, 10, EmbeddedLanguageParser.RULE_returnStatement);
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 79;
-	        this.match(EmbeddedLanguageParser.RETURN);
-	        this.state = 80;
-	        this.expression();
 	        this.state = 81;
+	        this.match(EmbeddedLanguageParser.RETURN);
+	        this.state = 82;
+	        this.expression();
+	        this.state = 83;
 	        this.match(EmbeddedLanguageParser.SEMICOLON);
 	    } catch (re) {
 	    	if(re instanceof antlr4.error.RecognitionException) {
@@ -312,31 +317,31 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 83;
-	        this.match(EmbeddedLanguageParser.IF);
-	        this.state = 84;
-	        this.match(EmbeddedLanguageParser.LPAREN);
 	        this.state = 85;
-	        this.expression();
+	        this.match(EmbeddedLanguageParser.IF);
 	        this.state = 86;
-	        this.match(EmbeddedLanguageParser.RPAREN);
+	        this.match(EmbeddedLanguageParser.LPAREN);
 	        this.state = 87;
+	        this.expression();
+	        this.state = 88;
+	        this.match(EmbeddedLanguageParser.RPAREN);
+	        this.state = 89;
 	        this.block();
-	        this.state = 93;
+	        this.state = 95;
 	        this._errHandler.sync(this);
 	        _la = this._input.LA(1);
 	        if(_la===3) {
-	            this.state = 88;
+	            this.state = 90;
 	            this.match(EmbeddedLanguageParser.ELSE);
-	            this.state = 91;
+	            this.state = 93;
 	            this._errHandler.sync(this);
 	            switch(this._input.LA(1)) {
 	            case 2:
-	                this.state = 89;
+	                this.state = 91;
 	                this.ifStatement();
 	                break;
 	            case 32:
-	                this.state = 90;
+	                this.state = 92;
 	                this.block();
 	                break;
 	            default:
@@ -365,7 +370,7 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    this.enterRule(localctx, 14, EmbeddedLanguageParser.RULE_expression);
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 95;
+	        this.state = 97;
 	        this.orExpression();
 	    } catch (re) {
 	    	if(re instanceof antlr4.error.RecognitionException) {
@@ -389,17 +394,17 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 97;
+	        this.state = 99;
 	        this.andExpression();
-	        this.state = 102;
+	        this.state = 104;
 	        this._errHandler.sync(this);
 	        _la = this._input.LA(1);
 	        while(_la===19) {
-	            this.state = 98;
+	            this.state = 100;
 	            this.match(EmbeddedLanguageParser.OR);
-	            this.state = 99;
+	            this.state = 101;
 	            this.andExpression();
-	            this.state = 104;
+	            this.state = 106;
 	            this._errHandler.sync(this);
 	            _la = this._input.LA(1);
 	        }
@@ -425,17 +430,17 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 105;
+	        this.state = 107;
 	        this.equalityExpression();
-	        this.state = 110;
+	        this.state = 112;
 	        this._errHandler.sync(this);
 	        _la = this._input.LA(1);
 	        while(_la===18) {
-	            this.state = 106;
+	            this.state = 108;
 	            this.match(EmbeddedLanguageParser.AND);
-	            this.state = 107;
+	            this.state = 109;
 	            this.equalityExpression();
-	            this.state = 112;
+	            this.state = 114;
 	            this._errHandler.sync(this);
 	            _la = this._input.LA(1);
 	        }
@@ -461,13 +466,13 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 113;
+	        this.state = 115;
 	        this.comparisonExpression();
-	        this.state = 118;
+	        this.state = 120;
 	        this._errHandler.sync(this);
 	        _la = this._input.LA(1);
 	        while(_la===14 || _la===15) {
-	            this.state = 114;
+	            this.state = 116;
 	            _la = this._input.LA(1);
 	            if(!(_la===14 || _la===15)) {
 	            this._errHandler.recoverInline(this);
@@ -476,9 +481,9 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	            	this._errHandler.reportMatch(this);
 	                this.consume();
 	            }
-	            this.state = 115;
+	            this.state = 117;
 	            this.comparisonExpression();
-	            this.state = 120;
+	            this.state = 122;
 	            this._errHandler.sync(this);
 	            _la = this._input.LA(1);
 	        }
@@ -504,13 +509,13 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 121;
+	        this.state = 123;
 	        this.membershipExpression();
-	        this.state = 126;
+	        this.state = 128;
 	        this._errHandler.sync(this);
 	        _la = this._input.LA(1);
 	        while((((_la) & ~0x1f) === 0 && ((1 << _la) & 3342336) !== 0)) {
-	            this.state = 122;
+	            this.state = 124;
 	            _la = this._input.LA(1);
 	            if(!((((_la) & ~0x1f) === 0 && ((1 << _la) & 3342336) !== 0))) {
 	            this._errHandler.recoverInline(this);
@@ -519,9 +524,9 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	            	this._errHandler.reportMatch(this);
 	                this.consume();
 	            }
-	            this.state = 123;
+	            this.state = 125;
 	            this.membershipExpression();
-	            this.state = 128;
+	            this.state = 130;
 	            this._errHandler.sync(this);
 	            _la = this._input.LA(1);
 	        }
@@ -547,15 +552,15 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 129;
+	        this.state = 131;
 	        this.additiveExpression();
-	        this.state = 132;
+	        this.state = 134;
 	        this._errHandler.sync(this);
 	        _la = this._input.LA(1);
 	        if(_la===5) {
-	            this.state = 130;
+	            this.state = 132;
 	            this.match(EmbeddedLanguageParser.IN);
-	            this.state = 131;
+	            this.state = 133;
 	            this.additiveExpression();
 	        }
 
@@ -581,13 +586,13 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 134;
+	        this.state = 136;
 	        this.multiplicativeExpression();
-	        this.state = 139;
+	        this.state = 141;
 	        this._errHandler.sync(this);
 	        _la = this._input.LA(1);
 	        while(_la===24 || _la===25) {
-	            this.state = 135;
+	            this.state = 137;
 	            _la = this._input.LA(1);
 	            if(!(_la===24 || _la===25)) {
 	            this._errHandler.recoverInline(this);
@@ -596,9 +601,9 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	            	this._errHandler.reportMatch(this);
 	                this.consume();
 	            }
-	            this.state = 136;
+	            this.state = 138;
 	            this.multiplicativeExpression();
-	            this.state = 141;
+	            this.state = 143;
 	            this._errHandler.sync(this);
 	            _la = this._input.LA(1);
 	        }
@@ -624,13 +629,13 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 142;
+	        this.state = 144;
 	        this.unaryExpression();
-	        this.state = 147;
+	        this.state = 149;
 	        this._errHandler.sync(this);
 	        _la = this._input.LA(1);
 	        while((((_la) & ~0x1f) === 0 && ((1 << _la) & 469762048) !== 0)) {
-	            this.state = 143;
+	            this.state = 145;
 	            _la = this._input.LA(1);
 	            if(!((((_la) & ~0x1f) === 0 && ((1 << _la) & 469762048) !== 0))) {
 	            this._errHandler.recoverInline(this);
@@ -639,9 +644,9 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	            	this._errHandler.reportMatch(this);
 	                this.consume();
 	            }
-	            this.state = 144;
+	            this.state = 146;
 	            this.unaryExpression();
-	            this.state = 149;
+	            this.state = 151;
 	            this._errHandler.sync(this);
 	            _la = this._input.LA(1);
 	        }
@@ -666,14 +671,14 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    this.enterRule(localctx, 30, EmbeddedLanguageParser.RULE_unaryExpression);
 	    var _la = 0;
 	    try {
-	        this.state = 153;
+	        this.state = 155;
 	        this._errHandler.sync(this);
 	        switch(this._input.LA(1)) {
 	        case 24:
 	        case 25:
 	        case 29:
 	            this.enterOuterAlt(localctx, 1);
-	            this.state = 150;
+	            this.state = 152;
 	            _la = this._input.LA(1);
 	            if(!((((_la) & ~0x1f) === 0 && ((1 << _la) & 587202560) !== 0))) {
 	            this._errHandler.recoverInline(this);
@@ -682,7 +687,7 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	            	this._errHandler.reportMatch(this);
 	                this.consume();
 	            }
-	            this.state = 151;
+	            this.state = 153;
 	            this.unaryExpression();
 	            break;
 	        case 6:
@@ -699,7 +704,7 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	        case 40:
 	        case 41:
 	            this.enterOuterAlt(localctx, 2);
-	            this.state = 152;
+	            this.state = 154;
 	            this.primary();
 	            break;
 	        default:
@@ -725,56 +730,62 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    let localctx = new PrimaryContext(this, this._ctx, this.state);
 	    this.enterRule(localctx, 32, EmbeddedLanguageParser.RULE_primary);
 	    try {
-	        this.state = 165;
+	        this.state = 168;
 	        this._errHandler.sync(this);
-	        switch(this._input.LA(1)) {
-	        case 6:
-	        case 7:
-	        case 8:
-	        case 39:
-	        case 40:
+	        var la_ = this._interp.adaptivePredict(this._input,13,this._ctx);
+	        switch(la_) {
+	        case 1:
 	            this.enterOuterAlt(localctx, 1);
-	            this.state = 155;
+	            this.state = 157;
 	            this.literal();
 	            break;
-	        case 34:
+
+	        case 2:
 	            this.enterOuterAlt(localctx, 2);
-	            this.state = 156;
+	            this.state = 158;
 	            this.listLiteral();
 	            break;
-	        case 41:
+
+	        case 3:
 	            this.enterOuterAlt(localctx, 3);
-	            this.state = 157;
+	            this.state = 159;
 	            this.reference();
 	            break;
-	        case 9:
-	        case 10:
-	        case 11:
+
+	        case 4:
 	            this.enterOuterAlt(localctx, 4);
-	            this.state = 158;
+	            this.state = 160;
 	            this.quantifierExpression();
 	            break;
-	        case 12:
+
+	        case 5:
 	            this.enterOuterAlt(localctx, 5);
-	            this.state = 159;
+	            this.state = 161;
 	            this.lengthExpression();
 	            break;
-	        case 13:
+
+	        case 6:
 	            this.enterOuterAlt(localctx, 6);
-	            this.state = 160;
+	            this.state = 162;
 	            this.containsExpression();
 	            break;
-	        case 30:
+
+	        case 7:
 	            this.enterOuterAlt(localctx, 7);
-	            this.state = 161;
-	            this.match(EmbeddedLanguageParser.LPAREN);
-	            this.state = 162;
-	            this.expression();
 	            this.state = 163;
+	            this.callExpression();
+	            break;
+
+	        case 8:
+	            this.enterOuterAlt(localctx, 8);
+	            this.state = 164;
+	            this.match(EmbeddedLanguageParser.LPAREN);
+	            this.state = 165;
+	            this.expression();
+	            this.state = 166;
 	            this.match(EmbeddedLanguageParser.RPAREN);
 	            break;
-	        default:
-	            throw new antlr4.error.NoViableAltException(this);
+
 	        }
 	    } catch (re) {
 	    	if(re instanceof antlr4.error.RecognitionException) {
@@ -798,17 +809,17 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 167;
+	        this.state = 170;
 	        this.match(EmbeddedLanguageParser.IDENT);
-	        this.state = 172;
+	        this.state = 175;
 	        this._errHandler.sync(this);
 	        _la = this._input.LA(1);
 	        while(_la===36) {
-	            this.state = 168;
+	            this.state = 171;
 	            this.match(EmbeddedLanguageParser.DOT);
-	            this.state = 169;
+	            this.state = 172;
 	            this.match(EmbeddedLanguageParser.IDENT);
-	            this.state = 174;
+	            this.state = 177;
 	            this._errHandler.sync(this);
 	            _la = this._input.LA(1);
 	        }
@@ -834,29 +845,29 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 175;
+	        this.state = 178;
 	        this.match(EmbeddedLanguageParser.LBRACKET);
-	        this.state = 184;
+	        this.state = 187;
 	        this._errHandler.sync(this);
 	        _la = this._input.LA(1);
 	        if((((_la) & ~0x1f) === 0 && ((1 << _la) & 1660960704) !== 0) || ((((_la - 34)) & ~0x1f) === 0 && ((1 << (_la - 34)) & 225) !== 0)) {
-	            this.state = 176;
+	            this.state = 179;
 	            this.expression();
-	            this.state = 181;
+	            this.state = 184;
 	            this._errHandler.sync(this);
 	            _la = this._input.LA(1);
 	            while(_la===37) {
-	                this.state = 177;
+	                this.state = 180;
 	                this.match(EmbeddedLanguageParser.COMMA);
-	                this.state = 178;
+	                this.state = 181;
 	                this.expression();
-	                this.state = 183;
+	                this.state = 186;
 	                this._errHandler.sync(this);
 	                _la = this._input.LA(1);
 	            }
 	        }
 
-	        this.state = 186;
+	        this.state = 189;
 	        this.match(EmbeddedLanguageParser.RBRACKET);
 	    } catch (re) {
 	    	if(re instanceof antlr4.error.RecognitionException) {
@@ -879,21 +890,21 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    this.enterRule(localctx, 38, EmbeddedLanguageParser.RULE_quantifierExpression);
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 188;
-	        this.quantifier();
-	        this.state = 189;
-	        this.match(EmbeddedLanguageParser.LPAREN);
-	        this.state = 190;
-	        this.expression();
 	        this.state = 191;
-	        this.match(EmbeddedLanguageParser.COMMA);
+	        this.quantifier();
 	        this.state = 192;
-	        this.match(EmbeddedLanguageParser.IDENT);
+	        this.match(EmbeddedLanguageParser.LPAREN);
 	        this.state = 193;
-	        this.match(EmbeddedLanguageParser.ARROW);
-	        this.state = 194;
 	        this.expression();
+	        this.state = 194;
+	        this.match(EmbeddedLanguageParser.COMMA);
 	        this.state = 195;
+	        this.match(EmbeddedLanguageParser.IDENT);
+	        this.state = 196;
+	        this.match(EmbeddedLanguageParser.ARROW);
+	        this.state = 197;
+	        this.expression();
+	        this.state = 198;
 	        this.match(EmbeddedLanguageParser.RPAREN);
 	    } catch (re) {
 	    	if(re instanceof antlr4.error.RecognitionException) {
@@ -917,7 +928,7 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 197;
+	        this.state = 200;
 	        _la = this._input.LA(1);
 	        if(!((((_la) & ~0x1f) === 0 && ((1 << _la) & 3584) !== 0))) {
 	        this._errHandler.recoverInline(this);
@@ -947,13 +958,13 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    this.enterRule(localctx, 42, EmbeddedLanguageParser.RULE_lengthExpression);
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 199;
-	        this.match(EmbeddedLanguageParser.LEN);
-	        this.state = 200;
-	        this.match(EmbeddedLanguageParser.LPAREN);
-	        this.state = 201;
-	        this.expression();
 	        this.state = 202;
+	        this.match(EmbeddedLanguageParser.LEN);
+	        this.state = 203;
+	        this.match(EmbeddedLanguageParser.LPAREN);
+	        this.state = 204;
+	        this.expression();
+	        this.state = 205;
 	        this.match(EmbeddedLanguageParser.RPAREN);
 	    } catch (re) {
 	    	if(re instanceof antlr4.error.RecognitionException) {
@@ -976,17 +987,65 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 	    this.enterRule(localctx, 44, EmbeddedLanguageParser.RULE_containsExpression);
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 204;
-	        this.match(EmbeddedLanguageParser.CONTAINS);
-	        this.state = 205;
-	        this.match(EmbeddedLanguageParser.LPAREN);
-	        this.state = 206;
-	        this.expression();
 	        this.state = 207;
-	        this.match(EmbeddedLanguageParser.COMMA);
+	        this.match(EmbeddedLanguageParser.CONTAINS);
 	        this.state = 208;
-	        this.expression();
+	        this.match(EmbeddedLanguageParser.LPAREN);
 	        this.state = 209;
+	        this.expression();
+	        this.state = 210;
+	        this.match(EmbeddedLanguageParser.COMMA);
+	        this.state = 211;
+	        this.expression();
+	        this.state = 212;
+	        this.match(EmbeddedLanguageParser.RPAREN);
+	    } catch (re) {
+	    	if(re instanceof antlr4.error.RecognitionException) {
+		        localctx.exception = re;
+		        this._errHandler.reportError(this, re);
+		        this._errHandler.recover(this, re);
+		    } else {
+		    	throw re;
+		    }
+	    } finally {
+	        this.exitRule();
+	    }
+	    return localctx;
+	}
+
+
+
+	callExpression() {
+	    let localctx = new CallExpressionContext(this, this._ctx, this.state);
+	    this.enterRule(localctx, 46, EmbeddedLanguageParser.RULE_callExpression);
+	    var _la = 0;
+	    try {
+	        this.enterOuterAlt(localctx, 1);
+	        this.state = 214;
+	        this.match(EmbeddedLanguageParser.IDENT);
+	        this.state = 215;
+	        this.match(EmbeddedLanguageParser.LPAREN);
+	        this.state = 224;
+	        this._errHandler.sync(this);
+	        _la = this._input.LA(1);
+	        if((((_la) & ~0x1f) === 0 && ((1 << _la) & 1660960704) !== 0) || ((((_la - 34)) & ~0x1f) === 0 && ((1 << (_la - 34)) & 225) !== 0)) {
+	            this.state = 216;
+	            this.expression();
+	            this.state = 221;
+	            this._errHandler.sync(this);
+	            _la = this._input.LA(1);
+	            while(_la===37) {
+	                this.state = 217;
+	                this.match(EmbeddedLanguageParser.COMMA);
+	                this.state = 218;
+	                this.expression();
+	                this.state = 223;
+	                this._errHandler.sync(this);
+	                _la = this._input.LA(1);
+	            }
+	        }
+
+	        this.state = 226;
 	        this.match(EmbeddedLanguageParser.RPAREN);
 	    } catch (re) {
 	    	if(re instanceof antlr4.error.RecognitionException) {
@@ -1006,11 +1065,11 @@ export default class EmbeddedLanguageParser extends antlr4.Parser {
 
 	literal() {
 	    let localctx = new LiteralContext(this, this._ctx, this.state);
-	    this.enterRule(localctx, 46, EmbeddedLanguageParser.RULE_literal);
+	    this.enterRule(localctx, 48, EmbeddedLanguageParser.RULE_literal);
 	    var _la = 0;
 	    try {
 	        this.enterOuterAlt(localctx, 1);
-	        this.state = 211;
+	        this.state = 228;
 	        _la = this._input.LA(1);
 	        if(!((((_la) & ~0x1f) === 0 && ((1 << _la) & 448) !== 0) || _la===39 || _la===40)) {
 	        this._errHandler.recoverInline(this);
@@ -1105,7 +1164,8 @@ EmbeddedLanguageParser.RULE_quantifierExpression = 19;
 EmbeddedLanguageParser.RULE_quantifier = 20;
 EmbeddedLanguageParser.RULE_lengthExpression = 21;
 EmbeddedLanguageParser.RULE_containsExpression = 22;
-EmbeddedLanguageParser.RULE_literal = 23;
+EmbeddedLanguageParser.RULE_callExpression = 23;
+EmbeddedLanguageParser.RULE_literal = 24;
 
 class ProgramContext extends antlr4.ParserRuleContext {
 
@@ -1831,6 +1891,10 @@ class PrimaryContext extends antlr4.ParserRuleContext {
 	    return this.getTypedRuleContext(ContainsExpressionContext,0);
 	};
 
+	callExpression() {
+	    return this.getTypedRuleContext(CallExpressionContext,0);
+	};
+
 	LPAREN() {
 	    return this.getToken(EmbeddedLanguageParser.LPAREN, 0);
 	};
@@ -2107,6 +2171,60 @@ class ContainsExpressionContext extends antlr4.ParserRuleContext {
 
 
 
+class CallExpressionContext extends antlr4.ParserRuleContext {
+
+    constructor(parser, parent, invokingState) {
+        if(parent===undefined) {
+            parent = null;
+        }
+        if(invokingState===undefined || invokingState===null) {
+            invokingState = -1;
+        }
+        super(parent, invokingState);
+        this.parser = parser;
+        this.ruleIndex = EmbeddedLanguageParser.RULE_callExpression;
+    }
+
+	IDENT() {
+	    return this.getToken(EmbeddedLanguageParser.IDENT, 0);
+	};
+
+	LPAREN() {
+	    return this.getToken(EmbeddedLanguageParser.LPAREN, 0);
+	};
+
+	RPAREN() {
+	    return this.getToken(EmbeddedLanguageParser.RPAREN, 0);
+	};
+
+	expression = function(i) {
+	    if(i===undefined) {
+	        i = null;
+	    }
+	    if(i===null) {
+	        return this.getTypedRuleContexts(ExpressionContext);
+	    } else {
+	        return this.getTypedRuleContext(ExpressionContext,i);
+	    }
+	};
+
+	COMMA = function(i) {
+		if(i===undefined) {
+			i = null;
+		}
+	    if(i===null) {
+	        return this.getTokens(EmbeddedLanguageParser.COMMA);
+	    } else {
+	        return this.getToken(EmbeddedLanguageParser.COMMA, i);
+	    }
+	};
+
+
+
+}
+
+
+
 class LiteralContext extends antlr4.ParserRuleContext {
 
     constructor(parser, parent, invokingState) {
@@ -2170,4 +2288,5 @@ EmbeddedLanguageParser.QuantifierExpressionContext = QuantifierExpressionContext
 EmbeddedLanguageParser.QuantifierContext = QuantifierContext; 
 EmbeddedLanguageParser.LengthExpressionContext = LengthExpressionContext; 
 EmbeddedLanguageParser.ContainsExpressionContext = ContainsExpressionContext; 
+EmbeddedLanguageParser.CallExpressionContext = CallExpressionContext; 
 EmbeddedLanguageParser.LiteralContext = LiteralContext; 

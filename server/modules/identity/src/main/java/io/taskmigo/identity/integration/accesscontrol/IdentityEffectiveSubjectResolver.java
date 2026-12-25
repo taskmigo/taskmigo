@@ -9,10 +9,12 @@ import io.taskmigo.identity.group.application.GroupQueryRepository;
 import io.taskmigo.identity.membership.application.MembershipRepository;
 import io.taskmigo.identity.user.UserException;
 import io.taskmigo.identity.user.application.UserQueryRepository;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -75,5 +77,15 @@ public class IdentityEffectiveSubjectResolver implements EffectiveSubjectResolve
             .descendantGroupIds(Set.of(subject.id()))
             .forEach(groupId -> subjects.add(IdentitySubjects.group(groupId)));
         return Set.copyOf(subjects);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Set<SubjectRef> expandGroups(Collection<UUID> groupIds) {
+        return this.hierarchies
+            .descendantGroupIds(groupIds)
+            .stream()
+            .map(IdentitySubjects::group)
+            .collect(Collectors.toUnmodifiableSet());
     }
 }
