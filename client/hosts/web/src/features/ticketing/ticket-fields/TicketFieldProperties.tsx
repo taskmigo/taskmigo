@@ -1,5 +1,6 @@
 "use client";
 
+import { useForm, useSelector } from "@tanstack/react-form";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
@@ -7,7 +8,6 @@ import { LockedInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Check, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent } from "react";
 import { IdentityHeader } from "../IdentityHeader";
 import { LabelEditor } from "../labels/LabelEditor";
 import { labelPatch, validLabel } from "../labels/translations-model";
@@ -18,6 +18,7 @@ import { ArchiveTicketField } from "./ArchiveTicketField";
 import { DataTypeIcon } from "./DataTypeIcon";
 import { fieldMutationFailure, type FieldDetails } from "./ticket-field-management-model";
 import { useArchiveTicketField, useUpdateFieldLabels } from "./ticket-field-queries";
+import { Form } from "#/internal/shared/Form.tsx";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
@@ -30,19 +31,26 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
   const label = useLabel();
   const mutation = useUpdateFieldLabels(saved);
   const archive = useArchiveTicketField(saved);
-  const [labels, setLabels] = useState(saved.labels);
-  const patch = labelPatch(saved.labels, labels);
+
+  const form = useForm({
+    defaultValues: { labels: saved.labels },
+    validators: { onChange: ({ value }) => (validLabel(value.labels.en) ? undefined : "invalid") },
+    listeners: { onChange: () => mutation.reset() },
+    onSubmit: async ({ value }) => {
+      // The mutation keeps the error, and the form keeps its values.
+      await mutation
+        .mutateAsync(labelPatch(saved.labels, value.labels), {
+          onSuccess: (updated) => form.reset({ labels: updated.labels }),
+        })
+        .catch(() => {});
+    },
+  });
+
+  const canSubmit = useSelector(form.store, (state) => state.canSubmit);
+  const patch = useSelector(form.store, (state) => labelPatch(saved.labels, state.values.labels));
   const changed = Object.keys(patch).length > 0;
   const pending = mutation.isPending || archive.isPending;
   useWarnBeforeLeaving(() => changed);
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (changed && validLabel(labels.en) && !pending) {
-      // The mutation keeps its own error and the form keeps its values.
-      mutation.mutate(patch, { onSuccess: (updated) => setLabels(updated.labels) });
-    }
-  }
 
   return (
     <>
@@ -54,21 +62,24 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
         action={saved.status === "ACTIVE" && <ArchiveTicketField archive={archive} disabled={mutation.isPending} />}
       />
       <div className={panelGrid}>
-        <form className={`space-y-4 ${panel}`} aria-labelledby="field-properties" onSubmit={submit}>
+        <Form form={form} className={`space-y-4 ${panel}`} aria-labelledby="field-properties">
           <h2 id="field-properties" className="font-semibold">
             {t("title")}
           </h2>
-          <LabelEditor
-            fieldKey={saved.key}
-            targets={[{ id: "field", labels }]}
-            disabled={pending}
-            onChange={([edited]) => {
-              if (edited) {
-                mutation.reset();
-                setLabels(edited.labels);
-              }
-            }}
-          />
+          <form.Field name="labels">
+            {(field) => (
+              <LabelEditor
+                fieldKey={saved.key}
+                targets={[{ id: "field", labels: field.state.value }]}
+                disabled={pending}
+                onChange={([edited]) => {
+                  if (edited) {
+                    field.handleChange(edited.labels);
+                  }
+                }}
+              />
+            )}
+          </form.Field>
           <p className="text-sm text-muted-foreground">{t("missingTranslations")}</p>
           <div className="space-y-2">
             <Label htmlFor="field-key">{t("key")}</Label>
@@ -98,17 +109,17 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
               variant="outline"
               disabled={!changed || pending}
               onClick={() => {
-                setLabels(saved.labels);
+                form.reset();
                 mutation.reset();
               }}
             >
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={!changed || !validLabel(labels.en) || pending}>
+            <Button type="submit" disabled={!changed || !canSubmit || pending}>
               {mutation.isPending ? t("saving") : t("save")}
             </Button>
           </div>
-        </form>
+        </Form>
         <QueryCapabilities field={saved} />
       </div>
     </>

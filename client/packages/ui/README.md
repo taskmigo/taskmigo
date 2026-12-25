@@ -18,6 +18,60 @@ The visual editor uses one typed Markdown command registry for the slash picker,
 
 `DataTable` owns server-side paging, sorting, filtering and column visibility as native TanStack Table features (`rowPagination`, `rowSorting`, `columnFiltering`, `globalFiltering`, `columnVisibility`, all manual). The owner keeps the state (`state`, `rowCount`) and handles `onPaginationChange`, `onColumnVisibilityChange` and one `onSearchChange` that receives a new sort order, column filters and expression together; it may return a rejecting Promise to keep the applied search and the panel open. The Filter, Sort and Columns controls start at the left above the table and appear only with `toolbar` and the matching state and handler. Columns declare what the controls offer through `meta` (`label`, `filter`, `filterOnly`); a column without a `label` is not offered, `enableHiding: false` locks a column under Columns and `enableSorting: false` removes it from Sort. `toolbar` also takes `expression` (a second, application-supplied filter mode backed by the global filter), `defaultSort` and server-known `sortFields`. `subject` names the rows for accessible names, load messages and the footer total; `status` carries `loading`, `error` and `retry`. `renderCard` switches to a framed card with a tinted header and the pagination inside, and lists each row as a card below the `lg` breakpoint.
 
+## Dialogs
+
+A dialog is a function that you call and wait for. `useDialogs` gives you both kinds:
+
+```tsx
+const { open, confirm } = useDialogs();
+
+const roles = await open(RolePicker, { selected });
+if (roles) {
+  onChange(roles);
+}
+
+const agreed = await confirm({ title, description, confirmLabel, cancelLabel });
+```
+
+`open` resolves to what the dialog closes with, and to `undefined` when the user dismisses it. `confirm` resolves to a boolean. Give `confirm` an `onConfirm`, a `pendingLabel` and a `failure` when it should wait for the work it starts: it closes when the work succeeds and shows the failure when it does not.
+
+A component has one dialog open at a time, so a double press opens one. `isOpen` tells whether a dialog that this component opened is still open, for a control that is disabled or marked `aria-expanded` meanwhile.
+
+A dialog component receives its `dialog` next to its own properties:
+
+```tsx
+function Rename({ name, dialog }: { name: string; dialog: DialogControl<string> }) {
+  const [value, setValue] = useState(name);
+
+  const save = async () =>
+    dialog.run(async () => {
+      await rename(value);
+      dialog.close(value);
+    });
+
+  return (
+    <Dialog {...dialog.root}>
+      <DialogContent>
+        …{dialog.error && <Alert variant="destructive">…</Alert>}
+        <Button variant="outline" disabled={dialog.pending} onClick={() => dialog.close()}>
+          Cancel
+        </Button>
+        <Button disabled={dialog.pending} onClick={() => void save()}>
+          Save
+        </Button>
+      </DialogContent>
+    </Dialog>
+  );
+}
+```
+
+- `dialog.root` goes on `Dialog`, `AlertDialog` or `Sheet`.
+- `dialog.run` runs one piece of work at a time. Until it settles, `pending` is true and nothing the user does closes the dialog. When it throws, the dialog stays open with `error` set, so show `error` in every dialog that uses `run`. `dialog.clearError` hides it, for example from `listeners.onChange` of a form.
+- State in the component starts fresh on every opening; there is nothing to reset.
+- The properties are those of the moment it opened. A dialog also closes when the component that opened it goes away.
+
+`DialogProvider` holds the open dialogs and `DialogOutlet` shows them, once per application. A dialog reads React context at the outlet, so the outlet sits inside every provider that dialogs need. `DialogScope` is both in one, for tests. The content of every dialog contains one too, so a dialog that is opened from another one nests in it.
+
 ## Stories
 
 Run `pnpm storybook` from `client/` to browse the components in light and dark appearance and in both theme colors. To add a component, create `Component.stories.tsx` beside it:

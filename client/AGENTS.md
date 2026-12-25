@@ -7,9 +7,19 @@
 
 - Follow the [upstream generation procedure](packages/shadcn/README.md) when adding or upgrading components. Re-export upstream defaults; keep Taskmigo-specific compositions in `@taskmigo/ui` and map them in DESIGN.md. Use shared button-variant classes for real navigation links. Applications may use official props and compose external page layout, but must not override primitive styling or interaction at usage sites.
 
+- Open dialogs with `useDialogs` from `@taskmigo/ui/Dialogs`; do not keep their open, pending or error state where they are opened. Use `confirm` for a yes-or-no question and `open` for every other dialog, and read [Dialogs](packages/ui/README.md#dialogs) before you write one. The exceptions stay with their trigger or layout: menus, popovers, the navigation drawer, and the field inspector that becomes a sheet on compact screens.
+
 - Authorization screens in `hosts/authorization/` use the same public React UI API as the Next.js app. Keep Thymeleaf limited to server-owned context in the built Vite HTML entry; React owns the form and presentation; never duplicate credential components in static templates or move security decisions into React.
 
 - In Web, group features by business domain and colocate their components, queries, models and tests. Keep route-only presentation in `app/`, application shell/navigation in `app/_layouts/`, and Web implementation details in `internal/` (`runtime/` for browser lifecycle, `server/` for server-only authentication and BFF, `shared/` for Web-specific reusable modules); the framework-independent Kernel, Protocol and SDK live in `packages/`. Introduce subfolders only when ownership or complexity justifies them; shared components must not import business features.
+
+- In Web, build every form that submits entered values with TanStack Form and `Form` from `#/internal/shared/Form.tsx`; lint rejects a raw `<form>`. Follow [TicketTypeSettings.tsx](hosts/web/src/features/ticketing/ticket-types/TicketTypeSettings.tsx).
+  - **Values:** the form owns them. Bind inputs with `form.Field` and derive the rest with `useSelector(form.store, …)` or `form.Subscribe`; do not copy values to `useState` or read `FormData`. `form.state` does not cause a render, so read it only in callbacks.
+  - **Validation:** put rules about entered values in `validators.onChange` and disable the submit button with `canSubmit`. Repeat the rule as `onMount` when the empty form must not be submittable, or use only `onSubmit` when the message should wait for a submission. Keep native attributes such as `required`. Check a rule that needs data loaded outside the form while rendering, because validators run only when a value changes.
+  - **Submission and server errors:** await `mutation.mutateAsync` in `onSubmit` and catch the rejection. Take pending and error from the mutation, and keep the entered values. In a dialog, do the work in `dialog.run` and take both from `dialog`. Do not put a server error in the form's errors: it would disable a retry with the same values. In a new form, clear it on the next edit with `listeners.onChange`. Do not send a secret through a mutation, because the query client keeps its variables.
+  - **Reset:** `defaultValues` come from the saved data. After a save, update that data and then call `form.reset(saved)`; without the first step the next render brings the old values back. Cancel calls `form.reset()`.
+  - **Unsaved changes:** call `useWarnBeforeLeaving(() => !form.state.isDefaultValue)`, and `release()` from `useUnsavedChanges` before navigating away after a save.
+  - **Not for:** a control that saves at once, filters, pickers and editors that hand their value to a parent form, and native posts such as sign-in and sign-out.
 
 - Name component files after their primary exported component. Keep related secondary components colocated.
 

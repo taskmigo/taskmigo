@@ -5,7 +5,7 @@ import { cleanup, render } from "@testing-library/react";
 import { useCallback, useState } from "react";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
-import { AccountDialog } from "#/features/account/AccountDialog.tsx";
+import { LanguageSetting } from "#/features/account/LanguageSetting.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { AccountSettingsSync } from "./AccountSettingsSync.tsx";
 
@@ -13,7 +13,7 @@ afterEach(cleanup);
 
 const setLanguage = vi.fn<(language: LocalePreference) => void>();
 
-/** The layout and the Account dialog share one language cookie, which the server action writes. */
+/** The layout and the Language setting share one language cookie, which the server action writes. */
 function Screen({ cookie }: { cookie: LocalePreference }) {
   const [preference, setPreference] = useState(cookie);
 
@@ -25,7 +25,7 @@ function Screen({ cookie }: { cookie: LocalePreference }) {
   return (
     <>
       <AccountSettingsSync preference={preference} setLanguage={write} />
-      <AccountDialog open onOpenChange={() => {}} name="Ada Lovelace" languagePreference={preference} />
+      <LanguageSetting preference={preference} />
       <output>{preference}</output>
     </>
   );
@@ -65,8 +65,7 @@ function open({
 }
 
 const setting = page.getByRole("combobox", { name: "Language" });
-// The open dialog hides the page behind it from the accessibility tree.
-const interfaceLanguage = page.getByRole("status", { includeHidden: true });
+const interfaceLanguage = page.getByRole("status");
 
 async function choose(name: string) {
   await userEvent.click(setting);

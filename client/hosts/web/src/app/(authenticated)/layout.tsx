@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { DialogOutlet, DialogProvider } from "@taskmigo/ui/Dialogs";
 import { AccountSettingsSync } from "./AccountSettingsSync";
 import { ConnectionScreen } from "./ConnectionScreen.tsx";
 import { UnsavedChangesProvider } from "./UnsavedChangesProvider.tsx";
@@ -15,13 +16,16 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
   const preference = await readLocalePreference();
 
   return (
-    <UnsavedChangesProvider>
-      <SdkConnectionProvider>
-        <SdkReady>
-          <AccountSettingsSync preference={preference} setLanguage={setLanguage} />
-        </SdkReady>
-        <ConnectionScreen>{children}</ConnectionScreen>
-      </SdkConnectionProvider>
-    </UnsavedChangesProvider>
+    <DialogProvider>
+      <UnsavedChangesProvider>
+        <SdkConnectionProvider>
+          <SdkReady>
+            <AccountSettingsSync preference={preference} setLanguage={setLanguage} />
+            <DialogOutlet />
+          </SdkReady>
+          <ConnectionScreen>{children}</ConnectionScreen>
+        </SdkConnectionProvider>
+      </UnsavedChangesProvider>
+    </DialogProvider>
   );
 }

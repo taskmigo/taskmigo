@@ -3,12 +3,14 @@
 import { useForm, useSelector } from "@tanstack/react-form";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { FormInput, formLinkVariants, LockedInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Textarea } from "@taskmigo/ui/Textarea";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Form } from "#/internal/shared/Form.tsx";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { AccessList, type InheritedEntry } from "../AccessList.tsx";
 import { AssignmentPicker, type AssignmentKind } from "../AssignmentPicker.tsx";
@@ -55,8 +57,7 @@ export function AccessResourceForm({
 }) {
   const t = useTranslations("accessResources");
   const labels = useAssignmentLabels(kind);
-  const [picking, setPicking] = useState<AssignmentKind>();
-  const [picked, setPicked] = useState<AssignmentKind>(accessResources[kind].assignments[0]);
+  const { open } = useDialogs();
 
   const form = useForm({
     defaultValues: original,
@@ -73,17 +74,22 @@ export function AccessResourceForm({
     form.setFieldValue(name, value as never);
   }
 
+  async function pick(assignment: AssignmentKind) {
+    const picked = await open(AssignmentPicker, {
+      kind: assignment,
+      description: labels(assignment).pick,
+      excludeId: assignment === kind ? editing?.id : undefined,
+      selected: values[assignment],
+    });
+
+    if (picked) {
+      change(assignment, picked);
+    }
+  }
+
   return (
     <section aria-label={title} className="min-w-0 space-y-6">
-      {/* react-doctor-disable-next-line react-doctor/no-prevent-default */}
-      <form
-        className="space-y-6"
-        onSubmit={(event) => {
-          // TanStack Form owns submission; the browser must not also submit the form.
-          event.preventDefault();
-          void form.handleSubmit();
-        }}
-      >
+      <Form form={form} className="space-y-6">
         <header className="flex flex-wrap items-center gap-4 sm:gap-5">
           <AccessResourceIcon kind={kind} large />
           <div className="min-w-48 flex-1">
@@ -182,31 +188,12 @@ export function AccessResourceForm({
                 original: original[assignment],
                 addLabel: labels(assignment).add,
                 onChange: (next) => change(assignment, next),
-                onAdd: () => {
-                  setPicked(assignment);
-                  setPicking(assignment);
-                },
+                onAdd: () => void pick(assignment),
               },
             }))}
           />
         </PersonSection>
-      </form>
-      <AssignmentPicker
-        kind={picked}
-        description={labels(picked).pick}
-        excludeId={editing && picked === kind ? editing.id : undefined}
-        selected={values[picked]}
-        open={picking !== undefined}
-        onOpenChange={(open) => {
-          if (!open) {
-            setPicking(undefined);
-          }
-        }}
-        onDone={(next) => {
-          change(picked, next);
-          setPicking(undefined);
-        }}
-      />
+      </Form>
     </section>
   );
 }

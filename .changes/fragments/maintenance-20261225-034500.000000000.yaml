@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Build the web forms with TanStack Form and one shared form element that ignores a second submission while the first is running, open every dialog through one shared mechanism that waits for the answer, and add the matching rules for coding agents. Saving without a connection now fails at once instead of being sent when the connection returns. Creating a Statement, filling an input from a Ticket, and confirming the changes to a person, Group or Role can no longer be dismissed while the request runs. The two Ticket forms follow later.
+time: 2026-12-25T03:45:00Z

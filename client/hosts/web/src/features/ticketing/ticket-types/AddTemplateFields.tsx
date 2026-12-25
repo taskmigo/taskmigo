@@ -3,6 +3,7 @@
 import type { RegisteredField } from "@taskmigo/protocol";
 import { Button } from "@taskmigo/ui/Button";
 import { Checkbox } from "@taskmigo/ui/Checkbox";
+import type { DialogControl } from "@taskmigo/ui/Dialogs";
 import { SearchInput } from "@taskmigo/ui/Form";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -11,15 +12,11 @@ import { ResponsiveDialog } from "../ResponsiveDialog";
 
 /** Pick any number of active registered fields; searching never drops what is already selected. */
 export function AddTemplateFields({
-  open,
-  onOpenChange,
   available,
-  onAdd,
+  dialog,
 }: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   available: readonly RegisteredField[];
-  onAdd: (fields: RegisteredField[]) => void;
+  dialog: DialogControl<RegisteredField[]>;
 }) {
   const t = useTranslations("ticketTypes.addFields");
   const types = useTranslations("ticketFields.dataTypes");
@@ -35,32 +32,17 @@ export function AddTemplateFields({
 
   const chosen = available.filter((field) => selected.has(field.id));
 
-  function change(next: boolean) {
-    onOpenChange(next);
-    if (!next) {
-      setSearch("");
-      setSelected(new Set());
-    }
-  }
-
   return (
     <ResponsiveDialog
-      open={open}
-      onOpenChange={change}
+      dialog={dialog}
       title={t("title")}
       description={t("description")}
       footer={
         <>
-          <Button variant="outline" onClick={() => change(false)}>
+          <Button variant="outline" onClick={() => dialog.close()}>
             {t("cancel")}
           </Button>
-          <Button
-            disabled={chosen.length === 0}
-            onClick={() => {
-              onAdd(chosen);
-              change(false);
-            }}
-          >
+          <Button disabled={chosen.length === 0} onClick={() => dialog.close(chosen)}>
             {chosen.length === 0 ? t("addNone") : t("add", { count: chosen.length })}
           </Button>
         </>

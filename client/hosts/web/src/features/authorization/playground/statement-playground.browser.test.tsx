@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PlaygroundDraft, PlaygroundInput } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -112,7 +113,9 @@ function open(overrides = {}) {
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SDKProvider sdk={sdk}>
-          <StatementPlayground />
+          <DialogScope>
+            <StatementPlayground />
+          </DialogScope>
         </SDKProvider>
       </QueryClientProvider>
     </IntlTestProvider>,
@@ -271,6 +274,30 @@ describe(
 
       expect(ticketing.ticketTypes.list).toHaveBeenCalledOnce();
       expect(ticketing.ticketTypes.listTemplates.mock.calls.map(([{ id }]) => id)).toEqual([ticketTypeId]);
+    });
+
+    test("a Ticket picked before the actions have loaded still fills the input, and the picker waits for it", async () => {
+      const answer = Promise.withResolvers<ReturnType<typeof ok>>();
+      const loadOperations = vi.fn(async () => answer.promise);
+      open({ ...ticketing, statementPlayground: { operations: loadOperations } });
+
+      await userEvent.click(page.getByRole("button", { name: "Fill from a Ticket" }));
+      await userEvent.click(page.getByRole("button", { name: /VPN is down/ }));
+
+      const picker = page.getByRole("dialog");
+      await userEvent.keyboard("{Escape}");
+      // Long enough for the closing animation.
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await expect.element(picker).toBeVisible();
+
+      answer.resolve(ok({ operations }));
+      await expect.element(picker).not.toBeInTheDocument();
+
+      await expect
+        .element(page.getByRole("textbox", { name: "JSON of Input 1" }))
+        .toHaveTextContent('"title": "VPN is down"');
+
+      expect(loadOperations).toHaveBeenCalledOnce();
     });
 
     test("tells why a Deny blocks a resource that has no value to compare", async () => {

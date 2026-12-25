@@ -7,17 +7,19 @@ import type { z } from "zod";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { formLinkVariants } from "@taskmigo/ui/Form";
 import { Skeleton } from "@taskmigo/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
+import { Form } from "#/internal/shared/Form.tsx";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { personPath } from "#/routes.ts";
 import { ConfirmPersonChanges } from "./ConfirmPersonChanges.tsx";
 import { AccessList, changeCounts, type AccessSide } from "./AccessList.tsx";
-import { AssignmentPicker, type AssignmentKind, type Choice } from "./AssignmentPicker.tsx";
+import { AssignmentPicker, type Choice } from "./AssignmentPicker.tsx";
 import { updateBody } from "./person-update.ts";
 import { useUpdatePerson } from "./people-queries.ts";
 import { PersonField as Text } from "./PersonField.tsx";
@@ -44,7 +46,6 @@ export function EditPerson({
   const errorText = useErrorText();
   const sdk = useSDK();
   const router = useRouter();
-  const [picking, setPicking] = useState<AssignmentKind>();
 
   const resource = useQuery({
     queryKey: ["users", id],
@@ -88,15 +89,7 @@ export function EditPerson({
   return (
     <>
       {renderTitle?.({ title: person.displayName ?? person.username ?? undefined, loading: false })}
-      <Editor
-        person={person}
-        picking={picking}
-        setPicking={setPicking}
-        done={() => router.push(personPath(id))}
-        t={t}
-        create={create}
-        id={id}
-      />
+      <Editor person={person} done={() => router.push(personPath(id))} t={t} create={create} id={id} />
     </>
   );
 }
@@ -105,21 +98,19 @@ type PersonData = z.infer<typeof userDetailEnvelope>["data"];
 
 function Editor({
   person,
-  picking,
-  setPicking,
   done,
   t,
   create,
   id,
 }: {
   person: PersonData;
-  picking: AssignmentKind | undefined;
-  setPicking: (kind: AssignmentKind | undefined) => void;
   done: () => void;
   t: ReturnType<typeof useTranslations<"people.edit">>;
   create: ReturnType<typeof useTranslations<"people.create">>;
   id: string;
 }): ReactNode {
+  const { open } = useDialogs();
+
   const form = useForm({
     defaultValues: {
       firstName: person.firstName ?? "",
@@ -128,17 +119,39 @@ function Editor({
       groups: toChoices(person.groups?.assigned),
       roles: toChoices(person.roles?.assigned),
     },
-    onSubmit: () => setConfirming(true),
+    onSubmit: () => {
+      if (nothingChanged) {
+        done();
+      } else {
+        void open(ConfirmPersonChanges, {
+          name,
+          profile: profileChanges,
+          access: accessChanges,
+          lost: lostItems,
+          onConfirm: save,
+        });
+      }
+    },
   });
 
-  const [confirming, setConfirming] = useState(false);
   const errorText = useErrorText();
-  const [saveFailure, setSaveFailure] = useState<Error>();
   const update = useUpdatePerson(id);
   const values = useSelector(form.store, (state) => state.values);
   // Groups and Roles that stay assigned decide which inherited entries survive saving.
   const retained = new Set([...values.groups, ...values.roles].map((item) => item.id));
   const name = person.displayName ?? person.username ?? "";
+
+  async function pick(kind: "groups" | "roles") {
+    const picked = await open(AssignmentPicker, {
+      kind,
+      description: t(kind === "roles" ? "pickerRoles" : "pickerGroups"),
+      selected: form.state.values[kind],
+    });
+
+    if (picked) {
+      form.setFieldValue(kind, picked);
+    }
+  }
 
   const side = (current: readonly Choice[], source: PersonData["groups"], kind: "groups" | "roles"): AccessSide => ({
     kind: kind === "groups" ? "group" : "role",
@@ -148,7 +161,7 @@ function Editor({
       original: toChoices(source?.assigned),
       addLabel: create(kind === "groups" ? "addGroups" : "addRoles"),
       onChange: (next) => form.setFieldValue(kind, next),
-      onAdd: () => setPicking(kind),
+      onAdd: () => void pick(kind),
     },
   });
 
@@ -193,7 +206,7 @@ function Editor({
   const { release } = useUnsavedChanges();
   useWarnBeforeLeaving(() => !nothingChanged);
 
-  const save = () => {
+  const save = async () => {
     const changes = updateBody(
       {
         ...original,
@@ -204,18 +217,17 @@ function Editor({
       values,
     );
 
-    setSaveFailure(undefined);
-
-    update.mutate(changes, {
-      onSuccess: () => {
-        release();
-        done();
-      },
-      onError: (error) => {
-        setConfirming(false);
-        setSaveFailure(error);
-      },
-    });
+    try {
+      await update.mutateAsync(changes, {
+        // Skipped when the user has left meanwhile.
+        onSuccess: () => {
+          release();
+          done();
+        },
+      });
+    } catch {
+      // The mutation keeps the error and the form keeps every entered value.
+    }
   };
 
   const saveMessages: Record<number, string> = {
@@ -226,28 +238,15 @@ function Editor({
   };
 
   const saveError =
-    saveFailure &&
+    update.error &&
     errorText(
-      saveFailure,
-      (saveFailure instanceof SdkRequestError && saveMessages[saveFailure.status]) || t("saveFailed"),
+      update.error,
+      (update.error instanceof SdkRequestError && saveMessages[update.error.status]) || t("saveFailed"),
     );
 
   return (
     <section aria-label={t("title", { name })} className="min-w-0 space-y-6">
-      {/* react-doctor-disable-next-line react-doctor/no-prevent-default */}
-      <form
-        className="space-y-6"
-        onSubmit={(event) => {
-          event.preventDefault();
-
-          if (nothingChanged) {
-            done();
-
-            return;
-          }
-          void form.handleSubmit();
-        }}
-      >
+      <Form form={form} className="space-y-6">
         <header className="flex flex-wrap items-center gap-4 sm:gap-5">
           <PersonAvatar person={person} className="size-16 text-xl" />
           <div className="min-w-48 flex-1">
@@ -299,44 +298,7 @@ function Editor({
           <p className="mb-4 text-sm text-muted-foreground">{t("inheritedNote")}</p>
           <AccessList sides={[groups, roles]} retained={retained} />
         </PersonSection>
-      </form>
-      <ConfirmPersonChanges
-        open={confirming}
-        onOpenChange={setConfirming}
-        onConfirm={save}
-        pending={update.isPending}
-        name={name}
-        profile={profileChanges}
-        access={accessChanges}
-        lost={lostItems}
-      />
-      <form.Field name="groups">
-        {(groups) => (
-          <form.Field name="roles">
-            {(roles) => (
-              <AssignmentPicker
-                kind={picking ?? "groups"}
-                description={t(picking === "roles" ? "pickerRoles" : "pickerGroups")}
-                selected={picking === "roles" ? roles.state.value : groups.state.value}
-                open={picking !== undefined}
-                onOpenChange={(open) => {
-                  if (!open) {
-                    setPicking(undefined);
-                  }
-                }}
-                onDone={(next) => {
-                  if (picking === "roles") {
-                    roles.handleChange(next);
-                  } else {
-                    groups.handleChange(next);
-                  }
-                  setPicking(undefined);
-                }}
-              />
-            )}
-          </form.Field>
-        )}
-      </form.Field>
+      </Form>
     </section>
   );
 }

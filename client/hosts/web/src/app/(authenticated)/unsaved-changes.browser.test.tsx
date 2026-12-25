@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import Link from "next/link";
 import { useState } from "react";
@@ -78,11 +79,13 @@ beforeEach(() => {
   render(
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient()}>
-        <UnsavedChangesProvider>
-          <HostShutdownContext value={disconnect}>
-            <Editor />
-          </HostShutdownContext>
-        </UnsavedChangesProvider>
+        <DialogScope>
+          <UnsavedChangesProvider>
+            <HostShutdownContext value={disconnect}>
+              <Editor />
+            </HostShutdownContext>
+          </UnsavedChangesProvider>
+        </DialogScope>
       </QueryClientProvider>
     </IntlTestProvider>,
   );

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
@@ -21,7 +22,9 @@ function open({ permission = ok, result = ok }: { permission?: object; result?: 
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient()}>
         <SDKProvider sdk={{ users: { passwordPermission, setPassword } } as never}>
-          <SetPersonPassword id="person-1" name="Ada Lovelace" />
+          <DialogScope>
+            <SetPersonPassword id="person-1" name="Ada Lovelace" />
+          </DialogScope>
         </SDKProvider>
       </QueryClientProvider>
     </IntlTestProvider>,
@@ -61,11 +64,29 @@ test("a refused change keeps the dialog open and clears the passwords", { meta }
   open({ result: refused });
   await userEvent.click(page.getByRole("button", { name: "Set password" }));
 
+  await userEvent.click(page.getByRole("checkbox", { name: "Temporary password" }));
   await submit(passphrase, passphrase);
 
   await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to set password.");
+  await expect.element(page.getByRole("checkbox", { name: "Temporary password" })).not.toBeChecked();
   await expect.element(field("New password")).toHaveValue("");
   await expect.element(field("Confirm new password")).toHaveValue("");
+});
+
+test("after Cancel the dialog opens again as it was at first", { meta }, async () => {
+  open();
+  await userEvent.click(page.getByRole("button", { name: "Set password" }));
+  await userEvent.click(page.getByRole("checkbox", { name: "Temporary password" }));
+  await submit("short", "short");
+  await expect.element(page.getByRole("alert")).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Cancel" }));
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+
+  await userEvent.click(page.getByRole("button", { name: "Set password" }));
+  await expect.element(field("New password")).toHaveValue("");
+  await expect.element(field("Confirm new password")).toHaveValue("");
+  await expect.element(page.getByRole("checkbox", { name: "Temporary password" })).toBeChecked();
+  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
 });
 
 test("a temporary password is the default and success closes the dialog", { meta }, async () => {
@@ -82,4 +103,8 @@ test("a temporary password is the default and success closes the dialog", { meta
     password: passphrase,
     changeRequired: true,
   });
+
+  await userEvent.click(page.getByRole("button", { name: "Set password" }));
+  await expect.element(field("New password")).toHaveValue("");
+  await expect.element(field("Confirm new password")).toHaveValue("");
 });

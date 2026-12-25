@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@taskmigo/ui/AlertDialog";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -57,19 +48,37 @@ function leavingLink(event: MouseEvent) {
 export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   const t = useTranslations("unsavedChanges");
   const router = useRouter();
+  const { confirm } = useDialogs();
   const [checks] = useState(() => new Set<UnsavedCheck>());
-  const [open, setOpen] = useState(false);
-  const [leave, setLeave] = useState<() => void>();
 
   const guard = useMemo(() => {
     // A navigation that is overtaken by another leaves the form on the screen, so the next edit is guarded again.
     let released = false;
     const unsaved = () => !released && [...checks].some((check) => check());
+    let leave: (() => void) | undefined;
 
-    const ask = (action: () => void) => {
-      setLeave(() => action);
-      setOpen(true);
-    };
+    async function ask(action: () => void) {
+      const asking = leave !== undefined;
+      // Another way out while the question is open replaces the first.
+      leave = action;
+      if (asking) {
+        return;
+      }
+
+      const agreed = await confirm({
+        title: t("title"),
+        description: t("description"),
+        confirmLabel: t("leave"),
+        cancelLabel: t("stay"),
+      });
+
+      const proceed = leave;
+      leave = undefined;
+      if (agreed) {
+        released = true;
+        proceed();
+      }
+    }
 
     const value: UnsavedChanges = {
       register(check) {
@@ -78,7 +87,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
 
         return () => checks.delete(check);
       },
-      confirmLeave: (action) => (unsaved() ? ask(action) : action()),
+      confirmLeave: (action) => (unsaved() ? void ask(action) : action()),
       release() {
         released = true;
       },
@@ -89,7 +98,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
     };
 
     return { unsaved, ask, rearm, value };
-  }, [checks]);
+  }, [checks, confirm, t]);
 
   useEffect(() => {
     const { unsaved, ask, rearm } = guard;
@@ -102,7 +111,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
       event.preventDefault();
       event.stopPropagation();
       // A menu that held the link may close behind the dialog.
-      ask(() => (link.isConnected ? link.click() : router.push(link.href)));
+      void ask(() => (link.isConnected ? link.click() : router.push(link.href)));
     }
 
     function unload(event: BeforeUnloadEvent) {
@@ -115,7 +124,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
       const hold = unsaved();
 
       if (hold) {
-        ask(proceed);
+        void ask(proceed);
       }
 
       return hold;
@@ -133,30 +142,5 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
     };
   }, [guard, router]);
 
-  return (
-    <UnsavedChangesContext value={guard.value}>
-      {children}
-      <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("title")}</AlertDialogTitle>
-            <AlertDialogDescription>{t("description")}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("stay")}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => {
-                setOpen(false);
-                guard.value.release();
-                leave?.();
-              }}
-            >
-              {t("leave")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </UnsavedChangesContext>
-  );
+  return <UnsavedChangesContext value={guard.value}>{children}</UnsavedChangesContext>;
 }

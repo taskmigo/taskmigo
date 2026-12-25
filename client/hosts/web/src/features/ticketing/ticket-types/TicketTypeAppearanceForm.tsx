@@ -1,5 +1,6 @@
 "use client";
 
+import { useForm, useSelector } from "@tanstack/react-form";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { FormSelectTrigger } from "@taskmigo/ui/Form";
@@ -8,11 +9,9 @@ import { Label } from "@taskmigo/ui/Label";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import { ColorPicker } from "@taskmigo/ui/ColorPicker";
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent } from "react";
-import { useSDK } from "@taskmigo/sdk-react";
-import { useQueryClient } from "@tanstack/react-query";
-import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
-import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
+import { useState } from "react";
+import { Form } from "#/internal/shared/Form.tsx";
+import { isExpiredSession } from "#/internal/shared/resources/sdk-result.ts";
 import { type TicketType } from "#/features/ticketing/model.ts";
 import { panel, panelActions } from "../panel";
 import {
@@ -24,6 +23,7 @@ import {
   ticketTypeIcons,
   type TicketTypeIcon,
 } from "./TicketTypeBadge";
+import { useUpdateTicketType } from "./ticket-type-queries";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
@@ -39,115 +39,104 @@ function IconOption({ icon, label }: { icon: TicketTypeIcon; label: string }) {
 export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
   const t = useTranslations("ticketTypes.appearance");
   const icons = useTranslations("ticketTypes.icons");
-  const sdk = useSDK();
-  const client = useQueryClient();
-  const recoverSession = useSessionRecovery();
   const errorText = useErrorText();
   const [saved, setSaved] = useState(() => resolveTicketTypeAppearance(type));
-  const [color, setColor] = useState(saved.color);
-  const [icon, setIcon] = useState(saved.icon);
-  const [saving, setSaving] = useState(false);
-  const [failure, setFailure] = useState<string>();
-  const [confirmed, setConfirmed] = useState(false);
-  const valid = isAppearanceColor(color);
-  const changed = color !== saved.color || icon !== saved.icon;
-  useWarnBeforeLeaving(() => changed);
 
-  function clearFeedback() {
-    setFailure(undefined);
-    setConfirmed(false);
-  }
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!valid || !changed || saving) {
-      return;
+  const mutation = useUpdateTicketType(type.id, (updated) => {
+    if (!isAppearanceColor(updated.color ?? undefined) || !isTicketTypeIcon(updated.icon)) {
+      throw new Error("The server returned unexpected appearance metadata.");
     }
-    setSaving(true);
-    clearFeedback();
-    try {
-      const updated = unwrapSdkResult(
-        await sdk.ticketTypes.update({
-          id: type.id,
-          patch: {
-            ...(color === saved.color ? {} : { color }),
-            ...(icon === saved.icon ? {} : { icon }),
+
+    return resolveTicketTypeAppearance(updated);
+  });
+
+  const form = useForm({
+    defaultValues: saved,
+    validators: { onChange: ({ value }) => (isAppearanceColor(value.color) ? undefined : t("invalidColor")) },
+    listeners: { onChange: () => mutation.reset() },
+    onSubmit: async ({ value }) => {
+      const patch = {
+        ...(value.color === saved.color ? {} : { color: value.color }),
+        ...(value.icon === saved.icon ? {} : { icon: value.icon }),
+      };
+
+      // The mutation keeps the error, and the form keeps its values.
+      await mutation
+        .mutateAsync(patch, {
+          onSuccess: (appearance) => {
+            // The saved values must change first, because `defaultValues` comes from them.
+            setSaved(appearance);
+            form.reset(appearance);
           },
-        }),
-      ).data;
+        })
+        .catch(() => {});
+    },
+  });
 
-      if (!isAppearanceColor(updated.color ?? undefined) || !isTicketTypeIcon(updated.icon)) {
-        throw new Error("The server returned unexpected appearance metadata.");
-      }
-      const appearance = resolveTicketTypeAppearance(updated);
-      setSaved(appearance);
-      setColor(appearance.color);
-      setIcon(appearance.icon);
-      setConfirmed(true);
-      void client.invalidateQueries({ queryKey: ["ticketTypes", type.id], exact: true });
-      void client.invalidateQueries({ queryKey: ["ticketTypes"], exact: true });
-    } catch (error) {
-      if (!recoverSession(error)) {
-        setFailure(errorText(error) ?? t("failed"));
-      }
-    } finally {
-      setSaving(false);
-    }
-  }
+  const { color, icon } = useSelector(form.store, (state) => state.values);
+  const changed = useSelector(form.store, (state) => !state.isDefaultValue);
+  const valid = isAppearanceColor(color);
+  const saving = mutation.isPending;
+  const failure = mutation.isError && !isExpiredSession(mutation.error);
+  useWarnBeforeLeaving(() => !form.state.isDefaultValue);
 
   return (
-    <form className={`space-y-4 ${panel}`} aria-labelledby="type-appearance" onSubmit={submit}>
+    <Form form={form} className={`space-y-4 ${panel}`} aria-labelledby="type-appearance">
       <h2 id="type-appearance" className="font-semibold">
         {t("title")}
       </h2>
       <div className="space-y-4">
         <div className="min-w-0 space-y-2">
           <Label htmlFor="appearance-color">{t("color")}</Label>
-          <ColorPicker
-            id="appearance-color"
-            value={color}
-            disabled={saving}
-            preview={<TicketTypeBadge type={{ name: type.name, color, icon }} />}
-            onChange={(value) => {
-              setColor(value);
-              clearFeedback();
-            }}
-          />
+          <form.Field name="color">
+            {(field) => (
+              <ColorPicker
+                id="appearance-color"
+                value={field.state.value}
+                disabled={saving}
+                preview={<TicketTypeBadge type={{ name: type.name, color, icon }} />}
+                onChange={field.handleChange}
+              />
+            )}
+          </form.Field>
           {!valid && <p className="text-xs text-destructive">{t("invalidColor")}</p>}
         </div>
         <div className="min-w-0 space-y-2">
           <Label htmlFor="appearance-icon">{t("icon")}</Label>
-          <Select
-            items={ticketTypeIcons.map((value) => ({ value, label: icons(value) }))}
-            value={icon}
-            disabled={saving}
-            onValueChange={(value) => {
-              if (value && isTicketTypeIcon(value)) {
-                setIcon(value);
-                clearFeedback();
-              }
-            }}
-          >
-            <FormSelectTrigger id="appearance-icon">
-              <SelectValue>
-                <IconOption icon={icon} label={icons(icon)} />
-              </SelectValue>
-            </FormSelectTrigger>
-            <SelectContent>
-              {ticketTypeIcons.map((option) => (
-                <SelectItem key={option} value={option}>
-                  <IconOption icon={option} label={icons(option)} />
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <form.Field name="icon">
+            {(field) => (
+              <Select
+                items={ticketTypeIcons.map((value) => ({ value, label: icons(value) }))}
+                value={field.state.value}
+                disabled={saving}
+                onValueChange={(value) => {
+                  if (value && isTicketTypeIcon(value)) {
+                    field.handleChange(value);
+                  }
+                }}
+              >
+                <FormSelectTrigger id="appearance-icon">
+                  <SelectValue>
+                    <IconOption icon={field.state.value} label={icons(field.state.value)} />
+                  </SelectValue>
+                </FormSelectTrigger>
+                <SelectContent>
+                  {ticketTypeIcons.map((option) => (
+                    <SelectItem key={option} value={option}>
+                      <IconOption icon={option} label={icons(option)} />
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </form.Field>
         </div>
       </div>
       <div className="flex min-w-0 items-center justify-between gap-3 border-t pt-4">
         <span className="text-sm text-muted-foreground">{t("preview")}</span>
         <TicketTypeBadge type={{ name: type.name, color, icon }} />
       </div>
-      {confirmed && (
+      {mutation.isSuccess && (
         <p role="status" className="text-sm">
           {t("saved")}
         </p>
@@ -155,7 +144,7 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
       {failure && (
         <Alert variant="destructive">
           <AlertTitle>{t("failed")}</AlertTitle>
-          <AlertDescription>{failure}</AlertDescription>
+          <AlertDescription>{errorText(mutation.error) ?? t("failed")}</AlertDescription>
         </Alert>
       )}
       <div className={panelActions}>
@@ -165,9 +154,8 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
             saving || (color === defaultTicketTypeAppearance.color && icon === defaultTicketTypeAppearance.icon)
           }
           onClick={() => {
-            setColor(defaultTicketTypeAppearance.color);
-            setIcon(defaultTicketTypeAppearance.icon);
-            clearFeedback();
+            form.setFieldValue("color", defaultTicketTypeAppearance.color);
+            form.setFieldValue("icon", defaultTicketTypeAppearance.icon);
           }}
         >
           {t("reset")}
@@ -176,6 +164,6 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
           {saving ? t("saving") : t("save")}
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }

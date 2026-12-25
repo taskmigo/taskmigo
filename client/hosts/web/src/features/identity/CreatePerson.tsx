@@ -2,29 +2,25 @@
 
 import { useForm } from "@tanstack/react-form";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { formLinkVariants } from "@taskmigo/ui/Form";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
-import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
+import { isExpiredSession, SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
+import { Form } from "#/internal/shared/Form.tsx";
 import { routes } from "#/routes.ts";
 import { AccessList, type AccessSide } from "./AccessList.tsx";
-import { AssignmentPicker, type AssignmentKind, type Choice } from "./AssignmentPicker.tsx";
+import { AssignmentPicker, type Choice } from "./AssignmentPicker.tsx";
 import { useCreatePerson } from "./people-queries.ts";
 import { PersonField } from "./PersonField.tsx";
 import { PersonSection } from "./PersonSection.tsx";
 import { registrationBody, registrationComplete } from "./registration-form.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useUnsavedChanges, useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
-
-/** An expired session redirects to sign-in instead of showing an error. */
-function expiredSession(error: unknown) {
-  return error instanceof SdkRequestError && error.status === 401;
-}
 
 /** What the person can correct; any other failure keeps the general text. */
 function failureMessage(error: unknown, t: ReturnType<typeof useTranslations<"people.create">>) {
@@ -45,7 +41,7 @@ export function CreatePerson() {
   const errorText = useErrorText();
   const mutation = useCreatePerson();
   const { release } = useUnsavedChanges();
-  const [picking, setPicking] = useState<AssignmentKind>();
+  const { open } = useDialogs();
 
   const defaultValues: {
     firstName: string;
@@ -100,9 +96,17 @@ export function CreatePerson() {
   );
 
   const failure =
-    mutation.isError && !expiredSession(mutation.error)
+    mutation.isError && !isExpiredSession(mutation.error)
       ? errorText(mutation.error, failureMessage(mutation.error, t))
       : undefined;
+
+  async function pick(kind: "groups" | "roles") {
+    const picked = await open(AssignmentPicker, { kind, selected: form.state.values[kind] });
+
+    if (picked) {
+      form.setFieldValue(kind, picked);
+    }
+  }
 
   const side = (current: readonly Choice[], kind: "groups" | "roles"): AccessSide => ({
     kind: kind === "groups" ? "group" : "role",
@@ -112,21 +116,13 @@ export function CreatePerson() {
       original: [],
       addLabel: t(kind === "groups" ? "addGroups" : "addRoles"),
       onChange: (next) => form.setFieldValue(kind, next),
-      onAdd: () => setPicking(kind),
+      onAdd: () => void pick(kind),
     },
   });
 
   return (
     <section aria-label={t("title")} className="min-w-0 space-y-6">
-      {/* react-doctor-disable-next-line react-doctor/no-prevent-default */}
-      <form
-        className="space-y-6"
-        onSubmit={(event) => {
-          // TanStack Form owns submission; the browser must not also submit the form.
-          event.preventDefault();
-          void form.handleSubmit();
-        }}
-      >
+      <Form form={form} className="space-y-6">
         <header className="flex flex-wrap items-center gap-4 sm:gap-5">
           <span
             aria-hidden="true"
@@ -178,33 +174,7 @@ export function CreatePerson() {
             {(values) => <AccessList sides={[side(values.groups, "groups"), side(values.roles, "roles")]} />}
           </form.Subscribe>
         </PersonSection>
-      </form>
-      <form.Field name="groups">
-        {(groups) => (
-          <form.Field name="roles">
-            {(roles) => (
-              <AssignmentPicker
-                kind={picking ?? "groups"}
-                selected={picking === "roles" ? roles.state.value : groups.state.value}
-                open={picking !== undefined}
-                onOpenChange={(open) => {
-                  if (!open) {
-                    setPicking(undefined);
-                  }
-                }}
-                onDone={(next) => {
-                  if (picking === "roles") {
-                    roles.handleChange(next);
-                  } else {
-                    groups.handleChange(next);
-                  }
-                  setPicking(undefined);
-                }}
-              />
-            )}
-          </form.Field>
-        )}
-      </form.Field>
+      </Form>
     </section>
   );
 }

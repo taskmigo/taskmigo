@@ -6,6 +6,7 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { Button } from "@taskmigo/ui/Button";
 import { Checkbox } from "@taskmigo/ui/Checkbox";
 import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
+import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { formLinkVariants } from "@taskmigo/ui/Form";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -61,7 +62,7 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
   const deletion = useDeleteAccessResources(kind);
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 20 });
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const [deleting, setDeleting] = useState(false);
+  const { open, isOpen } = useDialogs();
 
   const query = useQuery({
     queryKey: [kind, "list", pagination],
@@ -88,12 +89,12 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
             aria-label={t("selectAll")}
             checked={allChecked}
             indeterminate={someChecked && !allChecked}
-            disabled={deletable.length === 0 || deleting}
+            disabled={deletable.length === 0 || isOpen}
             onCheckedChange={(next) => setSelected(next ? new Set(deletable) : new Set())}
           />
         ),
         cell: ({ row }) => (
-          <RowCheckbox row={row.original} selected={selected} disabled={deleting} onChange={setSelected} />
+          <RowCheckbox row={row.original} selected={selected} disabled={isOpen} onChange={setSelected} />
         ),
       }),
       columnHelper.accessor("displayName", {
@@ -114,7 +115,7 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
         cell: ({ getValue }) => <span className="line-clamp-2 whitespace-normal">{getValue() || "—"}</span>,
       }),
     ]);
-  }, [kind, deletable, selected, deleting, t]);
+  }, [kind, deletable, selected, isOpen, t]);
 
   let empty: ReactNode;
   if (query.isSuccess && rows?.length === 0 && pagination.pageIndex > 0) {
@@ -126,6 +127,18 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
         onFirst={() => setPagination((previous) => ({ ...previous, pageIndex: 0 }))}
       />
     );
+  }
+
+  async function deleteSelected() {
+    await open(DeleteDialog, {
+      copy: `accessResources.${kind}.delete`,
+      items,
+      remove: deletion.mutateAsync,
+      onSettled: (failedIds) => {
+        setSelected(new Set(failedIds));
+        void query.refetch();
+      },
+    });
   }
 
   return (
@@ -142,8 +155,8 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
                 "h-9 min-h-9 gap-2 px-3 text-sm pointer-coarse:min-h-11" +
                 (items.length > 0 ? " border-destructive text-destructive hover:bg-destructive/10" : "")
               }
-              disabled={items.length === 0 || deleting}
-              onClick={() => setDeleting(true)}
+              disabled={items.length === 0 || isOpen}
+              onClick={() => void deleteSelected()}
             >
               {t("delete")}
             </Button>
@@ -170,13 +183,7 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
           <div className="flex items-center gap-2" role="group" aria-label={t(`${kind}.selectedList`)}>
             <span aria-live="polite">{t("selected", { count: items.length })}</span>
             {items.length > 0 && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={deleting}
-                onClick={() => setSelected(new Set())}
-              >
+              <Button type="button" variant="ghost" size="sm" disabled={isOpen} onClick={() => setSelected(new Set())}>
                 {t("clear")}
               </Button>
             )}
@@ -184,7 +191,7 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
         }
         renderCard={({ original: row }) => (
           <div className="flex min-h-16 items-center gap-3 px-4 py-2">
-            <RowCheckbox row={row} selected={selected} disabled={deleting} onChange={setSelected} />
+            <RowCheckbox row={row} selected={selected} disabled={isOpen} onChange={setSelected} />
             <AccessResourceIcon kind={kind} />
             <div className="min-w-0 flex-1">
               <ResourceName kind={kind} row={row} />
@@ -192,17 +199,6 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
             </div>
           </div>
         )}
-      />
-      <DeleteDialog
-        copy={`accessResources.${kind}.delete`}
-        mutation={deletion}
-        open={deleting}
-        items={items}
-        onOpenChange={setDeleting}
-        onSettled={(failedIds) => {
-          setSelected(new Set(failedIds));
-          void query.refetch();
-        }}
       />
     </section>
   );

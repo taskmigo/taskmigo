@@ -6,6 +6,7 @@ import { cn } from "cn";
 import { XIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useUiLabels } from "../../labels/UiLabels";
+import { DialogScope } from "../dialogs/DialogProvider";
 
 /// A `workspace` sheet covers a compact screen and takes 780px beside the page on wider ones.
 const workspace = "gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-[780px]";
@@ -30,7 +31,7 @@ export function SheetContent({
       className={cn(size === "workspace" && workspace, className)}
       {...properties}
     >
-      {children}
+      <DialogScope>{children}</DialogScope>
       {showCloseButton && (
         <SheetClose render={<Button variant="ghost" className="absolute top-4 right-4" size="icon-sm" />}>
           <XIcon />
