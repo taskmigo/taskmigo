@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Refuse a number that a Ticket or a Template limit cannot keep exactly instead of rounding it, and keep a chosen theme color after a reconnect.
+time: 2026-12-25T04:05:00.12Z

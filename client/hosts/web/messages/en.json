@@ -1074,6 +1074,7 @@
       "errors": {
         "label": "Enter an English label of 1 to 200 characters.",
         "bounds": "Enter valid bounds for this field type.",
+        "digits": "A limit has too many digits to be saved exactly. Use up to 15 digits.",
         "order": "Minimum cannot exceed maximum.",
         "optionsUnique": "Each option needs a different key.",
         "translation": "Shorten the translations to at most 200 characters.",

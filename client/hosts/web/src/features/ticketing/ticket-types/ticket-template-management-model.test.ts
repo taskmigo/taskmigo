@@ -72,6 +72,17 @@ describe("Ticket Template draft", () => {
   });
 
   test(
+    "refuses number bounds that would be saved as another number",
+    { meta: { requirement: ["TICKET-FIELD-BR-0002"], issue: ["taskmigo/taskmigo#680"] } },
+    () => {
+      const field = draftFromRegistry(registry);
+      expect(fieldError({ ...field, minimum: "12345678901234567890" })).toBe("digits");
+      expect(fieldError({ ...field, maximum: "0.12345678901234567890" })).toBe("digits");
+      expect(fieldError({ ...field, minimum: "-1.50", maximum: "+1e3" })).toBeUndefined();
+    },
+  );
+
+  test(
     "requires English but accepts any other missing translation",
     { meta: { requirement: ["TICKET-FIELD-FR-0007"], issue } },
     () => {

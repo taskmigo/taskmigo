@@ -115,7 +115,7 @@ function FieldBounds({
   }
 
   const reason = fieldError(field);
-  const invalid = reason === "bounds" || reason === "order";
+  const invalid = reason === "bounds" || reason === "digits" || reason === "order";
 
   return (
     <div className="space-y-2">
