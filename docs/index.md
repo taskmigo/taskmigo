@@ -34,7 +34,7 @@ Start with the affected capability. These documents define approved business beh
 - [General requirements](product/general.md): cross-cutting rules such as Unicode 17.0 text and character counting.
 - [Workspace, authentication and installation](product/workspace.md): Home, sign-in, navigation, account, settings and first-install behavior.
 - [People, groups and retention](product/people.md): identity, team relationships and privacy.
-- [Access control](product/access.md): permissions, Roles, Statements and authorized resource visibility.
+- [Access control](product/access.md): permissions, Roles, Statements, authorized resource visibility and the [ACL permission matrix](product/access.md#acl-permission-matrix).
 - [Tickets and dynamic fields](product/tickets.md): field registry, Types, Templates and Ticket lifecycle.
 - [Ticket screens](product/ticket-screens.md): layout, controls, interaction, responsive states and visual acceptance.
 - [Finding resources](product/search.md): filters, sorting, authorized counts and pagination.
@@ -56,6 +56,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [Session renewal across replicas](architecture/session-renewal.md): shared browser logins, refresh-token rotation and distributed locks.
 - [Migration lifecycle](architecture/migration-lifecycle.md): choose the correct extension point for managed and first-install data.
 - [Server architecture](../server/ARCHITECTURE.md): dependency direction and technical ownership.
+- [API authorization matrix](engineering/server/authorization-matrix.md): versioned operation authorization and exact installed Statement targets.
 - [Integration contracts](architecture/integration-contracts.md): shared protocol guarantees and query/security boundaries.
 - [Embedded Language](../server/modules/internal/language/README.md): typed expression semantics and consumer restrictions.
 - [Audit attribution](architecture/audit-attribution.md): actor, executor, cause, transaction ownership, and async propagation.
