@@ -4,16 +4,6 @@ plugins {
 
 description = "Taskmigo generic versioned typed EAV capability"
 
-// Official Unicode conformance data shared with the client tests (repository-level `testing/unicode`).
-val graphemeBreakTest = layout.projectDirectory.file(
-    "../../../../testing/unicode/GraphemeBreakTest.txt",
-)
-
-tasks.test {
-    inputs.file(graphemeBreakTest)
-    systemProperty("taskmigo.unicode.graphemeBreakTest", graphemeBreakTest.asFile.absolutePath)
-}
-
 dependencies {
     compileOnly(platform(libs.spring.modulith.bom))
     compileOnly(libs.spring.modulith.starter.core)

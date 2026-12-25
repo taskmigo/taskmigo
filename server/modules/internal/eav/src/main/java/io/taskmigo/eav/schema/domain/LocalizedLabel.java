@@ -1,5 +1,6 @@
 package io.taskmigo.eav.schema.domain;
 
+import io.taskmigo.foundation.GraphemeCount;
 import io.taskmigo.foundation.SupportedLanguages;
 import java.util.Collections;
 import java.util.LinkedHashMap;
