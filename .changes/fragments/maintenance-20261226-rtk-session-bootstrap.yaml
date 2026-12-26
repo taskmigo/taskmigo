@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Claude Code sessions install the pinned RTK release when a fresh container has no mise, and the PreToolUse hook rewrites Bash commands through it, so token-saving output condensing works in cloud sessions instead of silently doing nothing.
+time: 2026-12-26T12:00:00Z
