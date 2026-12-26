@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { CommentRetention } from "./CommentRetention.tsx";
 
 export function ConfigurationView() {
   const t = useTranslations("configuration");
@@ -41,6 +42,7 @@ export function ConfigurationView() {
         </Alert>
       )}
       {resource.isPending && <p role="status">{t("loading")}</p>}
+      <CommentRetention />
     </section>
   );
 }

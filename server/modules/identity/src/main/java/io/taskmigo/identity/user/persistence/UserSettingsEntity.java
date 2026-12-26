@@ -1,5 +1,6 @@
 package io.taskmigo.identity.user.persistence;
 
+import io.taskmigo.identity.user.application.api.UserOrderingService;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -31,12 +32,20 @@ public class UserSettingsEntity {
     @Nullable
     String timeZone;
 
+    @Column(name = "comment_order", nullable = false, length = 4)
+    String commentOrder;
+
+    @Column(name = "discussion_order", nullable = false, length = 4)
+    String discussionOrder;
+
     protected UserSettingsEntity() {}
 
     UserSettingsEntity(UUID userId) {
         this.userId = userId;
         this.language = DEFAULT_LANGUAGE;
         this.themeColor = DEFAULT_THEME_COLOR;
+        this.commentOrder = UserOrderingService.DEFAULT_COMMENT_ORDER;
+        this.discussionOrder = UserOrderingService.DEFAULT_DISCUSSION_ORDER;
     }
 
     String language() {

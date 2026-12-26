@@ -83,7 +83,14 @@
     "timeZoneSaved": "Time zone saved.",
     "timeZoneFailed": "Unable to change the time zone. It has not changed. Try again.",
     "saving": "Saving…",
-    "retry": "Try again"
+    "retry": "Try again",
+    "order": {
+      "asc": "Oldest first",
+      "desc": "Newest first"
+    },
+    "discussionOrder": "Discussion order",
+    "commentOrder": "Comment order",
+    "orderFailed": "Unable to change the order. Try again."
   },
   "timeZone": {
     "suggestionLabel": "Time zone suggestion",
@@ -694,7 +701,20 @@
     "userRetention": "User retention",
     "loadFailed": "Unable to load configuration",
     "retry": "Try again",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "commentRetention": {
+      "title": "Deleted comment retention",
+      "label": "Days a deleted comment can be restored",
+      "hint": "Applies to comments deleted from now on. After that time the content is removed for good.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "invalid": "Enter a whole number from 1 to {max}.",
+      "saveFailed": "Unable to save the setting",
+      "loadFailed": "Unable to load the setting",
+      "loading": "Loading…",
+      "retry": "Try again"
+    }
   },
   "tickets": {
     "columns": {
@@ -861,9 +881,53 @@
         "comment": "Discard this comment?",
         "description": "The text you entered will be lost.",
         "keep": "Keep writing",
-        "confirm": "Discard"
+        "confirm": "Discard",
+        "edit": "Discard your changes?"
       },
-      "startedBy": "{author} started this discussion on {date}"
+      "startedBy": "{author} started this discussion on {date}",
+      "sortBy": "Sort by",
+      "edited": "Edited {date}. Show revision history",
+      "edit": {
+        "action": "Edit",
+        "field": "Comment",
+        "label": "Edit comment",
+        "save": "Save",
+        "saving": "Saving…",
+        "cancel": "Cancel",
+        "failed": "Unable to save the comment",
+        "outdated": "This comment changed since you started editing. Saving replaces this text:",
+        "deleted": "This comment was deleted, so your changes cannot be saved. Copy them before you discard them.",
+        "discard": "Discard my changes"
+      },
+      "delete": {
+        "action": "Delete",
+        "title": "Delete this comment?",
+        "description": "Everyone sees that it was deleted. It can be restored for a limited time.",
+        "confirm": "Delete comment",
+        "cancel": "Cancel",
+        "pending": "Deleting…",
+        "failed": "Unable to delete the comment"
+      },
+      "deleted": {
+        "text": "This comment was deleted.",
+        "by": "Deleted by {name} on {date}.",
+        "until": "It can be restored until {date}.",
+        "expired": "It can no longer be restored.",
+        "restore": "Restore",
+        "restoring": "Restoring…",
+        "restoreFailed": "Unable to restore the comment"
+      },
+      "revisions": {
+        "title": "Revision history",
+        "description": "The newest revision is first. Each is compared with the one before it.",
+        "loading": "Loading revisions…",
+        "failed": "Unable to load revisions",
+        "retry": "Try again",
+        "original": "Original",
+        "revision": "Revision {number}",
+        "changes": "Changes in revision {number}",
+        "unchangedLines": "{count} unchanged lines"
+      }
     }
   },
   "ticketAdministration": {

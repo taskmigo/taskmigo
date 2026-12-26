@@ -1,6 +1,7 @@
 package io.taskmigo.web.api.v0.ticket;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.taskmigo.audit.context.AuditCause;
@@ -10,11 +11,17 @@ import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
+import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.ticket.application.api.TicketInfo;
+import io.taskmigo.ticket.discussion.application.api.CommentAccess;
 import io.taskmigo.ticket.discussion.application.api.CommentInfo;
+import io.taskmigo.ticket.discussion.application.api.CommentRevisionInfo;
+import io.taskmigo.ticket.discussion.application.api.CommentTarget;
 import io.taskmigo.ticket.discussion.application.api.DiscussionInfo;
+import io.taskmigo.ticket.discussion.application.api.SortDirection;
+import io.taskmigo.ticket.discussion.application.api.TicketDiscussionException;
 import io.taskmigo.ticket.discussion.application.api.TicketDiscussionService;
 import io.taskmigo.ticket.discussion.application.api.TicketVisibility;
 import io.taskmigo.web.api.support.objectauthorization.ObjectAuthorizationResolver;
@@ -31,10 +38,14 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.net.URI;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
@@ -47,6 +58,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -59,6 +71,9 @@ import org.springframework.web.bind.annotation.RestController;
 class TicketDiscussionController {
 
     private static final String TICKET_READ = "tickets.read";
+    private static final String UPDATE_COMMENT = "tickets.comments.update";
+    private static final String DELETE_COMMENT = "tickets.comments.delete";
+    private static final String RESTORE_COMMENT = "tickets.comments.restore";
 
     private final TicketDiscussionService discussions;
     private final UserService users;
@@ -87,11 +102,16 @@ class TicketDiscussionController {
     ResponseEntity<ApiResponse<List<DiscussionSummary>, ApiResponse.OffsetMeta>> list(
         @PathVariable UUID ticketId,
         @ParameterObject @Valid OffsetPageRequest pagination,
+        @Parameter(
+            description = "Order by the time the discussion was started",
+            schema = @Schema(allowableValues = { "asc", "desc" }, defaultValue = "desc")
+        ) @RequestParam(defaultValue = "desc") String order,
         JwtAuthenticationToken authentication
     ) {
         OffsetPage<DiscussionInfo> page = this.discussions.list(
             ticketId,
             this.visibility(ticketId, authentication),
+            direction(order),
             pagination.getPage(),
             pagination.getPageSize()
         );
@@ -162,21 +182,37 @@ class TicketDiscussionController {
         @PathVariable UUID ticketId,
         @PathVariable UUID discussionId,
         @ParameterObject @Valid OffsetPageRequest pagination,
+        @Parameter(
+            description = "Order by the time the comment was written",
+            schema = @Schema(allowableValues = { "asc", "desc" }, defaultValue = "desc")
+        ) @RequestParam(defaultValue = "desc") String order,
         JwtAuthenticationToken authentication
     ) {
         OffsetPage<CommentInfo> page = this.discussions.listComments(
             ticketId,
             discussionId,
             this.visibility(ticketId, authentication),
+            direction(order),
             pagination.getPage(),
             pagination.getPageSize()
         );
-        Map<UUID, String> names = this.users.displayNames(page.items().stream().map(CommentInfo::createdBy).toList());
+        Map<UUID, String> names = this.users.displayNames(
+            page
+                .items()
+                .stream()
+                .flatMap(comment ->
+                    comment.deletion() == null
+                        ? Stream.of(comment.createdBy())
+                        : Stream.of(comment.createdBy(), comment.deletion().deletedBy())
+                )
+                .toList()
+        );
+        Map<UUID, CommentPermissions> permissions = this.permissions(page.items(), authentication);
         return this.responses.ok(
             page
                 .items()
                 .stream()
-                .map(comment -> CommentResponse.from(comment, names))
+                .map(comment -> CommentResponse.from(comment, names, permissions.get(comment.id())))
                 .toList(),
             new ApiResponse.OffsetPagination(pagination, page),
             "resource.ticket.comment.listed",
@@ -208,6 +244,109 @@ class TicketDiscussionController {
         );
     }
 
+    @GetMapping("/{discussionId}/comments/{commentId}/revisions")
+    @Operation(summary = "List the revisions of an edited comment", operationId = "listTicketCommentRevisions")
+    @OpenApiNotFound
+    @ResponseStatus(HttpStatus.OK)
+    ResponseEntity<ApiResponse<List<RevisionResponse>, ApiResponse.BasicMeta>> revisions(
+        @PathVariable UUID ticketId,
+        @PathVariable UUID discussionId,
+        @PathVariable UUID commentId,
+        JwtAuthenticationToken authentication
+    ) {
+        List<CommentRevisionInfo> revisions = this.discussions.listRevisions(
+            this.target(ticketId, discussionId, commentId, authentication)
+        );
+        Map<UUID, String> names = this.users.displayNames(
+            revisions.stream().map(CommentRevisionInfo::editorId).toList()
+        );
+        return this.responses.ok(
+            revisions
+                .stream()
+                .map(revision -> RevisionResponse.from(revision, names))
+                .toList(),
+            "resource.ticket.comment.revisions.listed",
+            "Comment revisions listed"
+        );
+    }
+
+    private CommentTarget target(
+        UUID ticketId,
+        UUID discussionId,
+        UUID commentId,
+        JwtAuthenticationToken authentication
+    ) {
+        return new CommentTarget(ticketId, discussionId, commentId, this.visibility(ticketId, authentication));
+    }
+
+    /// Tells what the caller could do with each listed comment by asking what each route would decide.
+    private Map<UUID, CommentPermissions> permissions(
+        List<CommentInfo> comments,
+        JwtAuthenticationToken authentication
+    ) {
+        if (comments.isEmpty()) {
+            return Map.of();
+        }
+        String path = "/api/v0/ticket-comments/" + comments.getFirst().id();
+        Map<String, String> variables = Map.of("commentId", comments.getFirst().id().toString());
+        List<UUID> ids = comments.stream().map(CommentInfo::id).toList();
+        Set<UUID> editable = this.permitted("PATCH", path, variables, UPDATE_COMMENT, comments, ids, authentication);
+        Set<UUID> deletable = this.permitted("DELETE", path, variables, DELETE_COMMENT, comments, ids, authentication);
+        Set<UUID> restorable = this.permitted(
+            "POST",
+            path + "/restore",
+            variables,
+            RESTORE_COMMENT,
+            comments,
+            ids,
+            authentication
+        );
+        Map<UUID, CommentPermissions> result = new HashMap<>();
+        for (CommentInfo comment : comments) {
+            CommentInfo.Deletion deletion = comment.deletion();
+            result.put(
+                comment.id(),
+                new CommentPermissions(
+                    deletion == null && editable.contains(comment.id()),
+                    deletion == null && deletable.contains(comment.id()),
+                    deletion != null && deletion.restorable() && restorable.contains(comment.id())
+                )
+            );
+        }
+        return result;
+    }
+
+    private Set<UUID> permitted(
+        String method,
+        String path,
+        Map<String, String> variables,
+        String operation,
+        List<CommentInfo> comments,
+        List<UUID> ids,
+        JwtAuthenticationToken authentication
+    ) {
+        UUID actorId = actorId(authentication);
+        var route = this.authorization.authorize(
+            new AuthorizationPrincipal(actorId, username(authentication)),
+            new AuthorizationRequest(method, path, Map.copyOf(variables))
+        );
+        if (!route.granted()) {
+            return Set.of();
+        }
+        ResolvedObjectAuthorization<CommentInfo> others = this.objectAuthorization.resolve(route.context(), operation);
+        Set<UUID> result = new HashSet<>(
+            this.discussions.reachable(
+                ids,
+                new CommentAccess(actorId, new CommentAccess.Grant(others.predicate(), others.queryContext()))
+            )
+        );
+        comments
+            .stream()
+            .filter(comment -> comment.createdBy().equals(actorId))
+            .forEach(comment -> result.add(comment.id()));
+        return result;
+    }
+
     /// Asks for the access that reading the Ticket itself needs, so a discussion is never visible without its Ticket.
     private TicketVisibility visibility(UUID ticketId, JwtAuthenticationToken authentication) {
         var ticketRead = this.authorization.authorize(
@@ -222,6 +361,17 @@ class TicketDiscussionController {
             TICKET_READ
         );
         return new TicketVisibility(tickets.predicate(), tickets.queryContext());
+    }
+
+    private static SortDirection direction(String order) {
+        return switch (order) {
+            case "asc" -> SortDirection.OLDEST_FIRST;
+            case "desc" -> SortDirection.NEWEST_FIRST;
+            default -> throw new TicketDiscussionException(
+                DomainFailureType.INVALID_INPUT,
+                "Order must be asc or desc"
+            );
+        };
     }
 
     private static AuditContext auditContext(JwtAuthenticationToken authentication, HttpServletRequest request) {
@@ -297,23 +447,73 @@ class TicketDiscussionController {
     }
 
     @Schema(name = "TicketComment")
-    record CommentResponse(UUID id, Author author, String body, Instant createdAt) {
-        static CommentResponse from(CommentInfo comment, Map<UUID, String> names) {
+    record CommentResponse(
+        UUID id,
+        Author author,
+        @Schema(description = "Missing while the comment is deleted") @Nullable String body,
+        Instant createdAt,
+        @Schema(description = "Send it back to edit this state of the comment") long version,
+        @Schema(description = "When the content last changed") @Nullable Instant editedAt,
+        @Nullable CommentDeletion deletion,
+        CommentPermissions permissions
+    ) {
+        static CommentResponse from(
+            CommentInfo comment,
+            Map<UUID, String> names,
+            @Nullable CommentPermissions permissions
+        ) {
+            CommentInfo.Deletion deletion = comment.deletion();
             return new CommentResponse(
                 comment.id(),
                 Author.from(comment.createdBy(), names),
                 comment.body(),
-                comment.createdAt()
+                comment.createdAt(),
+                comment.version(),
+                comment.editedAt(),
+                deletion == null
+                    ? null
+                    : new CommentDeletion(
+                          deletion.deletedAt(),
+                          Author.from(deletion.deletedBy(), names),
+                          deletion.expiresAt(),
+                          deletion.purged(),
+                          deletion.restorable()
+                      ),
+                Objects.requireNonNull(permissions)
             );
         }
     }
+
+    @Schema(name = "TicketCommentDeletion")
+    record CommentDeletion(
+        Instant deletedAt,
+        Author deletedBy,
+        @Schema(description = "From this moment on the content cannot be restored") Instant expiresAt,
+        boolean purged,
+        boolean restorable
+    ) {}
+
+    @Schema(name = "TicketCommentPermissions")
+    record CommentPermissions(boolean edit, boolean delete, boolean restore) {}
+
+    @Schema(name = "TicketCommentRevision")
+    record RevisionResponse(int number, String body, Author editor, Instant createdAt) {
+        static RevisionResponse from(CommentRevisionInfo revision, Map<UUID, String> names) {
+            return new RevisionResponse(
+                revision.number(),
+                revision.body(),
+                Author.from(revision.editorId(), names),
+                revision.createdAt()
+            );
+        }
+    }
+
+    @Schema(name = "CreateTicketCommentRequest")
+    record CreateCommentRequest(@Schema(description = "Markdown of at most 10,000 characters") @NotBlank String body) {}
 
     @Schema(name = "CreateTicketDiscussionRequest")
     record CreateDiscussionRequest(
         @Schema(description = "Plain text of at most 200 characters") @NotBlank String title,
         @Schema(description = "Markdown of at most 10,000 characters") @NotBlank String description
     ) {}
-
-    @Schema(name = "CreateTicketCommentRequest")
-    record CreateCommentRequest(@Schema(description = "Markdown of at most 10,000 characters") @NotBlank String body) {}
 }

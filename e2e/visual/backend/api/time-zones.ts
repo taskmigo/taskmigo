@@ -28,6 +28,8 @@ export function settingsWith(timeZone: string | null): Omit<UserSettings, "timeZ
   return {
     language: "provider",
     themeColor: "indigo",
+    commentOrder: "desc",
+    discussionOrder: "desc",
     timeZone,
     timeZoneRules: {
       name: zone?.name ?? "UTC",

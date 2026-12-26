@@ -25,6 +25,8 @@ function open() {
 const settings = {
   language: "ja",
   themeColor: "blue",
+  commentOrder: "desc",
+  discussionOrder: "asc",
   timeZone: "Asia/Ho_Chi_Minh",
   timeZoneRules: { name: "Asia/Ho_Chi_Minh", initialOffset: 25_590, changes: [{ at: 171_820_800, offset: 25_200 }] },
 };

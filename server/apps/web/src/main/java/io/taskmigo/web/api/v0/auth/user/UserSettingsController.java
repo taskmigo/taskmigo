@@ -7,6 +7,8 @@ import io.taskmigo.identity.user.application.api.TimeZoneRules;
 import io.taskmigo.identity.user.application.api.UserDisplay;
 import io.taskmigo.identity.user.application.api.UserDisplayService;
 import io.taskmigo.identity.user.application.api.UserLanguageService;
+import io.taskmigo.identity.user.application.api.UserOrdering;
+import io.taskmigo.identity.user.application.api.UserOrderingService;
 import io.taskmigo.identity.user.application.api.UserTimeZone;
 import io.taskmigo.identity.user.application.api.UserTimeZoneService;
 import io.taskmigo.web.api.v0.support.response.ApiResponse;
@@ -32,7 +34,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/// Lets the signed-in User read and change their own account settings: interface language, theme color and time zone.
+/// Lets the signed-in User read and change their own account settings: interface language, theme color, time zone
+/// and default orders.
 @RestController
 @RequestMapping(version = "0", produces = MediaType.APPLICATION_JSON_VALUE)
 @OpenApiCommonErrors
@@ -43,13 +46,16 @@ class UserSettingsController {
     private final UserDisplayService displays;
     private final UserTimeZoneService timeZones;
     private final ApiResponseFactory responses;
+    private final UserOrderingService orderings;
 
     UserSettingsController(
         UserLanguageService languages,
         UserDisplayService displays,
         UserTimeZoneService timeZones,
-        ApiResponseFactory responses
+        ApiResponseFactory responses,
+        UserOrderingService orderings
     ) {
+        this.orderings = orderings;
         this.languages = languages;
         this.displays = displays;
         this.timeZones = timeZones;
@@ -85,6 +91,7 @@ class UserSettingsController {
         if (themeColor != null) {
             this.displays.set(userId, new UserDisplay(themeColor));
         }
+        this.orderings.change(userId, request.commentOrder(), request.discussionOrder());
         return this.responses.ok(this.current(userId), "resource.user.settings.updated", "Settings updated");
     }
 
@@ -109,11 +116,14 @@ class UserSettingsController {
 
     private Response current(UUID userId) {
         UserTimeZone timeZone = this.timeZones.find(userId);
+        UserOrdering ordering = this.orderings.find(userId);
         return new Response(
             this.languages.find(userId),
             this.displays.find(userId).themeColor(),
             timeZone.chosen(),
-            Rules.from(timeZone.rules())
+            Rules.from(timeZone.rules()),
+            ordering.comments(),
+            ordering.discussions()
         );
     }
 
@@ -126,7 +136,10 @@ class UserSettingsController {
         @Schema(allowableValues = { "provider", "en", "vi", "ja" }) String language,
         @Schema(allowableValues = { "indigo", "blue" }) String themeColor,
         @Schema(description = "The time zone the user chose; null until they choose one") @Nullable String timeZone,
-        @Schema(description = "The rules that apply: UTC when no supported time zone is chosen") Rules timeZoneRules
+        @Schema(description = "The rules that apply: UTC when no supported time zone is chosen") Rules timeZoneRules,
+        @Schema(allowableValues = { "asc", "desc" }, description = "Default order of comments") String commentOrder,
+        @Schema(allowableValues = { "asc", "desc" }, description = "Default order of discussions")
+        String discussionOrder
     ) {}
 
     @Schema(name = "TimeZoneRules")
@@ -168,6 +181,8 @@ class UserSettingsController {
         @Nullable
         String language,
         @Pattern(regexp = "indigo|blue") @Schema(allowableValues = { "indigo", "blue" }) @Nullable String themeColor,
-        @Size(max = 64) @Nullable String timeZone
+        @Size(max = 64) @Nullable String timeZone,
+        @Pattern(regexp = "asc|desc") @Schema(allowableValues = { "asc", "desc" }) @Nullable String commentOrder,
+        @Pattern(regexp = "asc|desc") @Schema(allowableValues = { "asc", "desc" }) @Nullable String discussionOrder
     ) {}
 }

@@ -41,6 +41,8 @@ The installed Administrator and System Operator receive explicit password-settin
 
 Every migration sets these installed Roles and the Global Group back to their definition. They are therefore marked **Built-in** and are neither editable nor deletable ([AUTHORIZATION-FR-0016](#authorization-fr-0016--view-change-and-delete-a-role), [GROUP-FR-0003](people.md#group-fr-0003--view-change-and-delete-a-group)); access that differs from them belongs in a Role of its own.
 
+Changing, deleting and restoring a [comment](tickets.md#ticket-fr-0013--edit-a-comment) are separate actions. The author may use them on their own comment when the request is allowed; anyone else also needs an object Allow for that comment. No installed Role has such an Allow, and Administrator has a Deny on the [comment retention setting](tickets.md#ticket-fr-0015--keep-deleted-comments-only-for-the-retention-time).
+
 ## Functional Requirements
 
 ### AUTHORIZATION-FR-0009 — Manage Statements and Roles

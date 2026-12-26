@@ -12,6 +12,8 @@ import org.springframework.context.annotation.Primary;
 @Configuration(proxyBeanMethods = false)
 class AuthorizationObjectSchemaConfiguration {
 
+    private static final String COMMENT_PATH = "/api/v0/ticket-comments/{commentId}";
+
     @Bean
     @Primary
     ObjectAuthorizationTargetResolver objectAuthorizationTargetResolver(List<QuerySchemaView> schemas) {
@@ -42,6 +44,9 @@ class AuthorizationObjectSchemaConfiguration {
             case "tickets.read" -> List.of(new Route("GET", "/api/v0/tickets/{ticketId}", schema));
             case "tickets.history" -> List.of(new Route("GET", "/api/v0/tickets/{ticketId}/history", schema));
             case "tickets.update" -> List.of(new Route("PATCH", "/api/v0/tickets/{ticketId}", schema));
+            case "tickets.comments.update" -> List.of(new Route("PATCH", COMMENT_PATH, schema));
+            case "tickets.comments.delete" -> List.of(new Route("DELETE", COMMENT_PATH, schema));
+            case "tickets.comments.restore" -> List.of(new Route("POST", COMMENT_PATH + "/restore", schema));
             case "identity.groups.list" -> List.of(new Route("GET", "/api/v0/groups", schema));
             case "identity.groups.read" -> List.of(new Route("GET", "/api/v0/groups/{groupId}", schema));
             case "identity.groups.update" -> List.of(new Route("PATCH", "/api/v0/groups/{groupId}", schema));

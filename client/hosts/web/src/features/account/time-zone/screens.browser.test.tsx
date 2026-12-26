@@ -110,7 +110,16 @@ const sdk = {
   ticketDiscussions: {
     list: listed([discussion]),
     get: found(discussion),
-    listComments: listed([{ id: "comment", author, body: "Confirmed", createdAt: "2026-12-20T19:15:00Z" }]),
+    listComments: listed([
+      {
+        id: "comment",
+        author,
+        body: "Confirmed",
+        createdAt: "2026-12-20T19:15:00Z",
+        version: 0,
+        permissions: { edit: false, delete: false, restore: false },
+      },
+    ]),
   },
   aclLogs: {
     list: listed([{ ...refused.entry, occurredAt: evening }]),

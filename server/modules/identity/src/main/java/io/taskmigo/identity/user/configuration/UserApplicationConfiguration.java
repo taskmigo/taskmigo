@@ -12,6 +12,7 @@ import io.taskmigo.identity.user.application.DefaultUserCredentialService;
 import io.taskmigo.identity.user.application.DefaultUserDeletionLifecycleService;
 import io.taskmigo.identity.user.application.DefaultUserDisplayService;
 import io.taskmigo.identity.user.application.DefaultUserLanguageService;
+import io.taskmigo.identity.user.application.DefaultUserOrderingService;
 import io.taskmigo.identity.user.application.DefaultUserRetentionService;
 import io.taskmigo.identity.user.application.DefaultUserService;
 import io.taskmigo.identity.user.application.DefaultUserSessionLifecycleService;
@@ -24,6 +25,7 @@ import io.taskmigo.identity.user.application.UserCommandRepository;
 import io.taskmigo.identity.user.application.UserCredentialMutationService;
 import io.taskmigo.identity.user.application.UserDisplayRepository;
 import io.taskmigo.identity.user.application.UserLanguageRepository;
+import io.taskmigo.identity.user.application.UserOrderingRepository;
 import io.taskmigo.identity.user.application.UserQueryRepository;
 import io.taskmigo.identity.user.application.UserRegistrationApplicationService;
 import io.taskmigo.identity.user.application.UserRetentionBatchService;
@@ -34,6 +36,7 @@ import io.taskmigo.identity.user.application.UserUpdateApplicationService;
 import io.taskmigo.identity.user.application.api.UserCredentialService;
 import io.taskmigo.identity.user.application.api.UserDisplayService;
 import io.taskmigo.identity.user.application.api.UserLanguageService;
+import io.taskmigo.identity.user.application.api.UserOrderingService;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.identity.user.application.api.UserRetentionService;
 import io.taskmigo.identity.user.application.api.UserService;
@@ -90,6 +93,11 @@ class UserApplicationConfiguration {
     @Bean
     UserLanguageService userLanguageService(UserLanguageRepository languages) {
         return new DefaultUserLanguageService(languages);
+    }
+
+    @Bean
+    UserOrderingService userOrderingService(UserOrderingRepository orderings) {
+        return new DefaultUserOrderingService(orderings);
     }
 
     @Bean

@@ -3,6 +3,7 @@ package io.taskmigo.ticket.application;
 import io.taskmigo.authorization.object.ObjectAttributeSource;
 import io.taskmigo.eav.value.application.EavInstanceService;
 import io.taskmigo.query.QuerySchemaView;
+import io.taskmigo.ticket.discussion.application.CommentAttributeSource;
 import io.taskmigo.ticket.domain.Ticket;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,7 +26,11 @@ public class TicketAttributeSource implements ObjectAttributeSource {
 
     @Override
     public boolean owns(QuerySchemaView schema) {
-        return schema.operation().startsWith("tickets.");
+        // Comment operations share the prefix, and their object is a comment.
+        return (
+            schema.operation().startsWith("tickets.") &&
+            !schema.operation().startsWith(CommentAttributeSource.OPERATIONS)
+        );
     }
 
     @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)

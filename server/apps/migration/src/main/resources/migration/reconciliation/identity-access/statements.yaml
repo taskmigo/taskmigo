@@ -219,6 +219,17 @@
   policy: return true;
   absent: false
 
+- code: administrator_deny_comment_retention
+  description: Lets only System Operator read and change how long deleted comments stay restorable.
+  effect: deny
+  scope: request
+  target:
+    api:
+      method: "*"
+      path: /api/v0/configuration/comment-retention
+  policy: return true;
+  absent: false
+
 - code: administrator_deny_acl_log
   description: Prevents Administrator from reading the ACL log, which reveals the access and requests of every User.
   effect: deny

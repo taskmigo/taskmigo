@@ -8,6 +8,7 @@ test.describe("Discussions", () => {
         { type: "requirement", description: "TICKET-FR-0008" },
         { type: "requirement", description: "TICKET-FR-0009" },
         { type: "requirement", description: "TICKET-UI-0006" },
+        { type: "requirement", description: "TICKET-UI-0007" },
       ],
     },
     async ({ taskmigo }) => {
@@ -54,6 +55,34 @@ test.describe("Discussions", () => {
         await expect(page.getByText("Seen twice today")).toBeVisible();
         await expect(comments).toHaveCount(1);
         await expect(comments).toContainText("Restarted the gateway");
+      });
+
+      await test.step("When the user edits the comment", async () => {
+        await comments.getByRole("button", { name: "Edit", exact: true }).click();
+        await page.getByRole("button", { name: "Markdown", exact: true }).click();
+        await page.getByRole("textbox", { name: "Edit comment", exact: true }).fill("Restarted both gateways");
+        await page.getByRole("button", { name: "Save", exact: true }).click();
+        await expect(comments).toContainText("Restarted both gateways");
+      });
+
+      await test.step("Then its history shows the earlier text", async () => {
+        await comments.getByRole("button", { name: /^Edited .* Show revision history$/ }).click();
+        const history = page.getByRole("dialog", { name: "Revision history" });
+        await expect(history).toContainText("Restarted the gateway");
+        await page.keyboard.press("Escape");
+        await expect(history).toBeHidden();
+      });
+
+      await test.step("And the deleted comment leaves a tombstone until it is restored", async () => {
+        await comments.getByRole("button", { name: "Delete", exact: true }).click();
+        await page.getByRole("button", { name: "Delete comment", exact: true }).click();
+        await expect(comments).toContainText("This comment was deleted.");
+        await page.reload();
+        await page.getByRole("button", { name: topic }).click();
+        await expect(comments).toContainText("This comment was deleted.");
+        await expect(page.getByText("Restarted both gateways")).toHaveCount(0);
+        await comments.getByRole("button", { name: "Restore", exact: true }).click();
+        await expect(comments).toContainText("Restarted both gateways");
       });
     },
   );

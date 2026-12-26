@@ -216,3 +216,9 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
   - `theme.browser.test.tsx › a theme change paints the colors of the browser's own cross-fade`
 - [x] While an appearance or theme color change fades, elements take their new colors at once, and their own color transitions work again afterwards. (WORKSPACE-UI-0002, GENERAL-FR-0003; component; medium)
   - `theme.browser.test.tsx › elements change their colors at once while a theme change fades`
+
+## Saved order of discussions and comments
+
+- [ ] Account saves each order, which applies after a reload and on another device, and the next User of the browser gets their own. (none; e2e; medium)
+- [ ] A saved order applies at once to an open page without a temporary order, and a failed save keeps the earlier one and says so. (WORKSPACE-UI-0004; feature; medium)
+- [ ] A System Operator changes the comment retention in Settings, and it is still there after a restart. (none; e2e; medium)

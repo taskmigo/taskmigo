@@ -93,11 +93,11 @@ Present the Type's name, icon and color in lists, details, creation/type selecti
 
 ### TICKET-FR-0008 — Discuss a Ticket by topic
 
-- **TICKET-FR-0008:** A discussion holds one topic about one Ticket. It has a title of 1 to 200 characters in plain text and a description of 1 to 10,000 characters in Markdown. Both reject blank text and count characters as defined in [GENERAL-FR-0001](general.md#general-fr-0001--support-unicode-text). A discussion keeps its author, its creation time, the time of its latest activity and its number of comments. The discussions of a Ticket are listed with the latest activity first and in pages. An invalid or refused attempt creates nothing.
+- **TICKET-FR-0008:** A discussion holds one topic about one Ticket. It has a title of 1 to 200 characters in plain text and a description of 1 to 10,000 characters in Markdown. Both reject blank text and count characters as defined in [GENERAL-FR-0001](general.md#general-fr-0001--support-unicode-text). A discussion keeps its author, its creation time, the time of its latest activity and its number of comments. The discussions of a Ticket are listed by the time they were started, in the [order the reader chose](#ticket-fr-0012--order-discussions-and-comments), and in pages. An invalid or refused attempt creates nothing.
 
 ### TICKET-FR-0009 — Comment in a discussion
 
-- **TICKET-FR-0009:** A comment belongs to one discussion and has 1 to 10,000 characters of Markdown, with the same rules for blank text and counting. It keeps its author and creation time and becomes the latest activity of its discussion. Comments are listed oldest first and in pages. Comments sent at the same time are all kept, counted and ordered. Starting a discussion or commenting does not change the Ticket, its update time or its history.
+- **TICKET-FR-0009:** A comment belongs to one discussion and has 1 to 10,000 characters of Markdown, with the same rules for blank text and counting. It keeps its author and creation time and becomes the latest activity of its discussion. Comments are listed by the time they were written, in the [order the reader chose](#ticket-fr-0012--order-discussions-and-comments), and in pages. Comments sent at the same time are all kept, counted and ordered. Starting a discussion or commenting does not change the Ticket, its update time or its history.
 
 ### TICKET-FR-0010 — Limit discussions to people who can view the Ticket
 
@@ -105,7 +105,25 @@ Present the Type's name, icon and color in lists, details, creation/type selecti
 
 ### TICKET-FR-0011 — Attribute discussions and comments
 
-- **TICKET-FR-0011:** The author is the signed-in user who sends the text; a client cannot name another one. Readers see the author's current name, or that the author is unknown once the account has been erased, and the text stays. Starting a discussion and adding a comment are [audited](audit.md#audit-fr-0014--record-discussions-and-comments).
+- **TICKET-FR-0011:** The author is the signed-in user who sends the text; a client cannot name another one. Readers see the author's current name, or that the author is unknown once the account has been erased, and the text stays. Starting a discussion and adding, editing, deleting and restoring a comment are [audited](audit.md#audit-fr-0014--record-discussions-and-comments).
+
+### TICKET-FR-0012 — Order discussions and comments
+
+- **TICKET-FR-0012:** Each user saves two orders on the account, one for comments and one for discussions; each is newest first until chosen otherwise. Both follow the time of creation, never the time of an edit, deletion or restore, and items created at the same time keep one stable order, so that pages neither repeat nor skip an item. A reader may choose another order for the list or the discussion being viewed. That choice is temporary: it is not saved and ends when the reader leaves or reloads the view. The description of a discussion always comes before its comments.
+
+### TICKET-FR-0013 — Edit a comment
+
+- **TICKET-FR-0013:** The author of a comment, and a user whom a Statement allows to change that comment, may change its text under the rules of [TICKET-FR-0009](#ticket-fr-0009--comment-in-a-discussion). The comment keeps its identity, author, creation time and place. Every change keeps the earlier text as a revision with its editor and time; the first revision is the original text. A submission with the same text changes nothing. A submission that started from an outdated text fails without overwriting the newer one. Everyone who can read the comment can read its revisions. A deleted comment cannot be edited.
+
+### TICKET-FR-0014 — Delete and restore a comment
+
+- **TICKET-FR-0014:** The author of a comment, and a user whom a Statement allows to delete that comment, may delete it. A deleted comment keeps its place and count and shows only who deleted it, when, and until when it can be restored; its text and revisions are not shown to anyone. The author, and a user allowed to restore that comment, may restore it before the deadline, with the same identity, text and revisions. A comment can be deleted and restored any number of times, and each deletion and restore is recorded. Editing, deleting and restoring a comment do not change the Ticket or the latest activity of the discussion.
+- Having the System Operator Role alone does not allow changing, deleting or restoring the comment of another user.
+
+### TICKET-FR-0015 — Keep deleted comments only for the retention time
+
+- **TICKET-FR-0015:** An installation-wide setting holds the number of days a deleted comment can be restored: a whole number from 1 to 3650, 7 until changed. A day is 24 hours. System Operators view and change it in [Settings](workspace.md#workspace-ui-0005--settings), and each change is recorded with its old and new value, actor and time. An upgrade never replaces a chosen value. Each deletion fixes its own deadline from the setting at that moment; later changes apply only to later deletions.
+- From the deadline on, the comment cannot be restored. A scheduled task then permanently removes its text, its revisions and every other kept copy of the text, including the one in the audit history. It keeps the comment's identity, discussion, author, creation time, deletion and removal time. A restore and the removal of the same comment never both succeed.
 
 ### Finding Tickets
 
@@ -192,7 +210,7 @@ Every registered Field is potentially absent. Common Ticket identity, Type ident
 
 **When** a user who can view the Ticket comments in the older one,
 
-**Then** that discussion moves to the top of the list with one more comment, the comment appears after the earlier ones, and the Ticket's values, update time and history stay the same.
+**Then** that discussion shows one more comment and keeps its place in the list, the comment appears in the place its creation time gives it, and the Ticket's values, update time and history stay the same.
 
 ### TICKET-AC-0009 — Hide the discussions of a hidden Ticket
 
@@ -202,6 +220,22 @@ Every registered Field is potentially absent. Common Ticket identity, Type ident
 
 **Then** the request is refused without revealing a title, text or count, and no comment is added.
 
+### TICKET-AC-0010 — Restore a deleted comment
+
+**Given** a comment that was edited once has been deleted,
+
+**When** its author restores it before the deadline,
+
+**Then** it is back in the same place with its latest text and both revisions.
+
+### TICKET-AC-0011 — Remove a comment after the retention time
+
+**Given** a comment was deleted while the retention setting was 7 days,
+
+**When** the setting is then raised to 30 days and 7 days pass,
+
+**Then** the comment can no longer be restored, its text and revisions are removed, and its tombstone stays.
+
 ## Scope boundaries
 
-Replies to a comment, mentions, editing or deleting a discussion or comment, and resolving, reopening or locking a discussion are planned in [#570](https://github.com/taskmigo/taskmigo/issues/570) and not available yet. So is recognizing a text that is sent again after its answer was lost; until then it is added twice. The ACL log does not yet explain a discussion request that is refused because of the access to its Ticket. Project association, workflow transitions, assignment, attachments, relationships, bulk changes and Ticket deletion are not yet specified. The [approved shared registry and atomic activation decision](https://github.com/taskmigo/taskmigo/issues/342) supersedes the old draft/publish/retire model. No implicit legacy-data conversion. See [Ticket screens](ticket-screens.md) and [workspace setup](workspace.md).
+Replies to a comment, mentions, editing or deleting a discussion, and resolving, reopening or locking a discussion are planned in [#570](https://github.com/taskmigo/taskmigo/issues/570) and not available yet. So is recognizing a text that is sent again after its answer was lost; until then it is added twice. The ACL log does not yet explain a discussion request that is refused because of the access to its Ticket. Project association, workflow transitions, assignment, attachments, relationships, bulk changes and Ticket deletion are not yet specified. The [approved shared registry and atomic activation decision](https://github.com/taskmigo/taskmigo/issues/342) supersedes the old draft/publish/retire model. No implicit legacy-data conversion. See [Ticket screens](ticket-screens.md) and [workspace setup](workspace.md).
