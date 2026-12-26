@@ -150,3 +150,62 @@ test(
     await expect.element(navigation).toHaveFocus();
   },
 );
+
+test(
+  "rapid header clicks before a snapshot return to the previous appearance",
+  { meta: { requirement: ["WORKSPACE-UI-0002"], issue: ["taskmigo/taskmigo#637"] } },
+  async () => {
+    const previous = localStorage.getItem("taskmigo-appearance");
+    const root = document.documentElement;
+    const original = Object.getOwnPropertyDescriptor(document, "startViewTransition");
+    const callbacks: (() => void)[] = [];
+    const finishes: (() => void)[] = [];
+
+    try {
+      localStorage.setItem("taskmigo-appearance", "light");
+
+      Object.defineProperty(document, "startViewTransition", {
+        configurable: true,
+        value: (update: () => void) => {
+          callbacks.push(update);
+          const { promise: finished, resolve } = Promise.withResolvers<void>();
+          finishes.push(resolve);
+
+          return { ready: Promise.resolve(), updateCallbackDone: Promise.resolve(), finished, skipTransition() {} };
+        },
+      });
+
+      renderShell();
+      await expect.element(page.getByText("Access loaded")).toBeVisible();
+
+      const button = document.querySelector<HTMLButtonElement>('button[aria-label="Toggle appearance"]');
+      expect(button).not.toBeNull();
+      button?.click();
+      button?.click();
+      expect(callbacks).toHaveLength(1);
+      for (const update of callbacks) {
+        update();
+      }
+
+      expect(root.classList.contains("light")).toBe(true);
+      expect(root.classList.contains("dark")).toBe(false);
+      expect(localStorage.getItem("taskmigo-appearance")).toBe("light");
+    } finally {
+      for (const finish of finishes) {
+        finish();
+      }
+      if (original) {
+        Object.defineProperty(document, "startViewTransition", original);
+      } else {
+        Reflect.deleteProperty(document, "startViewTransition");
+      }
+      if (previous === null) {
+        localStorage.removeItem("taskmigo-appearance");
+      } else {
+        localStorage.setItem("taskmigo-appearance", previous);
+      }
+      root.classList.toggle("light", previous === "light");
+      root.classList.toggle("dark", previous === "dark");
+    }
+  },
+);

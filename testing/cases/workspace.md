@@ -158,3 +158,15 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 - [x] A Worker that dies reports it and can be replaced. (WORKSPACE-UI-0008; feature; high)
   - `connection.browser.test.tsx › worker failure closes pending requests and reports termination`
   - `connection.browser.test.tsx › a document Worker failure permits a later connection to create a replacement`
+
+## Appearance
+
+- [ ] On desktop and compact screens, either available appearance control changes Light to Dark and Dark to Light together across the workspace, including the Statement playground's table and editors, sidebar, content cards and open account popup, without flicker or inconsistent intermediate colors. (WORKSPACE-UI-0002; feature; medium)
+- [ ] Rapid repeated header toggles and direct account-menu choices, including switching from one control to the other before the preceding change finishes, follow the last choice in both the menu and the whole page. (WORKSPACE-UI-0002; feature; medium)
+- [ ] An appearance change does not discard a theme-color choice that is still being applied, and a theme-color update does not discard an appearance choice. (WORKSPACE-UI-0002, GENERAL-FR-0003; feature; medium)
+- [ ] The latest appearance remains selected and applies on the first visible page after reload or workspace re-entry; restoring it does not cause a flash or an unnecessary transition. (WORKSPACE-UI-0002; feature; medium)
+- [ ] System appearance follows the device's light or dark setting, including changes while the workspace is open, while explicit Light or Dark overrides it. (WORKSPACE-UI-0002; feature; medium)
+- [ ] With reduced motion, changing appearance through either control changes the visible interface immediately and coherently, and browsers without an appearance animation still switch coherently. (WORKSPACE-UI-0002; feature; medium)
+- [ ] Changing appearance repeatedly leaves unsaved playground editor contents, selection, and typed input intact. (WORKSPACE-UI-0002, WORKSPACE-UI-0007; feature; high)
+- [ ] During appearance switching the page layout and focus remain stable apart from ordinary interaction with the chosen control, and menus and other controls keep responding. (WORKSPACE-UI-0002; feature; medium)
+- [ ] Choosing the already-selected appearance leaves it unchanged without an unnecessary flash, animation, or disruption to the page. (WORKSPACE-UI-0002; feature; low)

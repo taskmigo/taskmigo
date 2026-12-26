@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: Fade light and dark appearance changes as one synchronized page transition instead of animating individual elements, avoiding inconsistent intermediate colors and stale rapid-toggle updates.
+time: 2026-12-26T03:14:00Z

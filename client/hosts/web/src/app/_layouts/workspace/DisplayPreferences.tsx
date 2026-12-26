@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import {
   appearancePreference,
   setAppearance,
+  setThemeColor,
   themeColorPreference,
   usePreference,
   type Appearance,
@@ -74,7 +75,7 @@ export function DisplayPreferences() {
               className="size-6 rounded-full outline-offset-2 transition-shadow aria-pressed:ring-2 aria-pressed:ring-foreground/70 aria-pressed:ring-offset-2 aria-pressed:ring-offset-popover focus-visible:outline-2 focus-visible:outline-ring"
               style={{ background: option.swatch }}
               onClick={() => {
-                themeColorPreference.store(option.value);
+                setThemeColor(option.value);
                 void sdk.accountSettings.change({ themeColor: option.value }).catch(() => {});
               }}
             />
