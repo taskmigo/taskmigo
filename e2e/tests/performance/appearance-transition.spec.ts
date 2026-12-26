@@ -2,7 +2,12 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "#/sdk";
 
 type Sample = { elapsed: number; active: boolean; theme: string };
-type Measurement = { baseline: number[]; frames: Sample[]; viewport: { width: number; height: number } };
+type Measurement = {
+  baseline: number[];
+  frames: Sample[];
+  viewport: { width: number; height: number };
+  activePaintTransitions: string[];
+};
 
 type MeasurementWindow = Window & { themeMeasurement?: Promise<Measurement> };
 
@@ -15,25 +20,39 @@ async function measure(page: Page, button: Locator): Promise<Measurement> {
       let previous = 0;
       let clicked = 0;
       let started = false;
+      let measuredPaintTransitions = false;
+      const activePaintTransitions: string[] = [];
 
       element.addEventListener(
         "click",
         () => {
           started = true;
           clicked = performance.now();
+          performance.mark("appearance-transition-click");
         },
         { once: true, capture: true },
       );
       const frame = (now: number) => {
         if (!started && previous) baseline.push(now - previous);
         if (started) {
+          const active = document.documentElement.hasAttribute("data-theme-transition");
+          if (active && !measuredPaintTransitions) {
+            activePaintTransitions.push(
+              ...document
+                .getAnimations({ subtree: true })
+                .filter((animation): animation is CSSTransition => animation instanceof CSSTransition)
+                .map((animation) => animation.transitionProperty)
+                .filter((property) => /(?:color|fill|stroke|shadow)/.test(property)),
+            );
+            measuredPaintTransitions = true;
+          }
           frames.push({
             elapsed: now - clicked,
-            active: document.documentElement.hasAttribute("data-theme-transition"),
+            active,
             theme: document.documentElement.className,
           });
           if (now - clicked >= 650) {
-            resolve({ baseline, frames, viewport: { width: innerWidth, height: innerHeight } });
+            resolve({ baseline, frames, viewport: { width: innerWidth, height: innerHeight }, activePaintTransitions });
             return;
           }
         }
@@ -97,30 +116,57 @@ test.describe("Appearance transition timing", () => {
       await menu.click();
       await page.getByRole("button", { name: "Light", exact: true }).click();
       await expect(page.locator("html")).toHaveClass(/light/);
-      const dark = await measure(page, page.getByRole("button", { name: "Dark", exact: true }));
-      await expect(page.locator("html")).toHaveClass(/dark/);
-      await expect(path).toHaveValue("/api/v0/tickets/.*");
-      await menu.click();
-      const light = await measure(page, page.getByRole("button", { name: "Toggle appearance" }));
-      await expect(page.locator("html")).toHaveClass(/light/);
-      await expect(path).toHaveValue("/api/v0/tickets/.*");
+      const chromium = page.context().browser()?.browserType().name() === "chromium";
+      const session = chromium ? await page.context().newCDPSession(page) : undefined;
+      const traceEvents: unknown[] = [];
+      if (session) {
+        session.on("Tracing.dataCollected", ({ value }) => traceEvents.push(...value));
+        await session.send("Tracing.start", {
+          categories:
+            "devtools.timeline,blink.user_timing,disabled-by-default-devtools.timeline.frame,disabled-by-default-devtools.timeline.layers,cc,viz,gpu",
+          transferMode: "ReportEvents",
+        });
+      }
 
-      await testInfo.attach("appearance-frame-timing.json", {
-        body: JSON.stringify(
-          {
-            note: "rAF callback cadence is not presentation FPS or proof of display refresh rate. No 60/120 Hz claim is made.",
-            browser: testInfo.project.name,
-            browserVersion: page.context().browser()?.version(),
-            dark: summarize(dark),
-            light: summarize(light),
-          },
-          null,
-          2,
-        ),
-        contentType: "application/json",
-      });
-      expect(dark.frames.some((frame) => frame.active)).toBe(true);
-      expect(light.frames.some((frame) => frame.active)).toBe(true);
+      try {
+        const dark = await measure(page, page.getByRole("button", { name: "Dark", exact: true }));
+        await expect(page.locator("html")).toHaveClass(/dark/);
+        await expect(path).toHaveValue("/api/v0/tickets/.*");
+        await menu.click();
+        const light = await measure(page, page.getByRole("button", { name: "Toggle appearance" }));
+        await expect(page.locator("html")).toHaveClass(/light/);
+        await expect(path).toHaveValue("/api/v0/tickets/.*");
+
+        await testInfo.attach("appearance-frame-timing.json", {
+          body: JSON.stringify(
+            {
+              note: "rAF callback cadence is not presentation FPS or proof of display refresh rate. No 60/120 Hz claim is made.",
+              browser: testInfo.project.name,
+              browserVersion: page.context().browser()?.version(),
+              dark: summarize(dark),
+              light: summarize(light),
+            },
+            null,
+            2,
+          ),
+          contentType: "application/json",
+        });
+        expect(dark.frames.some((frame) => frame.active)).toBe(true);
+        expect(light.frames.some((frame) => frame.active)).toBe(true);
+      expect(dark.activePaintTransitions).toEqual([]);
+      expect(light.activePaintTransitions).toEqual([]);
+      } finally {
+        if (session) {
+          const completed = new Promise<void>((resolve) => session.once("Tracing.tracingComplete", () => resolve()));
+          await session.send("Tracing.end");
+          await completed;
+          await testInfo.attach("appearance-chromium-trace.json", {
+            body: JSON.stringify({ traceEvents }),
+            contentType: "application/json",
+          });
+          await session.detach();
+        }
+      }
     },
   );
 });
