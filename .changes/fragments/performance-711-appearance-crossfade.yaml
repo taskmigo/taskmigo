@@ -1,0 +1,4 @@
+---
+kind: performance
+body: Switch appearance and theme color with fewer dropped frames on large screens and slow devices, by fading only the old page over the new one and pausing element color transitions during the fade.
+time: 2026-12-26T17:00:00Z
