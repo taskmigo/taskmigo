@@ -38,6 +38,9 @@ policy:
   - .github/workflows/policy.yaml
   - .agents/skills/**
   - .claude/agents/**
+  - .claude/rules/**
+  - .claude/settings.json
+  - .claude/skills
   - .github/policy/**
   - docs/product/**
   - docs/engineering/**

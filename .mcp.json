@@ -6,6 +6,10 @@
     },
     "zod": {
       "url": "https://mcp.inkeep.com/zod/mcp"
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest", "--caps=network,storage,devtools,testing,vision,pdf"]
     }
   }
 }

@@ -40,7 +40,7 @@ One QC run, design or review, takes at most 15 minutes.
 
 ## How to start QC
 
-In Claude Code, start the `qc` agent with this request:
+Start an independent reviewer using the repository's [QC role definition](../../../.claude/agents/qc.md) and this request:
 
 ```text
 Mode: review
@@ -48,10 +48,6 @@ Requirement or issue: TICKET-FIELD-BR-0002, #680
 Commits: <base>..<head>
 ```
 
-For a design, use `Mode: design` and leave out the commits. A tool that does not know the agent starts any new agent or session with the same request, and this line before it:
-
-```text
-You are the QC of Taskmigo. Read .claude/agents/qc.md in this repository and follow it.
-```
+For a design, use `Mode: design` and leave out the commits. The reviewer must follow the role definition regardless of the execution tool.
 
 When a tool cannot start another agent, say so in the QC section. Do not review your own change instead.

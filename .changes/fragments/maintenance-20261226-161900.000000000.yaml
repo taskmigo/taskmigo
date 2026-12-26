@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Optimize Claude Code knowledge discovery and independent review context while reducing redundant always-loaded agent instructions.
+time: 2026-12-26T16:19:00.000000000Z

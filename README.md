@@ -12,8 +12,6 @@ Please keep contributions focused, add or update tests and documentation when ap
 
 Repository-specific instructions for automated contributors are documented in [`AGENTS.md`](AGENTS.md).
 
-For AI-driven development, see the [AI-assisted development guide](CONTRIBUTING.md#ai-driven-development).
-
 ## Repository
 
 Taskmigo is developed as a monorepo. The main areas are:
