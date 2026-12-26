@@ -7,6 +7,8 @@
         "audit :: context",
         "audit :: events",
         "audit :: model",
+        "organization :: organization-use-cases",
+        "organization :: organization-model",
         "language",
         "language :: ast",
         "jpaquery",

@@ -2,6 +2,17 @@
 
 Requirements: [access.md](../../docs/product/access.md).
 
+## Access within a work scope
+
+- [ ] A direct grant, or one inherited through a Group or Role, authorizes only the Organization or Project that owns it, even when another scope has a rule with the same code. (WORKSPACE-BR-0002, AUTHORIZATION-BR-0023; integration; high)
+- [ ] A Deny and an Allow in the selected scope decide together; a rule from another scope cannot add an Allow or impose a Deny. (WORKSPACE-BR-0002, AUTHORIZATION-AC-0001; integration; high)
+- [ ] A request and its resource visibility use the same selected scope, including lists, totals and direct resource requests. (WORKSPACE-FR-0001, AUTHORIZATION-BR-0004; integration; high)
+- [ ] A Role, Group or Statement from another scope cannot be assigned or added to a hierarchy by its ID, and a refused change leaves all assignments unchanged. (WORKSPACE-BR-0002, AUTHORIZATION-FR-0009; integration; high)
+- [ ] Two concurrent changes cannot create a cross-scope assignment or hierarchy link. (WORKSPACE-BR-0002; integration; high)
+- [ ] Effective Statements and their Role and Group sources show only the selected scope, and a draft policy test agrees with a real request in that scope. (WORKSPACE-BR-0002, AUTHORIZATION-FR-0010; integration; high)
+- [ ] A Project membership manager cannot change another person's identity or password or give instance-wide rights through a Project assignment. (WORKSPACE-BR-0002, AUTHORIZATION-FR-0017; integration; high)
+- [ ] Reconciliation preserves the installed Organization access rules without giving those grants to every Project. (WORKSPACE-BR-0002, INSTALLATION-FR-0001; integration; high)
+
 ## Decision for one request
 
 - [x] Without any matching Statement the request is denied. (AUTHORIZATION-BR-0014; unit; high)

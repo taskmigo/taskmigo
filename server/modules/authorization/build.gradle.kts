@@ -19,6 +19,7 @@ dependencies {
     api(project(":modules:foundation:core"))
     implementation(project(":modules:foundation:redaction"))
     implementation(project(":modules:audit"))
+    implementation(project(":modules:organization"))
     implementation(project(":modules:internal:language"))
     api(project(":modules:query"))
     implementation(project(":modules:internal:jpa-query"))
