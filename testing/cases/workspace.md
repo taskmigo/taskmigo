@@ -211,4 +211,7 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 - [ ] On a verified 60 Hz display, the crossfade in both directions, with either appearance control, misses at most 1% of frames over all repeated runs, with 95% of frame intervals at most 18 ms and 99% at most 20 ms, on the Statement playground and on workspace pages full of long content. (WORKSPACE-UI-0002; e2e; low)
 - [ ] On a verified 120 Hz display, the same crossfades miss at most 1% of frames, with 95% of frame intervals at most 9 ms and 99% at most 10 ms. (WORKSPACE-UI-0002; e2e; low)
 - [ ] An appearance change, in either direction and with either control, never holds the page still for more than 50 ms, on the Statement playground and on workspace pages full of long content. (WORKSPACE-UI-0002; e2e; medium)
-- [ ] Midway through an appearance or theme color crossfade, every part of the page shows a color between its old and its new one, without a bright flash and without jumping to the new page at once. (WORKSPACE-UI-0002, GENERAL-FR-0003; feature; medium)
+- [x] Midway through an appearance or theme color crossfade, every part of the page shows a color between its old and its new one, without a bright flash and without jumping to the new page at once. (WORKSPACE-UI-0002, GENERAL-FR-0003; component; medium)
+  - `theme.browser.test.tsx › halfway through a theme change the page is halfway between the old and the new color`
+- [x] While an appearance or theme color change fades, elements take their new colors at once, and their own color transitions work again afterwards. (WORKSPACE-UI-0002, GENERAL-FR-0003; component; medium)
+  - `theme.browser.test.tsx › elements change their colors at once while a theme change fades`
