@@ -111,15 +111,31 @@ test.skipIf(typeof document.startViewTransition !== "function")(
   "halfway through a theme change the old picture is half faded over the whole new one",
   { meta },
   async () => {
+    const own = await holdHalfway(false);
+    const ownGray = await paintedGray(own.box);
+
+    await own.end();
+
     const fade = await holdHalfway(true);
     const layers = { old: layer("old"), new: layer("new") };
+    const gray = await paintedGray(fade.box);
 
     await fade.end();
 
-    expect(layers).toEqual({
-      old: { opacity: "0.5", blend: "normal", above: "1" },
-      new: { opacity: "1", blend: "normal", above: "auto" },
-    });
+    // WebKit 17.4 reports no style for the layers, and Firefox leaves the transition out of screenshots.
+    // Every engine must show the fade in at least one of these two ways.
+    const reportsLayers = layers.old.opacity !== "";
+    const capturesFade = ownGray > 140 && ownGray < 160;
+
+    expect(reportsLayers || capturesFade).toBe(true);
+    expect(Math.abs(gray - ownGray)).toBeLessThanOrEqual(2);
+
+    if (reportsLayers) {
+      expect(layers).toEqual({
+        old: { opacity: "0.5", blend: "normal", above: "1" },
+        new: { opacity: "1", blend: "normal", above: "auto" },
+      });
+    }
   },
 );
 
