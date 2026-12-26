@@ -7,6 +7,7 @@
     "pnpm": "12.29.0"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || echo 'Git hooks not enabled'",
     "format:check": "oxfmt --check \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,json5,yaml,yml,md,mdx,css,scss,less,html,htm,graphql,gql}\" && prettier \"**/*.java\" --check",
     "format:fix": "oxfmt \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,json5,yaml,yml,md,mdx,css,scss,less,html,htm,graphql,gql}\" && prettier \"**/*.java\" --write --log-level silent",
     "repo": "node scripts/cli.mjs"
