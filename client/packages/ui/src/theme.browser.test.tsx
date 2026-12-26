@@ -64,37 +64,80 @@ async function paintedGray(box: Element) {
   return middle.data[0]!;
 }
 
+/** Changes the color of a full-viewport box and holds the fade halfway. */
+async function holdHalfway(asTheme: boolean) {
+  const box = document.createElement("div");
+
+  box.style.cssText = "position:fixed;inset:0;background:rgb(200,200,200)";
+  document.body.replaceChildren(box);
+
+  const pause = document.createElement("style");
+
+  pause.id = "fade-pause";
+
+  pause.textContent = `::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: 10s !important; animation-delay: -5s !important;
+    animation-timing-function: linear !important; animation-play-state: paused !important; }`;
+
+  document.head.append(pause);
+
+  if (asTheme) {
+    root.dataset["themeTransition"] = "";
+  }
+
+  const transition = document.startViewTransition(() => {
+    box.style.background = "rgb(100,100,100)";
+  });
+
+  await transition.ready;
+
+  async function end() {
+    transition.skipTransition();
+    await transition.finished;
+    delete root.dataset["themeTransition"];
+    pause.remove();
+  }
+
+  return { box, end };
+}
+
+function layer(name: "old" | "new") {
+  const style = getComputedStyle(root, `::view-transition-${name}(root)`);
+
+  return { opacity: style.opacity, blend: style.mixBlendMode, above: style.zIndex };
+}
+
 test.skipIf(typeof document.startViewTransition !== "function")(
-  "halfway through a theme change the page is halfway between the old and the new color",
+  "halfway through a theme change the old picture is half faded over the whole new one",
   { meta },
   async () => {
-    const box = document.createElement("div");
+    const fade = await holdHalfway(true);
+    const layers = { old: layer("old"), new: layer("new") };
 
-    box.style.cssText = "position:fixed;inset:0;background:rgb(200,200,200)";
-    document.body.append(box);
+    await fade.end();
 
-    const pause = document.createElement("style");
-
-    pause.id = "fade-pause";
-
-    pause.textContent = `::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
-      animation-duration: 10s !important; animation-delay: -5s !important;
-      animation-timing-function: linear !important; animation-play-state: paused !important; }`;
-
-    document.head.append(pause);
-    root.dataset["themeTransition"] = "";
-
-    const transition = document.startViewTransition(() => {
-      box.style.background = "rgb(100,100,100)";
+    expect(layers).toEqual({
+      old: { opacity: "0.5", blend: "normal", above: "1" },
+      new: { opacity: "1", blend: "normal", above: "auto" },
     });
+  },
+);
 
-    await transition.ready;
+// Firefox leaves the transition out of screenshots, so only the other engines compare real colors here.
+test.skipIf(typeof document.startViewTransition !== "function")(
+  "a theme change paints the colors of the browser's own cross-fade",
+  { meta },
+  async () => {
+    const own = await holdHalfway(false);
+    const expected = await paintedGray(own.box);
 
-    const gray = await paintedGray(box);
+    await own.end();
 
-    transition.skipTransition();
+    const theme = await holdHalfway(true);
+    const painted = await paintedGray(theme.box);
 
-    expect(gray).toBeGreaterThan(140);
-    expect(gray).toBeLessThan(160);
+    await theme.end();
+
+    expect(Math.abs(painted - expected)).toBeLessThanOrEqual(2);
   },
 );
