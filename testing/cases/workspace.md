@@ -205,3 +205,8 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 - [ ] Changing appearance repeatedly leaves unsaved playground editor contents, selection, and typed input intact. (WORKSPACE-UI-0002, WORKSPACE-UI-0007; feature; high)
 - [ ] During appearance switching the page layout and focus remain stable apart from ordinary interaction with the chosen control, and menus and other controls keep responding. (WORKSPACE-UI-0002; feature; medium)
 - [ ] Choosing the already-selected appearance leaves it unchanged without an unnecessary flash, animation, or disruption to the page. (WORKSPACE-UI-0002; feature; low)
+- [ ] On a verified 60 Hz display, both appearance controls switch Light and Dark on the Statement playground and another workspace page with no more than 1% missed presented frames, P95 at most 18 ms and P99 at most 20 ms during the fade. (WORKSPACE-UI-0002; e2e; medium)
+- [ ] On a verified 120 Hz display, both appearance controls switch Light and Dark on the Statement playground and another workspace page with no more than 1% missed presented frames, P95 at most 9 ms and P99 at most 10 ms during the fade. (WORKSPACE-UI-0002; e2e; medium)
+- [ ] Changing appearance does not cause a long animation frame over 50 ms, and static fade content does not repeatedly repaint unless the cause is documented. (WORKSPACE-UI-0002; e2e; medium)
+- [ ] A performance run without verifiable presentation timing or the requested refresh rate reports the result as unavailable and cannot pass that performance gate. (none; unit; medium)
+- [ ] A calibrated performance gate fails for an appearance change with missed presented frames above its threshold in either direction, regardless of the result of the no-change control. (none; unit; medium)
