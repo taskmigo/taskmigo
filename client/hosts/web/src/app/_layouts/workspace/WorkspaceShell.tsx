@@ -11,14 +11,14 @@ import { LogOut, Menu, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
-import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useOpenAccount } from "./account-dialog-context.ts";
 import { AccountDialogProvider } from "./AccountDialogProvider.tsx";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { TimeZoneNotice } from "#/features/account/time-zone/TimeZoneNotice.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
 import { DisplayPreferences } from "./DisplayPreferences";
-import { animateThemeChange, setAppearance, themeColorPreference, usePreference } from "./display-preferences";
+import { restoreDisplayPreferences, toggleAppearance } from "./display-preferences";
 import { BreadcrumbSlot } from "./PageTitle";
 import { isSettingsRoute, overview, settings, type Destination } from "./navigation";
 import { DiscoveryFailure, useWorkspaceAccess, WorkspaceAccessProvider } from "./WorkspaceAccess.tsx";
@@ -226,25 +226,10 @@ function ShellFrame({
   const t = useTranslations("shell");
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
-  const themeColor = usePreference(themeColorPreference);
   const [titleSlot, setTitleSlot] = useState<HTMLOListElement>();
   const titleReference = useCallback((element: HTMLOListElement | null) => setTitleSlot(element ?? undefined), []);
 
-  useEffect(() => {
-    const root = document.documentElement;
-
-    if (root.dataset["themeColor"] !== undefined && root.dataset["themeColor"] !== themeColor) {
-      animateThemeChange();
-    }
-    root.dataset["themeColor"] = themeColor;
-  }, [themeColor]);
-
-  useEffect(() => {
-    const value = localStorage.getItem("taskmigo-appearance");
-    if (value === "light" || value === "dark") {
-      setAppearance(value);
-    }
-  }, []);
+  useLayoutEffect(restoreDisplayPreferences, []);
 
   return (
     <div className="flex min-h-dvh">
@@ -291,14 +276,7 @@ function ShellFrame({
             iconOnly
             className="ml-auto hidden md:inline-flex"
             aria-label={t("toggleAppearance")}
-            onClick={() => {
-              const dark =
-                document.documentElement.classList.contains("dark") ||
-                (!document.documentElement.classList.contains("light") &&
-                  matchMedia("(prefers-color-scheme: dark)").matches);
-
-              setAppearance(dark ? "light" : "dark");
-            }}
+            onClick={toggleAppearance}
           >
             <Sun />
           </Button>
