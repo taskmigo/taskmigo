@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Add an independent Software Architect agent to review implementation changes and refactorings before merge.
+time: 2026-12-26T11:08:00Z
