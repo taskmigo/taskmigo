@@ -1,4 +1,4 @@
 ---
 kind: performance
-body: Capture Chromium performance traces for appearance changes to help investigate uneven frame pacing.
+body: Reduce paint work during appearance crossfades and capture Chromium performance traces to investigate uneven frame pacing.
 time: 2026-12-26T07:55:00Z

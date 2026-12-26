@@ -2,7 +2,12 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "#/sdk";
 
 type Sample = { elapsed: number; active: boolean; theme: string };
-type Measurement = { baseline: number[]; frames: Sample[]; viewport: { width: number; height: number } };
+type Measurement = {
+  baseline: number[];
+  frames: Sample[];
+  viewport: { width: number; height: number };
+  activePaintTransitions: string[];
+};
 
 type MeasurementWindow = Window & { themeMeasurement?: Promise<Measurement> };
 
@@ -15,6 +20,8 @@ async function measure(page: Page, button: Locator): Promise<Measurement> {
       let previous = 0;
       let clicked = 0;
       let started = false;
+      let measuredPaintTransitions = false;
+      const activePaintTransitions: string[] = [];
 
       element.addEventListener(
         "click",
@@ -28,13 +35,24 @@ async function measure(page: Page, button: Locator): Promise<Measurement> {
       const frame = (now: number) => {
         if (!started && previous) baseline.push(now - previous);
         if (started) {
+          const active = document.documentElement.hasAttribute("data-theme-transition");
+          if (active && !measuredPaintTransitions) {
+            activePaintTransitions.push(
+              ...document
+                .getAnimations({ subtree: true })
+                .filter((animation): animation is CSSTransition => animation instanceof CSSTransition)
+                .map((animation) => animation.transitionProperty)
+                .filter((property) => /(?:color|fill|stroke|shadow)/.test(property)),
+            );
+            measuredPaintTransitions = true;
+          }
           frames.push({
             elapsed: now - clicked,
-            active: document.documentElement.hasAttribute("data-theme-transition"),
+            active,
             theme: document.documentElement.className,
           });
           if (now - clicked >= 650) {
-            resolve({ baseline, frames, viewport: { width: innerWidth, height: innerHeight } });
+            resolve({ baseline, frames, viewport: { width: innerWidth, height: innerHeight }, activePaintTransitions });
             return;
           }
         }
@@ -135,6 +153,8 @@ test.describe("Appearance transition timing", () => {
         });
         expect(dark.frames.some((frame) => frame.active)).toBe(true);
         expect(light.frames.some((frame) => frame.active)).toBe(true);
+      expect(dark.activePaintTransitions).toEqual([]);
+      expect(light.activePaintTransitions).toEqual([]);
       } finally {
         if (session) {
           const completed = new Promise<void>((resolve) => session.once("Tracing.tracingComplete", () => resolve()));

@@ -114,6 +114,12 @@
   }
 }
 
+/* #637: Snapshot crossfades replace per-element paint-color transitions during theme changes. */
+:root[data-theme-transition] * {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
 /* #637: Fade theme snapshots only, without intercepting pointer interaction. */
 :root[data-theme-transition]::view-transition {
   pointer-events: none;
