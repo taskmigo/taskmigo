@@ -26,6 +26,7 @@ import io.taskmigo.migration.reconciliation.identityaccess.IdentityAccessDefinit
 import io.taskmigo.migration.reconciliation.identityaccess.IdentityAccessDefinitionLoader;
 import io.taskmigo.migration.reconciliation.oauth.OAuthClientDefinition;
 import io.taskmigo.migration.reconciliation.oauth.OAuthClientDefinitionLoader;
+import io.taskmigo.organization.provisioning.application.api.OrganizationProvisioningService;
 import io.taskmigo.testing.postgres.PostgresDatabaseReset;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import java.util.LinkedHashSet;
@@ -82,6 +83,7 @@ class MigrationIntegrationTest {
     private final GroupProvisioningService groups;
     private final GroupService runtimeGroups;
     private final SubjectRoleQueryService effectiveRoles;
+    private final OrganizationProvisioningService organizations;
     private final JdbcTemplate jdbc;
 
     MigrationIntegrationTest(
@@ -100,6 +102,7 @@ class MigrationIntegrationTest {
         GroupProvisioningService groups,
         GroupService runtimeGroups,
         SubjectRoleQueryService effectiveRoles,
+        OrganizationProvisioningService organizations,
         JdbcTemplate jdbc
     ) {
         this.database = database;
@@ -117,6 +120,7 @@ class MigrationIntegrationTest {
         this.groups = groups;
         this.runtimeGroups = runtimeGroups;
         this.effectiveRoles = effectiveRoles;
+        this.organizations = organizations;
         this.jdbc = jdbc;
     }
 
@@ -164,6 +168,8 @@ class MigrationIntegrationTest {
      * Expect: version 1, the encoded system password, and the browser client exists.
      */
     @Test
+    @Tag("requirement:INSTALLATION-AC-0003")
+    @Tag("issue:701")
     @DisplayName("installs the schema, system user, and managed OAuth clients")
     void shouldInstallRequiredStateWhenMigrationRuns() {
         var migrations = this.flyway.info().applied();
@@ -177,6 +183,18 @@ class MigrationIntegrationTest {
         assertThat(this.effectiveRoles.effectiveRolesForPrincipal(system.id()))
             .extracting(RoleInfo::code)
             .contains("basic-user");
+        assertThat(this.jdbc.queryForObject("select count(*) from organizations", Long.class)).isEqualTo(1L);
+        assertThat(
+            this.jdbc.queryForObject("select id from organizations where organization_key = 'default'", UUID.class)
+        ).isEqualTo(OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID);
+        assertThat(this.jdbc.queryForObject("select count(*) from projects", Long.class)).isZero();
+        assertThat(this.organizations.ensureDefaultOrganization().id()).isEqualTo(
+            OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID
+        );
+        assertThat(this.organizations.ensureDefaultOrganization().id()).isEqualTo(
+            OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID
+        );
+        assertThat(this.jdbc.queryForObject("select count(*) from organizations", Long.class)).isEqualTo(1L);
 
         RegisteredClient browser = this.storedClient("browser");
         assertThat(browser.getClientSettings().getSettings())
@@ -201,6 +219,51 @@ class MigrationIntegrationTest {
                 Objects.requireNonNull(browser.getClientSecret())
             )
         ).isTrue();
+    }
+
+    /**
+     * Verifies that a supported existing installation receives the default Organization without losing work.
+     *
+     * Given: the current schema has an installed version, ordinary User and Ticket data, and no applied Organization
+     * upgrade step.
+     * Expect: migration applies the step once, recreates the deterministic default Organization, creates no Project,
+     * and preserves the User and Ticket counts.
+     */
+    @Test
+    @Tag("requirement:INSTALLATION-AC-0003")
+    @Tag("issue:701")
+    @DisplayName("adds the default Organization to an existing installation and preserves work")
+    void shouldUpgradeExistingInstallationWithDefaultOrganization() {
+        // Arrange
+        var usersBefore = this.jdbc.queryForList("select id, username, status from users order by id");
+        var ticketsBefore = this.jdbc.queryForList("select id, title, status from tickets order by id");
+        this.jdbc.update(
+            "delete from organizations where id = ?",
+            OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID
+        );
+        this.jdbc.update("delete from migration_history where migration_id = '0.1.0-001'");
+
+        // Act
+        this.migration.migrate();
+
+        // Assert
+        assertThat(this.jdbc.queryForObject("select count(*) from organizations", Long.class)).isEqualTo(1L);
+        assertThat(
+            this.jdbc.queryForObject("select id from organizations where organization_key = 'default'", UUID.class)
+        ).isEqualTo(OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID);
+        assertThat(this.jdbc.queryForObject("select count(*) from projects", Long.class)).isZero();
+        assertThat(
+            this.jdbc.queryForList("select id, username, status from users order by id")
+        ).containsExactlyElementsOf(usersBefore);
+        assertThat(
+            this.jdbc.queryForList("select id, title, status from tickets order by id")
+        ).containsExactlyElementsOf(ticketsBefore);
+        assertThat(
+            this.jdbc.queryForObject(
+                "select outcome from migration_history where migration_id = '0.1.0-001'",
+                String.class
+            )
+        ).isEqualTo("APPLIED");
     }
 
     /// Restores actual startup fixtures, not only the migrated schema, without regenerating resource identities.

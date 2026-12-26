@@ -72,6 +72,41 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 - [x] An older version refuses to run on newer data. (INSTALLATION-FR-0001; integration; high)
   - `FirstTicketAtomicInstallationIntegrationTest.shouldRejectDowngrade`
 
+- [x] A fresh or supported existing installation has one deterministic default Organization and no Project, and repeat or concurrent migration does not duplicate it or change existing work. (INSTALLATION-FR-0007, INSTALLATION-AC-0003; integration; high)
+  - `MigrationIntegrationTest.shouldInstallRequiredStateWhenMigrationRuns`
+  - `FirstTicketAtomicInstallationIntegrationTest.shouldInitializeExactlyOnceUnderConcurrency`
+  - `MigrationIntegrationTest.shouldUpgradeExistingInstallationWithDefaultOrganization`
+
+## Organization and Project
+
+- [x] Organization and Project keys have one canonical lowercase form. (WORKSPACE-BR-0001; unit; medium)
+  - `OrganizationKeyTest.shouldNormalizeOrganizationKeyWhenInputHasWhitespaceAndUppercase`
+  - `OrganizationKeyTest.shouldRejectOrganizationKeyWhenItHasRepeatedSeparators`
+  - `ProjectKeyTest.shouldNormalizeProjectKeyWhenInputHasWhitespaceAndUppercase`
+  - `ProjectKeyTest.shouldRejectProjectKeyWhenItHasRepeatedSeparators`
+- [x] Organization and Project keys accept only 1 to 100 ASCII letters or digits separated by single hyphens. (WORKSPACE-BR-0001; unit; medium)
+  - `OrganizationKeyTest.shouldEnforceAsciiAndLengthBoundariesWhenKeyIsValidated`
+  - `ProjectKeyTest.shouldEnforceAsciiAndLengthBoundariesWhenKeyIsValidated`
+- [x] Organization keys are unique in the Instance; a Project requires an existing parent and its key is unique only within that Organization. (WORKSPACE-BR-0001, WORKSPACE-AC-0002; integration; high)
+  - `OrganizationProjectPersistenceIntegrationTest.shouldEnforceProjectParentAndLocalIdentityWhenRowsAreStored`
+- [x] Archiving and restoring a Project preserve its identity and creation time while changing its active state. (WORKSPACE-FR-0002; unit; medium)
+  - `ProjectTest.shouldPreserveProjectIdentityWhenItIsArchived`
+  - `ProjectTest.shouldRestoreProjectWhenItIsArchived`
+- [ ] Organization work remains available when it has no Projects. (INSTALLATION-FR-0007; integration; high)
+- [ ] A user authorized to manage Projects can create more than one Project within an Organization. (WORKSPACE-FR-0002; integration; high)
+- [ ] Each Project has separate Tickets, memberships, ACLs and configuration from its Organization and sibling Projects. (WORKSPACE-BR-0002; integration; high)
+- [ ] Access to an Organization or Project does not grant access to its parent, child or sibling scopes. (WORKSPACE-BR-0002, WORKSPACE-AC-0003; integration; high)
+- [ ] A user cannot read or change another scope's resources by ID or API, or infer them from lists, searches or totals. (WORKSPACE-AC-0003; integration; high)
+- [ ] An unauthorized cross-scope resource association is refused and leaves both scopes unchanged. (WORKSPACE-BR-0002; integration; high)
+- [ ] A missing, unknown, unauthorized or parent-mismatched scope never falls back to the default Organization or a sibling scope. (WORKSPACE-FR-0001, WORKSPACE-AC-0004; integration; high)
+- [ ] Revoking access to a selected scope stops later reads and changes from an already open page. (WORKSPACE-FR-0001; integration; high)
+- [ ] A new Project starts active, gives its creator explicit Project-administrator access, and receives no other automatic memberships, grants or Organization resources. (WORKSPACE-FR-0002, WORKSPACE-AC-0005; integration; high)
+- [ ] An Organization administrator can create, archive, restore and provision initial Project administrators, but that authority alone does not grant access to Project work. (WORKSPACE-BR-0002, WORKSPACE-FR-0002, WORKSPACE-AC-0003; integration; high)
+- [ ] An existing unscoped workspace operation continues to use the default Organization. (WORKSPACE-FR-0001, WORKSPACE-AC-0004; feature; high)
+- [ ] A direct link or in-workspace navigation stays in the selected Organization or Project and does not show data from another or previously selected scope. (WORKSPACE-FR-0001; feature; high)
+- [ ] Authorized Organization administrators see an archived Project's state; Users with read permission can read its retained resources and history, while mutations are refused. (WORKSPACE-FR-0002, WORKSPACE-AC-0005; integration; high)
+- [ ] An Organization administrator can restore an archived Project, after which its retained resources, access and history remain available. (WORKSPACE-FR-0002, WORKSPACE-AC-0005; integration; high)
+
 ## Shell and navigation
 
 - [x] Overview, Settings, navigation and account menu look as approved. (WORKSPACE-UI-0002, WORKSPACE-UI-0003, WORKSPACE-UI-0005; visual; medium)

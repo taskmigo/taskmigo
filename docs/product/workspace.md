@@ -18,7 +18,31 @@ Taskmigo helps software teams find and track work, understand team organization 
 
 Unauthenticated visitors may reach Home and sign-in. Authenticated active Users can enter the workspace and use only permitted capabilities. Service identities are subject to their linked active-user and permission rules.
 
+## Business Model
+
+### WORKSPACE-BR-0001 — Own work at an Organization or Project
+
+One Taskmigo Instance is one application deployment, not a tenant. An Organization is the top-level business owner. A Project belongs to exactly one Organization. Organization and Project keys are stable machine identities of one to 100 lowercase ASCII letters or digits separated by single hyphens; input is trimmed and lowercased before validation. Organization keys are unique in the Instance. Project keys are unique within one Organization and may be reused in another Organization. Names are display values and may be changed independently of keys. V1 has no nested Organizations.
+
+### WORKSPACE-BR-0002 — Keep Organization and Project permissions separate
+
+An Organization and each Project independently own their work, membership assignments, access rules, roles, configuration and applicable domain resources. User accounts, credentials, sessions and system-wide settings belong to the Taskmigo Instance. Sharing a User identity or the deployment does not share permissions. Membership or administration in one scope grants no access to its parent, child or sibling scopes unless the User receives a separate explicit grant there.
+
+An authorized Organization administrator may create and archive or restore Projects and provision their initial Project administrators. That authority does not grant access to Project work. A Project administrator acts only within that Project. A Project creator receives an explicit Project administrator grant; no other Organization membership, Project grant, resource or setting is copied into the new Project. Any capability-specific Project defaults are provisioned inside that Project.
+
 ## Functional Requirements
+
+### WORKSPACE-FR-0001 — Select and validate a work scope
+
+After sign-in, a User selects an accessible Organization and, when needed, one of its Projects in the workspace. Sign-in remains instance-wide and does not select an Organization. Existing unscoped workspace flows continue to operate in the deterministic default Organization. A scoped link or operation names its Organization and optional Project explicitly, and navigation keeps that selection. A selected scope never grants permission by itself. Before each operation, the system checks that the Organization and Project exist, that the Project belongs to that Organization, and that the User currently has permission in the exact selected scope. Revoked permission stops later reads and changes, including from an already open page. Missing required scope, unknown scope, mismatched parent and denied access are refused; none falls back to the default Organization or another Project, and the user-facing result does not reveal whether an inaccessible scope exists.
+
+### WORKSPACE-FR-0002 — Provision and archive Projects
+
+Every new Project starts active and receives an explicit administrator grant for its creator. Other Users receive no automatic membership or grant, and Organization resources, roles, access rules and settings are not copied into it. Authorized Organization administrators can create a Project, provision its initial Project administrators, and archive or restore it. An archived Project retains its identity, resources, membership, access rules and history. Users who still have read permission can read archived data; resource, membership, access-rule and configuration changes are refused while the Project is archived. Project administration lists show its archived state to authorized Organization administrators. V1 does not delete Projects or transfer resources between scopes.
+
+### INSTALLATION-FR-0007 — Provision the default Organization
+
+Every successful first installation provisions exactly one Organization with stable identity and no required Project. A supported existing installation gains that same default Organization through a versioned data upgrade. Repeated or concurrent migration does not create duplicates or change existing business data. Before the first public release, databases with an earlier pre-release V1 checksum follow the repository's reset path; the product does not promise automatic upgrades from arbitrary development schemas.
 
 ### AUTHENTICATION-FR-0001 — Authenticate and maintain access
 
@@ -139,3 +163,43 @@ AUTHENTICATION-AC-0002, AUTHENTICATION-AC-0003, AUTHENTICATION-AC-0004, AUTHENTI
 **When** the user follows a link to another page or goes back in the browser,
 
 **Then** a dialog asks whether to leave without saving. Keep editing stays on the Ticket with the changed title; Discard changes opens the other page and the stored Ticket is unchanged.
+
+### INSTALLATION-AC-0003 — Provision one default Organization
+
+**Given** a fresh installation or a supported installed database that predates Organization provisioning,
+
+**When** migration completes, including a repeated or concurrent attempt,
+
+**Then** exactly one Organization with the deterministic default identity exists, no Project is created, existing work is preserved, and the default Organization is not duplicated.
+
+### WORKSPACE-AC-0002 — Enforce Project parent and local identity
+
+**Given** two Organizations and a Project stored under the first,
+
+**When** a Project is stored under an unknown Organization or the same Project key is stored twice under one Organization,
+
+**Then** each invalid row is rejected; the same Project key remains valid under the second Organization.
+
+### WORKSPACE-AC-0003 — Keep permission within its explicit scope
+
+**Given** a User has access to one Organization or Project but no grant in a parent, child or sibling scope,
+
+**When** the User reads, changes, lists or searches resources in that other scope,
+
+**Then** no resource, count or aggregate from the other scope is returned or changed. Organization administrator authority over Project lifecycle does not grant access to Project work.
+
+### WORKSPACE-AC-0004 — Refuse an invalid or unavailable scope without fallback
+
+**Given** an existing unscoped workspace flow or a scoped operation with a missing, unknown, unauthorized or parent-mismatched selection,
+
+**When** the operation runs,
+
+**Then** the existing flow uses the default Organization, while the invalid scoped operation is refused without falling back to the default Organization or another Project. Unknown and unauthorized scopes have the same user-facing outcome and reveal no scope data.
+
+### WORKSPACE-AC-0005 — Provision and archive a Project with its approved defaults
+
+**Given** an authorized Organization administrator creates a Project, then later archives and restores it,
+
+**When** each lifecycle action succeeds,
+
+**Then** the Project starts active with an explicit administrator grant for its creator and no copied Organization grants or resources. Archiving retains its identity and history, keeps authorized reads available, refuses resource, membership, access-rule and configuration changes, and restoration reopens the same Project.
