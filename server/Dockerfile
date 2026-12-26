@@ -50,6 +50,7 @@ COPY modules/database/build.gradle.kts modules/database/build.gradle.kts
 COPY modules/audit/build.gradle.kts modules/audit/build.gradle.kts
 COPY modules/internal/eav/build.gradle.kts modules/internal/eav/build.gradle.kts
 COPY modules/identity/build.gradle.kts modules/identity/build.gradle.kts
+COPY modules/organization/build.gradle.kts modules/organization/build.gradle.kts
 COPY modules/ticket/build.gradle.kts modules/ticket/build.gradle.kts
 COPY benchmarks/authorization/build.gradle.kts benchmarks/authorization/build.gradle.kts
 COPY testing/architecture/build.gradle.kts testing/architecture/build.gradle.kts
@@ -76,6 +77,7 @@ COPY modules/database/src modules/database/src
 COPY modules/audit/src modules/audit/src
 COPY modules/internal/eav/src modules/internal/eav/src
 COPY modules/identity/src modules/identity/src
+COPY modules/organization/src modules/organization/src
 COPY modules/ticket/src modules/ticket/src
 COPY benchmarks/authorization/src benchmarks/authorization/src
 COPY apps/migration/src apps/migration/src

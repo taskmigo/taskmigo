@@ -1,0 +1,47 @@
+package io.taskmigo.organization.application;
+
+import io.taskmigo.organization.application.api.ProjectService;
+import io.taskmigo.organization.domain.Project;
+import io.taskmigo.organization.domain.ProjectKey;
+import io.taskmigo.organization.model.ProjectInfo;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.transaction.annotation.Transactional;
+
+/// Provides Project identity queries constrained by parent Organization.
+@Transactional(readOnly = true)
+public class DefaultProjectService implements ProjectService {
+
+    private final ProjectStore projects;
+
+    public DefaultProjectService(ProjectStore projects) {
+        this.projects = projects;
+    }
+
+    @Override
+    public Optional<ProjectInfo> find(UUID organizationId, UUID projectId) {
+        return this.projects.find(organizationId, projectId).map(DefaultProjectService::info);
+    }
+
+    @Override
+    public Optional<ProjectInfo> findByKey(UUID organizationId, String key) {
+        return this.projects.findByKey(organizationId, ProjectKey.of(key)).map(DefaultProjectService::info);
+    }
+
+    @Override
+    public List<ProjectInfo> list(UUID organizationId) {
+        return this.projects.list(organizationId).stream().map(DefaultProjectService::info).toList();
+    }
+
+    private static ProjectInfo info(Project project) {
+        return new ProjectInfo(
+            project.id(),
+            project.organizationId(),
+            project.key().value(),
+            project.name(),
+            project.createdAt(),
+            project.archivedAt()
+        );
+    }
+}

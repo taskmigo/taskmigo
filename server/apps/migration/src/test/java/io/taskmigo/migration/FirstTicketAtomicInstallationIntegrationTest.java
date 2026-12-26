@@ -21,6 +21,7 @@ import io.taskmigo.migration.install.ticket.TicketSeedDefinition;
 import io.taskmigo.migration.install.ticket.TicketSeedLoader;
 import io.taskmigo.migration.reconciliation.ReconciliationExecutor;
 import io.taskmigo.migration.upgrade.UpgradeStep;
+import io.taskmigo.organization.provisioning.application.api.OrganizationProvisioningService;
 import io.taskmigo.query.QuerySchemaView;
 import io.taskmigo.testing.postgres.PostgresDatabaseReset;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
@@ -41,6 +42,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.ApplicationRunner;
@@ -220,6 +222,8 @@ class FirstTicketAtomicInstallationIntegrationTest {
 
     /// Verifies a failed seed rolls back both mandatory provisioning and earlier optional writes.
     @Test
+    @Tag("requirement:INSTALLATION-AC-0003")
+    @Tag("issue:701")
     @DisplayName("rolls back the entire first installation when the seed Type conflicts")
     void shouldRollbackFailedSeed() {
         var existing = this.types.create("task", "Existing Type", List.of());
@@ -229,6 +233,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
         assertThat(this.jdbc.queryForObject("select count(*) from roles", Long.class)).isZero();
         assertThat(this.jdbc.queryForObject("select count(*) from statements", Long.class)).isZero();
         assertThat(this.jdbc.queryForObject("select count(*) from oauth2_registered_client", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select count(*) from organizations", Long.class)).isZero();
         assertThat(this.jdbc.queryForObject("select count(*) from audit_logs", Long.class)).isZero();
         assertThat(this.jdbc.queryForObject("select count(*) from ticket_field_registry", Long.class)).isZero();
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
@@ -239,6 +244,8 @@ class FirstTicketAtomicInstallationIntegrationTest {
 
     /// Verifies concurrent fresh installs converge and both privileged principals can edit the actual seed.
     @Test
+    @Tag("requirement:INSTALLATION-AC-0003")
+    @Tag("issue:701")
     @DisplayName("concurrent fresh installations create one editable example Ticket")
     void shouldInitializeExactlyOnceUnderConcurrency() throws Exception {
         CountDownLatch ready = new CountDownLatch(2);
@@ -266,6 +273,11 @@ class FirstTicketAtomicInstallationIntegrationTest {
         }
 
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isEqualTo(1L);
+        assertThat(this.jdbc.queryForObject("select count(*) from organizations", Long.class)).isEqualTo(1L);
+        assertThat(
+            this.jdbc.queryForObject("select id from organizations where organization_key = 'default'", UUID.class)
+        ).isEqualTo(OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID);
+        assertThat(this.jdbc.queryForObject("select count(*) from projects", Long.class)).isZero();
         assertThat(this.jdbc.queryForObject("select count(*) from ticket_types", Long.class)).isEqualTo(1L);
         assertThat(this.jdbc.queryForObject("select count(*) from ticket_field_registry", Long.class)).isEqualTo(1L);
         UUID ticketId = Objects.requireNonNull(this.jdbc.queryForObject("select id from tickets", UUID.class));
@@ -360,7 +372,10 @@ class FirstTicketAtomicInstallationIntegrationTest {
         // Assert
         assertThat(this.outcome()).isEqualTo("BASELINED");
         assertThat(this.installedVersion()).isEqualTo(this.build.getVersion());
-        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isEqualTo(1L);
+        // #701: Fresh installs baseline both the Organization bootstrap and this historical upgrade.
+        assertThat(
+            this.jdbc.queryForList("select migration_id from migration_history order by migration_id", String.class)
+        ).containsExactly("0.1.0-001", "1.2.0-001");
         assertThat(this.jdbc.queryForObject("select title from tickets", String.class)).startsWith("Hello World");
     }
 
@@ -408,7 +423,10 @@ class FirstTicketAtomicInstallationIntegrationTest {
         // Act + Assert
         assertThatThrownBy(() -> this.migration.migrate()).isInstanceOf(IllegalStateException.class);
         assertThat(this.jdbc.queryForObject("select title from tickets", String.class)).isEqualTo(originalTitle);
-        assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isZero();
+        // #701: The Organization baseline remains while the pending historical step rolls back.
+        assertThat(
+            this.jdbc.queryForList("select migration_id from migration_history order by migration_id", String.class)
+        ).containsExactly("0.1.0-001");
         assertThat(this.installedVersion()).isEqualTo("0.0.0");
 
         this.upgradeStep.fail = false;

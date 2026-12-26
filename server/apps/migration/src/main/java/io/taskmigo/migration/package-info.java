@@ -15,6 +15,8 @@
         "identity :: user",
         "identity :: user-use-cases",
         "identity :: group",
+        "organization :: organization-model",
+        "organization :: default-organization-provisioning",
         "ticket :: ticket-use-cases",
         "ticket :: ticket-type-use-cases",
         "ticket :: ticket-field-use-cases",

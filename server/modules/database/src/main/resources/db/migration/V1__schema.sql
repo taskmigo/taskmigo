@@ -6,6 +6,36 @@ CREATE TABLE application_configuration (
 INSERT INTO application_configuration (configuration_key, configuration_value)
 VALUES ('retention.user', 'P30D');
 
+CREATE TABLE organizations (
+    id UUID PRIMARY KEY,
+    organization_key VARCHAR(100) NOT NULL,
+    name VARCHAR(200) NOT NULL,
+    created_at timestamptz(3) NOT NULL,
+    CONSTRAINT uk_organizations_key UNIQUE (organization_key),
+    CONSTRAINT ck_organizations_key CHECK (
+        organization_key = lower(btrim(organization_key))
+        AND organization_key ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
+    ),
+    CONSTRAINT ck_organizations_name CHECK (btrim(name) <> '')
+);
+
+CREATE TABLE projects (
+    id UUID PRIMARY KEY,
+    organization_id UUID NOT NULL REFERENCES organizations(id),
+    project_key VARCHAR(100) NOT NULL,
+    name VARCHAR(200) NOT NULL,
+    created_at timestamptz(3) NOT NULL,
+    archived_at timestamptz(3),
+    CONSTRAINT uk_projects_organization_key UNIQUE (organization_id, project_key),
+    CONSTRAINT uk_projects_id_organization_id UNIQUE (id, organization_id),
+    CONSTRAINT ck_projects_key CHECK (
+        project_key = lower(btrim(project_key))
+        AND project_key ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
+    ),
+    CONSTRAINT ck_projects_name CHECK (btrim(name) <> ''),
+    CONSTRAINT ck_projects_archive_time CHECK (archived_at IS NULL OR archived_at >= created_at)
+);
+
 CREATE TABLE users (
     id UUID PRIMARY KEY,
     username VARCHAR(100),

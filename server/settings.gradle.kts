@@ -30,6 +30,7 @@ include(
     ":modules:audit",
     ":modules:identity",
     ":modules:internal:eav",
+    ":modules:organization",
     ":modules:ticket",
     ":benchmarks:authorization",
     ":testing:architecture",

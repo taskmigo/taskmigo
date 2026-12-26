@@ -32,6 +32,7 @@ dependencies {
     implementation(project(":modules:audit"))
     implementation(project(":modules:authorization"))
     implementation(project(":modules:identity"))
+    implementation(project(":modules:organization"))
     implementation(project(":modules:ticket"))
     runtimeOnly(project(":modules:database"))
     runtimeOnly(libs.jspecify)
