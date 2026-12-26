@@ -3,6 +3,7 @@
 # Bash commands. Installs mise when it is missing (a fresh cloud container has none), then
 # runs `mise install --locked` for every tool. Any failure stops this hook with an error
 # and activates nothing, so the session never runs with a half-installed toolchain.
+# The later root dependency install is not fatal: it only blocks commits until it succeeds.
 set -u
 
 MISE_BOOTSTRAP_VERSION=2026.12.16 # keep in step with min_version in mise.toml
@@ -35,5 +36,13 @@ rm -f "$LOG"
 
 if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   printf 'eval "$(%s hook-env -s bash)"\n' "$MISE" >>"$CLAUDE_ENV_FILE"
+fi
+
+# Enable .githooks first, so commits stay blocked if the install below fails.
+git config core.hooksPath .githooks || echo "Git hooks not enabled" >&2
+# Root dependencies provide commitlint.
+if ! log=$("$MISE" exec -- pnpm install --frozen-lockfile 2>&1); then
+  printf '%s\n' "$log" >&2
+  echo "Root pnpm install failed: commits are blocked until it succeeds" >&2
 fi
 exit 0

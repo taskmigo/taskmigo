@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: A commit-msg Git hook runs Commitlint, so invalid commit messages are rejected before they are pushed.
+time: 2026-12-27T03:10:00+07:00
