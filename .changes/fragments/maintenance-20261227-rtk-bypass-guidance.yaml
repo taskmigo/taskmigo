@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Agent guidance limits rtk bypass to cases where condensed output is unusable, so routine shell commands keep their token savings.
+time: 2026-12-27T02:55:00+07:00

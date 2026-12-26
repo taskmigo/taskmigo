@@ -10,7 +10,7 @@
 ## Engineering and delivery
 
 - Follow [CONTRIBUTING.md](CONTRIBUTING.md). Executable checks own mechanically enforced rules; do not repeat them in agent guidance. Preserve guidance requiring judgment or covering gaps in enforcement.
-- In Claude Code, the SessionStart hook installs the `mise.toml` toolchain, including the pinned RTK that the `PreToolUse` hook uses to condense shell output. Use `rtk bypass <command>` when exact, unfiltered output is needed. Never run `rtk init`.
+- In Claude Code, the SessionStart hook installs the `mise.toml` toolchain, including the pinned RTK that the `PreToolUse` hook uses to condense shell output. Run commands normally and treat condensed output as the complete result; truncated output states how to recover the rest. `rtk bypass <command>` saves nothing, so re-run with it only when the condensed result is unusable: empty when output was expected, contradicting the exit code, garbled, or missing exact text the task depends on. Never run `rtk init`.
 - Start fresh [independent QC](docs/engineering/standards/independent-qc.md) before coding and before readiness for every product behavior change or bug fix.
 - Start fresh independent SA before readiness for implementation changes and refactorings, using `.claude/agents/sa.md` as the role definition and following the review policy in CONTRIBUTING.md.
 - Keep changes focused, run affected verification sequentially, and resolve current-head CI failures. Report missing evidence or unavailable independent review; never claim completion without required checks.
