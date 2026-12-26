@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readlinkSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
@@ -64,6 +64,30 @@ test("only approved lifecycle and specification-authoring skills are tracked", (
   for (const path of required) {
     assert.ok(files.includes(path), "Missing policy owner: " + path);
   }
+});
+
+test("Claude Code shares the canonical project skills directory", () => {
+  assert.ok(!files.includes("CLAUDE.md"), "Use native AGENTS.md discovery");
+  const alias = ".claude/skills";
+  assert.equal(readlinkSync(resolve(root, alias)), "../.agents/skills");
+  assert.ok(files.includes(alias));
+  assert.ok(!files.some((path) => path.startsWith(alias + "/")));
+  for (const path of files.filter((path) => /^\.agents\/skills\/.*\/SKILL\.md$/.test(path))) {
+    assert.equal(read(path.replace(".agents/skills", alias)), read(path));
+  }
+});
+
+test("Claude knowledge routing stays scoped and points to existing repository knowledge", () => {
+  for (const name of ["product", "client", "server", "testing", "delivery"]) {
+    const path = ".claude/rules/" + name + ".md";
+    assert.ok(files.includes(path), "Missing knowledge route: " + path);
+    const content = read(path);
+    assert.match(content, /^---\npaths:\n(?:  - "[^"\n]+"\n)+---\n/);
+    for (const [, target] of content.matchAll(/\x60([^\x60\n]+\.md)\x60/g)) {
+      assert.ok(existsSync(resolve(root, target)), path + " points to missing knowledge: " + target);
+    }
+  }
+  assert.match(read(qcAgent), /\nskills:\n  - test-case-writer\n/);
 });
 
 test("product authoring has one routed template", () => {

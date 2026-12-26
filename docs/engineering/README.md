@@ -9,7 +9,7 @@ tags:
 
 # Engineering
 
-- Start a change with the [AI-assisted development guide](../../CONTRIBUTING.md#ai-driven-development).
+- Start a change with the [contribution guide](../../CONTRIBUTING.md).
 - Follow the [release and versioning rules](standards/versioning.md).
 - Choose where a test belongs with the [test layers standard](standards/test-layers.md).
 - Let an [independent QC](standards/independent-qc.md) find what to test and review the result. It keeps the [test cases](../../testing/cases/README.md).

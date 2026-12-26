@@ -6,17 +6,15 @@ These instructions apply to `server/` and all of its descendants. Repository-wid
 
 Before changing server code:
 
-- Read the repository-level instructions and check for more specific instructions from the repository root to the file being changed.
-- Follow the repository delivery policy and apply the [server testing standards](../docs/engineering/server/testing.md) when writing or reviewing Spring Boot tests and the [Java documentation standards](../docs/engineering/server/java-documentation.md) for Javadoc, package documentation and public Java APIs. These conventions remain required.
+- Apply the [server testing standards](../docs/engineering/server/testing.md) when writing or reviewing Spring Boot tests and the [Java documentation standards](../docs/engineering/server/java-documentation.md) for Javadoc, package documentation and public Java APIs.
 
 ## Specification first
 
-The [Product Specification](../docs/index.md#product-specification) is the authority for business intent and observable behavior. The [server architecture](ARCHITECTURE.md), [integration contracts](../docs/architecture/integration-contracts.md), source and tests own technical implementation constraints.
+Read [server architecture](ARCHITECTURE.md) and relevant [integration contracts](../docs/architecture/integration-contracts.md).
 
 - Identify the affected feature specification before changing behavior.
-- Start with that feature's `README.md`, then follow its table of contents and read order.
+- Start at the product index, then read the affected capability document and linked requirements.
 - Preserve requirement IDs and the meaning of normative terms such as `SHALL`, `SHOULD`, and `MAY`.
-- If the implementation and specification disagree, report the conflict instead of silently choosing one.
 
 ## Server map
 
