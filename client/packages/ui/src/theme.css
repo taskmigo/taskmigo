@@ -114,6 +114,41 @@
   }
 }
 
+/*
+ * #711: Only the snapshots fade. Elements jump to their new colors, because their own transitions would
+ * recalculate styles and repaint the live snapshot on every frame of the fade.
+ */
+:root[data-theme-transition],
+:root[data-theme-transition] *,
+:root[data-theme-transition] *::before,
+:root[data-theme-transition] *::after {
+  /* A zero duration starts no new transition and, unlike `transition: none`, cancels no running one. */
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+/*
+ * #711: Fade the old snapshot over the unchanged new one. Both cover the page and are opaque, so the colors
+ * equal those of the default `plus-lighter` cross-fade, whose isolated blend misses frames on large viewports.
+ */
+:root[data-theme-transition]::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+:root[data-theme-transition]::view-transition-old(root),
+:root[data-theme-transition]::view-transition-new(root) {
+  /* The browser's own animation sets the blend mode, so only an important value replaces it. */
+  mix-blend-mode: normal !important;
+}
+
+:root[data-theme-transition]::view-transition-old(root) {
+  z-index: 1;
+}
+
+:root[data-theme-transition]::view-transition-new(root) {
+  animation-name: none !important;
+}
+
 /* #637: Fade theme snapshots only, without intercepting pointer interaction. */
 :root[data-theme-transition]::view-transition {
   pointer-events: none;
