@@ -765,19 +765,14 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
 
     /// Removes one Statement from System Operator and every direct Statement from the system User.
     private void revoke(String code) {
-        UUID role = Objects.requireNonNull(
-            this.jdbc.queryForObject("select id from roles where code = 'system-operator'", UUID.class)
-        );
-        List<@Nullable UUID> remaining = this.jdbc.queryForList(
+        this.jdbc.update(
             """
-            select statement_id from role_statements join statements on statements.id = statement_id
-            where role_id = ? and code <> ?
+            delete from role_statements
+            where role_id = (select id from roles where code = 'system-operator')
+                and statement_id = (select id from statements where code = ?)
             """,
-            UUID.class,
-            role,
             code
         );
-        this.api().roles().replaceStatements(role, remaining.stream().map(Objects::requireNonNull).toList());
         DirectStatements.replace(this.grants, this.systemUserId(), List.of());
     }
 

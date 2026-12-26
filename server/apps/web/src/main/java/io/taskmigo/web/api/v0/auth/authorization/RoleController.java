@@ -90,6 +90,7 @@ class RoleController {
 
     @PatchMapping(value = "/roles/{roleId}/statements", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Replace a role's direct statements")
+    @OpenApiConflict
     @OpenApiUnsupportedMediaType
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> setStatements(

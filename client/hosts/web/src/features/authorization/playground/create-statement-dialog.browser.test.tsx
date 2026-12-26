@@ -12,7 +12,7 @@ afterEach(cleanup);
 
 const draft: PlaygroundDraft = { effect: "deny", scope: "object", method: "GET", path: "/x", policy: "true" };
 
-test("a taken code keeps the entries, the trimmed values are sent, and the dialog waits for the answer", async () => {
+test("a refused built-in Role keeps the entries, the trimmed values are sent, and the dialog waits for the answer", async () => {
   const created = Promise.withResolvers<unknown>();
 
   const createStatement = vi
@@ -54,7 +54,7 @@ test("a taken code keeps the entries, the trimmed values are sent, and the dialo
   await userEvent.fill(code, " ticket_deny ");
   await userEvent.fill(page.getByRole("textbox", { name: "Description" }), " Blocks reading. ");
   await userEvent.click(create);
-  await expect.element(page.getByRole("alert")).toHaveTextContent("Another Statement already has this code.");
+  await expect.element(page.getByRole("alert")).toHaveTextContent("A chosen Role is built in and cannot be changed.");
   await expect.element(code).toHaveValue(" ticket_deny ");
   await userEvent.click(create);
   await expect.poll(() => createStatement.mock.calls.length).toBe(2);

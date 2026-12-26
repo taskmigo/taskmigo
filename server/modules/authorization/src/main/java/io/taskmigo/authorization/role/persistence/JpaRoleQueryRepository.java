@@ -75,6 +75,11 @@ public class JpaRoleQueryRepository implements RoleQueryRepository {
     }
 
     @Override
+    public boolean installedRoleHas(UUID statementId) {
+        return this.roles.existsByManagedTrueAndStatementIdsContains(statementId);
+    }
+
+    @Override
     public Map<UUID, Set<UUID>> statementIdsByRole(Collection<UUID> ids) {
         return this.roles
             .findDistinctByIdIn(ids)

@@ -3,6 +3,7 @@ package io.taskmigo.web.api.v0.auth.authorization;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.taskmigo.authorization.role.application.api.RoleAuthorizationService;
 import io.taskmigo.authorization.statement.ApiInfo;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
@@ -51,17 +52,20 @@ import org.springframework.web.bind.annotation.RestController;
 class StatementController {
 
     private final StatementService statements;
+    private final RoleAuthorizationService roleAuthorization;
     private final ListQueryResolver queryResolver;
     private final ObjectAuthorizationResolver objectAuthorization;
     private final ApiResponseFactory responses;
 
     StatementController(
         StatementService statements,
+        RoleAuthorizationService roleAuthorization,
         ListQueryResolver queryResolver,
         ObjectAuthorizationResolver objectAuthorization,
         ApiResponseFactory responses
     ) {
         this.statements = statements;
+        this.roleAuthorization = roleAuthorization;
         this.queryResolver = queryResolver;
         this.objectAuthorization = objectAuthorization;
         this.responses = responses;
@@ -93,9 +97,10 @@ class StatementController {
     @DeleteMapping("/statements/{statementId}")
     @Operation(summary = "Delete an authorization statement")
     @OpenApiNotFound
+    @OpenApiConflict
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> delete(@PathVariable UUID statementId) {
-        this.statements.deleteStatement(statementId);
+        this.roleAuthorization.deleteStatement(statementId);
         return this.responses.ok("resource.statement.deleted", "Statement deleted");
     }
 

@@ -12,11 +12,15 @@ import io.taskmigo.authorization.role.application.internal.RoleMutationResult;
 import io.taskmigo.authorization.role.domain.Role;
 import io.taskmigo.authorization.role.domain.RoleCode;
 import io.taskmigo.authorization.role.domain.hierarchy.RoleHierarchy;
+import io.taskmigo.foundation.DomainFailureType;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -92,7 +96,7 @@ class DefaultRoleCommandServiceTest {
         // Arrange
         UUID id = UUID.randomUUID();
         UUID statementId = UUID.randomUUID();
-        Role existing = Role.restore(id, "reader", "Reader", null, Set.of(), true);
+        Role existing = Role.restore(id, "reader", "Reader", null, Set.of(), false);
         when(this.roles.find(id)).thenReturn(Optional.of(existing));
         DefaultRoleCommandService service = new DefaultRoleCommandService(this.roles, this.hierarchies);
 
@@ -102,6 +106,42 @@ class DefaultRoleCommandServiceTest {
         // Assert
         assertThat(existing.statementIds()).containsExactly(statementId);
         verify(this.roles).save(existing);
+    }
+
+    /**
+     * Verifies that nobody changes what an installed Role allows, neither by replacing nor by adding Statements.
+     *
+     * Given: an installed Role with one Statement, a request to replace it, one that names the same Statement, and one
+     * that adds another.
+     * Expect: all are refused as a conflict, and the Role is neither changed nor saved.
+     */
+    @Test
+    @Tag("issue:690")
+    @Tag("requirement:AUTHORIZATION-FR-0016")
+    @DisplayName("refuses to change the statements of an installed role")
+    void shouldRejectStatementChangeWhenRoleIsInstalled() {
+        // Arrange
+        UUID id = UUID.randomUUID();
+        UUID statementId = UUID.randomUUID();
+        Role installed = Role.restore(id, "reader", "Reader", null, Set.of(statementId), true);
+        when(this.roles.find(id)).thenReturn(Optional.of(installed));
+        DefaultRoleCommandService service = new DefaultRoleCommandService(this.roles, this.hierarchies);
+
+        // Act
+        List<ThrowingCallable> changes = List.of(
+            () -> service.replaceStatements(id, Set.of()),
+            () -> service.replaceStatements(id, Set.of(statementId)),
+            () -> service.addStatement(id, UUID.randomUUID())
+        );
+
+        // Assert
+        assertThat(changes).allSatisfy(change ->
+            assertThatThrownBy(change).isInstanceOfSatisfying(RoleException.class, failure ->
+                assertThat(failure.type()).isEqualTo(DomainFailureType.CONFLICT)
+            )
+        );
+        assertThat(installed.statementIds()).containsExactly(statementId);
+        verify(this.roles, never()).save(installed);
     }
 
     /**
