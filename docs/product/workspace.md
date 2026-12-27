@@ -28,7 +28,9 @@ One Taskmigo Instance is one application deployment, not a tenant. An Organizati
 
 An Organization and each Project independently own their work, membership assignments, access rules, roles, configuration and applicable domain resources. User accounts, credentials, sessions and system-wide settings belong to the Taskmigo Instance. Sharing a User identity or the deployment does not share permissions. Membership or administration in one scope grants no access to its parent, child or sibling scopes unless the User receives a separate explicit grant there.
 
-An authorized Organization administrator may create and archive or restore Projects and provision their initial Project administrators. That authority does not grant access to Project work. A Project administrator acts only within that Project. A Project creator receives an explicit Project administrator grant; no other Organization membership, Project grant, resource or setting is copied into the new Project. Any capability-specific Project defaults are provisioned inside that Project.
+[Access control](access.md#access-scopes) defines how access rules of the Instance and of a scope work together.
+
+An authorized Organization administrator may create and archive or restore Projects and provision their initial Project administrators. That authority does not grant access to Project work. A Project administrator acts only within that Project. The creator of a Project receives a Project administrator grant when they are named as one of its first administrators and may be; no Organization membership, other Project grant, resource or setting is copied into the new Project. Any capability-specific Project defaults are provisioned inside that Project.
 
 ## Functional Requirements
 
@@ -38,11 +40,11 @@ After sign-in, a User selects an accessible Organization and, when needed, one o
 
 ### WORKSPACE-FR-0002 — Provision and archive Projects
 
-Every new Project starts active and receives an explicit administrator grant for its creator. Other Users receive no automatic membership or grant, and Organization resources, roles, access rules and settings are not copied into it. Authorized Organization administrators can create a Project, provision its initial Project administrators, and archive or restore it. An archived Project retains its identity, resources, membership, access rules and history. Users who still have read permission can read archived data; resource, membership, access-rule and configuration changes are refused while the Project is archived. Project administration lists show its archived state to authorized Organization administrators. V1 does not delete Projects or transfer resources between scopes.
+Every new Project starts active with an explicit administrator grant for at least one named User, who may be its creator. Nobody receives an automatic membership or grant, and Organization resources, roles, access rules and settings are not copied into it. Authorized Organization administrators can create a Project, provision its initial Project administrators, and archive or restore it. An archived Project retains its identity, resources, membership, access rules and history. Users who still have read permission can read archived data; resource, membership, access-rule and configuration changes are refused while the Project is archived. Project administration lists show its archived state to authorized Organization administrators. V1 does not delete Projects or transfer resources between scopes.
 
 ### INSTALLATION-FR-0007 — Provision the default Organization
 
-Every successful first installation provisions exactly one Organization with stable identity and no required Project. A supported existing installation gains that same default Organization through a versioned data upgrade. Repeated or concurrent migration does not create duplicates or change existing business data. Before the first public release, databases with an earlier pre-release V1 checksum follow the repository's reset path; the product does not promise automatic upgrades from arbitrary development schemas.
+Every successful first installation provisions exactly one Organization with stable identity and no required Project, with its [managed administrator Role and the admin account as its administrator](access.md#authorization-fr-0019--set-up-an-access-scope). A supported existing installation gains that same default Organization through a versioned data upgrade. Repeated or concurrent migration does not create duplicates or change existing business data. Before the first public release, databases with an earlier pre-release V1 checksum follow the repository's reset path; the product does not promise automatic upgrades from arbitrary development schemas.
 
 ### AUTHENTICATION-FR-0001 — Authenticate and maintain access
 
@@ -202,4 +204,4 @@ AUTHENTICATION-AC-0002, AUTHENTICATION-AC-0003, AUTHENTICATION-AC-0004, AUTHENTI
 
 **When** each lifecycle action succeeds,
 
-**Then** the Project starts active with an explicit administrator grant for its creator and no copied Organization grants or resources. Archiving retains its identity and history, keeps authorized reads available, refuses resource, membership, access-rule and configuration changes, and restoration reopens the same Project.
+**Then** the Project starts active with an explicit administrator grant for each named User and no copied Organization grants or resources. Archiving retains its identity and history, keeps authorized reads available, refuses resource, membership, access-rule and configuration changes, and restoration reopens the same Project.

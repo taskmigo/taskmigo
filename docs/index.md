@@ -57,6 +57,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [Session renewal across replicas](architecture/session-renewal.md): shared browser logins, refresh-token rotation and distributed locks.
 - [Migration lifecycle](architecture/migration-lifecycle.md): choose the correct extension point for managed and first-install data.
 - [Organization and Project ownership](architecture/organization-project-ownership.md): business scope identity, resource ownership, authorization context and lifecycle decisions.
+- [Access scopes](architecture/access-scopes.md): how access rules of the Instance, Organizations and Projects are selected, decided and given.
 - [Server architecture](../server/ARCHITECTURE.md): dependency direction and technical ownership.
 - [Integration contracts](architecture/integration-contracts.md): shared protocol guarantees and query/security boundaries.
 - [Embedded Language](../server/modules/internal/language/README.md): typed expression semantics and consumer restrictions.
