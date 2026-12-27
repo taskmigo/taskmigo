@@ -5,6 +5,7 @@ import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.role.application.DefaultRoleAuthorizationService;
 import io.taskmigo.authorization.role.application.DefaultRoleCommandService;
 import io.taskmigo.authorization.role.application.DefaultRoleService;
+import io.taskmigo.authorization.role.application.RoleAttributeSource;
 import io.taskmigo.authorization.role.application.RoleCommandRepository;
 import io.taskmigo.authorization.role.application.RoleHierarchyRepository;
 import io.taskmigo.authorization.role.application.RoleManagementApplicationService;
@@ -55,5 +56,10 @@ class RoleApplicationConfiguration {
         AuditRecorder audits
     ) {
         return new RoleManagementApplicationService(roles, queries, commands, statements, access, audits);
+    }
+
+    @Bean
+    RoleAttributeSource roleAttributeSource(RoleQueryRepository roles) {
+        return new RoleAttributeSource(roles);
     }
 }
