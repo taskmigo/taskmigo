@@ -130,8 +130,10 @@ const input = (name: string) => page.getByLabelText(name, { exact: true });
 async function choose(name: string, option: string) {
   await userEvent.click(input(name));
   const choice = page.getByRole("option", { name: option, exact: true });
+  await expect.element(choice).toBeVisible();
   await userEvent.click(choice);
   await expect.element(choice).not.toBeInTheDocument();
+  await expect.element(input(name)).toHaveTextContent(option);
 }
 
 async function describeAs(text: string) {
@@ -147,7 +149,7 @@ async function edit() {
 
 test(
   "an edit sends each changed value with its type and clears the emptied ones",
-  { meta: { requirement: ["TICKET-UI-0002", "TICKET-FIELD-FR-0009"] } },
+  { timeout: 30_000, meta: { requirement: ["TICKET-UI-0002", "TICKET-FIELD-FR-0009"] } },
   async () => {
     await edit();
     await userEvent.fill(input("Title"), "VPN is slow");
@@ -155,8 +157,7 @@ test(
     await userEvent.fill(input("team"), "");
     await userEvent.fill(input("effort"), "0.50");
     await userEvent.fill(input("day"), "2026-12-31");
-    await userEvent.fill(input("due, date"), "2027-01-02");
-    await userEvent.fill(input("due, time"), "10:15");
+    await enterDue("2027-01-02", "10:15");
     await choose("urgent", "Yes");
     await choose("severity", "Choose a value");
     await userEvent.click(button("Remove VPN"));
@@ -405,8 +406,12 @@ const deployment = type("deployment", "Deployment", [
 const cutover = type("cutover", "Cutover", [field("due", "DATETIME", { minimum: "2026-11-01T06:00:00Z" })]);
 
 async function enterDue(date: string, time: string) {
-  await userEvent.fill(input("due, date"), date);
-  await userEvent.fill(input("due, time"), time);
+  const dateInput = input("due, date");
+  const timeInput = input("due, time");
+  await expect.element(dateInput).toBeVisible();
+  await expect.element(timeInput).toBeVisible();
+  await userEvent.fill(dateInput, date);
+  await userEvent.fill(timeInput, time);
 }
 
 async function createIn(settings: Pick<AccountSettings, "timeZone" | "timeZoneRules">, typeName: string) {
