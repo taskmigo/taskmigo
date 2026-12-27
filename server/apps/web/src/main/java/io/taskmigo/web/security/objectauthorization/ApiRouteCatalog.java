@@ -39,21 +39,26 @@ public final class ApiRouteCatalog implements SmartInitializingSingleton {
         return this.entries.stream().map(Entry::route).toList();
     }
 
-    /// Returns the most specific route for a concrete path.
+    /// Returns the most specific route for a concrete path. A name in braces stands for any value of a route variable.
+    /// A path in a spelling that the server refuses has no route.
     public Optional<ApiRoute> find(String method, String path) {
-        return this.entry(method, PathContainer.parsePath(path)).map(Entry::route);
+        return this.entry(method, path).map(Entry::route);
     }
 
     /// Returns the values that a concrete path has for the variables of its route, such as {@code userId}.
+    /// A path in a spelling that the server refuses has none.
     public Map<String, String> variables(String method, String path) {
-        PathContainer container = PathContainer.parsePath(path);
-        return this.entry(method, container)
-            .flatMap(entry -> Optional.ofNullable(entry.pattern().matchAndExtract(container)))
+        return this.entry(method, path)
+            .flatMap(entry -> Optional.ofNullable(entry.pattern().matchAndExtract(PathContainer.parsePath(path))))
             .map(PathMatchInfo::getUriVariables)
             .orElse(Map.of());
     }
 
-    private Optional<Entry> entry(String method, PathContainer container) {
+    private Optional<Entry> entry(String method, String path) {
+        if (!ApiAddress.isPlain(path.replace("{", "").replace("}", ""))) {
+            return Optional.empty();
+        }
+        PathContainer container = PathContainer.parsePath(path);
         return this.entries
             .stream()
             .filter(entry -> entry.route().method().equals("*") || entry.route().method().equals(method))

@@ -2,6 +2,7 @@ package io.taskmigo.web.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -123,6 +124,53 @@ class RequestAuthorizationManagerTest {
         // Assert
         assertThat(decision.isGranted()).isTrue();
         verifyNoInteractions(authorization);
+    }
+
+    /// Verifies that a request for headers only is decided as the reading that it stands for.
+    ///
+    /// Given: a valid user JWT and a HEAD request.
+    /// Expect: Request Authorization receives the method GET, so targets and conditions see the same request.
+    @Test
+    @Tag("issue:688")
+    @Tag("requirement:AUTHORIZATION-BR-0012")
+    @DisplayName("authorizes a request for headers as a request for the content")
+    void shouldAuthorizeAsGetWhenRequestAsksForHeaders() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getMethod()).thenReturn("HEAD");
+        when(request.getRequestURI()).thenReturn("/api/v0/users");
+        RequestAuthorization authorization = mock(RequestAuthorization.class);
+        when(authorization.authorize(any(), any())).thenReturn(
+            new RequestAuthorizationResult(true, new AuthorizationContext() {})
+        );
+        Jwt jwt = Jwt.withTokenValue("token")
+            .header("alg", "none")
+            .claim("principal_type", "user")
+            .claim("user_id", userId.toString())
+            .build();
+        UserService users = mock(UserService.class);
+        when(users.findForAuthentication(userId)).thenReturn(
+            Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
+        );
+        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users, this.routes);
+
+        // Act
+        manager.authorize(
+            () -> new JwtAuthenticationToken(jwt, List.of(), "alice"),
+            new RequestAuthorizationContext(request, Map.of())
+        );
+
+        // Assert
+        ArgumentCaptor<AuthorizationRequest> authorizationRequest = ArgumentCaptor.forClass(AuthorizationRequest.class);
+        verify(authorization).authorize(
+            eq(new AuthorizationPrincipal(userId, "alice")),
+            authorizationRequest.capture()
+        );
+        assertThat(authorizationRequest.getValue())
+            .usingRecursiveComparison()
+            .ignoringFields("body")
+            .isEqualTo(new AuthorizationRequest("GET", "/api/v0/users", Map.of()));
     }
 
     /**

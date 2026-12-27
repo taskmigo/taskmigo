@@ -52,6 +52,7 @@ The v0 envelope distinguishes success, actual HTTP status, machine message code/
 | Malformed body                        | 400  | request.malformed       | MALFORMED_REQUEST |
 | Invalid filter                        | 400  | query.filter.invalid    | INVALID_FILTER    |
 | Invalid sort                          | 400  | query.sort.invalid      | INVALID_SORT      |
+| Address or method not accepted        | 400  | security.bad-request    | BAD_REQUEST       |
 | Forbidden                             | 403  | security.forbidden      | FORBIDDEN         |
 | Recognized not found                  | 404  | resource.not-found      | NOT_FOUND         |
 | Recognized invalid Ticket/EAV request | 400  | request.invalid         | INVALID_REQUEST   |

@@ -99,7 +99,8 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
             if (cachedDecision instanceof Boolean decision) {
                 return new AuthorizationDecision(decision);
             }
-            String method = context.getRequest().getMethod();
+            // #688: The framework answers HEAD with the GET operation, so the Statements for GET decide both.
+            String method = context.getRequest().getMethod().equals("HEAD") ? "GET" : context.getRequest().getMethod();
             String path = context.getRequest().getRequestURI();
             RequestAuthorizationResult result = this.authorization.authorize(
                 new AuthorizationPrincipal(id, principalUsername(jwt, current)),
