@@ -82,30 +82,32 @@ test("publishes a first report for an open pull request and writes the Summary",
   assert(!calls.some((call) => call.includes(" -p ")), "A first report has no parent");
   assert(
     calls.includes(
-      "git push --force-with-lease=refs/heads/visual-review/pr-7: " + remote + " commit1:refs/heads/visual-review/pr-7",
+      "git push --force-with-lease=refs/heads/visual-review/pr-7-123-2: " +
+        remote +
+        " commit1:refs/heads/visual-review/pr-7-123-2",
     ),
   );
   assert.deepEqual(summary, ["SUMMARY report commit1"]);
 });
 
-test("extends the observed tip of an existing review branch and leases it", () => {
+test("replaces an existing PR snapshot with an independent root and leases it", () => {
   const { options, calls } = harness(
     {},
     answers({
-      "git ls-remote": "abc\trefs/heads/visual-review/pr-7",
+      "git ls-remote": "abc\trefs/heads/visual-review/pr-7-123-2",
       "git rev-parse FETCH_HEAD": "tip1",
       "gh api repos/taskmigo/taskmigo/pulls/7 --jq .state": "open",
     }),
   );
   publishReview(options);
 
-  assert(calls.includes("git fetch --quiet --no-tags " + remote + " refs/heads/visual-review/pr-7"));
-  assert(calls.some((call) => call.includes("commit-tree tree1 -p tip1 -m")));
+  assert(calls.includes("git fetch --quiet --no-tags " + remote + " refs/heads/visual-review/pr-7-123-2"));
+  assert(!calls.some((call) => call.includes("commit-tree tree1 -p tip1 -m")));
   assert(
     calls.includes(
-      "git push --force-with-lease=refs/heads/visual-review/pr-7:tip1 " +
+      "git push --force-with-lease=refs/heads/visual-review/pr-7-123-2:tip1 " +
         remote +
-        " commit1:refs/heads/visual-review/pr-7",
+        " commit1:refs/heads/visual-review/pr-7-123-2",
     ),
   );
 });
@@ -131,7 +133,9 @@ test("removes only its own commit when the pull request closes during publicatio
   assert.equal(publishReview(options), "closed");
   assert(
     calls.includes(
-      "git push --force-with-lease=refs/heads/visual-review/pr-7:commit1 " + remote + " :refs/heads/visual-review/pr-7",
+      "git push --force-with-lease=refs/heads/visual-review/pr-7-123-2:commit1 " +
+        remote +
+        " :refs/heads/visual-review/pr-7-123-2",
     ),
   );
   assert.match(summary[0], /closed during publication/);
@@ -142,7 +146,7 @@ test("a changed or missing review ref only warns when the closed pull request cl
     {},
     answers({
       "gh api repos/taskmigo/taskmigo/pulls/7 --jq .state": "closed",
-      "git push --force-with-lease=refs/heads/visual-review/pr-7:commit1": new Error("stale info"),
+      "git push --force-with-lease=refs/heads/visual-review/pr-7-123-2:commit1": new Error("stale info"),
     }),
   );
 

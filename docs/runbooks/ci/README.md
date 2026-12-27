@@ -29,6 +29,10 @@ CI and CI Retarget share one per-PR verification concurrency group; pushes use t
 
 `CI gate` succeeds only when the planner and every selected workflow succeed; only unselected jobs may skip. Read native job results and planner logs, not aggregate summaries or custom statuses. CI does not configure required checks or branch protection: the gate is evidence, not merge enforcement. Keep it intact.
 
+## Repository cleanup
+
+The [Cleanup workflow](../../../.github/workflows/cleanup.yaml) owns repository cleanup jobs. Add new cleanup jobs there rather than creating standalone workflows. Cache and visual review cleanup also run when a pull request closes; all jobs run hourly or on manual dispatch. Each job owns its permissions and concurrency.
+
 ## Core rules
 
 ### Evidence

@@ -17,10 +17,7 @@ function workflowScript(file, step) {
     .join("\n");
 }
 
-const cleanup = workflowScript(
-  "visual-review-cleanup.yaml",
-  "Remove closed and expired screenshot-only review branches",
-);
+const cleanup = workflowScript("cleanup.yaml", "Remove closed and expired screenshot-only review branches");
 
 function fixture(run) {
   const root = mkdtempSync(join(tmpdir(), "visual-lifecycle-"));
@@ -106,11 +103,12 @@ test("closed-PR cleanup removes only closed review refs and tolerates an already
   fixture(({ execute, ref, refs, tip, seed }) => {
     const first = seed(ref);
     const second = seed(ref, first);
-    execute(cleanup, { PR_STATE: "open" });
+    const inventory = "visual-review/pr-42\t" + second + "\t2000-01-01T00:00:00Z";
+    execute(cleanup, { PR_STATE: "open", INVENTORY: inventory });
     assert.equal(tip(), second);
-    execute(cleanup, { PR_STATE: "closed" });
+    execute(cleanup, { PR_STATE: "closed", INVENTORY: inventory });
     assert.equal(refs(), "");
-    execute(cleanup, { PR_STATE: "closed" });
+    execute(cleanup, { PR_STATE: "closed", INVENTORY: "" });
   });
 });
 
@@ -154,4 +152,23 @@ test("the publication step runs the script with the evidence, output and baselin
   for (const name of read) {
     assert.ok(provided.has(name) || new RegExp("      " + name + ":").test(job), name + " is read but not set");
   }
+});
+
+test("scheduled cleanup retains five newest snapshots per open PR", () => {
+  fixture(({ execute, refs, seed }) => {
+    const inventory = [];
+    const expected = [];
+    for (const pr of [42, 43]) {
+      for (let run = 100; run <= 106; run++) {
+        const name = "visual-review/pr-" + pr + "-" + run + "-1";
+        const sha = seed("refs/heads/" + name);
+        inventory.push(name + "\t" + sha + "\t2000-01-01T00:00:00Z");
+        if (run >= 102) expected.push("refs/heads/" + name);
+      }
+    }
+    execute(cleanup, { PR_NUMBER: "", INVENTORY: inventory.join("\n") });
+    assert.deepEqual(refs().split("\n"), expected);
+    execute(cleanup, { PR_NUMBER: "42", PR_STATE: "closed", INVENTORY: inventory.slice(2, 7).join("\n") });
+    assert.deepEqual(refs().split("\n"), expected.slice(5));
+  });
 });

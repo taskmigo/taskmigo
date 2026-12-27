@@ -24,7 +24,7 @@
 /client/hosts/authorization/ @fengzjin
 /client/hosts/web/package.json @fengzjin
 /client/pnpm-workspace.yaml @fengzjin
-/.github/workflows/visual-review-cleanup.yaml @fengzjin
+/.github/workflows/cleanup.yaml @fengzjin
 /.github/workflows/ci.yaml @fengzjin
 /.github/workflows/ci-verification.yaml @fengzjin
 /.github/workflows/ci-retarget.yaml @fengzjin
