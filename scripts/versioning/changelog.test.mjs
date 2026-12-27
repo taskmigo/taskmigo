@@ -114,3 +114,17 @@ test("ordinary PRs require one new fragment while cumulative ranges retain all e
     rmSync(f.root, { recursive: true, force: true });
   }
 });
+
+test("native Changie preserves multiline bodies in PR and release Markdown", () => {
+  const f = fixture();
+  try {
+    f.add("added", "Added configurable ordering.\n\n- Preferences persist.\n- Temporary overrides are supported.");
+    const head = f.commit("Multiline change");
+    const expected =
+      /- Added configurable ordering\.\n[ \t]*\n  - Preferences persist\.\n  - Temporary overrides are supported\./;
+    assert.match(renderPRChangelog(f.root, f.base, head), expected);
+    assert.match(renderChangelog(f.root, f.base, head), expected);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
