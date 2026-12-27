@@ -1,0 +1,8 @@
+---
+kind: maintenance
+body: |
+  Improved changelog authoring for complex changes.
+
+  - Enable multiline input and document when to use structured Markdown.
+  - Verify that nested bullets survive PR and release rendering.
+time: 2026-12-27T06:18:00Z

@@ -10,6 +10,7 @@ changeFormat: >-
 fragmentFileFormat: >-
   {{.Kind}}-{{.Time.Format "20060102-150405.000000000"}}
 body:
+  block: true
   minLength: 10
 kinds:
   - label: Breaking Changes
