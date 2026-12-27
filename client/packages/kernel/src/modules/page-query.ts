@@ -1,4 +1,4 @@
-import type { OffsetPage, SortRule } from "@taskmigo/protocol";
+import type { AccessScope, OffsetPage, SortRule } from "@taskmigo/protocol";
 
 /** Serialize validated pagination only; callers never supply an arbitrary URL. */
 export function pageQuery({ page, pageSize }: OffsetPage) {
@@ -9,14 +9,38 @@ export function pageQuery({ page, pageSize }: OffsetPage) {
 export function listQuery({
   sorts,
   filterBy,
+  accessScope,
   ...page
-}: OffsetPage & { sorts?: readonly SortRule[] | undefined; filterBy?: string | undefined }) {
-  const query = new URLSearchParams(pageQuery(page));
+}: OffsetPage & {
+  sorts?: readonly SortRule[] | undefined;
+  filterBy?: string | undefined;
+  accessScope?: AccessScope | undefined;
+}) {
+  const query = new URLSearchParams([...new URLSearchParams(pageQuery(page)), ...selection(accessScope)]);
   for (const { field, direction } of sorts ?? []) {
     query.append("sortBy", (direction === "desc" ? "-" : "") + field);
   }
   if (filterBy) {
     query.set("filterBy", filterBy);
+  }
+
+  return query;
+}
+
+/** The address of an operation on access rules, in the chosen Organization or Project instead of the Instance. */
+export function inAccessScope(path: `/${string}`, accessScope: AccessScope | undefined): `/${string}` {
+  const query = selection(accessScope).toString();
+
+  return query ? `${path}?${query}` : path;
+}
+
+function selection(accessScope: AccessScope | undefined) {
+  const query = new URLSearchParams();
+  if (accessScope) {
+    query.set("organizationId", accessScope.organizationId);
+  }
+  if (accessScope?.projectId) {
+    query.set("projectId", accessScope.projectId);
   }
 
   return query;

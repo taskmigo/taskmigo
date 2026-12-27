@@ -19,13 +19,16 @@ import { conditionInput, sentBody } from "./acl-log-input.ts";
 
 const columnHelper = createColumnHelper<DataTableFeatures, Row>();
 const answers = ["DENIES", "ALLOWS", "FAILS", "DOES_NOT_MATCH"] as const;
-const reasons = ["ALREADY_REFUSED", "NO_OBJECT", "OTHER_PATH", "OTHER_METHOD"] as const;
+const reasons = ["ALREADY_REFUSED", "NO_OBJECT", "NO_ACCESS_GIVEN", "OTHER_PATH", "OTHER_METHOD"] as const;
 
 /** The Statements of one stage, all that took part, or those that did not. */
-type Part = "REQUEST" | "OBJECT" | "ALL" | "NONE";
+const stages = ["REQUEST", "OBJECT", "DELEGATION"] as const;
+type Part = (typeof stages)[number] | "ALL" | "NONE";
 type Row = StatementRow & Pick<AclLogStatement["statement"], "scope">;
 
-const mayCall = ({ allowed, decidedIn }: AclLogEntry) => allowed || decidedIn === "OBJECT";
+const mayCall = ({ allowed, decidedIn }: AclLogEntry) => allowed || decidedIn !== "REQUEST";
+/** The data was allowed when the access that the request gives was decided after it. */
+const mayReach = ({ allowed, decidedIn }: AclLogEntry) => allowed || decidedIn === "DELEGATION";
 
 const statementRow = ({ id, statement, result, error, ...entry }: AclLogStatement): Row => ({
   ...entry,
@@ -60,7 +63,7 @@ function StatementTable({ detail, part }: { detail: AclLogDetail; part: Part }) 
         ...input,
         id,
         tookPart,
-        ...((part === "REQUEST" || part === "OBJECT") && { basic: { ...input.basic, scope: part } }),
+        ...(part !== "ALL" && part !== "NONE" && { basic: { ...input.basic, scope: part } }),
       },
       { signal },
     ),
@@ -111,7 +114,7 @@ function StatementTable({ detail, part }: { detail: AclLogDetail; part: Part }) 
                   filter: {
                     kind: "select",
                     anyLabel: t("any"),
-                    options: (["REQUEST", "OBJECT"] as const).map((value) => ({ value, label: log(`step.${value}`) })),
+                    options: stages.map((value) => ({ value, label: log(`step.${value}`) })),
                   },
                 },
                 cell: ({ getValue }) => log(`step.${getValue()}`),
@@ -188,10 +191,10 @@ function DataBadge({ entry, object }: AclLogDetail) {
     return <ToneBadge tone="neutral">{t(object.state === "NONE" ? "notApplicable" : "missing")}</ToneBadge>;
   }
 
-  return object.state === "COLLECTION" && entry.allowed ? (
+  return object.state === "COLLECTION" && mayReach(entry) ? (
     <ToneBadge tone="neutral">{t("filters")}</ToneBadge>
   ) : (
-    <DecisionBadge allowed={entry.allowed} />
+    <DecisionBadge allowed={mayReach(entry)} />
   );
 }
 
@@ -222,7 +225,10 @@ function Step({
   );
 }
 
-/** The two decisions of a request in the order the server takes them: the API call, then the data. */
+/**
+ * The decisions of a request in the order the server takes them: the API call, the data, and the access that the
+ * request gives, which only some requests do.
+ */
 function Steps({ detail }: { detail: AclLogDetail }) {
   const t = useTranslations("aclLog.step");
   const why = useTranslations("statementPlayground.why");
@@ -244,10 +250,19 @@ function Steps({ detail }: { detail: AclLogDetail }) {
       <Step
         title={`2. ${t("OBJECT")}`}
         badge={<DataBadge {...detail} />}
-        explanation={unmatched && allowedCall && why("noObjectAllow")}
+        explanation={unmatched && entry.decidedIn === "OBJECT" && why("noObjectAllow")}
       >
         {judged && <StatementTable detail={detail} part="OBJECT" />}
       </Step>
+      {entry.decidedIn === "DELEGATION" && (
+        <Step
+          title={`3. ${t("DELEGATION")}`}
+          badge={<DecisionBadge allowed={entry.allowed} />}
+          explanation={unmatched && why("noDelegationAllow")}
+        >
+          <StatementTable detail={detail} part="DELEGATION" />
+        </Step>
+      )}
     </div>
   );
 }

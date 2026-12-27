@@ -228,6 +228,7 @@ describe("Playground input", { meta }, () => {
     const text = ({ from, to }: { from: number; to: number }) => document.source.slice(from, to);
 
     expect(text(locateProblem(document, { code: "USER_NOT_FOUND" }))).toBe('"linh.tran"');
+    expect(text(locateProblem(document, { code: "ACCESS_SCOPE_REFUSED" }))).toBe('"PATCH /api/v0/tickets/t-42"');
     expect(text(locateProblem(document, { code: "ATTRIBUTE_TYPE", attribute: "title" }))).toBe('"VPN"');
     expect(text(locateProblem(document, { code: "ATTRIBUTE_REQUIRED", attribute: "status" }))).toBe('"object"');
 

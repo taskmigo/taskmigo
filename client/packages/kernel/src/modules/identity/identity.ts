@@ -7,15 +7,17 @@ import {
   userUpdateEnvelope,
   accessCreationEnvelope,
   accessMutationEnvelope,
+  grantsDetailEnvelope,
   groupDetailEnvelope,
   groupListEnvelope,
   type HandlerInput,
+  type grantsContract,
   type usersContract,
   type groupsContract,
 } from "@taskmigo/protocol";
 import type { ContractHandler, HandlerContext } from "#/contract-handler.ts";
 import { http } from "#/transport/http/index.ts";
-import { listQuery } from "#/modules/page-query.ts";
+import { inAccessScope, listQuery } from "#/modules/page-query.ts";
 import { assignableFilter, userFilter } from "./identity-query.ts";
 
 type UserContract = typeof usersContract;
@@ -71,19 +73,49 @@ export class Groups implements ContractHandler<GroupContract> {
     return http.get(`/groups?${query}`, { signal, schema: groupListEnvelope });
   }
 
-  get({ id }: HandlerInput<GroupContract["get"]>, { signal }: HandlerContext) {
-    return http.get(`/groups/${encodeURIComponent(id)}`, { signal, schema: groupDetailEnvelope });
+  get({ id, accessScope }: HandlerInput<GroupContract["get"]>, { signal }: HandlerContext) {
+    return http.get(inAccessScope(`/groups/${encodeURIComponent(id)}`, accessScope), {
+      signal,
+      schema: groupDetailEnvelope,
+    });
   }
 
-  create(input: HandlerInput<GroupContract["create"]>, { signal }: HandlerContext) {
-    return http.post("/groups", { signal, schema: accessCreationEnvelope, body: input });
+  create({ accessScope, ...body }: HandlerInput<GroupContract["create"]>, { signal }: HandlerContext) {
+    return http.post(inAccessScope("/groups", accessScope), { signal, schema: accessCreationEnvelope, body });
   }
 
-  update({ id, ...changes }: HandlerInput<GroupContract["update"]>, { signal }: HandlerContext) {
-    return http.patch(`/groups/${encodeURIComponent(id)}`, { signal, schema: accessMutationEnvelope, body: changes });
+  update({ id, accessScope, ...body }: HandlerInput<GroupContract["update"]>, { signal }: HandlerContext) {
+    return http.patch(inAccessScope(`/groups/${encodeURIComponent(id)}`, accessScope), {
+      signal,
+      schema: accessMutationEnvelope,
+      body,
+    });
   }
 
-  delete({ id }: HandlerInput<GroupContract["delete"]>, { signal }: HandlerContext) {
-    return http.delete(`/groups/${encodeURIComponent(id)}`, { signal, schema: accessMutationEnvelope });
+  delete({ id, accessScope }: HandlerInput<GroupContract["delete"]>, { signal }: HandlerContext) {
+    return http.delete(inAccessScope(`/groups/${encodeURIComponent(id)}`, accessScope), {
+      signal,
+      schema: accessMutationEnvelope,
+    });
+  }
+}
+
+type GrantContract = typeof grantsContract;
+
+/** What people have in an Organization or a Project. */
+export class Grants implements ContractHandler<GrantContract> {
+  get({ userId, accessScope }: HandlerInput<GrantContract["get"]>, { signal }: HandlerContext) {
+    return http.get(inAccessScope(`/grants/users/${encodeURIComponent(userId)}`, accessScope), {
+      signal,
+      schema: grantsDetailEnvelope,
+    });
+  }
+
+  update({ userId, accessScope, ...body }: HandlerInput<GrantContract["update"]>, { signal }: HandlerContext) {
+    return http.patch(inAccessScope(`/grants/users/${encodeURIComponent(userId)}`, accessScope), {
+      signal,
+      schema: accessMutationEnvelope,
+      body,
+    });
   }
 }

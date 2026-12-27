@@ -6,7 +6,7 @@ import { Runtime } from "#/modules/runtime/runtime.ts";
 import type { LocalLanguageWorker } from "#/modules/language/local-language-worker.ts";
 import { Language } from "#/modules/language/language.ts";
 import { TicketFields } from "#/modules/ticket-fields/ticket-fields.ts";
-import { Groups, Users } from "#/modules/identity/identity.ts";
+import { Grants, Groups, Users } from "#/modules/identity/identity.ts";
 import { AclLogs, Roles, StatementPlayground, Statements } from "#/modules/authorization/authorization.ts";
 import { TicketDiscussions } from "#/modules/ticketing/ticket-discussions.ts";
 import { Tickets, TicketTypes } from "#/modules/ticketing/ticketing.ts";
@@ -37,6 +37,7 @@ export function createDefaultModules(language = new Language()): KernelModules {
     ticketDiscussions: new TicketDiscussions(),
     users: new Users(),
     groups: new Groups(),
+    grants: new Grants(),
     roles: new Roles(),
     statements: new Statements(),
     statementPlayground: new StatementPlayground(),

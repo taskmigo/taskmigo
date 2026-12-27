@@ -51,6 +51,7 @@ function useExplanations({ result, draft }: InputRun) {
       t(decision.decidedIn === "OBJECT" ? "noObjectAllow" : "noRequestAllow"),
     deciding.some(({ comparesAbsent }) => comparesAbsent) && note("comparesAbsent"),
     draft && result.draftReach === "ROLE_NOT_HELD" && t("roleNotHeld"),
+    draft && result.draftReach === "OTHER_ACCESS_SCOPE" && t("otherAccessScope"),
     draft && result.draftReach === "TARGET_MISMATCH" && t("targetMismatch"),
     decision?.allowed && !result.objectEvaluated && t("actionOnly"),
   ].filter((text) => typeof text === "string");

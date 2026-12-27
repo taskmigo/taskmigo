@@ -469,6 +469,15 @@
     "description": "説明",
     "effect": "効果",
     "scope": "スコープ",
+    "appliesTo": {
+      "label": "適用先",
+      "INSTANCE": "このインスタンス",
+      "ORGANIZATION": "1 つの Organization",
+      "PROJECT": "1 つの Project",
+      "EVERY_ORGANIZATION": "すべての Organization",
+      "EVERY_PROJECT": "すべての Project",
+      "EVERYWHERE": "すべての場所"
+    },
     "title": "アクセスルール",
     "subtitle": "このワークスペースに定義された認可ステートメントです。",
     "playground": "Statement playground"
@@ -542,13 +551,16 @@
       "HIDES": "一致するレコードを非表示",
       "ALREADY_REFUSED": "先に拒否済み",
       "NO_OBJECT": "対象オブジェクトなし",
+      "NO_ACCESS_GIVEN": "アクセス権の付与なし",
       "OTHER_PATH": "別の API",
       "OTHER_METHOD": "別のメソッド"
     },
     "why": {
       "noRequestAllow": "この API 呼び出しに一致する Allow の Statement がありません。",
       "noObjectAllow": "API の呼び出しは許可されていますが、この object に一致する Allow の Statement がありません。",
+      "noDelegationAllow": "このリクエストが付与するアクセス権を、この User が付与できるようにする Allow Statement はありません。",
       "roleNotHeld": "このユーザーは選択したロールを持たないため、下書きは適用されません。",
+      "otherAccessScope": "このリクエストが判定される場所には下書きが適用されません。",
       "targetMismatch": "下書きはこの API を対象としていません。",
       "actionOnly": "input に object がないため、API の呼び出しのみを確認しました。"
     },
@@ -619,6 +631,7 @@
       "requestFormat": "GET /api/v0/tickets のように、メソッドとパスを入力してください。",
       "operationNotFound": "このメソッドとパスの API はありません。",
       "operationNotGoverned": "この API は Statement の対象外です。",
+      "accessScopeRefused": "指定した Organization または Project ではこの API を使えません。",
       "objectNotSupported": "この API には確認する object がありません。",
       "userNotFound": "このユーザーは存在しません。",
       "userNotActive": "このユーザーは有効ではありません。",
@@ -646,12 +659,19 @@
       "unassigned": "ロールが未選択のため、割り当てるまで誰にも適用されません。",
       "code": "コード",
       "description": "説明",
+      "appliesTo": {
+        "label": "適用先",
+        "instance": "このインスタンス",
+        "every_organization": "すべての Organization",
+        "every_project": "すべての Project",
+        "everywhere": "すべての場所"
+      },
       "cancel": "キャンセル",
       "submit": "作成",
       "creating": "作成中…",
       "failure": {
         "rejected": "Statement が正しくありません。コードと条件を確認してください。",
-        "forbidden": "Statement を作成する権限がありません。",
+        "forbidden": "この Statement を作成する権限がありません。",
         "roleMissing": "選択したロールの一部が存在しません。何も作成されていません。",
         "roleBuiltIn": "選択したロールに変更できない組み込みロールが含まれています。何も作成されていません。",
         "unconfirmed": "結果を確認できませんでした。再試行する前にアクセスルールを確認してください。"
@@ -680,6 +700,7 @@
       "label": "段階",
       "REQUEST": "API の呼び出し",
       "OBJECT": "データへのアクセス",
+      "DELEGATION": "アクセス権の付与",
       "filters": "一覧を絞り込み",
       "notReached": "未判定",
       "notApplicable": "対象外",

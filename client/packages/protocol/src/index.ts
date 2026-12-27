@@ -54,6 +54,9 @@ export {
   accessMutationEnvelope,
   usersContract,
   groupsContract,
+  grantsContract,
+  grantsDetailEnvelope,
+  type AccessScope,
   type SortRule,
 } from "#/contracts/identity.ts";
 export {

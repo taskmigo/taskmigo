@@ -28,7 +28,7 @@ const syntaxProblems = new Map<number, SyntaxProblem>([
 export type InputIssue = { from: number; to: number } & (
   | { code: "syntax"; problem: SyntaxProblem }
   | { code: "notAnObject" | "requestFormat" | "objectNotSupported" | "userNotFound" | "userNotActive" }
-  | { code: "operationNotFound" | "operationNotGoverned" | "userFormat" | "codesFormat" }
+  | { code: "operationNotFound" | "operationNotGoverned" | "accessScopeRefused" | "userFormat" | "codesFormat" }
   | { code: "roleNotFound" | "groupNotFound"; name: string }
   | { code: "missingKey" | "unknownKey" | "duplicateKey" | "unknownAttribute" | "requiredAttribute"; name: string }
   | { code: "wrongType"; expected: PlaygroundAttribute["valueType"] | "OBJECT" }
@@ -367,6 +367,7 @@ export function locateProblem(document: InputDocument, problem: PlaygroundProble
     GROUP_NOT_FOUND: { ...codeAt("groups"), code: "groupNotFound", name },
     OPERATION_NOT_FOUND: { ...(at("request") ?? whole), code: "operationNotFound" },
     OPERATION_NOT_GOVERNED: { ...(at("request") ?? whole), code: "operationNotGoverned" },
+    ACCESS_SCOPE_REFUSED: { ...(at("request") ?? whole), code: "accessScopeRefused" },
     OBJECT_NOT_SUPPORTED: { ...objectAt, code: "objectNotSupported" },
     ATTRIBUTE_UNKNOWN: { ...attributeAt, code: "unknownAttribute", name },
     ATTRIBUTE_TYPE: { ...attributeAt, code: "wrongType", expected: problem.expected ?? "STRING" },
