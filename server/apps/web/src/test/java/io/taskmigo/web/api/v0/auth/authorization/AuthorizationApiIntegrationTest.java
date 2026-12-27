@@ -2,8 +2,10 @@ package io.taskmigo.web.api.v0.auth.authorization;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.application.internal.StatementCommandService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
@@ -144,13 +146,16 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
         // The API rejects this policy, so store it the way a Statement from an earlier version would be.
         UUID conditional = this.statements
             .reconcileManaged(
-                "object-conditional-" + UUID.randomUUID(),
-                null,
-                Effect.DENY,
-                Scope.OBJECT,
-                "GET",
-                "/api/v0/users",
-                "if (object.username == \"system\") { return false; } else { return true; }"
+                AccessScope.INSTANCE,
+                new StatementDefinition(
+                    "object-conditional-" + UUID.randomUUID(),
+                    null,
+                    Effect.DENY,
+                    Scope.OBJECT,
+                    "GET",
+                    "/api/v0/users",
+                    "if (object.username == \"system\") { return false; } else { return true; }"
+                )
             )
             .id();
         DirectStatements.replace(this.grants, systemUserId, List.of(conditional));

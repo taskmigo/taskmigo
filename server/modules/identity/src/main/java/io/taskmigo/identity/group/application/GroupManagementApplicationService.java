@@ -4,6 +4,12 @@ import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.model.AuditChange;
 import io.taskmigo.audit.model.AuditChanges;
 import io.taskmigo.audit.model.AuditOperation;
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.core.AccessScopeAudit;
+import io.taskmigo.authorization.delegation.AccessChange;
+import io.taskmigo.authorization.delegation.AccessDelegation;
+import io.taskmigo.authorization.delegation.AccessState;
+import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
@@ -38,6 +44,7 @@ public class GroupManagementApplicationService implements GroupManagementService
     private final GroupHierarchyRepository hierarchies;
     private final SubjectGrantAssignmentService grantAssignments;
     private final SubjectGrantQueryService grantQueries;
+    private final AccessInventory access;
     private final AuditRecorder audits;
 
     public GroupManagementApplicationService(
@@ -47,6 +54,7 @@ public class GroupManagementApplicationService implements GroupManagementService
         GroupHierarchyRepository hierarchies,
         SubjectGrantAssignmentService grantAssignments,
         SubjectGrantQueryService grantQueries,
+        AccessInventory access,
         AuditRecorder audits
     ) {
         this.groups = groups;
@@ -55,71 +63,96 @@ public class GroupManagementApplicationService implements GroupManagementService
         this.hierarchies = hierarchies;
         this.grantAssignments = grantAssignments;
         this.grantQueries = grantQueries;
+        this.access = access;
         this.audits = audits;
     }
 
     @Override
     public UUID create(
+        AccessScope accessScope,
         @Nullable String code,
         @Nullable String displayName,
         @Nullable String description,
         @Nullable Collection<UUID> childGroupIds,
-        @Nullable Collection<UUID> roleIds
+        @Nullable Collection<UUID> roleIds,
+        AccessDelegation delegation
     ) {
-        UUID id = this.groups.create(code, displayName, blankToNull(description), childGroupIds, roleIds);
+        this.access.lock(accessScope);
+        UUID id = this.groups.create(accessScope, code, displayName, blankToNull(description), childGroupIds, roleIds);
+        AccessState given = this.access.ofGroup(accessScope, IdentitySubjects.group(id));
+        delegation.require(new AccessChange(accessScope, AccessState.NOTHING, given));
         this.audits.record(ENTITY_TYPE, id, AuditOperation.CREATE, () -> {
             GroupInfo created = this.queries.findByIds(Set.of(id)).getFirst();
-            return AuditChanges.builder()
-                .changed("code", null, created.code())
-                .changed("displayName", null, created.displayName())
-                .changed("description", null, created.description())
-                .changed("groupIds", List.of(), ordered(childGroupIds == null ? Set.of() : childGroupIds))
-                .changed("roleIds", List.of(), ordered(roleIds == null ? Set.of() : roleIds))
-                .build();
+            return AccessScopeAudit.with(
+                accessScope,
+                AuditChanges.builder()
+                    .changed("code", null, created.code())
+                    .changed("displayName", null, created.displayName())
+                    .changed("description", null, created.description())
+                    .changed("groupIds", List.of(), ordered(childGroupIds == null ? Set.of() : childGroupIds))
+                    .changed("roleIds", List.of(), ordered(roleIds == null ? Set.of() : roleIds))
+                    .build()
+            );
         });
         return id;
     }
 
     @Override
     public void update(
+        AccessScope accessScope,
         UUID groupId,
         ObjectAuthorizationPredicate<GroupInfo> authorization,
         @Nullable String displayName,
         @Nullable String description,
         @Nullable Collection<UUID> childGroupIds,
-        @Nullable Collection<UUID> roleIds
+        @Nullable Collection<UUID> roleIds,
+        AccessDelegation delegation
     ) {
-        Group group = this.queries.findForUpdate(groupId, authorization).orElseThrow(this::notFound);
+        this.access.lock(accessScope);
+        Group group = this.queries.findForUpdate(accessScope, groupId, authorization).orElseThrow(this::notFound);
+        SubjectRef subject = IdentitySubjects.group(groupId);
+        AccessState before = this.access.ofGroup(accessScope, subject);
         AuditChanges changes = AuditChanges.builder();
         this.updateProfile(group, displayName, description, changes);
         if (childGroupIds != null) {
-            this.updateChildren(groupId, Set.copyOf(childGroupIds), changes);
+            this.updateChildren(accessScope, groupId, Set.copyOf(childGroupIds), changes);
         }
         if (roleIds != null) {
-            this.updateRoles(groupId, Set.copyOf(roleIds), changes);
+            this.updateRoles(accessScope, groupId, Set.copyOf(roleIds), changes);
         }
 
         List<AuditChange> recorded = changes.build();
         if (!recorded.isEmpty()) {
-            this.audits.record(ENTITY_TYPE, groupId, AuditOperation.UPDATE, () -> recorded);
+            delegation.require(new AccessChange(accessScope, before, this.access.ofGroup(accessScope, subject)));
+            this.audits.record(ENTITY_TYPE, groupId, AuditOperation.UPDATE, () ->
+                AccessScopeAudit.with(accessScope, recorded)
+            );
         }
     }
 
     @Override
-    public void delete(UUID groupId, ObjectAuthorizationPredicate<GroupInfo> authorization) {
-        Group group = this.queries.findForDelete(groupId, authorization).orElseThrow(this::notFound);
+    public void delete(
+        AccessScope accessScope,
+        UUID groupId,
+        ObjectAuthorizationPredicate<GroupInfo> authorization,
+        AccessDelegation delegation
+    ) {
+        this.access.lock(accessScope);
+        Group group = this.queries.findForDelete(accessScope, groupId, authorization).orElseThrow(this::notFound);
         try {
             group.requireChangeable();
         } catch (GroupRuleViolation violation) {
             throw failure(violation);
         }
 
-        GroupHierarchy remaining = this.hierarchies.loadForMutation().removing(groupId);
-        this.grantAssignments.setRoles(IdentitySubjects.group(groupId), Set.of());
+        AccessState before = this.access.ofGroup(accessScope, IdentitySubjects.group(groupId));
+        GroupHierarchy remaining = this.hierarchies.loadForMutation(accessScope).removing(groupId);
+        this.grantAssignments.setRoles(accessScope, IdentitySubjects.group(groupId), Set.of());
         this.hierarchies.remove(groupId, remaining);
         this.commands.delete(group);
+        delegation.require(new AccessChange(accessScope, before, AccessState.NOTHING));
         this.audits.record(ENTITY_TYPE, groupId, AuditOperation.DELETE, () ->
-            List.of(AuditChange.visible("code", group.code().value(), null))
+            AccessScopeAudit.with(accessScope, List.of(AuditChange.visible("code", group.code().value(), null)))
         );
     }
 
@@ -147,7 +180,7 @@ public class GroupManagementApplicationService implements GroupManagementService
             .changed("description", before.description(), group.profile().description());
     }
 
-    private void updateChildren(UUID groupId, Set<UUID> requested, AuditChanges changes) {
+    private void updateChildren(AccessScope accessScope, UUID groupId, Set<UUID> requested, AuditChanges changes) {
         Set<UUID> before = this.queries
             .findByIds(Set.of(groupId))
             .stream()
@@ -155,16 +188,16 @@ public class GroupManagementApplicationService implements GroupManagementService
             .map(GroupInfo::id)
             .collect(Collectors.toSet());
         if (!before.equals(requested)) {
-            this.groups.setChildGroups(groupId, requested);
+            this.groups.setChildGroups(accessScope, groupId, requested);
         }
         changes.changed("groupIds", ordered(before), ordered(requested));
     }
 
-    private void updateRoles(UUID groupId, Set<UUID> requested, AuditChanges changes) {
+    private void updateRoles(AccessScope accessScope, UUID groupId, Set<UUID> requested, AuditChanges changes) {
         SubjectRef subject = IdentitySubjects.group(groupId);
-        Set<UUID> before = Set.copyOf(this.grantQueries.roleIds(subject));
+        Set<UUID> before = Set.copyOf(this.grantQueries.roleIds(accessScope, subject));
         if (!before.equals(requested)) {
-            this.grantAssignments.setRoles(subject, requested);
+            this.grantAssignments.setRoles(accessScope, subject, requested);
         }
         changes.changed("roleIds", ordered(before), ordered(requested));
     }

@@ -12,6 +12,9 @@ import static org.mockito.Mockito.when;
 
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.model.AuditOperation;
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.delegation.AccessState;
+import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
@@ -38,6 +41,7 @@ class GroupManagementApplicationServiceTest {
     private final GroupHierarchyRepository hierarchies = mock(GroupHierarchyRepository.class);
     private final SubjectGrantAssignmentService grantAssignments = mock(SubjectGrantAssignmentService.class);
     private final SubjectGrantQueryService grantQueries = mock(SubjectGrantQueryService.class);
+    private final AccessInventory access = mock(AccessInventory.class);
     private final AuditRecorder audits = mock(AuditRecorder.class);
     private final GroupManagementApplicationService service = new GroupManagementApplicationService(
         this.groups,
@@ -46,6 +50,7 @@ class GroupManagementApplicationServiceTest {
         this.hierarchies,
         this.grantAssignments,
         this.grantQueries,
+        this.access,
         this.audits
     );
 
@@ -59,23 +64,35 @@ class GroupManagementApplicationServiceTest {
     @DisplayName("writes profile, children and roles together with one audit entry")
     void shouldWriteEveryPartWhenAllChange() {
         // Arrange
-        Group group = Group.create(UUID.randomUUID(), "engineering", "Engineering", "Old");
+        Group group = Group.create(UUID.randomUUID(), AccessScope.INSTANCE, "engineering", "Engineering", "Old");
         UUID newChild = UUID.randomUUID();
         UUID newRole = UUID.randomUUID();
         ObjectAuthorizationPredicate<GroupInfo> authorization = authorization();
-        when(this.queries.findForUpdate(group.id(), authorization)).thenReturn(Optional.of(group));
+        when(this.queries.findForUpdate(AccessScope.INSTANCE, group.id(), authorization)).thenReturn(
+            Optional.of(group)
+        );
         when(this.queries.findByIds(Set.of(group.id()))).thenReturn(List.of(info(group.id(), UUID.randomUUID())));
-        when(this.grantQueries.roleIds(any())).thenReturn(Set.of(UUID.randomUUID()));
+        when(this.grantQueries.roleIds(any(), any())).thenReturn(Set.of(UUID.randomUUID()));
+        when(this.access.ofGroup(any(), any())).thenReturn(AccessState.NOTHING);
 
         // Act
-        this.service.update(group.id(), authorization, " Platform ", " ", Set.of(newChild), Set.of(newRole));
+        this.service.update(
+            AccessScope.INSTANCE,
+            group.id(),
+            authorization,
+            " Platform ",
+            " ",
+            Set.of(newChild),
+            Set.of(newRole),
+            _ -> {}
+        );
 
         // Assert
         assertThat(group.profile().displayName()).isEqualTo("Platform");
         assertThat(group.profile().description()).isNull();
         verify(this.commands).save(group);
-        verify(this.groups).setChildGroups(group.id(), Set.of(newChild));
-        verify(this.grantAssignments).setRoles(any(), eq(Set.of(newRole)));
+        verify(this.groups).setChildGroups(AccessScope.INSTANCE, group.id(), Set.of(newChild));
+        verify(this.grantAssignments).setRoles(eq(AccessScope.INSTANCE), any(), eq(Set.of(newRole)));
         verify(this.audits).record(eq("group"), eq(group.id()), eq(AuditOperation.UPDATE), any());
     }
 
@@ -89,21 +106,33 @@ class GroupManagementApplicationServiceTest {
     @DisplayName("records nothing when the update changes nothing")
     void shouldRecordNothingWhenNothingChanges() {
         // Arrange
-        Group group = Group.create(UUID.randomUUID(), "engineering", "Engineering", "Builds");
+        Group group = Group.create(UUID.randomUUID(), AccessScope.INSTANCE, "engineering", "Engineering", "Builds");
         UUID child = UUID.randomUUID();
         UUID role = UUID.randomUUID();
         ObjectAuthorizationPredicate<GroupInfo> authorization = authorization();
-        when(this.queries.findForUpdate(group.id(), authorization)).thenReturn(Optional.of(group));
+        when(this.queries.findForUpdate(AccessScope.INSTANCE, group.id(), authorization)).thenReturn(
+            Optional.of(group)
+        );
         when(this.queries.findByIds(Set.of(group.id()))).thenReturn(List.of(info(group.id(), child)));
-        when(this.grantQueries.roleIds(any())).thenReturn(Set.of(role));
+        when(this.grantQueries.roleIds(any(), any())).thenReturn(Set.of(role));
+        when(this.access.ofGroup(any(), any())).thenReturn(AccessState.NOTHING);
 
         // Act
-        this.service.update(group.id(), authorization, "Engineering", null, Set.of(child), Set.of(role));
+        this.service.update(
+            AccessScope.INSTANCE,
+            group.id(),
+            authorization,
+            "Engineering",
+            null,
+            Set.of(child),
+            Set.of(role),
+            _ -> {}
+        );
 
         // Assert
         verify(this.commands, never()).save(any());
-        verify(this.groups, never()).setChildGroups(any(), any());
-        verify(this.grantAssignments, never()).setRoles(any(), any());
+        verify(this.groups, never()).setChildGroups(any(), any(), any());
+        verify(this.grantAssignments, never()).setRoles(any(), any(), any());
         verifyNoInteractions(this.audits);
     }
 
@@ -117,20 +146,34 @@ class GroupManagementApplicationServiceTest {
     @DisplayName("refuses to change or delete an installed group")
     void shouldReturnConflictWhenGroupIsManaged() {
         // Arrange
-        Group group = Group.install(UUID.randomUUID(), "global", "Global", null);
+        Group group = Group.install(UUID.randomUUID(), AccessScope.INSTANCE, "global", "Global", null);
         ObjectAuthorizationPredicate<GroupInfo> authorization = authorization();
-        when(this.queries.findForUpdate(group.id(), authorization)).thenReturn(Optional.of(group));
-        when(this.queries.findForDelete(group.id(), authorization)).thenReturn(Optional.of(group));
+        when(this.queries.findForUpdate(AccessScope.INSTANCE, group.id(), authorization)).thenReturn(
+            Optional.of(group)
+        );
+        when(this.queries.findForDelete(AccessScope.INSTANCE, group.id(), authorization)).thenReturn(
+            Optional.of(group)
+        );
 
         // Act + Assert
         assertThatThrownBy(() ->
-            this.service.update(group.id(), authorization, null, null, null, Set.of(UUID.randomUUID()))
+            this.service.update(
+                AccessScope.INSTANCE,
+                group.id(),
+                authorization,
+                null,
+                null,
+                null,
+                Set.of(UUID.randomUUID()),
+                _ -> {}
+            )
         ).isInstanceOfSatisfying(GroupException.class, exception ->
             assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
         );
-        assertThatThrownBy(() -> this.service.delete(group.id(), authorization)).isInstanceOfSatisfying(
-            GroupException.class,
-            exception -> assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
+        assertThatThrownBy(() ->
+            this.service.delete(AccessScope.INSTANCE, group.id(), authorization, _ -> {})
+        ).isInstanceOfSatisfying(GroupException.class, exception ->
+            assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
         );
         verifyNoInteractions(this.commands, this.hierarchies, this.grantAssignments, this.audits);
     }

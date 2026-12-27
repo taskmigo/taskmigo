@@ -469,6 +469,15 @@
     "description": "Description",
     "effect": "Effect",
     "scope": "Scope",
+    "appliesTo": {
+      "label": "Applies to",
+      "INSTANCE": "This Instance",
+      "ORGANIZATION": "One Organization",
+      "PROJECT": "One Project",
+      "EVERY_ORGANIZATION": "Every Organization",
+      "EVERY_PROJECT": "Every Project",
+      "EVERYWHERE": "Everywhere"
+    },
     "title": "Access rules",
     "subtitle": "Authorization statements defined for this workspace.",
     "playground": "Statement playground"
@@ -542,13 +551,16 @@
       "HIDES": "Hides matching records",
       "ALREADY_REFUSED": "Already refused",
       "NO_OBJECT": "No object to check",
+      "NO_ACCESS_GIVEN": "Gives no access",
       "OTHER_PATH": "Different API",
       "OTHER_METHOD": "Different method"
     },
     "why": {
       "noRequestAllow": "No Allow Statement matches this API call.",
       "noObjectAllow": "The API call is allowed, but no Allow Statement matches this object.",
+      "noDelegationAllow": "No Allow Statement lets this User give the access that the request gives.",
       "roleNotHeld": "This User has none of the chosen Roles, so the draft does not apply.",
+      "otherAccessScope": "The draft does not apply where this request is decided.",
       "targetMismatch": "The draft does not cover this API.",
       "actionOnly": "The input has no object, so only the API call was checked."
     },
@@ -619,6 +631,7 @@
       "requestFormat": "Write a method and a path, such as GET /api/v0/tickets.",
       "operationNotFound": "No API has this method and path.",
       "operationNotGoverned": "Statements do not control this API.",
+      "accessScopeRefused": "This API cannot be used in the named Organization or Project.",
       "objectNotSupported": "This API has no object to check.",
       "userNotFound": "There is no such User.",
       "userNotActive": "This User is not active.",
@@ -646,12 +659,19 @@
       "unassigned": "No Role is chosen, so it applies to nobody until it is assigned.",
       "code": "Code",
       "description": "Description",
+      "appliesTo": {
+        "label": "Applies to",
+        "instance": "This Instance",
+        "every_organization": "Every Organization",
+        "every_project": "Every Project",
+        "everywhere": "Everywhere"
+      },
       "cancel": "Cancel",
       "submit": "Create",
       "creating": "Creating…",
       "failure": {
         "rejected": "The Statement is not valid. Check the code and the condition.",
-        "forbidden": "You are not allowed to create Statements.",
+        "forbidden": "You are not allowed to create this Statement.",
         "roleMissing": "A chosen Role no longer exists. Nothing was created.",
         "roleBuiltIn": "A chosen Role is built in and cannot be changed. Nothing was created.",
         "unconfirmed": "The result is unknown. Check Access rules before you try again."
@@ -680,6 +700,7 @@
       "label": "Step",
       "REQUEST": "Calling the API",
       "OBJECT": "Access to the data",
+      "DELEGATION": "Giving access",
       "filters": "Filters the list",
       "notReached": "Not reached",
       "notApplicable": "Not applicable",

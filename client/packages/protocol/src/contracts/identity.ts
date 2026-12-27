@@ -70,6 +70,16 @@ const userListInput = offsetPage.extend({
 
 export const resourceId = z.uuid();
 
+/** The Organization whose access rules an operation concerns, or one of its Projects. Without it, it is the Instance. */
+export const accessScope = z.strictObject({ organizationId: resourceId, projectId: resourceId.optional() });
+
+export type AccessScope = z.infer<typeof accessScope>;
+
+const inAccessScope = z.strictObject({ accessScope: accessScope.optional() });
+
+/** One Group or Role of the chosen access scope. */
+export const scopedResource = inAccessScope.extend({ id: resourceId });
+
 const userCreation = z.strictObject({
   username: z.string().min(1),
   firstName: z.string().min(1),
@@ -111,7 +121,7 @@ export const usersContract = defineService({
 });
 
 /** Pick-list query shared by the Group, Role and Statement pickers. */
-export const assignablePage = offsetPage.extend({ search: z.string().optional() });
+export const assignablePage = offsetPage.extend({ search: z.string().optional(), accessScope: accessScope.optional() });
 
 export const group = z.object({
   id: z.string().nullish(),
@@ -136,7 +146,7 @@ export const accessCreationEnvelope = resourceEnvelope(z.object({ id: z.string()
 /** An update or deletion answers with an envelope that carries no data. */
 export const accessMutationEnvelope = z.object({ success: z.literal(true) }).loose();
 
-const groupCreation = z.strictObject({
+const groupCreation = inAccessScope.extend({
   code: z.string().min(1),
   displayName: z.string().min(1),
   description: z.string().optional(),
@@ -145,8 +155,7 @@ const groupCreation = z.strictObject({
 });
 
 /** Omitted fields stay as they are, an empty description clears it, and a present list replaces the assignments. */
-const groupUpdate = z.strictObject({
-  id: resourceId,
+const groupUpdate = scopedResource.extend({
   displayName: z.string().min(1).optional(),
   description: z.string().optional(),
   groupIds: z.array(resourceId).optional(),
@@ -155,8 +164,27 @@ const groupUpdate = z.strictObject({
 
 export const groupsContract = defineService({
   list: { input: assignablePage, output: httpResult(groupListEnvelope) },
-  get: { input: z.strictObject({ id: resourceId }), output: httpResult(groupDetailEnvelope) },
+  get: { input: scopedResource, output: httpResult(groupDetailEnvelope) },
   create: { input: groupCreation, output: httpResult(accessCreationEnvelope) },
   update: { input: groupUpdate, output: httpResult(accessMutationEnvelope) },
-  delete: { input: z.strictObject({ id: resourceId }), output: httpResult(accessMutationEnvelope) },
+  delete: { input: scopedResource, output: httpResult(accessMutationEnvelope) },
+});
+
+/** What a person has in one Organization or Project. In the Instance, that belongs to the person. */
+export const grantsDetailEnvelope = resourceEnvelope(
+  z.object({ userId: z.string(), groups: accessSet, roles: accessSet }),
+);
+
+const grantsSelection = z.strictObject({ userId: resourceId, accessScope });
+
+export const grantsContract = defineService({
+  get: { input: grantsSelection, output: httpResult(grantsDetailEnvelope) },
+  /** Omitted lists stay as they are; a present one replaces the direct assignments there. */
+  update: {
+    input: grantsSelection.extend({
+      roleIds: z.array(resourceId).optional(),
+      groupIds: z.array(resourceId).optional(),
+    }),
+    output: httpResult(accessMutationEnvelope),
+  },
 });

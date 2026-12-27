@@ -469,6 +469,15 @@
     "description": "Mô tả",
     "effect": "Hiệu lực",
     "scope": "Phạm vi",
+    "appliesTo": {
+      "label": "Áp dụng cho",
+      "INSTANCE": "Instance này",
+      "ORGANIZATION": "Một Organization",
+      "PROJECT": "Một Project",
+      "EVERY_ORGANIZATION": "Mọi Organization",
+      "EVERY_PROJECT": "Mọi Project",
+      "EVERYWHERE": "Mọi nơi"
+    },
     "title": "Quy tắc truy cập",
     "subtitle": "Các câu lệnh phân quyền được định nghĩa cho không gian làm việc này.",
     "playground": "Statement playground"
@@ -542,13 +551,16 @@
       "HIDES": "Ẩn record khớp",
       "ALREADY_REFUSED": "Đã bị từ chối trước",
       "NO_OBJECT": "Không có object",
+      "NO_ACCESS_GIVEN": "Không trao quyền nào",
       "OTHER_PATH": "Khác API",
       "OTHER_METHOD": "Khác method"
     },
     "why": {
       "noRequestAllow": "Không có Statement Allow nào khớp với API này.",
       "noObjectAllow": "Được gọi API, nhưng không có Statement Allow nào khớp với object này.",
+      "noDelegationAllow": "Không có Statement Allow nào cho User này trao quyền mà yêu cầu trao.",
       "roleNotHeld": "User này không có Role nào đã chọn nên Statement nháp không áp dụng.",
+      "otherAccessScope": "Bản nháp không áp dụng ở nơi yêu cầu này được quyết định.",
       "targetMismatch": "Statement nháp không áp dụng cho API này.",
       "actionOnly": "Input không có object nên chỉ kiểm tra quyền gọi API."
     },
@@ -619,6 +631,7 @@
       "requestFormat": "Cần method và đường dẫn, ví dụ GET /api/v0/tickets.",
       "operationNotFound": "Không có API nào với method và đường dẫn này.",
       "operationNotGoverned": "Statement không kiểm soát API này.",
+      "accessScopeRefused": "Không thể dùng API này trong Organization hoặc Project đã nêu.",
       "objectNotSupported": "API này không có object để kiểm tra.",
       "userNotFound": "Không tìm thấy user này.",
       "userNotActive": "User này không còn hoạt động.",
@@ -646,12 +659,19 @@
       "unassigned": "Chưa chọn Role nên chưa áp dụng cho ai cho đến khi được gán.",
       "code": "Mã",
       "description": "Mô tả",
+      "appliesTo": {
+        "label": "Áp dụng cho",
+        "instance": "Instance này",
+        "every_organization": "Mọi Organization",
+        "every_project": "Mọi Project",
+        "everywhere": "Mọi nơi"
+      },
       "cancel": "Huỷ",
       "submit": "Tạo",
       "creating": "Đang tạo…",
       "failure": {
         "rejected": "Statement không hợp lệ. Hãy kiểm tra mã và nội dung.",
-        "forbidden": "Bạn không có quyền tạo Statement.",
+        "forbidden": "Bạn không được phép tạo Statement này.",
         "roleMissing": "Một Role đã chọn không còn tồn tại. Chưa tạo gì.",
         "roleBuiltIn": "Một Role đã chọn là Role có sẵn và không thể thay đổi. Chưa tạo gì.",
         "unconfirmed": "Chưa rõ kết quả. Hãy xem Quy tắc truy cập trước khi thử lại."
@@ -680,6 +700,7 @@
       "label": "Phần",
       "REQUEST": "Gọi API",
       "OBJECT": "Dữ liệu",
+      "DELEGATION": "Trao quyền",
       "filters": "Lọc danh sách",
       "notReached": "Chưa xét tới",
       "notApplicable": "Không áp dụng",

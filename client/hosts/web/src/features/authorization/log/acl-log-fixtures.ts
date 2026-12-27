@@ -106,6 +106,23 @@ export const filters: AclLogStatement[] = [
   },
 ];
 
+/** A refused grant: the API call and the data were allowed, the access that the request gives was not. */
+export const delegation: AclLogStatement[] = [
+  {
+    ...base,
+    id: "s7",
+    statement: {
+      ...statement,
+      id: "s7",
+      code: "administrator_delegation",
+      effect: "ALLOW",
+      scope: "DELEGATION",
+      policy: "return !change.reachesOtherScopes;",
+    },
+    result: "DOES_NOT_MATCH",
+  },
+];
+
 export const didNotTakePart: AclLogStatement[] = [
   {
     ...base,

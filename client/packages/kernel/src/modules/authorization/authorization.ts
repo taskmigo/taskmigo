@@ -18,7 +18,7 @@ import {
 } from "@taskmigo/protocol";
 import type { ContractHandler, HandlerContext } from "#/contract-handler.ts";
 import { http } from "#/transport/http/index.ts";
-import { listQuery } from "#/modules/page-query.ts";
+import { inAccessScope, listQuery } from "#/modules/page-query.ts";
 import { assignableFilter, statementFilter } from "#/modules/identity/identity-query.ts";
 import { aclLogFilter, aclLogStatementFilter } from "./acl-log-query.ts";
 
@@ -32,20 +32,30 @@ export class Roles implements ContractHandler<RoleContract> {
     return http.get(`/roles?${query}`, { signal, schema: roleListEnvelope });
   }
 
-  get({ id }: HandlerInput<RoleContract["get"]>, { signal }: HandlerContext) {
-    return http.get(`/roles/${encodeURIComponent(id)}`, { signal, schema: roleDetailEnvelope });
+  get({ id, accessScope }: HandlerInput<RoleContract["get"]>, { signal }: HandlerContext) {
+    return http.get(inAccessScope(`/roles/${encodeURIComponent(id)}`, accessScope), {
+      signal,
+      schema: roleDetailEnvelope,
+    });
   }
 
-  create(input: HandlerInput<RoleContract["create"]>, { signal }: HandlerContext) {
-    return http.post("/roles", { signal, schema: accessCreationEnvelope, body: input });
+  create({ accessScope, ...body }: HandlerInput<RoleContract["create"]>, { signal }: HandlerContext) {
+    return http.post(inAccessScope("/roles", accessScope), { signal, schema: accessCreationEnvelope, body });
   }
 
-  update({ id, ...changes }: HandlerInput<RoleContract["update"]>, { signal }: HandlerContext) {
-    return http.patch(`/roles/${encodeURIComponent(id)}`, { signal, schema: accessMutationEnvelope, body: changes });
+  update({ id, accessScope, ...body }: HandlerInput<RoleContract["update"]>, { signal }: HandlerContext) {
+    return http.patch(inAccessScope(`/roles/${encodeURIComponent(id)}`, accessScope), {
+      signal,
+      schema: accessMutationEnvelope,
+      body,
+    });
   }
 
-  delete({ id }: HandlerInput<RoleContract["delete"]>, { signal }: HandlerContext) {
-    return http.delete(`/roles/${encodeURIComponent(id)}`, { signal, schema: accessMutationEnvelope });
+  delete({ id, accessScope }: HandlerInput<RoleContract["delete"]>, { signal }: HandlerContext) {
+    return http.delete(inAccessScope(`/roles/${encodeURIComponent(id)}`, accessScope), {
+      signal,
+      schema: accessMutationEnvelope,
+    });
   }
 }
 

@@ -3,6 +3,7 @@ package io.taskmigo.authorization.role.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.authorization.core.AccessScope;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -27,6 +28,7 @@ class RoleTest {
         // Act
         Role role = Role.create(
             UUID.randomUUID(),
+            AccessScope.INSTANCE,
             "  admin role  ",
             "  Administrator  ",
             null,
@@ -52,7 +54,7 @@ class RoleTest {
         UUID id = UUID.randomUUID();
 
         // Act + Assert
-        assertThatThrownBy(() -> Role.create(id, "short", "Reader", null, Set.of()))
+        assertThatThrownBy(() -> Role.create(id, AccessScope.INSTANCE, "short", "Reader", null, Set.of()))
             .isInstanceOf(RoleRuleViolation.class)
             .hasMessage("code must match [a-zA-Z0-9_ -]{6,255}");
     }
@@ -69,7 +71,15 @@ class RoleTest {
         // Arrange
         UUID oldStatement = UUID.randomUUID();
         UUID newStatement = UUID.randomUUID();
-        Role role = Role.restore(UUID.randomUUID(), "reader", "Reader", null, Set.of(oldStatement), true);
+        Role role = Role.restore(
+            UUID.randomUUID(),
+            AccessScope.INSTANCE,
+            "reader",
+            "Reader",
+            null,
+            Set.of(oldStatement),
+            true
+        );
 
         // Act
         boolean changed = role.reconcile("Updated Reader", "managed", Set.of(newStatement));
@@ -92,8 +102,16 @@ class RoleTest {
     @DisplayName("lets people change only Roles that the product did not install")
     void shouldRejectUpdateWhenRoleIsManaged() {
         // Arrange
-        Role managed = Role.restore(UUID.randomUUID(), "administrator", "Reader", null, Set.of(), true);
-        Role ordinary = Role.create(UUID.randomUUID(), "reader", "Reader", null, Set.of());
+        Role managed = Role.restore(
+            UUID.randomUUID(),
+            AccessScope.INSTANCE,
+            "administrator",
+            "Reader",
+            null,
+            Set.of(),
+            true
+        );
+        Role ordinary = Role.create(UUID.randomUUID(), AccessScope.INSTANCE, "reader", "Reader", null, Set.of());
         UUID statementId = UUID.randomUUID();
 
         // Act + Assert

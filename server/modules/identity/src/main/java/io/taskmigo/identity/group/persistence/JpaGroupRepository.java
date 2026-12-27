@@ -12,16 +12,19 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface JpaGroupRepository extends JpaRepository<GroupEntity, UUID>, JpaSpecificationExecutor<GroupEntity> {
-    Optional<GroupEntity> findByCode(String code);
+    Optional<GroupEntity> findByAccessScopeIdAndCode(UUID accessScopeId, String code);
 
-    @SuppressWarnings("checkstyle:SpringDataQuery")
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select entity from GroupEntity entity")
-    List<GroupEntity> findAllForUpdate();
+    List<GroupEntity> findAllByAccessScopeId(UUID accessScopeId);
 
-    List<GroupEntity> findAllByCodeIn(Collection<String> codes);
+    List<GroupEntity> findAllByAccessScopeIdAndCodeIn(UUID accessScopeId, Collection<String> codes);
+
+    List<GroupEntity> findAllByAccessScopeIdAndIdIn(UUID accessScopeId, Collection<UUID> ids);
 
     List<GroupEntity> findDistinctByIdIn(Collection<UUID> ids);
+
+    /// Returns whether another Group has the Group directly.
+    boolean existsByChildGroupsId(UUID childGroupId);
 
     /// Returns all closure descendants, including each requested ancestor.
     @SuppressWarnings("checkstyle:SpringDataQuery")

@@ -9,7 +9,7 @@ import { page, userEvent } from "vitest/browser";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { AclLogDetail } from "./AclLogDetail.tsx";
 import { AclLogList } from "./AclLogList.tsx";
-import { didNotTakePart, filters, refused, requestId, tookPart } from "./acl-log-fixtures.ts";
+import { delegation, didNotTakePart, filters, refused, requestId, tookPart } from "./acl-log-fixtures.ts";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -120,6 +120,33 @@ describe(
 
       await expect.element(hidden).toHaveTextContent("Hides matching");
       await expect.element(hidden).toHaveTextContent('object.type == "security"');
+    });
+
+    test(
+      "shows the decision about the access that a request gives as its own step",
+      { meta: { issue: ["taskmigo/taskmigo#702"] } },
+      async () => {
+        open(<AclLogDetail id={requestId} />, {
+          ...found({
+            entry: { ...refused.entry, decidedIn: "DELEGATION" },
+            statements: { tookPart: 4, didNotTakePart: 1, deciding: 0 },
+          }),
+          statements: async (input: StatementsInput) => list(stage(input, [...tookPart, ...delegation])),
+        });
+
+        const access = page.getByRole("region", { name: "3. Giving access" });
+
+        await expect.element(access).toHaveTextContent("No Allow Statement lets this User give the access");
+        await expect.element(access.getByRole("row", { name: /administrator_delegation/ })).toBeVisible();
+        await expect.element(access).not.toHaveTextContent("ticket_update");
+      },
+    );
+
+    test("has no step for the access when the request gives none", async () => {
+      open(<AclLogDetail id={requestId} />);
+
+      await expect.element(page.getByRole("region", { name: "2. Access to the data" })).toBeVisible();
+      await expect.element(page.getByRole("region", { name: "3. Giving access" })).not.toBeInTheDocument();
     });
 
     test.each([

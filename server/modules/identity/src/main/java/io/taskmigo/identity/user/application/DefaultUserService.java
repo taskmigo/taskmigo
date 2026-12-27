@@ -3,6 +3,7 @@ package io.taskmigo.identity.user.application;
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.model.AuditChange;
 import io.taskmigo.audit.model.AuditOperation;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
@@ -131,20 +132,20 @@ public class DefaultUserService implements UserService {
     @Override
     public Set<UUID> roleIds(UUID userId) {
         this.requireExisting(userId);
-        return this.grantQueries.roleIds(IdentitySubjects.user(userId));
+        return this.grantQueries.roleIds(AccessScope.INSTANCE, IdentitySubjects.user(userId));
     }
 
     @Override
     public void setRoles(UUID userId, Collection<UUID> roleIds) {
         this.requireMutable(this.requireLocked(userId));
         SubjectRef subject = IdentitySubjects.user(userId);
-        Set<UUID> before = this.grantQueries.roleIds(subject);
+        Set<UUID> before = this.grantQueries.roleIds(AccessScope.INSTANCE, subject);
         Set<UUID> after = Set.copyOf(roleIds);
         if (before.equals(after)) {
             return;
         }
 
-        this.grantAssignments.setRoles(subject, after);
+        this.grantAssignments.setRoles(AccessScope.INSTANCE, subject, after);
         this.append(userId, AuditChange.visible("roleIds", ordered(before), ordered(after)));
     }
 

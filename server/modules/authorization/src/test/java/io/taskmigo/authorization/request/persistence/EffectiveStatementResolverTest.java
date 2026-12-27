@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.role.application.RoleEffectiveStatementRepository;
 import io.taskmigo.authorization.statement.ApiInfo;
@@ -73,7 +74,7 @@ class EffectiveStatementResolverTest {
 
         // Act
         List<String> names = this.resolver
-            .resolve(USER_ID)
+            .resolve(USER_ID, AccessScope.INSTANCE)
             .stream()
             .map(EffectiveStatement::statement)
             .map(StatementInfo::code)
@@ -105,7 +106,7 @@ class EffectiveStatementResolverTest {
         when(this.statements.findAllByIdIn(ids)).thenReturn(persistedStatements);
 
         // Act
-        List<EffectiveStatement> resolved = this.resolver.resolve(USER_ID);
+        List<EffectiveStatement> resolved = this.resolver.resolve(USER_ID, AccessScope.INSTANCE);
 
         // Assert
         assertThat(resolved).hasSize(500);

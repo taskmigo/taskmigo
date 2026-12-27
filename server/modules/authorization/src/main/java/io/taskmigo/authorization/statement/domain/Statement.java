@@ -1,7 +1,10 @@
 package io.taskmigo.authorization.statement.domain;
 
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -10,6 +13,7 @@ import org.jspecify.annotations.Nullable;
 public final class Statement {
 
     private final UUID id;
+    private final AccessScope accessScope;
     private final StatementCode code;
 
     @Nullable
@@ -19,63 +23,37 @@ public final class Statement {
     private Scope scope;
     private StatementTarget target;
     private StatementPolicy policy;
+    private Applicability applicability;
 
-    private Statement(
-        UUID id,
-        StatementCode code,
-        @Nullable String description,
-        Effect effect,
-        Scope scope,
-        StatementTarget target,
-        StatementPolicy policy
-    ) {
+    private Statement(UUID id, AccessScope accessScope, StatementDefinition definition) {
         this.id = Objects.requireNonNull(id);
-        this.code = Objects.requireNonNull(code);
-        this.description = description;
-        this.effect = Objects.requireNonNull(effect);
-        this.scope = Objects.requireNonNull(scope);
-        this.target = Objects.requireNonNull(target);
-        this.policy = Objects.requireNonNull(policy);
+        this.accessScope = Objects.requireNonNull(accessScope);
+        this.code = StatementCode.of(definition.code());
+        this.description = definition.description();
+        this.effect = required(definition.effect(), "effect");
+        this.scope = required(definition.scope(), "scope");
+        this.target = StatementTarget.of(definition.method(), definition.path());
+        this.policy = StatementPolicy.of(definition.policy());
+        this.applicability = this.requiredApplicability(definition);
     }
 
-    /// Creates a new Statement using structural invariants only.
-    public static Statement create(
-        UUID id,
-        @Nullable String code,
-        @Nullable String description,
-        @Nullable Effect effect,
-        @Nullable Scope scope,
-        @Nullable String method,
-        @Nullable String path,
-        @Nullable String policy
-    ) {
-        return new Statement(
-            id,
-            StatementCode.of(code),
-            description,
-            required(effect, "effect"),
-            required(scope, "scope"),
-            StatementTarget.of(method, path),
-            StatementPolicy.of(policy)
-        );
+    /// Creates a new Statement of one access scope using structural invariants only.
+    public static Statement create(UUID id, AccessScope accessScope, StatementDefinition definition) {
+        return new Statement(id, accessScope, definition);
     }
 
     /// Reconstitutes canonical persisted Statement state without persistence revision metadata.
-    public static Statement restore(
-        UUID id,
-        String code,
-        @Nullable String description,
-        Effect effect,
-        Scope scope,
-        String method,
-        String path,
-        String policy
-    ) {
-        return create(id, code, description, effect, scope, method, path, policy);
+    public static Statement restore(UUID id, AccessScope accessScope, StatementDefinition definition) {
+        return new Statement(id, accessScope, definition);
     }
 
     public UUID id() {
         return this.id;
+    }
+
+    /// Returns the access scope that owns this Statement for its whole life.
+    public AccessScope accessScope() {
+        return this.accessScope;
     }
 
     public StatementCode code() {
@@ -102,35 +80,43 @@ public final class Statement {
         return this.policy;
     }
 
-    /// Reconciles managed mutable state while preserving the stable Statement id and code.
-    public boolean reconcile(
-        @Nullable String description,
-        @Nullable Effect effect,
-        @Nullable Scope scope,
-        @Nullable String method,
-        @Nullable String path,
-        @Nullable String policy
-    ) {
-        Effect requestedEffect = required(effect, "effect");
-        Scope requestedScope = required(scope, "scope");
-        StatementTarget requestedTarget = StatementTarget.of(method, path);
-        StatementPolicy requestedPolicy = StatementPolicy.of(policy);
+    /// Returns the access scopes in which this Statement counts.
+    public Applicability applicability() {
+        return this.applicability;
+    }
+
+    /// Reconciles managed mutable state while preserving the stable Statement id, code and owner.
+    public boolean reconcile(StatementDefinition definition) {
+        Statement requested = new Statement(this.id, this.accessScope, definition);
         if (
-            Objects.equals(this.description, description) &&
-            this.effect == requestedEffect &&
-            this.scope == requestedScope &&
-            this.target.equals(requestedTarget) &&
-            this.policy.equals(requestedPolicy)
+            Objects.equals(this.description, requested.description) &&
+            this.effect == requested.effect &&
+            this.scope == requested.scope &&
+            this.target.equals(requested.target) &&
+            this.policy.equals(requested.policy) &&
+            this.applicability.equals(requested.applicability)
         ) {
             return false;
         }
 
-        this.description = description;
-        this.effect = requestedEffect;
-        this.scope = requestedScope;
-        this.target = requestedTarget;
-        this.policy = requestedPolicy;
+        this.description = requested.description;
+        this.effect = requested.effect;
+        this.scope = requested.scope;
+        this.target = requested.target;
+        this.policy = requested.policy;
+        this.applicability = requested.applicability;
         return true;
+    }
+
+    private Applicability requiredApplicability(StatementDefinition definition) {
+        Applicability requested = definition.applicability();
+        if (requested == null) {
+            return Applicability.exact(this.accessScope);
+        }
+        if (!this.accessScope.isInstance() && !requested.isOnly(this.accessScope)) {
+            throw StatementRuleViolation.appliesElsewhere();
+        }
+        return requested;
     }
 
     private static <T> T required(@Nullable T value, String field) {

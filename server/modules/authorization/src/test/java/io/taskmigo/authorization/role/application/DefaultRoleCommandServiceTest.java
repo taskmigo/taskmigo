@@ -7,6 +7,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.RoleException;
 import io.taskmigo.authorization.role.application.internal.RoleMutationResult;
 import io.taskmigo.authorization.role.domain.Role;
@@ -50,7 +51,7 @@ class DefaultRoleCommandServiceTest {
         ArgumentCaptor<Role> role = ArgumentCaptor.forClass(Role.class);
 
         // Act
-        UUID id = service.createRuntime("reader", " Reader ", null);
+        UUID id = service.createRuntime(AccessScope.INSTANCE, "reader", " Reader ", null);
 
         // Assert
         verify(this.roles).save(role.capture());
@@ -72,12 +73,18 @@ class DefaultRoleCommandServiceTest {
         // Arrange
         UUID id = UUID.randomUUID();
         UUID statementId = UUID.randomUUID();
-        Role existing = Role.restore(id, "reader", "Reader", null, Set.of(statementId), true);
-        when(this.roles.findByCode(RoleCode.of("reader"))).thenReturn(Optional.of(existing));
+        Role existing = Role.restore(id, AccessScope.INSTANCE, "reader", "Reader", null, Set.of(statementId), true);
+        when(this.roles.findByCode(AccessScope.INSTANCE, RoleCode.of("reader"))).thenReturn(Optional.of(existing));
         DefaultRoleCommandService service = new DefaultRoleCommandService(this.roles, this.hierarchies);
 
         // Act
-        RoleMutationResult result = service.reconcileManaged("reader", "Reader", null, Set.of(statementId));
+        RoleMutationResult result = service.reconcileManaged(
+            AccessScope.INSTANCE,
+            "reader",
+            "Reader",
+            null,
+            Set.of(statementId)
+        );
 
         // Assert
         assertThat(result).isEqualTo(new RoleMutationResult(id, false, false));
@@ -96,12 +103,12 @@ class DefaultRoleCommandServiceTest {
         // Arrange
         UUID id = UUID.randomUUID();
         UUID statementId = UUID.randomUUID();
-        Role existing = Role.restore(id, "reader", "Reader", null, Set.of(), false);
-        when(this.roles.find(id)).thenReturn(Optional.of(existing));
+        Role existing = Role.restore(id, AccessScope.INSTANCE, "reader", "Reader", null, Set.of(), false);
+        when(this.roles.find(AccessScope.INSTANCE, id)).thenReturn(Optional.of(existing));
         DefaultRoleCommandService service = new DefaultRoleCommandService(this.roles, this.hierarchies);
 
         // Act
-        service.replaceStatements(id, Set.of(statementId));
+        service.replaceStatements(AccessScope.INSTANCE, id, Set.of(statementId));
 
         // Assert
         assertThat(existing.statementIds()).containsExactly(statementId);
@@ -123,15 +130,15 @@ class DefaultRoleCommandServiceTest {
         // Arrange
         UUID id = UUID.randomUUID();
         UUID statementId = UUID.randomUUID();
-        Role installed = Role.restore(id, "reader", "Reader", null, Set.of(statementId), true);
-        when(this.roles.find(id)).thenReturn(Optional.of(installed));
+        Role installed = Role.restore(id, AccessScope.INSTANCE, "reader", "Reader", null, Set.of(statementId), true);
+        when(this.roles.find(AccessScope.INSTANCE, id)).thenReturn(Optional.of(installed));
         DefaultRoleCommandService service = new DefaultRoleCommandService(this.roles, this.hierarchies);
 
         // Act
         List<ThrowingCallable> changes = List.of(
-            () -> service.replaceStatements(id, Set.of()),
-            () -> service.replaceStatements(id, Set.of(statementId)),
-            () -> service.addStatement(id, UUID.randomUUID())
+            () -> service.replaceStatements(AccessScope.INSTANCE, id, Set.of()),
+            () -> service.replaceStatements(AccessScope.INSTANCE, id, Set.of(statementId)),
+            () -> service.addStatement(AccessScope.INSTANCE, id, UUID.randomUUID())
         );
 
         // Assert
@@ -155,11 +162,11 @@ class DefaultRoleCommandServiceTest {
     void shouldRejectStatementReplacementWhenRoleDoesNotExist() {
         // Arrange
         UUID id = UUID.randomUUID();
-        when(this.roles.find(id)).thenReturn(Optional.empty());
+        when(this.roles.find(AccessScope.INSTANCE, id)).thenReturn(Optional.empty());
         DefaultRoleCommandService service = new DefaultRoleCommandService(this.roles, this.hierarchies);
 
         // Act + Assert
-        assertThatThrownBy(() -> service.replaceStatements(id, Set.of()))
+        assertThatThrownBy(() -> service.replaceStatements(AccessScope.INSTANCE, id, Set.of()))
             .isInstanceOf(RoleException.class)
             .hasMessage("Role does not exist");
     }
@@ -175,9 +182,9 @@ class DefaultRoleCommandServiceTest {
     void shouldSynchronizeRemainingHierarchyWhenManagedRoleIsDeleted() {
         // Arrange
         UUID id = UUID.randomUUID();
-        Role role = Role.restore(id, "reader", "Reader", null, Set.of(), true);
+        Role role = Role.restore(id, AccessScope.INSTANCE, "reader", "Reader", null, Set.of(), true);
         RoleHierarchy hierarchy = RoleHierarchy.from(Map.of(id, Set.of()));
-        when(this.hierarchies.loadForMutation()).thenReturn(hierarchy);
+        when(this.hierarchies.loadForMutation(AccessScope.INSTANCE)).thenReturn(hierarchy);
         DefaultRoleCommandService service = new DefaultRoleCommandService(this.roles, this.hierarchies);
         ArgumentCaptor<RoleHierarchy> remaining = ArgumentCaptor.forClass(RoleHierarchy.class);
 

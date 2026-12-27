@@ -4,6 +4,7 @@ import io.taskmigo.authorization.request.AssumedAccess;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.StatementSource;
+import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
@@ -28,8 +29,17 @@ public interface StatementPlayground {
 
     /// A Statement that is not stored.
     ///
-    /// @param roleIds the Roles that would hold it; when empty, it applies to every tested user
-    record Draft(Effect effect, Scope scope, String method, String path, String policy, Set<UUID> roleIds) {
+    /// @param applicability where it would count
+    /// @param roleIds the Roles that would hold it; when empty, every tested user has it
+    record Draft(
+        Effect effect,
+        Scope scope,
+        String method,
+        String path,
+        String policy,
+        Applicability applicability,
+        Set<UUID> roleIds
+    ) {
         public Draft {
             roleIds = Set.copyOf(roleIds);
         }
@@ -103,6 +113,8 @@ public interface StatementPlayground {
         EVALUATED,
         /// The user holds none of the chosen Roles.
         ROLE_NOT_HELD,
+        /// The draft does not count in the access scope of the request.
+        OTHER_ACCESS_SCOPE,
         /// The method or path of the draft does not cover the request.
         TARGET_MISMATCH,
     }

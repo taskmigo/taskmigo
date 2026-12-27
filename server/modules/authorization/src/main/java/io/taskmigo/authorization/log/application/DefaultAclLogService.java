@@ -155,11 +155,14 @@ public class DefaultAclLogService implements AclLogService {
         if (!StatementArtifactFactory.covers(statement, entry.method(), entry.path())) {
             return Result.OTHER_PATH;
         }
+        if (statement.scope() == Scope.DELEGATION) {
+            return entry.allowed() ? Result.NO_ACCESS_GIVEN : Result.ALREADY_REFUSED;
+        }
         return mayCall(entry) ? Result.NO_OBJECT : Result.ALREADY_REFUSED;
     }
 
-    /// Entries only store what decided the final stage. When that was the object, the Allows that let the actor call the
-    /// API decided the stage before.
+    /// Entries only store what decided the final stage. The Allows that let the actor call the API, or reach the object
+    /// when the access that the request gives was decided last, decided the stages before.
     private static boolean decides(
         AclLogEntryInfo entry,
         StatementInfo statement,
@@ -169,11 +172,15 @@ public class DefaultAclLogService implements AclLogService {
             return false;
         }
         boolean allowsCall = statement.scope() == Scope.REQUEST && evaluation.outcome() == Outcome.ALLOWS;
-        return evaluation.decides() || (allowsCall && mayCall(entry));
+        boolean allowsObject =
+            entry.decidedIn() == Scope.DELEGATION &&
+            statement.scope() == Scope.OBJECT &&
+            evaluation.outcome() == Outcome.ALLOWS;
+        return evaluation.decides() || allowsObject || (allowsCall && mayCall(entry));
     }
 
     private static boolean mayCall(AclLogEntryInfo entry) {
-        return entry.allowed() || entry.decidedIn() == Scope.OBJECT;
+        return entry.allowed() || entry.decidedIn() != Scope.REQUEST;
     }
 
     private static Result tookPart(@Nullable Outcome outcome) {

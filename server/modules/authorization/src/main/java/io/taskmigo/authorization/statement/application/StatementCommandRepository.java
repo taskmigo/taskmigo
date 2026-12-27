@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.statement.application;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.statement.domain.Statement;
 import io.taskmigo.authorization.statement.domain.StatementCode;
 import java.util.Optional;
@@ -9,7 +10,7 @@ import java.util.UUID;
 public interface StatementCommandRepository {
     Optional<Statement> findById(UUID id);
 
-    Optional<Statement> findByCode(StatementCode code);
+    Optional<Statement> findByCode(AccessScope accessScope, StatementCode code);
 
     void save(Statement statement);
 

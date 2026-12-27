@@ -3,6 +3,7 @@ package io.taskmigo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.application.api.RoleService;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
@@ -44,9 +45,9 @@ class RoleHierarchyIntegrationTest {
         UUID right = role("RightRole");
         UUID leaf = role("LeafRole");
 
-        this.access.setChildRoles(root, List.of(right, left, left));
-        this.access.setChildRoles(left, Set.of(leaf));
-        this.access.setChildRoles(right, Set.of(leaf));
+        this.access.setChildRoles(AccessScope.INSTANCE, root, List.of(right, left, left));
+        this.access.setChildRoles(AccessScope.INSTANCE, left, Set.of(leaf));
+        this.access.setChildRoles(AccessScope.INSTANCE, right, Set.of(leaf));
 
         assertThat(this.access.descendantRoles(root))
             .extracting(RoleInfo::id)
@@ -83,13 +84,13 @@ class RoleHierarchyIntegrationTest {
         UUID root = role("RootRole");
         UUID child = role("ChildRole");
         UUID leaf = role("LeafRole");
-        this.access.setChildRoles(root, Set.of(child));
-        this.access.setChildRoles(child, Set.of(leaf));
+        this.access.setChildRoles(AccessScope.INSTANCE, root, Set.of(child));
+        this.access.setChildRoles(AccessScope.INSTANCE, child, Set.of(leaf));
 
-        assertThatThrownBy(() -> this.access.setChildRoles(root, Set.of(root)))
+        assertThatThrownBy(() -> this.access.setChildRoles(AccessScope.INSTANCE, root, Set.of(root)))
             .isInstanceOf(RuntimeException.class)
             .hasMessageContaining("Role hierarchy must be acyclic");
-        assertThatThrownBy(() -> this.access.setChildRoles(leaf, Set.of(root)))
+        assertThatThrownBy(() -> this.access.setChildRoles(AccessScope.INSTANCE, leaf, Set.of(root)))
             .isInstanceOf(RuntimeException.class)
             .hasMessageContaining("Role hierarchy must be acyclic");
 
@@ -109,6 +110,6 @@ class RoleHierarchyIntegrationTest {
 
     private UUID role(String name) {
         String code = name + UUID.randomUUID().toString().replace("-", "");
-        return this.access.createRole(code, code, null, Set.of());
+        return this.access.createRole(AccessScope.INSTANCE, code, code, null, Set.of());
     }
 }

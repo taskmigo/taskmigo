@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.request.application.service;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.application.api.EffectiveStatementDisplay;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
@@ -22,7 +23,7 @@ public final class EffectiveStatementDisplayService implements EffectiveStatemen
     @Override
     public List<Item> list(UUID userId) {
         Map<UUID, Item> items = new LinkedHashMap<>();
-        for (EffectiveStatement effective : this.statements.resolve(userId)) {
+        for (EffectiveStatement effective : this.statements.resolve(userId, AccessScope.INSTANCE)) {
             StatementInfo statement = effective.statement();
             items.put(statement.id(), new Item(statement.code(), statement.description()));
         }

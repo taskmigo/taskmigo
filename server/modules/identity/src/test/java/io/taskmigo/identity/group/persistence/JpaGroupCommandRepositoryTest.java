@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.identity.group.GroupException;
 import io.taskmigo.identity.group.domain.Group;
@@ -37,7 +38,7 @@ class JpaGroupCommandRepositoryTest {
     @DisplayName("translates group insert integrity violations to conflicts")
     void shouldThrowConflictWhenGroupInsertViolatesIntegrity() {
         // Arrange
-        Group group = Group.create(UUID.randomUUID(), "duplicate_group", "Duplicate Group", null);
+        Group group = Group.create(UUID.randomUUID(), AccessScope.INSTANCE, "duplicate_group", "Duplicate Group", null);
         DataIntegrityViolationException cause = new DataIntegrityViolationException("duplicate group code");
         when(this.groups.findById(group.id())).thenReturn(Optional.empty());
         when(this.groups.saveAndFlush(any(GroupEntity.class))).thenThrow(cause);

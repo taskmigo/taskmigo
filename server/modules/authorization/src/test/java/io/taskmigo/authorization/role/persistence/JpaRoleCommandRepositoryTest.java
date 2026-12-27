@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.RoleException;
 import io.taskmigo.authorization.role.domain.Role;
 import io.taskmigo.foundation.DomainFailureType;
@@ -38,7 +39,14 @@ class JpaRoleCommandRepositoryTest {
     @DisplayName("translates role insert integrity violations to conflicts")
     void shouldThrowConflictWhenRoleInsertViolatesIntegrity() {
         // Arrange
-        Role role = Role.create(UUID.randomUUID(), "duplicate_role", "Duplicate Role", null, Set.of());
+        Role role = Role.create(
+            UUID.randomUUID(),
+            AccessScope.INSTANCE,
+            "duplicate_role",
+            "Duplicate Role",
+            null,
+            Set.of()
+        );
         DataIntegrityViolationException cause = new DataIntegrityViolationException("duplicate role code");
         when(this.roles.findDistinctById(role.id())).thenReturn(Optional.empty());
         when(this.roles.saveAndFlush(any(RoleEntity.class))).thenThrow(cause);

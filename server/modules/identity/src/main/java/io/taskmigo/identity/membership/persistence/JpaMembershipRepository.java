@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface JpaMembershipRepository extends JpaRepository<GroupMembershipEntity, GroupMembershipId> {
+    boolean existsByIdGroupId(UUID groupId);
+
     @SuppressWarnings("checkstyle:SpringDataQuery")
     @Query(
         """

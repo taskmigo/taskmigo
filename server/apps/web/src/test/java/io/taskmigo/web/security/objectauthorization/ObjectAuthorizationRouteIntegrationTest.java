@@ -3,6 +3,7 @@ package io.taskmigo.web.security.objectauthorization;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
@@ -72,7 +73,7 @@ class ObjectAuthorizationRouteIntegrationTest extends ApiIntegrationTestSupport 
         UUID systemUserId = this.users.findForAuthentication("system").orElseThrow().id();
         String requestPath = "/api/v0/users/" + UUID.randomUUID();
         StatementArtifactFactory factory = new StatementArtifactFactory(this.resolver);
-        List<EffectiveStatement> effective = this.statements.resolve(systemUserId);
+        List<EffectiveStatement> effective = this.statements.resolve(systemUserId, AccessScope.INSTANCE);
 
         assertThat(effective).isNotEmpty();
         for (EffectiveStatement statement : effective) {
@@ -92,7 +93,7 @@ class ObjectAuthorizationRouteIntegrationTest extends ApiIntegrationTestSupport 
         UUID systemUserId = this.users.findForAuthentication("system").orElseThrow().id();
         String requestPath = "/api/v0/users/" + UUID.randomUUID();
         StatementArtifactFactory factory = new StatementArtifactFactory(this.resolver);
-        List<EffectiveStatement> effective = this.statements.resolve(systemUserId);
+        List<EffectiveStatement> effective = this.statements.resolve(systemUserId, AccessScope.INSTANCE);
 
         assertThat(this.resolver.applicable("PATCH", StatementTargetPathMatcher.compile("/api/v0/users/.*")))
             .extracting(QuerySchemaView::operation)

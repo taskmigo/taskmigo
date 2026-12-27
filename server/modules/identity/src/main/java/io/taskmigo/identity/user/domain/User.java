@@ -208,6 +208,11 @@ public final class User {
         return this.credential;
     }
 
+    /// Returns whether this User can have Roles and Groups in an Organization or a Project.
+    public boolean mayReceiveScopedGrants() {
+        return this.status == UserStatus.ACTIVE && !this.username().system();
+    }
+
     /// Reconstitutes a persisted tombstone without recreating identifying data.
     public static User restoreTombstone(UUID id, @Nullable Instant retainedAt, Instant tombstonedAt) {
         return new User(

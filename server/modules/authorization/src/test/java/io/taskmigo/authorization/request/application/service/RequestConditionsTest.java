@@ -7,6 +7,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.request.AuthorizationEvidence;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
@@ -57,8 +58,8 @@ class RequestConditionsTest {
     @Test
     @DisplayName("judges a request by the roles that its body brings")
     void shouldRefuseRequestWhenBodyBringsRole() {
-        when(this.roles.ofRoles(List.of(ROLE))).thenReturn(List.of("other", "secret"));
-        when(this.roles.ofGroups(List.of(GROUP))).thenReturn(List.of("other"));
+        when(this.roles.ofRoles(AccessScope.INSTANCE, List.of(ROLE))).thenReturn(List.of("other", "secret"));
+        when(this.roles.ofGroups(AccessScope.INSTANCE, List.of(GROUP))).thenReturn(List.of("other"));
 
         assertThat(this.authorize(Map.of("roleIds", List.of(ROLE.toString()))::get).granted()).isFalse();
         assertThat(this.authorize(Map.of("groupIds", List.of(GROUP.toString()))::get).granted()).isTrue();
@@ -72,7 +73,7 @@ class RequestConditionsTest {
     @Test
     @DisplayName("refuses a request when the body or the roles cannot be read")
     void shouldRefuseRequestWhenConditionCannotBeAnswered() {
-        when(this.roles.ofRoles(any())).thenThrow(new IllegalStateException("no connection"));
+        when(this.roles.ofRoles(any(), any())).thenThrow(new IllegalStateException("no connection"));
 
         RequestBodyReader unreadable = _ -> {
             throw new UnreadableBodyException();
@@ -89,7 +90,7 @@ class RequestConditionsTest {
     @Tag("requirement:AUTHORIZATION-FR-0012")
     @DisplayName("keeps what the decision was based on")
     void shouldKeepValuesWhenRequestHasEnded() {
-        when(this.roles.ofRoles(List.of(ROLE)))
+        when(this.roles.ofRoles(AccessScope.INSTANCE, List.of(ROLE)))
             .thenReturn(List.of("secret"))
             .thenReturn(List.of());
         RequestBodyReader once = mock(RequestBodyReader.class);
@@ -104,12 +105,14 @@ class RequestConditionsTest {
         assertThat(ids).containsExactly(ROLE.toString());
         List<@Nullable Object> arguments = new ArrayList<>();
         arguments.add(ids);
-        assertThat(evidence.functions().call("rolesOfRoles", arguments)).isEqualTo(List.of("secret"));
-        verify(this.roles, times(1)).ofRoles(any());
+        assertThat(evidence.functions().of(AccessScope.INSTANCE).call("rolesOfRoles", arguments)).isEqualTo(
+            List.of("secret")
+        );
+        verify(this.roles, times(1)).ofRoles(any(), any());
     }
 
     private RequestAuthorizationResult authorize(RequestBodyReader body) {
-        when(this.statements.resolve(USER)).thenReturn(
+        when(this.statements.resolve(USER, AccessScope.INSTANCE)).thenReturn(
             List.of(statement(Effect.ALLOW, "return true;"), statement(Effect.DENY, GIVES))
         );
         return this.service.authorize(

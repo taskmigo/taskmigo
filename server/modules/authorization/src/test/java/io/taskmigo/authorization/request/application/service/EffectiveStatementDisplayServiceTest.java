@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.application.api.EffectiveStatementDisplay.Item;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
@@ -39,7 +40,7 @@ class EffectiveStatementDisplayServiceTest {
             shared.target(),
             "false"
         );
-        when(this.resolver.resolve(this.user)).thenReturn(
+        when(this.resolver.resolve(this.user, AccessScope.INSTANCE)).thenReturn(
             List.of(
                 new EffectiveStatement(shared),
                 new EffectiveStatement(duplicate),
@@ -56,7 +57,7 @@ class EffectiveStatementDisplayServiceTest {
     @Test
     @DisplayName("returns an empty list for a User without effective Statements")
     void shouldReturnEmptyListWhenUserHasNoStatements() {
-        when(this.resolver.resolve(this.user)).thenReturn(List.of());
+        when(this.resolver.resolve(this.user, AccessScope.INSTANCE)).thenReturn(List.of());
 
         assertThat(this.service.list(this.user)).isEmpty();
     }

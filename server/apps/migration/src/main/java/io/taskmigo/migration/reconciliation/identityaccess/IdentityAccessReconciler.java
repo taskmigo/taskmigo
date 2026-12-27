@@ -1,9 +1,12 @@
 package io.taskmigo.migration.reconciliation.identityaccess;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.provisioning.AuthorizationProvisioningException;
 import io.taskmigo.authorization.provisioning.application.api.AuthorizationProvisioningService;
+import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.identity.provisioning.application.api.GroupProvisioningService;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
 import java.util.LinkedHashMap;
@@ -103,11 +106,11 @@ public final class IdentityAccessReconciler {
         data.roles()
             .stream()
             .filter(IdentityAccessDefinition.Role::absent)
-            .forEach(role -> this.authorization.deleteRole(role.code()));
+            .forEach(role -> this.authorization.deleteRole(AccessScope.INSTANCE, role.code()));
         data.statements()
             .stream()
             .filter(IdentityAccessDefinition.Statement::absent)
-            .forEach(statement -> this.authorization.deleteStatement(statement.code()));
+            .forEach(statement -> this.authorization.deleteStatement(AccessScope.INSTANCE, statement.code()));
     }
 
     private Map<String, UUID> reconcileStatements(List<IdentityAccessDefinition.Statement> definitions) {
@@ -118,13 +121,17 @@ public final class IdentityAccessReconciler {
             }
             UUID id = this.authorization
                 .reconcileStatement(
-                    definition.code(),
-                    definition.description(),
-                    Effect.from(definition.effect()),
-                    Scope.from(definition.scope()),
-                    definition.target().api().method(),
-                    definition.target().api().path(),
-                    definition.policy()
+                    AccessScope.INSTANCE,
+                    new StatementDefinition(
+                        definition.code(),
+                        definition.description(),
+                        Effect.from(definition.effect()),
+                        Scope.from(definition.scope()),
+                        definition.target().api().method(),
+                        definition.target().api().path(),
+                        definition.policy(),
+                        applicability(definition.appliesTo())
+                    )
                 )
                 .id();
             result.put(definition.code(), id);
@@ -143,7 +150,13 @@ public final class IdentityAccessReconciler {
             }
             Set<UUID> ids = definition.statements().stream().map(statementIds::get).collect(Collectors.toSet());
             UUID id = this.authorization
-                .reconcileRole(definition.code(), definition.displayName(), definition.description(), ids)
+                .reconcileRole(
+                    AccessScope.INSTANCE,
+                    definition.code(),
+                    definition.displayName(),
+                    definition.description(),
+                    ids
+                )
                 .id();
             result.put(definition.code(), id);
         }
@@ -189,6 +202,18 @@ public final class IdentityAccessReconciler {
                 groups
             );
         }
+    }
+
+    private static Applicability applicability(@Nullable String appliesTo) {
+        return switch (appliesTo) {
+            case null -> Applicability.exact(AccessScope.INSTANCE);
+            case "organizations" -> Applicability.everyOf(AccessScope.Type.ORGANIZATION);
+            case "projects" -> Applicability.everyOf(AccessScope.Type.PROJECT);
+            case "everywhere" -> Applicability.ALL;
+            default -> throw new AuthorizationProvisioningException(
+                "Managed Statements apply to organizations, projects or everywhere, not to " + appliesTo
+            );
+        };
     }
 
     private @Nullable String initialPasswordHash(@Nullable String rawPassword) {

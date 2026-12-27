@@ -88,4 +88,10 @@ public class IdentityEffectiveSubjectResolver implements EffectiveSubjectResolve
             .map(IdentitySubjects::group)
             .collect(Collectors.toUnmodifiableSet());
     }
+
+    @Transactional(readOnly = true)
+    @Override
+    public boolean isGroupUsed(UUID groupId) {
+        return this.memberships.hasMembers(groupId) || this.hierarchies.hasParent(groupId);
+    }
 }

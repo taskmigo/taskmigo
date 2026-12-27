@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.taskmigo.audit.context.AuditContexts;
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.group.GroupInfo;
 import io.taskmigo.identity.group.application.api.GroupManagementService;
@@ -25,6 +27,7 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonError
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
+import io.taskmigo.web.security.accessscope.SelectedAccessScope;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -89,11 +92,13 @@ class GroupController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<List<Response>, ApiResponse.OffsetMeta>> list(
         @ParameterObject @Valid OffsetPageRequest pagination,
-        @ParameterObject @Valid ListQueryOptions query
+        @ParameterObject @Valid ListQueryOptions query,
+        @SelectedAccessScope AccessScope accessScope
     ) {
         ListQuerySpec<GroupInfo> filter = this.queryResolver.resolve(query);
         ResolvedObjectAuthorization<GroupInfo> authorization = this.objectAuthorization.resolve();
         OffsetPage<GroupInfo> groups = this.groups.list(
+            accessScope,
             pagination.getPage(),
             pagination.getPageSize(),
             filter,
@@ -112,9 +117,12 @@ class GroupController {
     @Operation(summary = "Get a group", operationId = "readGroup")
     @OpenApiNotFound
     @ResponseStatus(HttpStatus.OK)
-    ResponseEntity<ApiResponse<Detail, ApiResponse.BasicMeta>> read(@PathVariable UUID groupId) {
+    ResponseEntity<ApiResponse<Detail, ApiResponse.BasicMeta>> read(
+        @PathVariable UUID groupId,
+        @SelectedAccessScope AccessScope accessScope
+    ) {
         ResolvedObjectAuthorization<GroupInfo> authorization = this.objectAuthorization.resolve();
-        GroupInfo group = this.groups.read(groupId, authorization.predicate());
+        GroupInfo group = this.groups.read(accessScope, groupId, authorization.predicate());
         AccessAssembler.Result access = this.access.assemble(
             group.children().stream().map(GroupInfo::id).toList(),
             this.groups.roleIds(groupId)
@@ -137,17 +145,21 @@ class GroupController {
         @PathVariable UUID groupId,
         @Valid @RequestBody UpdateRequest request,
         JwtAuthenticationToken authentication,
-        HttpServletRequest httpRequest
+        HttpServletRequest httpRequest,
+        @SelectedAccessScope AccessScope accessScope,
+        AuthorizationContext context
     ) {
         ResolvedObjectAuthorization<GroupInfo> authorization = this.objectAuthorization.resolve();
         AuditContexts.run(RequestAuditContexts.of(authentication, httpRequest), () ->
             this.management.update(
+                accessScope,
                 groupId,
                 authorization.predicate(),
                 request.displayName(),
                 request.description(),
                 request.groupIds(),
-                request.roleIds()
+                request.roleIds(),
+                context.delegation()
             )
         );
         return this.responses.ok("resource.group.updated", "Group updated");
@@ -162,11 +174,13 @@ class GroupController {
     ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> delete(
         @PathVariable UUID groupId,
         JwtAuthenticationToken authentication,
-        HttpServletRequest httpRequest
+        HttpServletRequest httpRequest,
+        @SelectedAccessScope AccessScope accessScope,
+        AuthorizationContext context
     ) {
         ResolvedObjectAuthorization<GroupInfo> authorization = this.objectAuthorization.resolve();
         AuditContexts.run(RequestAuditContexts.of(authentication, httpRequest), () ->
-            this.management.delete(groupId, authorization.predicate())
+            this.management.delete(accessScope, groupId, authorization.predicate(), context.delegation())
         );
         return this.responses.ok("resource.group.deleted", "Group deleted");
     }
@@ -179,15 +193,19 @@ class GroupController {
     ResponseEntity<ApiResponse<Map<String, UUID>, ApiResponse.BasicMeta>> create(
         @Valid @RequestBody Request request,
         JwtAuthenticationToken authentication,
-        HttpServletRequest httpRequest
+        HttpServletRequest httpRequest,
+        @SelectedAccessScope AccessScope accessScope,
+        AuthorizationContext context
     ) {
         UUID id = AuditContexts.call(RequestAuditContexts.of(authentication, httpRequest), () ->
             this.management.create(
+                accessScope,
                 request.code(),
                 request.displayName(),
                 request.description(),
                 request.groupIds(),
-                request.roleIds()
+                request.roleIds(),
+                context.delegation()
             )
         );
         return this.responses.created(

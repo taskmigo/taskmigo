@@ -4,6 +4,11 @@ import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.model.AuditChange;
 import io.taskmigo.audit.model.AuditChanges;
 import io.taskmigo.audit.model.AuditOperation;
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.delegation.AccessChange;
+import io.taskmigo.authorization.delegation.AccessDelegation;
+import io.taskmigo.authorization.delegation.AccessState;
+import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.identity.authorization.IdentitySubjects;
 import io.taskmigo.identity.group.application.api.GroupService;
@@ -28,6 +33,7 @@ public class UserRegistrationApplicationService implements UserRegistrationServi
     private final SubjectGrantAssignmentService grantAssignments;
     private final GroupService groups;
     private final MembershipService memberships;
+    private final AccessInventory access;
     private final AuditRecorder audits;
 
     public UserRegistrationApplicationService(
@@ -35,12 +41,14 @@ public class UserRegistrationApplicationService implements UserRegistrationServi
         SubjectGrantAssignmentService grantAssignments,
         GroupService groups,
         MembershipService memberships,
+        AccessInventory access,
         AuditRecorder audits
     ) {
         this.users = users;
         this.grantAssignments = grantAssignments;
         this.groups = groups;
         this.memberships = memberships;
+        this.access = access;
         this.audits = audits;
     }
 
@@ -51,11 +59,13 @@ public class UserRegistrationApplicationService implements UserRegistrationServi
         @Nullable String firstName,
         @Nullable String lastName,
         @Nullable Collection<UUID> roleIds,
-        @Nullable Collection<UUID> groupIds
+        @Nullable Collection<UUID> groupIds,
+        AccessDelegation delegation
     ) {
+        this.access.lock(AccessScope.INSTANCE);
         Set<UUID> requestedRoleIds = roleIds == null ? Set.of() : Set.copyOf(roleIds);
         Set<UUID> requestedGroupIds = groupIds == null ? Set.of() : Set.copyOf(groupIds);
-        this.groups.requireGroups(requestedGroupIds);
+        this.groups.requireGroups(AccessScope.INSTANCE, requestedGroupIds);
 
         UUID userId;
         try {
@@ -64,8 +74,10 @@ public class UserRegistrationApplicationService implements UserRegistrationServi
             throw new UserException(UserException.Type.INVALID_INPUT, exception.detail(), exception);
         }
 
-        this.grantAssignments.setRoles(IdentitySubjects.user(userId), requestedRoleIds);
-        this.memberships.setGroupsForUser(userId, requestedGroupIds);
+        this.grantAssignments.setRoles(AccessScope.INSTANCE, IdentitySubjects.user(userId), requestedRoleIds);
+        this.memberships.setGroupsForUser(AccessScope.INSTANCE, userId, requestedGroupIds);
+        AccessState given = this.access.ofUser(userId);
+        delegation.require(new AccessChange(AccessScope.INSTANCE, AccessState.NOTHING, given));
         this.audits.record("user", userId, AuditOperation.CREATE, () -> {
             User created = this.users.findByIdForUpdate(userId).orElseThrow();
             return AuditChanges.builder()

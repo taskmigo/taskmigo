@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.role.application;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.domain.Role;
@@ -15,16 +16,35 @@ import java.util.UUID;
 
 /// Reads Role projections and existence state without hydrating command aggregates.
 public interface RoleQueryRepository {
-    boolean containsAll(Collection<UUID> ids);
+    /// Returns the Roles among the ids that belong to the access scope.
+    Set<UUID> owned(AccessScope accessScope, Collection<UUID> ids);
+
+    /// Returns whether every Role exists and belongs to the access scope.
+    boolean containsAll(AccessScope accessScope, Collection<UUID> ids);
 
     /// Returns the Role only when Object Authorization allows reading it.
-    Optional<RoleInfo> findForRead(UUID id, ObjectAuthorizationPredicate<RoleInfo> authorization);
+    Optional<RoleInfo> findForRead(
+        AccessScope accessScope,
+        UUID id,
+        ObjectAuthorizationPredicate<RoleInfo> authorization
+    );
 
     /// Returns the Role only when Object Authorization allows updating it.
-    Optional<Role> findForUpdate(UUID id, ObjectAuthorizationPredicate<RoleInfo> authorization);
+    Optional<Role> findForUpdate(
+        AccessScope accessScope,
+        UUID id,
+        ObjectAuthorizationPredicate<RoleInfo> authorization
+    );
 
     /// Returns the Role only when Object Authorization allows deleting it.
-    Optional<Role> findForDelete(UUID id, ObjectAuthorizationPredicate<RoleInfo> authorization);
+    Optional<Role> findForDelete(
+        AccessScope accessScope,
+        UUID id,
+        ObjectAuthorizationPredicate<RoleInfo> authorization
+    );
+
+    /// Returns whether any Role has the Statement directly.
+    boolean anyRoleHas(UUID statementId);
 
     /// Returns whether a Role that the product installed has the Statement directly.
     boolean installedRoleHas(UUID statementId);
@@ -33,6 +53,7 @@ public interface RoleQueryRepository {
     Map<UUID, Set<UUID>> statementIdsByRole(Collection<UUID> ids);
 
     OffsetPage<RoleInfo> list(
+        AccessScope accessScope,
         int page,
         int perPage,
         ListQuerySpec<RoleInfo> query,
@@ -40,15 +61,16 @@ public interface RoleQueryRepository {
     );
 
     default OffsetPage<RoleInfo> list(
+        AccessScope accessScope,
         int page,
         int perPage,
         QueryPredicate<RoleInfo> filter,
         ObjectAuthorizationPredicate<RoleInfo> authorization
     ) {
-        return this.list(page, perPage, new ListQuerySpec<>(filter), authorization);
+        return this.list(accessScope, page, perPage, new ListQuerySpec<>(filter), authorization);
     }
 
     List<RoleInfo> findByIds(Collection<UUID> ids);
 
-    List<RoleInfo> findByCodes(Collection<String> codes);
+    List<RoleInfo> findByCodes(AccessScope accessScope, Collection<String> codes);
 }

@@ -38,6 +38,8 @@ public class JpaUserQueryRepository implements UserQueryRepository {
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> passwordAuthorizationBinder;
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> readAuthorizationBinder;
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> effectiveStatementsAuthorizationBinder;
+    private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> grantsReadAuthorizationBinder;
+    private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> grantsUpdateAuthorizationBinder;
 
     JpaUserQueryRepository(
         JpaUserRepository users,
@@ -46,7 +48,9 @@ public class JpaUserQueryRepository implements UserQueryRepository {
         UpdateUserQuerySchema updateSchema,
         SetUserPasswordQuerySchema passwordSchema,
         ReadUserQuerySchema readSchema,
-        UserEffectiveStatementsQuerySchema effectiveStatementsSchema
+        UserEffectiveStatementsQuerySchema effectiveStatementsSchema,
+        ReadScopedGrantsQuerySchema grantsReadSchema,
+        UpdateScopedGrantsQuerySchema grantsUpdateSchema
     ) {
         this.users = users;
         this.listSchema = listSchema;
@@ -59,6 +63,14 @@ public class JpaUserQueryRepository implements UserQueryRepository {
         this.effectiveStatementsAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(
             UserInfo.class,
             effectiveStatementsSchema
+        );
+        this.grantsReadAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(
+            UserInfo.class,
+            grantsReadSchema
+        );
+        this.grantsUpdateAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(
+            UserInfo.class,
+            grantsUpdateSchema
         );
     }
 
@@ -96,6 +108,16 @@ public class JpaUserQueryRepository implements UserQueryRepository {
     @Override
     public Optional<User> findForUpdate(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
         return this.authorizedFind(id, authorization, this.updateAuthorizationBinder).map(UserEntity::toDomain);
+    }
+
+    @Override
+    public Optional<User> findForGrantsRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
+        return this.authorizedFind(id, authorization, this.grantsReadAuthorizationBinder).map(UserEntity::toDomain);
+    }
+
+    @Override
+    public Optional<User> findForGrantsUpdate(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
+        return this.authorizedFind(id, authorization, this.grantsUpdateAuthorizationBinder).map(UserEntity::toDomain);
     }
 
     @Override

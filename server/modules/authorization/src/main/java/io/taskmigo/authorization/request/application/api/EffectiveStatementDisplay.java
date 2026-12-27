@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 /// never leave the authorization module through it. Callers remain responsible for authorizing the request and the
 /// target User before asking.
 public interface EffectiveStatementDisplay {
-    /// Resolves the User's current effective Statements from authoritative persistence.
+    /// Resolves the User's current effective Statements of the Instance from authoritative persistence.
     ///
     /// Each Statement appears exactly once, however many grants or operations it covers.
     ///

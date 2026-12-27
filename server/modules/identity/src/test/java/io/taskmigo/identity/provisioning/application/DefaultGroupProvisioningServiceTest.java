@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.taskmigo.audit.application.record.AuditRecorder;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import io.taskmigo.identity.authorization.IdentitySubjects;
@@ -42,12 +43,12 @@ class DefaultGroupProvisioningServiceTest {
         UUID id = UUID.randomUUID();
         UUID roleId = UUID.randomUUID();
         GroupCommandService groups = mock(GroupCommandService.class);
-        when(groups.reconcileManaged("engineering", "Engineering", null)).thenReturn(
+        when(groups.reconcileManaged(AccessScope.INSTANCE, "engineering", "Engineering", null)).thenReturn(
             new GroupMutationResult(id, true, true)
         );
         GroupHierarchy hierarchy = GroupHierarchy.from(Map.of(id, List.of()));
         GroupHierarchyRepository hierarchies = mock(GroupHierarchyRepository.class);
-        when(hierarchies.loadForMutation()).thenReturn(hierarchy);
+        when(hierarchies.loadForMutation(AccessScope.INSTANCE)).thenReturn(hierarchy);
         SubjectGrantAssignmentService grantAssignments = mock(SubjectGrantAssignmentService.class);
         SubjectGrantQueryService grantQueries = mock(SubjectGrantQueryService.class);
         var service = new DefaultGroupProvisioningService(
@@ -69,7 +70,7 @@ class DefaultGroupProvisioningServiceTest {
         // Assert
         assertThat(result).isEqualTo(new IdentityProvisioningResult<>(id, IdentityProvisioningResult.Change.CREATED));
         verify(hierarchies).synchronize(hierarchy);
-        verify(grantAssignments).setRoles(IdentitySubjects.group(id), Set.of(roleId));
+        verify(grantAssignments).setRoles(AccessScope.INSTANCE, IdentitySubjects.group(id), Set.of(roleId));
     }
 
     /**
@@ -84,12 +85,12 @@ class DefaultGroupProvisioningServiceTest {
         // Arrange
         UUID id = UUID.randomUUID();
         GroupCommandService groups = mock(GroupCommandService.class);
-        when(groups.reconcileManaged("engineering", "Engineering", null)).thenReturn(
+        when(groups.reconcileManaged(AccessScope.INSTANCE, "engineering", "Engineering", null)).thenReturn(
             new GroupMutationResult(id, false, false)
         );
         SubjectGrantAssignmentService grantAssignments = mock(SubjectGrantAssignmentService.class);
         SubjectGrantQueryService grantQueries = mock(SubjectGrantQueryService.class);
-        when(grantQueries.roleIds(IdentitySubjects.group(id))).thenReturn(Set.of());
+        when(grantQueries.roleIds(AccessScope.INSTANCE, IdentitySubjects.group(id))).thenReturn(Set.of());
         var service = new DefaultGroupProvisioningService(
             groups,
             mock(GroupHierarchyRepository.class),
@@ -103,7 +104,7 @@ class DefaultGroupProvisioningServiceTest {
 
         // Assert
         assertThat(result).isEqualTo(new IdentityProvisioningResult<>(id, IdentityProvisioningResult.Change.UNCHANGED));
-        verify(grantAssignments, never()).setRoles(IdentitySubjects.group(id), Set.of());
+        verify(grantAssignments, never()).setRoles(AccessScope.INSTANCE, IdentitySubjects.group(id), Set.of());
     }
 
     /**
@@ -117,15 +118,22 @@ class DefaultGroupProvisioningServiceTest {
     void shouldDeleteManagedGroupWhenStableCodeExists() {
         // Arrange
         GroupCommandService groups = mock(GroupCommandService.class);
-        Group existing = Group.restore(UUID.randomUUID(), "engineering", "Engineering", null, true);
-        when(groups.findByCode("engineering")).thenReturn(Optional.of(existing));
+        Group existing = Group.restore(
+            UUID.randomUUID(),
+            AccessScope.INSTANCE,
+            "engineering",
+            "Engineering",
+            null,
+            true
+        );
+        when(groups.findByCode(AccessScope.INSTANCE, "engineering")).thenReturn(Optional.of(existing));
         UUID root = UUID.randomUUID();
         UUID leaf = UUID.randomUUID();
         GroupHierarchy current = GroupHierarchy.from(
             Map.of(root, List.of(existing.id()), existing.id(), List.of(leaf), leaf, List.of())
         );
         GroupHierarchyRepository hierarchies = mock(GroupHierarchyRepository.class);
-        when(hierarchies.loadForMutation()).thenReturn(current);
+        when(hierarchies.loadForMutation(AccessScope.INSTANCE)).thenReturn(current);
         SubjectGrantAssignmentService grantAssignments = mock(SubjectGrantAssignmentService.class);
         SubjectGrantQueryService grantQueries = mock(SubjectGrantQueryService.class);
         var service = new DefaultGroupProvisioningService(
@@ -141,7 +149,7 @@ class DefaultGroupProvisioningServiceTest {
 
         // Assert
         assertThat(removed).isTrue();
-        verify(grantAssignments).setRoles(IdentitySubjects.group(existing.id()), Set.of());
+        verify(grantAssignments).setRoles(AccessScope.INSTANCE, IdentitySubjects.group(existing.id()), Set.of());
         verify(groups).delete(existing);
         verify(hierarchies).remove(
             ArgumentMatchers.eq(existing.id()),

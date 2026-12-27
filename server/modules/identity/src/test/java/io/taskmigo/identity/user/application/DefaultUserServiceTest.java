@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.model.AuditChange;
 import io.taskmigo.audit.model.AuditOperation;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
@@ -57,7 +58,7 @@ class DefaultUserServiceTest {
         AuditRecorder audits = Mockito.mock(AuditRecorder.class);
         SubjectRef subject = IdentitySubjects.user(userId);
         when(commands.findByIdForUpdate(userId)).thenReturn(Optional.of(activeUser(userId)));
-        when(queries.roleIds(subject)).thenReturn(Set.of(beforeId));
+        when(queries.roleIds(AccessScope.INSTANCE, subject)).thenReturn(Set.of(beforeId));
         DefaultUserService service = service(users, commands, queries, assignments, audits);
 
         // Act
@@ -66,8 +67,8 @@ class DefaultUserServiceTest {
         // Assert
         var order = inOrder(commands, queries, assignments, audits);
         order.verify(commands).findByIdForUpdate(userId);
-        order.verify(queries).roleIds(subject);
-        order.verify(assignments).setRoles(subject, Set.of(afterId));
+        order.verify(queries).roleIds(AccessScope.INSTANCE, subject);
+        order.verify(assignments).setRoles(AccessScope.INSTANCE, subject, Set.of(afterId));
         AuditChange expected = AuditChange.visible(
             "roleIds",
             List.of(beforeId.toString()),
@@ -102,14 +103,14 @@ class DefaultUserServiceTest {
         AuditRecorder audits = Mockito.mock(AuditRecorder.class);
         SubjectRef subject = IdentitySubjects.user(userId);
         when(commands.findByIdForUpdate(userId)).thenReturn(Optional.of(activeUser(userId)));
-        when(queries.roleIds(subject)).thenReturn(Set.of(roleId));
+        when(queries.roleIds(AccessScope.INSTANCE, subject)).thenReturn(Set.of(roleId));
 
         // Act
         service(users, commands, queries, assignments, audits).setRoles(userId, List.of(roleId));
 
         // Assert
         verify(commands).findByIdForUpdate(userId);
-        verify(assignments, never()).setRoles(any(), any());
+        verify(assignments, never()).setRoles(any(), any(), any());
         verify(audits, never()).record(any(), any(UUID.class), any(), any());
     }
 

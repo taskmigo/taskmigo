@@ -1,6 +1,10 @@
 package io.taskmigo.authorization.role.persistence;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaDelete;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.metamodel.SingularAttribute;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.UUID;
@@ -19,12 +23,16 @@ public final class RoleHierarchyClosureWriter {
         this.entityManager = entityManager;
     }
 
-    /// Replaces every row in one closure table with the supplied reflexive-transitive relations.
-    public <N, C> void replace(
+    /// Replaces the rows of the given nodes in one closure table with the supplied reflexive-transitive relations.
+    ///
+    /// The nodes are all of one access scope, so the closure of another one stays.
+    public <N, C, I> void replace(
         Collection<N> nodes,
         Function<N, UUID> nodeId,
         Function<UUID, ? extends Collection<UUID>> reachable,
         BiFunction<UUID, UUID, C> closureFactory,
+        SingularAttribute<? super C, I> closureId,
+        SingularAttribute<? super I, UUID> ancestorId,
         Class<C> closureEntityType
     ) {
         LinkedHashSet<UUID> ancestorIds = new LinkedHashSet<>();
@@ -32,11 +40,16 @@ public final class RoleHierarchyClosureWriter {
             ancestorIds.add(nodeId.apply(node));
         }
         this.entityManager.flush();
-        this.entityManager.createQuery("delete from " + closureEntityType.getSimpleName()).executeUpdate();
+        CriteriaBuilder builder = this.entityManager.getCriteriaBuilder();
+        CriteriaDelete<C> delete = builder.createCriteriaDelete(closureEntityType);
+        Root<C> closure = delete.from(closureEntityType);
+        this.entityManager
+            .createQuery(delete.where(closure.get(closureId).get(ancestorId).in(ancestorIds)))
+            .executeUpdate();
         this.entityManager.clear();
-        for (UUID ancestorId : ancestorIds) {
-            for (UUID descendantId : new LinkedHashSet<>(reachable.apply(ancestorId))) {
-                this.entityManager.persist(closureFactory.apply(ancestorId, descendantId));
+        for (UUID ancestor : ancestorIds) {
+            for (UUID descendantId : new LinkedHashSet<>(reachable.apply(ancestor))) {
+                this.entityManager.persist(closureFactory.apply(ancestor, descendantId));
             }
         }
         this.entityManager.flush();

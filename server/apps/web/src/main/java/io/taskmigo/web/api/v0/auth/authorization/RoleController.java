@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.taskmigo.audit.context.AuditContexts;
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.application.api.RoleAuthorizationService;
 import io.taskmigo.authorization.role.application.api.RoleManagementService;
@@ -27,6 +29,7 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonError
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
+import io.taskmigo.web.security.accessscope.SelectedAccessScope;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -95,11 +98,19 @@ class RoleController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> setStatements(
         @PathVariable UUID roleId,
-        @Valid @RequestBody StatementAssignmentRequest request
+        @Valid @RequestBody StatementAssignmentRequest request,
+        JwtAuthenticationToken authentication,
+        HttpServletRequest httpRequest,
+        @SelectedAccessScope AccessScope accessScope,
+        AuthorizationContext context
     ) {
-        this.roleAuthorization.setStatements(
-            roleId,
-            request.statementIds() == null ? Set.of() : request.statementIds()
+        AuditContexts.run(RequestAuditContexts.of(authentication, httpRequest), () ->
+            this.roleAuthorization.setStatements(
+                accessScope,
+                roleId,
+                request.statementIds() == null ? Set.of() : request.statementIds(),
+                context.delegation()
+            )
         );
         return this.responses.ok("resource.role.statements.updated", "Role statements updated");
     }
@@ -110,11 +121,13 @@ class RoleController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<List<Response>, ApiResponse.OffsetMeta>> list(
         @ParameterObject @Valid OffsetPageRequest pagination,
-        @ParameterObject @Valid ListQueryOptions query
+        @ParameterObject @Valid ListQueryOptions query,
+        @SelectedAccessScope AccessScope accessScope
     ) {
         ListQuerySpec<RoleInfo> filter = this.queryResolver.resolve(query);
         ResolvedObjectAuthorization<RoleInfo> authorization = this.objectAuthorization.resolve();
         OffsetPage<RoleInfo> roles = this.roles.listRoles(
+            accessScope,
             pagination.getPage(),
             pagination.getPageSize(),
             filter,
@@ -133,9 +146,12 @@ class RoleController {
     @Operation(summary = "Get a role", operationId = "readRole")
     @OpenApiNotFound
     @ResponseStatus(HttpStatus.OK)
-    ResponseEntity<ApiResponse<Detail, ApiResponse.BasicMeta>> read(@PathVariable UUID roleId) {
+    ResponseEntity<ApiResponse<Detail, ApiResponse.BasicMeta>> read(
+        @PathVariable UUID roleId,
+        @SelectedAccessScope AccessScope accessScope
+    ) {
         ResolvedObjectAuthorization<RoleInfo> authorization = this.objectAuthorization.resolve();
-        RoleInfo role = this.roles.readRole(roleId, authorization.predicate());
+        RoleInfo role = this.roles.readRole(accessScope, roleId, authorization.predicate());
         AccessAssembler.Result access = this.access.assemble(
             Set.of(),
             role.children().stream().map(RoleInfo::id).toList()
@@ -158,17 +174,21 @@ class RoleController {
         @PathVariable UUID roleId,
         @Valid @RequestBody UpdateRequest request,
         JwtAuthenticationToken authentication,
-        HttpServletRequest httpRequest
+        HttpServletRequest httpRequest,
+        @SelectedAccessScope AccessScope accessScope,
+        AuthorizationContext context
     ) {
         ResolvedObjectAuthorization<RoleInfo> authorization = this.objectAuthorization.resolve();
         AuditContexts.run(RequestAuditContexts.of(authentication, httpRequest), () ->
             this.management.update(
+                accessScope,
                 roleId,
                 authorization.predicate(),
                 request.displayName(),
                 request.description(),
                 request.roleIds(),
-                request.statementIds()
+                request.statementIds(),
+                context.delegation()
             )
         );
         return this.responses.ok("resource.role.updated", "Role updated");
@@ -183,11 +203,13 @@ class RoleController {
     ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> delete(
         @PathVariable UUID roleId,
         JwtAuthenticationToken authentication,
-        HttpServletRequest httpRequest
+        HttpServletRequest httpRequest,
+        @SelectedAccessScope AccessScope accessScope,
+        AuthorizationContext context
     ) {
         ResolvedObjectAuthorization<RoleInfo> authorization = this.objectAuthorization.resolve();
         AuditContexts.run(RequestAuditContexts.of(authentication, httpRequest), () ->
-            this.management.delete(roleId, authorization.predicate())
+            this.management.delete(accessScope, roleId, authorization.predicate(), context.delegation())
         );
         return this.responses.ok("resource.role.deleted", "Role deleted");
     }
@@ -200,15 +222,19 @@ class RoleController {
     ResponseEntity<ApiResponse<Map<String, UUID>, ApiResponse.BasicMeta>> createRole(
         @Valid @RequestBody Request request,
         JwtAuthenticationToken authentication,
-        HttpServletRequest httpRequest
+        HttpServletRequest httpRequest,
+        @SelectedAccessScope AccessScope accessScope,
+        AuthorizationContext context
     ) {
         UUID id = AuditContexts.call(RequestAuditContexts.of(authentication, httpRequest), () ->
             this.management.create(
+                accessScope,
                 request.code(),
                 request.displayName(),
                 request.description(),
                 request.roleIds(),
-                request.statementIds()
+                request.statementIds(),
+                context.delegation()
             )
         );
         return this.responses.created(

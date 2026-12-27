@@ -16,6 +16,10 @@
   statements:
     - system_operator_request_all
     - system_operator_object_all
+    - system_operator_object_organizations
+    - system_operator_object_projects
+    - system_operator_delegation
+    - scoped_grants_deny_self
     - user_list_hide_self
     - user_delete_object_allow
     - user_delete_deny_retained
@@ -41,6 +45,7 @@
   statements:
     - administrator_request_all
     - administrator_object_all
+    - administrator_delegation
     - administrator_hide_system_user
     - user_list_hide_self
     - user_delete_object_allow

@@ -35,6 +35,15 @@ export function AccessRuleList() {
           cell: ({ getValue }) => <Badge variant="secondary">{getValue() ?? "—"}</Badge>,
         }),
         columnHelper.accessor("scope", { header: t("scope"), cell: ({ getValue }) => getValue() ?? "—" }),
+        columnHelper.accessor((rule) => rule.appliesTo?.kind, {
+          id: "appliesTo",
+          header: t("appliesTo.label"),
+          cell: ({ getValue }) => {
+            const kind = getValue();
+
+            return kind ? t(`appliesTo.${kind}`) : "—";
+          },
+        }),
       ]),
     [t],
   );

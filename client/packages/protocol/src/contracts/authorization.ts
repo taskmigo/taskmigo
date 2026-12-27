@@ -6,7 +6,9 @@ import {
   accessMutationEnvelope,
   accessSet,
   assignablePage,
+  accessScope,
   resourceId,
+  scopedResource,
   sortRule,
 } from "#/contracts/identity.ts";
 import { httpResult, offsetPage, resourceEnvelope } from "#/contracts/resource.ts";
@@ -45,6 +47,7 @@ export const roleDetailEnvelope = resourceEnvelope(
 );
 
 const roleCreation = z.strictObject({
+  accessScope: accessScope.optional(),
   code: z.string().min(1),
   displayName: z.string().min(1),
   description: z.string().optional(),
@@ -53,8 +56,7 @@ const roleCreation = z.strictObject({
 });
 
 /** Omitted fields stay as they are, an empty description clears it, and a present list replaces the assignments. */
-const roleUpdate = z.strictObject({
-  id: resourceId,
+const roleUpdate = scopedResource.extend({
   displayName: z.string().min(1).optional(),
   description: z.string().optional(),
   roleIds: z.array(resourceId).optional(),
@@ -63,11 +65,20 @@ const roleUpdate = z.strictObject({
 
 export const rolesContract = defineService({
   list: { input: assignablePage, output: httpResult(roleListEnvelope) },
-  get: { input: z.strictObject({ id: resourceId }), output: httpResult(roleDetailEnvelope) },
+  get: { input: scopedResource, output: httpResult(roleDetailEnvelope) },
   create: { input: roleCreation, output: httpResult(accessCreationEnvelope) },
   update: { input: roleUpdate, output: httpResult(accessMutationEnvelope) },
-  delete: { input: z.strictObject({ id: resourceId }), output: httpResult(accessMutationEnvelope) },
+  delete: { input: scopedResource, output: httpResult(accessMutationEnvelope) },
 });
+
+/** Where a Statement counts. An Organization or a Project is named by its identity. */
+const appliesTo = z.object({
+  kind: z.enum(["INSTANCE", "ORGANIZATION", "PROJECT", "EVERY_ORGANIZATION", "EVERY_PROJECT", "EVERYWHERE"]),
+  organizationId: z.string().nullish(),
+  projectId: z.string().nullish(),
+});
+
+export type StatementAppliesTo = z.infer<typeof appliesTo>;
 
 export const statement = z.object({
   id: z.string().nullish(),
@@ -75,6 +86,7 @@ export const statement = z.object({
   description: z.string().nullish(),
   effect: z.string().nullish(),
   scope: z.string().nullish(),
+  appliesTo: appliesTo.nullish(),
 });
 
 export const statementListEnvelope = resourceEnvelope(z.array(statement));
@@ -109,12 +121,20 @@ export const playgroundOperationsEnvelope = resourceEnvelope(z.object({ operatio
 
 const playgroundDraft = z.strictObject({
   effect: z.enum(["allow", "deny"]),
-  scope: z.enum(["request", "object"]),
+  scope: z.enum(["request", "object", "delegation"]),
   method: z.string().max(20),
   path: z.string().max(2000),
   policy: z.string().max(16_000),
   /** Without Roles the draft applies to every tested User. */
   roleIds: z.array(z.uuid()).max(100).optional(),
+  /** Without it the Statement counts in the Instance. */
+  appliesTo: z
+    .strictObject({
+      kind: z.enum(["instance", "organization", "project", "every_organization", "every_project", "everywhere"]),
+      organizationId: z.uuid().optional(),
+      projectId: z.uuid().optional(),
+    })
+    .optional(),
 });
 
 export type PlaygroundDraft = z.infer<typeof playgroundDraft>;
@@ -134,6 +154,9 @@ const playgroundInput = z.strictObject({
   /** What the request sends, for conditions that read `request.body`. */
   body: z.record(z.string(), z.unknown()).optional(),
   object: z.record(z.string(), z.unknown()).optional(),
+  /** The Organization in which the request is decided instead of the Instance, and one of its Projects. */
+  organizationId: z.uuid().optional(),
+  projectId: z.uuid().optional(),
 });
 
 export type PlaygroundInput = z.infer<typeof playgroundInput>;
@@ -167,6 +190,7 @@ const playgroundResult = z.object({
         "GROUP_NOT_FOUND",
         "OPERATION_NOT_FOUND",
         "OPERATION_NOT_GOVERNED",
+        "ACCESS_SCOPE_REFUSED",
         "OBJECT_NOT_SUPPORTED",
         "ATTRIBUTE_UNKNOWN",
         "ATTRIBUTE_TYPE",
@@ -180,7 +204,7 @@ const playgroundResult = z.object({
   principal: z.object({ id: z.string(), username: z.string() }).nullish(),
   current: playgroundDecision.nullish(),
   withDraft: playgroundDecision.nullish(),
-  draftReach: z.enum(["EVALUATED", "ROLE_NOT_HELD", "TARGET_MISMATCH"]).nullish(),
+  draftReach: z.enum(["EVALUATED", "ROLE_NOT_HELD", "OTHER_ACCESS_SCOPE", "TARGET_MISMATCH"]).nullish(),
   objectEvaluated: z.boolean(),
   statements: z.array(playgroundStatementResult),
 });
@@ -190,7 +214,7 @@ const playgroundStatement = z.object({
   code: z.string(),
   description: z.string().nullish(),
   effect: z.enum(["ALLOW", "DENY"]),
-  scope: z.enum(["REQUEST", "OBJECT"]),
+  scope: z.enum(["REQUEST", "OBJECT", "DELEGATION"]),
   target: z.object({ api: z.object({ method: z.string(), path: z.string() }) }),
   policy: z.string(),
 });
@@ -240,7 +264,8 @@ const aclLogEntry = z.object({
   path: z.string(),
   status: z.number().int(),
   allowed: z.boolean(),
-  decidedIn: z.enum(["REQUEST", "OBJECT"]),
+  /** The last decision that was made: the API call, the data, or the access that the request gives. */
+  decidedIn: z.enum(["REQUEST", "OBJECT", "DELEGATION"]),
 });
 
 const aclLogHeader = z.object({ name: z.string(), value: z.string() });
@@ -278,6 +303,7 @@ const aclLogStatement = z.object({
     "DOES_NOT_MATCH",
     "ALREADY_REFUSED",
     "NO_OBJECT",
+    "NO_ACCESS_GIVEN",
     "OTHER_PATH",
     "OTHER_METHOD",
   ]),
@@ -323,7 +349,7 @@ export const aclLogsContract = defineService({
           code: z.string().optional(),
           effect: z.string().optional(),
           result: z.string().optional(),
-          scope: z.enum(["REQUEST", "OBJECT"]).optional(),
+          scope: z.enum(["REQUEST", "OBJECT", "DELEGATION"]).optional(),
         })
         .optional(),
       sorts: z.array(sortRule).min(1).optional(),

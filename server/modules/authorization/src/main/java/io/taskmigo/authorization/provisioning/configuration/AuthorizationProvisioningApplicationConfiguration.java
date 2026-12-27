@@ -1,8 +1,11 @@
 package io.taskmigo.authorization.provisioning.configuration;
 
 import io.taskmigo.audit.application.record.AuditRecorder;
+import io.taskmigo.authorization.accessscope.application.api.AccessScopes;
 import io.taskmigo.authorization.provisioning.application.api.AuthorizationProvisioningService;
+import io.taskmigo.authorization.provisioning.application.api.ScopeAccessProvisioningService;
 import io.taskmigo.authorization.provisioning.application.service.DefaultAuthorizationProvisioningService;
+import io.taskmigo.authorization.provisioning.application.service.DefaultScopeAccessProvisioningService;
 import io.taskmigo.authorization.role.application.RoleHierarchyRepository;
 import io.taskmigo.authorization.role.application.internal.RoleCommandService;
 import io.taskmigo.authorization.statement.application.api.StatementService;
@@ -28,5 +31,13 @@ class AuthorizationProvisioningApplicationConfiguration {
             statementCommands,
             audits
         );
+    }
+
+    @Bean
+    ScopeAccessProvisioningService defaultScopeAccessProvisioningService(
+        AccessScopes scopes,
+        AuthorizationProvisioningService authorization
+    ) {
+        return new DefaultScopeAccessProvisioningService(scopes, authorization);
     }
 }

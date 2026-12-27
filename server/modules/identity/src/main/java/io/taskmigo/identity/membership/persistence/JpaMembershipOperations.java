@@ -41,6 +41,11 @@ public class JpaMembershipOperations implements MembershipRepository {
     }
 
     @Override
+    public boolean hasMembers(UUID groupId) {
+        return this.memberships.existsByIdGroupId(groupId);
+    }
+
+    @Override
     public boolean removeAllForUser(UUID userId) {
         List<UUID> groupIds = this.memberships.findGroupIdsByUserId(userId);
         if (groupIds.isEmpty()) {

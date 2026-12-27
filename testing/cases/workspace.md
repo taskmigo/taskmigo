@@ -76,6 +76,10 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
   - `MigrationIntegrationTest.shouldInstallRequiredStateWhenMigrationRuns`
   - `FirstTicketAtomicInstallationIntegrationTest.shouldInitializeExactlyOnceUnderConcurrency`
   - `MigrationIntegrationTest.shouldUpgradeExistingInstallationWithDefaultOrganization`
+- [x] After a new installation the default Organization has the managed Role Organization Administrator, and only the admin account has it, also after two more migrations at once. (INSTALLATION-FR-0007, AUTHORIZATION-AC-0024, AUTHORIZATION-FR-0019; integration; high)
+  - `MigrationIntegrationTest.shouldGiveOrganizationAdministratorToAdminOnlyWhenInstalled`
+- [x] When a manager added a Role to the default Organization and removed the grant of the admin account, another migration leaves both as they are. (AUTHORIZATION-AC-0024, AUTHORIZATION-FR-0019; integration; high)
+  - `MigrationIntegrationTest.shouldKeepManagerDecisionsWhenMigrationRunsAgain`
 
 ## Organization and Project
 
@@ -100,7 +104,7 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 - [ ] An unauthorized cross-scope resource association is refused and leaves both scopes unchanged. (WORKSPACE-BR-0002; integration; high)
 - [ ] A missing, unknown, unauthorized or parent-mismatched scope never falls back to the default Organization or a sibling scope. (WORKSPACE-FR-0001, WORKSPACE-AC-0004; integration; high)
 - [ ] Revoking access to a selected scope stops later reads and changes from an already open page. (WORKSPACE-FR-0001; integration; high)
-- [ ] A new Project starts active, gives its creator explicit Project-administrator access, and receives no other automatic memberships, grants or Organization resources. (WORKSPACE-FR-0002, WORKSPACE-AC-0005; integration; high)
+- [ ] A new Project starts active, gives Project-administrator access to the people named as its first administrators and not to an unnamed creator, and receives no other automatic memberships, grants or Organization resources. (WORKSPACE-FR-0002, WORKSPACE-AC-0005; integration; high)
 - [ ] An Organization administrator can create, archive, restore and provision initial Project administrators, but that authority alone does not grant access to Project work. (WORKSPACE-BR-0002, WORKSPACE-FR-0002, WORKSPACE-AC-0003; integration; high)
 - [ ] An existing unscoped workspace operation continues to use the default Organization. (WORKSPACE-FR-0001, WORKSPACE-AC-0004; feature; high)
 - [ ] A direct link or in-workspace navigation stays in the selected Organization or Project and does not show data from another or previously selected scope. (WORKSPACE-FR-0001; feature; high)

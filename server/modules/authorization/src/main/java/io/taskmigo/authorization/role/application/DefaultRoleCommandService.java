@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.role.application;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.RoleException;
 import io.taskmigo.authorization.role.application.internal.RoleCommandService;
 import io.taskmigo.authorization.role.application.internal.RoleMutationResult;
@@ -26,24 +27,31 @@ public final class DefaultRoleCommandService implements RoleCommandService {
     }
 
     @Override
-    public UUID createRuntime(@Nullable String code, @Nullable String displayName, @Nullable String description) {
-        Role role = Role.create(UUID.randomUUID(), code, displayName, description, Set.of());
+    public UUID createRuntime(
+        AccessScope accessScope,
+        @Nullable String code,
+        @Nullable String displayName,
+        @Nullable String description
+    ) {
+        Role role = Role.create(UUID.randomUUID(), accessScope, code, displayName, description, Set.of());
         this.roles.save(role);
         return role.id();
     }
 
     @Override
     public RoleMutationResult reconcileManaged(
+        AccessScope accessScope,
         @Nullable String code,
         @Nullable String displayName,
         @Nullable String description,
         Collection<UUID> statementIds
     ) {
         RoleCode normalizedCode = RoleCode.of(code);
-        Role existing = this.roles.findByCode(normalizedCode).orElse(null);
+        Role existing = this.roles.findByCode(accessScope, normalizedCode).orElse(null);
         if (existing == null) {
             Role created = Role.install(
                 UUID.randomUUID(),
+                accessScope,
                 normalizedCode.value(),
                 displayName,
                 description,
@@ -61,18 +69,18 @@ public final class DefaultRoleCommandService implements RoleCommandService {
     }
 
     @Override
-    public Optional<Role> findByCode(@Nullable String code) {
-        return this.roles.findByCode(RoleCode.of(code));
+    public Optional<Role> findByCode(AccessScope accessScope, @Nullable String code) {
+        return this.roles.findByCode(accessScope, RoleCode.of(code));
     }
 
     @Override
-    public void replaceStatements(UUID roleId, Collection<UUID> statementIds) {
-        this.save(this.require(roleId), statementIds);
+    public void replaceStatements(AccessScope accessScope, UUID roleId, Collection<UUID> statementIds) {
+        this.save(this.require(accessScope, roleId), statementIds);
     }
 
     @Override
-    public void addStatement(UUID roleId, UUID statementId) {
-        Role role = this.require(roleId);
+    public void addStatement(AccessScope accessScope, UUID roleId, UUID statementId) {
+        Role role = this.require(accessScope, roleId);
         Set<UUID> statementIds = new HashSet<>(role.statementIds());
         statementIds.add(statementId);
         this.save(role, statementIds);
@@ -80,7 +88,7 @@ public final class DefaultRoleCommandService implements RoleCommandService {
 
     @Override
     public void delete(Role role) {
-        RoleHierarchy current = this.hierarchies.loadForMutation();
+        RoleHierarchy current = this.hierarchies.loadForMutation(role.accessScope());
         RoleHierarchy remaining = current.removing(role.id());
         this.hierarchies.remove(role.id(), remaining);
         this.roles.delete(role);
@@ -103,9 +111,9 @@ public final class DefaultRoleCommandService implements RoleCommandService {
         }
     }
 
-    private Role require(UUID roleId) {
+    private Role require(AccessScope accessScope, UUID roleId) {
         return this.roles
-            .find(roleId)
+            .find(accessScope, roleId)
             .orElseThrow(() -> new RoleException(RoleException.Type.INVALID_INPUT, "Role does not exist"));
     }
 }

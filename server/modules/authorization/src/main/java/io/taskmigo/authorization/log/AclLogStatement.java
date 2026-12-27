@@ -39,6 +39,8 @@ public record AclLogStatement(
         ALREADY_REFUSED(false),
         /// The Statement covers the request, but there was no object to compare.
         NO_OBJECT(false),
+        /// The Statement says who may give access, but the request gave none.
+        NO_ACCESS_GIVEN(false),
         OTHER_PATH(false),
         OTHER_METHOD(false);
 

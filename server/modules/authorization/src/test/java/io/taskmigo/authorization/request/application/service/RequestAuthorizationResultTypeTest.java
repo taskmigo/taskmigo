@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
@@ -43,7 +44,7 @@ class RequestAuthorizationResultTypeTest {
             new TargetInfo(new ApiInfo("GET", "/api/v0/users")),
             "return \"allow\";"
         );
-        when(resolver.resolve(userId)).thenReturn(List.of(new EffectiveStatement(statement)));
+        when(resolver.resolve(userId, AccessScope.INSTANCE)).thenReturn(List.of(new EffectiveStatement(statement)));
         RequestAuthorizationService service = new RequestAuthorizationService(
             resolver,
             new StatementArtifactFactory(new LanguageCompiler(), ObjectAuthorizationTargetResolver.all(List.of())),

@@ -2,6 +2,7 @@ package io.taskmigo.authorization.request.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.taskmigo.authorization.core.AccessScope;
 import java.lang.reflect.Method;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -24,7 +25,7 @@ class EffectiveStatementTransactionMetadataTest {
     @DisplayName("keeps effective Statement resolution REQUIRES_NEW and REPEATABLE_READ")
     void shouldPreserveSpecializedMetadataWhenEffectiveStatementResolverIsInspected() throws Exception {
         // Arrange
-        Method method = JpaEffectiveStatementResolver.class.getMethod("resolve", UUID.class);
+        Method method = JpaEffectiveStatementResolver.class.getMethod("resolve", UUID.class, AccessScope.class);
 
         // Act
         TransactionAttribute attribute = this.attributes.getTransactionAttribute(

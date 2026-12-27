@@ -7,6 +7,7 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
 import io.taskmigo.authorization.role.RoleInfo;
@@ -237,12 +238,12 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
             .extracting(RoleInfo::id)
             .containsExactlyElementsOf(List.of(backendDeveloper, developer).stream().sorted().toList());
 
-        assertThatThrownBy(() -> this.access.setChildRoles(roleB, Set.of(roleA))).hasMessageContaining(
-            "Role hierarchy must be acyclic"
-        );
-        assertThatThrownBy(() -> this.groups.setChildGroups(backend, Set.of(engineering))).hasMessageContaining(
-            "Group hierarchy must be acyclic"
-        );
+        assertThatThrownBy(() ->
+            this.access.setChildRoles(AccessScope.INSTANCE, roleB, Set.of(roleA))
+        ).hasMessageContaining("Role hierarchy must be acyclic");
+        assertThatThrownBy(() ->
+            this.groups.setChildGroups(AccessScope.INSTANCE, backend, Set.of(engineering))
+        ).hasMessageContaining("Group hierarchy must be acyclic");
         assertThat(this.effectiveRoles.effectiveRolesForPrincipal(user))
             .extracting(RoleInfo::id)
             .containsExactlyElementsOf(
@@ -288,7 +289,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
         UUID parentGroup = this.api()
             .groups()
             .create(new CreateGroupRequest(uniqueGroupName("Parent group"), null, List.of(nestedGroup), Set.of()));
-        this.groups.setRoles(nestedGroup, Set.of(childRole, groupRole));
+        this.groups.setRoles(AccessScope.INSTANCE, nestedGroup, Set.of(childRole, groupRole));
         UUID user = this.create("mixed-statements", List.of(parentRole), List.of(parentGroup));
         AuditContexts.run(
             AuditContext.system(
@@ -296,12 +297,17 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
                 AuditExecutor.test("web-test"),
                 AuditCause.test("assign-statements")
             ),
-            () -> this.grants.setStatements(IdentitySubjects.user(user), Set.of(directStatement, sharedStatement))
+            () ->
+                this.grants.setStatements(
+                    AccessScope.INSTANCE,
+                    IdentitySubjects.user(user),
+                    Set.of(directStatement, sharedStatement)
+                )
         );
 
         // Act
         List<String> names = this.statementResolver
-            .resolve(user)
+            .resolve(user, AccessScope.INSTANCE)
             .stream()
             .map(EffectiveStatement::statement)
             .map(StatementInfo::code)
@@ -465,7 +471,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
                 AuditExecutor.test("web-test"),
                 AuditCause.test("assign-statements")
             ),
-            () -> this.grants.setStatements(IdentitySubjects.user(user), Set.of(statement))
+            () -> this.grants.setStatements(AccessScope.INSTANCE, IdentitySubjects.user(user), Set.of(statement))
         );
 
         String response = this.api().get("/api/v0/users/" + user + "/effective-statements");

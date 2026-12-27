@@ -7,6 +7,7 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.ticket.application.api.TicketService;
@@ -238,7 +239,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(paths(draftResult)).isEqualTo(paths(allowResult));
         assertThat(run.path("statements")).hasSize(1);
         assertThat(run.path("statements").path(0).path("code").asString()).isEqualTo("allow-groups");
-        assertThat(this.effectiveStatements.resolve(user))
+        assertThat(this.effectiveStatements.resolve(user, AccessScope.INSTANCE))
             .extracting(effective -> effective.statement().id())
             .containsExactlyInAnyOrder(allow, other);
     }

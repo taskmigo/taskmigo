@@ -1,9 +1,11 @@
 package io.taskmigo.authorization.role.configuration;
 
 import io.taskmigo.audit.application.record.AuditRecorder;
+import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.role.application.DefaultRoleAuthorizationService;
 import io.taskmigo.authorization.role.application.DefaultRoleCommandService;
 import io.taskmigo.authorization.role.application.DefaultRoleService;
+import io.taskmigo.authorization.role.application.RoleAttributeSource;
 import io.taskmigo.authorization.role.application.RoleCommandRepository;
 import io.taskmigo.authorization.role.application.RoleHierarchyRepository;
 import io.taskmigo.authorization.role.application.RoleManagementApplicationService;
@@ -37,9 +39,11 @@ class RoleApplicationConfiguration {
     RoleAuthorizationService defaultRoleAuthorizationService(
         RoleCommandService roles,
         RoleQueryRepository queries,
-        StatementService statements
+        StatementService statements,
+        AccessInventory access,
+        AuditRecorder audits
     ) {
-        return new DefaultRoleAuthorizationService(roles, queries, statements);
+        return new DefaultRoleAuthorizationService(roles, queries, statements, access, audits);
     }
 
     @Bean
@@ -48,8 +52,14 @@ class RoleApplicationConfiguration {
         RoleQueryRepository queries,
         RoleCommandService commands,
         StatementService statements,
+        AccessInventory access,
         AuditRecorder audits
     ) {
-        return new RoleManagementApplicationService(roles, queries, commands, statements, audits);
+        return new RoleManagementApplicationService(roles, queries, commands, statements, access, audits);
+    }
+
+    @Bean
+    RoleAttributeSource roleAttributeSource(RoleQueryRepository roles) {
+        return new RoleAttributeSource(roles);
     }
 }

@@ -70,6 +70,6 @@ test("a refused built-in Role keeps the entries, the trimmed values are sent, an
   expect(createStatement).toHaveBeenLastCalledWith({
     code: "ticket_deny",
     description: "Blocks reading.",
-    statement: draft,
+    statement: { ...draft, appliesTo: { kind: "instance" } },
   });
 });

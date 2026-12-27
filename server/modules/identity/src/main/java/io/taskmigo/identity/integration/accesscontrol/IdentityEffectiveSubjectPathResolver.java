@@ -1,5 +1,6 @@
 package io.taskmigo.identity.integration.accesscontrol;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.application.resolution.EffectiveSubjectPathResolver;
 import io.taskmigo.identity.authorization.IdentitySubjects;
 import io.taskmigo.identity.group.GroupInfo;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,31 +66,35 @@ public class IdentityEffectiveSubjectPathResolver implements EffectiveSubjectPat
             inherited.addAll(this.hierarchies.descendantGroupIds(Set.of(groupId)));
             reachable.put(groupId, inherited);
         }
-        Map<UUID, String> names = this.names(reachable);
+        Map<UUID, GroupInfo> named = this.named(reachable);
 
         List<Path> paths = new ArrayList<>();
         paths.add(new Path(IdentitySubjects.user(principalId), List.of()));
         reachable.forEach((groupId, inherited) -> {
-            Step membership = step(groupId, names);
+            Step membership = step(groupId, named);
             for (UUID inheritedId : inherited) {
                 List<Step> through = inheritedId.equals(groupId)
                     ? List.of(membership)
-                    : List.of(membership, step(inheritedId, names));
+                    : List.of(membership, step(inheritedId, named));
                 paths.add(new Path(IdentitySubjects.group(inheritedId), through));
             }
         });
         return List.copyOf(paths);
     }
 
-    private Map<UUID, String> names(Map<UUID, Set<UUID>> reachable) {
+    private Map<UUID, GroupInfo> named(Map<UUID, Set<UUID>> reachable) {
         Set<UUID> ids = new HashSet<>();
         reachable.values().forEach(ids::addAll);
         return ids.isEmpty()
             ? Map.of()
-            : this.groups.findByIds(ids).stream().collect(Collectors.toMap(GroupInfo::id, GroupInfo::displayName));
+            : this.groups.findByIds(ids).stream().collect(Collectors.toMap(GroupInfo::id, Function.identity()));
     }
 
-    private static Step step(UUID groupId, Map<UUID, String> names) {
-        return new Step(groupId, names.getOrDefault(groupId, groupId.toString()));
+    private static Step step(UUID groupId, Map<UUID, GroupInfo> named) {
+        GroupInfo group = named.get(groupId);
+        // A Group that does not exist gives nothing, so its access scope does not matter.
+        return group == null
+            ? new Step(groupId, groupId.toString(), AccessScope.INSTANCE)
+            : new Step(groupId, group.displayName(), group.accessScope());
     }
 }

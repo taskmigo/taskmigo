@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.log.application;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.log.RecordedObject;
 import io.taskmigo.authorization.log.RecordedObject.Before;
 import io.taskmigo.authorization.log.RecordedRequest;
@@ -158,13 +159,17 @@ public final class AclLogQueue implements AclLogRecorder {
     }
 
     private List<AclLogEntry> explain(List<RecordedRequest> batch) {
-        Map<UUID, Resolution> held = new HashMap<>();
+        Map<Holder, Resolution> held = new HashMap<>();
         // Policies depend on the Ticket Fields that exist now, so they are not kept longer than a batch.
         Map<StatementInfo, Compiled> compiled = new HashMap<>();
         List<AclLogEntry> entries = new ArrayList<>();
         for (RecordedRequest request : batch) {
             try {
-                Resolution resolution = held.computeIfAbsent(request.evidence().principal().id(), this::held);
+                Holder holder = new Holder(
+                    request.evidence().request().accessScope(),
+                    request.evidence().principal().id()
+                );
+                Resolution resolution = held.computeIfAbsent(holder, this::held);
                 entries.add(this.explainer.explain(request, resolution, compiled));
             } catch (RuntimeException exception) {
                 LOGGER.warn("The ACL log cannot explain request {}", request.requestId(), exception);
@@ -173,13 +178,16 @@ public final class AclLogQueue implements AclLogRecorder {
         return entries;
     }
 
-    private Resolution held(UUID userId) {
+    private Resolution held(Holder holder) {
         try {
-            return this.effective.resolve(userId, null, Set.of());
+            return this.effective.resolve(holder.accessScope(), holder.userId(), null, Set.of());
         } catch (RuntimeException exception) {
             // The decision is still worth keeping, for example when the user has just been deleted.
-            LOGGER.warn("The ACL log cannot read what user {} holds", userId, exception);
+            LOGGER.warn("The ACL log cannot read what user {} holds", holder.userId(), exception);
             return new Resolution(List.of(), List.of(), List.of(), List.of());
         }
     }
+
+    /// Somebody who sent a request, and where it was decided.
+    private record Holder(AccessScope accessScope, UUID userId) {}
 }

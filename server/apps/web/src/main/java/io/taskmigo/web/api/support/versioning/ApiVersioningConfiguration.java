@@ -3,6 +3,7 @@ package io.taskmigo.web.api.support.versioning;
 import io.taskmigo.web.api.support.objectauthorization.AuthorizationContextArgumentResolver;
 import io.taskmigo.web.api.support.objectauthorization.ObjectAuthorizationPredicateArgumentResolver;
 import io.taskmigo.web.api.support.query.QueryFieldContextArgumentResolver;
+import io.taskmigo.web.security.accessscope.SelectedAccessScopeArgumentResolver;
 import java.util.List;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,15 +19,18 @@ class ApiVersioningConfiguration implements WebMvcConfigurer {
     private final AuthorizationContextArgumentResolver authorizationContext;
     private final ObjectAuthorizationPredicateArgumentResolver objectAuthorization;
     private final QueryFieldContextArgumentResolver queryFieldContext;
+    private final SelectedAccessScopeArgumentResolver selectedAccessScope;
 
     ApiVersioningConfiguration(
         AuthorizationContextArgumentResolver authorizationContext,
         ObjectAuthorizationPredicateArgumentResolver objectAuthorization,
-        QueryFieldContextArgumentResolver queryFieldContext
+        QueryFieldContextArgumentResolver queryFieldContext,
+        SelectedAccessScopeArgumentResolver selectedAccessScope
     ) {
         this.authorizationContext = authorizationContext;
         this.objectAuthorization = objectAuthorization;
         this.queryFieldContext = queryFieldContext;
+        this.selectedAccessScope = selectedAccessScope;
     }
 
     @Override
@@ -48,5 +52,6 @@ class ApiVersioningConfiguration implements WebMvcConfigurer {
         resolvers.add(this.authorizationContext);
         resolvers.add(this.objectAuthorization);
         resolvers.add(this.queryFieldContext);
+        resolvers.add(this.selectedAccessScope);
     }
 }

@@ -3,11 +3,13 @@ package io.taskmigo.authorization.object.application.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 import io.taskmigo.authorization.core.AuthorizationException;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.request.application.model.AuthorizationOperation;
+import io.taskmigo.authorization.request.application.model.AuthorizationOperation.JudgedDelegation;
 import io.taskmigo.authorization.request.application.model.AuthorizationSnapshot;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.service.StatementArtifactFactory;
@@ -53,7 +55,8 @@ class ObjectAuthorizationServiceTest {
             new AuthorizationSnapshot(UUID.randomUUID(), List.of(), Map.of()),
             "GET",
             "/api/v0/objects",
-            null
+            null,
+            mock(JudgedDelegation.class)
         );
         ObjectAuthorizationPredicate<TestObject> predicate = this.service.authorize(operation, this.schema);
         assertThat(predicate.isAlwaysFalse()).isTrue();
@@ -108,7 +111,8 @@ class ObjectAuthorizationServiceTest {
             ),
             "GET",
             "/api/v0/objects",
-            null
+            null,
+            mock(JudgedDelegation.class)
         );
     }
 

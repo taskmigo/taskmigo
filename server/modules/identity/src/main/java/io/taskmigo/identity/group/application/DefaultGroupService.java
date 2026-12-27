@@ -1,5 +1,6 @@
 package io.taskmigo.identity.group.application;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
@@ -48,29 +49,30 @@ public class DefaultGroupService implements GroupService {
     @Transactional(readOnly = true)
     @Override
     public OffsetPage<GroupInfo> list(
+        AccessScope accessScope,
         int page,
         int perPage,
         ListQuerySpec<GroupInfo> query,
         ObjectAuthorizationPredicate<GroupInfo> authorization
     ) {
-        return this.groups.list(page, perPage, query, authorization);
+        return this.groups.list(accessScope, page, perPage, query, authorization);
     }
 
     @Transactional(readOnly = true)
     @Override
-    public GroupInfo read(UUID groupId, ObjectAuthorizationPredicate<GroupInfo> authorization) {
+    public GroupInfo read(
+        AccessScope accessScope,
+        UUID groupId,
+        ObjectAuthorizationPredicate<GroupInfo> authorization
+    ) {
         return this.groups
-            .findForRead(groupId, authorization)
+            .findForRead(accessScope, groupId, authorization)
             .orElseThrow(() -> new GroupException(GroupException.Type.NOT_FOUND, "Group not found"));
     }
 
     @Override
-    public UUID create(@Nullable String code, @Nullable String displayName, @Nullable String description) {
-        return this.create(code, displayName, description, Set.of(), Set.of());
-    }
-
-    @Override
     public UUID create(
+        AccessScope accessScope,
         @Nullable String code,
         @Nullable String displayName,
         @Nullable String description,
@@ -79,12 +81,12 @@ public class DefaultGroupService implements GroupService {
     ) {
         Set<UUID> requestedChildIds = childGroupIds == null ? Set.of() : Set.copyOf(childGroupIds);
         Set<UUID> requestedRoleIds = roleIds == null ? Set.of() : Set.copyOf(roleIds);
-        GroupHierarchy current = this.hierarchies.loadForMutation();
+        GroupHierarchy current = this.hierarchies.loadForMutation(accessScope);
         requireChildren(requestedChildIds, current);
 
         UUID id;
         try {
-            id = this.commands.createRuntime(code, displayName, description);
+            id = this.commands.createRuntime(accessScope, code, displayName, description);
         } catch (GroupRuleViolation exception) {
             throw invalidInput(exception);
         }
@@ -97,14 +99,14 @@ public class DefaultGroupService implements GroupService {
         }
 
         this.hierarchies.replaceChildren(id, requestedChildIds, requested);
-        this.grantAssignments.setRoles(IdentitySubjects.group(id), requestedRoleIds);
+        this.grantAssignments.setRoles(accessScope, IdentitySubjects.group(id), requestedRoleIds);
         return id;
     }
 
     @Transactional(readOnly = true)
     @Override
-    public void requireGroups(Collection<UUID> ids) {
-        if (!this.groups.containsAll(Set.copyOf(ids))) {
+    public void requireGroups(AccessScope accessScope, Collection<UUID> ids) {
+        if (!this.groups.containsAll(accessScope, Set.copyOf(ids))) {
             throw new GroupException(GroupException.Type.INVALID_INPUT, "One or more Groups do not exist");
         }
     }
@@ -124,14 +126,20 @@ public class DefaultGroupService implements GroupService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<GroupInfo> groupsByCodes(Collection<String> codes) {
-        return codes.isEmpty() ? List.of() : this.groups.findByCodes(Set.copyOf(codes));
+    public Set<UUID> ownedGroups(AccessScope accessScope, Collection<UUID> ids) {
+        return this.groups.owned(accessScope, ids);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<GroupInfo> groupsByCodes(AccessScope accessScope, Collection<String> codes) {
+        return codes.isEmpty() ? List.of() : this.groups.findByCodes(accessScope, Set.copyOf(codes));
     }
 
     @Override
-    public void setChildGroups(UUID parentGroupId, Collection<UUID> childGroupIds) {
+    public void setChildGroups(AccessScope accessScope, UUID parentGroupId, Collection<UUID> childGroupIds) {
         Set<UUID> requestedIds = Set.copyOf(childGroupIds);
-        GroupHierarchy current = this.hierarchies.loadForMutation();
+        GroupHierarchy current = this.hierarchies.loadForMutation(accessScope);
         requireGroup(parentGroupId, current);
         requireChildren(requestedIds, current);
 
@@ -153,9 +161,11 @@ public class DefaultGroupService implements GroupService {
     }
 
     @Override
-    public void setRoles(UUID groupId, Collection<UUID> roleIds) {
-        this.requireGroup(groupId);
-        this.grantAssignments.setRoles(IdentitySubjects.group(groupId), roleIds);
+    public void setRoles(AccessScope accessScope, UUID groupId, Collection<UUID> roleIds) {
+        if (this.groups.owned(accessScope, Set.of(groupId)).isEmpty()) {
+            throw new GroupException(GroupException.Type.NOT_FOUND, "Group not found");
+        }
+        this.grantAssignments.setRoles(accessScope, IdentitySubjects.group(groupId), roleIds);
     }
 
     private void requireGroup(UUID id) {

@@ -16,6 +16,7 @@ class OpenApiGenerationConfiguration {
             .group("v0")
             .pathsToMatch("/api/v{version}/**")
             .addOperationCustomizer(new FilterByOpenApiCustomizer(schemas))
+            .addOperationCustomizer(new AccessScopeOpenApiCustomizer())
             .addOpenApiCustomizer(openApi ->
                 openApi.info(new Info().title("Taskmigo API").version("v0").description("Taskmigo API"))
             )

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.log.AclLogDetail.Input;
 import io.taskmigo.authorization.log.AclLogDetail.ObjectReading;
 import io.taskmigo.authorization.log.AclLogEntryInfo;
@@ -143,6 +144,7 @@ class DefaultAclLogServiceTest {
             new UUID(0L, 3L),
             "linh.tran",
             "Linh Tran",
+            AccessScope.INSTANCE,
             "GET",
             "/api/v0/tickets/1",
             200,

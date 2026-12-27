@@ -4,6 +4,7 @@ import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.model.AuditChange;
 import io.taskmigo.audit.model.AuditChanges;
 import io.taskmigo.audit.model.AuditOperation;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import io.taskmigo.identity.authorization.IdentitySubjects;
@@ -27,7 +28,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.transaction.annotation.Transactional;
 
-/// Reconciles managed Identity state through canonical User, Membership, and Access Control contracts.
+/// Reconciles managed Identity state of the Instance through canonical User, Membership, and Access Control contracts.
 @Transactional
 public class DefaultIdentityProvisioningService implements IdentityProvisioningService {
 
@@ -106,9 +107,9 @@ public class DefaultIdentityProvisioningService implements IdentityProvisioningS
 
         UUID id = mutation.id();
         if (mutation.created()) {
-            this.grantAssignments.setRoles(IdentitySubjects.user(id), requestedRoleIds);
-            this.grantAssignments.setStatements(IdentitySubjects.user(id), Set.of());
-            this.memberships.setGroupsForUser(id, requestedGroupIds);
+            this.grantAssignments.setRoles(AccessScope.INSTANCE, IdentitySubjects.user(id), requestedRoleIds);
+            this.grantAssignments.setStatements(AccessScope.INSTANCE, IdentitySubjects.user(id), Set.of());
+            this.memberships.setGroupsForUser(AccessScope.INSTANCE, id, requestedGroupIds);
             this.audits.record(ENTITY_TYPE, id, AuditOperation.CREATE, () -> {
                 User created = this.users.findByUsername(username).orElseThrow();
                 AuditChanges changes = AuditChanges.builder()
@@ -126,9 +127,9 @@ public class DefaultIdentityProvisioningService implements IdentityProvisioningS
             return new IdentityProvisioningResult<>(id, IdentityProvisioningResult.Change.CREATED);
         }
 
-        Set<UUID> beforeRoleIds = this.grantQueries.roleIds(IdentitySubjects.user(id));
-        Set<UUID> beforeStatementIds = this.grantQueries.statementIds(IdentitySubjects.user(id));
-        Set<UUID> beforeGroupIds = Set.copyOf(this.memberships.groupsForUser(id));
+        Set<UUID> beforeRoleIds = this.grantQueries.roleIds(AccessScope.INSTANCE, IdentitySubjects.user(id));
+        Set<UUID> beforeStatementIds = this.grantQueries.statementIds(AccessScope.INSTANCE, IdentitySubjects.user(id));
+        Set<UUID> beforeGroupIds = this.memberships.groupsForUser(AccessScope.INSTANCE, id);
 
         boolean rolesChanged = !beforeRoleIds.equals(requestedRoleIds);
         boolean statementsChanged = !beforeStatementIds.isEmpty();
@@ -137,15 +138,15 @@ public class DefaultIdentityProvisioningService implements IdentityProvisioningS
         List<AuditChange> changes = new ArrayList<>(mutation.changes());
         if (rolesChanged) {
             changes.add(AuditChange.visible("roleIds", ordered(beforeRoleIds), ordered(requestedRoleIds)));
-            this.grantAssignments.setRoles(IdentitySubjects.user(id), requestedRoleIds);
+            this.grantAssignments.setRoles(AccessScope.INSTANCE, IdentitySubjects.user(id), requestedRoleIds);
         }
         if (statementsChanged) {
             changes.add(AuditChange.visible("statementIds", ordered(beforeStatementIds), List.of()));
-            this.grantAssignments.setStatements(IdentitySubjects.user(id), Set.of());
+            this.grantAssignments.setStatements(AccessScope.INSTANCE, IdentitySubjects.user(id), Set.of());
         }
         if (groupsChanged) {
             changes.add(AuditChange.visible("groupIds", ordered(beforeGroupIds), ordered(requestedGroupIds)));
-            this.memberships.setGroupsForUser(id, requestedGroupIds);
+            this.memberships.setGroupsForUser(AccessScope.INSTANCE, id, requestedGroupIds);
         }
 
         if (changes.isEmpty()) {

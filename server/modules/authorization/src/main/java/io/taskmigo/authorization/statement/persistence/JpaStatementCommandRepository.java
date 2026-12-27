@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.statement.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.statement.StatementException;
 import io.taskmigo.authorization.statement.application.StatementCommandRepository;
 import io.taskmigo.authorization.statement.domain.Statement;
@@ -25,8 +26,10 @@ public class JpaStatementCommandRepository implements StatementCommandRepository
     }
 
     @Override
-    public Optional<Statement> findByCode(StatementCode code) {
-        return this.statements.findByCode(code.value()).map(StatementEntity::toDomain);
+    public Optional<Statement> findByCode(AccessScope accessScope, StatementCode code) {
+        return this.statements
+            .findByAccessScopeIdAndCode(accessScope.id(), code.value())
+            .map(StatementEntity::toDomain);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package io.taskmigo.web.api.v0.testing;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.identity.authorization.IdentitySubjects;
 import java.util.Collection;
@@ -13,6 +14,6 @@ public final class DirectStatements {
 
     /// Replaces the complete set of Statements directly assigned to the User.
     public static void replace(SubjectGrantAssignmentService grants, UUID userId, Collection<UUID> statementIds) {
-        grants.setStatements(IdentitySubjects.user(userId), Set.copyOf(statementIds));
+        grants.setStatements(AccessScope.INSTANCE, IdentitySubjects.user(userId), Set.copyOf(statementIds));
     }
 }

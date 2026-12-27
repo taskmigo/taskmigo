@@ -6,6 +6,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.identity.group.application.internal.GroupMutationResult;
 import io.taskmigo.identity.group.domain.Group;
 import io.taskmigo.identity.group.domain.GroupCode;
@@ -28,12 +29,17 @@ class DefaultGroupCommandServiceTest {
     void shouldCreateManagedGroupWhenCodeIsMissing() {
         // Arrange
         GroupCommandRepository groups = mock(GroupCommandRepository.class);
-        when(groups.findByCode(GroupCode.of("engineering"))).thenReturn(Optional.empty());
+        when(groups.findByCode(AccessScope.INSTANCE, GroupCode.of("engineering"))).thenReturn(Optional.empty());
         var service = new DefaultGroupCommandService(groups);
         ArgumentCaptor<Group> saved = ArgumentCaptor.forClass(Group.class);
 
         // Act
-        GroupMutationResult result = service.reconcileManaged(" engineering ", " Engineering ", "managed");
+        GroupMutationResult result = service.reconcileManaged(
+            AccessScope.INSTANCE,
+            " engineering ",
+            " Engineering ",
+            "managed"
+        );
 
         // Assert
         assertThat(result.created()).isTrue();
@@ -54,12 +60,19 @@ class DefaultGroupCommandServiceTest {
     void shouldNotSaveManagedGroupWhenProfileAlreadyMatches() {
         // Arrange
         GroupCommandRepository groups = mock(GroupCommandRepository.class);
-        Group existing = Group.restore(UUID.randomUUID(), "engineering", "Engineering", null, true);
-        when(groups.findByCode(GroupCode.of("engineering"))).thenReturn(Optional.of(existing));
+        Group existing = Group.restore(
+            UUID.randomUUID(),
+            AccessScope.INSTANCE,
+            "engineering",
+            "Engineering",
+            null,
+            true
+        );
+        when(groups.findByCode(AccessScope.INSTANCE, GroupCode.of("engineering"))).thenReturn(Optional.of(existing));
         var service = new DefaultGroupCommandService(groups);
 
         // Act
-        GroupMutationResult result = service.reconcileManaged("engineering", "Engineering", null);
+        GroupMutationResult result = service.reconcileManaged(AccessScope.INSTANCE, "engineering", "Engineering", null);
 
         // Assert
         assertThat(result).isEqualTo(new GroupMutationResult(existing.id(), false, false));

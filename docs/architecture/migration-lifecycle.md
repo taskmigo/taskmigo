@@ -25,21 +25,23 @@ flowchart TB
         reconcile --> fresh{"First installation"}
         fresh -->|Yes| install["Install and baseline upgrades"]
         fresh -->|No| upgrade["Execute pending upgrades"]
-        install --> record["Record target version"]
-        upgrade --> record
+        install --> scopes["Restore access scopes"]
+        upgrade --> scopes
+        scopes --> record["Record target version"]
     end
 ```
 
 Arrows represent execution order. Flyway runs before the data transaction; the startup adapter invokes the pipeline once. Failed retryable data attempts roll back before the next attempt.
 
-| Responsibility                  | Owner                                                                                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Database schema                 | [Versioned Flyway SQL](../../server/modules/database/src/main/resources/db/migration/V1__schema.sql)                                 |
-| Runtime orchestration and retry | [MigrationPipeline](../../server/apps/migration/src/main/java/io/taskmigo/migration/MigrationPipeline.java)                          |
-| Managed declarations            | [ReconciliationExecutor](../../server/apps/migration/src/main/java/io/taskmigo/migration/reconciliation/ReconciliationExecutor.java) |
-| First installation              | [InstallStep](../../server/apps/migration/src/main/java/io/taskmigo/migration/install/InstallStep.java)                              |
-| Historical transformations      | [UpgradeExecutor](../../server/apps/migration/src/main/java/io/taskmigo/migration/upgrade/UpgradeExecutor.java)                      |
-| Installed product version       | [InstallationStateStore](../../server/apps/migration/src/main/java/io/taskmigo/migration/history/InstallationStateStore.java)        |
+| Responsibility                  | Owner                                                                                                                                          |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database schema                 | [Versioned Flyway SQL](../../server/modules/database/src/main/resources/db/migration/V1__schema.sql)                                           |
+| Runtime orchestration and retry | [MigrationPipeline](../../server/apps/migration/src/main/java/io/taskmigo/migration/MigrationPipeline.java)                                    |
+| Managed declarations            | [ReconciliationExecutor](../../server/apps/migration/src/main/java/io/taskmigo/migration/reconciliation/ReconciliationExecutor.java)           |
+| First installation              | [InstallStep](../../server/apps/migration/src/main/java/io/taskmigo/migration/install/InstallStep.java)                                        |
+| Historical transformations      | [UpgradeExecutor](../../server/apps/migration/src/main/java/io/taskmigo/migration/upgrade/UpgradeExecutor.java)                                |
+| Access scopes                   | [AccessScopeReconciler](../../server/apps/migration/src/main/java/io/taskmigo/migration/reconciliation/accessscope/AccessScopeReconciler.java) |
+| Installed product version       | [InstallationStateStore](../../server/apps/migration/src/main/java/io/taskmigo/migration/history/InstallationStateStore.java)                  |
 
 ## Boundaries
 
@@ -48,6 +50,7 @@ Arrows represent execution order. Flyway runs before the data transaction; the s
 - The installation_state row is the sole lifecycle authority. No row means first installation; an existing row means pending upgrades only. The target build version is stored even when no historical step is required.
 - First-install definitions are read only on the install path. The example Ticket flag affects only the example, not required registry initialization; no example is backfilled on upgrade. See [TicketBootstrapStep](../../server/apps/migration/src/main/java/io/taskmigo/migration/install/ticket/TicketBootstrapStep.java) and [Workspace specification](../product/workspace.md) for the consumer-specific behavior.
 - The default Organization is established by a first-install step and by a stable historical upgrade step for already-installed databases using the current schema. This resource is not a managed declaration, and its identity is preserved on repeat migration. See [Organization and Project ownership](organization-project-ownership.md).
+- Access scopes are restored after installation or upgrade, because the default Organization must exist. This step sets up the default Organization once, with the User `admin` as its first administrator when there is one, and then restores the managed Role and Statements of every Organization and Project. It never changes a grant in an access scope that is set up already. See [Access scopes](access-scopes.md).
 - Managed definitions and ordinary user data have distinct ownership. Do not introduce nontransactional effects into a retryable data transaction.
 
 ## Runtime behavior

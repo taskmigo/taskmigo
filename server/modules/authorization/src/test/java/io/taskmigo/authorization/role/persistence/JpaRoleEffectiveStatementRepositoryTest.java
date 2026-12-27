@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.domain.Role;
 import java.util.List;
 import java.util.Set;
@@ -37,10 +38,18 @@ class JpaRoleEffectiveStatementRepositoryTest {
             )
         );
         RoleEntity directRole = RoleEntity.from(
-            Role.restore(directRoleId, "direct", "Direct", null, Set.of(directStatementId, sharedStatementId), false)
+            Role.restore(
+                directRoleId,
+                AccessScope.INSTANCE,
+                "direct",
+                "Direct",
+                null,
+                Set.of(directStatementId, sharedStatementId),
+                false
+            )
         );
         RoleEntity childRole = RoleEntity.from(
-            Role.restore(childRoleId, "child1", "Child", null, Set.of(sharedStatementId), false)
+            Role.restore(childRoleId, AccessScope.INSTANCE, "child1", "Child", null, Set.of(sharedStatementId), false)
         );
         when(roles.findDistinctByIdIn(anyCollection())).thenReturn(List.of(directRole, childRole));
         JpaRoleEffectiveStatementRepository repository = new JpaRoleEffectiveStatementRepository(roles, closures);

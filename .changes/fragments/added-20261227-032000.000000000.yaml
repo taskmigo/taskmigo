@@ -1,0 +1,11 @@
+---
+kind: added
+body: |
+  Organizations and Projects can have their own access rules, and giving access is now a permission of its own.
+
+  - Groups, Roles, Statements and grants belong to the Instance, an Organization or a Project. The API selects one with organizationId and projectId, the SDK with accessScope, and each Organization and Project has its own administrator Role.
+  - A Statement of the Instance says where it applies: there, in one or every Organization or Project, or everywhere.
+  - Whoever gives access needs a Delegation Statement. System Operator and Administrator have one; a custom Role that manages access can only take access away until it gets a Delegation Allow.
+  - The ACL log explains decisions about given access, and records requests about one Role or Group, which were missing.
+  - The database schema changed in place, so reset development databases.
+time: 2026-12-27T03:20:00Z

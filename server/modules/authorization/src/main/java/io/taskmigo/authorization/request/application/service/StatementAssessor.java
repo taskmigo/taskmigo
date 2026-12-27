@@ -32,8 +32,8 @@ public final class StatementAssessor {
         this.objects = objects;
     }
 
-    /// Evaluates one Statement, or returns null when its target does not cover the request or it needs a resource that
-    /// is not given.
+    /// Evaluates one Statement, or returns null when its target does not cover the request, it needs a resource that is
+    /// not given, or it is about delegation, which only a real change can answer.
     ///
     /// @param compiled the policies compiled so far, for callers that evaluate the same Statements many times
     /// @param missing receives every mandatory attribute that a policy reads and the resource does not have
@@ -49,7 +49,7 @@ public final class StatementAssessor {
     ) {
         Compiled policy;
         try {
-            if (!StatementArtifactFactory.covers(statement, method, path)) {
+            if (statement.scope() == Scope.DELEGATION || !StatementArtifactFactory.covers(statement, method, path)) {
                 return null;
             }
             policy = compiled.computeIfAbsent(statement, this::compile);
@@ -62,7 +62,7 @@ public final class StatementAssessor {
             return new Assessment(statement, sources, Scope.REQUEST, Outcome.FAILS, false, Set.of(), policy.error());
         }
         if (statement.scope() == Scope.REQUEST) {
-            Outcome outcome = switch (conditions.evaluate(artifact.policy())) {
+            Outcome outcome = switch (conditions.evaluate(artifact)) {
                 case MATCHES -> matched(statement);
                 case DOES_NOT_MATCH -> Outcome.DOES_NOT_MATCH;
                 case ERROR -> Outcome.FAILS;
@@ -127,7 +127,8 @@ public final class StatementAssessor {
             return action.decision().allowed() && withResource ? of(assessments, Scope.OBJECT) : action;
         }
 
-        private static Ruling of(List<Assessment> assessments, Scope stage) {
+        /// Decides one stage with the Statements that speak about it.
+        public static Ruling of(List<Assessment> assessments, Scope stage) {
             // A failure and a matching Deny both deny; a failure stops the live authorization first.
             for (Outcome outcome : List.of(Outcome.FAILS, Outcome.DENIES, Outcome.ALLOWS)) {
                 if (assessments.stream().anyMatch(each -> each.stage() == stage && each.outcome() == outcome)) {

@@ -16,4 +16,7 @@ public interface EffectiveSubjectResolver {
     /// Returns the given Groups and every Group whose grants their members get. An unknown Group is left out, and the
     /// work does not grow with the number of Groups.
     Set<SubjectRef> expandGroups(Collection<UUID> groupIds);
+
+    /// Returns whether another subject gets the grants of the Group, as a member or as a Group that has it.
+    boolean isGroupUsed(UUID groupId);
 }

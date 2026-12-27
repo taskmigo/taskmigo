@@ -2,13 +2,19 @@ package io.taskmigo.authorization.statement.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.audit.application.record.AuditRecorder;
+import io.taskmigo.audit.model.AuditOperation;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.core.AuthorizationException;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.StatementException;
 import io.taskmigo.authorization.statement.application.internal.StatementCommandService;
 import io.taskmigo.authorization.statement.domain.Statement;
@@ -26,7 +32,12 @@ class DefaultStatementServiceTest {
 
     private final StatementCommandService commands = mock(StatementCommandService.class);
     private final StatementQueryRepository statements = mock(StatementQueryRepository.class);
-    private final DefaultStatementService service = new DefaultStatementService(this.commands, this.statements);
+    private final AuditRecorder audits = mock(AuditRecorder.class);
+    private final DefaultStatementService service = new DefaultStatementService(
+        this.commands,
+        this.statements,
+        this.audits
+    );
 
     /**
      * Verifies domain rule violations are translated at the published Statement application boundary.
@@ -40,19 +51,34 @@ class DefaultStatementServiceTest {
         // Arrange
         when(
             this.commands.createRuntime(
-                "users_read",
-                null,
-                Effect.ALLOW,
-                Scope.REQUEST,
-                "GET",
-                "/users",
-                "return true;"
+                AccessScope.INSTANCE,
+                new StatementDefinition(
+                    "users_read",
+                    null,
+                    Effect.ALLOW,
+                    Scope.REQUEST,
+                    "GET",
+                    "/users",
+                    "return true;"
+                )
             )
         ).thenThrow(StatementRuleViolation.duplicateCode());
 
         // Act + Assert
         assertThatThrownBy(() ->
-            this.service.create("users_read", null, Effect.ALLOW, Scope.REQUEST, "GET", "/users", "return true;")
+            this.service.create(
+                AccessScope.INSTANCE,
+                new StatementDefinition(
+                    "users_read",
+                    null,
+                    Effect.ALLOW,
+                    Scope.REQUEST,
+                    "GET",
+                    "/users",
+                    "return true;"
+                ),
+                _ -> {}
+            )
         )
             .isInstanceOf(AuthorizationException.class)
             .hasMessage("Statement code already exists");
@@ -62,7 +88,7 @@ class DefaultStatementServiceTest {
      * Verifies an existing Statement is deleted through the canonical command path.
      *
      * Given: a Statement id that resolves to a canonical Statement aggregate.
-     * Expect: the command service receives exactly that Statement for deletion.
+     * Expect: the command service receives exactly that Statement for deletion, and the deletion is audited.
      */
     @Test
     @DisplayName("deletes an existing statement through the command service")
@@ -70,13 +96,14 @@ class DefaultStatementServiceTest {
         // Arrange
         UUID id = UUID.randomUUID();
         Statement statement = mock(Statement.class);
-        when(this.commands.findById(id)).thenReturn(Optional.of(statement));
+        when(this.commands.findById(AccessScope.INSTANCE, id)).thenReturn(Optional.of(statement));
 
         // Act
-        this.service.deleteStatement(id);
+        this.service.deleteStatement(AccessScope.INSTANCE, id);
 
         // Assert
         verify(this.commands).delete(statement);
+        verify(this.audits).record(eq("statement"), eq(id), eq(AuditOperation.DELETE), any());
     }
 
     /**
@@ -90,10 +117,10 @@ class DefaultStatementServiceTest {
     void shouldReportNotFoundWhenStatementDoesNotExist() {
         // Arrange
         UUID id = UUID.randomUUID();
-        when(this.commands.findById(id)).thenReturn(Optional.empty());
+        when(this.commands.findById(AccessScope.INSTANCE, id)).thenReturn(Optional.empty());
 
         // Act + Assert
-        assertThatThrownBy(() -> this.service.deleteStatement(id)).isInstanceOfSatisfying(
+        assertThatThrownBy(() -> this.service.deleteStatement(AccessScope.INSTANCE, id)).isInstanceOfSatisfying(
             StatementException.class,
             exception -> {
                 assertThat(exception.type()).isEqualTo(DomainFailureType.NOT_FOUND);
@@ -113,10 +140,10 @@ class DefaultStatementServiceTest {
     void shouldRejectRequiredStatementsWhenQueryRepositoryIsIncomplete() {
         // Arrange
         UUID id = UUID.randomUUID();
-        when(this.statements.containsAll(Set.of(id))).thenReturn(false);
+        when(this.statements.containsAll(AccessScope.INSTANCE, Set.of(id))).thenReturn(false);
 
         // Act + Assert
-        assertThatThrownBy(() -> this.service.requireStatements(Set.of(id)))
+        assertThatThrownBy(() -> this.service.requireStatements(AccessScope.INSTANCE, Set.of(id)))
             .isInstanceOf(AuthorizationException.class)
             .hasMessage("One or more Statements do not exist");
     }

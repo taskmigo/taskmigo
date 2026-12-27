@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.request.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
 import io.taskmigo.authorization.role.application.RoleEffectiveStatementRepository;
@@ -42,10 +43,12 @@ public class JpaEffectiveStatementResolver implements EffectiveStatementResolver
     /// Resolves direct subject Statements plus Statements reachable through bound Roles.
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, propagation = Propagation.REQUIRES_NEW)
     @Override
-    public List<EffectiveStatement> resolve(UUID principalId) {
+    public List<EffectiveStatement> resolve(UUID principalId, AccessScope accessScope) {
         return this.resolveEntities(principalId)
             .stream()
-            .map(entity -> new EffectiveStatement(entity.info()))
+            .map(StatementEntity::info)
+            .filter(statement -> statement.applicability().covers(accessScope))
+            .map(EffectiveStatement::new)
             .toList();
     }
 

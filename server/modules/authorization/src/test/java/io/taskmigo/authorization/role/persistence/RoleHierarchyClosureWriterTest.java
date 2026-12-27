@@ -1,13 +1,13 @@
 package io.taskmigo.authorization.role.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
+import jakarta.persistence.metamodel.SingularAttribute;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -23,8 +23,12 @@ class RoleHierarchyClosureWriterTest {
     private static final UUID CHILD_ID = UUID.fromString("00000000-0000-0000-0000-000000000002");
     private static final UUID LEAF_ID = UUID.fromString("00000000-0000-0000-0000-000000000003");
 
-    private final EntityManager entityManager = mock(EntityManager.class);
+    private final EntityManager entityManager = mock(EntityManager.class, RETURNS_DEEP_STUBS);
     private final RoleHierarchyClosureWriter writer = new RoleHierarchyClosureWriter(this.entityManager);
+
+    private final SingularAttribute<TestClosure, UUID> closureId = mock();
+
+    private final SingularAttribute<UUID, UUID> ancestorId = mock();
 
     /**
      * Verifies closure rebuilds deduplicate repeated nodes and reachable descendants.
@@ -49,8 +53,6 @@ class RoleHierarchyClosureWriterTest {
             LEAF_ID,
             List.of(LEAF_ID)
         );
-        Query deleteQuery = mock(Query.class);
-        when(this.entityManager.createQuery("delete from TestClosure")).thenReturn(deleteQuery);
         ArgumentCaptor<TestClosure> rows = ArgumentCaptor.forClass(TestClosure.class);
 
         this.writer.replace(
@@ -58,10 +60,11 @@ class RoleHierarchyClosureWriterTest {
             TestNode::id,
             id -> Objects.requireNonNull(reachable.get(id)),
             TestClosure::new,
+            this.closureId,
+            this.ancestorId,
             TestClosure.class
         );
 
-        verify(this.entityManager).createQuery("delete from TestClosure");
         verify(this.entityManager).clear();
         verify(this.entityManager, times(6)).persist(rows.capture());
         assertThat(rows.getAllValues())

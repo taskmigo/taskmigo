@@ -11,6 +11,9 @@ import static org.mockito.Mockito.when;
 
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.model.AuditOperation;
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.delegation.AccessState;
+import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
@@ -21,7 +24,6 @@ import io.taskmigo.identity.user.UserException;
 import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.application.internal.UserCommandService;
 import io.taskmigo.identity.user.domain.User;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -38,6 +40,7 @@ class UserUpdateApplicationServiceTest {
     private final SubjectGrantAssignmentService grantAssignments = mock(SubjectGrantAssignmentService.class);
     private final GroupService groups = mock(GroupService.class);
     private final MembershipService memberships = mock(MembershipService.class);
+    private final AccessInventory access = mock(AccessInventory.class);
     private final AuditRecorder audits = mock(AuditRecorder.class);
     private final UserUpdateApplicationService service = new UserUpdateApplicationService(
         this.queries,
@@ -46,6 +49,7 @@ class UserUpdateApplicationServiceTest {
         this.grantAssignments,
         this.groups,
         this.memberships,
+        this.access,
         this.audits
     );
 
@@ -61,13 +65,13 @@ class UserUpdateApplicationServiceTest {
         when(this.queries.findForUpdate(id, authorization)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() ->
-            this.service.update(id, authorization, null, "Ada", null, Set.of(), Set.of())
+            this.service.update(id, authorization, null, "Ada", null, Set.of(), Set.of(), _ -> {})
         ).isInstanceOfSatisfying(UserException.class, exception ->
             assertThat(exception.type()).isEqualTo(DomainFailureType.NOT_FOUND)
         );
         verify(this.users, never()).save(any());
-        verify(this.grantAssignments, never()).setRoles(any(), any());
-        verify(this.memberships, never()).setGroupsForUser(any(), any());
+        verify(this.grantAssignments, never()).setRoles(any(), any(), any());
+        verify(this.memberships, never()).setGroupsForUser(any(), any(), any());
         verify(this.audits, never()).record(any(String.class), any(UUID.class), any(), any());
     }
 
@@ -86,8 +90,9 @@ class UserUpdateApplicationServiceTest {
         User target = User.register(id, "ada", Set.of("ada@example.com"), "Ada", "Lovelace");
         ObjectAuthorizationPredicate<UserInfo> authorization = authorization();
         when(this.queries.findForUpdate(id, authorization)).thenReturn(Optional.of(target));
-        when(this.grantQueries.roleIds(any())).thenReturn(Set.of(oldRole));
-        when(this.memberships.groupsForUser(id)).thenReturn(List.of(oldGroup));
+        when(this.grantQueries.roleIds(any(), any())).thenReturn(Set.of(oldRole));
+        when(this.memberships.groupsForUser(AccessScope.INSTANCE, id)).thenReturn(Set.of(oldGroup));
+        when(this.access.ofUser(id)).thenReturn(AccessState.NOTHING);
 
         this.service.update(
             id,
@@ -96,14 +101,15 @@ class UserUpdateApplicationServiceTest {
             "Ada",
             "King",
             Set.of(newRole),
-            Set.of(newGroup)
+            Set.of(newGroup),
+            _ -> {}
         );
 
         assertThat(target.profile().lastName()).isEqualTo("King");
         verify(this.users).save(target);
-        verify(this.groups).requireGroups(Set.of(newGroup));
-        verify(this.grantAssignments).setRoles(any(), eq(Set.of(newRole)));
-        verify(this.memberships).setGroupsForUser(id, Set.of(newGroup));
+        verify(this.groups).requireGroups(AccessScope.INSTANCE, Set.of(newGroup));
+        verify(this.grantAssignments).setRoles(eq(AccessScope.INSTANCE), any(), eq(Set.of(newRole)));
+        verify(this.memberships).setGroupsForUser(AccessScope.INSTANCE, id, Set.of(newGroup));
         verify(this.audits).record(eq("user"), eq(id), eq(AuditOperation.UPDATE), any());
     }
 
@@ -120,8 +126,9 @@ class UserUpdateApplicationServiceTest {
         User target = User.register(id, "ada", Set.of("ada@example.com"), "Ada", "Lovelace");
         ObjectAuthorizationPredicate<UserInfo> authorization = authorization();
         when(this.queries.findForUpdate(id, authorization)).thenReturn(Optional.of(target));
-        when(this.grantQueries.roleIds(any())).thenReturn(Set.of(role));
-        when(this.memberships.groupsForUser(id)).thenReturn(List.of(group));
+        when(this.grantQueries.roleIds(any(), any())).thenReturn(Set.of(role));
+        when(this.memberships.groupsForUser(AccessScope.INSTANCE, id)).thenReturn(Set.of(group));
+        when(this.access.ofUser(id)).thenReturn(AccessState.NOTHING);
 
         this.service.update(
             id,
@@ -130,12 +137,13 @@ class UserUpdateApplicationServiceTest {
             " Ada ",
             "Lovelace",
             Set.of(role),
-            Set.of(group)
+            Set.of(group),
+            _ -> {}
         );
 
         verify(this.users, never()).save(any());
-        verify(this.grantAssignments, never()).setRoles(any(), any());
-        verify(this.memberships, never()).setGroupsForUser(any(), any());
+        verify(this.grantAssignments, never()).setRoles(any(), any(), any());
+        verify(this.memberships, never()).setGroupsForUser(any(), any(), any());
         verify(this.audits, never()).record(any(String.class), any(UUID.class), any(), any());
     }
 
@@ -152,7 +160,7 @@ class UserUpdateApplicationServiceTest {
         when(this.queries.findForUpdate(id, authorization)).thenReturn(Optional.of(target));
 
         assertThatThrownBy(() ->
-            this.service.update(id, authorization, null, null, " ", null, null)
+            this.service.update(id, authorization, null, null, " ", null, null, _ -> {})
         ).isInstanceOfSatisfying(UserException.class, exception ->
             assertThat(exception.type()).isEqualTo(DomainFailureType.INVALID_INPUT)
         );

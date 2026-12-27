@@ -1,6 +1,7 @@
 package io.taskmigo.identity.user.configuration;
 
 import io.taskmigo.audit.application.record.AuditRecorder;
+import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import io.taskmigo.identity.configuration.application.api.ConfigurationService;
@@ -18,6 +19,7 @@ import io.taskmigo.identity.user.application.DefaultUserService;
 import io.taskmigo.identity.user.application.DefaultUserSessionLifecycleService;
 import io.taskmigo.identity.user.application.DefaultUserTimeZoneService;
 import io.taskmigo.identity.user.application.DefaultUserTombstoneService;
+import io.taskmigo.identity.user.application.ScopedGrantApplicationService;
 import io.taskmigo.identity.user.application.TimeZoneCatalog;
 import io.taskmigo.identity.user.application.UserAccessRevocationService;
 import io.taskmigo.identity.user.application.UserAuditScrubber;
@@ -33,6 +35,7 @@ import io.taskmigo.identity.user.application.UserSessionStore;
 import io.taskmigo.identity.user.application.UserSettingsRepository;
 import io.taskmigo.identity.user.application.UserTimeZoneRepository;
 import io.taskmigo.identity.user.application.UserUpdateApplicationService;
+import io.taskmigo.identity.user.application.api.ScopedGrantService;
 import io.taskmigo.identity.user.application.api.UserCredentialService;
 import io.taskmigo.identity.user.application.api.UserDisplayService;
 import io.taskmigo.identity.user.application.api.UserLanguageService;
@@ -172,9 +175,10 @@ class UserApplicationConfiguration {
         SubjectGrantAssignmentService grantAssignments,
         GroupService groups,
         MembershipService memberships,
+        AccessInventory access,
         AuditRecorder audits
     ) {
-        return new UserRegistrationApplicationService(users, grantAssignments, groups, memberships, audits);
+        return new UserRegistrationApplicationService(users, grantAssignments, groups, memberships, access, audits);
     }
 
     @Bean
@@ -185,6 +189,7 @@ class UserApplicationConfiguration {
         SubjectGrantAssignmentService grantAssignments,
         GroupService groups,
         MembershipService memberships,
+        AccessInventory access,
         AuditRecorder audits
     ) {
         return new UserUpdateApplicationService(
@@ -194,7 +199,20 @@ class UserApplicationConfiguration {
             grantAssignments,
             groups,
             memberships,
+            access,
             audits
         );
+    }
+
+    @Bean
+    ScopedGrantService scopedGrantApplicationService(
+        UserQueryRepository users,
+        SubjectGrantQueryService grantQueries,
+        SubjectGrantAssignmentService grantAssignments,
+        MembershipService memberships,
+        AccessInventory access,
+        AuditRecorder audits
+    ) {
+        return new ScopedGrantApplicationService(users, grantQueries, grantAssignments, memberships, access, audits);
     }
 }

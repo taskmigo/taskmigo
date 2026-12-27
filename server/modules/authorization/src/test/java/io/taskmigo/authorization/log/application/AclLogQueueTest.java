@@ -55,7 +55,7 @@ class AclLogQueueTest {
     @DisplayName("keeps the other entries when one cannot be written")
     void shouldKeepOthersWhenOneEntryCannotBeWritten() {
         // Arrange
-        when(this.effective.resolve(any(), any(), any())).thenReturn(
+        when(this.effective.resolve(any(), any(), any(), any())).thenReturn(
             new Resolution(List.of(), List.of(), List.of(), List.of())
         );
         doAnswer(invocation -> {
@@ -165,9 +165,10 @@ class AclLogQueueTest {
                 new AuthorizationRequest("GET", path, Map.of()),
                 List.of(),
                 granted,
-                FunctionCalls.NONE
+                _ -> FunctionCalls.NONE
             ),
             object,
+            null,
             exchange("", false)
         );
     }

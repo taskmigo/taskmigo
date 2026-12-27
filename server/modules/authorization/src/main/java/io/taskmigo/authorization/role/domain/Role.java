@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.role.domain;
 
+import io.taskmigo.authorization.core.AccessScope;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Set;
@@ -10,13 +11,22 @@ import org.jspecify.annotations.Nullable;
 public final class Role {
 
     private final UUID id;
+    private final AccessScope accessScope;
     private final RoleCode code;
     private RoleProfile profile;
     private Set<UUID> statementIds;
     private boolean managed;
 
-    private Role(UUID id, RoleCode code, RoleProfile profile, Collection<UUID> statementIds, boolean managed) {
+    private Role(
+        UUID id,
+        AccessScope accessScope,
+        RoleCode code,
+        RoleProfile profile,
+        Collection<UUID> statementIds,
+        boolean managed
+    ) {
         this.id = Objects.requireNonNull(id);
+        this.accessScope = Objects.requireNonNull(accessScope);
         this.code = Objects.requireNonNull(code);
         this.profile = Objects.requireNonNull(profile);
         this.statementIds = Set.copyOf(statementIds);
@@ -26,39 +36,68 @@ public final class Role {
     /// Creates a new Role with canonical stable identity, profile, and direct Statement assignments.
     public static Role create(
         UUID id,
+        AccessScope accessScope,
         @Nullable String code,
         @Nullable String displayName,
         @Nullable String description,
         Collection<UUID> statementIds
     ) {
-        return new Role(id, RoleCode.of(code), RoleProfile.of(displayName, description), statementIds, false);
+        return new Role(
+            id,
+            accessScope,
+            RoleCode.of(code),
+            RoleProfile.of(displayName, description),
+            statementIds,
+            false
+        );
     }
 
     /// Creates a Role that the product installs and keeps reconciled.
     public static Role install(
         UUID id,
+        AccessScope accessScope,
         @Nullable String code,
         @Nullable String displayName,
         @Nullable String description,
         Collection<UUID> statementIds
     ) {
-        return new Role(id, RoleCode.of(code), RoleProfile.of(displayName, description), statementIds, true);
+        return new Role(
+            id,
+            accessScope,
+            RoleCode.of(code),
+            RoleProfile.of(displayName, description),
+            statementIds,
+            true
+        );
     }
 
     /// Reconstitutes canonical persisted Role state.
     public static Role restore(
         UUID id,
+        AccessScope accessScope,
         String code,
         String displayName,
         @Nullable String description,
         Collection<UUID> statementIds,
         boolean managed
     ) {
-        return new Role(id, RoleCode.of(code), RoleProfile.of(displayName, description), statementIds, managed);
+        return new Role(
+            id,
+            accessScope,
+            RoleCode.of(code),
+            RoleProfile.of(displayName, description),
+            statementIds,
+            managed
+        );
     }
 
     public UUID id() {
         return this.id;
+    }
+
+    /// Returns the access scope that owns this Role for its whole life.
+    public AccessScope accessScope() {
+        return this.accessScope;
     }
 
     public RoleCode code() {

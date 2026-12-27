@@ -3,6 +3,11 @@ package io.taskmigo.identity.user.application;
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.model.AuditChange;
 import io.taskmigo.audit.model.AuditOperation;
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.delegation.AccessChange;
+import io.taskmigo.authorization.delegation.AccessDelegation;
+import io.taskmigo.authorization.delegation.AccessState;
+import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
@@ -37,6 +42,7 @@ public class UserUpdateApplicationService implements UserUpdateService {
     private final SubjectGrantAssignmentService grantAssignments;
     private final GroupService groups;
     private final MembershipService memberships;
+    private final AccessInventory access;
     private final AuditRecorder audits;
 
     public UserUpdateApplicationService(
@@ -46,6 +52,7 @@ public class UserUpdateApplicationService implements UserUpdateService {
         SubjectGrantAssignmentService grantAssignments,
         GroupService groups,
         MembershipService memberships,
+        AccessInventory access,
         AuditRecorder audits
     ) {
         this.queries = queries;
@@ -54,6 +61,7 @@ public class UserUpdateApplicationService implements UserUpdateService {
         this.grantAssignments = grantAssignments;
         this.groups = groups;
         this.memberships = memberships;
+        this.access = access;
         this.audits = audits;
     }
 
@@ -65,22 +73,27 @@ public class UserUpdateApplicationService implements UserUpdateService {
         @Nullable String firstName,
         @Nullable String lastName,
         @Nullable Collection<UUID> roleIds,
-        @Nullable Collection<UUID> groupIds
+        @Nullable Collection<UUID> groupIds,
+        AccessDelegation delegation
     ) {
+        if (roleIds != null || groupIds != null) {
+            this.access.lock(AccessScope.INSTANCE);
+        }
         User user = this.queries
             .findForUpdate(userId, authorization)
             .orElseThrow(() -> new UserException(UserException.Type.NOT_FOUND, "User not found"));
         if (groupIds != null) {
-            this.groups.requireGroups(Set.copyOf(groupIds));
+            this.groups.requireGroups(AccessScope.INSTANCE, Set.copyOf(groupIds));
         }
 
         List<AuditChange> changes = new ArrayList<>();
         this.updateProfile(user, emails, firstName, lastName, changes);
-        if (roleIds != null) {
-            this.updateRoles(userId, Set.copyOf(roleIds), changes);
-        }
-        if (groupIds != null) {
-            this.updateGroups(userId, Set.copyOf(groupIds), changes);
+        if (roleIds != null || groupIds != null) {
+            AccessState before = this.access.ofUser(userId);
+            this.updateRoles(userId, roleIds, changes);
+            this.updateGroups(userId, groupIds, changes);
+            AccessState after = this.access.ofUser(userId);
+            delegation.require(new AccessChange(AccessScope.INSTANCE, before, after));
         }
         if (!changes.isEmpty()) {
             this.audits.record(ENTITY_TYPE, userId, AuditOperation.UPDATE, () -> changes);
@@ -128,24 +141,32 @@ public class UserUpdateApplicationService implements UserUpdateService {
         }
     }
 
-    private void updateRoles(UUID userId, Set<UUID> requested, List<AuditChange> changes) {
+    private void updateRoles(UUID userId, @Nullable Collection<UUID> roleIds, List<AuditChange> changes) {
+        if (roleIds == null) {
+            return;
+        }
+        Set<UUID> requested = Set.copyOf(roleIds);
         SubjectRef subject = IdentitySubjects.user(userId);
-        Set<UUID> before = this.grantQueries.roleIds(subject);
+        Set<UUID> before = this.grantQueries.roleIds(AccessScope.INSTANCE, subject);
         if (before.equals(requested)) {
             return;
         }
 
-        this.grantAssignments.setRoles(subject, requested);
+        this.grantAssignments.setRoles(AccessScope.INSTANCE, subject, requested);
         changes.add(AuditChange.visible("roleIds", ordered(before), ordered(requested)));
     }
 
-    private void updateGroups(UUID userId, Set<UUID> requested, List<AuditChange> changes) {
-        Set<UUID> before = Set.copyOf(this.memberships.groupsForUser(userId));
+    private void updateGroups(UUID userId, @Nullable Collection<UUID> groupIds, List<AuditChange> changes) {
+        if (groupIds == null) {
+            return;
+        }
+        Set<UUID> requested = Set.copyOf(groupIds);
+        Set<UUID> before = this.memberships.groupsForUser(AccessScope.INSTANCE, userId);
         if (before.equals(requested)) {
             return;
         }
 
-        this.memberships.setGroupsForUser(userId, requested);
+        this.memberships.setGroupsForUser(AccessScope.INSTANCE, userId, requested);
         changes.add(AuditChange.visible("groupIds", ordered(before), ordered(requested)));
     }
 

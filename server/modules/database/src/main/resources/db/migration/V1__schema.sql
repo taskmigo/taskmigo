@@ -36,6 +36,51 @@ CREATE TABLE projects (
     CONSTRAINT ck_projects_archive_time CHECK (archived_at IS NULL OR archived_at >= created_at)
 );
 
+-- An access scope owns Groups, Roles, Statements and grants. It has the identity of the Organization or Project that it
+-- belongs to; the Instance has a fixed one.
+CREATE TABLE access_scopes (
+    id UUID PRIMARY KEY,
+    scope_type VARCHAR(16) NOT NULL,
+    organization_id UUID REFERENCES organizations(id),
+    project_id UUID,
+    CONSTRAINT uk_access_scopes_id_type UNIQUE (id, scope_type),
+    CONSTRAINT fk_access_scopes_project FOREIGN KEY (project_id, organization_id)
+        REFERENCES projects(id, organization_id),
+    CONSTRAINT ck_access_scopes_owner CHECK (
+        (scope_type = 'INSTANCE' AND id = '00000000-0000-5000-8000-000000000000'
+            AND organization_id IS NULL AND project_id IS NULL)
+        OR (scope_type = 'ORGANIZATION' AND organization_id IS NOT NULL AND id = organization_id
+            AND project_id IS NULL)
+        OR (scope_type = 'PROJECT' AND organization_id IS NOT NULL AND project_id IS NOT NULL AND id = project_id)
+    )
+);
+INSERT INTO access_scopes (id, scope_type) VALUES ('00000000-0000-5000-8000-000000000000', 'INSTANCE');
+
+CREATE FUNCTION keep_access_scope()
+RETURNS trigger AS $$
+BEGIN
+    RAISE EXCEPTION 'The access scope of % cannot change', TG_TABLE_NAME USING ERRCODE = 'check_violation';
+END;
+$$ LANGUAGE plpgsql;
+
+-- Refuses a link between two rows of different access scopes.
+-- Arguments: the first table and its column in the link, the second table and its column in the link.
+CREATE FUNCTION require_one_access_scope()
+RETURNS trigger AS $$
+DECLARE
+    same BOOLEAN;
+BEGIN
+    EXECUTE format(
+        'SELECT EXISTS (SELECT 1 FROM %I a JOIN %I b ON a.access_scope_id = b.access_scope_id WHERE a.id = ($1).%I AND b.id = ($1).%I)',
+        TG_ARGV[0], TG_ARGV[2], TG_ARGV[1], TG_ARGV[3]
+    ) INTO same USING NEW;
+    IF NOT same THEN
+        RAISE EXCEPTION '% links two access scopes', TG_TABLE_NAME USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
 CREATE TABLE users (
     id UUID PRIMARY KEY,
     username VARCHAR(100),
@@ -84,11 +129,21 @@ CREATE TABLE user_emails (
 
 CREATE TABLE groups (
     id UUID PRIMARY KEY,
-    code VARCHAR(200) NOT NULL UNIQUE,
+    access_scope_id UUID NOT NULL,
+    access_scope_type VARCHAR(16) NOT NULL,
+    code VARCHAR(200) NOT NULL,
     display_name VARCHAR(200) NOT NULL,
     description VARCHAR(1000),
-    managed BOOLEAN NOT NULL DEFAULT FALSE
+    managed BOOLEAN NOT NULL DEFAULT FALSE,
+    CONSTRAINT uk_groups_access_scope_code UNIQUE (access_scope_id, code),
+    CONSTRAINT fk_groups_access_scope FOREIGN KEY (access_scope_id, access_scope_type)
+        REFERENCES access_scopes(id, scope_type)
 );
+CREATE TRIGGER keep_access_scope
+BEFORE UPDATE ON groups
+FOR EACH ROW
+WHEN (NEW.access_scope_id IS DISTINCT FROM OLD.access_scope_id)
+EXECUTE FUNCTION keep_access_scope();
 
 CREATE TABLE group_members (
     group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
@@ -99,11 +154,21 @@ CREATE INDEX ix_group_members_user_id ON group_members(user_id);
 
 CREATE TABLE roles (
     id UUID PRIMARY KEY,
-    code VARCHAR(255) NOT NULL UNIQUE,
+    access_scope_id UUID NOT NULL,
+    access_scope_type VARCHAR(16) NOT NULL,
+    code VARCHAR(255) NOT NULL,
     display_name VARCHAR(255) NOT NULL,
     description VARCHAR(1000),
-    managed BOOLEAN NOT NULL DEFAULT FALSE
+    managed BOOLEAN NOT NULL DEFAULT FALSE,
+    CONSTRAINT uk_roles_access_scope_code UNIQUE (access_scope_id, code),
+    CONSTRAINT fk_roles_access_scope FOREIGN KEY (access_scope_id, access_scope_type)
+        REFERENCES access_scopes(id, scope_type)
 );
+CREATE TRIGGER keep_access_scope
+BEFORE UPDATE ON roles
+FOR EACH ROW
+WHEN (NEW.access_scope_id IS DISTINCT FROM OLD.access_scope_id)
+EXECUTE FUNCTION keep_access_scope();
 
 CREATE TABLE role_hierarchy (
     parent_role_id UUID NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
@@ -111,6 +176,10 @@ CREATE TABLE role_hierarchy (
     PRIMARY KEY (parent_role_id, child_role_id)
 );
 CREATE INDEX ix_role_hierarchy_child_role_id ON role_hierarchy(child_role_id);
+CREATE TRIGGER require_one_access_scope
+BEFORE INSERT OR UPDATE ON role_hierarchy
+FOR EACH ROW
+EXECUTE FUNCTION require_one_access_scope('roles', 'parent_role_id', 'roles', 'child_role_id');
 
 CREATE TABLE role_hierarchy_closure (
     ancestor_role_id UUID NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
@@ -125,6 +194,10 @@ CREATE TABLE group_hierarchy (
     PRIMARY KEY (parent_group_id, child_group_id)
 );
 CREATE INDEX ix_group_hierarchy_child_group_id ON group_hierarchy(child_group_id);
+CREATE TRIGGER require_one_access_scope
+BEFORE INSERT OR UPDATE ON group_hierarchy
+FOR EACH ROW
+EXECUTE FUNCTION require_one_access_scope('groups', 'parent_group_id', 'groups', 'child_group_id');
 
 CREATE TABLE group_hierarchy_closure (
     ancestor_group_id UUID NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
@@ -135,6 +208,8 @@ CREATE INDEX ix_group_hierarchy_closure_descendant_group_id ON group_hierarchy_c
 
 CREATE TABLE statements (
     id UUID PRIMARY KEY,
+    access_scope_id UUID NOT NULL,
+    access_scope_type VARCHAR(16) NOT NULL,
     code VARCHAR(255) NOT NULL,
     description VARCHAR(1000),
     effect VARCHAR(16) NOT NULL,
@@ -142,13 +217,37 @@ CREATE TABLE statements (
     method VARCHAR(16) NOT NULL,
     path VARCHAR(2000) NOT NULL,
     policy TEXT NOT NULL,
+    applicability VARCHAR(16) NOT NULL,
+    applicable_scope_id UUID,
+    applicable_scope_type VARCHAR(16),
     created_at timestamptz DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamptz DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    CONSTRAINT uk_statements_code UNIQUE (code),
     CONSTRAINT ck_statements_effect CHECK (effect IN ('ALLOW', 'DENY')),
-    CONSTRAINT ck_statements_scope CHECK (scope IN ('OBJECT', 'REQUEST')),
-    CONSTRAINT ck_statements_policy_nonblank CHECK (btrim(policy) <> '')
+    CONSTRAINT ck_statements_scope CHECK (scope IN ('OBJECT', 'REQUEST', 'DELEGATION')),
+    CONSTRAINT ck_statements_policy_nonblank CHECK (btrim(policy) <> ''),
+    CONSTRAINT fk_statements_applicable_scope FOREIGN KEY (applicable_scope_id, applicable_scope_type)
+        REFERENCES access_scopes(id, scope_type),
+    CONSTRAINT ck_statements_applicability CHECK (
+        (applicability = 'EXACT' AND applicable_scope_id IS NOT NULL AND applicable_scope_type IS NOT NULL)
+        OR (applicability = 'SCOPE_TYPE' AND applicable_scope_id IS NULL
+            AND applicable_scope_type IS NOT NULL
+            AND applicable_scope_type IN ('INSTANCE', 'ORGANIZATION', 'PROJECT'))
+        OR (applicability = 'ALL' AND applicable_scope_id IS NULL AND applicable_scope_type IS NULL)
+    ),
+    -- Only a Statement of the Instance applies to another access scope.
+    CONSTRAINT ck_statements_local_applicability CHECK (
+        access_scope_type = 'INSTANCE'
+        OR (applicability = 'EXACT' AND applicable_scope_id IS NOT NULL AND applicable_scope_id = access_scope_id)
+    ),
+    CONSTRAINT uk_statements_access_scope_code UNIQUE (access_scope_id, code),
+    CONSTRAINT fk_statements_access_scope FOREIGN KEY (access_scope_id, access_scope_type)
+        REFERENCES access_scopes(id, scope_type)
 );
+CREATE TRIGGER keep_access_scope
+BEFORE UPDATE ON statements
+FOR EACH ROW
+WHEN (NEW.access_scope_id IS DISTINCT FROM OLD.access_scope_id)
+EXECUTE FUNCTION keep_access_scope();
 
 CREATE FUNCTION set_statement_updated_at()
 RETURNS trigger AS $$
@@ -169,6 +268,10 @@ CREATE TABLE role_statements (
     PRIMARY KEY (role_id, statement_id)
 );
 CREATE INDEX ix_role_statements_statement_id ON role_statements(statement_id);
+CREATE TRIGGER require_one_access_scope
+BEFORE INSERT OR UPDATE ON role_statements
+FOR EACH ROW
+EXECUTE FUNCTION require_one_access_scope('roles', 'role_id', 'statements', 'statement_id');
 
 CREATE TABLE subject_role_bindings (
     id UUID PRIMARY KEY,
@@ -179,6 +282,11 @@ CREATE TABLE subject_role_bindings (
 );
 CREATE INDEX ix_subject_role_bindings_subject ON subject_role_bindings(subject_type, subject_id);
 CREATE INDEX ix_subject_role_bindings_role_id ON subject_role_bindings(role_id);
+CREATE TRIGGER require_one_access_scope
+BEFORE INSERT OR UPDATE ON subject_role_bindings
+FOR EACH ROW
+WHEN (NEW.subject_type = 'identity:group')
+EXECUTE FUNCTION require_one_access_scope('groups', 'subject_id', 'roles', 'role_id');
 
 CREATE TABLE subject_statement_bindings (
     id UUID PRIMARY KEY,
@@ -189,6 +297,11 @@ CREATE TABLE subject_statement_bindings (
 );
 CREATE INDEX ix_subject_statement_bindings_subject ON subject_statement_bindings(subject_type, subject_id);
 CREATE INDEX ix_subject_statement_bindings_statement_id ON subject_statement_bindings(statement_id);
+CREATE TRIGGER require_one_access_scope
+BEFORE INSERT OR UPDATE ON subject_statement_bindings
+FOR EACH ROW
+WHEN (NEW.subject_type = 'identity:group')
+EXECUTE FUNCTION require_one_access_scope('groups', 'subject_id', 'statements', 'statement_id');
 
 CREATE TABLE oauth2_registered_client (
     id varchar(100) NOT NULL,
@@ -279,6 +392,11 @@ CREATE TABLE acl_log_statements (
     method VARCHAR(16) NOT NULL,
     path VARCHAR(2000) NOT NULL,
     policy TEXT NOT NULL,
+    access_scope_id UUID NOT NULL,
+    access_scope_type VARCHAR(16) NOT NULL,
+    applicability VARCHAR(16) NOT NULL,
+    applicable_scope_id UUID,
+    applicable_scope_type VARCHAR(16),
     last_used_at timestamptz(3) NOT NULL
 );
 CREATE TABLE acl_log_access (
@@ -293,6 +411,8 @@ CREATE TABLE acl_log_entries (
     actor_username VARCHAR(100),
     actor_name VARCHAR(201),
     access_id UUID NOT NULL,
+    access_scope_id UUID NOT NULL,
+    access_scope_type VARCHAR(16) NOT NULL,
     method VARCHAR(16) NOT NULL,
     path TEXT NOT NULL,
     response_status INTEGER NOT NULL,
@@ -307,7 +427,7 @@ CREATE TABLE acl_log_entries (
     cookies TEXT,
     request_body_json TEXT,
     response_headers_json TEXT NOT NULL,
-    CONSTRAINT ck_acl_log_entries_decided_in CHECK (decided_in IN ('OBJECT', 'REQUEST')),
+    CONSTRAINT ck_acl_log_entries_decided_in CHECK (decided_in IN ('OBJECT', 'REQUEST', 'DELEGATION')),
     CONSTRAINT ck_acl_log_entries_object_state CHECK (object_state IN ('NONE', 'COLLECTION', 'FOUND', 'MISSING'))
 );
 CREATE INDEX ix_acl_log_entries_order ON acl_log_entries (occurred_at DESC, request_id DESC);

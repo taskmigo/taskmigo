@@ -1,11 +1,11 @@
 package io.taskmigo.identity.membership.application;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.membership.application.api.MembershipService;
 import io.taskmigo.identity.user.UserException;
 import io.taskmigo.identity.user.application.internal.UserCommandService;
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,18 +25,18 @@ public class DefaultMembershipService implements MembershipService {
     }
 
     @Override
-    public void addMember(UUID groupId, UUID userId) {
-        this.groups.requireGroups(Set.of(groupId));
+    public void addMember(AccessScope accessScope, UUID groupId, UUID userId) {
+        this.groups.requireGroups(accessScope, Set.of(groupId));
         this.requireLocked(userId);
         this.memberships.add(groupId, userId);
     }
 
     @Override
-    public void setGroupsForUser(UUID userId, Collection<UUID> groupIds) {
+    public void setGroupsForUser(AccessScope accessScope, UUID userId, Collection<UUID> groupIds) {
         Set<UUID> requested = Set.copyOf(groupIds);
-        this.groups.requireGroups(requested);
+        this.groups.requireGroups(accessScope, requested);
         this.requireLocked(userId);
-        Set<UUID> current = Set.copyOf(this.memberships.groupsForUser(userId));
+        Set<UUID> current = this.groupsForUser(accessScope, userId);
         requested
             .stream()
             .filter(groupId -> !current.contains(groupId))
@@ -49,8 +49,8 @@ public class DefaultMembershipService implements MembershipService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<UUID> groupsForUser(UUID userId) {
-        return this.memberships.groupsForUser(userId);
+    public Set<UUID> groupsForUser(AccessScope accessScope, UUID userId) {
+        return this.groups.ownedGroups(accessScope, this.memberships.groupsForUser(userId));
     }
 
     private void requireLocked(UUID userId) {

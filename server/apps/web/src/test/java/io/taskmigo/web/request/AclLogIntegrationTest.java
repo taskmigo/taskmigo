@@ -18,6 +18,8 @@ import io.taskmigo.ticket.type.application.api.TicketFieldSpec;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import io.taskmigo.web.api.v0.testing.DirectStatements;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateGroupRequest;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateRoleRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateStatementRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateUserRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementApiTarget;
@@ -179,6 +181,41 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
             .doesNotContain("x-taskmigo");
         assertThat(json(entry, "response_headers_json").toString()).contains("x-request-id");
         assertThat(entry.toString()).doesNotContain("url-secret", "cookie-secret", "Body secret", "Bearer ey");
+    }
+
+    /// Verifies that a request about one Role or one Group is recorded with the values that a Statement compared.
+    ///
+    /// Given: a Role and a Group, each read and renamed.
+    /// Expect: each of the four requests has an entry that found the object.
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0012")
+    @Tag("issue:702")
+    @DisplayName("records requests about one role or group")
+    void shouldFindObjectWhenRoleOrGroupIsAddressed() {
+        String code = "recorded-" + UUID.randomUUID();
+        String role =
+            "/api/v0/roles/" +
+            this.api()
+                .roles()
+                .create(new CreateRoleRequest(code, null, Set.of()));
+        String group =
+            "/api/v0/groups/" +
+            this.api()
+                .groups()
+                .create(new CreateGroupRequest(code, null, Set.of(), Set.of()));
+        this.grant("allow", "object", "*", "/api/v0/(roles|groups)/[^/]+", "object.code == \"" + code + "\"");
+
+        for (String path : List.of(role, group)) {
+            for (ResponseEntity<String> response : List.of(
+                this.send(HttpMethod.GET, path, null),
+                this.send(HttpMethod.PATCH, path, "{\"displayName\":\"Renamed\"}")
+            )) {
+                assertThat(response.getStatusCode().value()).isEqualTo(200);
+                Map<String, @Nullable Object> entry = this.entry(response);
+                assertThat(entry).containsEntry("object_state", "FOUND").containsEntry("decided_in", "OBJECT");
+                assertThat(json(entry, "object_values_json")).isEqualTo(JSON.readTree("{\"code\":\"" + code + "\"}"));
+            }
+        }
     }
 
     /**

@@ -3,6 +3,7 @@ package io.taskmigo.web.api.v0.auth.authorization;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.application.api.RoleService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
@@ -39,10 +40,10 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
     @DisplayName("creates a role with unique child roles")
     void shouldCreateRoleWithUniqueChildRolesWhenChildRolesAreProvided() {
         String childCode = uniqueRoleName("ChildRole");
-        UUID child = this.access.createRole(childCode, childCode, null, Set.of());
+        UUID child = this.access.createRole(AccessScope.INSTANCE, childCode, childCode, null, Set.of());
         String grandchildCode = uniqueRoleName("Grandchild");
-        UUID grandchild = this.access.createRole(grandchildCode, grandchildCode, null, Set.of());
-        this.access.setChildRoles(child, Set.of(grandchild));
+        UUID grandchild = this.access.createRole(AccessScope.INSTANCE, grandchildCode, grandchildCode, null, Set.of());
+        this.access.setChildRoles(AccessScope.INSTANCE, child, Set.of(grandchild));
 
         UUID created = this.api()
             .roles()
@@ -113,8 +114,8 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
     void shouldListRolesWithOffsetPaginationWhenNoFiltersAreProvided() {
         String firstCode = uniqueRoleName("OffsetRoleOne");
         String secondCode = uniqueRoleName("OffsetRoleTwo");
-        this.access.createRole(firstCode, firstCode, null, Set.of());
-        this.access.createRole(secondCode, secondCode, null, Set.of());
+        this.access.createRole(AccessScope.INSTANCE, firstCode, firstCode, null, Set.of());
+        this.access.createRole(AccessScope.INSTANCE, secondCode, secondCode, null, Set.of());
 
         String response = this.api().get("/api/v0/roles?page=2&pageSize=1");
 
@@ -194,7 +195,7 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
         UUID newStatement = this.createStatement("role-new-" + UUID.randomUUID());
         this.api().roles().replaceStatements(newChild, List.of(inheritedStatement));
         String code = uniqueRoleName("UpdatedRole");
-        UUID id = this.access.createRole(code, "Before", "Kept text", Set.of(oldChild));
+        UUID id = this.access.createRole(AccessScope.INSTANCE, code, "Before", "Kept text", Set.of(oldChild));
         this.api().roles().replaceStatements(id, List.of(oldStatement));
 
         // Act
@@ -217,7 +218,8 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
             .contains("\"inherited\":[{\"id\":\"" + inheritedStatement + "\"")
             .contains("\"effect\":\"ALLOW\"")
             .doesNotContain("return true;", oldChild.toString(), oldStatement.toString());
-        assertThat(this.auditedOperations(id)).containsExactly("UPDATE");
+        // #702: Giving the Role its first Statement was a change of its own.
+        assertThat(this.auditedOperations(id)).containsExactly("UPDATE", "UPDATE");
     }
 
     /**
@@ -277,7 +279,8 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(
             this.jdbc.queryForObject("select count(*) from statements where id = ?", Integer.class, statement)
         ).isEqualTo(1);
-        assertThat(this.auditedOperations(id)).containsExactly("DELETE");
+        // #702: Giving the Role its Statement was a change of its own.
+        assertThat(this.auditedOperations(id)).containsExactly("UPDATE", "DELETE");
     }
 
     /**
@@ -393,7 +396,7 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private UUID createRole(String prefix, Set<UUID> childIds) {
         String code = uniqueRoleName(prefix);
-        return this.access.createRole(code, code, null, childIds);
+        return this.access.createRole(AccessScope.INSTANCE, code, code, null, childIds);
     }
 
     private List<@Nullable String> auditedOperations(UUID id) {

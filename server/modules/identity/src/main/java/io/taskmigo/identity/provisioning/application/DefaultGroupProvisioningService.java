@@ -4,6 +4,7 @@ import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.model.AuditChange;
 import io.taskmigo.audit.model.AuditChanges;
 import io.taskmigo.audit.model.AuditOperation;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import io.taskmigo.identity.authorization.IdentitySubjects;
@@ -69,23 +70,23 @@ public class DefaultGroupProvisioningService implements GroupProvisioningService
         Collection<UUID> roleIds
     ) {
         Set<UUID> requestedRoleIds = Set.copyOf(roleIds);
-        Group before = this.groups.findByCode(code).orElse(null);
+        Group before = this.groups.findByCode(AccessScope.INSTANCE, code).orElse(null);
         String previousName = before == null ? null : before.profile().displayName();
         String previousDescription = before == null ? null : before.profile().description();
         GroupMutationResult mutation;
         try {
-            mutation = this.groups.reconcileManaged(code, displayName, description);
+            mutation = this.groups.reconcileManaged(AccessScope.INSTANCE, code, displayName, description);
         } catch (GroupRuleViolation exception) {
             throw invalidInput(exception);
         }
 
         UUID id = mutation.id();
         if (mutation.created()) {
-            GroupHierarchy hierarchy = this.hierarchies.loadForMutation();
+            GroupHierarchy hierarchy = this.hierarchies.loadForMutation(AccessScope.INSTANCE);
             this.hierarchies.synchronize(hierarchy);
-            this.grantAssignments.setRoles(IdentitySubjects.group(id), requestedRoleIds);
+            this.grantAssignments.setRoles(AccessScope.INSTANCE, IdentitySubjects.group(id), requestedRoleIds);
             this.audits.record("group", id, AuditOperation.CREATE, () -> {
-                Group created = this.groups.findByCode(code).orElseThrow();
+                Group created = this.groups.findByCode(AccessScope.INSTANCE, code).orElseThrow();
                 return AuditChanges.builder()
                     .add(AuditChange.visible("code", null, created.code().value()))
                     .changed("displayName", null, created.profile().displayName())
@@ -96,16 +97,18 @@ public class DefaultGroupProvisioningService implements GroupProvisioningService
             return new IdentityProvisioningResult<>(id, IdentityProvisioningResult.Change.CREATED);
         }
 
-        Set<UUID> previousRoles = Set.copyOf(this.grantQueries.roleIds(IdentitySubjects.group(id)));
+        Set<UUID> previousRoles = Set.copyOf(
+            this.grantQueries.roleIds(AccessScope.INSTANCE, IdentitySubjects.group(id))
+        );
         boolean rolesChanged = !previousRoles.equals(requestedRoleIds);
         if (!mutation.changed() && !rolesChanged) {
             return new IdentityProvisioningResult<>(id, IdentityProvisioningResult.Change.UNCHANGED);
         }
         if (rolesChanged) {
-            this.grantAssignments.setRoles(IdentitySubjects.group(id), requestedRoleIds);
+            this.grantAssignments.setRoles(AccessScope.INSTANCE, IdentitySubjects.group(id), requestedRoleIds);
         }
         this.audits.record("group", id, AuditOperation.UPDATE, () -> {
-            Group after = this.groups.findByCode(code).orElseThrow();
+            Group after = this.groups.findByCode(AccessScope.INSTANCE, code).orElseThrow();
             return AuditChanges.builder()
                 .changed("displayName", previousName, after.profile().displayName())
                 .changed("description", previousDescription, after.profile().description())
@@ -118,7 +121,7 @@ public class DefaultGroupProvisioningService implements GroupProvisioningService
     private boolean deleteGroupInTransaction(String code) {
         Group existing;
         try {
-            existing = this.groups.findByCode(code).orElse(null);
+            existing = this.groups.findByCode(AccessScope.INSTANCE, code).orElse(null);
         } catch (GroupRuleViolation exception) {
             throw invalidInput(exception);
         }
@@ -126,9 +129,9 @@ public class DefaultGroupProvisioningService implements GroupProvisioningService
             return false;
         }
 
-        GroupHierarchy current = this.hierarchies.loadForMutation();
+        GroupHierarchy current = this.hierarchies.loadForMutation(AccessScope.INSTANCE);
         GroupHierarchy remaining = current.removing(existing.id());
-        this.grantAssignments.setRoles(IdentitySubjects.group(existing.id()), Set.of());
+        this.grantAssignments.setRoles(AccessScope.INSTANCE, IdentitySubjects.group(existing.id()), Set.of());
         this.hierarchies.remove(existing.id(), remaining);
         this.groups.delete(existing);
         this.audits.record("group", existing.id(), AuditOperation.DELETE, () ->

@@ -1,10 +1,13 @@
 package io.taskmigo.authorization.role.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.domain.Role;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
@@ -25,7 +28,14 @@ public class RoleEntity {
     @Id
     UUID id;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "access_scope_id", nullable = false, updatable = false)
+    UUID accessScopeId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "access_scope_type", nullable = false, updatable = false, length = 16)
+    AccessScope.Type accessScopeType;
+
+    @Column(nullable = false)
     String code;
 
     @Column(name = "display_name", nullable = false)
@@ -59,6 +69,8 @@ public class RoleEntity {
 
     private RoleEntity(Role role) {
         this.id = role.id();
+        this.accessScopeId = role.accessScope().id();
+        this.accessScopeType = role.accessScope().type();
         this.code = role.code().value();
         this.displayName = role.profile().displayName();
         this.description = role.profile().description();
@@ -71,7 +83,15 @@ public class RoleEntity {
     }
 
     Role toDomain() {
-        return Role.restore(this.id, this.code, this.displayName, this.description, this.statementIds, this.managed);
+        return Role.restore(
+            this.id,
+            this.accessScope(),
+            this.code,
+            this.displayName,
+            this.description,
+            this.statementIds,
+            this.managed
+        );
     }
 
     void update(Role role) {
@@ -84,6 +104,10 @@ public class RoleEntity {
 
     UUID id() {
         return this.id;
+    }
+
+    AccessScope accessScope() {
+        return new AccessScope(this.accessScopeType, this.accessScopeId);
     }
 
     String code() {

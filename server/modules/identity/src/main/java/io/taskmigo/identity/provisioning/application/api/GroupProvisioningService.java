@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-/// Reconciles managed Group state without broadening the runtime Group API.
+/// Reconciles managed Group state of the Instance without broadening the runtime Group API.
 public interface GroupProvisioningService {
     IdentityProvisioningResult<UUID> reconcileGroup(
         @Nullable String code,

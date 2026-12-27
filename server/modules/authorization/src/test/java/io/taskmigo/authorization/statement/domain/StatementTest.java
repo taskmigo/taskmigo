@@ -3,8 +3,10 @@ package io.taskmigo.authorization.statement.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,13 +28,16 @@ class StatementTest {
         // Act
         Statement statement = Statement.create(
             id,
-            "users_read",
-            null,
-            Effect.ALLOW,
-            Scope.REQUEST,
-            " GET ",
-            " [ ",
-            "return request.method == ;"
+            AccessScope.INSTANCE,
+            new StatementDefinition(
+                "users_read",
+                null,
+                Effect.ALLOW,
+                Scope.REQUEST,
+                " GET ",
+                " [ ",
+                "return request.method == ;"
+            )
         );
 
         // Assert
@@ -54,7 +59,11 @@ class StatementTest {
 
         // Act + Assert
         assertThatThrownBy(() ->
-            Statement.create(UUID.randomUUID(), "users_read", null, Effect.ALLOW, Scope.REQUEST, "GET", "/users", "  ")
+            Statement.create(
+                UUID.randomUUID(),
+                AccessScope.INSTANCE,
+                new StatementDefinition("users_read", null, Effect.ALLOW, Scope.REQUEST, "GET", "/users", "  ")
+            )
         )
             .isInstanceOf(StatementRuleViolation.class)
             .hasMessageContaining("policy");
@@ -75,13 +84,8 @@ class StatementTest {
         assertThatThrownBy(() ->
             Statement.create(
                 UUID.randomUUID(),
-                "short",
-                null,
-                Effect.ALLOW,
-                Scope.REQUEST,
-                "GET",
-                "/users",
-                "return true;"
+                AccessScope.INSTANCE,
+                new StatementDefinition("short", null, Effect.ALLOW, Scope.REQUEST, "GET", "/users", "return true;")
             )
         )
             .isInstanceOf(StatementRuleViolation.class)
@@ -101,23 +105,29 @@ class StatementTest {
         UUID id = UUID.randomUUID();
         Statement statement = Statement.restore(
             id,
-            "users_read",
-            "before",
-            Effect.ALLOW,
-            Scope.REQUEST,
-            "GET",
-            "/users",
-            "return true;"
+            AccessScope.INSTANCE,
+            new StatementDefinition(
+                "users_read",
+                "before",
+                Effect.ALLOW,
+                Scope.REQUEST,
+                "GET",
+                "/users",
+                "return true;"
+            )
         );
 
         // Act
         boolean changed = statement.reconcile(
-            "after",
-            Effect.DENY,
-            Scope.OBJECT,
-            "POST",
-            "/users/.*",
-            "return object.id != null;"
+            new StatementDefinition(
+                "users_read",
+                "after",
+                Effect.DENY,
+                Scope.OBJECT,
+                "POST",
+                "/users/.*",
+                "return object.id != null;"
+            )
         );
 
         // Assert

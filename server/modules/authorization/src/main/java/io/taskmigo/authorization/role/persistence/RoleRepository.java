@@ -13,12 +13,18 @@ import org.springframework.data.jpa.repository.Lock;
 /// Owns database access to Role rows while keeping command, hierarchy, and optimized-read loading explicit.
 public interface RoleRepository extends JpaRepository<RoleEntity, UUID>, JpaSpecificationExecutor<RoleEntity> {
     @EntityGraph(attributePaths = "statementIds")
-    Optional<RoleEntity> findByCode(String code);
+    Optional<RoleEntity> findByAccessScopeIdAndCode(UUID accessScopeId, String code);
 
     @EntityGraph(attributePaths = "statementIds")
     Optional<RoleEntity> findDistinctById(UUID id);
 
-    List<RoleEntity> findAllByCodeIn(Collection<String> codes);
+    List<RoleEntity> findAllByAccessScopeIdAndCodeIn(UUID accessScopeId, Collection<String> codes);
+
+    List<RoleEntity> findAllByAccessScopeIdAndIdIn(UUID accessScopeId, Collection<UUID> ids);
+
+    long countByAccessScopeIdAndIdIn(UUID accessScopeId, Collection<UUID> ids);
+
+    boolean existsByStatementIdsContains(UUID statementId);
 
     List<RoleEntity> findAllByIdIn(Collection<UUID> ids);
 
@@ -28,5 +34,5 @@ public interface RoleRepository extends JpaRepository<RoleEntity, UUID>, JpaSpec
     boolean existsByManagedTrueAndStatementIdsContains(UUID statementId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    List<RoleEntity> findAllBy();
+    List<RoleEntity> findAllByAccessScopeId(UUID accessScopeId);
 }

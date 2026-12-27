@@ -15,7 +15,6 @@ import io.taskmigo.language.EmbeddedLanguageException;
 import io.taskmigo.language.EnvironmentSchema;
 import io.taskmigo.language.LanguageCompiler;
 import io.taskmigo.language.LanguageDiagnostic;
-import io.taskmigo.query.QuerySchemaView;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -95,17 +94,20 @@ public final class StatementArtifactFactory {
     }
 
     private EnvironmentSchema schema(Scope scope, String method, StatementTargetPathMatcher pathMatcher) {
-        if (scope == Scope.REQUEST) {
-            return AuthorizationEmbeddedLanguageSchemas.request();
-        }
-        List<QuerySchemaView> applicable = this.targetResolver.applicable(method, pathMatcher);
-        return AuthorizationEmbeddedLanguageSchemas.object(applicable);
+        return switch (scope) {
+            case REQUEST -> AuthorizationEmbeddedLanguageSchemas.request();
+            case OBJECT -> AuthorizationEmbeddedLanguageSchemas.object(
+                this.targetResolver.applicable(method, pathMatcher)
+            );
+            case DELEGATION -> AuthorizationEmbeddedLanguageSchemas.delegation();
+        };
     }
 
     private static CompilationProfile profile(Scope scope) {
         return switch (scope) {
             case REQUEST -> AuthorizationCompilationProfile.requestPolicy();
             case OBJECT -> AuthorizationCompilationProfile.objectPolicy();
+            case DELEGATION -> AuthorizationCompilationProfile.delegationPolicy();
         };
     }
 
