@@ -308,3 +308,9 @@ test("task routes reach their owner and referenced section", () => {
   routes.forEach(verifyTaskRoute);
   assert.throws(() => verifyTaskRoute("runbooks/ci/evidence.md#missing-section"), /Missing task destination/);
 });
+
+test("repository cleanup has one workflow entry point", () => {
+  const workflows = files.filter((path) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(path));
+  const cleanup = workflows.filter((path) => /cleanup/i.test(path) || /remove-action-history/i.test(path));
+  assert.deepEqual(cleanup, [".github/workflows/cleanup.yaml"]);
+});

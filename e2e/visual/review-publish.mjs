@@ -31,7 +31,7 @@ const evidenceLink = (env, label) =>
 /**
  * Publish the visual review pages as one immutable commit on a review branch, then write the Summary.
  *
- * The caller owns the only write credential. The commit extends the observed tip of the review branch, and the push
+ * The caller owns the only write credential. Each PR snapshot is an independent root commit, and the push
  * lease also rejects a deleted branch. A pull request that closed or moved on is never published or left behind.
  */
 export function publishReview({
@@ -51,7 +51,9 @@ export function publishReview({
 }) {
   const pull = env.PR_NUMBER ?? "";
   assert(pull === "" || /^\d+$/.test(pull), "Invalid pull request number");
-  const ref = "refs/heads/visual-review/" + (pull ? "pr-" + pull : env.GITHUB_RUN_ID + "-" + env.GITHUB_RUN_ATTEMPT);
+  assert(/^\d+$/.test(env.GITHUB_RUN_ID) && /^\d+$/.test(env.GITHUB_RUN_ATTEMPT), "Invalid run identity");
+  const ref =
+    "refs/heads/visual-review/" + (pull ? "pr-" + pull + "-" : "") + env.GITHUB_RUN_ID + "-" + env.GITHUB_RUN_ATTEMPT;
   const pullEndpoint = "repos/" + env.GITHUB_REPOSITORY + "/pulls/" + pull;
 
   prepareReview(evidence, review, { canonical, capture: env.CAPTURE ?? "", comparison: env.COMPARISON ?? "" });
@@ -69,7 +71,7 @@ export function publishReview({
     ...bot,
     "commit-tree",
     git("write-tree"),
-    ...(previous ? ["-p", previous] : []),
+    ...(!pull && previous ? ["-p", previous] : []),
     "-m",
     "Visual review " + env.GITHUB_RUN_ID + " attempt " + env.GITHUB_RUN_ATTEMPT,
   );
@@ -98,6 +100,38 @@ export function publishReview({
     );
 
     return "closed";
+  }
+
+  if (pull) {
+    try {
+      const prefix = "refs/heads/visual-review/pr-" + pull;
+      const snapshots = git("ls-remote", "--refs", remote, prefix + "-*", prefix)
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => line.split("\t"))
+        .filter(
+          ([sha, name]) =>
+            /^[a-f0-9]{40}$/.test(sha) &&
+            (name === prefix || (name.startsWith(prefix + "-") && /^\d+-\d+$/.test(name.slice(prefix.length + 1)))),
+        )
+        .sort((a, b) => {
+          const rank = (name) =>
+            name === prefix
+              ? [0, 0]
+              : name
+                  .slice(prefix.length + 1)
+                  .split("-")
+                  .map(Number);
+          const [ar, aa] = rank(a[1]);
+          const [br, ba] = rank(b[1]);
+          return br - ar || ba - aa;
+        });
+      for (const [sha, name] of snapshots.slice(5)) {
+        git("push", "--force-with-lease=" + name + ":" + sha, remote, ":" + name);
+      }
+    } catch {
+      warn("Snapshot pruning failed; scheduled cleanup will reconcile it.");
+    }
   }
 
   appendSummary(

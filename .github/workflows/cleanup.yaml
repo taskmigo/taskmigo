@@ -1,0 +1,217 @@
+---
+name: Cleanup
+
+on:
+  pull_request_target:
+    types: [closed]
+  schedule:
+    - cron: 17 * * * *
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  cache:
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    concurrency:
+      group: cache-cleanup
+      cancel-in-progress: false
+    name: Remove unused caches
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Remove caches for closed PR
+        if: ${{ github.event_name == 'pull_request_target' }}
+        env:
+          CACHE_REF: refs/pull/${{ github.event.pull_request.number }}/merge
+        run: |
+          set -euo pipefail
+
+          gh api --paginate \
+            "repos/$GH_REPO/actions/caches?ref=$CACHE_REF&per_page=100" \
+            --jq '.actions_caches[].id' > "$RUNNER_TEMP/cache-ids"
+
+          count=0
+          while IFS= read -r cache_id; do
+            [[ -n "$cache_id" ]] || continue
+            gh api --method DELETE "repos/$GH_REPO/actions/caches/$cache_id"
+            count=$((count + 1))
+          done < "$RUNNER_TEMP/cache-ids"
+
+          echo "Removed $count cache(s) for $CACHE_REF."
+
+      - name: Remove stale and orphaned caches
+        if: ${{ github.event_name != 'pull_request_target' }}
+        run: |
+          set -euo pipefail
+
+          cutoff=$(date -u -d '24 hours ago' +%s)
+
+          gh api --paginate "repos/$GH_REPO/branches?per_page=100" \
+            --jq '.[] | "refs/heads/\(.name)"' \
+            | sort -u > "$RUNNER_TEMP/live-branches"
+
+          gh api --paginate "repos/$GH_REPO/pulls?state=open&per_page=100" \
+            --jq '.[].number' \
+            | sort -n -u > "$RUNNER_TEMP/open-prs"
+
+          gh api --paginate \
+            "repos/$GH_REPO/actions/caches?per_page=100&sort=last_accessed_at&direction=asc" \
+            --jq '.actions_caches[] | [.id, .ref, .key, .last_accessed_at, .size_in_bytes] | @tsv' \
+            > "$RUNNER_TEMP/caches.tsv"
+
+          removed=0
+          failed=0
+          while IFS=$'\t' read -r cache_id cache_ref cache_key last_accessed size_in_bytes; do
+            [[ -n "$cache_id" ]] || continue
+
+            reason=''
+            last_accessed_epoch=$(date -u -d "$last_accessed" +%s)
+
+            if (( last_accessed_epoch <= cutoff )); then
+              reason='not accessed for 24 hours'
+            elif [[ "$cache_ref" =~ ^refs/pull/([0-9]+)/merge$ ]]; then
+              pr_number=${BASH_REMATCH[1]}
+              if ! grep -Fxq "$pr_number" "$RUNNER_TEMP/open-prs"; then
+                reason='pull request is closed or merged'
+              fi
+            elif [[ "$cache_ref" == refs/heads/* ]] \
+              && ! grep -Fxq "$cache_ref" "$RUNNER_TEMP/live-branches"; then
+              reason='branch no longer exists'
+            fi
+
+            [[ -n "$reason" ]] || continue
+
+            size_mib=$(awk -v bytes="$size_in_bytes" 'BEGIN { printf "%.1f", bytes / 1048576 }')
+            echo "Removing cache $cache_id ($size_mib MiB): $cache_ref :: $cache_key — $reason"
+
+            if gh api --method DELETE "repos/$GH_REPO/actions/caches/$cache_id" >/dev/null; then
+              removed=$((removed + 1))
+            else
+              echo "::warning::Failed to remove cache $cache_id"
+              failed=$((failed + 1))
+            fi
+          done < "$RUNNER_TEMP/caches.tsv"
+
+          echo "Removed $removed cache(s); $failed deletion(s) failed."
+          (( failed == 0 ))
+
+  history:
+    if: ${{ github.event_name != 'pull_request_target' }}
+    permissions:
+      actions: write
+      contents: read
+    concurrency:
+      group: remove-action-history
+      cancel-in-progress: true
+    name: Remove expired workflow runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RETENTION_DAYS: "2"
+    steps:
+      - name: Remove expired workflow runs
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cutoff=$(date -u -d "$RETENTION_DAYS days ago" +%Y-%m-%dT%H:%M:%SZ)
+          deadline=$((SECONDS + 240))
+          deleted=0
+          while (( SECONDS < deadline )); do
+            response="$RUNNER_TEMP/workflow-runs.json"
+            gh api --method GET "repos/$GH_REPO/actions/runs" \
+              -f status=completed -f "created=<$cutoff" -F per_page=100 > "$response"
+            mapfile -t candidates < <(jq -r '.workflow_runs[].id' "$response")
+            (( ${#candidates[@]} > 0 )) || break
+            for run_id in "${candidates[@]}"; do
+              (( SECONDS < deadline )) || break
+              if ! gh api --silent --method DELETE "repos/$GH_REPO/actions/runs/$run_id"; then
+                echo "::warning::Deletion failed; retry on next schedule."
+                exit 1
+              fi
+              deleted=$((deleted + 1))
+            done
+          done
+          echo "Removed $deleted expired workflow run(s)."
+
+  visual-review:
+    permissions:
+      contents: write
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: ${{ github.event.pull_request.number && format('visual-review-pr-{0}', github.event.pull_request.number) || 'visual-review-cleanup' }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Remove closed and expired screenshot-only review branches
+        shell: bash
+        run: |
+          set -euo pipefail
+          remote="https://github.com/$GH_REPO.git"
+          work="$RUNNER_TEMP/visual-cleanup"
+          git init --quiet "$work"
+          gh auth setup-git
+
+          remove_ref() {
+            local name="$1" sha="$2" ref
+            [[ "$sha" =~ ^[a-f0-9]{40}$ ]] || return 1
+            ref="refs/heads/$name"
+            git -C "$work" push --force-with-lease="$ref:$sha" "$remote" ":$ref"
+          }
+
+          cutoff=$(date -u -d '3 days ago' +%s)
+          gh api graphql --paginate \
+            -f owner="${GH_REPO%%/*}" -f name="${GH_REPO#*/}" \
+            -f query='query($owner: String!, $name: String!, $endCursor: String) {
+              repository(owner: $owner, name: $name) {
+                refs(refPrefix: "refs/heads/", first: 100, after: $endCursor) {
+                  nodes { name target { oid ... on Commit { committedDate } } }
+                  pageInfo { hasNextPage endCursor }
+                }
+              }
+            }' \
+            --jq '.data.repository.refs.nodes[] | select(.name | test("^visual-review/(pr-[0-9]+(-[0-9]+-[0-9]+)?|[0-9]+-[0-9]+)$")) | [.name, .target.oid, .target.committedDate] | @tsv' \
+            > "$RUNNER_TEMP/visual-review-branches"
+
+          failed=0
+          declare -A states counts
+          while IFS=$'\t' read -r name sha committed; do
+            [[ -n "$name" ]] || continue
+            if [[ "$name" =~ ^visual-review/pr-([0-9]+)(-[0-9]+-[0-9]+)?$ ]]; then
+              number=${BASH_REMATCH[1]}
+              [[ -z "$PR_NUMBER" || "$PR_NUMBER" == "$number" ]] || continue
+              if [[ -z "${states[$number]:-}" ]]; then
+                states[$number]=$(gh api "repos/$GH_REPO/pulls/$number" --jq '.state') || { failed=1; continue; }
+              fi
+              if [[ "${states[$number]}" == closed ]]; then
+                remove_ref "$name" "$sha" || failed=1
+              elif [[ "$name" =~ ^visual-review/pr-[0-9]+-[0-9]+-[0-9]+$ ]]; then
+                counts[$number]=$(( ${counts[$number]:-0} + 1 ))
+                if (( counts[$number] > 5 )); then
+                  remove_ref "$name" "$sha" || failed=1
+                fi
+              elif (( ${counts[$number]:-0} >= 5 )); then
+                remove_ref "$name" "$sha" || failed=1
+              fi
+            elif [[ -z "$PR_NUMBER" && "$name" =~ ^visual-review/[0-9]+-[0-9]+$ ]]; then
+              committed_epoch=$(date -u -d "$committed" +%s) || { failed=1; continue; }
+              if (( committed_epoch < cutoff )); then
+                remove_ref "$name" "$sha" || failed=1
+              fi
+            fi
+          done < <(sort -t '-' -k2,2n -k3,3nr -k4,4nr "$RUNNER_TEMP/visual-review-branches")
+          exit "$failed"

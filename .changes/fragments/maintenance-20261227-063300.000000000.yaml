@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Consolidate repository cleanup jobs into one hourly workflow while preserving retention policies.
+time: 2026-12-27T06:33:00Z
