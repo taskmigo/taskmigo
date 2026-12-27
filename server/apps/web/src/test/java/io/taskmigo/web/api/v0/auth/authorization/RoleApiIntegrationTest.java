@@ -12,13 +12,16 @@ import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateUserRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementApiTarget;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementTarget;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -302,6 +305,60 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
     }
 
     /**
+     * Verifies that nobody changes over HTTP what an installed Role allows.
+     *
+     * Given: an installed Role and a custom Role that share a Statement.
+     * Expect: replacing its Statements with none, with others or with the same ones, also through its profile, deleting
+     * the shared Statement, and creating a Statement for both Roles are refused with HTTP 409. No Statement was stored,
+     * and both Roles have what they had.
+     */
+    @Test
+    @Tag("issue:690")
+    @Tag("requirement:AUTHORIZATION-AC-0018")
+    @DisplayName("refuses every change of what an installed role allows")
+    void shouldReturnConflictWhenPermissionsOfInstalledRoleAreChanged() {
+        // Arrange
+        UUID installed = Objects.requireNonNull(
+            this.jdbc.queryForObject("select id from roles where managed and code = 'system-operator'", UUID.class)
+        );
+        UUID shared = Objects.requireNonNull(
+            this.jdbc.queryForObject(
+                "select statement_id from role_statements where role_id = ? order by statement_id limit 1",
+                UUID.class,
+                installed
+            )
+        );
+        UUID custom = this.api()
+            .roles()
+            .create(new CreateRoleRequest(uniqueRoleName("Custom"), null, null));
+        this.api().roles().replaceStatements(custom, List.of(shared));
+        String same = this.statementsOf(installed);
+        List<String> before = this.assignments();
+        String replace = "/api/v0/roles/" + installed + "/statements";
+        String draft = """
+        {"code":"installed_change","statement":{"effect":"allow","scope":"request","method":"GET",
+        "path":"/api/v0/groups","policy":"return true;","roleIds":["%s","%s"]}}
+        """.formatted(custom, installed);
+
+        // Act
+        List<Integer> statuses = List.of(
+            this.status(HttpMethod.PATCH, replace, "{\"statementIds\":[]}"),
+            this.status(HttpMethod.PATCH, replace, "{\"statementIds\":[\"" + shared + "\"]}"),
+            this.status(HttpMethod.PATCH, replace, "{\"statementIds\":" + same + "}"),
+            this.status(HttpMethod.PATCH, "/api/v0/roles/" + installed, "{\"statementIds\":[]}"),
+            this.status(HttpMethod.DELETE, "/api/v0/statements/" + shared, null),
+            this.status(HttpMethod.POST, "/api/v0/statement-playground/statements", draft)
+        );
+
+        // Assert
+        assertThat(statuses).hasSize(6).containsOnly(409);
+        assertThat(this.assignments()).isEqualTo(before);
+        assertThat(
+            this.jdbc.queryForObject("select count(*) from statements where code = 'installed_change'", Integer.class)
+        ).isZero();
+    }
+
+    /**
      * Verifies that a Role is created together with its Statements.
      *
      * Given: a creation request with one existing and then one unknown Statement.
@@ -364,5 +421,26 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private static String uniqueRoleName(String prefix) {
         return prefix + UUID.randomUUID().toString().replace("-", "");
+    }
+
+    private int status(HttpMethod method, String path, @Nullable String json) {
+        return this.api().send(method, path, Map.of(), json).getStatusCode().value();
+    }
+
+    /// Returns the Statements of a Role as a JSON array.
+    private String statementsOf(UUID role) {
+        return this.jdbc
+            .queryForList("select statement_id::text from role_statements where role_id = ?", String.class, role)
+            .stream()
+            .map(Objects::requireNonNull)
+            .collect(Collectors.joining("\",\"", "[\"", "\"]"));
+    }
+
+    private List<String> assignments() {
+        return this.jdbc
+            .queryForList("select role_id || ' ' || statement_id from role_statements order by 1", String.class)
+            .stream()
+            .map(Objects::requireNonNull)
+            .toList();
     }
 }

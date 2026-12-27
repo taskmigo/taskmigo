@@ -5,6 +5,7 @@ import io.taskmigo.authorization.role.application.internal.RoleCommandService;
 import io.taskmigo.authorization.role.application.internal.RoleMutationResult;
 import io.taskmigo.authorization.role.domain.Role;
 import io.taskmigo.authorization.role.domain.RoleCode;
+import io.taskmigo.authorization.role.domain.RoleRuleViolation;
 import io.taskmigo.authorization.role.domain.hierarchy.RoleHierarchy;
 import java.util.Collection;
 import java.util.HashSet;
@@ -91,7 +92,13 @@ public final class DefaultRoleCommandService implements RoleCommandService {
     }
 
     private void save(Role role, Collection<UUID> statementIds) {
-        if (role.replaceStatements(statementIds)) {
+        boolean changed;
+        try {
+            changed = role.replaceStatements(statementIds);
+        } catch (RoleRuleViolation violation) {
+            throw new RoleException(RoleException.Type.CONFLICT, violation.detail(), violation);
+        }
+        if (changed) {
             this.roles.save(role);
         }
     }

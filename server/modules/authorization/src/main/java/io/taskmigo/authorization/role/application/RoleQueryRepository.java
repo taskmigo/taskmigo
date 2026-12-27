@@ -26,6 +26,9 @@ public interface RoleQueryRepository {
     /// Returns the Role only when Object Authorization allows deleting it.
     Optional<Role> findForDelete(UUID id, ObjectAuthorizationPredicate<RoleInfo> authorization);
 
+    /// Returns whether a Role that the product installed has the Statement directly.
+    boolean installedRoleHas(UUID statementId);
+
     /// Returns the Statement ids assigned directly to the Roles, by Role id.
     Map<UUID, Set<UUID>> statementIdsByRole(Collection<UUID> ids);
 

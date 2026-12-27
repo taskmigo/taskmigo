@@ -114,8 +114,10 @@ public final class Role {
         return changed;
     }
 
-    /// Replaces direct Statement assignment using set semantics.
+    /// Replaces direct Statement assignment, as requested by a person, using set semantics.
     public boolean replaceStatements(Collection<UUID> statementIds) {
+        // #690: The Statements are what an installed Role allows, so they are as fixed as its name.
+        this.requireChangeable();
         Set<UUID> requested = Set.copyOf(statementIds);
         if (this.statementIds.equals(requested)) {
             return false;

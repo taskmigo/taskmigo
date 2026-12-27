@@ -1,0 +1,4 @@
+---
+kind: security
+body: Refuse every change of the Statements of an installed Role.
+time: 2026-12-25T08:30:00.52Z
