@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" role="img" aria-labelledby="title desc">
   <title id="title">Button visual anatomy</title>
-  <desc id="desc">Four numbered logical regions: container owns the interactive surface, border, radius, padding and semantic variant; optional icon is provided through children; label describes the action; focus-visible indicator is conditional. Icon-only actions require an accessible name. Regions are not separate React components.</desc>
+  <desc id="desc">Four numbered logical regions: container owns the interactive surface, border, radius, padding and semantic variant; optional icon is provided through children; label describes the action; focus-visible indicator is conditional. Icon-only actions require an accessible name. Regions are not separate React components. Default state in light theme; dark theme uses the same responsibilities with semantic tokens. Numbers identify the visible regions listed in the integrated legend.</desc>
   <rect width="720" height="440" rx="12" fill="#18181b"/>
   <g font-family="system-ui, sans-serif">
     <text x="28" y="34" fill="#fafafa" font-size="20" font-weight="600">Button / Visual anatomy</text>

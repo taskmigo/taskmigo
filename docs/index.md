@@ -52,6 +52,22 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 
 - [UI design system](../DESIGN.md): visual tokens, components, accessibility and responsive layout.
 - [Button component specification](architecture/components/button/README.md): public Button and internal primitive boundaries, dimensions, semantics and state ownership.
+- [Alerts and alert dialogs](architecture/components/alerts/README.md): inline alerts and blocking confirmation workflows.
+- [Navigation components](architecture/components/navigation/README.md): breadcrumbs, pagination and tabs.
+- [Form primitives](architecture/components/form-primitives/README.md): input, textarea, label, checkbox, switch and select controls.
+- [Status and content surfaces](architecture/components/surfaces/README.md): badges, cards, skeletons and progress.
+- [Dialog and popover components](architecture/components/overlays/README.md): modal dialogs, alert dialogs, sheets, popovers and dialog lifecycle.
+- [Table and DataTable](architecture/components/tables/README.md): semantic tables and server-state data table composition.
+- [Form helpers and credential fields](architecture/components/form-helpers/README.md): shared field helpers and credential UI composition.
+- [Appearance color and color picker](architecture/components/color-picker/README.md): validated appearance colors and color editing.
+- [StatusScreen](architecture/components/status-screen/README.md): blocking progress and failure status overlay.
+- [ToggleGroup](architecture/components/toggle-group/README.md): single-choice segmented view selection.
+- [MultiSelect](architecture/components/multi-select/README.md): controlled searchable multiple selection.
+- [SearchSelect](architecture/components/search-select/README.md): controlled searchable single selection.
+- [CodeEditor](architecture/components/code-editor/README.md): controlled syntax-aware text editing.
+- [Markdown content and editor](architecture/components/markdown/README.md): read-only rendering and round-trip-safe Markdown editing.
+- [UI labels provider](architecture/components/labels/README.md): typed shared UI copy context.
+- [TaskmigoBrand](architecture/components/taskmigo-brand/README.md): shared wordmark.
 - [UI testing and visual baseline approval](design/README.md): component testing, real screenshots, and independent review.
 - [Session renewal across replicas](architecture/session-renewal.md): shared browser logins, refresh-token rotation and distributed locks.
 - [Migration lifecycle](architecture/migration-lifecycle.md): choose the correct extension point for managed and first-install data.
