@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Support Taskmigo's pinned mise and RTK workflow in local Codex CLI and provide a setup script for Codex Cloud environments.
+time: 2026-12-27T12:07:28.779627141Z
