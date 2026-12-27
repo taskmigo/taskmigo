@@ -19,7 +19,7 @@ Audited actions retain the responsible actor. Only a user authorized for audit h
 
 ## Business Rules
 
-- **AUDIT-FR-0010:** Recording depends on audit capability being enabled. When enabled, missing responsible actor context or append failure prevents successful audited mutation. Do not represent disabled auditing as successful recording. Current audited User actions include creation, direct-Statement changes, retention/deletion and managed User provisioning; creation, changes and deletion of Groups ([GROUP-FR-0003](people.md#group-fr-0003--view-change-and-delete-a-group)) and Roles ([AUTHORIZATION-FR-0016](access.md#authorization-fr-0016--view-change-and-delete-a-role)) are audited; Ticket creation and update are audited as described in AUDIT-FR-0011, and starting a discussion and adding a comment as described in AUDIT-FR-0014; do not infer Field or Type audit coverage from the generic recording model.
+- **AUDIT-FR-0010:** Recording depends on audit capability being enabled. When enabled, missing responsible actor context or append failure prevents successful audited mutation. Do not represent disabled auditing as successful recording. Current audited User actions include creation, direct-Statement changes, retention/deletion and managed User provisioning; creation, changes and deletion of Groups ([GROUP-FR-0003](people.md#group-fr-0003--view-change-and-delete-a-group)) and Roles ([AUTHORIZATION-FR-0016](access.md#authorization-fr-0016--view-change-and-delete-a-role)) are audited; Ticket creation and update are audited as described in AUDIT-FR-0011, and discussions and changes to comments as described in AUDIT-FR-0014; do not infer Field or Type audit coverage from the generic recording model.
 
 ## Functional Requirements
 
@@ -33,7 +33,7 @@ Audited actions retain the responsible actor. Only a user authorized for audit h
 
 ### AUDIT-FR-0014 — Record discussions and comments
 
-- **AUDIT-FR-0014:** When audit is enabled, starting a [discussion](tickets.md#ticket-fr-0008--discuss-a-ticket-by-topic) and adding a comment each record exactly one Create event for the new discussion or comment, with its Ticket and the text as entered. The event commits or fails with the change, the actor is the author, and values are masked as described in AUDIT-FR-0013. These events do not appear in the Ticket history.
+- **AUDIT-FR-0014:** When audit is enabled, starting a [discussion](tickets.md#ticket-fr-0008--discuss-a-ticket-by-topic) and adding a comment each record exactly one Create event for the new discussion or comment, with its Ticket and the text as entered. Editing, deleting and restoring a comment each record one event with its actor; an edit records the revision numbers, not the text. The event commits or fails with the change, the actor of a Create event is the author, and values are masked as described in AUDIT-FR-0013. When a deleted comment is removed under [TICKET-FR-0015](tickets.md#ticket-fr-0015--keep-deleted-comments-only-for-the-retention-time), its text is removed from the earlier events too, and the events themselves stay. These events do not appear in the Ticket history.
 
 ### AUDIT-FR-0013 — Keep credentials and contact details out of history
 

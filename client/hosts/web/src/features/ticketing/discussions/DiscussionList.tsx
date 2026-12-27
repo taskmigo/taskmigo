@@ -7,13 +7,15 @@ import type { DiscussionSummary } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
+import { OrderSelect } from "#/features/account/OrderSelect.tsx";
+import { useSortOrder } from "#/features/account/use-sort-order.ts";
 import { useInstantText } from "#/features/account/time-zone/use-time-zone.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { NumberedPagination } from "../NumberedPagination";
 import { discussionListQuery, isDenied } from "./discussion-queries";
 import { ViewHeading } from "./ViewHeading";
 
-/** Discussions with the most recent activity first. */
+/** Discussions by the time they were started. */
 export function DiscussionList({
   ticketId,
   page,
@@ -31,9 +33,18 @@ export function DiscussionList({
   const tab = useTranslations("tickets.activity");
   const sdk = useSDK();
   const errorText = useErrorText();
-  const resource = useQuery(discussionListQuery(sdk, ticketId, page));
+  const { order, saved, setOverride } = useSortOrder("discussionOrder", "desc");
+  const resource = useQuery(discussionListQuery(sdk, ticketId, page, order));
   const discussions = resource.data?.data ?? [];
   const totalPages = resource.data?.meta.pagination?.offset.totalPages ?? 1;
+
+  /** A temporary order ends with the list, so its page number would point elsewhere when the list returns. */
+  function open(discussionId: string) {
+    if (order !== saved) {
+      onPageChange(1);
+    }
+    onOpen(discussionId);
+  }
 
   let body;
   if (resource.isPending || resource.isPlaceholderData) {
@@ -63,7 +74,7 @@ export function DiscussionList({
     body = (
       <ol className="space-y-2">
         {discussions.map((discussion) => (
-          <DiscussionRow key={discussion.id} discussion={discussion} onOpen={() => onOpen(discussion.id)} />
+          <DiscussionRow key={discussion.id} discussion={discussion} onOpen={() => open(discussion.id)} />
         ))}
       </ol>
     );
@@ -74,6 +85,15 @@ export function DiscussionList({
       <ViewHeading focus={focusOnMount} className="sr-only">
         {tab("discussions")}
       </ViewHeading>
+      <OrderSelect
+        className="flex flex-wrap items-center justify-end gap-2"
+        label={t("sortBy")}
+        value={order}
+        onChange={(next) => {
+          setOverride(next);
+          onPageChange(1);
+        }}
+      />
       {body}
       {totalPages > 1 && (
         <NumberedPagination label={t("pagination")} current={page} total={totalPages} onChange={onPageChange} />

@@ -30,6 +30,7 @@ dependencies {
     implementation(project(":modules:foundation:spring"))
     implementation(project(":modules:authorization"))
     implementation(project(":modules:identity"))
+    implementation(project(":modules:ticket"))
     implementation(project(":modules:audit"))
     runtimeOnly(project(":modules:database"))
     runtimeOnly(libs.jspecify)

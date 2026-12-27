@@ -6,6 +6,7 @@ import {
   useQueryClient,
   type MutationKey,
 } from "@tanstack/react-query";
+import type { SortOrder } from "@taskmigo/protocol";
 import type { useSDK } from "@taskmigo/sdk-react";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 
@@ -47,15 +48,15 @@ export function useSendText<Input, Answer>(options: {
   return { saving, send };
 }
 
-export function discussionListQuery(sdk: SDK, ticketId: string, page: number) {
+export function discussionListQuery(sdk: SDK, ticketId: string, page: number, order: SortOrder) {
   return queryOptions({
-    queryKey: [...discussionKeys.all(ticketId), "list", page],
+    queryKey: [...discussionKeys.all(ticketId), "list", order, page],
     gcTime: 0,
     retry: false,
     // The page controls, and the focus on them, stay while another page loads.
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) =>
-      unwrapSdkResult(await sdk.ticketDiscussions.list({ ticketId, page, pageSize }, { signal })),
+      unwrapSdkResult(await sdk.ticketDiscussions.list({ ticketId, page, pageSize, order }, { signal })),
   });
 }
 
@@ -69,20 +70,32 @@ export function discussionQuery(sdk: SDK, ticketId: string, discussionId: string
   });
 }
 
-export function commentListQuery(sdk: SDK, ticketId: string, discussionId: string, page: number) {
+export function commentListQuery(sdk: SDK, ticketId: string, discussionId: string, page: number, order: SortOrder) {
   return queryOptions({
-    queryKey: [...discussionKeys.one(ticketId, discussionId), "comments", page],
+    queryKey: [...discussionKeys.one(ticketId, discussionId), "comments", order, page],
     gcTime: 0,
     retry: false,
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) =>
-      unwrapSdkResult(await sdk.ticketDiscussions.listComments({ ticketId, discussionId, page, pageSize }, { signal })),
+      unwrapSdkResult(
+        await sdk.ticketDiscussions.listComments({ ticketId, discussionId, page, pageSize, order }, { signal }),
+      ),
   });
 }
 
-/** Comments are listed oldest first, so a new one is on the last page. */
-export function lastCommentPage(commentCount: number) {
-  return Math.max(1, Math.ceil(commentCount / pageSize));
+export function revisionsQuery(sdk: SDK, ticketId: string, discussionId: string, commentId: string) {
+  return queryOptions({
+    queryKey: [...discussionKeys.one(ticketId, discussionId), "revisions", commentId],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) =>
+      unwrapSdkResult(await sdk.ticketDiscussions.listRevisions({ ticketId, discussionId, commentId }, { signal })),
+  });
+}
+
+/** The page that holds the newest comment: the last one when the oldest come first. */
+export function newestCommentPage(commentCount: number, order: SortOrder) {
+  return order === "desc" ? 1 : Math.max(1, Math.ceil(commentCount / pageSize));
 }
 
 /** A forbidden and an unknown target look the same to the user. */

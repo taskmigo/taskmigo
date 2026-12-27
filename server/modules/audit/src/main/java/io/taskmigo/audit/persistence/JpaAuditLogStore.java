@@ -117,6 +117,21 @@ public class JpaAuditLogStore implements AuditLogStore {
         this.logs.flush();
     }
 
+    @Override
+    public void scrubFields(String entityType, String entityId, Set<String> fields) {
+        for (AuditLogEntity log : this.logs.findAllByEntityTypeAndEntityId(entityType, entityId)) {
+            AuditChange[] changes = this.readChanges(log.changesJson);
+            for (int index = 0; index < changes.length; index++) {
+                if (fields.contains(changes[index].field())) {
+                    changes[index] = AuditChange.sensitive(changes[index].field());
+                }
+            }
+            log.changesJson = this.writeChanges(changes);
+            this.logs.save(log);
+        }
+        this.logs.flush();
+    }
+
     private String writeChanges(AuditChange[] changes) {
         try {
             return JSON.writeValueAsString(changes);

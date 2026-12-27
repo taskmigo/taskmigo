@@ -83,7 +83,14 @@
     "timeZoneSaved": "Đã lưu múi giờ.",
     "timeZoneFailed": "Không thể đổi múi giờ. Múi giờ vẫn giữ nguyên. Hãy thử lại.",
     "saving": "Đang lưu…",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "order": {
+      "asc": "Cũ nhất trước",
+      "desc": "Mới nhất trước"
+    },
+    "discussionOrder": "Thứ tự thảo luận",
+    "commentOrder": "Thứ tự bình luận",
+    "orderFailed": "Không đổi được thứ tự. Hãy thử lại."
   },
   "timeZone": {
     "suggestionLabel": "Gợi ý múi giờ",
@@ -694,7 +701,20 @@
     "userRetention": "Thời gian lưu giữ người dùng",
     "loadFailed": "Không thể tải cấu hình",
     "retry": "Thử lại",
-    "loading": "Đang tải…"
+    "loading": "Đang tải…",
+    "commentRetention": {
+      "title": "Thời gian lưu bình luận đã xoá",
+      "label": "Số ngày bình luận đã xoá còn khôi phục được",
+      "hint": "Áp dụng cho bình luận bị xoá từ bây giờ. Sau thời gian đó nội dung bị xoá vĩnh viễn.",
+      "save": "Lưu",
+      "saving": "Đang lưu…",
+      "saved": "Đã lưu.",
+      "invalid": "Nhập số nguyên từ 1 đến {max}.",
+      "saveFailed": "Không lưu được cài đặt",
+      "loadFailed": "Không tải được cài đặt",
+      "loading": "Đang tải…",
+      "retry": "Thử lại"
+    }
   },
   "tickets": {
     "columns": {
@@ -861,9 +881,53 @@
         "comment": "Bỏ bình luận này?",
         "description": "Nội dung bạn đã nhập sẽ mất.",
         "keep": "Viết tiếp",
-        "confirm": "Bỏ"
+        "confirm": "Bỏ",
+        "edit": "Bỏ các thay đổi của bạn?"
       },
-      "startedBy": "{author} mở thảo luận này ngày {date}"
+      "startedBy": "{author} mở thảo luận này ngày {date}",
+      "sortBy": "Sắp xếp theo",
+      "edited": "Đã sửa {date}. Xem lịch sử chỉnh sửa",
+      "edit": {
+        "action": "Sửa",
+        "field": "Bình luận",
+        "label": "Sửa bình luận",
+        "save": "Lưu",
+        "saving": "Đang lưu…",
+        "cancel": "Huỷ",
+        "failed": "Không lưu được bình luận",
+        "outdated": "Bình luận đã thay đổi kể từ khi bạn bắt đầu sửa. Lưu sẽ thay thế nội dung này:",
+        "deleted": "Bình luận này đã bị xoá nên không lưu được thay đổi của bạn. Hãy sao chép trước khi bỏ.",
+        "discard": "Bỏ thay đổi của tôi"
+      },
+      "delete": {
+        "action": "Xoá",
+        "title": "Xoá bình luận này?",
+        "description": "Mọi người sẽ thấy là nó đã bị xoá. Có thể khôi phục trong một thời gian giới hạn.",
+        "confirm": "Xoá bình luận",
+        "cancel": "Huỷ",
+        "pending": "Đang xoá…",
+        "failed": "Không xoá được bình luận"
+      },
+      "deleted": {
+        "text": "Bình luận này đã bị xoá.",
+        "by": "{name} đã xoá lúc {date}.",
+        "until": "Có thể khôi phục đến {date}.",
+        "expired": "Không thể khôi phục nữa.",
+        "restore": "Khôi phục",
+        "restoring": "Đang khôi phục…",
+        "restoreFailed": "Không khôi phục được bình luận"
+      },
+      "revisions": {
+        "title": "Lịch sử chỉnh sửa",
+        "description": "Bản mới nhất ở trên cùng. Mỗi bản được so với bản liền trước.",
+        "loading": "Đang tải lịch sử…",
+        "failed": "Không tải được lịch sử",
+        "retry": "Thử lại",
+        "original": "Bản gốc",
+        "revision": "Bản sửa {number}",
+        "changes": "Thay đổi ở bản sửa {number}",
+        "unchangedLines": "{count} dòng không đổi"
+      }
     }
   },
   "ticketAdministration": {

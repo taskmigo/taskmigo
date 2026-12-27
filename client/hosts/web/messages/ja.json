@@ -83,7 +83,14 @@
     "timeZoneSaved": "タイムゾーンを保存しました。",
     "timeZoneFailed": "タイムゾーンを変更できませんでした。設定は変わっていません。もう一度お試しください。",
     "saving": "保存しています…",
-    "retry": "再試行"
+    "retry": "再試行",
+    "order": {
+      "asc": "古い順",
+      "desc": "新しい順"
+    },
+    "discussionOrder": "ディスカッションの並び順",
+    "commentOrder": "コメントの並び順",
+    "orderFailed": "並び順を変更できません。もう一度お試しください。"
   },
   "timeZone": {
     "suggestionLabel": "タイムゾーンの提案",
@@ -694,7 +701,20 @@
     "userRetention": "ユーザーの保持期間",
     "loadFailed": "構成を読み込めません",
     "retry": "再試行",
-    "loading": "読み込み中…"
+    "loading": "読み込み中…",
+    "commentRetention": {
+      "title": "削除したコメントの保持期間",
+      "label": "削除したコメントを復元できる日数",
+      "hint": "今後削除するコメントに適用されます。期間を過ぎると内容は完全に削除されます。",
+      "save": "保存",
+      "saving": "保存中…",
+      "saved": "保存しました。",
+      "invalid": "1から{max}までの整数を入力してください。",
+      "saveFailed": "設定を保存できません",
+      "loadFailed": "設定を読み込めません",
+      "loading": "読み込み中…",
+      "retry": "再試行"
+    }
   },
   "tickets": {
     "columns": {
@@ -861,9 +881,53 @@
         "comment": "このコメントを破棄しますか？",
         "description": "入力した内容は失われます。",
         "keep": "書き続ける",
-        "confirm": "破棄"
+        "confirm": "破棄",
+        "edit": "変更を破棄しますか？"
       },
-      "startedBy": "{author}さんが{date}にこのディスカッションを開始"
+      "startedBy": "{author}さんが{date}にこのディスカッションを開始",
+      "sortBy": "並び替え",
+      "edited": "{date}に編集。編集履歴を表示",
+      "edit": {
+        "action": "編集",
+        "field": "コメント",
+        "label": "コメントを編集",
+        "save": "保存",
+        "saving": "保存中…",
+        "cancel": "キャンセル",
+        "failed": "コメントを保存できません",
+        "outdated": "編集を始めた後にこのコメントが変更されました。保存すると次の内容が置き換わります。",
+        "deleted": "このコメントは削除されたため、変更を保存できません。破棄する前にコピーしてください。",
+        "discard": "変更を破棄"
+      },
+      "delete": {
+        "action": "削除",
+        "title": "このコメントを削除しますか？",
+        "description": "削除されたことは全員に表示されます。一定期間は復元できます。",
+        "confirm": "コメントを削除",
+        "cancel": "キャンセル",
+        "pending": "削除中…",
+        "failed": "コメントを削除できません"
+      },
+      "deleted": {
+        "text": "このコメントは削除されました。",
+        "by": "{name}が{date}に削除しました。",
+        "until": "{date}まで復元できます。",
+        "expired": "もう復元できません。",
+        "restore": "復元",
+        "restoring": "復元中…",
+        "restoreFailed": "コメントを復元できません"
+      },
+      "revisions": {
+        "title": "編集履歴",
+        "description": "新しい版が上に表示され、それぞれ直前の版と比較されます。",
+        "loading": "履歴を読み込み中…",
+        "failed": "履歴を読み込めません",
+        "retry": "再試行",
+        "original": "元の内容",
+        "revision": "第{number}版",
+        "changes": "第{number}版の変更",
+        "unchangedLines": "変更のない{count}行"
+      }
     }
   },
   "ticketAdministration": {

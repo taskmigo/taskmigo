@@ -14,8 +14,16 @@ export interface DiscussionState {
   description: string;
   /** Unsent comment by the ID of its discussion; missing while none is being written. */
   comments: Readonly<Record<string, string | undefined>>;
-  /** Why the text of a new discussion ("create") or of a comment (by its discussion) was not sent. */
+  /** Unsent change of a comment by the ID of the comment; missing while it is not being edited. */
+  edits: Readonly<Record<string, CommentEdit | undefined>>;
+  /** Why a text was not sent: of a new discussion ("create"), a new comment (discussion ID) or an edit (comment ID). */
   failures: Readonly<Record<string, string | undefined>>;
+}
+
+/** A comment being edited, with the version the editor opened on. */
+export interface CommentEdit {
+  body: string;
+  version: number;
 }
 
 /** Changes the current state, because an answer can arrive after the user has typed something else. */
@@ -28,14 +36,22 @@ export const initialDiscussions: DiscussionState = {
   title: "",
   description: "",
   comments: {},
+  edits: {},
   failures: {},
 };
 
 export const maxTitleLength = 200;
 export const maxTextLength = 10_000;
 
-export function hasDrafts({ title, description, comments }: DiscussionState) {
-  return [title, description, ...Object.values(comments)].some((text) => text?.trim());
+export function hasDrafts({ title, description, comments, edits }: DiscussionState) {
+  return (
+    [title, description, ...Object.values(comments)].some((text) => text?.trim()) ||
+    Object.values(edits).some((edit) => edit !== undefined)
+  );
+}
+
+export function withEdit(state: DiscussionState, commentId: string, edit?: CommentEdit): DiscussionState {
+  return { ...state, edits: { ...state.edits, [commentId]: edit } };
 }
 
 export function withComment(state: DiscussionState, discussionId: string, text?: string): DiscussionState {

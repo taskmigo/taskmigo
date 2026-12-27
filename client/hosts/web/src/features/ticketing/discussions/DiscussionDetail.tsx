@@ -3,17 +3,20 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { SortOrder } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { MarkdownContent } from "@taskmigo/ui/Markdown";
+import { OrderSelect } from "#/features/account/OrderSelect.tsx";
+import { useSortOrder } from "#/features/account/use-sort-order.ts";
 import { useInstantText } from "#/features/account/time-zone/use-time-zone.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { NumberedPagination } from "../NumberedPagination";
 import { AddComment } from "./AddComment";
 import { Comment } from "./Comment";
 import type { ChangeDiscussions, DiscussionState } from "./discussion-state";
-import { commentListQuery, discussionKeys, discussionQuery, isDenied, lastCommentPage } from "./discussion-queries";
+import { commentListQuery, discussionKeys, discussionQuery, isDenied, newestCommentPage } from "./discussion-queries";
 import { ViewHeading } from "./ViewHeading";
 
 export function DiscussionDetail({
@@ -37,6 +40,7 @@ export function DiscussionDetail({
   const queries = useQueryClient();
   const errorText = useErrorText();
   const resource = useQuery(discussionQuery(sdk, ticketId, discussionId));
+  const { order, setOverride } = useSortOrder("commentOrder", "desc");
   const discussion = resource.data?.data;
 
   /** Shows the page that holds the new comment, with the counts that include it. */
@@ -46,7 +50,7 @@ export function DiscussionDetail({
     if (updated) {
       onChange((current) =>
         current.view.kind === "detail" && current.view.discussionId === discussionId
-          ? { ...current, commentPage: lastCommentPage(updated.data.commentCount) }
+          ? { ...current, commentPage: newestCommentPage(updated.data.commentCount, order) }
           : current,
       );
     }
@@ -76,8 +80,13 @@ export function DiscussionDetail({
           ticketId={ticketId}
           discussionId={discussionId}
           count={discussion.commentCount}
-          page={state.commentPage}
-          onPageChange={(commentPage) => onChange((current) => ({ ...current, commentPage }))}
+          state={state}
+          onChange={onChange}
+          order={order}
+          onOrderChange={(next) => {
+            setOverride(next);
+            onChange((current) => ({ ...current, commentPage: 1 }));
+          }}
         />
         <AddComment
           ticketId={ticketId}
@@ -114,24 +123,29 @@ export function DiscussionDetail({
   );
 }
 
-/** Comments of a discussion, oldest first. */
+/** Comments of a discussion by the time they were written. */
 function Comments({
   ticketId,
   discussionId,
   count,
-  page,
-  onPageChange,
+  state,
+  onChange,
+  order,
+  onOrderChange,
 }: {
   ticketId: string;
   discussionId: string;
   count: number;
-  page: number;
-  onPageChange: (page: number) => void;
+  state: DiscussionState;
+  onChange: ChangeDiscussions;
+  order: SortOrder;
+  onOrderChange: (order: SortOrder) => void;
 }) {
   const t = useTranslations("tickets.discussions");
   const sdk = useSDK();
   const errorText = useErrorText();
-  const resource = useQuery(commentListQuery(sdk, ticketId, discussionId, page));
+  const page = state.commentPage;
+  const resource = useQuery(commentListQuery(sdk, ticketId, discussionId, page, order));
   const totalPages = resource.data?.meta.pagination?.offset.totalPages ?? 1;
 
   let body;
@@ -157,7 +171,13 @@ function Comments({
       <ol className="space-y-3">
         {resource.data.data.map((comment) => (
           <li key={comment.id}>
-            <Comment comment={comment} />
+            <Comment
+              ticketId={ticketId}
+              discussionId={discussionId}
+              comment={comment}
+              state={state}
+              onChange={onChange}
+            />
           </li>
         ))}
       </ol>
@@ -169,9 +189,22 @@ function Comments({
       <h3 className="flex items-center gap-3 text-sm font-medium text-muted-foreground after:h-px after:flex-1 after:bg-border">
         {t("comments", { count })}
       </h3>
+      {count > 0 && (
+        <OrderSelect
+          className="flex flex-wrap items-center justify-end gap-2"
+          label={t("sortBy")}
+          value={order}
+          onChange={onOrderChange}
+        />
+      )}
       {body}
       {totalPages > 1 && (
-        <NumberedPagination label={t("view.pagination")} current={page} total={totalPages} onChange={onPageChange} />
+        <NumberedPagination
+          label={t("view.pagination")}
+          current={page}
+          total={totalPages}
+          onChange={(commentPage) => onChange((current) => ({ ...current, commentPage }))}
+        />
       )}
     </section>
   );

@@ -151,3 +151,58 @@ Requirements: [tickets.md](../../docs/product/tickets.md).
 - [ ] Each of the seven Field types answers every operator and sort direction that the filter offers for it. (TICKET-QUERY-FR-0002; integration; high)
 - [x] A page of twenty Tickets needs as many queries as a page of one. (none; integration; medium)
   - `TicketQueryPersistenceIntegrationTest.shouldListWithConstantNumberOfStatements`
+
+## Comment editing and revisions
+
+- [ ] The author of a comment can edit it, readers see the latest text, and the comment keeps its identity, creation time and place in both orders. (TICKET-FR-0013; integration; high)
+- [ ] Every saved change keeps the original and each later text with its editor and time, and each revision shows what was added and removed against the one before. (TICKET-FR-0013; integration; high)
+- [ ] Saving an unchanged text, or cancelling, creates no revision and does not mark the comment as edited. (TICKET-FR-0013; integration; medium)
+- [ ] An edit follows the text rules of a new comment: blank and more than 10,000 characters are refused, emoji, Vietnamese and Japanese are counted and kept exactly, and a refused edit changes nothing. (TICKET-FR-0009; unit; medium)
+- [ ] A difference between two revisions never splits a character, also for emoji, Vietnamese with combining marks, Japanese and line breaks. (TICKET-FR-0013; unit; medium)
+- [x] Of two edits made from the same text, on one server or two, the second is refused as out of date and neither text is silently lost. (TICKET-FR-0013; integration; high)
+  - `TicketCommentLifecycleApiIntegrationTest.shouldKeepOneOutcomeWhenChangesAreConcurrent`
+- [ ] A new text and its revision are stored together or not at all. (TICKET-FR-0013; integration; high)
+- [ ] An edit sent from a page that does not yet know of a deletion is refused, and a deleted comment cannot be edited by any request. (TICKET-FR-0013; integration; high)
+- [ ] A comment that existed before the change is shown with its text and is neither edited nor deleted, and editing it keeps that text as the original revision. (TICKET-FR-0013; integration; high)
+- [ ] A revision by a User who was erased later stays readable without a name. (TICKET-FR-0011; integration; medium)
+
+## Comment deletion, restore and purge
+
+- [ ] A deleted comment stays in its place in both orders and in the comment count, with who deleted it and when, and no response gives its text, a part of it or its revisions. (TICKET-FR-0015; integration; high)
+- [ ] Restoring before the deadline brings back the same comment with its latest text, all revisions and its creation time, and adds no comment to the count. (TICKET-FR-0014, TICKET-AC-0010; integration; high)
+- [ ] A comment can be deleted and restored repeatedly, and every deletion and restoration stays recorded. (TICKET-FR-0015; integration; medium)
+- [ ] Deleting or restoring twice, also at once or from another tab, changes it once and never moves the deadline of the current deletion. (TICKET-FR-0015; integration; high)
+- [x] Each deletion keeps the retention days of that moment: a later change of the setting moves no existing deadline, and a deletion after a restore takes the new value. (TICKET-FR-0015; integration; high)
+  - `TicketCommentLifecycleApiIntegrationTest.shouldRestoreContentAndHistoryWhenDeletedCommentIsRestored`
+- [ ] Restore is accepted just before the deadline and refused at and after it, also when the purge has not run. (TICKET-FR-0015; unit; high)
+- [ ] After the deadline the purge removes the text and every revision for good and keeps the comment, its discussion, author, creation time, deletion, purge time and place; raising the retention brings nothing back. (TICKET-FR-0015, TICKET-AC-0011; integration; high)
+- [ ] The purge can run again, on several servers and after a failure or a long stop without harm, takes every expired comment and touches no other. (TICKET-FR-0015; integration; high)
+- [ ] A restore and a purge at the same moment leave either the whole comment or the purged tombstone, never a restored comment without text or history. (TICKET-FR-0015; integration; high)
+- [ ] The purge runs on schedule in an installed system without anybody starting it. (TICKET-FR-0015; integration; high)
+- [ ] Once purged, a comment text is in no place the application keeps it, including audit events and the ACL log. (TICKET-FR-0015; integration; high)
+- [x] A comment whose purge fails does not keep the other expired comments from being purged. (TICKET-FR-0015; unit; medium)
+  - `CommentPurgeServiceTest.shouldPurgeOthersWhenOneCommentFails`
+
+## Who may change comments
+
+- [ ] The author and a User who was granted the action can edit, delete, restore and read revisions; anybody else is refused by direct request and nothing changes. (TICKET-FR-0014; integration; high)
+- [ ] The System Operator Role alone lets nobody change the comment of another person. (TICKET-FR-0014; integration; high)
+- [ ] An author who may no longer view the Ticket, or whom a Statement denies, can neither change the comment nor read its revisions. (TICKET-FR-0010; integration; high)
+- [ ] A comment addressed through another discussion or Ticket reads like an unknown one for edit, delete, restore and revisions. (TICKET-FR-0010; integration; high)
+- [ ] The ACL log explains an allowed or refused change of a comment with the values of that comment, never with those of a Ticket or none. (AUTHORIZATION-FR-0012; integration; medium)
+
+## Order of discussions and comments
+
+- [ ] Comments can be read oldest or newest first by creation time, edits, deletions and restores move none, and pages together hold each comment exactly once, also when times are equal. (TICKET-FR-0012; integration; high)
+- [ ] Discussions can be read newest or oldest first by creation time, and pages together hold each discussion exactly once, also when times are equal. (TICKET-FR-0012; integration; high)
+- [ ] The two saved orders are kept for each User alone, have the specified default until one is chosen, and saving one changes neither the other nor language, color or time zone, also at the same moment. (TICKET-FR-0012; integration; high)
+- [ ] Erasing a User removes their saved orders. (TICKET-FR-0012; integration; medium)
+
+## Comment retention setting
+
+- [ ] A new and an upgraded installation keep deleted comments 7 days, and running the migration again or restarting keeps a changed value. (TICKET-FR-0015; integration; high)
+- [ ] Only a System Operator can read and change the comment retention; an ordinary User is refused by direct request. (TICKET-FR-0015; integration; high)
+- [ ] Zero, negative, fractional, empty and non-numeric retention is refused and the value stays. (TICKET-FR-0015; unit; medium)
+- [ ] Changing the comment retention leaves User retention as it was, and the other way round. (TICKET-FR-0015; integration; high)
+- [ ] A change of the comment retention records the old and new value, who made it and when. (TICKET-FR-0015; integration; medium)
+- [ ] Two changes of the comment retention at the same moment each record the value that they really replaced. (TICKET-FR-0015; integration; medium)

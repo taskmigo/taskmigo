@@ -16,6 +16,7 @@ import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.ticket.application.TicketQueryRepository;
 import io.taskmigo.ticket.application.api.TicketInfo;
+import io.taskmigo.ticket.discussion.application.api.SortDirection;
 import io.taskmigo.ticket.discussion.application.api.TicketDiscussionException;
 import io.taskmigo.ticket.discussion.application.api.TicketDiscussionService;
 import io.taskmigo.ticket.discussion.application.api.TicketVisibility;
@@ -246,10 +247,17 @@ class TicketDiscussionServiceTest {
 
     private void call(String operation, UUID ticketId) {
         switch (operation) {
-            case "list" -> this.service.list(ticketId, this.visibility, 1, 20);
+            case "list" -> this.service.list(ticketId, this.visibility, SortDirection.NEWEST_FIRST, 1, 20);
             case "read" -> this.service.read(ticketId, DISCUSSION, this.visibility);
             case "create" -> this.service.create(ticketId, "Title", "Description", ACTOR, this.visibility);
-            case "listComments" -> this.service.listComments(ticketId, DISCUSSION, this.visibility, 1, 20);
+            case "listComments" -> this.service.listComments(
+                ticketId,
+                DISCUSSION,
+                this.visibility,
+                SortDirection.OLDEST_FIRST,
+                1,
+                20
+            );
             case "addComment" -> this.service.addComment(ticketId, DISCUSSION, "Comment", ACTOR, this.visibility);
             default -> throw new IllegalArgumentException(operation);
         }

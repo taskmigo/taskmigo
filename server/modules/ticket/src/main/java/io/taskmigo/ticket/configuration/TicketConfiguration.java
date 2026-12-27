@@ -1,5 +1,6 @@
 package io.taskmigo.ticket.configuration;
 
+import io.taskmigo.audit.application.privacy.AuditPrivacyService;
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.eav.schema.application.EavSchemaService;
 import io.taskmigo.eav.value.application.EavInstanceService;
@@ -10,8 +11,12 @@ import io.taskmigo.ticket.application.TicketRepository;
 import io.taskmigo.ticket.application.TicketServiceImpl;
 import io.taskmigo.ticket.application.api.TicketQueryFieldSnapshotScope;
 import io.taskmigo.ticket.application.api.TicketService;
+import io.taskmigo.ticket.discussion.application.CommentAttributeSource;
+import io.taskmigo.ticket.discussion.application.CommentPurgeServiceImpl;
+import io.taskmigo.ticket.discussion.application.CommentPurgeStep;
 import io.taskmigo.ticket.discussion.application.TicketDiscussionRepository;
 import io.taskmigo.ticket.discussion.application.TicketDiscussionServiceImpl;
+import io.taskmigo.ticket.discussion.application.api.CommentPurgeService;
 import io.taskmigo.ticket.discussion.application.api.TicketDiscussionService;
 import io.taskmigo.ticket.field.application.TicketFieldRegistry;
 import io.taskmigo.ticket.field.application.TicketFieldServiceImpl;
@@ -69,6 +74,24 @@ class TicketConfiguration {
         AuditRecorder audits
     ) {
         return new TicketDiscussionServiceImpl(tickets, discussions, audits, Clock.systemUTC());
+    }
+
+    @Bean
+    CommentPurgeStep commentPurgeStep(
+        TicketDiscussionRepository discussions,
+        ObjectProvider<AuditPrivacyService> audits
+    ) {
+        return new CommentPurgeStep(discussions, audits.getIfAvailable(), Clock.systemUTC());
+    }
+
+    @Bean
+    CommentPurgeService commentPurgeService(TicketDiscussionRepository discussions, CommentPurgeStep step) {
+        return new CommentPurgeServiceImpl(discussions, step, Clock.systemUTC());
+    }
+
+    @Bean
+    CommentAttributeSource commentAttributeSource(TicketDiscussionRepository discussions) {
+        return new CommentAttributeSource(discussions);
     }
 
     @Bean

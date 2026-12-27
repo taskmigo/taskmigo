@@ -109,6 +109,13 @@ const summary = ({ comments, description: _, ...discussion }: Discussion) => ({
 });
 
 const detail = (discussion: Discussion) => ({ ...summary(discussion), description: discussion.description });
+/** By the time of writing. */
+const inOrder = <Item extends { createdAt: string }>(items: Item[], order: string) => {
+  const oldestFirst = items.toSorted((left, right) => left.createdAt.localeCompare(right.createdAt));
+
+  return order === "desc" ? oldestFirst.toReversed() : oldestFirst;
+};
+
 const missing = () => HttpResponse.json({ error: "Not found" }, { status: 404 });
 
 /** Discussions of the historical Ticket; every scenario changes only its own copy. */
@@ -143,9 +150,10 @@ export function createDiscussionHandlers({ people, signedInUserId, pageOf, succe
   return [
     http.get("/api/v0/tickets/:id/discussions", ({ params, request }) => {
       const listed = params["id"] === discussedTicket ? stored(request) : [];
-      const ordered = listed.toSorted((left, right) => lastActivityAt(right).localeCompare(lastActivityAt(left)));
+      const query = new URL(request.url).searchParams;
+      const ordered = inOrder(listed, query.get("order") ?? "desc");
 
-      return HttpResponse.json(pageOf(ordered.map(summary), new URL(request.url).searchParams));
+      return HttpResponse.json(pageOf(ordered.map(summary), query));
     }),
     http.post("/api/v0/tickets/:id/discussions", async ({ request }) => {
       const input = (await request.json()) as Pick<Discussion, "title" | "description">;
@@ -162,7 +170,17 @@ export function createDiscussionHandlers({ people, signedInUserId, pageOf, succe
     http.get("/api/v0/tickets/:id/discussions/:discussionId/comments", ({ params, request }) => {
       const discussion = find(request, params);
 
-      return discussion ? HttpResponse.json(pageOf(discussion.comments, new URL(request.url).searchParams)) : missing();
+      if (!discussion) {
+        return missing();
+      }
+      const query = new URL(request.url).searchParams;
+      const comments = inOrder(discussion.comments, query.get("order") ?? "desc").map((comment) => {
+        const own = comment.author.id === viewer.id;
+
+        return { ...comment, version: 0, permissions: { edit: own, delete: own, restore: false } };
+      });
+
+      return HttpResponse.json(pageOf(comments, query));
     }),
     http.post("/api/v0/tickets/:id/discussions/:discussionId/comments", async ({ params, request }) => {
       const discussion = find(request, params);

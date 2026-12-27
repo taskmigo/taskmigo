@@ -183,6 +183,28 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
         assertThat(assigned(this.read("/api/v0/users/" + next), "roles")).containsExactly(this.systemOperator);
     }
 
+    /// Verifies who may change how long deleted comments are kept.
+    ///
+    /// Given: the installed Administrator and a System Operator.
+    /// Expect: the Administrator is refused and the System Operator succeeds.
+    @Test
+    @Tag("issue:719")
+    @Tag("requirement:TICKET-FR-0015")
+    @DisplayName("lets only a system operator change the comment retention")
+    void shouldRefuseRetentionWhenManagerIsNoSystemOperator() throws Exception {
+        // Arrange
+        UUID operator = this.user(List.of(this.systemOperator), List.of());
+        String path = "/api/v0/configuration/comment-retention";
+
+        // Act
+        String refused = this.send(this.administrator, "PATCH", path, "{\"days\":30}");
+        String accepted = this.send(operator, "PATCH", path, "{\"days\":14}");
+
+        // Assert
+        assertThat(refused).startsWith("403");
+        assertThat(accepted).startsWith("200");
+    }
+
     /// Verifies that the Role counts however the person got it.
     ///
     /// Given: people who hold the Role only through a Group, a child Group or a parent Role.

@@ -23,13 +23,38 @@ const discussionSummary = z.object({
 
 const discussion = discussionSummary.extend({ description: z.string() });
 
+/** The order by creation time: `asc` shows the oldest first. */
+export const sortOrder = z.enum(["asc", "desc"]);
+
+const commentDeletion = z.object({
+  deletedAt: instant,
+  deletedBy: discussionAuthor,
+  expiresAt: instant,
+  purged: z.boolean(),
+  restorable: z.boolean(),
+});
+
 const discussionComment = z.object({
   id: resourceId,
   author: discussionAuthor,
+  /** Missing while the comment is deleted. */
+  body: z.string().nullish(),
+  createdAt: instant,
+  version: z.number().int().nonnegative(),
+  editedAt: instant.nullish(),
+  deletion: commentDeletion.nullish(),
+  permissions: z.object({ edit: z.boolean(), delete: z.boolean(), restore: z.boolean() }),
+});
+
+const commentRevision = z.object({
+  number: z.number().int().positive(),
   body: z.string(),
+  editor: discussionAuthor,
   createdAt: instant,
 });
 
+export type SortOrder = z.infer<typeof sortOrder>;
+export type CommentRevision = z.infer<typeof commentRevision>;
 export type DiscussionAuthor = z.infer<typeof discussionAuthor>;
 export type DiscussionSummary = z.infer<typeof discussionSummary>;
 export type Discussion = z.infer<typeof discussion>;
@@ -39,22 +64,37 @@ export const discussionListEnvelope = resourceEnvelope(z.array(discussionSummary
 export const discussionEnvelope = resourceEnvelope(discussion);
 export const discussionCommentListEnvelope = resourceEnvelope(z.array(discussionComment));
 export const discussionCreationEnvelope = resourceEnvelope(z.object({ id: resourceId }));
+export const commentRevisionListEnvelope = resourceEnvelope(z.array(commentRevision));
+export const commentChangeEnvelope = resourceEnvelope(z.unknown());
 
 const discussionId = z.strictObject({ ticketId: resourceId, discussionId: resourceId });
 
 export const ticketDiscussionsContract = defineService({
-  list: { input: offsetPage.extend({ ticketId: resourceId }), output: httpResult(discussionListEnvelope) },
+  list: {
+    input: offsetPage.extend({ ticketId: resourceId, order: sortOrder }),
+    output: httpResult(discussionListEnvelope),
+  },
   get: { input: discussionId, output: httpResult(discussionEnvelope) },
   create: {
     input: z.strictObject({ ticketId: resourceId, title: z.string().min(1), description: z.string().min(1) }),
     output: httpResult(discussionCreationEnvelope),
   },
   listComments: {
-    input: offsetPage.extend(discussionId.shape),
+    input: offsetPage.extend({ ...discussionId.shape, order: sortOrder }),
     output: httpResult(discussionCommentListEnvelope),
   },
   addComment: {
     input: discussionId.extend({ body: z.string().min(1) }),
     output: httpResult(discussionCreationEnvelope),
+  },
+  editComment: {
+    input: z.strictObject({ commentId: resourceId, body: z.string().min(1), version: z.number().int().nonnegative() }),
+    output: httpResult(commentChangeEnvelope),
+  },
+  deleteComment: { input: z.strictObject({ commentId: resourceId }), output: httpResult(commentChangeEnvelope) },
+  restoreComment: { input: z.strictObject({ commentId: resourceId }), output: httpResult(commentChangeEnvelope) },
+  listRevisions: {
+    input: discussionId.extend({ commentId: resourceId }),
+    output: httpResult(commentRevisionListEnvelope),
   },
 });

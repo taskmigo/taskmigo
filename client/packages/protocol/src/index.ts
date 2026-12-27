@@ -89,6 +89,7 @@ export {
   configurationEnvelope,
   auditContract,
   configurationContract,
+  commentRetentionEnvelope,
 } from "#/contracts/system.ts";
 export {
   ticket,
@@ -127,6 +128,11 @@ export {
   discussionEnvelope,
   discussionCommentListEnvelope,
   discussionCreationEnvelope,
+  commentChangeEnvelope,
+  commentRevisionListEnvelope,
+  sortOrder,
+  type CommentRevision,
+  type SortOrder,
   type Discussion,
   type DiscussionAuthor,
   type DiscussionComment,

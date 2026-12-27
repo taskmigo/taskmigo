@@ -1,6 +1,7 @@
 package io.taskmigo.audit.application;
 
 import io.taskmigo.audit.application.privacy.AuditPrivacyService;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,5 +19,11 @@ public class DefaultAuditPrivacyService implements AuditPrivacyService {
     @Override
     public void scrubUser(UUID userId) {
         this.logs.scrubUser(userId);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    @Override
+    public void scrubFields(String entityType, String entityId, Set<String> fields) {
+        this.logs.scrubFields(entityType, entityId, fields);
     }
 }

@@ -38,12 +38,66 @@ const discussion = (id: string, title: string): StoredDiscussion => ({
   commentCount: 0,
 });
 
+interface StoredComment {
+  id: string;
+  createdAt: string;
+  revisions: string[];
+  editedAt?: string;
+  deleted: boolean;
+}
+
+const storedComment = (body: string, index: number): StoredComment => ({
+  id: `c${index}`,
+  createdAt: instant(index),
+  revisions: [body],
+  deleted: false,
+});
+
+/** A comment as the server lists it; a deleted one has no text. */
+function listed({ id, createdAt, revisions, editedAt, deleted }: StoredComment) {
+  const common = { id, author: jane, createdAt, version: revisions.length - 1 };
+
+  return deleted
+    ? {
+        ...common,
+        deletion: {
+          deletedAt: instant(30),
+          deletedBy: jane,
+          expiresAt: instant(50),
+          purged: false,
+          restorable: true,
+        },
+        permissions: { edit: false, delete: false, restore: true },
+      }
+    : { ...common, body: revisions.at(-1), editedAt, permissions: { edit: true, delete: true, restore: false } };
+}
+
+const account = {
+  language: "en",
+  themeColor: "indigo",
+  commentOrder: "desc",
+  discussionOrder: "desc",
+  timeZone: "UTC",
+  timeZoneRules: { name: "UTC", initialOffset: 0, changes: [] },
+};
+
 const pageOf = <T,>(items: T[], current: number) => items.slice((current - 1) * 20, current * 20);
+
+const inOrder = <Item,>(items: Item[], order: string) => (order === "desc" ? items.toReversed() : items);
 
 /** Answers like the server; `fail` makes one operation answer an HTTP status and `hold` keeps new texts unanswered. */
 function createServer(discussions: StoredDiscussion[], comments: string[] = []) {
   const failures = new Map<string, number>();
-  const texts = [...comments];
+  const texts = comments.map((body, index) => storedComment(body, index));
+  const find = (commentId: string) => texts.find(({ id }) => id === commentId) as StoredComment;
+
+  const change = (operation: string, commentId: string, apply: (comment: StoredComment) => void) =>
+    answer(operation, () => {
+      apply(find(commentId));
+
+      return { id: commentId };
+    });
+
   let held = Promise.resolve();
 
   const answer = (operation: string, create: () => unknown, totalItems = 0) => {
@@ -68,6 +122,10 @@ function createServer(discussions: StoredDiscussion[], comments: string[] = []) 
 
   const sdk = {
     tickets: { history: async () => answer("history", () => []) },
+    accountSettings: {
+      get: async () => ({ ok: true, value: { success: true, data: account, meta: {} } }),
+      change: vi.fn(),
+    },
     ticketDiscussions: {
       list: async (input: { page: number }) =>
         answer("list", () => pageOf(discussions, input.page), discussions.length),
@@ -85,25 +143,46 @@ function createServer(discussions: StoredDiscussion[], comments: string[] = []) 
           return { id: "created" };
         });
       }),
-      listComments: async (input: { page: number }) =>
+      listComments: async (input: { page: number; order: string }) =>
         answer(
           "listComments",
-          () =>
-            pageOf(
-              texts.map((body, index) => ({ id: `c${index}`, author: jane, body, createdAt: instant(index) })),
-              input.page,
-            ),
+          () => pageOf(inOrder(texts, input.order), input.page).map((comment) => listed(comment)),
           texts.length,
         ),
       addComment: vi.fn(async ({ body }: { body: string }) => {
         await held;
 
         return answer("addComment", () => {
-          texts.push(body);
+          texts.push(storedComment(body, texts.length));
 
           return { id: "added" };
         });
       }),
+      editComment: vi.fn(async ({ commentId, body }: { commentId: string; body: string }) =>
+        change("editComment", commentId, (comment) => {
+          comment.revisions.push(body);
+          comment.editedAt = instant(40);
+        }),
+      ),
+      deleteComment: vi.fn(async ({ commentId }: { commentId: string }) =>
+        change("deleteComment", commentId, (comment) => {
+          comment.deleted = true;
+        }),
+      ),
+      restoreComment: vi.fn(async ({ commentId }: { commentId: string }) =>
+        change("restoreComment", commentId, (comment) => {
+          comment.deleted = false;
+        }),
+      ),
+      listRevisions: async ({ commentId }: { commentId: string }) =>
+        answer("listRevisions", () =>
+          find(commentId).revisions.map((body, index) => ({
+            number: index + 1,
+            body,
+            editor: jane,
+            createdAt: instant(index),
+          })),
+        ),
     },
   };
 
@@ -212,7 +291,7 @@ test("a new comment is shown on its page, and a refused one keeps its text", { m
   await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
   await expect.element(page.getByText("About Rollback")).toBeVisible();
   await expect.element(comments.first()).toHaveTextContent("Jane Miller");
-  await expect.element(comments.first()).toHaveTextContent("Comment 1");
+  await expect.element(comments.first()).toHaveTextContent("Comment 20");
   expect(comments.elements()).toHaveLength(20);
 
   await userEvent.click(button("Write a comment"));
@@ -224,8 +303,8 @@ test("a new comment is shown on its page, and a refused one keeps its text", { m
 
   server.recover();
   await userEvent.click(button("Comment"));
-  await expect.element(page.getByRole("button", { name: "Page 2" })).toHaveAttribute("aria-current", "page");
-  await expect.element(comments).toHaveTextContent("Done");
+  await expect.element(page.getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
+  await expect.element(comments.first()).toHaveTextContent("Done");
   await expect.element(page.getByText("21 comments")).toBeVisible();
   await expect.element(button("Write a comment")).toHaveFocus();
 });
@@ -291,8 +370,8 @@ test("a comment is sent once, and its answer is shown after coming back", { meta
   await expect.element(button("Sending…")).toBeDisabled();
 
   release();
-  await expect.element(page.getByRole("button", { name: "Page 2" })).toHaveAttribute("aria-current", "page");
-  await expect.element(comments).toHaveTextContent("Only once");
+  await expect.element(page.getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
+  await expect.element(comments.first()).toHaveTextContent("Only once");
   await expect.element(button("Write a comment")).toBeVisible();
   expect(server.sdk.ticketDiscussions.addComment).toHaveBeenCalledOnce();
 });
@@ -409,3 +488,90 @@ test("a failed load offers a retry, and a refused one says that there is no acce
   await expect.element(page.getByText("You cannot view the discussions of this ticket.")).toBeVisible();
   await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
 });
+
+const sortBy = page.getByRole("combobox", { name: "Sort by" });
+
+async function sortByOption(name: string) {
+  await userEvent.click(sortBy);
+  await userEvent.click(page.getByRole("option", { name }));
+}
+
+test("a temporary order reorders all pages, saves nothing and ends with the discussion", { meta }, async () => {
+  const server = createServer(
+    [discussion("one", "Rollback")],
+    Array.from({ length: 21 }, (_, index) => `Comment ${index + 1}.`),
+  );
+
+  open(server);
+  await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
+  await expect.element(comments.first()).toHaveTextContent("Comment 21.");
+
+  await sortByOption("Oldest first");
+  await expect.element(comments.first()).toHaveTextContent("Comment 1.");
+
+  await userEvent.click(button("Back to discussions"));
+  await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
+  await expect.element(comments.first()).toHaveTextContent("Comment 21.");
+  expect(server.sdk.accountSettings.change).not.toHaveBeenCalled();
+});
+
+test("an edited comment is marked and shows what changed", { meta: { requirement: ["TICKET-UI-0007"] } }, async () => {
+  const server = createServer([discussion("one", "Rollback")], ["The first text"]);
+  open(server);
+  await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
+
+  await userEvent.click(button("Edit"));
+  await write("Comment", "The second text");
+  server.fail("editComment", 409);
+  await userEvent.click(button("Save"));
+  await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to save the comment");
+  await expect.element(page.getByRole("textbox", { name: "Comment" })).toHaveTextContent("The second text");
+
+  server.recover();
+  await userEvent.click(button("Save"));
+  await expect.element(comments.first()).toHaveTextContent("The second text");
+  await userEvent.click(page.getByRole("button", { name: /^Edited .* Show revision history$/ }));
+
+  const history = page.getByRole("dialog", { name: "Revision history" });
+  await expect.element(history).toHaveTextContent("Revision 2");
+  await expect.element(history).toHaveTextContent("Original");
+  await expect.element(history).toHaveTextContent("The first text");
+});
+
+test("a comment is deleted once confirmed, and restored", { meta: { requirement: ["TICKET-UI-0007"] } }, async () => {
+  const server = createServer([discussion("one", "Rollback")], ["Secret text"]);
+  open(server);
+  await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
+
+  await userEvent.click(button("Delete"));
+  await userEvent.click(button("Cancel"));
+  expect(server.sdk.ticketDiscussions.deleteComment).not.toHaveBeenCalled();
+
+  await userEvent.click(button("Delete"));
+  await userEvent.click(button("Delete comment"));
+  await expect.element(comments.first()).toHaveTextContent("This comment was deleted.");
+  await expect.element(page.getByText("Secret text")).not.toBeInTheDocument();
+
+  await userEvent.click(button("Restore"));
+  await expect.element(comments.first()).toHaveTextContent("Secret text");
+});
+
+test(
+  "an edit of a comment deleted meanwhile is kept and explained",
+  { meta: { requirement: ["TICKET-UI-0007"] } },
+  async () => {
+    const server = createServer([discussion("one", "Rollback")], ["The first text"]);
+    open(server);
+    await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
+
+    await userEvent.click(button("Edit"));
+    await write("Comment", "My rewrite");
+    await server.sdk.ticketDiscussions.deleteComment({ commentId: "c0" });
+    server.fail("editComment", 409);
+    await userEvent.click(button("Save"));
+
+    await expect.element(page.getByRole("alert")).toHaveTextContent("My rewrite");
+    await userEvent.click(button("Discard my changes"));
+    await expect.element(page.getByText("My rewrite")).not.toBeInTheDocument();
+  },
+);

@@ -35,6 +35,8 @@ function settings(timeZone: string | null): AccountSettings {
   return {
     language: "en",
     themeColor: "indigo",
+    commentOrder: "desc",
+    discussionOrder: "desc",
     timeZone,
     timeZoneRules: { name: zone?.name ?? "UTC", initialOffset: zone?.offset ?? 0, changes: [] },
   };

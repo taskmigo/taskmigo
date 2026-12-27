@@ -6,6 +6,7 @@ import type { DialogControl } from "@taskmigo/ui/Dialogs";
 import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 import { LanguageSetting } from "./LanguageSetting.tsx";
+import { OrderSettings } from "./OrderSettings.tsx";
 import { TimeZoneSetting } from "./TimeZoneSetting.tsx";
 
 /** The settings of the signed-in account. Each choice is saved at once, so there is nothing to submit. */
@@ -30,6 +31,7 @@ export function AccountDialog({
         </DialogHeader>
         <LanguageSetting preference={languagePreference} />
         <TimeZoneSetting />
+        <OrderSettings />
       </DialogContent>
     </Dialog>
   );

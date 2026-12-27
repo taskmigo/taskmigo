@@ -160,6 +160,52 @@ class UserTimeZoneIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(place.path("offset").asInt()).isEqualTo(7 * 3600);
     }
 
+    /// Verifies the saved orders of discussions and comments.
+    /// Given: two Users who chose nothing.
+    /// Expect: both orders are newest first; one User's choice changes only that order of that User; an unknown order
+    /// changes nothing.
+    @Test
+    @Tag("issue:719")
+    @Tag("requirement:TICKET-FR-0012")
+    @DisplayName("keeps each user's own orders of discussions and comments")
+    void shouldKeepOwnOrdersWhenUserChoosesOne() throws Exception {
+        // Arrange
+        String user = this.token(this.createUser());
+        String other = this.token(this.createUser());
+
+        // Act
+        JsonNode initial = data(this.request("GET", SETTINGS, user, null));
+        this.request("PATCH", SETTINGS, user, "{\"commentOrder\":\"asc\"}");
+        HttpResponse<String> refused = this.request("PATCH", SETTINGS, user, "{\"discussionOrder\":\"latest\"}");
+        JsonNode kept = data(this.request("GET", SETTINGS, user, null));
+        JsonNode others = data(this.request("GET", SETTINGS, other, null));
+
+        // Assert
+        assertThat(initial.path("commentOrder").asString()).isEqualTo("desc");
+        assertThat(initial.path("discussionOrder").asString()).isEqualTo("desc");
+        assertThat(refused.statusCode()).isBetween(400, 422);
+        assertThat(kept.path("commentOrder").asString()).isEqualTo("asc");
+        assertThat(kept.path("discussionOrder").asString()).isEqualTo("desc");
+        assertThat(others.path("commentOrder").asString()).isEqualTo("desc");
+    }
+
+    /// Verifies that the retention of deleted comments is not open to everyone.
+    /// Given: a User without any permission.
+    /// Expect: reading and changing the setting are refused.
+    @Test
+    @Tag("issue:719")
+    @Tag("requirement:TICKET-FR-0015")
+    @DisplayName("refuses the comment retention setting to a user without permission")
+    void shouldRefuseRetentionWhenUserHasNoPermission() throws Exception {
+        // Arrange
+        String user = this.token(this.createUser());
+        String path = "/api/v0/configuration/comment-retention";
+
+        // Act + Assert
+        assertThat(this.request("GET", path, user, null).statusCode()).isEqualTo(403);
+        assertThat(this.request("PATCH", path, user, "{\"days\":30}").statusCode()).isEqualTo(403);
+    }
+
     private long auditEvents() {
         Long count = this.jdbc.queryForObject("SELECT count(*) FROM audit_logs", Long.class);
         return count == null ? 0 : count;

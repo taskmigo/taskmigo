@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineService } from "#/define-service.ts";
 import { httpResult, resourceEnvelope } from "#/contracts/resource.ts";
+import { sortOrder } from "#/contracts/ticket-discussions.ts";
 
 /** `provider` follows the language reported by the sign-in provider. */
 export const languagePreference = z.enum(["provider", "en", "vi", "ja"]);
@@ -20,6 +21,8 @@ export const accountSettings = z.object({
   timeZone: z.string().nullable(),
   /** The rules that apply: UTC when no supported time zone is chosen. */
   timeZoneRules,
+  commentOrder: sortOrder,
+  discussionOrder: sortOrder,
 });
 
 export const accountSettingsEnvelope = resourceEnvelope(accountSettings);
@@ -39,6 +42,8 @@ export const accountSettingsChange = z
     language: languagePreference.optional(),
     themeColor: themeColor.optional(),
     timeZone: z.string().min(1).max(64).optional(),
+    commentOrder: sortOrder.optional(),
+    discussionOrder: sortOrder.optional(),
   })
   .refine((change) => Object.keys(change).length > 0, "Change at least one setting");
 

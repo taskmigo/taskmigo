@@ -559,6 +559,16 @@ paths:
           description: Number of items per page
           maximum: 100
           minimum: 1
+      - name: order
+        in: query
+        description: Order by the time the discussion was started
+        required: false
+        schema:
+          type: string
+          default: desc
+          enum:
+          - asc
+          - desc
       responses:
         "200":
           description: OK
@@ -709,6 +719,16 @@ paths:
           description: Number of items per page
           maximum: 100
           minimum: 1
+      - name: order
+        in: query
+        description: Order by the time the comment was written
+        required: false
+        schema:
+          type: string
+          default: desc
+          enum:
+          - asc
+          - desc
       responses:
         "200":
           description: OK
@@ -1154,6 +1174,70 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "415":
           description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/ticket-comments/{commentId}/restore:
+    post:
+      tags:
+      - Ticket Discussion
+      summary: Restore a deleted comment
+      operationId: restoreTicketComment
+      parameters:
+      - name: commentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "422":
           description: Unprocessable Content
           content:
@@ -2411,6 +2495,141 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/ticket-comments/{commentId}:
+    delete:
+      tags:
+      - Ticket Discussion
+      summary: "Delete a comment, which stays restorable for a while"
+      operationId: deleteTicketComment
+      parameters:
+      - name: commentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    patch:
+      tags:
+      - Ticket Discussion
+      summary: Edit a comment
+      operationId: updateTicketComment
+      parameters:
+      - name: commentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTicketCommentRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/roles/{roleId}:
     get:
       tags:
@@ -3050,6 +3269,103 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/configuration/comment-retention:
+    get:
+      tags:
+      - Configuration
+      summary: Get how long deleted comments stay restorable
+      operationId: getCommentRetention
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseCommentRetentionBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    patch:
+      tags:
+      - Configuration
+      summary: Change the retention of later deletions
+      operationId: updateCommentRetention
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchCommentRetention"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseCommentRetentionBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/users/{userId}/effective-statements:
     get:
       tags:
@@ -3213,6 +3529,76 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseTicketDiscussionBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/tickets/{ticketId}/discussions/{discussionId}/comments/{commentId}/revisions:
+    get:
+      tags:
+      - Ticket Discussion
+      summary: List the revisions of an edited comment
+      operationId: listTicketCommentRevisions
+      parameters:
+      - name: ticketId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: discussionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: commentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListTicketCommentRevisionBasicMeta"
         "400":
           description: Bad Request
           content:
@@ -5140,6 +5526,21 @@ components:
           enum:
           - ACTIVE
           - ARCHIVED
+    UpdateTicketCommentRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          description: "Markdown of at most 10,000 characters"
+          minLength: 1
+        version:
+          type: integer
+          format: int64
+          description: The version of the comment that was edited
+          minimum: 0
+      required:
+      - body
+      - version
     UpdateRoleRequest:
       type: object
       description: "Changes to a Role. Omitted fields stay as they are, an empty description\
@@ -5195,6 +5596,18 @@ components:
           type: string
           maxLength: 64
           minLength: 0
+        commentOrder:
+          type: string
+          enum:
+          - asc
+          - desc
+          pattern: asc|desc
+        discussionOrder:
+          type: string
+          enum:
+          - asc
+          - desc
+          pattern: asc|desc
     ApiResponseUserSettingsBasicMeta:
       type: object
       properties:
@@ -5272,6 +5685,18 @@ components:
         timeZoneRules:
           $ref: "#/components/schemas/TimeZoneRules"
           description: "The rules that apply: UTC when no supported time zone is chosen"
+        commentOrder:
+          type: string
+          description: Default order of comments
+          enum:
+          - asc
+          - desc
+        discussionOrder:
+          type: string
+          description: Default order of discussions
+          enum:
+          - asc
+          - desc
     UpdateGroupRequest:
       type: object
       description: "Changes to a Group. Omitted fields stay as they are, an empty\
@@ -5351,6 +5776,54 @@ components:
       properties:
         user:
           type: string
+    PatchCommentRetention:
+      type: object
+      properties:
+        days:
+          type: integer
+          format: int32
+          description: Whole days of 24 hours
+          maximum: 3650
+          minimum: 1
+      required:
+      - days
+    ApiResponseCommentRetentionBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/CommentRetention"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    CommentRetention:
+      type: object
+      properties:
+        days:
+          type: integer
+          format: int32
     ApiResponseListUserInfoOffsetMeta:
       type: object
       properties:
@@ -5939,6 +6412,91 @@ components:
           $ref: "#/components/schemas/TicketDiscussionAuthor"
         body:
           type: string
+          description: Missing while the comment is deleted
+        createdAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+          description: Send it back to edit this state of the comment
+        editedAt:
+          type: string
+          format: date-time
+          description: When the content last changed
+        deletion:
+          $ref: "#/components/schemas/TicketCommentDeletion"
+        permissions:
+          $ref: "#/components/schemas/TicketCommentPermissions"
+    TicketCommentDeletion:
+      type: object
+      properties:
+        deletedAt:
+          type: string
+          format: date-time
+        deletedBy:
+          $ref: "#/components/schemas/TicketDiscussionAuthor"
+        expiresAt:
+          type: string
+          format: date-time
+          description: From this moment on the content cannot be restored
+        purged:
+          type: boolean
+        restorable:
+          type: boolean
+    TicketCommentPermissions:
+      type: object
+      properties:
+        edit:
+          type: boolean
+        delete:
+          type: boolean
+        restore:
+          type: boolean
+    ApiResponseListTicketCommentRevisionBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type:
+          - array
+          - "null"
+          description: Response payload
+          items:
+            $ref: "#/components/schemas/TicketCommentRevision"
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    TicketCommentRevision:
+      type: object
+      properties:
+        number:
+          type: integer
+          format: int32
+        body:
+          type: string
+        editor:
+          $ref: "#/components/schemas/TicketDiscussionAuthor"
         createdAt:
           type: string
           format: date-time

@@ -342,3 +342,30 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
   - `template-limits.browser.test.tsx › work the same in the first Template of a new Type, and an emptied one is removed`
   - `template-limits.browser.test.tsx › block the review while one is unfinished, and keep it while another Field is edited`
 - [ ] The editor with date-time limits looks as approved beside the list and in the sheet on a phone. (TICKET-FIELD-UI-0001, GENERAL-FR-0005; visual; medium)
+
+## Comment editing, deletion and ordering on screen
+
+- [ ] A User edits a comment, sees it marked as edited, reads the difference, deletes it, sees the tombstone and restores it, and all of it is there after a reload. (TICKET-FR-0013, TICKET-FR-0014; e2e; high)
+- [ ] Edit, Delete, Restore and revision history are offered only to those who may use them on that comment. (TICKET-UI-0007; feature; high)
+- [x] A refused save of an edit keeps the entered text and says that it was not saved. (TICKET-UI-0007; feature; high)
+  - `ticket-discussions.browser.test.tsx › an edited comment is marked and shows what changed`
+- [ ] A failed or out-of-date edit keeps the entered text and says why, and an edit is sent once, also after leaving and coming back. (TICKET-UI-0006; feature; high)
+- [ ] An unsent edit survives tabs, views and editing the Ticket, and cancelling or leaving the page asks before it is lost. (TICKET-UI-0006; feature; high)
+- [x] Delete asks for confirmation, a cancelled delete sends nothing, and a confirmed one shows the tombstone without the text until it is restored. (TICKET-UI-0007; feature; high)
+  - `ticket-discussions.browser.test.tsx › a comment is deleted once confirmed, and restored`
+- [ ] A refused or failed delete or restore leaves the comment as it was and says so. (TICKET-UI-0007; feature; high)
+- [ ] After a delete the text and its revisions are gone from the screen, also from an open history, after changing order or page and after coming back. (TICKET-FR-0014; feature; high)
+- [ ] A tombstone past its deadline offers no Restore, and a Restore pressed on a page opened earlier is explained and leaves the tombstone. (TICKET-FR-0015; feature; high)
+- [ ] The edited mark has a name for assistive technology, works with the keyboard, shows the last edit time in the account's time zone, and history returns the focus to it. (TICKET-UI-0007, GENERAL-FR-0004; feature; medium)
+- [ ] Tombstone, edit and history texts appear in every interface language. (GENERAL-FR-0002; unit; low)
+- [ ] Revision history shows Markdown and HTML in a comment safely, without running or loading anything from it. (TICKET-UI-0007; feature; high)
+- [x] A temporary comment order reorders across all pages, saves nothing to the account and is gone when the discussion is opened again. (TICKET-FR-0012; feature; high)
+  - `ticket-discussions.browser.test.tsx › a temporary order reorders all pages, saves nothing and ends with the discussion`
+- [ ] The order controls of the list and of a discussion start from a saved oldest first, the list reorders across all pages at once, and neither writes to the address or the browser. (TICKET-FR-0012; feature; high)
+- [ ] A temporary order is gone after a reload, after leaving the Ticket and, for comments, after switching discussions, and the two controls never affect each other. (TICKET-FR-0012; component; medium)
+- [x] A save refused because somebody deleted the comment meanwhile keeps the entered text readable and says why. (TICKET-UI-0007; feature; high)
+  - `ticket-discussions.browser.test.tsx › an edit of a comment deleted meanwhile is kept and explained`
+- [ ] When the comment changed after editing began, its current text is shown before a save can replace it. (TICKET-UI-0007; feature; high)
+- [x] The retention field in Settings does not send an invalid number, saves a valid one, and is absent for whoever may not read it. (TICKET-FR-0015; feature; medium)
+  - `comment-settings.browser.test.tsx › the retention setting takes whole days and is hidden from those who may not read it`
+- [ ] With newest first, a confirmed comment is shown on the page that holds it, and an unsent text survives a change of order. (TICKET-UI-0006; feature; high)

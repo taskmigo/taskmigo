@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "ticket_comments")
@@ -14,31 +15,90 @@ import java.util.UUID;
 class TicketCommentEntity {
 
     @Id
-    private UUID id;
+    UUID id;
 
     @Column(name = "discussion_id", nullable = false)
-    private UUID discussionId;
+    UUID discussionId;
 
-    @Column(nullable = false, columnDefinition = "text")
-    private String body;
+    @Column(columnDefinition = "text")
+    @Nullable
+    String body;
 
     @Column(name = "created_by", nullable = false)
-    private UUID createdBy;
+    UUID createdBy;
 
     @Column(name = "created_at", nullable = false)
-    private Instant createdAt;
+    Instant createdAt;
+
+    @Column(nullable = false)
+    long version;
+
+    @Column(name = "edited_at")
+    @Nullable
+    Instant editedAt;
+
+    @Column(name = "deleted_at")
+    @Nullable
+    Instant deletedAt;
+
+    @Column(name = "deleted_by")
+    @Nullable
+    UUID deletedBy;
+
+    @Column(name = "retention_days")
+    @Nullable
+    Integer retentionDays;
+
+    @Column(name = "expires_at")
+    @Nullable
+    Instant expiresAt;
+
+    @Column(name = "purged_at")
+    @Nullable
+    Instant purgedAt;
 
     protected TicketCommentEntity() {}
 
     TicketCommentEntity(Comment comment) {
         this.id = comment.id();
         this.discussionId = comment.discussionId();
-        this.body = comment.body();
         this.createdBy = comment.createdBy();
         this.createdAt = comment.createdAt();
+        this.update(comment);
+    }
+
+    void update(Comment comment) {
+        this.body = comment.body();
+        this.version = comment.version();
+        this.editedAt = comment.editedAt();
+        Comment.Deletion deletion = comment.deletion();
+        this.deletedAt = deletion == null ? null : deletion.deletedAt();
+        this.deletedBy = deletion == null ? null : deletion.deletedBy();
+        this.retentionDays = deletion == null ? null : deletion.retentionDays();
+        this.expiresAt = deletion == null ? null : deletion.expiresAt();
+        this.purgedAt = deletion == null ? null : deletion.purgedAt();
     }
 
     Comment toDomain() {
-        return new Comment(this.id, this.discussionId, this.body, this.createdBy, this.createdAt);
+        Comment.Deletion deletion =
+            this.deletedAt == null || this.deletedBy == null || this.retentionDays == null || this.expiresAt == null
+                ? null
+                : new Comment.Deletion(
+                      this.deletedAt,
+                      this.deletedBy,
+                      this.retentionDays,
+                      this.expiresAt,
+                      this.purgedAt
+                  );
+        return new Comment(
+            this.id,
+            this.discussionId,
+            this.body,
+            this.createdBy,
+            this.createdAt,
+            this.version,
+            this.editedAt,
+            deletion
+        );
     }
 }

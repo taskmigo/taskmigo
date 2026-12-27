@@ -22,7 +22,14 @@ const summary = {
   commentCount: 1,
 };
 
-const comment = { id: "comment", author: { id: "erased" }, body: "Same **here**", createdAt: summary.lastActivityAt };
+const comment = {
+  id: "comment",
+  author: { id: "erased" },
+  body: "Same **here**",
+  createdAt: summary.lastActivityAt,
+  version: 0,
+  permissions: { edit: true, delete: false, restore: false },
+};
 
 test(
   "discussions and comments cross the typed channel",
@@ -61,7 +68,7 @@ test(
     const discussion = { ticketId: "one", discussionId: "topic" };
     const page = { page: 2, pageSize: 20 };
 
-    await expect(sdk.ticketDiscussions.list({ ticketId: "one", ...page })).resolves.toMatchObject({
+    await expect(sdk.ticketDiscussions.list({ ticketId: "one", ...page, order: "desc" })).resolves.toMatchObject({
       ok: true,
       value: { data: [summary] },
     });
@@ -71,7 +78,7 @@ test(
       value: { data: { description: "Seen twice" } },
     });
 
-    await expect(sdk.ticketDiscussions.listComments({ ...discussion, ...page })).resolves.toMatchObject({
+    await expect(sdk.ticketDiscussions.listComments({ ...discussion, ...page, order: "asc" })).resolves.toMatchObject({
       ok: true,
       value: { data: [comment] },
     });
@@ -86,9 +93,9 @@ test(
     });
 
     expect(requests).toEqual([
-      ["GET", "/one/discussions?page=2&pageSize=20", undefined],
+      ["GET", "/one/discussions?page=2&pageSize=20&order=desc", undefined],
       ["GET", "/one/discussions/topic", undefined],
-      ["GET", "/one/discussions/topic/comments?page=2&pageSize=20", undefined],
+      ["GET", "/one/discussions/topic/comments?page=2&pageSize=20&order=asc", undefined],
       ["POST", "/one/discussions", { title: "Topic", description: "Text" }],
       ["POST", "/one/discussions/topic/comments", { body: "Me too" }],
     ]);

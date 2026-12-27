@@ -20,6 +20,11 @@ public class JpaConfigurationStore implements ConfigurationStore {
     }
 
     @Override
+    public Optional<String> findForUpdate(String key) {
+        return this.configurations.findFirstByKey(key).map(configuration -> configuration.value);
+    }
+
+    @Override
     public void save(String key, String value) {
         this.configurations.save(new ConfigurationEntity(key, value));
     }

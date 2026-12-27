@@ -15,6 +15,7 @@ import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateStatementRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementApiTarget;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementTarget;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -58,14 +59,14 @@ class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
      * Verifies that people can discuss a Ticket without changing the Ticket.
      *
      * Given: a Ticket with an older and a newer discussion, and two comments added to the older one.
-     * Expect: the older discussion moves to the top and counts two comments, its comments are listed oldest first and
+     * Expect: discussions are listed newest first whatever their activity, the older one counts two comments, its comments are listed newest first and
      * page by page with the name of their author, and the Ticket keeps its values and its history.
      */
     @Test
     @Tag("requirement:TICKET-FR-0008")
     @Tag("requirement:TICKET-FR-0009")
     @Tag("requirement:TICKET-AC-0008")
-    @DisplayName("lists discussions by latest activity and comments in the order they were added")
+    @DisplayName("lists discussions and comments newest first")
     void shouldListDiscussionsAndCommentsWhenPeopleDiscussTicket() {
         // Arrange
         UUID ticket = this.ticket("Discussed");
@@ -81,23 +82,23 @@ class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
         // Assert
         assertThat(created.getStatusCode().value()).as(created.getBody()).isEqualTo(201);
         JsonNode listed = data(this.send(HttpMethod.GET, discussionsPath(ticket), null));
-        assertThat(listed.findValuesAsString("title")).containsExactly("Older", "Newer");
-        assertThat(listed.path(0).path("id").asString()).isEqualTo(older.toString());
-        assertThat(listed.path(0).path("commentCount").asInt()).isEqualTo(2);
-        assertThat(listed.path(0).path("author").path("displayName").asString()).isEqualTo(this.systemUserName());
-        assertThat(listed.path(0).has("description")).isFalse();
-        assertThat(listed.path(1).path("id").asString()).isEqualTo(newer.toString());
+        assertThat(listed.findValuesAsString("title")).containsExactly("Newer", "Older");
+        assertThat(listed.path(1).path("id").asString()).isEqualTo(older.toString());
+        assertThat(listed.path(1).path("commentCount").asInt()).isEqualTo(2);
+        assertThat(listed.path(1).path("author").path("displayName").asString()).isEqualTo(this.systemUserName());
+        assertThat(listed.path(1).has("description")).isFalse();
+        assertThat(listed.path(0).path("id").asString()).isEqualTo(newer.toString());
 
         JsonNode read = data(this.send(HttpMethod.GET, discussionsPath(ticket) + "/" + older, null));
         assertThat(read.path("description").asString()).isEqualTo("About Older");
         assertThat(read.path("commentCount").asInt()).isEqualTo(2);
 
         JsonNode firstPage = JSON.readTree(this.api().get(comments + "?page=1&pageSize=1"));
-        assertThat(firstPage.path("data").findValuesAsString("body")).containsExactly("First **comment**");
+        assertThat(firstPage.path("data").findValuesAsString("body")).containsExactly("Second comment");
         assertThat(firstPage.path("meta").path("pagination").toString()).contains("\"totalItems\":2");
         assertThat(
             data(this.send(HttpMethod.GET, comments + "?page=2&pageSize=1", null)).findValuesAsString("body")
-        ).containsExactly("Second comment");
+        ).containsExactly("First **comment**");
 
         assertThat(data(this.send(HttpMethod.GET, ticketPath(ticket), null)).toString()).isEqualTo(ticketBefore);
         assertThat(data(this.send(HttpMethod.GET, ticketPath(ticket) + "/history", null))).hasSize(1);
@@ -162,7 +163,7 @@ class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(comments.findValuesAsString("createdAt").stream().map(Instant::parse).toList())
             .hasSize(8)
             .doesNotHaveDuplicates()
-            .isSorted();
+            .isSortedAccordingTo(Comparator.reverseOrder());
         assertThat(
             data(this.send(HttpMethod.GET, discussion, null))
                 .path("commentCount")

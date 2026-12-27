@@ -6,5 +6,8 @@ import java.util.Optional;
 public interface ConfigurationStore {
     Optional<String> find(String key);
 
+    /// Finds a value and keeps others from changing it until the transaction ends.
+    Optional<String> findForUpdate(String key);
+
     void save(String key, String value);
 }

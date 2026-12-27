@@ -4,7 +4,7 @@ CREATE TABLE application_configuration (
 );
 
 INSERT INTO application_configuration (configuration_key, configuration_value)
-VALUES ('retention.user', 'P30D');
+VALUES ('retention.user', 'P30D'), ('retention.comment', '7');
 
 CREATE TABLE organizations (
     id UUID PRIMARY KEY,
@@ -66,6 +66,10 @@ CREATE TABLE user_settings (
     language VARCHAR(16) NOT NULL DEFAULT 'provider',
     theme_color VARCHAR(16) NOT NULL DEFAULT 'indigo',
     time_zone VARCHAR(64),
+    comment_order VARCHAR(4) NOT NULL DEFAULT 'desc',
+    discussion_order VARCHAR(4) NOT NULL DEFAULT 'desc',
+    CONSTRAINT ck_user_settings_comment_order CHECK (comment_order IN ('asc', 'desc')),
+    CONSTRAINT ck_user_settings_discussion_order CHECK (discussion_order IN ('asc', 'desc')),
     CONSTRAINT ck_user_settings_language CHECK (language IN ('provider', 'en', 'vi', 'ja')),
     CONSTRAINT ck_user_settings_theme_color CHECK (theme_color IN ('indigo', 'blue'))
 );
@@ -504,17 +508,58 @@ CREATE TABLE ticket_discussions (
     CONSTRAINT ck_ticket_discussions_last_activity CHECK (last_activity_at >= created_at),
     CONSTRAINT ck_ticket_discussions_comment_count CHECK (comment_count >= 0)
 );
-CREATE INDEX ix_ticket_discussions_activity ON ticket_discussions(ticket_id, last_activity_at DESC, id DESC);
+CREATE INDEX ix_ticket_discussions_created ON ticket_discussions(ticket_id, created_at, id);
 
 CREATE TABLE ticket_comments (
     id UUID PRIMARY KEY,
     discussion_id UUID NOT NULL REFERENCES ticket_discussions(id) ON DELETE RESTRICT,
-    body TEXT NOT NULL,
+    -- Null only once the retention of a deleted comment expired and the content was purged.
+    body TEXT,
     created_by UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
     created_at timestamptz(3) NOT NULL,
-    CONSTRAINT ck_ticket_comments_body_nonblank CHECK (btrim(body) <> '')
+    version BIGINT DEFAULT 0 NOT NULL,
+    edited_at timestamptz(3),
+    deleted_at timestamptz(3),
+    deleted_by UUID REFERENCES users(id) ON DELETE RESTRICT,
+    retention_days INTEGER,
+    expires_at timestamptz(3),
+    purged_at timestamptz(3),
+    CONSTRAINT ck_ticket_comments_body_nonblank CHECK (btrim(body) <> ''),
+    CONSTRAINT ck_ticket_comments_version CHECK (version >= 0),
+    CONSTRAINT ck_ticket_comments_deletion CHECK (
+        (deleted_at IS NULL AND deleted_by IS NULL AND retention_days IS NULL AND expires_at IS NULL)
+        OR (deleted_at IS NOT NULL AND deleted_by IS NOT NULL AND retention_days > 0 AND expires_at IS NOT NULL)
+    ),
+    CONSTRAINT ck_ticket_comments_purge CHECK (
+        (purged_at IS NULL AND body IS NOT NULL) OR (purged_at IS NOT NULL AND body IS NULL AND deleted_at IS NOT NULL)
+    )
 );
 CREATE INDEX ix_ticket_comments_order ON ticket_comments(discussion_id, created_at, id);
+CREATE INDEX ix_ticket_comments_purge ON ticket_comments(expires_at) WHERE deleted_at IS NOT NULL AND purged_at IS NULL;
+
+-- The content of an edited comment, the original first. Removed when the comment is purged.
+CREATE TABLE ticket_comment_revisions (
+    id UUID PRIMARY KEY,
+    comment_id UUID NOT NULL REFERENCES ticket_comments(id) ON DELETE RESTRICT,
+    revision_number INTEGER NOT NULL,
+    body TEXT NOT NULL,
+    editor_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    created_at timestamptz(3) NOT NULL,
+    CONSTRAINT uk_ticket_comment_revisions_number UNIQUE (comment_id, revision_number)
+);
+
+-- Every deletion, restoration and purge of a comment. It holds no content.
+CREATE TABLE ticket_comment_events (
+    id UUID PRIMARY KEY,
+    comment_id UUID NOT NULL REFERENCES ticket_comments(id) ON DELETE RESTRICT,
+    kind VARCHAR(16) NOT NULL,
+    actor_id UUID REFERENCES users(id) ON DELETE RESTRICT,
+    occurred_at timestamptz(3) NOT NULL,
+    retention_days INTEGER,
+    expires_at timestamptz(3),
+    CONSTRAINT ck_ticket_comment_events_kind CHECK (kind IN ('DELETED', 'RESTORED', 'PURGED'))
+);
+CREATE INDEX ix_ticket_comment_events_comment ON ticket_comment_events(comment_id, occurred_at, id);
 
 CREATE TABLE migration_history (
     migration_id VARCHAR(100) PRIMARY KEY,

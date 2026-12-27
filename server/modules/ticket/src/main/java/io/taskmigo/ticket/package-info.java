@@ -3,6 +3,7 @@
     allowedDependencies = {
         "foundation",
         "audit :: record",
+        "audit :: privacy",
         "audit :: model",
         "query",
         "query :: model",
