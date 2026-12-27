@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.taskmigo.identity.user.UserException;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class PasswordPolicyTest {
@@ -18,6 +19,7 @@ class PasswordPolicyTest {
         assertThatCode(() -> this.policy.validate("界".repeat(24))).doesNotThrowAnyException();
     }
 
+    @Tag("testcase:TKT-522:jPvaXruW")
     @Test
     @DisplayName("rejects blank, short and oversized passwords")
     void rejectsBlankShortAndOversizedPasswords() {

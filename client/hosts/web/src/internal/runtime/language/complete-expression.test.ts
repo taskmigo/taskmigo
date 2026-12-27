@@ -31,15 +31,19 @@ function complete(source: string, cursor = source.length) {
   });
 }
 
-test("matches the backend completion fixtures for field names, operators and replacement ranges", () => {
-  expect(complete("object.sc")).toEqual([{ label: "object.score", insertText: "object.score", start: 0, end: 9 }]);
-  expect(complete("object.score ").map(({ label }) => label)).toEqual(["==", ">="]);
-  expect(complete("object.score >")).toEqual([{ label: ">=", insertText: ">= ", start: 13, end: 14 }]);
-  expect(complete("object.score").map(({ label }) => label)).toContain(">=");
-  expect(complete("notobject.sc")).toEqual([]);
-  expect(complete('"object.sc')).toEqual([]);
-  expect(complete("// object.sc")).toEqual([]);
-});
+test(
+  "matches the backend completion fixtures for field names, operators and replacement ranges",
+  { meta: { testcase: ["TKT-330:pE7evQty"] } },
+  () => {
+    expect(complete("object.sc")).toEqual([{ label: "object.score", insertText: "object.score", start: 0, end: 9 }]);
+    expect(complete("object.score ").map(({ label }) => label)).toEqual(["==", ">="]);
+    expect(complete("object.score >")).toEqual([{ label: ">=", insertText: ">= ", start: 13, end: 14 }]);
+    expect(complete("object.score").map(({ label }) => label)).toContain(">=");
+    expect(complete("notobject.sc")).toEqual([]);
+    expect(complete('"object.sc')).toEqual([]);
+    expect(complete("// object.sc")).toEqual([]);
+  },
+);
 
 test("uses UTF-16 replacement ranges inside nested expressions and never rewrites the suffix", () => {
   const source = "/* 🐱 */\n(object.score == 3)";

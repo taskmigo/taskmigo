@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { selectableIds } from "./people-selection.ts";
 
-test("retained Users and the signed-in User are skipped", () => {
+test("retained Users and the signed-in User are skipped", { meta: { testcase: ["TKT-307:atcyoXWi"] } }, () => {
   expect(
     selectableIds(
       [

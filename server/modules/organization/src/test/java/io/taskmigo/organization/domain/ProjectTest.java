@@ -16,6 +16,7 @@ class ProjectTest {
      * Given: an active Project created at 2026-01-01T00:00:00Z.
      * Expect: archive records the supplied time, preserves its IDs, key and name, and reports the Project inactive.
      */
+    @Tag("testcase:TKT-535:sYv_HSjU")
     @Test
     @Tag("requirement:WORKSPACE-FR-0002")
     @Tag("issue:701")
@@ -52,6 +53,7 @@ class ProjectTest {
      * Given: an archived Project with a stable Organization, ID, key, name and creation time.
      * Expect: restore clears only archived state and the Project reports active.
      */
+    @Tag("testcase:TKT-535:sYv_HSjU")
     @Test
     @Tag("requirement:WORKSPACE-FR-0002")
     @Tag("issue:701")

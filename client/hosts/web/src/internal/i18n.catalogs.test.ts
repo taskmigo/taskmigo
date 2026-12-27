@@ -17,9 +17,13 @@ function flatten(tree: object, prefix = ""): Map<string, string> {
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)/g)].map((match) => match[1]).toSorted();
 
 describe("message catalogs", () => {
-  it("ship every supported language", { meta: { requirement: ["GENERAL-FR-0002"] } }, () => {
-    expect(Object.keys(catalogs).toSorted()).toEqual([...supportedLocales].toSorted());
-  });
+  it(
+    "ship every supported language",
+    { meta: { requirement: ["GENERAL-FR-0002"], testcase: ["TKT-205:d4DiUvJs"] } },
+    () => {
+      expect(Object.keys(catalogs).toSorted()).toEqual([...supportedLocales].toSorted());
+    },
+  );
 
   for (const locale of ["vi", "ja"] as const) {
     const source = flatten(en);
@@ -31,7 +35,7 @@ describe("message catalogs", () => {
 
     it(
       `${locale} has no empty text and keeps every placeholder`,
-      { meta: { requirement: ["GENERAL-FR-0002"] } },
+      { meta: { requirement: ["GENERAL-FR-0002"], testcase: ["TKT-205:d4DiUvJs"] } },
       () => {
         for (const [key, text] of translated) {
           expect(text.trim(), key).not.toBe("");

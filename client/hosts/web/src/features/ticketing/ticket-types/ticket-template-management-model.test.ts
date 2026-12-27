@@ -109,7 +109,7 @@ describe("Ticket Template draft", () => {
 
   test(
     "reports each changed language, rule and bound but not number formatting",
-    { meta: { requirement: ["TICKET-FIELD-FR-0007"], issue } },
+    { meta: { requirement: ["TICKET-FIELD-FR-0007"], issue, testcase: ["TKT-468:f2pq_4sU"] } },
     () => {
       const field = { ...draftFromRegistry(registry), minimum: "1.0" };
 

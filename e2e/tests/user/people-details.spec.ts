@@ -7,6 +7,7 @@ test.describe("People details", () => {
       annotation: [
         { type: "requirement", description: "USER-UI-0003" },
         { type: "requirement", description: "USER-AC-0008" },
+        { type: "testcase", description: "TKT-313:tvzRlr0R" },
       ],
     },
     async ({ taskmigo }) => {

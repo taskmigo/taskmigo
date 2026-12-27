@@ -60,44 +60,48 @@ function screen(snapshot: Snapshot) {
   );
 }
 
-test("names a slow second stage and reveals the page when it is ready", { meta }, async () => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  const view = render(screen({ status: "connecting", stage: "worker" }));
+test(
+  "names a slow second stage and reveals the page when it is ready",
+  { meta: { ...meta, testcase: ["TKT-581:rZLWdyL0"] } },
+  async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const view = render(screen({ status: "connecting", stage: "worker" }));
 
-  await expect.element(page.getByRole("status")).toHaveTextContent("Starting Taskmigo…");
-  expect(pageIsInert()).toBe(true);
+    await expect.element(page.getByRole("status")).toHaveTextContent("Starting Taskmigo…");
+    expect(pageIsInert()).toBe(true);
 
-  view.rerender(screen({ status: "connecting", stage: "kernel" }));
+    view.rerender(screen({ status: "connecting", stage: "kernel" }));
 
-  act(() => {
-    vi.advanceTimersByTime(999);
-  });
+    act(() => {
+      vi.advanceTimersByTime(999);
+    });
 
-  expect(statusLine()).toBe("Starting Taskmigo…");
+    expect(statusLine()).toBe("Starting Taskmigo…");
 
-  act(() => {
-    vi.advanceTimersByTime(1);
-  });
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
 
-  expect(statusLine()).toBe("Connecting workspace…");
-  vi.useRealTimers();
+    expect(statusLine()).toBe("Connecting workspace…");
+    vi.useRealTimers();
 
-  view.rerender(screen({ status: "ready", sdk: {} as SdkClient }));
-  expect(statusLine()).toBe("Connecting workspace…");
-  // A quick connection still shows the screen for its minimum time.
-  expect(pageIsInert()).toBe(true);
-  finishHold();
-  await expect.poll(pageIsInert).toBe(false);
+    view.rerender(screen({ status: "ready", sdk: {} as SdkClient }));
+    expect(statusLine()).toBe("Connecting workspace…");
+    // A quick connection still shows the screen for its minimum time.
+    expect(pageIsInert()).toBe(true);
+    finishHold();
+    await expect.poll(pageIsInert).toBe(false);
 
-  // A busy machine draws few frames, so end the fade here instead of waiting for it. The visual tests run the real one.
-  const leaving = document.querySelector("[data-slot=status-screen]");
+    // A busy machine draws few frames, so end the fade here instead of waiting for it. The visual tests run the real one.
+    const leaving = document.querySelector("[data-slot=status-screen]");
 
-  expect(leaving?.getAttribute("aria-hidden")).toBe("true");
-  if (leaving) {
-    fireEvent.animationEnd(leaving);
-  }
-  expect(document.querySelector("[data-slot=status-screen]")).toBeNull();
-});
+    expect(leaving?.getAttribute("aria-hidden")).toBe("true");
+    if (leaving) {
+      fireEvent.animationEnd(leaving);
+    }
+    expect(document.querySelector("[data-slot=status-screen]")).toBeNull();
+  },
+);
 
 test("a connection past the minimum time reveals the page at once and keeps its only line", { meta }, async () => {
   const view = render(screen({ status: "connecting", stage: "worker" }));
@@ -111,11 +115,15 @@ test("a connection past the minimum time reveals the page at once and keeps its 
   expect(statusLine()).toBe("Starting Taskmigo…");
 });
 
-test("a failed connection offers a retry and sign-out", { meta }, async () => {
-  render(screen({ status: "failed" }));
+test(
+  "a failed connection offers a retry and sign-out",
+  { meta: { ...meta, testcase: ["TKT-581:rZLWdyL0"] } },
+  async () => {
+    render(screen({ status: "failed" }));
 
-  await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to connect to workspace");
-  await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Sign out" })).toBeVisible();
-  expect(pageIsInert()).toBe(true);
-});
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to connect to workspace");
+    await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+    expect(pageIsInert()).toBe(true);
+  },
+);

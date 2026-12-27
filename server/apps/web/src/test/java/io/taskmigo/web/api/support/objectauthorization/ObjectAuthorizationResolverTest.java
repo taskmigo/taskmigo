@@ -17,6 +17,7 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -49,6 +50,7 @@ class ObjectAuthorizationResolverTest {
      * Given: client-controlled authorization query/body values and a server-owned AuthorizationContext attribute.
      * Expect: only the server context and current handler Query operation determine the resolved predicate.
      */
+    @Tag("testcase:TKT-112:mj-uQqUO")
     @Test
     @DisplayName("ignores client authorization data and resolves predicate from server request context")
     void shouldIgnoreClientAuthorizationWhenResolvingCurrentHandlerPredicate() throws NoSuchMethodException {

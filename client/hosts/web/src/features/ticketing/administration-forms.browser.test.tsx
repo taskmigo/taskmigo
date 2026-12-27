@@ -93,37 +93,41 @@ async function choose(name: string, option: string) {
 }
 
 describe("creating a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"] } }, () => {
-  test("a refusal keeps the entries, and the next attempt opens the new Type", async () => {
-    const create = vi.fn().mockResolvedValueOnce(refused(409)).mockResolvedValueOnce(ok(type));
-    const unsaved = open(<TicketTypesManagement />, { ticketTypes: { create } });
-    await userEvent.click(button("Create ticket type"));
+  test(
+    "a refusal keeps the entries, and the next attempt opens the new Type",
+    { meta: { testcase: ["TKT-445:mWVz5svL", "TKT-578:SE73k4VV"] } },
+    async () => {
+      const create = vi.fn().mockResolvedValueOnce(refused(409)).mockResolvedValueOnce(ok(type));
+      const unsaved = open(<TicketTypesManagement />, { ticketTypes: { create } });
+      await userEvent.click(button("Create ticket type"));
 
-    await expect.element(button("Create ticket type")).toBeDisabled();
-    expect(unsaved()).toBe(false);
-    await userEvent.fill(text("Key"), "incident");
-    expect(unsaved()).toBe(true);
-    await expect.element(button("Create ticket type")).toBeDisabled();
-    await userEvent.fill(text("Name"), "  ");
-    await expect.element(button("Create ticket type")).toBeDisabled();
-    await userEvent.fill(text("Name"), "Incident");
-    await userEvent.click(button("Create ticket type"));
+      await expect.element(button("Create ticket type")).toBeDisabled();
+      expect(unsaved()).toBe(false);
+      await userEvent.fill(text("Key"), "incident");
+      expect(unsaved()).toBe(true);
+      await expect.element(button("Create ticket type")).toBeDisabled();
+      await userEvent.fill(text("Name"), "  ");
+      await expect.element(button("Create ticket type")).toBeDisabled();
+      await userEvent.fill(text("Name"), "Incident");
+      await userEvent.click(button("Create ticket type"));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent(/conflict with existing data.*Request ID: r-1/);
-    await expect.element(text("Key")).toHaveValue("incident");
-    await expect.element(text("Name")).toHaveValue("Incident");
-    expect(unsaved()).toBe(true);
-    await userEvent.click(button("Create ticket type"));
+      await expect.element(page.getByRole("alert")).toHaveTextContent(/conflict with existing data.*Request ID: r-1/);
+      await expect.element(text("Key")).toHaveValue("incident");
+      await expect.element(text("Name")).toHaveValue("Incident");
+      expect(unsaved()).toBe(true);
+      await userEvent.click(button("Create ticket type"));
 
-    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/work/ticket-types/t1"));
-    await expect.element(button("Creating…")).toBeDisabled();
-    expect(unsaved()).toBe(false);
+      await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/work/ticket-types/t1"));
+      await expect.element(button("Creating…")).toBeDisabled();
+      expect(unsaved()).toBe(false);
 
-    expect(create.mock.calls).toEqual(
-      Array.from({ length: 2 }, () => [{ key: "incident", name: "Incident", fields: [] }]),
-    );
-  });
+      expect(create.mock.calls).toEqual(
+        Array.from({ length: 2 }, () => [{ key: "incident", name: "Incident", fields: [] }]),
+      );
+    },
+  );
 
-  test("a chosen Field that is not usable blocks creation", async () => {
+  test("a chosen Field that is not usable blocks creation", { meta: { testcase: ["TKT-446:p0S78y19"] } }, async () => {
     const create = vi.fn();
     open(<TicketTypesManagement />, { ticketTypes: { create }, ticketFields: { list: async () => ok([field]) } });
     await userEvent.click(button("Create ticket type"));
@@ -151,43 +155,54 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
     await expect.element(text("Name")).toHaveValue("Incident");
   });
 
-  test("saves only what changed and compares later edits with the saved values", async () => {
-    update.mockResolvedValue(ok({ ...type, name: "Outage" }));
-    await expect.element(button("Save changes")).toBeDisabled();
-    await userEvent.fill(text("Name"), "");
-    await expect.element(button("Save changes")).toBeDisabled();
-    await userEvent.fill(text("Name"), "Outage");
-    expect(unsaved()).toBe(true);
-    get.mockResolvedValue(ok({ ...type, name: "Outage" }));
-    await userEvent.click(button("Save changes"));
+  test(
+    "saves only what changed and compares later edits with the saved values",
+    { meta: { testcase: ["TKT-447:kIHcGhNv", "TKT-578:SE73k4VV"] } },
+    async () => {
+      update.mockResolvedValue(ok({ ...type, name: "Outage" }));
+      await expect.element(button("Save changes")).toBeDisabled();
+      await userEvent.fill(text("Name"), "");
+      await expect.element(button("Save changes")).toBeDisabled();
+      await userEvent.fill(text("Name"), "Outage");
+      expect(unsaved()).toBe(true);
+      get.mockResolvedValue(ok({ ...type, name: "Outage" }));
+      await userEvent.click(button("Save changes"));
 
-    await expect.element(page.getByText("Ticket type saved.")).toBeVisible();
-    expect(update).toHaveBeenCalledExactlyOnceWith({ id: "t1", patch: { name: "Outage" } });
-    expect(unsaved()).toBe(false);
-    await expect.element(text("Name")).toHaveValue("Outage");
-    await expect.element(button("Save changes")).toBeDisabled();
+      await expect.element(page.getByText("Ticket type saved.")).toBeVisible();
+      expect(update).toHaveBeenCalledExactlyOnceWith({ id: "t1", patch: { name: "Outage" } });
+      expect(unsaved()).toBe(false);
+      await expect.element(text("Name")).toHaveValue("Outage");
+      await expect.element(button("Save changes")).toBeDisabled();
 
-    await userEvent.fill(text("Name"), "Incident");
-    await expect.element(page.getByText("Ticket type saved.")).not.toBeInTheDocument();
-    expect(unsaved()).toBe(true);
-    await userEvent.click(button("Cancel"));
-    await expect.element(text("Name")).toHaveValue("Outage");
-    expect(unsaved()).toBe(false);
-  });
+      await userEvent.fill(text("Name"), "Incident");
+      await expect.element(page.getByText("Ticket type saved.")).not.toBeInTheDocument();
+      expect(unsaved()).toBe(true);
+      await userEvent.click(button("Cancel"));
+      await expect.element(text("Name")).toHaveValue("Outage");
+      expect(unsaved()).toBe(false);
+    },
+  );
 
-  test("a refused change keeps the entry, and an edit clears the message", async () => {
-    update.mockResolvedValue(refused(403));
-    await userEvent.fill(text("Name"), "Outage");
-    await userEvent.click(button("Save changes"));
+  test(
+    "a refused change keeps the entry, and an edit clears the message",
+    { meta: { testcase: ["TKT-452:VNFDEK-d"] } },
+    async () => {
+      update.mockResolvedValue(refused(403));
+      await userEvent.fill(text("Name"), "Outage");
+      await userEvent.click(button("Save changes"));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("You do not have permission to make this change.");
-    await expect.element(text("Name")).toHaveValue("Outage");
-    await expect.element(button("Save changes")).toBeEnabled();
-    await userEvent.fill(text("Name"), "Outages");
-    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
-  });
+      await expect
+        .element(page.getByRole("alert"))
+        .toHaveTextContent("You do not have permission to make this change.");
 
-  test("retirement is sent only after it is confirmed", async () => {
+      await expect.element(text("Name")).toHaveValue("Outage");
+      await expect.element(button("Save changes")).toBeEnabled();
+      await userEvent.fill(text("Name"), "Outages");
+      await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    },
+  );
+
+  test("retirement is sent only after it is confirmed", { meta: { testcase: ["TKT-448:HrhXPo4K"] } }, async () => {
     update.mockResolvedValue(ok({ ...type, status: "RETIRED" }));
     await choose("Status", "Retired");
     await userEvent.click(button("Save changes"));
@@ -203,18 +218,25 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
     expect(update).toHaveBeenCalledExactlyOnceWith({ id: "t1", patch: { status: "RETIRED" } });
   });
 
-  test("a refused retirement keeps the choice and asks again", async () => {
-    update.mockResolvedValue(refused(403));
-    await choose("Status", "Retired");
-    await userEvent.click(button("Save changes"));
-    await userEvent.click(button("Confirm retirement"));
+  test(
+    "a refused retirement keeps the choice and asks again",
+    { meta: { testcase: ["TKT-453:mCaQiRWq"] } },
+    async () => {
+      update.mockResolvedValue(refused(403));
+      await choose("Status", "Retired");
+      await userEvent.click(button("Save changes"));
+      await userEvent.click(button("Confirm retirement"));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("You do not have permission to make this change.");
-    await expect.element(page.getByRole("combobox", { name: "Status" })).toHaveTextContent("Retired");
-    await userEvent.click(button("Save changes"));
-    await expect.element(button("Confirm retirement")).toBeVisible();
-    expect(update).toHaveBeenCalledOnce();
-  });
+      await expect
+        .element(page.getByRole("alert"))
+        .toHaveTextContent("You do not have permission to make this change.");
+
+      await expect.element(page.getByRole("combobox", { name: "Status" })).toHaveTextContent("Retired");
+      await userEvent.click(button("Save changes"));
+      await expect.element(button("Confirm retirement")).toBeVisible();
+      expect(update).toHaveBeenCalledOnce();
+    },
+  );
 
   test("an expired session leads to sign-in and shows no error", async () => {
     update.mockResolvedValue(refused(401));
@@ -226,99 +248,119 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
   });
 
-  test("appearance is saved on its own, and a refusal keeps the choice", async () => {
-    update.mockResolvedValueOnce(refused(400)).mockResolvedValueOnce(ok({ ...type, icon: "BOOK_OPEN" }));
-    await expect.element(button("Save appearance")).toBeDisabled();
-    await choose("Icon", "Book");
-    expect(unsaved()).toBe(true);
-    await userEvent.click(button("Save appearance"));
+  test(
+    "appearance is saved on its own, and a refusal keeps the choice",
+    { meta: { testcase: ["TKT-450:_HM-Rg-D", "TKT-451:ZSjhqaBE", "TKT-452:VNFDEK-d", "TKT-578:SE73k4VV"] } },
+    async () => {
+      update.mockResolvedValueOnce(refused(400)).mockResolvedValueOnce(ok({ ...type, icon: "BOOK_OPEN" }));
+      await expect.element(button("Save appearance")).toBeDisabled();
+      await choose("Icon", "Book");
+      expect(unsaved()).toBe(true);
+      await userEvent.click(button("Save appearance"));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent(/^Unable to save appearance.*Request ID: r-1/);
-    await expect.element(page.getByRole("combobox", { name: "Icon" })).toHaveTextContent("Book");
-    await userEvent.click(button("Save appearance"));
+      await expect.element(page.getByRole("alert")).toHaveTextContent(/^Unable to save appearance.*Request ID: r-1/);
+      await expect.element(page.getByRole("combobox", { name: "Icon" })).toHaveTextContent("Book");
+      await userEvent.click(button("Save appearance"));
 
-    await expect.element(page.getByText("Appearance saved.")).toBeVisible();
-    expect(update.mock.calls).toEqual(Array.from({ length: 2 }, () => [{ id: "t1", patch: { icon: "BOOK_OPEN" } }]));
-    expect(unsaved()).toBe(false);
-    await expect.element(button("Save appearance")).toBeDisabled();
-    await expect.element(page.getByRole("combobox", { name: "Icon" })).toHaveTextContent("Book");
+      await expect.element(page.getByText("Appearance saved.")).toBeVisible();
+      expect(update.mock.calls).toEqual(Array.from({ length: 2 }, () => [{ id: "t1", patch: { icon: "BOOK_OPEN" } }]));
+      expect(unsaved()).toBe(false);
+      await expect.element(button("Save appearance")).toBeDisabled();
+      await expect.element(page.getByRole("combobox", { name: "Icon" })).toHaveTextContent("Book");
 
-    await userEvent.click(button("Reset appearance"));
-    await expect.element(page.getByText("Appearance saved.")).not.toBeInTheDocument();
-  });
+      await userEvent.click(button("Reset appearance"));
+      await expect.element(page.getByText("Appearance saved.")).not.toBeInTheDocument();
+    },
+  );
 
-  test("resetting the appearance chooses the defaults without saving them", async () => {
-    await userEvent.click(button("Reset appearance"));
+  test(
+    "resetting the appearance chooses the defaults without saving them",
+    { meta: { testcase: ["TKT-449:8ne4Okwj"] } },
+    async () => {
+      await userEvent.click(button("Reset appearance"));
 
-    await expect.element(page.getByRole("combobox", { name: "Icon" })).toHaveTextContent("Ticket");
-    await expect.element(button("Reset appearance")).toBeDisabled();
-    await expect.element(button("Save appearance")).toBeEnabled();
-    expect(unsaved()).toBe(true);
-    expect(update).not.toHaveBeenCalled();
-  });
+      await expect.element(page.getByRole("combobox", { name: "Icon" })).toHaveTextContent("Ticket");
+      await expect.element(button("Reset appearance")).toBeDisabled();
+      await expect.element(button("Save appearance")).toBeEnabled();
+      expect(unsaved()).toBe(true);
+      expect(update).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("Ticket Fields", { meta: { requirement: ["TICKET-FIELD-UI-0001"] } }, () => {
-  test("a Field needs a key, a label and a data type, and a refusal keeps them", async () => {
-    const create = vi.fn().mockResolvedValueOnce(refused(409)).mockResolvedValueOnce({ ok: true, value: field });
-    const unsaved = open(<TicketFieldsManagement />, { ticketFields: { create } });
-    await userEvent.click(button("Create ticket field"));
+  test(
+    "a Field needs a key, a label and a data type, and a refusal keeps them",
+    { meta: { testcase: ["TKT-458:mTXHTcfC", "TKT-578:SE73k4VV"] } },
+    async () => {
+      const create = vi.fn().mockResolvedValueOnce(refused(409)).mockResolvedValueOnce({ ok: true, value: field });
+      const unsaved = open(<TicketFieldsManagement />, { ticketFields: { create } });
+      await userEvent.click(button("Create ticket field"));
 
-    expect(unsaved()).toBe(false);
-    await expect.element(button("Create ticket field")).toBeDisabled();
-    await userEvent.fill(text("Key"), "severity");
-    expect(unsaved()).toBe(true);
-    await userEvent.fill(page.getByRole("textbox", { name: /^Field label/ }), "Severity");
-    await expect.element(button("Create ticket field")).toBeDisabled();
-    await userEvent.click(page.getByRole("combobox", { name: "Data type" }));
-    await userEvent.click(page.getByRole("option").first());
-    await userEvent.click(button("Create ticket field"));
+      expect(unsaved()).toBe(false);
+      await expect.element(button("Create ticket field")).toBeDisabled();
+      await userEvent.fill(text("Key"), "severity");
+      expect(unsaved()).toBe(true);
+      await userEvent.fill(page.getByRole("textbox", { name: /^Field label/ }), "Severity");
+      await expect.element(button("Create ticket field")).toBeDisabled();
+      await userEvent.click(page.getByRole("combobox", { name: "Data type" }));
+      await userEvent.click(page.getByRole("option").first());
+      await userEvent.click(button("Create ticket field"));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("The changes conflict with an existing field.");
-    await expect.element(text("Key")).toHaveValue("severity");
-    await userEvent.fill(text("Key"), "impact");
-    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
-    await userEvent.fill(text("Key"), "severity");
-    await userEvent.click(button("Create ticket field"));
+      await expect.element(page.getByRole("alert")).toHaveTextContent("The changes conflict with an existing field.");
+      await expect.element(text("Key")).toHaveValue("severity");
+      await userEvent.fill(text("Key"), "impact");
+      await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+      await userEvent.fill(text("Key"), "severity");
+      await userEvent.click(button("Create ticket field"));
 
-    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/work/ticket-fields/f1"));
-    expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ key: "severity", labels: { en: "Severity" } }));
-    expect(unsaved()).toBe(false);
-  });
+      await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/work/ticket-fields/f1"));
+      expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ key: "severity", labels: { en: "Severity" } }));
+      expect(unsaved()).toBe(false);
+    },
+  );
 
-  test("renaming sends the changed label and starts again from the saved one", async () => {
-    const renamed = { ...field, labels: { en: "Impact" } };
+  test(
+    "renaming sends the changed label and starts again from the saved one",
+    { meta: { testcase: ["TKT-459:pCDGfvf2", "TKT-460:l1qxoMtC", "TKT-578:SE73k4VV"] } },
+    async () => {
+      const renamed = { ...field, labels: { en: "Impact" } };
 
-    const updateLabels = vi
-      .fn()
-      .mockResolvedValueOnce(refused(403))
-      .mockResolvedValueOnce({ ok: true, value: renamed });
+      const updateLabels = vi
+        .fn()
+        .mockResolvedValueOnce(refused(403))
+        .mockResolvedValueOnce({ ok: true, value: renamed });
 
-    const unsaved = open(<TicketFieldDetails id="f1" />, {
-      ticketFields: { get: async () => ({ ok: true, value: field }), updateLabels },
-    });
+      const unsaved = open(<TicketFieldDetails id="f1" />, {
+        ticketFields: { get: async () => ({ ok: true, value: field }), updateLabels },
+      });
 
-    const label = page.getByRole("textbox", { name: /^Field label/ });
+      const label = page.getByRole("textbox", { name: /^Field label/ });
 
-    await expect.element(label).toHaveValue("Severity");
-    await expect.element(button("Save changes")).toBeDisabled();
-    await userEvent.fill(label, "");
-    await expect.element(button("Save changes")).toBeDisabled();
-    await userEvent.fill(label, "Impact");
-    expect(unsaved()).toBe(true);
-    await userEvent.click(button("Save changes"));
-    await expect.element(page.getByRole("alert")).toHaveTextContent("You do not have permission to make this change.");
-    await expect.element(label).toHaveValue("Impact");
-    await userEvent.click(button("Save changes"));
+      await expect.element(label).toHaveValue("Severity");
+      await expect.element(button("Save changes")).toBeDisabled();
+      await userEvent.fill(label, "");
+      await expect.element(button("Save changes")).toBeDisabled();
+      await userEvent.fill(label, "Impact");
+      expect(unsaved()).toBe(true);
+      await userEvent.click(button("Save changes"));
 
-    await expect.element(page.getByText("Ticket field saved.")).toBeVisible();
-    expect(updateLabels).toHaveBeenLastCalledWith({ id: "f1", labels: { en: "Impact" } });
-    expect(unsaved()).toBe(false);
-    await expect.element(label).toHaveValue("Impact");
+      await expect
+        .element(page.getByRole("alert"))
+        .toHaveTextContent("You do not have permission to make this change.");
 
-    await userEvent.fill(label, "Priority");
-    await userEvent.click(button("Cancel"));
-    await expect.element(label).toHaveValue("Impact");
-    await expect.element(button("Save changes")).toBeDisabled();
-  });
+      await expect.element(label).toHaveValue("Impact");
+      await userEvent.click(button("Save changes"));
+
+      await expect.element(page.getByText("Ticket field saved.")).toBeVisible();
+      expect(updateLabels).toHaveBeenLastCalledWith({ id: "f1", labels: { en: "Impact" } });
+      expect(unsaved()).toBe(false);
+      await expect.element(label).toHaveValue("Impact");
+
+      await userEvent.fill(label, "Priority");
+      await userEvent.click(button("Cancel"));
+      await expect.element(label).toHaveValue("Impact");
+      await expect.element(button("Save changes")).toBeDisabled();
+    },
+  );
 });

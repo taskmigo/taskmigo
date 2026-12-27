@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 @Tag("requirement:TICKET-FIELD-FR-0007")
 class LocalizedLabelTest {
 
+    @Tag("testcase:TKT-007:IVtxv440")
     @Test
     @DisplayName("keeps only provided translations and requires nonblank English text")
     void shouldRequireEnglishAndDropBlankTranslations() {
@@ -25,6 +26,7 @@ class LocalizedLabelTest {
         assertThatThrownBy(() -> new LocalizedLabel(Map.of("en", " "))).isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Tag("testcase:TKT-007:IVtxv440")
     @Test
     @DisplayName("rejects unsupported languages and text longer than 200 user-perceived characters")
     void shouldRejectUnsupportedLanguageAndTooLongText() {

@@ -74,7 +74,7 @@ async function choose(name: string) {
 
 test(
   "a chosen language stays, also when the user chooses again",
-  { meta: { requirement: ["GENERAL-AC-0003"], issue: ["taskmigo/taskmigo#665"] } },
+  { meta: { requirement: ["GENERAL-AC-0003"], issue: ["taskmigo/taskmigo#665"], testcase: ["TKT-201:aCu6uTQK"] } },
   async () => {
     const { get } = open({ account: "provider" });
     await vi.waitFor(() => expect(get).toHaveBeenCalled());
@@ -93,7 +93,7 @@ test(
 
 test(
   "a slow first read of the account does not undo the choice",
-  { meta: { requirement: ["GENERAL-AC-0003"], issue: ["taskmigo/taskmigo#665"] } },
+  { meta: { requirement: ["GENERAL-AC-0003"], issue: ["taskmigo/taskmigo#665"], testcase: ["TKT-201:aCu6uTQK"] } },
   async () => {
     const first = Promise.withResolvers<object>();
     open({ account: "provider", firstRead: first.promise });
@@ -110,7 +110,7 @@ test(
 
 test(
   "the language of the account applies on a device that shows another one",
-  { meta: { requirement: ["GENERAL-FR-0002"] } },
+  { meta: { requirement: ["GENERAL-FR-0002"], testcase: ["TKT-202:zwpURhlr"] } },
   async () => {
     open({ account: "ja", cookie: "provider" });
 

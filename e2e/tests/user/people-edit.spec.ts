@@ -8,6 +8,7 @@ test.describe("Edit person", () => {
         { type: "requirement", description: "USER-UI-0005" },
         { type: "requirement", description: "USER-FR-0008" },
         { type: "requirement", description: "USER-AC-0011" },
+        { type: "testcase", description: "TKT-274:Zr1meCpu" },
       ],
     },
     async ({ taskmigo }) => {

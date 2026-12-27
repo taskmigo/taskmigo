@@ -88,6 +88,7 @@ class TicketConcurrencyHistoryIntegrationTest {
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
     }
 
+    @Tag("testcase:TKT-034:rX830mmO")
     @Test
     @DisplayName("stale ticket creation cannot silently switch to a newly activated template")
     void shouldRejectStaleTicketCreation() {
@@ -116,6 +117,7 @@ class TicketConcurrencyHistoryIntegrationTest {
         assertThat(this.ticketTypes.get(type.id()).currentTemplate().id()).isEqualTo(next.id());
     }
 
+    @Tag("testcase:TKT-011:tAjFEA1b")
     @Test
     @Tag("requirement:TICKET-FIELD-FR-0008")
     @DisplayName("concurrent Types publishing the same new ENUM option key let exactly one of them define it")
@@ -160,6 +162,7 @@ class TicketConcurrencyHistoryIntegrationTest {
         assertThat(this.ticketTypes.list()).hasSize(1);
     }
 
+    @Tag("testcase:TKT-030:c0DWDG0A")
     @Test
     @DisplayName("concurrent replacement using the same base template allows exactly one activation")
     void shouldSerializeConcurrentActivation() throws Exception {
@@ -303,6 +306,7 @@ class TicketConcurrencyHistoryIntegrationTest {
         );
     }
 
+    @Tag("testcase:TKT-003:boSOXc0I")
     @Test
     @DisplayName("concurrent field registrations cannot assign two identities to one key")
     void shouldRejectConcurrentDuplicateFieldRegistration() throws Exception {
@@ -341,6 +345,7 @@ class TicketConcurrencyHistoryIntegrationTest {
     }
 
     /// Verifies the losing creation rolls back its schema and reports a domain conflict.
+    @Tag("testcase:TKT-024:iEqDiSbt")
     @Test
     @DisplayName("concurrent duplicate Type creation commits one complete schema")
     void shouldRejectConcurrentDuplicateTypeCreation() throws Exception {
@@ -389,6 +394,7 @@ class TicketConcurrencyHistoryIntegrationTest {
     }
 
     /// Verifies concurrent creation is pinned to the old schema or rejected as stale, never reinterpreted.
+    @Tag("testcase:TKT-034:rX830mmO")
     @Test
     @DisplayName("serializes Ticket creation against template activation")
     void shouldSerializeCreationAgainstActivation() throws Exception {
@@ -461,6 +467,7 @@ class TicketConcurrencyHistoryIntegrationTest {
     }
 
     /// Verifies invalid initial fields roll back the complete new Type.
+    @Tag("testcase:TKT-031:iExWC0qY")
     @Test
     @DisplayName("rolls back invalid initial schema without leaving an orphan definition")
     void shouldRollbackInvalidInitialSchema() {
@@ -481,6 +488,8 @@ class TicketConcurrencyHistoryIntegrationTest {
     }
 
     /// Verifies equivalent numbers and date-times and missing optional fields do not rewrite Ticket or EAV rows.
+    @Tag("testcase:TKT-037:yMx6jFXt")
+    @Tag("testcase:TKT-389:Ou8tjkDO")
     @Test
     @DisplayName("no-op PATCH preserves timestamps, optimistic version and EAV rows")
     void shouldNotWriteEquivalentPatch() {

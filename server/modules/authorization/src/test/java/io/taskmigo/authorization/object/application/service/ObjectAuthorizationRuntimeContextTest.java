@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class ObjectAuthorizationRuntimeContextTest {
@@ -52,6 +53,7 @@ class ObjectAuthorizationRuntimeContextTest {
         assertThat(ObjectAuthorizationPredicateModels.schemaIdentity(predicate)).isNotEqualTo(schema.identity());
     }
 
+    @Tag("testcase:TKT-111:tkOd_V9h")
     @Test
     @DisplayName("runtime validation fails closed when the requested context does not expose the object field")
     void shouldFailClosedWhenRuntimeContextHidesField() {

@@ -221,6 +221,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
     }
 
     /// Verifies a failed seed rolls back both mandatory provisioning and earlier optional writes.
+    @Tag("testcase:TKT-529:6SNKPrKK")
     @Test
     @Tag("requirement:INSTALLATION-AC-0003")
     @Tag("issue:701")
@@ -243,6 +244,8 @@ class FirstTicketAtomicInstallationIntegrationTest {
     }
 
     /// Verifies concurrent fresh installs converge and both privileged principals can edit the actual seed.
+    @Tag("testcase:TKT-526:pPkPj3GU")
+    @Tag("testcase:TKT-531:mF4e9KqW")
     @Test
     @Tag("requirement:INSTALLATION-AC-0003")
     @Tag("issue:701")
@@ -410,6 +413,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
      * Given: an installed database with a pending step that fails after mutating a Ticket.
      * Expect: neither mutation nor completion survives, and a later successful run applies the step once.
      */
+    @Tag("testcase:TKT-529:6SNKPrKK")
     @Test
     @DisplayName("rolls back a failed upgrade before recording completion")
     void shouldRollbackUpgradeWhenStepFails() {
@@ -444,6 +448,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
      * Given: a database installed by a newer build.
      * Expect: no additional reconciliation and the stored version remains unchanged.
      */
+    @Tag("testcase:TKT-530:sXbFmCK9")
     @Test
     @DisplayName("rejects a downgrade before reconciliation")
     void shouldRejectDowngrade() {

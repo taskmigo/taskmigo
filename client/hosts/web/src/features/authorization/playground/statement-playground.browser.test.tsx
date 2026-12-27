@@ -167,37 +167,41 @@ describe(
     timeout: 30_000,
   },
   () => {
-    test("runs every input and compares each with its expected result", async () => {
-      const api = open();
-      await writeDraft();
-      await expectResult("Not allowed");
-      await userEvent.click(page.getByRole("button", { name: "Add input" }));
-      await userEvent.fill(page.getByRole("textbox", { name: "Name" }), "Low severity");
-      await writeInput("Low severity", input('"low"'));
-      await expectResult("Not allowed");
-      await runAll();
+    test(
+      "runs every input and compares each with its expected result",
+      { meta: { testcase: ["TKT-163:8OfGVArc"] } },
+      async () => {
+        const api = open();
+        await writeDraft();
+        await expectResult("Not allowed");
+        await userEvent.click(page.getByRole("button", { name: "Add input" }));
+        await userEvent.fill(page.getByRole("textbox", { name: "Name" }), "Low severity");
+        await writeInput("Low severity", input('"low"'));
+        await expectResult("Not allowed");
+        await runAll();
 
-      await expect.element(row("Input 1")).toHaveTextContent("Input 1AllowedNot allowedNot allowed");
-      await expect.element(row("Input 1").getByLabelText("As expected")).toBeVisible();
-      await expect.element(row("Low severity")).toHaveTextContent("Low severityAllowedAllowedNot allowedWrong");
-      await expect.element(page.getByText("2 inputs, 1 not as expected")).toBeVisible();
+        await expect.element(row("Input 1")).toHaveTextContent("Input 1AllowedNot allowedNot allowed");
+        await expect.element(row("Input 1").getByLabelText("As expected")).toBeVisible();
+        await expect.element(row("Low severity")).toHaveTextContent("Low severityAllowedAllowedNot allowedWrong");
+        await expect.element(page.getByText("2 inputs, 1 not as expected")).toBeVisible();
 
-      expect(api.run).toHaveBeenCalledExactlyOnceWith({
-        draft: {
-          effect: "deny",
-          scope: "object",
-          method: "PATCH",
-          path: "/api/v0/tickets/.*",
-          policy: 'object.severity == "critical"',
-        },
-        inputs: ["critical", "low"].map((severity) => ({
-          user: "linh.tran",
-          method: "PATCH",
-          path: "/api/v0/tickets/t-42",
-          object: { severity },
-        })),
-      });
-    });
+        expect(api.run).toHaveBeenCalledExactlyOnceWith({
+          draft: {
+            effect: "deny",
+            scope: "object",
+            method: "PATCH",
+            path: "/api/v0/tickets/.*",
+            policy: 'object.severity == "critical"',
+          },
+          inputs: ["critical", "low"].map((severity) => ({
+            user: "linh.tran",
+            method: "PATCH",
+            path: "/api/v0/tickets/t-42",
+            object: { severity },
+          })),
+        });
+      },
+    );
 
     test("explains a result by its Statements and shows one of them in a dialog", async () => {
       open();
@@ -308,16 +312,20 @@ describe(
       await expect.element(page.getByText(/compares an attribute that has no value/)).toBeVisible();
     });
 
-    test("marks a result as outdated once the draft changes", async () => {
-      open();
-      await writeDraft();
-      await runAll();
-      await expect.element(page.getByRole("heading", { name: "Result: Input 1" })).toBeVisible();
-      await expect.element(page.getByText("Changed since this run")).not.toBeInTheDocument();
+    test(
+      "marks a result as outdated once the draft changes",
+      { meta: { testcase: ["TKT-163:8OfGVArc"] } },
+      async () => {
+        open();
+        await writeDraft();
+        await runAll();
+        await expect.element(page.getByRole("heading", { name: "Result: Input 1" })).toBeVisible();
+        await expect.element(page.getByText("Changed since this run")).not.toBeInTheDocument();
 
-      await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), 'object.severity == "low"');
-      await expect.element(page.getByText("Changed since this run")).toBeVisible();
-    });
+        await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), 'object.severity == "low"');
+        await expect.element(page.getByText("Changed since this run")).toBeVisible();
+      },
+    );
 
     test("shows why a draft is refused, judges no expected result with it and does not create it", async () => {
       open();

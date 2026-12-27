@@ -137,138 +137,170 @@ describe(
   "date and time limits of a Template",
   { meta: { requirement: ["TICKET-FIELD-UI-0001", "GENERAL-FR-0005"] } },
   () => {
-    test("are entered, reviewed and stored in the time zone of the account", async () => {
-      open("Asia/Ho_Chi_Minh");
-      await edit("due");
-      await expect.element(limit("Minimum")).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
-      await expect.element(input("Minimum, time")).toHaveValue("09:00:00.123");
-      await enter("Maximum", "2026-12-31", "18:30");
-      await edit("day");
-      await userEvent.fill(input("Maximum"), "2026-12-31");
-      const dialog = await review();
-      await expect.element(dialog).toHaveTextContent("Dec 31, 2026, 18:30 (UTC+07:00)");
-      await userEvent.click(button("Activate version 2"));
-
-      await expect
-        .poll(constraints)
-        .toMatchObject([
-          [
-            { constraints: { minimum, maximum: "2026-12-31T11:30:00.000Z" } },
-            { constraints: { maximum: "2026-12-31" } },
-          ],
-        ]);
-    });
-
-    test("keep a stored limit exactly when the same moment is entered again", async () => {
-      open("Asia/Ho_Chi_Minh");
-      await edit("due");
-      await userEvent.fill(input("Minimum, time"), "10:00");
-      await userEvent.fill(input("Minimum, time"), "09:00:00.123");
-      await closeSheet();
-      await expect.element(button("Review changes")).toBeDisabled();
-      await edit("due");
-      await userEvent.click(page.getByRole("switch", { name: "Required" }));
-      await review();
-      await userEvent.click(button("Activate version 2"));
-
-      await expect.poll(constraints).toMatchObject([[{ required: true, constraints: { minimum } }, {}]]);
-    });
-
-    test("keep one time zone when the account changes, also in the review", async () => {
-      open("Asia/Ho_Chi_Minh");
-      await userEvent.click(page.getByRole("combobox", { name: "Time zone" }));
-      await userEvent.click(page.getByRole("option", { name: "Asia/Tokyo (UTC+09:00)" }));
-      await expect.element(page.getByText("Time zone saved.")).toBeVisible();
-      await edit("due");
-      await expect.element(limit("Minimum")).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
-      await enter("Maximum", "2026-12-31", "18:30");
-
-      await expect.element(await review()).toHaveTextContent("Dec 31, 2026, 18:30 (UTC+07:00)");
-    });
-
-    test("block the review while one is unfinished, and keep it while another Field is edited", async () => {
-      open("America/New_York");
-      await edit("due");
-      for (const [date, time, reason] of [
-        ["2026-12-31", "", "Enter both a date and a time."],
-        ["2026-03-08", "02:30", "This time does not exist"],
-        ["2026-11-01", "01:30", "this time occurs twice"],
-        ["9999-12-31", "23:59", "This is after the last accepted time."],
-      ] as const) {
-        await enter("Maximum", date, time);
+    test(
+      "are entered, reviewed and stored in the time zone of the account",
+      { meta: { testcase: ["TKT-472:ULWDmj0Z", "TKT-474:rMXJxaja"] } },
+      async () => {
+        open("Asia/Ho_Chi_Minh");
+        await edit("due");
+        await expect.element(limit("Minimum")).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+        await expect.element(input("Minimum, time")).toHaveValue("09:00:00.123");
+        await enter("Maximum", "2026-12-31", "18:30");
         await edit("day");
+        await userEvent.fill(input("Maximum"), "2026-12-31");
+        const dialog = await review();
+        await expect.element(dialog).toHaveTextContent("Dec 31, 2026, 18:30 (UTC+07:00)");
+        await userEvent.click(button("Activate version 2"));
+
+        await expect
+          .poll(constraints)
+          .toMatchObject([
+            [
+              { constraints: { minimum, maximum: "2026-12-31T11:30:00.000Z" } },
+              { constraints: { maximum: "2026-12-31" } },
+            ],
+          ]);
+      },
+    );
+
+    test(
+      "keep a stored limit exactly when the same moment is entered again",
+      { meta: { testcase: ["TKT-474:rMXJxaja"] } },
+      async () => {
+        open("Asia/Ho_Chi_Minh");
+        await edit("due");
+        await userEvent.fill(input("Minimum, time"), "10:00");
+        await userEvent.fill(input("Minimum, time"), "09:00:00.123");
         await closeSheet();
-        await expect.element(button("Edit due")).toHaveTextContent("Enter valid bounds for this field type.");
         await expect.element(button("Review changes")).toBeDisabled();
         await edit("due");
-        await expect.element(input("Maximum, date")).toHaveValue(date);
-        await expect.element(limit("Maximum")).toHaveTextContent(reason);
-      }
-    });
+        await userEvent.click(page.getByRole("switch", { name: "Required" }));
+        await review();
+        await userEvent.click(button("Activate version 2"));
 
-    test.each(["{Escape}", "{Tab}"])("block the review while only a part of one is typed, then %s", async (key) => {
-      const { halfTyped } = await typePlainly("date", "", "12/31");
-      open("America/New_York");
-      await edit("due");
-      await userEvent.click(page.getByRole("switch", { name: "Required" }));
-      await expect.element(input("Maximum, date")).toBeVisible();
-      (input("Maximum, date").element() as HTMLElement).focus();
-      await userEvent.keyboard("12/31" + key);
-      if (key === "{Tab}") {
-        await edit("day");
+        await expect.poll(constraints).toMatchObject([[{ required: true, constraints: { minimum } }, {}]]);
+      },
+    );
+
+    test(
+      "keep one time zone when the account changes, also in the review",
+      { meta: { testcase: ["TKT-475:u_NdNx9k"] } },
+      async () => {
+        open("Asia/Ho_Chi_Minh");
+        await userEvent.click(page.getByRole("combobox", { name: "Time zone" }));
+        await userEvent.click(page.getByRole("option", { name: "Asia/Tokyo (UTC+09:00)" }));
+        await expect.element(page.getByText("Time zone saved.")).toBeVisible();
+        await edit("due");
+        await expect.element(limit("Minimum")).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+        await enter("Maximum", "2026-12-31", "18:30");
+
+        await expect.element(await review()).toHaveTextContent("Dec 31, 2026, 18:30 (UTC+07:00)");
+      },
+    );
+
+    test(
+      "block the review while one is unfinished, and keep it while another Field is edited",
+      { meta: { testcase: ["TKT-477:XwWknkci", "TKT-480:1FXDKt2n", "TKT-484:CEinGqYl"] } },
+      async () => {
+        open("America/New_York");
+        await edit("due");
+        for (const [date, time, reason] of [
+          ["2026-12-31", "", "Enter both a date and a time."],
+          ["2026-03-08", "02:30", "This time does not exist"],
+          ["2026-11-01", "01:30", "this time occurs twice"],
+          ["9999-12-31", "23:59", "This is after the last accepted time."],
+        ] as const) {
+          await enter("Maximum", date, time);
+          await edit("day");
+          await closeSheet();
+          await expect.element(button("Edit due")).toHaveTextContent("Enter valid bounds for this field type.");
+          await expect.element(button("Review changes")).toBeDisabled();
+          await edit("due");
+          await expect.element(input("Maximum, date")).toHaveValue(date);
+          await expect.element(limit("Maximum")).toHaveTextContent(reason);
+        }
+      },
+    );
+
+    test.each(["{Escape}", "{Tab}"])(
+      "block the review while only a part of one is typed, then %s",
+      { meta: { testcase: ["TKT-478:EreEEAiv", "TKT-479:ND_hU6eN"] } },
+      async (key) => {
+        const { halfTyped } = await typePlainly("date", "", "12/31");
+        open("America/New_York");
+        await edit("due");
+        await userEvent.click(page.getByRole("switch", { name: "Required" }));
+        await expect.element(input("Maximum, date")).toBeVisible();
+        (input("Maximum, date").element() as HTMLElement).focus();
+        await userEvent.keyboard("12/31" + key);
+        if (key === "{Tab}") {
+          await edit("day");
+          await closeSheet();
+        }
+
+        const review = button("Review changes");
+        await (halfTyped ? expect.element(review).toBeDisabled() : expect.element(review).toBeEnabled());
+      },
+    );
+
+    test(
+      "refuse a minimum after the maximum, but not the same moment",
+      { meta: { testcase: ["TKT-482:bLqjRqnL"] } },
+      async () => {
+        open("America/New_York");
+        await edit("due");
+        await enter("Minimum", "2026-11-01", "01:30");
+        await userEvent.click(limit("Minimum").getByRole("button", { name: "UTC-05:00" }));
+        await enter("Maximum", "2026-11-01", "01:30");
+        await userEvent.click(limit("Maximum").getByRole("button", { name: "UTC-04:00" }));
+        await expect.element(page.getByRole("alert")).toHaveTextContent("Minimum cannot exceed maximum.");
+        await userEvent.click(limit("Maximum").getByRole("button", { name: "UTC-05:00" }));
+        await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+      },
+    );
+
+    test(
+      "stay as they are while the time zone cannot be read",
+      { meta: { testcase: ["TKT-481:eQuO7EeT"] } },
+      async () => {
+        open();
+        await edit("due");
+        await expect.element(limit("Minimum")).toHaveTextContent("Dec 20, 2026, 02:00 (UTC+00:00)");
+        await expect.element(input("Minimum, date")).not.toBeInTheDocument();
+        await userEvent.click(page.getByRole("switch", { name: "Required" }));
+        await review();
+        await userEvent.click(button("Activate version 2"));
+
+        await expect.poll(constraints).toMatchObject([[{ required: true, constraints: { minimum } }, {}]]);
+      },
+    );
+
+    test(
+      "work the same in the first Template of a new Type, and an emptied one is removed",
+      { meta: { testcase: ["TKT-473:XCE0D082", "TKT-484:CEinGqYl"] } },
+      async () => {
+        open("Asia/Ho_Chi_Minh", "type");
+        await userEvent.click(button("Create ticket type"));
+        await userEvent.fill(input("Key"), "release");
+        await userEvent.fill(input("Name"), "Release");
+        await userEvent.click(button("Add field"));
+        await userEvent.click(page.getByRole("checkbox", { name: /due/ }));
+        await userEvent.click(button("Add 1 field"));
+        await edit("due");
+        await enter("Minimum", "2026-12-20", "09:00");
+        await enter("Maximum", "2026-12-31", "18:30");
+        await enter("Minimum", "", "");
         await closeSheet();
-      }
+        await userEvent.click(button("Create ticket type"));
 
-      const review = button("Review changes");
-      await (halfTyped ? expect.element(review).toBeDisabled() : expect.element(review).toBeEnabled());
-    });
+        await expect.poll(() => create.mock.calls.length).toBe(1);
 
-    test("refuse a minimum after the maximum, but not the same moment", async () => {
-      open("America/New_York");
-      await edit("due");
-      await enter("Minimum", "2026-11-01", "01:30");
-      await userEvent.click(limit("Minimum").getByRole("button", { name: "UTC-05:00" }));
-      await enter("Maximum", "2026-11-01", "01:30");
-      await userEvent.click(limit("Maximum").getByRole("button", { name: "UTC-04:00" }));
-      await expect.element(page.getByRole("alert")).toHaveTextContent("Minimum cannot exceed maximum.");
-      await userEvent.click(limit("Maximum").getByRole("button", { name: "UTC-05:00" }));
-      await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
-    });
+        expect(create.mock.calls[0]?.[0].fields).toMatchObject([
+          { fieldId: "due", constraints: { maximum: "2026-12-31T11:30:00.000Z" } },
+        ]);
 
-    test("stay as they are while the time zone cannot be read", async () => {
-      open();
-      await edit("due");
-      await expect.element(limit("Minimum")).toHaveTextContent("Dec 20, 2026, 02:00 (UTC+00:00)");
-      await expect.element(input("Minimum, date")).not.toBeInTheDocument();
-      await userEvent.click(page.getByRole("switch", { name: "Required" }));
-      await review();
-      await userEvent.click(button("Activate version 2"));
-
-      await expect.poll(constraints).toMatchObject([[{ required: true, constraints: { minimum } }, {}]]);
-    });
-
-    test("work the same in the first Template of a new Type, and an emptied one is removed", async () => {
-      open("Asia/Ho_Chi_Minh", "type");
-      await userEvent.click(button("Create ticket type"));
-      await userEvent.fill(input("Key"), "release");
-      await userEvent.fill(input("Name"), "Release");
-      await userEvent.click(button("Add field"));
-      await userEvent.click(page.getByRole("checkbox", { name: /due/ }));
-      await userEvent.click(button("Add 1 field"));
-      await edit("due");
-      await enter("Minimum", "2026-12-20", "09:00");
-      await enter("Maximum", "2026-12-31", "18:30");
-      await enter("Minimum", "", "");
-      await closeSheet();
-      await userEvent.click(button("Create ticket type"));
-
-      await expect.poll(() => create.mock.calls.length).toBe(1);
-
-      expect(create.mock.calls[0]?.[0].fields).toMatchObject([
-        { fieldId: "due", constraints: { maximum: "2026-12-31T11:30:00.000Z" } },
-      ]);
-
-      expect(create.mock.calls[0]?.[0].fields).not.toMatchObject([{ constraints: { minimum: expect.anything() } }]);
-    });
+        expect(create.mock.calls[0]?.[0].fields).not.toMatchObject([{ constraints: { minimum: expect.anything() } }]);
+      },
+    );
   },
 );

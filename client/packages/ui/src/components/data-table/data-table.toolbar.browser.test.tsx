@@ -203,16 +203,20 @@ test("basic filters send trimmed values and expression mode replaces them", asyn
   expect(changes.length).toBeGreaterThan(1);
 });
 
-test("a rejected confirmation keeps the applied search and the panel open", async () => {
-  render(<Table reject />);
+test(
+  "a rejected confirmation keeps the applied search and the panel open",
+  { meta: { testcase: ["TKT-336:T6AW86La"] } },
+  async () => {
+    render(<Table reject />);
 
-  await page.getByRole("button", { name: "Filter", exact: true }).click();
-  await page.getByLabelText("Username").fill("ada");
-  await page.getByRole("button", { name: "Apply filters" }).click();
-  await expect.element(page.getByText("Unable to apply filter")).toBeVisible();
-  expect(field("columnFilters")).toEqual([]);
-  await userEvent.keyboard("{Escape}");
-});
+    await page.getByRole("button", { name: "Filter", exact: true }).click();
+    await page.getByLabelText("Username").fill("ada");
+    await page.getByRole("button", { name: "Apply filters" }).click();
+    await expect.element(page.getByText("Unable to apply filter")).toBeVisible();
+    expect(field("columnFilters")).toEqual([]);
+    await userEvent.keyboard("{Escape}");
+  },
+);
 
 test("server sort fields replace the columns and applying the default order sorts nothing", async () => {
   render(

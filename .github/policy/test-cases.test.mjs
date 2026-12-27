@@ -1,127 +1,222 @@
 import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { discoverPlaywright, discoverVitest, junitTests, playwrightTests } from "./test-case-discovery.mjs";
+import { isAlias } from "./test-case-traceability.mjs";
 import {
-  findTest,
+  describeDiagnostic,
   gaps,
   layerOf,
   parseCases,
-  readCatalogue,
-  requirementsWithoutCase,
+  parseCaseRetirements,
   summary,
+  validateCaseHistory,
   validateCases,
 } from "./test-cases.mjs";
 
-const parse = (...lines) => parseCases("testing/cases/tickets.md", lines.join("\n"));
-const active = new Map([["TICKET-FR-0001", {}]]);
-const sources = new Map([
-  ["TicketTest.java", [{ path: "server/a/src/test/java/TicketTest.java", text: "void shouldSave() {}" }]],
-  ["form.browser.test.tsx", [{ path: "client/hosts/web/src/form.browser.test.tsx", text: 'test("saves once"' }]],
-]);
-const validate = (...lines) => validateCases(parse(...lines).cases, active, sources);
+const active = new Set(["TICKET-FR-0001"]);
+const makeEntry = ({ checked = false, requirement = "TICKET-FR-0001", scenario = "", extra = "" } = {}) => {
+  const fence = "```";
+  const tags = `\`@${requirement}\` \`@unit\` \`@high\`${extra}`;
+  const block = scenario ? `\n\n  ${fence}gherkin\n${scenario}\n  ${fence}` : "";
+  return `- [${checked ? "x" : " "}] TKT-001: A field keeps its case.\\\n  ${tags}${block}`;
+};
+const parse = (text) => parseCases("testing/cases/example.md", `# Example\n\n## Saving\n\n${text}\n`);
 
-test("every case in the repository is valid and names tests that exist at its layer", () => {
-  const catalogue = readCatalogue(fileURLToPath(new URL("../../", import.meta.url)));
-  const cases = catalogue.files.flatMap((file) => file.cases);
-  assert.ok(cases.length > 0);
-  assert.deepEqual(
-    catalogue.files.flatMap((file) => file.errors),
-    [],
-  );
-  assert.deepEqual(validateCases(cases, catalogue.active, catalogue.sources), []);
+test("parses catalogue metadata and rejects tags that the schema does not have", () => {
+  const result = parse(makeEntry({ checked: true }));
+  assert.deepEqual(result.diagnostics, []);
+  assert.equal(result.cases[0].checked, true);
+  assert.deepEqual(result.cases[0].requirements, ["TICKET-FR-0001"]);
+  const scoped = parse(makeEntry({ extra: " `@scope-junit-server`" }));
+  assert.ok(scoped.diagnostics.some(({ code }) => code === "TC_METADATA_UNKNOWN"));
 });
 
-test("reads the text, requirements, layer, risk, feature and tests of a case", () => {
-  const { cases, errors } = parse(
-    "## Saving",
-    "",
-    "- [x] A Ticket (new) is saved. (TICKET-FR-0001, TICKET-FR-0002; unit; high)",
-    "  - `TicketTest.shouldSave`",
-    "- [ ] It is saved once. (none; feature; low)",
+test("parses parameterized Gherkin with its tables", () => {
+  const scenario = [
+    "  Scenario Outline:",
+    "    Given these fields",
+    "      | name |",
+    "      | a\\|b |",
+    '    When a Field key "<key>" is checked',
+    "    Then the key is <result>",
+    "    Examples:",
+    "      | key      | result   |",
+    "      | Priority | accepted |",
+  ].join("\n");
+  const result = parse(makeEntry({ scenario }));
+  assert.deepEqual(result.diagnostics, []);
+  const [item] = result.cases;
+  assert.deepEqual(item.scenario.steps[0].table, [["name"], ["a|b"]]);
+  const [{ header, rows }] = item.scenario.examples;
+  assert.deepEqual([header, rows], [["key", "result"], [["Priority", "accepted"]]]);
+});
+
+test("rejects malformed catalogue identity, metadata and retirement records", () => {
+  const broken = parse("- [x] TKT-00X: broken\\\n  `@unit` `@high`\n");
+  assert.ok(broken.diagnostics.some(({ code }) => code === "TC_ID_MALFORMED"));
+  assert.throws(() => parseCaseRetirements('{"retired":[{"id":"TKT-001"}]}'), /Invalid or duplicate/);
+  const retired = parse(makeEntry({ requirement: "TICKET-FR-0003" })).cases;
+  const found = validateCases(retired, active, new Map([["TICKET-FR-0003", {}]]));
+  assert.ok(found.some(({ code }) => code === "TC_REQUIREMENT_RETIRED"));
+});
+
+test("keeps retired Test Case IDs immutable and rejects silent removal", () => {
+  const previous = new Map([["TKT-001", { id: "TKT-001", issue: 10, reason: "merged", replacedBy: [] }]]);
+  assert.deepEqual(validateCaseHistory(new Set(["TKT-002"]), new Set(), new Map(), new Map()), [
+    { code: "TC_ID_REMOVED", file: "testing/cases/retired-ids.json", line: 1, id: "TKT-002" },
+  ]);
+  const changed = validateCaseHistory(new Set(), new Set(), previous, new Map());
+  assert.ok(changed.some(({ code }) => code === "TC_RETIREMENT_CHANGED"));
+  assert.deepEqual(validateCaseHistory(new Set(["TKT-001"]), new Set(), previous, new Map(previous)), []);
+});
+
+test("describes an outdated implementation with both fingerprints and what to do", () => {
+  const described = describeDiagnostic({
+    code: "TC_OUTDATED",
+    id: "TKT-001",
+    test: "TicketServiceTest#shouldRejectInvalidTitle",
+    file: "junit",
+    line: 1,
+    expected: "k7P2mX9a",
+    actual: "b4N8qR2x",
+    hint: "Review it.",
+  });
+  assert.equal(
+    described,
+    [
+      "TC_OUTDATED",
+      "  Test Case: TKT-001",
+      "  Implementation: TicketServiceTest#shouldRejectInvalidTitle",
+      "  Location: junit:1",
+      "  Expected fingerprint: k7P2mX9a",
+      "  Declared fingerprint: b4N8qR2x",
+      "  Review it.",
+    ].join("\n"),
   );
-  assert.deepEqual(errors, []);
-  assert.deepEqual(cases, [
+});
+
+test("reads JUnit references once for each method, with its layer", () => {
+  const started = (className, tags) =>
+    [
+      '<e:started id="1" name="a &amp; b"><metadata><tags>',
+      ...tags.map((tag) => `<tag>${tag}</tag>`),
+      `</tags></metadata><sources><java:methodSource className="${className}" methodName="keeps"/></sources>`,
+      "</e:started>",
+    ].join("");
+  const tags = ["testcase:TKT-001:abc_-123", "requirement:TICKET-FR-0001", "tc:TKT-001"];
+  const nested = started("io.example.FieldIntegrationTest$Nested", tags);
+  const xml = `<e:events>${nested}${nested}${started("io.example.FieldTest", ["issue:1"])}</e:events>`;
+
+  assert.deepEqual(junitTests(xml), [
     {
-      checked: true,
-      feature: "Saving",
-      layer: "unit",
-      location: "testing/cases/tickets.md:3",
-      requirements: ["TICKET-FR-0001", "TICKET-FR-0002"],
-      risk: "high",
-      tests: ["TicketTest.shouldSave"],
-      title: "A Ticket (new) is saved.",
+      name: "io.example.FieldIntegrationTest$Nested#keeps",
+      layer: "integration",
+      references: ["TKT-001:abc_-123"],
+      aliases: ["tc"],
     },
+  ]);
+  assert.throws(() => junitTests(xml.slice(0, -5)), /cut off/);
+});
+
+test("reads Playwright annotations once for all projects", () => {
+  const root = "/repository";
+  const declared = { annotations: [{ type: "testcase", description: "TKT-001:abcdefgh" }] };
+  const scenario = { title: "keeps its case", file: "field.spec.ts", line: 3, tests: [declared, declared] };
+  const group = { title: "Field", file: "field.spec.ts", specs: [scenario] };
+  const file = { title: "field.spec.ts", file: "field.spec.ts", specs: [], suites: [group] };
+  const report = { config: { rootDir: join(root, "e2e/tests") }, suites: [file] };
+
+  assert.deepEqual(playwrightTests(report, root), [
     {
-      checked: false,
-      feature: "Saving",
-      layer: "feature",
-      location: "testing/cases/tickets.md:5",
-      requirements: [],
-      risk: "low",
-      tests: [],
-      title: "It is saved once.",
+      name: "e2e/tests/field.spec.ts › Field › keeps its case",
+      file: "e2e/tests/field.spec.ts",
+      line: 3,
+      layer: "e2e",
+      references: ["TKT-001:abcdefgh"],
     },
   ]);
 });
 
-test("rejects a malformed case, an unknown layer or risk, and a check mark without a test", () => {
-  assert.match(parse("- [ ] No details.").errors.join(), /Expected .+tickets\.md:1/);
-  assert.match(parse("- [ ] Text. (none; browser; high)").errors.join(), /Unknown layer browser/);
-  assert.match(parse("- [ ] Text. (none; unit; urgent)").errors.join(), /Unknown risk urgent/);
-  assert.match(parse("- [x] Text. (none; unit; high)").errors.join(), /exactly when it names a test/);
-  assert.match(
-    parse("- [ ] Text. (none; unit; high)", "  - `TicketTest.shouldSave`").errors.join(),
-    /exactly when it names a test/,
-  );
+test("maps test paths to layers and summarizes catalogue gaps", () => {
+  assert.equal(layerOf("e2e/tests/field.spec.ts"), "e2e");
+  assert.equal(layerOf("e2e/visual/screens.spec.ts"), "visual");
+  assert.equal(layerOf("client/packages/redis/src/store.redis.test.ts"), "integration");
+  assert.equal(layerOf("client/packages/ui/src/theme.browser.test.tsx"), "component");
+  assert.equal(layerOf("client/hosts/web/src/field.browser.test.tsx"), "feature");
+  assert.equal(layerOf("client/hosts/web/src/field.test.ts"), "unit");
+  const item = (change) => ({ checked: false, risk: "high", layer: "unit", feature: "Saving", title: "A", ...change });
+  const catalogues = [{ name: "example", cases: [item({}), item({ risk: "low", layer: "e2e" })] }];
+  assert.match(summary(catalogues), /\*\*Total\*\*/);
+  assert.match(gaps(catalogues), /high, unit/);
+  assert.match(gaps(catalogues), /low, e2e/);
 });
 
-test("rejects a test that is gone, runs at another layer, or proves a requirement that is not active", () => {
-  const saved = "  - `TicketTest.shouldSave`";
-  assert.deepEqual(validate("- [x] Text. (TICKET-FR-0001; unit; high)", saved), []);
-  assert.match(validate("- [x] Text. (none; unit; high)", "  - `TicketTest.should`").join(), /Test not found/);
-  assert.match(validate("- [x] Text. (none; e2e; high)", saved).join(), /No test at the e2e layer, only unit/);
-  assert.match(validate("- [x] Text. (TICKET-FR-0009; unit; high)", saved).join(), /Not an active requirement/);
+test("reports text under a case that would be left out of its fingerprint", () => {
+  const fence = "```";
+  const step = "  Scenario:\n    Given a field";
+  const blocks = [
+    `   ${fence}gherkin\n${step}\n   ${fence}`,
+    `  ${fence}gherkin \n${step}\n  ${fence}`,
+    `  ${fence}Gherkin\n${step}\n  ${fence}`,
+    `  Only for keys.\n\n  ${fence}gherkin\n${step}\n  ${fence}`,
+  ];
+  for (const block of blocks) {
+    const { diagnostics } = parse(`${makeEntry()}\n\n${block}`);
+    assert.deepEqual(
+      diagnostics.map(({ code, id }) => [code, id]),
+      [["TC_CONTENT_UNEXPECTED", "TKT-001"]],
+    );
+  }
+  assert.deepEqual(parse(`${makeEntry()}\n\n### Next part\n\nWhat the next cases are about.`).diagnostics, []);
 });
 
-test("finds a test by its method or by a part of its title", () => {
-  assert.equal(findTest("form.browser.test.tsx › saves once", sources).length, 1);
-  assert.equal(findTest("form.browser.test.tsx › saves twice", sources).length, 0);
-  assert.equal(findTest("other.test.ts › saves once", sources).length, 0);
+test("reads an escaped backslash before the end of a table cell", () => {
+  const scenario = ["  Scenario:", "    Given these values", "      | a\\\\| b |"].join("\n");
+  assert.deepEqual(parse(makeEntry({ scenario })).cases[0].scenario.steps[0].table, [["a\\", "b"]]);
 });
 
-test("derives the layer from where a test lives", () => {
-  const paths = {
-    "client/hosts/web/src/a.browser.test.tsx": "feature",
-    "client/packages/auth/src/a.redis.test.ts": "integration",
-    "client/packages/ui/src/a.browser.test.tsx": "component",
-    "client/packages/ui/src/a.test.ts": "unit",
-    "e2e/tests/ticket/a.spec.ts": "e2e",
-    "e2e/visual/a.spec.ts": "visual",
-    "server/a/src/test/java/AIntegrationTest.java": "integration",
-    "server/a/src/test/java/ATest.java": "unit",
-    ".github/policy/a.test.mjs": undefined,
+test("reports another spelling of the testcase key instead of passing over it", () => {
+  for (const key of ["tc", "testCase", "Testcase", "test-case", "testcases"]) assert.ok(isAlias(key), key);
+  for (const key of ["testcase", "requirement", "issue"]) assert.ok(!isAlias(key), key);
+
+  const root = "/repository";
+  const tagged = { annotations: [] };
+  const scenario = { title: "keeps", file: "a.spec.ts", line: 1, tags: ["testcase:TKT-001:abcdefgh"], tests: [tagged] };
+  const suite = { title: "a.spec.ts", file: "a.spec.ts", specs: [scenario] };
+  const [found] = playwrightTests({ config: { rootDir: join(root, "e2e/tests") }, suites: [suite] }, root);
+  assert.deepEqual(found.aliases, ["@testcase:TKT-001:abcdefgh"]);
+});
+
+test("takes the errors that a runner reports in its output as missing evidence", () => {
+  const written = (report) => (command, args, options) => {
+    writeFileSync(options.env?.PLAYWRIGHT_JSON_OUTPUT_FILE ?? args.at(-1), JSON.stringify(report));
   };
-  for (const [path, layer] of Object.entries(paths)) assert.equal(layerOf(path), layer, path);
+  const listed = { config: { rootDir: "/repository/e2e/tests" }, suites: [{ title: "a.spec.ts", specs: [] }] };
+  const problem = (report) => discoverPlaywright("/repository", "playwright-e2e", "c.ts", written(report)).problem;
+
+  assert.equal(problem(listed), undefined);
+  assert.equal(problem({ ...listed, errors: [{ message: "cannot import" }] }), "cannot import");
+  assert.equal(problem({ ...listed, suites: [] }), "no tests listed");
+
+  const vitest = discoverVitest("/repository", written({ problems: ["collected 1 of 2 test modules"], tests: [] }));
+  assert.deepEqual([vitest.complete, vitest.problem], [false, "collected 1 of 2 test modules"]);
 });
 
-test("reports a requirement without a case once for each section", () => {
-  const documents = {
-    "tickets.md": "### TICKET-FR-0001 — Save\n\n**TICKET-FR-0002:** Rule.\n\n### TICKET-FR-0003 — Delete\n\nText.",
+test("reports a tag that names a case without the testcase prefix", () => {
+  const xml =
+    '<e:events><e:started id="1" name="t"><metadata><tags><tag>TKT-001:abcdefgh</tag></tags></metadata>' +
+    '<sources><java:methodSource className="io.example.FieldTest" methodName="keeps"/></sources></e:started></e:events>';
+
+  assert.deepEqual(junitTests(xml)[0].aliases, ["TKT-001:abcdefgh"]);
+});
+
+test("keeps a backslash in a table cell that is not a Gherkin escape", () => {
+  const cells = (row) => {
+    const scenario = ["  Scenario:", "    Given these values", `      | ${row} |`].join("\n");
+    return parse(makeEntry({ scenario })).cases[0].scenario.steps[0].table[0];
   };
-  const { cases } = parse("- [ ] Text. (TICKET-FR-0002; unit; high)");
-  assert.deepEqual(requirementsWithoutCase(documents, cases), ["TICKET-FR-0003"]);
-});
-
-test("counts the cases and lists the missing ones by risk", () => {
-  const { cases } = parse(
-    "## Saving",
-    "- [ ] Second. (none; unit; low)",
-    "- [ ] First. (none; e2e; high)",
-    "- [x] Third. (none; unit; high)",
-    "  - `TicketTest.shouldSave`",
-  );
-  const files = [{ name: "tickets", cases }];
-  assert.match(summary(files), /\| tickets \| 3 \| 1 \| 1 \| 0 \| 1 \|\n\| \*\*Total\*\* \| 3 \| 1 \| 1 \| 0 \| 1 \|$/);
-  assert.equal(gaps(files), "- high, e2e: tickets, Saving: First.\n- low, unit: tickets, Saving: Second.");
+  assert.deepEqual(cells('\\d+ | \\"a | a\\|b | c\\\\d | e\\nf'), ["\\d+", '\\"a', "a|b", "c\\d", "e\nf"]);
 });

@@ -84,6 +84,7 @@ jobs:
           FILES_QODANA: ${{ steps.changes.outputs.qodana_files }}
           FILES_SERVER: ${{ steps.changes.outputs.server_files }}
           FILES_SHADCN_PROVENANCE: ${{ steps.changes.outputs.shadcn_provenance_files }}
+          FILES_TRACEABILITY: ${{ steps.changes.outputs.traceability_files }}
           FILES_YAML: ${{ steps.changes.outputs.yaml_files }}
           FILES_UI_VISUAL: ${{ steps.changes.outputs.ui_visual_files }}
         with:
@@ -188,6 +189,14 @@ jobs:
       contents: read
     uses: ./.github/workflows/shadcn-provenance.yaml
 
+  traceability:
+    name: Traceability
+    needs: plan
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'traceability') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/traceability.yaml
+
   version:
     name: Version
     needs: plan
@@ -228,6 +237,7 @@ jobs:
       - qodana
       - server
       - shadcn_provenance
+      - traceability
       - version
       - yaml
       - ui_visual

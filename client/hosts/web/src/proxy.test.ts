@@ -22,27 +22,31 @@ beforeEach(() => {
   auth.isActive.mockResolvedValue(true);
 });
 
-test.each(["missing", "expired", "revoked"])("redirects %s credentials before rendering", async (state) => {
-  if (state === "missing") {
-    auth.sessions.read.mockImplementation(() => {});
-  }
-  if (state === "expired") {
-    auth.manager.authorize.mockRejectedValue(new InvalidSessionError("expired"));
-  }
-  if (state === "revoked") {
-    auth.isActive.mockResolvedValue(false);
-  }
-  const response = await proxy(request);
-  expect(response.status).toBe(303);
+test.each(["missing", "expired", "revoked"])(
+  "redirects %s credentials before rendering",
+  { meta: { testcase: ["TKT-812:QK6NX3dC"] } },
+  async (state) => {
+    if (state === "missing") {
+      auth.sessions.read.mockImplementation(() => {});
+    }
+    if (state === "expired") {
+      auth.manager.authorize.mockRejectedValue(new InvalidSessionError("expired"));
+    }
+    if (state === "revoked") {
+      auth.isActive.mockResolvedValue(false);
+    }
+    const response = await proxy(request);
+    expect(response.status).toBe(303);
 
-  expect(response.headers.get("location")).toBe(
-    "https://app.example/api/auth/login?returnTo=%2Fwork%2Ftickets%3Fq%3Da%2520b",
-  );
+    expect(response.headers.get("location")).toBe(
+      "https://app.example/api/auth/login?returnTo=%2Fwork%2Ftickets%3Fq%3Da%2520b",
+    );
 
-  expect(await response.text()).toBe("");
-  expect(response.cookies.getAll()).toEqual([]);
-  expect(auth.isActive).toHaveBeenCalledTimes(state === "revoked" ? 1 : 0);
-});
+    expect(await response.text()).toBe("");
+    expect(response.cookies.getAll()).toEqual([]);
+    expect(auth.isActive).toHaveBeenCalledTimes(state === "revoked" ? 1 : 0);
+  },
+);
 
 test("allows an active session without writing cookies", async () => {
   const response = await proxy(request);

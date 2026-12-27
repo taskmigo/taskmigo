@@ -9,10 +9,14 @@ test.describe("Date-times of a Ticket", () => {
   test(
     "are entered in the time zone of one account and read in the time zone of another",
     {
-      annotation: ["GENERAL-FR-0004", "GENERAL-FR-0005", "TICKET-UI-0002"].map((description) => ({
-        type: "requirement",
-        description,
-      })),
+      annotation: [
+        ...["GENERAL-FR-0004", "GENERAL-FR-0005", "TICKET-UI-0002"].map((description) => ({
+          type: "requirement",
+          description,
+        })),
+        { type: "testcase", description: "TKT-390:dVefoUtF" },
+        { type: "testcase", description: "TKT-414:FS1-Pam9" },
+      ],
     },
     async ({ taskmigo, browser }) => {
       test.setTimeout(120_000);

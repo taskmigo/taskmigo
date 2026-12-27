@@ -9,6 +9,7 @@ test.describe("Discussions", () => {
         { type: "requirement", description: "TICKET-FR-0009" },
         { type: "requirement", description: "TICKET-UI-0006" },
         { type: "requirement", description: "TICKET-UI-0007" },
+        { type: "testcase", description: "TKT-420:DmTMa_xZ" },
       ],
     },
     async ({ taskmigo }) => {

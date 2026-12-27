@@ -8,6 +8,7 @@ test.describe("People list search", () => {
         { type: "requirement", description: "USER-UI-0001" },
         { type: "requirement", description: "QUERY-FR-0001" },
         { type: "requirement", description: "QUERY-SORT-FR-0001" },
+        { type: "testcase", description: "TKT-306:rLpJyEHM" },
       ],
     },
     async ({ taskmigo }) => {

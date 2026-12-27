@@ -44,6 +44,7 @@ class AccessScopeAclLogIntegrationTest extends AccessScopeTestSupport {
     /// Given: a Statement of the Instance that applies in every Organization, and one of the Organization with the same
     /// code.
     /// Expect: the entry names the Organization, and both Statements with their owners.
+    @Tag("testcase:TKT-788:BgmFbb5V")
     @Test
     @DisplayName("tells the statements of two owners apart")
     void shouldKeepBothStatementsWhenCodesAreEqual() {
@@ -95,6 +96,7 @@ class AccessScopeAclLogIntegrationTest extends AccessScopeTestSupport {
     /// Given: an Organization Administrator who gives an ordinary Role, gives a kept one, and only renames one.
     /// Expect: the first two are decided by delegation, as allowed and as refused; the refused one has no audit event.
     /// The last one says that the request gave no access.
+    @Tag("testcase:TKT-749:aPPIU_r5")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0036")
     @DisplayName("explains the decision about given access")

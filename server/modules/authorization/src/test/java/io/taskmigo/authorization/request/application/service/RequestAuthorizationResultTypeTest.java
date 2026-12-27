@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class RequestAuthorizationResultTypeTest {
@@ -29,6 +30,7 @@ class RequestAuthorizationResultTypeTest {
      * Given: a matching allow Statement whose policy returns the string `allow`.
      * Expect: the authorization decision is denied rather than treating the string as a grant.
      */
+    @Tag("testcase:TKT-101:HputQiD6")
     @Test
     @DisplayName("fails closed when a request policy evaluates to a non-boolean value")
     void shouldDenyRequestWhenPolicyResultIsNotBoolean() {

@@ -72,7 +72,12 @@ test.describe("Access rejection and recovery", () => {
 
   test(
     "preserves unsaved changes when the Ticket update receives a forbidden response",
-    { annotation: { type: "requirement", description: "TICKET-AC-0004" } },
+    {
+      annotation: [
+        { type: "requirement", description: "TICKET-AC-0004" },
+        { type: "testcase", description: "TKT-366:wctwJxL2" },
+      ],
+    },
     async ({ taskmigo }) => {
       test.setTimeout(90_000);
       const { api, page, context } = taskmigo;

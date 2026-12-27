@@ -49,55 +49,71 @@ function open(notice?: string, cities = options) {
 
 const field = page.getByRole("combobox", { name: "City", exact: true });
 
-test("the keyboard searches beyond the label and chooses one option", async () => {
-  open();
-  await field.click();
-  await expect.element(page.getByRole("option", { name: "Tokyo" })).toHaveAttribute("aria-selected", "true");
-  await userEvent.keyboard("saig");
-  await expect.poll(() => page.getByRole("option").all()).toHaveLength(1);
-  await userEvent.keyboard("{Enter}");
+test(
+  "the keyboard searches beyond the label and chooses one option",
+  { meta: { testcase: ["TKT-562:MFFCPIhl"] } },
+  async () => {
+    open();
+    await field.click();
+    await expect.element(page.getByRole("option", { name: "Tokyo" })).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("saig");
+    await expect.poll(() => page.getByRole("option").all()).toHaveLength(1);
+    await userEvent.keyboard("{Enter}");
 
-  await expect.element(field).toHaveTextContent("Ho Chi Minh City");
-  expect(changed.mock.calls).toEqual([["hcm"]]);
-});
+    await expect.element(field).toHaveTextContent("Ho Chi Minh City");
+    expect(changed.mock.calls).toEqual([["hcm"]]);
+  },
+);
 
-test("leaving, or choosing the same option again, changes nothing", async () => {
-  open();
-  await field.click();
-  await userEvent.keyboard("ber{Escape}");
-  await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
+test(
+  "leaving, or choosing the same option again, changes nothing",
+  { meta: { testcase: ["TKT-562:MFFCPIhl"] } },
+  async () => {
+    open();
+    await field.click();
+    await userEvent.keyboard("ber{Escape}");
+    await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
 
-  await field.click();
-  await expect.poll(() => page.getByRole("option").all()).toHaveLength(3);
-  await page.getByRole("option", { name: "Tokyo" }).click();
+    await field.click();
+    await expect.poll(() => page.getByRole("option").all()).toHaveLength(3);
+    await page.getByRole("option", { name: "Tokyo" }).click();
 
-  await expect.element(field).toHaveTextContent("Tokyo");
-  expect(changed).not.toHaveBeenCalled();
-});
+    await expect.element(field).toHaveTextContent("Tokyo");
+    expect(changed).not.toHaveBeenCalled();
+  },
+);
 
-test("Enter after typing on the closed field chooses the first match", async () => {
-  open();
-  (field.element() as HTMLElement).focus();
-  await userEvent.keyboard("ber{Enter}");
+test(
+  "Enter after typing on the closed field chooses the first match",
+  { meta: { testcase: ["TKT-564:UrO3vZ-f"] } },
+  async () => {
+    open();
+    (field.element() as HTMLElement).focus();
+    await userEvent.keyboard("ber{Enter}");
 
-  await expect.element(field).toHaveTextContent("Berlin");
-  expect(changed.mock.calls).toEqual([["berlin"]]);
-});
+    await expect.element(field).toHaveTextContent("Berlin");
+    expect(changed.mock.calls).toEqual([["berlin"]]);
+  },
+);
 
-test("Enter while the options load keeps the search, and works once they are there", async () => {
-  const { rerender } = open("Loading cities…", []);
-  await field.click();
-  await userEvent.keyboard("ber{Enter}");
-  await expect.element(page.getByText("Loading cities…")).toBeVisible();
+test(
+  "Enter while the options load keeps the search, and works once they are there",
+  { meta: { testcase: ["TKT-564:UrO3vZ-f"] } },
+  async () => {
+    const { rerender } = open("Loading cities…", []);
+    await field.click();
+    await userEvent.keyboard("ber{Enter}");
+    await expect.element(page.getByText("Loading cities…")).toBeVisible();
 
-  rerender(<Field />);
-  await expect.element(page.getByRole("option", { name: "Berlin" })).toHaveAttribute("data-highlighted");
-  await userEvent.keyboard("{Enter}");
+    rerender(<Field />);
+    await expect.element(page.getByRole("option", { name: "Berlin" })).toHaveAttribute("data-highlighted");
+    await userEvent.keyboard("{Enter}");
 
-  await expect.element(field).toHaveTextContent("Berlin");
-});
+    await expect.element(field).toHaveTextContent("Berlin");
+  },
+);
 
-test("a long list that loads late opens at the choice", async () => {
+test("a long list that loads late opens at the choice", { meta: { testcase: ["TKT-565:jZ0Mp1QG"] } }, async () => {
   const many = [
     ...Array.from({ length: 60 }, (_, index) => ({ value: `${index}`, label: `Place ${index}`, hint: "" })),
     ...options,
@@ -110,18 +126,22 @@ test("a long list that loads late opens at the choice", async () => {
   await expect.element(page.getByRole("option", { name: "Tokyo" })).toBeInViewport();
 });
 
-test("typing on the closed field starts the search and chooses nothing by itself", async () => {
-  open();
-  (field.element() as HTMLElement).focus();
-  await userEvent.keyboard("ber");
+test(
+  "typing on the closed field starts the search and chooses nothing by itself",
+  { meta: { testcase: ["TKT-562:MFFCPIhl", "TKT-563:qf4PXuMH"] } },
+  async () => {
+    open();
+    (field.element() as HTMLElement).focus();
+    await userEvent.keyboard("ber");
 
-  await expect.element(page.getByRole("combobox", { name: "Search cities" })).toHaveValue("ber");
-  await expect.poll(() => page.getByRole("option").all()).toHaveLength(1);
-  expect(changed).not.toHaveBeenCalled();
-  await userEvent.keyboard("{Escape}");
-  await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
-  expect(changed).not.toHaveBeenCalled();
-});
+    await expect.element(page.getByRole("combobox", { name: "Search cities" })).toHaveValue("ber");
+    await expect.poll(() => page.getByRole("option").all()).toHaveLength(1);
+    expect(changed).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
+    expect(changed).not.toHaveBeenCalled();
+  },
+);
 
 test("a notice replaces the options, and a search without a match says so", async () => {
   const { rerender } = open("Loading cities…");

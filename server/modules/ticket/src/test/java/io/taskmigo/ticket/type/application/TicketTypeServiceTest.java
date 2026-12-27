@@ -100,22 +100,44 @@ class TicketTypeServiceTest {
     }
 
     @Test
-    @DisplayName("registration rejects reserved keys and conflicting types")
-    void shouldRejectConflictingFieldRegistration() {
+    @Tag("testcase:TKT-603:k01EPBVO")
+    @DisplayName("registration rejects reserved keys")
+    void shouldRejectReservedFieldRegistration() {
         for (String reserved : List.of(
             "id",
             "ticketTypeId",
+            "templateVersionId",
+            "schemaInstanceId",
             "title",
             "status",
             "createdBy",
             "createdAt",
-            "updatedAt"
+            "updatedAt",
+            "version",
+            "customFields",
+            "const",
+            "if",
+            "else",
+            "return",
+            "in",
+            "true",
+            "false",
+            "null",
+            "all",
+            "any",
+            "none",
+            "len",
+            "contains"
         )) {
             assertThatThrownBy(() ->
                 this.fieldService.create(reserved, Map.of("en", reserved), TicketFieldType.STRING)
             ).isInstanceOf(TicketFieldException.class);
         }
+    }
 
+    @Test
+    @DisplayName("registration rejects conflicting field types")
+    void shouldRejectConflictingFieldTypeRegistration() {
         this.fieldService.create("severity", Map.of("en", "Severity"), TicketFieldType.STRING);
         assertThatThrownBy(() ->
             this.fieldService.create("severity", Map.of("en", "Severity"), TicketFieldType.NUMBER)
@@ -152,6 +174,7 @@ class TicketTypeServiceTest {
             .containsExactly(previous, next.id());
     }
 
+    @Tag("testcase:TKT-009:20TAidK5")
     @Test
     @Tag("requirement:TICKET-FIELD-FR-0007")
     @DisplayName("a template copies the registry translations once and keeps them when the registry changes")
@@ -183,6 +206,7 @@ class TicketTypeServiceTest {
         );
     }
 
+    @Tag("testcase:TKT-010:MmBU52SS")
     @Test
     @Tag("requirement:TICKET-FIELD-FR-0008")
     @DisplayName("a published ENUM option key returns to a template only as an explicit reuse")

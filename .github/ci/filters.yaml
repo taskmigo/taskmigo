@@ -23,6 +23,7 @@ shared:
   - "!.github/workflows/mise.yaml"
   - "!.github/workflows/qodana.yaml"
   - "!.github/workflows/server.yaml"
+  - "!.github/workflows/traceability.yaml"
   - "!.github/workflows/yaml.yaml"
   - "!.github/workflows/ui-visual.yaml"
   - scripts/**
@@ -44,20 +45,32 @@ policy:
   - .github/policy/**
   - docs/product/**
   - docs/engineering/**
-  # Test cases name the tests that prove them.
   - testing/cases/**
-  - client/**/*.test.ts
-  - client/**/*.test.tsx
-  - e2e/**/*.spec.ts
-  - server/**/src/test/java/**
   - .github/workflows/server.yaml
   - .github/workflows/qodana.yaml
   - .github/workflows/formatting.yaml
+
+# Every file that can declare or change a Test Case reference, or decides how references are listed and judged.
+traceability:
+  - VERSION
+  - mise.toml
+  - mise.lock
+  - .github/workflows/traceability.yaml
+  - .github/policy/test-case*.mjs
+  - testing/cases/**
+  - client/**
+  - "!client/**/*.md"
+  - e2e/**
+  - "!e2e/**/*.md"
+  - server/**
+  - "!server/**/*.md"
 
 client:
   - VERSION
   - mise.toml
   - mise.lock
+  # The client runs the tests of the Test Case tooling.
+  - .github/policy/test-case*.mjs
   - client/**
   - "!client/**/*.md"
   - testing/unicode/**

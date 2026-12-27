@@ -49,6 +49,7 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
         this.jdbc = jdbc;
     }
 
+    @Tag("testcase:TKT-298:UKmeJbSO")
     @Test
     @DisplayName("creates a group with unique child groups and roles")
     void shouldCreateGroupWithUniqueRelationshipsWhenChildrenAndRolesAreProvided() {
@@ -115,6 +116,7 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Group has already been created through the public API with a generated code.
      * Expect: creating another Group with the same code returns HTTP 409 and a domain conflict message.
      */
+    @Tag("testcase:TKT-298:UKmeJbSO")
     @Test
     @DisplayName("rejects duplicate group codes with a conflict")
     void shouldReturnConflictWhenGroupCodeAlreadyExists() {
@@ -159,6 +161,7 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
             .contains("\"totalItems\":");
     }
 
+    @Tag("testcase:TKT-298:UKmeJbSO")
     @Test
     @DisplayName("rejects unknown group and role relationships without persisting the group")
     void shouldRollBackGroupCreationWhenRelationshipsAreUnknown() {
@@ -189,6 +192,8 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Group with one child and one Role, and an update with a new name, no description and other links.
      * Expect: the details keep the code, show the new values and links only, and one UPDATE is audited.
      */
+    @Tag("testcase:TKT-185:ZY8yOM0b")
+    @Tag("testcase:TKT-299:uLj9Aakc")
     @Test
     @Tag("requirement:GROUP-AC-0001")
     @DisplayName("updates a group and shows its direct and inherited access")
@@ -238,6 +243,7 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Group and its parent, and an update that renames the Group and makes the parent its child.
      * Expect: HTTP 400, and neither the name nor the hierarchy changed.
      */
+    @Tag("testcase:TKT-299:uLj9Aakc")
     @Test
     @Tag("requirement:GROUP-AC-0001")
     @DisplayName("rolls back an update that would create a cycle")
@@ -263,6 +269,8 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Group with a parent, a child, a Role and one member.
      * Expect: the Group reads as HTTP 404, its links are gone, and the parent, child, Role and member remain.
      */
+    @Tag("testcase:TKT-185:ZY8yOM0b")
+    @Tag("testcase:TKT-301:12FXu-M_")
     @Test
     @Tag("requirement:GROUP-AC-0002")
     @DisplayName("deletes a group with its links and keeps what it linked")
@@ -296,6 +304,7 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Group that provisioning installed.
      * Expect: its details say that it is managed, PATCH and DELETE return HTTP 409, and it still exists unchanged.
      */
+    @Tag("testcase:TKT-301:12FXu-M_")
     @Test
     @Tag("requirement:GROUP-AC-0002")
     @DisplayName("refuses to change or delete an installed group")

@@ -18,6 +18,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 
@@ -36,6 +37,8 @@ class StatementUniqueConstraintIntegrationTest extends ApiIntegrationTestSupport
      * Given: two distinct runtime Statement aggregates with the same code are released to the JPA adapter concurrently.
      * Expect: exactly one insert succeeds and the losing writer receives a conflict retaining the database exception.
      */
+    @Tag("testcase:TKT-754:z0GYzXuL")
+    @Tag("testcase:TKT-141:11wnL1oc")
     @Test
     @DisplayName("translates the losing concurrent statement writer to a conflict")
     void shouldTranslateConflictWhenConcurrentStatementsUseSameCode() throws Exception {

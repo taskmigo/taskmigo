@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class UserTest {
@@ -137,6 +138,7 @@ class UserTest {
      * Given: an ACTIVE User retained at a fixed timestamp.
      * Expect: status and retainedAt are stored and later profile or credential mutation is rejected.
      */
+    @Tag("testcase:TKT-292:vx8Q84Dg")
     @Test
     @DisplayName("makes retained users read-only")
     void shouldMakeUserReadOnlyWhenRetained() {
@@ -197,6 +199,7 @@ class UserTest {
      * Given: a RETAINED User with an existing retention timestamp.
      * Expect: tombstoning preserves retainedAt and records tombstonedAt once.
      */
+    @Tag("testcase:TKT-292:vx8Q84Dg")
     @Test
     @DisplayName("preserves retainedAt when a retained user is tombstoned")
     void shouldPreserveRetentionTimestampWhenTombstoned() {

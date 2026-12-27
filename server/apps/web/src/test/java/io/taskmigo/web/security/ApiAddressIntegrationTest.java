@@ -77,6 +77,7 @@ class ApiAddressIntegrationTest extends ApiIntegrationTestSupport {
     /// and, where it has one, other spellings of the identifier.
     /// Expect: all are refused because of their address, not because of their empty content, so no Statement had to
     /// recognize them.
+    @Tag("testcase:TKT-104:DAieYiUf")
     @Test
     @DisplayName("refuses every operation whose address is written differently")
     void shouldRefuseEveryOperationWhenAddressIsWrittenDifferently() {
@@ -101,6 +102,7 @@ class ApiAddressIntegrationTest extends ApiIntegrationTestSupport {
     /// Given: a Deny for creating Groups, and the same request with the plain and with an encoded address.
     /// Expect: the plain one is forbidden, the encoded one is refused with the error body of the API, and no Group
     /// exists afterwards.
+    @Tag("testcase:TKT-105:Rih440io")
     @Test
     @DisplayName("carries out no denied change whose address is written differently")
     void shouldCreateNothingWhenDeniedAddressIsEncoded() {
@@ -124,6 +126,7 @@ class ApiAddressIntegrationTest extends ApiIntegrationTestSupport {
     ///
     /// Given: a Deny for reading the ACL log, and Roles that may be read.
     /// Expect: HEAD answers like GET in both cases.
+    @Tag("testcase:TKT-107:ARxwLnxZ")
     @Test
     @DisplayName("decides a request for headers like the request for the content")
     void shouldDecideHeadLikeGetWhenStatementNamesGet() {
@@ -143,6 +146,7 @@ class ApiAddressIntegrationTest extends ApiIntegrationTestSupport {
     ///
     /// Given: dot segments, empty segments, path parameters and encoded separators around an operation.
     /// Expect: all are refused as a bad request.
+    @Tag("testcase:TKT-104:DAieYiUf")
     @Test
     @DisplayName("refuses addresses that only resolve to an operation")
     void shouldRefuseWhenAddressMustBeResolved() {
@@ -171,6 +175,7 @@ class ApiAddressIntegrationTest extends ApiIntegrationTestSupport {
     ///
     /// Given: a filter with encoded spaces and quotation marks on a list that may be read.
     /// Expect: the list is returned.
+    @Tag("testcase:TKT-106:k-v6PY5d")
     @Test
     @DisplayName("accepts encoded text in a query")
     void shouldAcceptEncodedQueryWhenPathIsPlain() {
@@ -189,6 +194,7 @@ class ApiAddressIntegrationTest extends ApiIntegrationTestSupport {
     ///
     /// Given: an operation in its plain form, with a name in braces for the identifier, and with an encoded letter.
     /// Expect: the first two are found and the last one is not, because the server would refuse it.
+    @Tag("testcase:TKT-159:9rvjuEW-")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0010")
     @DisplayName("finds an operation only in a spelling that the server accepts")

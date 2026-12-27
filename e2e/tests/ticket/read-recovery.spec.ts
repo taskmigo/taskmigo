@@ -35,7 +35,12 @@ async function createTickets(taskmigo: Taskmigo) {
 test.describe("Read recovery", () => {
   test(
     "preserves applied results and serializes filter submissions during a delayed read",
-    { annotation: { type: "requirement", description: "TICKET-UI-0001" } },
+    {
+      annotation: [
+        { type: "requirement", description: "TICKET-UI-0001" },
+        { type: "testcase", description: "TKT-337:4YczoQwC" },
+      ],
+    },
     async ({ taskmigo }) => {
       test.setTimeout(90_000);
       const { page, context } = taskmigo;
@@ -106,7 +111,12 @@ test.describe("Read recovery", () => {
 
   test(
     "shows a breadcrumb skeleton while the Ticket title is loading",
-    { annotation: { type: "requirement", description: "TICKET-UI-0003" } },
+    {
+      annotation: [
+        { type: "requirement", description: "TICKET-UI-0003" },
+        { type: "testcase", description: "TKT-358:5DTAchZu" },
+      ],
+    },
     async ({ taskmigo }) => {
       const { page, context } = taskmigo;
       const fixture = await test.step("Given an authenticated user and a persisted Ticket", async () =>
@@ -152,7 +162,12 @@ test.describe("Read recovery", () => {
 
   test(
     "recovers a failed Ticket detail read through explicit retry",
-    { annotation: { type: "requirement", description: "TICKET-UI-0003" } },
+    {
+      annotation: [
+        { type: "requirement", description: "TICKET-UI-0003" },
+        { type: "testcase", description: "TKT-359:PoJmVsDB" },
+      ],
+    },
     async ({ taskmigo }) => {
       test.setTimeout(90_000);
       const { page, context } = taskmigo;

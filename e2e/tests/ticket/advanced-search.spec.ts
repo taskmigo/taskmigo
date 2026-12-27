@@ -13,6 +13,7 @@ test.describe("Advanced search", () => {
         { type: "requirement", description: "QUERY-SORT-FR-0001" },
         { type: "requirement", description: "QUERY-AC-0001" },
         { type: "issue", description: "taskmigo/taskmigo#588" },
+        { type: "testcase", description: "TKT-335:0HCmcpzy" },
       ],
     },
     async ({ taskmigo }) => {

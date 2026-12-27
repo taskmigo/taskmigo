@@ -7,6 +7,7 @@ test.describe("Stale creation", () => {
       annotation: [
         { type: "requirement", description: "TICKET-AC-0002" },
         { type: "requirement", description: "TICKET-UI-0002" },
+        { type: "testcase", description: "TKT-347:drh-iTge" },
       ],
     },
     async ({ taskmigo }) => {

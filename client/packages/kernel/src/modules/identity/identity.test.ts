@@ -42,27 +42,31 @@ function open(respond: (request: Request) => Response) {
 const list = () => Response.json({ success: true, data: [], meta: {} });
 const id = "6f1b3c36-3b43-4d6e-9c64-8f6c1a2f7b10";
 
-test("basic filters become one escaped AND expression and sorts keep priority", async () => {
-  const { sdk, requests } = open(list);
+test(
+  "basic filters become one escaped AND expression and sorts keep priority",
+  { meta: { testcase: ["TKT-322:9cz4YN0d"] } },
+  async () => {
+    const { sdk, requests } = open(list);
 
-  await sdk.users.list({
-    page: 1,
-    pageSize: 20,
-    basic: { firstName: 'a"b', lastName: " ", username: String.raw`c\d`, status: "ACTIVE" },
-    sorts: [
-      { field: "lastName", direction: "desc" },
-      { field: "username", direction: "asc" },
-    ],
-  });
+    await sdk.users.list({
+      page: 1,
+      pageSize: 20,
+      basic: { firstName: 'a"b', lastName: " ", username: String.raw`c\d`, status: "ACTIVE" },
+      sorts: [
+        { field: "lastName", direction: "desc" },
+        { field: "username", direction: "asc" },
+      ],
+    });
 
-  const url = requests()[0];
+    const url = requests()[0];
 
-  expect(url?.searchParams.get("filterBy")).toBe(
-    String.raw`contains(object.firstName, "a\"b") && contains(object.username, "c\\d") && object.status == "ACTIVE"`,
-  );
+    expect(url?.searchParams.get("filterBy")).toBe(
+      String.raw`contains(object.firstName, "a\"b") && contains(object.username, "c\\d") && object.status == "ACTIVE"`,
+    );
 
-  expect(url?.searchParams.getAll("sortBy")).toEqual(["-lastName", "username"]);
-});
+    expect(url?.searchParams.getAll("sortBy")).toEqual(["-lastName", "username"]);
+  },
+);
 
 test("an expression replaces the basic fields", async () => {
   const { sdk, requests } = open(list);

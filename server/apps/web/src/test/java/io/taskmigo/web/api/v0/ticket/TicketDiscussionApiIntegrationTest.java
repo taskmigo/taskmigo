@@ -62,6 +62,7 @@ class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
      * Expect: discussions are listed newest first whatever their activity, the older one counts two comments, its comments are listed newest first and
      * page by page with the name of their author, and the Ticket keeps its values and its history.
      */
+    @Tag("testcase:TKT-042:T7h2Ek43")
     @Test
     @Tag("requirement:TICKET-FR-0008")
     @Tag("requirement:TICKET-FR-0009")
@@ -110,6 +111,7 @@ class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a discussion and a comment added over HTTP by the System User.
      * Expect: one CREATE event for each with the System User as actor.
      */
+    @Tag("testcase:TKT-810:nKbjJ1vB")
     @Test
     @Tag("requirement:TICKET-FR-0011")
     @DisplayName("audits who started a discussion and who commented")
@@ -134,6 +136,7 @@ class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a discussion and eight comments sent in parallel.
      * Expect: every request succeeds, eight comments with different times are listed and the discussion counts eight.
      */
+    @Tag("testcase:TKT-043:Zo_6rBDl")
     @Test
     @Tag("requirement:TICKET-FR-0009")
     @DisplayName("keeps every comment sent at the same time")
@@ -216,6 +219,7 @@ class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a discussion of one Ticket, a second Ticket, and identities that do not exist.
      * Expect: every other combination answers 404, for reading and for adding a comment.
      */
+    @Tag("testcase:TKT-049:ZPCE067f")
     @Test
     @Tag("requirement:TICKET-FR-0010")
     @DisplayName("answers not found for a discussion of another Ticket and for unknown ones")
@@ -246,6 +250,7 @@ class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
      * Request Deny for the same route.
      * Expect: the discussion routes answer 404 under the Object Deny and 403 under the Request Deny; nothing is added.
      */
+    @Tag("testcase:TKT-048:gUJdEgcO")
     @Test
     @Tag("requirement:TICKET-FR-0010")
     @Tag("requirement:TICKET-AC-0009")
@@ -280,6 +285,7 @@ class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a readable Ticket with a discussion and a Request Deny for POST on its discussion routes.
      * Expect: starting a discussion and commenting answer 403 and store nothing; reading still works.
      */
+    @Tag("testcase:TKT-050:Lh9ei_Om")
     @Test
     @Tag("requirement:TICKET-FR-0010")
     @DisplayName("lets people read discussions they may not add to")
@@ -305,6 +311,7 @@ class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Ticket with a discussion and a Request Deny for starting discussions only.
      * Expect: starting another discussion answers 403, while commenting on the existing one succeeds.
      */
+    @Tag("testcase:TKT-051:1AiG4XCF")
     @Test
     @Tag("requirement:TICKET-FR-0010")
     @DisplayName("lets people comment who may not start a discussion")
@@ -334,6 +341,7 @@ class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Ticket with a Request Deny for PATCH on its route.
      * Expect: editing the Ticket answers 403, while starting a discussion and commenting succeed.
      */
+    @Tag("testcase:TKT-052:7GvDb_U-")
     @Test
     @Tag("requirement:TICKET-FR-0010")
     @DisplayName("lets people discuss a Ticket they may not edit")
@@ -358,6 +366,7 @@ class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a discussion whose author's account was erased.
      * Expect: the discussion is still readable and its author has an identity but no name.
      */
+    @Tag("testcase:TKT-053:iOkjXgOb")
     @Test
     @Tag("requirement:TICKET-FR-0011")
     @DisplayName("keeps a discussion without a name when its author was erased")

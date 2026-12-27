@@ -76,6 +76,7 @@ class TicketQueryPersistenceIntegrationTest {
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
     }
 
+    @Tag("testcase:TKT-057:jv0NV9pC")
     @Test
     @DisplayName("typed EAV filter and Object Authorization are combined before database pagination")
     void shouldFilterAndAuthorizeBeforePagination() {
@@ -109,6 +110,7 @@ class TicketQueryPersistenceIntegrationTest {
             .containsExactly(new BigDecimal("4"), new BigDecimal("5"));
     }
 
+    @Tag("testcase:TKT-325:5yvWkDfR")
     @Test
     @DisplayName("typed custom sorting keeps missing values last without adding a tie breaker")
     void shouldSortTypedValuesWithMissingLastWithoutImplicitTieBreaker() {
@@ -161,6 +163,7 @@ class TicketQueryPersistenceIntegrationTest {
         assertThat(page.items().get(3).id()).isEqualTo(missing);
     }
 
+    @Tag("testcase:TKT-055:AY93XhOt")
     @Test
     @DisplayName("shared fields preserve numeric query and authorization semantics across types and retired versions")
     void shouldQueryAcrossTypesWhenFieldIdentityIsShared() {
@@ -234,6 +237,7 @@ class TicketQueryPersistenceIntegrationTest {
         assertThat(second.items()).extracting(TicketInfo::id).containsExactly(highest);
     }
 
+    @Tag("testcase:TKT-056:zAWsOohe")
     @Test
     @Tag("requirement:TICKET-QUERY-FR-0006")
     @DisplayName("one ENUM field matches Single and Multiple snapshots by exact option key")
@@ -298,6 +302,7 @@ class TicketQueryPersistenceIntegrationTest {
         return Map.of("key", key, "labels", Map.of("en", key));
     }
 
+    @Tag("testcase:TKT-060:9hZ2q8rB")
     @Test
     @Tag("issue:616")
     @DisplayName("lists a page of one or twenty Tickets with the same number of SQL statements")

@@ -48,6 +48,7 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a request Statement with an unconditional Embedded Language policy.
      * Expect: creation returns an id and listing exposes the canonical scope, target, and policy.
      */
+    @Tag("testcase:TKT-139:CsXBVzJv")
     @Test
     @DisplayName("creates and lists a canonical statement")
     void shouldCreateAndListStatementWhenRequestIsValid() {
@@ -104,6 +105,7 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Request Statement for GET /api/v0/users whose condition is "return request.method == ;".
      * Expect: creation returns HTTP 400 with DOMAIN_BAD_REQUEST and the error position, and no Statement has the code.
      */
+    @Tag("testcase:TKT-140:j7tqDWpm")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0012")
     @Tag("issue:630")
@@ -137,6 +139,7 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: one Statement assigned directly to a User and to a Role also assigned to that User.
      * Expect: deletion removes both bindings and the next effective-Statement resolution no longer contains it.
      */
+    @Tag("testcase:TKT-142:kwz7P8hN")
     @Test
     @DisplayName("deletes a statement and removes its assignments")
     void shouldDeleteStatementAndAssignmentsWhenStatementExists() {
@@ -238,6 +241,7 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Statement has already been created through the public API with a generated code.
      * Expect: creating another Statement with the same code returns HTTP 400 with the duplicate-code message.
      */
+    @Tag("testcase:TKT-141:11wnL1oc")
     @Test
     @DisplayName("rejects duplicate statement codes as a client failure")
     void shouldReturnBadRequestWhenStatementCodeAlreadyExists() {

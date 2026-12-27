@@ -37,6 +37,9 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
     /// Given: a Role of one Organization that allows reading Roles, and a Role with the same code in every other
     /// access scope that allows nothing.
     /// Expect: its holder reads Roles there, and nothing in the Instance, the other Organization or a Project.
+    @Tag("testcase:TKT-750:V4m0XJ8j")
+    @Tag("testcase:TKT-751:WvzqumSN")
+    @Tag("testcase:TKT-779:PKVJtSc2")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0020")
     @Tag("requirement:AUTHORIZATION-BR-0033")
@@ -71,6 +74,8 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
     /// Given: the administrator of each access scope.
     /// Expect: nobody but the System Operator reads or changes the access rules of another one, not even an
     /// Organization Administrator those of a Project of the Organization.
+    @Tag("testcase:TKT-752:85wf3qim")
+    @Tag("testcase:TKT-782:jed9WA4O")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0033")
     @Tag("requirement:AUTHORIZATION-FR-0018")
@@ -103,6 +108,7 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: a System Operator without any grant in an Organization who loses the Role.
     /// Expect: the sign-in that worked in the Organization is refused at once.
+    @Tag("testcase:TKT-782:jed9WA4O")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0022")
     @DisplayName("ends the access of a system operator everywhere with the role")
@@ -117,6 +123,7 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: Roles of an Organization with the codes of the installed Roles of the Instance.
     /// Expect: their holder has nothing, in the Organization and in the Instance.
+    @Tag("testcase:TKT-783:2iNxtxLl")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0022")
     @DisplayName("gives nothing for a role that only shares its code with an installed one")
@@ -140,6 +147,7 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: Statements with the same code in two Organizations, one allowing and one denying the same operation.
     /// Expect: each decides only in its own, also right after the other was used, and after one was replaced.
+    @Tag("testcase:TKT-753:An_DfOIu")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0031")
     @DisplayName("tells statements with the same code apart")
@@ -182,6 +190,8 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: a code that the Instance, two Organizations and a Project all use for a Role, a Group and a Statement.
     /// Expect: a second one in the same access scope is refused, also when two requests use a code at once.
+    @Tag("testcase:TKT-754:z0GYzXuL")
+    @Tag("testcase:TKT-768:zNQm3gcv")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0031")
     @DisplayName("lets each scope use a code once")
@@ -220,6 +230,7 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
     /// Given: a Role, a Group and a Statement in the Instance, two Organizations and a Project.
     /// Expect: putting one of them into something of another access scope is refused like an identity that does not
     /// exist, and nothing is stored.
+    @Tag("testcase:TKT-755:WHibvZ5C")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0020")
     @Tag("requirement:AUTHORIZATION-BR-0031")
@@ -264,6 +275,7 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
     /// Given: a Role, a Group and a Statement of each access scope, also an installed one, and a System Operator who may
     /// manage all.
     /// Expect: naming one of them while another access scope is selected answers as if it did not exist.
+    @Tag("testcase:TKT-756:SXLoUV60")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0018")
     @DisplayName("does not find something of another scope by its identity")
@@ -310,6 +322,7 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: things in every access scope.
     /// Expect: each list, its filter and its total contain only what the selected access scope owns.
+    @Tag("testcase:TKT-757:Bog8nmrB")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0018")
     @DisplayName("lists only what the selected scope owns")
@@ -342,6 +355,7 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: a person with grants in the Instance, an Organization and its Project.
     /// Expect: replacing those of one leaves the others and the profile, in every direction.
+    @Tag("testcase:TKT-759:nCBOpNYp")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0018")
     @DisplayName("replaces the grants of one scope only")
@@ -375,6 +389,10 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: people who manage grants, the System User, a suspended, a disabled and a deleted person.
     /// Expect: nobody changes their own grants, and everybody who may not receive some reads as unknown.
+    @Tag("testcase:TKT-761:QZsO9lbo")
+    @Tag("testcase:TKT-763:eO2joU3e")
+    @Tag("testcase:TKT-765:LIt1nfYh")
+    @Tag("testcase:TKT-767:TjFUiXZF")
     @Test
     @Tag("requirement:USER-BR-0004")
     @Tag("requirement:AUTHORIZATION-FR-0018")
@@ -429,6 +447,7 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
     /// Given: a manager whose Role was made by a System Operator. It allows changing grants and giving access, and has no
     /// Deny for the manager's own grants.
     /// Expect: the manager gives access to somebody else and never to themselves, in an Organization and a Project.
+    @Tag("testcase:TKT-762:dkSS8_Da")
     @Test
     @Tag("requirement:USER-BR-0004")
     @Tag("requirement:AUTHORIZATION-FR-0018")
@@ -481,6 +500,7 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: the managed Roles of an Organization and a Project.
     /// Expect: neither its administrator nor a System Operator changes or deletes them or their Statements.
+    @Tag("testcase:TKT-769:yzWmyPVN")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0018")
     @Tag("requirement:AUTHORIZATION-FR-0016")
@@ -507,6 +527,7 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: an Organization, and a setup that names nobody, somebody deleted, or the System User.
     /// Expect: the setup fails, and nothing of it is stored.
+    @Tag("testcase:TKT-789:GN-X8Vwp")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0019")
     @DisplayName("sets up nothing without an active administrator")
@@ -537,6 +558,8 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: a new Project, whose Organization has an administrator, and a second setup that names somebody else.
     /// Expect: only the named person receives the Role, and the second setup gives nothing.
+    @Tag("testcase:TKT-791:8nMX_AV-")
+    @Tag("testcase:TKT-792:1OS8Sqta")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0019")
     @DisplayName("gives the administrator role only to the people named at the first setup")
@@ -559,6 +582,7 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: a change in the Instance, in an Organization and in a Project.
     /// Expect: the audit events of the last two name their access scope.
+    @Tag("testcase:TKT-770:D7R44TQW")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0018")
     @DisplayName("names the scope in audit events")
@@ -680,6 +704,7 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: invalid changes in an Organization: a cycle, an unknown child and a condition that cannot be read.
     /// Expect: each is refused as in the Instance, and nothing is stored.
+    @Tag("testcase:TKT-768:zNQm3gcv")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0018")
     @DisplayName("applies the ordinary rules in every scope")

@@ -167,123 +167,163 @@ function Discussions() {
 }
 
 describe("times of every screen", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] } }, () => {
-  test("the Ticket list shows the date of the last update in the account's time zone, in rows and in cards", async () => {
-    open(<Tickets userId="u1" />);
+  test(
+    "the Ticket list shows the date of the last update in the account's time zone, in rows and in cards",
+    { meta: { testcase: ["TKT-340:ITUm2XG9", "TKT-341:lUEtPx8-"] } },
+    async () => {
+      open(<Tickets userId="u1" />);
 
-    await expect.element(page.getByRole("row", { name: /VPN is down/ })).toHaveTextContent("Dec 21, 2026");
-    await expectCard("VPN is down", "Dec 21, 2026");
-  });
+      await expect.element(page.getByRole("row", { name: /VPN is down/ })).toHaveTextContent("Dec 21, 2026");
+      await expectCard("VPN is down", "Dec 21, 2026");
+    },
+  );
 
-  test("a Ticket shows its DATETIME values, with seconds only when there are some, and leaves a DATE alone", async () => {
-    open(<TicketDetail id={ticket.id} />);
+  test(
+    "a Ticket shows its DATETIME values, with seconds only when there are some, and leaves a DATE alone",
+    { meta: { testcase: ["TKT-365:Y76VCWsi"] } },
+    async () => {
+      open(<TicketDetail id={ticket.id} />);
 
-    const properties = page.getByLabelText("Ticket properties");
-    await expect.element(properties.getByText(nextMorning, { exact: true })).toBeVisible();
-    await expect.element(properties.getByText("Dec 21, 2026, 01:00:07 (UTC+07:00)", { exact: true })).toBeVisible();
-    await expect.element(properties.getByText("2026-12-20", { exact: true })).toBeVisible();
-  });
+      const properties = page.getByLabelText("Ticket properties");
+      await expect.element(properties.getByText(nextMorning, { exact: true })).toBeVisible();
+      await expect.element(properties.getByText("Dec 21, 2026, 01:00:07 (UTC+07:00)", { exact: true })).toBeVisible();
+      await expect.element(properties.getByText("2026-12-20", { exact: true })).toBeVisible();
+    },
+  );
 
-  test("Ticket discussions show when each was started, last active and commented on", async () => {
-    open(<Discussions />);
-    const row = page.getByRole("button", { name: /Root cause/ });
-    await expect.element(row).toHaveTextContent("Last activity Dec 21, 2026, 02:15 (UTC+07:00)");
-    await userEvent.click(row);
+  test(
+    "Ticket discussions show when each was started, last active and commented on",
+    { meta: { testcase: ["TKT-441:5-mSbHRs"] } },
+    async () => {
+      open(<Discussions />);
+      const row = page.getByRole("button", { name: /Root cause/ });
+      await expect.element(row).toHaveTextContent("Last activity Dec 21, 2026, 02:15 (UTC+07:00)");
+      await userEvent.click(row);
 
-    await expect
-      .element(page.getByText(/started this discussion/))
-      .toHaveTextContent("Ada Lovelace started this discussion on " + nextMorning);
+      await expect
+        .element(page.getByText(/started this discussion/))
+        .toHaveTextContent("Ada Lovelace started this discussion on " + nextMorning);
 
-    await expect
-      .element(page.getByRole("article").filter({ hasText: "Confirmed" }))
-      .toHaveTextContent("Dec 21, 2026, 02:15 (UTC+07:00)");
-  });
+      await expect
+        .element(page.getByRole("article").filter({ hasText: "Confirmed" }))
+        .toHaveTextContent("Dec 21, 2026, 02:15 (UTC+07:00)");
+    },
+  );
 
-  test("the ACL log shows the second of each request, in rows, in cards and on its page", async () => {
-    open(<AclLogList userId="u1" />);
+  test(
+    "the ACL log shows the second of each request, in rows, in cards and on its page",
+    { meta: { testcase: ["TKT-175:FS7Zd3OX", "TKT-176:0kfEKaQO"] } },
+    async () => {
+      open(<AclLogList userId="u1" />);
 
-    await expect
-      .element(page.getByRole("row", { name: /linh/i }))
-      .toHaveTextContent("Dec 21, 2026, 01:00:00 (UTC+07:00)");
+      await expect
+        .element(page.getByRole("row", { name: /linh/i }))
+        .toHaveTextContent("Dec 21, 2026, 01:00:00 (UTC+07:00)");
 
-    await expectCard("Linh", "Dec 21, 2026, 01:00:00 (UTC+07:00)");
-    cleanup();
+      await expectCard("Linh", "Dec 21, 2026, 01:00:00 (UTC+07:00)");
+      cleanup();
 
-    open(<AclLogDetail id={requestId} />);
-    await expect.element(page.getByText("Dec 21, 2026, 01:00:00 (UTC+07:00)")).toBeVisible();
-  });
+      open(<AclLogDetail id={requestId} />);
+      await expect.element(page.getByText("Dec 21, 2026, 01:00:00 (UTC+07:00)")).toBeVisible();
+    },
+  );
 
-  test("People shows when a person was retained, in the list and on their page", async () => {
-    localStorage.setItem("taskmigo:people-columns:v1:u1", JSON.stringify(["Retained at"]));
-    open(<PeopleList userId="u1" />);
-    await expect.element(page.getByRole("row", { name: /Ada Lovelace/ })).toHaveTextContent(nextMorning);
-    cleanup();
+  test(
+    "People shows when a person was retained, in the list and on their page",
+    { meta: { testcase: ["TKT-312:j-_G_ZHp"] } },
+    async () => {
+      localStorage.setItem("taskmigo:people-columns:v1:u1", JSON.stringify(["Retained at"]));
+      open(<PeopleList userId="u1" />);
+      await expect.element(page.getByRole("row", { name: /Ada Lovelace/ })).toHaveTextContent(nextMorning);
+      cleanup();
 
-    open(<PersonDetail id="ada" />);
-    await expect.element(page.getByText(nextMorning, { exact: true })).toBeVisible();
-  });
+      open(<PersonDetail id="ada" />);
+      await expect.element(page.getByText(nextMorning, { exact: true })).toBeVisible();
+    },
+  );
 
-  test("the User audit history shows when each change happened", async () => {
-    open(<UserAuditLog />);
+  test(
+    "the User audit history shows when each change happened",
+    { meta: { testcase: ["TKT-197:EKmOuLYA"] } },
+    async () => {
+      open(<UserAuditLog />);
 
-    await expect.element(page.getByRole("row", { name: /UPDATE/ })).toHaveTextContent(nextMorning);
-  });
+      await expect.element(page.getByRole("row", { name: /UPDATE/ })).toHaveTextContent(nextMorning);
+    },
+  );
 });
 
 describe("times of a Ticket", { meta: { requirement: ["GENERAL-FR-0004"] } }, () => {
-  test("history shows each time in the account's time zone and leaves a date alone", async () => {
-    open(<TicketHistory ticketId="ticket" fields={[field("starts", "DATETIME"), field("due", "DATE")]} />);
+  test(
+    "history shows each time in the account's time zone and leaves a date alone",
+    { meta: { testcase: ["TKT-415:BecoDGqB"] } },
+    async () => {
+      open(<TicketHistory ticketId="ticket" fields={[field("starts", "DATETIME"), field("due", "DATE")]} />);
 
-    const entry = page.getByRole("button", { name: /ada/ });
-    await expect.element(entry).toHaveTextContent("Dec 21, 2026, 01:00 (UTC+07:00) · Changes: 2");
-    await userEvent.click(entry);
+      const entry = page.getByRole("button", { name: /ada/ });
+      await expect.element(entry).toHaveTextContent("Dec 21, 2026, 01:00 (UTC+07:00) · Changes: 2");
+      await userEvent.click(entry);
 
-    await expect.element(page.getByRole("listitem")).toHaveTextContent("Dec 21, 2026, 03:30 (UTC+07:00)");
-    await expect.element(page.getByText("2026-12-20", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("2026-12-21", { exact: true })).toBeVisible();
-  });
+      await expect.element(page.getByRole("listitem")).toHaveTextContent("Dec 21, 2026, 03:30 (UTC+07:00)");
+      await expect.element(page.getByText("2026-12-20", { exact: true })).toBeVisible();
+      await expect.element(page.getByText("2026-12-21", { exact: true })).toBeVisible();
+    },
+  );
 
-  test("the list of Template versions shows the date of each activation", async () => {
-    open(<TicketTemplateHistory ticketTypeId="incident" />);
+  test(
+    "the list of Template versions shows the date of each activation",
+    { meta: { testcase: ["TKT-465:1MsU_vMk"] } },
+    async () => {
+      open(<TicketTemplateHistory ticketTypeId="incident" />);
 
-    await expect.element(page.getByRole("button", { name: /version 1/i })).toHaveTextContent("Dec 21, 2026");
-  });
+      await expect.element(page.getByRole("button", { name: /version 1/i })).toHaveTextContent("Dec 21, 2026");
+    },
+  );
 
-  test("a Template version shows its times and its DATETIME limits, and keeps DATE limits", async () => {
-    const template = {
-      id: "template",
-      version: 1,
-      status: "SUPERSEDED",
-      activatedAt: "2026-12-20T18:00:00Z",
-      supersededAt: "2026-12-21T18:00:00Z",
-      fields: [
-        field("starts", "DATETIME", { minimum: "2026-12-31T17:00:00Z" }),
-        field("due", "DATE", { maximum: "2026-12-31" }),
-      ],
-    } as unknown as TemplateVersion;
+  test(
+    "a Template version shows its times and its DATETIME limits, and keeps DATE limits",
+    { meta: { testcase: ["TKT-464:GugK589F"] } },
+    async () => {
+      const template = {
+        id: "template",
+        version: 1,
+        status: "SUPERSEDED",
+        activatedAt: "2026-12-20T18:00:00Z",
+        supersededAt: "2026-12-21T18:00:00Z",
+        fields: [
+          field("starts", "DATETIME", { minimum: "2026-12-31T17:00:00Z" }),
+          field("due", "DATE", { maximum: "2026-12-31" }),
+        ],
+      } as unknown as TemplateVersion;
 
-    open(<TicketTemplateSnapshot template={template} />);
+      open(<TicketTemplateSnapshot template={template} />);
 
-    await expect.element(page.getByText("Activated Dec 21, 2026, 01:00 (UTC+07:00)")).toBeVisible();
-    await expect.element(page.getByText("Superseded Dec 22, 2026, 01:00 (UTC+07:00)")).toBeVisible();
-    await expect.element(page.getByText(/Jan 1, 2027, 00:00 \(UTC\+07:00\)/)).toBeVisible();
-    await expect.element(page.getByText(/2026-12-31/)).toBeVisible();
-  });
+      await expect.element(page.getByText("Activated Dec 21, 2026, 01:00 (UTC+07:00)")).toBeVisible();
+      await expect.element(page.getByText("Superseded Dec 22, 2026, 01:00 (UTC+07:00)")).toBeVisible();
+      await expect.element(page.getByText(/Jan 1, 2027, 00:00 \(UTC\+07:00\)/)).toBeVisible();
+      await expect.element(page.getByText(/2026-12-31/)).toBeVisible();
+    },
+  );
 
-  test("the review of a Template shows the DATETIME limits before and after, and an incomplete one as typed", async () => {
-    open(
-      <TemplateChangeSummary
-        base={[limited("starts", evening)]}
-        fields={[
-          limited("starts", "2026-12-20T18:00:07Z"),
-          limited("ends", "2026-12-31T17:00:00Z"),
-          limited("typing", "2026-12-2"),
-        ]}
-      />,
-    );
+  test(
+    "the review of a Template shows the DATETIME limits before and after, and an incomplete one as typed",
+    { meta: { testcase: ["TKT-466:9i8mPowV", "TKT-467:KwXQBU-4"] } },
+    async () => {
+      open(
+        <TemplateChangeSummary
+          base={[limited("starts", evening)]}
+          fields={[
+            limited("starts", "2026-12-20T18:00:07Z"),
+            limited("ends", "2026-12-31T17:00:00Z"),
+            limited("typing", "2026-12-2"),
+          ]}
+        />,
+      );
 
-    await expect.element(page.getByText(nextMorning, { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Dec 21, 2026, 01:00:07 (UTC+07:00)", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Jan 1, 2027, 00:00 (UTC+07:00)", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("2026-12-2", { exact: true })).toBeVisible();
-  });
+      await expect.element(page.getByText(nextMorning, { exact: true })).toBeVisible();
+      await expect.element(page.getByText("Dec 21, 2026, 01:00:07 (UTC+07:00)", { exact: true })).toBeVisible();
+      await expect.element(page.getByText("Jan 1, 2027, 00:00 (UTC+07:00)", { exact: true })).toBeVisible();
+      await expect.element(page.getByText("2026-12-2", { exact: true })).toBeVisible();
+    },
+  );
 });

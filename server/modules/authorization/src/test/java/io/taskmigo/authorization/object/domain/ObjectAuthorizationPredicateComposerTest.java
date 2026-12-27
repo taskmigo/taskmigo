@@ -10,6 +10,7 @@ import io.taskmigo.authorization.object.model.ObjectAuthorizationPredicateModels
 import io.taskmigo.authorization.statement.Effect;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class ObjectAuthorizationPredicateComposerTest {
@@ -24,6 +25,7 @@ class ObjectAuthorizationPredicateComposerTest {
      * Given: no target-matching Object Authorization rules.
      * Expect: composition returns a constant-false predicate.
      */
+    @Tag("testcase:TKT-109:fleMS6I1")
     @Test
     @DisplayName("defaults to deny when no object authorization rule exists")
     void shouldDenyWhenNoObjectAuthorizationRuleExists() {

@@ -24,7 +24,7 @@ function open(content: ReactNode, sdk: object) {
 
 test(
   "the retention setting takes whole days and is hidden from those who may not read it",
-  { meta: { requirement: ["TICKET-FR-0015"] } },
+  { meta: { requirement: ["TICKET-FR-0015"], testcase: ["TKT-503:jgyoDNaN"] } },
   async () => {
     const change = vi.fn(async ({ days }: { days: number }) => ok({ days }));
     const configuration = { getCommentRetention: async () => ok({ days: 7 }), changeCommentRetention: change };

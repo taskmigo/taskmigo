@@ -4,7 +4,7 @@ import { compareText, describeValue, isLongText, maxDiffCells, pageItems } from 
 describe("ticket history model", () => {
   it(
     "keeps absent values distinct from empty text, zero and false",
-    { meta: { requirement: ["AUDIT-FR-0011"], issue: ["taskmigo/taskmigo#569"] } },
+    { meta: { requirement: ["AUDIT-FR-0011"], issue: ["taskmigo/taskmigo#569"], testcase: ["TKT-416:ytCccJru"] } },
     () => {
       expect(describeValue(JSON.parse("null"))).toEqual({ kind: "absent" });
       expect(describeValue(JSON.parse("{}").missing)).toEqual({ kind: "absent" });
@@ -16,7 +16,7 @@ describe("ticket history model", () => {
 
   it(
     "shows multiline or long text as a diff and short values as before and after",
-    { meta: { requirement: ["AUDIT-FR-0012"], issue: ["taskmigo/taskmigo#569"] } },
+    { meta: { requirement: ["AUDIT-FR-0012"], issue: ["taskmigo/taskmigo#569"], testcase: ["TKT-417:ayR3ADJl"] } },
     () => {
       expect(isLongText({ before: "OPEN", after: "DONE" })).toBe(false);
       expect(isLongText({ before: 1, after: 2 })).toBe(false);
@@ -37,7 +37,7 @@ describe("ticket history model", () => {
 
   it(
     "refuses to compare oversized inputs",
-    { meta: { requirement: ["AUDIT-FR-0012"], issue: ["taskmigo/taskmigo#569"] } },
+    { meta: { requirement: ["AUDIT-FR-0012"], issue: ["taskmigo/taskmigo#569"], testcase: ["TKT-417:ayR3ADJl"] } },
     () => {
       const huge = "x\n".repeat(Math.ceil(Math.sqrt(maxDiffCells)) + 1);
       expect(compareText(huge, huge + "y")).toEqual({ kind: "too-large" });

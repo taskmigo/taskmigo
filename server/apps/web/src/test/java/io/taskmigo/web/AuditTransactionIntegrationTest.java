@@ -32,6 +32,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeoutException;
 import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -141,6 +142,7 @@ class AuditTransactionIntegrationTest {
      * Given: a direct application registration with no trusted AuditContext.
      * Expect: fail-fast attribution aborts the enclosing transaction and preserves no new User row.
      */
+    @Tag("testcase:TKT-180:-YILwHAZ")
     @Test
     @DisplayName("rolls back runtime User registration when no actor is declared")
     void shouldRollbackRuntimeRegistrationWithoutActor() {
@@ -248,6 +250,7 @@ class AuditTransactionIntegrationTest {
      * Given: PostgreSQL rejects insertion into audit_logs during a real Role mutation.
      * Expect: the service fails and the Role assignment is rolled back with the audit write.
      */
+    @Tag("testcase:TKT-180:-YILwHAZ")
     @Test
     @DisplayName("rolls back user mutation when synchronous audit persistence fails")
     void shouldRollBackUserMutationWhenAuditPersistenceFails() {
@@ -344,6 +347,7 @@ class AuditTransactionIntegrationTest {
      * Given: an existing User with no direct Roles and a request for the same empty set.
      * Expect: the service returns successfully without appending an audit row.
      */
+    @Tag("testcase:TKT-183:FxDGw30k")
     @Test
     @DisplayName("does not append audit for a no-op user mutation")
     void shouldNotAppendAuditWhenUserMutationIsNoOp() {

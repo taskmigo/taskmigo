@@ -1,0 +1,62 @@
+---
+name: Traceability
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    env:
+      MISE_ENABLE_TOOLS: java,node,pnpm
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5.6.2
+        with:
+          version: 2026.12.16
+          cache_key_prefix: mise-java-node-pnpm
+          working_directory: client
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock', 'server/**/*.gradle*', 'server/gradle/libs.versions.toml', 'server/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Install client dependencies
+        run: pnpm --dir client install --frozen-lockfile
+
+      - name: Install E2E dependencies
+        run: pnpm --dir e2e install --frozen-lockfile
+
+      # Vitest lists browser tests by loading them in a browser.
+      - name: Install Chromium
+        run: pnpm --dir client exec playwright install --with-deps chromium
+
+      - name: Generate E2E sources
+        run: pnpm --dir e2e run mock:types
+
+      # The web application's test classpath holds the built sign-in pages.
+      - name: Build authorization UI
+        run: pnpm --dir client build:authorization
+
+      - name: Check runner discovery
+        run: node --test .github/policy/test-case-discovery.integration.mjs
+
+      # No test runs here: each runner only lists what its tests declare.
+      - name: Validate traceability
+        run: node .github/policy/test-cases.mjs --trace

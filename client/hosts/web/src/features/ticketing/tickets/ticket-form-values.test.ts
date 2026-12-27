@@ -77,7 +77,7 @@ describe("Ticket form serialization", () => {
     });
   });
 
-  it("preserves zero and false as typed creation values", () => {
+  it("preserves zero and false as typed creation values", { meta: { testcase: ["TKT-016:2mMGgRq9"] } }, () => {
     const created = readTicketCreation(entered({ description: "" }), fields, english);
     expect(created.customFields).toMatchObject({ effort: 0, approved: false, severity: "low" });
     expect(created.customFields).not.toHaveProperty("description");
@@ -119,7 +119,7 @@ describe("Ticket form serialization", () => {
 
   it(
     "counts emoji as single characters against the maximum length",
-    { meta: { requirement: ["GENERAL-AC-0001"], issue: ["taskmigo/taskmigo#560"] } },
+    { meta: { requirement: ["GENERAL-AC-0001"], issue: ["taskmigo/taskmigo#560"], testcase: ["TKT-013:-2767Wzp"] } },
     () => {
       const values = entered({ description: "\u{1F923}".repeat(10) });
 
@@ -204,11 +204,19 @@ describe("Ticket form serialization", () => {
         expect(initialFieldValues([components])).toEqual({ components: [] });
       });
 
-      it("shows each stored key with the label of its own Template version", () => {
-        expect(selectedKeys(["web", "api"]).map((key) => optionText(components, key, english))).toEqual(["WEB", "API"]);
-        expect(optionText(components, "retired", english)).toBe("retired");
-        expect(selectedKeys("web")).toEqual(["web"]);
-      });
+      it(
+        "shows each stored key with the label of its own Template version",
+        { meta: { testcase: ["TKT-364:sM7vyNRC"] } },
+        () => {
+          expect(selectedKeys(["web", "api"]).map((key) => optionText(components, key, english))).toEqual([
+            "WEB",
+            "API",
+          ]);
+
+          expect(optionText(components, "retired", english)).toBe("retired");
+          expect(selectedKeys("web")).toEqual(["web"]);
+        },
+      );
     },
   );
 });

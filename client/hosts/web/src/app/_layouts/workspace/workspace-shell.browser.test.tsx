@@ -94,19 +94,23 @@ test("collapsing the sidebar does not re-render navigation or access consumers",
   expect(contentRendered).not.toHaveBeenCalled();
 });
 
-test("retrying after an incomplete discovery asks again and clears the failure", async () => {
-  sdk.workspace.canRead.mockResolvedValueOnce({ ok: false, status: 500 });
-  renderShell();
-  await expect.element(page.getByRole("alert")).toBeVisible();
+test(
+  "retrying after an incomplete discovery asks again and clears the failure",
+  { meta: { testcase: ["TKT-551:jGYTJu30"] } },
+  async () => {
+    sdk.workspace.canRead.mockResolvedValueOnce({ ok: false, status: 500 });
+    renderShell();
+    await expect.element(page.getByRole("alert")).toBeVisible();
 
-  [...document.querySelectorAll("button")].find((button) => button.textContent === "Try again")?.click();
+    [...document.querySelectorAll("button")].find((button) => button.textContent === "Try again")?.click();
 
-  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
-});
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+  },
+);
 
 test(
   "My account opens over the page and gives focus back to the account menu",
-  { meta: { requirement: ["WORKSPACE-UI-0004"] } },
+  { meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["TKT-554:tMGQEwUO"] } },
   async () => {
     renderShell();
     // Without the host's responsive utilities only the menu in the top bar is visible.
@@ -132,7 +136,7 @@ test(
 
 test(
   "My account in the navigation drawer replaces the drawer",
-  { meta: { requirement: ["WORKSPACE-UI-0004"] } },
+  { meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["TKT-554:tMGQEwUO"] } },
   async () => {
     renderShell();
     const navigation = page.getByRole("button", { name: "Open navigation" });

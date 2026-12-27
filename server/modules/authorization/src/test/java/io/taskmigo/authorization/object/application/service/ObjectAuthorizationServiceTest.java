@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class ObjectAuthorizationServiceTest {
@@ -48,6 +49,7 @@ class ObjectAuthorizationServiceTest {
         this.targets
     );
 
+    @Tag("testcase:TKT-109:fleMS6I1")
     @Test
     @DisplayName("defaults to deny without a matching object statement")
     void shouldDefaultDenyWithoutMatchingObjectStatement() {
@@ -86,6 +88,7 @@ class ObjectAuthorizationServiceTest {
         ).doesNotThrowAnyException();
     }
 
+    @Tag("testcase:TKT-111:tkOd_V9h")
     @Test
     @DisplayName("rejects unknown object paths")
     void shouldRejectUnknownObjectPath() {

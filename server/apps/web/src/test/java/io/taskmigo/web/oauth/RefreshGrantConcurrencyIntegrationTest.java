@@ -34,6 +34,7 @@ import java.util.stream.Stream;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.data.redis.autoconfigure.DataRedisConnectionDetails;
@@ -179,6 +180,7 @@ class RefreshGrantConcurrencyIntegrationTest extends ApiIntegrationTestSupport {
     /// Verifies that User deletion wins over a refresh that is already in flight.
     /// Given: a refresh waiting at its protected write while the User's lifecycle row is locked, then deleted.
     /// Expect: invalid_grant and no recreated authorization.
+    @Tag("testcase:TKT-289:VMk5iEtM")
     @Test
     @DisplayName("does not recreate a grant when the User is deleted during a refresh")
     void shouldRejectRotationWhenUserIsDeletedDuringRefresh() throws Exception {

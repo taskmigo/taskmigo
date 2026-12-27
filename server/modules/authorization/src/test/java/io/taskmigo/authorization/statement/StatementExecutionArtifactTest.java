@@ -8,6 +8,7 @@ import io.taskmigo.language.CompiledSource;
 import java.time.Duration;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -20,6 +21,7 @@ class StatementExecutionArtifactTest {
      * Given: a GET Statement targeting a numeric user path.
      * Expect: the exact path with a query matches, a longer suffix does not, and method comparison is case-sensitive.
      */
+    @Tag("testcase:TKT-103:L3eIHRqn")
     @Test
     @DisplayName("matches complete request path without query string")
     void shouldMatchCompletePathWhenQueryStringIsPresent() {
@@ -67,6 +69,7 @@ class StatementExecutionArtifactTest {
      * Given: a Statement target whose HTTP method is `*`.
      * Expect: both GET and DELETE requests match the same target path.
      */
+    @Tag("testcase:TKT-103:L3eIHRqn")
     @Test
     @DisplayName("matches every method for wildcard statement target")
     void shouldMatchEveryMethodWhenTargetMethodIsWildcard() {

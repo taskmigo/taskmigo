@@ -8,6 +8,7 @@ import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -52,6 +53,7 @@ class FirstTicketDisabledIntegrationTest {
      * Given: a fresh database installed with the first Ticket disabled.
      * Expect: the shared field and Task template exist, but the example Ticket is absent even after enabling the option.
      */
+    @Tag("testcase:TKT-527:sFWkmcxZ")
     @Test
     @DisplayName("installs Ticket configuration without the optional example and never backfills the example")
     void shouldSkipFirstTicketWhenDisabled() {

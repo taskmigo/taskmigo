@@ -28,7 +28,7 @@ Read [examples](references/examples.md) when exploring unfamiliar failure modes 
 
 Use the active [catalogue schema](../../../testing/cases/README.md) as the sole format authority. Keep names natural, concise and observable for humans and coding agents. Include setup, inputs, ordering and expected outcomes only when necessary to disambiguate the case and permitted by the schema. Avoid repeating specification text or prescribing implementation.
 
-Choose the lowest sufficient [test layer](../../../docs/engineering/standards/test-layers.md); higher-layer proof counts until moved. Follow [traceability](../../../docs/engineering/standards/test-traceability.md).
+Choose the lowest sufficient [test layer](../../../docs/engineering/standards/test-layers.md), and name the layer of the test that proves the case: a test at another layer cannot implement it. Follow [traceability](../../../docs/engineering/standards/test-traceability.md).
 
 Risk: high for data, privacy, access or blocked main tasks; medium for wrong or confusing results with a workaround; low for appearance or convenience.
 
@@ -43,7 +43,7 @@ Keep one Markdown file per Product Specification and follow the [active catalogu
 
 ## 5. Deliver
 
-Run `node .github/policy/test-cases.mjs --gaps`, which must succeed; report failures or inability to run. Report test execution and QC verification separately. Report in order:
+Run `node .github/policy/test-cases.mjs --gaps` and `node .github/policy/test-cases.mjs --mode=agent`; report failures or inability to run. These check the catalogue only. Run `node .github/policy/test-cases.mjs --trace` when the runner toolchains are available; otherwise name traceability as unchecked for CI. Treat the checkbox as implemented only when the assertion is at the declared layer and the test declares the case's reviewed reference. A matching fingerprint is not proof that the assertion is right. When you change a case's title, scenario or layer, its references become outdated: name the tests that need a new review. Report test execution and QC verification separately. Report in order:
 
 1. Review verdict: PASS only when no finding blocks merge; otherwise FINDINGS.
 2. Findings by user harm, reproduction or code evidence, blocking versus deferrable.
