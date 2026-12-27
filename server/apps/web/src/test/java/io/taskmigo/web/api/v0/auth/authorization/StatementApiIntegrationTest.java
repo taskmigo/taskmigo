@@ -3,6 +3,7 @@ package io.taskmigo.web.api.v0.auth.authorization;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
@@ -160,7 +161,7 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
                 )
             );
         DirectStatements.replace(this.grants, user, Set.of(statement));
-        assertThat(this.statementResolver.resolve(user))
+        assertThat(this.statementResolver.resolve(user, AccessScope.INSTANCE))
             .extracting(effective -> effective.statement().id())
             .contains(statement);
 
@@ -182,7 +183,7 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
                 statement
             )
         ).isZero();
-        assertThat(this.statementResolver.resolve(user))
+        assertThat(this.statementResolver.resolve(user, AccessScope.INSTANCE))
             .extracting(effective -> effective.statement().id())
             .doesNotContain(statement);
     }

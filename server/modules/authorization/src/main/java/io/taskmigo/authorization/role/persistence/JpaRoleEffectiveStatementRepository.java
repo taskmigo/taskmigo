@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.role.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.application.RoleEffectiveStatementRepository;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -35,8 +36,19 @@ public class JpaRoleEffectiveStatementRepository implements RoleEffectiveStateme
     }
 
     @Override
-    public Set<String> codesForRoles(Collection<UUID> roleIds) {
-        return this.rolesReachableFrom(roleIds).stream().map(RoleEntity::code).collect(Collectors.toUnmodifiableSet());
+    public Set<String> codesForRoles(AccessScope accessScope, Collection<UUID> roleIds) {
+        return this.rolesReachableFrom(roleIds)
+            .stream()
+            .filter(role -> role.accessScope().equals(accessScope))
+            .map(RoleEntity::code)
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    @Override
+    public Map<UUID, String> codesByRole(Collection<UUID> roleIds) {
+        return this.rolesReachableFrom(roleIds)
+            .stream()
+            .collect(Collectors.toUnmodifiableMap(RoleEntity::id, RoleEntity::code));
     }
 
     private List<RoleEntity> rolesReachableFrom(Collection<UUID> roleIds) {

@@ -1,6 +1,8 @@
 package io.taskmigo.authorization.request.application.service;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.embeddedlanguage.AuthorizationEmbeddedLanguageSchemas;
+import io.taskmigo.authorization.request.ConditionFunctions;
 import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
 import io.taskmigo.language.FunctionCalls;
 import java.util.HashMap;
@@ -11,10 +13,10 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/// Answers the functions of Request conditions for one request.
+/// Answers the functions about Roles for one request.
 ///
 /// It keeps every answer, so all conditions of the request, and whoever explains the decision afterwards, see the same.
-public final class RoleFunctions implements FunctionCalls {
+public final class RoleFunctions implements ConditionFunctions {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RoleFunctions.class);
 
@@ -26,7 +28,11 @@ public final class RoleFunctions implements FunctionCalls {
     }
 
     @Override
-    public Object call(String name, List<@Nullable Object> arguments) {
+    public FunctionCalls of(AccessScope owner) {
+        return (String name, List<@Nullable Object> arguments) -> this.call(owner, name, arguments);
+    }
+
+    private Object call(AccessScope owner, String name, List<@Nullable Object> arguments) {
         // A list that the request leaves out gives nothing.
         List<UUID> ids =
             arguments.getFirst() instanceof List<?> texts
@@ -35,7 +41,7 @@ public final class RoleFunctions implements FunctionCalls {
                       .map(text -> UUID.fromString(String.valueOf(text)))
                       .toList()
                 : List.of();
-        return ids.isEmpty() ? List.of() : this.answers.computeIfAbsent(new Call(name, ids), this::answer);
+        return ids.isEmpty() ? List.of() : this.answers.computeIfAbsent(new Call(owner, name, ids), this::answer);
     }
 
     private List<String> answer(Call call) {
@@ -50,12 +56,12 @@ public final class RoleFunctions implements FunctionCalls {
 
     private List<String> find(Call call) {
         return switch (call.name()) {
-            case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_USERS -> this.roles.ofUsers(call.ids());
-            case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_GROUPS -> this.roles.ofGroups(call.ids());
-            case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_ROLES -> this.roles.ofRoles(call.ids());
+            case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_USERS -> this.roles.ofUsers(call.owner(), call.ids());
+            case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_GROUPS -> this.roles.ofGroups(call.owner(), call.ids());
+            case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_ROLES -> this.roles.ofRoles(call.owner(), call.ids());
             default -> throw new IllegalArgumentException("unknown function: " + call.name());
         };
     }
 
-    private record Call(String name, List<UUID> ids) {}
+    private record Call(AccessScope owner, String name, List<UUID> ids) {}
 }

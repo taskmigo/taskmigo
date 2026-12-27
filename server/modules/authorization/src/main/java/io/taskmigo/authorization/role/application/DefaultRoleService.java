@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.role.application;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.role.RoleException;
 import io.taskmigo.authorization.role.RoleInfo;
@@ -39,18 +40,19 @@ public class DefaultRoleService implements RoleService {
 
     @Override
     public UUID createRole(
+        AccessScope accessScope,
         @Nullable String code,
         @Nullable String displayName,
         @Nullable String description,
         @Nullable Collection<UUID> childRoleIds
     ) {
         Set<UUID> requestedChildIds = childRoleIds == null ? Set.of() : Set.copyOf(childRoleIds);
-        RoleHierarchy current = this.hierarchies.loadForMutation();
+        RoleHierarchy current = this.hierarchies.loadForMutation(accessScope);
         requireChildren(requestedChildIds, current);
 
         UUID id;
         try {
-            id = this.commands.createRuntime(code, displayName, description);
+            id = this.commands.createRuntime(accessScope, code, displayName, description);
         } catch (RoleRuleViolation exception) {
             throw invalidInput(exception);
         }
@@ -68,9 +70,13 @@ public class DefaultRoleService implements RoleService {
 
     @Transactional(readOnly = true)
     @Override
-    public RoleInfo readRole(UUID roleId, ObjectAuthorizationPredicate<RoleInfo> authorization) {
+    public RoleInfo readRole(
+        AccessScope accessScope,
+        UUID roleId,
+        ObjectAuthorizationPredicate<RoleInfo> authorization
+    ) {
         return this.roles
-            .findForRead(roleId, authorization)
+            .findForRead(accessScope, roleId, authorization)
             .orElseThrow(() -> new RoleException(RoleException.Type.NOT_FOUND, "Role not found"));
     }
 
@@ -82,14 +88,16 @@ public class DefaultRoleService implements RoleService {
 
     @Transactional(readOnly = true)
     @Override
-    public void requireRoles(Collection<UUID> ids) {
-        this.requireRolesDirect(ids);
+    public void requireRoles(AccessScope accessScope, Collection<UUID> ids) {
+        if (!this.roles.containsAll(accessScope, Set.copyOf(ids))) {
+            throw new RoleException(RoleException.Type.INVALID_INPUT, "One or more Roles do not exist");
+        }
     }
 
     @Transactional(readOnly = true)
     @Override
-    public List<RoleInfo> rolesByCodes(Collection<String> codes) {
-        return codes.isEmpty() ? List.of() : this.roles.findByCodes(Set.copyOf(codes));
+    public List<RoleInfo> rolesByCodes(AccessScope accessScope, Collection<String> codes) {
+        return codes.isEmpty() ? List.of() : this.roles.findByCodes(accessScope, Set.copyOf(codes));
     }
 
     @Transactional(readOnly = true)
@@ -108,18 +116,19 @@ public class DefaultRoleService implements RoleService {
     @Transactional(readOnly = true)
     @Override
     public OffsetPage<RoleInfo> listRoles(
+        AccessScope accessScope,
         int page,
         int perPage,
         ListQuerySpec<RoleInfo> query,
         ObjectAuthorizationPredicate<RoleInfo> authorization
     ) {
-        return this.roles.list(page, perPage, query, authorization);
+        return this.roles.list(accessScope, page, perPage, query, authorization);
     }
 
     @Override
-    public void setChildRoles(UUID parentRoleId, Collection<UUID> childRoleIds) {
+    public void setChildRoles(AccessScope accessScope, UUID parentRoleId, Collection<UUID> childRoleIds) {
         Set<UUID> requestedIds = Set.copyOf(childRoleIds);
-        RoleHierarchy current = this.hierarchies.loadForMutation();
+        RoleHierarchy current = this.hierarchies.loadForMutation(accessScope);
         requireRole(parentRoleId, current);
         requireChildren(requestedIds, current);
 
@@ -163,7 +172,7 @@ public class DefaultRoleService implements RoleService {
     }
 
     private void requireRolesDirect(Collection<UUID> ids) {
-        if (!this.roles.containsAll(Set.copyOf(ids))) {
+        if (this.roles.findByIds(Set.copyOf(ids)).size() != Set.copyOf(ids).size()) {
             throw new RoleException(RoleException.Type.INVALID_INPUT, "One or more Roles do not exist");
         }
     }

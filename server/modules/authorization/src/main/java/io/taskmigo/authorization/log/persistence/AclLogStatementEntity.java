@@ -1,6 +1,8 @@
 package io.taskmigo.authorization.log.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.statement.ApiInfo;
+import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
@@ -13,6 +15,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Persistable;
@@ -53,6 +56,25 @@ class AclLogStatementEntity implements Persistable<UUID> {
     @Column(name = "policy", nullable = false, columnDefinition = "text")
     String policy;
 
+    @Column(name = "access_scope_id", nullable = false)
+    UUID accessScopeId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "access_scope_type", nullable = false, length = 16)
+    AccessScope.Type accessScopeType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "applicability", nullable = false, length = 16)
+    Applicability.Kind applicability;
+
+    @Column(name = "applicable_scope_id")
+    @Nullable
+    UUID applicableScopeId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "applicable_scope_type", length = 16)
+    AccessScope.@Nullable Type applicableScopeType;
+
     @Column(name = "last_used_at", nullable = false)
     Instant lastUsedAt;
 
@@ -69,6 +91,9 @@ class AclLogStatementEntity implements Persistable<UUID> {
         this.method = "";
         this.path = "";
         this.policy = "";
+        this.accessScopeId = AccessScope.INSTANCE.id();
+        this.accessScopeType = AccessScope.Type.INSTANCE;
+        this.applicability = Applicability.Kind.ALL;
         this.lastUsedAt = Instant.EPOCH;
     }
 
@@ -82,6 +107,12 @@ class AclLogStatementEntity implements Persistable<UUID> {
         this.method = statement.target().api().method();
         this.path = statement.target().api().path();
         this.policy = statement.policy();
+        this.accessScopeId = statement.accessScope().id();
+        this.accessScopeType = statement.accessScope().type();
+        AccessScope only = statement.applicability().scope();
+        this.applicability = statement.applicability().kind();
+        this.applicableScopeId = only == null ? null : only.id();
+        this.applicableScopeType = only == null ? statement.applicability().scopeType() : only.type();
         this.lastUsedAt = lastUsedAt;
         this.created = true;
     }
@@ -94,8 +125,23 @@ class AclLogStatementEntity implements Persistable<UUID> {
             this.effect,
             this.scope,
             new TargetInfo(new ApiInfo(this.method, this.path)),
-            this.policy
+            this.policy,
+            new AccessScope(this.accessScopeType, this.accessScopeId),
+            this.applicability()
         );
+    }
+
+    private Applicability applicability() {
+        return switch (this.applicability) {
+            case EXACT -> Applicability.exact(
+                new AccessScope(
+                    Objects.requireNonNull(this.applicableScopeType),
+                    Objects.requireNonNull(this.applicableScopeId)
+                )
+            );
+            case SCOPE_TYPE -> Applicability.everyOf(Objects.requireNonNull(this.applicableScopeType));
+            case ALL -> Applicability.ALL;
+        };
     }
 
     @Override

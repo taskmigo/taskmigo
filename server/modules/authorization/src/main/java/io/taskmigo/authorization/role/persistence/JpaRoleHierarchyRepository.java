@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.role.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.application.RoleHierarchyRepository;
 import io.taskmigo.authorization.role.domain.hierarchy.RoleHierarchy;
 import java.util.Collection;
@@ -29,9 +30,9 @@ public class JpaRoleHierarchyRepository implements RoleHierarchyRepository {
     }
 
     @Override
-    public RoleHierarchy loadForMutation() {
+    public RoleHierarchy loadForMutation(AccessScope accessScope) {
         Map<UUID, Set<UUID>> childrenByParent = this.roles
-            .findAllBy()
+            .findAllByAccessScopeId(accessScope.id())
             .stream()
             .collect(
                 Collectors.toMap(RoleEntity::id, role ->
@@ -56,13 +57,16 @@ public class JpaRoleHierarchyRepository implements RoleHierarchyRepository {
             roleId -> roleId,
             roleId -> hierarchy.reachableFrom(Set.of(roleId)),
             RoleHierarchyClosureEntity::new,
+            RoleHierarchyClosureEntity_.id,
+            RoleHierarchyClosureEntity_.RoleHierarchyClosureId_.ancestorRoleId,
             RoleHierarchyClosureEntity.class
         );
     }
 
     @Override
     public void remove(UUID roleId, RoleHierarchy hierarchy) {
-        this.roles.findAllBy().forEach(role -> {
+        AccessScope accessScope = this.roles.findById(roleId).orElseThrow().accessScope();
+        this.roles.findAllByAccessScopeId(accessScope.id()).forEach(role -> {
             if (role.id().equals(roleId)) {
                 if (!role.childRoles().isEmpty()) {
                     role.replaceChildRoles(Set.of());
@@ -83,6 +87,11 @@ public class JpaRoleHierarchyRepository implements RoleHierarchyRepository {
         });
         this.roles.flush();
         this.synchronize(hierarchy);
+    }
+
+    @Override
+    public boolean hasParent(UUID roleId) {
+        return this.closures.existsByIdDescendantRoleIdAndIdAncestorRoleIdNot(roleId, roleId);
     }
 
     @Override

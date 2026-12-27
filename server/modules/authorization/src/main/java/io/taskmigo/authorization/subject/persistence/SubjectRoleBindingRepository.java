@@ -13,6 +13,8 @@ public interface SubjectRoleBindingRepository extends JpaRepository<SubjectRoleB
 
     List<SubjectRoleBindingEntity> findAllBySubjectTypeAndSubjectIdIn(String subjectType, Collection<UUID> subjectIds);
 
+    boolean existsByRoleId(UUID roleId);
+
     @SuppressWarnings("checkstyle:SpringDataQuery")
     @Modifying(flushAutomatically = true)
     @Query(
@@ -25,4 +27,6 @@ public interface SubjectRoleBindingRepository extends JpaRepository<SubjectRoleB
         @Param("subjectType") String subjectType,
         @Param("subjectId") UUID subjectId
     );
+
+    void deleteAllBySubjectTypeAndSubjectIdAndRoleIdIn(String subjectType, UUID subjectId, Collection<UUID> roleIds);
 }

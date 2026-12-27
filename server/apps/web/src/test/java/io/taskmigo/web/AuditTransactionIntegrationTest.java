@@ -15,6 +15,7 @@ import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.audit.event.AuditEvent;
 import io.taskmigo.audit.model.AuditActor;
 import io.taskmigo.audit.model.AuditChange;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.identity.user.application.api.UserService;
@@ -105,7 +106,8 @@ class AuditTransactionIntegrationTest {
                 "Audit",
                 "Registration",
                 Set.of(),
-                Set.of()
+                Set.of(),
+                _ -> {}
             )
         );
 
@@ -146,7 +148,9 @@ class AuditTransactionIntegrationTest {
         String username = "runtime-unattributed-" + UUID.randomUUID();
 
         // Act + Assert
-        assertThatThrownBy(() -> this.registrations.register(username, Set.of(), "No", "Actor", Set.of(), Set.of()))
+        assertThatThrownBy(() ->
+            this.registrations.register(username, Set.of(), "No", "Actor", Set.of(), Set.of(), _ -> {})
+        )
             .isInstanceOf(IllegalStateException.class)
             .hasMessageContaining("requires an explicit AuditContext");
         assertThat(
@@ -446,10 +450,11 @@ class AuditTransactionIntegrationTest {
         UUID id = UUID.randomUUID();
         this.jdbc.update(
             """
-            insert into roles (id, code, display_name)
-            values (?, ?, 'Audit role')
+            insert into roles (id, access_scope_id, access_scope_type, code, display_name)
+            values (?, ?, 'INSTANCE', ?, 'Audit role')
             """,
             id,
+            AccessScope.INSTANCE.id(),
             "audit_" + id.toString().replace("-", "")
         );
         return id;

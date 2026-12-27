@@ -1328,6 +1328,20 @@ paths:
         - id
         - method
         - path
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -1372,6 +1386,21 @@ paths:
       - Statement
       summary: Create an authorization statement
       operationId: create_4
+      parameters:
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -1614,6 +1643,20 @@ paths:
         - description
         - displayName
         - id
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -1658,6 +1701,21 @@ paths:
       - Role
       summary: Create a role
       operationId: createRole
+      parameters:
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -1837,6 +1895,20 @@ paths:
         - description
         - displayName
         - id
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -1881,6 +1953,21 @@ paths:
       - Group
       summary: Create a group
       operationId: create_5
+      parameters:
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -2643,6 +2730,20 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -2697,6 +2798,20 @@ paths:
       - name: roleId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -2760,6 +2875,20 @@ paths:
       - name: roleId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -2832,6 +2961,20 @@ paths:
       - name: roleId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -2999,6 +3142,20 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -3053,6 +3210,20 @@ paths:
       - name: groupId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -3119,6 +3290,20 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -3164,6 +3349,157 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/grants/users/{userId}:
+    get:
+      tags:
+      - Grant
+      summary: Get what a user has in an organization or project
+      operationId: readScopedUserGrants
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseScopedUserGrantsBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    patch:
+      tags:
+      - Grant
+      summary: Replace what a user has in an organization or project
+      operationId: updateScopedUserGrants
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateScopedUserGrantsRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
         "415":
           description: Unsupported Media Type
         "422":
@@ -4291,6 +4627,20 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -4922,18 +5272,34 @@ components:
         scope:
           type: string
           minLength: 1
-          pattern: request|object
+          pattern: request|object|delegation
         target:
           $ref: "#/components/schemas/Target"
         policy:
           type: string
           minLength: 1
+        appliesTo:
+          $ref: "#/components/schemas/StatementAppliesToRequest"
       required:
       - code
       - effect
       - policy
       - scope
       - target
+    StatementAppliesToRequest:
+      type: object
+      properties:
+        kind:
+          type: string
+          pattern: instance|organization|project|every_organization|every_project|everywhere
+        organizationId:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
+      required:
+      - kind
     Target:
       type: object
       properties:
@@ -4983,6 +5349,8 @@ components:
           maxItems: 100
           minItems: 0
           uniqueItems: true
+        appliesTo:
+          $ref: "#/components/schemas/StatementAppliesToRequest"
       required:
       - effect
       - method
@@ -5037,6 +5405,12 @@ components:
         object:
           type: object
           additionalProperties: {}
+        organizationId:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
       required:
       - method
       - path
@@ -5102,6 +5476,7 @@ components:
           enum:
           - OBJECT
           - REQUEST
+          - DELEGATION
     PlaygroundPrincipal:
       type: object
       properties:
@@ -5122,6 +5497,7 @@ components:
           - GROUP_NOT_FOUND
           - OPERATION_NOT_FOUND
           - OPERATION_NOT_GOVERNED
+          - ACCESS_SCOPE_REFUSED
           - OBJECT_NOT_SUPPORTED
           - ATTRIBUTE_UNKNOWN
           - ATTRIBUTE_TYPE
@@ -5148,6 +5524,7 @@ components:
           enum:
           - EVALUATED
           - ROLE_NOT_HELD
+          - OTHER_ACCESS_SCOPE
           - TARGET_MISMATCH
         objectEvaluated:
           type: boolean
@@ -5180,6 +5557,24 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/StatementSource"
+    StatementAppliesTo:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - INSTANCE
+          - ORGANIZATION
+          - PROJECT
+          - EVERY_ORGANIZATION
+          - EVERY_PROJECT
+          - EVERYWHERE
+        organizationId:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
     StatementGrant:
       type: object
       properties:
@@ -5208,10 +5603,13 @@ components:
           enum:
           - OBJECT
           - REQUEST
+          - DELEGATION
         target:
           $ref: "#/components/schemas/TargetResponse"
         policy:
           type: string
+        appliesTo:
+          $ref: "#/components/schemas/StatementAppliesTo"
     StatementPlaygroundRun:
       type: object
       properties:
@@ -5730,6 +6128,23 @@ components:
             format: uuid
           uniqueItems: true
         roleIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+    UpdateScopedUserGrantsRequest:
+      type: object
+      description: Changes to what a User has in one Organization or Project. An omitted
+        list stays as it is; a present one replaces the current assignments.
+      properties:
+        roleIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+        groupIds:
           type: array
           items:
             type: string
@@ -7071,6 +7486,48 @@ components:
           $ref: "#/components/schemas/AccessSet"
         roles:
           $ref: "#/components/schemas/AccessSet"
+    ApiResponseScopedUserGrantsBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/ScopedUserGrants"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    ScopedUserGrants:
+      type: object
+      description: The Groups and Roles of a User in one Organization or Project.
+      properties:
+        userId:
+          type: string
+          format: uuid
+        groups:
+          $ref: "#/components/schemas/AccessSet"
+        roles:
+          $ref: "#/components/schemas/AccessSet"
     ApiResponseListAuditLogOffsetMeta:
       type: object
       properties:
@@ -7156,6 +7613,18 @@ components:
           type: string
         causation:
           type: string
+    AccessScopeReference:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - INSTANCE
+          - ORGANIZATION
+          - PROJECT
+        id:
+          type: string
+          format: uuid
     AclLogEntry:
       type: object
       properties:
@@ -7172,6 +7641,8 @@ components:
           type: string
         actorName:
           type: string
+        accessScope:
+          $ref: "#/components/schemas/AccessScopeReference"
         method:
           type: string
         path:
@@ -7186,6 +7657,7 @@ components:
           enum:
           - OBJECT
           - REQUEST
+          - DELEGATION
     ApiResponseListAclLogEntryOffsetMeta:
       type: object
       properties:
@@ -7329,6 +7801,8 @@ components:
           format: uuid
         statement:
           $ref: "#/components/schemas/StatementInfo"
+        accessScope:
+          $ref: "#/components/schemas/AccessScopeReference"
         result:
           type: string
           enum:
@@ -7339,6 +7813,7 @@ components:
           - DOES_NOT_MATCH
           - ALREADY_REFUSED
           - NO_OBJECT
+          - NO_ACCESS_GIVEN
           - OTHER_PATH
           - OTHER_METHOD
         decides:

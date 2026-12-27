@@ -46,7 +46,12 @@ public interface UserService {
         return this.list(page, perPage, new ListQuerySpec<>(filter), authorization);
     }
 
+    /// Returns the Roles that the User has directly in the Instance.
     Set<UUID> roleIds(UUID userId);
+
+    /// Replaces the Roles that the User has directly in the Instance. The caller is trusted: a request of a person changes
+    /// them with {@link UserUpdateService}, which decides whether that person may give the Roles.
     void setRoles(UUID userId, Collection<UUID> roleIds);
+
     void delete(UUID userId, ObjectAuthorizationPredicate<UserInfo> authorization);
 }

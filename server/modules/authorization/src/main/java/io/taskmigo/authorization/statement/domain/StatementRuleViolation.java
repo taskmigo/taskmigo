@@ -13,6 +13,7 @@ public final class StatementRuleViolation extends RuntimeException {
         REQUIRED_FIELD,
         FIELD_TOO_LONG,
         DUPLICATE_CODE,
+        APPLIES_ELSEWHERE,
     }
 
     private final Reason reason;
@@ -48,6 +49,13 @@ public final class StatementRuleViolation extends RuntimeException {
         return new StatementRuleViolation(
             Reason.FIELD_TOO_LONG,
             field + " must not exceed " + maxLength + " characters"
+        );
+    }
+
+    static StatementRuleViolation appliesElsewhere() {
+        return new StatementRuleViolation(
+            Reason.APPLIES_ELSEWHERE,
+            "applicability must be the access scope that owns the Statement"
         );
     }
 

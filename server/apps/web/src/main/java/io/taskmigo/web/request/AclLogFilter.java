@@ -79,11 +79,10 @@ final class AclLogFilter extends OncePerRequestFilter {
         Instant startedAt,
         boolean completed
     ) {
-        AuthorizationEvidence evidence =
-            request.getAttribute(AuthorizationContext.ATTRIBUTE) instanceof AuthorizationContext context
-                ? context.evidence()
-                : null;
-        if (this.recorder == null || evidence == null) {
+        AuthorizationContext context =
+            request.getAttribute(AuthorizationContext.ATTRIBUTE) instanceof AuthorizationContext found ? found : null;
+        AuthorizationEvidence evidence = context == null ? null : context.evidence();
+        if (this.recorder == null || context == null || evidence == null) {
             return;
         }
         try {
@@ -98,6 +97,7 @@ final class AclLogFilter extends OncePerRequestFilter {
                     RequestRecording.actorName(request),
                     evidence,
                     RequestRecording.object(request),
+                    context.delegationRuling(),
                     new Exchange(
                         url(request),
                         status,

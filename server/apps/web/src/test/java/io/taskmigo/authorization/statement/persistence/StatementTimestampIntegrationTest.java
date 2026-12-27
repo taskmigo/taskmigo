@@ -6,11 +6,13 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.provisioning.application.api.AuthorizationProvisioningService;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.application.api.StatementService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.identity.authorization.IdentitySubjects;
@@ -61,14 +63,13 @@ class StatementTimestampIntegrationTest extends ApiIntegrationTestSupport {
         // Arrange
         String suffix = UUID.randomUUID().toString();
         String statementCode = "timestamp-" + suffix;
-        UUID statementId = this.statements.create(
-            statementCode,
-            "before",
-            Effect.ALLOW,
-            Scope.REQUEST,
-            "GET",
-            "/timestamp",
-            "return true;"
+        UUID statementId = AuditContexts.call(
+            AuditContext.system(
+                "integration-fixture",
+                AuditExecutor.test("web-test"),
+                AuditCause.test("create-statement")
+            ),
+            () -> this.statements.create(AccessScope.INSTANCE, definition(statementCode, "before"), _ -> {})
         );
         UUID userId = AuditContexts.call(
             AuditContext.system(
@@ -83,7 +84,8 @@ class StatementTimestampIntegrationTest extends ApiIntegrationTestSupport {
                     "Timestamp",
                     "User",
                     Set.of(),
-                    Set.of()
+                    Set.of(),
+                    _ -> {}
                 )
         );
         AuditContexts.run(
@@ -92,12 +94,17 @@ class StatementTimestampIntegrationTest extends ApiIntegrationTestSupport {
                 AuditExecutor.test("web-test"),
                 AuditCause.test("assign-statement")
             ),
-            () -> this.grants.setStatements(IdentitySubjects.user(userId), Set.copyOf(List.of(statementId)))
+            () ->
+                this.grants.setStatements(
+                    AccessScope.INSTANCE,
+                    IdentitySubjects.user(userId),
+                    Set.copyOf(List.of(statementId))
+                )
         );
         StatementEntity created = this.statementRepository.findById(statementId).orElseThrow();
         Instant createdAt = created.createdAt();
         Instant initialUpdatedAt = created.updatedAt();
-        EffectiveStatement initialResolved = this.resolver.resolve(userId).getFirst();
+        EffectiveStatement initialResolved = this.resolver.resolve(userId, AccessScope.INSTANCE).getFirst();
 
         // Act
         AuditContexts.run(
@@ -106,19 +113,10 @@ class StatementTimestampIntegrationTest extends ApiIntegrationTestSupport {
                 AuditExecutor.test("web-test"),
                 AuditCause.test("statement-update")
             ),
-            () ->
-                this.provisioning.reconcileStatement(
-                    statementCode,
-                    "after",
-                    Effect.ALLOW,
-                    Scope.REQUEST,
-                    "GET",
-                    "/timestamp",
-                    "return true;"
-                )
+            () -> this.provisioning.reconcileStatement(AccessScope.INSTANCE, definition(statementCode, "after"))
         );
         StatementEntity updated = this.statementRepository.findById(statementId).orElseThrow();
-        EffectiveStatement updatedResolved = this.resolver.resolve(userId).getFirst();
+        EffectiveStatement updatedResolved = this.resolver.resolve(userId, AccessScope.INSTANCE).getFirst();
 
         // Assert
         assertThat(initialUpdatedAt).isAfterOrEqualTo(createdAt);
@@ -128,5 +126,17 @@ class StatementTimestampIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(updated.updatedAt()).isAfter(initialUpdatedAt);
         assertThat(updatedResolved.statement().id()).isEqualTo(statementId);
         assertThat(updatedResolved.statement().description()).isEqualTo("after");
+    }
+
+    private static StatementDefinition definition(String code, String description) {
+        return new StatementDefinition(
+            code,
+            description,
+            Effect.ALLOW,
+            Scope.REQUEST,
+            "GET",
+            "/timestamp",
+            "return true;"
+        );
     }
 }

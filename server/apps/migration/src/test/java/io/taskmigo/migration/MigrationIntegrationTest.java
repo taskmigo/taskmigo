@@ -8,6 +8,7 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.provisioning.application.api.AuthorizationProvisioningService;
 import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.application.api.RoleService;
@@ -237,10 +238,18 @@ class MigrationIntegrationTest {
         // Arrange
         var usersBefore = this.jdbc.queryForList("select id, username, status from users order by id");
         var ticketsBefore = this.jdbc.queryForList("select id, title, status from tickets order by id");
-        this.jdbc.update(
-            "delete from organizations where id = ?",
-            OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID
-        );
+        for (String table : List.of("roles", "statements")) {
+            this.jdbc.update(
+                "delete from " + table + " where access_scope_id = ?",
+                OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID
+            );
+        }
+        for (String table : List.of("access_scopes", "organizations")) {
+            this.jdbc.update(
+                "delete from " + table + " where id = ?",
+                OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID
+            );
+        }
         this.jdbc.update("delete from migration_history where migration_id = '0.1.0-001'");
 
         // Act
@@ -264,6 +273,72 @@ class MigrationIntegrationTest {
                 String.class
             )
         ).isEqualTo("APPLIED");
+    }
+
+    /// Verifies that the default Organization starts with one administrator.
+    ///
+    /// Given: a new installation, and then two more migrations at the same time.
+    /// Expect: the managed Role exists once with its Statements, and only the admin account has it.
+    @Test
+    @Tag("requirement:INSTALLATION-FR-0007")
+    @Tag("requirement:AUTHORIZATION-AC-0024")
+    @Tag("requirement:AUTHORIZATION-FR-0019")
+    @Tag("issue:702")
+    @DisplayName("sets up the access rules of the default Organization once")
+    void shouldGiveOrganizationAdministratorToAdminOnlyWhenInstalled() throws Exception {
+        // Arrange
+        String role = """
+        select r.code || ' ' || r.managed || ' ' || count(*) from roles r
+        join role_statements rs on rs.role_id = r.id
+        where r.access_scope_type = 'ORGANIZATION'
+        group by r.id
+        """;
+        List<@Nullable String> installed = this.jdbc.queryForList(role, String.class);
+        assertThat(installed).singleElement().asString().startsWith("organization-administrator true ");
+        assertThat(this.organizationGrants()).containsExactly("admin organization-administrator");
+
+        // Act
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var first = executor.submit(this.migration::migrate);
+            var second = executor.submit(this.migration::migrate);
+            first.get();
+            second.get();
+        }
+
+        // Assert
+        assertThat(this.jdbc.queryForList(role, String.class)).isEqualTo(installed);
+        assertThat(this.organizationGrants()).containsExactly("admin organization-administrator");
+    }
+
+    /// Verifies that a migration restores what is managed and nothing else.
+    ///
+    /// Given: a default Organization whose managers added a Role, took the administrator Role from the admin account,
+    /// and whose managed Role lost a Statement.
+    /// Expect: another migration restores the managed Role, keeps the other one, and gives nothing back.
+    @Test
+    @Tag("requirement:AUTHORIZATION-AC-0024")
+    @Tag("requirement:AUTHORIZATION-FR-0019")
+    @Tag("issue:702")
+    @DisplayName("keeps the decisions of managers about the default Organization")
+    void shouldKeepManagerDecisionsWhenMigrationRunsAgain() {
+        // Arrange
+        AccessScope organization = AccessScope.organization(OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID);
+        UUID support = this.roles.createRole(organization, "support", "Support", null, Set.of());
+        UUID managed = this.authorizationProvisioning.requireRole(organization, "organization-administrator");
+        Set<UUID> statements = this.roles.statementIds(Set.of(managed)).get(managed);
+        this.jdbc.update("delete from subject_role_bindings where role_id = ?", managed);
+        this.jdbc.update("delete from statements where code = 'organization_administrator_delegation'");
+
+        // Act
+        this.migration.migrate();
+
+        // Assert
+        assertThat(this.organizationGrants()).isEmpty();
+        assertThat(this.authorizationProvisioning.requireRole(organization, "support")).isEqualTo(support);
+        assertThat(this.roles.statementIds(Set.of(managed)).get(managed)).hasSameSizeAs(statements);
+        assertThat(
+            this.authorizationProvisioning.requireStatement(organization, "organization_administrator_delegation")
+        ).isNotNull();
     }
 
     /// Restores actual startup fixtures, not only the migrated schema, without regenerating resource identities.
@@ -446,7 +521,7 @@ class MigrationIntegrationTest {
     void shouldAssignBuiltInStatementsWhenMigrationRuns() {
         var system = this.users.findForAuthentication(SystemUser.USERNAME).orElseThrow();
 
-        var persistedStatements = this.statements.list(1, 100).items();
+        var persistedStatements = this.installedStatements();
         var persistedRoles = this.roles.effectiveRoles(this.users.roleIds(system.id()));
 
         assertThat(persistedStatements).extracting(StatementInfo::code).contains("system_operator_request_all");
@@ -468,7 +543,7 @@ class MigrationIntegrationTest {
                 select r.code from roles r
                 join role_statements rs on rs.role_id = r.id
                 join statements s on s.id = rs.statement_id
-                where s.code = 'ticket_update_object_allow'
+                where s.code = 'ticket_update_object_allow' and r.access_scope_type = 'INSTANCE'
                 """,
                 String.class
             )
@@ -494,6 +569,7 @@ class MigrationIntegrationTest {
                 join role_statements rs on rs.role_id = r.id
                 join statements s on s.id = rs.statement_id
                 where s.effect = 'DENY' and s.scope = 'REQUEST' and s.policy = 'return true;' and s.path = ?
+                    and r.access_scope_type = 'INSTANCE'
                 """,
                 String.class,
                 path
@@ -554,7 +630,7 @@ class MigrationIntegrationTest {
             Scope.OBJECT
         );
 
-        var persistedStatements = this.statements.list(1, 100).items();
+        var persistedStatements = this.installedStatements();
 
         assertThat(persistedStatements)
             .filteredOn(statement -> builtInScopes.containsKey(statement.code()))
@@ -604,7 +680,7 @@ class MigrationIntegrationTest {
     @DisplayName("upserts users from migration data")
     void shouldUpsertManagedUserWhenUserIsMissingOrPresent() {
         String username = "migration-user";
-        UUID roleId = this.authorizationProvisioning.requireRole("system-operator");
+        UUID roleId = this.authorizationProvisioning.requireRole(AccessScope.INSTANCE, "system-operator");
         UUID createdId = AuditContexts.call(
             AuditContext.system("test-provisioning", AuditExecutor.migration("migration"), AuditCause.test("create")),
             () ->
@@ -728,6 +804,7 @@ class MigrationIntegrationTest {
             "request",
             new IdentityAccessDefinition.Target(new IdentityAccessDefinition.Api("GET", "/api/v0/users")),
             "return true;",
+            null,
             false
         );
         var role = new IdentityAccessDefinition.Role(roleCode, "Phase 1 Role", null, List.of(statementCode), false);
@@ -752,6 +829,7 @@ class MigrationIntegrationTest {
             "request",
             new IdentityAccessDefinition.Target(new IdentityAccessDefinition.Api("GET", "/api/v0/users")),
             "return true;",
+            null,
             true
         );
         var absentRole = new IdentityAccessDefinition.Role(roleCode, "Phase 1 Role", null, List.of(), true);
@@ -783,10 +861,10 @@ class MigrationIntegrationTest {
             assertThat(authentication.active()).isFalse()
         );
         assertThat(this.groups.deleteGroup(groupCode)).isFalse();
-        assertThatThrownBy(() -> this.authorizationProvisioning.requireRole(roleCode)).hasMessageContaining(
-            "Managed authorization Role does not exist"
-        );
-        assertThat(this.statements.list(1, 100).items()).extracting(StatementInfo::code).doesNotContain(statementCode);
+        assertThatThrownBy(() ->
+            this.authorizationProvisioning.requireRole(AccessScope.INSTANCE, roleCode)
+        ).hasMessageContaining("Managed authorization Role does not exist");
+        assertThat(this.installedStatements()).extracting(StatementInfo::code).doesNotContain(statementCode);
     }
 
     /**
@@ -803,11 +881,11 @@ class MigrationIntegrationTest {
         String rootCode = "root-" + suffix;
         String middleCode = "middle-" + suffix;
         String leafCode = "leaf-" + suffix;
-        UUID root = this.runtimeGroups.create(rootCode, "Root", null);
-        UUID middle = this.runtimeGroups.create(middleCode, "Middle", null);
-        UUID leaf = this.runtimeGroups.create(leafCode, "Leaf", null);
-        this.runtimeGroups.setChildGroups(root, Set.of(middle));
-        this.runtimeGroups.setChildGroups(middle, Set.of(leaf));
+        UUID root = this.runtimeGroups.create(AccessScope.INSTANCE, rootCode, "Root", null, Set.of(), Set.of());
+        UUID middle = this.runtimeGroups.create(AccessScope.INSTANCE, middleCode, "Middle", null, Set.of(), Set.of());
+        UUID leaf = this.runtimeGroups.create(AccessScope.INSTANCE, leafCode, "Leaf", null, Set.of(), Set.of());
+        this.runtimeGroups.setChildGroups(AccessScope.INSTANCE, root, Set.of(middle));
+        this.runtimeGroups.setChildGroups(AccessScope.INSTANCE, middle, Set.of(leaf));
         assertThat(this.closureCount(root, leaf)).isEqualTo(1);
 
         // Act
@@ -841,11 +919,11 @@ class MigrationIntegrationTest {
         String rootCode = "role-root-" + suffix;
         String middleCode = "role-middle-" + suffix;
         String leafCode = "role-leaf-" + suffix;
-        UUID root = this.roles.createRole(rootCode, "Root", null, Set.of());
-        UUID middle = this.roles.createRole(middleCode, "Middle", null, Set.of());
-        UUID leaf = this.roles.createRole(leafCode, "Leaf", null, Set.of());
-        this.roles.setChildRoles(root, Set.of(middle));
-        this.roles.setChildRoles(middle, Set.of(leaf));
+        UUID root = this.roles.createRole(AccessScope.INSTANCE, rootCode, "Root", null, Set.of());
+        UUID middle = this.roles.createRole(AccessScope.INSTANCE, middleCode, "Middle", null, Set.of());
+        UUID leaf = this.roles.createRole(AccessScope.INSTANCE, leafCode, "Leaf", null, Set.of());
+        this.roles.setChildRoles(AccessScope.INSTANCE, root, Set.of(middle));
+        this.roles.setChildRoles(AccessScope.INSTANCE, middle, Set.of(leaf));
         assertThat(this.roleClosureCount(root, leaf)).isEqualTo(1);
         // Act
         boolean removed = AuditContexts.call(
@@ -854,7 +932,7 @@ class MigrationIntegrationTest {
                 AuditExecutor.migration("migration"),
                 AuditCause.test("role-delete")
             ),
-            () -> this.authorizationProvisioning.deleteRole(middleCode)
+            () -> this.authorizationProvisioning.deleteRole(AccessScope.INSTANCE, middleCode)
         );
 
         // Assert
@@ -959,6 +1037,31 @@ class MigrationIntegrationTest {
         assertThatThrownBy(() ->
             this.migrateOAuth(Map.of("unmanaged", client(clientId, "secret")))
         ).hasMessageContaining("Refusing to adopt unmanaged OAuth client");
+    }
+
+    private List<StatementInfo> installedStatements() {
+        return this.statements.statementsByIds(
+            this.jdbc
+                .queryForList("select id from statements where access_scope_type = 'INSTANCE'", UUID.class)
+                .stream()
+                .map(Objects::requireNonNull)
+                .toList()
+        );
+    }
+
+    /// Returns the people who have a Role of the default Organization, with the code of the Role.
+    private List<@Nullable String> organizationGrants() {
+        return this.jdbc.queryForList(
+            """
+            select u.username || ' ' || r.code from subject_role_bindings b
+            join roles r on r.id = b.role_id
+            join users u on u.id = b.subject_id
+            where r.access_scope_id = ?
+            order by 1
+            """,
+            String.class,
+            OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID
+        );
     }
 
     private int closureCount(UUID ancestorId, UUID descendantId) {

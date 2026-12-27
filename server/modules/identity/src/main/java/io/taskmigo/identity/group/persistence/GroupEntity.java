@@ -1,8 +1,11 @@
 package io.taskmigo.identity.group.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.identity.group.domain.Group;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
@@ -23,7 +26,14 @@ public class GroupEntity {
     @Id
     UUID id;
 
-    @Column(nullable = false, unique = true, length = 200)
+    @Column(name = "access_scope_id", nullable = false, updatable = false)
+    UUID accessScopeId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "access_scope_type", nullable = false, updatable = false, length = 16)
+    AccessScope.Type accessScopeType;
+
+    @Column(nullable = false, length = 200)
     String code;
 
     @Column(name = "display_name", nullable = false, length = 200)
@@ -50,8 +60,17 @@ public class GroupEntity {
 
     protected GroupEntity() {}
 
-    private GroupEntity(UUID id, String code, String displayName, @Nullable String description, boolean managed) {
+    private GroupEntity(
+        UUID id,
+        AccessScope accessScope,
+        String code,
+        String displayName,
+        @Nullable String description,
+        boolean managed
+    ) {
         this.id = id;
+        this.accessScopeId = accessScope.id();
+        this.accessScopeType = accessScope.type();
         this.code = code;
         this.displayName = displayName;
         this.description = description;
@@ -61,6 +80,7 @@ public class GroupEntity {
     static GroupEntity from(Group group) {
         return new GroupEntity(
             group.id(),
+            group.accessScope(),
             group.code().value(),
             group.profile().displayName(),
             group.profile().description(),
@@ -69,11 +89,15 @@ public class GroupEntity {
     }
 
     Group toDomain() {
-        return Group.restore(this.id, this.code, this.displayName, this.description, this.managed);
+        return Group.restore(this.id, this.accessScope(), this.code, this.displayName, this.description, this.managed);
     }
 
     UUID id() {
         return this.id;
+    }
+
+    AccessScope accessScope() {
+        return new AccessScope(this.accessScopeType, this.accessScopeId);
     }
 
     String code() {

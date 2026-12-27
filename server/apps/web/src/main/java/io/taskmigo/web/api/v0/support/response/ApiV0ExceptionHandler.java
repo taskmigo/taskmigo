@@ -1,5 +1,6 @@
 package io.taskmigo.web.api.v0.support.response;
 
+import io.taskmigo.authorization.delegation.AccessDelegationException;
 import io.taskmigo.query.FilterByException;
 import io.taskmigo.web.api.support.query.SortByException;
 import java.util.LinkedHashMap;
@@ -122,7 +123,8 @@ final class ApiV0ExceptionHandler {
         );
     }
 
-    @ExceptionHandler(AccessDeniedException.class)
+    /// A change that gives more than its caller may give reads like any other refused request.
+    @ExceptionHandler({ AccessDeniedException.class, AccessDelegationException.class })
     @ResponseStatus(HttpStatus.FORBIDDEN)
     ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> handleAccessDenied() {
         String message = "Access is denied";

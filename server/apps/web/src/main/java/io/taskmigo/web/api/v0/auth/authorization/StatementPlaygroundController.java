@@ -3,7 +3,10 @@ package io.taskmigo.web.api.v0.auth.authorization;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.taskmigo.audit.context.AuditContexts;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.AssumedAccess;
+import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.RequestBodyReader;
@@ -13,8 +16,11 @@ import io.taskmigo.authorization.request.application.api.StatementPlayground;
 import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.application.api.RoleAuthorizationService;
 import io.taskmigo.authorization.role.application.api.RoleService;
+import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
+import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.identity.group.GroupInfo;
 import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.user.UserInfo;
@@ -25,13 +31,16 @@ import io.taskmigo.query.QueryOperator;
 import io.taskmigo.web.api.support.SelfServiceRoutes;
 import io.taskmigo.web.api.support.query.QueryRequestContextResolver;
 import io.taskmigo.web.api.support.query.ResolvedQueryRequestContext;
+import io.taskmigo.web.api.v0.support.audit.RequestAuditContexts;
 import io.taskmigo.web.api.v0.support.response.ApiResponse;
 import io.taskmigo.web.api.v0.support.response.ApiResponseFactory;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonErrors;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
+import io.taskmigo.web.security.accessscope.AccessScopeSelection;
 import io.taskmigo.web.security.objectauthorization.ApiRoute;
 import io.taskmigo.web.security.objectauthorization.ApiRouteCatalog;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -54,6 +63,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -78,6 +88,8 @@ class StatementPlaygroundController {
     private final UserService users;
     private final ApiRouteCatalog routes;
     private final QueryRequestContextResolver contexts;
+    private final AccessScopeSelection scopes;
+    private final StatementApplicability applicability;
     private final ApiResponseFactory responses;
 
     StatementPlaygroundController(
@@ -88,6 +100,8 @@ class StatementPlaygroundController {
         UserService users,
         ApiRouteCatalog routes,
         QueryRequestContextResolver contexts,
+        AccessScopeSelection scopes,
+        StatementApplicability applicability,
         ApiResponseFactory responses
     ) {
         this.playground = playground;
@@ -97,6 +111,8 @@ class StatementPlaygroundController {
         this.users = users;
         this.routes = routes;
         this.contexts = contexts;
+        this.scopes = scopes;
+        this.applicability = applicability;
         this.responses = responses;
     }
 
@@ -131,7 +147,7 @@ class StatementPlaygroundController {
     ResponseEntity<ApiResponse<RunResponse, ApiResponse.BasicMeta>> run(@Valid @RequestBody RunRequest request) {
         List<Prepared> prepared = this.prepare(request.inputs());
         StatementPlayground.Run run = this.playground.run(
-            request.draft() == null ? null : request.draft().toDraft(),
+            request.draft() == null ? null : this.draft(request.draft()),
             prepared.stream().map(Prepared::request).filter(Objects::nonNull).toList()
         );
         List<InputResult> results = new ArrayList<>();
@@ -145,11 +161,7 @@ class StatementPlaygroundController {
             }
         }
         return this.responses.ok(
-            new RunResponse(
-                run.draftError(),
-                run.statements().stream().map(StatementController.Response::from).toList(),
-                results
-            ),
+            new RunResponse(run.draftError(), this.statements(run.statements()), results),
             "resource.statement-playground.ran",
             "Statement playground ran"
         );
@@ -165,18 +177,28 @@ class StatementPlaygroundController {
     @OpenApiUnsupportedMediaType
     @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<ApiResponse<Map<String, UUID>, ApiResponse.BasicMeta>> create(
-        @Valid @RequestBody CreateRequest request
+        @Valid @RequestBody CreateRequest request,
+        JwtAuthenticationToken authentication,
+        HttpServletRequest httpRequest,
+        AuthorizationContext context
     ) {
         Draft draft = request.statement();
-        UUID id = this.roles.createStatement(
-            request.code(),
-            request.description(),
-            Effect.from(draft.effect()),
-            Scope.from(draft.scope()),
-            draft.method(),
-            draft.path(),
-            draft.policy(),
-            draft.roles()
+        UUID id = AuditContexts.call(RequestAuditContexts.of(authentication, httpRequest), () ->
+            this.roles.createStatement(
+                AccessScope.INSTANCE,
+                new StatementDefinition(
+                    request.code(),
+                    request.description(),
+                    Effect.from(draft.effect()),
+                    Scope.from(draft.scope()),
+                    draft.method(),
+                    draft.path(),
+                    draft.policy(),
+                    this.applicability.read(draft.appliesTo(), AccessScope.INSTANCE)
+                ),
+                draft.roles(),
+                context.delegation()
+            )
         );
         return this.responses.created(
             URI.create("/api/v0/statements/" + id),
@@ -184,6 +206,27 @@ class StatementPlaygroundController {
             "resource.statement.created",
             "Statement created"
         );
+    }
+
+    private StatementPlayground.Draft draft(Draft draft) {
+        Applicability chosen = this.applicability.read(draft.appliesTo(), AccessScope.INSTANCE);
+        return new StatementPlayground.Draft(
+            Effect.from(draft.effect()),
+            Scope.from(draft.scope()),
+            draft.method(),
+            draft.path(),
+            draft.policy(),
+            chosen == null ? Applicability.exact(AccessScope.INSTANCE) : chosen,
+            draft.roles()
+        );
+    }
+
+    private List<StatementController.Response> statements(List<StatementInfo> statements) {
+        Map<UUID, UUID> organizationIds = this.applicability.organizationIds(statements);
+        return statements
+            .stream()
+            .map(statement -> StatementController.Response.from(statement, organizationIds))
+            .toList();
     }
 
     private List<Attribute> attributes(ApiRoute route) {
@@ -221,6 +264,9 @@ class StatementPlaygroundController {
         Function<String, Optional<UserInfo>> stored,
         Function<String, ResolvedQueryRequestContext> resolved
     ) {
+        ApiRoute route = this.routes.find(input.method(), input.path()).orElse(null);
+        // An operation that does not exist is reported after everything about the user, and has no access scope.
+        AccessScope accessScope = route == null ? AccessScope.INSTANCE : this.accessScope(input, route);
         AuthorizationPrincipal principal;
         AssumedAccess assumed = null;
         AssumedUser madeUp = input.assumed();
@@ -234,13 +280,14 @@ class StatementPlaygroundController {
             }
             principal = new AuthorizationPrincipal(user.id(), user.username());
         } else {
+            AccessScope owner = accessScope == null ? AccessScope.INSTANCE : accessScope;
             Map<String, UUID> roleIds = ids(
-                this.roleCatalog.rolesByCodes(madeUp.roles()),
+                this.roleCatalog.rolesByCodes(owner, madeUp.roles()),
                 RoleInfo::code,
                 RoleInfo::id
             );
             Map<String, UUID> groupIds = ids(
-                this.groups.groupsByCodes(madeUp.groups()),
+                this.groups.groupsByCodes(owner, madeUp.groups()),
                 GroupInfo::code,
                 GroupInfo::id
             );
@@ -253,12 +300,14 @@ class StatementPlaygroundController {
             principal = new AuthorizationPrincipal(madeUp.id(), input.user());
             assumed = new AssumedAccess(Set.copyOf(roleIds.values()), Set.copyOf(groupIds.values()));
         }
-        ApiRoute route = this.routes.find(input.method(), input.path()).orElse(null);
         if (route == null) {
             return Prepared.invalid(InputProblem.of(InputProblem.Code.OPERATION_NOT_FOUND));
         }
         if (SelfServiceRoutes.contains(route.path())) {
             return Prepared.invalid(InputProblem.of(InputProblem.Code.OPERATION_NOT_GOVERNED));
+        }
+        if (accessScope == null) {
+            return Prepared.invalid(InputProblem.of(InputProblem.Code.ACCESS_SCOPE_REFUSED));
         }
         StatementPlayground.Resource resource = null;
         if (input.object() != null) {
@@ -273,6 +322,7 @@ class StatementPlaygroundController {
                 principal,
                 assumed,
                 new AuthorizationRequest(
+                    accessScope,
                     input.method(),
                     input.path(),
                     this.routes.variables(input.method(), input.path()),
@@ -282,6 +332,18 @@ class StatementPlaygroundController {
             ),
             null
         );
+    }
+
+    /// Finds where the input is decided, or null when a real request would be refused for its selection.
+    private @Nullable AccessScope accessScope(Input input, ApiRoute route) {
+        return this.scopes
+            .resolve(
+                input.organizationId() == null ? null : input.organizationId().toString(),
+                input.projectId() == null ? null : input.projectId().toString(),
+                route.scopes(),
+                input.method()
+            )
+            .orElse(null);
     }
 
     /// Reads the lists of a hypothetical body with the rules for a real one.
@@ -360,31 +422,28 @@ class StatementPlaygroundController {
     @Schema(name = "PlaygroundDraft")
     record Draft(
         @NotNull @Pattern(regexp = "allow|deny", message = "must be exactly allow or deny") String effect,
-        @NotNull @Pattern(regexp = "request|object", message = "must be exactly request or object") String scope,
+        @NotNull
+        @Pattern(
+            regexp = "request|object",
+            message = "must be exactly request or object, because only a real change of access is judged for delegation"
+        )
+        String scope,
         @NotNull @Size(max = 20) String method,
         @NotNull @Size(max = 2000) String path,
         @NotNull @Size(max = 16_000) String policy,
-        @Size(max = 100) @Nullable Set<@NotNull UUID> roleIds
+        @Size(max = 100) @Nullable Set<@NotNull UUID> roleIds,
+        @Valid @Nullable AppliesToRequest appliesTo
     ) {
         Set<UUID> roles() {
             return this.roleIds == null ? Set.of() : this.roleIds;
-        }
-
-        StatementPlayground.Draft toDraft() {
-            return new StatementPlayground.Draft(
-                Effect.from(this.effect),
-                Scope.from(this.scope),
-                this.method,
-                this.path,
-                this.policy,
-                this.roles()
-            );
         }
     }
 
     /// @param user the username, or the id of a stored User
     /// @param assumed makes the user a made-up one with this access instead of a stored User
     /// @param body what the request sends, for conditions that read {@code request.body}
+    /// @param organizationId the Organization in which the request is decided, instead of the Instance
+    /// @param projectId the Project of that Organization in which the request is decided
     @Schema(name = "PlaygroundInput")
     record Input(
         @NotBlank @Size(max = 200) String user,
@@ -395,7 +454,9 @@ class StatementPlaygroundController {
         @Size(max = 2000)
         String path,
         @Nullable Map<String, @Nullable Object> body,
-        @Nullable Map<String, @Nullable Object> object
+        @Nullable Map<String, @Nullable Object> object,
+        @Nullable UUID organizationId,
+        @Nullable UUID projectId
     ) {}
 
     /// @param id what conditions read as {@code principal.id}
@@ -483,6 +544,8 @@ class StatementPlaygroundController {
             GROUP_NOT_FOUND,
             OPERATION_NOT_FOUND,
             OPERATION_NOT_GOVERNED,
+            /// The operation cannot be decided in the named Organization or Project.
+            ACCESS_SCOPE_REFUSED,
             OBJECT_NOT_SUPPORTED,
             ATTRIBUTE_UNKNOWN,
             ATTRIBUTE_TYPE,

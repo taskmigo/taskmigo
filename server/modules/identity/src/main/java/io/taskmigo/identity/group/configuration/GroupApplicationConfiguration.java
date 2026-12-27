@@ -1,6 +1,7 @@
 package io.taskmigo.identity.group.configuration;
 
 import io.taskmigo.audit.application.record.AuditRecorder;
+import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import io.taskmigo.identity.group.application.DefaultGroupCommandService;
@@ -42,6 +43,7 @@ class GroupApplicationConfiguration {
         GroupHierarchyRepository hierarchies,
         SubjectGrantAssignmentService grantAssignments,
         SubjectGrantQueryService grantQueries,
+        AccessInventory access,
         AuditRecorder audits
     ) {
         return new GroupManagementApplicationService(
@@ -51,6 +53,7 @@ class GroupApplicationConfiguration {
             hierarchies,
             grantAssignments,
             grantQueries,
+            access,
             audits
         );
     }

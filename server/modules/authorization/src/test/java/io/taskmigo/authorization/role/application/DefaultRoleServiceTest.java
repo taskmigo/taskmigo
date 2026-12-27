@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.RoleException;
 import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.application.internal.RoleCommandService;
@@ -46,16 +47,18 @@ class DefaultRoleServiceTest {
     void shouldCreateRoleThroughCanonicalPortsWhenRequestHasNoChildren() {
         // Arrange
         UUID id = UUID.randomUUID();
-        when(this.hierarchies.loadForMutation()).thenReturn(RoleHierarchy.from(Map.of()));
-        when(this.commands.createRuntime("  administrator  ", "Administrator", null)).thenReturn(id);
+        when(this.hierarchies.loadForMutation(AccessScope.INSTANCE)).thenReturn(RoleHierarchy.from(Map.of()));
+        when(this.commands.createRuntime(AccessScope.INSTANCE, "  administrator  ", "Administrator", null)).thenReturn(
+            id
+        );
         DefaultRoleService service = new DefaultRoleService(this.commands, this.roles, this.hierarchies);
 
         // Act
-        UUID created = service.createRole("  administrator  ", "Administrator", null, Set.of());
+        UUID created = service.createRole(AccessScope.INSTANCE, "  administrator  ", "Administrator", null, Set.of());
 
         // Assert
         assertThat(created).isEqualTo(id);
-        verify(this.commands).createRuntime("  administrator  ", "Administrator", null);
+        verify(this.commands).createRuntime(AccessScope.INSTANCE, "  administrator  ", "Administrator", null);
         verify(this.hierarchies).replaceChildren(eq(id), eq(Set.of()), any(RoleHierarchy.class));
     }
 
@@ -71,11 +74,13 @@ class DefaultRoleServiceTest {
         // Arrange
         UUID parent = UUID.randomUUID();
         UUID missing = UUID.randomUUID();
-        when(this.hierarchies.loadForMutation()).thenReturn(RoleHierarchy.from(Map.of(parent, Set.of())));
+        when(this.hierarchies.loadForMutation(AccessScope.INSTANCE)).thenReturn(
+            RoleHierarchy.from(Map.of(parent, Set.of()))
+        );
         DefaultRoleService service = new DefaultRoleService(this.commands, this.roles, this.hierarchies);
 
         // Act + Assert
-        assertThatThrownBy(() -> service.setChildRoles(parent, Set.of(missing)))
+        assertThatThrownBy(() -> service.setChildRoles(AccessScope.INSTANCE, parent, Set.of(missing)))
             .isInstanceOf(RoleException.class)
             .hasMessage("One or more child Roles do not exist");
     }
@@ -92,7 +97,9 @@ class DefaultRoleServiceTest {
         // Arrange
         UUID first = UUID.fromString("00000000-0000-0000-0000-000000000001");
         UUID child = UUID.fromString("00000000-0000-0000-0000-000000000002");
-        when(this.roles.containsAll(Set.of(first))).thenReturn(true);
+        when(this.roles.findByIds(Set.of(first))).thenReturn(
+            List.of(new RoleInfo(first, "parent", "Parent", null, false, List.of()))
+        );
         when(this.hierarchies.descendantRoleIds(Set.of(first))).thenReturn(List.of(first, child));
         when(this.roles.findByIds(List.of(first, child))).thenReturn(
             List.of(

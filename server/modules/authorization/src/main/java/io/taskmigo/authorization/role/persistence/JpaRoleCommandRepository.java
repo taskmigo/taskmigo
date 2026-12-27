@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.role.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.RoleException;
 import io.taskmigo.authorization.role.application.RoleCommandRepository;
 import io.taskmigo.authorization.role.domain.Role;
@@ -20,13 +21,16 @@ public class JpaRoleCommandRepository implements RoleCommandRepository {
     }
 
     @Override
-    public Optional<Role> find(UUID id) {
-        return this.roles.findDistinctById(id).map(RoleEntity::toDomain);
+    public Optional<Role> find(AccessScope accessScope, UUID id) {
+        return this.roles
+            .findDistinctById(id)
+            .filter(role -> role.accessScope().equals(accessScope))
+            .map(RoleEntity::toDomain);
     }
 
     @Override
-    public Optional<Role> findByCode(RoleCode code) {
-        return this.roles.findByCode(code.value()).map(RoleEntity::toDomain);
+    public Optional<Role> findByCode(AccessScope accessScope, RoleCode code) {
+        return this.roles.findByAccessScopeIdAndCode(accessScope.id(), code.value()).map(RoleEntity::toDomain);
     }
 
     @Override

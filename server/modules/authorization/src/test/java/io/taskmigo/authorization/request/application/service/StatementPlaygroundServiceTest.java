@@ -139,7 +139,7 @@ class StatementPlaygroundServiceTest {
     }
 
     private static Result evaluate(@Nullable Map<String, ?> object, StatementInfo... statements) {
-        EffectiveStatementSourceResolver effective = (_, _, _) ->
+        EffectiveStatementSourceResolver effective = (_, _, _, _) ->
             new Resolution(
                 Arrays.stream(statements)
                     .map(statement -> new SourcedStatement(statement, List.of()))

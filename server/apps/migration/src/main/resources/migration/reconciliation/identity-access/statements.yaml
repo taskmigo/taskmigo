@@ -8,6 +8,7 @@
       method: "*"
       path: /api/v0/.*
   policy: return true;
+  appliesTo: everywhere
   absent: false
 
 - code: system_operator_object_all
@@ -19,6 +20,55 @@
       method: GET
       path: /api/v0/.*
   policy: true
+  appliesTo: everywhere
+  absent: false
+
+- code: system_operator_object_organizations
+  description: Allows System Operator every action on the objects of every Organization.
+  effect: allow
+  scope: object
+  target:
+    api:
+      method: "*"
+      path: /api/v0/.*
+  policy: true
+  appliesTo: organizations
+  absent: false
+
+- code: system_operator_object_projects
+  description: Allows System Operator every action on the objects of every Project.
+  effect: allow
+  scope: object
+  target:
+    api:
+      method: "*"
+      path: /api/v0/.*
+  policy: true
+  appliesTo: projects
+  absent: false
+
+- code: system_operator_delegation
+  description: Allows System Operator to give any access, everywhere.
+  effect: allow
+  scope: delegation
+  target:
+    api:
+      method: "*"
+      path: /api/v0/.*
+  policy: return true;
+  appliesTo: everywhere
+  absent: false
+
+- code: scoped_grants_deny_self
+  description: Prevents a User from changing what they have themselves in an Organization or a Project.
+  effect: deny
+  scope: object
+  target:
+    api:
+      method: PATCH
+      path: /api/v0/grants/users/[^/]+
+  policy: object.id == principal.id
+  appliesTo: everywhere
   absent: false
 
 - code: administrator_request_all
@@ -41,6 +91,27 @@
       method: GET
       path: /api/v0/.*
   policy: true
+  absent: false
+
+- code: administrator_delegation
+  description: |-
+    Allows Administrator to give access in the Instance, except what is kept for System Operators and more delegation than one has.
+  effect: allow
+  scope: delegation
+  target:
+    api:
+      method: "*"
+      path: /api/v0/.*
+  policy: |
+    return !change.reachesOtherScopes
+      && !change.expandsDelegation
+      && !("system-operator" in change.roles)
+      && !confersAccessTo("*", "/api/v0/acl-logs")
+      && !confersAccessTo("*", "/api/v0/acl-logs/{requestId}")
+      && !confersAccessTo("*", "/api/v0/acl-logs/{requestId}/statements")
+      && !confersAccessTo("*", "/api/v0/statement-playground/{operation}")
+      && !confersAccessTo("GET", "/api/v0/users/{userId}/effective-statements")
+      && !confersAccessTo("*", "/api/v0/configuration/comment-retention");
   absent: false
 
 - code: administrator_hide_system_user

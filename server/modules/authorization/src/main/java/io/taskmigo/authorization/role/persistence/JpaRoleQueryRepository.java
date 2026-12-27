@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.role.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.querybinding.jpa.JpaObjectAuthorizationPredicateBinder;
 import io.taskmigo.authorization.querybinding.jpa.JpaQueryPredicateBinder;
@@ -54,24 +55,52 @@ public class JpaRoleQueryRepository implements RoleQueryRepository {
     }
 
     @Override
-    public boolean containsAll(Collection<UUID> ids) {
+    public Set<UUID> owned(AccessScope accessScope, Collection<UUID> ids) {
+        return ids.isEmpty()
+            ? Set.of()
+            : this.roles
+                  .findAllByAccessScopeIdAndIdIn(accessScope.id(), ids)
+                  .stream()
+                  .map(RoleEntity::id)
+                  .collect(Collectors.toUnmodifiableSet());
+    }
+
+    @Override
+    public boolean containsAll(AccessScope accessScope, Collection<UUID> ids) {
         Set<UUID> requested = Set.copyOf(ids);
-        return this.roles.findAllById(requested).size() == requested.size();
+        return this.roles.countByAccessScopeIdAndIdIn(accessScope.id(), requested) == requested.size();
     }
 
     @Override
-    public Optional<RoleInfo> findForRead(UUID id, ObjectAuthorizationPredicate<RoleInfo> authorization) {
-        return this.authorizedFind(id, authorization, this.readBinder).map(JpaRoleQueryRepository::info);
+    public Optional<RoleInfo> findForRead(
+        AccessScope accessScope,
+        UUID id,
+        ObjectAuthorizationPredicate<RoleInfo> authorization
+    ) {
+        return this.authorizedFind(accessScope, id, authorization, this.readBinder).map(JpaRoleQueryRepository::info);
     }
 
     @Override
-    public Optional<Role> findForUpdate(UUID id, ObjectAuthorizationPredicate<RoleInfo> authorization) {
-        return this.authorizedFind(id, authorization, this.updateBinder).map(RoleEntity::toDomain);
+    public Optional<Role> findForUpdate(
+        AccessScope accessScope,
+        UUID id,
+        ObjectAuthorizationPredicate<RoleInfo> authorization
+    ) {
+        return this.authorizedFind(accessScope, id, authorization, this.updateBinder).map(RoleEntity::toDomain);
     }
 
     @Override
-    public Optional<Role> findForDelete(UUID id, ObjectAuthorizationPredicate<RoleInfo> authorization) {
-        return this.authorizedFind(id, authorization, this.deleteBinder).map(RoleEntity::toDomain);
+    public Optional<Role> findForDelete(
+        AccessScope accessScope,
+        UUID id,
+        ObjectAuthorizationPredicate<RoleInfo> authorization
+    ) {
+        return this.authorizedFind(accessScope, id, authorization, this.deleteBinder).map(RoleEntity::toDomain);
+    }
+
+    @Override
+    public boolean anyRoleHas(UUID statementId) {
+        return this.roles.existsByStatementIdsContains(statementId);
     }
 
     @Override
@@ -89,6 +118,7 @@ public class JpaRoleQueryRepository implements RoleQueryRepository {
 
     @Override
     public OffsetPage<RoleInfo> list(
+        AccessScope accessScope,
         int page,
         int perPage,
         ListQuerySpec<RoleInfo> query,
@@ -100,7 +130,7 @@ public class JpaRoleQueryRepository implements RoleQueryRepository {
         Specification<RoleEntity> clientFilter = this.queryBinder.bind(query.predicate());
         Specification<RoleEntity> ordering = JpaQuerySortSpecifications.bind(query, this.listSchema);
         var result = this.roles.findAll(
-            JpaQuerySpecifications.authorized(authorizationSpec, clientFilter).and(ordering),
+            ownedBy(accessScope).and(JpaQuerySpecifications.authorized(authorizationSpec, clientFilter)).and(ordering),
             pageable
         );
         return new OffsetPage<>(
@@ -116,17 +146,26 @@ public class JpaRoleQueryRepository implements RoleQueryRepository {
     }
 
     @Override
-    public List<RoleInfo> findByCodes(Collection<String> codes) {
-        return this.roles.findAllByCodeIn(codes).stream().map(JpaRoleQueryRepository::info).toList();
+    public List<RoleInfo> findByCodes(AccessScope accessScope, Collection<String> codes) {
+        return this.roles
+            .findAllByAccessScopeIdAndCodeIn(accessScope.id(), codes)
+            .stream()
+            .map(JpaRoleQueryRepository::info)
+            .toList();
     }
 
     private Optional<RoleEntity> authorizedFind(
+        AccessScope accessScope,
         UUID id,
         ObjectAuthorizationPredicate<RoleInfo> authorization,
         ObjectAuthorizationPredicateBinder<RoleInfo, RoleEntity> binder
     ) {
         Specification<RoleEntity> target = (root, query, builder) -> builder.equal(root.get(RoleEntity_.id), id);
-        return this.roles.findOne(target.and(binder.bind(authorization)));
+        return this.roles.findOne(target.and(ownedBy(accessScope)).and(binder.bind(authorization)));
+    }
+
+    private static Specification<RoleEntity> ownedBy(AccessScope accessScope) {
+        return (root, _, builder) -> builder.equal(root.get(RoleEntity_.accessScopeId), accessScope.id());
     }
 
     private static RoleInfo info(RoleEntity role) {

@@ -1,5 +1,6 @@
 package io.taskmigo.identity.group.application;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.identity.group.application.internal.GroupCommandService;
 import io.taskmigo.identity.group.application.internal.GroupMutationResult;
 import io.taskmigo.identity.group.domain.Group;
@@ -20,22 +21,34 @@ public final class DefaultGroupCommandService implements GroupCommandService {
     }
 
     @Override
-    public UUID createRuntime(@Nullable String code, @Nullable String displayName, @Nullable String description) {
-        Group group = Group.create(UUID.randomUUID(), code, displayName, description);
+    public UUID createRuntime(
+        AccessScope accessScope,
+        @Nullable String code,
+        @Nullable String displayName,
+        @Nullable String description
+    ) {
+        Group group = Group.create(UUID.randomUUID(), accessScope, code, displayName, description);
         this.groups.save(group);
         return group.id();
     }
 
     @Override
     public GroupMutationResult reconcileManaged(
+        AccessScope accessScope,
         @Nullable String code,
         @Nullable String displayName,
         @Nullable String description
     ) {
         GroupCode normalizedCode = GroupCode.of(code);
-        Group existing = this.groups.findByCode(normalizedCode).orElse(null);
+        Group existing = this.groups.findByCode(accessScope, normalizedCode).orElse(null);
         if (existing == null) {
-            Group created = Group.install(UUID.randomUUID(), normalizedCode.value(), displayName, description);
+            Group created = Group.install(
+                UUID.randomUUID(),
+                accessScope,
+                normalizedCode.value(),
+                displayName,
+                description
+            );
             this.groups.save(created);
             return new GroupMutationResult(created.id(), true, true);
         }
@@ -48,8 +61,8 @@ public final class DefaultGroupCommandService implements GroupCommandService {
     }
 
     @Override
-    public Optional<Group> findByCode(@Nullable String code) {
-        return this.groups.findByCode(GroupCode.of(code));
+    public Optional<Group> findByCode(AccessScope accessScope, @Nullable String code) {
+        return this.groups.findByCode(accessScope, GroupCode.of(code));
     }
 
     @Override

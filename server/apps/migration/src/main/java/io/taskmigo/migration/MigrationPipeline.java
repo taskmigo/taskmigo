@@ -8,6 +8,7 @@ import io.taskmigo.migration.history.InstallationStateStore;
 import io.taskmigo.migration.history.ProductVersion;
 import io.taskmigo.migration.install.InstallStep;
 import io.taskmigo.migration.reconciliation.ReconciliationExecutor;
+import io.taskmigo.migration.reconciliation.accessscope.AccessScopeReconciler;
 import io.taskmigo.migration.upgrade.UpgradeExecutor;
 import java.util.List;
 import java.util.Objects;
@@ -19,7 +20,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/// Start here to understand the migration flow: reconcile, install or upgrade, then record history.
+/// Start here to understand the migration flow: reconcile, install or upgrade, set up access scopes, then record
+/// history.
 @Component
 public final class MigrationPipeline {
 
@@ -28,6 +30,7 @@ public final class MigrationPipeline {
     private final ReconciliationExecutor reconciliation;
     private final List<InstallStep> installationSteps;
     private final UpgradeExecutor upgrades;
+    private final AccessScopeReconciler accessScopes;
     private final InstallationStateStore installation;
     private final ProductVersion buildVersion;
     private final TransactionTemplate transactions;
@@ -36,6 +39,7 @@ public final class MigrationPipeline {
         ReconciliationExecutor reconciliation,
         List<InstallStep> installationSteps,
         UpgradeExecutor upgrades,
+        AccessScopeReconciler accessScopes,
         InstallationStateStore installation,
         BuildProperties build,
         PlatformTransactionManager transactionManager
@@ -43,6 +47,7 @@ public final class MigrationPipeline {
         this.reconciliation = reconciliation;
         this.installationSteps = List.copyOf(installationSteps);
         this.upgrades = upgrades;
+        this.accessScopes = accessScopes;
         this.installation = installation;
         this.buildVersion = ProductVersion.parse(Objects.requireNonNull(build.getVersion()));
         this.transactions = new TransactionTemplate(transactionManager);
@@ -88,6 +93,7 @@ public final class MigrationPipeline {
             this.installationSteps.forEach(InstallStep::execute);
             this.upgrades.baseline();
         }
+        this.accessScopes.reconcile();
         this.installation.record(this.buildVersion);
     }
 }

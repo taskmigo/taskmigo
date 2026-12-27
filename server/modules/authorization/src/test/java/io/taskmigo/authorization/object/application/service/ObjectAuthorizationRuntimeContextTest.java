@@ -2,12 +2,14 @@ package io.taskmigo.authorization.object.application.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 import io.taskmigo.authorization.core.AuthorizationException;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.object.model.ObjectAuthorizationPredicateModels;
 import io.taskmigo.authorization.request.application.model.AuthorizationOperation;
+import io.taskmigo.authorization.request.application.model.AuthorizationOperation.JudgedDelegation;
 import io.taskmigo.authorization.request.application.model.AuthorizationSnapshot;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.service.StatementArtifactFactory;
@@ -116,7 +118,8 @@ class ObjectAuthorizationRuntimeContextTest {
             ),
             "GET",
             "/api/v0/tickets",
-            null
+            null,
+            mock(JudgedDelegation.class)
         );
     }
 

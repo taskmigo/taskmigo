@@ -12,6 +12,7 @@ import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimul
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.ResourceReading;
 import io.taskmigo.authorization.request.AuthorizationEvidence;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
+import io.taskmigo.authorization.request.DelegationRuling;
 import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.Outcome;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver.Resolution;
@@ -21,6 +22,7 @@ import io.taskmigo.authorization.request.application.service.StatementAssessor;
 import io.taskmigo.authorization.request.application.service.StatementAssessor.Assessment;
 import io.taskmigo.authorization.request.application.service.StatementAssessor.Compiled;
 import io.taskmigo.authorization.request.application.service.StatementAssessor.Ruling;
+import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.foundation.redaction.Redaction;
@@ -100,11 +102,15 @@ final class RequestExplainer {
         boolean objectFails =
             collection &&
             assessments.stream().anyMatch(each -> each.stage() == Scope.OBJECT && each.outcome() == Outcome.FAILS);
-        boolean refusedCollection = objectFails || (collection && request.exchange().status() == FORBIDDEN);
+        DelegationRuling delegation = request.delegation();
+        boolean refusedCollection =
+            delegation == null && (objectFails || (collection && request.exchange().status() == FORBIDDEN));
         // The object may have changed since; a successful response proves that access was allowed.
         boolean outdated = state == ObjectState.FOUND && !ruling.decision().allowed() && succeeded(request);
         boolean allowed =
-            evidence.granted() && !refusedCollection && (outdated || state != ObjectState.FOUND || allows(ruling));
+            delegation == null
+                ? evidence.granted() && !refusedCollection && (outdated || state != ObjectState.FOUND || allows(ruling))
+                : delegation.allowed();
 
         List<Evaluation> evaluations = new ArrayList<>();
         Set<String> compared = new TreeSet<>();
@@ -112,7 +118,7 @@ final class RequestExplainer {
             boolean perObject = collection && assessment.stage() == Scope.OBJECT;
             boolean decides = refusedCollection
                 ? perObject && assessment.outcome() == Outcome.FAILS
-                : !outdated && ruling.isDecidedBy(assessment);
+                : delegation == null && !outdated && ruling.isDecidedBy(assessment);
             boolean fails = assessment.outcome() == Outcome.FAILS;
             compared.addAll(assessment.comparedAttributes());
             evaluations.add(
@@ -125,23 +131,77 @@ final class RequestExplainer {
                 )
             );
         }
+        evaluations.addAll(evaluations(delegation));
         boolean erased = object != null && object.before() != null && this.attributes(object).isEmpty();
         return new AclLogEntry(
             request.requestId(),
             request.occurredAt(),
             actor(request, erased),
             access(evidence, held, sources),
+            evidence.request().accessScope(),
             evidence.request().method(),
             evidence.request().path(),
             request.exchange().status(),
             allowed,
-            refusedCollection ? Scope.OBJECT : ruling.decision().decidedIn(),
+            decidedIn(delegation, refusedCollection, ruling),
             state,
             object == null ? null : object.id(),
             erased ? Map.of() : values(found, compared),
             evaluations,
             this.masking.mask(request.exchange())
         );
+    }
+
+    /// Lists what the Delegation Statements said. A later stage is reached only when the one before allowed the request.
+    private static List<Evaluation> evaluations(@Nullable DelegationRuling delegation) {
+        if (delegation == null) {
+            return List.of();
+        }
+        List<Assessment> assessments = delegation
+            .verdicts()
+            .stream()
+            .map(verdict ->
+                new Assessment(
+                    verdict.statement(),
+                    List.of(),
+                    Scope.DELEGATION,
+                    outcome(verdict),
+                    false,
+                    Set.of(),
+                    verdict.error()
+                )
+            )
+            .toList();
+        Ruling ruling = Ruling.of(assessments, Scope.DELEGATION);
+        return assessments
+            .stream()
+            .map(assessment ->
+                new Evaluation(
+                    assessment.statement(),
+                    assessment.outcome(),
+                    false,
+                    assessment.error(),
+                    ruling.isDecidedBy(assessment)
+                )
+            )
+            .toList();
+    }
+
+    private static Outcome outcome(DelegationRuling.Verdict verdict) {
+        if (verdict.error() != null) {
+            return Outcome.FAILS;
+        }
+        if (!verdict.matches()) {
+            return Outcome.DOES_NOT_MATCH;
+        }
+        return verdict.statement().effect() == Effect.ALLOW ? Outcome.ALLOWS : Outcome.DENIES;
+    }
+
+    private static Scope decidedIn(@Nullable DelegationRuling delegation, boolean refusedCollection, Ruling ruling) {
+        if (delegation != null) {
+            return Scope.DELEGATION;
+        }
+        return refusedCollection ? Scope.OBJECT : ruling.decision().decidedIn();
     }
 
     /// A request that erases an object, such as deleting a User for good, must not bring its data back. That includes the

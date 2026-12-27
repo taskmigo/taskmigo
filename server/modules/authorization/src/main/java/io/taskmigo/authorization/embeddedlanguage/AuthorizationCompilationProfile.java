@@ -31,7 +31,7 @@ public final class AuthorizationCompilationProfile {
         EnumSet<CompilationFeature> features = EnumSet.copyOf(EXPRESSION_POLICY_FEATURES);
         features.add(CompilationFeature.LOCAL_BINDINGS);
         features.add(CompilationFeature.CONDITIONAL_CONTROL_FLOW);
-        // Only Request conditions can read lists, such as the Roles that a function finds.
+        // Object conditions cannot read lists, such as the Roles that a function finds.
         features.add(CompilationFeature.MEMBERSHIP);
         features.add(CompilationFeature.UNARY_NOT);
         return features;
@@ -39,6 +39,11 @@ public final class AuthorizationCompilationProfile {
 
     /// Returns the program profile used for Request Authorization policies.
     public static CompilationProfile requestPolicy() {
+        return REQUEST_POLICY;
+    }
+
+    /// Returns the program profile used for Delegation policies, which can do what Request policies can.
+    public static CompilationProfile delegationPolicy() {
         return REQUEST_POLICY;
     }
 

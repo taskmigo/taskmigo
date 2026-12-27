@@ -1,10 +1,10 @@
 package io.taskmigo.authorization.subject.application;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.application.api.RoleService;
 import io.taskmigo.authorization.statement.application.api.StatementService;
 import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
-import io.taskmigo.authorization.subject.domain.SubjectGrants;
 import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
@@ -29,18 +29,21 @@ public class DefaultSubjectGrantAssignmentService implements SubjectGrantAssignm
     }
 
     @Override
-    public void setRoles(SubjectRef subject, Collection<UUID> roleIds) {
+    public void setRoles(AccessScope accessScope, SubjectRef subject, Collection<UUID> roleIds) {
         Set<UUID> requested = Set.copyOf(roleIds);
-        this.roles.requireRoles(requested);
-        SubjectGrants current = this.grants.load(subject);
-        this.grants.saveRoles(current.replacingRoles(requested));
+        this.roles.requireRoles(accessScope, requested);
+        this.grants.replaceRoles(accessScope, subject, requested);
     }
 
     @Override
-    public void setStatements(SubjectRef subject, Collection<UUID> statementIds) {
+    public void setStatements(AccessScope accessScope, SubjectRef subject, Collection<UUID> statementIds) {
         Set<UUID> requested = Set.copyOf(statementIds);
-        this.statements.requireStatements(requested);
-        SubjectGrants current = this.grants.load(subject);
-        this.grants.saveStatements(current.replacingStatements(requested));
+        this.statements.requireStatements(accessScope, requested);
+        this.grants.replaceStatements(accessScope, subject, requested);
+    }
+
+    @Override
+    public void removeAll(SubjectRef subject) {
+        this.grants.removeAll(subject);
     }
 }

@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
@@ -15,12 +16,14 @@ import io.taskmigo.authorization.request.RequestAuthorizationResult;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.identity.user.AuthenticationInfo;
 import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.web.security.accessscope.AccessScopeSelection;
 import io.taskmigo.web.security.objectauthorization.ApiRouteCatalog;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -36,6 +39,12 @@ import org.springframework.security.web.access.intercept.RequestAuthorizationCon
 class RequestAuthorizationManagerTest {
 
     private final ApiRouteCatalog routes = mock(ApiRouteCatalog.class);
+    private final AccessScopeSelection scopes = mock(AccessScopeSelection.class);
+
+    @BeforeEach
+    void selectInstance() {
+        when(this.scopes.select(any(), any(), any())).thenReturn(Optional.of(AccessScope.INSTANCE));
+    }
 
     /**
      * Verifies that security delegates the available typed principal and request values to Request Authorization.
@@ -70,7 +79,12 @@ class RequestAuthorizationManagerTest {
         when(users.findForAuthentication(userId)).thenReturn(
             Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
         );
-        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users, this.routes);
+        RequestAuthorizationManager manager = new RequestAuthorizationManager(
+            authorization,
+            users,
+            this.routes,
+            this.scopes
+        );
 
         // Act
         AuthorizationDecision decision = manager.authorize(() -> authentication, context);
@@ -103,6 +117,7 @@ class RequestAuthorizationManagerTest {
         // Arrange
         UUID userId = UUID.randomUUID();
         HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getMethod()).thenReturn("GET");
         when(request.getRequestURI()).thenReturn(path);
         RequestAuthorizationContext context = new RequestAuthorizationContext(request, Map.of());
         RequestAuthorization authorization = mock(RequestAuthorization.class);
@@ -116,7 +131,12 @@ class RequestAuthorizationManagerTest {
         when(users.findForAuthentication(userId)).thenReturn(
             Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
         );
-        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users, this.routes);
+        RequestAuthorizationManager manager = new RequestAuthorizationManager(
+            authorization,
+            users,
+            this.routes,
+            this.scopes
+        );
 
         // Act
         AuthorizationDecision decision = manager.authorize(() -> authentication, context);
@@ -153,7 +173,12 @@ class RequestAuthorizationManagerTest {
         when(users.findForAuthentication(userId)).thenReturn(
             Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
         );
-        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users, this.routes);
+        RequestAuthorizationManager manager = new RequestAuthorizationManager(
+            authorization,
+            users,
+            this.routes,
+            this.scopes
+        );
 
         // Act
         manager.authorize(
@@ -202,7 +227,12 @@ class RequestAuthorizationManagerTest {
         when(users.findForAuthentication(userId)).thenReturn(
             Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
         );
-        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users, this.routes);
+        RequestAuthorizationManager manager = new RequestAuthorizationManager(
+            authorization,
+            users,
+            this.routes,
+            this.scopes
+        );
 
         // Act
         AuthorizationDecision decision = manager.authorize(() -> authentication, context);
@@ -236,7 +266,12 @@ class RequestAuthorizationManagerTest {
         when(users.findForAuthentication(userId)).thenReturn(
             Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", false, "{bcrypt}hash"))
         );
-        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users, this.routes);
+        RequestAuthorizationManager manager = new RequestAuthorizationManager(
+            authorization,
+            users,
+            this.routes,
+            this.scopes
+        );
 
         // Act
         AuthorizationDecision decision = manager.authorize(() -> authentication, context);
@@ -273,7 +308,12 @@ class RequestAuthorizationManagerTest {
         when(users.findForAuthentication(userId)).thenReturn(
             Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash"))
         );
-        RequestAuthorizationManager manager = new RequestAuthorizationManager(authorization, users, this.routes);
+        RequestAuthorizationManager manager = new RequestAuthorizationManager(
+            authorization,
+            users,
+            this.routes,
+            this.scopes
+        );
 
         // Act
         AuthorizationDecision decision = manager.authorize(() -> authentication, context);
@@ -305,7 +345,7 @@ class RequestAuthorizationManagerTest {
         when(users.findForAuthentication(userId)).thenReturn(
             Optional.of(new AuthenticationInfo(userId, "alice", "Alice User", true, "{bcrypt}hash", false, 1))
         );
-        var manager = new RequestAuthorizationManager(authorization, users, this.routes);
+        var manager = new RequestAuthorizationManager(authorization, users, this.routes, this.scopes);
 
         // Act
         var decision = manager.authorize(() -> authentication, context);

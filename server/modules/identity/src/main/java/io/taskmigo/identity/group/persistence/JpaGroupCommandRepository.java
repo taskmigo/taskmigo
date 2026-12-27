@@ -1,5 +1,6 @@
 package io.taskmigo.identity.group.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.identity.group.GroupException;
 import io.taskmigo.identity.group.application.GroupCommandRepository;
 import io.taskmigo.identity.group.domain.Group;
@@ -19,8 +20,8 @@ public class JpaGroupCommandRepository implements GroupCommandRepository {
     }
 
     @Override
-    public Optional<Group> findByCode(GroupCode code) {
-        return this.groups.findByCode(code.value()).map(GroupEntity::toDomain);
+    public Optional<Group> findByCode(AccessScope accessScope, GroupCode code) {
+        return this.groups.findByAccessScopeIdAndCode(accessScope.id(), code.value()).map(GroupEntity::toDomain);
     }
 
     @Override

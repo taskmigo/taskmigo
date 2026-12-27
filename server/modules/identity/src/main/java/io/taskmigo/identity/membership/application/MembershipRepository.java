@@ -11,5 +11,8 @@ public interface MembershipRepository {
 
     List<UUID> groupsForUser(UUID userId);
 
+    /// Returns whether any User is a direct member of the Group.
+    boolean hasMembers(UUID groupId);
+
     boolean removeAllForUser(UUID userId);
 }

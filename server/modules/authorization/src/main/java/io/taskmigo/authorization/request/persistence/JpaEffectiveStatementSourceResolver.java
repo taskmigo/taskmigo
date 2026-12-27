@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.request.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.AssumedAccess;
 import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.request.StatementSource.Grant;
@@ -16,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,16 +55,28 @@ public class JpaEffectiveStatementSourceResolver implements EffectiveStatementSo
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, propagation = Propagation.REQUIRES_NEW)
     @Override
-    public Resolution resolve(UUID userId, @Nullable AssumedAccess assumed, Collection<UUID> candidateRoleIds) {
-        List<EffectiveSubjectPathResolver.Path> paths =
-            assumed == null ? this.subjects.paths(userId) : this.subjects.assumedPaths(userId, assumed.groupIds());
+    public Resolution resolve(
+        AccessScope accessScope,
+        UUID userId,
+        @Nullable AssumedAccess assumed,
+        Collection<UUID> candidateRoleIds
+    ) {
+        Set<AccessScope> relevant = new HashSet<>(List.of(AccessScope.INSTANCE, accessScope));
+        List<EffectiveSubjectPathResolver.Path> paths = (
+            assumed == null ? this.subjects.paths(userId) : this.subjects.assumedPaths(userId, assumed.groupIds())
+        )
+            .stream()
+            .filter(path ->
+                path.through().stream().map(EffectiveSubjectPathResolver.Step::accessScope).allMatch(relevant::contains)
+            )
+            .toList();
         Map<SubjectRef, SubjectGrants> bySubject = new HashMap<>();
         for (EffectiveSubjectPathResolver.Path path : paths) {
             // Only the path of the user itself goes through nothing.
             bySubject.computeIfAbsent(path.subject(), subject ->
                 assumed != null && path.through().isEmpty()
                     ? new SubjectGrants(subject, assumed.roleIds(), Set.of())
-                    : this.grants.load(subject)
+                    : this.load(subject, relevant)
             );
         }
         Set<UUID> grantedRoleIds = bySubject
@@ -105,9 +119,22 @@ public class JpaEffectiveStatementSourceResolver implements EffectiveStatementSo
             .findAllByIdIn(sources.keySet())
             .stream()
             .sorted(Comparator.comparing(StatementEntity::id))
-            .map(entity -> new SourcedStatement(entity.info(), sources.getOrDefault(entity.id(), List.of())))
+            .map(StatementEntity::info)
+            .filter(statement -> statement.applicability().covers(accessScope))
+            .map(statement -> new SourcedStatement(statement, sources.getOrDefault(statement.id(), List.of())))
             .toList();
         return new Resolution(resolved, candidates, roles, groups);
+    }
+
+    private SubjectGrants load(SubjectRef subject, Set<AccessScope> relevant) {
+        Set<UUID> roleIds = new HashSet<>();
+        Set<UUID> statementIds = new HashSet<>();
+        for (AccessScope accessScope : relevant) {
+            SubjectGrants grants = this.grants.load(accessScope, subject);
+            roleIds.addAll(grants.roleIds());
+            statementIds.addAll(grants.statementIds());
+        }
+        return new SubjectGrants(subject, roleIds, statementIds);
     }
 
     private static StatementSource source(ReachableRole role, List<Grant> groups) {

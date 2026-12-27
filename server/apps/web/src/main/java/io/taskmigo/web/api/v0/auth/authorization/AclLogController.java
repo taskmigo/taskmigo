@@ -59,6 +59,7 @@ class AclLogController {
     private final ListQueryResolver queryResolver;
     private final ListQueryOptionsCompiler queryCompiler;
     private final ObjectAuthorizationResolver objectAuthorization;
+    private final StatementApplicability applicability;
     private final ApiResponseFactory responses;
 
     AclLogController(
@@ -66,12 +67,14 @@ class AclLogController {
         ListQueryResolver queryResolver,
         ListQueryOptionsCompiler queryCompiler,
         ObjectAuthorizationResolver objectAuthorization,
+        StatementApplicability applicability,
         ApiResponseFactory responses
     ) {
         this.log = log;
         this.queryResolver = queryResolver;
         this.queryCompiler = queryCompiler;
         this.objectAuthorization = objectAuthorization;
+        this.applicability = applicability;
         this.responses = responses;
     }
 
@@ -147,8 +150,15 @@ class AclLogController {
             pagination.getPageSize(),
             filter
         );
+        Map<UUID, UUID> organizationIds = this.applicability.organizationIds(
+            page.items().stream().map(AclLogStatement::statement).toList()
+        );
         return this.responses.ok(
-            page.items().stream().map(Statement::from).toList(),
+            page
+                .items()
+                .stream()
+                .map(statement -> Statement.from(statement, organizationIds))
+                .toList(),
             new ApiResponse.OffsetPagination(pagination, page),
             "resource.acl-log.statement.listed",
             "ACL log Statements listed"
@@ -157,6 +167,8 @@ class AclLogController {
 
     /// @param id the Request ID
     /// @param actorUsername null once the User was deleted for good, like {@code actorName}
+    /// @param accessScope where the request was decided
+    /// @param decidedIn the last stage that was reached: calling the API, access to the object, or the access it gives
     @Schema(name = "AclLogEntry")
     record Entry(
         UUID id,
@@ -164,6 +176,7 @@ class AclLogController {
         UUID actorId,
         @Nullable String actorUsername,
         @Nullable String actorName,
+        AccessScopeReference accessScope,
         String method,
         String path,
         int status,
@@ -177,6 +190,7 @@ class AclLogController {
                 entry.actorId(),
                 entry.actorUsername(),
                 entry.actorName(),
+                AccessScopeReference.from(entry.accessScope()),
                 entry.method(),
                 entry.path(),
                 entry.status(),
@@ -251,21 +265,25 @@ class AclLogController {
     record StatementCounts(int tookPart, int didNotTakePart, int deciding) {}
 
     /// @param id identifies the content that the Statement had at the time of the request
-    /// @param decides whether the Statement decided its stage: calling the API, or access to the object
+    /// @param accessScope the access scope that owned the Statement
+    /// @param decides whether the Statement decided its stage: calling the API, access to the object, or the access that
+    ///     the request gives
     @Schema(name = "AclLogStatement")
     record Statement(
         UUID id,
         StatementController.Response statement,
+        AccessScopeReference accessScope,
         AclLogStatement.Result result,
         boolean decides,
         boolean comparesAbsent,
         @Nullable String error,
         List<StatementPlaygroundController.Source> sources
     ) {
-        static Statement from(AclLogStatement statement) {
+        static Statement from(AclLogStatement statement, Map<UUID, UUID> organizationIds) {
             return new Statement(
                 statement.version(),
-                StatementController.Response.from(statement.statement()),
+                StatementController.Response.from(statement.statement(), organizationIds),
+                AccessScopeReference.from(statement.statement().accessScope()),
                 statement.result(),
                 statement.decides(),
                 statement.comparesAbsent(),

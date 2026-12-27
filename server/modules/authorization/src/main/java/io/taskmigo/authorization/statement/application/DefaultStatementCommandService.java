@@ -1,7 +1,7 @@
 package io.taskmigo.authorization.statement.application;
 
-import io.taskmigo.authorization.statement.Effect;
-import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.application.internal.StatementCommandService;
 import io.taskmigo.authorization.statement.application.internal.StatementMutationResult;
 import io.taskmigo.authorization.statement.domain.Statement;
@@ -27,26 +27,9 @@ public final class DefaultStatementCommandService implements StatementCommandSer
     }
 
     @Override
-    public UUID createRuntime(
-        @Nullable String code,
-        @Nullable String description,
-        @Nullable Effect effect,
-        @Nullable Scope scope,
-        @Nullable String method,
-        @Nullable String path,
-        @Nullable String policy
-    ) {
-        Statement statement = Statement.create(
-            UUID.randomUUID(),
-            code,
-            description,
-            effect,
-            scope,
-            method,
-            path,
-            policy
-        );
-        if (this.statements.findByCode(statement.code()).isPresent()) {
+    public UUID createRuntime(AccessScope accessScope, StatementDefinition definition) {
+        Statement statement = Statement.create(UUID.randomUUID(), accessScope, definition);
+        if (this.statements.findByCode(accessScope, statement.code()).isPresent()) {
             throw StatementRuleViolation.duplicateCode();
         }
         this.validatePolicy(statement);
@@ -55,44 +38,35 @@ public final class DefaultStatementCommandService implements StatementCommandSer
     }
 
     @Override
-    public void check(
-        @Nullable Effect effect,
-        @Nullable Scope scope,
-        @Nullable String method,
-        @Nullable String path,
-        @Nullable String policy
-    ) {
-        this.validatePolicy(Statement.create(UUID.randomUUID(), UNNAMED, null, effect, scope, method, path, policy));
+    public void check(StatementDefinition definition) {
+        this.validatePolicy(
+            Statement.create(
+                UUID.randomUUID(),
+                AccessScope.INSTANCE,
+                new StatementDefinition(
+                    UNNAMED,
+                    null,
+                    definition.effect(),
+                    definition.scope(),
+                    definition.method(),
+                    definition.path(),
+                    definition.policy(),
+                    definition.applicability()
+                )
+            )
+        );
     }
 
     @Override
-    public StatementMutationResult reconcileManaged(
-        @Nullable String code,
-        @Nullable String description,
-        @Nullable Effect effect,
-        @Nullable Scope scope,
-        @Nullable String method,
-        @Nullable String path,
-        @Nullable String policy
-    ) {
-        StatementCode normalizedCode = StatementCode.of(code);
-        Statement existing = this.statements.findByCode(normalizedCode).orElse(null);
+    public StatementMutationResult reconcileManaged(AccessScope accessScope, StatementDefinition definition) {
+        Statement existing = this.findByCode(accessScope, definition.code()).orElse(null);
         if (existing == null) {
-            Statement created = Statement.create(
-                UUID.randomUUID(),
-                normalizedCode.value(),
-                description,
-                effect,
-                scope,
-                method,
-                path,
-                policy
-            );
+            Statement created = Statement.create(UUID.randomUUID(), accessScope, definition);
             this.statements.save(created);
             return new StatementMutationResult(created.id(), true, true);
         }
 
-        boolean changed = existing.reconcile(description, effect, scope, method, path, policy);
+        boolean changed = existing.reconcile(definition);
         if (changed) {
             this.statements.save(existing);
         }
@@ -100,13 +74,13 @@ public final class DefaultStatementCommandService implements StatementCommandSer
     }
 
     @Override
-    public Optional<Statement> findById(UUID id) {
-        return this.statements.findById(id);
+    public Optional<Statement> findById(AccessScope accessScope, UUID id) {
+        return this.statements.findById(id).filter(statement -> statement.accessScope().equals(accessScope));
     }
 
     @Override
-    public Optional<Statement> findByCode(@Nullable String code) {
-        return this.statements.findByCode(StatementCode.of(code));
+    public Optional<Statement> findByCode(AccessScope accessScope, @Nullable String code) {
+        return this.statements.findByCode(accessScope, StatementCode.of(code));
     }
 
     @Override

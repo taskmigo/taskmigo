@@ -3,6 +3,7 @@ package io.taskmigo.identity.group.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.authorization.core.AccessScope;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -23,7 +24,7 @@ class GroupTest {
         UUID id = UUID.randomUUID();
 
         // Act
-        Group group = Group.create(id, "  engineering ", " Engineering ", "  description  ");
+        Group group = Group.create(id, AccessScope.INSTANCE, "  engineering ", " Engineering ", "  description  ");
 
         // Assert
         assertThat(group.id()).isEqualTo(id);
@@ -42,7 +43,7 @@ class GroupTest {
     @DisplayName("preserves stable code when profile is reconciled")
     void shouldPreserveCodeWhenManagedProfileChanges() {
         // Arrange
-        Group group = Group.restore(UUID.randomUUID(), "engineering", "Engineering", null, true);
+        Group group = Group.restore(UUID.randomUUID(), AccessScope.INSTANCE, "engineering", "Engineering", null, true);
 
         // Act
         boolean changed = group.reconcileProfile(" Platform Engineering ", "managed");
@@ -64,13 +65,15 @@ class GroupTest {
     @DisplayName("rejects blank required Group fields")
     void shouldRejectCreationWhenRequiredFieldIsBlank() {
         // Act + Assert
-        assertThatThrownBy(() -> Group.create(UUID.randomUUID(), " ", "Engineering", null)).isInstanceOfSatisfying(
-            GroupRuleViolation.class,
-            exception -> assertThat(exception.detail()).isEqualTo("code is required")
+        assertThatThrownBy(() ->
+            Group.create(UUID.randomUUID(), AccessScope.INSTANCE, " ", "Engineering", null)
+        ).isInstanceOfSatisfying(GroupRuleViolation.class, exception ->
+            assertThat(exception.detail()).isEqualTo("code is required")
         );
-        assertThatThrownBy(() -> Group.create(UUID.randomUUID(), "engineering", " ", null)).isInstanceOfSatisfying(
-            GroupRuleViolation.class,
-            exception -> assertThat(exception.detail()).isEqualTo("displayName is required")
+        assertThatThrownBy(() ->
+            Group.create(UUID.randomUUID(), AccessScope.INSTANCE, "engineering", " ", null)
+        ).isInstanceOfSatisfying(GroupRuleViolation.class, exception ->
+            assertThat(exception.detail()).isEqualTo("displayName is required")
         );
     }
 
@@ -85,8 +88,8 @@ class GroupTest {
     @DisplayName("lets people change only Groups that the product did not install")
     void shouldRejectProfileUpdateWhenGroupIsManaged() {
         // Arrange
-        Group managed = Group.restore(UUID.randomUUID(), "global", "Engineering", null, true);
-        Group ordinary = Group.create(UUID.randomUUID(), "engineering", "Engineering", null);
+        Group managed = Group.restore(UUID.randomUUID(), AccessScope.INSTANCE, "global", "Engineering", null, true);
+        Group ordinary = Group.create(UUID.randomUUID(), AccessScope.INSTANCE, "engineering", "Engineering", null);
 
         // Act + Assert
         assertThatThrownBy(() -> managed.updateProfile("Platform", null)).isInstanceOfSatisfying(
@@ -108,7 +111,7 @@ class GroupTest {
     @DisplayName("marks a reconciled Group as managed")
     void shouldBecomeManagedWhenProfileIsReconciled() {
         // Arrange
-        Group group = Group.create(UUID.randomUUID(), "engineering", "Engineering", null);
+        Group group = Group.create(UUID.randomUUID(), AccessScope.INSTANCE, "engineering", "Engineering", null);
 
         // Act
         boolean changed = group.reconcileProfile("Engineering", null);

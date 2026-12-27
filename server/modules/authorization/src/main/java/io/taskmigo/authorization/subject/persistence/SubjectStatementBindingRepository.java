@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.subject.persistence;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -22,4 +23,12 @@ public interface SubjectStatementBindingRepository extends JpaRepository<Subject
         @Param("subjectType") String subjectType,
         @Param("subjectId") UUID subjectId
     );
+
+    void deleteAllBySubjectTypeAndSubjectIdAndStatementIdIn(
+        String subjectType,
+        UUID subjectId,
+        Collection<UUID> statementIds
+    );
+
+    boolean existsByStatementId(UUID statementId);
 }

@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.log.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.log.AclLogEntryInfo;
 import io.taskmigo.authorization.log.ObjectState;
 import io.taskmigo.authorization.log.application.AclLogEntry;
@@ -41,6 +42,13 @@ class AclLogEntryEntity implements Persistable<UUID> {
 
     @Column(name = "access_id", nullable = false)
     UUID accessId;
+
+    @Column(name = "access_scope_id", nullable = false)
+    UUID accessScopeId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "access_scope_type", nullable = false, length = 16)
+    AccessScope.Type accessScopeType;
 
     @Column(name = "method", nullable = false, length = 16)
     String method;
@@ -99,6 +107,8 @@ class AclLogEntryEntity implements Persistable<UUID> {
         this.occurredAt = Instant.EPOCH;
         this.actorId = new UUID(0, 0);
         this.accessId = new UUID(0, 0);
+        this.accessScopeId = AccessScope.INSTANCE.id();
+        this.accessScopeType = AccessScope.Type.INSTANCE;
         this.method = "";
         this.path = "";
         this.status = 0;
@@ -119,6 +129,8 @@ class AclLogEntryEntity implements Persistable<UUID> {
         this.actorUsername = entry.actor().username();
         this.actorName = entry.actor().name();
         this.accessId = accessId;
+        this.accessScopeId = entry.accessScope().id();
+        this.accessScopeType = entry.accessScope().type();
         this.method = entry.method();
         this.path = entry.path();
         this.status = entry.status();
@@ -143,6 +155,7 @@ class AclLogEntryEntity implements Persistable<UUID> {
             this.actorId,
             this.actorUsername,
             this.actorName,
+            new AccessScope(this.accessScopeType, this.accessScopeId),
             this.method,
             this.path,
             this.status,

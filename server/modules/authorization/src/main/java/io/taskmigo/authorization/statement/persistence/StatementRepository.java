@@ -11,7 +11,13 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 public interface StatementRepository
     extends JpaRepository<StatementEntity, UUID>, JpaSpecificationExecutor<StatementEntity>
 {
-    Optional<StatementEntity> findByCode(String code);
+    Optional<StatementEntity> findByAccessScopeIdAndCode(UUID accessScopeId, String code);
+
+    List<StatementEntity> findAllByAccessScopeIdAndIdIn(UUID accessScopeId, Collection<UUID> ids);
+
+    long countByAccessScopeIdAndIdIn(UUID accessScopeId, Collection<UUID> ids);
+
+    List<StatementEntity> findAllByAccessScopeIdAndPolicyContaining(UUID accessScopeId, String text);
 
     List<StatementEntity> findAllByIdIn(Collection<UUID> ids);
 }

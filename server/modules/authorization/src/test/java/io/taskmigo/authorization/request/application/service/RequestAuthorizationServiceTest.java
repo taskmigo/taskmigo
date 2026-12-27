@@ -7,6 +7,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
@@ -55,7 +56,7 @@ class RequestAuthorizationServiceTest {
     void shouldDenyRequestWhenNoStatementGrantsAccess() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        when(this.statements.resolve(userId)).thenReturn(List.of());
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenReturn(List.of());
 
         // Act
         RequestAuthorizationDecision result = this.service.authorize(
@@ -80,7 +81,7 @@ class RequestAuthorizationServiceTest {
     void shouldAllowRequestWhenMatchingAllowStatementExists() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        when(this.statements.resolve(userId)).thenReturn(List.of(effective(Effect.ALLOW)));
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenReturn(List.of(effective(Effect.ALLOW)));
 
         // Act
         RequestAuthorizationDecision result = this.service.authorize(
@@ -105,7 +106,9 @@ class RequestAuthorizationServiceTest {
     void shouldDenyRequestWhenMatchingDenyStatementExists() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        when(this.statements.resolve(userId)).thenReturn(List.of(effective(Effect.ALLOW), effective(Effect.DENY)));
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenReturn(
+            List.of(effective(Effect.ALLOW), effective(Effect.DENY))
+        );
 
         // Act
         RequestAuthorizationDecision result = this.service.authorize(
@@ -130,7 +133,7 @@ class RequestAuthorizationServiceTest {
     void shouldEvaluateRequestPolicyWhenMatchingAllowStatementExists() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        when(this.statements.resolve(userId)).thenReturn(
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenReturn(
             List.of(effective(Effect.ALLOW, "return request.method == \"GET\";"))
         );
 
@@ -164,7 +167,7 @@ class RequestAuthorizationServiceTest {
     void shouldApplyDenyOverrideWhenDenyPolicyReturnsTrue() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        when(this.statements.resolve(userId)).thenReturn(
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenReturn(
             List.of(
                 effective(Effect.ALLOW, "return request.method == \"GET\";"),
                 effective(Effect.DENY, "return principal.username == \"blocked\";")
@@ -201,7 +204,7 @@ class RequestAuthorizationServiceTest {
     void shouldDenyRequestWhenPolicyEvaluationFails() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        when(this.statements.resolve(userId)).thenReturn(
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenReturn(
             List.of(effective(Effect.ALLOW, "return request.method == ;"))
         );
 
@@ -239,7 +242,7 @@ class RequestAuthorizationServiceTest {
             new TargetInfo(new ApiInfo("GET", "[")),
             "return true;"
         );
-        when(this.statements.resolve(userId)).thenReturn(
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenReturn(
             List.of(effective(Effect.ALLOW), new EffectiveStatement(broken))
         );
 
@@ -265,7 +268,9 @@ class RequestAuthorizationServiceTest {
     void shouldPropagateInfrastructureFailureWhenStatementResolutionFailsUnexpectedly() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        when(this.statements.resolve(userId)).thenThrow(new IllegalStateException("database unavailable"));
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenThrow(
+            new IllegalStateException("database unavailable")
+        );
 
         // Act + Assert
         assertThatThrownBy(() -> this.service.authorize(userId, "GET", "/api/v0/users", Map.of()))
@@ -284,7 +289,7 @@ class RequestAuthorizationServiceTest {
     void shouldEvaluatePathVariablesWhenRequestPolicyUsesAvailableInputs() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        when(this.statements.resolve(userId)).thenReturn(
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenReturn(
             List.of(effective(Effect.ALLOW, "return request.pathVariables.userId == \"42\";"))
         );
 
@@ -340,14 +345,14 @@ class RequestAuthorizationServiceTest {
     void shouldResolveEffectiveStatementsForEveryAuthorizationOperation() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        when(this.statements.resolve(userId)).thenReturn(List.of(effective(Effect.ALLOW)));
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenReturn(List.of(effective(Effect.ALLOW)));
 
         // Act
         this.service.authorize(userId, "GET", "/api/v0/users", Map.of());
         this.service.authorize(userId, "GET", "/api/v0/users", Map.of());
 
         // Assert
-        verify(this.statements, times(2)).resolve(userId);
+        verify(this.statements, times(2)).resolve(userId, AccessScope.INSTANCE);
     }
 
     /**
@@ -361,7 +366,7 @@ class RequestAuthorizationServiceTest {
     void shouldReturnReusableContextWhenTypedRequestAuthorizationSucceeds() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        when(this.statements.resolve(userId)).thenReturn(List.of(effective(Effect.ALLOW)));
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenReturn(List.of(effective(Effect.ALLOW)));
 
         // Act
         RequestAuthorizationResult result = this.service.authorize(
@@ -372,7 +377,7 @@ class RequestAuthorizationServiceTest {
         // Assert
         assertThat(result.granted()).isTrue();
         assertThat(result.context()).isInstanceOf(AuthorizationContext.class);
-        verify(this.statements, times(1)).resolve(userId);
+        verify(this.statements, times(1)).resolve(userId, AccessScope.INSTANCE);
     }
 
     /**
@@ -386,7 +391,7 @@ class RequestAuthorizationServiceTest {
     void shouldDenyRequestImmediatelyWhenMatchingDenyPolicyIsConstantTrue() {
         // Arrange
         UUID userId = UUID.randomUUID();
-        when(this.statements.resolve(userId)).thenReturn(
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenReturn(
             List.of(effective(Effect.ALLOW), effective(Effect.DENY, "return true;"))
         );
 

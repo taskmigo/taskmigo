@@ -3,6 +3,7 @@ package io.taskmigo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.RoleException;
 import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.application.api.RoleService;
@@ -56,17 +57,17 @@ class GroupHierarchyIntegrationTest {
         UUID employee = role("EmployeeRole");
         UUID developer = role("DeveloperRole");
         UUID manager = role("ManagerRole");
-        this.access.setChildRoles(developer, Set.of(employee));
+        this.access.setChildRoles(AccessScope.INSTANCE, developer, Set.of(employee));
 
         UUID engineering = group("Engineering");
         UUID backend = group("Backend");
         UUID platform = group("Platform");
         UUID frontend = group("Frontend");
-        this.groups.setChildGroups(engineering, List.of(frontend, backend, backend));
-        this.groups.setChildGroups(backend, Set.of(platform));
-        this.groups.setRoles(engineering, Set.of(manager));
-        this.groups.setRoles(platform, List.of(developer, developer));
-        this.groups.setRoles(frontend, Set.of(employee));
+        this.groups.setChildGroups(AccessScope.INSTANCE, engineering, List.of(frontend, backend, backend));
+        this.groups.setChildGroups(AccessScope.INSTANCE, backend, Set.of(platform));
+        this.groups.setRoles(AccessScope.INSTANCE, engineering, Set.of(manager));
+        this.groups.setRoles(AccessScope.INSTANCE, platform, List.of(developer, developer));
+        this.groups.setRoles(AccessScope.INSTANCE, frontend, Set.of(employee));
 
         assertThat(this.effectiveRoles.effectiveRoles(IdentitySubjects.group(engineering)))
             .extracting(RoleInfo::id)
@@ -119,14 +120,14 @@ class GroupHierarchyIntegrationTest {
         UUID child = group("ChildGroup");
         UUID leaf = group("LeafGroup");
         UUID role = role("LeafRole");
-        this.groups.setChildGroups(root, Set.of(child));
-        this.groups.setChildGroups(child, Set.of(leaf));
-        this.groups.setRoles(leaf, Set.of(role));
+        this.groups.setChildGroups(AccessScope.INSTANCE, root, Set.of(child));
+        this.groups.setChildGroups(AccessScope.INSTANCE, child, Set.of(leaf));
+        this.groups.setRoles(AccessScope.INSTANCE, leaf, Set.of(role));
 
-        assertThatThrownBy(() -> this.groups.setChildGroups(root, Set.of(root)))
+        assertThatThrownBy(() -> this.groups.setChildGroups(AccessScope.INSTANCE, root, Set.of(root)))
             .isInstanceOf(GroupException.class)
             .hasMessageContaining("Group hierarchy must be acyclic");
-        assertThatThrownBy(() -> this.groups.setChildGroups(leaf, Set.of(root)))
+        assertThatThrownBy(() -> this.groups.setChildGroups(AccessScope.INSTANCE, leaf, Set.of(root)))
             .isInstanceOf(GroupException.class)
             .hasMessageContaining("Group hierarchy must be acyclic");
 
@@ -152,13 +153,13 @@ class GroupHierarchyIntegrationTest {
         UUID root = group("RootGroup");
         UUID child = group("ChildGroup");
         UUID role = role("RoleName");
-        this.groups.setChildGroups(root, Set.of(child));
-        this.groups.setRoles(child, Set.of(role));
+        this.groups.setChildGroups(AccessScope.INSTANCE, root, Set.of(child));
+        this.groups.setRoles(AccessScope.INSTANCE, child, Set.of(role));
 
-        assertThatThrownBy(() -> this.groups.setChildGroups(root, Set.of(UUID.randomUUID())))
+        assertThatThrownBy(() -> this.groups.setChildGroups(AccessScope.INSTANCE, root, Set.of(UUID.randomUUID())))
             .isInstanceOf(GroupException.class)
             .hasMessage("One or more child Groups do not exist");
-        assertThatThrownBy(() -> this.groups.setRoles(child, Set.of(UUID.randomUUID())))
+        assertThatThrownBy(() -> this.groups.setRoles(AccessScope.INSTANCE, child, Set.of(UUID.randomUUID())))
             .isInstanceOf(RoleException.class)
             .hasMessage("One or more Roles do not exist");
 
@@ -169,11 +170,11 @@ class GroupHierarchyIntegrationTest {
 
     private UUID group(String name) {
         String code = name + UUID.randomUUID().toString().replace("-", "");
-        return this.groups.create(code, code, null);
+        return this.groups.create(AccessScope.INSTANCE, code, code, null, Set.of(), Set.of());
     }
 
     private UUID role(String name) {
         String code = name + UUID.randomUUID().toString().replace("-", "");
-        return this.access.createRole(code, code, null, Set.of());
+        return this.access.createRole(AccessScope.INSTANCE, code, code, null, Set.of());
     }
 }

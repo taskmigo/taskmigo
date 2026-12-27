@@ -8,9 +8,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.core.AuthorizationException;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.application.internal.StatementMutationResult;
 import io.taskmigo.authorization.statement.domain.Statement;
 import io.taskmigo.authorization.statement.domain.StatementCode;
@@ -43,7 +45,9 @@ class DefaultStatementCommandServiceTest {
     @DisplayName("stores nothing when the policy cannot be evaluated")
     void shouldStoreNothingWhenPolicyIsRejected() {
         // Arrange
-        when(this.statements.findByCode(StatementCode.of("users_read"))).thenReturn(Optional.empty());
+        when(this.statements.findByCode(AccessScope.INSTANCE, StatementCode.of("users_read"))).thenReturn(
+            Optional.empty()
+        );
         doThrow(new AuthorizationException("Invalid Statement policy"))
             .when(this.policies)
             .validate(Scope.REQUEST, "GET", "/users", "return request.method == ;");
@@ -51,13 +55,16 @@ class DefaultStatementCommandServiceTest {
         // Act + Assert
         assertThatThrownBy(() ->
             this.service.createRuntime(
-                "users_read",
-                null,
-                Effect.ALLOW,
-                Scope.REQUEST,
-                "GET",
-                "/users",
-                "return request.method == ;"
+                AccessScope.INSTANCE,
+                new StatementDefinition(
+                    "users_read",
+                    null,
+                    Effect.ALLOW,
+                    Scope.REQUEST,
+                    "GET",
+                    "/users",
+                    "return request.method == ;"
+                )
             )
         )
             .isInstanceOf(AuthorizationException.class)
@@ -76,11 +83,24 @@ class DefaultStatementCommandServiceTest {
     void shouldRejectRuntimeCreateWhenStatementCodeAlreadyExists() {
         // Arrange
         Statement existing = statement("users_read");
-        when(this.statements.findByCode(StatementCode.of("users_read"))).thenReturn(Optional.of(existing));
+        when(this.statements.findByCode(AccessScope.INSTANCE, StatementCode.of("users_read"))).thenReturn(
+            Optional.of(existing)
+        );
 
         // Act + Assert
         assertThatThrownBy(() ->
-            this.service.createRuntime("users_read", null, Effect.ALLOW, Scope.REQUEST, "GET", "/users", "return true;")
+            this.service.createRuntime(
+                AccessScope.INSTANCE,
+                new StatementDefinition(
+                    "users_read",
+                    null,
+                    Effect.ALLOW,
+                    Scope.REQUEST,
+                    "GET",
+                    "/users",
+                    "return true;"
+                )
+            )
         )
             .isInstanceOf(StatementRuleViolation.class)
             .hasMessage("Statement code already exists");
@@ -98,17 +118,22 @@ class DefaultStatementCommandServiceTest {
     void shouldUpdateExistingStatementWhenManagedStateChanges() {
         // Arrange
         Statement existing = statement("users_read");
-        when(this.statements.findByCode(StatementCode.of("users_read"))).thenReturn(Optional.of(existing));
+        when(this.statements.findByCode(AccessScope.INSTANCE, StatementCode.of("users_read"))).thenReturn(
+            Optional.of(existing)
+        );
 
         // Act
         StatementMutationResult result = this.service.reconcileManaged(
-            "users_read",
-            "changed",
-            Effect.DENY,
-            Scope.REQUEST,
-            "POST",
-            "/users",
-            "return false;"
+            AccessScope.INSTANCE,
+            new StatementDefinition(
+                "users_read",
+                "changed",
+                Effect.DENY,
+                Scope.REQUEST,
+                "POST",
+                "/users",
+                "return false;"
+            )
         );
 
         // Assert
@@ -127,17 +152,14 @@ class DefaultStatementCommandServiceTest {
     void shouldSkipSaveWhenManagedStatementStateIsUnchanged() {
         // Arrange
         Statement existing = statement("users_read");
-        when(this.statements.findByCode(StatementCode.of("users_read"))).thenReturn(Optional.of(existing));
+        when(this.statements.findByCode(AccessScope.INSTANCE, StatementCode.of("users_read"))).thenReturn(
+            Optional.of(existing)
+        );
 
         // Act
         StatementMutationResult result = this.service.reconcileManaged(
-            "users_read",
-            null,
-            Effect.ALLOW,
-            Scope.REQUEST,
-            "GET",
-            "/users",
-            "return true;"
+            AccessScope.INSTANCE,
+            new StatementDefinition("users_read", null, Effect.ALLOW, Scope.REQUEST, "GET", "/users", "return true;")
         );
 
         // Assert
@@ -148,13 +170,8 @@ class DefaultStatementCommandServiceTest {
     private static Statement statement(String code) {
         return Statement.restore(
             UUID.randomUUID(),
-            code,
-            null,
-            Effect.ALLOW,
-            Scope.REQUEST,
-            "GET",
-            "/users",
-            "return true;"
+            AccessScope.INSTANCE,
+            new StatementDefinition(code, null, Effect.ALLOW, Scope.REQUEST, "GET", "/users", "return true;")
         );
     }
 }

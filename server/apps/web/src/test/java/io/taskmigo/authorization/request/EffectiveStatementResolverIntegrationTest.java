@@ -6,12 +6,14 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
 import io.taskmigo.authorization.role.application.api.RoleAuthorizationService;
 import io.taskmigo.authorization.role.application.api.RoleService;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.application.api.StatementService;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
@@ -26,6 +28,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class EffectiveStatementResolverIntegrationTest extends ApiIntegrationTestSupport {
+
+    private static final AuditContext FIXTURE = AuditContext.system(
+        "integration-fixture",
+        AuditExecutor.test("web-test"),
+        AuditCause.test("create-statement")
+    );
 
     private final EffectiveStatementResolver resolver;
     private final StatementService statements;
@@ -56,8 +64,10 @@ class EffectiveStatementResolverIntegrationTest extends ApiIntegrationTestSuppor
     void shouldKeepQueryCountBoundedWhenUnrelatedRolesAreAdded() {
         List<UUID> statementIds = this.createStatements(500);
         String roleCode = "performance-role-" + UUID.randomUUID();
-        UUID roleId = this.roles.createRole(roleCode, roleCode, null, Set.of());
-        this.roleAssignments.setStatements(roleId, statementIds);
+        UUID roleId = this.roles.createRole(AccessScope.INSTANCE, roleCode, roleCode, null, Set.of());
+        AuditContexts.run(FIXTURE, () ->
+            this.roleAssignments.setStatements(AccessScope.INSTANCE, roleId, statementIds, _ -> {})
+        );
         UUID userId = AuditContexts.call(
             AuditContext.system(
                 "integration-fixture",
@@ -71,16 +81,17 @@ class EffectiveStatementResolverIntegrationTest extends ApiIntegrationTestSuppor
                     "Performance",
                     "User",
                     List.of(roleId),
-                    Set.of()
+                    Set.of(),
+                    _ -> {}
                 )
         );
 
         this.statistics.clear();
-        List<EffectiveStatement> baseline = this.resolver.resolve(userId);
+        List<EffectiveStatement> baseline = this.resolver.resolve(userId, AccessScope.INSTANCE);
         long baselineQueries = this.statistics.getPrepareStatementCount();
         this.createUnrelatedRoles(100);
         this.statistics.clear();
-        List<EffectiveStatement> afterGrowth = this.resolver.resolve(userId);
+        List<EffectiveStatement> afterGrowth = this.resolver.resolve(userId, AccessScope.INSTANCE);
         long afterGrowthQueries = this.statistics.getPrepareStatementCount();
 
         assertThat(baseline).hasSize(500);
@@ -90,7 +101,13 @@ class EffectiveStatementResolverIntegrationTest extends ApiIntegrationTestSuppor
     }
 
     private UUID createStatement(String name) {
-        return this.statements.create(name, null, Effect.ALLOW, Scope.REQUEST, "GET", "/performance", "return true;");
+        return AuditContexts.call(FIXTURE, () ->
+            this.statements.create(
+                AccessScope.INSTANCE,
+                new StatementDefinition(name, null, Effect.ALLOW, Scope.REQUEST, "GET", "/performance", "return true;"),
+                _ -> {}
+            )
+        );
     }
 
     private List<UUID> createStatements(int count) {
@@ -102,7 +119,7 @@ class EffectiveStatementResolverIntegrationTest extends ApiIntegrationTestSuppor
     private void createUnrelatedRoles(int count) {
         IntStream.range(0, count).forEach(index -> {
             String roleCode = "unrelated-role-" + index + "-" + UUID.randomUUID();
-            this.roles.createRole(roleCode, roleCode, null, Set.of());
+            this.roles.createRole(AccessScope.INSTANCE, roleCode, roleCode, null, Set.of());
         });
     }
 }

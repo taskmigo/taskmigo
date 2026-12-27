@@ -21,6 +21,11 @@ public interface UserQueryRepository {
 
     Optional<UserInfo> findByUsername(String username);
     Optional<User> findForDelete(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
+    /// Resolves and locks a User whose grants in an access scope are read.
+    Optional<User> findForGrantsRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
+
+    /// Resolves and locks a User whose grants in an access scope change.
+    Optional<User> findForGrantsUpdate(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
     Optional<User> findForUpdate(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
     Optional<User> findForPassword(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
     Optional<UserInfo> findForRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);

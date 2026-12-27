@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.taskmigo.audit.application.record.AuditRecorder;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.provisioning.AuthorizationProvisioningException;
 import io.taskmigo.authorization.provisioning.AuthorizationProvisioningResult;
 import io.taskmigo.authorization.role.application.RoleHierarchyRepository;
@@ -17,6 +18,7 @@ import io.taskmigo.authorization.role.domain.Role;
 import io.taskmigo.authorization.role.domain.hierarchy.RoleHierarchy;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.application.api.StatementService;
 import io.taskmigo.authorization.statement.application.internal.StatementCommandService;
 import io.taskmigo.authorization.statement.application.internal.StatementMutationResult;
@@ -47,6 +49,24 @@ class DefaultAuthorizationProvisioningServiceTest {
         UUID id = UUID.randomUUID();
         when(
             commands.reconcileManaged(
+                AccessScope.INSTANCE,
+                new StatementDefinition(
+                    "projects_read",
+                    null,
+                    Effect.ALLOW,
+                    Scope.REQUEST,
+                    "GET",
+                    "/projects",
+                    "return true;"
+                )
+            )
+        ).thenReturn(new StatementMutationResult(id, true, true));
+        var service = service(mock(RoleCommandService.class), commands, mock(StatementService.class));
+
+        // Act
+        AuthorizationProvisioningResult<UUID> result = service.reconcileStatement(
+            AccessScope.INSTANCE,
+            new StatementDefinition(
                 "projects_read",
                 null,
                 Effect.ALLOW,
@@ -55,18 +75,6 @@ class DefaultAuthorizationProvisioningServiceTest {
                 "/projects",
                 "return true;"
             )
-        ).thenReturn(new StatementMutationResult(id, true, true));
-        var service = service(mock(RoleCommandService.class), commands, mock(StatementService.class));
-
-        // Act
-        AuthorizationProvisioningResult<UUID> result = service.reconcileStatement(
-            "projects_read",
-            null,
-            Effect.ALLOW,
-            Scope.REQUEST,
-            "GET",
-            "/projects",
-            "return true;"
         );
 
         // Assert
@@ -89,6 +97,24 @@ class DefaultAuthorizationProvisioningServiceTest {
         UUID id = UUID.randomUUID();
         when(
             commands.reconcileManaged(
+                AccessScope.INSTANCE,
+                new StatementDefinition(
+                    "projects_read",
+                    "changed",
+                    Effect.DENY,
+                    Scope.REQUEST,
+                    "GET",
+                    "/projects",
+                    "return false;"
+                )
+            )
+        ).thenReturn(new StatementMutationResult(id, false, true));
+        var service = service(mock(RoleCommandService.class), commands, mock(StatementService.class));
+
+        // Act
+        AuthorizationProvisioningResult<UUID> result = service.reconcileStatement(
+            AccessScope.INSTANCE,
+            new StatementDefinition(
                 "projects_read",
                 "changed",
                 Effect.DENY,
@@ -97,18 +123,6 @@ class DefaultAuthorizationProvisioningServiceTest {
                 "/projects",
                 "return false;"
             )
-        ).thenReturn(new StatementMutationResult(id, false, true));
-        var service = service(mock(RoleCommandService.class), commands, mock(StatementService.class));
-
-        // Act
-        AuthorizationProvisioningResult<UUID> result = service.reconcileStatement(
-            "projects_read",
-            "changed",
-            Effect.DENY,
-            Scope.REQUEST,
-            "GET",
-            "/projects",
-            "return false;"
         );
 
         // Assert
@@ -131,6 +145,24 @@ class DefaultAuthorizationProvisioningServiceTest {
         UUID id = UUID.randomUUID();
         when(
             commands.reconcileManaged(
+                AccessScope.INSTANCE,
+                new StatementDefinition(
+                    "projects_read",
+                    null,
+                    Effect.ALLOW,
+                    Scope.REQUEST,
+                    "GET",
+                    "/projects",
+                    "return true;"
+                )
+            )
+        ).thenReturn(new StatementMutationResult(id, false, false));
+        var service = service(mock(RoleCommandService.class), commands, mock(StatementService.class));
+
+        // Act
+        AuthorizationProvisioningResult<UUID> result = service.reconcileStatement(
+            AccessScope.INSTANCE,
+            new StatementDefinition(
                 "projects_read",
                 null,
                 Effect.ALLOW,
@@ -139,18 +171,6 @@ class DefaultAuthorizationProvisioningServiceTest {
                 "/projects",
                 "return true;"
             )
-        ).thenReturn(new StatementMutationResult(id, false, false));
-        var service = service(mock(RoleCommandService.class), commands, mock(StatementService.class));
-
-        // Act
-        AuthorizationProvisioningResult<UUID> result = service.reconcileStatement(
-            "projects_read",
-            null,
-            Effect.ALLOW,
-            Scope.REQUEST,
-            "GET",
-            "/projects",
-            "return true;"
         );
 
         // Assert
@@ -171,11 +191,11 @@ class DefaultAuthorizationProvisioningServiceTest {
         // Arrange
         StatementCommandService commands = mock(StatementCommandService.class);
         Statement statement = statement("projects_read");
-        when(commands.findByCode("projects_read")).thenReturn(Optional.of(statement));
+        when(commands.findByCode(AccessScope.INSTANCE, "projects_read")).thenReturn(Optional.of(statement));
         var service = service(mock(RoleCommandService.class), commands, mock(StatementService.class));
 
         // Act
-        UUID id = service.requireStatement("projects_read");
+        UUID id = service.requireStatement(AccessScope.INSTANCE, "projects_read");
 
         // Assert
         assertThat(id).isEqualTo(statement.id());
@@ -192,11 +212,11 @@ class DefaultAuthorizationProvisioningServiceTest {
     void shouldReportProvisioningFailureWhenManagedStatementIsMissing() {
         // Arrange
         StatementCommandService commands = mock(StatementCommandService.class);
-        when(commands.findByCode("projects_read")).thenReturn(Optional.empty());
+        when(commands.findByCode(AccessScope.INSTANCE, "projects_read")).thenReturn(Optional.empty());
         var service = service(mock(RoleCommandService.class), commands, mock(StatementService.class));
 
         // Act + Assert
-        assertThatThrownBy(() -> service.requireStatement("projects_read"))
+        assertThatThrownBy(() -> service.requireStatement(AccessScope.INSTANCE, "projects_read"))
             .isInstanceOf(AuthorizationProvisioningException.class)
             .hasMessageContaining("Managed authorization Statement does not exist");
     }
@@ -213,11 +233,11 @@ class DefaultAuthorizationProvisioningServiceTest {
         // Arrange
         StatementCommandService commands = mock(StatementCommandService.class);
         Statement statement = statement("projects_read");
-        when(commands.findByCode("projects_read")).thenReturn(Optional.of(statement));
+        when(commands.findByCode(AccessScope.INSTANCE, "projects_read")).thenReturn(Optional.of(statement));
         var service = service(mock(RoleCommandService.class), commands, mock(StatementService.class));
 
         // Act
-        boolean removed = service.deleteStatement("projects_read");
+        boolean removed = service.deleteStatement(AccessScope.INSTANCE, "projects_read");
 
         // Assert
         assertThat(removed).isTrue();
@@ -238,12 +258,12 @@ class DefaultAuthorizationProvisioningServiceTest {
         StatementService statements = mock(StatementService.class);
         UUID id = UUID.randomUUID();
         UUID statementId = UUID.randomUUID();
-        when(roles.reconcileManaged("reader", "Reader", null, Set.of(statementId))).thenReturn(
+        when(roles.reconcileManaged(AccessScope.INSTANCE, "reader", "Reader", null, Set.of(statementId))).thenReturn(
             new RoleMutationResult(id, true, true)
         );
         RoleHierarchyRepository hierarchies = mock(RoleHierarchyRepository.class);
         RoleHierarchy hierarchy = RoleHierarchy.from(Map.of(id, Set.of()));
-        when(hierarchies.loadForMutation()).thenReturn(hierarchy);
+        when(hierarchies.loadForMutation(AccessScope.INSTANCE)).thenReturn(hierarchy);
         var service = new DefaultAuthorizationProvisioningService(
             roles,
             hierarchies,
@@ -254,6 +274,7 @@ class DefaultAuthorizationProvisioningServiceTest {
 
         // Act
         AuthorizationProvisioningResult<UUID> result = service.reconcileRole(
+            AccessScope.INSTANCE,
             "reader",
             "Reader",
             null,
@@ -264,7 +285,7 @@ class DefaultAuthorizationProvisioningServiceTest {
         assertThat(result).isEqualTo(
             new AuthorizationProvisioningResult<>(id, AuthorizationProvisioningResult.Change.CREATED)
         );
-        verify(statements).requireStatements(Set.of(statementId));
+        verify(statements).requireStatements(AccessScope.INSTANCE, Set.of(statementId));
         verify(hierarchies).synchronize(hierarchy);
     }
 
@@ -280,13 +301,19 @@ class DefaultAuthorizationProvisioningServiceTest {
         // Arrange
         RoleCommandService roles = mock(RoleCommandService.class);
         UUID id = UUID.randomUUID();
-        when(roles.reconcileManaged("reader", "Reader", null, Set.of())).thenReturn(
+        when(roles.reconcileManaged(AccessScope.INSTANCE, "reader", "Reader", null, Set.of())).thenReturn(
             new RoleMutationResult(id, false, false)
         );
         var service = service(roles, mock(StatementCommandService.class), mock(StatementService.class));
 
         // Act
-        AuthorizationProvisioningResult<UUID> result = service.reconcileRole("reader", "Reader", null, Set.of());
+        AuthorizationProvisioningResult<UUID> result = service.reconcileRole(
+            AccessScope.INSTANCE,
+            "reader",
+            "Reader",
+            null,
+            Set.of()
+        );
 
         // Assert
         assertThat(result).isEqualTo(
@@ -306,11 +333,11 @@ class DefaultAuthorizationProvisioningServiceTest {
     void shouldReportProvisioningFailureWhenManagedRoleIsMissing() {
         // Arrange
         RoleCommandService roles = mock(RoleCommandService.class);
-        when(roles.findByCode("missing-role")).thenReturn(Optional.empty());
+        when(roles.findByCode(AccessScope.INSTANCE, "missing-role")).thenReturn(Optional.empty());
         var service = service(roles, mock(StatementCommandService.class), mock(StatementService.class));
 
         // Act + Assert
-        assertThatThrownBy(() -> service.requireRole("missing-role"))
+        assertThatThrownBy(() -> service.requireRole(AccessScope.INSTANCE, "missing-role"))
             .isInstanceOf(AuthorizationProvisioningException.class)
             .hasMessageContaining("Managed authorization Role does not exist");
     }
@@ -326,12 +353,12 @@ class DefaultAuthorizationProvisioningServiceTest {
     void shouldDeleteRoleWhenManagedRoleExists() {
         // Arrange
         RoleCommandService roles = mock(RoleCommandService.class);
-        Role role = Role.restore(UUID.randomUUID(), "reader", "Reader", null, Set.of(), true);
-        when(roles.findByCode("reader")).thenReturn(Optional.of(role));
+        Role role = Role.restore(UUID.randomUUID(), AccessScope.INSTANCE, "reader", "Reader", null, Set.of(), true);
+        when(roles.findByCode(AccessScope.INSTANCE, "reader")).thenReturn(Optional.of(role));
         var service = service(roles, mock(StatementCommandService.class), mock(StatementService.class));
 
         // Act
-        boolean removed = service.deleteRole("reader");
+        boolean removed = service.deleteRole(AccessScope.INSTANCE, "reader");
 
         // Assert
         assertThat(removed).isTrue();
@@ -355,13 +382,8 @@ class DefaultAuthorizationProvisioningServiceTest {
     private static Statement statement(String code) {
         return Statement.restore(
             UUID.randomUUID(),
-            code,
-            null,
-            Effect.ALLOW,
-            Scope.REQUEST,
-            "GET",
-            "/projects",
-            "return true;"
+            AccessScope.INSTANCE,
+            new StatementDefinition(code, null, Effect.ALLOW, Scope.REQUEST, "GET", "/projects", "return true;")
         );
     }
 }

@@ -21,6 +21,9 @@ public final class AuthorizationEmbeddedLanguageSchemas {
     public static final String ROLES_OF_GROUPS = "rolesOfGroups";
     public static final String ROLES_OF_ROLES = "rolesOfRoles";
 
+    /// Asks whether the change gives permission to call an operation, which a method and a path template name.
+    public static final String CONFERS_ACCESS_TO = "confersAccessTo";
+
     private static final EnvironmentSchema REQUEST = new EnvironmentSchema(
         "taskmigo.authorization.request.0.4.0",
         Map.of(
@@ -32,10 +35,48 @@ public final class AuthorizationEmbeddedLanguageSchemas {
         Map.of(ROLES_OF_USERS, effectiveRoles(), ROLES_OF_GROUPS, effectiveRoles(), ROLES_OF_ROLES, effectiveRoles())
     );
 
+    private static final EnvironmentSchema DELEGATION = new EnvironmentSchema(
+        "taskmigo.authorization.delegation.0.1.0",
+        Map.of(
+            "principal",
+            root(Map.of("id", string(), "username", string())),
+            "request",
+            root(Map.of("method", string(), "path", string(), "pathVariables", dynamicString())),
+            "change",
+            root(
+                Map.of(
+                    "roles",
+                    strings(false),
+                    "statements",
+                    strings(false),
+                    "reachesOtherScopes",
+                    bool(),
+                    "expandsDelegation",
+                    bool()
+                )
+            )
+        ),
+        Map.of(
+            ROLES_OF_USERS,
+            effectiveRoles(),
+            ROLES_OF_GROUPS,
+            effectiveRoles(),
+            ROLES_OF_ROLES,
+            effectiveRoles(),
+            CONFERS_ACCESS_TO,
+            new EnvironmentSchema.Function(List.of(string(), string()), LanguageType.Scalar.BOOL)
+        )
+    );
+
     private AuthorizationEmbeddedLanguageSchemas() {}
 
     public static EnvironmentSchema request() {
         return REQUEST;
+    }
+
+    /// Returns what a condition about a change of access can read.
+    public static EnvironmentSchema delegation() {
+        return DELEGATION;
     }
 
     public static EnvironmentSchema object(List<? extends QuerySchemaView> schemas) {
@@ -144,6 +185,10 @@ public final class AuthorizationEmbeddedLanguageSchemas {
 
     private static EnvironmentSchema.Field string() {
         return new EnvironmentSchema.Field(LanguageType.Scalar.STRING, false, false);
+    }
+
+    private static EnvironmentSchema.Field bool() {
+        return new EnvironmentSchema.Field(LanguageType.Scalar.BOOL, false, false);
     }
 
     private static EnvironmentSchema.Field strings(boolean nullable) {

@@ -27,7 +27,7 @@ class IdentityTransactionMetadataTest {
     @DisplayName("keeps Group list read-only and REQUIRED")
     void shouldExposeReadOnlyRequiredMetadataWhenGroupListIsInspected() {
         // Arrange
-        Method list = method("list", 4);
+        Method list = method("list", 5);
 
         // Act
         TransactionAttribute attribute = this.attributes.getTransactionAttribute(list, DefaultGroupService.class);
@@ -39,14 +39,14 @@ class IdentityTransactionMetadataTest {
     }
 
     /**
-     * Verifies that both public Group create overloads own an effective transaction boundary.
+     * Verifies that Group creation owns an effective transaction boundary.
      *
-     * Given: both production create overloads, including the short overload that delegates by self-invocation.
-     * Expect: Spring resolves non-read-only PROPAGATION_REQUIRED metadata for both overloads.
+     * Given: the production create operation.
+     * Expect: Spring resolves non-read-only PROPAGATION_REQUIRED metadata.
      */
     @Test
-    @DisplayName("keeps both Group create overloads transactional")
-    void shouldExposeRequiredWriteMetadataWhenGroupCreateOverloadsAreInspected() {
+    @DisplayName("keeps Group creation transactional")
+    void shouldExposeRequiredWriteMetadataWhenGroupCreateIsInspected() {
         // Arrange
         List<Method> creates = Arrays.stream(DefaultGroupService.class.getMethods())
             .filter(method -> method.getName().equals("create"))
@@ -61,7 +61,7 @@ class IdentityTransactionMetadataTest {
             .toList();
 
         // Assert
-        assertThat(creates).hasSize(2);
+        assertThat(creates).hasSize(1);
         assertThat(attributes).allSatisfy(attribute -> {
             assertThat(attribute).isNotNull();
             assertThat(attribute.isReadOnly()).isFalse();

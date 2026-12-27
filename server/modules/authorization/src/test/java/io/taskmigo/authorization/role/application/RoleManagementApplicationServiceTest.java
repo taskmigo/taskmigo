@@ -12,6 +12,9 @@ import static org.mockito.Mockito.when;
 
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.model.AuditOperation;
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.delegation.AccessState;
+import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.role.RoleException;
 import io.taskmigo.authorization.role.RoleInfo;
@@ -35,12 +38,14 @@ class RoleManagementApplicationServiceTest {
     private final RoleQueryRepository queries = mock(RoleQueryRepository.class);
     private final RoleCommandService commands = mock(RoleCommandService.class);
     private final StatementService statements = mock(StatementService.class);
+    private final AccessInventory access = mock(AccessInventory.class);
     private final AuditRecorder audits = mock(AuditRecorder.class);
     private final RoleManagementApplicationService service = new RoleManagementApplicationService(
         this.roles,
         this.queries,
         this.commands,
         this.statements,
+        this.access,
         this.audits
     );
 
@@ -54,22 +59,39 @@ class RoleManagementApplicationServiceTest {
     @DisplayName("writes profile, statements and children together with one audit entry")
     void shouldWriteEveryPartWhenAllChange() {
         // Arrange
-        Role role = Role.create(UUID.randomUUID(), "reader", "Reader", "Old", Set.of(UUID.randomUUID()));
+        Role role = Role.create(
+            UUID.randomUUID(),
+            AccessScope.INSTANCE,
+            "reader",
+            "Reader",
+            "Old",
+            Set.of(UUID.randomUUID())
+        );
         UUID newChild = UUID.randomUUID();
         UUID newStatement = UUID.randomUUID();
         ObjectAuthorizationPredicate<RoleInfo> authorization = authorization();
-        when(this.queries.findForUpdate(role.id(), authorization)).thenReturn(Optional.of(role));
+        when(this.queries.findForUpdate(AccessScope.INSTANCE, role.id(), authorization)).thenReturn(Optional.of(role));
         when(this.queries.findByIds(Set.of(role.id()))).thenReturn(List.of(info(role.id(), UUID.randomUUID())));
+        when(this.access.ofRole(AccessScope.INSTANCE, role.id())).thenReturn(AccessState.NOTHING);
 
         // Act
-        this.service.update(role.id(), authorization, " Writer ", null, Set.of(newChild), Set.of(newStatement));
+        this.service.update(
+            AccessScope.INSTANCE,
+            role.id(),
+            authorization,
+            " Writer ",
+            null,
+            Set.of(newChild),
+            Set.of(newStatement),
+            _ -> {}
+        );
 
         // Assert
         assertThat(role.profile().displayName()).isEqualTo("Writer");
         assertThat(role.profile().description()).isEqualTo("Old");
         assertThat(role.statementIds()).containsExactly(newStatement);
         verify(this.commands).save(role);
-        verify(this.roles).setChildRoles(role.id(), Set.of(newChild));
+        verify(this.roles).setChildRoles(AccessScope.INSTANCE, role.id(), Set.of(newChild));
         verify(this.audits).record(eq("role"), eq(role.id()), eq(AuditOperation.UPDATE), any());
     }
 
@@ -85,17 +107,27 @@ class RoleManagementApplicationServiceTest {
         // Arrange
         UUID statement = UUID.randomUUID();
         UUID child = UUID.randomUUID();
-        Role role = Role.create(UUID.randomUUID(), "reader", "Reader", null, Set.of(statement));
+        Role role = Role.create(UUID.randomUUID(), AccessScope.INSTANCE, "reader", "Reader", null, Set.of(statement));
         ObjectAuthorizationPredicate<RoleInfo> authorization = authorization();
-        when(this.queries.findForUpdate(role.id(), authorization)).thenReturn(Optional.of(role));
+        when(this.queries.findForUpdate(AccessScope.INSTANCE, role.id(), authorization)).thenReturn(Optional.of(role));
         when(this.queries.findByIds(Set.of(role.id()))).thenReturn(List.of(info(role.id(), child)));
+        when(this.access.ofRole(AccessScope.INSTANCE, role.id())).thenReturn(AccessState.NOTHING);
 
         // Act
-        this.service.update(role.id(), authorization, "Reader", null, Set.of(child), Set.of(statement));
+        this.service.update(
+            AccessScope.INSTANCE,
+            role.id(),
+            authorization,
+            "Reader",
+            null,
+            Set.of(child),
+            Set.of(statement),
+            _ -> {}
+        );
 
         // Assert
         verify(this.commands, never()).save(any());
-        verify(this.roles, never()).setChildRoles(any(), any());
+        verify(this.roles, never()).setChildRoles(any(), any(), any());
         verifyNoInteractions(this.audits);
     }
 
@@ -109,20 +141,37 @@ class RoleManagementApplicationServiceTest {
     @DisplayName("refuses to change or delete an installed role")
     void shouldReturnConflictWhenRoleIsManaged() {
         // Arrange
-        Role role = Role.install(UUID.randomUUID(), "administrator", "Administrator", null, Set.of());
+        Role role = Role.install(
+            UUID.randomUUID(),
+            AccessScope.INSTANCE,
+            "administrator",
+            "Administrator",
+            null,
+            Set.of()
+        );
         ObjectAuthorizationPredicate<RoleInfo> authorization = authorization();
-        when(this.queries.findForUpdate(role.id(), authorization)).thenReturn(Optional.of(role));
-        when(this.queries.findForDelete(role.id(), authorization)).thenReturn(Optional.of(role));
+        when(this.queries.findForUpdate(AccessScope.INSTANCE, role.id(), authorization)).thenReturn(Optional.of(role));
+        when(this.queries.findForDelete(AccessScope.INSTANCE, role.id(), authorization)).thenReturn(Optional.of(role));
 
         // Act + Assert
         assertThatThrownBy(() ->
-            this.service.update(role.id(), authorization, null, null, Set.of(UUID.randomUUID()), null)
+            this.service.update(
+                AccessScope.INSTANCE,
+                role.id(),
+                authorization,
+                null,
+                null,
+                Set.of(UUID.randomUUID()),
+                null,
+                _ -> {}
+            )
         ).isInstanceOfSatisfying(RoleException.class, exception ->
             assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
         );
-        assertThatThrownBy(() -> this.service.delete(role.id(), authorization)).isInstanceOfSatisfying(
-            RoleException.class,
-            exception -> assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
+        assertThatThrownBy(() ->
+            this.service.delete(AccessScope.INSTANCE, role.id(), authorization, _ -> {})
+        ).isInstanceOfSatisfying(RoleException.class, exception ->
+            assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
         );
         verifyNoInteractions(this.commands, this.roles, this.audits);
     }

@@ -2,8 +2,10 @@ package io.taskmigo.authorization.statement.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.StatementException;
 import io.taskmigo.authorization.statement.domain.Statement;
 import io.taskmigo.foundation.DomainFailureType;
@@ -76,13 +78,16 @@ class StatementUniqueConstraintIntegrationTest extends ApiIntegrationTestSupport
     private static Statement statement(String code) {
         return Statement.create(
             UUID.randomUUID(),
-            code,
-            null,
-            Effect.ALLOW,
-            Scope.REQUEST,
-            "GET",
-            "/api/v0/statements",
-            "return true;"
+            AccessScope.INSTANCE,
+            new StatementDefinition(
+                code,
+                null,
+                Effect.ALLOW,
+                Scope.REQUEST,
+                "GET",
+                "/api/v0/statements",
+                "return true;"
+            )
         );
     }
 

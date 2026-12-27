@@ -1,11 +1,13 @@
 package io.taskmigo.authorization.request.application.service;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.core.AuthorizationException;
 import io.taskmigo.authorization.embeddedlanguage.AuthorizationEmbeddedLanguageSchemas;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.InvalidAttribute;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.ResourceReading;
 import io.taskmigo.authorization.request.AssumedAccess;
+import io.taskmigo.authorization.request.ConditionFunctions;
 import io.taskmigo.authorization.request.application.api.StatementPlayground;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.AttributeProblem.Kind;
 import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
@@ -16,6 +18,8 @@ import io.taskmigo.authorization.request.application.service.StatementAssessor.A
 import io.taskmigo.authorization.request.application.service.StatementAssessor.Compiled;
 import io.taskmigo.authorization.request.application.service.StatementAssessor.Ruling;
 import io.taskmigo.authorization.statement.ApiInfo;
+import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.TargetInfo;
 import io.taskmigo.authorization.statement.application.api.StatementService;
@@ -67,9 +71,14 @@ public final class StatementPlaygroundService implements StatementPlayground {
         Map<UUID, StatementInfo> referenced = new LinkedHashMap<>();
         List<Result> results = new ArrayList<>();
         for (Request request : requests) {
-            Tested tested = new Tested(request.principal().id(), request.assumed());
+            Tested tested = new Tested(request.action().accessScope(), request.principal().id(), request.assumed());
             Resolution resolution = byUser.computeIfAbsent(tested, user ->
-                this.effective.resolve(user.id(), user.assumed(), valid == null ? Set.of() : valid.roleIds())
+                this.effective.resolve(
+                    user.accessScope(),
+                    user.id(),
+                    user.assumed(),
+                    valid == null ? Set.of() : valid.roleIds()
+                )
             );
             Result result = this.evaluate(valid, request, resolution, compiled);
             results.add(result);
@@ -85,8 +94,22 @@ public final class StatementPlaygroundService implements StatementPlayground {
     }
 
     private @Nullable String error(Draft draft) {
+        if (draft.scope() == Scope.DELEGATION) {
+            return "A Statement of Delegation scope cannot be tested, because only a real change of access is judged";
+        }
         try {
-            this.statements.check(draft.effect(), draft.scope(), draft.method(), draft.path(), draft.policy());
+            this.statements.check(
+                new StatementDefinition(
+                    null,
+                    null,
+                    draft.effect(),
+                    draft.scope(),
+                    draft.method(),
+                    draft.path(),
+                    draft.policy(),
+                    draft.applicability()
+                )
+            );
             return null;
         } catch (AuthorizationException exception) {
             return exception.getMessage();
@@ -125,26 +148,30 @@ public final class StatementPlaygroundService implements StatementPlayground {
         DraftReach reach = null;
         if (draft != null) {
             boolean held = draft.roleIds().isEmpty() || !resolution.candidates().isEmpty();
-            Assessment assessment = held
-                ? this.assessor.assess(
-                      info(draft),
-                      resolution.candidates(),
-                      request.action().method(),
-                      request.action().path(),
-                      compiled,
-                      conditions,
-                      reading,
-                      missing
-                  )
-                : null;
+            boolean applies = draft.applicability().covers(request.action().accessScope());
+            Assessment assessment =
+                held && applies
+                    ? this.assessor.assess(
+                          info(draft),
+                          resolution.candidates(),
+                          request.action().method(),
+                          request.action().path(),
+                          compiled,
+                          conditions,
+                          reading,
+                          missing
+                      )
+                    : null;
             if (assessment != null) {
                 assessments.add(assessment);
             }
             reach = !held
                 ? DraftReach.ROLE_NOT_HELD
-                : assessment == null
-                  ? DraftReach.TARGET_MISMATCH
-                  : DraftReach.EVALUATED;
+                : !applies
+                  ? DraftReach.OTHER_ACCESS_SCOPE
+                  : assessment == null
+                    ? DraftReach.TARGET_MISMATCH
+                    : DraftReach.EVALUATED;
         }
         for (SourcedStatement sourced : resolution.statements()) {
             Assessment assessment = this.assessor.assess(
@@ -189,22 +216,25 @@ public final class StatementPlaygroundService implements StatementPlayground {
     }
 
     /// Answers functions about stored data, except about a made-up user, who has only what the input assumes.
-    private FunctionCalls functions(Request request) {
+    private ConditionFunctions functions(Request request) {
         AssumedAccess assumed = request.assumed();
-        FunctionCalls stored = new RoleFunctions(this.roles);
+        ConditionFunctions stored = new RoleFunctions(this.roles);
         if (assumed == null) {
             return stored;
         }
         List<Object> madeUp = List.of(List.of(request.principal().id().toString()));
-        return (String name, List<@Nullable Object> arguments) ->
-            name.equals(AuthorizationEmbeddedLanguageSchemas.ROLES_OF_USERS) && arguments.equals(madeUp)
-                ? Stream.concat(
-                      this.roles.ofRoles(assumed.roleIds()).stream(),
-                      this.roles.ofGroups(assumed.groupIds()).stream()
-                  )
-                      .distinct()
-                      .toList()
-                : stored.call(name, arguments);
+        return owner -> {
+            FunctionCalls others = stored.of(owner);
+            return (String name, List<@Nullable Object> arguments) ->
+                name.equals(AuthorizationEmbeddedLanguageSchemas.ROLES_OF_USERS) && arguments.equals(madeUp)
+                    ? Stream.concat(
+                          this.roles.ofRoles(owner, assumed.roleIds()).stream(),
+                          this.roles.ofGroups(owner, assumed.groupIds()).stream()
+                      )
+                          .distinct()
+                          .toList()
+                    : others.call(name, arguments);
+        };
     }
 
     private static StatementInfo info(Draft draft) {
@@ -215,11 +245,13 @@ public final class StatementPlaygroundService implements StatementPlayground {
             draft.effect(),
             draft.scope(),
             new TargetInfo(new ApiInfo(draft.method(), draft.path())),
-            draft.policy()
+            draft.policy(),
+            AccessScope.INSTANCE,
+            draft.applicability()
         );
     }
 
-    private record Tested(UUID id, @Nullable AssumedAccess assumed) {}
+    private record Tested(AccessScope accessScope, UUID id, @Nullable AssumedAccess assumed) {}
 
     private static boolean isDraft(Assessment assessment) {
         return assessment.statement().id().equals(DRAFT_ID);

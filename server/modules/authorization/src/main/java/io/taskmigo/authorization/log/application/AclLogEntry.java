@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.log.application;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.log.ObjectState;
 import io.taskmigo.authorization.log.RecordedRequest.Header;
 import io.taskmigo.authorization.request.StatementSource;
@@ -15,6 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 /// One explained and masked request.
 ///
+/// @param accessScope the access scope in which the request was decided
 /// @param decidedIn the scope whose Statements decided
 /// @param objectId the one object that the request addressed, or null when there was none
 /// @param objectValues the attributes that a Statement compared, by logical path
@@ -24,6 +26,7 @@ public record AclLogEntry(
     Instant occurredAt,
     Actor actor,
     Access access,
+    AccessScope accessScope,
     String method,
     String path,
     int status,

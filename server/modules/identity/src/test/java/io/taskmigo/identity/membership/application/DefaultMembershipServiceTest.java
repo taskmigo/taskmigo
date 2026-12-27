@@ -5,6 +5,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.application.internal.UserCommandService;
@@ -23,8 +24,10 @@ class DefaultMembershipServiceTest {
     /**
      * Verifies Membership replacement mutates only changed direct memberships while holding the User mutation lock.
      *
-     * Given: a User belongs to group A and desired membership contains group B only.
-     * Expect: the User row is locked before membership state is read and only the changed memberships are persisted.
+     * Given: a User belongs to group A and to a Group of another access scope, and desired membership contains group B
+     * only.
+     * Expect: the User row is locked before membership state is read and only the changed memberships are persisted;
+     * the one in the other access scope stays.
      */
     @Test
     @DisplayName("updates only changed direct memberships under the user lock")
@@ -34,20 +37,23 @@ class DefaultMembershipServiceTest {
         UUID current = UUID.randomUUID();
         UUID requested = UUID.randomUUID();
         MembershipRepository memberships = mock(MembershipRepository.class);
-        when(memberships.groupsForUser(userId)).thenReturn(List.of(current));
+        UUID elsewhere = UUID.randomUUID();
+        when(memberships.groupsForUser(userId)).thenReturn(List.of(current, elsewhere));
         GroupService groups = mock(GroupService.class);
+        when(groups.ownedGroups(AccessScope.INSTANCE, List.of(current, elsewhere))).thenReturn(Set.of(current));
         UserCommandService users = mock(UserCommandService.class);
         when(users.findByIdForUpdate(userId)).thenReturn(Optional.of(activeUser(userId)));
         var service = new DefaultMembershipService(memberships, groups, users);
 
         // Act
-        service.setGroupsForUser(userId, Set.of(requested));
+        service.setGroupsForUser(AccessScope.INSTANCE, userId, Set.of(requested));
 
         // Assert
         verify(users).findByIdForUpdate(userId);
-        verify(groups).requireGroups(Set.of(requested));
+        verify(groups).requireGroups(AccessScope.INSTANCE, Set.of(requested));
         verify(memberships).add(requested, userId);
         verify(memberships).remove(current, userId);
+        verify(memberships, never()).remove(elsewhere, userId);
     }
 
     /**
@@ -70,11 +76,11 @@ class DefaultMembershipServiceTest {
         var service = new DefaultMembershipService(memberships, groups, users);
 
         // Act
-        service.setGroupsForUser(userId, List.of(groupId, groupId));
+        service.setGroupsForUser(AccessScope.INSTANCE, userId, List.of(groupId, groupId));
 
         // Assert
         verify(users).findByIdForUpdate(userId);
-        verify(groups).requireGroups(Set.of(groupId));
+        verify(groups).requireGroups(AccessScope.INSTANCE, Set.of(groupId));
         verify(memberships).add(groupId, userId);
         verify(memberships, never()).remove(groupId, userId);
     }
@@ -98,10 +104,10 @@ class DefaultMembershipServiceTest {
         var service = new DefaultMembershipService(memberships, groups, users);
 
         // Act
-        service.addMember(groupId, userId);
+        service.addMember(AccessScope.INSTANCE, groupId, userId);
 
         // Assert
-        verify(groups).requireGroups(Set.of(groupId));
+        verify(groups).requireGroups(AccessScope.INSTANCE, Set.of(groupId));
         verify(users).findByIdForUpdate(userId);
         verify(memberships).add(groupId, userId);
     }

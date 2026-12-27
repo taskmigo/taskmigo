@@ -1,8 +1,11 @@
 package io.taskmigo.authorization.statement.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.statement.ApiInfo;
+import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.TargetInfo;
 import io.taskmigo.authorization.statement.domain.Statement;
@@ -25,7 +28,14 @@ public class StatementEntity {
     @Id
     UUID id;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "access_scope_id", nullable = false, updatable = false)
+    UUID accessScopeId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "access_scope_type", nullable = false, updatable = false, length = 16)
+    AccessScope.Type accessScopeType;
+
+    @Column(nullable = false)
     String code;
 
     @Column(length = 1000)
@@ -49,6 +59,18 @@ public class StatementEntity {
     @Column(nullable = false, columnDefinition = "text")
     String policy;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    Applicability.Kind applicability;
+
+    @Column(name = "applicable_scope_id")
+    @Nullable
+    UUID applicableScopeId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "applicable_scope_type", length = 16)
+    AccessScope.@Nullable Type applicableScopeType;
+
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     @Nullable
     Instant createdAt;
@@ -61,13 +83,10 @@ public class StatementEntity {
 
     private StatementEntity(Statement statement) {
         this.id = statement.id();
+        this.accessScopeId = statement.accessScope().id();
+        this.accessScopeType = statement.accessScope().type();
         this.code = statement.code().value();
-        this.description = statement.description();
-        this.effect = statement.effect();
-        this.scope = statement.scope();
-        this.method = statement.target().method();
-        this.path = statement.target().path();
-        this.policy = statement.policy().source();
+        this.update(statement);
     }
 
     static StatementEntity from(Statement statement) {
@@ -77,23 +96,49 @@ public class StatementEntity {
     Statement toDomain() {
         return Statement.restore(
             this.id,
-            this.code,
-            this.description,
-            this.effect,
-            this.scope,
-            this.method,
-            this.path,
-            this.policy
+            this.accessScope(),
+            new StatementDefinition(
+                this.code,
+                this.description,
+                this.effect,
+                this.scope,
+                this.method,
+                this.path,
+                this.policy,
+                this.applicability()
+            )
         );
     }
 
-    void update(Statement statement) {
+    final void update(Statement statement) {
         this.description = statement.description();
         this.effect = statement.effect();
         this.scope = statement.scope();
         this.method = statement.target().method();
         this.path = statement.target().path();
         this.policy = statement.policy().source();
+        Applicability requested = statement.applicability();
+        AccessScope only = requested.scope();
+        this.applicability = requested.kind();
+        this.applicableScopeId = only == null ? null : only.id();
+        this.applicableScopeType = only == null ? requested.scopeType() : only.type();
+    }
+
+    private AccessScope accessScope() {
+        return new AccessScope(this.accessScopeType, this.accessScopeId);
+    }
+
+    private Applicability applicability() {
+        return switch (this.applicability) {
+            case EXACT -> Applicability.exact(
+                new AccessScope(
+                    Objects.requireNonNull(this.applicableScopeType),
+                    Objects.requireNonNull(this.applicableScopeId)
+                )
+            );
+            case SCOPE_TYPE -> Applicability.everyOf(Objects.requireNonNull(this.applicableScopeType));
+            case ALL -> Applicability.ALL;
+        };
     }
 
     /// Returns the projection consumed by runtime authorization and public Statement queries.
@@ -105,7 +150,9 @@ public class StatementEntity {
             this.effect,
             this.scope,
             new TargetInfo(new ApiInfo(this.method, this.path)),
-            this.policy
+            this.policy,
+            this.accessScope(),
+            this.applicability()
         );
     }
 

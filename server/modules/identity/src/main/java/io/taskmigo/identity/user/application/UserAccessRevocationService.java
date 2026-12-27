@@ -6,9 +6,8 @@ import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryServic
 import io.taskmigo.identity.authorization.IdentitySubjects;
 import io.taskmigo.identity.membership.application.internal.MembershipCleanupService;
 import io.taskmigo.identity.user.domain.User;
-import java.util.Set;
 
-/// Revokes all active access owned directly by a User without treating deletion cleanup as a normal User mutation.
+/// Revokes all active access that a User has directly, in every access scope, without treating deletion cleanup as a normal User mutation.
 public final class UserAccessRevocationService {
 
     private final SubjectGrantQueryService grantQueries;
@@ -34,8 +33,7 @@ public final class UserAccessRevocationService {
         boolean statements = !this.grantQueries.statementIds(subject).isEmpty();
         boolean sessions = this.sessions.revoke(user.id(), user.username().value());
 
-        this.grantAssignments.setRoles(subject, Set.of());
-        this.grantAssignments.setStatements(subject, Set.of());
+        this.grantAssignments.removeAll(subject);
         boolean groups = this.memberships.removeAllForUser(user.id());
 
         return new UserAccessRevocation(roles, statements, groups, sessions);

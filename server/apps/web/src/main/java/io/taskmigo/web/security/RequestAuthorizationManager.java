@@ -1,5 +1,6 @@
 package io.taskmigo.web.security;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
@@ -13,7 +14,11 @@ import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.web.api.support.SelfServiceRoutes;
 import io.taskmigo.web.request.JsonRequestBody;
 import io.taskmigo.web.request.RequestRecording;
+import io.taskmigo.web.security.accessscope.AccessScopeSelection;
+import io.taskmigo.web.security.accessscope.ScopeSupport;
+import io.taskmigo.web.security.objectauthorization.ApiRoute;
 import io.taskmigo.web.security.objectauthorization.ApiRouteCatalog;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
@@ -38,11 +43,18 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
     private final RequestAuthorization authorization;
     private final UserService users;
     private final ApiRouteCatalog routes;
+    private final AccessScopeSelection scopes;
 
-    RequestAuthorizationManager(RequestAuthorization authorization, UserService users, ApiRouteCatalog routes) {
+    RequestAuthorizationManager(
+        RequestAuthorization authorization,
+        UserService users,
+        ApiRouteCatalog routes,
+        AccessScopeSelection scopes
+    ) {
         this.authorization = authorization;
         this.users = users;
         this.routes = routes;
+        this.scopes = scopes;
     }
 
     @Override
@@ -91,20 +103,24 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
                 displayName = user.displayName();
             }
             RequestRecording.actorName(context.getRequest(), displayName);
-            String requestPath = context.getRequest().getRequestURI();
-            if ("user".equals(principalType) && SelfServiceRoutes.contains(requestPath)) {
+            // #688: The framework answers HEAD with the GET operation, so the Statements for GET decide both.
+            String method = context.getRequest().getMethod().equals("HEAD") ? "GET" : context.getRequest().getMethod();
+            String path = context.getRequest().getRequestURI();
+            AccessScope accessScope = this.accessScope(context.getRequest(), method, path);
+            if (accessScope == null) {
+                return new AuthorizationDecision(false);
+            }
+            if ("user".equals(principalType) && SelfServiceRoutes.contains(path)) {
                 return new AuthorizationDecision(true);
             }
             Object cachedDecision = context.getRequest().getAttribute(DECISION_ATTRIBUTE);
             if (cachedDecision instanceof Boolean decision) {
                 return new AuthorizationDecision(decision);
             }
-            // #688: The framework answers HEAD with the GET operation, so the Statements for GET decide both.
-            String method = context.getRequest().getMethod().equals("HEAD") ? "GET" : context.getRequest().getMethod();
-            String path = context.getRequest().getRequestURI();
             RequestAuthorizationResult result = this.authorization.authorize(
                 new AuthorizationPrincipal(id, principalUsername(jwt, current)),
                 new AuthorizationRequest(
+                    accessScope,
                     method,
                     path,
                     this.routes.variables(method, path),
@@ -118,6 +134,12 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
             LOGGER.warn("Request authorization failed closed for principal {}", userId, exception);
             return new AuthorizationDecision(false);
         }
+    }
+
+    /// Returns where the request is decided, or null when its selection must be refused.
+    private @Nullable AccessScope accessScope(HttpServletRequest request, String method, String path) {
+        ScopeSupport support = this.routes.find(method, path).map(ApiRoute::scopes).orElse(ScopeSupport.NONE);
+        return this.scopes.select(request.getQueryString(), support, method).orElse(null);
     }
 
     private static String principalUsername(Jwt jwt, Authentication authentication) {

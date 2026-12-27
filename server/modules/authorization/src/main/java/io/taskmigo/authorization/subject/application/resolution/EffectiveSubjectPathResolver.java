@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.subject.application.resolution;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.SubjectRef;
 import java.util.Collection;
 import java.util.List;
@@ -28,6 +29,6 @@ public interface EffectiveSubjectPathResolver {
         }
     }
 
-    /// A subject with its display name.
-    record Step(UUID id, String name) {}
+    /// A subject with its display name and the access scope that owns it.
+    record Step(UUID id, String name, AccessScope accessScope) {}
 }

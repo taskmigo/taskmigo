@@ -8,4 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 interface RoleHierarchyClosureRepository extends JpaRepository<RoleHierarchyClosureEntity, RoleHierarchyClosureId> {
     List<RoleHierarchyClosureEntity> findAllByIdAncestorRoleIdIn(Collection<UUID> ancestorRoleIds);
+
+    boolean existsByIdDescendantRoleIdAndIdAncestorRoleIdNot(UUID descendantRoleId, UUID ancestorRoleId);
 }

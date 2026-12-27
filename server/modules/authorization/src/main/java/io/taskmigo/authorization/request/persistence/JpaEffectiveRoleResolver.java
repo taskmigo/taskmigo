@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.request.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
 import io.taskmigo.authorization.role.application.RoleEffectiveStatementRepository;
 import io.taskmigo.authorization.subject.SubjectRef;
@@ -38,8 +39,10 @@ public class JpaEffectiveRoleResolver implements EffectiveRoleResolver {
     }
 
     @Override
-    public List<String> ofUsers(Collection<UUID> userIds) {
+    public List<String> ofUsers(AccessScope accessScope, Collection<UUID> userIds) {
         return this.granted(
+            accessScope,
+
             Set.copyOf(userIds)
                 .stream()
                 .flatMap(id -> this.subjects.resolve(id).stream())
@@ -48,16 +51,16 @@ public class JpaEffectiveRoleResolver implements EffectiveRoleResolver {
     }
 
     @Override
-    public List<String> ofGroups(Collection<UUID> groupIds) {
-        return this.granted(this.subjects.expandGroups(groupIds));
+    public List<String> ofGroups(AccessScope accessScope, Collection<UUID> groupIds) {
+        return this.granted(accessScope, this.subjects.expandGroups(groupIds));
     }
 
     @Override
-    public List<String> ofRoles(Collection<UUID> roleIds) {
-        return this.roles.codesForRoles(roleIds).stream().sorted().toList();
+    public List<String> ofRoles(AccessScope accessScope, Collection<UUID> roleIds) {
+        return this.roles.codesForRoles(accessScope, roleIds).stream().sorted().toList();
     }
 
-    private List<String> granted(Set<SubjectRef> effective) {
-        return this.ofRoles(this.grants.roleIdsOf(effective));
+    private List<String> granted(AccessScope accessScope, Set<SubjectRef> effective) {
+        return this.ofRoles(accessScope, this.grants.roleIdsOf(effective));
     }
 }

@@ -8,6 +8,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -109,6 +111,38 @@ class FunctionCallLanguageTest {
         assertThatThrownBy(() -> source.evaluate(roots("a", null)))
             .isInstanceOf(EmbeddedLanguageException.class)
             .hasMessageContaining("function is not available");
+    }
+
+    /// Verifies that a consumer learns which answers of a function matter to a condition.
+    /// Given: conditions that look for constant texts, directly, through a constant or written with an escape, and ones
+    /// that use the answer in another way.
+    /// Expect: the texts of the first kind, and none for the second kind, because any answer may matter.
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '~',
+        nullValues = "any",
+        textBlock = """
+        return request.id == "x";                                                    ~ ''
+        return "A" in upper([request.id]);                                           ~ A
+        return !("A" in upper([request.id])) && request.id != "x";                   ~ A
+        const text = "A"; const found = text in upper([request.id]); return found;   ~ A
+        return "\\u0041" in upper([request.id]) || "B" in upper(["b"]);              ~ A B
+        return "A" in upper(upper([request.id]));                                    ~ any
+        return upper([request.id]) == ["A"];                                         ~ any
+        return request.id in upper([request.id]);                                    ~ any
+        return "A" in upper([request.id]) || request.id in upper(["x"]);             ~ any
+        return any(upper([request.id]), text => text == "A");                        ~ any
+        """
+    )
+    @DisplayName("knows which texts a condition looks for")
+    void shouldFindSoughtTextsWhenConditionLooksForConstants(String policy, @Nullable String texts) {
+        Optional<Set<String>> sought = this.compile(policy).textsSoughtIn(Set.of("upper"));
+
+        if (texts == null) {
+            assertThat(sought).isEmpty();
+        } else {
+            assertThat(sought).contains(texts.isEmpty() ? Set.of() : Set.of(texts.split(" ")));
+        }
     }
 
     private CompiledSource compile(String policy) {

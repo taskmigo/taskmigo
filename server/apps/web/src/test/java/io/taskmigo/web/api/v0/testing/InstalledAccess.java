@@ -1,6 +1,8 @@
 package io.taskmigo.web.api.v0.testing;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.provisioning.application.api.AuthorizationProvisioningService;
+import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.identity.provisioning.application.api.GroupProvisioningService;
@@ -38,13 +40,17 @@ public record InstalledAccess(Map<String, UUID> roles, Map<String, UUID> groups)
         for (StatementDefinition statement : read("statements.yaml", StatementDefinition.class)) {
             UUID id = authorization
                 .reconcileStatement(
-                    statement.code(),
-                    statement.description(),
-                    Effect.from(statement.effect()),
-                    Scope.from(statement.scope()),
-                    statement.target().api().method(),
-                    statement.target().api().path(),
-                    statement.policy()
+                    AccessScope.INSTANCE,
+                    new io.taskmigo.authorization.statement.StatementDefinition(
+                        statement.code(),
+                        statement.description(),
+                        Effect.from(statement.effect()),
+                        Scope.from(statement.scope()),
+                        statement.target().api().method(),
+                        statement.target().api().path(),
+                        statement.policy(),
+                        applicability(statement.appliesTo())
+                    )
                 )
                 .id();
             statementIds.put(statement.code(), id);
@@ -54,6 +60,7 @@ public record InstalledAccess(Map<String, UUID> roles, Map<String, UUID> groups)
         for (RoleDefinition role : read("roles.yaml", RoleDefinition.class)) {
             UUID id = authorization
                 .reconcileRole(
+                    AccessScope.INSTANCE,
                     role.code(),
                     role.displayName(),
                     role.description(),
@@ -91,6 +98,16 @@ public record InstalledAccess(Map<String, UUID> roles, Map<String, UUID> groups)
             .toList();
     }
 
+    private static Applicability applicability(@Nullable String appliesTo) {
+        return switch (appliesTo) {
+            case null -> Applicability.exact(AccessScope.INSTANCE);
+            case "organizations" -> Applicability.everyOf(AccessScope.Type.ORGANIZATION);
+            case "projects" -> Applicability.everyOf(AccessScope.Type.PROJECT);
+            case "everywhere" -> Applicability.ALL;
+            default -> throw new IllegalArgumentException(appliesTo);
+        };
+    }
+
     /// Reads the definitions of a file, without those that an upgrade removes.
     private static <T> List<T> read(String file, Class<T> type) {
         try (InputStream content = new ClassPathResource("installed-access/" + file).getInputStream()) {
@@ -111,7 +128,8 @@ public record InstalledAccess(Map<String, UUID> roles, Map<String, UUID> groups)
         String effect,
         String scope,
         Target target,
-        String policy
+        String policy,
+        @Nullable String appliesTo
     ) {}
 
     private record Target(Api api) {}

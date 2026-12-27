@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.subject.application;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import java.util.Set;
@@ -17,8 +18,18 @@ public class DefaultSubjectGrantQueryService implements SubjectGrantQueryService
     }
 
     @Override
+    public Set<UUID> roleIds(AccessScope accessScope, SubjectRef subject) {
+        return this.grants.load(accessScope, subject).roleIds();
+    }
+
+    @Override
     public Set<UUID> roleIds(SubjectRef subject) {
         return this.grants.load(subject).roleIds();
+    }
+
+    @Override
+    public Set<UUID> statementIds(AccessScope accessScope, SubjectRef subject) {
+        return this.grants.load(accessScope, subject).statementIds();
     }
 
     @Override

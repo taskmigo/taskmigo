@@ -50,7 +50,9 @@ public record IdentityAccessDefinition(
         }
     }
 
-    /// Defines one managed Access Control Statement.
+    /// Defines one managed Access Control Statement of the Instance.
+    ///
+    /// @param appliesTo organizations, projects or everywhere, or null for the Instance alone
     public record Statement(
         String code,
         @Nullable String description,
@@ -58,6 +60,7 @@ public record IdentityAccessDefinition(
         String scope,
         Target target,
         String policy,
+        @Nullable String appliesTo,
         Boolean absent
     ) {
         public Statement {

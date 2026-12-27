@@ -58,6 +58,12 @@ public final class CompiledSource {
         return RequiredRoots.pathsBelow(root, this.program.expression());
     }
 
+    /// Returns the constant texts that this source looks for in the lists that the functions return, so a consumer can
+    /// tell which answers matter. It is empty when the source uses an answer in any other way, so that any may matter.
+    public Optional<Set<String>> textsSoughtIn(Set<String> functions) {
+        return SoughtTexts.of(this.program.expression(), functions);
+    }
+
     /// Partially evaluates this source against the roots currently known to the consumer.
     public PartialProgram partialEvaluate(Map<String, ?> knownRoots) {
         return PARTIAL_EVALUATOR.partial(this.program, knownRoots);

@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.taskmigo.audit.context.AuditContexts;
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.membership.application.api.MembershipService;
 import io.taskmigo.identity.user.UserInfo;
@@ -121,7 +123,7 @@ class UserController {
         ResolvedObjectAuthorization<UserInfo> authorization = this.objectAuthorization.resolve();
         UserInfo user = this.users.read(userId, authorization.predicate());
         AccessAssembler.Result access = this.access.assemble(
-            this.memberships.groupsForUser(userId),
+            this.memberships.groupsForUser(AccessScope.INSTANCE, userId),
             this.users.roleIds(userId)
         );
         return this.responses.ok(Detail.from(user, access.groups(), access.roles()), "resource.user.read", "User read");
@@ -138,7 +140,8 @@ class UserController {
         @PathVariable UUID userId,
         @Valid @RequestBody UpdateRequest request,
         JwtAuthenticationToken authentication,
-        HttpServletRequest httpRequest
+        HttpServletRequest httpRequest,
+        AuthorizationContext context
     ) {
         ResolvedObjectAuthorization<UserInfo> authorization = this.objectAuthorization.resolve();
         AuditContexts.run(RequestAuditContexts.of(authentication, httpRequest), () ->
@@ -149,7 +152,8 @@ class UserController {
                 request.firstName(),
                 request.lastName(),
                 request.roleIds(),
-                request.groupIds()
+                request.groupIds(),
+                context.delegation()
             )
         );
         return this.responses.ok("resource.user.updated", "User updated");
@@ -180,7 +184,8 @@ class UserController {
     ResponseEntity<ApiResponse<Map<String, UUID>, ApiResponse.BasicMeta>> create(
         @Valid @RequestBody Request request,
         JwtAuthenticationToken authentication,
-        HttpServletRequest httpRequest
+        HttpServletRequest httpRequest,
+        AuthorizationContext context
     ) {
         UUID id = AuditContexts.call(RequestAuditContexts.of(authentication, httpRequest), () ->
             this.registrations.register(
@@ -189,7 +194,8 @@ class UserController {
                 request.firstName(),
                 request.lastName(),
                 request.roleIds(),
-                request.groupIds()
+                request.groupIds(),
+                context.delegation()
             )
         );
         return this.responses.created(

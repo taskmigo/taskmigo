@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.StatementException;
 import io.taskmigo.authorization.statement.domain.Statement;
 import io.taskmigo.foundation.DomainFailureType;
@@ -41,13 +43,16 @@ class JpaStatementCommandRepositoryTest {
         // Arrange
         Statement statement = Statement.create(
             UUID.randomUUID(),
-            "duplicate_statement",
-            null,
-            Effect.ALLOW,
-            Scope.REQUEST,
-            "GET",
-            "/api/v0/statements",
-            "return true;"
+            AccessScope.INSTANCE,
+            new StatementDefinition(
+                "duplicate_statement",
+                null,
+                Effect.ALLOW,
+                Scope.REQUEST,
+                "GET",
+                "/api/v0/statements",
+                "return true;"
+            )
         );
         DataIntegrityViolationException cause = new DataIntegrityViolationException("duplicate statement code");
         when(this.statements.findById(statement.id())).thenReturn(Optional.empty());

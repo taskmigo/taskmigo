@@ -1,5 +1,6 @@
 package io.taskmigo.identity.group.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.group.GroupInfo;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -57,24 +59,47 @@ public class JpaGroupQueryRepository implements GroupQueryRepository {
     }
 
     @Override
-    public boolean containsAll(Collection<UUID> ids) {
+    public boolean containsAll(AccessScope accessScope, Collection<UUID> ids) {
         Set<UUID> requested = Set.copyOf(ids);
-        return this.groups.findAllById(requested).size() == requested.size();
+        return this.owned(accessScope, requested).size() == requested.size();
     }
 
     @Override
-    public Optional<GroupInfo> findForRead(UUID id, ObjectAuthorizationPredicate<GroupInfo> authorization) {
-        return this.authorizedFind(id, authorization, this.readBinder).map(JpaGroupQueryRepository::info);
+    public Set<UUID> owned(AccessScope accessScope, Collection<UUID> ids) {
+        return ids.isEmpty()
+            ? Set.of()
+            : this.groups
+                  .findAllByAccessScopeIdAndIdIn(accessScope.id(), ids)
+                  .stream()
+                  .map(GroupEntity::id)
+                  .collect(Collectors.toUnmodifiableSet());
     }
 
     @Override
-    public Optional<Group> findForUpdate(UUID id, ObjectAuthorizationPredicate<GroupInfo> authorization) {
-        return this.authorizedFind(id, authorization, this.updateBinder).map(GroupEntity::toDomain);
+    public Optional<GroupInfo> findForRead(
+        AccessScope accessScope,
+        UUID id,
+        ObjectAuthorizationPredicate<GroupInfo> authorization
+    ) {
+        return this.authorizedFind(accessScope, id, authorization, this.readBinder).map(JpaGroupQueryRepository::info);
     }
 
     @Override
-    public Optional<Group> findForDelete(UUID id, ObjectAuthorizationPredicate<GroupInfo> authorization) {
-        return this.authorizedFind(id, authorization, this.deleteBinder).map(GroupEntity::toDomain);
+    public Optional<Group> findForUpdate(
+        AccessScope accessScope,
+        UUID id,
+        ObjectAuthorizationPredicate<GroupInfo> authorization
+    ) {
+        return this.authorizedFind(accessScope, id, authorization, this.updateBinder).map(GroupEntity::toDomain);
+    }
+
+    @Override
+    public Optional<Group> findForDelete(
+        AccessScope accessScope,
+        UUID id,
+        ObjectAuthorizationPredicate<GroupInfo> authorization
+    ) {
+        return this.authorizedFind(accessScope, id, authorization, this.deleteBinder).map(GroupEntity::toDomain);
     }
 
     @Override
@@ -84,6 +109,7 @@ public class JpaGroupQueryRepository implements GroupQueryRepository {
 
     @Override
     public OffsetPage<GroupInfo> list(
+        AccessScope accessScope,
         int page,
         int perPage,
         ListQuerySpec<GroupInfo> query,
@@ -95,7 +121,7 @@ public class JpaGroupQueryRepository implements GroupQueryRepository {
         Specification<GroupEntity> clientFilter = this.queryBinder.bind(query.predicate());
         Specification<GroupEntity> ordering = JpaQuerySortSpecifications.bind(query, this.listSchema);
         var result = this.groups.findAll(
-            JpaQuerySpecifications.authorized(authorizationSpec, clientFilter).and(ordering),
+            ownedBy(accessScope).and(JpaQuerySpecifications.authorized(authorizationSpec, clientFilter)).and(ordering),
             pageable
         );
         return new OffsetPage<>(
@@ -106,17 +132,26 @@ public class JpaGroupQueryRepository implements GroupQueryRepository {
     }
 
     @Override
-    public List<GroupInfo> findByCodes(Collection<String> codes) {
-        return this.groups.findAllByCodeIn(codes).stream().map(JpaGroupQueryRepository::info).toList();
+    public List<GroupInfo> findByCodes(AccessScope accessScope, Collection<String> codes) {
+        return this.groups
+            .findAllByAccessScopeIdAndCodeIn(accessScope.id(), codes)
+            .stream()
+            .map(JpaGroupQueryRepository::info)
+            .toList();
     }
 
     private Optional<GroupEntity> authorizedFind(
+        AccessScope accessScope,
         UUID id,
         ObjectAuthorizationPredicate<GroupInfo> authorization,
         ObjectAuthorizationPredicateBinder<GroupInfo, GroupEntity> binder
     ) {
-        Specification<GroupEntity> target = (root, query, builder) -> builder.equal(root.get(GroupEntity_.id), id);
-        return this.groups.findOne(target.and(binder.bind(authorization)));
+        Specification<GroupEntity> target = (root, _, builder) -> builder.equal(root.get(GroupEntity_.id), id);
+        return this.groups.findOne(target.and(ownedBy(accessScope)).and(binder.bind(authorization)));
+    }
+
+    private static Specification<GroupEntity> ownedBy(AccessScope accessScope) {
+        return (root, _, builder) -> builder.equal(root.get(GroupEntity_.accessScopeId), accessScope.id());
     }
 
     private static GroupInfo info(GroupEntity group) {
@@ -145,7 +180,8 @@ public class JpaGroupQueryRepository implements GroupQueryRepository {
             group.displayName(),
             group.description(),
             group.managed(),
-            children
+            children,
+            group.accessScope()
         );
     }
 }

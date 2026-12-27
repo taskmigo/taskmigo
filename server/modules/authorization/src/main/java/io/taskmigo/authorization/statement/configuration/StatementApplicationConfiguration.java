@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.statement.configuration;
 
+import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.authorization.statement.application.DefaultStatementCommandService;
 import io.taskmigo.authorization.statement.application.DefaultStatementService;
 import io.taskmigo.authorization.statement.application.StatementCommandRepository;
@@ -22,7 +23,11 @@ class StatementApplicationConfiguration {
     }
 
     @Bean
-    StatementService defaultStatementService(StatementCommandService commands, StatementQueryRepository statements) {
-        return new DefaultStatementService(commands, statements);
+    StatementService defaultStatementService(
+        StatementCommandService commands,
+        StatementQueryRepository statements,
+        AuditRecorder audits
+    ) {
+        return new DefaultStatementService(commands, statements, audits);
     }
 }

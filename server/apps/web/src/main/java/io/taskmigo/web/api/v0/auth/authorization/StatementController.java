@@ -3,10 +3,14 @@ package io.taskmigo.web.api.v0.auth.authorization;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.taskmigo.audit.context.AuditContexts;
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.authorization.role.application.api.RoleAuthorizationService;
 import io.taskmigo.authorization.statement.ApiInfo;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.application.api.StatementService;
 import io.taskmigo.foundation.OffsetPage;
@@ -16,6 +20,7 @@ import io.taskmigo.web.api.support.objectauthorization.ObjectAuthorizationResolv
 import io.taskmigo.web.api.support.objectauthorization.ResolvedObjectAuthorization;
 import io.taskmigo.web.api.support.query.ListQueryOptions;
 import io.taskmigo.web.api.support.query.ListQueryResolver;
+import io.taskmigo.web.api.v0.support.audit.RequestAuditContexts;
 import io.taskmigo.web.api.v0.support.pagination.OffsetPageRequest;
 import io.taskmigo.web.api.v0.support.response.ApiResponse;
 import io.taskmigo.web.api.v0.support.response.ApiResponseFactory;
@@ -23,6 +28,8 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonError
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
+import io.taskmigo.web.security.accessscope.SelectedAccessScope;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -36,6 +43,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -55,6 +63,7 @@ class StatementController {
     private final RoleAuthorizationService roleAuthorization;
     private final ListQueryResolver queryResolver;
     private final ObjectAuthorizationResolver objectAuthorization;
+    private final StatementApplicability applicability;
     private final ApiResponseFactory responses;
 
     StatementController(
@@ -62,12 +71,14 @@ class StatementController {
         RoleAuthorizationService roleAuthorization,
         ListQueryResolver queryResolver,
         ObjectAuthorizationResolver objectAuthorization,
+        StatementApplicability applicability,
         ApiResponseFactory responses
     ) {
         this.statements = statements;
         this.roleAuthorization = roleAuthorization;
         this.queryResolver = queryResolver;
         this.objectAuthorization = objectAuthorization;
+        this.applicability = applicability;
         this.responses = responses;
     }
 
@@ -76,15 +87,28 @@ class StatementController {
     @OpenApiConflict
     @OpenApiUnsupportedMediaType
     @ResponseStatus(HttpStatus.CREATED)
-    ResponseEntity<ApiResponse<Map<String, UUID>, ApiResponse.BasicMeta>> create(@Valid @RequestBody Request request) {
-        UUID id = this.statements.create(
-            request.code(),
-            request.description(),
-            Effect.from(request.effect()),
-            Scope.from(request.scope()),
-            request.target().api().method(),
-            request.target().api().path(),
-            request.policy()
+    ResponseEntity<ApiResponse<Map<String, UUID>, ApiResponse.BasicMeta>> create(
+        @Valid @RequestBody Request request,
+        JwtAuthenticationToken authentication,
+        HttpServletRequest httpRequest,
+        @SelectedAccessScope AccessScope accessScope,
+        AuthorizationContext context
+    ) {
+        UUID id = AuditContexts.call(RequestAuditContexts.of(authentication, httpRequest), () ->
+            this.statements.create(
+                accessScope,
+                new StatementDefinition(
+                    request.code(),
+                    request.description(),
+                    Effect.from(request.effect()),
+                    Scope.from(request.scope()),
+                    request.target().api().method(),
+                    request.target().api().path(),
+                    request.policy(),
+                    this.applicability.read(request.appliesTo(), accessScope)
+                ),
+                context.delegation()
+            )
         );
         return this.responses.created(
             URI.create("/api/v0/statements/" + id),
@@ -99,8 +123,16 @@ class StatementController {
     @OpenApiNotFound
     @OpenApiConflict
     @ResponseStatus(HttpStatus.OK)
-    ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> delete(@PathVariable UUID statementId) {
-        this.roleAuthorization.deleteStatement(statementId);
+    ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> delete(
+        @PathVariable UUID statementId,
+        JwtAuthenticationToken authentication,
+        HttpServletRequest httpRequest,
+        @SelectedAccessScope AccessScope accessScope,
+        AuthorizationContext context
+    ) {
+        AuditContexts.run(RequestAuditContexts.of(authentication, httpRequest), () ->
+            this.roleAuthorization.deleteStatement(accessScope, statementId, context.delegation())
+        );
         return this.responses.ok("resource.statement.deleted", "Statement deleted");
     }
 
@@ -110,18 +142,25 @@ class StatementController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<List<Response>, ApiResponse.OffsetMeta>> list(
         @ParameterObject @Valid OffsetPageRequest pagination,
-        @ParameterObject @Valid ListQueryOptions query
+        @ParameterObject @Valid ListQueryOptions query,
+        @SelectedAccessScope AccessScope accessScope
     ) {
         ListQuerySpec<StatementInfo> filter = this.queryResolver.resolve(query);
         ResolvedObjectAuthorization<StatementInfo> authorization = this.objectAuthorization.resolve();
         OffsetPage<StatementInfo> page = this.statements.list(
+            accessScope,
             pagination.getPage(),
             pagination.getPageSize(),
             filter,
             authorization.predicate()
         );
+        Map<UUID, UUID> organizationIds = this.applicability.organizationIds(page.items());
         return this.responses.ok(
-            page.items().stream().map(Response::from).toList(),
+            page
+                .items()
+                .stream()
+                .map(statement -> Response.from(statement, organizationIds))
+                .toList(),
             new ApiResponse.OffsetPagination(pagination, page),
             "resource.statement.listed",
             "Statements listed"
@@ -136,9 +175,11 @@ class StatementController {
         Effect effect,
         Scope scope,
         TargetResponse target,
-        String policy
+        String policy,
+        AppliesTo appliesTo
     ) {
-        static Response from(StatementInfo statement) {
+        /// @param organizationIds the Organizations of the Projects in which Statements count
+        static Response from(StatementInfo statement, Map<UUID, UUID> organizationIds) {
             ApiInfo apiTarget = statement.target().api();
             return new Response(
                 statement.id(),
@@ -147,7 +188,8 @@ class StatementController {
                 statement.effect(),
                 statement.scope(),
                 new TargetResponse(new ApiResponseData(apiTarget.method(), apiTarget.path())),
-                statement.policy()
+                statement.policy(),
+                AppliesTo.from(statement.applicability(), organizationIds)
             );
         }
     }
@@ -161,9 +203,12 @@ class StatementController {
         @NotBlank @Nullable String code,
         @Nullable String description,
         @NotBlank @Pattern(regexp = "allow|deny", message = "must be exactly allow or deny") String effect,
-        @NotBlank @Pattern(regexp = "request|object", message = "must be exactly request or object") String scope,
+        @NotBlank
+        @Pattern(regexp = "request|object|delegation", message = "must be exactly request, object or delegation")
+        String scope,
         @Valid @NotNull Target target,
-        @NotBlank String policy
+        @NotBlank String policy,
+        @Valid @Nullable AppliesToRequest appliesTo
     ) {}
 
     record Target(@NotNull ApiInfo api) {}

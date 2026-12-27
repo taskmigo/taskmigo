@@ -1,5 +1,6 @@
 package io.taskmigo.identity.group.persistence;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.identity.group.application.GroupHierarchyRepository;
 import io.taskmigo.identity.group.domain.hierarchy.GroupHierarchy;
 import java.util.Collection;
@@ -23,9 +24,9 @@ public class JpaGroupHierarchyRepository implements GroupHierarchyRepository {
     }
 
     @Override
-    public GroupHierarchy loadForMutation() {
+    public GroupHierarchy loadForMutation(AccessScope accessScope) {
         Map<UUID, Set<UUID>> childrenByParent = this.groups
-            .findAllForUpdate()
+            .findAllByAccessScopeId(accessScope.id())
             .stream()
             .collect(
                 Collectors.toMap(GroupEntity::id, group ->
@@ -50,7 +51,8 @@ public class JpaGroupHierarchyRepository implements GroupHierarchyRepository {
 
     @Override
     public void remove(UUID groupId, GroupHierarchy hierarchy) {
-        this.groups.findAllForUpdate().forEach(group -> {
+        AccessScope accessScope = this.groups.findById(groupId).orElseThrow().accessScope();
+        this.groups.findAllByAccessScopeId(accessScope.id()).forEach(group -> {
             if (group.id().equals(groupId)) {
                 if (!group.childGroups().isEmpty()) {
                     group.replaceChildGroups(Set.of());
@@ -71,6 +73,11 @@ public class JpaGroupHierarchyRepository implements GroupHierarchyRepository {
         });
         this.groups.flush();
         this.synchronize(hierarchy);
+    }
+
+    @Override
+    public boolean hasParent(UUID groupId) {
+        return this.groups.existsByChildGroupsId(groupId);
     }
 
     @Override

@@ -7,6 +7,7 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.application.api.RoleService;
 import io.taskmigo.authorization.subject.application.api.SubjectRoleQueryService;
@@ -52,10 +53,23 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
     @DisplayName("creates a group with unique child groups and roles")
     void shouldCreateGroupWithUniqueRelationshipsWhenChildrenAndRolesAreProvided() {
         String employeeCode = uniqueRoleName("EmployeeRole");
-        UUID employee = this.access.createRole(employeeCode, employeeCode, null, Set.of());
+        UUID employee = this.access.createRole(AccessScope.INSTANCE, employeeCode, employeeCode, null, Set.of());
         String developerCode = uniqueRoleName("DeveloperRole");
-        UUID developer = this.access.createRole(developerCode, developerCode, null, Set.of(employee));
-        UUID backend = this.groups.create("Backend", "Backend", null, Set.of(), Set.of(developer));
+        UUID developer = this.access.createRole(
+            AccessScope.INSTANCE,
+            developerCode,
+            developerCode,
+            null,
+            Set.of(employee)
+        );
+        UUID backend = this.groups.create(
+            AccessScope.INSTANCE,
+            "Backend",
+            "Backend",
+            null,
+            Set.of(),
+            Set.of(developer)
+        );
 
         UUID created = this.api()
             .groups()
@@ -121,8 +135,15 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
     void shouldListGroupsWithChildrenWhenOffsetPaginationIsRequested() {
         String leafCode = uniqueGroupCode("Leaf");
         String rootCode = uniqueGroupCode("Root");
-        UUID leaf = this.groups.create(leafCode, "A descendant", "A descendant", Set.of(), Set.of());
-        UUID root = this.groups.create(rootCode, "Root", "A parent", Set.of(leaf), Set.of());
+        UUID leaf = this.groups.create(
+            AccessScope.INSTANCE,
+            leafCode,
+            "A descendant",
+            "A descendant",
+            Set.of(),
+            Set.of()
+        );
+        UUID root = this.groups.create(AccessScope.INSTANCE, rootCode, "Root", "A parent", Set.of(leaf), Set.of());
 
         String response = this.api().get("/api/v0/groups?page=1&pageSize=100");
 
@@ -180,7 +201,14 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
         UUID grandchild = this.group("Grandchild", Set.of(), Set.of());
         UUID newChild = this.group("NewChild", Set.of(grandchild), Set.of());
         String code = uniqueGroupCode("Updated");
-        UUID id = this.groups.create(code, "Before", "Old text", Set.of(oldChild), Set.of(oldRole));
+        UUID id = this.groups.create(
+            AccessScope.INSTANCE,
+            code,
+            "Before",
+            "Old text",
+            Set.of(oldChild),
+            Set.of(oldRole)
+        );
 
         // Act
         this.api().patchJson(
@@ -289,12 +317,12 @@ class GroupApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private UUID role(String prefix, Set<UUID> childIds) {
         String code = uniqueRoleName(prefix);
-        return this.access.createRole(code, code, null, childIds);
+        return this.access.createRole(AccessScope.INSTANCE, code, code, null, childIds);
     }
 
     private UUID group(String prefix, Set<UUID> childIds, Set<UUID> roleIds) {
         String code = uniqueGroupCode(prefix);
-        return this.groups.create(code, code, null, childIds, roleIds);
+        return this.groups.create(AccessScope.INSTANCE, code, code, null, childIds, roleIds);
     }
 
     private List<@Nullable String> auditedOperations(UUID id) {

@@ -17,6 +17,7 @@ import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.audit.model.AuditActor;
 import io.taskmigo.audit.model.AuditChange;
 import io.taskmigo.audit.model.AuditOperation;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import io.taskmigo.identity.authorization.IdentitySubjects;
@@ -83,9 +84,9 @@ class DefaultIdentityProvisioningServiceTest {
 
         // Assert
         assertThat(result).isEqualTo(new IdentityProvisioningResult<>(id, IdentityProvisioningResult.Change.CREATED));
-        verify(grantAssignments).setRoles(IdentitySubjects.user(id), Set.of(roleId));
-        verify(grantAssignments).setStatements(IdentitySubjects.user(id), Set.of());
-        verify(groups).setGroupsForUser(id, Set.of(groupId));
+        verify(grantAssignments).setRoles(AccessScope.INSTANCE, IdentitySubjects.user(id), Set.of(roleId));
+        verify(grantAssignments).setStatements(AccessScope.INSTANCE, IdentitySubjects.user(id), Set.of());
+        verify(groups).setGroupsForUser(AccessScope.INSTANCE, id, Set.of(groupId));
         verify(audits).record(eq("user"), eq(id), eq(AuditOperation.CREATE), any());
     }
 
@@ -117,10 +118,12 @@ class DefaultIdentityProvisioningServiceTest {
         );
         SubjectGrantAssignmentService grantAssignments = mock(SubjectGrantAssignmentService.class);
         SubjectGrantQueryService grantQueries = mock(SubjectGrantQueryService.class);
-        when(grantQueries.roleIds(IdentitySubjects.user(id))).thenReturn(Set.of(oldRole));
-        when(grantQueries.statementIds(IdentitySubjects.user(id))).thenReturn(Set.of(oldStatement));
+        when(grantQueries.roleIds(AccessScope.INSTANCE, IdentitySubjects.user(id))).thenReturn(Set.of(oldRole));
+        when(grantQueries.statementIds(AccessScope.INSTANCE, IdentitySubjects.user(id))).thenReturn(
+            Set.of(oldStatement)
+        );
         MembershipService groups = mock(MembershipService.class);
-        when(groups.groupsForUser(id)).thenReturn(List.of(oldGroup));
+        when(groups.groupsForUser(AccessScope.INSTANCE, id)).thenReturn(Set.of(oldGroup));
         AuditRecorder audits = mock(AuditRecorder.class);
         var service = service(users, grantAssignments, grantQueries, groups, audits);
 
@@ -137,9 +140,9 @@ class DefaultIdentityProvisioningServiceTest {
 
         // Assert
         assertThat(result).isEqualTo(new IdentityProvisioningResult<>(id, IdentityProvisioningResult.Change.UPDATED));
-        verify(grantAssignments).setRoles(IdentitySubjects.user(id), Set.of(newRole));
-        verify(grantAssignments).setStatements(IdentitySubjects.user(id), Set.of());
-        verify(groups).setGroupsForUser(id, Set.of(newGroup));
+        verify(grantAssignments).setRoles(AccessScope.INSTANCE, IdentitySubjects.user(id), Set.of(newRole));
+        verify(grantAssignments).setStatements(AccessScope.INSTANCE, IdentitySubjects.user(id), Set.of());
+        verify(groups).setGroupsForUser(AccessScope.INSTANCE, id, Set.of(newGroup));
         verify(audits).record(
             eq("user"),
             eq(id),
@@ -177,10 +180,10 @@ class DefaultIdentityProvisioningServiceTest {
         ).thenReturn(new UserMutationResult(id, false, false));
         SubjectGrantAssignmentService grantAssignments = mock(SubjectGrantAssignmentService.class);
         SubjectGrantQueryService grantQueries = mock(SubjectGrantQueryService.class);
-        when(grantQueries.roleIds(IdentitySubjects.user(id))).thenReturn(Set.of());
-        when(grantQueries.statementIds(IdentitySubjects.user(id))).thenReturn(Set.of());
+        when(grantQueries.roleIds(AccessScope.INSTANCE, IdentitySubjects.user(id))).thenReturn(Set.of());
+        when(grantQueries.statementIds(AccessScope.INSTANCE, IdentitySubjects.user(id))).thenReturn(Set.of());
         MembershipService groups = mock(MembershipService.class);
-        when(groups.groupsForUser(id)).thenReturn(List.of());
+        when(groups.groupsForUser(AccessScope.INSTANCE, id)).thenReturn(Set.of());
         AuditRecorder audits = mock(AuditRecorder.class);
         var service = service(users, grantAssignments, grantQueries, groups, audits);
 
@@ -197,9 +200,9 @@ class DefaultIdentityProvisioningServiceTest {
 
         // Assert
         assertThat(result).isEqualTo(new IdentityProvisioningResult<>(id, IdentityProvisioningResult.Change.UNCHANGED));
-        verify(grantAssignments, never()).setRoles(any(), any());
-        verify(grantAssignments, never()).setStatements(any(), any());
-        verify(groups, never()).setGroupsForUser(any(), any());
+        verify(grantAssignments, never()).setRoles(any(), any(), any());
+        verify(grantAssignments, never()).setStatements(any(), any(), any());
+        verify(groups, never()).setGroupsForUser(any(), any(), any());
         verify(audits, never()).record(any(), any(UUID.class), any(), any());
     }
 
@@ -256,9 +259,9 @@ class DefaultIdentityProvisioningServiceTest {
 
         // Assert
         assertThat(removed).isFalse();
-        verify(grantAssignments, never()).setRoles(any(), any());
-        verify(grantAssignments, never()).setStatements(any(), any());
-        verify(groups, never()).setGroupsForUser(any(), any());
+        verify(grantAssignments, never()).setRoles(any(), any(), any());
+        verify(grantAssignments, never()).setStatements(any(), any(), any());
+        verify(groups, never()).setGroupsForUser(any(), any(), any());
     }
 
     /**
@@ -285,9 +288,9 @@ class DefaultIdentityProvisioningServiceTest {
             .isInstanceOf(IdentityProvisioningException.class)
             .hasMessageContaining("system user cannot be deleted");
         verify(deletion, never()).delete(any(), any());
-        verify(grantAssignments, never()).setRoles(any(), any());
-        verify(grantAssignments, never()).setStatements(any(), any());
-        verify(groups, never()).setGroupsForUser(any(), any());
+        verify(grantAssignments, never()).setRoles(any(), any(), any());
+        verify(grantAssignments, never()).setStatements(any(), any(), any());
+        verify(groups, never()).setGroupsForUser(any(), any(), any());
     }
 
     /**

@@ -4,9 +4,12 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.provisioning.application.api.AuthorizationProvisioningService;
+import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
 import java.util.List;
 import java.util.UUID;
@@ -44,13 +47,32 @@ public class WebDatabaseTestConfiguration {
     ) {
         UUID fullAccess = authorization
             .reconcileStatement(
-                "system_operator_request_all",
-                "Allows the system administrator to access the versioned API.",
-                Effect.ALLOW,
-                Scope.REQUEST,
-                "*",
-                "/api/v.*/.*",
-                "return true;"
+                AccessScope.INSTANCE,
+                new StatementDefinition(
+                    "system_operator_request_all",
+                    "Allows the system administrator to access the versioned API.",
+                    Effect.ALLOW,
+                    Scope.REQUEST,
+                    "*",
+                    "/api/v.*/.*",
+                    "return true;",
+                    Applicability.ALL
+                )
+            )
+            .id();
+        UUID delegation = authorization
+            .reconcileStatement(
+                AccessScope.INSTANCE,
+                new StatementDefinition(
+                    "system_operator_delegation",
+                    "Allows the system administrator to give every access.",
+                    Effect.ALLOW,
+                    Scope.DELEGATION,
+                    "*",
+                    "/api/v.*/.*",
+                    "return true;",
+                    Applicability.ALL
+                )
             )
             .id();
         UUID usersAccess = objectStatement(authorization, "system_users_full_access", "/api/v0/users");
@@ -117,11 +139,13 @@ public class WebDatabaseTestConfiguration {
         );
         UUID roleId = authorization
             .reconcileRole(
+                AccessScope.INSTANCE,
                 "system-operator",
                 "System Operator",
                 "Highest-privilege integration-test role.",
                 List.of(
                     fullAccess,
+                    delegation,
                     usersAccess,
                     userReadAccess,
                     rolesAccess,
@@ -182,13 +206,16 @@ public class WebDatabaseTestConfiguration {
     ) {
         return authorization
             .reconcileStatement(
-                code,
-                "Allows the system administrator to access matching objects.",
-                Effect.ALLOW,
-                Scope.OBJECT,
-                method,
-                path,
-                policy
+                AccessScope.INSTANCE,
+                new StatementDefinition(
+                    code,
+                    "Allows the system administrator to access matching objects.",
+                    Effect.ALLOW,
+                    Scope.OBJECT,
+                    method,
+                    path,
+                    policy
+                )
             )
             .id();
     }
