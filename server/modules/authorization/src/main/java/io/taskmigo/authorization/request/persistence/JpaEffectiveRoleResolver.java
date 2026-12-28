@@ -1,6 +1,7 @@
 package io.taskmigo.authorization.request.persistence;
 
 import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.core.AuthorizationException;
 import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
 import io.taskmigo.authorization.role.application.RoleEffectiveStatementRepository;
 import io.taskmigo.authorization.subject.SubjectRef;
@@ -39,10 +40,9 @@ public class JpaEffectiveRoleResolver implements EffectiveRoleResolver {
     }
 
     @Override
-    public List<String> ofUsers(AccessScope accessScope, Collection<UUID> userIds) {
+    public List<String> ofUsers(AccessScope owner, Collection<UUID> userIds) {
         return this.granted(
-            accessScope,
-
+            owner,
             Set.copyOf(userIds)
                 .stream()
                 .flatMap(id -> this.subjects.resolve(id).stream())
@@ -51,16 +51,28 @@ public class JpaEffectiveRoleResolver implements EffectiveRoleResolver {
     }
 
     @Override
-    public List<String> ofGroups(AccessScope accessScope, Collection<UUID> groupIds) {
-        return this.granted(accessScope, this.subjects.expandGroups(groupIds));
+    public List<String> ofGroups(AccessScope owner, AccessScope requested, Collection<UUID> groupIds) {
+        // #697: An unknown Group must not look like one without Roles, or a Deny would let the request pass.
+        if (!this.subjects.containsGroups(Set.copyOf(List.of(owner, requested)), groupIds)) {
+            throw new AuthorizationException("One or more Groups do not exist");
+        }
+        return this.granted(owner, this.subjects.expandGroups(groupIds));
     }
 
     @Override
-    public List<String> ofRoles(AccessScope accessScope, Collection<UUID> roleIds) {
-        return this.roles.codesForRoles(accessScope, roleIds).stream().sorted().toList();
+    public List<String> ofRoles(AccessScope owner, AccessScope requested, Collection<UUID> roleIds) {
+        // #697: An unknown Role must not look like one that brings nothing, or a Deny would let the request pass.
+        if (!this.roles.containsAll(Set.copyOf(List.of(owner, requested)), roleIds)) {
+            throw new AuthorizationException("One or more Roles do not exist");
+        }
+        return this.codes(owner, roleIds);
     }
 
-    private List<String> granted(AccessScope accessScope, Set<SubjectRef> effective) {
-        return this.ofRoles(accessScope, this.grants.roleIdsOf(effective));
+    private List<String> granted(AccessScope owner, Set<SubjectRef> effective) {
+        return this.codes(owner, this.grants.roleIdsOf(effective));
+    }
+
+    private List<String> codes(AccessScope owner, Collection<UUID> roleIds) {
+        return this.roles.codesForRoles(owner, roleIds).stream().sorted().toList();
     }
 }

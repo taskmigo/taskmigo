@@ -1,0 +1,9 @@
+---
+kind: fixed
+body: |-
+  Access rules no longer pass over a Role, Group or list that does not exist.
+
+  - A rule that asks for the Roles of an unknown User, Group or Role now refuses the request or the change, and a UI rule hides its parts. Before, a Deny treated the unknown one as having no Roles and did not apply. This includes a Role or Group that was deleted, and one of another Organization than the one of the request, so a rule that names one by its ID refuses or hides everything it covers until the rule is changed.
+  - A new Statement can name a list in `request.body` only if every operation that it covers accepts it. A misspelled name is rejected with its place in the condition, also in the Statement playground.
+  - A stored Request Statement that names such a list now refuses every request it covers, and the ACL log shows it as failed. Before upgrading, check your own Statements that read `request.body` and correct or split them by operation. A Deny that covers every operation would also refuse the change that repairs it; the same holds for one that names a deleted Role or Group. The installed Statements are updated by the migration.
+time: 2026-12-28T01:15:33.192341516Z

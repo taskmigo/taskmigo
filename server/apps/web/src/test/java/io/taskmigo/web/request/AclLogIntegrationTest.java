@@ -200,6 +200,114 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(entry.toString()).doesNotContain("url-secret", "cookie-secret", "Body secret", "Bearer ey");
     }
 
+    /**
+     * Verifies a deletion that was permitted is not explained as refused because the object is gone by then.
+     *
+     * Given: Roles and Groups with a Deny for their deletion that asks for the Roles which they bring.
+     * Expect: they are deleted, and the entry says that the request was allowed and shows no failed Statement.
+     */
+    @Tag("testcase:ACCESS-TC-0282:JUs8q29X")
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0012")
+    @DisplayName("records a permitted deletion as allowed")
+    void shouldRecordAllowedWhenRuleAsksForDeletedRole() {
+        // Arrange
+        String code = "gone-" + UUID.randomUUID();
+        UUID role = this.api()
+            .roles()
+            .create(new CreateRoleRequest(code, null, Set.of()));
+        UUID group = this.api()
+            .groups()
+            .create(new CreateGroupRequest(code, null, Set.of(), Set.of()));
+        String asks = "return \"secret\" in %s([request.pathVariables.%s]);";
+        this.grant("deny", "request", "DELETE", "/api/v0/roles/.*", asks.formatted("rolesOfRoles", "roleId"));
+        this.grant("deny", "request", "DELETE", "/api/v0/groups/.*", asks.formatted("rolesOfGroups", "groupId"));
+
+        for (String path : List.of("/api/v0/roles/" + role, "/api/v0/groups/" + group)) {
+            // Act
+            ResponseEntity<String> response = this.send(HttpMethod.DELETE, path, null);
+            Map<String, @Nullable Object> entry = this.entry(response);
+
+            // Assert
+            assertThat(response.getStatusCode().is2xxSuccessful()).as(response.getBody()).isTrue();
+            assertThat(entry).containsEntry("allowed", true);
+            assertThat(json(entry, "evaluations_json").findValuesAsString("outcome"))
+                .isNotEmpty()
+                .doesNotContain("FAILS");
+        }
+    }
+
+    /**
+     * Verifies the log names the Statement that could not tell which Roles an id brings.
+     *
+     * Given: a Deny that asks for the Roles of the ids in the body, and requests with a Role or a Group that does not
+     * exist.
+     * Expect: each request is refused, and the entry shows that this Deny failed and decided.
+     */
+    @Tag("testcase:ACCESS-TC-0283:vBNkcvQ5")
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0012")
+    @DisplayName("[#739] names the rule that failed for an unknown role or group")
+    void shouldNameFailedRuleWhenIdIsUnknown() {
+        for (String list : List.of("roleIds", "groupIds")) {
+            // Arrange
+            String function = list.equals("roleIds") ? "rolesOfRoles" : "rolesOfGroups";
+            UUID deny = this.grant(
+                "deny",
+                "request",
+                "POST",
+                "/api/v0/groups",
+                "return \"secret\" in " + function + "(request.body." + list + ");"
+            );
+            String body = "{\"code\":\"new\",\"displayName\":\"New\",\"" + list + "\":[\"" + UUID.randomUUID() + "\"]}";
+
+            // Act
+            ResponseEntity<String> response = this.send(HttpMethod.POST, "/api/v0/groups", body);
+            Map<String, @Nullable Object> entry = this.entry(response);
+
+            // Assert
+            assertThat(response.getStatusCode().value()).isEqualTo(403);
+            assertThat(entry).containsEntry("allowed", false).containsEntry("decided_in", "REQUEST");
+            assertThat(this.evaluation(entry, deny).path("outcome").asString()).isEqualTo("FAILS");
+            assertThat(this.evaluation(entry, deny).path("decides").asBoolean()).isTrue();
+        }
+    }
+
+    /**
+     * Verifies a Statement that was stored before its list was checked never lets a request through.
+     *
+     * Given: a stored Deny whose condition misspells the list of Roles, and a request that does not send any list.
+     * Expect: the request is refused, and the entry shows that this Deny failed and decided.
+     */
+    @Tag("testcase:ACCESS-TC-0291:CIGS08GM")
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0030")
+    @DisplayName("[#739] refuses requests when a stored rule misspells a list")
+    void shouldRefuseAndNameRuleWhenStoredListIsMisspelled() {
+        // Arrange
+        UUID deny = this.grant(
+            "deny",
+            "request",
+            "POST",
+            "/api/v0/groups",
+            "return \"secret\" in rolesOfRoles(request.body.roleIds);"
+        );
+        this.jdbc.update("update statements set policy = replace(policy, 'roleIds', 'roleId') where id = ?", deny);
+
+        // Act
+        ResponseEntity<String> response = this.send(
+            HttpMethod.POST,
+            "/api/v0/groups",
+            "{\"code\":\"new\",\"displayName\":\"New\"}"
+        );
+        Map<String, @Nullable Object> entry = this.entry(response);
+
+        // Assert
+        assertThat(response.getStatusCode().value()).isEqualTo(403);
+        assertThat(this.evaluation(entry, deny).path("outcome").asString()).isEqualTo("FAILS");
+        assertThat(this.evaluation(entry, deny).path("decides").asBoolean()).isTrue();
+    }
+
     /// Verifies that a request about one Role or one Group is recorded with the values that a Statement compared.
     ///
     /// Given: a Role and a Group, each read and renamed.

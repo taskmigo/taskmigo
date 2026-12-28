@@ -317,7 +317,8 @@ public final class StatementPlaygroundService implements StatementPlayground {
     /// Answers functions about stored data, except about a made-up user, who has only what the input assumes.
     private ConditionFunctions functions(Request request) {
         AssumedAccess assumed = request.assumed();
-        ConditionFunctions stored = new RoleFunctions(this.roles);
+        AccessScope requested = request.action().accessScope();
+        ConditionFunctions stored = new RoleFunctions(this.roles, requested);
         if (assumed == null) {
             return stored;
         }
@@ -327,8 +328,8 @@ public final class StatementPlaygroundService implements StatementPlayground {
             return (String name, List<@Nullable Object> arguments) ->
                 name.equals(AuthorizationEmbeddedLanguageSchemas.ROLES_OF_USERS) && arguments.equals(madeUp)
                     ? Stream.concat(
-                          this.roles.ofRoles(owner, assumed.roleIds()).stream(),
-                          this.roles.ofGroups(owner, assumed.groupIds()).stream()
+                          this.roles.ofRoles(owner, requested, assumed.roleIds()).stream(),
+                          this.roles.ofGroups(owner, requested, assumed.groupIds()).stream()
                       )
                           .distinct()
                           .toList()

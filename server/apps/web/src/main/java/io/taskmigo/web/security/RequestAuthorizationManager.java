@@ -126,7 +126,7 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
                     method,
                     path,
                     this.routes.variables(method, path),
-                    new JsonRequestBody(context.getRequest())
+                    new JsonRequestBody(context.getRequest(), this.routes.bodyLists(method, path))
                 )
             );
             context.getRequest().setAttribute(AuthorizationContext.ATTRIBUTE, result.context());

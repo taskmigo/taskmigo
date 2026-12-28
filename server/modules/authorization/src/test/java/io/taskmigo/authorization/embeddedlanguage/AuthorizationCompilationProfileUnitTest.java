@@ -145,7 +145,7 @@ class AuthorizationCompilationProfileUnitTest {
         assertThatCode(() ->
             compiler.compile(
                 "return request.body.roleIds == null || \"a\" in rolesOfUsers([principal.id]);",
-                AuthorizationEmbeddedLanguageSchemas.request(),
+                AuthorizationEmbeddedLanguageSchemas.request(Set.of("roleIds")),
                 AuthorizationCompilationProfile.requestPolicy()
             )
         ).doesNotThrowAnyException();

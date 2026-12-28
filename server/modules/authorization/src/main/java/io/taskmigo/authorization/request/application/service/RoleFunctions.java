@@ -4,6 +4,7 @@ import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.embeddedlanguage.AuthorizationEmbeddedLanguageSchemas;
 import io.taskmigo.authorization.request.ConditionFunctions;
 import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
+import io.taskmigo.foundation.DomainException;
 import io.taskmigo.language.FunctionCalls;
 import java.util.HashMap;
 import java.util.List;
@@ -21,10 +22,13 @@ public final class RoleFunctions implements ConditionFunctions {
     private static final Logger LOGGER = LoggerFactory.getLogger(RoleFunctions.class);
 
     private final EffectiveRoleResolver roles;
+    private final AccessScope requested;
     private final Map<Call, List<String>> answers = new HashMap<>();
 
-    public RoleFunctions(EffectiveRoleResolver roles) {
+    /// @param requested the access scope in which the request is decided
+    public RoleFunctions(EffectiveRoleResolver roles, AccessScope requested) {
         this.roles = roles;
+        this.requested = requested;
     }
 
     @Override
@@ -47,6 +51,10 @@ public final class RoleFunctions implements ConditionFunctions {
     private List<String> answer(Call call) {
         try {
             return this.find(call);
+        } catch (DomainException exception) {
+            // Anybody can send an unknown id, so it gets no stack trace.
+            LOGGER.warn("Cannot find the Roles that {} asks for: {}", call.name(), exception.getMessage());
+            throw exception;
         } catch (RuntimeException exception) {
             // The condition fails, which refuses the request, and that alone would not show why.
             LOGGER.warn("Cannot find the Roles that {} asks for", call.name(), exception);
@@ -57,8 +65,16 @@ public final class RoleFunctions implements ConditionFunctions {
     private List<String> find(Call call) {
         return switch (call.name()) {
             case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_USERS -> this.roles.ofUsers(call.owner(), call.ids());
-            case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_GROUPS -> this.roles.ofGroups(call.owner(), call.ids());
-            case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_ROLES -> this.roles.ofRoles(call.owner(), call.ids());
+            case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_GROUPS -> this.roles.ofGroups(
+                call.owner(),
+                this.requested,
+                call.ids()
+            );
+            case AuthorizationEmbeddedLanguageSchemas.ROLES_OF_ROLES -> this.roles.ofRoles(
+                call.owner(),
+                this.requested,
+                call.ids()
+            );
             default -> throw new IllegalArgumentException("unknown function: " + call.name());
         };
     }

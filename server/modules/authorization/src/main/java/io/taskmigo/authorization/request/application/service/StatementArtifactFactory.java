@@ -6,6 +6,7 @@ import io.taskmigo.authorization.embeddedlanguage.AuthorizationCompilationProfil
 import io.taskmigo.authorization.embeddedlanguage.AuthorizationEmbeddedLanguageSchemas;
 import io.taskmigo.authorization.object.AccessScopeFields;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
+import io.taskmigo.authorization.request.RequestBodyListResolver;
 import io.taskmigo.authorization.request.application.model.StatementExecutionArtifact;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.statement.Scope;
@@ -21,6 +22,7 @@ import io.taskmigo.query.QueryFieldContext;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /// Builds fresh executable Statement derivatives from authoritative Statement state.
@@ -28,6 +30,7 @@ public final class StatementArtifactFactory {
 
     private final LanguageCompiler compiler;
     private final ObjectAuthorizationTargetResolver targetResolver;
+    private final RequestBodyListResolver bodyLists;
     private final AccessScopeFields fields;
 
     /// Creates a factory using the default Language compiler limits.
@@ -35,17 +38,20 @@ public final class StatementArtifactFactory {
         this(new LanguageCompiler(), targetResolver);
     }
 
+    /// Creates a factory for conditions that do not read the request body.
     public StatementArtifactFactory(LanguageCompiler compiler, ObjectAuthorizationTargetResolver targetResolver) {
-        this(compiler, targetResolver, AccessScopeFields.NONE);
+        this(compiler, targetResolver, RequestBodyListResolver.NONE, AccessScopeFields.NONE);
     }
 
     public StatementArtifactFactory(
         LanguageCompiler compiler,
         ObjectAuthorizationTargetResolver targetResolver,
+        RequestBodyListResolver bodyLists,
         AccessScopeFields fields
     ) {
         this.compiler = compiler;
         this.targetResolver = targetResolver;
+        this.bodyLists = bodyLists;
         this.fields = fields;
     }
 
@@ -102,7 +108,7 @@ public final class StatementArtifactFactory {
         QueryFieldContext fields
     ) {
         return compiled(() ->
-            this.compiler.compile(policy, this.schema(scope, method, pathMatcher, fields), profile(scope))
+            this.compiler.compile(policy, this.schema(scope, method, pathMatcher, policy, fields), profile(scope))
         );
     }
 
@@ -158,10 +164,14 @@ public final class StatementArtifactFactory {
         Scope scope,
         String method,
         StatementTargetPathMatcher pathMatcher,
+        String policy,
         QueryFieldContext fields
     ) {
         return switch (scope) {
-            case REQUEST -> AuthorizationEmbeddedLanguageSchemas.request();
+            case REQUEST -> AuthorizationEmbeddedLanguageSchemas.request(
+                // Finding the lists takes far more work than compiling, and few conditions read the body.
+                policy.contains("body") ? this.bodyLists.applicable(method, pathMatcher) : Set.of()
+            );
             case OBJECT -> AuthorizationEmbeddedLanguageSchemas.object(
                 this.targetResolver.applicable(method, pathMatcher),
                 fields

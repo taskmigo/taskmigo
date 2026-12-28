@@ -44,7 +44,7 @@ public final class UiAccessService implements UiAccess {
 
     @Override
     public List<String> allowed(AuthorizationPrincipal principal, AccessScope accessScope) {
-        ConditionFunctions functions = new RoleFunctions(this.roles);
+        ConditionFunctions functions = new RoleFunctions(this.roles, accessScope);
         List<UiRule> rules;
         try {
             rules = this.statements
