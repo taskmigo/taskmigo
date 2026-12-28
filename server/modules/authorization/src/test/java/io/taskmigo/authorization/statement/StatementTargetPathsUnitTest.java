@@ -42,7 +42,6 @@ class StatementTargetPathsUnitTest {
         """
     )
     @Tag("requirement:AUTHORIZATION-BR-0038")
-    @Tag("issue:702")
     @DisplayName("tells whether a target covers a route")
     void shouldCompareWithRouteWhenPathHasVariables(
         String expression,
@@ -74,7 +73,6 @@ class StatementTargetPathsUnitTest {
         """
     )
     @Tag("requirement:AUTHORIZATION-BR-0037")
-    @Tag("issue:702")
     @DisplayName("tells whether two targets share an address")
     void shouldFindSharedAddressWhenTargetsOverlap(String first, String second, boolean overlaps) {
         StatementTargetPaths paths = new StatementTargetPaths();
@@ -89,7 +87,6 @@ class StatementTargetPathsUnitTest {
     /// Expect: the comparison ends quickly, and covering stays uncertain rather than assumed.
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0038")
-    @Tag("issue:702")
     @DisplayName("compares costly targets within budget")
     void shouldEndQuicklyWhenExpressionIsCostly() {
         StatementTargetPaths paths = new StatementTargetPaths();
@@ -112,7 +109,6 @@ class StatementTargetPathsUnitTest {
     /// Expect: the comparison ends quickly, and covering stays uncertain.
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0038")
-    @Tag("issue:702")
     @DisplayName("compares two costly targets within budget")
     void shouldEndQuicklyWhenBothExpressionsAreCostly() {
         StatementTargetPaths paths = new StatementTargetPaths();
@@ -134,7 +130,6 @@ class StatementTargetPathsUnitTest {
     /// Expect: without work left, an address may be shared and covering is not certain, also for paths read before.
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0038")
-    @Tag("issue:702")
     @DisplayName("answers with the most access when the work is used up")
     void shouldAssumeMostAccessWhenWorkIsUsedUp() {
         StatementTargetPaths enough = new StatementTargetPaths();
@@ -158,7 +153,6 @@ class StatementTargetPathsUnitTest {
     /// Expect: only the wide one includes the other, and a path includes itself.
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0037")
-    @Tag("issue:702")
     @DisplayName("tells whether one target includes another")
     void shouldIncludeWhenEveryAddressFits() {
         StatementTargetPaths paths = new StatementTargetPaths();

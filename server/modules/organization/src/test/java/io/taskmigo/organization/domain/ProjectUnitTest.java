@@ -19,7 +19,6 @@ class ProjectUnitTest {
     @Tag("testcase:TKT-535:sYv_HSjU")
     @Test
     @Tag("requirement:WORKSPACE-FR-0002")
-    @Tag("issue:701")
     @DisplayName("preserves Project identity when it is archived")
     void shouldPreserveProjectIdentityWhenItIsArchived() {
         // Arrange
@@ -56,7 +55,6 @@ class ProjectUnitTest {
     @Tag("testcase:TKT-535:sYv_HSjU")
     @Test
     @Tag("requirement:WORKSPACE-FR-0002")
-    @Tag("issue:701")
     @DisplayName("restores an archived Project without changing its identity")
     void shouldRestoreProjectWhenItIsArchived() {
         // Arrange

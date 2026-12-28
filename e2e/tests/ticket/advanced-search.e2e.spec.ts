@@ -3,7 +3,7 @@ import type { Request } from "@playwright/test";
 
 test.describe("Advanced search", () => {
   test(
-    "completes and validates registered fields without changing results until Apply",
+    "[#588] completes and validates registered fields without changing results until Apply",
     {
       // #594: Registering any field changes the search schema, which closes the open suggestions of this scenario.
       lock: "-exclusive-",
@@ -12,7 +12,6 @@ test.describe("Advanced search", () => {
         { type: "requirement", description: "QUERY-FR-0001" },
         { type: "requirement", description: "QUERY-SORT-FR-0001" },
         { type: "requirement", description: "QUERY-AC-0001" },
-        { type: "issue", description: "taskmigo/taskmigo#588" },
         { type: "testcase", description: "TKT-335:0HCmcpzy" },
       ],
     },

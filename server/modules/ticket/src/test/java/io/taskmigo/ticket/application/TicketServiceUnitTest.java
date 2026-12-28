@@ -191,7 +191,6 @@ class TicketServiceUnitTest {
     @Tag("testcase:TKT-182:Aj0XRgjm")
     @Test
     @Tag("requirement:AUDIT-FR-0011")
-    @Tag("issue:569")
     @DisplayName("audits one creation event and one update event with only effective changes")
     void shouldAuditTicketCreationAndEffectiveUpdates() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:audit", "Audit");
@@ -254,7 +253,6 @@ class TicketServiceUnitTest {
     @Tag("testcase:TKT-181:Q-tqS8b5")
     @Test
     @Tag("requirement:AUDIT-AC-0001")
-    @Tag("issue:569")
     @DisplayName("a failed audit append fails the Ticket mutation")
     void shouldFailMutationWhenAuditRecordingFails() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:fail", "Fail");
@@ -280,7 +278,6 @@ class TicketServiceUnitTest {
 
     @Test
     @Tag("requirement:AUDIT-FR-0012")
-    @Tag("issue:569")
     @DisplayName("history access requires an existing Ticket the history decision permits")
     void shouldRequireHistoryDecisionForHistoryAccess() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:history-access", "History access");

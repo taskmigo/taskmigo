@@ -8,11 +8,9 @@ import io.taskmigo.ticket.discussion.application.api.CommentPurgeService;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.scheduling.annotation.Scheduled;
 
-@Tag("issue:719")
 class CommentPurgeJobUnitTest {
 
     /**

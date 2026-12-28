@@ -46,7 +46,6 @@ import org.springframework.web.client.HttpClientErrorException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-@Tag("issue:633")
 class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final String RUNS = "/api/v0/statement-playground/runs";
@@ -87,7 +86,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
      * Expect: for both Allow and Deny, the predicted decision of each Ticket equals its presence in the live Ticket
      * list, including comparisons with absent values and with multiple selections.
      */
-    @Tag("testcase:TKT-058:kPvSs9KA")
+    @Tag("testcase:TKT-058:jHsArZxc")
     @Tag("testcase:TKT-154:IarTmYNe")
     @ParameterizedTest
     @ValueSource(
@@ -127,8 +126,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
     )
     @Tag("requirement:AUTHORIZATION-FR-0010")
     @Tag("requirement:AUTHORIZATION-AC-0013")
-    @Tag("issue:634")
-    @DisplayName("predicts the live decision for every ticket")
+    @DisplayName("[#634] predicts the live decision for every ticket")
     void shouldPredictLiveDecisionWhenDraftIsStored(String policy) {
         // Arrange
         UUID typeId = this.ticketTypeWithEveryFieldType();

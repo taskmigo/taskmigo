@@ -13,8 +13,6 @@ import {
   type DraftOption,
 } from "./ticket-template-management-model";
 
-const issue = ["taskmigo/taskmigo#598"];
-
 const registry: RegisteredField = {
   id: "field-1",
   key: "estimate",
@@ -73,7 +71,7 @@ describe("Ticket Template draft", () => {
 
   test(
     "requires English but accepts any other missing translation",
-    { meta: { requirement: ["TICKET-FIELD-FR-0007"], issue } },
+    { meta: { requirement: ["TICKET-FIELD-FR-0007"] } },
     () => {
       const field = draftFromRegistry(registry);
       expect(fieldError({ ...field, labels: { en: "Estimate" } })).toBeUndefined();
@@ -109,7 +107,7 @@ describe("Ticket Template draft", () => {
 
   test(
     "reports each changed language, rule and bound but not number formatting",
-    { meta: { requirement: ["TICKET-FIELD-FR-0007"], issue, testcase: ["TKT-468:f2pq_4sU"] } },
+    { meta: { requirement: ["TICKET-FIELD-FR-0007"], testcase: ["TKT-468:f2pq_4sU"] } },
     () => {
       const field = { ...draftFromRegistry(registry), minimum: "1.0" };
 
@@ -136,7 +134,7 @@ function check(option: DraftOption, others: DraftOption[] = []) {
   return optionError(option, [option, ...others]);
 }
 
-describe("ENUM options", { meta: { requirement: ["TICKET-FIELD-FR-0008"], issue } }, () => {
+describe("ENUM options", { meta: { requirement: ["TICKET-FIELD-FR-0008"] } }, () => {
   test("requires distinct keys and an English label for each option", () => {
     expect(check(added("low"))).toBeUndefined();
     expect(check(added(" "))).toBe("optionKey");
@@ -177,7 +175,7 @@ describe("ENUM options", { meta: { requirement: ["TICKET-FIELD-FR-0008"], issue 
 
 test(
   "reviews and sends a selection mode change on its own",
-  { meta: { requirement: ["TICKET-FIELD-FR-0009"], issue } },
+  { meta: { requirement: ["TICKET-FIELD-FR-0009"] } },
   () => {
     const multiple = { ...enumeration, multiple: true };
 

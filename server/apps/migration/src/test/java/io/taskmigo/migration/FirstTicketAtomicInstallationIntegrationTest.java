@@ -224,7 +224,6 @@ class FirstTicketAtomicInstallationIntegrationTest {
     @Tag("testcase:TKT-529:6SNKPrKK")
     @Test
     @Tag("requirement:INSTALLATION-AC-0003")
-    @Tag("issue:701")
     @DisplayName("rolls back the entire first installation when the seed Type conflicts")
     void shouldRollbackFailedSeed() {
         var existing = this.types.create("task", "Existing Type", List.of());
@@ -248,7 +247,6 @@ class FirstTicketAtomicInstallationIntegrationTest {
     @Tag("testcase:TKT-531:mF4e9KqW")
     @Test
     @Tag("requirement:INSTALLATION-AC-0003")
-    @Tag("issue:701")
     @DisplayName("concurrent fresh installations create one editable example Ticket")
     void shouldInitializeExactlyOnceUnderConcurrency() throws Exception {
         CountDownLatch ready = new CountDownLatch(2);

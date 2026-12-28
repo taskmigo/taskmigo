@@ -156,8 +156,8 @@ test(
 );
 
 test(
-  "rapid header clicks before a snapshot return to the previous appearance",
-  { meta: { requirement: ["WORKSPACE-UI-0002"], issue: ["taskmigo/taskmigo#637"] } },
+  "[#637] rapid header clicks before a snapshot return to the previous appearance",
+  { meta: { requirement: ["WORKSPACE-UI-0002"] } },
   async () => {
     const previous = localStorage.getItem("taskmigo-appearance");
     const root = document.documentElement;

@@ -227,11 +227,10 @@ class RequestAuthorizationServiceUnitTest {
      * Given: a valid allow Statement and a second allow Statement with code broken_path and target path "[".
      * Expect: the request is denied and the log names broken_path.
      */
-    @Tag("testcase:TKT-102:fYl2cK4m")
+    @Tag("testcase:TKT-102:cZbiQsAs")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0003")
-    @Tag("issue:630")
-    @DisplayName("logs which stored statement cannot be evaluated")
+    @DisplayName("[#630] logs which stored statement cannot be evaluated")
     void shouldLogStatementCodeWhenStoredStatementCannotBeEvaluated(CapturedOutput output) {
         // Arrange
         UUID userId = UUID.randomUUID();

@@ -71,11 +71,11 @@ Requirements: [tickets.md](../../docs/product/tickets.md).
 
 - [x] TKT-012: Length, number, date and date-time limits include both ends.\
       `@TICKET-FIELD-BR-0002` `@unit` `@high`
-- [x] TKT-013: An emoji counts as one character, on the server and in the form.\
+- [x] TKT-013: [#560] An emoji counts as one character, on the server and in the form.\
       `@GENERAL-AC-0001` `@unit` `@high`
-- [x] TKT-014: Long, varied text is saved in full, with its history, and found by search.\
+- [x] TKT-014: [#653] Long, varied text is saved in full, with its history, and found by search.\
       `@TICKET-FR-0006` `@integration` `@high`
-- [x] TKT-015: The largest value of every column fits into every index.\
+- [x] TKT-015: [#653] The largest value of every column fits into every index.\
       `@none` `@integration` `@high`
 - [x] TKT-016: Zero, No and empty text are values, and a missing value stays missing.\
       `@TICKET-AC-0003` `@unit` `@high`
@@ -176,7 +176,7 @@ Requirements: [tickets.md](../../docs/product/tickets.md).
       `@TICKET-QUERY-FR-0006` `@TICKET-QUERY-AC-0003` `@integration` `@medium`
 - [x] TKT-057: Access, scope and filter apply before paging and totals.\
       `@TICKET-QUERY-AC-0001` `@integration` `@high`
-- [x] TKT-058: A date can be compared with less and greater than.\
+- [x] TKT-058: [#634] A date can be compared with less and greater than.\
       `@TICKET-QUERY-FR-0002` `@integration` `@high`
 - [ ] TKT-059: Each of the seven Field types answers every operator and sort direction that the filter offers for it.\
       `@TICKET-QUERY-FR-0002` `@integration` `@high`

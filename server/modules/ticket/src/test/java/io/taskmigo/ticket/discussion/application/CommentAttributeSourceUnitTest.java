@@ -12,7 +12,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-@Tag("issue:719")
 @Tag("requirement:AUTHORIZATION-FR-0012")
 class CommentAttributeSourceUnitTest {
 

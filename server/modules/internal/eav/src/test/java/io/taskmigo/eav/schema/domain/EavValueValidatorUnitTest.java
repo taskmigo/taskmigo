@@ -40,12 +40,13 @@ class EavValueValidatorUnitTest {
     }
 
     /// Regression test for taskmigo/taskmigo#560: ten emoji must fit a ten-character limit.
-    @Tag("testcase:TKT-013:-2767Wzp")
-    @Tag("testcase:TKT-200:jwa58cFG")
+    @Tag("testcase:TKT-013:Olwrq8o9")
+    @Tag("testcase:TKT-200:x7VBUmku")
     @Test
     @Tag("requirement:GENERAL-AC-0001")
-    @Tag("issue:560")
-    @DisplayName("counts emoji and other multi-code-unit characters as one character against STRING length limits")
+    @DisplayName(
+        "[#560] counts emoji and other multi-code-unit characters as one character against STRING length limits"
+    )
     void shouldCountUserPerceivedCharactersAgainstStringLengthLimits() {
         EavFieldDefinition field = field(EavDataType.STRING, false, Map.of("maxLength", 10));
         String tenEmoji = "\uD83E\uDD23".repeat(10);

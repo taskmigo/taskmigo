@@ -169,7 +169,6 @@ class UserTimeZoneIntegrationTest extends ApiIntegrationTestSupport {
     /// Expect: both orders are newest first; one User's choice changes only that order of that User; an unknown order
     /// changes nothing.
     @Test
-    @Tag("issue:719")
     @Tag("requirement:TICKET-FR-0012")
     @DisplayName("keeps each user's own orders of discussions and comments")
     void shouldKeepOwnOrdersWhenUserChoosesOne() throws Exception {
@@ -197,7 +196,6 @@ class UserTimeZoneIntegrationTest extends ApiIntegrationTestSupport {
     /// Given: a User without any permission.
     /// Expect: reading and changing the setting are refused.
     @Test
-    @Tag("issue:719")
     @Tag("requirement:TICKET-FR-0015")
     @DisplayName("refuses the comment retention setting to a user without permission")
     void shouldRefuseRetentionWhenUserHasNoPermission() throws Exception {

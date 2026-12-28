@@ -11,8 +11,6 @@ import {
   type TranslationTarget,
 } from "./translations-model";
 
-const issue = ["taskmigo/taskmigo#598"];
-
 const priority: TranslationTarget[] = [
   { id: "field", labels: { en: "Priority", vi: "Mức độ ưu tiên" } },
   { id: "low", optionKey: "low", labels: { en: "Low", vi: "Thấp" } },
@@ -26,7 +24,7 @@ const languages = [...translationLanguages, { id: "de", name: "Deutsch" }, { id:
 const find = (search: string, filter: "all" | "incomplete" | "complete" = "all") =>
   filterLanguages(languages, priority, { search, filter, viewerLocale: "en" }).map(({ id }) => id);
 
-describe("Field translations", { meta: { requirement: ["TICKET-FIELD-FR-0007"], issue } }, () => {
+describe("Field translations", { meta: { requirement: ["TICKET-FIELD-FR-0007"] } }, () => {
   it("requires a nonblank label of at most 200 characters as people count them", () => {
     expect(validLabel("Ước lượng")).toBe(true);
     expect(validLabel("🤣".repeat(200))).toBe(true);

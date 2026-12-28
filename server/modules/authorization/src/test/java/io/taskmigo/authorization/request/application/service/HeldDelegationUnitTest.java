@@ -30,7 +30,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-@Tag("issue:702")
 class HeldDelegationUnitTest {
 
     private static final AuthorizationPrincipal CALLER = new AuthorizationPrincipal(UUID.randomUUID(), "manager");

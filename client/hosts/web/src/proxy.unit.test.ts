@@ -63,22 +63,18 @@ test("reports a temporary introspection failure as retryable", async () => {
   expect(response.headers.has("location")).toBe(false);
 });
 
-test(
-  "keeps the user signed in when a peer rotated the grant before introspection",
-  { meta: { issue: ["taskmigo/taskmigo#594"] } },
-  async () => {
-    auth.manager.authorize
-      .mockResolvedValueOnce({ session, accessToken: "retired" })
-      .mockResolvedValueOnce({ session, accessToken: "successor" });
+test("[#594] keeps the user signed in when a peer rotated the grant before introspection", async () => {
+  auth.manager.authorize
+    .mockResolvedValueOnce({ session, accessToken: "retired" })
+    .mockResolvedValueOnce({ session, accessToken: "successor" });
 
-    auth.isActive.mockImplementation(async (token: string) => token === "successor");
+  auth.isActive.mockImplementation(async (token: string) => token === "successor");
 
-    const response = await proxy(request);
+  const response = await proxy(request);
 
-    expect(response.headers.get("x-middleware-next")).toBe("1");
-    expect(auth.isActive.mock.calls).toEqual([["retired"], ["successor"]]);
-  },
-);
+  expect(response.headers.get("x-middleware-next")).toBe("1");
+  expect(auth.isActive.mock.calls).toEqual([["retired"], ["successor"]]);
+});
 
 test("returns a retryable response on temporary renewal failure", async () => {
   auth.manager.authorize.mockRejectedValue(new SessionRenewalError("offline"));

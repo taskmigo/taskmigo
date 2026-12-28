@@ -323,11 +323,10 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
      * the shared Statement, and creating a Statement for both Roles are refused with HTTP 409. No Statement was stored,
      * and both Roles have what they had.
      */
-    @Tag("testcase:TKT-151:SqLGcksL")
+    @Tag("testcase:TKT-151:NQZZ5b4R")
     @Test
-    @Tag("issue:690")
     @Tag("requirement:AUTHORIZATION-AC-0018")
-    @DisplayName("refuses every change of what an installed role allows")
+    @DisplayName("[#690] refuses every change of what an installed role allows")
     void shouldReturnConflictWhenPermissionsOfInstalledRoleAreChanged() {
         // Arrange
         UUID installed = Objects.requireNonNull(

@@ -36,7 +36,6 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
-@Tag("issue:633")
 @Tag("requirement:AUTHORIZATION-FR-0012")
 class AclLogQueueUnitTest {
 

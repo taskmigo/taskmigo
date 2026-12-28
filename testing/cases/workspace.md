@@ -21,9 +21,9 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 
 ## Stay signed in
 
-- [x] TKT-511: Many requests at the moment of renewal cause one renewal, on any server.\
+- [x] TKT-511: [#594] Many requests at the moment of renewal cause one renewal, on any server.\
       `@AUTHENTICATION-FR-0001` `@e2e` `@high`
-- [x] TKT-512: A login that can no longer be renewed answers 401, also when the error comes from another module copy.\
+- [x] TKT-512: [#563] A login that can no longer be renewed answers 401, also when the error comes from another module copy.\
       `@AUTHENTICATION-FR-0001` `@unit` `@high`
 - [x] TKT-513: A provider or Redis that is away for a short time does not end the login.\
       `@AUTHENTICATION-FR-0001` `@e2e` `@high`
@@ -178,7 +178,7 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 
 - [x] TKT-574: A link, Back, Forward and sign-out ask first, and Keep editing keeps every value.\
       `@WORKSPACE-AC-0001` `@browser` `@high`
-- [x] TKT-575: Pressing Back several times quickly keeps address and page together.\
+- [x] TKT-575: [#663] Pressing Back several times quickly keeps address and page together.\
       `@WORKSPACE-UI-0007` `@browser` `@high`
 - [x] TKT-576: Creating and editing a Ticket ask only while a value differs.\
       `@WORKSPACE-UI-0007` `@browser` `@high`
@@ -200,7 +200,7 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 
 ## Appearance
 
-- [ ] TKT-583: On desktop and compact screens, either available appearance control changes Light to Dark and Dark to Light together across the workspace, including the Statement playground's table and editors, sidebar, content cards and open account popup, without flicker or inconsistent intermediate colors.\
+- [ ] TKT-583: [#637] On desktop and compact screens, either available appearance control changes Light to Dark and Dark to Light together across the workspace, including the Statement playground's table and editors, sidebar, content cards and open account popup, without flicker or inconsistent intermediate colors.\
       `@WORKSPACE-UI-0002` `@browser` `@medium`
 - [ ] TKT-584: Rapid repeated header toggles and direct account-menu choices, including switching from one control to the other before the preceding change finishes, follow the last choice in both the menu and the whole page.\
       `@WORKSPACE-UI-0002` `@browser` `@medium`

@@ -41,8 +41,7 @@ class DefaultStatementCommandServiceUnitTest {
      */
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0030")
-    @Tag("issue:630")
-    @DisplayName("stores nothing when the policy cannot be evaluated")
+    @DisplayName("[#630] stores nothing when the policy cannot be evaluated")
     void shouldStoreNothingWhenPolicyIsRejected() {
         // Arrange
         when(this.statements.findByCode(AccessScope.INSTANCE, StatementCode.of("users_read"))).thenReturn(

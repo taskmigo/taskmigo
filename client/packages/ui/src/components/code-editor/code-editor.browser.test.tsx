@@ -289,7 +289,7 @@ function MultilineEditor({ initial, ...rest }: { initial: string } & Partial<Par
   );
 }
 
-describe("a document of several lines", { meta: { issue: ["taskmigo/taskmigo#633"] } }, () => {
+describe("a document of several lines", () => {
   test("numbers its lines, pairs brackets and indents between them", async () => {
     const { container } = render(<MultilineEditor initial="" />);
     await page.getByRole("textbox", { name: "Document" }).click();

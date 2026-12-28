@@ -88,32 +88,28 @@ test("host connection is absent before subscription", () => {
   expect(host.getSnapshot()).toBe(host.getServerSnapshot());
 });
 
-test(
-  "authenticated host retains the SDK across rerenders and closes it at unmount",
-  { meta: { issue: ["taskmigo/taskmigo#543"] } },
-  async () => {
-    const hook = renderHook(() => useSDK(), {
-      wrapper: ({ children }) => (
-        <IntlTestProvider>
-          <SdkConnectionProvider>
-            <SdkReady>{children}</SdkReady>
-          </SdkConnectionProvider>
-        </IntlTestProvider>
-      ),
-      reactStrictMode: true,
-    });
+test("[#543] authenticated host retains the SDK across rerenders and closes it at unmount", async () => {
+  const hook = renderHook(() => useSDK(), {
+    wrapper: ({ children }) => (
+      <IntlTestProvider>
+        <SdkConnectionProvider>
+          <SdkReady>{children}</SdkReady>
+        </SdkConnectionProvider>
+      </IntlTestProvider>
+    ),
+    reactStrictMode: true,
+  });
 
-    await waitFor(() => expect(hook.result.current?.runtime).toBeDefined());
+  await waitFor(() => expect(hook.result.current?.runtime).toBeDefined());
 
-    const sdk = hook.result.current;
+  const sdk = hook.result.current;
 
-    await expect(sdk.runtime.ping()).resolves.toBe("ready");
-    hook.rerender();
-    expect(hook.result.current).toBe(sdk);
-    hook.unmount();
-    await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
-  },
-);
+  await expect(sdk.runtime.ping()).resolves.toBe("ready");
+  hook.rerender();
+  expect(hook.result.current).toBe(sdk);
+  hook.unmount();
+  await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
+});
 
 test("host reports the Kernel stage once the Worker has attached the connection", async () => {
   const host = createHostConnection();

@@ -11,7 +11,7 @@ import {
 import { policyUse } from "./policy-assist.ts";
 import { catalogOf, incident2, operations } from "./playground-fixtures.ts";
 
-const meta = { requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"], issue: ["taskmigo/taskmigo#633"] };
+const meta = { requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"] };
 const linh = { id: "0198b1c2-0000-7000-8000-000000000001", username: "linh.tran", name: "Linh Trần" };
 
 const lookups: InputLookups = {

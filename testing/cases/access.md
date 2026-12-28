@@ -12,17 +12,17 @@ Requirements: [access.md](../../docs/product/access.md).
       `@AUTHORIZATION-BR-0014` `@integration` `@medium`
 - [x] TKT-101: A condition that fails or gives something other than Yes or No denies the request.\
       `@AUTHORIZATION-AC-0003` `@unit` `@high`
-- [x] TKT-102: A stored Statement that became invalid grants nothing, and the log names it.\
+- [x] TKT-102: [#630] A stored Statement that became invalid grants nothing, and the log names it.\
       `@AUTHORIZATION-BR-0030` `@unit` `@high`
 - [x] TKT-103: A target matches the whole path without its query, and the exact method or every method.\
       `@AUTHORIZATION-BR-0012` `@unit` `@high`
-- [x] TKT-104: Every operation refuses an address that is written differently, such as with an encoded letter, another version or an identifier in capitals.\
+- [x] TKT-104: [#688] Every operation refuses an address that is written differently, such as with an encoded letter, another version or an identifier in capitals.\
       `@AUTHORIZATION-BR-0012` `@AUTHORIZATION-BR-0014` `@integration` `@high`
-- [x] TKT-105: A denied change that is sent to such an address stores nothing.\
+- [x] TKT-105: [#688] A denied change that is sent to such an address stores nothing.\
       `@AUTHORIZATION-BR-0014` `@integration` `@high`
 - [x] TKT-106: The addresses that the product uses stay accepted, also with encoded text in the query.\
       `@AUTHORIZATION-BR-0012` `@integration` `@high`
-- [x] TKT-107: A request for headers only is allowed and denied like the request for the content.\
+- [x] TKT-107: [#688] A request for headers only is allowed and denied like the request for the content.\
       `@AUTHORIZATION-BR-0012` `@AUTHORIZATION-BR-0014` `@integration` `@high`
 - [x] TKT-108: A request uses the Statements that are in force when it arrives, not those of an earlier request.\
       `@AUTHORIZATION-BR-0014` `@unit` `@high`
@@ -276,7 +276,7 @@ Requirements: [access.md](../../docs/product/access.md).
 
 - [x] TKT-139: Creating stores the Statement, and the list shows it.\
       `@AUTHORIZATION-FR-0009` `@integration` `@medium`
-- [x] TKT-140: A Statement that cannot be evaluated is refused with the reason, and nothing is stored.\
+- [x] TKT-140: [#630] [#635] A Statement that cannot be evaluated is refused with the reason, and nothing is stored.\
       `@AUTHORIZATION-AC-0012` `@integration` `@high`
 - [x] TKT-141: A code that exists is refused, also when two requests use it at once.\
       `@AUTHORIZATION-FR-0009` `@integration` `@medium`
@@ -301,7 +301,7 @@ Requirements: [access.md](../../docs/product/access.md).
       `@AUTHORIZATION-FR-0016` `@unit` `@medium`
 - [x] TKT-150: Deleting removes only the Role and its links, and an installed Role is refused.\
       `@AUTHORIZATION-AC-0018` `@integration` `@high`
-- [x] TKT-151: Nobody changes what an installed Role allows: replacing its Statements, adding one from a draft or deleting one that it has is refused, also when a custom Role shares it, and nothing changes.\
+- [x] TKT-151: [#690] Nobody changes what an installed Role allows: replacing its Statements, adding one from a draft or deleting one that it has is refused, also when a custom Role shares it, and nothing changes.\
       `@AUTHORIZATION-AC-0018` `@AUTHORIZATION-FR-0009` `@AUTHORIZATION-FR-0011` `@integration` `@high`
 - [x] TKT-152: A Role gives the access of all its descendants once, also with shared paths.\
       `@AUTHORIZATION-BR-0023` `@integration` `@high`
@@ -320,7 +320,7 @@ Requirements: [access.md](../../docs/product/access.md).
       `@AUTHORIZATION-FR-0010` `@integration` `@medium`
 - [x] TKT-158: The tested decision about giving the System Operator Role equals that of the real request, also for a made-up User.\
       `@AUTHORIZATION-FR-0010` `@integration` `@medium`
-- [x] TKT-159: An address that the server refuses is no operation in the playground either.\
+- [x] TKT-159: [#688] An address that the server refuses is no operation in the playground either.\
       `@AUTHORIZATION-FR-0010` `@integration` `@low`
 - [x] TKT-160: Creating from a draft adds to the Roles, and an unknown Role stores nothing.\
       `@AUTHORIZATION-FR-0011` `@AUTHORIZATION-AC-0014` `@integration` `@high`

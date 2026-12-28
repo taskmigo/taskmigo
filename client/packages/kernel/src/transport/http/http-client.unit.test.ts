@@ -101,7 +101,7 @@ test("rejects an invalid successful response using the supplied schema", async (
 
 test(
   "a failure keeps the Request ID, which leads an administrator to the reason",
-  { meta: { requirement: ["AUTHORIZATION-FR-0014"], issue: ["taskmigo/taskmigo#633"] } },
+  { meta: { requirement: ["AUTHORIZATION-FR-0014"] } },
   async () => {
     const requestId = "0198b1c2-0000-7000-8000-000000000001";
     const response = Response.json({ detail: "private" }, { status: 403, headers: { "X-Request-Id": requestId } });

@@ -66,13 +66,13 @@ Some runs differ from the file name:
 - **The test operates one shared component:** write it beside that component, even if only one screen uses it.
 - **A visual test needs an interaction** to reach the state it captures: perform the interaction and wait for that state. Assert the outcome of the interaction in a browser test.
 
-[Test traceability](test-traceability.md) owns requirement and issue metadata and the rules against duplicates. The [UI testing standard](../../design/README.md) owns screenshots and their approval, [server tests](../server/testing.md) the server conventions, and the [E2E guide](../../../e2e/README.md) the deployed suite.
+[Test traceability](test-traceability.md) owns requirement metadata, bug title prefixes and the rules against duplicates. The [UI testing standard](../../design/README.md) owns screenshots and their approval, [server tests](../server/testing.md) the server conventions, and the [E2E guide](../../../e2e/README.md) the deployed suite.
 
 ## Move a test
 
 - Add the new test and remove the old one in the same pull request, and list in the description where each removed behavior is now proved.
 - Prove at the new layer everything the old test proved, including exact error codes, before removing it.
-- Move the `requirement` and `issue` metadata with the behavior.
+- Move the `requirement` metadata and keep the `[#123]` title prefix with the behavior.
 - Do not change an approved screenshot in the same pull request.
 
 Existing tests that do not follow this standard move step by step. New tests follow it from the start.

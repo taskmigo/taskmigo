@@ -67,7 +67,7 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
       `@TICKET-UI-0003` `@e2e` `@medium`
 - [x] TKT-360: Raw HTML, unsafe links and images do nothing by themselves.\
       `@TICKET-UI-0003` `@browser` `@high`
-- [x] TKT-361: Task checkboxes have a name for screen readers.\
+- [x] TKT-361: [#628] Task checkboxes have a name for screen readers.\
       `@TICKET-UI-0003` `@browser` `@medium`
 - [x] TKT-362: A code block colors the keywords of its language, also when they are in capitals such as SQL `SELECT`, in the oldest supported Firefox.\
       `@TICKET-UI-0003` `@browser` `@medium`
@@ -244,7 +244,7 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 
 ## Ticket Types
 
-- [x] TKT-442: Both administration lists start from their defaults on every visit and log no error.\
+- [x] TKT-442: [#667] [#671] Both administration lists start from their defaults on every visit and log no error.\
       `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [x] TKT-443: Retiring asks first, and Cancel changes nothing.\
       `@TICKET-TYPE-UI-0001` `@e2e` `@high`

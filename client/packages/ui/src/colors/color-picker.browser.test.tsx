@@ -89,49 +89,45 @@ test("the preview shows both themes, whichever theme the page uses", async () =>
   }
 });
 
-test(
-  "the presets fill the width of the color area and suit the pointer",
-  { meta: { issue: ["taskmigo/taskmigo#648"] } },
-  async () => {
-    await openPicker();
-    const coarse = matchMedia("(pointer: coarse)").matches;
-    const size = coarse ? 44 : 24;
-    const palette = find("[data-color-palette]");
-    const buttons = [...palette.querySelectorAll("button")];
+test("[#648] the presets fill the width of the color area and suit the pointer", async () => {
+  await openPicker();
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const size = coarse ? 44 : 24;
+  const palette = find("[data-color-palette]");
+  const buttons = [...palette.querySelectorAll("button")];
 
-    // #648: the opening animation scales the popup. On a busy machine it outlasts the one second that `waitFor` allows.
-    await Promise.all(
-      popup
-        .element()
-        .getAnimations({ subtree: true })
-        .map((animation) => animation.finished),
+  // #648: the opening animation scales the popup. On a busy machine it outlasts the one second that `waitFor` allows.
+  await Promise.all(
+    popup
+      .element()
+      .getAnimations({ subtree: true })
+      .map((animation) => animation.finished),
+  );
+
+  await vi.waitFor(() => {
+    const bounds = palette.getBoundingClientRect();
+    const boxes = buttons.map((button) => button.getBoundingClientRect());
+    const firstRow = boxes.filter((box) => box.top === boxes[0]?.top);
+    expect(bounds.width).toBe(find("[data-color-area]").getBoundingClientRect().width);
+    expect(firstRow.at(0)?.left).toBeCloseTo(bounds.left, 0);
+    expect(firstRow.at(-1)?.right).toBeCloseTo(bounds.right, 0);
+
+    expect(boxes.map(({ width, height }) => ({ width, height }))).toEqual(
+      Array.from({ length: 16 }, () => ({ width: size, height: size })),
     );
+  });
 
-    await vi.waitFor(() => {
-      const bounds = palette.getBoundingClientRect();
-      const boxes = buttons.map((button) => button.getBoundingClientRect());
-      const firstRow = boxes.filter((box) => box.top === boxes[0]?.top);
-      expect(bounds.width).toBe(find("[data-color-area]").getBoundingClientRect().width);
-      expect(firstRow.at(0)?.left).toBeCloseTo(bounds.left, 0);
-      expect(firstRow.at(-1)?.right).toBeCloseTo(bounds.right, 0);
+  const style = getComputedStyle(palette);
+  expect(style.columnGap).toBe("4px");
+  if (!coarse) {
+    expect(style.gridTemplateColumns.split(" ")).toHaveLength(8);
+  }
 
-      expect(boxes.map(({ width, height }) => ({ width, height }))).toEqual(
-        Array.from({ length: 16 }, () => ({ width: size, height: size })),
-      );
-    });
-
-    const style = getComputedStyle(palette);
-    expect(style.columnGap).toBe("4px");
-    if (!coarse) {
-      expect(style.gridTemplateColumns.split(" ")).toHaveLength(8);
-    }
-
-    for (const button of buttons) {
-      const swatch = button.querySelector("[data-color-swatch]")?.getBoundingClientRect();
-      expect({ width: swatch?.width, height: swatch?.height }).toEqual({ width: size, height: size });
-    }
-  },
-);
+  for (const button of buttons) {
+    const swatch = button.querySelector("[data-color-swatch]")?.getBoundingClientRect();
+    expect({ width: swatch?.width, height: swatch?.height }).toEqual({ width: size, height: size });
+  }
+});
 
 test("keyboard focus on a preset does not select it", async () => {
   await openPicker();

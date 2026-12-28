@@ -105,11 +105,10 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Request Statement for GET /api/v0/users whose condition is "return request.method == ;".
      * Expect: creation returns HTTP 400 with DOMAIN_BAD_REQUEST and the error position, and no Statement has the code.
      */
-    @Tag("testcase:TKT-140:j7tqDWpm")
+    @Tag("testcase:TKT-140:Q8XrmtOo")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0012")
-    @Tag("issue:630")
-    @DisplayName("rejects a statement that authorization cannot evaluate")
+    @DisplayName("[#630] rejects a statement that authorization cannot evaluate")
     void shouldRejectStatementWhenAuthorizationCannotEvaluateIt() {
         // Arrange
         String code = "broken-" + UUID.randomUUID();

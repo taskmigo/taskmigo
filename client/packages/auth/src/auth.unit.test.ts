@@ -268,8 +268,8 @@ describe("DefaultAuthManager", () => {
   });
 
   test(
-    "recognizes renewal errors created by another module copy",
-    { meta: { issue: ["taskmigo/taskmigo#563"], testcase: ["TKT-512:mUbycHTw"] } },
+    "[#563] recognizes renewal errors created by another module copy",
+    { meta: { testcase: ["TKT-512:SwBKPqjy"] } },
     () => {
       const foreign = new Error("refresh token expired");
       Object.defineProperty(foreign, Symbol.for("taskmigo.auth.SessionRenewalError"), { value: true });

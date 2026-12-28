@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "vitest";
 import { page } from "vitest/browser";
 
 const root = document.documentElement;
-const meta = { requirement: ["WORKSPACE-UI-0002"], issue: ["taskmigo/taskmigo#711"] };
+const meta = { requirement: ["WORKSPACE-UI-0002"] };
 
 afterEach(() => {
   delete root.dataset["themeTransition"];

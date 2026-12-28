@@ -167,8 +167,8 @@ describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () 
     { presses: "Back three times", distances: [-1, -1, -1] },
     { presses: "Back, then Forward twice", distances: [-1, 1, 1] },
   ])(
-    "stays on the edited page when the user quickly presses $presses",
-    { meta: { issue: ["taskmigo/taskmigo#663"], testcase: ["TKT-575:s8ZPZ0Fp"] } },
+    "[#663] stays on the edited page when the user quickly presses $presses",
+    { meta: { testcase: ["TKT-575:sHKHjtPr"] } },
     async ({ distances }) => {
       await openEditorBetweenPages();
       await edit();

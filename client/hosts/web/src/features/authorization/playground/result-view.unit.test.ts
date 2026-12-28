@@ -4,7 +4,7 @@ import { isStale, outcomeOf, starterSource, ticketSource } from "./playground-in
 import { operations } from "./playground-fixtures.ts";
 import { grantPaths, statementRows, visibleRows } from "./result-view.ts";
 
-const meta = { requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"], issue: ["taskmigo/taskmigo#633"] };
+const meta = { requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"] };
 
 const draft: PlaygroundDraft = {
   effect: "deny",

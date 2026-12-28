@@ -18,7 +18,6 @@ class OrganizationKeyUnitTest {
     @Tag("testcase:TKT-532:xrDnXxeZ")
     @Test
     @Tag("requirement:WORKSPACE-BR-0001")
-    @Tag("issue:701")
     @DisplayName("normalizes an Organization key to its canonical lowercase form")
     void shouldNormalizeOrganizationKeyWhenInputHasWhitespaceAndUppercase() {
         // Arrange
@@ -40,7 +39,6 @@ class OrganizationKeyUnitTest {
     @Tag("testcase:TKT-532:xrDnXxeZ")
     @Test
     @Tag("requirement:WORKSPACE-BR-0001")
-    @Tag("issue:701")
     @DisplayName("rejects an invalid Organization key before persistence")
     void shouldRejectOrganizationKeyWhenItHasRepeatedSeparators() {
         // Arrange
@@ -63,7 +61,6 @@ class OrganizationKeyUnitTest {
     @Tag("testcase:TKT-533:Arw1ZPgu")
     @Test
     @Tag("requirement:WORKSPACE-BR-0001")
-    @Tag("issue:701")
     @DisplayName("enforces Organization key character and length boundaries")
     void shouldEnforceAsciiAndLengthBoundariesWhenKeyIsValidated() {
         // Arrange

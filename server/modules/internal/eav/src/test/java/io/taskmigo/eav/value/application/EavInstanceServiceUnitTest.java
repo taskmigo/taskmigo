@@ -28,7 +28,6 @@ import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class EavInstanceServiceUnitTest {
@@ -92,7 +91,6 @@ class EavInstanceServiceUnitTest {
     }
 
     @Test
-    @Tag("issue:616")
     @DisplayName("bulk loading rejects an unknown instance instead of returning a partial result")
     void shouldRejectUnknownInstanceInBulkLoad() {
         assertThatThrownBy(() -> this.service.getAll(List.of(UUID.randomUUID())))
