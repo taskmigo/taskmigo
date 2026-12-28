@@ -358,6 +358,17 @@ export function parseCases(file, text) {
 
 /** A retirement never changes, so one recorded before the file prefixes keeps its old IDs. */
 const isRecordedId = (id) => idPattern.test(id) || legacyIdPattern.test(id);
+const recordedKeyPattern = new RegExp(`"(${caseIdSource}|${legacyIdSource})"\\s*:`, "g");
+
+/** A group shares one issue and reason, and maps each retired ID to its replacements. */
+function expandGroup(group) {
+  if (!group?.ids) return [group];
+  const { issue, reason, ids, ...unknown } = group;
+  if (Object.keys(unknown).length || !Object.keys(ids).length) {
+    throw new Error("Invalid Test Case retirement group: " + JSON.stringify({ issue, reason }));
+  }
+  return Object.entries(ids).map(([id, replacedBy]) => ({ id, issue, reason, replacedBy }));
+}
 
 export function parseCaseRetirements(text) {
   const data = JSON.parse(text);
@@ -365,7 +376,11 @@ export function parseCaseRetirements(text) {
     throw new Error("Test Case retirement registry must contain only a retired array.");
   }
   const entries = new Map();
-  for (const entry of data.retired) {
+  // JSON.parse keeps only the last of two equal keys, so a repeated ID has to be found in the text.
+  const keys = [...text.matchAll(recordedKeyPattern)].map((match) => match[1]);
+  const repeated = keys.find((id, index) => keys.indexOf(id) !== index);
+  if (repeated) throw new Error("Invalid or duplicate Test Case retirement: " + repeated);
+  for (const entry of data.retired.flatMap(expandGroup)) {
     if (
       !entry ||
       Object.keys(entry).sort().join(",") !== "id,issue,reason,replacedBy" ||

@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: "The retired Test Case ID registry is about 74% smaller: retirements that share an issue and reason are grouped, with one line per ID. A repeated ID is still rejected."
+time: 2026-12-28T19:40:12.395676184Z

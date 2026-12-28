@@ -15,7 +15,7 @@ Every case has a unique, immutable `<FILE>-TC-NNNN` ID and a human-readable name
 
 Each case has one or more active requirement IDs, or the explicit tag `@none`, exactly one layer and exactly one risk. `@none` cannot appear with a requirement. Allowed layers are `unit`, `integration`, `browser`, `visual` and `e2e`; risks are `high`, `medium` and `low`.
 
-IDs are unique across catalogue files. A new case takes the prefix of its own file; a case keeps its ID when it is reworded or moved. Retire an ID only when a case is removed intentionally: add its issue and reason to [retired-ids.json](retired-ids.json). The policy compares the registry with the base revision and rejects reuse or removal of retired identities.
+IDs are unique across catalogue files. A new case takes the prefix of its own file; a case keeps its ID when it is reworded or moved. Retire an ID only when a case is removed intentionally: add it under `ids` in [retired-ids.json](retired-ids.json), in a group with its issue and reason, mapped to its replacement IDs or `[]`. The policy compares the registry with the base revision and rejects reuse or removal of retired identities.
 
 Bug regression case names begin with `[#123]` after the immutable Test Case ID and colon. Use the bug issue number first, falling back to the fixing PR number only if no issue exists. Preserve multiple distinct bug prefixes and do not prefix ordinary cases. The prefix is part of the title and therefore its fingerprint.
 
