@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Define each public `@taskmigo/ui` entry point in an `index.ts` beside its component instead of a separate `src/entries` folder. Import paths do not change.
+time: 2026-12-28T19:13:15Z

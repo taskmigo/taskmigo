@@ -4,7 +4,7 @@ import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
-import { Label } from "../../entries/label";
+import { Label } from "../label";
 import { SearchSelect } from "./SearchSelect";
 
 afterEach(cleanup);

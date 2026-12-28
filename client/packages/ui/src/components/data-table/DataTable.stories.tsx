@@ -10,7 +10,7 @@ import { fn } from "storybook/test";
 
 import preview from "#storybook/preview";
 
-import { Badge } from "../../entries/badge";
+import { Badge } from "../badge";
 import { DataTable, type DataTableFeatures, type DataTableStatus } from "./DataTable";
 
 type Ticket = { key: string; title: string; status: string };

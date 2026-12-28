@@ -3,7 +3,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 
-import { Select, SelectItem, SelectTrigger, SelectValue } from "../../entries/select";
+import { Select, SelectItem, SelectTrigger, SelectValue } from "./index";
 import { SelectContent } from "./SelectContent";
 
 afterEach(cleanup);

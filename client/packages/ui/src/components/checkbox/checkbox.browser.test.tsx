@@ -3,8 +3,8 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
-import { Checkbox } from "../../entries/checkbox";
-import { Label } from "../../entries/label";
+import { Checkbox } from "./index";
+import { Label } from "../label";
 
 afterEach(cleanup);
 

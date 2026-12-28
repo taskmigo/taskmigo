@@ -1,1 +1,0 @@
-export { TaskmigoBrand } from "../branding";
