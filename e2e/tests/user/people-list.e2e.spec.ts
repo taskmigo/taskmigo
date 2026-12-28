@@ -1,4 +1,4 @@
-import { expect, test } from "#/sdk";
+import { expect, test, uniqueKey } from "#/sdk";
 
 test.describe("People list search", () => {
   test(
@@ -12,28 +12,19 @@ test.describe("People list search", () => {
       ],
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { page, api } = taskmigo;
-      const key = "people_" + crypto.randomUUID().replaceAll("-", "");
-      const usersUrl = new URL("v0/users", api.browserApiBaseUrl).href;
-      const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
+      const { page, seed, web } = taskmigo;
+      const key = uniqueKey("people");
 
       await test.step("Given two Users sharing a unique username prefix", async () => {
         await taskmigo.signIn();
         for (const suffix of ["a", "b"]) {
-          const created = await api.request.post(usersUrl, {
-            headers,
-            data: { username: key + "_" + suffix, firstName: "Listed", lastName: "Person " + suffix },
-          });
-          expect(created.status()).toBe(201);
+          await seed.user({ username: key + "_" + suffix, firstName: "Listed", lastName: "Person " + suffix });
         }
-        await page.goto("/team/people");
+        await web.people.open();
       });
 
       await test.step("When filtering by the unique username", async () => {
-        await page.getByRole("button", { name: "Filter", exact: true }).click();
-        await page.getByLabel("Username").fill(key + "_a");
-        await page.getByRole("button", { name: "Apply filters" }).click();
+        await web.people.search(key + "_a");
       });
 
       await test.step("Then exactly that row is shown", async () => {
@@ -42,9 +33,7 @@ test.describe("People list search", () => {
       });
 
       await test.step("And sorting by username descending reverses the shared-prefix result", async () => {
-        await page.getByRole("button", { name: /^Filter/ }).click();
-        await page.getByLabel("Username").fill(key);
-        await page.getByRole("button", { name: "Apply filters" }).click();
+        await web.people.search(key);
         await page.getByRole("button", { name: "Sort", exact: true }).click();
         await page.getByRole("button", { name: "Add sort" }).click();
         await page.getByRole("combobox", { name: "Sort field 1" }).click();

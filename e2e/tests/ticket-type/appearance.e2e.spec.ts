@@ -1,4 +1,4 @@
-import { expect, test } from "#/sdk";
+import { expect, test, uniqueKey } from "#/sdk";
 
 test.describe("Appearance", () => {
   test(
@@ -11,40 +11,20 @@ test.describe("Appearance", () => {
       ],
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { page, api } = taskmigo;
-      const key = "appearance_" + crypto.randomUUID().replaceAll("-", "");
+      const { page, api, seed, web } = taskmigo;
+      const key = uniqueKey("appearance");
       const name = "Appearance " + key;
       const title = name + " ticket";
-      const typesUrl = new URL("v0/ticket-types", api.browserApiBaseUrl).href;
-      const ticketsUrl = new URL("v0/tickets", api.browserApiBaseUrl).href;
-      const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
       const bugColor = "oklch(0.637 0.237 25.331)";
 
       const { type, ticket } = await test.step("Given an existing Ticket with a configured Type", async () => {
         await taskmigo.signIn();
-        const created = await api.request.post(typesUrl, { headers, data: { key, name, fields: [] } });
-        expect(created.status()).toBe(201);
-        const { data: type } = await created.json();
-        const configured = await api.request.patch(typesUrl + "/" + type.id, {
-          headers,
-          data: { color: bugColor, icon: "BUG" },
-        });
-        expect(configured.status()).toBe(200);
-        const createdTicket = await api.request.post(ticketsUrl, {
-          headers,
-          data: {
-            ticketTypeId: type.id,
-            expectedTemplateVersionId: type.currentTemplate.id,
-            title,
-            status: "Open",
-            customFields: {},
-          },
-        });
-        expect(createdTicket.status()).toBe(201);
-        await page.goto("/work/ticket-types/" + type.id);
+        const type = await seed.ticketType({ key, name });
+        await api.patch(`ticket-types/${type.id}`, { color: bugColor, icon: "BUG" });
+        const ticket = await seed.ticket(type, { title });
+        await web.ticketType.open(type.id);
         await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeVisible();
-        return { type, ticket: (await createdTicket.json()).data };
+        return { type, ticket };
       });
 
       const picker = page.getByRole("button", { name: "Color", exact: true });
@@ -77,9 +57,7 @@ test.describe("Appearance", () => {
       await test.step("Then invalid input cannot be saved", async () => {
         await expect(hex).toHaveAttribute("aria-invalid", "true");
         await expect(save).toBeDisabled();
-        const persisted = await api.request.get(typesUrl + "/" + type.id);
-        expect(persisted.status()).toBe(200);
-        expect((await persisted.json()).data).toMatchObject({ color: bugColor, icon: "BUG" });
+        expect(await api.get(`ticket-types/${type.id}`)).toMatchObject({ color: bugColor, icon: "BUG" });
       });
 
       await test.step("When the manager enters and saves a valid HEX color", async () => {
@@ -105,8 +83,7 @@ test.describe("Appearance", () => {
 
       const wideGamut = "oklch(0.7 0.4 30)";
       await test.step("When a wide-gamut color is saved through the application API", async () => {
-        const seeded = await api.request.patch(typesUrl + "/" + type.id, { headers, data: { color: wideGamut } });
-        expect(seeded.status()).toBe(200);
+        await api.patch(`ticket-types/${type.id}`, { color: wideGamut });
         await page.reload();
         await expect(picker).toHaveAttribute("data-color-value", wideGamut);
         await picker.click();
@@ -141,9 +118,7 @@ test.describe("Appearance", () => {
         await page.reload();
         await expect(picker).toHaveAttribute("data-color-value", updatedColor);
         await expect(icon.locator('[data-slot="select-value"]')).toHaveText("Flag");
-        const persisted = await api.request.get(typesUrl + "/" + type.id);
-        expect(persisted.status()).toBe(200);
-        expect((await persisted.json()).data).toMatchObject({
+        expect(await api.get(`ticket-types/${type.id}`)).toMatchObject({
           id: type.id,
           key,
           name,
@@ -152,13 +127,9 @@ test.describe("Appearance", () => {
           icon: "FLAG",
           currentTemplate: type.currentTemplate,
         });
-        const detail = await api.request.get(ticketsUrl + "/" + ticket.id);
-        expect(detail.status()).toBe(200);
-        expect((await detail.json()).data).toMatchObject({ ticket, template: type.currentTemplate });
-        await page.goto("/work/tickets");
-        await page.getByRole("button", { name: "Filter", exact: true }).click();
-        await page.getByLabel("Search by title").fill(title);
-        await page.getByRole("button", { name: "Apply filters" }).click();
+        expect(await api.get(`tickets/${ticket.id}`)).toMatchObject({ ticket, template: type.currentTemplate });
+        await web.tickets.open();
+        await web.tickets.search(title);
         await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
         await expectBadge(updatedColor, "FLAG");
       });

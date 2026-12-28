@@ -1,4 +1,4 @@
-import { expect, test } from "#/sdk";
+import { expect, test, uniqueKey } from "#/sdk";
 
 test.describe("Manage Groups and Roles", () => {
   test(
@@ -11,12 +11,9 @@ test.describe("Manage Groups and Roles", () => {
       ],
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
       const { page, api } = taskmigo;
-      const key = "manage_" + crypto.randomUUID().replaceAll("-", "_");
+      const key = uniqueKey("manage");
       const roleName = key + " role";
-      const url = (path: string) => new URL("v0/" + path, api.browserApiBaseUrl).href;
-      const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
 
       const roleId = await test.step("Given a Role added with a Statement", async () => {
         await taskmigo.signIn();
@@ -31,25 +28,19 @@ test.describe("Manage Groups and Roles", () => {
         await page.getByRole("button", { name: "Add role", exact: true }).click();
         await expect(page).toHaveURL(/\/access\/roles$/);
 
-        const found = await api.request.get(url("roles"), {
-          params: { filterBy: "object.code == " + JSON.stringify(key) },
-        });
-        const { data } = await found.json();
-        expect(data).toEqual([expect.objectContaining({ code: key, displayName: roleName, managed: false })]);
-        await page.goto("/access/roles/" + data[0].id);
+        const roles = await api.get<{ id: string }[]>("roles", { filterBy: "object.code == " + JSON.stringify(key) });
+        expect(roles).toEqual([expect.objectContaining({ code: key, displayName: roleName, managed: false })]);
+        const { id } = roles[0]!;
+        await page.goto("/access/roles/" + id);
         await expect(page.getByText("ticket_update_object_allow", { exact: true })).toBeVisible();
 
-        return data[0].id as string;
+        return id;
       });
 
       const groupPath = await test.step("And a Group with that Role", async () => {
-        const created = await api.request.post(url("groups"), {
-          headers,
-          data: { code: key, displayName: key, roleIds: [roleId] },
-        });
-        expect(created.status()).toBe(201);
+        const { id } = await api.post<{ id: string }>("groups", { code: key, displayName: key, roleIds: [roleId] });
 
-        return "/team/groups/" + (await created.json()).data.id;
+        return "/team/groups/" + id;
       });
 
       await test.step("When the Group is renamed", async () => {
@@ -64,8 +55,7 @@ test.describe("Manage Groups and Roles", () => {
         await expect(page.getByRole("heading", { level: 1, name: "Renamed " + key })).toBeVisible();
         const access = page.getByRole("region", { name: "Access", exact: true });
         await expect(access.getByText(roleName, { exact: true })).toBeVisible();
-        const deleted = await api.request.delete(url("roles/" + roleId), { headers });
-        expect(deleted.status()).toBe(200);
+        await api.delete(`roles/${roleId}`);
         await page.reload();
         await expect(access.getByText("None", { exact: true })).toBeVisible();
         await expect(access.getByText(roleName, { exact: true })).toHaveCount(0);

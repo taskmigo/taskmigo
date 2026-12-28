@@ -17,6 +17,8 @@ Organize functional specs as `tests/<feature>/<scenario-group>.e2e.spec.ts`, usi
 ```text
 e2e/
   sdk/
+    web/
+      pages/
   reporting/
   tests/
     authentication/
@@ -94,33 +96,45 @@ node --test reporting/scenario-validator.test.mjs reporting/github-summary.test.
 pnpm exec playwright test --list --reporter=./reporting/scenario-validator.mjs
 ```
 
-## Source of truth
+## SDK
 
-Taskmigo production code is the source of truth for HTTP behavior. The SDK does not depend on generated `openapi.yaml`; OpenAPI remains a derived documentation and review artifact.
+`taskmigo` is the application in one tab of a browser. A spec needs only these parts of it:
 
-Endpoint resources are versioned by the production HTTP API namespace. The current contract lives under `sdk/api/v0/`, is exposed at `taskmigo.api.v0`, and validates responses with strict Zod schemas before returning them to tests. TypeScript response types are inferred from those same schemas.
-
-The SDK separates OpenAPI operations from SDK-only convenience APIs structurally rather than with annotations. Resource classes such as `UsersApi` contain methods that map one-to-one to OpenAPI operations and use the exact `operationId`. Each resource exposes its SDK-only helpers through an `extensions` property backed by a separate extension class such as `UsersApiExtensions`.
-
-That boundary is visible at the resource call site:
+| Part                                          | Use it to                                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `taskmigo.seed`                               | Create the Fields, Types, Tickets and Users that a scenario needs, in one line each     |
+| `taskmigo.api.get`, `post`, `patch`, `delete` | Call the API and get the data. The call fails when the server refuses the request       |
+| `taskmigo.api.send`                           | Get any answer, for a request that the server should refuse                             |
+| `taskmigo.web`                                | Use the pages of the workspace and sign in                                              |
+| `taskmigo.web.answerTo`                       | Act on a page and get the API answer that the action causes, with the body that it sent |
+| `taskmigo.openTab`, `openBrowser`             | Open a second tab with the same login, or the browser of another person                 |
+| `accepted`, `refusal`                         | Read the data of an answer, or compare an answer with a refusal                         |
+| `uniqueKey`                                   | Name data that no other scenario uses                                                   |
 
 ```ts
-await taskmigo.api.v0.users.create(body);
-await taskmigo.api.v0.users.extensions.createMany(bodies);
+const type = await seed.ticketType();
+const { id } = await seed.ticket(type, { title });
+const rejected = await api.send("PATCH", `tickets/${id}`, { data: { status: "" } });
+expect(rejected).toMatchObject(refusal(400));
 ```
 
-The first call maps directly to the OpenAPI `create` operation. The second is an SDK extension that composes the official operation.
+Write every spec the same way:
 
-Scenario-specific behavior that is not generally useful as an API convenience still belongs under `tests/support/`.
+- Prepare data with `seed`, unless the scenario is about creating it on a page. State only the values that matter to the scenario.
+- Name API paths relative to `/api/bff/v0/`, such as `tickets/${id}`. Do not build addresses, headers or response envelopes in a spec.
+- Take types such as `Ticket` from `#/sdk`. Orval generates them from the committed `openapi.yaml` into `generated/`, which Git ignores. `pnpm run typecheck` refreshes them.
+- Put the locators and actions of a page in a page object under `sdk/web/pages/` when several specs use that page. Keep a page that one spec uses in that spec.
+- Keep assertions about the product in the spec, so that a reader sees what a scenario proves. The SDK asserts only what every scenario takes for granted, such as a successful call.
+- A scenario may take 90 seconds. Set a longer limit only where the scenario waits for something slow, such as a restart.
 
 ## Playwright owns transport and lifecycle
 
 - `test` extends Playwright with one `taskmigo` fixture.
 - `Taskmigo` receives Playwright's existing `Page` and `BrowserContext`.
-- Browser automation uses Page Objects over native Playwright primitives.
+- Page objects hold native Playwright locators.
 - API automation reuses `BrowserContext.request` so it shares the browser cookie jar.
 - Browser-authenticated API calls go through the production `/api/bff/**` route. The BFF validates the browser session and forwards a Bearer token to the protected Spring API.
-- Mutating SDK requests send the application origin required by the BFF same-origin policy.
+- `taskmigo.api` sends the application origin that the BFF requires for changes, unless a scenario names another `origin`.
 - Playwright continues to own cookies, tracing, screenshots, video, assertions, fixture lifecycle, retries, and reports.
 
 The SDK does not implement its own HTTP engine, cookie store, locator abstraction, assertion library, or test lifecycle.

@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: "./tests",
   ...scenarioPart(process.env["E2E_PART"]),
   fullyParallel: true,
+  // A scenario drives a browser through several pages while the runner also hosts the cluster.
+  timeout: 90_000,
   forbidOnly: Boolean(process.env["CI"]),
   retries: process.env["CI"] ? 1 : 0,
   failOnFlakyTests: Boolean(process.env["CI"]),

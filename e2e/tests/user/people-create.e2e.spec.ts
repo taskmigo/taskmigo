@@ -1,4 +1,4 @@
-import { expect, test } from "#/sdk";
+import { expect, test, uniqueKey } from "#/sdk";
 
 test.describe("Add person", () => {
   test(
@@ -11,9 +11,8 @@ test.describe("Add person", () => {
       ],
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { page } = taskmigo;
-      const username = "added_" + crypto.randomUUID().replaceAll("-", "");
+      const { page, web } = taskmigo;
+      const username = uniqueKey("added");
 
       await test.step("Given the Add person form", async () => {
         await taskmigo.signIn();
@@ -30,9 +29,7 @@ test.describe("Add person", () => {
 
       await test.step("Then the list shows the person", async () => {
         await expect(page).toHaveURL(/\/team\/people$/);
-        await page.getByRole("button", { name: "Filter", exact: true }).click();
-        await page.getByLabel("Username").fill(username);
-        await page.getByRole("button", { name: "Apply filters" }).click();
+        await web.people.search(username);
         await expect(page.getByRole("cell", { name: username })).toBeVisible();
       });
 

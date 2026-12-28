@@ -1,15 +1,18 @@
 import { test, type BrowserContext, type Page } from "@playwright/test";
 
-import { TaskmigoApi } from "./api/taskmigo-api.js";
+import { BrowserApi } from "./browser-api.js";
 import type { TaskmigoConfig } from "./config.js";
+import { Seed } from "./seed.js";
 import { SessionTraffic } from "./session-traffic.js";
 import { TaskmigoWeb } from "./web/taskmigo-web.js";
 
 /** The login that the scenarios of this worker process share. */
 let login: Awaited<ReturnType<BrowserContext["cookies"]>> = [];
 
+/** Taskmigo in one tab of a browser. */
 export class Taskmigo {
-  readonly api: TaskmigoApi;
+  readonly api: BrowserApi;
+  readonly seed: Seed;
   readonly web: TaskmigoWeb;
 
   constructor(
@@ -17,8 +20,9 @@ export class Taskmigo {
     readonly context: BrowserContext,
     private readonly config: TaskmigoConfig,
   ) {
-    this.api = new TaskmigoApi(context.request, config.appUrl);
-    this.web = new TaskmigoWeb(page, context, config);
+    this.api = new BrowserApi(context.request, config.appUrl);
+    this.seed = new Seed(this.api);
+    this.web = new TaskmigoWeb(page, context, config, this.api);
   }
 
   /**
@@ -36,6 +40,18 @@ export class Taskmigo {
 
       return this.config.credentials.username;
     });
+  }
+
+  /** Opens another tab of this browser, which shares its login. */
+  async openTab(): Promise<Taskmigo> {
+    return new Taskmigo(await this.context.newPage(), this.context, this.config);
+  }
+
+  /** Opens the browser of another person, who is not signed in. Close its context at the end. */
+  async openBrowser(): Promise<Taskmigo> {
+    const context = await this.context.browser()!.newContext({ baseURL: this.config.appUrl.href });
+
+    return new Taskmigo(await context.newPage(), context, this.config);
   }
 
   /** Returns a source of concurrent requests that use the current login. */

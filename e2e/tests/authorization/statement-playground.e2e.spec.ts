@@ -1,4 +1,4 @@
-import { expect, test } from "#/sdk";
+import { expect, test, uniqueKey } from "#/sdk";
 
 test.describe("Statement playground", () => {
   test(
@@ -11,34 +11,17 @@ test.describe("Statement playground", () => {
       ],
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { page, api } = taskmigo;
-      const key = "playground_" + crypto.randomUUID().replaceAll("-", "");
+      const { page, api, seed, web } = taskmigo;
+      const key = uniqueKey("playground");
       const code = key + "_deny";
-      const url = (path: string) => new URL("v0/" + path, api.browserApiBaseUrl).href;
-      const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
       let statementId: string | undefined;
 
       try {
         const { username, ticketId } = await test.step("Given a Ticket that the manager may edit", async () => {
           const signedIn = await taskmigo.signIn();
-          const createdType = await api.request.post(url("ticket-types"), {
-            headers,
-            data: { key, name: key, fields: [] },
-          });
-          expect(createdType.status()).toBe(201);
-          const { data: type } = await createdType.json();
-          const created = await api.request.post(url("tickets"), {
-            headers,
-            data: {
-              ticketTypeId: type.id,
-              expectedTemplateVersionId: type.currentTemplate.id,
-              title: key,
-              status: "Open",
-            },
-          });
-          expect(created.status()).toBe(201);
-          return { username: signedIn, ticketId: (await created.json()).data.id };
+          const { id } = await seed.ticket(await seed.ticketType(), { title: key });
+
+          return { username: signedIn, ticketId: id };
         });
 
         await test.step("When the manager tests a Deny with that Ticket", async () => {
@@ -76,24 +59,23 @@ test.describe("Statement playground", () => {
           await page.getByRole("button", { name: "Create Statement" }).click();
           const dialog = page.getByRole("dialog", { name: "Create Statement" });
           await dialog.getByRole("textbox", { name: "Code" }).fill(code);
-          const response = page.waitForResponse((candidate) =>
-            candidate.url().endsWith("/statement-playground/statements"),
+          const created = await web.answerTo<{ id: string }>("POST", "statement-playground/statements", () =>
+            dialog.getByRole("button", { name: "Create", exact: true }).click(),
           );
-          await dialog.getByRole("button", { name: "Create", exact: true }).click();
-          statementId = (await (await response).json()).data.id;
+          statementId = created.body.data.id;
           await expect(page.getByText(`Statement ${code} was created.`)).toBeVisible();
         });
 
         await test.step("Then the Statement is stored and the manager can still edit the Ticket", async () => {
           const filterBy = "object.code == " + JSON.stringify(code);
-          const stored = await api.request.get(url("statements"), { params: { filterBy } });
-          expect((await stored.json()).data).toMatchObject([{ id: statementId, effect: "DENY", scope: "OBJECT" }]);
-          const edited = await api.request.patch(url("tickets/" + ticketId), { headers, data: { status: "Done" } });
-          expect(edited.status()).toBe(200);
+          expect(await api.get("statements", { filterBy })).toMatchObject([
+            { id: statementId, effect: "DENY", scope: "OBJECT" },
+          ]);
+          await api.patch(`tickets/${ticketId}`, { status: "Done" });
         });
       } finally {
         if (statementId) {
-          expect.soft((await api.request.delete(url("statements/" + statementId), { headers })).ok()).toBe(true);
+          expect.soft(await api.send("DELETE", `statements/${statementId}`)).toMatchObject({ status: 200 });
         }
       }
     },

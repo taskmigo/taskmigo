@@ -1,5 +1,6 @@
-import { expect, test } from "#/sdk";
 import type { Request } from "@playwright/test";
+
+import { expect, test, uniqueKey } from "#/sdk";
 
 test.describe("Advanced search", () => {
   test(
@@ -16,29 +17,15 @@ test.describe("Advanced search", () => {
       ],
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { page, api } = taskmigo;
-      const key = "search_" + crypto.randomUUID().replaceAll("-", "");
+      const { page, api, seed } = taskmigo;
+      const { tickets } = taskmigo.web;
+      const key = uniqueKey("search");
       const fieldKey = key + "_score";
-      const fieldsUrl = new URL("v0/ticket-fields", api.browserApiBaseUrl).href;
-      const typesUrl = new URL("v0/ticket-types", api.browserApiBaseUrl).href;
-      const ticketsUrl = new URL("v0/tickets", api.browserApiBaseUrl).href;
-      const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
 
       await test.step("Given permitted Tickets with a shared numeric Field that is now archived", async () => {
         await taskmigo.signIn();
-        const registered = await api.request.post(fieldsUrl, {
-          headers,
-          data: { key: fieldKey, labels: { en: "Search estimate" }, dataType: "NUMBER" },
-        });
-        expect(registered.status()).toBe(201);
-        const field = (await registered.json()).data;
-        const createdType = await api.request.post(typesUrl, {
-          headers,
-          data: { key, name: key, fields: [{ fieldId: field.id, required: false }] },
-        });
-        expect(createdType.status()).toBe(201);
-        const type = (await createdType.json()).data;
+        const field = await seed.field("NUMBER", { key: fieldKey, label: "Search estimate" });
+        const type = await seed.ticketType({ key, fields: [{ fieldId: field.id, required: false }] });
 
         for (const item of [
           { title: key + " high", status: "Open", customFields: { [fieldKey]: 5 } },
@@ -46,27 +33,19 @@ test.describe("Advanced search", () => {
           { title: key + " missing", status: "Open", customFields: {} },
           { title: key + " closed", status: "Closed", customFields: { [fieldKey]: 9 } },
         ]) {
-          const created = await api.request.post(ticketsUrl, {
-            headers,
-            data: { ...item, ticketTypeId: type.id, expectedTemplateVersionId: type.currentTemplate.id },
-          });
-          expect(created.status()).toBe(201);
+          await seed.ticket(type, item);
         }
-        const archived = await api.request.patch(fieldsUrl + "/" + field.id, {
-          headers,
-          data: { status: "ARCHIVED" },
-        });
-        expect(archived.status()).toBe(200);
-        await page.goto("/work/tickets");
-        await page.getByRole("button", { name: "Filter", exact: true }).click();
-        await page.getByLabel("Search by title").fill(key);
+        await api.patch(`ticket-fields/${field.id}`, { status: "ARCHIVED" });
+        await tickets.open();
+        await tickets.openFilters();
+        await tickets.searchText.fill(key);
         await page.getByLabel("Filter status").fill("Open");
-        await page.getByRole("button", { name: "Apply filters" }).click();
+        await tickets.applyFilters.click();
         await expect(page.getByText("Showing 1–3 of 3 tickets")).toBeVisible();
       });
 
       const editor = page.getByLabel("Filter expression", { exact: true });
-      const apply = page.getByRole("button", { name: "Apply filters" });
+      const apply = tickets.applyFilters;
 
       await test.step("When the user completes a field and supplies an incompatible value", async () => {
         await page.getByRole("button", { name: "Filter (2)", exact: true }).click();
@@ -158,7 +137,7 @@ test.describe("Advanced search", () => {
             const url = new URL(result.url());
             return (
               result.request().method() === "GET" &&
-              url.pathname === "/api/bff/v0/tickets" &&
+              url.origin + url.pathname === api.url("tickets") &&
               url.searchParams.get("filterBy") === expression
             );
           }),
@@ -176,7 +155,7 @@ test.describe("Advanced search", () => {
         await expect(page.getByText("Showing 1–2 of 2 tickets")).toBeVisible();
         await page.getByRole("button", { name: "Filter (1)", exact: true }).click();
         await page.getByRole("tab", { name: "Basic", exact: true }).click();
-        await expect(page.getByLabel("Search by title")).toHaveValue(key);
+        await expect(tickets.searchText).toHaveValue(key);
         await expect(page.getByLabel("Filter status")).toHaveValue("Open");
         await page.getByRole("tab", { name: "Expression", exact: true }).click();
         await expect(editor).toHaveJSProperty("innerText", expression);
@@ -193,7 +172,8 @@ test.describe("Advanced search", () => {
         await apply.click();
         await expect(page.getByText("No tickets found", { exact: true })).toBeVisible();
 
-        const clearRequest = (url: URL) => url.pathname === "/api/bff/v0/tickets" && !url.searchParams.has("filterBy");
+        const clearRequest = (url: URL) =>
+          url.origin + url.pathname === api.url("tickets") && !url.searchParams.has("filterBy");
 
         await page.context().route(clearRequest, (route) => route.abort(), { times: 1 });
         try {

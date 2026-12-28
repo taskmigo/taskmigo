@@ -7,7 +7,7 @@ export class AuthorizationPage {
 
   constructor(
     readonly page: Page,
-    private readonly origin: string,
+    readonly origin: string,
   ) {
     this.username = page.locator('input[name="username"]');
     this.password = page.locator('input[name="password"]');

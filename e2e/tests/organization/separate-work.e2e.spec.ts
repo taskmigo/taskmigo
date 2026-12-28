@@ -1,4 +1,4 @@
-import { expect, test } from "#/sdk";
+import { accepted, expect, refusal, test, type Ticket, type TicketType } from "#/sdk";
 
 test.describe("Separate work", () => {
   test(
@@ -22,28 +22,21 @@ test.describe("Separate work", () => {
     },
     async ({ taskmigo }) => {
       test.setTimeout(120_000);
-      const { api, page } = taskmigo;
+      const { api, page, web } = taskmigo;
       const unique = crypto.randomUUID().slice(0, 8);
       const name = "Separate " + unique;
       const title = "Separate work E2E " + unique;
       const typeName = "Task " + unique;
-      const url = (path: string) => new URL("v0/" + path, api.browserApiBaseUrl).href;
-      const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
-
       const administrator = "separate_" + unique;
 
       await test.step("Given an authenticated manager in the settings, and a person to administer", async () => {
         await taskmigo.signIn();
-        const person = await api.request.post(url("users"), {
-          headers,
-          data: {
-            username: administrator,
-            firstName: "Separate",
-            lastName: "Administrator",
-            emails: [administrator + "@example.com"],
-          },
+        await api.post<{ id: string }>("users", {
+          username: administrator,
+          firstName: "Separate",
+          lastName: "Administrator",
+          emails: [administrator + "@example.com"],
         });
-        expect(person.status()).toBe(201);
         await page.goto("/settings");
       });
 
@@ -62,14 +55,11 @@ test.describe("Separate work", () => {
         await people.getByRole("textbox", { name: "Search people" }).fill(administrator);
         await people.getByRole("checkbox", { name: /Separate Administrator/ }).check();
         await people.getByRole("button", { name: "Done" }).click();
-        const [created] = await Promise.all([
-          page.waitForResponse(
-            (response) => response.request().method() === "POST" && response.url() === url("organizations"),
-          ),
+        const created = await web.answerTo<{ id: string }>("POST", "organizations", () =>
           dialog.getByRole("button", { name: "Create organization" }).click(),
-        ]);
-        expect(created.status()).toBe(201);
-        return (await created.json()).data.id as string;
+        );
+
+        return accepted(created, 201).id;
       });
 
       await test.step("Then it starts without any work", async () => {
@@ -77,16 +67,15 @@ test.describe("Separate work", () => {
         await page.getByRole("link", { name: new RegExp("^" + name) }).click();
         await expect(page).toHaveURL(new RegExp("/work/tickets\\?organization=" + organization + "$"));
         await expect(page.getByRole("button", { name: "Organization: " + name })).toBeVisible();
-        const types = await api.request.get(url("ticket-types?organizationId=" + organization));
-        expect((await types.json()).data).toEqual([]);
+        expect(await api.get("ticket-types", { organizationId: organization })).toEqual([]);
       });
 
       const ticket = await test.step("When a Ticket is created there", async () => {
-        const type = await api.request.post(url("ticket-types?organizationId=" + organization), {
-          headers,
-          data: { key: "task", name: typeName, fields: [] },
+        await api.post<TicketType>("ticket-types?organizationId=" + organization, {
+          key: "task",
+          name: typeName,
+          fields: [],
         });
-        expect(type.status()).toBe(201);
 
         // The open page does not know the Ticket Type that was just added through the API.
         await page.reload();
@@ -151,8 +140,8 @@ test.describe("Separate work", () => {
         await expect(second).toHaveURL(/\/work\/tickets$/);
         await second.close();
 
-        const tickets = await api.request.get(url("tickets?organizationId=" + organization));
-        expect((await tickets.json()).data.map((item: { title: string }) => item.title)).toEqual([saved]);
+        const tickets = await api.get<Ticket[]>("tickets", { organizationId: organization });
+        expect(tickets.map((item) => item.title)).toEqual([saved]);
         await page.reload();
         await expect(page.getByRole("heading", { name: saved })).toBeVisible();
         await expect(switcher).toBeVisible();
@@ -206,15 +195,9 @@ test.describe("Separate work", () => {
       });
 
       await test.step("And the default Organization does not know it", async () => {
-        const read = await api.request.get(url("tickets/" + ticket));
-        expect(read.status()).toBe(404);
-        const count = async (name: string) => {
-          const listed = await api.request.get(
-            url("tickets?filterBy=" + encodeURIComponent(`object.title == "${name}"`)),
-          );
-          expect(listed.status()).toBe(200);
-          return (await listed.json()).data.length as number;
-        };
+        expect(await api.send("GET", "tickets/" + ticket)).toMatchObject(refusal(404));
+        const count = async (name: string) =>
+          (await api.get<Ticket[]>("tickets", { filterBy: `object.title == "${name}"` })).length;
         expect(await count(title + " in the default Organization")).toBe(1);
         expect(await count(title + " saved")).toBe(0);
       });

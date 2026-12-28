@@ -1,4 +1,4 @@
-import { expect, test } from "#/sdk";
+import { expect, test, uniqueKey } from "#/sdk";
 
 test.describe("People details", () => {
   test(
@@ -11,23 +11,14 @@ test.describe("People details", () => {
       ],
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { page, api } = taskmigo;
-      const key = "detail_" + crypto.randomUUID().replaceAll("-", "");
-      const usersUrl = new URL("v0/users", api.browserApiBaseUrl).href;
-      const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
+      const { page, seed, web } = taskmigo;
+      const key = uniqueKey("detail");
 
       await test.step("Given a listed person", async () => {
         await taskmigo.signIn();
-        const created = await api.request.post(usersUrl, {
-          headers,
-          data: { username: key, firstName: "Detail", lastName: "Person", emails: [key + "@example.com"] },
-        });
-        expect(created.status()).toBe(201);
-        await page.goto("/team/people");
-        await page.getByRole("button", { name: "Filter", exact: true }).click();
-        await page.getByLabel("Username").fill(key);
-        await page.getByRole("button", { name: "Apply filters" }).click();
+        await seed.user({ username: key, firstName: "Detail", lastName: "Person", emails: [key + "@example.com"] });
+        await web.people.open();
+        await web.people.search(key);
         await expect(page.getByRole("cell", { name: key })).toBeVisible();
       });
 

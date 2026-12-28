@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: End-to-end scenarios share one way to prepare data, call the API and use the pages, so they are shorter and easier to change. They still check the same behavior.
+time: 2026-12-28T18:45:00Z

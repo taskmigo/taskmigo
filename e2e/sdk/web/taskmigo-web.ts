@@ -1,20 +1,36 @@
 import { test, type BrowserContext, type Page } from "@playwright/test";
 
+import type { Answer, BrowserApi } from "../browser-api.js";
 import type { TaskmigoConfig } from "../config.js";
 import { Account } from "./account.js";
 import { AuthorizationPage } from "./authorization-page.js";
+import { ListPage } from "./pages/list-page.js";
+import { NewTicketPage } from "./pages/new-ticket-page.js";
+import { TicketPage } from "./pages/ticket-page.js";
+import { TicketTypePage } from "./pages/ticket-type-page.js";
 
 export class TaskmigoWeb {
   readonly account: Account;
   readonly authorization: AuthorizationPage;
+  readonly newTicket: NewTicketPage;
+  readonly people: ListPage;
+  readonly ticket: TicketPage;
+  readonly tickets: ListPage;
+  readonly ticketType: TicketTypePage;
 
   constructor(
-    readonly page: Page,
-    readonly context: BrowserContext,
+    private readonly page: Page,
+    context: BrowserContext,
     private readonly config: TaskmigoConfig,
+    private readonly api: BrowserApi,
   ) {
     this.account = new Account(page, context);
     this.authorization = new AuthorizationPage(page, config.authorizationOrigin);
+    this.newTicket = new NewTicketPage(page);
+    this.people = new ListPage(page, "/team/people", "Username");
+    this.ticket = new TicketPage(page);
+    this.tickets = new ListPage(page, "/work/tickets", "Search by title");
+    this.ticketType = new TicketTypePage(page);
   }
 
   async signIn(): Promise<string> {
@@ -22,13 +38,9 @@ export class TaskmigoWeb {
     return this.completeSignIn();
   }
 
-  async signInTo(path: string): Promise<void> {
+  async signInTo(path: string, credentials = this.config.credentials): Promise<void> {
     await this.page.goto(path);
-    await this.authorization.signIn(
-      this.config.credentials.username,
-      this.config.credentials.password,
-      new URL(path, this.config.appUrl).href,
-    );
+    await this.authorization.signIn(credentials.username, credentials.password, new URL(path, this.config.appUrl).href);
   }
 
   async completeSignIn(): Promise<string> {
@@ -41,5 +53,28 @@ export class TaskmigoWeb {
       await this.account.expectSignedIn(this.config.credentials.username);
       return this.config.credentials.username;
     });
+  }
+
+  /**
+   * Performs an action on the page. Returns the answer of the API to the request that it causes, and what it sent.
+   * It cannot read an answer that makes the browser load another document, such as the sign-in page.
+   */
+  async answerTo<Data = unknown>(
+    method: "POST" | "PATCH",
+    path: string,
+    action: () => Promise<void>,
+  ): Promise<Answer<Data> & { sent: unknown }> {
+    const url = this.api.url(path);
+    const [response] = await Promise.all([
+      this.page.waitForResponse((response) => response.request().method() === method && response.url() === url),
+      action(),
+    ]);
+
+    return {
+      status: response.status(),
+      headers: response.headers(),
+      body: await response.json(),
+      sent: response.request().postDataJSON(),
+    };
   }
 }

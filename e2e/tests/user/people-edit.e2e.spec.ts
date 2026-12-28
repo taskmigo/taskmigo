@@ -1,4 +1,4 @@
-import { expect, test } from "#/sdk";
+import { expect, test, uniqueKey } from "#/sdk";
 
 test.describe("Edit person", () => {
   test(
@@ -12,20 +12,17 @@ test.describe("Edit person", () => {
       ],
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { page, api } = taskmigo;
-      const key = "edit_" + crypto.randomUUID().replaceAll("-", "");
-      const usersUrl = new URL("v0/users", api.browserApiBaseUrl).href;
-      const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
+      const { page, seed } = taskmigo;
+      const key = uniqueKey("edit");
 
       await test.step("Given a person and their edit page", async () => {
         await taskmigo.signIn();
-        const created = await api.request.post(usersUrl, {
-          headers,
-          data: { username: key, firstName: "Edit", lastName: "Person", emails: [key + "@example.com"] },
+        const { id } = await seed.user({
+          username: key,
+          firstName: "Edit",
+          lastName: "Person",
+          emails: [key + "@example.com"],
         });
-        expect(created.status()).toBe(201);
-        const { id } = (await created.json()).data;
         await page.goto("/team/people/" + id);
         await page.getByRole("link", { name: "Edit", exact: true }).click();
         await expect(page).toHaveURL(new RegExp("/team/people/" + id + "/edit$"));

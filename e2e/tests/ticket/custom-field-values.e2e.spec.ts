@@ -1,4 +1,4 @@
-import { expect, test } from "#/sdk";
+import { accepted, expect, test, uniqueKey, type TicketDetail } from "#/sdk";
 
 test.describe("Custom field values", () => {
   test(
@@ -10,100 +10,69 @@ test.describe("Custom field values", () => {
       ],
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { page, api } = taskmigo;
-      const key = "selection_" + crypto.randomUUID().replaceAll("-", "");
+      const { page, api, seed, web } = taskmigo;
+      const { newTicket } = web;
+      const key = uniqueKey("selection");
       const typeName = "Selection " + key;
       const title = typeName + " ticket";
       const optionalKey = key + "_optional";
       const requiredKey = key + "_required";
       const enumKey = key + "_enum";
-      const fieldsUrl = new URL("v0/ticket-fields", api.browserApiBaseUrl).href;
-      const typesUrl = new URL("v0/ticket-types", api.browserApiBaseUrl).href;
-      const ticketsUrl = new URL("v0/tickets", api.browserApiBaseUrl).href;
-      const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
 
       const { type, ticket } =
         await test.step("Given a Ticket with optional and required selection fields", async () => {
           await taskmigo.signIn();
-          const register = async (key: string, label: string, dataType: "BOOLEAN" | "ENUM") => {
-            const response = await api.request.post(fieldsUrl, {
-              headers,
-              data: { key, labels: { en: label }, dataType },
-            });
-            expect(response.status()).toBe(201);
-            return (await response.json()).data;
-          };
-          const optional = await register(optionalKey, "Optional flag", "BOOLEAN");
-          const required = await register(requiredKey, "Required flag", "BOOLEAN");
-          const severity = await register(enumKey, "Severity", "ENUM");
-          const created = await api.request.post(typesUrl, {
-            headers,
-            data: {
-              key,
-              name: typeName,
-              fields: [
-                { fieldId: optional.id, required: false },
-                { fieldId: required.id, required: true },
-                {
-                  fieldId: severity.id,
-                  required: false,
-                  constraints: {
-                    options: [
-                      { key: "low", labels: { en: "Low" } },
-                      { key: "high", labels: { en: "High" } },
-                    ],
-                  },
+          const optional = await seed.field("BOOLEAN", { key: optionalKey, label: "Optional flag" });
+          const required = await seed.field("BOOLEAN", { key: requiredKey, label: "Required flag" });
+          const severity = await seed.field("ENUM", { key: enumKey, label: "Severity" });
+          const type = await seed.ticketType({
+            key,
+            name: typeName,
+            fields: [
+              { fieldId: optional.id, required: false },
+              { fieldId: required.id, required: true },
+              {
+                fieldId: severity.id,
+                required: false,
+                constraints: {
+                  options: [
+                    { key: "low", labels: { en: "Low" } },
+                    { key: "high", labels: { en: "High" } },
+                  ],
                 },
-              ],
-            },
+              },
+            ],
           });
-          expect(created.status()).toBe(201);
-          const { data: type } = await created.json();
-          const createdTicket = await api.request.post(ticketsUrl, {
-            headers,
-            data: {
-              ticketTypeId: type.id,
-              expectedTemplateVersionId: type.currentTemplate.id,
-              title,
-              status: "Open",
-              customFields: { [optionalKey]: false, [requiredKey]: false, [enumKey]: "low" },
-            },
+          const ticket = await seed.ticket(type, {
+            title,
+            customFields: { [optionalKey]: false, [requiredKey]: false, [enumKey]: "low" },
           });
-          expect(createdTicket.status()).toBe(201);
-          const { data: ticket } = await createdTicket.json();
-          await page.goto("/work/tickets/" + ticket.id);
-          await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+          await web.ticket.open(ticket.id);
+          await expect(web.ticket.heading(title)).toBeVisible();
           return { type, ticket };
         });
 
-      const ticketUrl = ticketsUrl + "/" + ticket.id;
+      const path = `tickets/${ticket.id}`;
       const flag = page.getByLabel("Optional flag", { exact: true });
       const severity = page.getByLabel("Severity", { exact: true });
-      const save = page.getByRole("button", { name: "Save changes" });
 
       const readValues = async () => {
-        const response = await api.request.get(ticketUrl);
-        expect(response.status()).toBe(200);
-        const { data } = await response.json();
+        const data = await api.get<TicketDetail>(path);
         expect(data.template).toEqual(type.currentTemplate);
         return data.ticket.customFields;
       };
 
       await test.step("When the editor clears the optional flag and selects another severity", async () => {
-        await page.getByRole("button", { name: "Edit ticket" }).click();
+        await web.ticket.edit.click();
         await expect(flag.locator('[data-slot="select-value"]')).toHaveText("No");
         await expect(severity.locator('[data-slot="select-value"]')).toHaveText("Low");
         await flag.click();
         await page.getByRole("option", { name: "Choose a value", exact: true }).click();
         await severity.click();
         await page.getByRole("option", { name: "High", exact: true }).click();
-        const [response] = await Promise.all([
-          page.waitForResponse((value) => value.request().method() === "PATCH" && value.url() === ticketUrl),
-          save.click(),
-        ]);
-        expect(response.status()).toBe(200);
-        expect(response.request().postDataJSON()).toEqual({
+        const saved = await web.answerTo("PATCH", path, () => web.ticket.save.click());
+        accepted(saved);
+        expect(saved.sent).toEqual({
           customFields: { [optionalKey]: null, [enumKey]: "high" },
         });
       });
@@ -116,16 +85,13 @@ test.describe("Custom field values", () => {
       });
 
       await test.step("When the editor explicitly selects No for the absent value", async () => {
-        await page.getByRole("button", { name: "Edit ticket" }).click();
+        await web.ticket.edit.click();
         await expect(flag.locator('[data-slot="select-value"]')).toHaveText("Choose a value");
         await flag.click();
         await page.getByRole("option", { name: "No", exact: true }).click();
-        const [response] = await Promise.all([
-          page.waitForResponse((value) => value.request().method() === "PATCH" && value.url() === ticketUrl),
-          save.click(),
-        ]);
-        expect(response.status()).toBe(200);
-        expect(response.request().postDataJSON()).toEqual({ customFields: { [optionalKey]: false } });
+        const saved = await web.answerTo("PATCH", path, () => web.ticket.save.click());
+        accepted(saved);
+        expect(saved.sent).toEqual({ customFields: { [optionalKey]: false } });
       });
 
       await test.step("Then No is persisted as false rather than absence", async () => {
@@ -133,11 +99,7 @@ test.describe("Custom field values", () => {
       });
 
       await test.step("When the editor prepares a new Ticket without a required selection", async () => {
-        await page.goto("/work/tickets/new");
-        await page.getByLabel("Ticket type").click();
-        await page.getByRole("option", { name: typeName, exact: true }).click();
-        await page.getByLabel("Title", { exact: true }).fill(title + " new");
-        await page.getByLabel("Status", { exact: true }).fill("Open");
+        await newTicket.fill(typeName, title + " new");
       });
 
       const required = page.getByLabel("Required flag", { exact: true });
@@ -156,12 +118,9 @@ test.describe("Custom field values", () => {
 
       await test.step("Then false satisfies the required field and is submitted unchanged", async () => {
         expect(await form.evaluate((element) => (element as HTMLFormElement).checkValidity())).toBe(true);
-        const [response] = await Promise.all([
-          page.waitForResponse((value) => value.request().method() === "POST" && value.url() === ticketsUrl),
-          page.getByRole("button", { name: "Create ticket", exact: true }).click(),
-        ]);
-        expect(response.status()).toBe(201);
-        expect(response.request().postDataJSON()).toMatchObject({ customFields: { [requiredKey]: false } });
+        const created = await web.answerTo("POST", "tickets", () => newTicket.create.click());
+        accepted(created, 201);
+        expect(created.sent).toMatchObject({ customFields: { [requiredKey]: false } });
       });
     },
   );
