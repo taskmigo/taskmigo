@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Client CI now applies its worker limit to the browser tests, with one page for each browser in the modern job and at most two for each browser in the others, so that tests with many steps have time to finish on a busy runner.
+time: 2026-12-28T12:45:00.745Z
