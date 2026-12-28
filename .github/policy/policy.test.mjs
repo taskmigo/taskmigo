@@ -314,3 +314,19 @@ test("repository cleanup has one workflow entry point", () => {
   const cleanup = workflows.filter((path) => /cleanup/i.test(path) || /remove-action-history/i.test(path));
   assert.deepEqual(cleanup, [".github/workflows/cleanup.yaml"]);
 });
+
+// A file name says which layer a test belongs to, so that one layer can be run or searched by name.
+test("every test file names its layer", () => {
+  // The client names follow client/vitest.config.ts, so no accepted file is left out of every run.
+  const rules = [
+    [
+      /^client\/.+\.(test|spec)\.tsx?$/,
+      /(\.unit\.test\.tsx?|\.integration\.test\.ts|^client\/(packages|hosts)\/[^/]+\/src\/.+\.browser\.test\.tsx)$/,
+    ],
+    [/^e2e\/tests\/.+\.(test|spec)\.tsx?$/, /\.e2e\.spec\.ts$/],
+    [/^e2e\/visual\/.+\.(test|spec)\.tsx?$/, /\.visual\.spec\.ts$/],
+    [/^server\/.+\/src\/(test|rejected)\/.+(Test|Tests|IT)\.java$/, /(Unit|Integration)Test\.java$/],
+  ];
+  const misnamed = files.filter((path) => rules.some(([owns, name]) => owns.test(path) && !name.test(path)));
+  assert.deepEqual(misnamed, []);
+});

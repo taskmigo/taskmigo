@@ -21,14 +21,21 @@ const cases = {
     "server",
     "traceability",
   ],
-  "server/apps/web/src/test/java/io/taskmigo/ModulithArchitectureTest.java": [
+  "server/apps/web/src/test/java/io/taskmigo/ModulithArchitectureUnitTest.java": [
     "kubernetes_integration",
+    "policy",
     "qodana",
     "server",
     "traceability",
   ],
   "client/.oxlintrc.json": ["client", "kubernetes_integration", "traceability", "ui_visual"],
-  "client/packages/kernel/src/communication.test.ts": ["client", "kubernetes_integration", "traceability", "ui_visual"],
+  "client/packages/kernel/src/communication.unit.test.ts": [
+    "client",
+    "kubernetes_integration",
+    "policy",
+    "traceability",
+    "ui_visual",
+  ],
   "testing/cases/tickets.md": ["markdown", "policy", "traceability"],
   "server/apps/openapi-generator/src/main/java/io/taskmigo/openapi/OpenApiGenerationConfiguration.java": [
     "kubernetes_integration",

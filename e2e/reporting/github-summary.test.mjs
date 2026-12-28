@@ -8,7 +8,7 @@ function fixture() {
     stats: { expected: 1, flaky: 1, unexpected: 1, skipped: 1, duration: 1000 },
     suites: [
       {
-        file: "authentication/sign-in.spec.ts",
+        file: "authentication/sign-in.e2e.spec.ts",
         specs: [
           {
             tests: [

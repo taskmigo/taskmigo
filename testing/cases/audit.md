@@ -47,6 +47,6 @@ Requirements: [audit.md](../../docs/product/audit.md).
 - [x] TKT-196: An unknown Ticket's history reads as not found.\
       `@AUDIT-FR-0012` `@integration` `@medium`
 - [x] TKT-197: The User history page shows each time in the account's time zone with its offset.\
-      `@AUDIT-UI-0001` `@GENERAL-FR-0004` `@feature` `@low`
+      `@AUDIT-UI-0001` `@GENERAL-FR-0004` `@browser` `@low`
 - [ ] TKT-198: The User history page tells loading, empty, denied and failed apart.\
-      `@AUDIT-UI-0001` `@feature` `@low`
+      `@AUDIT-UI-0001` `@browser` `@low`

@@ -62,7 +62,7 @@ describe.each([
     ["yaml", "enabled: true", "true", "YAML"],
     ["java", "class Ticket {}", "class", "Java"],
     ["sql", "SELECT id", "SELECT", "SQL"],
-  ])("names and colors %s", { meta: { testcase: ["TKT-362:el1KZxN8"] } }, async (language, code, keyword, name) => {
+  ])("names and colors %s", { meta: { testcase: ["TKT-362:P_ahDXEU"] } }, async (language, code, keyword, name) => {
     render(show("```" + language + "\n" + code + "\n```"));
     const token = page.getByRole("code").getByText(keyword, { exact: true });
     await expect.element(token).toBeVisible();
@@ -163,7 +163,7 @@ describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, ()
 
   it(
     "shows the state of each task and keeps its links",
-    { meta: { issue: ["taskmigo/taskmigo#628"], testcase: ["TKT-361:i5Hen3Eq"] } },
+    { meta: { issue: ["taskmigo/taskmigo#628"], testcase: ["TKT-361:BsZM4pGF"] } },
     async () => {
       read("- [x] Done\n- [ ] See [docs](/work)");
       const pending = page.getByRole("checkbox", { name: "Not completed", exact: true });
@@ -221,7 +221,7 @@ describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, ()
     expect([...root.querySelectorAll("ol > li")].map((note) => note.textContent)).toEqual(["Note B", "Note A"]);
   });
 
-  it("renders raw HTML as inert visible text", { meta: { testcase: ["TKT-360:RoWHVjPW"] } }, () => {
+  it("renders raw HTML as inert visible text", { meta: { testcase: ["TKT-360:sa8smgXW"] } }, () => {
     const root = read("<script>alert(1)</script>\n\nInline <img src=x onerror=alert(1)>");
     expect(root).toHaveTextContent("<script>alert(1)</script>");
     expect(root).toHaveTextContent("<img src=x onerror=alert(1)>");
@@ -237,7 +237,7 @@ describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, ()
     },
   );
 
-  it("links to images instead of requesting them", { meta: { testcase: ["TKT-360:RoWHVjPW"] } }, () => {
+  it("links to images instead of requesting them", { meta: { testcase: ["TKT-360:sa8smgXW"] } }, () => {
     const root = read("![Screenshot](https://example.com/a.png)\n\n[![Badge](https://example.com/b.png)](/work)");
     expect(root.querySelector("img")).toBeNull();
 

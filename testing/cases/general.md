@@ -12,17 +12,17 @@ Requirements: [general.md](../../docs/product/general.md).
 ## Language
 
 - [x] TKT-201: A chosen language stays, also after a second choice and with a slow first read.\
-      `@GENERAL-AC-0003` `@feature` `@high`
+      `@GENERAL-AC-0003` `@browser` `@high`
 - [x] TKT-202: The language of the account applies on another device.\
-      `@GENERAL-FR-0002` `@feature` `@medium`
+      `@GENERAL-FR-0002` `@browser` `@medium`
 - [ ] TKT-203: When the account stored a language but the answer was lost, the interface shows the language of the account.\
-      `@GENERAL-FR-0002` `@feature` `@medium`
+      `@GENERAL-FR-0002` `@browser` `@medium`
 - [x] TKT-204: Provider, then browser, then English decide when no language is chosen.\
       `@GENERAL-AC-0002` `@unit` `@medium`
 - [x] TKT-205: Every language has every text with its placeholders.\
       `@GENERAL-FR-0002` `@unit` `@medium`
 - [ ] TKT-206: Titles, names and option values stay as entered in every interface language.\
-      `@GENERAL-AC-0004` `@feature` `@medium`
+      `@GENERAL-AC-0004` `@browser` `@medium`
 - [ ] TKT-207: Through the real cookie and server, a chosen language is still there on the next page and after a reload.\
       `@GENERAL-AC-0003` `@e2e` `@high`
 - [ ] TKT-208: A long text in Vietnamese or Japanese does not break the layout of the main screens.\
@@ -33,40 +33,40 @@ Requirements: [general.md](../../docs/product/general.md).
 - [x] TKT-209: The account stores each offered color, and refuses others.\
       `@GENERAL-FR-0003` `@unit` `@medium`
 - [ ] TKT-210: A chosen color stays with a slow first read and after the connection restarts.\
-      `@GENERAL-AC-0005` `@feature` `@medium`
+      `@GENERAL-AC-0005` `@browser` `@medium`
 - [ ] TKT-211: The color of the account applies on a device that shows another one.\
-      `@GENERAL-AC-0005` `@feature` `@medium`
+      `@GENERAL-AC-0005` `@browser` `@medium`
 - [ ] TKT-212: The chosen color changes the whole page, not only the choice in the menu, and a refused one changes it back.\
-      `@GENERAL-FR-0003` `@feature` `@medium`
+      `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] TKT-213: A color chosen in one tab stays when another tab that is still open restarts its connection.\
-      `@GENERAL-AC-0005` `@feature` `@low`
+      `@GENERAL-AC-0005` `@browser` `@low`
 - [ ] TKT-214: A color that could not be saved is explained in the open menu and not shown as chosen.\
-      `@GENERAL-FR-0003` `@feature` `@medium`
+      `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] TKT-215: A color that is refused after the menu closed is not shown as chosen.\
-      `@GENERAL-FR-0003` `@feature` `@medium`
+      `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] TKT-216: A color that is refused after the menu closed is explained when the menu opens again.\
-      `@GENERAL-FR-0003` `@feature` `@medium`
+      `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] TKT-217: A color that is chosen without a connection is refused at once.\
-      `@GENERAL-FR-0003` `@feature` `@medium`
+      `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] TKT-218: When the account stored a color but the answer was lost, the color of the account shows.\
-      `@GENERAL-FR-0003` `@feature` `@medium`
+      `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] TKT-219: When the answer to a stored color is lost while the first read of the account is still running, the color of the account shows.\
-      `@GENERAL-FR-0003` `@feature` `@low`
+      `@GENERAL-FR-0003` `@browser` `@low`
 - [ ] TKT-220: After a refusal the color of the account shows, also when the browser showed another color before.\
-      `@GENERAL-FR-0003` `@feature` `@medium`
+      `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] TKT-221: When a second color is chosen before the first is refused, and both are refused, the color of the account shows.\
-      `@GENERAL-FR-0003` `@feature` `@low`
+      `@GENERAL-FR-0003` `@browser` `@low`
 - [ ] TKT-222: When two choices overlap, the last one stays, whichever answer comes first.\
-      `@GENERAL-FR-0003` `@feature` `@low`
+      `@GENERAL-FR-0003` `@browser` `@low`
 - [ ] TKT-223: A choice does not flash back while it is being saved.\
-      `@GENERAL-FR-0003` `@feature` `@low`
+      `@GENERAL-FR-0003` `@browser` `@low`
 - [ ] TKT-224: Choosing a color with the keyboard keeps the focus on it, also while a slow answer is awaited.\
-      `@GENERAL-FR-0003` `@WORKSPACE-UI-0002` `@feature` `@medium`
+      `@GENERAL-FR-0003` `@WORKSPACE-UI-0002` `@browser` `@medium`
 
 ## Time zone
 
 - [x] TKT-225: Each time shows in the time zone of the account with its offset, and a lone date is the local day, whatever the device says.\
-      `@GENERAL-FR-0004` `@GENERAL-AC-0006` `@feature` `@high`
+      `@GENERAL-FR-0004` `@GENERAL-AC-0006` `@browser` `@high`
 - [x] TKT-226: The offset is the one of that moment, also at a daylight saving change and for offsets that are not whole hours.\
       `@GENERAL-FR-0004` `@GENERAL-AC-0006` `@unit` `@high`
 - [x] TKT-227: The rules include the changes of 2026.\
@@ -84,31 +84,31 @@ Requirements: [general.md](../../docs/product/general.md).
 - [x] TKT-233: Any signed-in User gets the list to choose from, and nobody else does.\
       `@GENERAL-FR-0004` `@integration` `@medium`
 - [x] TKT-234: No time shows in another time zone while the one of the account loads.\
-      `@GENERAL-FR-0004` `@feature` `@medium`
+      `@GENERAL-FR-0004` `@browser` `@medium`
 - [x] TKT-235: When the time zone cannot be read, times show in UTC with a notice, a retry works, and nothing is saved.\
-      `@GENERAL-FR-0004` `@WORKSPACE-UI-0009` `@feature` `@high`
+      `@GENERAL-FR-0004` `@WORKSPACE-UI-0009` `@browser` `@high`
 - [x] TKT-236: A stored time zone that is no longer supported stays stored, and times show in UTC.\
       `@GENERAL-FR-0004` `@unit` `@medium`
 - [x] TKT-237: The page says that the stored time zone is no longer supported.\
-      `@GENERAL-FR-0004` `@WORKSPACE-UI-0009` `@feature` `@medium`
+      `@GENERAL-FR-0004` `@WORKSPACE-UI-0009` `@browser` `@medium`
 - [x] TKT-238: A stored time zone that was renamed later still applies and is reported under its current name.\
       `@GENERAL-FR-0004` `@unit` `@medium`
 - [x] TKT-239: Changing the language and then the time zone keeps both on the page, however late the first answer comes.\
-      `@GENERAL-FR-0002` `@GENERAL-FR-0004` `@feature` `@medium`
+      `@GENERAL-FR-0002` `@GENERAL-FR-0004` `@browser` `@medium`
 - [x] TKT-240: Of two quick choices of a time zone, the last one stays, however late the first answer comes.\
-      `@GENERAL-FR-0004` `@feature` `@medium`
+      `@GENERAL-FR-0004` `@browser` `@medium`
 - [x] TKT-241: Choosing the earlier time zone again while another one is being saved brings the earlier one back.\
-      `@GENERAL-FR-0004` `@feature` `@medium`
+      `@GENERAL-FR-0004` `@browser` `@medium`
 - [ ] TKT-242: The earlier time zone can also be chosen again after Account was closed and opened while the other one is being saved.\
-      `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@feature` `@low`
+      `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@browser` `@low`
 - [x] TKT-243: When the account stored a time zone but the answer was lost, it shows as saved.\
-      `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@feature` `@medium`
+      `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@browser` `@medium`
 - [ ] TKT-244: A time zone that is chosen without a connection is refused at once.\
-      `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@feature` `@medium`
+      `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@browser` `@medium`
 - [x] TKT-245: A language, a color and a time zone that are saved at the same moment are all stored.\
       `@GENERAL-FR-0002` `@GENERAL-FR-0003` `@GENERAL-FR-0004` `@integration` `@medium`
 - [x] TKT-246: In Vietnamese and Japanese, only the format of a time changes, not its day, hour or offset.\
-      `@GENERAL-FR-0004` `@feature` `@low`
+      `@GENERAL-FR-0004` `@browser` `@low`
 
 ## Entering a date and time
 
@@ -121,18 +121,18 @@ Requirements: [general.md](../../docs/product/general.md).
 - [x] TKT-250: In every offered time zone, a moment that is shown and entered again unchanged is the same moment, also in both halves of a repeated hour.\
       `@GENERAL-FR-0005` `@unit` `@high`
 - [x] TKT-251: A browser with other rules for the time zone, or none, sends the moment of the server's rules.\
-      `@GENERAL-FR-0005` `@TICKET-UI-0002` `@feature` `@high`
+      `@GENERAL-FR-0005` `@TICKET-UI-0002` `@browser` `@high`
 - [x] TKT-252: A date after 2100, and one from before standard time with seconds in its offset, is saved as the moment that is shown.\
       `@GENERAL-FR-0005` `@unit` `@low`
 
 ## Every screen
 
 - [ ] TKT-253: Opening and leaving any screen in development logs no console error or warning.\
-      `@none` `@feature` `@medium`
+      `@none` `@browser` `@medium`
 - [ ] TKT-254: The main journey works in the oldest supported browsers with the production build.\
       `@none` `@e2e` `@medium`
 - [ ] TKT-255: The main screens pass the automated accessibility check as whole pages, in both themes.\
-      `@none` `@feature` `@medium`
+      `@none` `@browser` `@medium`
 
 ## Test Case Traceability
 

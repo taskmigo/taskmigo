@@ -9,7 +9,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 // Lower CSS for the minimum browsers, as both hosts do in production.
 const cssTargets = browserslistToTargets(browserslist(undefined, { path: import.meta.dirname }));
 
-const colorRoundTrips = "test/appearance-color-roundtrip-*.test.ts";
+const colorRoundTrips = "test/appearance-color-roundtrip-*.unit.test.ts";
 
 export default defineConfig({
   test: {
@@ -21,7 +21,8 @@ export default defineConfig({
         extends: true,
         test: {
           name: "unit",
-          exclude: [...configDefaults.exclude, "**/*.browser.test.tsx", "**/*.redis.test.ts", colorRoundTrips],
+          include: ["**/*.unit.test.{ts,tsx}"],
+          exclude: [...configDefaults.exclude, colorRoundTrips],
         },
       },
       {
@@ -30,11 +31,11 @@ export default defineConfig({
         test: { name: "color", include: [colorRoundTrips] },
       },
       {
-        // These tests need Docker. Without it, run `pnpm test --project '!redis'`.
+        // These tests need Docker. Without it, run `pnpm test --project '!integration'`.
         extends: true,
         test: {
-          name: "redis",
-          include: ["**/*.redis.test.ts"],
+          name: "integration",
+          include: ["**/*.integration.test.ts"],
           // Discovery only lists these tests, so it needs no server.
           globalSetup: process.env["TEST_CASE_DISCOVERY"] ? [] : ["./packages/redis/test/redis-server.ts"],
           // One server is shared, and some tests pause it.
@@ -52,15 +53,7 @@ export default defineConfig({
         },
         test: {
           name: "browser",
-          include: [
-            "packages/ui/src/**/*.browser.test.tsx",
-            "packages/kernel/src/communication.test.ts",
-            "packages/sdk-react/src/**/*.browser.test.tsx",
-            "hosts/web/src/internal/**/*.browser.test.tsx",
-            "hosts/web/src/features/**/*.browser.test.tsx",
-            "hosts/web/src/app/**/*.browser.test.tsx",
-            "hosts/authorization/src/**/*.browser.test.tsx",
-          ],
+          include: ["{packages,hosts}/*/src/**/*.browser.test.tsx", "packages/kernel/src/communication.unit.test.ts"],
           setupFiles: ["./test/browser-setup.ts"],
           sequence: { groupOrder: 2 },
           browser: {
@@ -97,7 +90,7 @@ export default defineConfig({
       },
     ],
     coverage: {
-      // Works only in Node.js and Chromium, so enable it for the `unit` and `redis` projects.
+      // Works only in Node.js and Chromium, so enable it for the `unit` and `integration` projects.
       provider: "v8",
       include: [
         "packages/auth/src/**/*.ts",

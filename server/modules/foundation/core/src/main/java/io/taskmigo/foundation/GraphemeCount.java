@@ -6,7 +6,7 @@ import java.util.Locale;
 /// Counts user-perceived characters (extended grapheme clusters, UAX #29).
 ///
 /// The web client counts text length the same way with `unicode-segmenter`, so the limit a user sees is the limit
-/// enforced here. Keep the cases in `GraphemeCountTest` aligned with the client's `text.test.ts`.
+/// enforced here. Keep the cases in `GraphemeCountUnitTest` aligned with the client's `text.unit.test.ts`.
 public final class GraphemeCount {
 
     private GraphemeCount() {}

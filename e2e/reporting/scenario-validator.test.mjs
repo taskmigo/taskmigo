@@ -33,17 +33,17 @@ test("reserves tags for execution selection and rejects requirement-shaped tags"
 });
 
 test("derives a single Feature from the folder for all scenario group files", () => {
-  assert.deepEqual(specIdentity("authentication/sign-in.spec.ts"), { feature: "authentication", group: "sign-in" });
-  assert.deepEqual(specIdentity("authentication/session.spec.ts"), { feature: "authentication", group: "session" });
-  assert.deepEqual(specIdentity("ticket-type/lifecycle.spec.ts"), { feature: "ticket-type", group: "lifecycle" });
-  assert.deepEqual(validateSpecLayout("infrastructure/browser-api.spec.ts"), []);
+  assert.deepEqual(specIdentity("authentication/sign-in.e2e.spec.ts"), { feature: "authentication", group: "sign-in" });
+  assert.deepEqual(specIdentity("authentication/session.e2e.spec.ts"), { feature: "authentication", group: "session" });
+  assert.deepEqual(specIdentity("ticket-type/lifecycle.e2e.spec.ts"), { feature: "ticket-type", group: "lifecycle" });
+  assert.deepEqual(validateSpecLayout("infrastructure/browser-api.e2e.spec.ts"), []);
   for (const path of [
-    "auth/login.spec.ts",
-    "bff/ticket-edit.spec.ts",
-    "business/ticket.spec.ts",
-    "technical/csrf.spec.ts",
-    "ticket.spec.ts",
-    "ticket/types/edit.spec.ts",
+    "auth/login.e2e.spec.ts",
+    "bff/ticket-edit.e2e.spec.ts",
+    "business/ticket.e2e.spec.ts",
+    "technical/csrf.e2e.spec.ts",
+    "ticket.e2e.spec.ts",
+    "ticket/types/edit.e2e.spec.ts",
   ]) {
     assert.notEqual(validateSpecLayout(path).length, 0);
   }

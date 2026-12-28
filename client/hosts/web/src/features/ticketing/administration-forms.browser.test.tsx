@@ -95,7 +95,7 @@ async function choose(name: string, option: string) {
 describe("creating a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"] } }, () => {
   test(
     "a refusal keeps the entries, and the next attempt opens the new Type",
-    { meta: { testcase: ["TKT-445:mWVz5svL", "TKT-578:SE73k4VV"] } },
+    { meta: { testcase: ["TKT-445:FromQ4nI", "TKT-578:s5-ovlep"] } },
     async () => {
       const create = vi.fn().mockResolvedValueOnce(refused(409)).mockResolvedValueOnce(ok(type));
       const unsaved = open(<TicketTypesManagement />, { ticketTypes: { create } });
@@ -127,7 +127,7 @@ describe("creating a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"
     },
   );
 
-  test("a chosen Field that is not usable blocks creation", { meta: { testcase: ["TKT-446:p0S78y19"] } }, async () => {
+  test("a chosen Field that is not usable blocks creation", { meta: { testcase: ["TKT-446:9fNGyRSd"] } }, async () => {
     const create = vi.fn();
     open(<TicketTypesManagement />, { ticketTypes: { create }, ticketFields: { list: async () => ok([field]) } });
     await userEvent.click(button("Create ticket type"));
@@ -157,7 +157,7 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
 
   test(
     "saves only what changed and compares later edits with the saved values",
-    { meta: { testcase: ["TKT-447:kIHcGhNv", "TKT-578:SE73k4VV"] } },
+    { meta: { testcase: ["TKT-447:9-hQo6zV", "TKT-578:s5-ovlep"] } },
     async () => {
       update.mockResolvedValue(ok({ ...type, name: "Outage" }));
       await expect.element(button("Save changes")).toBeDisabled();
@@ -185,7 +185,7 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
 
   test(
     "a refused change keeps the entry, and an edit clears the message",
-    { meta: { testcase: ["TKT-452:VNFDEK-d"] } },
+    { meta: { testcase: ["TKT-452:0VTo9KHc"] } },
     async () => {
       update.mockResolvedValue(refused(403));
       await userEvent.fill(text("Name"), "Outage");
@@ -202,7 +202,7 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
     },
   );
 
-  test("retirement is sent only after it is confirmed", { meta: { testcase: ["TKT-448:HrhXPo4K"] } }, async () => {
+  test("retirement is sent only after it is confirmed", { meta: { testcase: ["TKT-448:uELwJfEd"] } }, async () => {
     update.mockResolvedValue(ok({ ...type, status: "RETIRED" }));
     await choose("Status", "Retired");
     await userEvent.click(button("Save changes"));
@@ -220,7 +220,7 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
 
   test(
     "a refused retirement keeps the choice and asks again",
-    { meta: { testcase: ["TKT-453:mCaQiRWq"] } },
+    { meta: { testcase: ["TKT-453:v2N1Hzoj"] } },
     async () => {
       update.mockResolvedValue(refused(403));
       await choose("Status", "Retired");
@@ -250,7 +250,7 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
 
   test(
     "appearance is saved on its own, and a refusal keeps the choice",
-    { meta: { testcase: ["TKT-450:_HM-Rg-D", "TKT-451:ZSjhqaBE", "TKT-452:VNFDEK-d", "TKT-578:SE73k4VV"] } },
+    { meta: { testcase: ["TKT-450:OCHVL9sk", "TKT-451:s3hiezSd", "TKT-452:0VTo9KHc", "TKT-578:s5-ovlep"] } },
     async () => {
       update.mockResolvedValueOnce(refused(400)).mockResolvedValueOnce(ok({ ...type, icon: "BOOK_OPEN" }));
       await expect.element(button("Save appearance")).toBeDisabled();
@@ -275,7 +275,7 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
 
   test(
     "resetting the appearance chooses the defaults without saving them",
-    { meta: { testcase: ["TKT-449:8ne4Okwj"] } },
+    { meta: { testcase: ["TKT-449:ymL0qxT8"] } },
     async () => {
       await userEvent.click(button("Reset appearance"));
 
@@ -291,7 +291,7 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
 describe("Ticket Fields", { meta: { requirement: ["TICKET-FIELD-UI-0001"] } }, () => {
   test(
     "a Field needs a key, a label and a data type, and a refusal keeps them",
-    { meta: { testcase: ["TKT-458:mTXHTcfC", "TKT-578:SE73k4VV"] } },
+    { meta: { testcase: ["TKT-458:isquVvQN", "TKT-578:s5-ovlep"] } },
     async () => {
       const create = vi.fn().mockResolvedValueOnce(refused(409)).mockResolvedValueOnce({ ok: true, value: field });
       const unsaved = open(<TicketFieldsManagement />, { ticketFields: { create } });
@@ -322,7 +322,7 @@ describe("Ticket Fields", { meta: { requirement: ["TICKET-FIELD-UI-0001"] } }, (
 
   test(
     "renaming sends the changed label and starts again from the saved one",
-    { meta: { testcase: ["TKT-459:pCDGfvf2", "TKT-460:l1qxoMtC", "TKT-578:SE73k4VV"] } },
+    { meta: { testcase: ["TKT-459:0j_x4Jli", "TKT-460:rRb2OCBu", "TKT-578:s5-ovlep"] } },
     async () => {
       const renamed = { ...field, labels: { en: "Impact" } };
 

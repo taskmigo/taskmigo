@@ -12,7 +12,7 @@ The suite covers browser authentication, browser API BFF behavior, and deploymen
 
 ## Project structure
 
-Organize functional specs as `tests/<feature>/<scenario-group>.spec.ts`, using descriptive full Feature and group names in lowercase kebab case. Each folder owns one Feature; its files group related scenarios. Feature identity comes from the folder, not from repeated describe titles. Cross-cutting browser API infrastructure belongs to `infrastructure/`; performance and visual suites retain their existing boundaries. Do not group product tests under implementation boundaries such as BFF or add empty placeholder specs.
+Organize functional specs as `tests/<feature>/<scenario-group>.e2e.spec.ts`, using descriptive full Feature and group names in lowercase kebab case. Each folder owns one Feature; its files group related scenarios. Feature identity comes from the folder, not from repeated describe titles. Cross-cutting browser API infrastructure belongs to `infrastructure/`; performance and visual suites retain their existing boundaries. Do not group product tests under implementation boundaries such as BFF or add empty placeholder specs.
 
 ```text
 e2e/
@@ -20,18 +20,18 @@ e2e/
   reporting/
   tests/
     authentication/
-      sign-in.spec.ts
-      session.spec.ts
+      sign-in.e2e.spec.ts
+      session.e2e.spec.ts
     ticket/
-      creation-and-editing.spec.ts
+      creation-and-editing.e2e.spec.ts
     ticket-type/
-      lifecycle.spec.ts
+      lifecycle.e2e.spec.ts
     infrastructure/
-      browser-api.spec.ts
+      browser-api.e2e.spec.ts
     performance/
-      user-list.spec.ts
+      user-list.e2e.spec.ts
     resilience/
-      session-renewal.spec.ts
+      session-renewal.e2e.spec.ts
   visual/
 ```
 
@@ -68,15 +68,15 @@ per annotation) when verifying product intent; use an AC only when the scenario 
 Product Specification mapping may verify an engineering contract; do not invent IDs or omit applicable product mappings.
 Native tags remain available for justified execution selection, not scenario classification; prefer file paths and scenario titles. Performance and visual tests retain their specialized conventions.
 
-| Native Playwright mechanism | Responsibility                                                              |
-| --------------------------- | --------------------------------------------------------------------------- |
-| `tests/<feature>/`          | Feature organization                                                        |
-| `<scenario-group>.spec.ts`  | Related scenario group                                                      |
-| `test.describe()`           | Behavior grouping and scoped fixtures                                       |
-| `test()`                    | Scenario                                                                    |
-| `test.step()`               | Given/When/Then behavior                                                    |
-| `tag`                       | Optional execution selection when path or title filters are insufficient    |
-| `annotation`                | Traceability, such as an active `requirement` ID or a relevant `issue` link |
+| Native Playwright mechanism    | Responsibility                                                              |
+| ------------------------------ | --------------------------------------------------------------------------- |
+| `tests/<feature>/`             | Feature organization                                                        |
+| `<scenario-group>.e2e.spec.ts` | Related scenario group                                                      |
+| `test.describe()`              | Behavior grouping and scoped fixtures                                       |
+| `test()`                       | Scenario                                                                    |
+| `test.step()`                  | Given/When/Then behavior                                                    |
+| `tag`                          | Optional execution selection when path or title filters are insufficient    |
+| `annotation`                   | Traceability, such as an active `requirement` ID or a relevant `issue` link |
 
 Never encode a requirement ID as a tag or replace Feature grouping with tags or annotations. The functional guard rejects
 `@business`, `@technical` and requirement-shaped tags. Engineering contract and Definition of Done references should use
@@ -187,6 +187,6 @@ Select a subset directly with Playwright from `e2e/`:
 
 ```bash
 pnpm test tests/authentication/
-pnpm test tests/ticket-type/lifecycle.spec.ts
+pnpm test tests/ticket-type/lifecycle.e2e.spec.ts
 pnpm test --grep 'Sign-in'
 ```

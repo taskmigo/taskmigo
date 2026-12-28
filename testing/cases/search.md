@@ -44,8 +44,8 @@ Requirements: [search.md](../../docs/product/search.md). Cases for Ticket Fields
 - [x] TKT-330: Suggestions offer only permitted fields and fitting operators, without asking the server.\
       `@QUERY-FR-0001` `@unit` `@medium`
 - [x] TKT-331: A late suggestion or a revoked permission does not change the draft.\
-      `@QUERY-FR-0001` `@component` `@medium`
+      `@QUERY-FR-0001` `@browser` `@medium`
 - [ ] TKT-332: Two fast changes of a draft end with the later text and its own validation.\
-      `@QUERY-FR-0001` `@feature` `@medium`
+      `@QUERY-FR-0001` `@browser` `@medium`
 - [ ] TKT-333: When validation is unavailable, the editor says so, keeps Apply disabled and offers a retry.\
-      `@QUERY-FR-0001` `@feature` `@medium`
+      `@QUERY-FR-0001` `@browser` `@medium`

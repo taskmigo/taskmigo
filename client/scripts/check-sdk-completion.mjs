@@ -31,7 +31,7 @@ function verifyCompletion(file, source, expected, forbidden) {
   console.log("Verified completions: " + expected.join(", "));
 }
 
-const kernelFile = "packages/kernel/src/communication.test.ts";
+const kernelFile = "packages/kernel/src/communication.unit.test.ts";
 const reactFile = "packages/sdk-react/src/sdk-provider.browser.test.tsx";
 
 const direct =

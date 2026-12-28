@@ -92,9 +92,9 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] TKT-136: A migration gives Basic User and Administrator the Denies of this rule.\
       `@AUTHORIZATION-FR-0017` `@integration` `@high`
 - [x] TKT-137: A refused save of a Group or Role says that it is not allowed and keeps what was entered.\
-      `@AUTHORIZATION-FR-0017` `@feature` `@medium`
+      `@AUTHORIZATION-FR-0017` `@browser` `@medium`
 - [x] TKT-138: A refused save of a person, and a refused creation of a person, Group or Role, does the same.\
-      `@AUTHORIZATION-FR-0017` `@feature` `@medium`
+      `@AUTHORIZATION-FR-0017` `@browser` `@medium`
 
 ## Giving no more access than delegated
 
@@ -260,7 +260,7 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] TKT-793: Each choice is stored and read back as chosen. In an Organization or a Project every choice except its own access scope is refused, also for a System Operator, and nothing is stored.\
       `@AUTHORIZATION-FR-0020` `@integration` `@high`
 - [ ] TKT-794: The choice made when a draft is stored from the playground is the one that is sent, for each choice offered, and it stays after a refused save.\
-      `@AUTHORIZATION-FR-0020` `@feature` `@medium`
+      `@AUTHORIZATION-FR-0020` `@browser` `@medium`
 - [x] TKT-795: A Statement for an Organization that does not exist, or for a Project of another Organization, is refused and not stored.\
       `@AUTHORIZATION-FR-0020` `@integration` `@medium`
 - [x] TKT-796: In the playground, a draft with a choice and an input that names an Organization or a Project get the decision that the real request receives there.\
@@ -268,9 +268,9 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] TKT-797: A draft of Delegation scope is refused by the playground with a reason, and nothing is stored.\
       `@AUTHORIZATION-FR-0020` `@integration` `@low`
 - [ ] TKT-798: Storing a draft starts with This Instance, offers the four choices, sends the chosen one, and keeps the choice when it is refused.\
-      `@AUTHORIZATION-UI-0003` `@feature` `@medium`
+      `@AUTHORIZATION-UI-0003` `@browser` `@medium`
 - [ ] TKT-799: Access rules shows in words where each rule applies, for every possible choice and in every interface language.\
-      `@AUTHORIZATION-UI-0001` `@feature` `@medium`
+      `@AUTHORIZATION-UI-0001` `@browser` `@medium`
 
 ## Statements
 
@@ -285,7 +285,7 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] TKT-143: A target that would take the matcher too long is refused.\
       `@AUTHORIZATION-BR-0012` `@unit` `@high`
 - [ ] TKT-144: The Access rules list shows its rules, and tells loading, empty, denied and failed apart.\
-      `@AUTHORIZATION-UI-0001` `@feature` `@low`
+      `@AUTHORIZATION-UI-0001` `@browser` `@low`
 
 ## Roles
 
@@ -306,7 +306,7 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] TKT-152: A Role gives the access of all its descendants once, also with shared paths.\
       `@AUTHORIZATION-BR-0023` `@integration` `@high`
 - [x] TKT-153: The details show Statements with their effect, and an installed Role has no edit action.\
-      `@AUTHORIZATION-UI-0002` `@feature` `@medium`
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
 
 ## Statement playground
 
@@ -325,11 +325,11 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] TKT-160: Creating from a draft adds to the Roles, and an unknown Role stores nothing.\
       `@AUTHORIZATION-FR-0011` `@AUTHORIZATION-AC-0014` `@integration` `@high`
 - [x] TKT-161: A refused creation keeps the entries, names a built-in Role as the reason, and another attempt creates the Statement.\
-      `@AUTHORIZATION-FR-0011` `@feature` `@medium`
+      `@AUTHORIZATION-FR-0011` `@browser` `@medium`
 - [ ] TKT-162: A code that is taken, also by somebody at the same moment, is reported as a problem of the code and never of a Role.\
-      `@AUTHORIZATION-FR-0011` `@feature` `@low`
+      `@AUTHORIZATION-FR-0011` `@browser` `@low`
 - [x] TKT-163: The page compares each result with its expected decision and marks results that are out of date.\
-      `@AUTHORIZATION-UI-0003` `@feature` `@medium`
+      `@AUTHORIZATION-UI-0003` `@browser` `@medium`
 - [x] TKT-164: The dialog of a Statement shows the lists that the request sends.\
       `@AUTHORIZATION-UI-0003` `@unit` `@medium`
 
@@ -356,17 +356,17 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] TKT-174: A Request ID leads to its entry with every source of the deciding Statement.\
       `@AUTHORIZATION-AC-0016` `@integration` `@medium`
 - [x] TKT-175: The list and the page of a request show the time in the account's time zone, with seconds and offset.\
-      `@AUTHORIZATION-UI-0004` `@GENERAL-FR-0004` `@feature` `@medium`
+      `@AUTHORIZATION-UI-0004` `@GENERAL-FR-0004` `@browser` `@medium`
 - [x] TKT-176: On a narrow screen, the list of requests shows the same time.\
-      `@AUTHORIZATION-UI-0004` `@GENERAL-FR-0004` `@feature` `@low`
+      `@AUTHORIZATION-UI-0004` `@GENERAL-FR-0004` `@browser` `@low`
 - [x] TKT-800: When a request gives access, the page shows that decision as a third step, and no such step otherwise.\
-      `@AUTHORIZATION-UI-0004` `@feature` `@medium`
+      `@AUTHORIZATION-UI-0004` `@browser` `@medium`
 - [x] TKT-177: The page shows the two decisions apart, with the reason for each Statement that did not take part.\
-      `@AUTHORIZATION-UI-0004` `@feature` `@medium`
+      `@AUTHORIZATION-UI-0004` `@browser` `@medium`
 
 ## Request ID
 
 - [x] TKT-178: Every answer carries an ID that the caller cannot choose.\
       `@AUTHORIZATION-FR-0013` `@integration` `@medium`
 - [x] TKT-179: An error on the screen ends with its Request ID.\
-      `@AUTHORIZATION-UI-0005` `@feature` `@medium`
+      `@AUTHORIZATION-UI-0005` `@browser` `@medium`

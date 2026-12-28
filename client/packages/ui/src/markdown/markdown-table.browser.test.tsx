@@ -18,7 +18,7 @@ const button = (name: string) => page.getByRole("button", { name, exact: true })
 
 test(
   "creates, navigates and edits a table through localized controls",
-  { meta: { testcase: ["TKT-355:BoYvXkFG"] } },
+  { meta: { testcase: ["TKT-355:a2Nj6g4V"] } },
   async () => {
     render(<DocumentEditor />);
     await page.getByRole("textbox").click();
@@ -39,7 +39,7 @@ test(
   },
 );
 
-test("keeps original bytes across an unchanged mode switch", { meta: { testcase: ["TKT-354:qW-tOrD_"] } }, async () => {
+test("keeps original bytes across an unchanged mode switch", { meta: { testcase: ["TKT-354:ycXIY32_"] } }, async () => {
   const source = "A | B\n:-|--:\n| x |";
   render(<DocumentEditor source={source} />);
   await page.getByRole("cell").first().click();
@@ -70,7 +70,7 @@ test("keeps pasted Markdown literal inside a code block", async () => {
 
 test(
   "pastes Markdown, protects the header and final column, and restores deleted tables",
-  { meta: { testcase: ["TKT-355:BoYvXkFG"] } },
+  { meta: { testcase: ["TKT-355:a2Nj6g4V"] } },
   async () => {
     render(<DocumentEditor />);
     const editor = page.getByRole("textbox");

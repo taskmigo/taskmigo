@@ -98,5 +98,5 @@ Limits are ordered so that the outer operation outlasts the inner one: a Redis c
 - Client lock: [TypeScript adapter](../../client/packages/redis/src/locks.ts)
 - Grant rotation: [serialized provider](../../server/apps/web/src/main/java/io/taskmigo/web/oauth/SerializedRefreshTokenAuthenticationProvider.java) and [guarded save](../../server/apps/web/src/main/java/io/taskmigo/web/oauth/GuardedOAuth2AuthorizationService.java)
 - Login renewal: [manager](../../client/packages/auth/src/core.ts) and [session store](../../client/hosts/web/src/internal/server/auth/session-store.ts)
-- Fault tests: [two Web instances](../../server/apps/web/src/test/java/io/taskmigo/web/oauth/RefreshGrantConcurrencyIntegrationTest.java), [two client instances](../../client/hosts/web/src/internal/server/auth/distributed-sessions.redis.test.ts) and [deployed replicas](../../e2e/tests/resilience)
+- Fault tests: [two Web instances](../../server/apps/web/src/test/java/io/taskmigo/web/oauth/RefreshGrantConcurrencyIntegrationTest.java), [two client instances](../../client/hosts/web/src/internal/server/auth/distributed-sessions.integration.test.ts) and [deployed replicas](../../e2e/tests/resilience)
 - Operation: [Redis runbook](../runbooks/redis.md)

@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Name every test file by its test layer (unit, browser, integration, visual or end-to-end), merge the component and feature layers into browser, so one layer can be run or searched by name. The policy check rejects a test file that does not name its layer.
+time: 2026-12-28T07:30:00.000000000Z

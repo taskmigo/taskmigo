@@ -20,7 +20,7 @@ function Editor({ send }: { send: (name: string) => Promise<void> }) {
 
 test(
   "a second submission is ignored until the first one has settled",
-  { meta: { testcase: ["TKT-262:RPjG1VSz"] } },
+  { meta: { testcase: ["TKT-262:NwovASty"] } },
   async () => {
     const answers: (() => void)[] = [];
     const send = vi.fn(() => new Promise<void>((resolve) => void answers.push(resolve)));

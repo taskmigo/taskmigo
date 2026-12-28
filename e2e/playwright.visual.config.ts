@@ -26,7 +26,7 @@ const fixtureEnvironment = {
 
 export default defineConfig({
   testDir: "./visual",
-  testMatch: "**/*.spec.ts",
+  testMatch: "**/*.visual.spec.ts",
   testIgnore: ["**/comparison/**", "**/parity/**", "**/profiling/**"],
   outputDir: outputDirectory,
   snapshotPathTemplate: `${snapshotDirectory}/{arg}{ext}`,

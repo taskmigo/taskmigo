@@ -201,7 +201,7 @@ The [session contract](../../client/packages/protocol/src/contracts/language-ses
 
 The child uses UTF-16 full synchronization and the generated ANTLR parser. Diagnostics include a document version, and the editor drops reports for an older version. A parser resource limit leaves syntax unverified. The authorized schema endpoint returns an effective field list and deterministic revision without compiling a draft. Source changes can trigger authoritative analysis, while cursor movement only requests local completion. The editor enables Apply for an authoritative result matching the current source and schema revision. List execution independently validates the expression and authorizes the result.
 
-[Browser integration](../../client/hosts/web/src/internal/runtime/connection/nested-language-worker.browser.test.tsx) exercises the real Kernel entry, nested Worker, session isolation and Unicode diagnostics. [Advanced search E2E](../../e2e/tests/ticket/advanced-search.spec.ts) exercises authorized schema, caret completion and server validation through the deployed route.
+[Browser integration](../../client/hosts/web/src/internal/runtime/connection/nested-language-worker.browser.test.tsx) exercises the real Kernel entry, nested Worker, session isolation and Unicode diagnostics. [Advanced search E2E](../../e2e/tests/ticket/advanced-search.e2e.spec.ts) exercises authorized schema, caret completion and server validation through the deployed route.
 
 ## Design decisions
 
@@ -221,10 +221,10 @@ The Worker entry stays in the web host with an explicit relative asset URL for b
 
 | Test owner                                                                                         | Invariant                                                                                  |
 | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [Kernel communication](../../client/packages/kernel/src/communication.test.ts)                     | Schema and version validation, correlation, deadlines, cancellation and capacity retention |
-| [Type contracts](../../client/packages/kernel/src/communication.types.test.ts)                     | SDK inference and handler compatibility                                                    |
+| [Kernel communication](../../client/packages/kernel/src/communication.unit.test.ts)                | Schema and version validation, correlation, deadlines, cancellation and capacity retention |
+| [Type contracts](../../client/packages/kernel/src/communication.types.unit.test.ts)                | SDK inference and handler compatibility                                                    |
 | [Host browser](../../client/hosts/web/src/internal/runtime/connection/connection.browser.test.tsx) | Readiness, independent connections, same-Worker reconnect and failure replacement          |
-| [HTTP](../../client/packages/kernel/src/transport/http/http-client.test.ts)                        | Native dispatch, schema parsing and Read-only abort                                        |
-| [Authentication runtime](../../client/hosts/web/src/internal/server/auth/runtime.test.ts)          | Session response ordering and generation matching                                          |
+| [HTTP](../../client/packages/kernel/src/transport/http/http-client.unit.test.ts)                   | Native dispatch, schema parsing and Read-only abort                                        |
+| [Authentication runtime](../../client/hosts/web/src/internal/server/auth/runtime.unit.test.ts)     | Session response ordering and generation matching                                          |
 
-[Resource reads](../../client/packages/kernel/src/modules/system/resource-reads.test.ts), [Ticketing](../../client/packages/kernel/src/modules/ticketing/ticketing.test.ts), and [workspace probes](../../client/packages/kernel/src/modules/workspace/workspace.test.ts) cover domain paths, status, projection and mutation payloads through the native channel. Typechecking, SDK editor-completion checks, production builds and deployed browser flows complement these tests. Test definitions identify verification owners, not a passing execution result.
+[Resource reads](../../client/packages/kernel/src/modules/system/resource-reads.unit.test.ts), [Ticketing](../../client/packages/kernel/src/modules/ticketing/ticketing.unit.test.ts), and [workspace probes](../../client/packages/kernel/src/modules/workspace/workspace.unit.test.ts) cover domain paths, status, projection and mutation payloads through the native channel. Typechecking, SDK editor-completion checks, production builds and deployed browser flows complement these tests. Test definitions identify verification owners, not a passing execution result.

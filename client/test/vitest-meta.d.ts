@@ -11,7 +11,7 @@ declare module "vitest" {
   }
 
   interface ProvidedContext {
-    /** Host port of the Redis server that the `redis` test project starts. */
+    /** Host port of the Redis server that the `integration` test project starts. */
     redisPort: number;
     readOnlyRedisPort: number;
   }

@@ -50,7 +50,7 @@ test("the action is absent when the viewer may not set this password", { meta },
 
 test(
   "a mismatch or a weak password is explained without sending anything",
-  { meta: { ...meta, testcase: ["TKT-280:Nq7gHEIm"] } },
+  { meta: { ...meta, testcase: ["TKT-280:9eY2I5tE"] } },
   async () => {
     const { setPassword } = open();
     await userEvent.click(page.getByRole("button", { name: "Set password" }));
@@ -66,7 +66,7 @@ test(
 
 test(
   "a refused change keeps the dialog open and clears the passwords",
-  { meta: { ...meta, testcase: ["TKT-279:w_bxtYz3", "TKT-283:gMV2_xf3"] } },
+  { meta: { ...meta, testcase: ["TKT-279:g1k79zH8", "TKT-283:AKwk7RAT"] } },
   async () => {
     open({ result: refused });
     await userEvent.click(page.getByRole("button", { name: "Set password" }));
@@ -83,7 +83,7 @@ test(
 
 test(
   "after Cancel the dialog opens again as it was at first",
-  { meta: { ...meta, testcase: ["TKT-281:-G7xEc7h"] } },
+  { meta: { ...meta, testcase: ["TKT-281:f3OuUZT1"] } },
   async () => {
     open();
     await userEvent.click(page.getByRole("button", { name: "Set password" }));

@@ -9,7 +9,7 @@
   "exclude": [
     "src/app/**/layout.tsx",
     "src/app/**/page.tsx",
-    "src/app/**/page.test.tsx",
+    "src/app/**/page.unit.test.tsx",
     "src/app/api",
     "src/instrumentation*.ts",
     "src/internal/server",

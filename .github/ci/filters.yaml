@@ -49,6 +49,10 @@ policy:
   - .github/workflows/server.yaml
   - .github/workflows/qodana.yaml
   - .github/workflows/formatting.yaml
+  # The names of test files are a policy.
+  - "client/**/*.{test,spec}.{ts,tsx}"
+  - "e2e/{tests,visual}/**/*.{test,spec}.{ts,tsx}"
+  - "server/**/*{Test,Tests,IT}.java"
 
 # Every file that can declare or change a Test Case reference, or decides how references are listed and judged.
 traceability:

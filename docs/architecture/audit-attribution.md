@@ -69,8 +69,8 @@ For durable background execution, the producer must persist immutable attributio
 
 ## Verification and source references
 
-- [Recorder tests](../../server/modules/audit/src/test/java/io/taskmigo/audit/application/DefaultAuditRecorderTest.java): provenance, lazy changes and real IDs.
-- [Context tests](../../server/modules/audit/src/test/java/io/taskmigo/audit/context/AuditContextsTest.java) and [codec tests](../../server/modules/audit/src/test/java/io/taskmigo/audit/context/AuditContextCodecTest.java): lexical binding, explicit capture and durable metadata.
+- [Recorder tests](../../server/modules/audit/src/test/java/io/taskmigo/audit/application/DefaultAuditRecorderUnitTest.java): provenance, lazy changes and real IDs.
+- [Context tests](../../server/modules/audit/src/test/java/io/taskmigo/audit/context/AuditContextsUnitTest.java) and [codec tests](../../server/modules/audit/src/test/java/io/taskmigo/audit/context/AuditContextCodecUnitTest.java): lexical binding, explicit capture and durable metadata.
 - [Audit transaction integration](../../server/apps/web/src/test/java/io/taskmigo/web/AuditTransactionIntegrationTest.java): mutation transaction participation.
 - [Server architecture](../../server/ARCHITECTURE.md): cross-context ownership and transaction model.
 

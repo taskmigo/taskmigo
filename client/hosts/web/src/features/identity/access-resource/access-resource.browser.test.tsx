@@ -76,7 +76,7 @@ function open(children: ReactNode, groups: Record<string, unknown>, others: Reco
 
 test(
   "select all leaves out what the product installed, and a failed deletion stays selected",
-  { meta: { ...groupMeta, testcase: ["TKT-302:luJIGzOy"] } },
+  { meta: { ...groupMeta, testcase: ["TKT-302:ziPxMgGe"] } },
   async () => {
     const remove = vi.fn(async ({ id }: { id: string }) => (id === "support" ? refused(404) : ok({})));
     open(<AccessResourceList kind="groups" />, { list: async () => ok(rows), delete: remove });
@@ -105,7 +105,7 @@ test(
 
 test(
   "a Role shows its Statements with their effect, and an installed one cannot be edited",
-  { meta: { ...detailMeta, testcase: ["TKT-153:3-FNCti3"] } },
+  { meta: { ...detailMeta, testcase: ["TKT-153:8m3zVlva"] } },
   async () => {
     open(
       <AccessResourceDetail kind="roles" id="administrator" />,
@@ -124,7 +124,7 @@ test(
 
 test(
   "a Group that is missing or not allowed reads the same",
-  { meta: { ...detailMeta, testcase: ["TKT-303:W9uEihIf"] } },
+  { meta: { ...detailMeta, testcase: ["TKT-303:QXI1tYs6"] } },
   async () => {
     const get = vi.fn(async () => refused(403));
     open(<AccessResourceDetail kind="groups" id="engineering" />, { get });
@@ -163,7 +163,7 @@ test.each([
   [403, "You are not allowed to save this. Nothing was saved."],
 ])(
   "a refused update keeps the form and says why (%i)",
-  { meta: { ...detailMeta, testcase: ["TKT-137:fU3S4-4e", "TKT-303:W9uEihIf"] } },
+  { meta: { ...detailMeta, testcase: ["TKT-137:idtMlFUV", "TKT-303:QXI1tYs6"] } },
   async (status, message) => {
     open(<EditAccessResource kind="groups" id="engineering" />, {
       get: async () => ok(engineering),
@@ -182,7 +182,7 @@ test.each([
 
 test(
   "adding needs a name and a code, and a taken code keeps what was entered",
-  { meta: { ...detailMeta, testcase: ["TKT-138:6kCME8CH"] } },
+  { meta: { ...detailMeta, testcase: ["TKT-138:4LFKme9D"] } },
   async () => {
     const create = vi.fn(async (): Promise<unknown> => refused(409));
     open(<CreateAccessResource kind="roles" />, {}, { roles: { create } });

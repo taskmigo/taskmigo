@@ -169,7 +169,7 @@ describe(
   () => {
     test(
       "runs every input and compares each with its expected result",
-      { meta: { testcase: ["TKT-163:8OfGVArc"] } },
+      { meta: { testcase: ["TKT-163:KOvGr-Fs"] } },
       async () => {
         const api = open();
         await writeDraft();
@@ -314,7 +314,7 @@ describe(
 
     test(
       "marks a result as outdated once the draft changes",
-      { meta: { testcase: ["TKT-163:8OfGVArc"] } },
+      { meta: { testcase: ["TKT-163:KOvGr-Fs"] } },
       async () => {
         open();
         await writeDraft();
