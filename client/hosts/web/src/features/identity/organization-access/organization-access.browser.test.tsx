@@ -1,0 +1,433 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SDKProvider } from "@taskmigo/sdk-react";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
+import { cleanup, render } from "@testing-library/react";
+import { useEffect, useState, type ReactNode } from "react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { AccessRuleList } from "#/features/authorization/AccessRuleList.tsx";
+import { CreateAccessRule } from "#/features/authorization/CreateAccessRule.tsx";
+import { WorkOrganizationContext } from "#/internal/runtime/organization/work-organization.ts";
+import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
+import { AccessPlaceContext } from "../access-resource/access-place.ts";
+import { AccessResourceDetail } from "../access-resource/AccessResourceDetail.tsx";
+import { CreateAccessResource } from "../access-resource/CreateAccessResource.tsx";
+import { EditAccessResource } from "../access-resource/EditAccessResource.tsx";
+import { AccessResourceList } from "../access-resource/AccessResourceList.tsx";
+import { PeopleWithAccess } from "./PeopleWithAccess.tsx";
+import { PersonAccess } from "./PersonAccess.tsx";
+
+const push = vi.hoisted(() => {
+  // next/link reads build-time variables that only the Next.js compiler replaces.
+  Object.assign(globalThis, { process: { env: {} } });
+
+  return vi.fn();
+});
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ useSessionRecovery: () => () => false }));
+
+beforeEach(() => push.mockClear());
+afterEach(cleanup);
+
+const meta = { requirement: ["AUTHORIZATION-FR-0018", "WORKSPACE-UI-0002"] };
+const organizationId = "11111111-1111-4111-8111-111111111111";
+const accessScope = { organizationId };
+const inAcme = (path: string) => `${path}?organization=${organizationId}`;
+
+const ok = (data: unknown) => ({
+  ok: true,
+  value: {
+    success: true,
+    data,
+    meta: {
+      pagination: {
+        offset: { currentPage: 1, pageSize: 20, totalItems: Array.isArray(data) ? data.length : 0, totalPages: 1 },
+      },
+    },
+  },
+});
+
+const refused = (status: number) => ({ ok: false, status });
+const entry = (id: string, displayName: string) => ({ id, code: id, displayName });
+const team = entry("team", "Support team");
+const reader = entry("reader", "Reader");
+const writer = entry("writer", "Writer");
+const ada = { userId: "ada", username: "ada.l", displayName: "Ada Lovelace", groups: [team], roles: [writer] };
+const grace = { id: "grace", username: "grace", displayName: "Grace Hopper" };
+
+const archivedNote = /^The organization is archived/;
+
+const getReader = async () =>
+  ok({ ...reader, roles: { assigned: [], inherited: [] }, statements: { assigned: [], inherited: [] } });
+
+const held = {
+  userId: "ada",
+  groups: { assigned: [team], inherited: [] },
+  roles: {
+    assigned: [writer],
+    inherited: [{ ...reader, via: [{ kind: "GROUP", id: "team", displayName: team.displayName }] }],
+  },
+};
+
+/** Stands for the refresh that finds out that the Organization was archived while a page is open. */
+let archive = () => {};
+
+function Place({ children, archived }: { children: ReactNode; archived: boolean }) {
+  const [readOnly, setReadOnly] = useState(archived);
+
+  useEffect(() => {
+    archive = () => setReadOnly(true);
+  }, []);
+
+  return (
+    <WorkOrganizationContext value={{ id: organizationId, readOnly }}>
+      <AccessPlaceContext value={{ organizationId, readOnly }}>
+        <DialogScope>{children}</DialogScope>
+      </AccessPlaceContext>
+    </WorkOrganizationContext>
+  );
+}
+
+function open(children: ReactNode, sdk: Record<string, unknown>, readOnly = false) {
+  render(
+    <IntlTestProvider>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <SDKProvider sdk={sdk as never}>
+          <Place archived={readOnly}>{children}</Place>
+        </SDKProvider>
+      </QueryClientProvider>
+    </IntlTestProvider>,
+  );
+}
+
+test(
+  "people with access are listed with what they have, and one without access can be added",
+  { meta: { ...meta, testcase: ["ACCESS-TC-0171:Rls2XOQa"] } },
+  async () => {
+    const list = vi.fn(async (_input: object) => ok([ada]));
+    open(<PeopleWithAccess mayFindPeople />, { grants: { list }, users: { list: async () => ok([grace]) } });
+
+    const person = page.getByRole("row", { name: /Ada Lovelace/ });
+    await expect.element(person).toHaveTextContent("ada.lSupport teamWriter");
+
+    await expect
+      .element(person.getByRole("link", { name: "Ada Lovelace" }))
+      .toHaveAttribute("href", inAcme("/work/access/people/ada"));
+
+    await userEvent.fill(page.getByRole("searchbox", { name: "Search people" }), " ada ");
+    await expect.poll(() => list.mock.lastCall?.[0]).toEqual({ page: 1, pageSize: 20, search: "ada", accessScope });
+
+    await userEvent.click(page.getByRole("button", { name: "Add person" }));
+    await userEvent.click(page.getByRole("checkbox", { name: /Grace Hopper/ }));
+    await userEvent.click(page.getByRole("button", { name: "Done" }));
+    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/work/access/people/grace")]]);
+  },
+);
+
+test.each([
+  ["who may not find people", false, false],
+  ["in an archived organization", true, true],
+])(
+  "nobody can be added by somebody %s",
+  { meta: { ...meta, testcase: ["ACCESS-TC-0171:Rls2XOQa"] } },
+  async (_, mayFindPeople, readOnly) => {
+    open(<PeopleWithAccess mayFindPeople={mayFindPeople} />, { grants: { list: async () => ok([ada]) } }, readOnly);
+
+    await expect.element(page.getByRole("link", { name: "Ada Lovelace" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Add person" })).not.toBeInTheDocument();
+  },
+);
+
+test(
+  "only the changed part of what a person has is saved, after it was confirmed",
+  { meta: { ...meta, testcase: ["ACCESS-TC-0172:blBomAyV"] } },
+  async () => {
+    const update = vi.fn().mockResolvedValueOnce(refused(403)).mockResolvedValue(ok({}));
+
+    open(<PersonAccess id="ada" userId="me" />, {
+      grants: { get: async () => ok(held), list: async () => ok([ada]), update },
+    });
+
+    await expect.element(page.getByRole("heading", { name: "Access of Ada Lovelace" })).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Remove Support team" }));
+    await userEvent.click(page.getByRole("button", { name: "Save changes" }));
+
+    const confirmation = page.getByRole("dialog", { name: "Confirm changes" });
+    await expect.element(confirmation).toHaveTextContent("Support team");
+    await expect.element(confirmation).toHaveTextContent("1 inherited entry will be lost");
+    await userEvent.click(confirmation.getByRole("button", { name: "Confirm and save" }));
+
+    await expect.element(page.getByRole("alert")).toHaveTextContent("You are not allowed to give or take this access.");
+    expect(push).not.toHaveBeenCalled();
+
+    await userEvent.click(page.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(confirmation.getByRole("button", { name: "Confirm and save" }));
+    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/work/access/people")]]);
+    expect(update.mock.lastCall?.[0]).toEqual({ userId: "ada", accessScope, groupIds: [] });
+  },
+);
+
+test.each([
+  ["your own access", "ada", false, true],
+  ["access in an archived organization", "me", true, false],
+])(
+  "%s can be read but not changed",
+  { meta: { ...meta, testcase: ["ACCESS-TC-0173:bJB3ckDQ"] } },
+  async (_, userId, readOnly, own) => {
+    open(
+      <PersonAccess id="ada" userId={userId} />,
+      { grants: { get: async () => ok(held), list: async () => ok([ada]) } },
+      readOnly,
+    );
+
+    await expect.element(page.getByText("Reader")).toBeVisible();
+    expect(page.getByText("You cannot change your own access.").elements()).toHaveLength(own ? 1 : 0);
+    await expect.element(page.getByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: /^Remove/ })).not.toBeInTheDocument();
+  },
+);
+
+test(
+  "a person whose name is not known is still shown, and a missing one is not confirmed",
+  { meta: { ...meta, testcase: ["ACCESS-TC-0174:JLj5EM_g"] } },
+  async () => {
+    const get = vi.fn().mockResolvedValue(ok({ ...held, groups: { assigned: [], inherited: [] } }));
+    const sdk = { grants: { get, list: async () => ok([]) }, users: { get: async () => refused(403) } };
+    open(<PersonAccess id="ada" userId="me" />, sdk);
+    await expect.element(page.getByRole("heading", { name: "Access of Unknown person" })).toBeVisible();
+    cleanup();
+
+    // The list only supplies the name, so a viewer who may not list is not refused the whole page.
+    open(<PersonAccess id="ada" userId="me" />, {
+      grants: { get, list: async () => refused(403) },
+      users: { get: async () => ok({ username: "ada.l", displayName: "Ada Lovelace" }) },
+    });
+
+    await expect.element(page.getByRole("heading", { name: "Access of Ada Lovelace" })).toBeVisible();
+    cleanup();
+
+    get.mockResolvedValue(refused(404));
+    open(<PersonAccess id="ada" userId="me" />, sdk);
+    await expect.element(page.getByRole("alert")).toHaveTextContent("This access is not available");
+  },
+);
+
+test(
+  "groups of an organization link to their own pages, and an archived one offers no change",
+  { meta: { ...meta, testcase: ["ACCESS-TC-0173:bJB3ckDQ"] } },
+  async () => {
+    const sdk = {
+      groups: { list: async () => ok([team]) },
+      roles: {
+        get: async () =>
+          ok({ ...reader, roles: { assigned: [], inherited: [] }, statements: { assigned: [], inherited: [] } }),
+      },
+    };
+
+    open(<AccessResourceList kind="groups" />, sdk);
+    await expect.element(page.getByRole("heading", { name: "Organization groups" })).toBeVisible();
+
+    await expect
+      .element(page.getByRole("link", { name: "Support team" }))
+      .toHaveAttribute("href", inAcme("/work/access/groups/team"));
+
+    await expect
+      .element(page.getByRole("link", { name: "Add group" }))
+      .toHaveAttribute("href", inAcme("/work/access/groups/new"));
+
+    cleanup();
+
+    open(
+      <>
+        <AccessResourceList kind="groups" />
+        <AccessResourceDetail kind="roles" id="reader" />
+      </>,
+      sdk,
+      true,
+    );
+
+    await expect.element(page.getByRole("link", { name: "Support team" })).toBeVisible();
+    await expect.element(page.getByRole("article", { name: "Role details" })).toBeVisible();
+    await expect.element(page.getByRole("link", { name: /^(Add group|Edit)$/ })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("checkbox", { name: "Select Support team" })).toBeDisabled();
+  },
+);
+
+test(
+  "an access rule is added to the organization, and a refused one keeps every value",
+  { meta: { testcase: ["ACCESS-TC-0175:v7zpWiN2"], requirement: ["AUTHORIZATION-FR-0018", "AUTHORIZATION-BR-0030"] } },
+  async () => {
+    const create = vi
+      .fn()
+      .mockResolvedValueOnce(refused(409))
+      .mockResolvedValue(ok({ id: "rule" }));
+
+    open(<CreateAccessRule />, { statements: { create } });
+    const add = page.getByRole("button", { name: "Add access rule" });
+    await expect.element(add).toBeDisabled();
+
+    await userEvent.fill(page.getByRole("textbox", { name: "Code" }), "ticket_read");
+    await userEvent.fill(page.getByRole("textbox", { name: "API path" }), "/api/v0/tickets");
+    await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), "return true;");
+    await userEvent.click(add);
+
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Another access rule already has this code.");
+    await expect.element(page.getByRole("textbox", { name: "Code" })).toHaveValue("ticket_read");
+    await userEvent.fill(page.getByRole("textbox", { name: "Code" }), " ticket_read_all ");
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await userEvent.click(add);
+
+    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/work/access/rules")]]);
+
+    expect(create.mock.lastCall?.[0]).toEqual({
+      code: "ticket_read_all",
+      effect: "allow",
+      scope: "request",
+      target: { api: { method: "GET", path: "/api/v0/tickets" } },
+      policy: "return true;",
+    });
+  },
+);
+
+test(
+  "a refused access rule keeps what was entered when the organization turns out to be archived",
+  { meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] } },
+  async () => {
+    open(<CreateAccessRule />, { statements: { create: async () => refused(403) } });
+    await userEvent.fill(page.getByRole("textbox", { name: "Code" }), "ticket_read");
+    await userEvent.fill(page.getByRole("textbox", { name: "API path" }), "/api/v0/tickets");
+    await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), "return true;");
+    await userEvent.click(page.getByRole("button", { name: "Add access rule" }));
+    await expect.element(page.getByRole("alert").first()).toBeVisible();
+
+    archive();
+
+    await expect.element(page.getByText(archivedNote)).toBeVisible();
+    await expect.element(page.getByRole("textbox", { name: "Code" })).toHaveValue("ticket_read");
+    await expect.element(page.getByRole("button", { name: "Add access rule" })).toBeDisabled();
+  },
+);
+
+test(
+  "a refused new group keeps what was entered when the organization turns out to be archived",
+  { meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] } },
+  async () => {
+    open(<CreateAccessResource kind="groups" />, { groups: { create: async () => refused(403) } });
+    await userEvent.fill(page.getByRole("textbox", { name: "Name" }), "Late group");
+    await userEvent.fill(page.getByRole("textbox", { name: "Code" }), "late_group");
+    await userEvent.click(page.getByRole("button", { name: "Add group" }));
+    await expect.element(page.getByText("Unable to add group")).toBeVisible();
+
+    archive();
+
+    await expect.element(page.getByText(archivedNote)).toBeVisible();
+    await expect.element(page.getByRole("textbox", { name: "Name" })).toHaveValue("Late group");
+    await expect.element(page.getByRole("button", { name: "Add group" })).toBeDisabled();
+  },
+);
+
+test(
+  "a refused edit of a role keeps what was entered when the organization turns out to be archived",
+  { meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] } },
+  async () => {
+    const roles = { get: getReader, update: async () => refused(403) };
+    open(<EditAccessResource kind="roles" id="reader" />, { roles });
+    await userEvent.fill(page.getByRole("textbox", { name: "Name" }), "Readers");
+    await userEvent.click(page.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Confirm and save" }));
+    await expect.element(page.getByRole("alert")).toBeVisible();
+
+    archive();
+
+    await expect.element(page.getByText(archivedNote)).toBeVisible();
+    await expect.element(page.getByRole("textbox", { name: "Name" })).toHaveValue("Readers");
+    await expect.element(page.getByRole("button", { name: "Save changes" })).toBeDisabled();
+  },
+);
+
+test.each([
+  ["Group", <CreateAccessResource key="groups" kind="groups" />],
+  ["Role", <CreateAccessResource key="roles" kind="roles" />],
+  ["access rule", <CreateAccessRule key="rules" />],
+])(
+  "the address for a new %s of an archived organization offers no way to add one",
+  { meta: { testcase: ["ACCESS-TC-0166:Q0StBkwG"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] } },
+  async (_, screen) => {
+    open(screen, {}, true);
+
+    await expect.element(page.getByText(archivedNote)).toBeVisible();
+    await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button")).not.toBeInTheDocument();
+  },
+);
+
+test(
+  "a change while an access rule is being saved keeps the running save and its answer",
+  { meta: { testcase: ["ACCESS-TC-0168:5tgnjRhn"], requirement: ["AUTHORIZATION-UI-0006"] } },
+  async () => {
+    const answer = Promise.withResolvers<unknown>();
+
+    const create = vi
+      .fn()
+      .mockReturnValueOnce(answer.promise)
+      .mockResolvedValue(ok({ id: "rule" }));
+
+    open(<CreateAccessRule />, { statements: { create } });
+    await userEvent.fill(page.getByRole("textbox", { name: "Code" }), "ticket_read");
+    await userEvent.fill(page.getByRole("textbox", { name: "API path" }), "/api/v0/tickets");
+    const condition = page.getByRole("textbox", { name: "Condition" });
+    await userEvent.fill(condition, "return true;");
+    await userEvent.click(page.getByRole("button", { name: "Add access rule" }));
+    await expect.element(page.getByRole("button", { name: /Adding/ })).toBeDisabled();
+
+    await userEvent.fill(condition, "return false;");
+    await expect.element(page.getByRole("button", { name: /Adding/ })).toBeDisabled();
+    expect(create).toHaveBeenCalledOnce();
+
+    // The refusal arrives, and what is shown is what the next attempt sends.
+    answer.resolve(refused(409));
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Another access rule already has this code.");
+    await expect.element(condition).toHaveTextContent("return false;");
+    await userEvent.click(page.getByRole("button", { name: "Add access rule" }));
+
+    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/work/access/rules")]]);
+    expect(create.mock.lastCall?.[0]).toMatchObject({ policy: "return false;" });
+  },
+);
+
+test(
+  "the rules of an organization offer the playground only to those who may use it",
+  { meta: { ...meta, testcase: ["ACCESS-TC-0176:myeBzrHF"] } },
+  async () => {
+    const sdk = {
+      statements: { list: async () => ok([{ id: "s", code: "ticket_read", effect: "ALLOW", scope: "REQUEST" }]) },
+      statementPlayground: { operations: async () => refused(403) },
+    };
+
+    open(<AccessRuleList />, sdk);
+    await expect.element(page.getByText("ticket_read")).toBeVisible();
+
+    await expect
+      .element(page.getByRole("link", { name: "Add access rule" }))
+      .toHaveAttribute("href", inAcme("/work/access/rules/new"));
+
+    await expect.element(page.getByRole("link", { name: "Statement playground" })).not.toBeInTheDocument();
+  },
+);
+
+test(
+  "the rules of an organization offer the playground to a user who may use it",
+  { meta: { requirement: ["AUTHORIZATION-UI-0006"], testcase: ["ACCESS-TC-0163:s2JRlS4f"] } },
+  async () => {
+    const sdk = {
+      statements: { list: async () => ok([]) },
+      statementPlayground: { operations: async () => ok({ operations: [] }) },
+    };
+
+    open(<AccessRuleList />, sdk);
+
+    await expect.element(page.getByRole("link", { name: "Statement playground" })).toBeVisible();
+  },
+);

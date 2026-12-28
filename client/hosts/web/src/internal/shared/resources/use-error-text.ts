@@ -11,7 +11,7 @@ export function useErrorText() {
 
   return (error: unknown, message?: string): string | undefined => {
     if (error instanceof SdkRequestError) {
-      const text = message ?? (error.status === 403 ? t("forbidden") : t("unavailable"));
+      const text = message ?? ([403, 404].includes(error.status) ? t("forbidden") : t("unavailable"));
 
       return error.requestId ? t("withRequestId", { message: text, requestId: error.requestId }) : text;
     }

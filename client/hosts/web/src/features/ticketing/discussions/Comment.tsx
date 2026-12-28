@@ -13,6 +13,7 @@ import { MarkdownContent, MarkdownEditor } from "@taskmigo/ui/Markdown";
 import { Instant } from "#/features/account/time-zone/Instant.tsx";
 import { useInstantText } from "#/features/account/time-zone/use-time-zone.ts";
 import { PersonAvatar } from "#/features/identity/PersonParts.tsx";
+import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { Form } from "#/internal/shared/Form.tsx";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
@@ -46,6 +47,7 @@ export function Comment({
 }: CommentLocation & { comment: DiscussionComment; state: DiscussionState; onChange: ChangeDiscussions }) {
   const t = useTranslations("tickets.discussions");
   const instant = useInstantText();
+  const readOnly = useReadOnlyWork();
   const { author, createdAt, body, deletion, editedAt, permissions } = comment;
   const name = author.displayName ?? t("unknownAuthor");
   const { open } = useDialogs();
@@ -82,7 +84,7 @@ export function Comment({
         <div className="p-3 break-words sm:p-4">
           <MarkdownContent value={body ?? ""} />
         </div>
-        {(permissions.edit || permissions.delete) && (
+        {!readOnly && (permissions.edit || permissions.delete) && (
           <div className="flex flex-wrap justify-end gap-2 px-3 pb-2 sm:px-4">
             {permissions.edit && (
               <Button
@@ -214,6 +216,7 @@ function Tombstone({
   comment: { id, deletion, permissions },
 }: CommentLocation & { comment: DiscussionComment }) {
   const t = useTranslations("tickets.discussions.deleted");
+  const readOnly = useReadOnlyWork();
   const unknown = useTranslations("tickets.discussions")("unknownAuthor");
   const instant = useInstantText();
   const sdk = useSDK();
@@ -247,7 +250,7 @@ function Tombstone({
           {errorText(restore.error, t("restoreFailed"))}
         </p>
       )}
-      {permissions.restore && (
+      {permissions.restore && !readOnly && (
         <Button type="button" variant="outline" size="sm" disabled={restore.isPending} onClick={() => restore.mutate()}>
           <RotateCcw aria-hidden />
           {restore.isPending ? t("restoring") : t("restore")}
@@ -272,6 +275,7 @@ function EditComment({
   onChange: ChangeDiscussions;
 }) {
   const t = useTranslations("tickets.discussions.edit");
+  const readOnly = useReadOnlyWork();
   const discard = useTranslations("tickets.discussions.discard");
   const problemText = useProblemText();
   const confirmDiscard = useConfirmDiscard();
@@ -349,7 +353,7 @@ function EditComment({
         <Button type="button" variant="outline" disabled={saving} onClick={() => void cancel()}>
           {t("cancel")}
         </Button>
-        <Button type="submit" disabled={saving}>
+        <Button type="submit" disabled={saving || readOnly}>
           {saving ? t("saving") : t("save")}
         </Button>
       </div>

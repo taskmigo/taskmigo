@@ -28,7 +28,12 @@
       "accessRules": "Quy tắc truy cập",
       "configuration": "Cấu hình",
       "auditHistory": "Lịch sử kiểm toán",
-      "aclLog": "Nhật ký ACL"
+      "aclLog": "Nhật ký ACL",
+      "organizations": "Organization",
+      "organizationPeople": "Người có quyền truy cập",
+      "organizationGroups": "Nhóm của Organization",
+      "organizationRoles": "Vai trò của Organization",
+      "organizationRules": "Quy tắc của Organization"
     },
     "breadcrumb": "đường dẫn"
   },
@@ -63,7 +68,13 @@
     "group": "Nhóm người dùng",
     "addGroup": "Thêm nhóm người dùng",
     "role": "Vai trò",
-    "addRole": "Thêm vai trò"
+    "addRole": "Thêm vai trò",
+    "organizations": "Organization",
+    "organizationPeople": "Người có quyền truy cập",
+    "organizationGroups": "Nhóm của Organization",
+    "organizationRoles": "Vai trò của Organization",
+    "organizationRules": "Quy tắc của Organization",
+    "addRule": "Thêm quy tắc"
   },
   "account": {
     "title": "Tài khoản",
@@ -145,7 +156,8 @@
     "groups": {
       "ticketManagement": "Quản lý Ticket",
       "peopleAccess": "Con người và quyền truy cập",
-      "system": "Hệ thống"
+      "system": "Hệ thống",
+      "organizationAccess": "Quyền truy cập Organization"
     },
     "descriptions": {
       "ticketTypes": "Định nghĩa các loại Ticket mà nhóm theo dõi. Quản lý mẫu trong từng loại.",
@@ -154,8 +166,14 @@
       "accessRules": "Quản lý các câu lệnh phân quyền và quyền hạn.",
       "configuration": "Quản lý cài đặt ứng dụng.",
       "auditHistory": "Xem lịch sử thay đổi người dùng.",
-      "aclLog": "Xem vì sao một request được hoặc không được cho phép."
-    }
+      "aclLog": "Xem vì sao một request được hoặc không được cho phép.",
+      "organizations": "Sắp xếp các công ty và nhóm sở hữu công việc.",
+      "organizationPeople": "Chọn ai làm việc trong Organization và họ được làm gì.",
+      "organizationGroups": "Cấp cùng vai trò trong Organization cho nhiều người.",
+      "organizationRoles": "Gộp các quy tắc của Organization thành vai trò.",
+      "organizationRules": "Định nghĩa điều mà vai trò của Organization cho phép hoặc từ chối."
+    },
+    "accessIn": "Quyền truy cập trong {name}"
   },
   "home": {
     "signIn": "Đăng nhập",
@@ -312,7 +330,15 @@
       "count": "Đã chọn {count}",
       "cancel": "Huỷ",
       "done": "Xong",
-      "loop": "Đã chứa mục này"
+      "loop": "Đã chứa mục này",
+      "people": {
+        "title": "Chọn người",
+        "description": "Chọn một hoặc nhiều người.",
+        "selected": "Người đã chọn",
+        "search": "Tìm người",
+        "none": "Không tìm thấy người nào."
+      },
+      "searchPeople": "Tìm theo tên hoặc tên đăng nhập"
     },
     "detail": {
       "workspace": "Chi tiết người dùng",
@@ -422,7 +448,9 @@
         "cancel": "Huỷ",
         "deleting": "Đang xoá…",
         "delete": "Xoá"
-      }
+      },
+      "organizationTitle": "Nhóm của Organization",
+      "organizationSubtitle": "Các nhóm chỉ cấp quyền trong Organization này."
     },
     "roles": {
       "title": "Vai trò",
@@ -465,8 +493,11 @@
         "cancel": "Huỷ",
         "deleting": "Đang xoá…",
         "delete": "Xoá"
-      }
-    }
+      },
+      "organizationTitle": "Vai trò của Organization",
+      "organizationSubtitle": "Các vai trò chỉ cấp quyền trong Organization này."
+    },
+    "readOnlyNote": "Organization đã lưu trữ nên không thể thay đổi quyền truy cập."
   },
   "accessRules": {
     "rule": "Quy tắc",
@@ -484,7 +515,10 @@
     },
     "title": "Quy tắc truy cập",
     "subtitle": "Các câu lệnh phân quyền được định nghĩa cho không gian làm việc này.",
-    "playground": "Statement playground"
+    "playground": "Statement playground",
+    "organizationTitle": "Quy tắc của Organization",
+    "organizationSubtitle": "Các Statement chỉ có hiệu lực trong Organization này.",
+    "add": "Thêm quy tắc"
   },
   "statementPlayground": {
     "title": "Statement playground",
@@ -663,13 +697,6 @@
       "unassigned": "Chưa chọn Role nên chưa áp dụng cho ai cho đến khi được gán.",
       "code": "Mã",
       "description": "Mô tả",
-      "appliesTo": {
-        "label": "Áp dụng cho",
-        "instance": "Instance này",
-        "every_organization": "Mọi Organization",
-        "every_project": "Mọi Project",
-        "everywhere": "Mọi nơi"
-      },
       "cancel": "Huỷ",
       "submit": "Tạo",
       "creating": "Đang tạo…",
@@ -680,7 +707,17 @@
         "roleBuiltIn": "Một Role đã chọn là Role có sẵn và không thể thay đổi. Chưa tạo gì.",
         "unconfirmed": "Chưa rõ kết quả. Hãy xem Quy tắc truy cập trước khi thử lại."
       }
-    }
+    },
+    "appliesTo": {
+      "label": "Áp dụng cho",
+      "instance": "Instance này",
+      "organization": "Chỉ {name}",
+      "defaultOrganization": "Chỉ Organization mặc định",
+      "every_organization": "Mọi Organization",
+      "every_project": "Mọi Project",
+      "everywhere": "Mọi nơi"
+    },
+    "testedIn": "Các request được thử trong {name}."
   },
   "aclLog": {
     "title": "Nhật ký ACL",
@@ -739,6 +776,120 @@
       "loadFailed": "Không tải được cài đặt",
       "loading": "Đang tải…",
       "retry": "Thử lại"
+    }
+  },
+  "organizations": {
+    "title": "Organization",
+    "description": "Các công ty và nhóm có Ticket, loại Ticket và trường Ticket riêng.",
+    "unknown": "Organization không xác định",
+    "below": "thuộc {name}",
+    "readOnly": "Organization này đã được lưu trữ. Công việc bên trong chỉ có thể xem.",
+    "loading": "Đang tải các Organization…",
+    "failed": "Không thể tải các Organization",
+    "columns": {
+      "name": "Tên",
+      "key": "Khoá",
+      "status": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "status": {
+      "ACTIVE": "Đang hoạt động",
+      "ARCHIVED": "Đã lưu trữ"
+    },
+    "retry": "Thử lại",
+    "cancel": "Huỷ",
+    "close": "Đóng",
+    "switcher": {
+      "label": "Organization: {name}",
+      "title": "Chuyển Organization",
+      "search": "Tìm theo tên hoặc khoá",
+      "empty": "Không có Organization phù hợp",
+      "manage": "Quản lý Organization"
+    },
+    "actions": {
+      "menu": "Thao tác với {name}",
+      "open": "Mở Ticket",
+      "rename": "Đổi tên",
+      "move": "Chuyển cấp",
+      "history": "Xem lịch sử",
+      "archive": "Lưu trữ",
+      "restore": "Khôi phục"
+    },
+    "form": {
+      "name": "Tên",
+      "key": "Khoá",
+      "keyHelp": "Dùng chữ cái thường không dấu, chữ số và từng dấu gạch nối. Không thể đổi khoá sau khi tạo.",
+      "parent": "Organization cấp trên",
+      "noParent": "Không có cấp trên",
+      "searchParent": "Tìm Organization",
+      "administrators": "Quản trị viên",
+      "administratorsHelp": "Họ quản lý công việc và quyền truy cập của Organization. Bạn chỉ có quyền trong đó nếu là một trong số họ.",
+      "chooseAdministrators": "Chọn quản trị viên",
+      "pickAdministrators": "Chọn những người đang hoạt động sẽ quản trị Organization.",
+      "removeAdministrator": "Bỏ {name}",
+      "you": "Bạn"
+    },
+    "create": {
+      "title": "Tạo Organization",
+      "description": "Organization mới chưa có trường Ticket, loại Ticket và Ticket nào.",
+      "submit": "Tạo Organization",
+      "pending": "Đang tạo…",
+      "failed": "Chưa tạo được Organization"
+    },
+    "rename": {
+      "title": "Đổi tên {name}",
+      "description": "Khoá và mọi thứ thuộc về Organization vẫn giữ nguyên.",
+      "submit": "Lưu tên",
+      "pending": "Đang lưu…",
+      "failed": "Chưa đổi được tên Organization"
+    },
+    "move": {
+      "title": "Chuyển cấp {name}",
+      "description": "Mọi Organization bên dưới sẽ chuyển theo. Công việc vẫn giữ nguyên.",
+      "submit": "Chuyển Organization",
+      "pending": "Đang chuyển…",
+      "failed": "Chưa chuyển được Organization"
+    },
+    "archive": {
+      "title": "Lưu trữ {name}?",
+      "description": "Ticket, loại Ticket và trường Ticket bên trong sẽ chỉ có thể xem. Bạn có thể khôi phục sau.",
+      "submit": "Lưu trữ Organization",
+      "pending": "Đang lưu trữ…",
+      "failed": "Chưa lưu trữ được Organization"
+    },
+    "restore": {
+      "title": "Khôi phục {name}?",
+      "description": "Công việc bên trong có thể thay đổi trở lại.",
+      "submit": "Khôi phục Organization",
+      "pending": "Đang khôi phục…",
+      "failed": "Chưa khôi phục được Organization"
+    },
+    "failure": {
+      "keyTaken": "Một Organization khác đã dùng khoá này.",
+      "place": "Không thể dùng Organization cấp trên đã chọn nữa. Có thể nó đã được lưu trữ, nằm bên dưới Organization này hoặc quá sâu.",
+      "archived": "Organization đã được lưu trữ.",
+      "activeChild": "Hãy lưu trữ hoặc chuyển các Organization đang hoạt động bên dưới trước.",
+      "archivedParent": "Hãy khôi phục hoặc đổi Organization cấp trên trước.",
+      "forbidden": "Bạn không có quyền thực hiện thay đổi này.",
+      "rejected": "Máy chủ đã từ chối các giá trị đã gửi. Hãy xem lại và thử lại.",
+      "missing": "Organization này không còn tồn tại hoặc không khả dụng.",
+      "unconfirmed": "Không thể xác nhận thay đổi. Hãy xem lại danh sách trước khi thử lại."
+    },
+    "history": {
+      "title": "Lịch sử của {name}",
+      "description": "Các thay đổi về tên, cấp trên và trạng thái, mới nhất trước.",
+      "loading": "Đang tải lịch sử…",
+      "failed": "Không thể tải lịch sử",
+      "empty": "Chưa có thay đổi nào được ghi nhận.",
+      "pagination": "Các trang lịch sử",
+      "fields": {
+        "key": "Khoá",
+        "name": "Tên",
+        "parentId": "Cấp trên",
+        "status": "Trạng thái"
+      },
+      "none": "Không có",
+      "changedTo": "đổi thành"
     }
   },
   "tickets": {
@@ -1509,5 +1660,56 @@
     "back": "Quay lại bản dịch",
     "cancel": "Huỷ",
     "done": "Xong"
+  },
+  "organizationAccess": {
+    "title": "Người có quyền truy cập",
+    "subtitle": "Những người được gán nhóm hoặc vai trò trong Organization này.",
+    "subject": "người",
+    "search": "Tìm người",
+    "empty": "Chưa có ai có quyền trong Organization này.",
+    "emptySearch": "Không có người nào khớp.",
+    "emptyPage": "Trang này không có ai.",
+    "add": "Thêm người",
+    "pick": "Chọn người được cấp quyền. Bước tiếp theo là gán nhóm và vai trò.",
+    "person": "Người",
+    "groups": "Nhóm",
+    "roles": "Vai trò",
+    "unnamed": "Người không xác định",
+    "editTitle": "Quyền truy cập của {name}",
+    "note": "Các nhóm và vai trò này chỉ có hiệu lực trong Organization này. Mục kế thừa sẽ cập nhật sau khi lưu.",
+    "own": "Bạn không thể thay đổi quyền của chính mình.",
+    "none": "Khi không còn nhóm hay vai trò nào, người này mất mọi quyền đã có trong Organization này.",
+    "save": "Lưu thay đổi",
+    "cancel": "Huỷ",
+    "loading": "Đang tải quyền truy cập…",
+    "loadFailed": "Không thể tải quyền truy cập này",
+    "retry": "Thử lại",
+    "unavailableTitle": "Không có thông tin quyền truy cập này",
+    "unavailableDescription": "Người này không tồn tại hoặc bạn không có quyền xem.",
+    "pickGroups": "Chọn nhóm của Organization này.",
+    "pickRoles": "Chọn vai trò của Organization này.",
+    "addGroups": "Thêm nhóm",
+    "addRoles": "Thêm vai trò",
+    "saveInvalid": "Một nhóm hoặc vai trò đã chọn không còn tồn tại. Chưa có gì được lưu.",
+    "saveRefused": "Bạn không được phép cấp hoặc thu hồi quyền này. Chưa có gì được lưu.",
+    "saveUnavailable": "Không thể thay đổi quyền của người này. Chưa có gì được lưu.",
+    "saveFailed": "Không thể lưu thay đổi. Chưa có gì được lưu."
+  },
+  "ruleForm": {
+    "title": "Thêm quy tắc",
+    "subtitle": "Quy tắc chỉ có hiệu lực trong Organization này, với người nhận quy tắc qua vai trò.",
+    "details": "Chi tiết",
+    "code": "Mã",
+    "description": "Mô tả",
+    "codeNote": "Ít nhất 6 chữ cái không dấu, chữ số, \"_\" hoặc \"-\". Mã dùng để nhận diện quy tắc.",
+    "rule": "Quy tắc",
+    "submit": "Thêm quy tắc",
+    "adding": "Đang thêm…",
+    "cancel": "Huỷ",
+    "failed": "Chưa thêm được quy tắc",
+    "rejected": "Hãy kiểm tra mã, đường dẫn API và điều kiện.",
+    "forbidden": "Bạn không được phép thêm quy tắc ở đây.",
+    "codeTaken": "Mã này đã được một quy tắc khác sử dụng.",
+    "unconfirmed": "Chưa rõ kết quả. Hãy xem danh sách trước khi thử lại."
   }
 }

@@ -11,13 +11,26 @@ import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { ConfirmPersonChanges } from "../ConfirmPersonChanges.tsx";
 import type { AccessResourceValues } from "./access-resource-form.ts";
+import { useAccessPlace, useAccessResourcePaths } from "./access-place.ts";
 import { useAccessResource, useUpdateAccessResource } from "./access-resource-queries.ts";
-import { accessResources, type AccessResource, type AccessResourceKind } from "./access-resource.ts";
+import { accessAssignments, type AccessResource, type AccessResourceKind } from "./access-resource.ts";
 import { AccessResourceForm, hasChanges } from "./AccessResourceForm.tsx";
 import { AccessResourceBoundary, type RenderTitle } from "./AccessResourceParts.tsx";
 import { useAssignmentLabels } from "./use-assignment-labels.ts";
 
-function Editor({ kind, id, data }: { kind: AccessResourceKind; id: string; data: AccessResource }) {
+function Editor({
+  kind,
+  id,
+  data,
+  blocked,
+  onEdit,
+}: {
+  kind: AccessResourceKind;
+  id: string;
+  data: AccessResource;
+  blocked?: string | undefined;
+  onEdit: () => void;
+}) {
   const t = useTranslations("accessResources");
   const labels = useAssignmentLabels(kind);
   const router = useRouter();
@@ -35,7 +48,8 @@ function Editor({ kind, id, data }: { kind: AccessResourceKind; id: string; data
   }));
 
   const update = useUpdateAccessResource(kind, id, original);
-  const { assignments, detail } = accessResources[kind];
+  const assignments = accessAssignments[kind];
+  const { detail } = useAccessResourcePaths(kind);
 
   const done = () => {
     release();
@@ -108,7 +122,11 @@ function Editor({ kind, id, data }: { kind: AccessResourceKind; id: string; data
       cancelHref={detail(id)}
       pending={update.isPending || update.isSuccess}
       failure={failure}
-      onChange={() => update.reset()}
+      blocked={blocked}
+      onChange={() => {
+        onEdit();
+        update.reset();
+      }}
       onSubmit={(values) => {
         if (!hasChanges(original, values)) {
           done();
@@ -133,17 +151,26 @@ export function EditAccessResource({
 }) {
   const t = useTranslations("accessResources");
   const resource = useAccessResource(kind, id);
+  const { readOnly } = useAccessPlace();
+  // What was entered when the Organization was archived stays on the page.
+  const [edited, setEdited] = useState(false);
 
   return (
     <AccessResourceBoundary kind={kind} resource={resource} renderTitle={renderTitle}>
       {(data) =>
-        data.managed ? (
+        data.managed || (readOnly && !edited) ? (
           <Alert>
             <AlertTitle>{data.displayName}</AlertTitle>
-            <AlertDescription>{t("managedNote")}</AlertDescription>
+            <AlertDescription>{t(data.managed ? "managedNote" : "readOnlyNote")}</AlertDescription>
           </Alert>
         ) : (
-          <Editor kind={kind} id={id} data={data} />
+          <Editor
+            kind={kind}
+            id={id}
+            data={data}
+            blocked={readOnly ? t("readOnlyNote") : undefined}
+            onEdit={() => setEdited(true)}
+          />
         )
       }
     </AccessResourceBoundary>

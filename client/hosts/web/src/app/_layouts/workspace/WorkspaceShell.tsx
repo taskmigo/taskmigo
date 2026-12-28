@@ -8,17 +8,19 @@ import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui/Popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@taskmigo/ui/Sheet";
 import { TaskmigoBrand } from "@taskmigo/ui/TaskmigoBrand";
 import { LogOut, Menu, MoreHorizontal, PanelLeft, Sun, UserRound } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { memo, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useOpenAccount } from "./account-dialog-context.ts";
 import { AccountDialogProvider } from "./AccountDialogProvider.tsx";
+import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { TimeZoneNotice } from "#/features/account/time-zone/TimeZoneNotice.tsx";
 import { matchesRoute, routes } from "#/routes.ts";
 import { DisplayPreferences } from "./DisplayPreferences";
 import { restoreDisplayPreferences, toggleAppearance } from "./display-preferences";
+import { OrganizationProvider } from "./OrganizationProvider.tsx";
+import { OrganizationSwitcher } from "./OrganizationSwitcher.tsx";
 import { BreadcrumbSlot } from "./PageTitle";
 import { isSettingsRoute, overview, settings, type Destination } from "./navigation";
 import { DiscoveryFailure, useWorkspaceAccess, WorkspaceAccessProvider } from "./WorkspaceAccess.tsx";
@@ -119,7 +121,7 @@ function Navigation({ close }: { close?: () => void }) {
     const selected = item.href === routes.settings ? isSettingsRoute(pathname) : matchesRoute(pathname, item.href);
 
     return (
-      <Link
+      <WorkLink
         key={item.href}
         href={item.href}
         aria-current={selected ? "page" : undefined}
@@ -133,12 +135,13 @@ function Navigation({ close }: { close?: () => void }) {
       >
         <item.icon className="size-5 shrink-0" />
         <span className="md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">{title}</span>
-      </Link>
+      </WorkLink>
     );
   };
 
   return (
     <nav aria-label={t("workspaceNavigation")} className="flex flex-col gap-1">
+      <OrganizationSwitcher close={close} />
       <p className="px-3 py-2 text-xs font-semibold text-muted-foreground md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
         {t("workspace")}
       </p>
@@ -202,13 +205,15 @@ export function WorkspaceShell({
   children: ReactNode;
 }) {
   return (
-    <WorkspaceAccessProvider>
-      <AccountDialogProvider name={name} languagePreference={languagePreference}>
-        <ShellFrame name={name} navigation={<Navigation />} drawer={<NavigationDrawer name={name} />}>
-          {children}
-        </ShellFrame>
-      </AccountDialogProvider>
-    </WorkspaceAccessProvider>
+    <OrganizationProvider>
+      <WorkspaceAccessProvider>
+        <AccountDialogProvider name={name} languagePreference={languagePreference}>
+          <ShellFrame name={name} navigation={<Navigation />} drawer={<NavigationDrawer name={name} />}>
+            {children}
+          </ShellFrame>
+        </AccountDialogProvider>
+      </WorkspaceAccessProvider>
+    </OrganizationProvider>
   );
 }
 

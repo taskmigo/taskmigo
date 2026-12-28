@@ -184,7 +184,13 @@ describe("auth runtime", () => {
   });
 
   test.each([
-    ["a complete profile", { ...session, user: { id: "developer", name: "Developer", locale: "ja" } }],
+    [
+      "a complete profile",
+      {
+        ...session,
+        user: { id: "developer", userId: "44444444-4444-4444-8444-444444444444", name: "Developer", locale: "ja" },
+      },
+    ],
     ["only an identity", { ...session, user: { id: "developer" } }],
   ])("restores stored sessions with %s", async (_name, stored: Session) => {
     const { createAuth } = await import("./runtime");

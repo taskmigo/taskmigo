@@ -7,14 +7,17 @@ import { useTranslations } from "next-intl";
 import { AccessList } from "../AccessList.tsx";
 import { DetailField } from "../DetailField.tsx";
 import { PersonSection } from "../PersonSection.tsx";
+import { useAccessPlace, useAccessResourcePaths } from "./access-place.ts";
 import { useAccessResource } from "./access-resource-queries.ts";
-import { accessKinds, accessResources, type AccessResource, type AccessResourceKind } from "./access-resource.ts";
+import { accessAssignments, accessKinds, type AccessResource, type AccessResourceKind } from "./access-resource.ts";
 import { AccessResourceBoundary, AccessResourceIcon, ManagedBadge, type RenderTitle } from "./AccessResourceParts.tsx";
 import { useAssignmentLabels } from "./use-assignment-labels.ts";
 
 function Details({ kind, id, data }: { kind: AccessResourceKind; id: string; data: AccessResource }) {
   const t = useTranslations("accessResources");
   const labels = useAssignmentLabels(kind);
+  const paths = useAccessResourcePaths(kind);
+  const { readOnly } = useAccessPlace();
 
   return (
     <article aria-label={t(`${kind}.detail`)} className="min-w-0 space-y-6">
@@ -27,8 +30,8 @@ function Details({ kind, id, data }: { kind: AccessResourceKind; id: string; dat
             {data.managed && <ManagedBadge />}
           </div>
         </div>
-        {!data.managed && (
-          <Link href={accessResources[kind].edit(id)} className={formLinkVariants("outline") + " w-full sm:w-auto"}>
+        {!data.managed && !readOnly && (
+          <Link href={paths.edit(id)} className={formLinkVariants("outline") + " w-full sm:w-auto"}>
             <Pencil />
             {t("edit")}
           </Link>
@@ -48,7 +51,7 @@ function Details({ kind, id, data }: { kind: AccessResourceKind; id: string; dat
         <p className="mb-4 text-sm text-muted-foreground">{t(`${kind}.accessNote`)}</p>
         <AccessList
           searchLabel={t(`${kind}.search`)}
-          sides={accessResources[kind].assignments.map((assignment) => ({
+          sides={accessAssignments[kind].map((assignment) => ({
             kind: accessKinds[assignment],
             label: labels(assignment).name,
             assigned: data.assigned[assignment],

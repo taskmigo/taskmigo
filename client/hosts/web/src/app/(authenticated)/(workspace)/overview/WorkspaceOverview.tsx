@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@task
 import { linkButtonVariants } from "@taskmigo/ui/Button";
 import { ArrowRight, ClipboardList, Settings, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import { routes } from "#/routes.ts";
 import { useWorkspaceAccess } from "#/app/_layouts/workspace/WorkspaceAccess.tsx";
 
@@ -58,10 +58,10 @@ export function WorkspaceOverview() {
                 <CardDescription>{card.description}</CardDescription>
               </CardHeader>
               <CardContent>
-                <Link href={card.href} className={linkButtonVariants("link", "px-0")}>
+                <WorkLink href={card.href} className={linkButtonVariants("link", "px-0")}>
                   {card.action}
                   <ArrowRight />
-                </Link>
+                </WorkLink>
               </CardContent>
             </Card>
           ))}

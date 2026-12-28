@@ -7,6 +7,7 @@ import {
   userUpdateEnvelope,
   accessCreationEnvelope,
   accessMutationEnvelope,
+  grantHolderListEnvelope,
   grantsDetailEnvelope,
   groupDetailEnvelope,
   groupListEnvelope,
@@ -18,7 +19,7 @@ import {
 import type { ContractHandler, HandlerContext } from "#/contract-handler.ts";
 import { http } from "#/transport/http/index.ts";
 import { inAccessScope, listQuery } from "#/modules/page-query.ts";
-import { assignableFilter, userFilter } from "./identity-query.ts";
+import { assignableFilter, literal, personFilter, userFilter } from "./identity-query.ts";
 
 type UserContract = typeof usersContract;
 
@@ -103,8 +104,17 @@ export class Groups implements ContractHandler<GroupContract> {
 
 type GrantContract = typeof grantsContract;
 
+const byUsername = [{ field: "username", direction: "asc" }] as const;
+
 /** What people have in an Organization or a Project. */
 export class Grants implements ContractHandler<GrantContract> {
+  list({ search, userId, ...page }: HandlerInput<GrantContract["list"]>, { signal }: HandlerContext) {
+    const filterBy = userId ? `object.id == ${literal(userId)}` : personFilter(search);
+    const query = listQuery({ ...page, sorts: byUsername, filterBy });
+
+    return http.get(`/grants/users?${query}`, { signal, schema: grantHolderListEnvelope });
+  }
+
   get({ userId, accessScope }: HandlerInput<GrantContract["get"]>, { signal }: HandlerContext) {
     return http.get(inAccessScope(`/grants/users/${encodeURIComponent(userId)}`, accessScope), {
       signal,

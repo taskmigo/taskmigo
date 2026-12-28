@@ -7,9 +7,10 @@ import { formLinkVariants, FormInput, FormSelectTrigger } from "@taskmigo/ui/For
 import { Label } from "@taskmigo/ui/Label";
 import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSDK } from "@taskmigo/sdk-react";
+import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
+import { useReadOnlyWork, useWorkPath } from "#/internal/runtime/organization/work-organization.ts";
 import { routes } from "#/routes.ts";
 import { useQuery } from "@tanstack/react-query";
 import { Form } from "#/internal/shared/Form.tsx";
@@ -40,10 +41,12 @@ export function CreateTicket() {
   const resource = useQuery({
     queryKey: ["ticketTypes"],
     gcTime: 0,
-    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketTypes.list({ signal })),
+    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketTypes.list({}, { signal })),
   });
 
+  const readOnly = useReadOnlyWork();
   const router = useRouter();
+  const workPath = useWorkPath();
   const mutation = useCreateTicket();
   const { release } = useUnsavedChanges();
   const types = resource.data?.data.filter((type) => type.status === "ACTIVE" && type.currentTemplate) ?? [];
@@ -76,7 +79,7 @@ export function CreateTicket() {
             // Skipped when the user has left meanwhile.
             onSuccess: () => {
               release();
-              router.push(routes.tickets);
+              router.push(workPath(routes.tickets));
             },
           },
         )
@@ -122,10 +125,10 @@ export function CreateTicket() {
             <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
             {types.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
-                <Link href={routes.tickets} data-discards-changes className={formLinkVariants("outline")}>
+                <WorkLink href={routes.tickets} data-discards-changes className={formLinkVariants("outline")}>
                   {t("cancel")}
-                </Link>
-                <Button disabled={!selected || saving} type="submit">
+                </WorkLink>
+                <Button disabled={!selected || saving || readOnly} type="submit">
                   {saving ? t("creating") : t("title")}
                 </Button>
               </div>
@@ -152,9 +155,9 @@ export function CreateTicket() {
           {resource.isSuccess && !loadFailure && types.length === 0 && (
             <div className="space-y-3">
               <p>{t("noTypes")}</p>
-              <Link href={routes.tickets} className={formLinkVariants("outline")}>
+              <WorkLink href={routes.tickets} className={formLinkVariants("outline")}>
                 {t("cancel")}
-              </Link>
+              </WorkLink>
             </div>
           )}
           {resource.isSuccess && types.length > 0 && (

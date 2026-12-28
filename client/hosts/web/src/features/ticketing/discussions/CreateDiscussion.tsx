@@ -26,6 +26,7 @@ import { discussionKeys, useSendText } from "./discussion-queries";
 import { useConfirmDiscard } from "./use-confirm-discard";
 import { useProblemText } from "./use-problem-text";
 import { ViewHeading } from "./ViewHeading";
+import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
 
 export function CreateDiscussion({
   ticketId,
@@ -39,6 +40,7 @@ export function CreateDiscussion({
   onCancel: () => void;
 }) {
   const t = useTranslations("tickets.discussions");
+  const readOnly = useReadOnlyWork();
   const sdk = useSDK();
   const queries = useQueryClient();
   const recoverSession = useSessionRecovery();
@@ -146,7 +148,7 @@ export function CreateDiscussion({
         <Button type="button" variant="outline" disabled={saving} onClick={() => void cancel()}>
           {t("create.cancel")}
         </Button>
-        <Button type="submit" disabled={saving}>
+        <Button type="submit" disabled={saving || readOnly}>
           {saving ? t("create.saving") : t("create.submit")}
         </Button>
       </div>

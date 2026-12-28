@@ -9,6 +9,7 @@ import type { ChangeDiscussions, DiscussionState } from "../discussions/discussi
 import { TicketDiscussions } from "../discussions/TicketDiscussions";
 import type { TemplateField } from "./ticket-form-values";
 import { TicketHistory } from "./TicketHistory";
+import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
 
 /** What people said about a Ticket and what changed in it. */
 export function TicketActivity({
@@ -23,6 +24,7 @@ export function TicketActivity({
   onDiscussionsChange: ChangeDiscussions;
 }) {
   const t = useTranslations("tickets");
+  const readOnly = useReadOnlyWork();
   const [tab, setTab] = useState<unknown>("discussions");
 
   return (
@@ -32,7 +34,7 @@ export function TicketActivity({
           <TabsTrigger value="discussions">{t("activity.discussions")}</TabsTrigger>
           <TabsTrigger value="history">{t("activity.history")}</TabsTrigger>
         </TabsList>
-        {tab === "discussions" && discussions.view.kind === "list" && (
+        {!readOnly && tab === "discussions" && discussions.view.kind === "list" && (
           <Button
             type="button"
             size="sm"

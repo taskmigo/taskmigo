@@ -14,7 +14,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
       recoverExpiredSession(
         error,
         queryClient,
-        globalThis.location.pathname,
+        globalThis.location.pathname + globalThis.location.search,
         (url) => globalThis.location.replace(url),
         close,
       );

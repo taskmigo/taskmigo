@@ -30,7 +30,26 @@ describe("Field translations", { meta: { requirement: ["TICKET-FIELD-FR-0007"] }
     expect(validLabel("🤣".repeat(200))).toBe(true);
     expect(validLabel(" ")).toBe(false);
     expect(validLabel("a".repeat(201))).toBe(false);
+    // The server does not take a byte order mark for a space, so it counts as a character.
+    expect(validLabel(`${"a".repeat(200)}\uFEFF`)).toBe(false);
   });
+
+  it(
+    "reads no entry over 4,000 code units, however short it would be stored",
+    { meta: { requirement: ["GENERAL-FR-0006"], testcase: ["TICKETS-TC-0101:2vdtfBK9"] } },
+    () => {
+      expect(validLabel(`a${" ".repeat(3999)}`)).toBe(true);
+      expect(validLabel(`a${" ".repeat(4000)}`)).toBe(false);
+    },
+  );
+
+  it(
+    "takes the next-line character as a space, as the server does",
+    { meta: { requirement: ["GENERAL-FR-0006", "GENERAL-FR-0001"], testcase: ["TICKETS-TC-0102:sTN0Ue0-"] } },
+    () => {
+      expect(validLabel(`${"a".repeat(200)}\u0085`)).toBe(true);
+    },
+  );
 
   it("counts only explicit translations of the field and every current option", () => {
     expect(coverage(priority, "vi")).toEqual({ done: 4, total: 5 });

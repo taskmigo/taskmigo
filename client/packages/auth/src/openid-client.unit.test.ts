@@ -291,6 +291,24 @@ describe("OpenIdAuthorizationClient", () => {
     },
   );
 
+  test(
+    "carries the signed-in User's identity into the session user and keeps it across renewals",
+    { meta: { testcase: ["WORKSPACE-TC-0183:fEXFYOI3"], requirement: ["WORKSPACE-UI-0011"] } },
+    async () => {
+      const instance = await createClient();
+      const state = await authorizedState(instance);
+      const userId = "44444444-4444-4444-8444-444444444444";
+
+      oidc.authorizationCodeGrant.mockResolvedValueOnce(tokens({ claims: { sub: "developer", user_id: userId } }));
+
+      const session = await instance.complete(new URL("https://app.example/callback?code=code&state=state"), state);
+      expect(session.user).toEqual({ id: "developer", userId });
+
+      oidc.refreshTokenGrant.mockResolvedValueOnce(tokens({ claims: { sub: "developer" } }));
+      await expect(instance.renew(session)).resolves.toMatchObject({ user: { id: "developer", userId } });
+    },
+  );
+
   test("adopts renewed identity and replacement refresh/id tokens", async () => {
     const instance = await createClient();
     const current = await createSession(instance);

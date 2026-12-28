@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { defineService } from "#/define-service.ts";
+import { historyEnvelope } from "#/contracts/history.ts";
 import { enumOption, fieldDataType, labelInput, localizedLabels } from "#/contracts/ticket-fields.ts";
-import { httpResult, offsetPage, resourceEnvelope } from "#/contracts/resource.ts";
+import { httpResult, offsetPage, organizationScope, resourceEnvelope } from "#/contracts/resource.ts";
 
 export const ticket = z.object({
   id: z.string(),
@@ -83,6 +84,7 @@ export type TicketSortRule = z.infer<typeof ticketSortRule>;
 
 const ticketListInput = offsetPage
   .extend({
+    ...organizationScope.shape,
     search: z.string().optional(),
     status: z.string().optional(),
     ticketTypeId: resourceId.optional(),
@@ -95,7 +97,7 @@ const ticketListInput = offsetPage
     { error: "Provide one sort mode without duplicate fields." },
   );
 
-const ticketCreation = z.strictObject({
+const ticketCreation = organizationScope.extend({
   ticketTypeId: resourceId,
   expectedTemplateVersionId: resourceId,
   title: z.string().min(1),
@@ -134,7 +136,7 @@ const templateFieldInput = z.strictObject({
 
 export type TemplateFieldInput = z.infer<typeof templateFieldInput>;
 
-const ticketTypeCreation = z.strictObject({
+const ticketTypeCreation = organizationScope.extend({
   key: z.string().min(1),
   name: z.string().min(1),
   fields: z.array(templateFieldInput),
@@ -191,52 +193,34 @@ const templateVersion = z.object({
 export type TemplateVersion = z.infer<typeof templateVersion>;
 export const templateVersionEnvelope = resourceEnvelope(templateVersion);
 
-const ticketHistoryChange = z.object({
-  field: z.string(),
-  before: z.unknown().nullish(),
-  after: z.unknown().nullish(),
-  sensitive: z.boolean(),
-});
-
-export const ticketHistoryEvent = z.object({
-  id: z.string(),
-  operation: z.enum(["CREATE", "UPDATE", "DELETE"]),
-  actor: z.object({ id: z.string(), username: z.string(), type: z.string() }),
-  occurredAt: z.iso.datetime({ offset: true }),
-  changes: z.array(ticketHistoryChange),
-});
-
-export type TicketHistoryEvent = z.infer<typeof ticketHistoryEvent>;
-export type TicketHistoryChange = z.infer<typeof ticketHistoryChange>;
-export const ticketHistoryEnvelope = resourceEnvelope(z.array(ticketHistoryEvent));
+const resourceInput = organizationScope.extend({ id: resourceId });
 
 export const ticketsContract = defineService({
   list: { input: ticketListInput, output: httpResult(ticketListEnvelope) },
-  get: { input: z.strictObject({ id: resourceId }), output: httpResult(ticketDetailEnvelope) },
+  get: { input: resourceInput, output: httpResult(ticketDetailEnvelope) },
   create: { input: ticketCreation, output: httpResult(ticketCreationEnvelope) },
-  update: { input: z.strictObject({ id: resourceId, patch: ticketPatch }), output: httpResult(ticketEnvelope) },
+  update: { input: resourceInput.extend({ patch: ticketPatch }), output: httpResult(ticketEnvelope) },
   history: {
-    input: offsetPage.extend({ id: resourceId }),
-    output: httpResult(ticketHistoryEnvelope),
+    input: offsetPage.extend(resourceInput.shape),
+    output: httpResult(historyEnvelope),
   },
 });
 
 export const ticketTypesContract = defineService({
-  list: { output: httpResult(ticketTypeListEnvelope) },
-  listTemplates: { input: z.strictObject({ id: resourceId }), output: httpResult(templateHistoryEnvelope) },
+  list: { input: organizationScope, output: httpResult(ticketTypeListEnvelope) },
+  listTemplates: { input: resourceInput, output: httpResult(templateHistoryEnvelope) },
   getTemplate: {
-    input: z.strictObject({ id: resourceId, templateVersionId: resourceId }),
+    input: resourceInput.extend({ templateVersionId: resourceId }),
     output: httpResult(templateVersionEnvelope),
   },
   createTemplate: {
-    input: z.strictObject({
-      id: resourceId,
+    input: resourceInput.extend({
       expectedTemplateVersionId: resourceId,
       fields: z.array(templateFieldInput),
     }),
     output: httpResult(templateVersionEnvelope),
   },
-  get: { input: z.strictObject({ id: resourceId }), output: httpResult(ticketTypeEnvelope) },
+  get: { input: resourceInput, output: httpResult(ticketTypeEnvelope) },
   create: { input: ticketTypeCreation, output: httpResult(ticketTypeEnvelope) },
-  update: { input: z.strictObject({ id: resourceId, patch: ticketTypePatch }), output: httpResult(ticketTypeEnvelope) },
+  update: { input: resourceInput.extend({ patch: ticketTypePatch }), output: httpResult(ticketTypeEnvelope) },
 });

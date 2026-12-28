@@ -2,10 +2,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { HostShutdownContext } from "#/internal/runtime/connection/connection-context.ts";
+import { WorkspaceSettings } from "#/app/(authenticated)/(workspace)/settings/WorkspaceSettings.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { useWorkspaceAccess } from "./WorkspaceAccess.tsx";
 import { WorkspaceShell } from "./WorkspaceShell.tsx";
@@ -31,7 +32,10 @@ vi.mock("@taskmigo/ui/Button", async (importOriginal) => {
   };
 });
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/work/tickets" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/work/tickets",
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const sdk = vi.hoisted(() => ({
   accountSettings: {
@@ -40,7 +44,13 @@ const sdk = vi.hoisted(() => ({
       value: { success: true, data: { language: "provider", themeColor: "indigo" } },
     })),
   },
-  workspace: { canRead: vi.fn(async () => ({ ok: true, status: 200 })) },
+  organizations: { available: vi.fn(async () => ({ ok: true, value: { success: true, data: [] } })) },
+  workspace: {
+    canRead: vi.fn<(input: { destination: string }) => Promise<{ ok: boolean; status: number }>>(async () => ({
+      ok: true,
+      status: 200,
+    })),
+  },
 }));
 
 // The notice has its own tests; here it would only add requests.
@@ -62,7 +72,7 @@ function Content() {
   return <p>{items ? "Access loaded" : "Loading access"}</p>;
 }
 
-function renderShell() {
+function renderShell(content: ReactNode = <Content />) {
   render(
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient()}>
@@ -70,7 +80,7 @@ function renderShell() {
           <SDKProvider sdk={sdk as never}>
             <DialogScope>
               <WorkspaceShell name="Ada Lovelace" languagePreference="provider">
-                <Content />
+                {content}
               </WorkspaceShell>
             </DialogScope>
           </SDKProvider>
@@ -105,6 +115,27 @@ test(
     [...document.querySelectorAll("button")].find((button) => button.textContent === "Try again")?.click();
 
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+  },
+);
+
+test(
+  "a user who may not manage organizations sees no Organizations in Settings, and no failure",
+  { meta: { testcase: ["WORKSPACE-TC-0146:zdpx19kB"], requirement: ["WORKSPACE-FR-0006"] } },
+  async () => {
+    const answer = sdk.workspace.canRead.getMockImplementation();
+
+    sdk.workspace.canRead.mockImplementation(async ({ destination }) =>
+      destination === "organizations" ? { ok: false, status: 403 } : { ok: true, status: 200 },
+    );
+
+    renderShell(<WorkspaceSettings />);
+
+    await expect.element(page.getByRole("link", { name: /^Configuration/ })).toBeVisible();
+    await expect.element(page.getByRole("link", { name: /^People with access/ })).toBeVisible();
+    await expect.element(page.getByRole("link", { name: /^Organizations/ })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    expect(document.querySelector('button[aria-label^="Organization:"]')).toBeNull();
+    sdk.workspace.canRead.mockImplementation(answer!);
   },
 );
 

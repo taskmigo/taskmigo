@@ -1,73 +1,98 @@
 "use client";
 
-import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
+import { defaultOrganizationId, type WorkspaceDestination } from "@taskmigo/protocol";
+import type { SdkClient } from "@taskmigo/sdk";
+import { keepPreviousData, useIsFetching, useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-query";
 import { Alert, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { useTranslations } from "next-intl";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, use, useMemo, type ReactNode } from "react";
 import { destinations, type Destination } from "./navigation";
+import { useOrganizationSelection } from "./OrganizationProvider.tsx";
 import { useConnection } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 
 const accessKey = ["workspace", "access"];
 
-// The context carries the cached query result itself. Its identity changes only when the result does, so consumers
-// are not re-rendered by anything else and the value needs no memoization.
-const AccessContext = createContext<{ readable: Destination["capability"][]; incomplete: boolean } | undefined>(
-  undefined,
-);
+interface Readable {
+  items: Destination[];
+  /** Some pages could not be checked. */
+  incomplete: boolean;
+}
 
+const AccessContext = createContext<Readable | undefined>(undefined);
+
+/** The pages that the User can open: those of the Instance and those of the selected Organization. */
 export function useWorkspaceAccess() {
-  const access = useContext(AccessContext);
-  const readable = access ? new Set(access.readable) : undefined;
+  const access = use(AccessContext);
+
+  return { items: access?.items, incomplete: !!access?.incomplete };
+}
+
+async function readable<Item extends { capability: WorkspaceDestination }>(
+  sdk: SdkClient,
+  items: readonly Item[],
+  organizationId: string | undefined,
+  signal: AbortSignal,
+) {
+  const results = await Promise.all(
+    items.map(async ({ capability: destination }) =>
+      sdk.workspace.canRead({ destination, ...(organizationId && { organizationId }) }, { signal }).catch(() => {}),
+    ),
+  );
+
+  if (results.some((result) => result && !result.ok && result.status === 401)) {
+    throw new SdkRequestError(401);
+  }
 
   return {
-    items: readable ? destinations.filter((destination) => readable.has(destination.capability)) : undefined,
-    incomplete: !!access?.incomplete,
+    items: items.filter((_, index) => results[index]?.ok),
+    incomplete: results.some((result) => !result || (!result.ok && result.status !== 403)),
   };
 }
 
 export function WorkspaceAccessProvider({ children }: { children: ReactNode }) {
   const connection = useConnection();
+  const { id = defaultOrganizationId, settled } = useOrganizationSelection();
+  const ready = connection.status === "ready";
 
-  const access = useQuery({
-    queryKey: accessKey,
-    enabled: connection.status === "ready",
+  const reading = (
+    items: readonly Destination[],
+    organizationId?: string,
+  ): UseQueryOptions<Readable, Error, Readable, readonly unknown[]> => ({
+    queryKey: [...accessKey, organizationId ?? "instance"],
+    enabled: ready,
     gcTime: 0,
     queryFn: async ({ signal }) => {
-      if (connection.status !== "ready") {
+      if (!ready) {
         throw new Error("Workspace is disconnected");
       }
-      const { sdk } = connection;
 
-      const results = await Promise.all(
-        destinations.map(async (destination) => {
-          try {
-            const result = await sdk.workspace.canRead({ destination: destination.capability }, { signal });
-
-            return { capability: destination.capability, result };
-          } catch {
-            return;
-          }
-        }),
-      );
-
-      if (results.some((item) => item && !item.result.ok && item.result.status === 401)) {
-        throw new SdkRequestError(401);
-      }
-
-      return {
-        readable: results.flatMap((item) => (item?.result.ok ? [item.capability] : [])),
-        incomplete: results.some((item) => !item || (!item.result.ok && item.result.status !== 403)),
-      };
+      return readable(connection.sdk, items, organizationId, signal);
     },
   });
 
-  return (
-    <AccessContext.Provider value={connection.status === "ready" && access.isSuccess ? access.data : undefined}>
-      {children}
-    </AccessContext.Provider>
+  const instance = useQuery(reading(destinations.instance));
+
+  const organization = useQuery({
+    ...reading(destinations.organization, id),
+    enabled: ready && settled,
+    // The menu stays in place while the pages of another Organization are checked.
+    placeholderData: keepPreviousData,
+  });
+
+  const access = useMemo(
+    () =>
+      ready && instance.data && organization.data && !instance.isError && !organization.isError
+        ? {
+            items: [...organization.data.items, ...instance.data.items],
+            incomplete: instance.data.incomplete || organization.data.incomplete,
+          }
+        : undefined,
+    [ready, instance.data, instance.isError, organization.data, organization.isError],
   );
+
+  return <AccessContext value={access}>{children}</AccessContext>;
 }
 
 export function DiscoveryFailure() {

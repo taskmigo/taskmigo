@@ -29,6 +29,15 @@ export function statementFilter(search: string | undefined) {
   return term ? `contains(object.code, ${literal(term)}) || contains(object.description, ${literal(term)})` : undefined;
 }
 
+/** Free-text search over what people know a person by. */
+export function personFilter(search: string | undefined) {
+  const term = search?.trim();
+
+  return term
+    ? ["username", "firstName", "lastName"].map((field) => `contains(object.${field}, ${literal(term)})`).join(" || ")
+    : undefined;
+}
+
 /** An expression wins over the basic fields; empty values are ignored. */
 export function userFilter({ basic, expression }: UserFilterInput) {
   if (expression?.trim()) {

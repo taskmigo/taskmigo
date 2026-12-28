@@ -26,6 +26,7 @@ import {
 import { useUpdateTicketType } from "./ticket-type-queries";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
+import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
 
 function IconOption({ icon, label }: { icon: TicketTypeIcon; label: string }) {
   return (
@@ -39,6 +40,7 @@ function IconOption({ icon, label }: { icon: TicketTypeIcon; label: string }) {
 export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
   const t = useTranslations("ticketTypes.appearance");
   const icons = useTranslations("ticketTypes.icons");
+  const readOnly = useReadOnlyWork();
   const errorText = useErrorText();
   const [saved, setSaved] = useState(() => resolveTicketTypeAppearance(type));
 
@@ -93,7 +95,7 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
               <ColorPicker
                 id="appearance-color"
                 value={field.state.value}
-                disabled={saving}
+                disabled={saving || readOnly}
                 preview={<TicketTypeBadge type={{ name: type.name, color, icon }} />}
                 onChange={field.handleChange}
               />
@@ -108,7 +110,7 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
               <Select
                 items={ticketTypeIcons.map((value) => ({ value, label: icons(value) }))}
                 value={field.state.value}
-                disabled={saving}
+                disabled={saving || readOnly}
                 onValueChange={(value) => {
                   if (value && isTicketTypeIcon(value)) {
                     field.handleChange(value);
@@ -147,23 +149,25 @@ export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
           <AlertDescription>{errorText(mutation.error) ?? t("failed")}</AlertDescription>
         </Alert>
       )}
-      <div className={panelActions}>
-        <Button
-          variant="outline"
-          disabled={
-            saving || (color === defaultTicketTypeAppearance.color && icon === defaultTicketTypeAppearance.icon)
-          }
-          onClick={() => {
-            form.setFieldValue("color", defaultTicketTypeAppearance.color);
-            form.setFieldValue("icon", defaultTicketTypeAppearance.icon);
-          }}
-        >
-          {t("reset")}
-        </Button>
-        <Button type="submit" disabled={!valid || !changed || saving}>
-          {saving ? t("saving") : t("save")}
-        </Button>
-      </div>
+      {!readOnly && (
+        <div className={panelActions}>
+          <Button
+            variant="outline"
+            disabled={
+              saving || (color === defaultTicketTypeAppearance.color && icon === defaultTicketTypeAppearance.icon)
+            }
+            onClick={() => {
+              form.setFieldValue("color", defaultTicketTypeAppearance.color);
+              form.setFieldValue("icon", defaultTicketTypeAppearance.icon);
+            }}
+          >
+            {t("reset")}
+          </Button>
+          <Button type="submit" disabled={!valid || !changed || saving}>
+            {saving ? t("saving") : t("save")}
+          </Button>
+        </div>
+      )}
     </Form>
   );
 }

@@ -1,68 +1,28 @@
 "use client";
 
-import type { PlaygroundDraft, PlaygroundOperation } from "@taskmigo/protocol";
+import type { PlaygroundOperation } from "@taskmigo/protocol";
 import { Button } from "@taskmigo/ui/Button";
-import { CodeEditor } from "@taskmigo/ui/CodeEditor";
 import { useDialogs } from "@taskmigo/ui/Dialogs";
-import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
-import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { memo, useId, useState } from "react";
+import { memo } from "react";
 import { AssignmentPicker, type Choice } from "#/features/identity/AssignmentPicker.tsx";
-import { highlightExpression } from "#/features/shared/language/expression-highlight.ts";
 import type { AttributeCatalog } from "./attributes.ts";
-import { coveredOperations, requestMethods, sharedAttributes } from "./operations.ts";
 import { PlaygroundSection } from "./PlaygroundSection.tsx";
-import { completePolicy } from "./policy-assist.ts";
+import { Choose, StatementFields, type StatementText } from "./StatementFields.tsx";
 
-export interface DraftModel extends Omit<PlaygroundDraft, "roleIds"> {
+export interface DraftModel extends StatementText {
+  /** Where it applies: the identity of an Organization or one of the other choices. */
+  place: string;
   roles: readonly Choice[];
-}
-
-const methodItems = [{ value: "*", label: "*" }, ...requestMethods.map((value) => ({ value, label: value }))];
-
-const effectItems = [
-  { value: "allow", label: "Allow" },
-  { value: "deny", label: "Deny" },
-];
-
-const scopeItems = [
-  { value: "object", label: "Object" },
-  { value: "request", label: "Request" },
-];
-
-function Choose({
-  label,
-  value,
-  items,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  items: { value: string; label: string }[];
-  onChange: (value: string) => void;
-}) {
-  return (
-    <Select items={items} value={value} onValueChange={(next) => next !== null && onChange(next)}>
-      <FormSelectTrigger aria-label={label} className="w-auto min-w-28">
-        <SelectValue />
-      </FormSelectTrigger>
-      <SelectContent>
-        {items.map((item) => (
-          <SelectItem key={item.value} value={item.value}>
-            {item.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
 }
 
 /** The Statement being written, and the Roles that would receive it. */
 export const DraftSection = memo(function DraftSection({
   draft,
   error,
+  places,
+  testedIn,
   operations,
   catalog,
   onChange,
@@ -70,17 +30,15 @@ export const DraftSection = memo(function DraftSection({
   draft: DraftModel;
   /** Why the server refuses the draft as it is now. */
   error: string | undefined;
+  places: { value: string; label: string }[];
+  /** The Organization in which requests about its work and access are tested. */
+  testedIn: string | undefined;
   operations: readonly PlaygroundOperation[];
   catalog: AttributeCatalog;
   onChange: (patch: Partial<DraftModel>) => void;
 }) {
   const t = useTranslations("statementPlayground");
   const { open } = useDialogs();
-  const [caret, setCaret] = useState(draft.policy.length);
-  const labelId = useId();
-  const messageId = useId();
-  const targetId = useId();
-  const covered = coveredOperations(operations, draft);
 
   async function addRoles() {
     const roles = await open(AssignmentPicker, {
@@ -120,71 +78,16 @@ export const DraftSection = memo(function DraftSection({
       }
     >
       <div className="space-y-3">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <Choose
-            label="Effect"
-            value={draft.effect}
-            items={effectItems}
-            onChange={(value) => onChange({ effect: value === "allow" ? "allow" : "deny" })}
+            label={t("appliesTo.label")}
+            value={draft.place}
+            items={places}
+            onChange={(place) => onChange({ place })}
           />
-          <Choose
-            label="Scope"
-            value={draft.scope}
-            items={scopeItems}
-            onChange={(value) => onChange({ scope: value === "request" ? "request" : "object" })}
-          />
-          <Choose label="Method" value={draft.method} items={methodItems} onChange={(method) => onChange({ method })} />
-          <FormInput
-            aria-label={t("path")}
-            aria-describedby={targetId}
-            className="min-w-56 flex-1 font-mono text-sm"
-            maxLength={2000}
-            spellCheck={false}
-            autoComplete="off"
-            placeholder="/api/v0/tickets/.*"
-            value={draft.path}
-            onChange={(event) => onChange({ path: event.target.value.trim() })}
-          />
+          {testedIn && <p className="text-sm text-muted-foreground">{t("testedIn", { name: testedIn })}</p>}
         </div>
-        <p id={targetId} className="text-sm break-words text-muted-foreground">
-          {draft.path && operations.length > 0 && covered.length === 0 && (
-            <span className="text-destructive">{t("coversNothing")}</span>
-          )}
-          {covered.length > 0 &&
-            t("covers", {
-              actions: covered
-                .slice(0, 3)
-                .map(({ method, path }) => `${method} ${path}`)
-                .join(", "),
-              more: Math.max(covered.length - 3, 0),
-            })}
-        </p>
-        <span id={labelId} className="sr-only">
-          {t("condition")}
-        </span>
-        <CodeEditor
-          multiline
-          labelledBy={labelId}
-          describedBy={messageId}
-          invalid={error !== undefined}
-          maxLength={16_000}
-          placeholder={draft.scope === "object" ? 'object.severity == "critical"' : 'return request.method == "GET";'}
-          value={draft.policy}
-          cursor={caret}
-          highlight={highlightExpression}
-          complete={async (source, cursor) =>
-            completePolicy(source, cursor, draft.scope, sharedAttributes(covered), catalog)
-          }
-          onChange={(policy, cursor) => {
-            setCaret(cursor);
-            if (policy !== draft.policy) {
-              onChange({ policy });
-            }
-          }}
-        />
-        <p id={messageId} role="status" className="text-sm break-words text-destructive">
-          {error}
-        </p>
+        <StatementFields draft={draft} error={error} operations={operations} catalog={catalog} onChange={onChange} />
       </div>
     </PlaygroundSection>
   );

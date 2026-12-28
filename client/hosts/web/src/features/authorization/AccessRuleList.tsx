@@ -11,7 +11,9 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { Badge } from "@taskmigo/ui/Badge";
 import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { formLinkVariants } from "@taskmigo/ui/Form";
-import { FlaskConical } from "lucide-react";
+import { FlaskConical, Plus } from "lucide-react";
+import { useAccessPlace } from "#/features/identity/access-resource/access-place.ts";
+import { useWorkPath } from "#/internal/runtime/organization/work-organization.ts";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
@@ -62,19 +64,28 @@ export function AccessRuleList() {
   });
 
   const { query: playground } = usePlaygroundOperations();
+  const { organizationId, readOnly } = useAccessPlace();
+  const workPath = useWorkPath();
   const rowCount = query.data?.meta.pagination?.offset?.totalItems;
 
   return (
     <section className="space-y-6">
       <ListHeading
-        title={t("title")}
-        description={t("subtitle")}
+        title={t(organizationId ? "organizationTitle" : "title")}
+        description={t(organizationId ? "organizationSubtitle" : "subtitle")}
         action={
-          playground.isSuccess && (
-            <Link href={routes.statementPlayground} className={formLinkVariants("outline")}>
-              <FlaskConical /> {t("playground")}
-            </Link>
-          )
+          <div className="flex flex-wrap gap-2 empty:hidden">
+            {playground.isSuccess && (
+              <Link href={routes.statementPlayground} className={formLinkVariants("outline")}>
+                <FlaskConical /> {t("playground")}
+              </Link>
+            )}
+            {organizationId && !readOnly && (
+              <Link href={workPath(routes.newOrganizationRule)} className={formLinkVariants()}>
+                <Plus /> {t("add")}
+              </Link>
+            )}
+          </div>
         }
       />
       <DataTable

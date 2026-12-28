@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { defineService } from "#/define-service.ts";
-import { httpResult, resourceEnvelope } from "#/contracts/resource.ts";
+import { httpResult, organizationScope, resourceEnvelope } from "#/contracts/resource.ts";
 
 export const fieldDataType = z.enum(["STRING", "NUMBER", "BOOLEAN", "DATE", "DATETIME", "UUID", "ENUM"]);
 
@@ -49,16 +49,19 @@ const fieldId = z
 /** Only the mandatory English text is checked here; the server owns the remaining label rules. */
 export const labelInput = localizedLabels.refine(({ en }) => en.trim().length > 0);
 
+const fieldInput = organizationScope.extend({ id: fieldId });
+
 export const ticketFieldsContract = defineService({
   list: {
+    input: organizationScope,
     output: httpResult(fieldListEnvelope),
   },
   get: {
-    input: z.strictObject({ id: fieldId }),
+    input: fieldInput,
     output: detailResult,
   },
   create: {
-    input: z.strictObject({
+    input: organizationScope.extend({
       key: z
         .string()
         .max(200)
@@ -70,11 +73,11 @@ export const ticketFieldsContract = defineService({
   },
   /** Omitted languages keep their text; `null` removes a translation. */
   updateLabels: {
-    input: z.strictObject({ id: fieldId, labels: z.record(z.string(), z.string().nullable()) }),
+    input: fieldInput.extend({ labels: z.record(z.string(), z.string().nullable()) }),
     output: detailResult,
   },
   archive: {
-    input: z.strictObject({ id: fieldId }),
+    input: fieldInput,
     output: detailResult,
   },
 });

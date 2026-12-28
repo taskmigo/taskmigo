@@ -13,6 +13,9 @@ afterEach(cleanup);
 
 const ok = <Data,>(data: Data) => ({ ok: true, value: { success: true, data } });
 const role = { id: "r1", name: "Administrator" };
+const standard = { id: "00000000-0000-5000-8000-000000000001", key: "default", name: "Default", status: "ACTIVE" };
+const acme = { id: "11111111-1111-4111-8111-111111111111", key: "acme", name: "Acme", status: "ACTIVE" };
+const old = { id: "33333333-3333-4333-8333-333333333333", key: "old", name: "Old", status: "ARCHIVED" };
 
 const allowUpdate = {
   id: "s1",
@@ -96,7 +99,7 @@ const ticketing = {
 
 function open(overrides = {}) {
   const statementPlayground = {
-    operations: vi.fn(async () => ok({ operations })),
+    operations: vi.fn(async (_input: { organizationId?: string }, _options: object) => ok({ operations })),
     run: vi.fn(run),
     createStatement: vi.fn(async () => ok({ id: "s2" })),
   };
@@ -106,6 +109,7 @@ function open(overrides = {}) {
     ticketFields: { list: async () => ok(fields) },
     ticketTypes: { list: async () => ok([]) },
     users: { list: async () => ok([]) },
+    organizations: { available: async () => ok([standard, acme, old]) },
     ...overrides,
   } as never;
 
@@ -191,14 +195,65 @@ describe(
             method: "PATCH",
             path: "/api/v0/tickets/.*",
             policy: 'object.severity == "critical"',
+            appliesTo: { kind: "organization", organizationId: standard.id },
           },
           inputs: ["critical", "low"].map((severity) => ({
             user: "linh.tran",
             method: "PATCH",
             path: "/api/v0/tickets/t-42",
             object: { severity },
+            organizationId: standard.id,
           })),
         });
+      },
+    );
+
+    test(
+      "tests and creates a Statement for another Organization with its own Fields",
+      { meta: { testcase: ["ACCESS-TC-0156:b_MUuMlf", "ACCESS-TC-0167:GeRIO6fL"] } },
+      async () => {
+        const listFields = vi.fn(async (_input: { organizationId: string }) => ok(fields));
+        const api = open({ ticketFields: { list: listFields } });
+        const place = page.getByRole("combobox", { name: "Applies to" });
+        await userEvent.click(place);
+
+        const choices = page.getByRole("option");
+        await expect.element(choices.first()).toBeVisible();
+
+        expect(choices.elements().map(({ textContent }) => textContent)).toEqual([
+          "Only Default",
+          "Only Acme",
+          "This Instance",
+          "Every Organization",
+          "Every Project",
+          "Everywhere",
+        ]);
+
+        await userEvent.click(page.getByRole("option", { name: "Only Acme" }));
+        await expect.element(page.getByText("Requests are tested in Acme.")).toBeVisible();
+        await writeDraft();
+        await userEvent.click(page.getByRole("button", { name: "Add input" }));
+        await writeInput("Input 2", '{"user": "linh.tran", "request": "GET /api/v0/users"}');
+        await runAll();
+
+        await expect.element(page.getByRole("heading", { name: "Result: Input 2" })).toBeVisible();
+
+        // People belong to the Instance, so that request cannot name an Organization.
+        expect(api.run.mock.lastCall?.[0]).toMatchObject({
+          draft: { appliesTo: { kind: "organization", organizationId: acme.id } },
+          inputs: [{ organizationId: acme.id }, expect.not.objectContaining({ organizationId: expect.anything() })],
+        });
+
+        expect(api.operations).toHaveBeenLastCalledWith({ organizationId: acme.id }, expect.anything());
+        expect(listFields.mock.lastCall?.[0]).toEqual({ organizationId: acme.id });
+
+        await userEvent.click(place);
+        await userEvent.click(page.getByRole("option", { name: "Everywhere" }));
+        await expect.element(page.getByText(/Requests are tested in/)).not.toBeInTheDocument();
+        await runAll();
+        await expect.poll(() => api.run.mock.calls.length).toBe(2);
+        expect(api.run.mock.lastCall?.[0].draft?.appliesTo).toEqual({ kind: "everywhere" });
+        expect(JSON.stringify(api.run.mock.lastCall?.[0].inputs)).not.toContain("organizationId");
       },
     );
 
@@ -358,7 +413,7 @@ describe(
       await expect.element(row("Input 2")).toHaveTextContent(/^Input 2$/);
     });
 
-    test("creates the draft under a code", async () => {
+    test("creates the draft under a code", { meta: { testcase: ["ACCESS-TC-0156:b_MUuMlf"] } }, async () => {
       const api = open();
       await writeDraft();
       await userEvent.click(page.getByRole("button", { name: "Create Statement" }));
@@ -371,7 +426,11 @@ describe(
 
       expect(api.createStatement).toHaveBeenCalledExactlyOnceWith({
         code: "ticket_critical_deny",
-        statement: expect.objectContaining({ effect: "deny", policy: 'object.severity == "critical"' }),
+        statement: expect.objectContaining({
+          effect: "deny",
+          policy: 'object.severity == "critical"',
+          appliesTo: { kind: "organization", organizationId: standard.id },
+        }),
       });
     });
   },

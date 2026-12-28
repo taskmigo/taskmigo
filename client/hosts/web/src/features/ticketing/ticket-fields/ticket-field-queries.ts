@@ -18,7 +18,7 @@ export function useTicketFields() {
   return useQuery({
     queryKey: listKey,
     ...queryPolicy,
-    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketFields.list({ signal })),
+    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketFields.list({}, { signal })),
   });
 }
 

@@ -28,7 +28,12 @@
       "accessRules": "アクセスルール",
       "configuration": "構成",
       "auditHistory": "監査履歴",
-      "aclLog": "ACL ログ"
+      "aclLog": "ACL ログ",
+      "organizations": "組織",
+      "organizationPeople": "アクセス権を持つ人",
+      "organizationGroups": "組織のグループ",
+      "organizationRoles": "組織のロール",
+      "organizationRules": "組織のアクセスルール"
     },
     "breadcrumb": "パンくずリスト"
   },
@@ -63,7 +68,13 @@
     "group": "グループ",
     "addGroup": "グループを追加",
     "role": "ロール",
-    "addRole": "ロールを追加"
+    "addRole": "ロールを追加",
+    "organizations": "組織",
+    "organizationPeople": "アクセス権を持つ人",
+    "organizationGroups": "組織のグループ",
+    "organizationRoles": "組織のロール",
+    "organizationRules": "組織のアクセスルール",
+    "addRule": "アクセスルールを追加"
   },
   "account": {
     "title": "アカウント",
@@ -145,7 +156,8 @@
     "groups": {
       "ticketManagement": "チケット管理",
       "peopleAccess": "メンバーとアクセス",
-      "system": "システム"
+      "system": "システム",
+      "organizationAccess": "組織のアクセス"
     },
     "descriptions": {
       "ticketTypes": "チームが追跡するチケットの種類を定義します。各タイプのテンプレートを管理します。",
@@ -154,8 +166,14 @@
       "accessRules": "認可ステートメントと権限を管理します。",
       "configuration": "アプリケーション設定を管理します。",
       "auditHistory": "ユーザーの変更履歴を確認します。",
-      "aclLog": "リクエストが許可または拒否された理由を確認します。"
-    }
+      "aclLog": "リクエストが許可または拒否された理由を確認します。",
+      "organizations": "作業を所有する会社やチームを整理します。",
+      "organizationPeople": "組織で作業する人と、できることを選びます。",
+      "organizationGroups": "組織内で複数の人に同じロールを付与します。",
+      "organizationRoles": "組織のアクセスルールをロールにまとめます。",
+      "organizationRules": "組織のロールが許可または拒否する内容を定義します。"
+    },
+    "accessIn": "{name} のアクセス"
   },
   "home": {
     "signIn": "サインイン",
@@ -312,7 +330,15 @@
       "count": "{count} 件選択中",
       "cancel": "キャンセル",
       "done": "完了",
-      "loop": "この項目を含んでいます"
+      "loop": "この項目を含んでいます",
+      "people": {
+        "title": "人を選択",
+        "description": "1 人以上選択します。",
+        "selected": "選択した人",
+        "search": "人を検索",
+        "none": "人が見つかりません。"
+      },
+      "searchPeople": "名前またはユーザー名で検索"
     },
     "detail": {
       "workspace": "ユーザーの詳細",
@@ -422,7 +448,9 @@
         "cancel": "キャンセル",
         "deleting": "削除中…",
         "delete": "削除"
-      }
+      },
+      "organizationTitle": "組織のグループ",
+      "organizationSubtitle": "この組織内だけでアクセスを付与するグループです。"
     },
     "roles": {
       "title": "ロール",
@@ -465,8 +493,11 @@
         "cancel": "キャンセル",
         "deleting": "削除中…",
         "delete": "削除"
-      }
-    }
+      },
+      "organizationTitle": "組織のロール",
+      "organizationSubtitle": "この組織内だけでアクセスを付与するロールです。"
+    },
+    "readOnlyNote": "組織はアーカイブ済みのため、アクセスルールを変更できません。"
   },
   "accessRules": {
     "rule": "ルール",
@@ -484,7 +515,10 @@
     },
     "title": "アクセスルール",
     "subtitle": "このワークスペースに定義された認可ステートメントです。",
-    "playground": "Statement playground"
+    "playground": "Statement playground",
+    "organizationTitle": "組織のアクセスルール",
+    "organizationSubtitle": "この組織内だけで有効なステートメントです。",
+    "add": "アクセスルールを追加"
   },
   "statementPlayground": {
     "title": "Statement playground",
@@ -663,13 +697,6 @@
       "unassigned": "ロールが未選択のため、割り当てるまで誰にも適用されません。",
       "code": "コード",
       "description": "説明",
-      "appliesTo": {
-        "label": "適用先",
-        "instance": "このインスタンス",
-        "every_organization": "すべての Organization",
-        "every_project": "すべての Project",
-        "everywhere": "すべての場所"
-      },
       "cancel": "キャンセル",
       "submit": "作成",
       "creating": "作成中…",
@@ -680,7 +707,17 @@
         "roleBuiltIn": "選択したロールに変更できない組み込みロールが含まれています。何も作成されていません。",
         "unconfirmed": "結果を確認できませんでした。再試行する前にアクセスルールを確認してください。"
       }
-    }
+    },
+    "appliesTo": {
+      "label": "適用先",
+      "instance": "このインスタンス",
+      "organization": "{name} のみ",
+      "defaultOrganization": "既定の Organization のみ",
+      "every_organization": "すべての Organization",
+      "every_project": "すべての Project",
+      "everywhere": "すべての場所"
+    },
+    "testedIn": "リクエストは {name} でテストされます。"
   },
   "aclLog": {
     "title": "ACL ログ",
@@ -739,6 +776,120 @@
       "loadFailed": "設定を読み込めません",
       "loading": "読み込み中…",
       "retry": "再試行"
+    }
+  },
+  "organizations": {
+    "title": "組織",
+    "description": "独自のチケット、チケットタイプ、チケットフィールドを持つ会社やチームです。",
+    "unknown": "不明な組織",
+    "below": "{name}の下",
+    "readOnly": "この組織はアーカイブ済みです。作業は閲覧のみ可能です。",
+    "loading": "組織を読み込み中…",
+    "failed": "組織を読み込めません",
+    "columns": {
+      "name": "名前",
+      "key": "キー",
+      "status": "ステータス",
+      "actions": "操作"
+    },
+    "status": {
+      "ACTIVE": "有効",
+      "ARCHIVED": "アーカイブ済み"
+    },
+    "retry": "再試行",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "switcher": {
+      "label": "組織: {name}",
+      "title": "組織を切り替える",
+      "search": "名前またはキーで検索",
+      "empty": "一致する組織がありません",
+      "manage": "組織を管理"
+    },
+    "actions": {
+      "menu": "{name} の操作",
+      "open": "チケットを開く",
+      "rename": "名前を変更",
+      "move": "移動",
+      "history": "履歴を表示",
+      "archive": "アーカイブ",
+      "restore": "復元"
+    },
+    "form": {
+      "name": "名前",
+      "key": "キー",
+      "keyHelp": "英小文字、数字、単独のハイフンを使用できます。作成後にキーは変更できません。",
+      "parent": "親組織",
+      "noParent": "親なし",
+      "searchParent": "組織を検索",
+      "administrators": "管理者",
+      "administratorsHelp": "組織の作業とアクセスを管理します。管理者に含まれない場合、あなたはその作業にアクセスできません。",
+      "chooseAdministrators": "管理者を選択",
+      "pickAdministrators": "組織を管理する有効なユーザーを選択します。",
+      "removeAdministrator": "{name} を外す",
+      "you": "自分"
+    },
+    "create": {
+      "title": "新しい組織",
+      "description": "チケットフィールド、チケットタイプ、チケットがない状態で始まります。",
+      "submit": "組織を作成",
+      "pending": "作成中…",
+      "failed": "組織を作成できませんでした"
+    },
+    "rename": {
+      "title": "{name} の名前を変更",
+      "description": "キーと、組織に属するものはすべてそのままです。",
+      "submit": "名前を保存",
+      "pending": "保存中…",
+      "failed": "組織の名前を変更できませんでした"
+    },
+    "move": {
+      "title": "{name} を移動",
+      "description": "配下の組織も一緒に移動します。作業はそのままです。",
+      "submit": "組織を移動",
+      "pending": "移動中…",
+      "failed": "組織を移動できませんでした"
+    },
+    "archive": {
+      "title": "{name} をアーカイブしますか？",
+      "description": "チケット、チケットタイプ、チケットフィールドは閲覧のみになります。後で復元できます。",
+      "submit": "組織をアーカイブ",
+      "pending": "アーカイブ中…",
+      "failed": "組織をアーカイブできませんでした"
+    },
+    "restore": {
+      "title": "{name} を復元しますか？",
+      "description": "作業を再び変更できるようになります。",
+      "submit": "組織を復元",
+      "pending": "復元中…",
+      "failed": "組織を復元できませんでした"
+    },
+    "failure": {
+      "keyTaken": "このキーは別の組織で使用されています。",
+      "place": "選択した親は使用できなくなりました。アーカイブ済み、この組織の配下、または階層が深すぎる可能性があります。",
+      "archived": "この組織はアーカイブ済みです。",
+      "activeChild": "先に、配下の有効な組織をアーカイブまたは移動してください。",
+      "archivedParent": "先に親組織を復元するか、変更してください。",
+      "forbidden": "この変更を行う権限がありません。",
+      "rejected": "サーバーが送信された値を拒否しました。確認してもう一度お試しください。",
+      "missing": "この組織は存在しないか、利用できません。",
+      "unconfirmed": "変更を確認できませんでした。一覧を確認してから、もう一度お試しください。"
+    },
+    "history": {
+      "title": "{name} の履歴",
+      "description": "名前、親、ステータスの変更を新しい順に表示します。",
+      "loading": "履歴を読み込み中…",
+      "failed": "履歴を読み込めません",
+      "empty": "記録された変更はありません。",
+      "pagination": "履歴のページ",
+      "fields": {
+        "key": "キー",
+        "name": "名前",
+        "parentId": "親",
+        "status": "ステータス"
+      },
+      "none": "なし",
+      "changedTo": "変更後"
     }
   },
   "tickets": {
@@ -1509,5 +1660,56 @@
     "back": "翻訳に戻る",
     "cancel": "キャンセル",
     "done": "完了"
+  },
+  "organizationAccess": {
+    "title": "アクセス権を持つ人",
+    "subtitle": "この組織でグループまたはロールが割り当てられている人です。",
+    "subject": "人",
+    "search": "人を検索",
+    "empty": "この組織にアクセスできる人はまだいません。",
+    "emptySearch": "一致する人がいません。",
+    "emptyPage": "このページには誰もいません。",
+    "add": "人を追加",
+    "pick": "アクセスを付与する人を選びます。次にグループとロールを割り当てます。",
+    "person": "人",
+    "groups": "グループ",
+    "roles": "ロール",
+    "unnamed": "不明な人",
+    "editTitle": "{name} のアクセス",
+    "note": "これらのグループとロールはこの組織内だけで有効です。継承された項目は保存後に更新されます。",
+    "own": "自分のアクセスは変更できません。",
+    "none": "グループもロールもない人は、この組織でのアクセスをすべて失います。",
+    "save": "変更を保存",
+    "cancel": "キャンセル",
+    "loading": "アクセスを読み込み中…",
+    "loadFailed": "このアクセスを読み込めません",
+    "retry": "再試行",
+    "unavailableTitle": "このアクセスは利用できません",
+    "unavailableDescription": "この人は存在しないか、表示する権限がありません。",
+    "pickGroups": "この組織のグループを選択します。",
+    "pickRoles": "この組織のロールを選択します。",
+    "addGroups": "グループを追加",
+    "addRoles": "ロールを追加",
+    "saveInvalid": "選択したグループまたはロールが存在しません。何も保存されていません。",
+    "saveRefused": "このアクセスを付与または取り消す権限がありません。何も保存されていません。",
+    "saveUnavailable": "この人のアクセスは変更できません。何も保存されていません。",
+    "saveFailed": "変更を保存できませんでした。何も保存されていません。"
+  },
+  "ruleForm": {
+    "title": "アクセスルールを追加",
+    "subtitle": "ルールはこの組織内だけで、ロールを通じて受け取る人に適用されます。",
+    "details": "詳細",
+    "code": "コード",
+    "description": "説明",
+    "codeNote": "6 文字以上の英数字、\"_\"、\"-\"。ルールを識別します。",
+    "rule": "ルール",
+    "submit": "アクセスルールを追加",
+    "adding": "追加中…",
+    "cancel": "キャンセル",
+    "failed": "アクセスルールは追加されませんでした",
+    "rejected": "コード、API パス、条件を確認してください。",
+    "forbidden": "ここにアクセスルールを追加する権限がありません。",
+    "codeTaken": "そのコードは別のアクセスルールで使用されています。",
+    "unconfirmed": "結果を確認できませんでした。再試行する前に一覧を確認してください。"
   }
 }

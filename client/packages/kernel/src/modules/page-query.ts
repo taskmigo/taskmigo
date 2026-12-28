@@ -31,7 +31,7 @@ export function listQuery({
 export function inAccessScope(path: `/${string}`, accessScope: AccessScope | undefined): `/${string}` {
   const query = selection(accessScope).toString();
 
-  return query ? `${path}?${query}` : path;
+  return query ? `${path}${path.includes("?") ? "&" : "?"}${query}` : path;
 }
 
 function selection(accessScope: AccessScope | undefined) {

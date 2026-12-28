@@ -4,12 +4,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PaginationState } from "@tanstack/react-table";
 import { ChevronRight, ClipboardList, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Badge } from "@taskmigo/ui/Badge";
 import { DataTable } from "@taskmigo/ui/DataTable";
 import { formLinkVariants } from "@taskmigo/ui/Form";
+import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import { routes, ticketPath } from "#/routes.ts";
 import { InstantDate } from "#/features/account/time-zone/Instant.tsx";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
@@ -32,6 +32,7 @@ import {
   type TicketSearch,
 } from "./ticket-search-model";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
 
 const defaultPageSize = 20;
 const ticketExpression = expressionFilter("tickets.list", 'object.status == "Open"');
@@ -48,6 +49,7 @@ function listInput(query: TicketSearch, currentPage: number, pageSize: number) {
 export function Tickets({ userId }: { userId: string }) {
   const t = useTranslations("tickets.list");
   const sdk = useSDK();
+  const readOnly = useReadOnlyWork();
   const errorText = useErrorText();
   const queryClient = useQueryClient();
   const [applied, setApplied] = useState<TicketSearch>(emptySearch);
@@ -69,7 +71,7 @@ export function Tickets({ userId }: { userId: string }) {
   const typesResource = useQuery({
     queryKey: ["ticketTypes"],
     gcTime: 0,
-    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketTypes.list({ signal })),
+    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketTypes.list({}, { signal })),
   });
 
   const types = typesResource.isSuccess ? typesResource.data.data : [];
@@ -134,11 +136,11 @@ export function Tickets({ userId }: { userId: string }) {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        {types.some((type) => type.status === "ACTIVE" && type.currentTemplate) && (
-          <Link href={routes.newTicket} className={formLinkVariants()}>
+        {!readOnly && types.some((type) => type.status === "ACTIVE" && type.currentTemplate) && (
+          <WorkLink href={routes.newTicket} className={formLinkVariants()}>
             <Plus />
             {t("create")}
-          </Link>
+          </WorkLink>
         )}
       </div>
       <DataTable
@@ -169,7 +171,7 @@ export function Tickets({ userId }: { userId: string }) {
         }}
         empty={emptyState}
         renderCard={({ original: item }) => (
-          <Link href={ticketPath(item.id)} className="flex min-h-14 items-center gap-3 px-4 py-2">
+          <WorkLink href={ticketPath(item.id)} className="flex min-h-14 items-center gap-3 px-4 py-2">
             <ClipboardList className="size-5 shrink-0 text-muted-foreground" />
             <div className="min-w-0 flex-1 space-y-2">
               <p className="font-medium">{item.title}</p>
@@ -186,7 +188,7 @@ export function Tickets({ userId }: { userId: string }) {
               )}
             </div>
             <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-          </Link>
+          </WorkLink>
         )}
       />
     </section>

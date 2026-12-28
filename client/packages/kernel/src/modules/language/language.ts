@@ -49,11 +49,17 @@ export class Language implements ContractHandler<LanguageContract> {
   schema(input: HandlerInput<LanguageContract["schema"]>, { signal }: HandlerContext) {
     return http.get(`/language/schema?context=${encodeURIComponent(input.context)}`, {
       signal,
+      organizationId: input.organizationId,
       schema: languageSchemaEnvelope,
     });
   }
 
-  analyze(input: HandlerInput<LanguageContract["analyze"]>, { signal }: HandlerContext) {
-    return http.postQuery("/language/analyze", { signal, schema: languageAnalysisEnvelope, body: input });
+  analyze({ organizationId, ...input }: HandlerInput<LanguageContract["analyze"]>, { signal }: HandlerContext) {
+    return http.postQuery("/language/analyze", {
+      signal,
+      organizationId,
+      schema: languageAnalysisEnvelope,
+      body: input,
+    });
   }
 }

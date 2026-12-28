@@ -160,7 +160,7 @@ test("Type settings and appearance use existing typed endpoints", async () => {
   vi.stubGlobal("fetch", fetcher);
   const sdk = open();
 
-  await expect(sdk.ticketTypes.list()).resolves.toMatchObject({ ok: true, value: { data: [type] } });
+  await expect(sdk.ticketTypes.list({})).resolves.toMatchObject({ ok: true, value: { data: [type] } });
   await expect(sdk.ticketTypes.get({ id: type.id })).resolves.toMatchObject({ ok: true, value: { data: type } });
   const create = { key: "TASK", name: "Task", fields: [{ fieldId: "field-one", required: false }] };
   const patch = { color: "oklch(0.55 0 0)", icon: "BUG" } as const;

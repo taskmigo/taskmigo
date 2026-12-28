@@ -1,6 +1,7 @@
 "use client";
 
 import { createColumnHelper } from "@tanstack/react-table";
+import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 
 import { Button } from "@taskmigo/ui/Button";
@@ -11,12 +12,12 @@ import type { DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
-import Link from "next/link";
 import { ticketFieldPath } from "#/routes.ts";
 import { knownMessage } from "#/internal/shared/known-message.ts";
 import { fieldDataType, type RegisteredField } from "./ticket-field-management-model";
 import { useTicketFields } from "./ticket-field-queries";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
 
 type FieldRow = RegisteredField & { name: string };
 
@@ -24,6 +25,7 @@ const columnHelper = createColumnHelper<DataTableFeatures, FieldRow>();
 
 export function TicketFieldsList({ onCreate }: { onCreate: () => void }) {
   const t = useTranslations("ticketFields.list");
+  const readOnly = useReadOnlyWork();
   const types = useTranslations("ticketFields.dataTypes");
   const statusLabels = useTranslations("ticketAdministration");
 
@@ -39,12 +41,12 @@ export function TicketFieldsList({ onCreate }: { onCreate: () => void }) {
             cellClassName: "max-w-0 w-full whitespace-normal wrap-anywhere md:w-2/5",
           },
           cell: ({ row }) => (
-            <Link
+            <WorkLink
               className="inline-flex min-h-11 max-w-full items-center text-primary hover:underline"
               href={ticketFieldPath(row.original.id)}
             >
               {row.original.name}
-            </Link>
+            </WorkLink>
           ),
         }),
         columnHelper.accessor("key", { header: t("key"), meta: { label: t("key"), filter: { kind: "text" } } }),
@@ -88,10 +90,12 @@ export function TicketFieldsList({ onCreate }: { onCreate: () => void }) {
         title={t("title")}
         description={t("description")}
         action={
-          <Button onClick={onCreate}>
-            <Plus />
-            {t("create")}
-          </Button>
+          !readOnly && (
+            <Button onClick={onCreate}>
+              <Plus />
+              {t("create")}
+            </Button>
+          )
         }
       />
       <AdministrationTable

@@ -15,6 +15,7 @@ import { TicketTemplateActivation } from "./TicketTemplateActivation";
 import { TicketTemplateSnapshot } from "./TicketTemplateSnapshot";
 import { InstantDate } from "#/features/account/time-zone/Instant.tsx";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
 
 type Selection = { id: string; mode: "view" | "edit" };
 
@@ -88,6 +89,7 @@ function VersionPanel({
 
 /** Inspect immutable versions side by side with their history; edit a full snapshot separately. */
 export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }) {
+  const readOnly = useReadOnlyWork();
   const t = useTranslations("ticketTypes.history");
   const errorText = useErrorText();
   const sdk = useSDK();
@@ -123,18 +125,20 @@ export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }
           title={t("title")}
           description={t("description")}
           action={
-            <Button
-              disabled={!active || !query.isSuccess || query.isFetching}
-              onClick={() => {
-                if (active) {
-                  setConfirmed(false);
-                  setSelection({ id: active.id, mode: "edit" });
-                }
-              }}
-            >
-              <Plus />
-              {t("createVersion")}
-            </Button>
+            !readOnly && (
+              <Button
+                disabled={!active || !query.isSuccess || query.isFetching}
+                onClick={() => {
+                  if (active) {
+                    setConfirmed(false);
+                    setSelection({ id: active.id, mode: "edit" });
+                  }
+                }}
+              >
+                <Plus />
+                {t("createVersion")}
+              </Button>
+            )
           }
         />
       )}

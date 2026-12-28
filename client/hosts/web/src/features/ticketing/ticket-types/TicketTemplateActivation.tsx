@@ -28,6 +28,7 @@ import {
 } from "./ticket-template-management-model";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
+import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
 
 const snapshotDraft = (version: TemplateVersion) => version.fields.map((field) => draftFromSnapshot(field));
 
@@ -44,6 +45,7 @@ export function TicketTemplateActivation({
   onActivated: (id: string) => void;
 }) {
   const t = useTranslations("ticketTypes.activation");
+  const readOnly = useReadOnlyWork();
   const { open } = useDialogs();
   const sdk = useSDK();
   const recoverSession = useSessionRecovery();
@@ -66,7 +68,7 @@ export function TicketTemplateActivation({
 
   const changed = changes.added.length + changes.removed.length + changes.changed.length > 0;
   useWarnBeforeLeaving(() => changed);
-  const canActivate = valid && changed && !needsReview && !pending;
+  const canActivate = valid && changed && !needsReview && !pending && !readOnly;
 
   async function refresh() {
     if (lock.current) {

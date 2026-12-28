@@ -6,9 +6,8 @@ import { Alert, AlertDescription } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@taskmigo/ui/Dialog";
 import type { DialogControl } from "@taskmigo/ui/Dialogs";
-import { FormInput, FormSelectTrigger } from "@taskmigo/ui/Form";
+import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
-import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Select";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { Form } from "#/internal/shared/Form.tsx";
@@ -27,10 +26,7 @@ const failures = new Map([
 const failure = (error: Error) =>
   (error instanceof SdkRequestError && failures.get(error.status as 400)) || "unconfirmed";
 
-/** One named Organization or Project needs its identity, so it is chosen through the API. */
-const choices = ["instance", "every_organization", "every_project", "everywhere"] as const;
-
-const emptyStatement = { code: "", description: "", appliesTo: "instance" as (typeof choices)[number] };
+const emptyStatement = { code: "", description: "" };
 const requireCode = ({ value }: { value: typeof emptyStatement }) => (value.code.trim() ? undefined : "blank");
 
 /** Stores the draft under a code and adds it to the chosen Roles. Resolves to the code. */
@@ -47,7 +43,6 @@ export function CreateStatementDialog({
   const mutation = useCreateStatement();
   const errorText = useErrorText();
   const id = useId();
-  const items = choices.map((value) => ({ value, label: t(`appliesTo.${value}`) }));
 
   const form = useForm({
     defaultValues: emptyStatement,
@@ -61,7 +56,7 @@ export function CreateStatementDialog({
         await mutation.mutateAsync({
           code,
           ...(description && { description }),
-          statement: { ...draft, appliesTo: { kind: value.appliesTo } },
+          statement: draft,
         });
 
         dialog.close(code);
@@ -112,29 +107,6 @@ export function CreateStatementDialog({
                   value={field.state.value}
                   onChange={(event) => field.handleChange(event.target.value)}
                 />
-              )}
-            </form.Field>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor={id + "-applies-to"}>{t("appliesTo.label")}</Label>
-            <form.Field name="appliesTo">
-              {(field) => (
-                <Select
-                  items={items}
-                  value={field.state.value}
-                  onValueChange={(next) => next !== null && field.handleChange(next)}
-                >
-                  <FormSelectTrigger id={id + "-applies-to"}>
-                    <SelectValue />
-                  </FormSelectTrigger>
-                  <SelectContent>
-                    {items.map(({ value, label }) => (
-                      <SelectItem key={value} value={value}>
-                        {label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
               )}
             </form.Field>
           </div>

@@ -1,28 +1,16 @@
 import type { SdkClient } from "@taskmigo/sdk";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
-import { editGroupPath, editRolePath, groupPath, rolePath, routes } from "#/routes.ts";
 import type { AccessEntry, AccessKind, InheritedEntry } from "../AccessList.tsx";
 import type { AssignmentKind } from "../AssignmentPicker.tsx";
 
 /** Groups and Roles are managed on the same screens: both have a profile and two kinds of assignments. */
 export type AccessResourceKind = "groups" | "roles";
 
-export const accessResources = {
-  groups: {
-    list: routes.groups,
-    create: routes.newGroup,
-    detail: groupPath,
-    edit: editGroupPath,
-    assignments: ["groups", "roles"],
-  },
-  roles: {
-    list: routes.roles,
-    create: routes.newRole,
-    detail: rolePath,
-    edit: editRolePath,
-    assignments: ["roles", "statements"],
-  },
-} as const satisfies Record<AccessResourceKind, { assignments: readonly AssignmentKind[]; [part: string]: unknown }>;
+/** What each kind can be assigned. */
+export const accessAssignments = {
+  groups: ["groups", "roles"],
+  roles: ["roles", "statements"],
+} as const satisfies Record<AccessResourceKind, readonly AssignmentKind[]>;
 
 export const accessKinds = { groups: "group", roles: "role", statements: "statement" } as const satisfies Record<
   AssignmentKind,

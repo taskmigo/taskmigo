@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import type { SdkClient } from "@taskmigo/sdk";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription } from "@taskmigo/ui/Alert";
 import { Badge } from "@taskmigo/ui/Badge";
@@ -26,12 +27,15 @@ import type { AccessEntry } from "./AccessList.tsx";
 
 export type Choice = AccessEntry;
 export type AssignmentKind = "groups" | "roles" | "statements";
+/** People can be picked too, but nothing can have them assigned. */
+type PickerKind = AssignmentKind | "people";
 
 const pageSize = 10;
 
 type Item = {
   id?: string | null | undefined;
   code?: string | null | undefined;
+  username?: string | null | undefined;
   displayName?: string | null | undefined;
   description?: string | null | undefined;
   effect?: string | null | undefined;
@@ -39,7 +43,7 @@ type Item = {
 };
 
 /** A Statement has no display name: its code names it, and its description and effect tell what it does. */
-function toChoice({ id, code, displayName, description, effect }: Item): Choice | undefined {
+function toChoice({ id, username, code = username, displayName, description, effect }: Item): Choice | undefined {
   if (!id) {
     return;
   }
@@ -47,6 +51,22 @@ function toChoice({ id, code, displayName, description, effect }: Item): Choice 
   return effect
     ? { id, code: code ?? "", displayName: code ?? id, description, effect }
     : { id, code: code ?? "", displayName: displayName ?? code ?? id };
+}
+
+async function search(sdk: SdkClient, kind: PickerKind, page: number, text: string, signal: AbortSignal) {
+  const term = text.trim();
+
+  if (kind !== "people") {
+    return unwrapSdkResult(await sdk[kind].list({ page, pageSize, ...(term && { search: term }) }, { signal }));
+  }
+
+  const names = ["username", "firstName", "lastName"].map(
+    (field) => `contains(object.${field}, ${JSON.stringify(term)})`,
+  );
+
+  const expression = `object.status == "ACTIVE"${term && ` && (${names.join(" || ")})`}`;
+
+  return unwrapSdkResult(await sdk.users.list({ page, pageSize, expression }, { signal }));
 }
 
 /** Whether the item is the given Group or Role, or contains it at any depth. */
@@ -77,16 +97,17 @@ function ChoiceText({ choice }: { choice: Choice }) {
   );
 }
 
-/** Picks Groups, Roles or Statements. The draft survives searching and paging and is only returned on Done. */
+/** Picks Groups, Roles, Statements or active people. The draft survives searching and paging and is only returned on Done. */
 export function AssignmentPicker({
   kind,
   selected,
   description,
   excludeId,
   fixed = [],
+  single = false,
   dialog,
 }: {
-  kind: AssignmentKind;
+  kind: PickerKind;
   selected: readonly Choice[];
   /** Replaces the default copy, which speaks of a new person. */
   description?: string | undefined;
@@ -94,21 +115,22 @@ export function AssignmentPicker({
   excludeId?: string | undefined;
   /** Assigned whatever is chosen, so shown as chosen and not to be unchecked. */
   fixed?: readonly Choice[] | undefined;
+  /** Keeps only the last one chosen. */
+  single?: boolean;
   dialog: DialogControl<Choice[]>;
 }) {
   const t = useTranslations("people.picker");
   const sdk = useSDK();
   const errorText = useErrorText();
   const [draft, setDraft] = useState<Choice[]>([...selected]);
-  const [search, setSearch] = useState("");
+  const [text, setText] = useState("");
   const [page, setPage] = useState(1);
   const chosen = [...fixed.filter((choice) => !draft.some((item) => item.id === choice.id)), ...draft];
 
   const query = useQuery({
-    queryKey: ["assignable", kind, search, page],
+    queryKey: ["assignable", kind, text, page],
     gcTime: 0,
-    queryFn: async ({ signal }) =>
-      unwrapSdkResult(await sdk[kind].list({ page, pageSize, ...(search.trim() && { search }) }, { signal })),
+    queryFn: async ({ signal }) => search(sdk, kind, page, text, signal),
   });
 
   const items = (query.data?.data ?? []).flatMap((item) => {
@@ -122,7 +144,7 @@ export function AssignmentPicker({
   function toggle(choice: Choice, on: boolean) {
     setDraft((current) =>
       on
-        ? [...current.filter((item) => item.id !== choice.id), choice]
+        ? [...current.filter((item) => !single && item.id !== choice.id), choice]
         : current.filter((item) => item.id !== choice.id),
     );
   }
@@ -143,10 +165,10 @@ export function AssignmentPicker({
         </div>
         <FormInput
           aria-label={t(`${kind}.search`)}
-          placeholder={t("searchPlaceholder")}
-          value={search}
+          placeholder={t(kind === "people" ? "searchPeople" : "searchPlaceholder")}
+          value={text}
           onChange={(event) => {
-            setSearch(event.target.value);
+            setText(event.target.value);
             setPage(1);
           }}
         />

@@ -385,3 +385,78 @@ describe("Ticket Fields", { meta: { requirement: ["TICKET-FIELD-UI-0001"] } }, (
     },
   );
 });
+
+describe(
+  "labels with hidden characters",
+  { meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] } },
+  () => {
+    const hidden = "Se\u200Bverity";
+    const long = `${"a".repeat(100)}  ${"b".repeat(99)} `;
+
+    test(
+      "the create form keeps a refused label with its reason",
+      { meta: { testcase: ["TICKETS-TC-0108:7qnh4ygl"] } },
+      async () => {
+        const create = vi.fn().mockResolvedValueOnce(refused(400)).mockResolvedValueOnce({ ok: true, value: field });
+        open(<TicketFieldsManagement />, { ticketFields: { create } });
+        await userEvent.click(button("Create ticket field"));
+        await userEvent.fill(text("Key"), "severity");
+        const label = page.getByRole("textbox", { name: /^Field label/ });
+        await userEvent.fill(label, hidden);
+        await userEvent.click(page.getByRole("combobox", { name: "Data type" }));
+        await userEvent.click(page.getByRole("option").first());
+        await userEvent.click(button("Create ticket field"));
+
+        await expect.element(page.getByRole("alert")).toBeVisible();
+        await expect.element(label).toHaveValue(hidden);
+        await userEvent.fill(label, "Severity");
+        await userEvent.click(button("Create ticket field"));
+
+        await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/work/ticket-fields/f1"));
+      },
+    );
+
+    test(
+      "the label editor keeps a refused label, and shows a saved one as the server stored it",
+      { meta: { testcase: ["TICKETS-TC-0108:7qnh4ygl"] } },
+      async () => {
+        const updateLabels = vi
+          .fn()
+          .mockResolvedValueOnce(refused(400))
+          .mockResolvedValueOnce({ ok: true, value: { ...field, labels: { en: "Impact level" } } });
+
+        open(<TicketFieldDetails id="f1" />, {
+          ticketFields: { get: async () => ({ ok: true, value: field }), updateLabels },
+        });
+
+        const label = page.getByRole("textbox", { name: /^Field label/ });
+        await userEvent.fill(label, hidden);
+        await userEvent.click(button("Save changes"));
+
+        await expect.element(page.getByRole("alert")).toBeVisible();
+        await expect.element(label).toHaveValue(hidden);
+        await userEvent.fill(label, "Impact  level");
+        await userEvent.click(button("Save changes"));
+
+        await expect.element(label).toHaveValue("Impact level");
+      },
+    );
+
+    test("a label is measured as it will be stored", { meta: { testcase: ["TICKETS-TC-0103:FBOq_NUn"] } }, async () => {
+      const stored = `${"a".repeat(100)} ${"b".repeat(99)}`;
+
+      const updateLabels = vi.fn().mockResolvedValue({ ok: true, value: { ...field, labels: { en: stored } } });
+
+      open(<TicketFieldDetails id="f1" />, {
+        ticketFields: { get: async () => ({ ok: true, value: field }), updateLabels },
+      });
+
+      const label = page.getByRole("textbox", { name: /^Field label/ });
+      await userEvent.fill(label, long);
+      await userEvent.click(button("Save changes"));
+
+      expect(updateLabels).toHaveBeenCalledWith({ id: "f1", labels: { en: long } });
+      await expect.element(label).toHaveValue(stored);
+    });
+  },
+);

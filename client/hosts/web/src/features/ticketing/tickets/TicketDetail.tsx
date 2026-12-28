@@ -35,6 +35,7 @@ import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBad
 import { propertyGrid, TicketWorkspace } from "./TicketWorkspace";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
+import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
 
 function TicketFieldValue({ field, value }: { field: TemplateField; value: unknown }) {
   const label = useLabel();
@@ -137,6 +138,7 @@ export function TicketDetail({
   renderTitle?: (state: { title?: string; loading: boolean }) => ReactNode;
 }) {
   const t = useTranslations("tickets.detail");
+  const readOnly = useReadOnlyWork();
   const sdk = useSDK();
   const errorText = useErrorText();
 
@@ -154,7 +156,7 @@ export function TicketDetail({
   const typesResource = useQuery({
     queryKey: ["ticketTypes"],
     gcTime: 0,
-    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketTypes.list({ signal })),
+    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketTypes.list({}, { signal })),
   });
 
   const types = typesResource.isSuccess ? typesResource.data.data : [];
@@ -206,9 +208,11 @@ export function TicketDetail({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h1 className="min-w-0 flex-1 text-2xl font-semibold tracking-tight break-words">{ticket.title}</h1>
             {/* The Ticket is read again after a save, or once back online. A form opened before would send the old values. */}
-            <Button type="button" disabled={resource.fetchStatus !== "idle"} onClick={() => setEditing(true)}>
-              {t("edit")}
-            </Button>
+            {!readOnly && (
+              <Button type="button" disabled={resource.fetchStatus !== "idle"} onClick={() => setEditing(true)}>
+                {t("edit")}
+              </Button>
+            )}
           </div>
           <TicketProperties
             ticket={ticket}
@@ -243,6 +247,7 @@ function TicketEditor({
   onSaved: () => void;
 }) {
   const t = useTranslations("tickets.detail");
+  const readOnly = useReadOnlyWork();
   const errorText = useErrorText();
   const label = useLabel();
   const mutation = useUpdateTicket(ticket.id);
@@ -315,7 +320,7 @@ function TicketEditor({
             <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" disabled={saving || readOnly}>
               {saving ? t("saving") : t("save")}
             </Button>
           </div>

@@ -3,12 +3,12 @@
 import { createColumnHelper } from "@tanstack/react-table";
 import { ChevronRight, ClipboardList } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useMemo } from "react";
 import type { Ticket, TicketType } from "@taskmigo/protocol";
 import { Badge } from "@taskmigo/ui/Badge";
 import { linkButtonVariants } from "@taskmigo/ui/Button";
 import type { DataTableFeatures } from "@taskmigo/ui/DataTable";
+import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import { ticketPath } from "#/routes.ts";
 import { InstantDate } from "#/features/account/time-zone/Instant.tsx";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
@@ -33,10 +33,10 @@ export function useTicketColumns(types: readonly TicketType[]) {
           cellClassName: "max-w-sm whitespace-normal font-medium",
         },
         cell: ({ row, getValue }) => (
-          <Link className="flex items-center gap-3 hover:text-primary" href={ticketPath(row.original.id)}>
+          <WorkLink className="flex items-center gap-3 hover:text-primary" href={ticketPath(row.original.id)}>
             <ClipboardList className="size-4 shrink-0 text-muted-foreground" />
             {getValue()}
-          </Link>
+          </WorkLink>
         ),
       }),
       columnHelper.accessor("status", {
@@ -83,13 +83,13 @@ export function useTicketColumns(types: readonly TicketType[]) {
         header: () => <span className="sr-only">{t("open")}</span>,
         enableHiding: false,
         cell: ({ row }) => (
-          <Link
+          <WorkLink
             href={ticketPath(row.original.id)}
             aria-label={t("openTicket", { title: row.original.title })}
             className={linkButtonVariants("ghost", undefined, "md", true)}
           >
             <ChevronRight />
-          </Link>
+          </WorkLink>
         ),
       }),
     ]);
