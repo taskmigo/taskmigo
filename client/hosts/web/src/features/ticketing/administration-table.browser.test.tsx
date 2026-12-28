@@ -36,7 +36,13 @@ test.each([
   ["Ticket Types", TicketTypesManagement],
 ])(
   "the %s list drops its filter and sorting when it is left, and reports no console error",
-  { meta: { requirement: ["TICKET-TYPE-UI-0001"], issue: ["taskmigo/taskmigo#667", "taskmigo/taskmigo#671"] } },
+  {
+    meta: {
+      requirement: ["TICKET-TYPE-UI-0001"],
+      issue: ["taskmigo/taskmigo#667", "taskmigo/taskmigo#671"],
+      testcase: ["TKT-442:IqVV9-TO"],
+    },
+  },
   async (_, Management) => {
     const consoleError = vi.spyOn(console, "error");
     const client = new QueryClient();

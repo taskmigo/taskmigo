@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.taskmigo.authorization.core.AuthorizationException;
 import java.time.Duration;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -82,6 +83,7 @@ class StatementTargetPathMatcherTest {
      * Given: the case-insensitive Unicode literal shape associated with RE2/J compile-time looping.
      * Expect: compilation fails closed inside the same bounded budget used for hot-path regression checks.
      */
+    @Tag("testcase:TKT-143:CM72jkUw")
     @Test
     @DisplayName("rejects known compile-time regex hazards within budget")
     void shouldRejectKnownCompileTimeHazardBeforeRegexEngineRuns() {

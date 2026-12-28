@@ -90,6 +90,7 @@ class HeldDelegationTest {
 
     /// Given: a matching Allow beside a Statement whose condition cannot be read, fails, or gives no yes or no.
     /// Expect: the change is refused, whether that Statement allows or denies.
+    @Tag("testcase:TKT-744:ZDSY-QeD")
     @ParameterizedTest
     @EnumSource(Effect.class)
     @Tag("requirement:AUTHORIZATION-BR-0038")
@@ -116,6 +117,7 @@ class HeldDelegationTest {
 
     /// Given: conditions about each fact of a change that gives one Role with one Statement.
     /// Expect: each condition sees the fact.
+    @Tag("testcase:TKT-743:KPihoXZz")
     @ParameterizedTest
     @CsvSource(
         delimiter = '|',

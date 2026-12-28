@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -42,6 +43,7 @@ class ListQueryMultiSortContractTest {
      * Given: a request with sortBy values "name" and "-createdAt", both allow-listed as sortable.
      * Expect: the compiled query preserves priority and maps the prefix to ASC then DESC directions.
      */
+    @Tag("testcase:TKT-324:61AGdVnA")
     @Test
     @DisplayName("compiles repeated sortBy values in priority order")
     void shouldCompileMultipleSortFieldsWhenRequestContainsRepeatedSortByValues() {

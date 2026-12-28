@@ -25,6 +25,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -60,6 +61,7 @@ class UserDeletionLifecycleIntegrationTest extends ApiIntegrationTestSupport {
      * Given: an active User with direct access plus OAuth authorization/session state.
      * Expect: non-zero retention preserves PII but immediately removes active access/session state.
      */
+    @Tag("testcase:TKT-284:OiAC1iUA")
     @Test
     @DisplayName("retains PII while immediately revoking access for non-zero retention")
     void shouldRetainUserAndRevokeAccessWhenRetentionIsNonZero() {
@@ -102,6 +104,9 @@ class UserDeletionLifecycleIntegrationTest extends ApiIntegrationTestSupport {
      * Given: zero retention and a User carrying every purgeable identity/access category plus historical audit PII.
      * Expect: DELETE synchronously leaves only the stable tombstone identity/lifecycle data and releases unique values.
      */
+    @Tag("testcase:TKT-190:gLmQVqXo")
+    @Tag("testcase:TKT-285:d2YBYA8B")
+    @Tag("testcase:TKT-291:_-b9y9z4")
     @Test
     @DisplayName("tombstones synchronously and scrubs PII when retention is zero")
     void shouldTombstoneSynchronouslyWhenRetentionIsZero() {

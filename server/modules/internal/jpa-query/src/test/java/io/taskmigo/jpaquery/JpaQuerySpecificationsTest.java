@@ -9,6 +9,7 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -46,6 +47,7 @@ class JpaQuerySpecificationsTest {
      * Given: mandatory Object Authorization and an untrusted client filter equivalent to `condition || true`.
      * Expect: the client OR remains nested below a system-owned top-level authorization AND.
      */
+    @Tag("testcase:TKT-116:wN9iMvB-")
     @Test
     @DisplayName("keeps mandatory authorization outside a client OR tautology")
     void shouldKeepAuthorizationOutsideClientOrWhenComposing() {

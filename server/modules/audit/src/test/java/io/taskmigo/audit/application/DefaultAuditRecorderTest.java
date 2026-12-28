@@ -21,6 +21,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
@@ -89,6 +90,7 @@ class DefaultAuditRecorderTest {
      * Given: a trusted Worker context with the original User actor and job identifier.
      * Expect: the immutable event retains the User actor rather than substituting the Worker.
      */
+    @Tag("testcase:TKT-184:bcDCb3VX")
     @Test
     @DisplayName("records user attribution independently of worker execution")
     void shouldRecordOriginalActorWhenWorkerExecutesJob() {

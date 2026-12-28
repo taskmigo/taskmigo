@@ -32,6 +32,8 @@ class StatementApplicabilityIntegrationTest extends AccessScopeTestSupport {
     /// place.
     /// Expect: the Allow gives access exactly there, the Object Deny hides exactly there, and the Request Deny refuses
     /// exactly there. Somebody who does not have the Statements gets nothing from them.
+    @Tag("testcase:TKT-777:GyWu45NW")
+    @Tag("testcase:TKT-780:JwOdX5w5")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0032")
     @Tag("requirement:AUTHORIZATION-BR-0033")
@@ -93,6 +95,7 @@ class StatementApplicabilityIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: an Allow of the Organization with a Deny of the Instance, and the other way round.
     /// Expect: the Deny wins both times, also over a System Operator.
+    @Tag("testcase:TKT-781:Tcmh8-xo")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0022")
     @Tag("requirement:AUTHORIZATION-BR-0033")
@@ -128,6 +131,7 @@ class StatementApplicabilityIntegrationTest extends AccessScopeTestSupport {
     /// Given: conditions that ask for the Roles of the person, owned by the Instance and by an Organization, and Roles
     /// with one code in both.
     /// Expect: each condition sees only the Roles of the owner of its Statement.
+    @Tag("testcase:TKT-784:2ztx-Ib1")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0035")
     @DisplayName("lets a condition see the roles of the owner of its statement")
@@ -160,6 +164,8 @@ class StatementApplicabilityIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: every choice, and none.
     /// Expect: it is read back as chosen; without a choice the Statement counts where it is owned.
+    @Tag("testcase:TKT-779:PKVJtSc2")
+    @Tag("testcase:TKT-793:RQ6MxHZW")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0020")
     @Tag("requirement:AUTHORIZATION-BR-0032")
@@ -195,6 +201,8 @@ class StatementApplicabilityIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: choices that an Organization or a Project cannot make, and choices that name nothing or too much.
     /// Expect: each is refused, also for a System Operator, without telling what exists, and nothing is stored.
+    @Tag("testcase:TKT-793:RQ6MxHZW")
+    @Tag("testcase:TKT-795:NpfGP5Wn")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0020")
     @DisplayName("refuses choices that are not possible")
@@ -250,6 +258,7 @@ class StatementApplicabilityIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: a draft for every Organization, and inputs in the Instance, an Organization and a Project.
     /// Expect: the playground decides like the real request, before and after the draft is stored.
+    @Tag("testcase:TKT-796:AuspE97R")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0020")
     @Tag("requirement:AUTHORIZATION-FR-0010")
@@ -327,6 +336,7 @@ class StatementApplicabilityIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: inputs that select an access scope that does not exist, or an operation that supports none.
     /// Expect: the playground says so instead of answering for the Instance.
+    @Tag("testcase:TKT-796:AuspE97R")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0020")
     @DisplayName("reports a selection that a real request could not make")
@@ -348,6 +358,7 @@ class StatementApplicabilityIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: a draft of Delegation scope.
     /// Expect: it is refused with a reason, and creating it from the playground stores nothing.
+    @Tag("testcase:TKT-797:KowfWZoh")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0020")
     @DisplayName("does not test a draft of delegation scope")

@@ -34,6 +34,7 @@ class OrganizationProjectPersistenceIntegrationTest {
      * Expect: the repeated Organization key, unknown parent, and duplicate Project key in one Organization are
      * rejected, while the same Project key in the second Organization is stored successfully.
      */
+    @Tag("testcase:TKT-534:qpPmv85Z")
     @Test
     @Tag("requirement:WORKSPACE-BR-0001")
     @Tag("requirement:WORKSPACE-AC-0002")

@@ -9,6 +9,7 @@ test.describe("Template versions", () => {
         { type: "requirement", description: "TICKET-TEMPLATE-FR-0007" },
         { type: "requirement", description: "TICKET-TEMPLATE-AC-0002" },
         { type: "requirement", description: "TICKET-FIELD-UI-0001" },
+        { type: "testcase", description: "TKT-462:xYhnn0JG" },
       ],
     },
     async ({ taskmigo }) => {
@@ -256,6 +257,7 @@ test.describe("Template versions", () => {
         { type: "requirement", description: "TICKET-TEMPLATE-FR-0007" },
         { type: "requirement", description: "TICKET-TYPE-FR-0003" },
         { type: "requirement", description: "TICKET-FIELD-UI-0001" },
+        { type: "testcase", description: "TKT-463:owhwHUCB" },
       ],
     },
     async ({ taskmigo }) => {

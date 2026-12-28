@@ -176,6 +176,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         }
     }
 
+    @Tag("testcase:TKT-035:yXLKKqff")
     @Test
     @DisplayName("Ticket PATCH null removes an optional custom value while preserving the historical schema")
     void shouldRemoveOptionalCustomValueThroughHttpPatch() {
@@ -196,6 +197,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     ///
     /// The text is random so that PostgreSQL cannot compress it: an index entry is limited to 2,704 bytes after
     /// compression, and repeated characters would stay below that limit.
+    @Tag("testcase:TKT-014:xfCT9Z8G")
     @ParameterizedTest(name = "{0}")
     @CsvSource({ "ASCII,a,z", "Vietnamese,Ạ,ỹ", "CJK,一,鿋", "Emoji,😀,🙏" })
     @Tag("requirement:TICKET-FR-0004")
@@ -257,6 +259,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             .containsExactly("Short", "Long");
     }
 
+    @Tag("testcase:TKT-194:X7E-i0YE")
     @Test
     @Tag("requirement:AUDIT-FR-0011")
     @Tag("requirement:AUDIT-FR-0012")
@@ -283,6 +286,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
             .contains("\"field\":\"customFields.note\"", "\"before\":\"first\"");
     }
 
+    @Tag("testcase:TKT-196:c1pTqvCx")
     @Test
     @Tag("requirement:AUDIT-FR-0012")
     @Tag("issue:569")
@@ -296,6 +300,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         );
     }
 
+    @Tag("testcase:TKT-038:Al5j9QUs")
     @Test
     @DisplayName("unknown Ticket returns the controlled not-found error contract")
     void shouldReturnNotFoundForUnknownTicket() {
@@ -336,6 +341,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a retired Type with a valid current Template and a valid Ticket creation request.
      * Expect: HTTP 409 and no Ticket created; the same request succeeds after reactivation.
      */
+    @Tag("testcase:TKT-026:AfUPsPqn")
     @Test
     @DisplayName("should return conflict when creating a Ticket for a retired Type")
     void shouldReturnConflictWhenCreatingTicketForRetiredType() {
@@ -382,6 +388,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(registered).contains(key).contains("NUMBER").contains("sortable");
     }
 
+    @Tag("testcase:TKT-008:SkQUMDnE")
     @Test
     @Tag("requirement:TICKET-FIELD-FR-0007")
     @DisplayName("field label changes keep omitted languages, remove null translations and fail as a whole")
@@ -413,6 +420,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(parse(this.api().get(path)).path("data").path("labels")).isEqualTo(parse(expected));
     }
 
+    @Tag("testcase:TKT-017:Za5xPq9B")
     @Test
     @Tag("requirement:TICKET-FIELD-FR-0008")
     @Tag("requirement:TICKET-FIELD-FR-0009")
@@ -486,6 +494,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         ).isFalse();
     }
 
+    @Tag("testcase:TKT-004:Qv8wHVOO")
     @Test
     @DisplayName("field management reports domain failures and retains archived definitions")
     void shouldExposeFieldLifecycleAndErrorContract() {
@@ -518,6 +527,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         );
     }
 
+    @Tag("testcase:TKT-023:sgHLLcnV")
     @Test
     @DisplayName(
         "creates Type with an active template in one request and returns historical schema with Ticket details"
@@ -570,6 +580,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
      * Expect: read and list expose the updated blue OKLCH color and BUG; invalid icon values and numeric colors return
      * HTTP 422 without applying a simultaneous rename; explicit reset persists neutral appearance.
      */
+    @Tag("testcase:TKT-027:F7ZfmTaJ")
     @Test
     @DisplayName("should persist and validate Ticket Type appearance through the HTTP API")
     void shouldPersistAppearanceWhenTypeIsCreatedAndUpdated() {
@@ -708,6 +719,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: an active Type with an existing key and initial Template.
      * Expect: HTTP 409 DOMAIN_CONFLICT and unchanged Type and schema count.
      */
+    @Tag("testcase:TKT-024:iEqDiSbt")
     @Test
     @DisplayName("should reject creation when a Ticket Type key already exists")
     void shouldRejectCreationWhenTicketTypeKeyAlreadyExists() {
@@ -734,6 +746,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a unique key, whitespace-only name and empty initial Field set.
      * Expect: HTTP 422 VALIDATION_ERROR identifying name; no resource is created.
      */
+    @Tag("testcase:TKT-024:iEqDiSbt")
     @Test
     @DisplayName("should reject Type creation when its name is blank")
     void shouldRejectTypeCreationWhenNameIsBlank() {
@@ -763,6 +776,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a unique Type key and a nonexistent Field id.
      * Expect: HTTP 404 DOMAIN_NOT_FOUND and no new Type or schema.
      */
+    @Tag("testcase:TKT-023:sgHLLcnV")
     @Test
     @DisplayName("should roll back Type creation when an initial Field is unknown")
     void shouldRollbackTypeCreationWhenInitialFieldIsUnknown() {
@@ -787,6 +801,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: an existing archived Field and a unique Type key.
      * Expect: HTTP 409 DOMAIN_CONFLICT and no new Type or schema.
      */
+    @Tag("testcase:TKT-004:Qv8wHVOO")
     @Test
     @DisplayName("should roll back Type creation when an initial Field is archived")
     void shouldRollbackTypeCreationWhenInitialFieldIsArchived() {
@@ -815,6 +830,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: an authenticated System User with matching explicit POST and PATCH denies, an active Type and a retired Type.
      * Expect: all four management mutations return HTTP 403 FORBIDDEN; no Type, Template or metadata changes.
      */
+    @Tag("testcase:TKT-028:Ytzj1kG4")
     @Test
     @DisplayName("should preserve Ticket Types when management requests are denied")
     void shouldPreserveTicketTypesWhenManagementRequestsAreDenied() {
@@ -860,6 +876,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
      * Expect: the denied activation returns HTTP 403 and leaves every original version unchanged;
      * the actor can still activate a version for the other Type.
      */
+    @Tag("testcase:TKT-032:KvSEJLBL")
     @Test
     @DisplayName("should preserve Template history when activation is denied for the selected Type")
     void shouldPreserveTemplateHistoryWhenActivationIsDenied() {
@@ -902,6 +919,7 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: an authenticated System User with explicit POST and PATCH denies and an active numeric Field.
      * Expect: registration, rename and archive return HTTP 403 FORBIDDEN with no persisted changes.
      */
+    @Tag("testcase:TKT-006:ZdHcaH9D")
     @Test
     @DisplayName("should preserve Ticket Fields when management requests are denied")
     void shouldPreserveTicketFieldsWhenManagementRequestsAreDenied() {

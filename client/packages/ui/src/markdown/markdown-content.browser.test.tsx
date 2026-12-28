@@ -62,7 +62,7 @@ describe.each([
     ["yaml", "enabled: true", "true", "YAML"],
     ["java", "class Ticket {}", "class", "Java"],
     ["sql", "SELECT id", "SELECT", "SQL"],
-  ])("names and colors %s", async (language, code, keyword, name) => {
+  ])("names and colors %s", { meta: { testcase: ["TKT-362:el1KZxN8"] } }, async (language, code, keyword, name) => {
     render(show("```" + language + "\n" + code + "\n```"));
     const token = page.getByRole("code").getByText(keyword, { exact: true });
     await expect.element(token).toBeVisible();
@@ -161,20 +161,24 @@ describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, ()
     expect(container).toHaveTextContent(/^Second$/);
   });
 
-  it("shows the state of each task and keeps its links", { meta: { issue: ["taskmigo/taskmigo#628"] } }, async () => {
-    read("- [x] Done\n- [ ] See [docs](/work)");
-    const pending = page.getByRole("checkbox", { name: "Not completed", exact: true });
-    await expect.element(page.getByRole("checkbox", { name: "Completed", exact: true })).toBeChecked();
-    await expect.element(pending).toBeDisabled();
+  it(
+    "shows the state of each task and keeps its links",
+    { meta: { issue: ["taskmigo/taskmigo#628"], testcase: ["TKT-361:i5Hen3Eq"] } },
+    async () => {
+      read("- [x] Done\n- [ ] See [docs](/work)");
+      const pending = page.getByRole("checkbox", { name: "Not completed", exact: true });
+      await expect.element(page.getByRole("checkbox", { name: "Completed", exact: true })).toBeChecked();
+      await expect.element(pending).toBeDisabled();
 
-    await page
-      .getByRole("listitem")
-      .last()
-      .click({ position: { x: 8, y: 8 } });
+      await page
+        .getByRole("listitem")
+        .last()
+        .click({ position: { x: 8, y: 8 } });
 
-    await expect.element(pending).not.toBeChecked();
-    await expect.element(page.getByRole("link", { name: "docs" })).toBeVisible();
-  });
+      await expect.element(pending).not.toBeChecked();
+      await expect.element(page.getByRole("link", { name: "docs" })).toBeVisible();
+    },
+  );
 
   it("separates tasks from the ordinary items of one list", () => {
     const root = read("- [x] Task\n- Item");
@@ -217,7 +221,7 @@ describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, ()
     expect([...root.querySelectorAll("ol > li")].map((note) => note.textContent)).toEqual(["Note B", "Note A"]);
   });
 
-  it("renders raw HTML as inert visible text", () => {
+  it("renders raw HTML as inert visible text", { meta: { testcase: ["TKT-360:RoWHVjPW"] } }, () => {
     const root = read("<script>alert(1)</script>\n\nInline <img src=x onerror=alert(1)>");
     expect(root).toHaveTextContent("<script>alert(1)</script>");
     expect(root).toHaveTextContent("<img src=x onerror=alert(1)>");
@@ -233,7 +237,7 @@ describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, ()
     },
   );
 
-  it("links to images instead of requesting them", () => {
+  it("links to images instead of requesting them", { meta: { testcase: ["TKT-360:RoWHVjPW"] } }, () => {
     const root = read("![Screenshot](https://example.com/a.png)\n\n[![Badge](https://example.com/b.png)](/work)");
     expect(root.querySelector("img")).toBeNull();
 

@@ -8,9 +8,13 @@ test.describe("Administrator-managed passwords", () => {
   test(
     "a temporary password must be replaced before the User can sign in",
     {
-      annotation: ["USER-FR-0009", "USER-AC-0012", "AUTHENTICATION-FR-0006", "AUTHENTICATION-AC-0009"].map(
-        (description) => ({ type: "requirement", description }),
-      ),
+      annotation: [
+        ...["USER-FR-0009", "USER-AC-0012", "AUTHENTICATION-FR-0006", "AUTHENTICATION-AC-0009"].map((description) => ({
+          type: "requirement",
+          description,
+        })),
+        { type: "testcase", description: "TKT-525:flLgfw1I" },
+      ],
     },
     async ({ taskmigo, browser }) => {
       test.setTimeout(120_000);

@@ -9,6 +9,7 @@ import io.taskmigo.authorization.request.domain.RequestAuthorizationDecider.Stat
 import io.taskmigo.authorization.statement.Effect;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class RequestAuthorizationDeciderTest {
@@ -21,6 +22,7 @@ class RequestAuthorizationDeciderTest {
      * Given: an authorization operation with no target-matching rules.
      * Expect: finalizing the initial state produces a denied decision.
      */
+    @Tag("testcase:TKT-098:J-paQooL")
     @Test
     @DisplayName("defaults to deny when no request rule matches")
     void shouldDenyWhenNoRequestRuleMatches() {

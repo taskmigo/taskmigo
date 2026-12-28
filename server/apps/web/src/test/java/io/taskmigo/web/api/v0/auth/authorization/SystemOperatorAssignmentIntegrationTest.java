@@ -126,6 +126,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
     /// Given: two managers who may do everything else, and the Role itself, a Role with it two levels below, a Group
     /// that has it and a Group whose child Group has it.
     /// Expect: every request is refused, and neither the access nor the new name in it is stored.
+    @Tag("testcase:TKT-124:LZ-deENP")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0017")
     @Tag("requirement:AUTHORIZATION-AC-0019")
@@ -160,6 +161,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
     ///
     /// Given: somebody who holds the Role, and the requests that are refused to everyone else.
     /// Expect: every request succeeds, and a person who got the Role can give it to the next one.
+    @Tag("testcase:TKT-125:j-H4xywZ")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0017")
     @Tag("requirement:AUTHORIZATION-AC-0019")
@@ -209,6 +211,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
     ///
     /// Given: people who hold the Role only through a Group, a child Group or a parent Role.
     /// Expect: each of them can give it.
+    @Tag("testcase:TKT-126:m_c7baY-")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0017")
     @DisplayName("counts a system operator role that is inherited")
@@ -238,6 +241,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
     ///
     /// Given: a signed-in manager who could give the Role until it was removed from them.
     /// Expect: their next request with the same sign-in is refused.
+    @Tag("testcase:TKT-127:3XvreqFC")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0017")
     @Tag("requirement:AUTHORIZATION-BR-0014")
@@ -264,6 +268,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
     ///
     /// Given: a person, a Group and a Role that have the System Operator Role.
     /// Expect: a manager without it saves a new name and one more Role, and the System Operator Role stays.
+    @Tag("testcase:TKT-128:wnTemk2p")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0017")
     @Tag("requirement:AUTHORIZATION-AC-0019")
@@ -297,6 +302,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
     /// Given: a person and a Group that have the System Operator Role only through a Group, and a Role that has it only
     /// through another Role.
     /// Expect: a manager without it adds one more entry to the same list, and what brings the Role stays.
+    @Tag("testcase:TKT-129:LvhWVFpB")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0017")
     @DisplayName("keeps an inherited system operator role when something else changes")
@@ -327,6 +333,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
     ///
     /// Given: a person, a Group and a Role that have the System Operator Role.
     /// Expect: a manager without it removes it, and cannot add it again.
+    @Tag("testcase:TKT-130:yk7Y-4lG")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0017")
     @DisplayName("lets a manager remove the system operator role but not add it again")
@@ -354,6 +361,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
     ///
     /// Given: an Administrator, the installed Administrator Role and a Group that has it.
     /// Expect: a new person gets both, and an existing one too.
+    @Tag("testcase:TKT-720:1NrekIEJ")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0017")
     @DisplayName("lets an administrator give every other role")
@@ -381,6 +389,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
     /// set.
     /// Expect: an Administrator is refused each time and nothing changes, while a System Operator, about whom no list
     /// has to be read, gets the usual answer about an invalid body.
+    @Tag("testcase:TKT-132:ZZaAB2oX")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0017")
     @DisplayName("refuses an administrator whose request cannot be read")
@@ -421,6 +430,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
     ///
     /// Given: an Administrator who gives the Role to a person, once with and once without the list in the body.
     /// Expect: the playground denies the first request and allows the second, also for a made-up Administrator.
+    @Tag("testcase:TKT-158:UVSwZdhq")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0010")
     @Tag("requirement:AUTHORIZATION-FR-0017")
@@ -459,6 +469,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
     ///
     /// Given: ten thousand Groups that do not exist, together with one that has the System Operator Role.
     /// Expect: somebody without any access and an Administrator are both refused after few queries.
+    @Tag("testcase:TKT-135:tmnNciq0")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0017")
     @Tag("requirement:AUTHORIZATION-BR-0009")

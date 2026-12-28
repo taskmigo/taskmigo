@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -131,6 +132,7 @@ class ListQueryOptionsCompilerTest {
      * Given: the same sortable field appears twice in one ordered sort request.
      * Expect: compilation rejects the request instead of producing ambiguous ordering.
      */
+    @Tag("testcase:TKT-324:61AGdVnA")
     @Test
     @DisplayName("rejects duplicate sort fields")
     void shouldRejectSortingWhenFieldIsDuplicated() {

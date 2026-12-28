@@ -125,7 +125,7 @@ describe.for([
   "saving a $name",
   { meta: { requirement: ["USER-UI-0005", "GROUP-UI-0002", "WORKSPACE-UI-0007"] } },
   ({ screen, field }) => {
-    test("keeps the confirmation until the answer is there", async () => {
+    test("keeps the confirmation until the answer is there", { meta: { testcase: ["TKT-273:nd2wJZ7g"] } }, async () => {
       const answer = await save(screen, field);
       await userEvent.keyboard("{Escape}");
       await settle();
@@ -138,7 +138,7 @@ describe.for([
       await expect.element(page.getByRole("button", { name: "Save changes" })).toBeDisabled();
     });
 
-    test("does not disturb the page the user left for", async () => {
+    test("does not disturb the page the user left for", { meta: { testcase: ["TKT-579:zwisNz9I"] } }, async () => {
       const answer = await save(screen, field);
       await leave();
 
@@ -252,21 +252,36 @@ describe.for([
     }
   }
 
-  test("sends it once, also while the next page is still opening", async () => {
-    const { button, create, answer } = await send();
-    await expectLocked();
+  test(
+    "sends it once, also while the next page is still opening",
+    {
+      meta: {
+        testcase: [
+          "TKT-263:DpqfPFe1",
+          "TKT-264:Jg1UytDT",
+          "TKT-304:9KqxVyLJ",
+          "TKT-305:Yy2E8qb6",
+          "TKT-352:gy3ATJZh",
+          "TKT-461:zf3BUSg5",
+        ],
+      },
+    },
+    async () => {
+      const { button, create, answer } = await send();
+      await expectLocked();
 
-    answer();
-    await expect.poll(() => push.mock.calls.length).toBe(1);
-    await settle();
-    await expectLocked();
-    expect(button).toHaveProperty("disabled", true);
-    button.click();
-    await settle();
-    expect(create).toHaveBeenCalledOnce();
-  });
+      answer();
+      await expect.poll(() => push.mock.calls.length).toBe(1);
+      await settle();
+      await expectLocked();
+      expect(button).toHaveProperty("disabled", true);
+      button.click();
+      await settle();
+      expect(create).toHaveBeenCalledOnce();
+    },
+  );
 
-  test("does not disturb the page the user left for", async () => {
+  test("does not disturb the page the user left for", { meta: { testcase: ["TKT-579:zwisNz9I"] } }, async () => {
     const { answer } = await send();
     await leave();
 

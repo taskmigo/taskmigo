@@ -82,6 +82,7 @@ class TicketServiceTest {
         Clock.fixed(NOW, ZoneOffset.UTC)
     );
 
+    @Tag("testcase:TKT-033:9aQ1xpJ4")
     @Test
     @DisplayName("creates a Ticket pinned to the current published template with actor provenance")
     void shouldCreateTicketPinnedToCurrentTemplate() {
@@ -137,6 +138,7 @@ class TicketServiceTest {
         ).isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Tag("testcase:TKT-036:LnKpg_fn")
     @Test
     @DisplayName("updates against the pinned historical template and applies custom PATCH null semantics")
     void shouldUpdateAgainstPinnedHistoricalTemplate() {
@@ -186,6 +188,7 @@ class TicketServiceTest {
         ).isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Tag("testcase:TKT-182:Aj0XRgjm")
     @Test
     @Tag("requirement:AUDIT-FR-0011")
     @Tag("issue:569")
@@ -248,6 +251,7 @@ class TicketServiceTest {
             );
     }
 
+    @Tag("testcase:TKT-181:Q-tqS8b5")
     @Test
     @Tag("requirement:AUDIT-AC-0001")
     @Tag("issue:569")

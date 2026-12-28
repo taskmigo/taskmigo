@@ -4,123 +4,418 @@ Requirements: [general.md](../../docs/product/general.md).
 
 ## Text
 
-- [x] Client and server count characters by the same Unicode test file. (GENERAL-FR-0001; unit; high)
-  - `text.test.ts › uses the Unicode 17.0.0 data`
-  - `GraphemeCountTest.shouldAgreeWithUnicodeGraphemeBreakTest`
-- [x] Ten emoji fit a limit of ten, and eleven do not. (GENERAL-AC-0001; unit; high)
-  - `EavValueValidatorTest.shouldCountUserPerceivedCharactersAgainstStringLengthLimits`
+- [x] TKT-199: Client and server count characters by the same Unicode test file.\
+      `@GENERAL-FR-0001` `@unit` `@high`
+- [x] TKT-200: Ten emoji fit a limit of ten, and eleven do not.\
+      `@GENERAL-AC-0001` `@unit` `@high`
 
 ## Language
 
-- [x] A chosen language stays, also after a second choice and with a slow first read. (GENERAL-AC-0003; feature; high)
-  - `account-language.browser.test.tsx › a chosen language stays, also when the user chooses again`
-  - `account-language.browser.test.tsx › a slow first read of the account does not undo the choice`
-- [x] The language of the account applies on another device. (GENERAL-FR-0002; feature; medium)
-  - `account-language.browser.test.tsx › the language of the account applies on a device that shows another one`
-- [ ] When the account stored a language but the answer was lost, the interface shows the language of the account. (GENERAL-FR-0002; feature; medium)
-- [x] Provider, then browser, then English decide when no language is chosen. (GENERAL-AC-0002; unit; medium)
-  - `locale.test.ts › falls back to the browser and then English when the provider language is unsupported`
-- [x] Every language has every text with its placeholders. (GENERAL-FR-0002; unit; medium)
-  - `i18n.catalogs.test.ts › ship every supported language`
-  - `i18n.catalogs.test.ts › has no empty text and keeps every placeholder`
-- [ ] Titles, names and option values stay as entered in every interface language. (GENERAL-AC-0004; feature; medium)
-- [ ] Through the real cookie and server, a chosen language is still there on the next page and after a reload. (GENERAL-AC-0003; e2e; high)
-- [ ] A long text in Vietnamese or Japanese does not break the layout of the main screens. (GENERAL-FR-0002; visual; low)
+- [x] TKT-201: A chosen language stays, also after a second choice and with a slow first read.\
+      `@GENERAL-AC-0003` `@feature` `@high`
+- [x] TKT-202: The language of the account applies on another device.\
+      `@GENERAL-FR-0002` `@feature` `@medium`
+- [ ] TKT-203: When the account stored a language but the answer was lost, the interface shows the language of the account.\
+      `@GENERAL-FR-0002` `@feature` `@medium`
+- [x] TKT-204: Provider, then browser, then English decide when no language is chosen.\
+      `@GENERAL-AC-0002` `@unit` `@medium`
+- [x] TKT-205: Every language has every text with its placeholders.\
+      `@GENERAL-FR-0002` `@unit` `@medium`
+- [ ] TKT-206: Titles, names and option values stay as entered in every interface language.\
+      `@GENERAL-AC-0004` `@feature` `@medium`
+- [ ] TKT-207: Through the real cookie and server, a chosen language is still there on the next page and after a reload.\
+      `@GENERAL-AC-0003` `@e2e` `@high`
+- [ ] TKT-208: A long text in Vietnamese or Japanese does not break the layout of the main screens.\
+      `@GENERAL-FR-0002` `@visual` `@low`
 
 ## Theme color
 
-- [x] The account stores each offered color, and refuses others. (GENERAL-FR-0003; unit; medium)
-  - `DefaultUserDisplayServiceTest.shouldStoreOfferedPreferences`
-  - `DefaultUserDisplayServiceTest.shouldRejectUnsupportedValues`
-- [ ] A chosen color stays with a slow first read and after the connection restarts. (GENERAL-AC-0005; feature; medium)
-- [ ] The color of the account applies on a device that shows another one. (GENERAL-AC-0005; feature; medium)
-- [ ] The chosen color changes the whole page, not only the choice in the menu, and a refused one changes it back. (GENERAL-FR-0003; feature; medium)
-- [ ] A color chosen in one tab stays when another tab that is still open restarts its connection. (GENERAL-AC-0005; feature; low)
-- [ ] A color that could not be saved is explained in the open menu and not shown as chosen. (GENERAL-FR-0003; feature; medium)
-- [ ] A color that is refused after the menu closed is not shown as chosen. (GENERAL-FR-0003; feature; medium)
-- [ ] A color that is refused after the menu closed is explained when the menu opens again. (GENERAL-FR-0003; feature; medium)
-- [ ] A color that is chosen without a connection is refused at once. (GENERAL-FR-0003; feature; medium)
-- [ ] When the account stored a color but the answer was lost, the color of the account shows. (GENERAL-FR-0003; feature; medium)
-- [ ] When the answer to a stored color is lost while the first read of the account is still running, the color of the account shows. (GENERAL-FR-0003; feature; low)
-- [ ] After a refusal the color of the account shows, also when the browser showed another color before. (GENERAL-FR-0003; feature; medium)
-- [ ] When a second color is chosen before the first is refused, and both are refused, the color of the account shows. (GENERAL-FR-0003; feature; low)
-- [ ] When two choices overlap, the last one stays, whichever answer comes first. (GENERAL-FR-0003; feature; low)
-- [ ] A choice does not flash back while it is being saved. (GENERAL-FR-0003; feature; low)
-- [ ] Choosing a color with the keyboard keeps the focus on it, also while a slow answer is awaited. (GENERAL-FR-0003, WORKSPACE-UI-0002; feature; medium)
+- [x] TKT-209: The account stores each offered color, and refuses others.\
+      `@GENERAL-FR-0003` `@unit` `@medium`
+- [ ] TKT-210: A chosen color stays with a slow first read and after the connection restarts.\
+      `@GENERAL-AC-0005` `@feature` `@medium`
+- [ ] TKT-211: The color of the account applies on a device that shows another one.\
+      `@GENERAL-AC-0005` `@feature` `@medium`
+- [ ] TKT-212: The chosen color changes the whole page, not only the choice in the menu, and a refused one changes it back.\
+      `@GENERAL-FR-0003` `@feature` `@medium`
+- [ ] TKT-213: A color chosen in one tab stays when another tab that is still open restarts its connection.\
+      `@GENERAL-AC-0005` `@feature` `@low`
+- [ ] TKT-214: A color that could not be saved is explained in the open menu and not shown as chosen.\
+      `@GENERAL-FR-0003` `@feature` `@medium`
+- [ ] TKT-215: A color that is refused after the menu closed is not shown as chosen.\
+      `@GENERAL-FR-0003` `@feature` `@medium`
+- [ ] TKT-216: A color that is refused after the menu closed is explained when the menu opens again.\
+      `@GENERAL-FR-0003` `@feature` `@medium`
+- [ ] TKT-217: A color that is chosen without a connection is refused at once.\
+      `@GENERAL-FR-0003` `@feature` `@medium`
+- [ ] TKT-218: When the account stored a color but the answer was lost, the color of the account shows.\
+      `@GENERAL-FR-0003` `@feature` `@medium`
+- [ ] TKT-219: When the answer to a stored color is lost while the first read of the account is still running, the color of the account shows.\
+      `@GENERAL-FR-0003` `@feature` `@low`
+- [ ] TKT-220: After a refusal the color of the account shows, also when the browser showed another color before.\
+      `@GENERAL-FR-0003` `@feature` `@medium`
+- [ ] TKT-221: When a second color is chosen before the first is refused, and both are refused, the color of the account shows.\
+      `@GENERAL-FR-0003` `@feature` `@low`
+- [ ] TKT-222: When two choices overlap, the last one stays, whichever answer comes first.\
+      `@GENERAL-FR-0003` `@feature` `@low`
+- [ ] TKT-223: A choice does not flash back while it is being saved.\
+      `@GENERAL-FR-0003` `@feature` `@low`
+- [ ] TKT-224: Choosing a color with the keyboard keeps the focus on it, also while a slow answer is awaited.\
+      `@GENERAL-FR-0003` `@WORKSPACE-UI-0002` `@feature` `@medium`
 
 ## Time zone
 
-- [x] Each time shows in the time zone of the account with its offset, and a lone date is the local day, whatever the device says. (GENERAL-FR-0004, GENERAL-AC-0006; feature; high)
-  - `time-zone.browser.test.tsx › show in the account's time zone, whatever the device says`
-- [x] The offset is the one of that moment, also at a daylight saving change and for offsets that are not whole hours. (GENERAL-FR-0004, GENERAL-AC-0006; unit; high)
-  - `time-zone-rules.test.ts › the offset at %s is %i seconds`
-  - `time-zone-rules.test.ts › a local time keeps the moment's own offset`
-  - `time-zone-rules.test.ts › %i seconds reads %s`
-  - `TimeZoneCatalogTest.shouldApplyChangeWhenItsSecondIsReached`
-- [x] The rules include the changes of 2026. (GENERAL-AC-0009; unit; high)
-  - `TimeZoneCatalogTest.shouldKnowCurrentOffsetWhenRulesChangedIn2026`
-- [x] UTC applies until a time zone is chosen. (GENERAL-FR-0004; unit; medium)
-  - `DefaultUserTimeZoneServiceTest.shouldApplyUtcWhenNothingIsStored`
-- [x] Each place is offered once under its current name, and technical names are neither offered nor accepted. (GENERAL-FR-0004, GENERAL-AC-0008; unit; medium)
-  - `TimeZoneCatalogTest.shouldListEveryPlaceOnce`
-  - `TimeZoneCatalogTest.shouldFindCurrentNameWhenFormerNameIsGiven`
-  - `TimeZoneCatalogTest.shouldFindNothingWhenNameIsTechnical`
-  - `DefaultUserTimeZoneServiceTest.shouldRejectUnsupportedTimeZone`
-- [x] An old name is stored as the current one. (GENERAL-AC-0008; unit; medium)
-  - `DefaultUserTimeZoneServiceTest.shouldStoreCurrentNameWhenTimeZoneIsChosen`
-- [x] A chosen time zone is stored for that User alone, without a permission or an audit event. (GENERAL-FR-0004; integration; high)
-  - `UserTimeZoneIntegrationTest.shouldKeepOwnTimeZoneWhenUserChoosesOne`
-- [x] An unsupported name is refused as a bad request, not as a server error, and the time zone stays. (GENERAL-AC-0008; integration; medium)
-  - `UserTimeZoneIntegrationTest.shouldKeepOwnTimeZoneWhenUserChoosesOne`
-- [x] Any signed-in User gets the list to choose from, and nobody else does. (GENERAL-FR-0004; integration; medium)
-  - `UserTimeZoneIntegrationTest.shouldListTimeZonesWhenUserHasNoPermission`
-- [x] No time shows in another time zone while the one of the account loads. (GENERAL-FR-0004; feature; medium)
-  - `time-zone.browser.test.tsx › wait for the time zone instead of showing another one`
-- [x] When the time zone cannot be read, times show in UTC with a notice, a retry works, and nothing is saved. (GENERAL-FR-0004, WORKSPACE-UI-0009; feature; high)
-  - `time-zone.browser.test.tsx › show in UTC with one notice when the time zone cannot be read`
-- [x] A stored time zone that is no longer supported stays stored, and times show in UTC. (GENERAL-FR-0004; unit; medium)
-  - `DefaultUserTimeZoneServiceTest.shouldApplyUtcWhenStoredTimeZoneIsNoLongerSupported`
-- [x] The page says that the stored time zone is no longer supported. (GENERAL-FR-0004, WORKSPACE-UI-0009; feature; medium)
-  - `time-zone.browser.test.tsx › show in UTC with a warning when the chosen time zone is no longer supported`
-- [x] A stored time zone that was renamed later still applies and is reported under its current name. (GENERAL-FR-0004; unit; medium)
-  - `DefaultUserTimeZoneServiceTest.shouldReportCurrentNameWhenStoredTimeZoneWasRenamed`
-- [x] Changing the language and then the time zone keeps both on the page, however late the first answer comes. (GENERAL-FR-0002, GENERAL-FR-0004; feature; medium)
-  - `time-zone.browser.test.tsx › a language and a time zone chosen right after each other are both kept`
-- [x] Of two quick choices of a time zone, the last one stays, however late the first answer comes. (GENERAL-FR-0004; feature; medium)
-  - `time-zone.browser.test.tsx › the last of two quick choices wins, however late the first answer comes`
-- [x] Choosing the earlier time zone again while another one is being saved brings the earlier one back. (GENERAL-FR-0004; feature; medium)
-  - `time-zone.browser.test.tsx › a choice can be taken back while it is being saved`
-- [ ] The earlier time zone can also be chosen again after Account was closed and opened while the other one is being saved. (GENERAL-FR-0004, WORKSPACE-UI-0004; feature; low)
-- [x] When the account stored a time zone but the answer was lost, it shows as saved. (GENERAL-FR-0004, WORKSPACE-UI-0004; feature; medium)
-  - `time-zone.browser.test.tsx › a change whose answer was lost shows as saved when the account has it`
-- [x] A time zone that is chosen without a connection is refused at once. (GENERAL-FR-0004, WORKSPACE-UI-0004; feature; medium)
-  - `query-client.test.ts › does not hold a save back until the connection returns`
-  - `time-zone.browser.test.tsx › a failed change keeps the time zone and says so`
-- [x] A language, a color and a time zone that are saved at the same moment are all stored. (GENERAL-FR-0002, GENERAL-FR-0003, GENERAL-FR-0004; integration; medium)
-  - `UserTimeZoneIntegrationTest.shouldStoreEverySettingWhenSavedAtTheSameMoment`
-- [x] In Vietnamese and Japanese, only the format of a time changes, not its day, hour or offset. (GENERAL-FR-0004; feature; low)
-  - `time-zone.browser.test.tsx › follow the format of the language %s with the same time and offset`
+- [x] TKT-225: Each time shows in the time zone of the account with its offset, and a lone date is the local day, whatever the device says.\
+      `@GENERAL-FR-0004` `@GENERAL-AC-0006` `@feature` `@high`
+- [x] TKT-226: The offset is the one of that moment, also at a daylight saving change and for offsets that are not whole hours.\
+      `@GENERAL-FR-0004` `@GENERAL-AC-0006` `@unit` `@high`
+- [x] TKT-227: The rules include the changes of 2026.\
+      `@GENERAL-AC-0009` `@unit` `@high`
+- [x] TKT-228: UTC applies until a time zone is chosen.\
+      `@GENERAL-FR-0004` `@unit` `@medium`
+- [x] TKT-229: Each place is offered once under its current name, and technical names are neither offered nor accepted.\
+      `@GENERAL-FR-0004` `@GENERAL-AC-0008` `@unit` `@medium`
+- [x] TKT-230: An old name is stored as the current one.\
+      `@GENERAL-AC-0008` `@unit` `@medium`
+- [x] TKT-231: A chosen time zone is stored for that User alone, without a permission or an audit event.\
+      `@GENERAL-FR-0004` `@integration` `@high`
+- [x] TKT-232: An unsupported name is refused as a bad request, not as a server error, and the time zone stays.\
+      `@GENERAL-AC-0008` `@integration` `@medium`
+- [x] TKT-233: Any signed-in User gets the list to choose from, and nobody else does.\
+      `@GENERAL-FR-0004` `@integration` `@medium`
+- [x] TKT-234: No time shows in another time zone while the one of the account loads.\
+      `@GENERAL-FR-0004` `@feature` `@medium`
+- [x] TKT-235: When the time zone cannot be read, times show in UTC with a notice, a retry works, and nothing is saved.\
+      `@GENERAL-FR-0004` `@WORKSPACE-UI-0009` `@feature` `@high`
+- [x] TKT-236: A stored time zone that is no longer supported stays stored, and times show in UTC.\
+      `@GENERAL-FR-0004` `@unit` `@medium`
+- [x] TKT-237: The page says that the stored time zone is no longer supported.\
+      `@GENERAL-FR-0004` `@WORKSPACE-UI-0009` `@feature` `@medium`
+- [x] TKT-238: A stored time zone that was renamed later still applies and is reported under its current name.\
+      `@GENERAL-FR-0004` `@unit` `@medium`
+- [x] TKT-239: Changing the language and then the time zone keeps both on the page, however late the first answer comes.\
+      `@GENERAL-FR-0002` `@GENERAL-FR-0004` `@feature` `@medium`
+- [x] TKT-240: Of two quick choices of a time zone, the last one stays, however late the first answer comes.\
+      `@GENERAL-FR-0004` `@feature` `@medium`
+- [x] TKT-241: Choosing the earlier time zone again while another one is being saved brings the earlier one back.\
+      `@GENERAL-FR-0004` `@feature` `@medium`
+- [ ] TKT-242: The earlier time zone can also be chosen again after Account was closed and opened while the other one is being saved.\
+      `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@feature` `@low`
+- [x] TKT-243: When the account stored a time zone but the answer was lost, it shows as saved.\
+      `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@feature` `@medium`
+- [ ] TKT-244: A time zone that is chosen without a connection is refused at once.\
+      `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@feature` `@medium`
+- [x] TKT-245: A language, a color and a time zone that are saved at the same moment are all stored.\
+      `@GENERAL-FR-0002` `@GENERAL-FR-0003` `@GENERAL-FR-0004` `@integration` `@medium`
+- [x] TKT-246: In Vietnamese and Japanese, only the format of a time changes, not its day, hour or offset.\
+      `@GENERAL-FR-0004` `@feature` `@low`
 
 ## Entering a date and time
 
-- [x] A date and time that is entered becomes the moment that the time zone means on that date, in summer and winter, for offsets that are not whole hours, and when UTC is on another day. (GENERAL-FR-0005; unit; high)
-  - `local-date-time.test.ts › in %s, %s means %s`
-- [x] A time that a clock change skips does not exist, from its first to its last minute, and the minutes before and after it do, also when half an hour or a whole day is skipped. (GENERAL-FR-0005, GENERAL-AC-0010; unit; high)
-  - `local-date-time.test.ts › the skipped time of %s does not exist, from the first to the last minute`
-  - `local-date-time.test.ts › a skipped time names the jump, also of a whole day`
-- [x] A time that a clock change repeats has two offsets, the earlier moment first, from its first to its last minute, and the minutes before and after it have one, also when half an hour or several hours are repeated. (GENERAL-FR-0005, GENERAL-AC-0011; unit; high)
-  - `local-date-time.test.ts › the repeated time of %s has two meanings, from the first to the last minute`
-  - `local-date-time.test.ts › the earlier of two meanings comes first`
-  - `local-date-time.test.ts › in every time zone, a moment that is shown and entered again is the same moment`
-- [x] In every offered time zone, a moment that is shown and entered again unchanged is the same moment, also in both halves of a repeated hour. (GENERAL-FR-0005; unit; high)
-  - `local-date-time.test.ts › in every time zone, a moment that is shown and entered again is the same moment`
-- [x] A browser with other rules for the time zone, or none, sends the moment of the server's rules. (GENERAL-FR-0005, TICKET-UI-0002; feature; high)
-  - `ticket-forms.browser.test.tsx › follows the rules of the server in %s, not the browser's`
-- [x] A date after 2100, and one from before standard time with seconds in its offset, is saved as the moment that is shown. (GENERAL-FR-0005; unit; low)
-  - `local-date-time.test.ts › in %s, %s means %s`
+- [x] TKT-247: A date and time that is entered becomes the moment that the time zone means on that date, in summer and winter, for offsets that are not whole hours, and when UTC is on another day.\
+      `@GENERAL-FR-0005` `@unit` `@high`
+- [x] TKT-248: A time that a clock change skips does not exist, from its first to its last minute, and the minutes before and after it do, also when half an hour or a whole day is skipped.\
+      `@GENERAL-FR-0005` `@GENERAL-AC-0010` `@unit` `@high`
+- [x] TKT-249: A time that a clock change repeats has two offsets, the earlier moment first, from its first to its last minute, and the minutes before and after it have one, also when half an hour or several hours are repeated.\
+      `@GENERAL-FR-0005` `@GENERAL-AC-0011` `@unit` `@high`
+- [x] TKT-250: In every offered time zone, a moment that is shown and entered again unchanged is the same moment, also in both halves of a repeated hour.\
+      `@GENERAL-FR-0005` `@unit` `@high`
+- [x] TKT-251: A browser with other rules for the time zone, or none, sends the moment of the server's rules.\
+      `@GENERAL-FR-0005` `@TICKET-UI-0002` `@feature` `@high`
+- [x] TKT-252: A date after 2100, and one from before standard time with seconds in its offset, is saved as the moment that is shown.\
+      `@GENERAL-FR-0005` `@unit` `@low`
 
 ## Every screen
 
-- [ ] Opening and leaving any screen in development logs no console error or warning. (none; feature; medium)
-- [ ] The main journey works in the oldest supported browsers with the production build. (none; e2e; medium)
-- [ ] The main screens pass the automated accessibility check as whole pages, in both themes. (none; feature; medium)
+- [ ] TKT-253: Opening and leaving any screen in development logs no console error or warning.\
+      `@none` `@feature` `@medium`
+- [ ] TKT-254: The main journey works in the oldest supported browsers with the production build.\
+      `@none` `@e2e` `@medium`
+- [ ] TKT-255: The main screens pass the automated accessibility check as whole pages, in both themes.\
+      `@none` `@feature` `@medium`
+
+## Test Case Traceability
+
+### Fingerprint
+
+- [x] TKT-701: A change to what a case specifies changes its fingerprint.\
+      `@none` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a case with a title, steps, an Examples table and a layer
+    When only <part> changes
+    Then the fingerprint of the case differs from the earlier one
+    And the fingerprint of every other case stays the same
+    Examples:
+      | part                      |
+      | one word of the title     |
+      | the text of one step      |
+      | the keyword of one step   |
+      | the order of two steps    |
+      | a Data Table value        |
+      | an Examples value         |
+      | an Examples column name   |
+      | an added Examples row     |
+      | the layer                 |
+  ```
+
+- [x] TKT-702: A change that leaves the specification of a case as it was keeps its fingerprint.\
+      `@none` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a case with a title, steps, an Examples table and a layer
+    When only <part> changes
+    Then the fingerprint of the case stays the same
+    Examples:
+      | part                                |
+      | the checkbox                        |
+      | the risk                            |
+      | the requirement tags                |
+      | the catalogue file and heading      |
+      | the order of the tags               |
+      | the indentation of the steps        |
+      | the padding of the table columns    |
+      | blank lines between the steps       |
+      | the line endings, from LF to CRLF   |
+  ```
+
+- [x] TKT-703: Whitespace, letter case and symbols inside a literal value count towards the fingerprint.\
+      `@none` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a step that contains the quoted value <before>
+    When the value becomes <after>
+    Then the fingerprint of the case changes
+    Examples:
+      | before      | after       |
+      | "a b"       | "a  b"      |
+      | "a"         | " a"        |
+      | "a"         | "a "        |
+      | "Open"      | "open"      |
+      | "a_b_c"     | "abc"       |
+      | "2 * 3 * 4" | "2 3 4"     |
+      | "#1"        | "1"         |
+  ```
+
+- [ ] TKT-813: Adding or removing a backslash in a table cell changes the fingerprint, also before a character that is not a Gherkin escape.\
+      `@none` `@unit` `@low`
+
+  ```gherkin
+  Scenario:
+    Given a case with an Examples cell that contains "\d+"
+    When the cell becomes "d+"
+    Then the fingerprint of the case changes
+  ```
+
+- [x] TKT-704: Two cases whose text is the same but divided differently have different fingerprints.\
+      `@none` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given two cases that differ only in <division>
+    When their fingerprints are calculated
+    Then the fingerprints differ
+    Examples:
+      | division                                                  |
+      | whether a word ends one step or starts the next one       |
+      | whether a word ends one table cell or starts the next one |
+      | one cell with an escaped pipe or two cells                |
+      | an empty first cell or an empty last cell                 |
+  ```
+
+- [x] TKT-705: The command line prints the fingerprint that a current reference to the case must contain.\
+      `@none` `@unit` `@high`
+
+  ```gherkin
+  Scenario:
+    Given an active case TKT-001
+    When its fingerprint is requested with "--fingerprint TKT-001" twice, from different working directories
+    Then both runs print the same 8 characters from A-Z, a-z, 0-9, "-" and "_"
+    And a test at the layer of the case that declares TKT-001 with the printed value is current
+  ```
+
+- [x] TKT-706: The command line gives an error and no fingerprint for an ID that has no active case.\
+      `@none` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    When the fingerprint of <id> is requested
+    Then the command fails and names the problem
+    And it prints no fingerprint
+    Examples:
+      | id                  |
+      | an unknown ID       |
+      | a retired ID        |
+      | a malformed ID      |
+      | no ID               |
+  ```
+
+### Result of each case and reference
+
+- [x] TKT-707: The checkbox and the references of a case decide its result.\
+      `@none` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given complete discovery and a case that is <checkbox>
+    When discovery contains <reference> for it at its layer
+    Then the result is <result>
+    Examples:
+      | checkbox  | reference                                  | result                         |
+      | unchecked | no reference                               | not implemented, with no error |
+      | checked   | no reference                               | missing                        |
+      | checked   | a matching fingerprint                     | current, with no error         |
+      | checked   | a different fingerprint                    | outdated                       |
+      | checked   | a fingerprint that differs in letter case  | outdated                       |
+      | unchecked | a matching fingerprint                     | catalogue outdated             |
+  ```
+
+- [x] TKT-708: A current implementation does not hide an outdated one of the same case, in either order of discovery.\
+      `@none` `@unit` `@high`
+
+  ```gherkin
+  Scenario:
+    Given a checked case that two tests reference, one with the matching fingerprint and one with an older fingerprint
+    When traceability is checked with the tests in one order and then in the other
+    Then both checks report the older reference as outdated and name its test
+    And neither check reports the other reference as outdated or the case as missing
+  ```
+
+- [x] TKT-709: Every reference that one test declares is judged on its own.\
+      `@none` `@unit` `@high`
+
+  ```gherkin
+  Scenario:
+    Given one test that declares a current reference to TKT-001, an outdated one to TKT-002 and a malformed one
+    When traceability is checked
+    Then TKT-001 is current
+    And TKT-002 is outdated
+    And the malformed reference is invalid metadata
+  ```
+
+- [x] TKT-710: A case with several problems gets a diagnostic for each of them.\
+      `@none` `@unit` `@medium`
+
+  ```gherkin
+  Scenario:
+    Given an unchecked unit case that an integration test references with an older fingerprint
+    When traceability is checked
+    Then the result contains catalogue outdated, outdated and layer mismatch for that case
+  ```
+
+- [x] TKT-711: A reference from a test at another layer than its case is a layer mismatch, also when the fingerprint matches.\
+      `@none` `@unit` `@high`
+- [x] TKT-712: A reference to an unknown ID and a reference to a retired ID each get their own diagnostic, which names the test and the ID.\
+      `@none` `@unit` `@high`
+- [x] TKT-713: A reference with a missing or malformed part is invalid metadata and not an implementation.\
+      `@none` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given an unchecked case TKT-001
+    When complete discovery contains only a reference with <defect>
+    Then the reference is reported as invalid metadata with the name of its test
+    And TKT-001 is not implemented
+    Examples:
+      | defect                             |
+      | no fingerprint                     |
+      | an empty fingerprint               |
+      | 7 characters                       |
+      | 9 characters                       |
+      | a plus sign or slash               |
+      | a space around the fingerprint     |
+      | an additional third part           |
+      | a lowercase ID                     |
+      | an empty value                     |
+  ```
+
+### Evidence
+
+- [x] TKT-714: Stale or incomplete discovery is insufficient evidence and never makes a checked case missing.\
+      `@none` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a checked case that no discovered test references
+    When the discovery evidence is <evidence>
+    Then the result is insufficient evidence, which names what is absent or stale
+    And the case is reported neither as missing nor as current
+    Examples:
+      | evidence                                 |
+      | absent for one runner                    |
+      | readable, but its runner reported a failure |
+      | cut off before its end                   |
+      | not readable                             |
+      | from another revision                    |
+      | incomplete after a file failed to load   |
+      | empty after an interrupted discovery     |
+  ```
+
+- [x] TKT-715: Problems of the references that incomplete discovery did find are still reported.\
+      `@none` `@unit` `@medium`
+
+  ```gherkin
+  Scenario:
+    Given discovery that is absent for one runner
+    And another runner's discovery with an outdated reference and an unknown ID
+    When traceability is checked
+    Then it reports insufficient evidence, the outdated reference and the unknown ID
+    And it reports no case as missing
+  ```
+
+- [ ] TKT-804: A server test tag that JUnit rejects makes discovery fail, and is not lost silently.\
+      `@none` `@integration` `@high`
+
+  ```gherkin
+  Scenario:
+    Given a server test with the tag "testcase: TKT-001:abcdefgh", which has a space after the first colon
+    When the references of the server tests are discovered
+    Then the evidence is insufficient and names the tag or its test
+  ```
+
+- [ ] TKT-805: A server test class that cannot be loaded makes discovery incomplete, and its cases are not reported as missing.\
+      `@none` `@integration` `@high`
+- [x] TKT-716: The outcome of a test does not change the traceability result of its case.\
+      `@none` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a checked case whose only test declares a current reference
+    When discovery is complete and the test <outcome>
+    Then the case is current
+    And traceability reports no error
+    Examples:
+      | outcome                   |
+      | passes                    |
+      | fails                     |
+      | is skipped                |
+      | passes after a retry      |
+      | is discovered but not run |
+  ```
+
+- [ ] TKT-717: Each runner's own discovery supplies exactly the references that its tests declare.\
+      `@none` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a <runner> fixture suite with a test that declares two references, a parameterized test with one, a skipped test with one and a test with none
+    And the fixture source has another reference in a comment and in a string
+    When <runner> discovers the suite and its real output is read
+    Then the result has the four declared references with their tests and layers
+    And it has neither the reference in the comment nor the one in the string
+    Examples:
+      | runner     |
+      | JUnit      |
+      | Vitest     |
+      | Playwright |
+  ```
+
+### Who changes what
+
+- [x] TKT-718: Checking traceability and printing a fingerprint change no file, also when a reference or the catalogue is outdated.\
+      `@none` `@unit` `@high`
+- [x] TKT-719: A retired Test Case ID cannot be changed, removed or used again in a later revision.\
+      `@none` `@unit` `@high`

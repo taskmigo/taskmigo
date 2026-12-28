@@ -52,7 +52,7 @@ describe("an entered date and time", { meta: { requirement: ["GENERAL-FR-0005"] 
     ["Asia/Ho_Chi_Minh", "2026-12-20T09:30:07.25", "2026-12-20T02:30:07.250Z"],
     ["Asia/Ho_Chi_Minh", "2150-01-01T00:00", "2149-12-31T17:00:00.000Z"],
     ["America/New_York", "1880-01-01T00:00", "1880-01-01T04:56:02.000Z"],
-  ])("in %s, %s means %s", (name, text, at) => {
+  ])("in %s, %s means %s", { meta: { testcase: ["TKT-247:Km9diT-U", "TKT-252:lqSTRUI6"] } }, (name, text, at) => {
     expect(readLocal(zone(name), text)).toEqual({ kind: "instant", at });
     expect(entryText(zone(name), at)).toBe(text);
   });
@@ -62,7 +62,7 @@ describe("an entered date and time", { meta: { requirement: ["GENERAL-FR-0005"] 
     ["Australia/Lord_Howe", "2026-10-04", ["01:59", "02:00", "02:29", "02:30"]],
   ])(
     "in %s, the skipped time of %s does not exist, from the first to the last minute",
-    { meta: { requirement: ["GENERAL-AC-0010"] } },
+    { meta: { requirement: ["GENERAL-AC-0010"], testcase: ["TKT-248:k7FzTga4"] } },
     (name, date, times) => {
       expect(times.map((time) => readLocal(zone(name), `${date}T${time}`).kind)).toEqual([
         "instant",
@@ -73,7 +73,7 @@ describe("an entered date and time", { meta: { requirement: ["GENERAL-FR-0005"] 
     },
   );
 
-  test("a skipped time names the jump, also of a whole day", () => {
+  test("a skipped time names the jump, also of a whole day", { meta: { testcase: ["TKT-248:k7FzTga4"] } }, () => {
     expect(readLocal(newYork, "2026-03-08T02:30")).toEqual({
       kind: "skipped",
       from: new Date("2026-03-08T02:00Z"),
@@ -92,7 +92,7 @@ describe("an entered date and time", { meta: { requirement: ["GENERAL-FR-0005"] 
     ["Australia/Lord_Howe", "2026-04-05", ["01:29", "01:30", "01:59", "02:00"]],
   ])(
     "in %s, the repeated time of %s has two meanings, from the first to the last minute",
-    { meta: { requirement: ["GENERAL-AC-0011"] } },
+    { meta: { requirement: ["GENERAL-AC-0011"], testcase: ["TKT-249:GGH6490U"] } },
     (name, date, times) => {
       expect(times.map((time) => readLocal(zone(name), `${date}T${time}`).kind)).toEqual([
         "instant",
@@ -103,39 +103,47 @@ describe("an entered date and time", { meta: { requirement: ["GENERAL-FR-0005"] 
     },
   );
 
-  test("the earlier of two meanings comes first", { meta: { requirement: ["GENERAL-AC-0011"] } }, () => {
-    expect(readLocal(newYork, "2026-11-01T01:30")).toEqual({
-      kind: "repeated",
-      choices: [
-        { offset: -14_400, at: "2026-11-01T05:30:00.000Z" },
-        { offset: -18_000, at: "2026-11-01T06:30:00.000Z" },
-      ],
-    });
-  });
+  test(
+    "the earlier of two meanings comes first",
+    { meta: { requirement: ["GENERAL-AC-0011"], testcase: ["TKT-249:GGH6490U"] } },
+    () => {
+      expect(readLocal(newYork, "2026-11-01T01:30")).toEqual({
+        kind: "repeated",
+        choices: [
+          { offset: -14_400, at: "2026-11-01T05:30:00.000Z" },
+          { offset: -18_000, at: "2026-11-01T06:30:00.000Z" },
+        ],
+      });
+    },
+  );
 
-  test("in every time zone, a moment that is shown and entered again is the same moment", () => {
-    expect(zones.size).toBeGreaterThan(400);
-    const wrong: string[] = [];
-    for (const rules of [...zones.values(), utc]) {
-      for (const { at } of rules.changes) {
-        for (const second of [at - 86_400, at - 1800, at - 1, at, at + 1799, at + 86_400]) {
-          const instant = new Date(second * 1000).toISOString();
-          const meaning = readLocal(rules, entryText(rules, instant));
+  test(
+    "in every time zone, a moment that is shown and entered again is the same moment",
+    { meta: { testcase: ["TKT-249:GGH6490U", "TKT-250:lhf3vY8E"] } },
+    () => {
+      expect(zones.size).toBeGreaterThan(400);
+      const wrong: string[] = [];
+      for (const rules of [...zones.values(), utc]) {
+        for (const { at } of rules.changes) {
+          for (const second of [at - 86_400, at - 1800, at - 1, at, at + 1799, at + 86_400]) {
+            const instant = new Date(second * 1000).toISOString();
+            const meaning = readLocal(rules, entryText(rules, instant));
 
-          const found =
-            meaning.kind === "instant"
-              ? meaning.at === instant
-              : meaning.kind === "repeated" && meaning.choices.some((choice) => choice.at === instant);
+            const found =
+              meaning.kind === "instant"
+                ? meaning.at === instant
+                : meaning.kind === "repeated" && meaning.choices.some((choice) => choice.at === instant);
 
-          if (!found) {
-            wrong.push(rules.name + " " + instant);
+            if (!found) {
+              wrong.push(rules.name + " " + instant);
+            }
           }
         }
       }
-    }
 
-    expect(wrong).toEqual([]);
-  });
+      expect(wrong).toEqual([]);
+    },
+  );
 
   test.each(["T", "2026-03-08T", "T09:30", "2026-02-30T09:30", "12026-03-08T09:30", "2026-03-08T24:30"])(
     "“%s” is incomplete",
@@ -167,10 +175,14 @@ describe("changing a date and time", { meta: { requirement: ["GENERAL-FR-0005"] 
     expect(enterLocal(newYork, previous, date, time)).toBe(entry);
   });
 
-  test("the same moment in another precision or offset is the same entry", () => {
-    expect(sameEntry("2026-12-20T02:30:00Z", "2026-12-20T09:30:00.000+07:00")).toBe(true);
-    expect(sameEntry("2026-12-20T02:30:00.123456Z", "2026-12-20T02:30:00.123Z")).toBe(true);
-    expect(sameEntry("2026-11-01T05:30:00Z", later)).toBe(false);
-    expect(sameEntry("2026-11-01T01:30", "2026-11-01T01:30:00Z")).toBe(false);
-  });
+  test(
+    "the same moment in another precision or offset is the same entry",
+    { meta: { testcase: ["TKT-483:6bu0zyk4"] } },
+    () => {
+      expect(sameEntry("2026-12-20T02:30:00Z", "2026-12-20T09:30:00.000+07:00")).toBe(true);
+      expect(sameEntry("2026-12-20T02:30:00.123456Z", "2026-12-20T02:30:00.123Z")).toBe(true);
+      expect(sameEntry("2026-11-01T05:30:00Z", later)).toBe(false);
+      expect(sameEntry("2026-11-01T01:30", "2026-11-01T01:30:00Z")).toBe(false);
+    },
+  );
 });

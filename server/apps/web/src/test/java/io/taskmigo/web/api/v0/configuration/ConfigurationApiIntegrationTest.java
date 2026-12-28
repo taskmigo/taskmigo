@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -43,6 +44,7 @@ class ConfigurationApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: no persisted override exists.
      * Expect: GET returns the documented P30D default.
      */
+    @Tag("testcase:TKT-295:xi5ThoUi")
     @Test
     @DisplayName("returns the default retention when no row is persisted")
     void shouldReturnDefaultRetentionWhenConfigurationRowIsMissing() {
@@ -69,6 +71,7 @@ class ConfigurationApiIntegrationTest extends ApiIntegrationTestSupport {
         ).isEqualTo(expected);
     }
 
+    @Tag("testcase:TKT-296:9xNIx66z")
     @ParameterizedTest
     @ValueSource(strings = { "-P1D", "PT1H", "PT36H", "P1DT12H" })
     @DisplayName("rejects unsupported retention durations")
@@ -85,6 +88,7 @@ class ConfigurationApiIntegrationTest extends ApiIntegrationTestSupport {
         ).isEqualTo("P30D");
     }
 
+    @Tag("testcase:TKT-296:9xNIx66z")
     @Test
     @DisplayName("rejects unknown root and nested configuration properties")
     void shouldRejectUnknownConfigurationProperties() {
@@ -97,6 +101,7 @@ class ConfigurationApiIntegrationTest extends ApiIntegrationTestSupport {
         ).isInstanceOf(HttpClientErrorException.BadRequest.class);
     }
 
+    @Tag("testcase:TKT-295:xi5ThoUi")
     @Test
     @DisplayName("leaves omitted retention values unchanged")
     void shouldLeaveOmittedValuesUnchanged() {

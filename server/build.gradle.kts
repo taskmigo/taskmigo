@@ -47,6 +47,7 @@ subprojects {
 
         dependencies {
             add("testRuntimeOnly", libs.junit.platform.launcher)
+            add("testRuntimeOnly", libs.junit.platform.reporting)
             add("errorprone", libs.errorprone.core)
             add("errorprone", libs.nullaway)
         }
@@ -91,6 +92,30 @@ subprojects {
             testLogging {
                 exceptionFormat = TestExceptionFormat.FULL
             }
+        }
+
+        // Lists the declared Test Case references of this module without running a test.
+        // See docs/engineering/standards/test-traceability.md.
+        val testSources = the<SourceSetContainer>()["test"]
+        val discoveredTests = layout.buildDirectory.dir("test-case-discovery")
+        tasks.register<Test>("testCaseDiscovery") {
+            testClassesDirs = testSources.output.classesDirs
+            classpath = testSources.runtimeClasspath
+            systemProperty("junit.platform.execution.dryRun.enabled", "true")
+            // JUnit ignores an invalid @Tag with only a warning, which would lose a reference silently. A dry run skips the
+            // execution phase, where JUnit would report it, so discovery itself has to fail.
+            systemProperty("junit.platform.discovery.issue.severity.critical", "warning")
+            systemProperty("junit.platform.discovery.issue.failure.phase", "discovery")
+            systemProperty("junit.platform.reporting.open.xml.enabled", "true")
+            systemProperty(
+                "junit.platform.reporting.output.dir",
+                discoveredTests.get().asFile.absolutePath + "/{uniqueNumber}",
+            )
+            failOnNoDiscoveredTests = false
+            reports.junitXml.required = false
+            reports.html.required = false
+            outputs.upToDateWhen { false }
+            outputs.doNotCacheIf("The references have to be listed from the current tests") { true }
         }
 
         tasks.withType<Checkstyle>().configureEach {

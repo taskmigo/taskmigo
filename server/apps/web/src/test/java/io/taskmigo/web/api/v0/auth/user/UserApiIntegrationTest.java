@@ -84,6 +84,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: username and name values padded with whitespace plus one email supplied with different casing.
      * Expect: the created User contains trimmed profile values, one lowercase email, and the normalized display name.
      */
+    @Tag("testcase:TKT-256:A-Nlv_hQ")
     @Test
     @DisplayName("normalizes user profile and email values")
     void shouldNormalizeUserProfileWhenCreatingThroughApi() {
@@ -116,6 +117,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a public create-User request whose username is exactly `system`.
      * Expect: the API returns HTTP 400 and does not persist another User.
      */
+    @Tag("testcase:TKT-257:PM73_Voy")
     @Test
     @DisplayName("rejects the reserved system username")
     void shouldRejectReservedSystemUsernameWhenCreatingThroughApi() {
@@ -178,6 +180,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
         ).isEqualTo(1);
     }
 
+    @Tag("testcase:TKT-258:B2BS06RB")
     @Test
     @DisplayName("rejects unknown assignments without persisting a user")
     void shouldRollBackUserCreationWhenAssignmentsAreUnknown() {
@@ -329,6 +332,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: the reserved system User and an authenticated caller otherwise allowed to delete Users.
      * Expect: DELETE returns HTTP 404 without exposing whether the protected User exists, and the User remains persisted.
      */
+    @Tag("testcase:TKT-287:lb-euaAh")
     @Test
     @DisplayName("hides the system user delete target through object authorization")
     void shouldReturnNotFoundForSystemUserDeletionThroughPolicy() {
@@ -352,6 +356,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: an active User deleted once through the public API with non-zero retention configured.
      * Expect: a second DELETE returns HTTP 404 and retainedAt remains exactly unchanged.
      */
+    @Tag("testcase:TKT-286:FAJTG8HP")
     @Test
     @DisplayName("hides a retained user from repeated deletion without resetting retainedAt")
     void shouldReturnNotFoundForRepeatedRetainedUserDeletionWithoutResettingRetainedAt() {
@@ -379,6 +384,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a User with one direct Role and Group, where the Group has a child Group and its own Role, and the Role has a child Role, plus a random unknown id.
      * Expect: assigned and inherited entries are separate, each inherited one names where it comes from, and the unknown id returns HTTP 404.
      */
+    @Tag("testcase:TKT-314:-aUiC_oy")
     @Test
     @Tag("requirement:USER-UI-0003")
     @Tag("requirement:USER-AC-0010")
@@ -425,6 +431,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a child Group included by two Groups that are both assigned to a User.
      * Expect: the child Group appears once as inherited and lists both assigned Groups as its sources.
      */
+    @Tag("testcase:TKT-314:-aUiC_oy")
     @Test
     @Tag("requirement:USER-AC-0010")
     @DisplayName("lists every assigned source of an inherited group")
@@ -458,6 +465,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a User holding a Statement that targets the User API operations.
      * Expect: the response lists its code once and exposes no effect, scope, target or policy.
      */
+    @Tag("testcase:TKT-315:BSHVfw6d")
     @Test
     @Tag("requirement:USER-UI-0004")
     @DisplayName("lists effective statements as a flat list without policy internals")
@@ -491,6 +499,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a User assigned one Role and one Group.
      * Expect: PATCH changes the names and emails and swaps both assignments, and the details show only the new ones.
      */
+    @Tag("testcase:TKT-265:eTvccbyc")
     @Test
     @Tag("requirement:USER-FR-0008")
     @Tag("requirement:USER-AC-0011")
@@ -543,6 +552,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: two Users and an update that changes names and a Role but reuses the other User's email.
      * Expect: HTTP 409 and neither the names nor the Role assignment changed.
      */
+    @Tag("testcase:TKT-266:jpjmM7wp")
     @Test
     @Tag("requirement:USER-FR-0008")
     @Tag("requirement:USER-AC-0011")
@@ -572,6 +582,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a retained User and an unknown id.
      * Expect: PATCH returns HTTP 404 for both and the retained profile stays unchanged.
      */
+    @Tag("testcase:TKT-267:Q0FE3ed0")
     @Test
     @Tag("requirement:USER-FR-0008")
     @DisplayName("hides retained and unknown users from updates")

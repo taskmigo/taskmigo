@@ -227,7 +227,12 @@ test.describe("Query and value boundaries", () => {
 
   test(
     "rejects invalid page numbers and sizes without returning a collection",
-    { annotation: { type: "requirement", description: "QUERY-PAGINATION-BR-0001" } },
+    {
+      annotation: [
+        { type: "requirement", description: "QUERY-PAGINATION-BR-0001" },
+        { type: "testcase", description: "TKT-328:EnnXQ7s4" },
+      ],
+    },
     async ({ taskmigo }) => {
       const { api } = taskmigo;
       const url = new URL("v0/tickets", api.browserApiBaseUrl).href;

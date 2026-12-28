@@ -19,7 +19,7 @@ afterEach(cleanup);
 
 test(
   "a person that may not be added keeps what was entered and says why",
-  { meta: { requirement: ["AUTHORIZATION-FR-0017"] } },
+  { meta: { requirement: ["AUTHORIZATION-FR-0017"], testcase: ["TKT-138:6kCME8CH"] } },
   async () => {
     render(
       <IntlTestProvider>

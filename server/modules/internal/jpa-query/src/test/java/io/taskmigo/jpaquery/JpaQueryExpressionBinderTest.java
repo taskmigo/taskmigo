@@ -3,10 +3,12 @@ package io.taskmigo.jpaquery;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class JpaQueryExpressionBinderTest {
 
+    @Tag("testcase:TKT-321:LqTJxYJb")
     @Test
     @DisplayName("escapes literal SQL LIKE metacharacters exactly once for contains")
     void shouldEscapeLiteralLikeMetacharactersWhenBuildingContainsPattern() {

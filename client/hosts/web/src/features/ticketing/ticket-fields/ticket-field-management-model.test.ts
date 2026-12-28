@@ -9,16 +9,28 @@ describe("Ticket Field Registry management", () => {
     expect(fieldDataType.safeParse("TEXT").success).toBe(false);
   });
 
-  it(
-    "validates the case-sensitive key without normalization",
-    { meta: { requirement: ["TICKET-FIELD-FR-0004", "TICKET-FIELD-BR-0003", "TICKET-FIELD-BR-0001"] } },
-    () => {
-      for (const key of ["a", "estimatedHours", "Priority_2", "A".repeat(200)]) {
-        expect(validFieldKey(key)).toBe(true);
-      }
-      for (const key of ["", "_priority", "2priority", "priority-key", "priority ", "é", "A".repeat(201)]) {
-        expect(validFieldKey(key)).toBe(false);
-      }
+  it.each([
+    { scenario: "a single lowercase letter", key: "a", result: "accepted" },
+    { scenario: "a camelCase key", key: "estimatedHours", result: "accepted" },
+    { scenario: "uppercase start, underscore and digit", key: "Priority_2", result: "accepted" },
+    { scenario: "200 uppercase letters", key: "A".repeat(200), result: "accepted" },
+    { scenario: "empty input", key: "", result: "rejected" },
+    { scenario: "a leading underscore", key: "_priority", result: "rejected" },
+    { scenario: "a leading digit", key: "2priority", result: "rejected" },
+    { scenario: "a hyphenated key", key: "priority-key", result: "rejected" },
+    { scenario: "a trailing space", key: "priority ", result: "rejected" },
+    { scenario: "a non-ASCII letter", key: "é", result: "rejected" },
+    { scenario: "201 uppercase letters", key: "A".repeat(201), result: "rejected" },
+  ])(
+    "validates $scenario as $result",
+    {
+      meta: {
+        requirement: ["TICKET-FIELD-FR-0004", "TICKET-FIELD-BR-0003", "TICKET-FIELD-BR-0001"],
+        testcase: ["TKT-001:5sJc9czs"],
+      },
+    },
+    ({ key, result }) => {
+      expect(validFieldKey(key)).toBe(result === "accepted");
     },
   );
 

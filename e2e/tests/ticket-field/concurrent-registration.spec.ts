@@ -3,7 +3,9 @@ import { expect, test } from "#/sdk";
 test.describe("Concurrent registration", () => {
   test(
     "registers a duplicate key at most once when requests compete",
-    { annotation: { type: "requirement", description: "TICKET-FIELD-FR-0006" } },
+    {
+      annotation: [{ type: "requirement", description: "TICKET-FIELD-FR-0006" }],
+    },
     async ({ taskmigo }) => {
       const { api } = taskmigo;
       const key = "concurrent_" + crypto.randomUUID().replaceAll("-", "_");

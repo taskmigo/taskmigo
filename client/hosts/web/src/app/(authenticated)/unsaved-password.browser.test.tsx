@@ -51,30 +51,34 @@ afterEach(() => {
   history.replaceState(undefined, "", start);
 });
 
-test("leaving the page asks first and keeps the password dialog with its entry", { meta }, async () => {
-  await openDialog();
-  expect(asksToClose()).toBe(false);
+test(
+  "leaving the page asks first and keeps the password dialog with its entry",
+  { meta: { ...meta, testcase: ["TKT-577:59xhhgdc"] } },
+  async () => {
+    await openDialog();
+    expect(asksToClose()).toBe(false);
 
-  await userEvent.fill(password, passphrase);
-  expect(asksToClose()).toBe(true);
-  history.back();
-  await userEvent.click(warning.getByRole("button", { name: "Keep editing" }));
+    await userEvent.fill(password, passphrase);
+    expect(asksToClose()).toBe(true);
+    history.back();
+    await userEvent.click(warning.getByRole("button", { name: "Keep editing" }));
 
-  await expect.element(warning).not.toBeInTheDocument();
-  expect(location.pathname).toBe("/person");
-  await expect.element(password).toHaveValue(passphrase);
+    await expect.element(warning).not.toBeInTheDocument();
+    expect(location.pathname).toBe("/person");
+    await expect.element(password).toHaveValue(passphrase);
 
-  // Escape answers the question and leaves the dialog behind it open.
-  history.back();
-  await expect.element(warning.getByRole("button", { name: "Keep editing" })).toHaveFocus();
-  await userEvent.keyboard("{Escape}");
-  await expect.element(warning).not.toBeInTheDocument();
-  await expect.element(password).toHaveValue(passphrase);
+    // Escape answers the question and leaves the dialog behind it open.
+    history.back();
+    await expect.element(warning.getByRole("button", { name: "Keep editing" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(warning).not.toBeInTheDocument();
+    await expect.element(password).toHaveValue(passphrase);
 
-  history.back();
-  await userEvent.click(warning.getByRole("button", { name: "Discard changes" }));
-  await expect.poll(() => location.pathname).toBe("/before");
-});
+    history.back();
+    await userEvent.click(warning.getByRole("button", { name: "Discard changes" }));
+    await expect.poll(() => location.pathname).toBe("/before");
+  },
+);
 
 test("nothing is asked after the dialog is cancelled or the password is set", { meta }, async () => {
   await openDialog();

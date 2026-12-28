@@ -40,6 +40,9 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
     /// Given: every kind of Statement that is kept for System Operators, each in a Role and a Group, and the
     /// administrators of the Instance, an Organization and a Project.
     /// Expect: they are refused on every way of giving it, and nothing is stored. A System Operator succeeds.
+    @Tag("testcase:TKT-721:qrL3z0NF")
+    @Tag("testcase:TKT-728:eJ0vgxVQ")
+    @Tag("testcase:TKT-787:Dm84Jb5p")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0023")
     @Tag("requirement:AUTHORIZATION-BR-0036")
@@ -86,6 +89,7 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
     /// Given: people who have a broad Allow, and a Deny on the ACL log that reaches them through a Role, a child Role,
     /// a Group or a child Group.
     /// Expect: an Administrator is refused every change that takes the Deny away while the Allow stays.
+    @Tag("testcase:TKT-725:Dmn7_5ov")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0023")
     @Tag("requirement:AUTHORIZATION-BR-0037")
@@ -150,6 +154,7 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: people who can use a kept operation a little: with one method, or under a condition that is not met.
     /// Expect: an Administrator is refused who gives them all of it, and they can do no more than before.
+    @Tag("testcase:TKT-722:7TIH4_a8")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0023")
     @Tag("requirement:AUTHORIZATION-BR-0038")
@@ -246,6 +251,7 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
     /// Given: a person with an Allow of an Organization, and a Deny of the Instance that counts in every Organization.
     /// Expect: an Administrator of the Instance cannot take the Deny away, although nothing changes in the Instance. A
     /// System Operator can, and somebody without such an Allow can lose the Deny.
+    @Tag("testcase:TKT-727:S2x_k3gB")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0023")
     @Tag("requirement:AUTHORIZATION-BR-0037")
@@ -279,6 +285,7 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
     /// Given: people with an Allow on the ACL log for auditors, or with a broad Allow that a Deny refuses to contractors.
     /// Expect: an Administrator cannot open the access by giving or taking the Role that the condition asks for, whether
     /// directly or through a Group. Another Role without access is no problem.
+    @Tag("testcase:TKT-731:aY5UVCLS")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0023")
     @Tag("requirement:AUTHORIZATION-BR-0037")
@@ -411,6 +418,7 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
     /// Given: a manager without a Delegation Allow, and a Role whose code is a part of the name of an installed Role that
     /// installed conditions ask for.
     /// Expect: the manager takes the Role from another Role and deletes it, because that only takes access away.
+    @Tag("testcase:TKT-734:IpWDiKPo")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0037")
     @DisplayName("does not mix up a role with one whose name contains its code")
@@ -435,6 +443,7 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: a broad Allow with a Deny on everything kept that is conditional, covers one method, or covers one address.
     /// Expect: an Administrator cannot give the two together, but can with a Deny that certainly covers all of it.
+    @Tag("testcase:TKT-730:0X3PA-eU")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0038")
     @DisplayName("refuses a broad allow with an uncertain deny")
@@ -474,6 +483,8 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
     /// Given: a manager with every Statement of an administrator except the Delegation Allow.
     /// Expect: they are refused every way of giving access, and still rename, save the same lists, take access away and
     /// create things without access. With the Delegation Allow the same requests succeed.
+    @Tag("testcase:TKT-735:IRJ5qBZp")
+    @Tag("testcase:TKT-736:vwXxdXa4")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0023")
     @Tag("requirement:AUTHORIZATION-BR-0036")
@@ -539,6 +550,7 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: a Role that gives more than an Administrator may give.
     /// Expect: they still rename it and add an ordinary Statement, and take the Role with all its access away.
+    @Tag("testcase:TKT-739:eWqj_cQA")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0037")
     @DisplayName("judges only what a change adds")
@@ -576,6 +588,8 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: somebody with a Delegation Allow who may not call the operation, or not reach the Role.
     /// Expect: the change is refused.
+    @Tag("testcase:TKT-740:Sh5mfZU8")
+    @Tag("testcase:TKT-782:jed9WA4O")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0036")
     @DisplayName("gives nothing for a delegation allow alone")
@@ -613,6 +627,7 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: Delegation Denies of the Instance that apply in Organizations, held by a System Operator.
     /// Expect: a matching one refuses the change there and leaves the Instance alone.
+    @Tag("testcase:TKT-741:KIHJIqGk")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0036")
     @DisplayName("lets a delegation deny win over a system operator")
@@ -645,6 +660,8 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: a manager with a Delegation Allow and a Delegation Deny that limits it.
     /// Expect: they give both together, and neither the Allow alone nor another Allow of their own.
+    @Tag("testcase:TKT-742:s7_nNpJ8")
+    @Tag("testcase:TKT-787:Dm84Jb5p")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0038")
     @DisplayName("passes delegation on only with its limits")
@@ -687,6 +704,7 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: Statements of Delegation scope whose condition cannot be evaluated.
     /// Expect: they are refused at creation with the reason, and nothing is stored.
+    @Tag("testcase:TKT-745:sLi-STIy")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0030")
     @Tag("requirement:AUTHORIZATION-BR-0038")
@@ -715,6 +733,7 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: a System Operator who is adding the ACL log to a Role while an Administrator gives that Role.
     /// Expect: the Administrator waits until the addition is stored, and is then refused.
+    @Tag("testcase:TKT-747:MvRSdWiG")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0037")
     @DisplayName("judges what a role gives after a change that happens at the same time")

@@ -51,6 +51,7 @@ class AclLogQueueTest {
      * Given: three requests that wait together, and a store that refuses every batch with the second one.
      * Expect: stopping writes the first and the third.
      */
+    @Tag("testcase:TKT-169:W8tZapNt")
     @Test
     @DisplayName("keeps the other entries when one cannot be written")
     void shouldKeepOthersWhenOneEntryCannotBeWritten() {

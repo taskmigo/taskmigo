@@ -155,30 +155,34 @@ test("host closes before worker readiness without publishing a stale SDK", async
   expect(host.getSnapshot().status).toBe("connecting");
 });
 
-test("worker failure closes pending requests and reports termination", async () => {
-  const worker = createKernelWorker();
-  const ready = Promise.withResolvers<SdkClient>();
-  const onReady = vi.fn(ready.resolve);
-  const onFailure = vi.fn(() => ready.reject(new Error("Worker failed before the failure probe")));
-  const connection = connectWorker(worker, onReady, onFailure);
+test(
+  "worker failure closes pending requests and reports termination",
+  { meta: { testcase: ["TKT-582:2nson3dJ"] } },
+  async () => {
+    const worker = createKernelWorker();
+    const ready = Promise.withResolvers<SdkClient>();
+    const onReady = vi.fn(ready.resolve);
+    const onFailure = vi.fn(() => ready.reject(new Error("Worker failed before the failure probe")));
+    const connection = connectWorker(worker, onReady, onFailure);
 
-  try {
-    // This independent Worker loads its own graph. Wait for the actual readiness signal.
-    const sdk = await ready.promise;
+    try {
+      // This independent Worker loads its own graph. Wait for the actual readiness signal.
+      const sdk = await ready.promise;
 
-    expect(onReady).toHaveBeenCalledOnce();
-    const pending = sdk.runtime.ping();
-    const rejected = expect(pending).rejects.toMatchObject({ code: "CLOSED" });
+      expect(onReady).toHaveBeenCalledOnce();
+      const pending = sdk.runtime.ping();
+      const rejected = expect(pending).rejects.toMatchObject({ code: "CLOSED" });
 
-    worker.dispatchEvent(new Event("error"));
-    await rejected;
-    expect(onFailure).toHaveBeenCalledOnce();
-    await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
-  } finally {
-    connection.close();
-    worker.terminate();
-  }
-});
+      worker.dispatchEvent(new Event("error"));
+      await rejected;
+      expect(onFailure).toHaveBeenCalledOnce();
+      await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
+    } finally {
+      connection.close();
+      worker.terminate();
+    }
+  },
+);
 
 test("worker startup failure cannot publish an SDK", () => {
   const worker = createKernelWorker();
@@ -283,34 +287,38 @@ test("disconnect and reconnect retain the same document Worker", async () => {
   }
 });
 
-test("a document Worker failure permits a later connection to create a replacement", { timeout: 10_000 }, async () => {
-  const worker = getDocumentWorker();
-  const terminate = vi.spyOn(worker, "terminate");
-  const host = createHostConnection();
-  const first = host.subscribe(() => {});
+test(
+  "a document Worker failure permits a later connection to create a replacement",
+  { timeout: 10_000, meta: { testcase: ["TKT-582:2nson3dJ"] } },
+  async () => {
+    const worker = getDocumentWorker();
+    const terminate = vi.spyOn(worker, "terminate");
+    const host = createHostConnection();
+    const first = host.subscribe(() => {});
 
-  try {
-    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
+    try {
+      await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
 
-    worker.dispatchEvent(new Event("error"));
-    expect(terminate).toHaveBeenCalledOnce();
-    expect(host.getSnapshot().status).toBe("failed");
-  } finally {
-    first();
-  }
-  const second = host.subscribe(() => {});
-
-  try {
-    expect(getDocumentWorker()).not.toBe(worker);
-    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"), { timeout: 5000 });
-
-    const snapshot = host.getSnapshot();
-
-    if (snapshot.status !== "ready") {
-      throw new Error("Expected a ready replacement SDK");
+      worker.dispatchEvent(new Event("error"));
+      expect(terminate).toHaveBeenCalledOnce();
+      expect(host.getSnapshot().status).toBe("failed");
+    } finally {
+      first();
     }
-    await expect(snapshot.sdk.runtime.ping()).resolves.toBe("ready");
-  } finally {
-    second();
-  }
-});
+    const second = host.subscribe(() => {});
+
+    try {
+      expect(getDocumentWorker()).not.toBe(worker);
+      await waitFor(() => expect(host.getSnapshot().status).toBe("ready"), { timeout: 5000 });
+
+      const snapshot = host.getSnapshot();
+
+      if (snapshot.status !== "ready") {
+        throw new Error("Expected a ready replacement SDK");
+      }
+      await expect(snapshot.sdk.runtime.ping()).resolves.toBe("ready");
+    } finally {
+      second();
+    }
+  },
+);

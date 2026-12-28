@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Check Test Case traceability from each runner's own discovery, with a fingerprint of the case specification in every test reference, and give every catalogue case a stable ID.
+time: 2026-12-27T06:49:58Z

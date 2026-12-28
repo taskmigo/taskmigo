@@ -4,7 +4,7 @@ test.describe("Concurrent Template activation", () => {
   test(
     "allows only one activation from the same starting Template",
     {
-      annotation: { type: "requirement", description: "TICKET-TEMPLATE-FR-0004" },
+      annotation: [{ type: "requirement", description: "TICKET-TEMPLATE-FR-0004" }],
     },
     async ({ taskmigo }) => {
       const { api } = taskmigo;

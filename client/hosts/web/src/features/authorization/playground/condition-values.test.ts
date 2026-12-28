@@ -45,7 +45,7 @@ describe("Values of a condition", { meta }, () => {
     ]);
   });
 
-  it("reads the lists that the request sends", () => {
+  it("reads the lists that the request sends", { meta: { testcase: ["TKT-164:eSxBIXqx"] } }, () => {
     const policy = 'return "a" in rolesOfRoles(request.body.roleIds) || "a" in rolesOfGroups(request.body.groupIds);';
 
     expect(values(policy, ', "body": {"roleIds": ["r-1"]}')).toEqual([

@@ -27,7 +27,12 @@ test.describe("Submission recovery", () => {
   for (const failure of ["connection loss", "HTTP 503"] as const) {
     test(
       "preserves Ticket creation input and permits explicit retry after " + failure,
-      { annotation: { type: "requirement", description: "TICKET-UI-0002" } },
+      {
+        annotation: [
+          { type: "testcase", description: "TKT-344:Xg8BGszl" },
+          { type: "requirement", description: "TICKET-UI-0002" },
+        ],
+      },
       async ({ taskmigo }) => {
         test.setTimeout(90_000);
         const { page, api, context } = taskmigo;
@@ -96,7 +101,12 @@ test.describe("Submission recovery", () => {
 
   test(
     "recovers the committed Ticket after its creation response is lost",
-    { annotation: { type: "requirement", description: "TICKET-UI-0002" } },
+    {
+      annotation: [
+        { type: "requirement", description: "TICKET-UI-0002" },
+        { type: "testcase", description: "TKT-345:V9MNJ8VI" },
+      ],
+    },
     async ({ taskmigo }) => {
       test.setTimeout(90_000);
       const { page, api, context } = taskmigo;
@@ -219,7 +229,12 @@ test.describe("Submission recovery", () => {
 
   test(
     "does not submit a second Ticket while the first creation is pending",
-    { annotation: { type: "requirement", description: "TICKET-UI-0002" } },
+    {
+      annotation: [
+        { type: "requirement", description: "TICKET-UI-0002" },
+        { type: "testcase", description: "TKT-346:tSdy0Ovk" },
+      ],
+    },
     async ({ taskmigo }) => {
       test.setTimeout(90_000);
       const { page, api, context } = taskmigo;

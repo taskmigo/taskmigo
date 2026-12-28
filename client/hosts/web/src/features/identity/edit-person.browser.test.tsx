@@ -35,7 +35,7 @@ const get = async () => ({ ok: true, value: { success: true, data: person } });
 
 test(
   "saving after every change was undone returns to the details without a question",
-  { meta: { requirement: ["USER-UI-0005"] } },
+  { meta: { requirement: ["USER-UI-0005"], testcase: ["TKT-272:yKHPyXqE"] } },
   async () => {
     const update = vi.fn();
 
@@ -64,7 +64,7 @@ test(
 
 test(
   "a change that is not allowed says so and keeps what was entered",
-  { meta: { requirement: ["AUTHORIZATION-FR-0017", "USER-UI-0005"] } },
+  { meta: { requirement: ["AUTHORIZATION-FR-0017", "USER-UI-0005"], testcase: ["TKT-138:6kCME8CH"] } },
   async () => {
     render(
       <IntlTestProvider>

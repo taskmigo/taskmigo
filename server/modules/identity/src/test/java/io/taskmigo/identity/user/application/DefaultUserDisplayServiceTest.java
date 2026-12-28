@@ -56,6 +56,7 @@ class DefaultUserDisplayServiceTest {
     /// Verifies that every offered theme color is stored.
     /// Given: an offered theme color.
     /// Expect: the repository stores the choice.
+    @Tag("testcase:TKT-209:IA7HJp5K")
     @ParameterizedTest
     @CsvSource({ "indigo", "blue" })
     @Tag("requirement:GENERAL-AC-0005")
@@ -73,6 +74,7 @@ class DefaultUserDisplayServiceTest {
     /// Verifies that values the product does not offer are rejected.
     /// Given: an unknown theme color.
     /// Expect: the preferences are rejected and nothing is stored.
+    @Tag("testcase:TKT-209:IA7HJp5K")
     @ParameterizedTest
     @CsvSource({ "green", "wide" })
     @Tag("requirement:GENERAL-FR-0003")

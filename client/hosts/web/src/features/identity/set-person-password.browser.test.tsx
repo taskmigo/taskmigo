@@ -48,46 +48,58 @@ test("the action is absent when the viewer may not set this password", { meta },
   await expect.element(page.getByRole("button", { name: "Set password" })).not.toBeInTheDocument();
 });
 
-test("a mismatch or a weak password is explained without sending anything", { meta }, async () => {
-  const { setPassword } = open();
-  await userEvent.click(page.getByRole("button", { name: "Set password" }));
+test(
+  "a mismatch or a weak password is explained without sending anything",
+  { meta: { ...meta, testcase: ["TKT-280:Nq7gHEIm"] } },
+  async () => {
+    const { setPassword } = open();
+    await userEvent.click(page.getByRole("button", { name: "Set password" }));
 
-  await submit(passphrase, "another passphrase");
-  await expect.element(page.getByRole("alert")).toHaveTextContent("Passwords do not match.");
-  await submit("short", "short");
-  await expect.element(page.getByRole("alert")).toHaveTextContent("At least 15 characters");
+    await submit(passphrase, "another passphrase");
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Passwords do not match.");
+    await submit("short", "short");
+    await expect.element(page.getByRole("alert")).toHaveTextContent("At least 15 characters");
 
-  expect(setPassword).not.toHaveBeenCalled();
-});
+    expect(setPassword).not.toHaveBeenCalled();
+  },
+);
 
-test("a refused change keeps the dialog open and clears the passwords", { meta }, async () => {
-  open({ result: refused });
-  await userEvent.click(page.getByRole("button", { name: "Set password" }));
+test(
+  "a refused change keeps the dialog open and clears the passwords",
+  { meta: { ...meta, testcase: ["TKT-279:w_bxtYz3", "TKT-283:gMV2_xf3"] } },
+  async () => {
+    open({ result: refused });
+    await userEvent.click(page.getByRole("button", { name: "Set password" }));
 
-  await userEvent.click(page.getByRole("checkbox", { name: "Temporary password" }));
-  await submit(passphrase, passphrase);
+    await userEvent.click(page.getByRole("checkbox", { name: "Temporary password" }));
+    await submit(passphrase, passphrase);
 
-  await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to set password.");
-  await expect.element(page.getByRole("checkbox", { name: "Temporary password" })).not.toBeChecked();
-  await expect.element(field("New password")).toHaveValue("");
-  await expect.element(field("Confirm new password")).toHaveValue("");
-});
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to set password.");
+    await expect.element(page.getByRole("checkbox", { name: "Temporary password" })).not.toBeChecked();
+    await expect.element(field("New password")).toHaveValue("");
+    await expect.element(field("Confirm new password")).toHaveValue("");
+  },
+);
 
-test("after Cancel the dialog opens again as it was at first", { meta }, async () => {
-  open();
-  await userEvent.click(page.getByRole("button", { name: "Set password" }));
-  await userEvent.click(page.getByRole("checkbox", { name: "Temporary password" }));
-  await submit("short", "short");
-  await expect.element(page.getByRole("alert")).toBeVisible();
-  await userEvent.click(page.getByRole("button", { name: "Cancel" }));
-  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+test(
+  "after Cancel the dialog opens again as it was at first",
+  { meta: { ...meta, testcase: ["TKT-281:-G7xEc7h"] } },
+  async () => {
+    open();
+    await userEvent.click(page.getByRole("button", { name: "Set password" }));
+    await userEvent.click(page.getByRole("checkbox", { name: "Temporary password" }));
+    await submit("short", "short");
+    await expect.element(page.getByRole("alert")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Cancel" }));
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
 
-  await userEvent.click(page.getByRole("button", { name: "Set password" }));
-  await expect.element(field("New password")).toHaveValue("");
-  await expect.element(field("Confirm new password")).toHaveValue("");
-  await expect.element(page.getByRole("checkbox", { name: "Temporary password" })).toBeChecked();
-  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
-});
+    await userEvent.click(page.getByRole("button", { name: "Set password" }));
+    await expect.element(field("New password")).toHaveValue("");
+    await expect.element(field("Confirm new password")).toHaveValue("");
+    await expect.element(page.getByRole("checkbox", { name: "Temporary password" })).toBeChecked();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+  },
+);
 
 test("a temporary password is the default and success closes the dialog", { meta }, async () => {
   const { setPassword } = open();

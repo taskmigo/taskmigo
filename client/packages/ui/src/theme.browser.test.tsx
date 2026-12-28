@@ -18,16 +18,20 @@ function element() {
   return item;
 }
 
-test("elements change their colors at once while a theme change fades", { meta }, () => {
-  const item = element();
-  expect(getComputedStyle(item).transitionDuration).toBe("1s");
+test(
+  "elements change their colors at once while a theme change fades",
+  { meta: { ...meta, testcase: ["TKT-599:yTWx9Nt1"] } },
+  () => {
+    const item = element();
+    expect(getComputedStyle(item).transitionDuration).toBe("1s");
 
-  root.dataset["themeTransition"] = "";
-  expect(getComputedStyle(item).transitionDuration).toBe("0s");
+    root.dataset["themeTransition"] = "";
+    expect(getComputedStyle(item).transitionDuration).toBe("0s");
 
-  delete root.dataset["themeTransition"];
-  expect(getComputedStyle(item).transitionDuration).toBe("1s");
-});
+    delete root.dataset["themeTransition"];
+    expect(getComputedStyle(item).transitionDuration).toBe("1s");
+  },
+);
 
 test.skipIf(typeof document.startViewTransition !== "function")(
   "a theme change fades the old page out over the new one",
@@ -109,7 +113,7 @@ function layer(name: "old" | "new") {
 
 test.skipIf(typeof document.startViewTransition !== "function")(
   "halfway through a theme change the old picture is half faded over the whole new one",
-  { meta },
+  { meta: { ...meta, testcase: ["TKT-598:EllH7_TG"] } },
   async () => {
     const own = await holdHalfway(false);
     const ownGray = await paintedGray(own.box);
@@ -142,7 +146,7 @@ test.skipIf(typeof document.startViewTransition !== "function")(
 // Firefox leaves the transition out of screenshots, so only the other engines compare real colors here.
 test.skipIf(typeof document.startViewTransition !== "function")(
   "a theme change paints the colors of the browser's own cross-fade",
-  { meta },
+  { meta: { ...meta, testcase: ["TKT-598:EllH7_TG"] } },
   async () => {
     const own = await holdHalfway(false);
     const expected = await paintedGray(own.box);

@@ -76,7 +76,7 @@ function open(children: ReactNode, groups: Record<string, unknown>, others: Reco
 
 test(
   "select all leaves out what the product installed, and a failed deletion stays selected",
-  { meta: groupMeta },
+  { meta: { ...groupMeta, testcase: ["TKT-302:luJIGzOy"] } },
   async () => {
     const remove = vi.fn(async ({ id }: { id: string }) => (id === "support" ? refused(404) : ok({})));
     open(<AccessResourceList kind="groups" />, { list: async () => ok(rows), delete: remove });
@@ -105,7 +105,7 @@ test(
 
 test(
   "a Role shows its Statements with their effect, and an installed one cannot be edited",
-  { meta: detailMeta },
+  { meta: { ...detailMeta, testcase: ["TKT-153:3-FNCti3"] } },
   async () => {
     open(
       <AccessResourceDetail kind="roles" id="administrator" />,
@@ -122,16 +122,20 @@ test(
   },
 );
 
-test("a Group that is missing or not allowed reads the same", { meta: detailMeta }, async () => {
-  const get = vi.fn(async () => refused(403));
-  open(<AccessResourceDetail kind="groups" id="engineering" />, { get });
+test(
+  "a Group that is missing or not allowed reads the same",
+  { meta: { ...detailMeta, testcase: ["TKT-303:W9uEihIf"] } },
+  async () => {
+    const get = vi.fn(async () => refused(403));
+    open(<AccessResourceDetail kind="groups" id="engineering" />, { get });
 
-  await expect.element(page.getByText("This group is not available")).toBeVisible();
-  cleanup();
-  open(<AccessResourceDetail kind="groups" id="engineering" />, { get: async () => refused(404) });
+    await expect.element(page.getByText("This group is not available")).toBeVisible();
+    cleanup();
+    open(<AccessResourceDetail kind="groups" id="engineering" />, { get: async () => refused(404) });
 
-  await expect.element(page.getByText("This group is not available")).toBeVisible();
-});
+    await expect.element(page.getByText("This group is not available")).toBeVisible();
+  },
+);
 
 test("saving lists every change first and sends only those", { meta: detailMeta }, async () => {
   const update = vi.fn(async () => ok({}));
@@ -157,39 +161,47 @@ test("saving lists every change first and sends only those", { meta: detailMeta 
 test.each([
   [400, "it may already contain this one"],
   [403, "You are not allowed to save this. Nothing was saved."],
-])("a refused update keeps the form and says why (%i)", { meta: detailMeta }, async (status, message) => {
-  open(<EditAccessResource kind="groups" id="engineering" />, {
-    get: async () => ok(engineering),
-    update: async () => refused(status),
-  });
+])(
+  "a refused update keeps the form and says why (%i)",
+  { meta: { ...detailMeta, testcase: ["TKT-137:fU3S4-4e", "TKT-303:W9uEihIf"] } },
+  async (status, message) => {
+    open(<EditAccessResource kind="groups" id="engineering" />, {
+      get: async () => ok(engineering),
+      update: async () => refused(status),
+    });
 
-  await userEvent.fill(page.getByLabelText(/^Name/), "Platform");
-  await userEvent.click(page.getByRole("button", { name: "Save changes" }));
-  await userEvent.click(page.getByRole("button", { name: "Confirm and save" }));
+    await userEvent.fill(page.getByLabelText(/^Name/), "Platform");
+    await userEvent.click(page.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(page.getByRole("button", { name: "Confirm and save" }));
 
-  await expect.element(page.getByRole("alert")).toHaveTextContent(message);
-  await expect.element(page.getByLabelText(/^Name/)).toHaveValue("Platform");
-  expect(push).not.toHaveBeenCalled();
-});
+    await expect.element(page.getByRole("alert")).toHaveTextContent(message);
+    await expect.element(page.getByLabelText(/^Name/)).toHaveValue("Platform");
+    expect(push).not.toHaveBeenCalled();
+  },
+);
 
-test("adding needs a name and a code, and a taken code keeps what was entered", { meta: detailMeta }, async () => {
-  const create = vi.fn(async (): Promise<unknown> => refused(409));
-  open(<CreateAccessResource kind="roles" />, {}, { roles: { create } });
-  const submit = page.getByRole("button", { name: "Add role", exact: true });
+test(
+  "adding needs a name and a code, and a taken code keeps what was entered",
+  { meta: { ...detailMeta, testcase: ["TKT-138:6kCME8CH"] } },
+  async () => {
+    const create = vi.fn(async (): Promise<unknown> => refused(409));
+    open(<CreateAccessResource kind="roles" />, {}, { roles: { create } });
+    const submit = page.getByRole("button", { name: "Add role", exact: true });
 
-  await userEvent.fill(page.getByLabelText(/^Name/), "Tester");
-  await expect.element(submit).toBeDisabled();
-  await userEvent.fill(page.getByLabelText(/^Code/), "tester");
-  await userEvent.click(submit);
+    await userEvent.fill(page.getByLabelText(/^Name/), "Tester");
+    await expect.element(submit).toBeDisabled();
+    await userEvent.fill(page.getByLabelText(/^Code/), "tester");
+    await userEvent.click(submit);
 
-  await expect.element(page.getByText("That code is already in use by another role.")).toBeVisible();
-  await expect.element(page.getByLabelText(/^Name/)).toHaveValue("Tester");
-  create.mockResolvedValue(refused(403));
-  await userEvent.click(submit);
-  await expect.element(page.getByText("You are not allowed to save this. Nothing was saved.")).toBeVisible();
-  create.mockResolvedValue(ok({ id: "tester" }));
-  await userEvent.click(submit);
+    await expect.element(page.getByText("That code is already in use by another role.")).toBeVisible();
+    await expect.element(page.getByLabelText(/^Name/)).toHaveValue("Tester");
+    create.mockResolvedValue(refused(403));
+    await userEvent.click(submit);
+    await expect.element(page.getByText("You are not allowed to save this. Nothing was saved.")).toBeVisible();
+    create.mockResolvedValue(ok({ id: "tester" }));
+    await userEvent.click(submit);
 
-  await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/access/roles"));
-  expect(create).toHaveBeenLastCalledWith({ code: "tester", displayName: "Tester" });
-});
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/access/roles"));
+    expect(create).toHaveBeenLastCalledWith({ code: "tester", displayName: "Tester" });
+  },
+);

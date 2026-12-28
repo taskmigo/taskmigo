@@ -35,6 +35,7 @@ include(
     ":benchmarks:authorization",
     ":testing:architecture",
     ":testing:postgres",
+    ":testing:traceability-fixture",
     ":apps:migration",
     ":apps:openapi-generator",
     ":apps:web",

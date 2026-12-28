@@ -42,7 +42,7 @@ function Page() {
 
 test(
   "a save without a connection fails at once and is not sent later",
-  { meta: { requirement: ["TICKET-TYPE-UI-0001", "WORKSPACE-UI-0007"] } },
+  { meta: { requirement: ["TICKET-TYPE-UI-0001", "WORKSPACE-UI-0007"], testcase: ["TKT-454:GDsHwEtP"] } },
   async () => {
     const update = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
 

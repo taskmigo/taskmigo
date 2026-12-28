@@ -12,64 +12,68 @@ afterEach(cleanup);
 
 const draft: PlaygroundDraft = { effect: "deny", scope: "object", method: "GET", path: "/x", policy: "true" };
 
-test("a refused built-in Role keeps the entries, the trimmed values are sent, and the dialog waits for the answer", async () => {
-  const created = Promise.withResolvers<unknown>();
+test(
+  "a refused built-in Role keeps the entries, the trimmed values are sent, and the dialog waits for the answer",
+  { meta: { testcase: ["TKT-161:qQZEhfyz"] } },
+  async () => {
+    const created = Promise.withResolvers<unknown>();
 
-  const createStatement = vi
-    .fn()
-    .mockResolvedValueOnce({ ok: false, status: 409 })
-    .mockReturnValueOnce(created.promise);
+    const createStatement = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 409 })
+      .mockReturnValueOnce(created.promise);
 
-  const onCreated = vi.fn();
+    const onCreated = vi.fn();
 
-  function OpenCreate() {
-    const { open } = useDialogs();
-    const start = async () => onCreated(await open(CreateStatementDialog, { draft, roleNames: [] }));
+    function OpenCreate() {
+      const { open } = useDialogs();
+      const start = async () => onCreated(await open(CreateStatementDialog, { draft, roleNames: [] }));
 
-    return (
-      <button type="button" onClick={() => void start()}>
-        Open
-      </button>
+      return (
+        <button type="button" onClick={() => void start()}>
+          Open
+        </button>
+      );
+    }
+
+    render(
+      <IntlTestProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <SDKProvider sdk={{ statementPlayground: { createStatement } } as never}>
+            <DialogScope>
+              <OpenCreate />
+            </DialogScope>
+          </SDKProvider>
+        </QueryClientProvider>
+      </IntlTestProvider>,
     );
-  }
 
-  render(
-    <IntlTestProvider>
-      <QueryClientProvider client={new QueryClient()}>
-        <SDKProvider sdk={{ statementPlayground: { createStatement } } as never}>
-          <DialogScope>
-            <OpenCreate />
-          </DialogScope>
-        </SDKProvider>
-      </QueryClientProvider>
-    </IntlTestProvider>,
-  );
+    await userEvent.click(page.getByRole("button", { name: "Open" }));
 
-  await userEvent.click(page.getByRole("button", { name: "Open" }));
+    const code = page.getByRole("textbox", { name: "Code" });
+    const create = page.getByRole("button", { name: "Create" });
 
-  const code = page.getByRole("textbox", { name: "Code" });
-  const create = page.getByRole("button", { name: "Create" });
+    await expect.element(create).toBeDisabled();
+    await userEvent.fill(code, " ticket_deny ");
+    await userEvent.fill(page.getByRole("textbox", { name: "Description" }), " Blocks reading. ");
+    await userEvent.click(create);
+    await expect.element(page.getByRole("alert")).toHaveTextContent("A chosen Role is built in and cannot be changed.");
+    await expect.element(code).toHaveValue(" ticket_deny ");
+    await userEvent.click(create);
+    await expect.poll(() => createStatement.mock.calls.length).toBe(2);
 
-  await expect.element(create).toBeDisabled();
-  await userEvent.fill(code, " ticket_deny ");
-  await userEvent.fill(page.getByRole("textbox", { name: "Description" }), " Blocks reading. ");
-  await userEvent.click(create);
-  await expect.element(page.getByRole("alert")).toHaveTextContent("A chosen Role is built in and cannot be changed.");
-  await expect.element(code).toHaveValue(" ticket_deny ");
-  await userEvent.click(create);
-  await expect.poll(() => createStatement.mock.calls.length).toBe(2);
+    // Closing now would hide whether the Statement was created.
+    await userEvent.keyboard("{Escape}");
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await expect.element(page.getByRole("dialog")).toBeVisible();
+    created.resolve({ ok: true, value: { success: true, data: { id: "s1" } } });
 
-  // Closing now would hide whether the Statement was created.
-  await userEvent.keyboard("{Escape}");
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  await expect.element(page.getByRole("dialog")).toBeVisible();
-  created.resolve({ ok: true, value: { success: true, data: { id: "s1" } } });
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalledExactlyOnceWith("ticket_deny"));
 
-  await vi.waitFor(() => expect(onCreated).toHaveBeenCalledExactlyOnceWith("ticket_deny"));
-
-  expect(createStatement).toHaveBeenLastCalledWith({
-    code: "ticket_deny",
-    description: "Blocks reading.",
-    statement: { ...draft, appliesTo: { kind: "instance" } },
-  });
-});
+    expect(createStatement).toHaveBeenLastCalledWith({
+      code: "ticket_deny",
+      description: "Blocks reading.",
+      statement: { ...draft, appliesTo: { kind: "instance" } },
+    });
+  },
+);

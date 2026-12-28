@@ -108,29 +108,33 @@ function open(screen: "create" | "detail", due = ticket.customFields.due, zone: 
 
 const meta = { requirement: ["WORKSPACE-UI-0007"] };
 
-test("a Ticket edit is unsaved while a value differs from the stored one, valid or not", { meta }, async () => {
-  const unsaved = open("detail");
-  await userEvent.click(page.getByRole("button", { name: "Edit ticket" }));
-  const title = page.getByLabelText("Title", { exact: true });
+test(
+  "a Ticket edit is unsaved while a value differs from the stored one, valid or not",
+  { meta: { ...meta, testcase: ["TKT-576:X5C_ie80"] } },
+  async () => {
+    const unsaved = open("detail");
+    await userEvent.click(page.getByRole("button", { name: "Edit ticket" }));
+    const title = page.getByLabelText("Title", { exact: true });
 
-  await expect.element(title).toHaveValue("VPN is down");
-  expect(unsaved()).toBe(false);
-  await userEvent.fill(title, "VPN is slow");
-  expect(unsaved()).toBe(true);
-  await userEvent.fill(title, "");
-  expect(unsaved()).toBe(true);
-  await userEvent.fill(title, "VPN is down");
-  expect(unsaved()).toBe(false);
+    await expect.element(title).toHaveValue("VPN is down");
+    expect(unsaved()).toBe(false);
+    await userEvent.fill(title, "VPN is slow");
+    expect(unsaved()).toBe(true);
+    await userEvent.fill(title, "");
+    expect(unsaved()).toBe(true);
+    await userEvent.fill(title, "VPN is down");
+    expect(unsaved()).toBe(false);
 
-  await userEvent.fill(title, "VPN is slow");
-  await userEvent.click(page.getByRole("button", { name: "Cancel" }));
-  await expect.element(title).not.toBeInTheDocument();
-  expect(unsaved()).toBe(false);
-});
+    await userEvent.fill(title, "VPN is slow");
+    await userEvent.click(page.getByRole("button", { name: "Cancel" }));
+    await expect.element(title).not.toBeInTheDocument();
+    expect(unsaved()).toBe(false);
+  },
+);
 
 test(
   "a date-time is unsaved once it is entered differently, finished or not, but not in another zone",
-  { meta },
+  { meta: { ...meta, testcase: ["TKT-402:1kiV-VoA"] } },
   async () => {
     const unsaved = open("detail");
     await userEvent.click(button("Edit ticket"));
@@ -150,31 +154,39 @@ test(
   },
 );
 
-test("the other offset of a date-time that occurs twice is unsaved", { meta }, async () => {
-  const unsaved = open("detail", "2026-11-01T06:30:00Z", "America/New_York");
-  await userEvent.click(button("Edit ticket"));
+test(
+  "the other offset of a date-time that occurs twice is unsaved",
+  { meta: { ...meta, testcase: ["TKT-402:1kiV-VoA"] } },
+  async () => {
+    const unsaved = open("detail", "2026-11-01T06:30:00Z", "America/New_York");
+    await userEvent.click(button("Edit ticket"));
 
-  await expect.element(button("UTC-05:00")).toHaveAttribute("aria-pressed", "true");
-  expect(unsaved()).toBe(false);
-  await userEvent.click(button("UTC-04:00"));
-  expect(unsaved()).toBe(true);
-  await userEvent.click(button("UTC-05:00"));
-  expect(unsaved()).toBe(false);
-});
+    await expect.element(button("UTC-05:00")).toHaveAttribute("aria-pressed", "true");
+    expect(unsaved()).toBe(false);
+    await userEvent.click(button("UTC-04:00"));
+    expect(unsaved()).toBe(true);
+    await userEvent.click(button("UTC-05:00"));
+    expect(unsaved()).toBe(false);
+  },
+);
 
-test("a new Ticket is unsaved once something is entered", { meta }, async () => {
-  const unsaved = open("create");
-  const status = page.getByLabelText("Status", { exact: true });
+test(
+  "a new Ticket is unsaved once something is entered",
+  { meta: { ...meta, testcase: ["TKT-402:1kiV-VoA", "TKT-576:X5C_ie80"] } },
+  async () => {
+    const unsaved = open("create");
+    const status = page.getByLabelText("Status", { exact: true });
 
-  await expect.element(status).toBeVisible();
-  expect(unsaved()).toBe(false);
-  await userEvent.fill(status, "Open");
-  expect(unsaved()).toBe(true);
-});
+    await expect.element(status).toBeVisible();
+    expect(unsaved()).toBe(false);
+    await userEvent.fill(status, "Open");
+    expect(unsaved()).toBe(true);
+  },
+);
 
 test(
   "a discussion sent before editing the Ticket is kept, sent once and opened",
-  { meta: { requirement: ["TICKET-UI-0006"] } },
+  { meta: { requirement: ["TICKET-UI-0006"], testcase: ["TKT-423:QgryjZl1", "TKT-424:cAqGXP78", "TKT-431:50Fl355_"] } },
   async () => {
     const unsaved = open("detail");
     const title = page.getByLabelText("Title", { exact: true });

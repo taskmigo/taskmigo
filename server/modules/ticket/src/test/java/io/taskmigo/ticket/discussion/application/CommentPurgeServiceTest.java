@@ -21,6 +21,7 @@ class CommentPurgeServiceTest {
      * Given: two expired comments of which the first cannot be purged.
      * Expect: the second is purged all the same, and the failure is reported.
      */
+    @Tag("testcase:TKT-082:CKJgNUdq")
     @Test
     @DisplayName("purges the other comments when one fails")
     void shouldPurgeOthersWhenOneCommentFails() {

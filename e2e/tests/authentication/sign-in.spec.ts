@@ -25,7 +25,12 @@ test.describe("Sign-in", () => {
 
   test(
     "sign-in preserves the requested ticket route and query",
-    { annotation: { type: "requirement", description: "AUTHENTICATION-FR-0001" } },
+    {
+      annotation: [
+        { type: "requirement", description: "AUTHENTICATION-FR-0001" },
+        { type: "testcase", description: "TKT-505:PbOC9ZL9" },
+      ],
+    },
     async ({ taskmigo }) => {
       await test.step("Given an unauthenticated visitor", async () => {
         expect(await taskmigo.web.account.sessionCookie()).toBeUndefined();
@@ -45,7 +50,12 @@ test.describe("Sign-in", () => {
 
   test(
     "failed login preserves the OAuth request for a successful retry",
-    { annotation: { type: "requirement", description: "AUTHENTICATION-UI-0001" } },
+    {
+      annotation: [
+        { type: "requirement", description: "AUTHENTICATION-UI-0001" },
+        { type: "testcase", description: "TKT-506:ROH6zskG" },
+      ],
+    },
     async ({ taskmigo }, testInfo) => {
       const page = taskmigo.page;
 
@@ -173,7 +183,12 @@ test.describe("Protected documents", () => {
   test.use({ javaScriptEnabled: false });
   test(
     "redirects before serving workspace HTML without JavaScript",
-    { annotation: { type: "requirement", description: "AUTHENTICATION-FR-0001" } },
+    {
+      annotation: [
+        { type: "requirement", description: "AUTHENTICATION-FR-0001" },
+        { type: "testcase", description: "TKT-509:ZfleLvrg" },
+      ],
+    },
     async ({ page }) => {
       const destination = "/work/tickets?source=direct";
       await test.step("Given a visitor without a session", async () => {

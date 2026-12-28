@@ -23,14 +23,18 @@ describe("time zone rules", { meta: { requirement: ["GENERAL-FR-0004"] } }, () =
     ["2026-03-08T07:00:00Z", -4 * hour],
     ["2026-11-01T06:00:00Z", -5 * hour],
     ["2090-07-01T00:00:00Z", -5 * hour],
-  ])("the offset at %s is %i seconds", (instant, offset) => {
+  ])("the offset at %s is %i seconds", { meta: { testcase: ["TKT-226:GajghoKP"] } }, (instant, offset) => {
     expect(offsetAt(newYork, new Date(instant))).toBe(offset);
   });
 
-  test("a local time keeps the moment's own offset", { meta: { requirement: ["GENERAL-AC-0006"] } }, () => {
-    expect(localTime(newYork, new Date("2026-12-20T00:30:00Z")).toISOString()).toBe("2026-12-19T19:30:00.000Z");
-    expect(localTime(utc, new Date("2026-12-20T00:30:00Z")).toISOString()).toBe("2026-12-20T00:30:00.000Z");
-  });
+  test(
+    "a local time keeps the moment's own offset",
+    { meta: { requirement: ["GENERAL-AC-0006"], testcase: ["TKT-226:GajghoKP"] } },
+    () => {
+      expect(localTime(newYork, new Date("2026-12-20T00:30:00Z")).toISOString()).toBe("2026-12-19T19:30:00.000Z");
+      expect(localTime(utc, new Date("2026-12-20T00:30:00Z")).toISOString()).toBe("2026-12-20T00:30:00.000Z");
+    },
+  );
 
   test.each([
     [0, "UTC+00:00"],
@@ -38,7 +42,7 @@ describe("time zone rules", { meta: { requirement: ["GENERAL-FR-0004"] } }, () =
     [-3.5 * hour, "UTC-03:30"],
     [5.75 * hour, "UTC+05:45"],
     [-17_762, "UTC-04:56:02"],
-  ])("%i seconds reads %s", (offset, text) => {
+  ])("%i seconds reads %s", { meta: { testcase: ["TKT-226:GajghoKP"] } }, (offset, text) => {
     expect(offsetText(offset)).toBe(text);
   });
 });
@@ -65,7 +69,7 @@ describe("time zone search", { meta: { requirement: ["WORKSPACE-UI-0004"] } }, (
     ["+0545", [kathmandu]],
     ["utc", []],
     ["paris", []],
-  ])("“%s” finds the right places", (search, found) => {
+  ])("“%s” finds the right places", { meta: { testcase: ["TKT-556:rVU1RcBA"] } }, (search, found) => {
     expect([saigon, tokyo, kathmandu].filter((option) => matchesTimeZone(option, search))).toEqual(found);
   });
 
@@ -75,9 +79,13 @@ describe("time zone search", { meta: { requirement: ["WORKSPACE-UI-0004"] } }, (
     ["St. Johns", [stJohns]],
     ["-3:30", [stJohns]],
     ["GMT-5", [portAuPrince]],
-  ])("“%s” finds a name with a hyphen or an abbreviation, or an offset behind UTC", (search, found) => {
-    expect([portAuPrince, stJohns].filter((option) => matchesTimeZone(option, search))).toEqual(found);
-  });
+  ])(
+    "“%s” finds a name with a hyphen or an abbreviation, or an offset behind UTC",
+    { meta: { testcase: ["TKT-566:I5oWoJ_N"] } },
+    (search, found) => {
+      expect([portAuPrince, stJohns].filter((option) => matchesTimeZone(option, search))).toEqual(found);
+    },
+  );
 
   test("a device is recognized by a current or a former name", { meta: { requirement: ["GENERAL-AC-0007"] } }, () => {
     const zones = timeZonesByName([tokyo, saigon]);

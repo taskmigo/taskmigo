@@ -28,16 +28,20 @@ function open(passwordChange: boolean) {
   }
 }
 
-test("the browser asks before an entered new password is lost", { meta }, async () => {
-  open(true);
-  expect(asksToLeave()).toBe(false);
+test(
+  "the browser asks before an entered new password is lost",
+  { meta: { ...meta, testcase: ["TKT-523:rrXQ9Mil"] } },
+  async () => {
+    open(true);
+    expect(asksToLeave()).toBe(false);
 
-  await userEvent.fill(newPassword, "a long passphrase");
-  expect(asksToLeave()).toBe(true);
+    await userEvent.fill(newPassword, "a long passphrase");
+    expect(asksToLeave()).toBe(true);
 
-  await userEvent.clear(newPassword);
-  expect(asksToLeave()).toBe(false);
-});
+    await userEvent.clear(newPassword);
+    expect(asksToLeave()).toBe(false);
+  },
+);
 
 test("sending the form or returning to sign in is not questioned", { meta }, async () => {
   open(true);

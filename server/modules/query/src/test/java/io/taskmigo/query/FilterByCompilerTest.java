@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class FilterByCompilerTest {
@@ -29,6 +30,7 @@ class FilterByCompilerTest {
      * Given: a Query Schema and a null filterBy value.
      * Expect: compilation returns a predicate that is always true.
      */
+    @Tag("testcase:TKT-318:cEKkxNMR")
     @Test
     @DisplayName("should return an always-true predicate when filterBy is absent")
     void shouldReturnAlwaysTrueWhenFilterByIsAbsent() {
@@ -68,6 +70,7 @@ class FilterByCompilerTest {
      * Given: a filter referencing `object.email` while only `name` is registered.
      * Expect: the compiler reports invalid filter input.
      */
+    @Tag("testcase:TKT-808:OSja9w-1")
     @Test
     @DisplayName("should reject an unregistered path when filterBy references persistence data")
     void shouldRejectUnregisteredPathWhenFilterByReferencesPersistenceData() {
@@ -86,6 +89,7 @@ class FilterByCompilerTest {
      * Given: two registered scalar fields joined by `&&`.
      * Expect: compilation succeeds as a non-constant Boolean Query Predicate.
      */
+    @Tag("testcase:TKT-318:cEKkxNMR")
     @Test
     @DisplayName("should compile a compound filter when scalar fields are combined")
     void shouldCompileCompoundFilterWhenScalarFieldsAreCombined() {

@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -72,6 +73,7 @@ class InteractiveAuthenticationIntegrationTest extends ApiIntegrationTestSupport
      * Given: a RETAINED User with a valid persisted password hash.
      * Expect: the security-facing principal is disabled and Identity reports the account inactive.
      */
+    @Tag("testcase:TKT-507:wgxgLNRi")
     @Test
     @DisplayName("disables retained users for interactive authentication")
     void shouldDisableRetainedUserForInteractiveAuthentication() {

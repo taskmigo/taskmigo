@@ -108,7 +108,7 @@ describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () 
 
   test(
     "keeps the edits or follows the link, as the user decides",
-    { meta: { requirement: ["WORKSPACE-AC-0001"] } },
+    { meta: { requirement: ["WORKSPACE-AC-0001"], testcase: ["TKT-574:Fngh3zDQ"] } },
     async () => {
       await edit();
       await userEvent.click(page.getByRole("link", { name: "People" }));
@@ -168,7 +168,7 @@ describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () 
     { presses: "Back, then Forward twice", distances: [-1, 1, 1] },
   ])(
     "stays on the edited page when the user quickly presses $presses",
-    { meta: { issue: ["taskmigo/taskmigo#663"] } },
+    { meta: { issue: ["taskmigo/taskmigo#663"], testcase: ["TKT-575:XbrY8fkm"] } },
     async ({ distances }) => {
       await openEditorBetweenPages();
       await edit();
@@ -246,20 +246,29 @@ describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () 
     expect(followed).not.toHaveBeenCalled();
   });
 
-  test("keeps the connection until the user agrees to sign out", async () => {
-    const submit = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => {});
-    await edit();
-    await userEvent.click(page.getByRole("button", { name: "Sign out" }));
-    await expect.element(dialog).toBeVisible();
-    expect(disconnect).not.toHaveBeenCalled();
+  test(
+    "keeps the connection until the user agrees to sign out",
+    { meta: { testcase: ["TKT-574:Fngh3zDQ"] } },
+    async () => {
+      const submit = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => {});
+      await edit();
+      await userEvent.click(page.getByRole("button", { name: "Sign out" }));
+      await expect.element(dialog).toBeVisible();
+      expect(disconnect).not.toHaveBeenCalled();
 
-    await userEvent.click(dialog.getByRole("button", { name: "Discard changes" }));
+      await userEvent.click(dialog.getByRole("button", { name: "Discard changes" }));
 
-    await expect.poll(() => submit.mock.contexts).toHaveLength(1);
-    expect(disconnect).toHaveBeenCalledOnce();
-    expect(submit.mock.contexts[0]).toMatchObject({ method: "post", action: new URL("/api/auth/logout", start).href });
-    submit.mockRestore();
-  });
+      await expect.poll(() => submit.mock.contexts).toHaveLength(1);
+      expect(disconnect).toHaveBeenCalledOnce();
+
+      expect(submit.mock.contexts[0]).toMatchObject({
+        method: "post",
+        action: new URL("/api/auth/logout", start).href,
+      });
+
+      submit.mockRestore();
+    },
+  );
 
   test("lets the browser ask before the tab closes, only while there are edits", async () => {
     expect(asksToClose()).toBe(false);

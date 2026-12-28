@@ -35,7 +35,8 @@ export default defineConfig({
         test: {
           name: "redis",
           include: ["**/*.redis.test.ts"],
-          globalSetup: ["./packages/redis/test/redis-server.ts"],
+          // Discovery only lists these tests, so it needs no server.
+          globalSetup: process.env["TEST_CASE_DISCOVERY"] ? [] : ["./packages/redis/test/redis-server.ts"],
           // One server is shared, and some tests pause it.
           fileParallelism: false,
           sequence: { groupOrder: 1 },

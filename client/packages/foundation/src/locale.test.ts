@@ -28,7 +28,7 @@ describe("resolveLocale", () => {
 
   it(
     "falls back to the browser and then English when the provider language is unsupported",
-    { meta: { requirement: ["GENERAL-AC-0002"] } },
+    { meta: { requirement: ["GENERAL-AC-0002"], testcase: ["TKT-204:D7gbQVyH"] } },
     () => {
       expect(resolveLocale({ provider: "fr", acceptLanguage: "de;q=0.5, vi;q=0.8" })).toBe("vi");
       expect(resolveLocale({ provider: "fr", acceptLanguage: "de" })).toBe("en");

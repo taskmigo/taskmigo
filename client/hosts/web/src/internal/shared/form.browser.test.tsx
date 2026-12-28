@@ -18,20 +18,24 @@ function Editor({ send }: { send: (name: string) => Promise<void> }) {
   );
 }
 
-test("a second submission is ignored until the first one has settled", async () => {
-  const answers: (() => void)[] = [];
-  const send = vi.fn(() => new Promise<void>((resolve) => void answers.push(resolve)));
-  render(<Editor send={send} />);
-  const element = page.getByRole("form", { name: "Editor" }).element() as HTMLFormElement;
+test(
+  "a second submission is ignored until the first one has settled",
+  { meta: { testcase: ["TKT-262:RPjG1VSz"] } },
+  async () => {
+    const answers: (() => void)[] = [];
+    const send = vi.fn(() => new Promise<void>((resolve) => void answers.push(resolve)));
+    render(<Editor send={send} />);
+    const element = page.getByRole("form", { name: "Editor" }).element() as HTMLFormElement;
 
-  element.requestSubmit();
-  element.requestSubmit();
-  await expect.element(page.getByText("Saving")).toBeVisible();
-  element.requestSubmit();
-  answers[0]?.();
-  await expect.element(page.getByText("Ready")).toBeVisible();
-  expect(send.mock.calls).toEqual([["Ada"]]);
+    element.requestSubmit();
+    element.requestSubmit();
+    await expect.element(page.getByText("Saving")).toBeVisible();
+    element.requestSubmit();
+    answers[0]?.();
+    await expect.element(page.getByText("Ready")).toBeVisible();
+    expect(send.mock.calls).toEqual([["Ada"]]);
 
-  element.requestSubmit();
-  await expect.poll(() => send.mock.calls.length).toBe(2);
-});
+    element.requestSubmit();
+    await expect.poll(() => send.mock.calls.length).toBe(2);
+  },
+);

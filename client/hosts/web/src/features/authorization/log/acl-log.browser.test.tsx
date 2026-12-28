@@ -91,19 +91,23 @@ describe(
       await expect.element(dialog).toHaveTextContent("Operations");
     });
 
-    test("keeps the decision about the API call apart from the one about the object", async () => {
-      open(<AclLogDetail id={requestId} />);
+    test(
+      "keeps the decision about the API call apart from the one about the object",
+      { meta: { testcase: ["TKT-177:TRdvcXo5"] } },
+      async () => {
+        open(<AclLogDetail id={requestId} />);
 
-      const call = page.getByRole("region", { name: "1. Calling the API" });
-      const data = page.getByRole("region", { name: "2. Access to the data" });
+        const call = page.getByRole("region", { name: "1. Calling the API" });
+        const data = page.getByRole("region", { name: "2. Access to the data" });
 
-      await expect.element(call.getByRole("row", { name: /ticket_call/ })).toHaveTextContent("Decides the result");
-      await expect.element(call).not.toHaveTextContent("Not allowed");
-      await expect.element(call).not.toHaveTextContent("ticket_critical_locked");
-      await expect.element(data).toHaveTextContent("Not allowed");
-      await expect.element(data.getByRole("row", { name: /ticket_critical_locked/ })).toBeVisible();
-      await expect.element(data).not.toHaveTextContent("ticket_call");
-    });
+        await expect.element(call.getByRole("row", { name: /ticket_call/ })).toHaveTextContent("Decides the result");
+        await expect.element(call).not.toHaveTextContent("Not allowed");
+        await expect.element(call).not.toHaveTextContent("ticket_critical_locked");
+        await expect.element(data).toHaveTextContent("Not allowed");
+        await expect.element(data.getByRole("row", { name: /ticket_critical_locked/ })).toBeVisible();
+        await expect.element(data).not.toHaveTextContent("ticket_call");
+      },
+    );
 
     test("shows which records a list request could return", async () => {
       open(<AclLogDetail id={requestId} />, {
@@ -124,7 +128,7 @@ describe(
 
     test(
       "shows the decision about the access that a request gives as its own step",
-      { meta: { issue: ["taskmigo/taskmigo#702"] } },
+      { meta: { issue: ["taskmigo/taskmigo#702"], testcase: ["TKT-800:bFWlE4X1"] } },
       async () => {
         open(<AclLogDetail id={requestId} />, {
           ...found({
@@ -142,12 +146,16 @@ describe(
       },
     );
 
-    test("has no step for the access when the request gives none", async () => {
-      open(<AclLogDetail id={requestId} />);
+    test(
+      "has no step for the access when the request gives none",
+      { meta: { testcase: ["TKT-800:bFWlE4X1"] } },
+      async () => {
+        open(<AclLogDetail id={requestId} />);
 
-      await expect.element(page.getByRole("region", { name: "2. Access to the data" })).toBeVisible();
-      await expect.element(page.getByRole("region", { name: "3. Giving access" })).not.toBeInTheDocument();
-    });
+        await expect.element(page.getByRole("region", { name: "2. Access to the data" })).toBeVisible();
+        await expect.element(page.getByRole("region", { name: "3. Giving access" })).not.toBeInTheDocument();
+      },
+    );
 
     test.each([
       ["Not reached", { allowed: false, decidedIn: "REQUEST" as const }, "NONE" as const],
@@ -165,18 +173,22 @@ describe(
       await expect.element(data.getByRole("table")).not.toBeInTheDocument();
     });
 
-    test("separates the Statements that did not take part and says why", async () => {
-      const { statements } = open(<AclLogDetail id={requestId} />);
+    test(
+      "separates the Statements that did not take part and says why",
+      { meta: { testcase: ["TKT-177:TRdvcXo5"] } },
+      async () => {
+        const { statements } = open(<AclLogDetail id={requestId} />);
 
-      await userEvent.click(page.getByRole("tab", { name: /Did not take part/ }));
+        await userEvent.click(page.getByRole("tab", { name: /Did not take part/ }));
 
-      await expect.element(page.getByRole("row", { name: /user_read/ })).toHaveTextContent("Different API");
+        await expect.element(page.getByRole("row", { name: /user_read/ })).toHaveTextContent("Different API");
 
-      expect(statements).toHaveBeenLastCalledWith(
-        expect.objectContaining({ id: requestId, tookPart: false }),
-        expect.anything(),
-      );
-    });
+        expect(statements).toHaveBeenLastCalledWith(
+          expect.objectContaining({ id: requestId, tookPart: false }),
+          expect.anything(),
+        );
+      },
+    );
 
     test("shows the masked request in tabs", async () => {
       open(<AclLogDetail id={requestId} />);
@@ -196,7 +208,7 @@ describe(
 
     test(
       "an error carries the Request ID that an administrator needs",
-      { meta: { requirement: ["AUTHORIZATION-UI-0005"] } },
+      { meta: { requirement: ["AUTHORIZATION-UI-0005"], testcase: ["TKT-179:N_pJHFfa"] } },
       async () => {
         const failed = "0198b1c2-0000-7000-8000-0000000000ff";
         open(<AclLogDetail id={requestId} />, { get: async () => ({ ok: false, status: 403, requestId: failed }) });

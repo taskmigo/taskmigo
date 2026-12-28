@@ -36,7 +36,7 @@ const conformance = readFileSync(conformanceFile, "utf8")
   });
 
 describe("countCharacters against Unicode GraphemeBreakTest", () => {
-  it("uses the Unicode 17.0.0 data", () => {
+  it("uses the Unicode 17.0.0 data", { meta: { testcase: ["TKT-199:ic5hF4mc"] } }, () => {
     const header = readFileSync(conformanceFile, "utf8").split("\n")[0];
 
     expect(header).toBe("# GraphemeBreakTest-17.0.0.txt");

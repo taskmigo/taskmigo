@@ -1,28 +1,69 @@
 # Test cases
 
-What must be true for users of Taskmigo, and which test proves it. There is one file for each [Product Specification](../../docs/index.md#product-specification) document. The [independent QC](../../docs/engineering/standards/independent-qc.md) writes, ranks and checks them.
+This catalogue states what users can rely on and where automated proof exists. Keep one file for each [Product Specification](../../docs/index.md#product-specification), grouped under feature headings. Independent QC owns case design and the checkbox.
 
-The list holds only what a tool cannot derive: the cases, their risk and the test that proves each one. Totals and gaps are computed, so they are never out of date:
+## Schema
+
+Every case has a unique, immutable `TKT-NNN` ID and a human-readable name. Put all metadata on the next rendered line; end the name line with a Markdown hard break. Write each tag in its own inline code span.
+
+```markdown
+## Fields
+
+- [ ] TKT-001: A Field key keeps its case.\
+      `@TICKET-FIELD-FR-0004` `@unit` `@medium`
+```
+
+Each case has one or more active requirement IDs, or the explicit tag `@none`, exactly one layer and exactly one risk. `@none` cannot appear with a requirement. Allowed layers are `unit`, `integration`, `component`, `feature`, `visual` and `e2e`; risks are `high`, `medium` and `low`.
+
+IDs are global across catalogue files. Keep them when moving or rewording cases. Retire an ID only when a case is removed intentionally: add its issue and reason to [retired-ids.json](retired-ids.json). The policy compares the registry with the base revision and rejects reuse or removal of retired identities.
+
+## Detail levels
+
+Use Level 1 when the name states the complete observable behavior:
+
+```markdown
+- [ ] TKT-002: A Field key keeps its case.\
+      `@TICKET-FIELD-FR-0004` `@unit` `@medium`
+```
+
+Use Level 2 when setup, actions or assertions need more detail. Add exactly one fenced `gherkin` block. The block starts with an unnamed `Scenario:` or `Scenario Outline:` and does not repeat the case name.
+
+````markdown
+- [ ] TKT-003: Two registrations of one key at once create one Field.\
+      `@TICKET-FIELD-FR-0006` `@integration` `@high`
+
+  ```gherkin
+  Scenario:
+    Given no Field exists with key "priority"
+    When two authorized managers register Fields with that key concurrently
+    Then exactly one registration succeeds
+    And exactly one Field exists with key "priority"
+  ```
+````
+
+Use concrete domain terms, actors, actions and observable outcomes. Gherkin supports steps, Data Tables, and `Examples` for Scenario Outlines. Every placeholder in an outline must have a matching Examples column. Do not invent behavior where the Product Specification is silent; raise the question.
+
+Nothing else may stand under a case: other text would be left out of its fingerprint, so it is reported.
+
+## Checkbox and proof
+
+The checkbox means that an automated test is implemented and declares the case's reference at the case's layer:
+
+- Unchecked with no reference is a valid gap.
+- Unchecked with a reference fails.
+- Checked with no reference fails.
+- Checked with a reference is implemented.
+
+Test pass or failure, independent QC verification and implementation status are separate evidence. A checked box does not mean that the test passes or that QC approved its assertions. CI never edits catalogue files.
+
+Automated tests declare `testcase:<ID>:<fingerprint>` in framework metadata. The fingerprint names the version of the case that the test was written or reviewed against; it covers the title, the scenario and the layer. When you change one of these, review each referencing test and then declare the new value. [Test traceability](../../docs/engineering/standards/test-traceability.md#test-case-traceability) owns the syntax and the canonical form.
+
+## Validate
 
 ```bash
-node .github/policy/test-cases.mjs --gaps
+node .github/policy/test-cases.mjs --gaps                 # catalogue only
+node .github/policy/test-cases.mjs --fingerprint TKT-001  # the current reference of one case
+node .github/policy/test-cases.mjs --trace                # list every runner's references and validate them
 ```
 
-## Format
-
-```md
-- [x] A chosen language stays after a second choice. (GENERAL-AC-0003; feature; high)
-  - `account-language.browser.test.tsx › a chosen language stays, also when the user chooses again`
-- [ ] A chosen color stays after the connection restarts. (GENERAL-AC-0005; feature; medium)
-```
-
-- One line for each case: what the user can rely on, then the requirements (or `none`), the [layer](../../docs/engineering/standards/test-layers.md) that owns it and the risk.
-- Layers: `unit`, `integration`, `component`, `feature`, `visual`, `e2e`. Risks: `high`, `medium`, `low`.
-- A checked case names the tests that prove it: `ClassTest.method` for JUnit, `file.test.ts › title` for the others. A title may be shortened to a part that identifies it.
-- An unchecked case has no test yet, or none that would notice the failure.
-
-## Keep it true
-
-The Policy workflow fails when a named test no longer exists, a requirement is not active, or no named test runs at the stated layer. When you rename or move a test, update its name here in the same pull request. When you remove the last test of a case, uncheck the case, so that the gap shows up in the totals. Everything else about a case is for QC to change.
-
-A new or changed requirement gets its cases from QC in the same pull request. The workflow summary lists the requirements that have none.
+`--mode=agent` writes one JSON object per result and one summary object. Requirement coverage totals and gaps are derived from the cases. Active requirements with no case appear in the summary for QC; they are not an automated proof claim.

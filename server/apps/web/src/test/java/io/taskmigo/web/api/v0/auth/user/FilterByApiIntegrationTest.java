@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
@@ -13,6 +14,7 @@ class FilterByApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: an authenticated list request whose filterBy expression is syntactically incomplete.
      * Expect: the HTTP adapter returns 400 instead of treating malformed input as an absent client filter.
      */
+    @Tag("testcase:TKT-319:OkoYSWll")
     @Test
     @DisplayName("returns bad request for malformed filterBy")
     void shouldReturnBadRequestWhenFilterByIsMalformed() {
@@ -27,6 +29,7 @@ class FilterByApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: an authenticated list request whose filterBy attempts to access the trusted principal root.
      * Expect: the HTTP adapter returns 400 because client filtering exposes only object.*.
      */
+    @Tag("testcase:TKT-320:3m10ZVY4")
     @Test
     @DisplayName("returns bad request when filterBy references principal")
     void shouldReturnBadRequestWhenFilterByReferencesPrincipal() {

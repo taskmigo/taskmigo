@@ -18,6 +18,7 @@ class TimeZoneCatalogTest {
     /// Verifies that the packaged rules include the changes that took effect in 2026.
     /// Given: places whose offset changed in the IANA releases 2026c to 2026f.
     /// Expect: the offset that applies there on 2026-12-25; older rules are one hour off.
+    @Tag("testcase:TKT-227:EzU07FkK")
     @ParameterizedTest
     @CsvSource({
         "America/Winnipeg, -5",
@@ -42,6 +43,7 @@ class TimeZoneCatalogTest {
     /// Verifies the offset right before and at a daylight saving change.
     /// Given: the change in New York on 2026-03-08 at 07:00 UTC.
     /// Expect: standard time until the second before, daylight saving time from that second.
+    @Tag("testcase:TKT-226:GajghoKP")
     @ParameterizedTest
     @CsvSource({ "2026-03-08T06:59:59Z, -5", "2026-03-08T07:00:00Z, -4", "2026-12-20T00:30:00Z, -5" })
     @Tag("requirement:GENERAL-FR-0004")
@@ -58,6 +60,7 @@ class TimeZoneCatalogTest {
     /// Verifies that an old name leads to the current one.
     /// Given: a former name of a supported place, or of UTC.
     /// Expect: the entry with the current name, and no entry of its own for the old one.
+    @Tag("testcase:TKT-229:uQH-ZZlQ")
     @ParameterizedTest
     @CsvSource({ "Asia/Saigon, Asia/Ho_Chi_Minh", "Asia/Calcutta, Asia/Kolkata", "Etc/UTC, UTC" })
     @Tag("requirement:GENERAL-AC-0008")
@@ -73,6 +76,7 @@ class TimeZoneCatalogTest {
     /// Verifies that technical names are not offered.
     /// Given: a name that stands for an offset or a rule instead of a place.
     /// Expect: no time zone.
+    @Tag("testcase:TKT-229:uQH-ZZlQ")
     @ParameterizedTest
     @ValueSource(strings = { "Etc/GMT+7", "EST5EDT", "Factory", "+07:00", "" })
     @Tag("requirement:GENERAL-FR-0004")
@@ -85,6 +89,7 @@ class TimeZoneCatalogTest {
     /// Verifies that places that share rules stay apart.
     /// Given: Oslo and Berlin, which have had the same time since 1980.
     /// Expect: both are offered, in the order of their names.
+    @Tag("testcase:TKT-229:uQH-ZZlQ")
     @Test
     @Tag("requirement:GENERAL-FR-0004")
     @DisplayName("lists every place once, ordered by name")

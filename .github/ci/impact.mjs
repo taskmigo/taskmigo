@@ -13,6 +13,7 @@ export const checks = [
   "qodana",
   "server",
   "shadcn_provenance",
+  "traceability",
   "version",
   "yaml",
   "ui_visual",

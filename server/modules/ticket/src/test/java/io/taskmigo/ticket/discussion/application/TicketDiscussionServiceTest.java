@@ -89,6 +89,7 @@ class TicketDiscussionServiceTest {
      * Given: a visible Ticket, a title and a Markdown description.
      * Expect: a discussion without comments whose latest activity is its creation, and one CREATE audit event.
      */
+    @Tag("testcase:TKT-186:BJdYo4OL")
     @Test
     @Tag("requirement:TICKET-FR-0008")
     @DisplayName("starts a discussion with its first activity at creation")
@@ -121,6 +122,7 @@ class TicketDiscussionServiceTest {
      * Expect: the comment is stored with the current time, the discussion counts three comments, and one CREATE audit
      * event is recorded.
      */
+    @Tag("testcase:TKT-186:BJdYo4OL")
     @Test
     @Tag("requirement:TICKET-FR-0009")
     @DisplayName("counts a comment as the latest activity of its discussion")
@@ -153,6 +155,7 @@ class TicketDiscussionServiceTest {
      * Given: a discussion whose latest activity is five seconds ahead of this server's clock.
      * Expect: the comment is stored one millisecond after that activity instead of before it.
      */
+    @Tag("testcase:TKT-044:iI2hna5C")
     @Test
     @Tag("requirement:TICKET-FR-0009")
     @DisplayName("never orders a comment before the one it follows")
@@ -179,6 +182,7 @@ class TicketDiscussionServiceTest {
      * Given: a title of 200 and a description of 10,000 family emoji, each made of several code points.
      * Expect: both are accepted.
      */
+    @Tag("testcase:TKT-045:3Mh3tiuS")
     @Test
     @Tag("requirement:TICKET-FR-0008")
     @Tag("requirement:GENERAL-FR-0001")
@@ -197,6 +201,7 @@ class TicketDiscussionServiceTest {
      * Given: blank texts, a title of 201 characters, and a description and a comment of 10,001 characters.
      * Expect: every attempt fails with INVALID_INPUT; nothing is stored or audited.
      */
+    @Tag("testcase:TKT-045:3Mh3tiuS")
     @Test
     @Tag("requirement:TICKET-FR-0008")
     @Tag("requirement:TICKET-FR-0009")
