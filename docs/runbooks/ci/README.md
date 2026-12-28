@@ -50,7 +50,7 @@ Read a failure in the part that failed; the verdict only repeats it. The release
 
 ## Repository cleanup
 
-The [Cleanup workflow](../../../.github/workflows/cleanup.yaml) owns repository cleanup jobs. Add new cleanup jobs there rather than creating standalone workflows. Cache and visual review cleanup also run when a pull request closes; all jobs run hourly or on manual dispatch. Each job owns its permissions and concurrency.
+The [Cleanup workflow](../../../.github/workflows/cleanup.yaml) owns repository cleanup jobs. Add new cleanup jobs there rather than creating standalone workflows. All jobs run on an hourly schedule or on manual dispatch. GitHub can delay or skip scheduled runs, so caches and visual review branches of a closed pull request can remain for several hours. Each job owns its permissions and concurrency.
 
 ## Core rules
 
