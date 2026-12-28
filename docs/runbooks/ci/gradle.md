@@ -15,7 +15,7 @@ Use the generated Gradle log artifact as the primary diagnostic source for Taskm
 
 1. Anchor the investigation to the current PR head SHA.
 2. Identify the failed `Server` workflow run, its run id, run attempt, failed job, and failed step.
-3. If the failure is the Gradle build, list artifacts for that exact run and locate `server-build-log-<run_id>-<run_attempt>`.
+3. If the failure is the Gradle build, list artifacts for that exact run and locate `server-build-log-<run_id>-<run_attempt>`, or the same name with `-web-tests` when the `Web tests` part failed.
 4. Download the artifact and read `server-build.log` as a file. Search the file for targeted markers such as `FAILURE:`, `What went wrong`, `Execution failed for task`, `FAILED`, `error:`, `Caused by:`, `There were failing tests`, and `Checkstyle rule violations`.
 5. Retain only the small error-focused windows needed for diagnosis. Do not load the whole file into agent context when targeted search is sufficient.
 6. Fetch the raw GitHub Actions job log only when the artifact is missing, failed to upload, or the failure occurred before the Gradle log file was produced.

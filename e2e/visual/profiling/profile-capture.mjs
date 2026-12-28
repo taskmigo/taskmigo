@@ -64,6 +64,8 @@ sample();
 const timer = setInterval(sample, 1000);
 timer.unref();
 
+// A shard leaves a blob, which combine-captures.mjs merges into the report of the whole capture.
+const shard = process.env.VISUAL_SHARD;
 const child = spawn(
   "pnpm",
   [
@@ -72,7 +74,8 @@ const child = spawn(
     "run",
     "visual:capture",
     "--quiet",
-    "--reporter=failures,json,./visual/profiling/profile-reporter.mjs",
+    `--reporter=failures,${shard ? "blob" : "json"},./visual/profiling/profile-reporter.mjs`,
+    ...(shard ? ["--shard=" + shard] : []),
   ],
   {
     cwd: root,

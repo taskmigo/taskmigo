@@ -3,13 +3,18 @@ name: UI Visual
 
 on:
   workflow_call:
+    outputs:
+      comparison:
+        description: The outcome of the comparison with the approved baselines
+        value: ${{ jobs.visual.outputs.comparison }}
 
 permissions:
   contents: read
 
 jobs:
-  visual:
-    name: Capture and compare
+  # Capturing takes most of the time, so each shard has a runner. The job below compares all of them at once.
+  capture:
+    name: Capture ${{ matrix.shard }}/3
     runs-on: ubuntu-26.04
     container: mcr.microsoft.com/playwright:v1.65.2-resolute
     services:
@@ -21,11 +26,10 @@ jobs:
       MISE_ENABLE_TOOLS: node,pnpm
       NEXT_TELEMETRY_DISABLED: 1
       VISUAL_TRACE_ALL: ${{ vars.VISUAL_TRACE_ALL || '0' }}
-
-    outputs:
-      artifact_id: ${{ steps.evidence.outputs.artifact-id }}
-      comparison: ${{ steps.compare.outcome }}
-      capture: ${{ steps.capture.outcome }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -53,49 +57,14 @@ jobs:
         run: pnpm --dir client install --frozen-lockfile
 
       - name: Build applications and prepare visual environment
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          timed() {
-            local label="$1"
-            shift
-            local started="$SECONDS" status=0
-            "$@" || status=$?
-            printf '%s: %ss (exit %s)\n' "$label" "$((SECONDS - started))" "$status"
-            return "$status"
-          }
-
-          validate_fixtures() {
-            timed "E2E dependency installation" pnpm --dir e2e install --frozen-lockfile || return "$?"
-            timed "Generate mock API types and typecheck E2E" pnpm --dir e2e run typecheck
-          }
-
-          started="$SECONDS"
-          timed "Production browser application builds" pnpm --dir client --filter @taskmigo/authorization --filter @taskmigo/web --parallel run build > "$RUNNER_TEMP/visual-build.log" 2>&1 &
-          build_pid=$!
-          validate_fixtures > "$RUNNER_TEMP/visual-fixtures.log" 2>&1 &
-          fixtures_pid=$!
-
-          build_status=0
-          fixtures_status=0
-          wait "$build_pid" || build_status=$?
-          wait "$fixtures_pid" || fixtures_status=$?
-          printf '::group::Production browser application builds\n'
-          cat "$RUNNER_TEMP/visual-build.log"
-          printf '::endgroup::\n'
-          printf '::group::E2E dependency setup and typecheck\n'
-          cat "$RUNNER_TEMP/visual-fixtures.log"
-          printf '::endgroup::\n'
-          printf 'Concurrent setup: %ss (build exit %s, fixtures exit %s)\n' "$((SECONDS - started))" "$build_status" "$fixtures_status"
-          if (( build_status != 0 || fixtures_status != 0 )); then
-            exit 1
-          fi
+        run: bash e2e/visual/build-applications.sh
 
       - name: Test visual infrastructure
+        if: matrix.shard == 1
         run: pnpm --dir e2e run visual:check:test
 
       - name: Verify adaptive color contrast across browser engines
+        if: matrix.shard == 1
         env:
           HOME: /root
         run: pnpm --dir e2e run visual:colors
@@ -103,15 +72,131 @@ jobs:
       - name: Capture candidate screenshots
         id: capture
         env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/capture-report.json
+          VISUAL_SHARD: ${{ matrix.shard }}/3
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: capture-${{ matrix.shard }}.zip
           VISUAL_OUTPUT_DIR: ./visual-results/capture-results
         run: node e2e/visual/profiling/profile-capture.mjs
+
+      - name: Verify canonical snapshots were not modified
+        if: ${{ always() }}
+        run: |
+          changes=$(git -c safe.directory="$GITHUB_WORKSPACE" status --porcelain -- docs/design/screens docs/design/components)
+          if [ -n "$changes" ]; then
+            echo "::error::Visual verification modified canonical snapshots."
+            exit 1
+          fi
+
+      - name: Upload raw synthetic network diagnostics
+        id: network-evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: visual-network-traces-${{ matrix.shard }}
+          path: |
+            e2e/visual-results/**/trace.zip
+            e2e/visual-results/**/*-network/oidc.jsonl
+          compression-level: 0
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Upload the captured screenshots
+        if: ${{ always() && steps.capture.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: visual-capture-${{ matrix.shard }}
+          path: |
+            e2e/blob-report
+            e2e/visual-results/candidates
+            e2e/visual-results/capture-operations.json
+            e2e/visual-results/capture-resources.json
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: warn
+          # A re-run of one failed shard still needs the captures of the others.
+          retention-days: 7
+
+      - name: Link raw network evidence
+        if: ${{ always() && steps.network-evidence.outputs.artifact-id != '' }}
+        env:
+          ARTIFACT_URL: ${{ steps.network-evidence.outputs.artifact-url }}
+        run: |
+          printf '## Synthetic network diagnostics\n\n[Download raw Playwright traces and OIDC HTTP logs](%s)\n' "$ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
+
+  visual:
+    name: Capture and compare
+    needs: capture
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    container: mcr.microsoft.com/playwright:v1.65.2-resolute
+    services:
+      redis:
+        image: redis:8.8.6-alpine
+    env:
+      TASKMIGO_REDIS_HOST: redis
+      CI: true
+      MISE_ENABLE_TOOLS: node,pnpm
+      NEXT_TELEMETRY_DISABLED: 1
+      VISUAL_TRACE_ALL: ${{ vars.VISUAL_TRACE_ALL || '0' }}
+    outputs:
+      artifact_id: ${{ steps.evidence.outputs.artifact-id }}
+      comparison: ${{ steps.compare.outcome }}
+      capture: ${{ steps.capture.outcome }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5.6.2
+        with:
+          version: 2026.12.16
+          cache_key_prefix: mise-node-pnpm-visual
+          working_directory: client
+
+      - name: Resolve pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm --dir client store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'e2e/pnpm-lock.yaml', 'e2e/pnpm-workspace.yaml', 'mise.lock') }}
+          restore-keys: |
+            pnpm-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Install E2E dependencies
+        run: pnpm --dir e2e install --frozen-lockfile
+
+      - name: Download the captured screenshots
+        continue-on-error: true
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: visual-capture-*
+          path: e2e/visual-capture
+
+      - name: Combine the captures
+        run: node e2e/visual/combine-captures.mjs
+
+      - name: Require every capture
+        id: capture
+        env:
+          RESULT: ${{ needs.capture.result }}
+        run: test "$RESULT" = success
 
       - name: Compare candidates against approved baselines
         id: compare
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/report.json
         run: pnpm --dir e2e run visual:compare --reporter=list,json
+
+      # Only a reproduction runs the applications again.
+      - name: Install client dependencies
+        if: ${{ !cancelled() && steps.capture.outcome == 'success' && steps.compare.outcome == 'failure' }}
+        run: pnpm --dir client install --frozen-lockfile
+
+      - name: Build applications and prepare visual environment
+        if: ${{ !cancelled() && steps.capture.outcome == 'success' && steps.compare.outcome == 'failure' }}
+        run: bash e2e/visual/build-applications.sh
 
       - name: Reproduce changed screenshots
         if: ${{ !cancelled() && steps.capture.outcome == 'success' && steps.compare.outcome == 'failure' }}
@@ -147,7 +232,7 @@ jobs:
 
       - name: Upload raw synthetic network diagnostics
         id: network-evidence
-        if: ${{ always() }}
+        if: ${{ always() && steps.compare.outcome == 'failure' }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: visual-network-traces

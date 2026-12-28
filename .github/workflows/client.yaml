@@ -253,12 +253,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - browsers: modern
+          # Divided by project: a Vitest shard does not promise the same order of projects on every runner, so shards
+          # could run one browser of a file twice and another never. No part runs more than two browsers at once.
+          - browsers: modern Chromium
             playwright: 1.65.2
-            project: browser
+            project: chromium-*
             options: --project storybook
-            # Four browsers run at once.
-            workers: 1
+          - browsers: modern Firefox and WebKit
+            playwright: 1.65.2
+            project: firefox-*
+            options: --project 'webkit-*'
           # The Browserslist minimums, each from the Playwright release that bundles it or the closest older version.
           - browsers: Chromium 125
             playwright: 1.44.1
@@ -307,7 +311,7 @@ jobs:
 
       # A Playwright release supports only the browsers in its own image.
       - name: Match Playwright to the image
-        if: matrix.browsers != 'modern'
+        if: ${{ !startsWith(matrix.browsers, 'modern') }}
         run: pnpm add --workspace-root --save-dev --save-exact playwright@${{ matrix.playwright }}
 
       - name: Run component tests
@@ -315,7 +319,7 @@ jobs:
           # Firefox refuses to start when another user owns the home directory.
           HOME: /root
           # #745: Pages for each browser. Vitest does not apply its command-line option to browser projects.
-          VITEST_MAX_WORKERS: ${{ matrix.workers || 2 }}
+          VITEST_MAX_WORKERS: 2
         run: pnpm test --project '${{ matrix.project }}' ${{ matrix.options }}
 
       - name: Upload browser failure screenshots
