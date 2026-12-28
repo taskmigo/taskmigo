@@ -1,0 +1,24 @@
+[[hooks.SessionStart]]
+matcher = "^startup$"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "bash .codex/hooks/session-start.sh"
+
+[[hooks.PreToolUse]]
+matcher = "Bash"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "bash .codex/hooks/rtk-pretooluse.sh"
+
+[mcp_servers.next-devtools]
+command = "pnpm"
+args = ["dlx", "next-devtools-mcp@0.4.0"]
+
+[mcp_servers.zod]
+url = "https://mcp.inkeep.com/zod/mcp"
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["@playwright/mcp@latest", "--caps=network,storage,devtools,testing,vision,pdf"]

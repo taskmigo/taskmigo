@@ -6,7 +6,7 @@ This file defines repository-wide contribution requirements. A more specific `CO
 
 Install [mise](https://mise.jdx.dev/getting-started.html) (see the [minimum version](mise.toml)) and Docker with Compose and Buildx. Docker remains a system prerequisite for integration tests and local deployments. Windows contributors can use WSL for the Bash-based deployment tasks.
 
-Review the repository mise configuration before trusting it. Activate mise in your shell, or prefix commands with `mise exec --`. From the repository root:
+Review the repository mise configuration before trusting it. In local Codex CLI, trust the repository when prompted so project hooks and MCP servers in `.codex/config.toml` can load. For Codex Cloud, copy `.codex/codex-cloud-setup.sh` into the Cloud environment setup script; Cloud does not load project-local hooks or MCP servers. Activate mise in your shell, or prefix commands with `mise exec --`. Codex command shells do not retain activation from the startup hook, so use `mise exec --` there. From the repository root:
 
 ```bash
 mise trust
