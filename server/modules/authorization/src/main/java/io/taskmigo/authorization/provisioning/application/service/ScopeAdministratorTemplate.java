@@ -54,6 +54,14 @@ record ScopeAdministratorTemplate(String code, String displayName, String descri
                 "Allows reading every object here."
             ),
             this.change("ticket_update", "PATCH", "/api/v0/tickets/.*", "Allows changing Tickets here."),
+            this.object(
+                "deny_ticket_history",
+                Effect.DENY,
+                "GET",
+                "/api/v0/tickets/[^/]+/history",
+                "object.createdBy != principal.id",
+                "Keeps the history of a Ticket to System Operators and its creator."
+            ),
             this.change("group_update", "PATCH", "/api/v0/groups/[^/]+", "Allows changing Groups here."),
             this.change("group_delete", "DELETE", "/api/v0/groups/[^/]+", "Allows deleting Groups here."),
             this.change("role_update", "PATCH", "/api/v0/roles/[^/]+", "Allows changing Roles here."),

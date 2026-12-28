@@ -30,6 +30,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 class JpaTicketDiscussionRepositoryAdapter implements TicketDiscussionRepository {
 
+    private final JpaTicketRepository tickets;
     private final JpaTicketDiscussionRepository discussions;
     private final JpaTicketCommentRepository comments;
     private final JpaTicketCommentRevisionRepository revisions;
@@ -37,12 +38,14 @@ class JpaTicketDiscussionRepositoryAdapter implements TicketDiscussionRepository
     private final List<CommentQuerySchema> commentSchemas;
 
     JpaTicketDiscussionRepositoryAdapter(
+        JpaTicketRepository tickets,
         JpaTicketDiscussionRepository discussions,
         JpaTicketCommentRepository comments,
         JpaTicketCommentRevisionRepository revisions,
         JpaTicketCommentEventRepository events,
         List<CommentQuerySchema> commentSchemas
     ) {
+        this.tickets = Objects.requireNonNull(tickets);
         this.discussions = Objects.requireNonNull(discussions);
         this.comments = Objects.requireNonNull(comments);
         this.revisions = Objects.requireNonNull(revisions);
@@ -98,12 +101,20 @@ class JpaTicketDiscussionRepositoryAdapter implements TicketDiscussionRepository
     }
 
     @Override
-    public Optional<CommentLocation> locateComment(UUID commentId) {
+    public Optional<CommentLocation> locateComment(UUID organizationId, UUID commentId) {
         return this.comments
             .findById(commentId)
             .flatMap(comment -> this.discussions.findById(comment.discussionId))
             .map(TicketDiscussionEntity::toDomain)
+            .filter(discussion ->
+                this.tickets.findByIdAndOrganizationId(discussion.ticketId(), organizationId).isPresent()
+            )
             .map(discussion -> new CommentLocation(discussion.ticketId(), discussion.id()));
+    }
+
+    @Override
+    public Optional<Comment> findComment(UUID commentId) {
+        return this.comments.findById(commentId).map(TicketCommentEntity::toDomain);
     }
 
     @Override

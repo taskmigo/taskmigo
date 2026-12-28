@@ -95,7 +95,8 @@ class StatementController {
         AuthorizationContext context
     ) {
         UUID id = AuditContexts.call(RequestAuditContexts.of(authentication, httpRequest), () ->
-            this.statements.create(
+            // Through the Role use case, which locks the access scope as every other change of access does.
+            this.roleAuthorization.createStatement(
                 accessScope,
                 new StatementDefinition(
                     request.code(),
@@ -107,6 +108,7 @@ class StatementController {
                     request.policy(),
                     this.applicability.read(request.appliesTo(), accessScope)
                 ),
+                List.of(),
                 context.delegation()
             )
         );

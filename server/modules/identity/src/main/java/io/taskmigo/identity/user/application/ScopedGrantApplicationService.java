@@ -14,15 +14,20 @@ import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
+import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.authorization.IdentitySubjects;
 import io.taskmigo.identity.membership.application.api.MembershipService;
+import io.taskmigo.identity.user.GrantHolder;
 import io.taskmigo.identity.user.ScopedGrants;
 import io.taskmigo.identity.user.UserException;
 import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.application.api.ScopedGrantService;
 import io.taskmigo.identity.user.domain.User;
+import io.taskmigo.query.ListQuerySpec;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -53,6 +58,41 @@ public class ScopedGrantApplicationService implements ScopedGrantService {
         this.memberships = memberships;
         this.access = access;
         this.audits = audits;
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public OffsetPage<GrantHolder> list(
+        AccessScope accessScope,
+        int page,
+        int perPage,
+        ListQuerySpec<UserInfo> query,
+        ObjectAuthorizationPredicate<UserInfo> authorization
+    ) {
+        requireOwned(accessScope);
+        Map<UUID, Set<UUID>> roles = this.grantQueries.roleIdsBySubject(accessScope, IdentitySubjects.USER);
+        Map<UUID, Set<UUID>> groups = this.memberships.groupsByUser(accessScope);
+        Set<UUID> holders = new HashSet<>(roles.keySet());
+        holders.addAll(groups.keySet());
+        OffsetPage<UserInfo> users = this.users.listForGrants(holders, page, perPage, query, authorization);
+        return new OffsetPage<>(
+            users
+                .items()
+                .stream()
+                .map(user ->
+                    new GrantHolder(
+                        user,
+                        new ScopedGrants(
+                            user.id(),
+                            roles.getOrDefault(user.id(), Set.of()),
+                            groups.getOrDefault(user.id(), Set.of())
+                        )
+                    )
+                )
+                .toList(),
+            users.totalItems(),
+            users.totalPages()
+        );
     }
 
     // Not read-only: the User repository locks the row (FOR NO KEY UPDATE), which PostgreSQL rejects in read-only mode.

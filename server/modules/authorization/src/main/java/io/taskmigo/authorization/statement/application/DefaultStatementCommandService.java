@@ -93,7 +93,8 @@ public final class DefaultStatementCommandService implements StatementCommandSer
             statement.scope(),
             statement.target().method(),
             statement.target().path(),
-            statement.policy().source()
+            statement.policy().source(),
+            statement.applicability()
         );
     }
 }

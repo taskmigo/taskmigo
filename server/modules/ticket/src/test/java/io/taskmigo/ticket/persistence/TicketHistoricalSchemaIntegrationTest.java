@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.foundation.DomainFailureType;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import io.taskmigo.ticket.TicketTestApplication;
@@ -37,6 +38,8 @@ import org.springframework.test.context.TestConstructor;
 @SpringBootTest(classes = TicketTestApplication.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class TicketHistoricalSchemaIntegrationTest {
+
+    private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
 
     private static final ObjectAuthorizationPredicate<TicketInfo> ALLOW_ALL = new ObjectAuthorizationPredicate<>() {
         @Override
@@ -82,20 +85,30 @@ class TicketHistoricalSchemaIntegrationTest {
     void shouldKeepHistoricalTemplateIdentity() {
         UUID actor = insertUser("historical-ticket-actor");
         TicketTypeInfo type = this.ticketTypes.create(
+            OWNER,
             "historical",
             "Historical",
             List.of(field("severity", "Severity", TicketFieldType.STRING, false))
         );
         UUID typeId = type.id();
         TicketTemplateInfo v1 = type.currentTemplate();
-        UUID ticketId = this.tickets.create(typeId, "Legacy", "OPEN", Map.of("severity", "HIGH"), actor, v1.id());
+        UUID ticketId = this.tickets.create(
+            OWNER,
+            typeId,
+            "Legacy",
+            "OPEN",
+            Map.of("severity", "HIGH"),
+            actor,
+            v1.id()
+        );
         this.ticketTypes.createTemplate(
+            OWNER,
             typeId,
             v1.id(),
             List.of(field("impact", "Impact", TicketFieldType.STRING, false))
         );
 
-        TicketInfo historical = this.tickets.read(ticketId, ALLOW_ALL, QueryFieldContext.empty());
+        TicketInfo historical = this.tickets.read(OWNER, ticketId, ALLOW_ALL, QueryFieldContext.empty());
 
         assertThat(historical.templateVersionId()).isEqualTo(v1.id());
         assertThat(historical.customFields()).containsEntry("severity", "HIGH").doesNotContainKey("impact");
@@ -105,11 +118,11 @@ class TicketHistoricalSchemaIntegrationTest {
     @DisplayName("refuses new Ticket creation after its Ticket Type is retired")
     void shouldRejectCreationForRetiredTicketType() {
         UUID actor = insertUser("retired-ticket-actor");
-        UUID typeId = this.ticketTypes.create("retired", "Retired", List.of()).id();
-        this.ticketTypes.update(typeId, "Retired", TicketTypeStatus.RETIRED);
+        UUID typeId = this.ticketTypes.create(OWNER, "retired", "Retired", List.of()).id();
+        this.ticketTypes.update(OWNER, typeId, "Retired", TicketTypeStatus.RETIRED);
 
         assertThatThrownBy(() ->
-            this.tickets.create(typeId, "No longer allowed", "OPEN", Map.of(), actor, null)
+            this.tickets.create(OWNER, typeId, "No longer allowed", "OPEN", Map.of(), actor, null)
         ).isInstanceOfSatisfying(TicketTypeException.class, exception ->
             assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
         );
@@ -119,8 +132,8 @@ class TicketHistoricalSchemaIntegrationTest {
     @DisplayName("detects concurrent Ticket updates through JPA optimistic locking")
     void shouldDetectOptimisticLockConflict() {
         UUID actor = insertUser("optimistic-ticket-actor");
-        UUID typeId = this.ticketTypes.create("optimistic", "Optimistic", List.of()).id();
-        UUID ticketId = this.tickets.create(typeId, "Original", "OPEN", Map.of(), actor, null);
+        UUID typeId = this.ticketTypes.create(OWNER, "optimistic", "Optimistic", List.of()).id();
+        UUID ticketId = this.tickets.create(OWNER, typeId, "Original", "OPEN", Map.of(), actor, null);
 
         EntityManager first = this.entityManagerFactory.createEntityManager();
         EntityManager second = this.entityManagerFactory.createEntityManager();
@@ -153,7 +166,7 @@ class TicketHistoricalSchemaIntegrationTest {
 
     private TicketFieldSpec field(String key, String label, TicketFieldType type, boolean required) {
         return new TicketFieldSpec(
-            this.fieldService.create(key, Map.of("en", label), type).id(),
+            this.fieldService.create(OWNER, key, Map.of("en", label), type).id(),
             null,
             required,
             Map.of()

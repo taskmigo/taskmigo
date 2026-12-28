@@ -7,11 +7,13 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.identity.configuration.application.api.ConfigurationService;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.QueryOperation;
 import io.taskmigo.ticket.application.api.TicketInfo;
 import io.taskmigo.ticket.discussion.application.api.CommentAccess;
@@ -30,6 +32,7 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
 import io.taskmigo.web.request.RequestIds;
+import io.taskmigo.web.security.accessscope.SelectedOrganization;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -92,11 +95,12 @@ class TicketCommentController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> edit(
         @PathVariable UUID commentId,
+        @SelectedOrganization OwnershipContext owner,
         @Valid @RequestBody UpdateCommentRequest input,
         JwtAuthenticationToken authentication,
         HttpServletRequest request
     ) {
-        CommentTarget target = this.target(commentId, authentication);
+        CommentTarget target = this.target(owner, commentId, authentication);
         CommentAccess access = this.access(authentication);
         AuditContexts.run(auditContext(authentication, request), () ->
             this.discussions.editComment(target, input.body(), input.version(), access)
@@ -112,10 +116,11 @@ class TicketCommentController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> delete(
         @PathVariable UUID commentId,
+        @SelectedOrganization OwnershipContext owner,
         JwtAuthenticationToken authentication,
         HttpServletRequest request
     ) {
-        CommentTarget target = this.target(commentId, authentication);
+        CommentTarget target = this.target(owner, commentId, authentication);
         CommentAccess access = this.access(authentication);
         int retentionDays = this.configuration.commentRetentionDays();
         AuditContexts.run(auditContext(authentication, request), () ->
@@ -132,22 +137,25 @@ class TicketCommentController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> restore(
         @PathVariable UUID commentId,
+        @SelectedOrganization OwnershipContext owner,
         JwtAuthenticationToken authentication,
         HttpServletRequest request
     ) {
-        CommentTarget target = this.target(commentId, authentication);
+        CommentTarget target = this.target(owner, commentId, authentication);
         CommentAccess access = this.access(authentication);
         AuditContexts.run(auditContext(authentication, request), () -> this.discussions.restoreComment(target, access));
         return this.responses.ok("resource.ticket.comment.restored", "Comment restored");
     }
 
     /// Asks for the access that reading the Ticket itself needs, so a comment is never reached without its Ticket.
-    private CommentTarget target(UUID commentId, JwtAuthenticationToken authentication) {
-        CommentLocation location = this.discussions.locate(commentId);
+    private CommentTarget target(OwnershipContext owner, UUID commentId, JwtAuthenticationToken authentication) {
+        CommentLocation location = this.discussions.locate(owner, commentId);
         String ticketId = location.ticketId().toString();
         var ticketRead = this.authorization.authorize(
             new AuthorizationPrincipal(actorId(authentication), username(authentication)),
-            new AuthorizationRequest("GET", "/api/v0/tickets/" + ticketId, Map.of("ticketId", ticketId))
+            new AuthorizationRequest("GET", "/api/v0/tickets/" + ticketId, Map.of("ticketId", ticketId)).in(
+                AccessScope.organization(owner.organizationId())
+            )
         );
         if (!ticketRead.granted()) {
             throw new TicketDiscussionException(DomainFailureType.NOT_FOUND, "Unknown comment");
@@ -160,7 +168,7 @@ class TicketCommentController {
             location.ticketId(),
             location.discussionId(),
             commentId,
-            new TicketVisibility(tickets.predicate(), tickets.queryContext())
+            new TicketVisibility(owner, tickets.predicate(), tickets.queryContext())
         );
     }
 

@@ -20,6 +20,7 @@ dependencies {
     api(project(":modules:foundation:core"))
     api(project(":modules:query"))
     api(project(":modules:authorization"))
+    api(project(":modules:organization"))
     implementation(project(":modules:audit"))
 
     testImplementation(project(":modules:database"))

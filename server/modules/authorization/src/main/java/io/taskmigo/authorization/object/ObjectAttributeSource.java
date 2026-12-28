@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.object;
 
+import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QuerySchemaView;
 import java.util.Map;
 import java.util.Optional;
@@ -13,5 +14,7 @@ public interface ObjectAttributeSource {
     boolean owns(QuerySchemaView schema);
 
     /// Returns the attributes by logical path, without those that have no value, or nothing when there is no such object.
-    Optional<Map<String, Object>> read(UUID id);
+    ///
+    /// @param context the runtime fields of the operation, which can limit the objects that it addresses
+    Optional<Map<String, Object>> read(UUID id, QueryFieldContext context);
 }

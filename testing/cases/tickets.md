@@ -66,6 +66,131 @@ Requirements: [tickets.md](../../docs/product/tickets.md).
       `@TICKET-FIELD-AC-0003` `@unit` `@high`
 - [x] TICKETS-TC-0011: Two versions that publish the same key at once do not both succeed.\
       `@TICKET-FIELD-FR-0008` `@integration` `@medium`
+- [x] TICKETS-TC-0104: Every way of writing a Field or option label stores and returns the normalized text.\
+      `@TICKET-FIELD-FR-0007` `@GENERAL-FR-0006` `@integration` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they <write> with a label of separately typed accents and repeated spaces in English, Vietnamese and Japanese
+    Then every response and later read shows the composed labels with single spaces
+
+    Examples:
+      | write                                                 |
+      | register a Field                                      |
+      | register an ENUM Field                                |
+      | create a Type whose ENUM option has that label        |
+      | change a Field label                                  |
+      | replace a Field label in a new Template version       |
+  ```
+
+- [x] TICKETS-TC-0105: A label that shows nothing or holds a hidden character is refused in every language, and nothing changes.\
+      `@TICKET-FIELD-FR-0007` `@GENERAL-FR-0006` `@integration` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager and a Field with labels in every language
+    When they <write> and one text is <label>
+    Then the request is refused as invalid input
+    And no Field, option, Template version or label changes
+
+    Examples:
+      | write                                           | label                                  |
+      | register a Field                                | an English label of U+2800             |
+      | create a Type with an ENUM option               | a Japanese option label of U+3164      |
+      | change a Field label                            | a Vietnamese text of only U+200B       |
+      | change a Field label                            | an English label holding U+202E        |
+      | replace a Field label in a new Template version | an English label holding U+202E        |
+  ```
+
+- [x] TICKETS-TC-0106: A label is measured after normalization: 200 characters fit, 201 and entries over 4,000 code units are refused, and a translation of only spaces is none.\
+      `@TICKET-FIELD-FR-0007` `@GENERAL-FR-0006` `@GENERAL-FR-0001` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    When a label is saved with <entered>
+    Then it is <result>
+
+    Examples:
+      | entered                                             | result         |
+      | 200 joined emoji with spaces around them            | accepted       |
+      | 201 characters that lose one of two spaces in a row | accepted       |
+      | 201 characters after normalization                  | refused        |
+      | a short word and spaces, 4,001 code units in all    | refused        |
+      | only no-break spaces and tabs as a translation      | no translation |
+      | a null translation                                  | no translation |
+  ```
+
+- [x] TICKETS-TC-0101: The Field forms refuse a label entry of more than 4,000 code units, also when it would be short after normalization.\
+      `@TICKET-FIELD-FR-0007` `@GENERAL-FR-0006` `@unit` `@low`
+
+- [x] TICKETS-TC-0102: The Field forms accept a label of 200 characters followed by the next-line character U+0085.\
+      `@TICKET-FIELD-FR-0007` `@GENERAL-FR-0006` `@GENERAL-FR-0001` `@unit` `@low`
+
+- [x] TICKETS-TC-0107: Changing one language succeeds although another language holds a label saved before these rules, and that label stays.\
+      `@TICKET-FIELD-FR-0007` `@GENERAL-FR-0006` `@integration` `@high`
+
+  ```gherkin
+  Scenario:
+    Given a Field stored earlier with a Japanese label that holds U+200B
+    When an authorized manager changes only the English label
+    Then the change succeeds and the Japanese label is unchanged
+    And the Field can still be read
+  ```
+
+- [x] TICKETS-TC-0108: The Field and Template editors keep a refused label with its reason, and show a saved label normalized without a reload.\
+      `@TICKET-FIELD-FR-0007` `@GENERAL-FR-0006` `@browser` `@medium`
+
+  ```gherkin
+  Scenario:
+    Given the Field create form, the Field label editor and the Template editor
+    When a label holding U+200B is saved
+    Then the typed texts stay and a reason is shown for the refusal
+    When the hidden character is removed and a label with double spaces is saved
+    Then the Field label editor shows the label with single spaces
+  ```
+
+- [x] TICKETS-TC-0109: An option label replaced in a new Template version is stored normalized, and a hidden character in it is refused without publishing.\
+      `@TICKET-FIELD-FR-0007` `@GENERAL-FR-0006` `@integration` `@medium`
+
+  ```gherkin
+  Scenario:
+    Given a Ticket Type whose ENUM option "one" is published
+    When an authorized manager publishes a new Template version with double spaces in the label of "one"
+    Then the new version shows the label with single spaces
+    When they publish another version with U+200B in that label
+    Then it is refused as invalid input and no version is added
+  ```
+
+- [x] TICKETS-TC-0103: The Field and Template editors accept a label that has 200 characters once it is normalized, though the typed text is longer.\
+      `@TICKET-FIELD-FR-0007` `@GENERAL-FR-0006` `@browser` `@medium`
+
+  ```gherkin
+  Scenario:
+    Given a label of 200 characters typed with a double space and a space at the end
+    When an authorized manager saves it
+    Then it is accepted and shown with its 200 characters
+  ```
+
+- [x] TICKETS-TC-0099: After a new version is activated, the Template editor shows its labels as stored, without a reload.\
+      `@TICKET-FIELD-FR-0007` `@GENERAL-FR-0006` `@browser` `@low`
+
+  ```gherkin
+  Scenario:
+    Given a Field label typed with a double space in the Template editor
+    When an authorized manager activates the version
+    Then the editor shows the label with single spaces without a reload
+  ```
+
+- [x] TICKETS-TC-0100: Tickets of a Field whose stored label holds a hidden character can still be read.\
+      `@TICKET-FIELD-FR-0007` `@GENERAL-FR-0006` `@integration` `@medium`
+
+  ```gherkin
+  Scenario:
+    Given a Ticket whose Field and Template labels were stored earlier with U+200B
+    When an authorized member reads the Ticket
+    Then it is returned with those labels unchanged
+  ```
 
 ## Values
 

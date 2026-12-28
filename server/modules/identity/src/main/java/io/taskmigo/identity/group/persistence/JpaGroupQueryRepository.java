@@ -65,6 +65,15 @@ public class JpaGroupQueryRepository implements GroupQueryRepository {
     }
 
     @Override
+    public Set<UUID> ownedBy(AccessScope accessScope) {
+        return this.groups
+            .findAll(ofScope(accessScope))
+            .stream()
+            .map(GroupEntity::id)
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    @Override
     public Set<UUID> owned(AccessScope accessScope, Collection<UUID> ids) {
         return ids.isEmpty()
             ? Set.of()
@@ -121,7 +130,7 @@ public class JpaGroupQueryRepository implements GroupQueryRepository {
         Specification<GroupEntity> clientFilter = this.queryBinder.bind(query.predicate());
         Specification<GroupEntity> ordering = JpaQuerySortSpecifications.bind(query, this.listSchema);
         var result = this.groups.findAll(
-            ownedBy(accessScope).and(JpaQuerySpecifications.authorized(authorizationSpec, clientFilter)).and(ordering),
+            ofScope(accessScope).and(JpaQuerySpecifications.authorized(authorizationSpec, clientFilter)).and(ordering),
             pageable
         );
         return new OffsetPage<>(
@@ -147,10 +156,10 @@ public class JpaGroupQueryRepository implements GroupQueryRepository {
         ObjectAuthorizationPredicateBinder<GroupInfo, GroupEntity> binder
     ) {
         Specification<GroupEntity> target = (root, _, builder) -> builder.equal(root.get(GroupEntity_.id), id);
-        return this.groups.findOne(target.and(ownedBy(accessScope)).and(binder.bind(authorization)));
+        return this.groups.findOne(target.and(ofScope(accessScope)).and(binder.bind(authorization)));
     }
 
-    private static Specification<GroupEntity> ownedBy(AccessScope accessScope) {
+    private static Specification<GroupEntity> ofScope(AccessScope accessScope) {
         return (root, _, builder) -> builder.equal(root.get(GroupEntity_.accessScopeId), accessScope.id());
     }
 

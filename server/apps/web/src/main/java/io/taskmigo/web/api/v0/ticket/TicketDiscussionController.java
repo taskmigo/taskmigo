@@ -8,12 +8,15 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.organization.application.api.WorkOwnershipService;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.application.api.TicketInfo;
 import io.taskmigo.ticket.discussion.application.api.CommentAccess;
 import io.taskmigo.ticket.discussion.application.api.CommentInfo;
@@ -30,13 +33,14 @@ import io.taskmigo.web.api.v0.support.pagination.OffsetPageRequest;
 import io.taskmigo.web.api.v0.support.response.ApiResponse;
 import io.taskmigo.web.api.v0.support.response.ApiResponseFactory;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonErrors;
+import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
 import io.taskmigo.web.request.RequestIds;
+import io.taskmigo.web.security.accessscope.SelectedOrganization;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import java.net.URI;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -77,6 +81,7 @@ class TicketDiscussionController {
 
     private final TicketDiscussionService discussions;
     private final UserService users;
+    private final WorkOwnershipService ownership;
     private final RequestAuthorization authorization;
     private final ObjectAuthorizationResolver objectAuthorization;
     private final ApiResponseFactory responses;
@@ -84,12 +89,14 @@ class TicketDiscussionController {
     TicketDiscussionController(
         TicketDiscussionService discussions,
         UserService users,
+        WorkOwnershipService ownership,
         RequestAuthorization authorization,
         ObjectAuthorizationResolver objectAuthorization,
         ApiResponseFactory responses
     ) {
         this.discussions = discussions;
         this.users = users;
+        this.ownership = ownership;
         this.authorization = authorization;
         this.objectAuthorization = objectAuthorization;
         this.responses = responses;
@@ -101,6 +108,7 @@ class TicketDiscussionController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<List<DiscussionSummary>, ApiResponse.OffsetMeta>> list(
         @PathVariable UUID ticketId,
+        @SelectedOrganization OwnershipContext owner,
         @ParameterObject @Valid OffsetPageRequest pagination,
         @Parameter(
             description = "Order by the time the discussion was started",
@@ -110,7 +118,7 @@ class TicketDiscussionController {
     ) {
         OffsetPage<DiscussionInfo> page = this.discussions.list(
             ticketId,
-            this.visibility(ticketId, authentication),
+            this.visibility(owner, ticketId, authentication),
             direction(order),
             pagination.getPage(),
             pagination.getPageSize()
@@ -132,21 +140,23 @@ class TicketDiscussionController {
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Start a discussion about a Ticket", operationId = "createTicketDiscussion")
+    @OpenApiConflict
     @OpenApiNotFound
     @OpenApiUnsupportedMediaType
     @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<ApiResponse<Map<String, UUID>, ApiResponse.BasicMeta>> create(
         @PathVariable UUID ticketId,
+        @SelectedOrganization OwnershipContext owner,
         @Valid @RequestBody CreateDiscussionRequest input,
         JwtAuthenticationToken authentication,
         HttpServletRequest request
     ) {
-        TicketVisibility visibility = this.visibility(ticketId, authentication);
+        TicketVisibility visibility = this.visibility(owner, ticketId, authentication);
         UUID id = AuditContexts.call(auditContext(authentication, request), () ->
             this.discussions.create(ticketId, input.title(), input.description(), actorId(authentication), visibility)
         );
         return this.responses.created(
-            URI.create("/api/v0/tickets/" + ticketId + "/discussions/" + id),
+            WorkLocations.of(owner, "/tickets/" + ticketId + "/discussions/" + id),
             Map.of("id", id),
             "resource.ticket.discussion.created",
             "Discussion created"
@@ -160,12 +170,13 @@ class TicketDiscussionController {
     ResponseEntity<ApiResponse<DiscussionDetail, ApiResponse.BasicMeta>> read(
         @PathVariable UUID ticketId,
         @PathVariable UUID discussionId,
+        @SelectedOrganization OwnershipContext owner,
         JwtAuthenticationToken authentication
     ) {
         DiscussionInfo discussion = this.discussions.read(
             ticketId,
             discussionId,
-            this.visibility(ticketId, authentication)
+            this.visibility(owner, ticketId, authentication)
         );
         return this.responses.ok(
             DiscussionDetail.from(discussion, this.users.displayNames(List.of(discussion.createdBy()))),
@@ -181,6 +192,7 @@ class TicketDiscussionController {
     ResponseEntity<ApiResponse<List<CommentResponse>, ApiResponse.OffsetMeta>> listComments(
         @PathVariable UUID ticketId,
         @PathVariable UUID discussionId,
+        @SelectedOrganization OwnershipContext owner,
         @ParameterObject @Valid OffsetPageRequest pagination,
         @Parameter(
             description = "Order by the time the comment was written",
@@ -191,7 +203,7 @@ class TicketDiscussionController {
         OffsetPage<CommentInfo> page = this.discussions.listComments(
             ticketId,
             discussionId,
-            this.visibility(ticketId, authentication),
+            this.visibility(owner, ticketId, authentication),
             direction(order),
             pagination.getPage(),
             pagination.getPageSize()
@@ -207,12 +219,18 @@ class TicketDiscussionController {
                 )
                 .toList()
         );
-        Map<UUID, CommentPermissions> permissions = this.permissions(page.items(), authentication);
+        Map<UUID, CommentPermissions> permissions = this.permissions(owner, page.items(), authentication);
         return this.responses.ok(
             page
                 .items()
                 .stream()
-                .map(comment -> CommentResponse.from(comment, names, permissions.get(comment.id())))
+                .map(comment ->
+                    CommentResponse.from(
+                        comment,
+                        names,
+                        permissions.getOrDefault(comment.id(), CommentPermissions.NONE)
+                    )
+                )
                 .toList(),
             new ApiResponse.OffsetPagination(pagination, page),
             "resource.ticket.comment.listed",
@@ -222,22 +240,24 @@ class TicketDiscussionController {
 
     @PostMapping(value = "/{discussionId}/comments", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Add a comment to a discussion", operationId = "createTicketComment")
+    @OpenApiConflict
     @OpenApiNotFound
     @OpenApiUnsupportedMediaType
     @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<ApiResponse<Map<String, UUID>, ApiResponse.BasicMeta>> addComment(
         @PathVariable UUID ticketId,
         @PathVariable UUID discussionId,
+        @SelectedOrganization OwnershipContext owner,
         @Valid @RequestBody CreateCommentRequest input,
         JwtAuthenticationToken authentication,
         HttpServletRequest request
     ) {
-        TicketVisibility visibility = this.visibility(ticketId, authentication);
+        TicketVisibility visibility = this.visibility(owner, ticketId, authentication);
         UUID id = AuditContexts.call(auditContext(authentication, request), () ->
             this.discussions.addComment(ticketId, discussionId, input.body(), actorId(authentication), visibility)
         );
         return this.responses.created(
-            URI.create("/api/v0/tickets/" + ticketId + "/discussions/" + discussionId + "/comments"),
+            WorkLocations.of(owner, "/tickets/" + ticketId + "/discussions/" + discussionId + "/comments"),
             Map.of("id", id),
             "resource.ticket.comment.created",
             "Comment added"
@@ -252,10 +272,11 @@ class TicketDiscussionController {
         @PathVariable UUID ticketId,
         @PathVariable UUID discussionId,
         @PathVariable UUID commentId,
+        @SelectedOrganization OwnershipContext owner,
         JwtAuthenticationToken authentication
     ) {
         List<CommentRevisionInfo> revisions = this.discussions.listRevisions(
-            this.target(ticketId, discussionId, commentId, authentication)
+            this.target(owner, ticketId, discussionId, commentId, authentication)
         );
         Map<UUID, String> names = this.users.displayNames(
             revisions.stream().map(CommentRevisionInfo::editorId).toList()
@@ -271,36 +292,34 @@ class TicketDiscussionController {
     }
 
     private CommentTarget target(
+        OwnershipContext owner,
         UUID ticketId,
         UUID discussionId,
         UUID commentId,
         JwtAuthenticationToken authentication
     ) {
-        return new CommentTarget(ticketId, discussionId, commentId, this.visibility(ticketId, authentication));
+        return new CommentTarget(ticketId, discussionId, commentId, this.visibility(owner, ticketId, authentication));
     }
 
     /// Tells what the caller could do with each listed comment by asking what each route would decide.
     private Map<UUID, CommentPermissions> permissions(
+        OwnershipContext owner,
         List<CommentInfo> comments,
         JwtAuthenticationToken authentication
     ) {
-        if (comments.isEmpty()) {
+        if (comments.isEmpty() || !this.ownership.isWritable(owner)) {
             return Map.of();
         }
         String path = "/api/v0/ticket-comments/" + comments.getFirst().id();
         Map<String, String> variables = Map.of("commentId", comments.getFirst().id().toString());
         List<UUID> ids = comments.stream().map(CommentInfo::id).toList();
-        Set<UUID> editable = this.permitted("PATCH", path, variables, UPDATE_COMMENT, comments, ids, authentication);
-        Set<UUID> deletable = this.permitted("DELETE", path, variables, DELETE_COMMENT, comments, ids, authentication);
-        Set<UUID> restorable = this.permitted(
-            "POST",
-            path + "/restore",
-            variables,
-            RESTORE_COMMENT,
-            comments,
-            ids,
-            authentication
-        );
+        AccessScope accessScope = AccessScope.organization(owner.organizationId());
+        AuthorizationRequest update = new AuthorizationRequest("PATCH", path, variables).in(accessScope);
+        AuthorizationRequest delete = new AuthorizationRequest("DELETE", path, variables).in(accessScope);
+        AuthorizationRequest restore = new AuthorizationRequest("POST", path + "/restore", variables).in(accessScope);
+        Set<UUID> editable = this.permitted(update, UPDATE_COMMENT, comments, ids, authentication);
+        Set<UUID> deletable = this.permitted(delete, DELETE_COMMENT, comments, ids, authentication);
+        Set<UUID> restorable = this.permitted(restore, RESTORE_COMMENT, comments, ids, authentication);
         Map<UUID, CommentPermissions> result = new HashMap<>();
         for (CommentInfo comment : comments) {
             CommentInfo.Deletion deletion = comment.deletion();
@@ -317,9 +336,7 @@ class TicketDiscussionController {
     }
 
     private Set<UUID> permitted(
-        String method,
-        String path,
-        Map<String, String> variables,
+        AuthorizationRequest request,
         String operation,
         List<CommentInfo> comments,
         List<UUID> ids,
@@ -328,7 +345,7 @@ class TicketDiscussionController {
         UUID actorId = actorId(authentication);
         var route = this.authorization.authorize(
             new AuthorizationPrincipal(actorId, username(authentication)),
-            new AuthorizationRequest(method, path, Map.copyOf(variables))
+            request
         );
         if (!route.granted()) {
             return Set.of();
@@ -348,10 +365,12 @@ class TicketDiscussionController {
     }
 
     /// Asks for the access that reading the Ticket itself needs, so a discussion is never visible without its Ticket.
-    private TicketVisibility visibility(UUID ticketId, JwtAuthenticationToken authentication) {
+    private TicketVisibility visibility(OwnershipContext owner, UUID ticketId, JwtAuthenticationToken authentication) {
         var ticketRead = this.authorization.authorize(
             new AuthorizationPrincipal(actorId(authentication), username(authentication)),
-            new AuthorizationRequest("GET", "/api/v0/tickets/" + ticketId, Map.of("ticketId", ticketId.toString()))
+            new AuthorizationRequest("GET", "/api/v0/tickets/" + ticketId, Map.of("ticketId", ticketId.toString())).in(
+                AccessScope.organization(owner.organizationId())
+            )
         );
         if (!ticketRead.granted()) {
             throw new AccessDeniedException("Access denied");
@@ -360,7 +379,7 @@ class TicketDiscussionController {
             ticketRead.context(),
             TICKET_READ
         );
-        return new TicketVisibility(tickets.predicate(), tickets.queryContext());
+        return new TicketVisibility(owner, tickets.predicate(), tickets.queryContext());
     }
 
     private static SortDirection direction(String order) {
@@ -457,11 +476,7 @@ class TicketDiscussionController {
         @Nullable CommentDeletion deletion,
         CommentPermissions permissions
     ) {
-        static CommentResponse from(
-            CommentInfo comment,
-            Map<UUID, String> names,
-            @Nullable CommentPermissions permissions
-        ) {
+        static CommentResponse from(CommentInfo comment, Map<UUID, String> names, CommentPermissions permissions) {
             CommentInfo.Deletion deletion = comment.deletion();
             return new CommentResponse(
                 comment.id(),
@@ -479,7 +494,7 @@ class TicketDiscussionController {
                           deletion.purged(),
                           deletion.restorable()
                       ),
-                Objects.requireNonNull(permissions)
+                permissions
             );
         }
     }
@@ -494,7 +509,10 @@ class TicketDiscussionController {
     ) {}
 
     @Schema(name = "TicketCommentPermissions")
-    record CommentPermissions(boolean edit, boolean delete, boolean restore) {}
+    record CommentPermissions(boolean edit, boolean delete, boolean restore) {
+        /// Nothing can be done, as in an archived Organization.
+        static final CommentPermissions NONE = new CommentPermissions(false, false, false);
+    }
 
     @Schema(name = "TicketCommentRevision")
     record RevisionResponse(int number, String body, Author editor, Instant createdAt) {

@@ -1,6 +1,7 @@
 package io.taskmigo.authorization.statement.application;
 
 import io.taskmigo.authorization.core.AuthorizationException;
+import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Scope;
 
 /// Checks that authorization can evaluate a Statement before it is stored.
@@ -11,6 +12,9 @@ import io.taskmigo.authorization.statement.Scope;
 public interface StatementPolicyValidator {
     /// Rejects a target path or policy that authorization could not evaluate.
     ///
+    /// Only a Statement that counts in a single access scope can name the runtime fields of that access scope. One that
+    /// counts in several must be possible in all of them, and each has fields of its own.
+    ///
     /// @throws AuthorizationException when the path is malformed or the policy is invalid for the scope and target
-    void validate(Scope scope, String method, String path, String policy);
+    void validate(Scope scope, String method, String path, String policy, Applicability applicability);
 }

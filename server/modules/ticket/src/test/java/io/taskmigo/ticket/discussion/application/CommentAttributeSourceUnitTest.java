@@ -7,7 +7,9 @@ import static org.mockito.Mockito.when;
 import io.taskmigo.eav.value.application.EavInstanceService;
 import io.taskmigo.query.QuerySchemaView;
 import io.taskmigo.ticket.application.TicketAttributeSource;
+import io.taskmigo.ticket.application.TicketQueryFieldCatalog;
 import io.taskmigo.ticket.application.TicketRepository;
+import io.taskmigo.ticket.field.application.TicketFieldRegistry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -24,7 +26,11 @@ class CommentAttributeSourceUnitTest {
     void shouldOwnOnlyItsOwnOperationsWhenSchemaIsRead() {
         // Arrange
         var comments = new CommentAttributeSource(mock(TicketDiscussionRepository.class));
-        var tickets = new TicketAttributeSource(mock(TicketRepository.class), mock(EavInstanceService.class));
+        var tickets = new TicketAttributeSource(
+            mock(TicketRepository.class),
+            mock(EavInstanceService.class),
+            new TicketQueryFieldCatalog(mock(TicketFieldRegistry.class))
+        );
         QuerySchemaView comment = mock(QuerySchemaView.class);
         QuerySchemaView ticket = mock(QuerySchemaView.class);
         when(comment.operation()).thenReturn("tickets.comments.delete");

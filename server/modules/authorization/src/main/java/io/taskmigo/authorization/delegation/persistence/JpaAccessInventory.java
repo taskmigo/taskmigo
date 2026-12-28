@@ -3,6 +3,7 @@ package io.taskmigo.authorization.delegation.persistence;
 import io.taskmigo.authorization.accessscope.application.api.AccessScopes;
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.delegation.AccessState;
+import io.taskmigo.authorization.delegation.application.api.AccessChangeGuard;
 import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.embeddedlanguage.AuthorizationEmbeddedLanguageSchemas;
 import io.taskmigo.authorization.role.application.RoleEffectiveStatementRepository;
@@ -23,6 +24,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +41,7 @@ public class JpaAccessInventory implements AccessInventory {
     private final RoleQueryRepository roleQueries;
     private final RoleHierarchyRepository roleHierarchies;
     private final StatementQueryRepository statements;
+    private final ObjectProvider<AccessChangeGuard> guards;
 
     JpaAccessInventory(
         AccessScopes scopes,
@@ -47,7 +50,8 @@ public class JpaAccessInventory implements AccessInventory {
         RoleEffectiveStatementRepository roles,
         RoleQueryRepository roleQueries,
         RoleHierarchyRepository roleHierarchies,
-        StatementQueryRepository statements
+        StatementQueryRepository statements,
+        ObjectProvider<AccessChangeGuard> guards
     ) {
         this.scopes = scopes;
         this.subjects = subjects;
@@ -56,11 +60,14 @@ public class JpaAccessInventory implements AccessInventory {
         this.roleQueries = roleQueries;
         this.roleHierarchies = roleHierarchies;
         this.statements = statements;
+        this.guards = guards;
     }
 
     @Override
     public void lock(AccessScope accessScope) {
         this.scopes.lock(accessScope);
+        // Asked after the lock, because the owner of the scope can change while the change waits for it.
+        this.guards.orderedStream().forEach(guard -> guard.requireChangeable(accessScope));
     }
 
     @Override

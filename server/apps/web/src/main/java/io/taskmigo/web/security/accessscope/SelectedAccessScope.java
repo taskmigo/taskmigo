@@ -16,4 +16,8 @@ import java.lang.annotation.Target;
 public @interface SelectedAccessScope {
     /// Whether the operation refuses a request without a selection.
     boolean required() default false;
+
+    /// Whether an operation that does not require a selection only reads although its method says otherwise, so that it
+    /// also accepts what is archived.
+    boolean readOnly() default false;
 }

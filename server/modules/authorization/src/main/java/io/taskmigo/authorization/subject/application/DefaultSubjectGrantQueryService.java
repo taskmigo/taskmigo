@@ -3,6 +3,7 @@ package io.taskmigo.authorization.subject.application;
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,11 @@ public class DefaultSubjectGrantQueryService implements SubjectGrantQueryService
     @Override
     public Set<UUID> roleIds(SubjectRef subject) {
         return this.grants.load(subject).roleIds();
+    }
+
+    @Override
+    public Map<UUID, Set<UUID>> roleIdsBySubject(AccessScope accessScope, String subjectType) {
+        return this.grants.roleIdsBySubject(accessScope, subjectType);
     }
 
     @Override

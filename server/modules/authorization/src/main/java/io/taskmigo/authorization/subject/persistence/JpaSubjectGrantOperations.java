@@ -66,6 +66,19 @@ public class JpaSubjectGrantOperations implements SubjectGrantRepository {
     }
 
     @Override
+    public Map<UUID, Set<UUID>> roleIdsBySubject(AccessScope accessScope, String subjectType) {
+        return this.roleBindings
+            .findAllBySubjectTypeAndRoleIdIn(subjectType, this.roles.ownedBy(accessScope))
+            .stream()
+            .collect(
+                Collectors.groupingBy(
+                    SubjectRoleBindingEntity::subjectId,
+                    Collectors.mapping(SubjectRoleBindingEntity::roleId, Collectors.toSet())
+                )
+            );
+    }
+
+    @Override
     public boolean anySubjectHasRole(UUID roleId) {
         return this.roleBindings.existsByRoleId(roleId);
     }

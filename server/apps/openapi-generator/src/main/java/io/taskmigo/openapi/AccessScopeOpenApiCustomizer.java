@@ -22,7 +22,8 @@ final class AccessScopeOpenApiCustomizer implements OperationCustomizer {
     @Override
     public Operation customize(Operation operation, HandlerMethod handler) {
         ScopeSupport support = ScopeSupport.of(handler.getMethod());
-        if (support == ScopeSupport.NONE) {
+        // SelectedOrganization documents its own parameter.
+        if (support == ScopeSupport.NONE || support == ScopeSupport.WORK) {
             return operation;
         }
         return operation

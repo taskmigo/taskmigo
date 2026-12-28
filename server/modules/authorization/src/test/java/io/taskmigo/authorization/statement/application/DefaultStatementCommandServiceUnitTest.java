@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.core.AuthorizationException;
+import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementDefinition;
@@ -49,7 +50,13 @@ class DefaultStatementCommandServiceUnitTest {
         );
         doThrow(new AuthorizationException("Invalid Statement policy"))
             .when(this.policies)
-            .validate(Scope.REQUEST, "GET", "/users", "return request.method == ;");
+            .validate(
+                Scope.REQUEST,
+                "GET",
+                "/users",
+                "return request.method == ;",
+                Applicability.exact(AccessScope.INSTANCE)
+            );
 
         // Act + Assert
         assertThatThrownBy(() ->

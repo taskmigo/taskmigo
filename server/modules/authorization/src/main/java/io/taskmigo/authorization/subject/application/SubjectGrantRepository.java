@@ -4,6 +4,7 @@ import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.domain.SubjectGrants;
 import java.util.Collection;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -17,6 +18,9 @@ public interface SubjectGrantRepository {
 
     /// Returns the Roles that any of the subjects has directly.
     Set<UUID> roleIdsOf(Collection<SubjectRef> subjects);
+
+    /// Returns the direct Roles of the access scope by the identity of each subject of the type that has any.
+    Map<UUID, Set<UUID>> roleIdsBySubject(AccessScope accessScope, String subjectType);
 
     /// Returns whether any subject has the Role directly.
     boolean anySubjectHasRole(UUID roleId);

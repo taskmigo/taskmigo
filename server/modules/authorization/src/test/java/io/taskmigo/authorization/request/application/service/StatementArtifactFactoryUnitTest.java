@@ -14,6 +14,7 @@ import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.TargetInfo;
 import io.taskmigo.language.LanguageCompiler;
+import io.taskmigo.query.QueryFieldContext;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -30,8 +31,12 @@ class StatementArtifactFactoryUnitTest {
     @DisplayName("recompiles authoritative statements without cache reuse")
     void shouldRecompileAuthoritativeStatementWithoutCacheReuse() {
         EffectiveStatement statement = effective(statement(UUID.randomUUID(), Effect.ALLOW, "/api/v0/users"));
-        StatementExecutionArtifact first = this.factory.build(List.of(statement), "GET", "/api/v0/users").getFirst();
-        StatementExecutionArtifact second = this.factory.build(List.of(statement), "GET", "/api/v0/users").getFirst();
+        StatementExecutionArtifact first = this.factory
+            .build(List.of(statement), "GET", "/api/v0/users", QueryFieldContext.empty())
+            .getFirst();
+        StatementExecutionArtifact second = this.factory
+            .build(List.of(statement), "GET", "/api/v0/users", QueryFieldContext.empty())
+            .getFirst();
         assertThat(second.policy()).isNotSameAs(first.policy());
         assertThat(second.pathMatcher()).isNotSameAs(first.pathMatcher());
     }
@@ -43,7 +48,8 @@ class StatementArtifactFactoryUnitTest {
             .build(
                 List.of(effective(statement(UUID.randomUUID(), Effect.ALLOW, "/api/v0/users"))),
                 "GET",
-                "/api/v0/users"
+                "/api/v0/users",
+                QueryFieldContext.empty()
             )
             .getFirst();
         assertThat(artifact.policy().profileFingerprint()).isEqualTo(
@@ -64,8 +70,10 @@ class StatementArtifactFactoryUnitTest {
             "return request.method == ;"
         );
         EffectiveStatement effective = effective(invalid);
-        assertThat(this.factory.build(List.of(effective), "GET", "/api/v0/users")).isEmpty();
-        assertThatThrownBy(() -> this.factory.build(List.of(effective), "GET", "/api/v0/admin"))
+        assertThat(this.factory.build(List.of(effective), "GET", "/api/v0/users", QueryFieldContext.empty())).isEmpty();
+        assertThatThrownBy(() ->
+            this.factory.build(List.of(effective), "GET", "/api/v0/admin", QueryFieldContext.empty())
+        )
             .isInstanceOf(AuthorizationException.class)
             .hasMessageContaining("Invalid Statement policy");
     }

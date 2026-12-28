@@ -43,7 +43,7 @@ class TicketPersistenceIntegrationTest {
 
         assertThatThrownBy(() ->
             this.jdbc.update(
-                "INSERT INTO ticket_types (id, type_key, name, status, schema_definition_id, created_at, updated_at) VALUES (?, ?, ?, 'ACTIVE', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
+                "INSERT INTO ticket_types (id, organization_id, type_key, name, status, schema_definition_id, created_at, updated_at) VALUES (?, '00000000-0000-5000-8000-000000000001', ?, ?, 'ACTIVE', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                 UUID.randomUUID(),
                 "missing-schema",
                 "Missing schema",
@@ -54,7 +54,7 @@ class TicketPersistenceIntegrationTest {
         UUID definition = insertDefinition("type-status");
         assertThatThrownBy(() ->
             this.jdbc.update(
-                "INSERT INTO ticket_types (id, type_key, name, status, schema_definition_id, created_at, updated_at) VALUES (?, ?, ?, 'UNKNOWN', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
+                "INSERT INTO ticket_types (id, organization_id, type_key, name, status, schema_definition_id, created_at, updated_at) VALUES (?, '00000000-0000-5000-8000-000000000001', ?, ?, 'UNKNOWN', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
                 UUID.randomUUID(),
                 "invalid-status",
                 "Invalid status",
@@ -131,7 +131,7 @@ class TicketPersistenceIntegrationTest {
     private UUID insertTicketType(UUID definitionId, String key) {
         UUID id = UUID.randomUUID();
         this.jdbc.update(
-            "INSERT INTO ticket_types (id, type_key, name, status, schema_definition_id, created_at, updated_at) VALUES (?, ?, ?, 'ACTIVE', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
+            "INSERT INTO ticket_types (id, organization_id, type_key, name, status, schema_definition_id, created_at, updated_at) VALUES (?, '00000000-0000-5000-8000-000000000001', ?, ?, 'ACTIVE', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
             id,
             key,
             key,
@@ -142,7 +142,7 @@ class TicketPersistenceIntegrationTest {
 
     private void insertTicket(UUID id, UUID typeId, UUID instanceId, UUID creatorId, String title) {
         this.jdbc.update(
-            "INSERT INTO tickets (id, ticket_type_id, schema_instance_id, title, status, created_by, created_at, updated_at, version) VALUES (?, ?, ?, ?, 'OPEN', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)",
+            "INSERT INTO tickets (id, organization_id, ticket_type_id, schema_instance_id, title, status, created_by, created_at, updated_at, version) VALUES (?, '00000000-0000-5000-8000-000000000001', ?, ?, ?, 'OPEN', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)",
             id,
             typeId,
             instanceId,

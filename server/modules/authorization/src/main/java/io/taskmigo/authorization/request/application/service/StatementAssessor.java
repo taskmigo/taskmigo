@@ -12,6 +12,7 @@ import io.taskmigo.authorization.request.application.model.StatementExecutionArt
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
+import io.taskmigo.query.QueryFieldContext;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,13 +36,15 @@ public final class StatementAssessor {
     /// Evaluates one Statement, or returns null when its target does not cover the request, it needs a resource that is
     /// not given, or it is about delegation, which only a real change can answer.
     ///
-    /// @param compiled the policies compiled so far, for callers that evaluate the same Statements many times
+    /// @param fields the runtime fields in the access scope of the request
+    /// @param compiled the policies compiled so far with these fields, for callers that evaluate the same Statements many times
     /// @param missing receives every mandatory attribute that a policy reads and the resource does not have
     public @Nullable Assessment assess(
         StatementInfo statement,
         List<StatementSource> sources,
         String method,
         String path,
+        QueryFieldContext fields,
         Map<StatementInfo, Compiled> compiled,
         RequestConditions conditions,
         @Nullable ResourceReading reading,
@@ -52,7 +55,7 @@ public final class StatementAssessor {
             if (statement.scope() == Scope.DELEGATION || !StatementArtifactFactory.covers(statement, method, path)) {
                 return null;
             }
-            policy = compiled.computeIfAbsent(statement, this::compile);
+            policy = compiled.computeIfAbsent(statement, key -> this.compile(key, fields));
         } catch (AuthorizationException exception) {
             policy = new Compiled(null, exception.getMessage());
         }
@@ -92,10 +95,10 @@ public final class StatementAssessor {
         );
     }
 
-    /// Compiles a Statement once for all requests, because each of them reads the same policy.
-    private Compiled compile(StatementInfo statement) {
+    /// Compiles a Statement once for all requests with the same fields, because each of them reads the same policy.
+    private Compiled compile(StatementInfo statement, QueryFieldContext fields) {
         try {
-            return new Compiled(this.artifacts.build(statement), null);
+            return new Compiled(this.artifacts.build(statement, fields), null);
         } catch (AuthorizationException exception) {
             return new Compiled(null, exception.getMessage());
         }

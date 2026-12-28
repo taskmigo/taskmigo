@@ -46,6 +46,9 @@ public interface GroupService {
     /// Returns the installed Global Group, which every User belongs to, or nothing while it is not installed.
     Optional<UUID> globalGroupId();
 
+    /// Returns every Group of the access scope.
+    Set<UUID> ownedGroups(AccessScope accessScope);
+
     /// Returns the Groups of the access scope among the ids.
     Set<UUID> ownedGroups(AccessScope accessScope, Collection<UUID> ids);
 

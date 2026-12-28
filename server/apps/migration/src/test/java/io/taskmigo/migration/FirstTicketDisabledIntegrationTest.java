@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doReturn;
 
 import io.taskmigo.migration.install.ticket.TicketSeedLoader;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
@@ -26,6 +27,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 @MockitoSpyBean(types = TicketSeedLoader.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class FirstTicketDisabledIntegrationTest {
+
+    private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
 
     private final MigrationPipeline migration;
     private final TicketSeedLoader seeds;
@@ -61,10 +64,10 @@ class FirstTicketDisabledIntegrationTest {
         assertThat(
             this.jdbc.queryForObject("select count(*) from users where username = 'system'", Long.class)
         ).isEqualTo(1L);
-        var field = this.fields.list().getFirst();
-        var type = this.types.list().getFirst();
-        assertThat(this.fields.list()).containsExactly(field);
-        assertThat(this.types.list()).containsExactly(type);
+        var field = this.fields.list(OWNER).getFirst();
+        var type = this.types.list(OWNER).getFirst();
+        assertThat(this.fields.list(OWNER)).containsExactly(field);
+        assertThat(this.types.list(OWNER)).containsExactly(type);
         assertThat(field.key()).isEqualTo("description");
         assertThat(type.key()).isEqualTo("task");
         assertThat(type.currentTemplate().fields())
@@ -81,7 +84,7 @@ class FirstTicketDisabledIntegrationTest {
 
         // Assert
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
-        assertThat(this.fields.list()).containsExactly(field);
-        assertThat(this.types.list()).containsExactly(type);
+        assertThat(this.fields.list(OWNER)).containsExactly(field);
+        assertThat(this.types.list(OWNER)).containsExactly(type);
     }
 }

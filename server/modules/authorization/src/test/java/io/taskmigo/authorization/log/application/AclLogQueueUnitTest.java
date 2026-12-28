@@ -91,7 +91,7 @@ class AclLogQueueUnitTest {
         QuerySchemaView schema = mock(QuerySchemaView.class);
         UUID id = UUID.randomUUID();
         when(this.attributes.owns(schema)).thenReturn(true);
-        when(this.attributes.read(any())).thenThrow(new IllegalStateException("database is gone"));
+        when(this.attributes.read(any(), any())).thenThrow(new IllegalStateException("database is gone"));
 
         // Act
         RecordedObject object = this.queue().object(schema, QueryFieldContext.empty(), id, true);
@@ -165,6 +165,7 @@ class AclLogQueueUnitTest {
                 new AuthorizationRequest("GET", path, Map.of()),
                 List.of(),
                 granted,
+                QueryFieldContext.empty(),
                 _ -> FunctionCalls.NONE
             ),
             object,

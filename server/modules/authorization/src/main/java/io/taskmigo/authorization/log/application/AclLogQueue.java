@@ -160,8 +160,8 @@ public final class AclLogQueue implements AclLogRecorder {
 
     private List<AclLogEntry> explain(List<RecordedRequest> batch) {
         Map<Holder, Resolution> held = new HashMap<>();
-        // Policies depend on the Ticket Fields that exist now, so they are not kept longer than a batch.
-        Map<StatementInfo, Compiled> compiled = new HashMap<>();
+        // A policy depends on the runtime fields of its request.
+        Map<QueryFieldContext, Map<StatementInfo, Compiled>> compiled = new HashMap<>();
         List<AclLogEntry> entries = new ArrayList<>();
         for (RecordedRequest request : batch) {
             try {
@@ -170,7 +170,13 @@ public final class AclLogQueue implements AclLogRecorder {
                     request.evidence().principal().id()
                 );
                 Resolution resolution = held.computeIfAbsent(holder, this::held);
-                entries.add(this.explainer.explain(request, resolution, compiled));
+                entries.add(
+                    this.explainer.explain(
+                        request,
+                        resolution,
+                        compiled.computeIfAbsent(request.evidence().fields(), _ -> new HashMap<>())
+                    )
+                );
             } catch (RuntimeException exception) {
                 LOGGER.warn("The ACL log cannot explain request {}", request.requestId(), exception);
             }

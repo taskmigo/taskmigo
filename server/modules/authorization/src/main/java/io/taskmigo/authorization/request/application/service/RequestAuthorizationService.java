@@ -25,6 +25,7 @@ import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.language.CompiledSource;
 import io.taskmigo.language.FunctionCalls;
+import io.taskmigo.query.QueryFieldContext;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -73,6 +74,7 @@ public final class RequestAuthorizationService implements RequestAuthorization {
     public RequestAuthorizationResult authorize(AuthorizationPrincipal principal, AuthorizationRequest request) {
         ConditionFunctions functions = new RoleFunctions(this.roles);
         AuthorizationRequest known = request.withBody(BodyLists.none());
+        QueryFieldContext fields = this.artifacts.fieldsIn(request.accessScope());
         List<EffectiveStatement> effective = List.of();
         try {
             effective = this.resolve(principal.id(), request.accessScope());
@@ -81,7 +83,8 @@ public final class RequestAuthorizationService implements RequestAuthorization {
                 effective,
                 request.method(),
                 request.path(),
-                new RequestConditions(principal, known, functions).roots()
+                new RequestConditions(principal, known, functions).roots(),
+                fields
             );
             known = request.withBody(BodyLists.read(request.body(), snapshot.executableStatements()));
             RequestConditions conditions = new RequestConditions(principal, known, functions);
@@ -94,7 +97,7 @@ public final class RequestAuthorizationService implements RequestAuthorization {
                     snapshot,
                     request.method(),
                     request.path(),
-                    evidence(principal, known, effective, granted, functions),
+                    evidence(principal, known, effective, granted, fields, functions),
                     new HeldDelegation(principal, known, statements(effective), functions, this.artifacts)
                 )
             );
@@ -107,7 +110,7 @@ public final class RequestAuthorizationService implements RequestAuthorization {
             );
             return new RequestAuthorizationResult(
                 false,
-                new FailedAuthorizationContext(evidence(principal, known, effective, false, functions))
+                new FailedAuthorizationContext(evidence(principal, known, effective, false, fields, functions))
             );
         }
     }
@@ -177,7 +180,14 @@ public final class RequestAuthorizationService implements RequestAuthorization {
     /// @param roots the approved principal and request values for the operation
     /// @return an immutable authorization snapshot
     AuthorizationSnapshot snapshot(UUID userId, String method, String path, Map<String, ?> roots) {
-        return this.snapshot(userId, this.resolve(userId, AccessScope.INSTANCE), method, path, roots);
+        return this.snapshot(
+            userId,
+            this.resolve(userId, AccessScope.INSTANCE),
+            method,
+            path,
+            roots,
+            QueryFieldContext.empty()
+        );
     }
 
     private AuthorizationSnapshot snapshot(
@@ -185,7 +195,8 @@ public final class RequestAuthorizationService implements RequestAuthorization {
         List<EffectiveStatement> effective,
         String method,
         String path,
-        Map<String, ?> roots
+        Map<String, ?> roots,
+        QueryFieldContext fields
     ) {
         // Delegation Statements decide only when the request would give access, and must not refuse it before.
         List<EffectiveStatement> deciding = effective
@@ -194,7 +205,7 @@ public final class RequestAuthorizationService implements RequestAuthorization {
             .toList();
         return new AuthorizationSnapshot(
             userId,
-            this.observe("authorization.policies.compile", () -> this.artifacts.build(deciding, method, path)),
+            this.observe("authorization.policies.compile", () -> this.artifacts.build(deciding, method, path, fields)),
             roots
         );
     }
@@ -216,9 +227,10 @@ public final class RequestAuthorizationService implements RequestAuthorization {
         AuthorizationRequest request,
         List<EffectiveStatement> effective,
         boolean granted,
+        QueryFieldContext fields,
         ConditionFunctions functions
     ) {
-        return new AuthorizationEvidence(principal, request, statements(effective), granted, functions);
+        return new AuthorizationEvidence(principal, request, statements(effective), granted, fields, functions);
     }
 
     private static List<StatementInfo> statements(List<EffectiveStatement> effective) {

@@ -13,6 +13,8 @@ import io.taskmigo.audit.model.AuditChange;
 import io.taskmigo.audit.model.AuditOperation;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.foundation.DomainFailureType;
+import io.taskmigo.organization.application.api.WorkOwnershipService;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.ticket.application.TicketQueryRepository;
 import io.taskmigo.ticket.application.api.TicketInfo;
@@ -43,6 +45,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class TicketDiscussionServiceUnitTest {
 
+    private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
+
     private static final Instant NOW = Instant.parse("2026-12-25T03:00:00.123456Z");
     private static final Instant NOW_STORED = Instant.parse("2026-12-25T03:00:00.123Z");
     private static final UUID TICKET = UUID.randomUUID();
@@ -59,6 +63,9 @@ class TicketDiscussionServiceUnitTest {
     private TicketDiscussionRepository discussions;
 
     @Mock
+    private WorkOwnershipService ownership;
+
+    @Mock
     private ObjectAuthorizationPredicate<TicketInfo> predicate;
 
     private final List<RecordedAudit> audits = new ArrayList<>();
@@ -69,16 +76,28 @@ class TicketDiscussionServiceUnitTest {
     void setUp() {
         AuditRecorder recorder = (entityType, entityId, operation, changes) ->
             this.audits.add(new RecordedAudit(entityType, entityId, operation, changes.get()));
-        this.visibility = new TicketVisibility(this.predicate, QueryFieldContext.empty());
+        this.visibility = new TicketVisibility(OWNER, this.predicate, QueryFieldContext.empty());
         this.service = new TicketDiscussionServiceImpl(
             this.tickets,
             this.discussions,
             recorder,
+            this.ownership,
             Clock.fixed(NOW, ZoneOffset.UTC)
         );
-        Ticket ticket = Ticket.create(TICKET, UUID.randomUUID(), UUID.randomUUID(), "Ticket", "OPEN", ACTOR, NOW);
+        Ticket ticket = Ticket.create(
+            TICKET,
+            OWNER.organizationId(),
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            "Ticket",
+            "OPEN",
+            ACTOR,
+            NOW
+        );
         lenient()
-            .when(this.tickets.findAuthorized(TICKET, this.predicate, this.visibility.context()))
+            .when(
+                this.tickets.findAuthorized(OWNER.organizationId(), TICKET, this.predicate, this.visibility.context())
+            )
             .thenReturn(Optional.of(ticket));
     }
 
@@ -239,9 +258,9 @@ class TicketDiscussionServiceUnitTest {
     void shouldFailWithNotFoundWhenTicketIsNotVisible(String operation) {
         // Arrange
         UUID hidden = UUID.randomUUID();
-        when(this.tickets.findAuthorized(hidden, this.predicate, this.visibility.context())).thenReturn(
-            Optional.empty()
-        );
+        when(
+            this.tickets.findAuthorized(OWNER.organizationId(), hidden, this.predicate, this.visibility.context())
+        ).thenReturn(Optional.empty());
 
         // Act + Assert
         assertFailure(() -> this.call(operation, hidden), DomainFailureType.NOT_FOUND);

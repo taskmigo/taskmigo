@@ -18,6 +18,7 @@ dependencies {
     implementation(project(":modules:audit"))
     api(project(":modules:query"))
     api(project(":modules:authorization"))
+    implementation(project(":modules:organization"))
     implementation(project(":modules:internal:jpa-query"))
     implementation(project(":modules:internal:language"))
 

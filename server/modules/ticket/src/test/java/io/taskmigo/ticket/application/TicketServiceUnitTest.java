@@ -2,6 +2,7 @@ package io.taskmigo.ticket.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.audit.model.AuditChange;
@@ -19,6 +20,8 @@ import io.taskmigo.eav.value.application.EavInstanceService;
 import io.taskmigo.eav.value.application.EavInstanceView;
 import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.foundation.OffsetPage;
+import io.taskmigo.organization.application.api.WorkOwnershipService;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.ticket.application.api.TicketInfo;
@@ -52,6 +55,8 @@ import org.junit.jupiter.api.Test;
 
 class TicketServiceUnitTest {
 
+    private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
+
     private static final Instant NOW = Instant.parse("2026-10-16T01:00:00Z");
     private static final ObjectAuthorizationPredicate<TicketInfo> ALLOW_ALL = new ObjectAuthorizationPredicate<>() {
         @Override
@@ -79,6 +84,7 @@ class TicketServiceUnitTest {
         this.tickets,
         this.tickets,
         this.recorder,
+        mock(WorkOwnershipService.class),
         Clock.fixed(NOW, ZoneOffset.UTC)
     );
 
@@ -88,7 +94,7 @@ class TicketServiceUnitTest {
     void shouldCreateTicketPinnedToCurrentTemplate() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:test", "Test");
         UUID typeId = UUID.randomUUID();
-        this.ticketTypes.save(TicketType.active(typeId, "test", "Test", definitionId, NOW));
+        this.ticketTypes.save(TicketType.active(typeId, OWNER.organizationId(), "test", "Test", definitionId, NOW));
         EavSchemaVersionInfo v1 = this.schemas.publishWithFields(
             definitionId,
             this.schemas.createDraft(definitionId).id(),
@@ -96,9 +102,17 @@ class TicketServiceUnitTest {
         );
         UUID actorId = UUID.randomUUID();
 
-        UUID ticketId = this.service.create(typeId, "Broken login", "OPEN", Map.of("severity", "HIGH"), actorId, null);
+        UUID ticketId = this.service.create(
+            OWNER,
+            typeId,
+            "Broken login",
+            "OPEN",
+            Map.of("severity", "HIGH"),
+            actorId,
+            null
+        );
 
-        Ticket stored = this.tickets.findById(ticketId).orElseThrow();
+        Ticket stored = this.tickets.findById(OWNER.organizationId(), ticketId).orElseThrow();
         EavInstanceView instance = this.instances.get(stored.schemaInstanceId());
         assertThat(stored.ticketTypeId()).isEqualTo(typeId);
         assertThat(stored.createdBy()).isEqualTo(actorId);
@@ -114,9 +128,11 @@ class TicketServiceUnitTest {
         UUID definitionId = this.schemas.createDefinition("ticket-type:retired", "Retired");
         UUID activeId = UUID.randomUUID();
         UUID retiredId = UUID.randomUUID();
-        this.ticketTypes.save(TicketType.active(activeId, "active", "Active", definitionId, NOW));
         this.ticketTypes.save(
-            TicketType.active(retiredId, "retired", "Retired", definitionId, NOW).update(
+            TicketType.active(activeId, OWNER.organizationId(), "active", "Active", definitionId, NOW)
+        );
+        this.ticketTypes.save(
+            TicketType.active(retiredId, OWNER.organizationId(), "retired", "Retired", definitionId, NOW).update(
                 "Retired",
                 TicketTypeStatus.RETIRED,
                 NOW
@@ -126,15 +142,15 @@ class TicketServiceUnitTest {
         this.schemas.publishWithFields(definitionId, draft.id(), List.of());
 
         assertThatThrownBy(() ->
-            this.service.create(retiredId, "No", "OPEN", Map.of(), UUID.randomUUID(), null)
+            this.service.create(OWNER, retiredId, "No", "OPEN", Map.of(), UUID.randomUUID(), null)
         ).isInstanceOfSatisfying(TicketTypeException.class, exception ->
             assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
         );
         assertThatThrownBy(() ->
-            this.service.create(activeId, " ", "OPEN", Map.of(), UUID.randomUUID(), null)
+            this.service.create(OWNER, activeId, " ", "OPEN", Map.of(), UUID.randomUUID(), null)
         ).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() ->
-            this.service.create(activeId, "Valid", " ", Map.of(), UUID.randomUUID(), null)
+            this.service.create(OWNER, activeId, "Valid", " ", Map.of(), UUID.randomUUID(), null)
         ).isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -144,13 +160,16 @@ class TicketServiceUnitTest {
     void shouldUpdateAgainstPinnedHistoricalTemplate() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:history", "History");
         UUID typeId = UUID.randomUUID();
-        this.ticketTypes.save(TicketType.active(typeId, "history", "History", definitionId, NOW));
+        this.ticketTypes.save(
+            TicketType.active(typeId, OWNER.organizationId(), "history", "History", definitionId, NOW)
+        );
         EavSchemaVersionInfo v1 = this.schemas.publishWithFields(
             definitionId,
             this.schemas.createDraft(definitionId).id(),
             List.of(field(UUID.randomUUID(), "summary", true), field(UUID.randomUUID(), "note", false))
         );
         UUID ticketId = this.service.create(
+            OWNER,
             typeId,
             "Legacy",
             "OPEN",
@@ -167,6 +186,7 @@ class TicketServiceUnitTest {
         );
 
         TicketInfo updated = this.service.update(
+            OWNER,
             ticketId,
             new TicketPatch("Legacy renamed", null, nullableMap("summary", "still v1", "note", null)),
             ALLOW_ALL,
@@ -180,6 +200,7 @@ class TicketServiceUnitTest {
 
         assertThatThrownBy(() ->
             this.service.update(
+                OWNER,
                 ticketId,
                 new TicketPatch(null, null, nullableMap("summary", null)),
                 ALLOW_ALL,
@@ -195,7 +216,7 @@ class TicketServiceUnitTest {
     void shouldAuditTicketCreationAndEffectiveUpdates() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:audit", "Audit");
         UUID typeId = UUID.randomUUID();
-        this.ticketTypes.save(TicketType.active(typeId, "audit", "Audit", definitionId, NOW));
+        this.ticketTypes.save(TicketType.active(typeId, OWNER.organizationId(), "audit", "Audit", definitionId, NOW));
         EavSchemaVersionInfo v1 = this.schemas.publishWithFields(
             definitionId,
             this.schemas.createDraft(definitionId).id(),
@@ -203,6 +224,7 @@ class TicketServiceUnitTest {
         );
 
         UUID ticketId = this.service.create(
+            OWNER,
             typeId,
             "First",
             "OPEN",
@@ -227,6 +249,7 @@ class TicketServiceUnitTest {
 
         this.audits.clear();
         this.service.update(
+            OWNER,
             ticketId,
             new TicketPatch("First", "OPEN", nullableMap("summary", "s")),
             ALLOW_ALL,
@@ -235,6 +258,7 @@ class TicketServiceUnitTest {
         assertThat(this.audits).as("unchanged update records nothing").isEmpty();
 
         this.service.update(
+            OWNER,
             ticketId,
             new TicketPatch("Second", null, nullableMap("note", null)),
             ALLOW_ALL,
@@ -257,7 +281,7 @@ class TicketServiceUnitTest {
     void shouldFailMutationWhenAuditRecordingFails() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:fail", "Fail");
         UUID typeId = UUID.randomUUID();
-        this.ticketTypes.save(TicketType.active(typeId, "fail", "Fail", definitionId, NOW));
+        this.ticketTypes.save(TicketType.active(typeId, OWNER.organizationId(), "fail", "Fail", definitionId, NOW));
         this.schemas.publishWithFields(definitionId, this.schemas.createDraft(definitionId).id(), List.of());
         TicketService failing = new TicketServiceImpl(
             this.ticketTypes,
@@ -268,12 +292,13 @@ class TicketServiceUnitTest {
             (entityType, entityId, operation, changes) -> {
                 throw new IllegalStateException("append failed");
             },
+            mock(WorkOwnershipService.class),
             Clock.fixed(NOW, ZoneOffset.UTC)
         );
 
-        assertThatThrownBy(() -> failing.create(typeId, "T", "OPEN", Map.of(), UUID.randomUUID(), null)).isInstanceOf(
-            IllegalStateException.class
-        );
+        assertThatThrownBy(() ->
+            failing.create(OWNER, typeId, "T", "OPEN", Map.of(), UUID.randomUUID(), null)
+        ).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -282,9 +307,11 @@ class TicketServiceUnitTest {
     void shouldRequireHistoryDecisionForHistoryAccess() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:history-access", "History access");
         UUID typeId = UUID.randomUUID();
-        this.ticketTypes.save(TicketType.active(typeId, "history-access", "History access", definitionId, NOW));
+        this.ticketTypes.save(
+            TicketType.active(typeId, OWNER.organizationId(), "history-access", "History access", definitionId, NOW)
+        );
         this.schemas.publishWithFields(definitionId, this.schemas.createDraft(definitionId).id(), List.of());
-        UUID ticketId = this.service.create(typeId, "T", "OPEN", Map.of(), UUID.randomUUID(), null);
+        UUID ticketId = this.service.create(OWNER, typeId, "T", "OPEN", Map.of(), UUID.randomUUID(), null);
         ObjectAuthorizationPredicate<TicketInfo> deny = new ObjectAuthorizationPredicate<>() {
             @Override
             public boolean isAlwaysTrue() {
@@ -297,12 +324,12 @@ class TicketServiceUnitTest {
             }
         };
 
-        this.service.requireHistoryAccess(ticketId, ALLOW_ALL, QueryFieldContext.empty());
+        this.service.requireHistoryAccess(OWNER, ticketId, ALLOW_ALL, QueryFieldContext.empty());
         assertThatThrownBy(() ->
-            this.service.requireHistoryAccess(ticketId, deny, QueryFieldContext.empty())
+            this.service.requireHistoryAccess(OWNER, ticketId, deny, QueryFieldContext.empty())
         ).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() ->
-            this.service.requireHistoryAccess(UUID.randomUUID(), ALLOW_ALL, QueryFieldContext.empty())
+            this.service.requireHistoryAccess(OWNER, UUID.randomUUID(), ALLOW_ALL, QueryFieldContext.empty())
         ).isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -331,8 +358,12 @@ class TicketServiceUnitTest {
         private final Map<UUID, TicketType> values = new LinkedHashMap<>();
 
         @Override
-        public List<TicketType> findAllById(Collection<UUID> ids) {
-            return ids.stream().map(this::findById).flatMap(Optional::stream).toList();
+        public List<TicketType> findAllById(UUID organizationId, Collection<UUID> ids) {
+            return ids
+                .stream()
+                .map(id -> this.findById(organizationId, id))
+                .flatMap(Optional::stream)
+                .toList();
         }
 
         @Override
@@ -341,31 +372,36 @@ class TicketServiceUnitTest {
         }
 
         @Override
-        public Optional<TicketType> findById(UUID id) {
-            return Optional.ofNullable(this.values.get(id));
+        public Optional<TicketType> findById(UUID organizationId, UUID id) {
+            return Optional.ofNullable(this.values.get(id)).filter(value ->
+                value.organizationId().equals(organizationId)
+            );
         }
 
         @Override
-        public Optional<TicketType> lockById(UUID id) {
-            return findById(id);
+        public Optional<TicketType> lockById(UUID organizationId, UUID id) {
+            return this.findById(organizationId, id);
         }
 
         @Override
-        public Optional<TicketType> lockForCreation(UUID id) {
-            return findById(id);
+        public Optional<TicketType> lockForCreation(UUID organizationId, UUID id) {
+            return this.findById(organizationId, id);
         }
 
         @Override
-        public boolean existsByKey(String key) {
-            return this.values
-                .values()
+        public boolean existsByKey(UUID organizationId, String key) {
+            return this.findAll(organizationId)
                 .stream()
                 .anyMatch(type -> type.key().equals(key));
         }
 
         @Override
-        public List<TicketType> findAll() {
-            return List.copyOf(this.values.values());
+        public List<TicketType> findAll(UUID organizationId) {
+            return this.values
+                .values()
+                .stream()
+                .filter(value -> value.organizationId().equals(organizationId))
+                .toList();
         }
     }
 
@@ -379,12 +415,15 @@ class TicketServiceUnitTest {
         }
 
         @Override
-        public Optional<Ticket> findById(UUID id) {
-            return Optional.ofNullable(this.values.get(id));
+        public Optional<Ticket> findById(UUID organizationId, UUID id) {
+            return Optional.ofNullable(this.values.get(id)).filter(value ->
+                value.organizationId().equals(organizationId)
+            );
         }
 
         @Override
         public Optional<Ticket> findAuthorized(
+            UUID organizationId,
             UUID id,
             ObjectAuthorizationPredicate<TicketInfo> authorization,
             QueryFieldContext context
@@ -392,11 +431,12 @@ class TicketServiceUnitTest {
             if (authorization.isAlwaysFalse()) {
                 return Optional.empty();
             }
-            return findById(id);
+            return this.findById(organizationId, id);
         }
 
         @Override
         public OffsetPage<Ticket> list(
+            UUID organizationId,
             int page,
             int perPage,
             @Nullable UUID ticketTypeId,
@@ -409,6 +449,7 @@ class TicketServiceUnitTest {
             List<Ticket> matching = this.values
                 .values()
                 .stream()
+                .filter(ticket -> ticket.organizationId().equals(organizationId))
                 .filter(ticket -> ticketTypeId == null || ticket.ticketTypeId().equals(ticketTypeId))
                 .sorted(Comparator.comparing(Ticket::id))
                 .toList();

@@ -2,6 +2,7 @@ package io.taskmigo.ticket.type.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 import io.taskmigo.eav.schema.application.EavFieldSpec;
 import io.taskmigo.eav.schema.application.EavSchemaService;
@@ -9,6 +10,8 @@ import io.taskmigo.eav.schema.application.EavSchemaVersionInfo;
 import io.taskmigo.eav.schema.domain.EavEnumOption;
 import io.taskmigo.eav.schema.domain.EavSchemaStatus;
 import io.taskmigo.foundation.DomainFailureType;
+import io.taskmigo.organization.application.api.WorkOwnershipService;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.field.application.TicketFieldRegistry;
 import io.taskmigo.ticket.field.application.TicketFieldServiceImpl;
 import io.taskmigo.ticket.field.application.api.TicketFieldException;
@@ -44,47 +47,64 @@ import org.junit.jupiter.api.Test;
 
 class TicketTypeServiceUnitTest {
 
+    private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
+
     private static final Instant NOW = Instant.parse("2026-10-16T00:00:00Z");
 
     private final InMemoryTicketTypeRepository ticketTypes = new InMemoryTicketTypeRepository();
     private final FakeEavSchemaService schemas = new FakeEavSchemaService();
     private final InMemoryFieldRegistry registry = new InMemoryFieldRegistry();
-    private final TicketFieldService fieldService = new TicketFieldServiceImpl(this.registry, this.schemas);
+    private final WorkOwnershipService ownership = mock(WorkOwnershipService.class);
+    private final TicketFieldService fieldService = new TicketFieldServiceImpl(
+        this.registry,
+        this.schemas,
+        this.ownership
+    );
     private final TicketTypeService service = new TicketTypeServiceImpl(
         this.ticketTypes,
         this.schemas,
         this.registry,
+        this.ownership,
         Clock.fixed(NOW, ZoneOffset.UTC)
     );
 
     @Test
     @DisplayName("creates a stable Ticket Type identity and rename preserves its EAV schema ownership")
     void shouldPreserveStableIdentityWhenRenamingTicketType() {
-        UUID id = this.service.create("bug", "Bug", List.of()).id();
-        UUID schemaDefinitionId = this.ticketTypes.findById(id).orElseThrow().schemaDefinitionId();
+        UUID id = this.service.create(OWNER, "bug", "Bug", List.of()).id();
+        UUID schemaDefinitionId = this.ticketTypes
+            .findById(OWNER.organizationId(), id)
+            .orElseThrow()
+            .schemaDefinitionId();
 
-        TicketTypeInfo renamed = this.service.update(id, "Defect", TicketTypeStatus.ACTIVE);
+        TicketTypeInfo renamed = this.service.update(OWNER, id, "Defect", TicketTypeStatus.ACTIVE);
 
         assertThat(renamed.id()).isEqualTo(id);
         assertThat(renamed.key()).isEqualTo("bug");
         assertThat(renamed.name()).isEqualTo("Defect");
-        assertThat(this.ticketTypes.findById(id).orElseThrow().schemaDefinitionId()).isEqualTo(schemaDefinitionId);
+        assertThat(this.ticketTypes.findById(OWNER.organizationId(), id).orElseThrow().schemaDefinitionId()).isEqualTo(
+            schemaDefinitionId
+        );
         assertThat(this.schemas.definitionCount()).isEqualTo(1);
     }
 
     @Test
     @DisplayName("creates the initial active template and replaces it with an immutable revision")
     void shouldActivateTemplateSnapshots() {
-        UUID severityId = this.fieldService.create("severity", Map.of("en", "Severity"), TicketFieldType.STRING).id();
+        UUID severityId = this.fieldService
+            .create(OWNER, "severity", Map.of("en", "Severity"), TicketFieldType.STRING)
+            .id();
         TicketFieldSpec field = new TicketFieldSpec(severityId, null, false, Map.of());
-        TicketTypeInfo type = this.service.create("incident", "Incident", List.of(field));
+        TicketTypeInfo type = this.service.create(OWNER, "incident", "Incident", List.of(field));
         TicketTemplateInfo first = type.currentTemplate();
-        TicketTemplateInfo second = this.service.createTemplate(type.id(), first.id(), List.of(field));
+        TicketTemplateInfo second = this.service.createTemplate(OWNER, type.id(), first.id(), List.of(field));
 
         assertThat(first.status()).isEqualTo(TicketTemplateStatus.ACTIVE);
         assertThat(second.status()).isEqualTo(TicketTemplateStatus.ACTIVE);
-        assertThat(this.service.getTemplate(type.id(), first.id()).status()).isEqualTo(TicketTemplateStatus.SUPERSEDED);
-        assertThat(this.service.get(type.id()).currentTemplate().id()).isEqualTo(second.id());
+        assertThat(this.service.getTemplate(OWNER, type.id(), first.id()).status()).isEqualTo(
+            TicketTemplateStatus.SUPERSEDED
+        );
+        assertThat(this.service.get(OWNER, type.id()).currentTemplate().id()).isEqualTo(second.id());
         assertThat(second.fields())
             .singleElement()
             .satisfies(value -> {
@@ -93,7 +113,7 @@ class TicketTypeServiceUnitTest {
                 assertThat(value.dataType()).isEqualTo(TicketFieldType.STRING);
             });
         assertThatThrownBy(() ->
-            this.service.createTemplate(type.id(), first.id(), List.of(field))
+            this.service.createTemplate(OWNER, type.id(), first.id(), List.of(field))
         ).isInstanceOfSatisfying(TicketTypeException.class, exception ->
             assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
         );
@@ -130,7 +150,7 @@ class TicketTypeServiceUnitTest {
             "contains"
         )) {
             assertThatThrownBy(() ->
-                this.fieldService.create(reserved, Map.of("en", reserved), TicketFieldType.STRING)
+                this.fieldService.create(OWNER, reserved, Map.of("en", reserved), TicketFieldType.STRING)
             ).isInstanceOf(TicketFieldException.class);
         }
     }
@@ -138,38 +158,41 @@ class TicketTypeServiceUnitTest {
     @Test
     @DisplayName("registration rejects conflicting field types")
     void shouldRejectConflictingFieldTypeRegistration() {
-        this.fieldService.create("severity", Map.of("en", "Severity"), TicketFieldType.STRING);
+        this.fieldService.create(OWNER, "severity", Map.of("en", "Severity"), TicketFieldType.STRING);
         assertThatThrownBy(() ->
-            this.fieldService.create("severity", Map.of("en", "Severity"), TicketFieldType.NUMBER)
+            this.fieldService.create(OWNER, "severity", Map.of("en", "Severity"), TicketFieldType.NUMBER)
         ).isInstanceOf(TicketFieldException.class);
     }
 
     @Test
     @DisplayName("archived fields remain in historical snapshots but cannot be attached to a new revision")
     void shouldPreserveHistoryWhenFieldIsArchived() {
-        UUID fieldId = this.fieldService.create("severity", Map.of("en", "Severity"), TicketFieldType.STRING).id();
+        UUID fieldId = this.fieldService
+            .create(OWNER, "severity", Map.of("en", "Severity"), TicketFieldType.STRING)
+            .id();
         TicketFieldSpec spec = new TicketFieldSpec(fieldId, null, false, Map.of());
-        TicketTypeInfo type = this.service.create("incident", "Incident", List.of(spec));
+        TicketTypeInfo type = this.service.create(OWNER, "incident", "Incident", List.of(spec));
         UUID previous = type.currentTemplate().id();
-        this.fieldService.update(fieldId, null, TicketFieldStatus.ARCHIVED);
+        this.fieldService.update(OWNER, fieldId, null, TicketFieldStatus.ARCHIVED);
 
         assertThatThrownBy(() ->
-            this.service.createTemplate(type.id(), previous, List.of(spec))
+            this.service.createTemplate(OWNER, type.id(), previous, List.of(spec))
         ).isInstanceOfSatisfying(TicketFieldException.class, exception ->
             assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
         );
         assertThatThrownBy(() ->
             this.service.createTemplate(
+                OWNER,
                 type.id(),
                 previous,
                 List.of(new TicketFieldSpec(UUID.randomUUID(), null, false, Map.of()))
             )
         ).isInstanceOf(TicketFieldException.class);
-        TicketTemplateInfo next = this.service.createTemplate(type.id(), previous, List.of());
+        TicketTemplateInfo next = this.service.createTemplate(OWNER, type.id(), previous, List.of());
 
-        assertThat(this.service.getTemplate(type.id(), previous).fields()).hasSize(1);
+        assertThat(this.service.getTemplate(OWNER, type.id(), previous).fields()).hasSize(1);
         assertThat(next.fields()).isEmpty();
-        assertThat(this.service.listTemplates(type.id()))
+        assertThat(this.service.listTemplates(OWNER, type.id()))
             .extracting(TicketTemplateInfo::id)
             .containsExactly(previous, next.id());
     }
@@ -180,28 +203,30 @@ class TicketTypeServiceUnitTest {
     @DisplayName("a template copies the registry translations once and keeps them when the registry changes")
     void shouldIsolateTemplateLabelsFromRegistry() {
         UUID fieldId = this.fieldService
-            .create("severity", Map.of("en", "Severity", "vi", "Mức độ"), TicketFieldType.STRING)
+            .create(OWNER, "severity", Map.of("en", "Severity", "vi", "Mức độ"), TicketFieldType.STRING)
             .id();
         TicketTypeInfo type = this.service.create(
+            OWNER,
             "incident",
             "Incident",
             List.of(new TicketFieldSpec(fieldId, null, false, Map.of()))
         );
-        this.fieldService.update(fieldId, Map.of("vi", "Độ nghiêm trọng"), null);
+        this.fieldService.update(OWNER, fieldId, Map.of("vi", "Độ nghiêm trọng"), null);
 
         TicketTemplateInfo overridden = this.service.createTemplate(
+            OWNER,
             type.id(),
             type.currentTemplate().id(),
             List.of(new TicketFieldSpec(fieldId, Map.of("en", "Impact"), false, Map.of()))
         );
 
-        assertThat(this.service.getTemplate(type.id(), type.currentTemplate().id()).fields())
+        assertThat(this.service.getTemplate(OWNER, type.id(), type.currentTemplate().id()).fields())
             .singleElement()
             .satisfies(field -> assertThat(field.labels()).isEqualTo(Map.of("en", "Severity", "vi", "Mức độ")));
         assertThat(overridden.fields())
             .singleElement()
             .satisfies(field -> assertThat(field.labels()).isEqualTo(Map.of("en", "Impact")));
-        assertThat(this.fieldService.get(fieldId).labels()).isEqualTo(
+        assertThat(this.fieldService.get(OWNER, fieldId).labels()).isEqualTo(
             Map.of("en", "Severity", "vi", "Độ nghiêm trọng")
         );
     }
@@ -211,13 +236,15 @@ class TicketTypeServiceUnitTest {
     @Tag("requirement:TICKET-FIELD-FR-0008")
     @DisplayName("a published ENUM option key returns to a template only as an explicit reuse")
     void shouldReservePublishedOptionKeys() {
-        UUID fieldId = this.fieldService.create("priority", Map.of("en", "Priority"), TicketFieldType.ENUM).id();
+        UUID fieldId = this.fieldService.create(OWNER, "priority", Map.of("en", "Priority"), TicketFieldType.ENUM).id();
         TicketTypeInfo type = this.service.create(
+            OWNER,
             "incident",
             "Incident",
             List.of(options(fieldId, option("low", "Low"), option("high", "High")))
         );
         TicketTemplateInfo removed = this.service.createTemplate(
+            OWNER,
             type.id(),
             type.currentTemplate().id(),
             List.of(options(fieldId, option("low", "Lowest")))
@@ -229,19 +256,20 @@ class TicketTypeServiceUnitTest {
         unknown.put("reuse", true);
 
         assertThatThrownBy(() ->
-            this.service.createTemplate(type.id(), removed.id(), List.of(reassigned))
+            this.service.createTemplate(OWNER, type.id(), removed.id(), List.of(reassigned))
         ).isInstanceOfSatisfying(TicketTypeException.class, exception ->
             assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
         );
-        assertThatThrownBy(() -> this.service.create("other", "Other", List.of(reassigned))).isInstanceOf(
+        assertThatThrownBy(() -> this.service.create(OWNER, "other", "Other", List.of(reassigned))).isInstanceOf(
             TicketTypeException.class
         );
         assertThatThrownBy(() ->
-            this.service.createTemplate(type.id(), removed.id(), List.of(options(fieldId, unknown)))
+            this.service.createTemplate(OWNER, type.id(), removed.id(), List.of(options(fieldId, unknown)))
         ).isInstanceOfSatisfying(TicketTypeException.class, exception ->
             assertThat(exception.type()).isEqualTo(DomainFailureType.INVALID_INPUT)
         );
         TicketTemplateInfo restored = this.service.createTemplate(
+            OWNER,
             type.id(),
             removed.id(),
             List.of(options(fieldId, option("low", "Lowest"), reused))
@@ -275,26 +303,32 @@ class TicketTypeServiceUnitTest {
     @DisplayName("should preserve and independently update Ticket Type appearance")
     void shouldPreserveAppearanceWhenMetadataAndTemplateChange() {
         // Arrange
-        TicketTypeInfo defaults = this.service.create("default", "Default", List.of());
+        TicketTypeInfo defaults = this.service.create(OWNER, "default", "Default", List.of());
         TicketTypeInfo type = this.service.create(
+            OWNER,
             "visual",
             "Visual",
             List.of(),
             new OklchColor("oklch(0.637 0.237 25.331)"),
             TicketTypeIcon.BUG
         );
-        UUID schemaDefinitionId = this.ticketTypes.findById(type.id()).orElseThrow().schemaDefinitionId();
+        UUID schemaDefinitionId = this.ticketTypes
+            .findById(OWNER.organizationId(), type.id())
+            .orElseThrow()
+            .schemaDefinitionId();
 
         // Act
         TicketTypeInfo changed = this.service.update(
+            OWNER,
             type.id(),
             "Renamed",
             null,
             new OklchColor("oklch(0.623 0.214 259.815)"),
             null
         );
-        TicketTemplateInfo next = this.service.createTemplate(type.id(), type.currentTemplate().id(), List.of());
+        TicketTemplateInfo next = this.service.createTemplate(OWNER, type.id(), type.currentTemplate().id(), List.of());
         TicketTypeInfo retired = this.service.update(
+            OWNER,
             type.id(),
             null,
             TicketTypeStatus.RETIRED,
@@ -312,9 +346,9 @@ class TicketTypeServiceUnitTest {
         assertThat(retired.id()).isEqualTo(type.id());
         assertThat(retired.key()).isEqualTo("visual");
         assertThat(retired.currentTemplate().id()).isEqualTo(next.id());
-        assertThat(this.ticketTypes.findById(type.id()).orElseThrow().schemaDefinitionId()).isEqualTo(
-            schemaDefinitionId
-        );
+        assertThat(
+            this.ticketTypes.findById(OWNER.organizationId(), type.id()).orElseThrow().schemaDefinitionId()
+        ).isEqualTo(schemaDefinitionId);
     }
 
     private static final class InMemoryFieldRegistry implements TicketFieldRegistry {
@@ -322,32 +356,39 @@ class TicketTypeServiceUnitTest {
         private final Map<UUID, Entry> fields = new LinkedHashMap<>();
 
         @Override
-        public Optional<Entry> findByKey(String key) {
-            return this.fields
-                .values()
+        public Optional<Entry> findByKey(UUID organizationId, String key) {
+            return this.findAll(organizationId)
                 .stream()
                 .filter(entry -> entry.key().equals(key))
                 .findFirst();
         }
 
         @Override
-        public Optional<Entry> findById(UUID id) {
-            return Optional.ofNullable(this.fields.get(id));
+        public Optional<Entry> findById(UUID organizationId, UUID id) {
+            return Optional.ofNullable(this.fields.get(id)).filter(value ->
+                value.organizationId().equals(organizationId)
+            );
         }
 
         @Override
-        public List<Entry> findAll() {
-            return List.copyOf(this.fields.values());
+        public List<Entry> findAll(UUID organizationId) {
+            return this.fields
+                .values()
+                .stream()
+                .filter(value -> value.organizationId().equals(organizationId))
+                .toList();
         }
 
         @Override
-        public Optional<Entry> lockById(UUID id) {
-            return findById(id);
+        public Optional<Entry> lockById(UUID organizationId, UUID id) {
+            return this.findById(organizationId, id);
         }
 
         @Override
         public void insert(Entry entry) {
-            if (findByKey(entry.key()).isPresent() || this.fields.containsKey(entry.id())) {
+            if (
+                this.findByKey(entry.organizationId(), entry.key()).isPresent() || this.fields.containsKey(entry.id())
+            ) {
                 throw new IllegalArgumentException("Duplicate field");
             }
             this.fields.put(entry.id(), entry);
@@ -364,8 +405,12 @@ class TicketTypeServiceUnitTest {
         private final Map<UUID, TicketType> values = new LinkedHashMap<>();
 
         @Override
-        public List<TicketType> findAllById(Collection<UUID> ids) {
-            return ids.stream().map(this::findById).flatMap(Optional::stream).toList();
+        public List<TicketType> findAllById(UUID organizationId, Collection<UUID> ids) {
+            return ids
+                .stream()
+                .map(id -> this.findById(organizationId, id))
+                .flatMap(Optional::stream)
+                .toList();
         }
 
         @Override
@@ -374,31 +419,36 @@ class TicketTypeServiceUnitTest {
         }
 
         @Override
-        public Optional<TicketType> findById(UUID id) {
-            return Optional.ofNullable(this.values.get(id));
+        public Optional<TicketType> findById(UUID organizationId, UUID id) {
+            return Optional.ofNullable(this.values.get(id)).filter(value ->
+                value.organizationId().equals(organizationId)
+            );
         }
 
         @Override
-        public Optional<TicketType> lockById(UUID id) {
-            return findById(id);
+        public Optional<TicketType> lockById(UUID organizationId, UUID id) {
+            return this.findById(organizationId, id);
         }
 
         @Override
-        public Optional<TicketType> lockForCreation(UUID id) {
-            return findById(id);
+        public Optional<TicketType> lockForCreation(UUID organizationId, UUID id) {
+            return this.findById(organizationId, id);
         }
 
         @Override
-        public boolean existsByKey(String key) {
-            return this.values
-                .values()
+        public boolean existsByKey(UUID organizationId, String key) {
+            return this.findAll(organizationId)
                 .stream()
                 .anyMatch(type -> type.key().equals(key));
         }
 
         @Override
-        public List<TicketType> findAll() {
-            return List.copyOf(this.values.values());
+        public List<TicketType> findAll(UUID organizationId) {
+            return this.values
+                .values()
+                .stream()
+                .filter(value -> value.organizationId().equals(organizationId))
+                .toList();
         }
     }
 

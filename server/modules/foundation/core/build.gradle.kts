@@ -15,6 +15,8 @@ tasks.test {
 }
 
 dependencies {
+    implementation(libs.icu4j)
+
     testImplementation(platform(libs.spring.boot.bom))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.assertj:assertj-core")

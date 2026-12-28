@@ -22,23 +22,29 @@ class JpaTicketFieldRegistryAdapter implements TicketFieldRegistry {
     }
 
     @Override
-    public Optional<Entry> findByKey(String key) {
-        return this.repository.findByKey(key).map(TicketFieldIdentityEntity::toEntry);
+    public Optional<Entry> findByKey(UUID organizationId, String key) {
+        return this.repository.findByOrganizationIdAndKey(organizationId, key).map(TicketFieldIdentityEntity::toEntry);
     }
 
     @Override
-    public Optional<Entry> findById(UUID id) {
-        return this.repository.findById(id).map(TicketFieldIdentityEntity::toEntry);
+    public Optional<Entry> findById(UUID organizationId, UUID id) {
+        return this.repository.findByIdAndOrganizationId(id, organizationId).map(TicketFieldIdentityEntity::toEntry);
     }
 
     @Override
-    public List<Entry> findAll() {
-        return this.repository.findAll().stream().map(TicketFieldIdentityEntity::toEntry).toList();
+    public List<Entry> findAll(UUID organizationId) {
+        return this.repository
+            .findAllByOrganizationId(organizationId)
+            .stream()
+            .map(TicketFieldIdentityEntity::toEntry)
+            .toList();
     }
 
     @Override
-    public Optional<Entry> lockById(UUID id) {
-        return this.repository.findFirstById(id).map(TicketFieldIdentityEntity::toEntry);
+    public Optional<Entry> lockById(UUID organizationId, UUID id) {
+        return this.repository
+            .findFirstByIdAndOrganizationId(id, organizationId)
+            .map(TicketFieldIdentityEntity::toEntry);
     }
 
     @Override

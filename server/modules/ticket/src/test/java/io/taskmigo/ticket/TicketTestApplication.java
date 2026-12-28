@@ -1,6 +1,7 @@
 package io.taskmigo.ticket;
 
 import io.taskmigo.audit.application.record.AuditRecorder;
+import io.taskmigo.organization.application.api.OrganizationAccessSetup;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
@@ -12,10 +13,10 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootConfiguration
 @EnableAutoConfiguration
-@EntityScan(basePackages = { "io.taskmigo.eav", "io.taskmigo.ticket" })
-@EnableJpaRepositories(basePackages = { "io.taskmigo.eav", "io.taskmigo.ticket" })
+@EntityScan(basePackages = { "io.taskmigo.eav", "io.taskmigo.organization", "io.taskmigo.ticket" })
+@EnableJpaRepositories(basePackages = { "io.taskmigo.eav", "io.taskmigo.organization", "io.taskmigo.ticket" })
 @ComponentScan(
-    basePackages = { "io.taskmigo.eav", "io.taskmigo.ticket" },
+    basePackages = { "io.taskmigo.eav", "io.taskmigo.organization", "io.taskmigo.ticket" },
     excludeFilters = @Filter(type = FilterType.ANNOTATION, classes = SpringBootConfiguration.class)
 )
 public class TicketTestApplication {
@@ -24,5 +25,11 @@ public class TicketTestApplication {
     @Bean
     AuditRecorder auditRecorder() {
         return (entityType, entityId, operation, changes) -> {};
+    }
+
+    /// Persistence tests decide about no access.
+    @Bean
+    OrganizationAccessSetup organizationAccessSetup() {
+        return (_, _) -> {};
     }
 }

@@ -1,6 +1,7 @@
 package io.taskmigo.ticket.discussion.application;
 
 import io.taskmigo.authorization.object.ObjectAttributeSource;
+import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QuerySchemaView;
 import java.util.Map;
 import java.util.Objects;
@@ -10,6 +11,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /// Reads the attributes of a comment that Object Statements can compare, so that the ACL log explains a change of one.
+///
+/// A comment is read whatever Organization it belongs to. A route must therefore find the comment in the Organization
+/// of the request before it records the comment as the object of that request.
 public class CommentAttributeSource implements ObjectAttributeSource {
 
     /// What the operations on one comment start with.
@@ -28,10 +32,9 @@ public class CommentAttributeSource implements ObjectAttributeSource {
 
     @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
     @Override
-    public Optional<Map<String, Object>> read(UUID id) {
+    public Optional<Map<String, Object>> read(UUID id, QueryFieldContext context) {
         return this.discussions
-            .locateComment(id)
-            .flatMap(location -> this.discussions.findComment(location.discussionId(), id))
+            .findComment(id)
             .map(comment ->
                 Map.of("id", comment.id(), "discussionId", comment.discussionId(), "createdBy", comment.createdBy())
             );

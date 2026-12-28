@@ -19,6 +19,8 @@ import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.organization.application.api.OrganizationManagementService;
+import io.taskmigo.organization.model.DefaultOrganization;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -60,6 +62,7 @@ class AuditTransactionIntegrationTest {
     private final UserService users;
     private final UserRegistrationService registrations;
     private final IdentityProvisioningService provisioning;
+    private final OrganizationManagementService organizations;
     private final PlatformTransactionManager transactions;
 
     AuditTransactionIntegrationTest(
@@ -69,6 +72,7 @@ class AuditTransactionIntegrationTest {
         UserService users,
         UserRegistrationService registrations,
         IdentityProvisioningService provisioning,
+        OrganizationManagementService organizations,
         PlatformTransactionManager transactions
     ) {
         this.jdbc = jdbc;
@@ -77,6 +81,7 @@ class AuditTransactionIntegrationTest {
         this.users = users;
         this.registrations = registrations;
         this.provisioning = provisioning;
+        this.organizations = organizations;
         this.transactions = transactions;
     }
 
@@ -158,6 +163,32 @@ class AuditTransactionIntegrationTest {
         assertThat(
             this.jdbc.queryForObject("select count(*) from users where username = ?", Integer.class, username)
         ).isZero();
+    }
+
+    /**
+     * Verifies that an Organization changes only together with its audit event.
+     *
+     * Given: a direct request for a new Organization and for a new name of the default one, with no trusted
+     * AuditContext, so that no event can be recorded.
+     * Expect: both fail, and the Organizations are the same as before.
+     */
+    @Test
+    @Tag("requirement:AUDIT-FR-0015")
+    @Tag("requirement:AUDIT-AC-0001")
+    @DisplayName("rolls back an Organization change that cannot be audited")
+    @Tag("testcase:AUDIT-TC-0027:WEQRLXwo")
+    void shouldRollbackOrganizationChangeWhenItCannotBeAudited() {
+        // Arrange
+        var before = this.jdbc.queryForList("select * from organizations");
+
+        // Act + Assert
+        assertThatThrownBy(() -> this.organizations.create("unattributed", "Unattributed", null, List.of()))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("requires an explicit AuditContext");
+        assertThatThrownBy(() -> this.organizations.rename(DefaultOrganization.ID, "Unattributed")).isInstanceOf(
+            IllegalStateException.class
+        );
+        assertThat(this.jdbc.queryForList("select * from organizations")).isEqualTo(before);
     }
 
     /**

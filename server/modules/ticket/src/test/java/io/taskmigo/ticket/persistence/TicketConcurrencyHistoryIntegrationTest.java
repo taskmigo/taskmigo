@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.foundation.DomainFailureType;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import io.taskmigo.ticket.TicketTestApplication;
@@ -48,6 +49,8 @@ import org.springframework.test.context.TestConstructor;
 @SpringBootTest(classes = TicketTestApplication.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class TicketConcurrencyHistoryIntegrationTest {
+
+    private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
 
     private static final ObjectAuthorizationPredicate<TicketInfo> ALLOW_ALL = new ObjectAuthorizationPredicate<>() {
         @Override
@@ -94,27 +97,29 @@ class TicketConcurrencyHistoryIntegrationTest {
     void shouldRejectStaleTicketCreation() {
         UUID actor = insertUser("publish-create-race");
         TicketTypeInfo type = this.ticketTypes.create(
+            OWNER,
             "publish-create-race",
             "Publish create race",
             List.of(field("legacy", "Legacy", TicketFieldType.STRING, true))
         );
         UUID first = type.currentTemplate().id();
-        UUID ticketId = this.tickets.create(type.id(), "Before", "OPEN", Map.of("legacy", "v1"), actor, first);
+        UUID ticketId = this.tickets.create(OWNER, type.id(), "Before", "OPEN", Map.of("legacy", "v1"), actor, first);
         TicketTemplateInfo next = this.ticketTypes.createTemplate(
+            OWNER,
             type.id(),
             first,
             List.of(field("next", "Next", TicketFieldType.STRING, true))
         );
 
         assertThatThrownBy(() ->
-            this.tickets.create(type.id(), "Stale", "OPEN", Map.of("legacy", "v1"), actor, first)
+            this.tickets.create(OWNER, type.id(), "Stale", "OPEN", Map.of("legacy", "v1"), actor, first)
         ).isInstanceOfSatisfying(TicketTypeException.class, exception ->
             assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT)
         );
-        assertThat(this.tickets.read(ticketId, ALLOW_ALL, QueryFieldContext.empty()).templateVersionId()).isEqualTo(
-            first
-        );
-        assertThat(this.ticketTypes.get(type.id()).currentTemplate().id()).isEqualTo(next.id());
+        assertThat(
+            this.tickets.read(OWNER, ticketId, ALLOW_ALL, QueryFieldContext.empty()).templateVersionId()
+        ).isEqualTo(first);
+        assertThat(this.ticketTypes.get(OWNER, type.id()).currentTemplate().id()).isEqualTo(next.id());
     }
 
     @Tag("testcase:TICKETS-TC-0011:tAjFEA1b")
@@ -122,7 +127,9 @@ class TicketConcurrencyHistoryIntegrationTest {
     @Tag("requirement:TICKET-FIELD-FR-0008")
     @DisplayName("concurrent Types publishing the same new ENUM option key let exactly one of them define it")
     void shouldSerializeConcurrentOptionPublication() throws Exception {
-        UUID fieldId = this.fieldService.create("racingOption", Map.of("en", "Racing"), TicketFieldType.ENUM).id();
+        UUID fieldId = this.fieldService
+            .create(OWNER, "racingOption", Map.of("en", "Racing"), TicketFieldType.ENUM)
+            .id();
         List<TicketFieldSpec> fields = List.of(
             new TicketFieldSpec(fieldId, null, false, Map.of("options", List.of(option("shared"))))
         );
@@ -136,7 +143,7 @@ class TicketConcurrencyHistoryIntegrationTest {
                     executor.submit(() -> {
                         ready.countDown();
                         await(go);
-                        return this.ticketTypes.create(key, key, fields);
+                        return this.ticketTypes.create(OWNER, key, key, fields);
                     })
                 )
                 .toList();
@@ -159,14 +166,14 @@ class TicketConcurrencyHistoryIntegrationTest {
             }
             assertThat(created).isEqualTo(1);
         }
-        assertThat(this.ticketTypes.list()).hasSize(1);
+        assertThat(this.ticketTypes.list(OWNER)).hasSize(1);
     }
 
     @Tag("testcase:TICKETS-TC-0030:c0DWDG0A")
     @Test
     @DisplayName("concurrent replacement using the same base template allows exactly one activation")
     void shouldSerializeConcurrentActivation() throws Exception {
-        TicketTypeInfo type = this.ticketTypes.create("double-publish", "Double publish", List.of());
+        TicketTypeInfo type = this.ticketTypes.create(OWNER, "double-publish", "Double publish", List.of());
         UUID previous = type.currentTemplate().id();
         CountDownLatch ready = new CountDownLatch(2);
         CountDownLatch go = new CountDownLatch(1);
@@ -205,7 +212,7 @@ class TicketConcurrencyHistoryIntegrationTest {
         } finally {
             go.countDown();
         }
-        assertThat(this.ticketTypes.listTemplates(type.id()))
+        assertThat(this.ticketTypes.listTemplates(OWNER, type.id()))
             .extracting(TicketTemplateInfo::status)
             .containsExactly(TicketTemplateStatus.SUPERSEDED, TicketTemplateStatus.ACTIVE);
     }
@@ -214,9 +221,12 @@ class TicketConcurrencyHistoryIntegrationTest {
     @DisplayName("historical values survive label rename field removal type replacement and retirement")
     void shouldPreserveHistoricalCorpusAcrossSchemaEvolution() {
         UUID actor = insertUser("historical-corpus");
-        UUID severityV1Id = this.fieldService.create("severity", Map.of("en", "Severity"), TicketFieldType.STRING).id();
-        UUID noteId = this.fieldService.create("note", Map.of("en", "Note"), TicketFieldType.STRING).id();
+        UUID severityV1Id = this.fieldService
+            .create(OWNER, "severity", Map.of("en", "Severity"), TicketFieldType.STRING)
+            .id();
+        UUID noteId = this.fieldService.create(OWNER, "note", Map.of("en", "Note"), TicketFieldType.STRING).id();
         TicketTypeInfo type = this.ticketTypes.create(
+            OWNER,
             "historical-corpus",
             "Historical corpus",
             List.of(
@@ -227,6 +237,7 @@ class TicketConcurrencyHistoryIntegrationTest {
         UUID typeId = type.id();
         TicketTemplateInfo v1 = type.currentTemplate();
         UUID historicalId = this.tickets.create(
+            OWNER,
             typeId,
             "Historical",
             "OPEN",
@@ -236,14 +247,16 @@ class TicketConcurrencyHistoryIntegrationTest {
         );
 
         TicketTemplateInfo v2 = this.ticketTypes.createTemplate(
+            OWNER,
             typeId,
             v1.id(),
             List.of(new TicketFieldSpec(severityV1Id, Map.of("en", "Impact level"), true, Map.of()))
         );
         UUID severityEnumId = this.fieldService
-            .create("severityLevel", Map.of("en", "Impact level"), TicketFieldType.ENUM)
+            .create(OWNER, "severityLevel", Map.of("en", "Impact level"), TicketFieldType.ENUM)
             .id();
         TicketTemplateInfo v3 = this.ticketTypes.createTemplate(
+            OWNER,
             typeId,
             v2.id(),
             List.of(
@@ -256,6 +269,7 @@ class TicketConcurrencyHistoryIntegrationTest {
             )
         );
         UUID currentId = this.tickets.create(
+            OWNER,
             typeId,
             "Current",
             "OPEN",
@@ -264,8 +278,8 @@ class TicketConcurrencyHistoryIntegrationTest {
             v3.id()
         );
 
-        TicketInfo historical = this.tickets.read(historicalId, ALLOW_ALL, QueryFieldContext.empty());
-        TicketInfo current = this.tickets.read(currentId, ALLOW_ALL, QueryFieldContext.empty());
+        TicketInfo historical = this.tickets.read(OWNER, historicalId, ALLOW_ALL, QueryFieldContext.empty());
+        TicketInfo current = this.tickets.read(OWNER, currentId, ALLOW_ALL, QueryFieldContext.empty());
 
         assertThat(historical.templateVersionId()).isEqualTo(v1.id());
         assertThat(historical.customFields()).containsEntry("severity", "legacy").containsEntry("note", "keep me");
@@ -283,7 +297,7 @@ class TicketConcurrencyHistoryIntegrationTest {
     ) {
         ready.countDown();
         await(go);
-        return this.ticketTypes.createTemplate(typeId, versionId, List.of());
+        return this.ticketTypes.createTemplate(OWNER, typeId, versionId, List.of());
     }
 
     private static void await(CountDownLatch latch) {
@@ -299,7 +313,7 @@ class TicketConcurrencyHistoryIntegrationTest {
 
     private TicketFieldSpec field(String key, String label, TicketFieldType type, boolean required) {
         return new TicketFieldSpec(
-            this.fieldService.create(key, Map.of("en", label), type).id(),
+            this.fieldService.create(OWNER, key, Map.of("en", label), type).id(),
             null,
             required,
             Map.of()
@@ -326,7 +340,7 @@ class TicketConcurrencyHistoryIntegrationTest {
         }
         assertThat(
             this.fieldService
-                .list()
+                .list(OWNER)
                 .stream()
                 .filter(field -> field.key().equals("concurrentField"))
         ).hasSize(1);
@@ -336,7 +350,7 @@ class TicketConcurrencyHistoryIntegrationTest {
         ready.countDown();
         await(go);
         try {
-            this.fieldService.create("concurrentField", Map.of("en", "Concurrent field"), type);
+            this.fieldService.create(OWNER, "concurrentField", Map.of("en", "Concurrent field"), type);
             return true;
         } catch (TicketFieldException exception) {
             assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT);
@@ -373,7 +387,7 @@ class TicketConcurrencyHistoryIntegrationTest {
         );
         assertThat(
             this.ticketTypes
-                .list()
+                .list(OWNER)
                 .stream()
                 .filter(type -> type.key().equals(key))
         )
@@ -385,7 +399,7 @@ class TicketConcurrencyHistoryIntegrationTest {
         ready.countDown();
         await(go);
         try {
-            this.ticketTypes.create(key, "Concurrent Type", List.of());
+            this.ticketTypes.create(OWNER, key, "Concurrent Type", List.of());
             return true;
         } catch (TicketTypeException exception) {
             assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT);
@@ -399,7 +413,7 @@ class TicketConcurrencyHistoryIntegrationTest {
     @DisplayName("serializes Ticket creation against template activation")
     void shouldSerializeCreationAgainstActivation() throws Exception {
         UUID actor = insertUser("actual-create-race");
-        var type = this.ticketTypes.create("actual-create-race", "Race", List.of());
+        var type = this.ticketTypes.create(OWNER, "actual-create-race", "Race", List.of());
         UUID previous = type.currentTemplate().id();
         CountDownLatch ready = new CountDownLatch(2);
         CountDownLatch go = new CountDownLatch(1);
@@ -412,7 +426,7 @@ class TicketConcurrencyHistoryIntegrationTest {
                 await(go);
                 try {
                     return Optional.of(
-                        this.tickets.create(type.id(), "Racing Ticket", "OPEN", Map.of(), actor, previous)
+                        this.tickets.create(OWNER, type.id(), "Racing Ticket", "OPEN", Map.of(), actor, previous)
                     );
                 } catch (TicketTypeException exception) {
                     assertThat(exception.type()).isEqualTo(DomainFailureType.CONFLICT);
@@ -426,11 +440,11 @@ class TicketConcurrencyHistoryIntegrationTest {
             }
             var next = activation.get(10, TimeUnit.SECONDS);
             var created = creation.get(10, TimeUnit.SECONDS);
-            assertThat(this.ticketTypes.get(type.id()).currentTemplate().id()).isEqualTo(next.id());
+            assertThat(this.ticketTypes.get(OWNER, type.id()).currentTemplate().id()).isEqualTo(next.id());
             created.ifPresent(id ->
-                assertThat(this.tickets.read(id, ALLOW_ALL, QueryFieldContext.empty()).templateVersionId()).isEqualTo(
-                    previous
-                )
+                assertThat(
+                    this.tickets.read(OWNER, id, ALLOW_ALL, QueryFieldContext.empty()).templateVersionId()
+                ).isEqualTo(previous)
             );
             assertThat(
                 this.jdbc.queryForObject("select count(*) from tickets where ticket_type_id = ?", Long.class, type.id())
@@ -443,17 +457,17 @@ class TicketConcurrencyHistoryIntegrationTest {
     @DisplayName("loads Ticket Types and their current fields in three queries")
     void shouldBulkLoadCurrentTemplates() {
         var field = field("bulkField", "Bulk field", TicketFieldType.STRING, false);
-        var first = this.ticketTypes.create("bulk-first", "First", List.of(field));
-        this.ticketTypes.createTemplate(first.id(), first.currentTemplate().id(), List.of());
+        var first = this.ticketTypes.create(OWNER, "bulk-first", "First", List.of(field));
+        this.ticketTypes.createTemplate(OWNER, first.id(), first.currentTemplate().id(), List.of());
         for (int index = 0; index < 8; index++) {
-            this.ticketTypes.create("bulk-" + index, "Bulk " + index, List.of(field));
+            this.ticketTypes.create(OWNER, "bulk-" + index, "Bulk " + index, List.of(field));
         }
         var statistics = this.entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
         boolean enabled = statistics.isStatisticsEnabled();
         statistics.setStatisticsEnabled(true);
         try {
             long before = statistics.getPrepareStatementCount();
-            var listed = this.ticketTypes.list();
+            var listed = this.ticketTypes.list(OWNER);
             assertThat(statistics.getPrepareStatementCount() - before).isEqualTo(3);
             assertThat(listed.stream().filter(type -> type.key().matches("bulk-[0-7]")))
                 .hasSize(8)
@@ -474,6 +488,7 @@ class TicketConcurrencyHistoryIntegrationTest {
         var before = this.jdbc.queryForObject("select count(*) from eav_schema_definitions", Long.class);
         assertThatThrownBy(() ->
             this.ticketTypes.create(
+                OWNER,
                 "invalid-initial",
                 "Invalid",
                 List.of(new TicketFieldSpec(UUID.randomUUID(), null, false, Map.of()))
@@ -494,6 +509,7 @@ class TicketConcurrencyHistoryIntegrationTest {
     @DisplayName("no-op PATCH preserves timestamps, optimistic version and EAV rows")
     void shouldNotWriteEquivalentPatch() {
         var type = this.ticketTypes.create(
+            OWNER,
             "noop-patch",
             "No-op",
             List.of(
@@ -503,6 +519,7 @@ class TicketConcurrencyHistoryIntegrationTest {
             )
         );
         UUID id = this.tickets.create(
+            OWNER,
             type.id(),
             "Same title",
             "OPEN",
@@ -522,17 +539,24 @@ class TicketConcurrencyHistoryIntegrationTest {
         values.put("noopScore", new BigDecimal("2.00"));
         values.put("noopDue", "2026-11-01T01:30:00.000-05:00");
         values.put("noopNote", null);
-        this.tickets.update(id, new TicketPatch("Same title", "OPEN", values), ALLOW_ALL, QueryFieldContext.empty());
+        this.tickets.update(
+            OWNER,
+            id,
+            new TicketPatch("Same title", "OPEN", values),
+            ALLOW_ALL,
+            QueryFieldContext.empty()
+        );
         assertThat(this.jdbc.queryForList(sql, id)).isEqualTo(before);
 
         this.tickets.update(
+            OWNER,
             id,
             new TicketPatch(null, null, Map.of("noopScore", 3)),
             ALLOW_ALL,
             QueryFieldContext.empty()
         );
         assertThat(this.jdbc.queryForList(sql, id)).isNotEqualTo(before);
-        assertThat(this.tickets.read(id, ALLOW_ALL, QueryFieldContext.empty()).customFields()).containsEntry(
+        assertThat(this.tickets.read(OWNER, id, ALLOW_ALL, QueryFieldContext.empty()).customFields()).containsEntry(
             "noopScore",
             new BigDecimal("3")
         );

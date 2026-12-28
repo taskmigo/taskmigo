@@ -5,10 +5,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.eav.query.EavQueryField;
 import io.taskmigo.eav.query.jpa.EavJpaQueryFieldProvider;
 import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import io.taskmigo.jpaquery.QueryField;
+import io.taskmigo.organization.model.DefaultOrganization;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QueryFieldDescriptor;
 import io.taskmigo.query.QueryPath;
@@ -31,10 +33,11 @@ class TicketQuerySchemaUnitTest {
     @DisplayName("Ticket query schemas expose registered fields for all operations")
     void shouldExposeStableRegisteredFields() {
         TicketFieldRegistry registry = mock(TicketFieldRegistry.class);
-        when(registry.findAll()).thenReturn(
+        when(registry.findAll(DefaultOrganization.ID)).thenReturn(
             List.of(
                 new TicketFieldRegistry.Entry(
                     UUID.randomUUID(),
+                    DefaultOrganization.ID,
                     "severity",
                     LocalizedLabel.of("Severity"),
                     TicketFieldType.STRING,
@@ -46,7 +49,7 @@ class TicketQuerySchemaUnitTest {
         EavJpaQueryFieldProvider queryFields = queryFields();
         ListTicketsQuerySchema schema = new ListTicketsQuerySchema(catalog, queryFields);
 
-        QueryFieldContext snapshot = catalog.snapshot();
+        QueryFieldContext snapshot = catalog.in(AccessScope.organization(DefaultOrganization.ID));
         assertThat(schema.fields(snapshot))
             .extracting(field -> field.path().text())
             .contains("severity");

@@ -2,10 +2,13 @@ package io.taskmigo.ticket.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.eav.schema.domain.EavDataType;
 import io.taskmigo.eav.schema.domain.LocalizedLabel;
+import io.taskmigo.organization.model.DefaultOrganization;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.ticket.field.application.TicketFieldRegistry;
 import io.taskmigo.ticket.field.application.api.TicketFieldStatus;
@@ -14,6 +17,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class TicketQueryFieldCatalogUnitTest {
@@ -23,10 +27,11 @@ class TicketQueryFieldCatalogUnitTest {
     void shouldExposeArchivedFields() {
         TicketFieldRegistry registry = mock(TicketFieldRegistry.class);
         UUID fieldId = UUID.randomUUID();
-        when(registry.findAll()).thenReturn(
+        when(registry.findAll(DefaultOrganization.ID)).thenReturn(
             List.of(
                 new TicketFieldRegistry.Entry(
                     fieldId,
+                    DefaultOrganization.ID,
                     "score",
                     LocalizedLabel.of("Score"),
                     TicketFieldType.NUMBER,
@@ -35,7 +40,7 @@ class TicketQueryFieldCatalogUnitTest {
             )
         );
         TicketQueryFieldCatalog catalog = new TicketQueryFieldCatalog(registry);
-        var global = catalog.fields(catalog.snapshot());
+        var global = catalog.fields(catalog.in(AccessScope.organization(DefaultOrganization.ID)));
 
         assertThat(Objects.requireNonNull(global.get("score")).fieldId()).isEqualTo(fieldId);
         assertThat(Objects.requireNonNull(global.get("score")).dataType()).isEqualTo(EavDataType.NUMBER);
@@ -48,6 +53,7 @@ class TicketQueryFieldCatalogUnitTest {
         TicketFieldRegistry registry = mock(TicketFieldRegistry.class);
         var first = new TicketFieldRegistry.Entry(
             UUID.randomUUID(),
+            DefaultOrganization.ID,
             "score",
             LocalizedLabel.of("Score"),
             TicketFieldType.NUMBER,
@@ -55,16 +61,42 @@ class TicketQueryFieldCatalogUnitTest {
         );
         var second = new TicketFieldRegistry.Entry(
             UUID.randomUUID(),
+            DefaultOrganization.ID,
             "note",
             LocalizedLabel.of("Note"),
             TicketFieldType.STRING,
             TicketFieldStatus.ACTIVE
         );
-        when(registry.findAll()).thenReturn(List.of(first), List.of(first, second));
+        when(registry.findAll(DefaultOrganization.ID)).thenReturn(List.of(first), List.of(first, second));
         TicketQueryFieldCatalog catalog = new TicketQueryFieldCatalog(registry);
-        QueryFieldContext snapshot = catalog.snapshot();
+        QueryFieldContext snapshot = catalog.in(AccessScope.organization(DefaultOrganization.ID));
 
-        assertThat(catalog.fields(catalog.snapshot())).containsOnlyKeys("score", "note");
+        assertThat(catalog.fields(catalog.in(AccessScope.organization(DefaultOrganization.ID)))).containsOnlyKeys(
+            "score",
+            "note"
+        );
         assertThat(catalog.fields(snapshot)).containsOnlyKeys("score");
+    }
+
+    /**
+     * Verifies that only an Organization has Ticket Fields.
+     *
+     * Given: a Field in the default Organization.
+     * Expect: the Instance, a Project and a context without a snapshot offer no Field and never those of the default
+     * Organization.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0034")
+    @DisplayName("offers no fields outside an Organization")
+    void shouldOfferNoFieldsWhenAccessScopeIsNoOrganization() {
+        // Arrange
+        TicketFieldRegistry registry = mock(TicketFieldRegistry.class);
+        TicketQueryFieldCatalog catalog = new TicketQueryFieldCatalog(registry);
+
+        // Act + Assert
+        assertThat(catalog.fields(catalog.in(AccessScope.INSTANCE))).isEmpty();
+        assertThat(catalog.fields(catalog.in(AccessScope.project(DefaultOrganization.ID)))).isEmpty();
+        assertThat(catalog.fields(QueryFieldContext.empty())).isEmpty();
+        verifyNoInteractions(registry);
     }
 }

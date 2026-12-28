@@ -7,27 +7,30 @@ import java.util.Optional;
 import java.util.UUID;
 
 /// Persists Ticket Type aggregates without exposing storage mechanics to application services.
+///
+/// Every lookup names the owning Organization, and a Type of another one is reported as absent.
 public interface TicketTypeRepository {
     @SuppressWarnings("NullableProblems")
     void save(TicketType ticketType);
 
     @SuppressWarnings("NullableProblems")
-    Optional<TicketType> findById(UUID id);
+    Optional<TicketType> findById(UUID organizationId, UUID id);
 
     /// Loads the known Types among the supplied IDs in bulk.
     @SuppressWarnings("NullableProblems")
-    List<TicketType> findAllById(Collection<UUID> ids);
+    List<TicketType> findAllById(UUID organizationId, Collection<UUID> ids);
 
     @SuppressWarnings("NullableProblems")
-    boolean existsByKey(String key);
+    boolean existsByKey(UUID organizationId, String key);
 
     /// Acquires an exclusive lock for Type or template mutations.
     @SuppressWarnings("NullableProblems")
-    Optional<TicketType> lockById(UUID id);
+    Optional<TicketType> lockById(UUID organizationId, UUID id);
 
     /// Pins the current template during creation without serializing independent Ticket creates.
     @SuppressWarnings("NullableProblems")
-    Optional<TicketType> lockForCreation(UUID id);
+    Optional<TicketType> lockForCreation(UUID organizationId, UUID id);
 
-    List<TicketType> findAll();
+    @SuppressWarnings("NullableProblems")
+    List<TicketType> findAll(UUID organizationId);
 }

@@ -21,7 +21,10 @@ class TicketTypeEntity {
     @Id
     private UUID id;
 
-    @Column(name = "type_key", nullable = false, unique = true, length = 200)
+    @Column(name = "organization_id", nullable = false, updatable = false)
+    private UUID organizationId;
+
+    @Column(name = "type_key", nullable = false, length = 200)
     private String key;
 
     @Column(nullable = false, length = 200)
@@ -51,6 +54,7 @@ class TicketTypeEntity {
 
     TicketTypeEntity(TicketType type) {
         this.id = type.id();
+        this.organizationId = type.organizationId();
         this.key = type.key();
         this.name = type.name();
         this.status = type.status();
@@ -64,6 +68,7 @@ class TicketTypeEntity {
     void update(TicketType type) {
         if (
             !this.id.equals(type.id()) ||
+            !this.organizationId.equals(type.organizationId()) ||
             !this.key.equals(type.key()) ||
             !this.schemaDefinitionId.equals(type.schemaDefinitionId())
         ) {
@@ -79,6 +84,7 @@ class TicketTypeEntity {
     TicketType toDomain() {
         return new TicketType(
             this.id,
+            this.organizationId,
             this.key,
             this.name,
             this.status,

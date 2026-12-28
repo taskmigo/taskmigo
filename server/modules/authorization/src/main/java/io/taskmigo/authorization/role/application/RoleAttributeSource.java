@@ -2,6 +2,7 @@ package io.taskmigo.authorization.role.application;
 
 import io.taskmigo.authorization.object.ObjectAttributeSource;
 import io.taskmigo.authorization.role.RoleInfo;
+import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QuerySchemaView;
 import java.util.HashMap;
 import java.util.List;
@@ -27,7 +28,7 @@ public class RoleAttributeSource implements ObjectAttributeSource {
 
     @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
     @Override
-    public Optional<Map<String, Object>> read(UUID id) {
+    public Optional<Map<String, Object>> read(UUID id, QueryFieldContext context) {
         return this.roles.findByIds(List.of(id)).stream().findFirst().map(RoleAttributeSource::attributes);
     }
 

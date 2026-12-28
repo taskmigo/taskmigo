@@ -19,6 +19,9 @@ public interface GroupQueryRepository {
     /// Returns whether every Group exists and belongs to the access scope.
     boolean containsAll(AccessScope accessScope, Collection<UUID> ids);
 
+    /// Returns every Group of the access scope.
+    Set<UUID> ownedBy(AccessScope accessScope);
+
     /// Returns the Groups among the ids that belong to the access scope.
     Set<UUID> owned(AccessScope accessScope, Collection<UUID> ids);
 

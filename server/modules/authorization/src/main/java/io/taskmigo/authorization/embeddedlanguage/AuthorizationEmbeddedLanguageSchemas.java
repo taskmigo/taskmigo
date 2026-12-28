@@ -3,6 +3,7 @@ package io.taskmigo.authorization.embeddedlanguage;
 import io.taskmigo.language.EnvironmentSchema;
 import io.taskmigo.language.LanguageContract;
 import io.taskmigo.language.LanguageType;
+import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QueryFieldDescriptor;
 import io.taskmigo.query.QuerySchemaView;
 import io.taskmigo.query.TypeDescriptor;
@@ -80,18 +81,30 @@ public final class AuthorizationEmbeddedLanguageSchemas {
     }
 
     public static EnvironmentSchema object(List<? extends QuerySchemaView> schemas) {
+        return object(schemas, QueryFieldContext.empty());
+    }
+
+    /// Joins the fields that several operations offer in the given context.
+    public static EnvironmentSchema object(List<? extends QuerySchemaView> schemas, QueryFieldContext context) {
         Map<String, EnvironmentSchema.Field> fields = new HashMap<>();
         for (QuerySchemaView schema : schemas) {
-            for (QueryFieldDescriptor field : schema.fields()) {
+            for (QueryFieldDescriptor field : schema.fields(context)) {
                 String first = field.path().segments().getFirst();
-                fields.putIfAbsent(first, field.path().segments().size() == 1 ? field(field) : nested(schema, first));
+                fields.putIfAbsent(
+                    first,
+                    field.path().segments().size() == 1 ? field(field) : nested(schema, context, first)
+                );
             }
         }
         return new EnvironmentSchema(
             "taskmigo.authorization.object." +
                 LanguageContract.VERSION +
                 ":" +
-                schemas.stream().map(QuerySchemaView::identity).sorted().toList(),
+                schemas
+                    .stream()
+                    .map(schema -> schema.identity(context))
+                    .sorted()
+                    .toList(),
             Map.of(
                 "principal",
                 root(Map.of("id", string(), "username", string())),
@@ -107,7 +120,10 @@ public final class AuthorizationEmbeddedLanguageSchemas {
         Map<String, EnvironmentSchema.Field> fields = new HashMap<>();
         for (QueryFieldDescriptor field : schema.fields()) {
             String first = field.path().segments().getFirst();
-            fields.put(first, field.path().segments().size() == 1 ? field(field) : nested(schema, first));
+            fields.put(
+                first,
+                field.path().segments().size() == 1 ? field(field) : nested(schema, QueryFieldContext.empty(), first)
+            );
         }
         return new EnvironmentSchema(
             "taskmigo.authorization.object." + LanguageContract.VERSION + ":" + schema.identity(),
@@ -133,10 +149,10 @@ public final class AuthorizationEmbeddedLanguageSchemas {
         return new EnvironmentSchema.Field(languageType(field.type()), field.nullable(), true);
     }
 
-    private static EnvironmentSchema.Field nested(QuerySchemaView schema, String prefix) {
+    private static EnvironmentSchema.Field nested(QuerySchemaView schema, QueryFieldContext context, String prefix) {
         List<String> prefixSegments = List.of(prefix.split("\\."));
         Map<String, EnvironmentSchema.Field> children = new HashMap<>();
-        for (QueryFieldDescriptor field : schema.fields()) {
+        for (QueryFieldDescriptor field : schema.fields(context)) {
             List<String> segments = field.path().segments();
             if (
                 segments.size() > prefixSegments.size() &&
@@ -145,7 +161,9 @@ public final class AuthorizationEmbeddedLanguageSchemas {
                 String child = segments.get(prefixSegments.size());
                 children.put(
                     child,
-                    segments.size() == prefixSegments.size() + 1 ? field(field) : nested(schema, prefix + "." + child)
+                    segments.size() == prefixSegments.size() + 1
+                        ? field(field)
+                        : nested(schema, context, prefix + "." + child)
                 );
             }
         }

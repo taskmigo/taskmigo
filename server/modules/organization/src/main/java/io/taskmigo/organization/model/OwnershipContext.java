@@ -6,11 +6,16 @@ import org.jspecify.annotations.Nullable;
 
 /// Immutable ownership tuple for an Organization or one of its Projects.
 ///
-/// This value is not proof of authorization. A future trusted resolver must validate persisted ownership and current
-/// authorization before passing it to a resource operation. Request adapters must not deserialize caller input into it.
+/// This value is not proof of authorization. A request adapter builds it only from the Organization in which the request
+/// was authorized, and never from caller input.
 public record OwnershipContext(UUID organizationId, @Nullable UUID projectId) {
     public OwnershipContext {
         Objects.requireNonNull(organizationId);
+    }
+
+    /// Returns the owner of work for which no Organization was selected.
+    public static OwnershipContext defaultOrganization() {
+        return new OwnershipContext(DefaultOrganization.ID, null);
     }
 
     /// Creates an Organization owner tuple. Trusted operations call this only after resolving and authorizing the owner.

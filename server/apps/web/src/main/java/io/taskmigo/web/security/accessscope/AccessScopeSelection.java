@@ -4,6 +4,7 @@ import io.taskmigo.authorization.accessscope.application.api.AccessScopes;
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.organization.application.api.OrganizationService;
 import io.taskmigo.organization.application.api.ProjectService;
+import io.taskmigo.organization.model.DefaultOrganization;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -68,7 +69,8 @@ public class AccessScopeSelection {
         );
     }
 
-    /// Finds the access scope with the given identities, or the Instance when there are none.
+    /// Finds the access scope with the given identities. Without any, work is in the default Organization and everything
+    /// else in the Instance.
     public Optional<AccessScope> resolve(
         @Nullable String organizationId,
         @Nullable String projectId,
@@ -76,28 +78,42 @@ public class AccessScopeSelection {
         String method
     ) {
         if (organizationId == null && projectId == null) {
-            return support == ScopeSupport.REQUIRED ? Optional.empty() : Optional.of(AccessScope.INSTANCE);
+            return switch (support) {
+                case NONE, OPTIONAL, OPTIONAL_READING -> Optional.of(AccessScope.INSTANCE);
+                case REQUIRED -> Optional.empty();
+                case WORK -> Optional.of(AccessScope.organization(DefaultOrganization.ID));
+            };
         }
         if (support == ScopeSupport.NONE || organizationId == null) {
             return Optional.empty();
         }
+        boolean work = support == ScopeSupport.WORK;
+        // Projects own no work yet.
+        if (work && projectId != null) {
+            return Optional.empty();
+        }
+        // The Ticket module itself refuses to change archived work, because it can tell the caller why.
+        boolean archivedToo = work || support == ScopeSupport.OPTIONAL_READING || READING_METHODS.contains(method);
         return identity(organizationId)
             .flatMap(organization ->
                 projectId == null
-                    ? this.organization(organization)
-                    : identity(projectId).flatMap(project -> this.project(organization, project, method))
+                    ? this.organization(organization, archivedToo)
+                    : identity(projectId).flatMap(project -> this.project(organization, project, archivedToo))
             )
             .filter(this.scopes::contains);
     }
 
-    private Optional<AccessScope> organization(UUID organizationId) {
-        return this.organizations.find(organizationId).map(found -> AccessScope.organization(found.id()));
+    private Optional<AccessScope> organization(UUID organizationId, boolean archivedToo) {
+        return this.organizations
+            .find(organizationId)
+            .filter(organization -> archivedToo || organization.active())
+            .map(organization -> AccessScope.organization(organization.id()));
     }
 
-    private Optional<AccessScope> project(UUID organizationId, UUID projectId, String method) {
+    private Optional<AccessScope> project(UUID organizationId, UUID projectId, boolean archivedToo) {
         return this.projects
             .find(organizationId, projectId)
-            .filter(project -> project.active() || READING_METHODS.contains(method))
+            .filter(project -> archivedToo || project.active())
             .map(project -> AccessScope.project(project.id()));
     }
 

@@ -138,6 +138,12 @@ public class DefaultGroupService implements GroupService {
 
     @Transactional(readOnly = true)
     @Override
+    public Set<UUID> ownedGroups(AccessScope accessScope) {
+        return this.groups.ownedBy(accessScope);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
     public Set<UUID> ownedGroups(AccessScope accessScope, Collection<UUID> ids) {
         return this.groups.owned(accessScope, ids);
     }

@@ -33,6 +33,16 @@ public interface UserQueryRepository {
     Optional<AuthenticationInfo> findForAuthentication(String username);
     Optional<AuthenticationInfo> findForAuthentication(UUID id);
     boolean exists(UUID id);
+
+    /// Lists the Users among these identities who can have grants in an Organization or a Project.
+    OffsetPage<UserInfo> listForGrants(
+        Collection<UUID> ids,
+        int page,
+        int perPage,
+        ListQuerySpec<UserInfo> query,
+        ObjectAuthorizationPredicate<UserInfo> authorization
+    );
+
     OffsetPage<UserInfo> list(
         int page,
         int perPage,

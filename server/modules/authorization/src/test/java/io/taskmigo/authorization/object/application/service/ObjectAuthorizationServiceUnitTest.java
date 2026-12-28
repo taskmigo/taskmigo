@@ -84,7 +84,12 @@ class ObjectAuthorizationServiceUnitTest {
             ObjectAuthorizationTargetResolver.all(List.of(containsSchema))
         );
         assertThatCode(() ->
-            containsService.validatePolicy("contains(object.name, \"ali\")", "GET", "/api/v0/objects")
+            containsService.validatePolicy(
+                "contains(object.name, \"ali\")",
+                "GET",
+                "/api/v0/objects",
+                QueryFieldContext.empty()
+            )
         ).doesNotThrowAnyException();
     }
 
@@ -93,7 +98,12 @@ class ObjectAuthorizationServiceUnitTest {
     @DisplayName("rejects unknown object paths")
     void shouldRejectUnknownObjectPath() {
         assertThatThrownBy(() ->
-            this.service.validatePolicy("object.other == \"alice\"", "GET", "/api/v0/objects")
+            this.service.validatePolicy(
+                "object.other == \"alice\"",
+                "GET",
+                "/api/v0/objects",
+                QueryFieldContext.empty()
+            )
         ).isInstanceOf(RuntimeException.class);
     }
 
@@ -109,7 +119,12 @@ class ObjectAuthorizationServiceUnitTest {
         return new AuthorizationOperation(
             new AuthorizationSnapshot(
                 UUID.randomUUID(),
-                this.artifacts.build(List.of(new EffectiveStatement(statement)), "GET", "/api/v0/objects"),
+                this.artifacts.build(
+                    List.of(new EffectiveStatement(statement)),
+                    "GET",
+                    "/api/v0/objects",
+                    QueryFieldContext.empty()
+                ),
                 Map.of()
             ),
             "GET",

@@ -1,8 +1,10 @@
 package io.taskmigo.authorization.request.application.service;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.core.AuthorizationException;
 import io.taskmigo.authorization.embeddedlanguage.AuthorizationCompilationProfile;
 import io.taskmigo.authorization.embeddedlanguage.AuthorizationEmbeddedLanguageSchemas;
+import io.taskmigo.authorization.object.AccessScopeFields;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.request.application.model.StatementExecutionArtifact;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
@@ -15,6 +17,7 @@ import io.taskmigo.language.EmbeddedLanguageException;
 import io.taskmigo.language.EnvironmentSchema;
 import io.taskmigo.language.LanguageCompiler;
 import io.taskmigo.language.LanguageDiagnostic;
+import io.taskmigo.query.QueryFieldContext;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -24,6 +27,7 @@ public final class StatementArtifactFactory {
 
     private final LanguageCompiler compiler;
     private final ObjectAuthorizationTargetResolver targetResolver;
+    private final AccessScopeFields fields;
 
     /// Creates a factory using the default Language compiler limits.
     public StatementArtifactFactory(ObjectAuthorizationTargetResolver targetResolver) {
@@ -31,31 +35,47 @@ public final class StatementArtifactFactory {
     }
 
     public StatementArtifactFactory(LanguageCompiler compiler, ObjectAuthorizationTargetResolver targetResolver) {
+        this(compiler, targetResolver, AccessScopeFields.NONE);
+    }
+
+    public StatementArtifactFactory(
+        LanguageCompiler compiler,
+        ObjectAuthorizationTargetResolver targetResolver,
+        AccessScopeFields fields
+    ) {
         this.compiler = compiler;
         this.targetResolver = targetResolver;
+        this.fields = fields;
+    }
+
+    /// Reads the runtime fields that Object Statements can name in an access scope.
+    QueryFieldContext fieldsIn(AccessScope accessScope) {
+        return this.fields.in(accessScope);
     }
 
     public List<StatementExecutionArtifact> build(
         Collection<EffectiveStatement> statements,
         String requestMethod,
-        String requestPath
+        String requestPath,
+        QueryFieldContext fields
     ) {
         List<StatementExecutionArtifact> result = new ArrayList<>();
         for (EffectiveStatement effective : statements) {
             StatementInfo statement = effective.statement();
             if (covers(statement, requestMethod, requestPath)) {
-                result.add(this.build(statement));
+                result.add(this.build(statement, fields));
             }
         }
         return List.copyOf(result);
     }
 
-    /// Compiles one Statement. The result does not depend on the request.
+    /// Compiles one Statement. The result does not depend on the request, except on its runtime fields.
     ///
+    /// @param fields the runtime fields that the policy may name
     /// @throws AuthorizationException when the target or policy is invalid
-    StatementExecutionArtifact build(StatementInfo statement) {
+    StatementExecutionArtifact build(StatementInfo statement, QueryFieldContext fields) {
         StatementTargetPathMatcher pathMatcher = pathMatcher(statement);
-        return new StatementExecutionArtifact(statement, this.compile(statement, pathMatcher), pathMatcher);
+        return new StatementExecutionArtifact(statement, this.compile(statement, pathMatcher, fields), pathMatcher);
     }
 
     /// Returns whether the target of a Statement includes the request.
@@ -68,9 +88,15 @@ public final class StatementArtifactFactory {
     /// Compiles one policy exactly as a matching request would.
     ///
     /// @throws AuthorizationException when the policy is invalid for the scope and target
-    CompiledSource compile(Scope scope, String method, StatementTargetPathMatcher pathMatcher, String policy) {
+    CompiledSource compile(
+        Scope scope,
+        String method,
+        StatementTargetPathMatcher pathMatcher,
+        String policy,
+        QueryFieldContext fields
+    ) {
         try {
-            return this.compiler.compile(policy, this.schema(scope, method, pathMatcher), profile(scope));
+            return this.compiler.compile(policy, this.schema(scope, method, pathMatcher, fields), profile(scope));
         } catch (EmbeddedLanguageException exception) {
             LanguageDiagnostic.SourceSpan span = exception.diagnostics().getFirst().span();
             throw new AuthorizationException(
@@ -85,19 +111,35 @@ public final class StatementArtifactFactory {
         }
     }
 
-    private CompiledSource compile(StatementInfo statement, StatementTargetPathMatcher pathMatcher) {
+    private CompiledSource compile(
+        StatementInfo statement,
+        StatementTargetPathMatcher pathMatcher,
+        QueryFieldContext fields
+    ) {
         try {
-            return this.compile(statement.scope(), statement.target().api().method(), pathMatcher, statement.policy());
+            return this.compile(
+                statement.scope(),
+                statement.target().api().method(),
+                pathMatcher,
+                statement.policy(),
+                fields
+            );
         } catch (AuthorizationException exception) {
             throw named(statement, exception);
         }
     }
 
-    private EnvironmentSchema schema(Scope scope, String method, StatementTargetPathMatcher pathMatcher) {
+    private EnvironmentSchema schema(
+        Scope scope,
+        String method,
+        StatementTargetPathMatcher pathMatcher,
+        QueryFieldContext fields
+    ) {
         return switch (scope) {
             case REQUEST -> AuthorizationEmbeddedLanguageSchemas.request();
             case OBJECT -> AuthorizationEmbeddedLanguageSchemas.object(
-                this.targetResolver.applicable(method, pathMatcher)
+                this.targetResolver.applicable(method, pathMatcher),
+                fields
             );
             case DELEGATION -> AuthorizationEmbeddedLanguageSchemas.delegation();
         };

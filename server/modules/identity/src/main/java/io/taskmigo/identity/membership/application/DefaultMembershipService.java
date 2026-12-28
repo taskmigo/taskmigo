@@ -6,6 +6,7 @@ import io.taskmigo.identity.membership.application.api.MembershipService;
 import io.taskmigo.identity.user.UserException;
 import io.taskmigo.identity.user.application.internal.UserCommandService;
 import java.util.Collection;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,6 +70,12 @@ public class DefaultMembershipService implements MembershipService {
                 "Every User belongs to the Global Group, which cannot be removed"
             );
         }
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Map<UUID, Set<UUID>> groupsByUser(AccessScope accessScope) {
+        return this.memberships.groupsByUser(this.groups.ownedGroups(accessScope));
     }
 
     private void requireLocked(UUID userId) {

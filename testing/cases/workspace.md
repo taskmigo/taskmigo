@@ -91,13 +91,13 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@WORKSPACE-BR-0001` `@WORKSPACE-AC-0002` `@integration` `@high`
 - [x] WORKSPACE-TC-0031: Archiving and restoring a Project preserve its identity and creation time while changing its active state.\
       `@WORKSPACE-FR-0002` `@unit` `@medium`
-- [ ] WORKSPACE-TC-0032: Organization work remains available when it has no Projects.\
+- [x] WORKSPACE-TC-0032: Organization work remains available when it has no Projects.\
       `@INSTALLATION-FR-0007` `@integration` `@high`
 - [ ] WORKSPACE-TC-0033: A user authorized to manage Projects can create more than one Project within an Organization.\
       `@WORKSPACE-FR-0002` `@integration` `@high`
 - [ ] WORKSPACE-TC-0034: Each Project has separate Tickets, memberships, ACLs and configuration from its Organization and sibling Projects.\
       `@WORKSPACE-BR-0002` `@integration` `@high`
-- [ ] WORKSPACE-TC-0035: Access to an Organization or Project does not grant access to its parent, child or sibling scopes.\
+- [x] WORKSPACE-TC-0035: Access to an Organization or Project does not grant access to its parent, child or sibling scopes.\
       `@WORKSPACE-BR-0002` `@WORKSPACE-AC-0003` `@integration` `@high`
 - [ ] WORKSPACE-TC-0036: A user cannot read or change another scope's resources by ID or API, or infer them from lists, searches or totals.\
       `@WORKSPACE-AC-0003` `@integration` `@high`
@@ -111,14 +111,631 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@WORKSPACE-FR-0002` `@WORKSPACE-AC-0005` `@integration` `@high`
 - [ ] WORKSPACE-TC-0040: An Organization administrator can create, archive, restore and provision initial Project administrators, but that authority alone does not grant access to Project work.\
       `@WORKSPACE-BR-0002` `@WORKSPACE-FR-0002` `@WORKSPACE-AC-0003` `@integration` `@high`
-- [ ] WORKSPACE-TC-0041: An existing unscoped workspace operation continues to use the default Organization.\
-      `@WORKSPACE-FR-0001` `@WORKSPACE-AC-0004` `@browser` `@high`
+- [x] WORKSPACE-TC-0041: An existing unscoped workspace operation continues to use the default Organization.\
+      `@WORKSPACE-FR-0001` `@WORKSPACE-AC-0004` `@integration` `@high`
 - [ ] WORKSPACE-TC-0042: A direct link or in-workspace navigation stays in the selected Organization or Project and does not show data from another or previously selected scope.\
       `@WORKSPACE-FR-0001` `@browser` `@high`
 - [ ] WORKSPACE-TC-0043: Authorized Organization administrators see an archived Project's state; Users with read permission can read its retained resources and history, while mutations are refused.\
       `@WORKSPACE-FR-0002` `@WORKSPACE-AC-0005` `@integration` `@high`
 - [ ] WORKSPACE-TC-0044: An Organization administrator can restore an archived Project, after which its retained resources, access and history remain available.\
       `@WORKSPACE-FR-0002` `@WORKSPACE-AC-0005` `@integration` `@high`
+
+## Organization hierarchy
+
+- [x] WORKSPACE-TC-0104: An Organization can be created as a root or under a parent, renamed, moved and detached, and its key and identity never change.\
+      `@WORKSPACE-FR-0003` `@integration` `@high`
+- [x] WORKSPACE-TC-0105: A move below the Organization itself or any of its descendants is refused, and every Organization keeps its parent.\
+      `@WORKSPACE-BR-0003` `@WORKSPACE-AC-0006` `@integration` `@high`
+- [x] WORKSPACE-TC-0106: A new Organization is accepted on level five, and level six is refused for a new Organization and for a move.\
+      `@WORKSPACE-BR-0003` `@WORKSPACE-FR-0003` `@WORKSPACE-AC-0006` `@integration` `@high`
+- [x] WORKSPACE-TC-0179: A move counts every level that the Organization takes along, archived Organizations included, and is refused when the deepest would be on level six.\
+      `@WORKSPACE-BR-0003` `@WORKSPACE-FR-0003` `@WORKSPACE-AC-0006` `@unit` `@high`
+- [x] WORKSPACE-TC-0107: Two changes at the same moment, on any servers, never leave a cycle, a sixth level or an active Organization under an archived one, whether they move, create, archive or restore.\
+      `@WORKSPACE-BR-0003` `@WORKSPACE-FR-0003` `@WORKSPACE-FR-0004` `@WORKSPACE-AC-0006` `@integration` `@high`
+- [x] WORKSPACE-TC-0108: An unknown or archived parent is refused for a new Organization and for a move, and nothing changes.\
+      `@WORKSPACE-FR-0003` `@integration` `@medium`
+- [x] WORKSPACE-TC-0109: After a move to another root and a detach, everything below the Organization and all Tickets, discussions and history are the same as before.\
+      `@WORKSPACE-FR-0003` `@WORKSPACE-AC-0007` `@integration` `@high`
+- [x] WORKSPACE-TC-0110: The key of an archived Organization cannot be used again, and of two requests that create one key at once one succeeds and the other is told that the key exists.\
+      `@WORKSPACE-BR-0001` `@integration` `@medium`
+- [x] WORKSPACE-TC-0111: Spaces, tabs and line breaks around a name are removed, and the name is refused when nothing is left or when it has 201 characters after normalization.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0001` `@unit` `@medium`
+- [x] WORKSPACE-TC-0186: [#721] An Organization name of only non-breaking spaces, or with U+0000, is refused on create and on rename.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0001` `@unit` `@low`
+- [x] WORKSPACE-TC-0191: A name that would appear empty is refused on create and on rename.\
+      `@WORKSPACE-FR-0003` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <name>
+    Then the name is refused
+
+    Examples:
+      | name                                                       |
+      | one zero-width space U+200B                                |
+      | a joiner U+200D and a non-joiner U+200C only               |
+      | a word joiner U+2060, a soft hyphen U+00AD and U+200F only |
+      | one control character U+0001                               |
+      | one variation selector U+FE0F                              |
+      | tag characters only, from the supplementary planes         |
+      | one Hangul filler U+3164                                   |
+      | blank Braille patterns U+2800 only                         |
+      | spaces, tabs, line breaks and zero-width spaces mixed      |
+  ```
+
+- [x] WORKSPACE-TC-0193: A joiner or non-joiner that a script needs is accepted and stays in the stored name.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0001` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <name>
+    Then the stored name is exactly the entered one
+
+    Examples:
+      | name                                                  |
+      | a Malayalam name that ends with U+200D after a virama |
+      | a Sinhala name with U+200D directly after the virama  |
+      | a Devanagari name with U+200C after a virama          |
+      | a Persian word with U+200C between letters that join  |
+      | a Persian word with a vowel mark before that U+200C   |
+  ```
+
+- [x] WORKSPACE-TC-0192: A direct request with a name that would appear empty creates and changes nothing.\
+      `@WORKSPACE-FR-0003` `@integration` `@medium`
+
+  ```gherkin
+  Scenario:
+    Given an authorized manager and an Organization with the name "Acme"
+    When the manager sends a request to create an Organization and a request to rename this one, each with a name of only U+200B
+    Then both requests are refused as invalid input
+    And no Organization, access rule or history event is added
+    And the existing Organization keeps the name "Acme"
+  ```
+
+- [x] WORKSPACE-TC-0194: A name with an unpaired surrogate is refused, also beside visible characters.\
+      `@WORKSPACE-FR-0003` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <name>
+    Then the name is refused and not stored
+
+    Examples:
+      | name                                          |
+      | a lone high surrogate between two letters     |
+      | a lone low surrogate after a name             |
+      | a low and a high surrogate in the wrong order |
+  ```
+
+- [x] WORKSPACE-TC-0206: The limit of 200 characters applies to the normalized name, not to the entered one.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0001` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <entered>
+    Then the name is <result>
+
+    Examples:
+      | entered                                             | result   |
+      | 201 characters that lose one of two spaces in a row | accepted |
+      | 202 characters that lose one of two spaces in a row | refused  |
+      | 200 characters with spaces around them              | accepted |
+  ```
+
+- [x] WORKSPACE-TC-0195: A name is normalized on create and on rename, and the normalized name is the one stored.\
+      `@WORKSPACE-FR-0003` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <entered>
+    Then the stored name is <stored>
+
+    Examples:
+      | entered                                     | stored                 |
+      | A, a no-break space, B                      | A B                    |
+      | A, an ideographic space, B                  | A B                    |
+      | A, three ordinary spaces, B                 | A B                    |
+      | A, a no-break space, an em space, B         | A B                    |
+      | A and B between no-break spaces             | A B without them       |
+      | Vietnamese typed with separate accent marks | the same name composed |
+      | Thai น้ำ                                    | unchanged              |
+      | Korean ㅋㅋ or ㄱㄴㄷ                            | unchanged              |
+      | full-width ＡＢＣ                              | unchanged              |
+      | Team ①                                      | unchanged              |
+      | half-width Japanese katakana                | unchanged              |
+  ```
+
+- [x] WORKSPACE-TC-0196: A name that holds a disallowed character beside visible ones is refused on create and on rename.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0006` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <name>
+    Then the name is refused
+
+    Examples:
+      | name                                       |
+      | Thai words with U+200B between them        |
+      | Latin words with a soft hyphen             |
+      | Latin words with a direction mark U+200F   |
+      | letters with U+200B before and after       |
+      | two letters with a line break between them |
+      | two letters with U+0001 between them       |
+      | a letter and the Hangul filler U+3164      |
+      | a private-use code point U+E000            |
+      | an unassigned code point U+0378            |
+      | a Latin letter, U+200D, a Latin letter     |
+      | a Latin letter, U+200C, a Latin letter     |
+      | a Malayalam virama, a letter, then U+200D  |
+  ```
+
+- [x] WORKSPACE-TC-0197: Punctuation and signs of any language are accepted wherever they stand.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0006` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <name>
+    Then the stored name is exactly the entered one
+
+    Examples:
+      | name                                              |
+      | Team · Alpha, a middle dot between words          |
+      | a Greek numeral sign U+0375 before a Latin letter |
+      | a Hebrew geresh after a Latin letter              |
+      | A・B, a katakana middle dot between Latin letters  |
+      | an Arabic word with the tatweel U+0640            |
+  ```
+
+- [x] WORKSPACE-TC-0198: Digits of several writing systems stay as entered, also mixed in one name.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0006` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <name>
+    Then the stored name is exactly the entered one
+
+    Examples:
+      | name                                               |
+      | an ASCII digit and an Arabic-Indic digit           |
+      | an Arabic-Indic and an Extended Arabic-Indic digit |
+      | a Thai, a Devanagari and a Bengali digit           |
+      | a full-width and an Arabic-Indic digit             |
+      | a Myanmar and an Adlam digit                       |
+      | superscript, circled and Roman numeral characters  |
+  ```
+
+- [x] WORKSPACE-TC-0199: Combining marks that real words need are accepted, and a stray, repeated or fifth nonspacing mark is refused.\
+      `@WORKSPACE-FR-0003` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <name>
+    Then the name is <result>
+
+    Examples:
+      | name                                                | result   |
+      | Vietnamese, Thai and Hindi words with their marks   | accepted |
+      | x with four different nonspacing marks              | accepted |
+      | x with five different nonspacing marks              | refused  |
+      | ế followed by three more different nonspacing marks | refused  |
+      | x with the acute accent U+0301 twice                | refused  |
+      | é followed by another acute accent U+0301           | refused  |
+      | a combining mark only                               | refused  |
+      | a combining mark before the first letter            | refused  |
+  ```
+
+- [x] WORKSPACE-TC-0200: Emoji sequences are accepted and stay as entered.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0006` `@GENERAL-FR-0001` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <name>
+    Then the stored name is exactly the entered one
+
+    Examples:
+      | name                                                    |
+      | a heart with the variation selector U+FE0F              |
+      | a copyright sign with U+FE0F after a word               |
+      | the keycap 1 as digit, U+FE0F and U+20E3                |
+      | a family joined by U+200D                               |
+      | a rainbow flag, with U+FE0F before U+200D               |
+      | a woman technologist with a skin tone                   |
+      | the flag of England                                     |
+      | the flag of Scotland                                    |
+      | the flag of Wales                                       |
+      | the flag of Vietnam beside a thumbs up with a skin tone |
+  ```
+
+- [x] WORKSPACE-TC-0201: Names that mix scripts, look like another name or use compatibility letters are accepted unchanged.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0006` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <name>
+    Then the stored name is exactly the entered one
+
+    Examples:
+      | name                                                   |
+      | Alpha Мир                                              |
+      | Team Ω                                                 |
+      | Latin beside Japanese, Arabic and Thai                 |
+      | brackets, an ampersand and a currency sign             |
+      | Acme with a Cyrillic А as first letter                 |
+      | ｉ, İ, ß and ﬁ, with their case and compatibility forms |
+  ```
+
+- [x] WORKSPACE-TC-0202: Characters that are new in Unicode 17.0 are accepted in a name.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0001` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <name>
+    Then the stored name is the entered one
+
+    Examples:
+      | name                                |
+      | a Sidetic letter U+10940            |
+      | the Saudi riyal sign U+20C1         |
+      | a CJK Extension J ideograph U+323B0 |
+      | the distorted face emoji U+1FAEA    |
+  ```
+
+- [x] WORKSPACE-TC-0203: An entry of more than 4,000 UTF-16 code units is refused as too long, even when its normalized name would be short.\
+      `@WORKSPACE-FR-0003` `@unit` `@low`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <entered>
+    Then the name is <result>
+
+    Examples:
+      | entered                                       | result              |
+      | A, spaces and B, 4,000 code units in all      | accepted as A B     |
+      | A, spaces and B, 4,001 code units in all      | refused as too long |
+      | A followed by spaces, 4,001 code units in all | refused as too long |
+  ```
+
+- [x] WORKSPACE-TC-0204: A direct request stores and reports only the normalized name, and renaming to another form of the current name changes nothing.\
+      `@WORKSPACE-FR-0003` `@integration` `@high`
+
+  ```gherkin
+  Scenario:
+    Given an authorized manager
+    When they send a request to create an Organization named "Việt  Nam", with separate accent marks and two spaces
+    Then the response, the detail, the list and the history show the composed "Việt Nam" with one space
+    When they send a request to rename it to the entry they created it with
+    Then the request succeeds, the name stays and no history event is added
+    When they send a request to rename it to "Việt", U+200B, "Nam"
+    Then the request is refused as invalid input and the name stays
+  ```
+
+- [x] WORKSPACE-TC-0205: A name refused for its characters keeps the Rename dialog open with the typed name and a reason that does not call it empty, and a saved name appears normalized without a reload.\
+      `@WORKSPACE-UI-0011` `@WORKSPACE-FR-0003` `@browser` `@medium`
+- [x] WORKSPACE-TC-0207: English company and team names are accepted with their punctuation and signs, and pasted extra spaces are tidied.\
+      `@WORKSPACE-FR-0003` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <entered>
+    Then the stored name is <stored>
+
+    Examples:
+      | entered                                                               | stored                 |
+      | O'Brien & Sons, Inc.                                                  | the same               |
+      | O’Brien – R&D — (EMEA) #2, with curly apostrophe and dashes           | the same               |
+      | Acme® Labs™ © 2026                                                    | the same               |
+      | ACME/IT: Q&A? 100% + 1!                                               | the same               |
+      | Acme Research and Development, pasted with no-break and double spaces | single ordinary spaces |
+      | Acme Sales between a tab and a line break                             | Acme Sales             |
+  ```
+
+- [x] WORKSPACE-TC-0208: An English name pasted with a hidden character is refused.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0006` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <entered>
+    Then the name is refused
+
+    Examples:
+      | entered                                                           |
+      | Acme, a zero-width space U+200B, Sales, as copied from a web page |
+      | a word holding a soft hyphen U+00AD, as copied from a document    |
+  ```
+
+- [x] WORKSPACE-TC-0209: Japanese names are accepted as people type them, in every script and width, and an ideographic space becomes an ordinary space.\
+      `@WORKSPACE-FR-0003` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <entered>
+    Then the stored name is <stored>
+
+    Examples:
+      | entered                                    | stored       |
+      | 株式会社タスクミーゴ                                 | the same     |
+      | ㈱山田商店                                      | the same     |
+      | 佐々木, an ideographic space, 開発部             | 佐々木 開発部      |
+      | 髙﨑工業, with the variant kanji               | the same     |
+      | 開発・運用チーム                                   | the same     |
+      | 「新規」【東京】（本社）〜～                             | the same     |
+      | half-width katakana ｶﾞｲﾄﾞ･ﾁｰﾑ              | the same     |
+      | ガイド typed with separate voiced sound marks | ガイド composed |
+      | 第１営業部２課, all full-width digits             | the same     |
+      | 第１営業部2課, a full-width and a half-width digit | the same     |
+  ```
+
+- [x] WORKSPACE-TC-0210: A Japanese name with a middle dot, a kanji variant selector or an emoji sign is accepted and stays as entered.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0006` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <name>
+    Then the stored name is exactly the entered one
+
+    Examples:
+      | name                                                  |
+      | A・B, a katakana middle dot between Latin letters only |
+      | 葛飾区 with an ideographic variation selector on 葛       |
+      | チーム❤️, a heart with the variation selector U+FE0F     |
+  ```
+
+- [x] WORKSPACE-TC-0211: Vietnamese names are accepted in composed or separately typed accents and keep the tone placement the user chose.\
+      `@WORKSPACE-FR-0003` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <entered>
+    Then the stored name is <stored>
+
+    Examples:
+      | entered                                              | stored                 |
+      | Công ty TNHH Một Thành Viên Đông Á                   | the same               |
+      | TP. Hồ Chí Minh – Chi nhánh số 2                     | the same               |
+      | Nhóm Hoà / Hòa, both tone placements                 | the same               |
+      | Phòng Kế toán, ê followed by a separate acute accent | the composed ế         |
+      | Quỹ 1.000₫                                           | the same               |
+      | Phòng Kỹ thuật with a no-break space and two spaces  | single ordinary spaces |
+  ```
+
+- [x] WORKSPACE-TC-0212: A Vietnamese name with a hidden character or a tone mark typed twice is refused.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0006` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given an authorized manager
+    When they create an Organization or rename one with <entered>
+    Then the name is refused
+
+    Examples:
+      | entered                                            |
+      | Phòng, U+200B, Kỹ thuật, as copied from a web page |
+      | Hạ followed by another dot below U+0323            |
+  ```
+
+- [x] WORKSPACE-TC-0213: A name refused for its characters keeps the Create dialog open with every entered value and a reason that does not call it empty, and a saved name appears normalized without a reload.\
+      `@WORKSPACE-UI-0011` `@WORKSPACE-FR-0003` `@browser` `@medium`
+- [x] WORKSPACE-TC-0187: The ACL log explanation of a request on a comment does not describe a comment of another Organization.\
+      `@WORKSPACE-FR-0005` `@integration` `@high`
+- [x] WORKSPACE-TC-0188: [#721] The ACL log explanation of an edit, deletion or restore of a comment describes that comment of the selected Organization and does not report it as missing.\
+      `@AUTHORIZATION-FR-0012` `@WORKSPACE-FR-0005` `@integration` `@high`
+- [x] WORKSPACE-TC-0214: An Organization name of 200 characters made of joined emoji or letters with several marks is stored and read back unchanged.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0006` `@GENERAL-FR-0001` `@integration` `@medium`
+
+  ```gherkin
+  Scenario:
+    Given an authorized manager
+    When they create one Organization with 200 family emoji and another with 200 letters that each carry four marks
+    Then both names are accepted
+    And the detail, the list and the history show them unchanged
+  ```
+
+- [x] WORKSPACE-TC-0112: Two Organizations can have the same name, also below the same parent.\
+      `@WORKSPACE-FR-0003` `@integration` `@low`
+- [x] WORKSPACE-TC-0113: A normalized name of 200 Vietnamese, Japanese or single code point emoji characters is stored, recorded in the history and read back unchanged.\
+      `@WORKSPACE-FR-0003` `@GENERAL-FR-0001` `@integration` `@medium`
+- [x] WORKSPACE-TC-0114: Running the migration again keeps a changed name and parent of the default Organization.\
+      `@INSTALLATION-FR-0007` `@WORKSPACE-FR-0003` `@integration` `@medium`
+
+## Archived Organization
+
+- [x] WORKSPACE-TC-0115: An Organization can be archived right after it was created, also when the clocks of the servers differ slightly.\
+      `@WORKSPACE-FR-0004` `@unit` `@low`
+- [x] WORKSPACE-TC-0116: An Organization with an active child and the default Organization cannot be archived, and archiving works once the child is archived.\
+      `@WORKSPACE-FR-0004` `@WORKSPACE-AC-0008` `@integration` `@high`
+- [x] WORKSPACE-TC-0180: An Organization can be archived once its last active child was moved away.\
+      `@WORKSPACE-FR-0004` `@WORKSPACE-AC-0008` `@integration` `@medium`
+- [x] WORKSPACE-TC-0117: In an archived Organization every change is refused and stores nothing: rename, move, a new child, creating or changing a Ticket, discussion, Field, Type or Template, and adding, editing, deleting or restoring a comment.\
+      `@WORKSPACE-FR-0004` `@WORKSPACE-AC-0008` `@integration` `@high`
+- [x] WORKSPACE-TC-0189: A rule of the Instance that names or applies to an archived Organization can still be created and deleted.\
+      `@WORKSPACE-FR-0004` `@integration` `@medium`
+- [x] WORKSPACE-TC-0118: Tickets, discussions, history, Fields, Types and Templates of an archived Organization stay readable and searchable for Users who may read them.\
+      `@WORKSPACE-FR-0004` `@WORKSPACE-AC-0008` `@integration` `@high`
+- [x] WORKSPACE-TC-0119: In an archived Organization no comment offers Edit, Delete or Restore, and after restoring the Organization a deleted comment can be restored with its text.\
+      `@WORKSPACE-FR-0004` `@TICKET-FR-0014` `@integration` `@high`
+- [x] WORKSPACE-TC-0120: Editing, deleting and restoring a comment of a hidden Ticket in an archived Organization answers like an unknown comment.\
+      `@WORKSPACE-FR-0004` `@TICKET-FR-0013` `@integration` `@high`
+- [x] WORKSPACE-TC-0121: A deleted comment of an archived Organization is still removed when its retention time ends.\
+      `@WORKSPACE-FR-0004` `@TICKET-FR-0015` `@integration` `@high`
+- [x] WORKSPACE-TC-0122: Restoring is refused while the parent is archived, and afterwards the same work can be changed again.\
+      `@WORKSPACE-FR-0004` `@WORKSPACE-AC-0008` `@integration` `@high`
+- [x] WORKSPACE-TC-0123: Work saved while the Organization is being archived is stored completely or refused, and nothing is stored after the archiving was confirmed.\
+      `@WORKSPACE-FR-0004` `@integration` `@high`
+- [x] WORKSPACE-TC-0176: A new access rule, Role or Group whose request was accepted before the Organization was archived is refused afterwards, and nothing is stored.\
+      `@WORKSPACE-FR-0004` `@AUTHORIZATION-BR-0034` `@integration` `@high`
+- [x] WORKSPACE-TC-0177: A change of access that arrives while its Organization is being archived waits and is then refused like missing permission.\
+      `@WORKSPACE-FR-0004` `@AUTHORIZATION-BR-0034` `@integration` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given an active Organization whose administrator may change its access
+    And its archiving is made but not yet stored
+    When the administrator sends the request to <change>
+    Then the request waits until the archiving is stored
+    And it answers 403
+    And the access of the Organization and its history are the same as before
+
+    Examples:
+      | change                                 |
+      | create an access rule                  |
+      | delete an access rule                  |
+      | create a Role                          |
+      | change the access rules of a Role      |
+      | delete a Role                          |
+      | create a Group                         |
+      | change the members or Roles of a Group |
+      | delete a Group                         |
+      | change what a User has there           |
+  ```
+
+- [x] WORKSPACE-TC-0178: A change of access that is being saved when its Organization is archived is kept completely, and the archiving waits for it.\
+      `@WORKSPACE-FR-0004` `@AUTHORIZATION-BR-0034` `@integration` `@high`
+
+## Work of several Organizations
+
+- [x] WORKSPACE-TC-0124: Lists, filters, searches and totals of a parent, a child and an unrelated root each show only their own Tickets, Fields and Types.\
+      `@WORKSPACE-BR-0003` `@WORKSPACE-BR-0004` `@WORKSPACE-AC-0009` `@integration` `@high`
+- [x] WORKSPACE-TC-0125: The identity of a Ticket, discussion, comment, Type, Template or Field of another Organization gives the same answer as an unknown one for every read and change, including the Ticket history, and changes nothing.\
+      `@WORKSPACE-FR-0005` `@WORKSPACE-AC-0009` `@integration` `@high`
+- [x] WORKSPACE-TC-0126: A Ticket cannot use a Type of another Organization, and neither a new Type nor a new Template version can use a Field of another one. Nothing is stored.\
+      `@WORKSPACE-BR-0004` `@integration` `@high`
+- [x] WORKSPACE-TC-0127: Two Organizations use one Field key with different data types, and one Type key, and each filters, sorts and validates by its own definition.\
+      `@WORKSPACE-BR-0004` `@WORKSPACE-FR-0005` `@integration` `@high`
+- [x] WORKSPACE-TC-0128: Renaming, archiving or retiring a Field or Type leaves the one with the same key in another Organization unchanged.\
+      `@WORKSPACE-BR-0004` `@integration` `@high`
+- [x] WORKSPACE-TC-0129: A new Organization, also one under a parent, has no Fields, Types or Tickets, and a Field, a Type and a Ticket can then be created in it without a Project.\
+      `@WORKSPACE-BR-0003` `@WORKSPACE-BR-0004` `@WORKSPACE-FR-0005` `@integration` `@high`
+- [x] WORKSPACE-TC-0130: When the Organization step of a migration runs again on an installation with work, every Ticket, Field, Type and Template with its values, discussions and history is in the default Organization and stored as before.\
+      `@WORKSPACE-BR-0004` `@integration` `@high`
+- [x] WORKSPACE-TC-0131: An access rule that applies to every Organization decides the same action alike in all of them.\
+      `@WORKSPACE-FR-0005` `@AUTHORIZATION-BR-0032` `@integration` `@high`
+- [x] WORKSPACE-TC-0132: In every Organization the creator of a Ticket reads its history, and the Organization Administrator, who can read the Ticket, does not.\
+      `@AUDIT-FR-0012` `@AUTHORIZATION-BR-0032` `@integration` `@high`
+- [x] WORKSPACE-TC-0184: [#721] A creator who can no longer view a Ticket, such as one removed from its Organization, is refused its history like that of an unknown Ticket.\
+      `@AUDIT-FR-0012` `@AUTHORIZATION-BR-0032` `@integration` `@high`
+- [x] WORKSPACE-TC-0185: [#721] A creator from whom an access rule hides their own Ticket, while other Tickets stay open to them, is refused its history like that of an unknown Ticket.\
+      `@AUDIT-FR-0012` `@AUTHORIZATION-BR-0032` `@integration` `@high`
+- [x] WORKSPACE-TC-0133: The address that is returned for a new Ticket, Type or discussion opens it in the Organization in which it was created.\
+      `@WORKSPACE-FR-0005` `@integration` `@medium`
+- [x] WORKSPACE-TC-0134: An access rule that names a Field is accepted only for the Organization that has it with a fitting type, and decides there and nowhere else.\
+      `@WORKSPACE-FR-0005` `@AUTHORIZATION-FR-0020` `@integration` `@high`
+
+## Access to an Organization
+
+- [x] WORKSPACE-TC-0135: Reading and changing Tickets, discussions, comments, Types, Templates and Fields works only in an Organization in which the User has access, and every such request elsewhere answers 403 without data and stores nothing; history there is refused like that of an unknown Ticket.\
+      `@WORKSPACE-BR-0004` `@WORKSPACE-FR-0005` `@AUTHORIZATION-BR-0034` `@integration` `@high`
+- [x] WORKSPACE-TC-0136: Neither a Role of the Instance that applies only there nor access to a Project opens work of any Organization, and work cannot be selected by Project.\
+      `@AUTHORIZATION-BR-0034` `@integration` `@high`
+- [x] WORKSPACE-TC-0137: An unknown, malformed or repeated Organization answers like one without access.\
+      `@WORKSPACE-FR-0001` `@WORKSPACE-FR-0005` `@integration` `@high`
+- [x] WORKSPACE-TC-0138: A User is told exactly about the Organizations of which they can open a page, archived ones included, without the identity of a parent that they cannot open, and loses one at once with the last permission.\
+      `@WORKSPACE-FR-0005` `@integration` `@high`
+- [x] WORKSPACE-TC-0139: A new Organization can be used at once by the administrators that were named, and neither its creator nor the administrator of its parent has access to its work and access rules.\
+      `@WORKSPACE-FR-0003` `@AUTHORIZATION-FR-0019` `@integration` `@high`
+- [x] WORKSPACE-TC-0140: Without an administrator, or with one who is unknown, not ACTIVE or the System User, nothing is created, and the reason never tells which it was.\
+      `@WORKSPACE-FR-0003` `@AUTHORIZATION-FR-0019` `@integration` `@high`
+- [x] WORKSPACE-TC-0141: The list of Organizations opens the Tickets only of those in which the User has access.\
+      `@WORKSPACE-UI-0011` `@WORKSPACE-FR-0006` `@browser` `@medium`
+- [x] WORKSPACE-TC-0142: The dialog suggests the creator as administrator, offers only active people instead, and needs at least one.\
+      `@WORKSPACE-UI-0011` `@browser` `@high`
+- [x] WORKSPACE-TC-0182: A creator who cannot be an administrator, as the System User, is not suggested, and the dialog creates nothing until someone is chosen.\
+      `@WORKSPACE-UI-0011` `@browser` `@high`
+- [x] WORKSPACE-TC-0183: A sign-in tells the web application which User signed in, not only the username, and keeps it across renewals.\
+      `@WORKSPACE-UI-0011` `@unit` `@high`
+- [x] WORKSPACE-TC-0143: In an archived Organization the access rules can be read and not changed, also by a System Operator, and work again after restoring.\
+      `@WORKSPACE-FR-0004` `@AUTHORIZATION-BR-0034` `@integration` `@high`
+- [x] WORKSPACE-TC-0144: A User without a matching access rule can do nothing with Organizations.\
+      `@WORKSPACE-FR-0006` `@integration` `@high`
+- [x] WORKSPACE-TC-0145: Expression suggestions describe only lists that the User may open, with the Fields of the selected Organization.\
+      `@WORKSPACE-FR-0005` `@integration` `@medium`
+- [x] WORKSPACE-TC-0146: The navigation and Settings show the pages of the selected Organization that the User can open, beside those of the Instance, and links of the first kind name the Organization.\
+      `@WORKSPACE-FR-0006` `@WORKSPACE-UI-0002` `@WORKSPACE-UI-0005` `@browser` `@high`
+- [x] WORKSPACE-TC-0147: A User without access to the default Organization starts in one that they can open.\
+      `@WORKSPACE-FR-0006` `@WORKSPACE-UI-0010` `@browser` `@high`
+
+## Organization switcher
+
+- [x] WORKSPACE-TC-0148: With only one active Organization that the User can open, also beside archived ones, there is no switcher, and it appears without a reload once there is a second active one.\
+      `@WORKSPACE-FR-0006` `@WORKSPACE-UI-0010` `@browser` `@high`
+- [x] WORKSPACE-TC-0149: In an archived or unknown Organization the switcher leads back to the default one, even if that is the only choice.\
+      `@WORKSPACE-UI-0010` `@browser` `@medium`
+- [x] WORKSPACE-TC-0150: After switching, work of the previous Organization does not appear, also while loading and when an old answer arrives late.\
+      `@WORKSPACE-UI-0010` `@browser` `@high`
+- [x] WORKSPACE-TC-0151: After switching and going Back, the Ticket list and the Create ticket form show only what belongs to the Organization in the address.\
+      `@WORKSPACE-UI-0010` `@e2e` `@high`
+- [x] WORKSPACE-TC-0152: A filter, its counts and the page of the Ticket list do not carry over to another Organization.\
+      `@WORKSPACE-UI-0010` `@browser` `@medium`
+- [x] WORKSPACE-TC-0153: A change that was sent before switching is stored in the Organization in which it was entered, and its late answer does not move the user back.\
+      `@WORKSPACE-UI-0010` `@WORKSPACE-FR-0005` `@browser` `@high`
+- [x] WORKSPACE-TC-0154: The addresses of Ticket pages name every Organization except the default one, and links, breadcrumbs, creating a Ticket, Back and a reload stay in it.\
+      `@WORKSPACE-UI-0010` `@e2e` `@high`
+- [x] WORKSPACE-TC-0155: Links, breadcrumbs, Back and a reload on Ticket type pages, and Ticket fields opened from Settings, stay in the Organization.\
+      `@WORKSPACE-UI-0010` `@e2e` `@high`
+- [x] WORKSPACE-TC-0156: A save on a Ticket type or Ticket field page stays in the Organization.\
+      `@WORKSPACE-UI-0010` `@browser` `@medium`
+- [x] WORKSPACE-TC-0157: A tab keeps reading its own Organization after another tab opened a different one.\
+      `@WORKSPACE-UI-0010` `@WORKSPACE-FR-0005` `@e2e` `@high`
+- [x] WORKSPACE-TC-0158: With two tabs open in different Organizations, a change saved in each is stored in its own.\
+      `@WORKSPACE-UI-0010` `@WORKSPACE-FR-0005` `@e2e` `@high`
+- [x] WORKSPACE-TC-0159: Switching with unsaved changes asks first, and Keep editing keeps the Organization and the entered values.\
+      `@WORKSPACE-UI-0010` `@WORKSPACE-UI-0007` `@e2e` `@high`
+- [x] WORKSPACE-TC-0160: The list shows active Organizations in their hierarchy with the selected one marked, a search finds them by name or key, and an archived one shows only when it is selected or found, marked Archived.\
+      `@WORKSPACE-UI-0010` `@browser` `@medium`
+- [x] WORKSPACE-TC-0161: An archived Organization says that it is read-only above its Tickets, Types and Fields, and no page offers to create, edit, comment, archive, retire or activate.\
+      `@WORKSPACE-UI-0010` `@browser` `@medium`
+- [x] WORKSPACE-TC-0162: A form that was open when its Organization was archived keeps its input when the save is refused and says why.\
+      `@WORKSPACE-FR-0004` `@WORKSPACE-UI-0010` `@browser` `@medium`
+- [x] WORKSPACE-TC-0163: An address with an unknown Organization shows the message of a page that the User may not see, and no data of the default Organization.\
+      `@WORKSPACE-UI-0010` `@browser` `@high`
+- [x] WORKSPACE-TC-0164: A Ticket created in a second Organization is found there after a reload and not in the default one.\
+      `@WORKSPACE-FR-0005` `@WORKSPACE-AC-0009` `@e2e` `@high`
+
+## Organizations page
+
+- [x] WORKSPACE-TC-0165: The page shows every Organization in its hierarchy with name, key and status, and tells loading and a failure with a retry apart.\
+      `@WORKSPACE-UI-0011` `@browser` `@medium`
+- [x] WORKSPACE-TC-0166: The key follows the name until the user edits it, and later changes of the name leave the edited key alone.\
+      `@WORKSPACE-UI-0011` `@browser` `@medium`
+- [x] WORKSPACE-TC-0167: A refused create, rename, move, archive or restore keeps the dialog open with the reason and every entered value, and a second attempt can succeed.\
+      `@WORKSPACE-UI-0011` `@browser` `@medium`
+- [x] WORKSPACE-TC-0168: When the chosen parent can no longer be used, for example because it was archived meanwhile, the refused dialog still shows that parent and not No parent.\
+      `@WORKSPACE-UI-0011` `@browser` `@medium`
+- [x] WORKSPACE-TC-0169: Move offers No parent and only Organizations that can become the parent: not itself, a descendant or an archived one.\
+      `@WORKSPACE-UI-0011` `@browser` `@medium`
+- [x] WORKSPACE-TC-0181: No parent is offered that leads to a sixth level, neither for a new Organization nor for one that takes others along, archived ones included.\
+      `@WORKSPACE-UI-0011` `@WORKSPACE-BR-0003` `@unit` `@medium`
+- [x] WORKSPACE-TC-0170: The default Organization offers no Archive, and Archive of another one asks first and says that the work becomes read-only.\
+      `@WORKSPACE-UI-0011` `@browser` `@medium`
+- [x] WORKSPACE-TC-0171: After a create, rename, move, archive or restore, the page shows the new state without a reload.\
+      `@WORKSPACE-UI-0011` `@browser` `@medium`
+- [x] WORKSPACE-TC-0172: After a rename or an archive on the page, the switcher shows the new state without a reload.\
+      `@WORKSPACE-UI-0010` `@browser` `@medium`
+- [x] WORKSPACE-TC-0190: After a create, a move or a restore on the page, the switcher shows the new state without a reload.\
+      `@WORKSPACE-UI-0010` `@browser` `@medium`
+- [x] WORKSPACE-TC-0173: View history shows who changed which name, parent or status and when, newest first and only for that Organization.\
+      `@WORKSPACE-UI-0011` `@AUDIT-FR-0015` `@browser` `@medium`
+- [x] WORKSPACE-TC-0174: The switcher, the compact rail with the icon alone, the page and its dialogs look as approved in both themes and all sizes, with five levels and the longest name and without horizontal scrolling on a phone.\
+      `@WORKSPACE-UI-0010` `@WORKSPACE-UI-0011` `@visual` `@medium`
+- [x] WORKSPACE-TC-0175: The switcher and the actions of an Organization work with the keyboard, the icon on the compact rail is read out with the Organization's name, and a closed dialog gives the focus back.\
+      `@WORKSPACE-UI-0010` `@WORKSPACE-UI-0011` `@browser` `@medium`
 
 ## Shell and navigation
 

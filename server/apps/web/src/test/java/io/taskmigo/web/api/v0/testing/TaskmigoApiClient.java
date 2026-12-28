@@ -264,8 +264,43 @@ public final class TaskmigoApiClient {
         String effect,
         String scope,
         StatementTarget target,
-        String policy
-    ) {}
+        String policy,
+        @Nullable Map<String, ?> appliesTo
+    ) {
+        /// Creates a Statement that counts only in the Instance.
+        public CreateStatementRequest(
+            String code,
+            @Nullable String description,
+            String effect,
+            String scope,
+            StatementTarget target,
+            String policy
+        ) {
+            this(code, description, effect, scope, target, policy, null);
+        }
+
+        /// Returns the same Statement for every access scope, as rules about Tickets need that cover all Organizations.
+        public CreateStatementRequest everywhere() {
+            return this.applyingTo(Map.of("kind", "everywhere"));
+        }
+
+        /// Returns the same Statement for one Organization, so that it can name the Fields of that Organization.
+        public CreateStatementRequest inOrganization(String organizationId) {
+            return this.applyingTo(Map.of("kind", "organization", "organizationId", organizationId));
+        }
+
+        private CreateStatementRequest applyingTo(Map<String, ?> choice) {
+            return new CreateStatementRequest(
+                this.code,
+                this.description,
+                this.effect,
+                this.scope,
+                this.target,
+                this.policy,
+                choice
+            );
+        }
+    }
 
     /// Payload accepted by the direct Statement-assignment PATCH APIs.
     public record ReplaceStatementsRequest(@Nullable Collection<UUID> statementIds) {}

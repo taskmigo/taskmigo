@@ -9,6 +9,137 @@ Requirements: [general.md](../../docs/product/general.md).
 - [x] GENERAL-TC-0002: [#560] Ten emoji fit a limit of ten, and eleven do not.\
       `@GENERAL-AC-0001` `@unit` `@high`
 
+## Names that people read
+
+- [x] GENERAL-TC-0085: A name made only of invisible, blank or combining characters is refused, also when they are mixed.\
+      `@GENERAL-FR-0006` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    When a name that people read is checked as <name>
+    Then the name is refused
+
+    Examples:
+      | name                                                     |
+      | the Hangul fillers U+115F, U+1160, U+3164 and U+FFA0     |
+      | blank Braille U+2800, spaces and U+200B mixed            |
+      | the Khmer inherent vowels U+17B4 and U+17B5              |
+      | the Khitan filler U+16FE4                                |
+      | the musical null notehead U+1D159                        |
+      | invisible operators U+2063 and U+2064 with U+FEFF        |
+      | a space followed by a combining mark                     |
+      | U+2800 followed by a combining mark                      |
+      | combining grapheme joiner U+034F and variation selectors |
+      | the supplementary variation selector U+E0100             |
+      | a virama, U+200D and U+200C without a letter             |
+      | an enclosing circle U+20DD alone                         |
+      | interlinear annotation controls U+FFF9 to U+FFFB         |
+  ```
+
+- [x] GENERAL-TC-0086: An invisible or filler character inside a visible name is refused.\
+      `@GENERAL-FR-0006` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    When a name that people read is checked as <name>
+    Then the name is refused
+
+    Examples:
+      | name                                                                        |
+      | Ad, a right-to-left override U+202E, min                                    |
+      | a word with a left-to-right isolate U+2066 or the Arabic letter mark U+061C |
+      | a word joiner U+2060 inside a word                                          |
+      | a variation selector where Unicode defines no sequence, as after d or 1     |
+      | U+180F after a Mongolian digit                                              |
+      | an ideographic variation selector after a Tangut ideograph                  |
+      | a byte order mark U+FEFF before the first letter                            |
+      | a Japanese word with U+3164 or U+FFA0 inside                                |
+      | a Khmer word with a zero-width space                                        |
+      | a Latin word with U+034F before a letter                                    |
+      | two Latin letters with U+180E between them                                  |
+      | a Latin letter followed by a tag character                                  |
+      | a black flag with tag characters that spell no listed flag                  |
+      | an emoji followed by U+200D at the end                                      |
+      | a Devanagari virama followed by two U+200D                                  |
+      | two Arabic letters that do not join with U+200C between them                |
+      | a Latin letter followed by a Mongolian variation selector                   |
+      | a noncharacter U+FFFF after a letter                                        |
+      | the line separator U+2028 between two words                                 |
+      | the next-line control U+0085 or delete U+007F between letters               |
+  ```
+
+- [x] GENERAL-TC-0087: Invisible characters that change what is written are accepted and stay in the name.\
+      `@GENERAL-FR-0006` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    When a name that people read is checked as <name>
+    Then the name is accepted and keeps every code point
+
+    Examples:
+      | name                                                        |
+      | a Bengali word with U+200D directly before a virama         |
+      | a Sinhala conjunct with virama, U+200D and a consonant      |
+      | a Kannada word with U+200C after a virama                   |
+      | the Persian abbreviation heh, U+200D, full stop             |
+      | U+200D directly before a joining Arabic letter              |
+      | an Urdu word with U+200C between letters that join           |
+      | a Mongolian word with U+180E before its final vowel         |
+      | a Mongolian letter followed by a free variation selector    |
+      | a letter, U+034F and a combining mark                       |
+      | two Egyptian hieroglyphs with a format control between them |
+      | a standardized variation sequence after a visible symbol    |
+      | a kanji with the variation selector U+E0100                 |
+      | Khmer words with U+200C or U+200D before a consonant shifter |
+  ```
+
+- [x] GENERAL-TC-0084: A name with U+180F after a Mongolian letter is accepted and keeps the selector.\
+      `@GENERAL-FR-0006` `@unit` `@medium`
+
+- [x] GENERAL-TC-0088: A name is normalized in one fixed way, also for tabs, edge characters and unusual spaces.\
+      `@GENERAL-FR-0006` `@unit` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    When a name that people read is normalized from <entered>
+    Then the result is <stored>
+
+    Examples:
+      | entered                                   | stored                 |
+      | A, one tab, B                             | A B                    |
+      | A, a tab, two ideographic spaces, B       | A B                    |
+      | a tab, A, a tab                           | A                      |
+      | A between line breaks and no-break spaces | A                      |
+      | Hangul typed as separate jamo             | the composed syllables |
+      | the angstrom sign U+212B                  | the letter Å           |
+      | a normalized name entered again           | the same               |
+  ```
+
+- [x] GENERAL-TC-0089: Real words of many languages are accepted unchanged.\
+      `@GENERAL-FR-0006` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    When a name that people read is checked as <name>
+    Then the name is accepted and keeps every code point
+
+    Examples:
+      | name                                            |
+      | Arabic with shadda and vowel marks              |
+      | Hebrew with points                              |
+      | Tibetan with stacked letters                    |
+      | Myanmar with medials and asat                   |
+      | Khmer with coeng                                |
+      | Tamil, Telugu and Malayalam words               |
+      | Amharic in Ethiopic script                      |
+      | Thai and Lao with vowel and tone marks          |
+      | an N’Ko and an Adlam word written right to left |
+      | Arabic, Latin and digits mixed in one name      |
+  ```
+
+- [x] GENERAL-TC-0090: A number sign drawn around digits, such as U+06DD, is refused as a name on its own and accepted before digits.\
+      `@GENERAL-FR-0006` `@unit` `@low`
+
 ## Language
 
 - [x] GENERAL-TC-0003: [#665] A chosen language stays, also after a second choice and with a slow first read.\

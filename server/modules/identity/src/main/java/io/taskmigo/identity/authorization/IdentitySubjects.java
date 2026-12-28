@@ -6,7 +6,8 @@ import java.util.UUID;
 /// Maps Identity-owned resources to opaque Access Control subjects.
 public final class IdentitySubjects {
 
-    private static final String USER = "identity:user";
+    /// The type of the subject that stands for a User.
+    public static final String USER = "identity:user";
     private static final String GROUP = "identity:group";
 
     private IdentitySubjects() {}

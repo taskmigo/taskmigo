@@ -15,6 +15,7 @@ import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.StatementTargetPathMatcher;
 import io.taskmigo.authorization.statement.TargetInfo;
 import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QuerySchemaView;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import java.util.List;
@@ -63,7 +64,12 @@ class ObjectAuthorizationRouteIntegrationTest extends ApiIntegrationTestSupport 
         StatementArtifactFactory factory = new StatementArtifactFactory(this.resolver);
 
         assertThatCode(() ->
-            factory.build(List.of(new EffectiveStatement(denyRetained)), "DELETE", "/api/v0/users/" + UUID.randomUUID())
+            factory.build(
+                List.of(new EffectiveStatement(denyRetained)),
+                "DELETE",
+                "/api/v0/users/" + UUID.randomUUID(),
+                QueryFieldContext.empty()
+            )
         ).doesNotThrowAnyException();
     }
 
@@ -77,11 +83,11 @@ class ObjectAuthorizationRouteIntegrationTest extends ApiIntegrationTestSupport 
 
         assertThat(effective).isNotEmpty();
         for (EffectiveStatement statement : effective) {
-            assertThatCode(() -> factory.build(List.of(statement), "DELETE", requestPath))
+            assertThatCode(() -> factory.build(List.of(statement), "DELETE", requestPath, QueryFieldContext.empty()))
                 .as("effective Statement %s", statement.statement().code())
                 .doesNotThrowAnyException();
         }
-        assertThatCode(() -> factory.build(effective, "DELETE", requestPath))
+        assertThatCode(() -> factory.build(effective, "DELETE", requestPath, QueryFieldContext.empty()))
             .as("complete effective Statement set")
             .doesNotThrowAnyException();
     }
@@ -99,11 +105,11 @@ class ObjectAuthorizationRouteIntegrationTest extends ApiIntegrationTestSupport 
             .extracting(QuerySchemaView::operation)
             .containsExactly("identity.users.update");
         for (EffectiveStatement statement : effective) {
-            assertThatCode(() -> factory.build(List.of(statement), "PATCH", requestPath))
+            assertThatCode(() -> factory.build(List.of(statement), "PATCH", requestPath, QueryFieldContext.empty()))
                 .as("effective Statement %s", statement.statement().code())
                 .doesNotThrowAnyException();
         }
-        assertThatCode(() -> factory.build(effective, "PATCH", requestPath))
+        assertThatCode(() -> factory.build(effective, "PATCH", requestPath, QueryFieldContext.empty()))
             .as("complete effective Statement set")
             .doesNotThrowAnyException();
     }

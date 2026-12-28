@@ -10,10 +10,11 @@ import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-/// Resolves Ticket query targets with filtering and Object Authorization applied in persistence.
+/// Resolves Ticket query targets of one Organization with filtering and Object Authorization applied in persistence.
 public interface TicketQueryRepository {
     @SuppressWarnings("NullableProblems")
     Optional<Ticket> findAuthorized(
+        UUID organizationId,
         UUID id,
         ObjectAuthorizationPredicate<TicketInfo> authorization,
         QueryFieldContext context
@@ -21,6 +22,7 @@ public interface TicketQueryRepository {
 
     @SuppressWarnings("NullableProblems")
     OffsetPage<Ticket> list(
+        UUID organizationId,
         int page,
         int perPage,
         @Nullable UUID ticketTypeId,

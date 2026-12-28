@@ -75,11 +75,11 @@ final class RequestExplainer {
                   .orElseThrow(() ->
                       new IllegalStateException("No attribute source for operation " + object.schema().operation())
                   )
-                  .read(id);
+                  .read(id, object.context());
     }
 
     /// @param held what the actor holds
-    /// @param compiled the policies compiled so far
+    /// @param compiled the policies compiled so far with the fields of this request
     AclLogEntry explain(RecordedRequest request, Resolution held, Map<StatementInfo, Compiled> compiled) {
         AuthorizationEvidence evidence = request.evidence();
         RecordedObject object = evidence.granted() ? request.object() : null;
@@ -233,6 +233,7 @@ final class RequestExplainer {
                 sources.getOrDefault(statement.id(), List.of()),
                 evidence.request().method(),
                 evidence.request().path(),
+                evidence.fields(),
                 compiled,
                 conditions,
                 reading,

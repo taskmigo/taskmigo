@@ -64,6 +64,25 @@ class AuthorizationServerLocaleClaimUnitTest {
         assertThat(claims.build().hasClaim("locale")).isFalse();
     }
 
+    /// Verifies that the client learns which User signed in.
+    /// Given: an active User, whose ID token subject is the sign-in username.
+    /// Expect: the ID token carries the User's identity as `user_id`.
+    @Test
+    @Tag("requirement:WORKSPACE-UI-0011")
+    @Tag("testcase:WORKSPACE-TC-0183:fEXFYOI3")
+    @DisplayName("identifies the signed-in User in the ID token")
+    void shouldAddUserIdClaimForSignedInUser() {
+        // Arrange
+        UUID id = UUID.randomUUID();
+        JwtClaimsSet.Builder claims = idTokenClaims("alice");
+        when(this.users.findForAuthentication("alice")).thenReturn(Optional.of(active(id)));
+        when(this.languages.find(id)).thenReturn(UserLanguageService.PROVIDER);
+        // Act
+        this.customizer.customize(context(claims, "alice"));
+        // Assert
+        assertThat(claims.build().getClaimAsString("user_id")).isEqualTo(id.toString());
+    }
+
     private static AuthenticationInfo active(UUID id) {
         return new AuthenticationInfo(id, "alice", "Alice", true, null);
     }

@@ -37,6 +37,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Executors;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.flywaydb.core.Flyway;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
@@ -223,50 +225,79 @@ class MigrationIntegrationTest {
     }
 
     /**
-     * Verifies that a supported existing installation receives the default Organization without losing work.
+     * Verifies that the Organization upgrade step keeps the work and the changes of an existing installation.
      *
-     * Given: the current schema has an installed version, ordinary User and Ticket data, and no applied Organization
-     * upgrade step.
-     * Expect: migration applies the step once, recreates the deterministic default Organization, creates no Project,
-     * and preserves the User and Ticket counts.
+     * Given: an installed version with User and Ticket data, a discussion and history, whose default Organization was renamed and moved, and no
+     * applied Organization upgrade step.
+     * Expect: migration applies the step once, keeps the name and the parent of the default Organization, creates no
+     * other Organization or Project, keeps every Ticket, discussion, value,
+     * Field, Type, Template and history event as it was, and all work belongs to the default Organization.
      */
     @Tag("testcase:WORKSPACE-TC-0027:mF4e9KqW")
     @Test
     @Tag("requirement:INSTALLATION-AC-0003")
-    @DisplayName("adds the default Organization to an existing installation and preserves work")
+    @Tag("requirement:INSTALLATION-FR-0007")
+    @Tag("requirement:WORKSPACE-BR-0004")
+    @DisplayName("keeps the default Organization and its work when an existing installation is upgraded")
+    @Tag("testcase:WORKSPACE-TC-0114:tEILq-lN")
+    @Tag("testcase:WORKSPACE-TC-0130:AijBNW4z")
     void shouldUpgradeExistingInstallationWithDefaultOrganization() {
         // Arrange
         var usersBefore = this.jdbc.queryForList("select id, username, status from users order by id");
-        var ticketsBefore = this.jdbc.queryForList("select id, title, status from tickets order by id");
-        for (String table : List.of("roles", "statements")) {
-            this.jdbc.update(
-                "delete from " + table + " where access_scope_id = ?",
-                OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID
-            );
-        }
-        for (String table : List.of("access_scopes", "organizations")) {
-            this.jdbc.update(
-                "delete from " + table + " where id = ?",
-                OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID
-            );
-        }
+        this.jdbc.update(
+            """
+            insert into ticket_discussions
+                (id, ticket_id, title, description, created_by, created_at, last_activity_at, comment_count)
+            select gen_random_uuid(), id, 'Topic', 'Text', created_by, now(), now(), 0 from tickets
+            """
+        );
+        var workBefore = this.work();
+        var parentId = UUID.randomUUID();
+        this.jdbc.update(
+            "insert into organizations (id, organization_key, name, created_at) values (?, 'group', 'Group', now())",
+            parentId
+        );
+        this.jdbc.update(
+            "update organizations set name = 'Renamed', parent_id = ? where id = ?",
+            parentId,
+            OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID
+        );
         this.jdbc.update("delete from migration_history where migration_id = '0.1.0-001'");
 
         // Act
         this.migration.migrate();
 
         // Assert
-        assertThat(this.jdbc.queryForObject("select count(*) from organizations", Long.class)).isEqualTo(1L);
+        assertThat(this.jdbc.queryForObject("select count(*) from organizations", Long.class)).isEqualTo(2L);
         assertThat(
-            this.jdbc.queryForObject("select id from organizations where organization_key = 'default'", UUID.class)
-        ).isEqualTo(OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID);
+            this.jdbc.queryForMap("select id, name, parent_id from organizations where organization_key = 'default'")
+        ).isEqualTo(
+            Map.of(
+                "id",
+                OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID,
+                "name",
+                "Renamed",
+                "parent_id",
+                parentId
+            )
+        );
         assertThat(this.jdbc.queryForObject("select count(*) from projects", Long.class)).isZero();
         assertThat(
             this.jdbc.queryForList("select id, username, status from users order by id")
         ).containsExactlyElementsOf(usersBefore);
+        assertThat(this.work()).isEqualTo(workBefore);
         assertThat(
-            this.jdbc.queryForList("select id, title, status from tickets order by id")
-        ).containsExactlyElementsOf(ticketsBefore);
+            this.jdbc.queryForList(
+                """
+                select distinct organization_id from (
+                    select organization_id from tickets
+                    union all select organization_id from ticket_types
+                    union all select organization_id from ticket_field_registry
+                ) owned
+                """,
+                UUID.class
+            )
+        ).containsExactly(OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID);
         assertThat(
             this.jdbc.queryForObject(
                 "select outcome from migration_history where migration_id = '0.1.0-001'",
@@ -1127,5 +1158,31 @@ class MigrationIntegrationTest {
         client.setRequireProofKey(true);
         client.setRequireAuthorizationConsent(false);
         return client;
+    }
+
+    /// Reads every row that belongs to work.
+    private Map<String, List<String>> work() {
+        return List.of(
+            "tickets",
+            "ticket_types",
+            "ticket_field_registry",
+            "ticket_discussions",
+            "eav_schema_versions",
+            "eav_field_definitions",
+            "eav_field_values",
+            "audit_logs"
+        )
+            .stream()
+            .collect(
+                Collectors.toMap(Function.identity(), table -> {
+                    List<String> rows = this.jdbc
+                        .queryForList("select to_jsonb(t)::text from " + table + " t order by 1", String.class)
+                        .stream()
+                        .map(String::valueOf)
+                        .toList();
+                    assertThat(rows).as(table).isNotEmpty();
+                    return rows;
+                })
+            );
     }
 }

@@ -2,10 +2,12 @@ package io.taskmigo.ticket.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.object.model.ObjectAuthorizationExpression;
 import io.taskmigo.authorization.object.model.ObjectAuthorizationPredicateModels;
 import io.taskmigo.foundation.OffsetPage;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.FilterByCompiler;
 import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryFieldContext;
@@ -42,6 +44,8 @@ import org.springframework.test.context.TestConstructor;
 @SpringBootTest(classes = TicketTestApplication.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class TicketQueryPersistenceIntegrationTest {
+
+    private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
 
     private final TicketTypeService ticketTypes;
     private final TicketFieldService fieldService;
@@ -83,9 +87,9 @@ class TicketQueryPersistenceIntegrationTest {
         UUID actor = insertUser("query-auth-actor");
         UUID typeId = createType("query-auth", List.of(field("score", "Score", TicketFieldType.NUMBER, true)));
         for (int score = 1; score <= 5; score++) {
-            this.tickets.create(typeId, "Ticket " + score, "OPEN", Map.of("score", score), actor, null);
+            this.tickets.create(OWNER, typeId, "Ticket " + score, "OPEN", Map.of("score", score), actor, null);
         }
-        QueryFieldContext context = this.fields.snapshot();
+        QueryFieldContext context = this.fields.in(AccessScope.organization(OWNER.organizationId()));
         ListQuerySpec<TicketInfo> query = new ListQuerySpec<>(
             compile(context, "object.score >= 2"),
             context,
@@ -101,7 +105,7 @@ class TicketQueryPersistenceIntegrationTest {
             )
         );
 
-        OffsetPage<TicketInfo> page = this.tickets.list(1, 2, typeId, query, authorization);
+        OffsetPage<TicketInfo> page = this.tickets.list(OWNER, 1, 2, typeId, query, authorization);
 
         assertThat(page.totalItems()).isEqualTo(2);
         assertThat(page.totalPages()).isEqualTo(1);
@@ -117,6 +121,7 @@ class TicketQueryPersistenceIntegrationTest {
         UUID actor = insertUser("query-sort-actor");
         UUID typeId = createType("query-sort", List.of(field("dueDate", "Due date", TicketFieldType.DATE, false)));
         UUID late = this.tickets.create(
+            OWNER,
             typeId,
             "Late",
             "OPEN",
@@ -124,8 +129,9 @@ class TicketQueryPersistenceIntegrationTest {
             actor,
             null
         );
-        UUID missing = this.tickets.create(typeId, "Missing", "OPEN", Map.of(), actor, null);
+        UUID missing = this.tickets.create(OWNER, typeId, "Missing", "OPEN", Map.of(), actor, null);
         UUID firstTie = this.tickets.create(
+            OWNER,
             typeId,
             "Tie A",
             "OPEN",
@@ -134,6 +140,7 @@ class TicketQueryPersistenceIntegrationTest {
             null
         );
         UUID secondTie = this.tickets.create(
+            OWNER,
             typeId,
             "Tie B",
             "OPEN",
@@ -141,7 +148,7 @@ class TicketQueryPersistenceIntegrationTest {
             actor,
             null
         );
-        QueryFieldContext context = this.fields.snapshot();
+        QueryFieldContext context = this.fields.in(AccessScope.organization(OWNER.organizationId()));
         ListQuerySpec<TicketInfo> query = new ListQuerySpec<>(
             compile(context, null),
             context,
@@ -153,7 +160,7 @@ class TicketQueryPersistenceIntegrationTest {
             true
         );
 
-        OffsetPage<TicketInfo> page = this.tickets.list(1, 10, typeId, query, allow);
+        OffsetPage<TicketInfo> page = this.tickets.list(OWNER, 1, 10, typeId, query, allow);
 
         assertThat(page.items()).hasSize(4);
         assertThat(page.items().subList(0, 2))
@@ -168,15 +175,26 @@ class TicketQueryPersistenceIntegrationTest {
     @DisplayName("shared fields preserve numeric query and authorization semantics across types and retired versions")
     void shouldQueryAcrossTypesWhenFieldIdentityIsShared() {
         UUID actor = insertUser("query-shared-field-actor");
-        UUID fieldId = this.fieldService.create("customerTier", Map.of("en", "Tier"), TicketFieldType.NUMBER).id();
+        UUID fieldId = this.fieldService
+            .create(OWNER, "customerTier", Map.of("en", "Tier"), TicketFieldType.NUMBER)
+            .id();
         TicketFieldSpec spec = new TicketFieldSpec(fieldId, null, false, Map.of());
         UUID firstType = createType("query-shared-a", List.of(spec));
         UUID secondType = createType("query-shared-b", List.of(spec));
-        UUID oldVersion = this.ticketTypes.get(firstType).currentTemplate().id();
-        UUID high = this.tickets.create(firstType, "High", "SHARED_QUERY", Map.of("customerTier", 10), actor, null);
-        this.ticketTypes.createTemplate(firstType, oldVersion, List.of(spec));
-        UUID low = this.tickets.create(firstType, "Low", "SHARED_QUERY", Map.of("customerTier", 2), actor, null);
+        UUID oldVersion = this.ticketTypes.get(OWNER, firstType).currentTemplate().id();
+        UUID high = this.tickets.create(
+            OWNER,
+            firstType,
+            "High",
+            "SHARED_QUERY",
+            Map.of("customerTier", 10),
+            actor,
+            null
+        );
+        this.ticketTypes.createTemplate(OWNER, firstType, oldVersion, List.of(spec));
+        UUID low = this.tickets.create(OWNER, firstType, "Low", "SHARED_QUERY", Map.of("customerTier", 2), actor, null);
         UUID highest = this.tickets.create(
+            OWNER,
             secondType,
             "Highest",
             "SHARED_QUERY",
@@ -185,10 +203,10 @@ class TicketQueryPersistenceIntegrationTest {
             null
         );
         UUID missingType = createType("query-shared-missing", List.of());
-        UUID missing = this.tickets.create(missingType, "Missing", "SHARED_QUERY", Map.of(), actor, null);
-        this.fieldService.update(fieldId, null, TicketFieldStatus.ARCHIVED);
+        UUID missing = this.tickets.create(OWNER, missingType, "Missing", "SHARED_QUERY", Map.of(), actor, null);
+        this.fieldService.update(OWNER, fieldId, null, TicketFieldStatus.ARCHIVED);
 
-        QueryFieldContext context = this.fields.snapshot();
+        QueryFieldContext context = this.fields.in(AccessScope.organization(OWNER.organizationId()));
         ObjectAuthorizationPredicate<TicketInfo> allow = ObjectAuthorizationPredicateModels.constant(
             this.listSchema,
             context,
@@ -210,13 +228,13 @@ class TicketQueryPersistenceIntegrationTest {
             context,
             ascending.sorting()
         );
-        assertThat(this.tickets.list(1, 10, null, ascending, allow).items())
+        assertThat(this.tickets.list(OWNER, 1, 10, null, ascending, allow).items())
             .extracting(TicketInfo::id)
             .containsExactly(low, high, highest, missing);
-        assertThat(this.tickets.list(1, 10, null, descending, allow).items())
+        assertThat(this.tickets.list(OWNER, 1, 10, null, descending, allow).items())
             .extracting(TicketInfo::id)
             .containsExactly(highest, high, low, missing);
-        assertThat(this.tickets.list(1, 10, null, unequal, allow).items())
+        assertThat(this.tickets.list(OWNER, 1, 10, null, unequal, allow).items())
             .extracting(TicketInfo::id)
             .containsExactly(high, highest);
 
@@ -229,8 +247,8 @@ class TicketQueryPersistenceIntegrationTest {
                 new ObjectAuthorizationExpression.Literal(10)
             )
         );
-        OffsetPage<TicketInfo> first = this.tickets.list(1, 1, null, ascending, authorized);
-        OffsetPage<TicketInfo> second = this.tickets.list(2, 1, null, ascending, authorized);
+        OffsetPage<TicketInfo> first = this.tickets.list(OWNER, 1, 1, null, ascending, authorized);
+        OffsetPage<TicketInfo> second = this.tickets.list(OWNER, 2, 1, null, ascending, authorized);
         assertThat(first.totalItems()).isEqualTo(2);
         assertThat(first.totalPages()).isEqualTo(2);
         assertThat(first.items()).extracting(TicketInfo::id).containsExactly(high);
@@ -243,7 +261,9 @@ class TicketQueryPersistenceIntegrationTest {
     @DisplayName("one ENUM field matches Single and Multiple snapshots by exact option key")
     void shouldQueryMixedEnumSelectionModes() {
         UUID actor = insertUser("query-enum-mode-actor");
-        UUID fieldId = this.fieldService.create("components", Map.of("en", "Components"), TicketFieldType.ENUM).id();
+        UUID fieldId = this.fieldService
+            .create(OWNER, "components", Map.of("en", "Components"), TicketFieldType.ENUM)
+            .id();
         List<Map<String, Object>> options = List.of(option("api"), option("web"), option("web-admin"));
         UUID typeId = createType(
             "query-enum-mode",
@@ -253,8 +273,9 @@ class TicketQueryPersistenceIntegrationTest {
         UUID singleAdmin = createEnumTicket(typeId, "Single admin", Map.of("components", "web-admin"), actor);
         UUID singleNone = createEnumTicket(typeId, "Single none", Map.of(), actor);
         this.ticketTypes.createTemplate(
+            OWNER,
             typeId,
-            this.ticketTypes.get(typeId).currentTemplate().id(),
+            this.ticketTypes.get(OWNER, typeId).currentTemplate().id(),
             List.of(new TicketFieldSpec(fieldId, null, false, Map.of("options", options, "multiple", true)))
         );
         UUID multipleWeb = createEnumTicket(typeId, "Multiple web", Map.of("components", List.of("web")), actor);
@@ -284,18 +305,18 @@ class TicketQueryPersistenceIntegrationTest {
     }
 
     private UUID createEnumTicket(UUID typeId, String title, Map<String, Object> values, UUID actor) {
-        return this.tickets.create(typeId, title, "OPEN", values, actor, null);
+        return this.tickets.create(OWNER, typeId, title, "OPEN", values, actor, null);
     }
 
     private List<UUID> matching(String source) {
-        QueryFieldContext context = this.fields.snapshot();
+        QueryFieldContext context = this.fields.in(AccessScope.organization(OWNER.organizationId()));
         ListQuerySpec<TicketInfo> query = new ListQuerySpec<>(compile(context, source), context, List.of());
         ObjectAuthorizationPredicate<TicketInfo> allow = ObjectAuthorizationPredicateModels.constant(
             this.listSchema,
             context,
             true
         );
-        return this.tickets.list(1, 50, null, query, allow).items().stream().map(TicketInfo::id).toList();
+        return this.tickets.list(OWNER, 1, 50, null, query, allow).items().stream().map(TicketInfo::id).toList();
     }
 
     private static Map<String, Object> option(String key) {
@@ -309,18 +330,19 @@ class TicketQueryPersistenceIntegrationTest {
         UUID actor = insertUser("query-count-actor");
         TicketFieldSpec score = field("countScore", "Score", TicketFieldType.NUMBER, false);
         UUID firstType = createType("query-count-a", List.of(score));
-        this.tickets.create(firstType, "Ticket 0", "OPEN", Map.of("countScore", 0), actor, null);
+        this.tickets.create(OWNER, firstType, "Ticket 0", "OPEN", Map.of("countScore", 0), actor, null);
         long single = countListStatements(1);
 
         UUID secondType = createType("query-count-b", List.of(score));
         this.ticketTypes.createTemplate(
+            OWNER,
             firstType,
-            this.ticketTypes.get(firstType).currentTemplate().id(),
+            this.ticketTypes.get(OWNER, firstType).currentTemplate().id(),
             List.of(score)
         );
         for (int index = 1; index < 20; index++) {
             UUID typeId = index % 2 == 0 ? firstType : secondType;
-            this.tickets.create(typeId, "Ticket " + index, "OPEN", Map.of("countScore", index), actor, null);
+            this.tickets.create(OWNER, typeId, "Ticket " + index, "OPEN", Map.of("countScore", index), actor, null);
         }
 
         assertThat(countListStatements(20)).isEqualTo(single).isEqualTo(6);
@@ -328,7 +350,7 @@ class TicketQueryPersistenceIntegrationTest {
 
     /// Counts the statements of one list call; the page stays unfilled so no total count query is issued.
     private long countListStatements(int expectedItems) {
-        QueryFieldContext context = this.fields.snapshot();
+        QueryFieldContext context = this.fields.in(AccessScope.organization(OWNER.organizationId()));
         ListQuerySpec<TicketInfo> query = new ListQuerySpec<>(compile(context, null), context, List.of());
         ObjectAuthorizationPredicate<TicketInfo> allow = ObjectAuthorizationPredicateModels.constant(
             this.listSchema,
@@ -340,7 +362,7 @@ class TicketQueryPersistenceIntegrationTest {
         statistics.setStatisticsEnabled(true);
         try {
             long before = statistics.getPrepareStatementCount();
-            OffsetPage<TicketInfo> page = this.tickets.list(1, 50, null, query, allow);
+            OffsetPage<TicketInfo> page = this.tickets.list(OWNER, 1, 50, null, query, allow);
             long statements = statistics.getPrepareStatementCount() - before;
             assertThat(page.items())
                 .hasSize(expectedItems)
@@ -352,7 +374,7 @@ class TicketQueryPersistenceIntegrationTest {
     }
 
     private UUID createType(String key, List<TicketFieldSpec> fields) {
-        return this.ticketTypes.create(key, key, fields).id();
+        return this.ticketTypes.create(OWNER, key, key, fields).id();
     }
 
     private QueryPredicate<TicketInfo> compile(QueryFieldContext context, @Nullable String source) {
@@ -361,7 +383,7 @@ class TicketQueryPersistenceIntegrationTest {
 
     private TicketFieldSpec field(String key, String label, TicketFieldType type, boolean required) {
         return new TicketFieldSpec(
-            this.fieldService.create(key, Map.of("en", label), type).id(),
+            this.fieldService.create(OWNER, key, Map.of("en", label), type).id(),
             null,
             required,
             Map.of()
