@@ -12,9 +12,10 @@ import {
   verifyMirrors,
   verifyPlan,
 } from "./versioning/version.mjs";
-import { renderChangelog, renderPRChangelog } from "./versioning/changelog.mjs";
+import { createFragment, renderChangelog, renderPRChangelog } from "./versioning/changelog.mjs";
 import { prepareRelease, verifyMergedRelease, verifyReleasePR } from "./versioning/release-plan.mjs";
 import { ensureReleasePR } from "./versioning/prepare-remote.mjs";
+import { preflight, preflightChecks, resolveBase } from "./preflight.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const sha = { type: "string", demandOption: true, describe: "Full immutable Git commit SHA" };
@@ -154,11 +155,11 @@ const cli = yargs(hideBin(process.argv))
             .option("interactive", { type: "boolean", default: true, describe: "Prompt for missing values" })
             .option("editor", { type: "boolean", default: false, describe: "Edit description using EDITOR" }),
         (args) => {
-          const options = ["new", "--interactive=" + args.interactive];
+          const options = ["--interactive=" + args.interactive];
           if (args.kind !== undefined) options.push("--kind", args.kind);
           if (args.body !== undefined) options.push("--body", args.body);
           if (args.editor) options.push("--editor");
-          execFileSync("changie", options, { cwd: rootOf(args), stdio: "inherit" });
+          createFragment(rootOf(args), options);
         },
       )
       .command(
@@ -177,11 +178,26 @@ const cli = yargs(hideBin(process.argv))
       .strict(),
   )
   .command(
+    "preflight",
+    "Run the quick CI checks on the current commit before pushing it",
+    (cmd) => cmd.option("base-ref", { type: "string", default: "next", describe: "Actual PR target branch" }),
+    async (args) => {
+      const root = rootOf(args);
+      const versionPolicy = async (base, head) => {
+        verifyPlan(await planVersion(root, base, head, args.baseRef));
+        renderPRChangelog(root, base, head);
+      };
+      const base = resolveBase(root, args.baseRef);
+      const checks = preflightChecks(root, { base, baseRef: args.baseRef }, versionPolicy);
+      if (!(await preflight(checks))) throw new Error("CI would reject this commit");
+    },
+  )
+  .command(
     "test",
     "Run versioning and release regression tests",
     () => {},
     () => {
-      execFileSync(process.execPath, ["--test", "scripts/versioning/*.test.mjs"], {
+      execFileSync(process.execPath, ["--test", "scripts/*.test.mjs", "scripts/versioning/*.test.mjs"], {
         cwd: repositoryRoot,
         stdio: "inherit",
       });

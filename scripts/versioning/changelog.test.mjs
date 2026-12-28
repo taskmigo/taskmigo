@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { configPath, renderChangelog, renderPRChangelog } from "./changelog.mjs";
+import { configPath, createFragment, renderChangelog, renderPRChangelog } from "./changelog.mjs";
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), "taskmigo-changelog-"));
@@ -124,6 +124,23 @@ test("native Changie preserves multiline bodies in PR and release Markdown", () 
       /- Added configurable ordering\.\n[ \t]*\n  - Preferences persist\.\n  - Temporary overrides are supported\./;
     assert.match(renderPRChangelog(f.root, f.base, head), expected);
     assert.match(renderChangelog(f.root, f.base, head), expected);
+  } finally {
+    rmSync(f.root, { recursive: true, force: true });
+  }
+});
+
+test("an authored fragment starts as the YAML check requires, and still renders", () => {
+  const f = fixture();
+  try {
+    f.add("maintenance", "An earlier fragment without a document start.");
+    const base = f.commit("Plain earlier change");
+    createFragment(f.root, ["--interactive=false", "--kind", "fixed", "--body", "First line.\n\n- A detail."]);
+    const directory = join(f.root, ".changes/fragments");
+    const fragments = readdirSync(directory).map((name) => readFileSync(join(directory, name), "utf8"));
+    assert.equal(fragments.length, 2);
+    assert.equal(fragments.filter((fragment) => /^---\n(?!---)/.test(fragment)).length, 1);
+    assert.equal(f.git("diff", "--name-only"), "", "an inherited fragment is immutable");
+    assert.match(renderPRChangelog(f.root, base, f.commit("Plain change")), /First line\.\n {2}\n {2}- A detail\./);
   } finally {
     rmSync(f.root, { recursive: true, force: true });
   }

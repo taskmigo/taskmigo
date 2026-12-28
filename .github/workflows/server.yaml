@@ -8,9 +8,22 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build and test
+  part:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    # The tests of the web application take longest, so they do not wait for the rest of the build. Together the parts
+    # run every task of `build`, because the first one leaves out only the task that the second one runs.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Build and other tests
+            id: build
+            tasks: build -x :apps:web:test
+          - name: Web tests
+            id: web-tests
+            tasks: :apps:web:test
+            suffix: -web-tests
     env:
       MISE_ENABLE_TOOLS: java,node,pnpm
       # Use bounded tmpfs and the measured cloning strategy for disposable Linux CI databases.
@@ -30,8 +43,10 @@ jobs:
           cache_key_prefix: mise-java-node-pnpm
           working_directory: client
 
-      - name: Cache Gradle dependencies
-        uses: actions/cache@v6.1.0
+      # Only the first part needs every dependency and compiles and checks everything, so only it saves these caches.
+      - name: Restore Gradle dependencies
+        id: gradle-dependencies
+        uses: actions/cache/restore@v6.1.0
         with:
           path: |
             ~/.gradle/caches
@@ -42,6 +57,7 @@ jobs:
 
       - name: Verify generated browser language
         id: verify-client-lexer
+        if: matrix.id == 'build'
         run: |
           ./gradlew --daemon --console=plain :modules:internal:language:generateClientLexer
           generated=modules/internal/language/build/generated-client-lexer
@@ -94,8 +110,9 @@ jobs:
         working-directory: client
         run: pnpm build:authorization
 
-      - name: Cache Gradle task outputs
-        uses: actions/cache@v6.1.0
+      - name: Restore Gradle task outputs
+        id: gradle-outputs
+        uses: actions/cache/restore@v6.1.0
         with:
           path: ~/.gradle/taskmigo-server-build-cache
           key: server-task-outputs-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock', 'server/gradle/wrapper/gradle-wrapper.properties') }}-${{ github.sha }}
@@ -103,26 +120,46 @@ jobs:
             server-task-outputs-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock', 'server/gradle/wrapper/gradle-wrapper.properties') }}-
 
       - name: Run Gradle build
+        env:
+          GRADLE_TASKS: ${{ matrix.tasks }}
         run: |
           set +e
           ./gradlew --daemon --console=plain --build-cache --profile \
-            -PtaskmigoServerCi --continue build \
+            -PtaskmigoServerCi --continue $GRADLE_TASKS \
             > "$RUNNER_TEMP/server-build.log" 2>&1
           exit_code=$?
           tail -n 300 "$RUNNER_TEMP/server-build.log" || true
           exit "$exit_code"
 
+      # A pull request reads this cache, but saves none: copies of it would push the ones of next out of the quota.
+      - name: Save Gradle dependencies
+        if: matrix.id == 'build' && github.ref == 'refs/heads/next' && steps.gradle-dependencies.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-dependencies.outputs.cache-primary-key }}
+
+      - name: Save Gradle task outputs
+        if: matrix.id == 'build' && steps.gradle-outputs.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ~/.gradle/taskmigo-server-build-cache
+          key: ${{ steps.gradle-outputs.outputs.cache-primary-key }}
+
       - name: Upload Gradle build log
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: server-build-log-${{ github.run_id }}-${{ github.run_attempt }}
+          name: server-build-log-${{ github.run_id }}-${{ github.run_attempt }}${{ matrix.suffix }}
           path: ${{ runner.temp }}/server-build.log
           if-no-files-found: ignore
           retention-days: 1
 
       - name: Verify OpenAPI snapshot
         id: verify-openapi
+        if: matrix.id == 'build'
         run: |
           ./gradlew --daemon --console=plain --no-build-cache --profile \
             -PtaskmigoServerCi :apps:openapi-generator:generateOpenApi
@@ -197,6 +234,11 @@ jobs:
               ))
               writer.writerows(sorted(reset_phases))
           print(f"Collected timings for {len(rows)} test class reports and {len(reset_phases)} database resets.")
+          totals = {}
+          for row in rows:
+              totals[row[:2]] = totals.get(row[:2], 0) + row[3]
+          for (project, task), seconds in sorted(totals.items(), key=lambda total: -total[1])[:10]:
+              print(f"{seconds:8.1f} s  {project} {task}")
           if not rows:
               print("::warning::No JUnit test class timing reports were generated.")
           PY
@@ -205,7 +247,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: server-gradle-profiles-${{ github.run_id }}-${{ github.run_attempt }}
+          name: server-gradle-profiles-${{ github.run_id }}-${{ github.run_attempt }}${{ matrix.suffix }}
           path: server/build/reports/profile/
           if-no-files-found: ignore
           retention-days: 1
@@ -222,4 +264,17 @@ jobs:
           grep -E "(FAILED|error:|\[ERROR\]|Caused by:|Invalid explicit module dependency|There were failing tests|Checkstyle rule violations)" \
             "$RUNNER_TEMP/server-build.log" | tail -n 200 || true
           echo "::endgroup::"
-          echo "::error::Server build failed. Prefer the server-build-log-${{ github.run_id }}-${{ github.run_attempt }} artifact and inspect server-build.log; use this grouped summary only as a quick hint."
+          echo "::error::Server build failed. Prefer the server-build-log-${{ github.run_id }}-${{ github.run_attempt }}${{ matrix.suffix }} artifact and inspect server-build.log; use this grouped summary only as a quick hint."
+
+  # A release requires this name, whichever parts the build has.
+  build:
+    name: Build and test
+    needs: part
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every part
+        env:
+          RESULT: ${{ needs.part.result }}
+        run: test "$RESULT" = success

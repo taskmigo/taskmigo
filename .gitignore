@@ -5,8 +5,11 @@
 /.vscode/
 node_modules/
 **/data/
+e2e/blob-report/
+e2e/blob-reports/
 e2e/playwright-report/
 e2e/test-results/
+e2e/visual-capture/
 e2e/visual-results/
 *.iml
 .env

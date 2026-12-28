@@ -208,12 +208,17 @@ tasks:
           taskmigo-client:{{.IMAGE_TAG}}
 
         for node in $(kind get nodes --name "{{.KIND_CLUSTER}}"); do
-          loaded="$(docker exec "$node" crictl images)"
           for app in migration web worker client; do
-            printf '%s\n' "$loaded" | grep -Eq "taskmigo-$app +{{.IMAGE_TAG}} " || {
-              echo "Image taskmigo-$app:{{.IMAGE_TAG}} is missing on node $node." >&2
-              exit 1
-            }
+            # A node can list an image only a moment after its import.
+            for attempt in $(seq 1 15); do
+              loaded="$(docker exec "$node" crictl images)"
+              if printf '%s\n' "$loaded" | grep -Eq "taskmigo-$app +{{.IMAGE_TAG}} "; then
+                continue 2
+              fi
+              sleep 1
+            done
+            echo "Image taskmigo-$app:{{.IMAGE_TAG}} is missing on node $node." >&2
+            exit 1
           done
         done
 

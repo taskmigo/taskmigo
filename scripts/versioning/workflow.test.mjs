@@ -42,9 +42,12 @@ test("root tooling workflows use frozen pnpm installs", () => {
 test("[#745] the component test job limits its browser workers in a way that Vitest applies", () => {
   const workflow = readFileSync(new URL("client.yaml", workflows), "utf8");
   const step = workflow.split(/\n\s+- name: /).find((text) => text.startsWith("Run component tests\n"));
-  assert.match(step, /\n\s+VITEST_MAX_WORKERS: \$\{\{ matrix\.workers \|\| 2 \}\}\n/);
+  assert.match(step, /\n\s+VITEST_MAX_WORKERS: 2\n/);
   assert.doesNotMatch(step, /--maxWorkers/);
-  // This job runs four browsers at once, so more pages for each overload the runner.
-  const modern = workflow.split("- browsers: ").find((text) => text.startsWith("modern\n"));
-  assert.match(modern, /^\s+workers: 1$/m);
+  // Two pages for each browser fill the four CPUs, so a modern part runs at most two browsers at once.
+  const parts = workflow.split("- browsers: ").filter((text) => text.startsWith("modern "));
+  assert.deepEqual(
+    parts.map((text) => [...text.matchAll(/(chromium|firefox|webkit)-\*/g)].map(([project]) => project)),
+    [["chromium-*"], ["firefox-*", "webkit-*"]],
+  );
 });

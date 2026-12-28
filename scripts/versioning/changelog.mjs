@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,6 +7,18 @@ import { parseVersion } from "./version.mjs";
 
 const fragmentDir = ".changes/fragments";
 export const configPath = fileURLToPath(new URL("../../.changie.yaml", import.meta.url));
+
+/** Authors a fragment with Changie, and adds the document start that Changie leaves out and yamllint requires. */
+export function createFragment(root, options) {
+  const directory = join(root, fragmentDir);
+  const inherited = new Set(readdirSync(directory));
+  execFileSync("changie", ["new", ...options], { cwd: root, stdio: "inherit" });
+  for (const name of readdirSync(directory).filter((name) => name.endsWith(".yaml") && !inherited.has(name))) {
+    const path = join(directory, name);
+    const content = readFileSync(path, "utf8");
+    if (!content.startsWith("---\n")) writeFileSync(path, "---\n" + content);
+  }
+}
 
 export function renderChangelog(root, base, head, releaseVersion) {
   return renderRange(root, base, head, { releaseVersion });

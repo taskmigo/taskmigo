@@ -14,6 +14,7 @@ test("capture operation profiler groups native steps without exposing raw titles
       step("expect", "expect.toHaveURL", 10),
     ]),
     step("expect", "expect.soft.toHaveScreenshot", 45, [step("pw:api", "page.screenshot", 30)]),
+    step("test.step", "Capture screenshot", 15, [step("pw:api", "page.screenshot", 5)]),
     step("test.step", "Switch theme", 5, [step("pw:api", "media operation", 4)]),
     step("test.step", "Navigate page", 8, [step("pw:api", "navigation operation", 7)]),
     step("hook", "Before Hooks", 50, [step("fixture", "context", 25)]),
@@ -23,7 +24,7 @@ test("capture operation profiler groups native steps without exposing raw titles
   ];
   assert.deepEqual(summarizeSteps(steps), {
     "workspace-auth": { count: 1, durationMs: 100 },
-    screenshot: { count: 1, durationMs: 45 },
+    screenshot: { count: 2, durationMs: 60 },
     theme: { count: 1, durationMs: 5 },
     navigation: { count: 1, durationMs: 8 },
     fixture: { count: 1, durationMs: 25 },

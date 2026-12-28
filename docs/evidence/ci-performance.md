@@ -25,6 +25,43 @@ Observed CI evidence from December 2026 ([PR #405](https://github.com/taskmigo/t
 
 These observations are not controlled repeated benchmarks and do not establish a guaranteed speedup for the final configuration. Do not use a best historical sample as the final runtime. Keep the migration and cluster upgrade for reproducibility and verified compatibility. Remove the exploratory browser cache, solver limit and temporary resource sampler; retain the benchmark evidence in the linked historical runs. Do not delete remote caches manually. Additional optimization is outside this PR's final scope.
 
+## Waiting time of a pull request (26–28 December 2026)
+
+A sample of all 196 CI runs in 48 hours, before the slow jobs were divided. Runs older than two days are deleted, so the sample cannot be extended.
+
+- A full pull request run took a median of 13 minutes. Of the successful ones, 10% took more than 15. Production E2E finished last in 37 of 44 successful full runs. Median job times: Production E2E 11.8 minutes, Sandbox E2E 9.0, UI Visual 8.5, Server 6.8, modern component tests 5.7. Jobs waited a median of 7 seconds for a runner.
+- In 41 cases the next push followed a run whose only failures so far were formatting, YAML, Markdown, policy, version, changelog or similar quick checks. Of 18 YAML failures, 17 were a changelog fragment without a document start.
+- At most 20 jobs of the repository's organization ran at once, counted from their start and end times, and jobs waited for minutes near that number. This looks like the limit of the GitHub plan. A full divided run starts almost 30 jobs, so runs that overlap wait for each other. The divided jobs also repeat their setup, which takes about 40% more runner time.
+- Replaying the 73 full runs of the sample, failed ones included, with the divided jobs and this limit moves the median of a full run from 12.6 to 10.5 minutes, and the 90th percentile from 18.4 to 16.4. With a limit of 60 jobs the median would be 10.4. This is an estimate, which keeps the measured setup times.
+- Two divided runs took 11.5 minutes each. The first built its container images almost without a cache: preparing a cluster took 240 to 286 seconds instead of the median of 129, as in an undivided run of the same hour. The second had a warm cache, but its end-to-end and capture jobs waited up to 205 seconds for a runner while a run on `next` was active. Without that wait, its longest path adds up to 9 minutes.
+
+### Making the work itself smaller
+
+Dividing a job does not make its tests cheaper. These changes to the tests and the selection were measured on 28 December, in CI unless a line says otherwise.
+
+What helped:
+
+- In the sample above, about 40% of the heavy jobs repeated a check on exactly the files with which it had already passed. A pull request now reuses that result.
+- Pull requests saved their own copies of large caches. The Gradle dependencies of `next` were in the cache at 13:42 UTC and gone at 16:30, and BuildKit read a manifest whose layers no longer existed. GitHub removes caches above a quota of 10 GB, which is the likely reason. Without a cache, preparing a cluster took 212 to 296 seconds instead of about 115. Now only `next` saves the image stages and the Gradle dependencies.
+- Sandbox repeats the scenarios of Production with one pod and standalone Redis, which takes about 13 minutes of runner time. It now runs for a pull request that changes what differs between them, and always on `next`.
+- The screenshots share one sign-in, are encoded once and do not wait for the minimum time of the `Connecting` screen. See [the capture measurements](visual-performance.md#waiting-less-within-a-capture-28-december-2026).
+
+Four full runs of this work needed 8.0 to 12.2 minutes, measured to the last of these results. Sandbox, which an ordinary pull request no longer runs, is left out.
+
+| Run         | Preparing a cluster             | Production result | Server result         | UI Visual result |
+| ----------- | ------------------------------- | ----------------- | --------------------- | ---------------- |
+| 52337077360 | no cache                        | 10.2 min          | 10.5 min, not divided | 6.1 min          |
+| 52339660083 | cache of the previous run       | 7.5 min           | 8.0 min, not divided  | 6.6 min          |
+| 52341479022 | no cache, 84 s without a runner | 12.2 min          | 5.2 min               | 6.5 min          |
+| 52344268842 | 183 to 209 s                    | 9.7 min           | 6.7 min               | 6.1 min          |
+
+Replaying the 48 hours above with the times of the run with a cache and the current selection moves the median of a pull request run from 9.8 to 5.5 minutes, the 90th percentile from 14.2 to 7.5, and all waiting together from 24 to 14 hours. This is an estimate: it assumes a cache and free runners.
+
+What did not help, and is not used:
+
+- Three JVMs for the tests of the web application: 206 seconds instead of 197 on a runner with four CPUs. Each JVM warmed up on its own, and the tests took 485 seconds in total.
+- Skipping the minimum time of the `Connecting` screen in the end-to-end scenarios. Added up, the Production scenarios took 508, 566 and 661 seconds in runs 52337077360, 52339660083 and 52341479022, and 613 before. In Sandbox they took 535 and 534 seconds in the first and the last of these runs, and 516 before. Differences between runners are larger than any gain.
+
 ## Server performance evidence (December 2026)
 
 [Issue #411](https://github.com/taskmigo/taskmigo/issues/411) records the experiments and exact revisions. The last experiment on [run 48493937862](https://github.com/taskmigo/taskmigo/actions/runs/48493937862) passed 708 ordinary tests, with 199 successful reset requests, nine capture-only operations and 190 replacements. Steady-state mean/P95 were 24.74/31.69 ms versus 66.91/85.31 ms on the earlier volume fixture ([run 48465286807](https://github.com/taskmigo/taskmigo/actions/runs/48465286807)); no steady-state reset reached 100 ms. The capture-only optimization eliminated nine redundant replacements. The controlled four-variant benchmark measured 38.52/27.81/29.37/21.20 ms mean reset for volume WAL_LOG, tmpfs WAL_LOG, tmpfs FILE_COPY and tmpfs FILE_CLONE respectively (40 measured samples each). Including first checkout/query, the two tmpfs WAL_LOG and FILE_CLONE means were 43.69 and 42.71 ms; the end-to-end difference was small. Full-suite class-end tmpfs usage reached approximately 73.3 MiB of the 512 MiB mount; highest observed individual container memory peak was approximately 143 MiB. These are sampled observations, not guarantees of peak storage or host memory. The ordinary workflow retains phase timings but no longer runs the opt-in benchmark or class-end container diagnostics. No production durability settings are changed.

@@ -14,91 +14,32 @@ jobs:
     outputs:
       selection: ${{ steps.plan.outputs.selection }}
     steps:
-      - name: Checkout exact revision
+      - name: Checkout the verified revision
         uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
       - name: Test impact and gate contracts
         run: node --test .github/ci/*.test.mjs .github/ci/integration/*.test.mjs
 
-      - name: Prepare change impact regression fixture
-        run: node .github/ci/impact-fixture.mjs prepare
-
-      - name: Match regression fixture with production filters
-        id: fixture
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        with:
-          token: ""
-          base: HEAD
-          working-directory: ${{ runner.temp }}/impact-fixture
-          filters: ${{ github.workspace }}/.github/ci/filters.yaml
-          predicate-quantifier: some-with-excludes
-          list-files: json
-
-      - name: Verify actual filter routing
-        env:
-          FIXTURE_OUTPUTS: ${{ toJSON(steps.fixture.outputs) }}
-        run: node .github/ci/impact-fixture.mjs verify
-
-      - name: Establish exact Git range
-        id: range
-        uses: actions/github-script@v9.0.0
-        with:
-          script: |
-            const { evidenceFromEnvironment } = await import(process.env.GITHUB_WORKSPACE + "/.github/ci/impact.mjs");
-            const evidence = evidenceFromEnvironment();
-            core.setOutput("evidence", JSON.stringify(evidence));
-            core.setOutput("base", evidence.base || "");
-            core.setOutput("head", evidence.head || "");
-
-      - name: Detect changed paths
-        id: changes
-        if: steps.range.outputs.base != ''
+      # A cache of a pull request is visible to its own runs only.
+      - name: Restore what this pull request already verified
+        if: github.event_name == 'pull_request'
         continue-on-error: true
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        uses: actions/cache/restore@v6.1.0
         with:
-          token: ""
-          base: ${{ steps.range.outputs.base }}
-          ref: ${{ steps.range.outputs.head }}
-          filters: .github/ci/filters.yaml
-          predicate-quantifier: some-with-excludes
-          list-files: json
+          path: verified-inputs.json
+          key: verified-inputs-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: verified-inputs-
 
       - name: Plan verification
         id: plan
         uses: actions/github-script@v9.0.0
-        env:
-          CI_EVIDENCE: ${{ steps.range.outputs.evidence }}
-          FILTER_OUTCOME: ${{ steps.changes.outcome }}
-          FILES_ALL: ${{ steps.changes.outputs.all_files }}
-          FILES_SHARED: ${{ steps.changes.outputs.shared_files }}
-          FILES_POLICY: ${{ steps.changes.outputs.policy_files }}
-          FILES_CLIENT: ${{ steps.changes.outputs.client_files }}
-          FILES_DOCKERFILES: ${{ steps.changes.outputs.dockerfiles_files }}
-          FILES_KUBERNETES_INTEGRATION: ${{ steps.changes.outputs.kubernetes_integration_files }}
-          FILES_MARKDOWN: ${{ steps.changes.outputs.markdown_files }}
-          FILES_MISE: ${{ steps.changes.outputs.mise_files }}
-          FILES_QODANA: ${{ steps.changes.outputs.qodana_files }}
-          FILES_SERVER: ${{ steps.changes.outputs.server_files }}
-          FILES_SHADCN_PROVENANCE: ${{ steps.changes.outputs.shadcn_provenance_files }}
-          FILES_TRACEABILITY: ${{ steps.changes.outputs.traceability_files }}
-          FILES_YAML: ${{ steps.changes.outputs.yaml_files }}
-          FILES_UI_VISUAL: ${{ steps.changes.outputs.ui_visual_files }}
         with:
           script: |
-            const { planFromFilters } = await import(process.env.GITHUB_WORKSPACE + "/.github/ci/impact.mjs");
-            const files = Object.fromEntries(
-              Object.entries(process.env)
-                .filter(([key]) => key.startsWith("FILES_"))
-                .map(([key, value]) => [key.slice(6).toLowerCase(), value])
-            );
-            const plan = planFromFilters(JSON.parse(process.env.CI_EVIDENCE), process.env.FILTER_OUTCOME, files);
-            core.setOutput("selection", JSON.stringify(plan));
-            core.info(plan.reason);
-            core.info("Selected verification: " + plan.selected.join(", "));
+            const { planRun } = await import(process.env.GITHUB_WORKSPACE + "/.github/ci/impact.mjs");
+            core.setOutput("selection", JSON.stringify(planRun({ context, core })));
 
   policy:
     name: Policy
@@ -144,6 +85,35 @@ jobs:
       pull-requests: write
       statuses: write
     uses: ./.github/workflows/kubernetes-integration.yaml
+    with:
+      environment: Production (2 pods)
+      id: production
+      topology: multi-node
+      replicas: 2
+      redis: sentinel
+      parts: |
+        [
+          { "name": "scenarios-1", "part": "scenarios", "shard": "1/2" },
+          { "name": "scenarios-2", "part": "scenarios", "shard": "2/2" },
+          { "name": "isolated", "part": "isolated", "shard": "1/1" }
+        ]
+
+  kubernetes_sandbox:
+    name: Kubernetes Integration
+    needs: plan
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'kubernetes_sandbox') }}
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    uses: ./.github/workflows/kubernetes-integration.yaml
+    with:
+      environment: Sandbox (1 pod)
+      id: sandbox
+      topology: single-node
+      replicas: 1
+      redis: standalone
+      parts: '[{ "name": "all", "part": "", "shard": "1/1" }]'
 
   markdown:
     name: Markdown
@@ -232,6 +202,7 @@ jobs:
       - dockerfiles
       - formatting
       - kubernetes_integration
+      - kubernetes_sandbox
       - markdown
       - mise
       - qodana
@@ -247,6 +218,31 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+
+      # Before the verdict, and also after a cancellation, so that the next push keeps every check that passed.
+      - name: Collect what this pull request verified
+        id: verified
+        if: ${{ github.event_name == 'pull_request' && needs.plan.result == 'success' }}
+        continue-on-error: true
+        uses: actions/github-script@v9.0.0
+        env:
+          CI_SELECTION: ${{ needs.plan.outputs.selection }}
+          CI_NEEDS: ${{ toJSON(needs) }}
+        with:
+          script: |
+            const { writeFile } = await import("node:fs/promises");
+            const { verifiedInputs } = await import(process.env.GITHUB_WORKSPACE + "/.github/ci/impact.mjs");
+            const verified = verifiedInputs(JSON.parse(process.env.CI_SELECTION), JSON.parse(process.env.CI_NEEDS));
+            await writeFile("verified-inputs.json", JSON.stringify(verified));
+            core.setOutput("found", verified.length > 0);
+
+      - name: Save what this pull request verified
+        if: ${{ steps.verified.outputs.found == 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: verified-inputs.json
+          key: verified-inputs-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Require successful verification
         uses: actions/github-script@v9.0.0

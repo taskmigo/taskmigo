@@ -27,8 +27,9 @@ jobs:
           cache_key_prefix: mise-java-node-pnpm
           working_directory: client
 
-      - name: Cache Gradle dependencies
-        uses: actions/cache@v6.1.0
+      # The Server workflow saves them on next, because a run here does not download every one.
+      - name: Restore Gradle dependencies
+        uses: actions/cache/restore@v6.1.0
         with:
           path: |
             ~/.gradle/caches
