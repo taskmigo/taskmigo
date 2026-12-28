@@ -122,7 +122,7 @@ class UserController {
     ResponseEntity<ApiResponse<Detail, ApiResponse.BasicMeta>> read(@PathVariable UUID userId) {
         ResolvedObjectAuthorization<UserInfo> authorization = this.objectAuthorization.resolve();
         UserInfo user = this.users.read(userId, authorization.predicate());
-        AccessAssembler.Result access = this.access.assemble(
+        AccessAssembler.Result access = this.access.assembleForUser(
             this.memberships.groupsForUser(AccessScope.INSTANCE, userId),
             this.users.roleIds(userId)
         );

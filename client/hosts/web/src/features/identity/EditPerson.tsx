@@ -28,8 +28,13 @@ import { PersonAvatar } from "./PersonParts.tsx";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useUnsavedChanges, useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
-function toChoices(items: readonly { id: string; code: string; displayName: string }[] | undefined): Choice[] {
-  return (items ?? []).map(({ id, code, displayName }) => ({ id, code, displayName }));
+function toChoices(items: readonly Choice[] | undefined): Choice[] {
+  return (items ?? []).map(({ id, code, displayName, mandatory }) => ({
+    id,
+    code,
+    displayName,
+    ...(mandatory && { mandatory }),
+  }));
 }
 
 /** Edit a person: profile and direct assignments change; the username is fixed and inherited access is context. */
@@ -146,6 +151,7 @@ function Editor({
       kind,
       description: t(kind === "roles" ? "pickerRoles" : "pickerGroups"),
       selected: form.state.values[kind],
+      fixed: form.state.values[kind].filter((item) => item.mandatory),
     });
 
     if (picked) {

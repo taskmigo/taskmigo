@@ -71,6 +71,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
     private UUID customManager = new UUID(0, 0);
     private UUID member = new UUID(0, 0);
     private UUID administratorRole = new UUID(0, 0);
+    private UUID global = new UUID(0, 0);
 
     SystemOperatorAssignmentIntegrationTest(
         AuthorizationProvisioningService authorization,
@@ -98,6 +99,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
         );
         this.systemOperator = installed.role("system-operator");
         this.administratorRole = installed.role("administrator");
+        this.global = installed.group("global");
         this.administrator = this.user(List.of(this.administratorRole), List.of());
         UUID customRole = this.role(List.of());
         this.api()
@@ -153,7 +155,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
             JsonNode target = this.read(path);
             assertThat(target.toString()).doesNotContain("Changed");
             assertThat(assigned(target, "roles")).isEmpty();
-            assertThat(assigned(target, "groups")).isEmpty();
+            assertThat(assigned(target, "groups")).isSubsetOf(this.global);
         });
     }
 
@@ -318,13 +320,13 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
         String groups = "{\"groupIds\":[\"" + group + "\",\"" + otherGroup + "\"]}";
 
         // Act
-        String personAnswer = this.send(this.administrator, "PATCH", person, groups);
+        String personAnswer = this.send(this.administrator, "PATCH", person, this.keepingGlobal(groups));
         String groupAnswer = this.send(this.administrator, "PATCH", parentGroup, groups);
         String roleAnswer = this.send(this.administrator, "PATCH", parentRole, roles(role, otherRole));
 
         // Assert
         assertThat(List.of(personAnswer, groupAnswer, roleAnswer)).containsOnly("200");
-        assertThat(assigned(this.read(person), "groups")).containsExactlyInAnyOrder(group, otherGroup);
+        assertThat(assigned(this.read(person), "groups")).containsExactlyInAnyOrder(this.global, group, otherGroup);
         assertThat(assigned(this.read(parentGroup), "groups")).containsExactlyInAnyOrder(group, otherGroup);
         assertThat(assigned(this.read(parentRole), "roles")).containsExactlyInAnyOrder(role, otherRole);
     }
@@ -529,12 +531,21 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
             "POST person with " + way,
             create("users", person.formatted(unique("person"), access)),
             "PATCH person with " + way,
-            new Change("PATCH", "/api/v0/users/" + targets.person(), "{\"lastName\":\"Changed\"," + access + "}"),
+            new Change(
+                "PATCH",
+                "/api/v0/users/" + targets.person(),
+                "{\"lastName\":\"Changed\"," + this.keepingGlobal(access) + "}"
+            ),
             "POST group with " + way,
             create("groups", named(access)),
             "PATCH group with " + way,
             new Change("PATCH", "/api/v0/groups/" + targets.group(), renamed(access))
         );
+    }
+
+    /// A replacement of a person's Groups always names the Global Group, which nobody can leave.
+    private String keepingGlobal(String body) {
+        return body.replace("\"groupIds\":[", "\"groupIds\":[\"" + this.global + "\",");
     }
 
     private static Change create(String resource, String body) {

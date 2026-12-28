@@ -223,6 +223,7 @@ class GroupController {
         String displayName,
         @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String description,
         boolean managed,
+        @Schema(description = "Whether every User belongs to this Group.") boolean mandatory,
         List<Response> children
     ) {
         static Response from(GroupInfo group) {
@@ -232,6 +233,7 @@ class GroupController {
                 group.displayName(),
                 group.description(),
                 group.managed(),
+                group.mandatory(),
                 group.children().stream().map(Response::from).toList()
             );
         }

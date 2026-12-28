@@ -32,8 +32,17 @@ public class AccessAssembler {
         this.statements = statements;
     }
 
+    /// Resolves the Groups and Roles of a User, marking the assignment that the User can never lose.
+    public Result assembleForUser(Collection<UUID> groupIds, Collection<UUID> roleIds) {
+        return this.assemble(groupIds, roleIds, true);
+    }
+
     /// Resolves the Groups and Roles reached from the directly assigned ones.
     public Result assemble(Collection<UUID> groupIds, Collection<UUID> roleIds) {
+        return this.assemble(groupIds, roleIds, false);
+    }
+
+    private Result assemble(Collection<UUID> groupIds, Collection<UUID> roleIds, boolean ofUser) {
         List<GroupInfo> assignedGroups = this.groups.groupsByIds(groupIds);
         List<RoleInfo> assignedRoles = this.roles.rolesByIds(roleIds);
         Set<UUID> assignedGroupIds = new HashSet<>();
@@ -79,14 +88,14 @@ public class AccessAssembler {
             new AccessSet(
                 assignedGroups
                     .stream()
-                    .map(g -> reference(g.id(), g.code(), g.displayName()))
+                    .map(g -> reference(g.id(), g.code(), g.displayName(), ofUser && g.mandatory()))
                     .toList(),
                 inherited(inheritedGroups)
             ),
             new AccessSet(
                 assignedRoles
                     .stream()
-                    .map(r -> reference(r.id(), r.code(), r.displayName()))
+                    .map(r -> reference(r.id(), r.code(), r.displayName(), false))
                     .toList(),
                 inherited(inheritedRoles)
             )
@@ -144,8 +153,8 @@ public class AccessAssembler {
         return all;
     }
 
-    private static AccessSet.Reference reference(UUID id, String code, String displayName) {
-        return new AccessSet.Reference(id, code, displayName);
+    private static AccessSet.Reference reference(UUID id, String code, String displayName, boolean mandatory) {
+        return new AccessSet.Reference(id, code, displayName, mandatory);
     }
 
     private static Inheritance inheritance(Map<UUID, Inheritance> entries, UUID id, String code, String displayName) {

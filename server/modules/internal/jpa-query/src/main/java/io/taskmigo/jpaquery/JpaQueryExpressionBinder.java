@@ -281,11 +281,12 @@ public final class JpaQueryExpressionBinder {
         return expression instanceof QueryExpression.Literal literal ? literal.value() : null;
     }
 
-    private static @Nullable Object coerce(@Nullable Object value, Class<?> type) {
+    static @Nullable Object coerce(@Nullable Object value, Class<?> type) {
         if (value == null || type.isInstance(value)) {
             return value;
         }
         return switch (value) {
+            case Boolean flag when type == boolean.class -> flag;
             case String text when type == UUID.class -> UUID.fromString(text);
             case String text when type == Instant.class -> Instant.parse(text);
             case String text when type == LocalDate.class -> LocalDate.parse(text);

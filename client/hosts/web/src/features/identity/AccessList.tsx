@@ -247,6 +247,9 @@ export function AccessList({
             <span title={row.item.displayName} className={`line-clamp-2 break-words ${labelTones[row.state]}`}>
               {row.item.displayName}
             </span>
+            {row.item.mandatory && row.state === "assigned" && (
+              <span className="block text-xs break-words text-muted-foreground">{t("mandatory")}</span>
+            )}
             {row.item.description && (
               <span title={row.item.description} className="line-clamp-2 text-xs break-words text-muted-foreground">
                 {row.item.description}
@@ -272,7 +275,7 @@ export function AccessList({
             {editText("undo")}
           </Button>
         )}
-        {owner && row.state === "assigned" && (
+        {owner && row.state === "assigned" && !row.item.mandatory && (
           <button
             type="button"
             className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50 pointer-coarse:size-11"

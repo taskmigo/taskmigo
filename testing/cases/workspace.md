@@ -78,6 +78,8 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@INSTALLATION-FR-0007` `@AUTHORIZATION-AC-0024` `@AUTHORIZATION-FR-0019` `@integration` `@high`
 - [x] TKT-802: When a manager added a Role to the default Organization and removed the grant of the admin account, another migration leaves both as they are.\
       `@AUTHORIZATION-AC-0024` `@AUTHORIZATION-FR-0019` `@integration` `@high`
+- [ ] TKT-824: Every installed User belongs to Global, also one whose declaration does not name it, and a repeated migration keeps the membership and records no change.\
+      `@INSTALLATION-AC-0002` `@integration` `@high`
 
 ## Organization and Project
 

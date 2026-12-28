@@ -19,6 +19,7 @@ import io.taskmigo.identity.user.application.internal.UserCommandService;
 import io.taskmigo.identity.user.domain.User;
 import io.taskmigo.identity.user.domain.UserRuleViolation;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -66,6 +67,13 @@ public class UserRegistrationApplicationService implements UserRegistrationServi
         Set<UUID> requestedRoleIds = roleIds == null ? Set.of() : Set.copyOf(roleIds);
         Set<UUID> requestedGroupIds = groupIds == null ? Set.of() : Set.copyOf(groupIds);
         this.groups.requireGroups(AccessScope.INSTANCE, requestedGroupIds);
+        UUID globalId = this.groups
+            .globalGroupId()
+            .orElseThrow(() ->
+                new UserException(UserException.Type.CONFLICT, "The Global Group is not installed, so nobody can join")
+            );
+        Set<UUID> allGroupIds = new HashSet<>(requestedGroupIds);
+        allGroupIds.add(globalId);
 
         UUID userId;
         try {
@@ -74,10 +82,13 @@ public class UserRegistrationApplicationService implements UserRegistrationServi
             throw new UserException(UserException.Type.INVALID_INPUT, exception.detail(), exception);
         }
 
+        // What every User has through Global is not given by the caller, so delegation judges only what comes on top.
+        this.memberships.addMember(AccessScope.INSTANCE, globalId, userId);
+        AccessState baseline = this.access.ofUser(userId);
         this.grantAssignments.setRoles(AccessScope.INSTANCE, IdentitySubjects.user(userId), requestedRoleIds);
-        this.memberships.setGroupsForUser(AccessScope.INSTANCE, userId, requestedGroupIds);
+        this.memberships.setGroupsForUser(AccessScope.INSTANCE, userId, allGroupIds);
         AccessState given = this.access.ofUser(userId);
-        delegation.require(new AccessChange(AccessScope.INSTANCE, AccessState.NOTHING, given));
+        delegation.require(new AccessChange(AccessScope.INSTANCE, baseline, given));
         this.audits.record("user", userId, AuditOperation.CREATE, () -> {
             User created = this.users.findByIdForUpdate(userId).orElseThrow();
             return AuditChanges.builder()
@@ -86,7 +97,7 @@ public class UserRegistrationApplicationService implements UserRegistrationServi
                 .changed("firstName", null, created.profile().firstName())
                 .changed("lastName", null, created.profile().lastName())
                 .changed("roleIds", null, ordered(requestedRoleIds))
-                .changed("groupIds", null, ordered(requestedGroupIds))
+                .changed("groupIds", null, ordered(allGroupIds))
                 .build();
         });
         return userId;

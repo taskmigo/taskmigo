@@ -31,16 +31,21 @@ class GroupOperationQuerySchemaTest {
     @Mock
     private SingularAttribute<GroupEntity, String> description;
 
+    @Mock
+    private SingularAttribute<GroupEntity, Boolean> managed;
+
     @BeforeEach
     void configureMetamodel() {
         configure(this.id, "id", UUID.class, false);
         configure(this.code, "code", String.class, false);
         configure(this.displayName, "displayName", String.class, false);
         configure(this.description, "description", String.class, true);
+        configure(this.managed, "managed", Boolean.class, false);
         GroupEntity_.id = this.id;
         GroupEntity_.code = this.code;
         GroupEntity_.displayName = this.displayName;
         GroupEntity_.description = this.description;
+        GroupEntity_.managed = this.managed;
     }
 
     @Test
@@ -50,6 +55,9 @@ class GroupOperationQuerySchemaTest {
         assertThat(schema.field(QueryPath.parse("code")))
             .get()
             .satisfies(field -> assertThat(field.operators()).containsExactlyInAnyOrder(EQ, NE, CONTAINS));
+        assertThat(schema.field(QueryPath.parse("managed")))
+            .get()
+            .satisfies(field -> assertThat(field.operators()).containsExactlyInAnyOrder(EQ, NE));
         assertThat(schema.field(QueryPath.parse("childGroups"))).isEmpty();
     }
 

@@ -7,6 +7,8 @@ import {
   createRole,
   groupDetail,
   initialAccess,
+  installedGroup,
+  installedRole,
   roleDetail,
   statements,
 } from "./access-resources.ts";
@@ -152,6 +154,10 @@ function accessReference({ id, code, displayName }) {
   return { id, code, displayName };
 }
 
+// Every person belongs to the installed Global Group, which grants them Basic User.
+const mandatoryGroup = { ...accessReference(installedGroup), mandatory: true };
+const basicUser = inherited(installedRole, { kind: "GROUP", ...installedGroup });
+
 function inherited(item, ...sources) {
   return {
     ...accessReference(item),
@@ -236,8 +242,8 @@ function crowdedAccess() {
   }));
 
   return {
-    groups: { assigned: assignedGroups.map(accessReference), inherited: inheritedGroups },
-    roles: { assigned: assignedRoles.map(accessReference), inherited: inheritedRoles },
+    groups: { assigned: [mandatoryGroup, ...assignedGroups.map(accessReference)], inherited: inheritedGroups },
+    roles: { assigned: assignedRoles.map(accessReference), inherited: [...inheritedRoles, basicUser] },
   };
 }
 
@@ -434,12 +440,17 @@ function accessHandlers(scopedAccess, scopeOf, { kind, detail, create }) {
 
   return [
     // The installed entry shows only where a scenario manages Groups and Roles.
-    http.get("/api/v0/" + kind, ({ request }) =>
-      listAssignable(
+    // Add person asks for the installed entries alone, to show the Group that everyone joins.
+    http.get("/api/v0/" + kind, ({ request }) => {
+      const filter = new URL(request.url).searchParams.get("filterBy");
+      const onlyManaged = filter === "object.managed == true";
+      const showsManaged = onlyManaged || scopeOf(request)?.startsWith("access-management:");
+
+      return listAssignable(
         request,
-        accessFor(request)[kind].filter((item) => !item.managed || scopeOf(request)?.startsWith("access-management:")),
-      ),
-    ),
+        accessFor(request)[kind].filter((item) => (item.managed ? showsManaged : !onlyManaged)),
+      );
+    }),
     http.post("/api/v0/" + kind, async ({ request }) => {
       if (!scopeOf(request)) return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
       const body = await request.json();
@@ -724,7 +735,7 @@ export function createWorkspaceHandlers() {
             ? crowdedAccess()
             : {
                 groups: {
-                  assigned: [accessReference(groups[1]), accessReference(groups[0])],
+                  assigned: [mandatoryGroup, accessReference(groups[1]), accessReference(groups[0])],
                   inherited: [inherited(groups[2], { kind: "GROUP", ...groups[1] }, { kind: "GROUP", ...groups[0] })],
                 },
                 roles: {
@@ -732,6 +743,7 @@ export function createWorkspaceHandlers() {
                   inherited: [
                     inherited(roles[0], { kind: "ROLE", ...roles[1] }),
                     inherited(roles[2], { kind: "GROUP", ...groups[1] }),
+                    basicUser,
                   ],
                 },
               }),

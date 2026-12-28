@@ -1,5 +1,7 @@
 package io.taskmigo.identity.membership.application;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -7,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.identity.group.application.api.GroupService;
+import io.taskmigo.identity.user.UserException;
 import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.application.internal.UserCommandService;
 import io.taskmigo.identity.user.domain.User;
@@ -110,6 +113,36 @@ class DefaultMembershipServiceTest {
         verify(groups).requireGroups(AccessScope.INSTANCE, Set.of(groupId));
         verify(users).findByIdForUpdate(userId);
         verify(memberships).add(groupId, userId);
+    }
+
+    /**
+     * Verifies that a replacement cannot take a User out of the Global Group.
+     *
+     * Given: a User belongs to Global and another Group, and the desired Groups leave Global out.
+     * Expect: a conflict, and no membership is added or removed.
+     */
+    @Test
+    @DisplayName("refuses a replacement that leaves out the Global Group")
+    void shouldRefuseReplacementWhenGlobalWouldBeRemoved() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        UUID global = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        MembershipRepository memberships = mock(MembershipRepository.class);
+        when(memberships.groupsForUser(userId)).thenReturn(List.of(global));
+        GroupService groups = mock(GroupService.class);
+        when(groups.ownedGroups(AccessScope.INSTANCE, List.of(global))).thenReturn(Set.of(global));
+        when(groups.globalGroupId()).thenReturn(Optional.of(global));
+        UserCommandService users = mock(UserCommandService.class);
+        when(users.findByIdForUpdate(userId)).thenReturn(Optional.of(activeUser(userId)));
+        var service = new DefaultMembershipService(memberships, groups, users);
+
+        // Act + Assert
+        assertThatThrownBy(() -> service.setGroupsForUser(AccessScope.INSTANCE, userId, Set.of(other)))
+            .isInstanceOf(UserException.class)
+            .hasMessageContaining("Global");
+        verify(memberships, never()).add(any(), any());
+        verify(memberships, never()).remove(any(), any());
     }
 
     private static User activeUser(UUID id) {

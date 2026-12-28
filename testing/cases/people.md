@@ -22,6 +22,37 @@ Requirements: [people.md](../../docs/product/people.md).
       `@USER-UI-0001` `@feature` `@low`
 - [x] TKT-264: Groups and Roles cannot be changed on the screen while a new person is sent, so that it never shows other access than the person gets.\
       `@USER-UI-0001` `@feature` `@medium`
+- [x] TKT-814: A new User belongs to Global once and inherits Basic User and nothing more, whether no Group, other Groups or Global itself was selected.\
+      `@USER-BR-0005` `@USER-FR-0004` `@integration` `@high`
+- [ ] TKT-815: A registration that cannot add Global membership is refused and leaves no User, assignment or audit entry.\
+      `@USER-FR-0004` `@USER-AC-0001` `@integration` `@high`
+- [x] TKT-816: The audit entry of a registration lists the Global Group, also when it was not selected.\
+      `@USER-FR-0004` `@integration` `@medium`
+- [x] TKT-825: Add person shows Global as assigned, offers no button to remove it and sends no Group for it.\
+      `@USER-UI-0001` `@USER-FR-0004` `@feature` `@medium`
+- [x] TKT-826: The Group picker of Add person shows Global as chosen and does not allow unchecking it.\
+      `@USER-UI-0001` `@USER-BR-0005` `@feature` `@medium`
+- [x] TKT-829: The server answers the request by which Add person looks up the Groups everyone belongs to, and returns Global marked as such.\
+      `@USER-UI-0001` `@USER-BR-0005` `@integration` `@high`
+- [x] TKT-827: A manager who may register people and has no Delegation Allow can register a User without selecting access.\
+      `@USER-BR-0005` `@AUTHORIZATION-BR-0036` `@integration` `@high`
+
+## See the Global Group
+
+- [x] TKT-920: A User with only the installed access lists only the Global Group, with a total of one, also when filtering, sorting or paging while other Groups exist.\
+      `@USER-BR-0005` `@AUTHORIZATION-BR-0004` `@integration` `@high`
+- [x] TKT-921: A User with only the installed access cannot open, change or delete any Group, Global included, by a direct request.\
+      `@USER-BR-0005` `@AUTHORIZATION-FR-0009` `@integration` `@high`
+- [x] TKT-922: A manager who may register people and has no Group grant of their own gets Global from the Group lookup of Add person and from its Group picker.\
+      `@USER-BR-0005` `@USER-UI-0001` `@integration` `@high`
+- [x] TKT-923: A User whose Role lets them see certain other Groups lists those and Global, and no others.\
+      `@USER-BR-0005` `@AUTHORIZATION-BR-0004` `@integration` `@medium`
+- [x] TKT-924: A User with only the installed access and no grant in an Organization or a Project is refused its Group list as before.\
+      `@USER-BR-0005` `@AUTHORIZATION-BR-0033` `@integration` `@high`
+- [x] TKT-925: A User with only the installed access whom a Deny keeps from listing Groups, or from seeing Global, no longer gets Global from the Group list.\
+      `@USER-BR-0005` `@AUTHORIZATION-FR-0009` `@integration` `@medium`
+- [ ] TKT-926: A User with only the installed access opens Groups from the navigation, sees Global alone, and on following it is told that the page is unavailable.\
+      `@USER-BR-0005` `@GROUP-UI-0002` `@e2e` `@medium`
 
 ## Update a User
 
@@ -45,6 +76,16 @@ Requirements: [people.md](../../docs/product/people.md).
       `@USER-UI-0005` `@GROUP-UI-0002` `@feature` `@low`
 - [x] TKT-274: After saving, the details show the new values.\
       `@USER-UI-0005` `@e2e` `@medium`
+- [x] TKT-817: A direct change that leaves Global out of a User's Groups, with an empty or a replacing list, is refused also for a System Operator and changes nothing.\
+      `@USER-BR-0005` `@USER-FR-0008` `@GROUP-FR-0003` `@integration` `@high`
+- [x] TKT-818: Replacing other Groups and Roles, including removing a direct Basic User Role, keeps Global and the inherited Basic User.\
+      `@USER-BR-0005` `@USER-FR-0008` `@integration` `@high`
+- [ ] TKT-819: Replacing a User's Groups in an Organization or a Project keeps their Global membership.\
+      `@USER-FR-0008` `@AUTHORIZATION-FR-0018` `@integration` `@medium`
+- [x] TKT-820: Editing a person offers no way to remove Global or its Basic User, and saving other changes to their Groups and Roles succeeds.\
+      `@USER-UI-0005` `@GROUP-FR-0003` `@feature` `@high`
+- [ ] TKT-828: A Group that has Global as a child Group offers to remove it on its edit page, without saying that everyone belongs to that Group.\
+      `@GROUP-UI-0002` `@feature` `@medium`
 
 ## Password
 
@@ -91,6 +132,8 @@ Requirements: [people.md](../../docs/product/people.md).
       `@USER-RETENTION-FR-0008` `@integration` `@high`
 - [ ] TKT-294: A Ticket and its history stay readable after their creator is erased.\
       `@USER-RETENTION-FR-0010` `@integration` `@medium`
+- [x] TKT-821: A User who belongs to Global can still be deleted, and the deletion ends the membership.\
+      `@USER-BR-0005` `@USER-RETENTION-FR-0002` `@USER-RETENTION-AC-0001` `@integration` `@high`
 
 ## Retention setting
 
@@ -119,6 +162,8 @@ Requirements: [people.md](../../docs/product/people.md).
       `@GROUP-UI-0002` `@feature` `@medium`
 - [x] TKT-305: The access of a new Group or Role cannot be changed while it is sent and before the list opens, and the list opens.\
       `@GROUP-UI-0002` `@AUTHORIZATION-UI-0002` `@feature` `@medium`
+- [x] TKT-822: Nobody, including a System Operator, can rename, edit or delete Global or change its Roles or child Groups by a direct request.\
+      `@GROUP-FR-0003` `@GROUP-AC-0002` `@integration` `@high`
 
 ## People list
 
@@ -149,3 +194,5 @@ Requirements: [people.md](../../docs/product/people.md).
       `@USER-AC-0009` `@integration` `@high`
 - [ ] TKT-317: After an edit, the same person opened again shows the new access, not the earlier one.\
       `@USER-UI-0004` `@feature` `@medium`
+- [ ] TKT-823: A person registered without a selected Group shows Global as assigned and Basic User as inherited from Global.\
+      `@USER-UI-0003` `@USER-AC-0010` `@e2e` `@medium`

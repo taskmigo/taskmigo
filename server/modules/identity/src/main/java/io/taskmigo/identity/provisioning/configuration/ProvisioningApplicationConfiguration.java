@@ -5,6 +5,7 @@ import io.taskmigo.authorization.provisioning.application.api.ScopeAccessProvisi
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import io.taskmigo.identity.group.application.GroupHierarchyRepository;
+import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.group.application.internal.GroupCommandService;
 import io.taskmigo.identity.membership.application.api.MembershipService;
 import io.taskmigo.identity.provisioning.application.DefaultAccessScopeProvisioningService;
@@ -39,6 +40,7 @@ class ProvisioningApplicationConfiguration {
         SubjectGrantAssignmentService grantAssignments,
         SubjectGrantQueryService grantQueries,
         MembershipService memberships,
+        GroupService groupService,
         UserDeletionLifecycleService deletion,
         AuditRecorder audits
     ) {
@@ -47,6 +49,7 @@ class ProvisioningApplicationConfiguration {
             grantAssignments,
             grantQueries,
             memberships,
+            groupService,
             deletion,
             audits,
             Clock.systemUTC()

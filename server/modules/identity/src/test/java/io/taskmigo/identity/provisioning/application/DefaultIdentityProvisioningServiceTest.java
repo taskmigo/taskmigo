@@ -21,6 +21,7 @@ import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import io.taskmigo.identity.authorization.IdentitySubjects;
+import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.membership.application.api.MembershipService;
 import io.taskmigo.identity.provisioning.IdentityProvisioningException;
 import io.taskmigo.identity.provisioning.IdentityProvisioningResult;
@@ -46,6 +47,7 @@ import org.mockito.ArgumentMatchers;
 class DefaultIdentityProvisioningServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-09-30T00:00:00Z");
+    private static final UUID GLOBAL = UUID.randomUUID();
 
     /**
      * Verifies that provisioning composes a newly created User with managed grants and memberships.
@@ -86,7 +88,7 @@ class DefaultIdentityProvisioningServiceTest {
         assertThat(result).isEqualTo(new IdentityProvisioningResult<>(id, IdentityProvisioningResult.Change.CREATED));
         verify(grantAssignments).setRoles(AccessScope.INSTANCE, IdentitySubjects.user(id), Set.of(roleId));
         verify(grantAssignments).setStatements(AccessScope.INSTANCE, IdentitySubjects.user(id), Set.of());
-        verify(groups).setGroupsForUser(AccessScope.INSTANCE, id, Set.of(groupId));
+        verify(groups).setGroupsForUser(AccessScope.INSTANCE, id, Set.of(groupId, GLOBAL));
         verify(audits).record(eq("user"), eq(id), eq(AuditOperation.CREATE), any());
     }
 
@@ -142,7 +144,7 @@ class DefaultIdentityProvisioningServiceTest {
         assertThat(result).isEqualTo(new IdentityProvisioningResult<>(id, IdentityProvisioningResult.Change.UPDATED));
         verify(grantAssignments).setRoles(AccessScope.INSTANCE, IdentitySubjects.user(id), Set.of(newRole));
         verify(grantAssignments).setStatements(AccessScope.INSTANCE, IdentitySubjects.user(id), Set.of());
-        verify(groups).setGroupsForUser(AccessScope.INSTANCE, id, Set.of(newGroup));
+        verify(groups).setGroupsForUser(AccessScope.INSTANCE, id, Set.of(newGroup, GLOBAL));
         verify(audits).record(
             eq("user"),
             eq(id),
@@ -183,7 +185,7 @@ class DefaultIdentityProvisioningServiceTest {
         when(grantQueries.roleIds(AccessScope.INSTANCE, IdentitySubjects.user(id))).thenReturn(Set.of());
         when(grantQueries.statementIds(AccessScope.INSTANCE, IdentitySubjects.user(id))).thenReturn(Set.of());
         MembershipService groups = mock(MembershipService.class);
-        when(groups.groupsForUser(AccessScope.INSTANCE, id)).thenReturn(Set.of());
+        when(groups.groupsForUser(AccessScope.INSTANCE, id)).thenReturn(Set.of(GLOBAL));
         AuditRecorder audits = mock(AuditRecorder.class);
         var service = service(users, grantAssignments, grantQueries, groups, audits);
 
@@ -338,11 +340,14 @@ class DefaultIdentityProvisioningServiceTest {
         AuditRecorder audits,
         UserDeletionLifecycleService deletion
     ) {
+        GroupService groupDefinitions = mock(GroupService.class);
+        when(groupDefinitions.globalGroupId()).thenReturn(Optional.of(GLOBAL));
         return new DefaultIdentityProvisioningService(
             users,
             grantAssignments,
             grantQueries,
             groups,
+            groupDefinitions,
             deletion,
             audits,
             Clock.fixed(NOW, ZoneOffset.UTC)

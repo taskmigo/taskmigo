@@ -14,4 +14,10 @@ class JpaQueryExpressionBinderTest {
     void shouldEscapeLiteralLikeMetacharactersWhenBuildingContainsPattern() {
         assertThat(JpaQueryExpressionBinder.literalContainsPattern("a%b_c\\d")).isEqualTo("%a\\%b\\_c\\\\d%");
     }
+
+    @Test
+    @DisplayName("accepts a boolean value for a primitive boolean attribute")
+    void shouldAcceptBooleanWhenAttributeIsPrimitive() {
+        assertThat(JpaQueryExpressionBinder.coerce(true, boolean.class)).isEqualTo(true);
+    }
 }

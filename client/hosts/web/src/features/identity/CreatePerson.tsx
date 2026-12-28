@@ -1,6 +1,8 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
+import { useSDK } from "@taskmigo/sdk-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -10,7 +12,7 @@ import { Button } from "@taskmigo/ui/Button";
 import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { formLinkVariants } from "@taskmigo/ui/Form";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
-import { isExpiredSession, SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
+import { isExpiredSession, SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { Form } from "#/internal/shared/Form.tsx";
 import { routes } from "#/routes.ts";
 import { AccessList, type AccessSide } from "./AccessList.tsx";
@@ -45,6 +47,22 @@ export function CreatePerson() {
   const mutation = useCreatePerson();
   const { release } = useUnsavedChanges();
   const { open } = useDialogs();
+  const sdk = useSDK();
+
+  // Every person joins it, so it is shown with the access and is not part of what is chosen or sent.
+  const mandatory = useQuery({
+    queryKey: ["assignable", "groups", "mandatory"],
+    gcTime: 0,
+    queryFn: async ({ signal }) =>
+      unwrapSdkResult(await sdk.groups.list({ page: 1, pageSize: 100, managed: true }, { signal })),
+  });
+
+  const toFixed = (data: typeof mandatory.data): Choice[] =>
+    (data?.data ?? []).flatMap(({ id, code, displayName, mandatory }) =>
+      id && mandatory ? [{ id, code: code ?? "", displayName: displayName ?? code ?? id, mandatory }] : [],
+    );
+
+  const fixedGroups = toFixed(mandatory.data);
 
   const defaultValues: {
     firstName: string;
@@ -110,7 +128,16 @@ export function CreatePerson() {
       : undefined;
 
   async function pick(kind: "groups" | "roles") {
-    const picked = await open(AssignmentPicker, { kind, selected: form.state.values[kind] });
+    // The picker must not offer to uncheck a Group whose lookup is still under way.
+    let { data } = mandatory;
+
+    if (kind === "groups" && !mandatory.isSuccess) {
+      const result = await mandatory.refetch({ cancelRefetch: false });
+      data = result.data;
+    }
+
+    const fixed = kind === "groups" ? toFixed(data) : [];
+    const picked = await open(AssignmentPicker, { kind, selected: form.state.values[kind], fixed });
 
     if (picked) {
       form.setFieldValue(kind, picked);
@@ -119,12 +146,19 @@ export function CreatePerson() {
 
   const side = (current: readonly Choice[], kind: "groups" | "roles"): AccessSide => ({
     kind: kind === "groups" ? "group" : "role",
-    assigned: current,
+    assigned:
+      kind === "groups"
+        ? [...fixedGroups, ...current.filter((item) => !fixedGroups.some((fixed) => fixed.id === item.id))]
+        : current,
     inherited: [],
     edit: {
       original: [],
       addLabel: t(kind === "groups" ? "addGroups" : "addRoles"),
-      onChange: (next) => form.setFieldValue(kind, next),
+      onChange: (next) =>
+        form.setFieldValue(
+          kind,
+          next.filter((item) => !item.mandatory),
+        ),
       onAdd: () => void pick(kind),
     },
   });
@@ -175,6 +209,23 @@ export function CreatePerson() {
           </div>
         </PersonSection>
         <PersonSection id="create-access" title={t("access")}>
+          {mandatory.isError && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertTitle>{t("mandatoryUnavailableTitle")}</AlertTitle>
+              <AlertDescription>
+                {t("mandatoryUnavailable")}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-2"
+                  onClick={() => void mandatory.refetch()}
+                >
+                  {t("retry")}
+                </Button>
+              </AlertDescription>
+            </Alert>
+          )}
           <form.Subscribe selector={(state) => state.values}>
             {(values) => (
               <AccessList sides={[side(values.groups, "groups"), side(values.roles, "roles")]} disabled={saving} />

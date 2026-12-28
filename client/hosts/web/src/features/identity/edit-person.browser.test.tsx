@@ -90,3 +90,48 @@ test(
     await expect.element(name).toHaveValue("Grace");
   },
 );
+
+test(
+  "the Group everyone belongs to cannot be removed, also while other Groups are chosen",
+  { meta: { requirement: ["USER-UI-0005", "GROUP-FR-0003"], testcase: ["TKT-820:E-Fzavf-"] } },
+  async () => {
+    const global = { id: "g1", code: "global", displayName: "Global", mandatory: true };
+    const other = { id: "g2", code: "engineering", displayName: "Engineering" };
+    const update = vi.fn(async (_input: unknown) => ({ ok: true, value: { success: true } }));
+    const member = { ...person, groups: { assigned: [global, other], inherited: [] } };
+
+    render(
+      <IntlTestProvider>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <SDKProvider
+            sdk={
+              {
+                users: { get: async () => ({ ok: true, value: { success: true, data: member } }), update },
+                groups: { list: async () => ({ ok: true, value: { data: [global, other], meta: {} } }) },
+              } as never
+            }
+          >
+            <DialogScope>
+              <EditPerson id="p1" />
+            </DialogScope>
+          </SDKProvider>
+        </QueryClientProvider>
+      </IntlTestProvider>,
+    );
+
+    await expect.element(page.getByRole("button", { name: "Remove Engineering" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Remove Global" })).not.toBeInTheDocument();
+
+    await userEvent.click(page.getByRole("button", { name: "Add groups" }));
+    await expect.element(page.getByRole("checkbox", { name: /Global/ })).toBeDisabled();
+    await expect.element(page.getByRole("checkbox", { name: /Global/ })).toBeChecked();
+    await userEvent.click(page.getByRole("button", { name: "Cancel" }));
+
+    await userEvent.click(page.getByRole("button", { name: "Remove Engineering" }));
+    await userEvent.click(page.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(page.getByRole("button", { name: "Confirm and save" }));
+
+    await vi.waitFor(() => expect(update).toHaveBeenCalledOnce());
+    expect(update.mock.calls[0]?.[0]).toEqual({ id: "p1", groupIds: ["g1"] });
+  },
+);

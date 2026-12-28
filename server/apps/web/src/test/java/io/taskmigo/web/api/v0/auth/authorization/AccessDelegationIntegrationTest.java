@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.taskmigo.web.api.v0.testing.AccessScopeTestSupport;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -128,7 +129,7 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
                 "take the role from the person",
                 new Change("PATCH", place.at(grants(place, other)), with(Map.of(), "roleIds", broad)),
                 "take the group from the person",
-                new Change("PATCH", place.at(grants(place, third)), with(Map.of(), "groupIds"))
+                new Change("PATCH", place.at(grants(place, third)), this.groupsOfPerson(place))
             );
             List<@Nullable String> before = this.stored();
 
@@ -851,7 +852,7 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
         );
         ways.put(
             "group to a person",
-            new Change("PATCH", place.at(grants(place, targets.member())), with(Map.of(), "groupIds", group))
+            new Change("PATCH", place.at(grants(place, targets.member())), this.groupsOfPerson(place, group))
         );
         if (place.scope().isInstance()) {
             for (Map.Entry<String, UUID> access : Map.of("roleIds", role, "groupIds", group).entrySet()) {
@@ -928,9 +929,20 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
                 this.operator,
                 "PATCH",
                 place.at(grants(place, person)),
-                Map.of("roleIds", roles, "groupIds", groups)
+                Map.of(
+                    "roleIds",
+                    roles,
+                    "groupIds",
+                    Objects.requireNonNull(this.groupsOfPerson(place, groups.toArray(UUID[]::new)).get("groupIds"))
+                )
             ).status()
         ).isEqualTo(200);
+    }
+
+    /// Lists the Groups of a person there. In the Instance, everybody stays in the Global Group.
+    private Map<String, Object> groupsOfPerson(Place place, UUID... ids) {
+        Stream<UUID> stays = place.scope().isInstance() ? Stream.of(this.installed.group("global")) : Stream.of();
+        return with(Map.of(), "groupIds", Stream.concat(Arrays.stream(ids), stays).toArray(UUID[]::new));
     }
 
     private int setRoles(UUID by, Place place, UUID person, UUID... roles) {
