@@ -61,7 +61,6 @@ function fixture(run) {
           GITHUB_STEP_SUMMARY: join(temp, "summary"),
           RUNNER_TEMP: temp,
           ARTIFACT_ID: "1",
-          PR_NUMBER: "42",
           PR_STATE: "open",
           SOURCE_SHA: source,
           LIVE_SHA: source,
@@ -121,13 +120,13 @@ test("scheduled cleanup preserves active refs, expires legacy refs and rejects s
     const old = "2000-01-01T00:00:00Z";
     const inventory = (sha) =>
       "visual-review/pr-42\t" + sha + "\t" + old + "\nvisual-review/100-1\t" + first + "\t" + old;
-    execute(cleanup, { PR_NUMBER: "", INVENTORY: inventory(second) });
+    execute(cleanup, { INVENTORY: inventory(second) });
     assert.equal(refs(), ref);
     git("--git-dir", remote, "update-ref", legacy, first);
-    execute(cleanup, { PR_NUMBER: "", PR_STATE: "closed", INVENTORY: inventory(first) }, 1);
+    execute(cleanup, { PR_STATE: "closed", INVENTORY: inventory(first) }, 1);
     assert.equal(refs(), ref);
     assert.equal(tip(), second);
-    execute(cleanup, { PR_NUMBER: "", PR_STATE: "closed", INVENTORY: inventory(second).split("\n")[0] });
+    execute(cleanup, { PR_STATE: "closed", INVENTORY: inventory(second).split("\n")[0] });
     assert.equal(refs(), "");
   });
 });
@@ -166,9 +165,9 @@ test("scheduled cleanup retains five newest snapshots per open PR", () => {
         if (run >= 102) expected.push("refs/heads/" + name);
       }
     }
-    execute(cleanup, { PR_NUMBER: "", INVENTORY: inventory.join("\n") });
+    execute(cleanup, { INVENTORY: inventory.join("\n") });
     assert.deepEqual(refs().split("\n"), expected);
-    execute(cleanup, { PR_NUMBER: "42", PR_STATE: "closed", INVENTORY: inventory.slice(2, 7).join("\n") });
+    execute(cleanup, { PR_STATE: "closed", INVENTORY: inventory.slice(2, 7).join("\n") });
     assert.deepEqual(refs().split("\n"), expected.slice(5));
   });
 });

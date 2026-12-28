@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Removed the cleanup for closing a pull request, because none of its runs on 27 and 28 December started. The scheduled cleanup removes the same caches and visual review branches.
+time: 2026-12-28T17:50:00Z
