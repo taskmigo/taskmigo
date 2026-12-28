@@ -257,6 +257,8 @@ jobs:
             playwright: 1.65.2
             project: browser
             options: --project storybook
+            # Four browsers run at once.
+            workers: 1
           # The Browserslist minimums, each from the Playwright release that bundles it or the closest older version.
           - browsers: Chromium 125
             playwright: 1.44.1
@@ -312,7 +314,9 @@ jobs:
         env:
           # Firefox refuses to start when another user owns the home directory.
           HOME: /root
-        run: pnpm test --project '${{ matrix.project }}' --maxWorkers=2 ${{ matrix.options }}
+          # #745: Pages for each browser. Vitest does not apply its command-line option to browser projects.
+          VITEST_MAX_WORKERS: ${{ matrix.workers || 2 }}
+        run: pnpm test --project '${{ matrix.project }}' ${{ matrix.options }}
 
       - name: Upload browser failure screenshots
         if: ${{ failure() }}
