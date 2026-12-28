@@ -6,10 +6,24 @@ import static org.awaitility.Awaitility.await;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.zaxxer.hikari.HikariDataSource;
+import io.taskmigo.audit.context.AuditCause;
+import io.taskmigo.audit.context.AuditContext;
+import io.taskmigo.audit.context.AuditContexts;
+import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.provisioning.application.api.AuthorizationProvisioningService;
+import io.taskmigo.authorization.role.application.api.RoleService;
+import io.taskmigo.identity.provisioning.application.api.GroupProvisioningService;
 import io.taskmigo.identity.user.AuthenticationInfo;
 import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
+import io.taskmigo.web.api.v0.testing.InstalledAccess;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateGroupRequest;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateRoleRequest;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateStatementRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateUserRequest;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementApiTarget;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementTarget;
 import java.net.CookieManager;
 import java.net.CookiePolicy;
 import java.net.URI;
@@ -48,17 +62,26 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
     private static final Pattern CSRF = Pattern.compile("name=\"_csrf\"[^>]*content=\"([^\"]+)\"");
 
     private final UserService users;
+    private final RoleService roles;
+    private final AuthorizationProvisioningService authorization;
+    private final GroupProvisioningService groupProvisioning;
     private final JdbcTemplate jdbc;
     private final NimbusJwtEncoder tokens;
     private final HikariDataSource connections;
 
     ManagedPasswordIntegrationTest(
         UserService users,
+        RoleService roles,
+        AuthorizationProvisioningService authorization,
+        GroupProvisioningService groupProvisioning,
         JdbcTemplate jdbc,
         JWKSource<SecurityContext> keys,
         HikariDataSource connections
     ) {
         this.users = users;
+        this.roles = roles;
+        this.authorization = authorization;
+        this.groupProvisioning = groupProvisioning;
         this.jdbc = jdbc;
         this.tokens = new NimbusJwtEncoder(keys);
         this.connections = connections;
@@ -237,11 +260,218 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(change + audit).doesNotContain(TEMPORARY, hash);
     }
 
+    /// #737: Verifies the installed Denies outweigh password Allows of anyone who is not a System Operator.
+    /// Given: an Administrator, and a member of the Global Group whose own Role has the password Allows.
+    /// Expect: the check and the change are refused for every kind of target, and nothing about the target changes.
+    @Test
+    @Tag("issue:737")
+    @Tag("requirement:USER-FR-0009")
+    @Tag("requirement:USER-AC-0012")
+    @DisplayName("refuses a password change by anyone who is not a System Operator")
+    void shouldRefuseActorWhenNotSystemOperator() throws Exception {
+        // Arrange
+        InstalledAccess installed = this.installProductAccess();
+        UUID custom = this.createRole(Set.of());
+        this.api().roles().replaceStatements(custom, this.passwordAllows());
+        List<AuthenticationInfo> actors = List.of(
+            this.signedIn(Set.of(this.installedRole("administrator")), Set.of()),
+            this.signedIn(Set.of(custom), Set.of(installed.group("global")))
+        );
+        List<AuthenticationInfo> targets = List.of(
+            this.createUser(Set.of(this.installedRole("system-operator")), Set.of()),
+            this.createUser(Set.of(this.installedRole("administrator")), Set.of()),
+            this.createUser()
+        );
+
+        for (AuthenticationInfo actor : actors) {
+            for (AuthenticationInfo target : targets) {
+                // Act
+                HttpResponse<String> check = this.check(this.token(actor), target.id());
+                HttpResponse<String> temporary = this.setPassword(this.token(actor), target.id(), TEMPORARY, true);
+                HttpResponse<String> permanent = this.setPassword(this.token(actor), target.id(), CHOSEN, false);
+
+                // Assert
+                assertThat(List.of(check, temporary, permanent)).allSatisfy(response -> {
+                    assertThat(response.statusCode()).isEqualTo(403);
+                    assertThat(response.body()).contains("security.forbidden");
+                });
+                assertThat(this.entry(temporary)).containsEntry("allowed", false);
+                assertThat(this.current(target)).isEqualTo(target);
+            }
+        }
+    }
+
+    /// #737: Verifies every way of having the System Operator Role counts.
+    /// Given: an actor who has it directly, through a Group, a child Group, a parent Role or beside Administrator.
+    /// Expect: the actor sets the password of another System Operator, an Administrator and an ordinary User.
+    @Test
+    @Tag("issue:737")
+    @Tag("requirement:USER-FR-0009")
+    @Tag("requirement:USER-AC-0012")
+    @DisplayName("lets a direct or inherited System Operator set a password")
+    void shouldAllowActorWhenSystemOperatorIsDirectOrInherited() throws Exception {
+        // Arrange
+        this.installProductAccess();
+        UUID operator = this.installedRole("system-operator");
+        UUID parentRole = this.createRole(Set.of(operator));
+        UUID group = this.createGroup(Set.of(), Set.of(operator));
+        UUID parentGroup = this.createGroup(Set.of(this.createGroup(Set.of(), Set.of(operator))), Set.of());
+        List<AuthenticationInfo> actors = List.of(
+            this.signedIn(Set.of(operator), Set.of()),
+            this.signedIn(Set.of(parentRole), Set.of()),
+            this.signedIn(Set.of(), Set.of(group)),
+            this.signedIn(Set.of(), Set.of(parentGroup)),
+            this.signedIn(Set.of(operator, this.installedRole("administrator")), Set.of())
+        );
+        List<AuthenticationInfo> targets = List.of(
+            this.createUser(Set.of(operator), Set.of()),
+            this.createUser(Set.of(this.installedRole("administrator")), Set.of()),
+            this.createUser()
+        );
+
+        for (AuthenticationInfo actor : actors) {
+            for (AuthenticationInfo target : targets) {
+                // Act
+                int check = this.check(this.token(actor), target.id()).statusCode();
+                int change = this.setPassword(this.token(actor), target.id(), CHOSEN, true).statusCode();
+
+                // Assert
+                assertThat(List.of(check, change)).containsExactly(200, 200);
+                assertThat(this.current(target).passwordChangeRequired()).isTrue();
+            }
+        }
+    }
+
+    /// #737: Verifies a System Operator stays subject to Denies.
+    /// Given: one System Operator with a matching Request Deny and one with a matching Object Deny.
+    /// Expect: the change is refused and the target is unchanged.
+    @Test
+    @Tag("issue:737")
+    @Tag("requirement:USER-FR-0009")
+    @Tag("requirement:USER-AC-0012")
+    @DisplayName("refuses a System Operator whom a Deny covers")
+    void shouldRefuseSystemOperatorWhenDenied() throws Exception {
+        // Arrange
+        UUID denying = this.createRole(Set.of());
+        this.api()
+            .roles()
+            .replaceStatements(denying, List.of(this.createStatement("deny", "request", "POST", "return true;")));
+        UUID hiding = this.createRole(Set.of());
+        this.api()
+            .roles()
+            .replaceStatements(hiding, List.of(this.createStatement("deny", "object", "POST", "true")));
+        UUID operator = this.installedRole("system-operator");
+        AuthenticationInfo refused = this.signedIn(Set.of(operator, denying), Set.of());
+        AuthenticationInfo filtered = this.signedIn(Set.of(operator, hiding), Set.of());
+        AuthenticationInfo target = this.createUser();
+
+        // Act
+        int request = this.setPassword(this.token(refused), target.id(), CHOSEN, true).statusCode();
+        int object = this.setPassword(this.token(filtered), target.id(), CHOSEN, true).statusCode();
+
+        // Assert
+        assertThat(List.of(request, object)).containsExactly(403, 404);
+        assertThat(this.current(target)).isEqualTo(target);
+    }
+
+    /// #737: Verifies a sign-in does not keep what a removed Role gave.
+    /// Given: a System Operator and Administrator who passed the check, then loses the System Operator Role.
+    /// Expect: the change with the same token is refused and the target is unchanged.
+    @Test
+    @Tag("issue:737")
+    @Tag("requirement:USER-FR-0009")
+    @Tag("requirement:USER-AC-0012")
+    @DisplayName("refuses a password change after the actor lost the System Operator Role")
+    void shouldRefuseActorWhenSystemOperatorWasRemoved() throws Exception {
+        // Arrange
+        this.installProductAccess();
+        UUID administrator = this.installedRole("administrator");
+        AuthenticationInfo actor = this.signedIn(
+            Set.of(this.installedRole("system-operator"), administrator),
+            Set.of()
+        );
+        AuthenticationInfo target = this.createUser();
+        String token = this.token(actor);
+        int before = this.check(token, target.id()).statusCode();
+        this.api().patchJson("/api/v0/users/" + actor.id(), "{\"roleIds\":[\"%s\"]}".formatted(administrator));
+
+        // Act
+        int after = this.setPassword(token, target.id(), CHOSEN, true).statusCode();
+
+        // Assert
+        assertThat(List.of(before, after)).containsExactly(200, 403);
+        assertThat(this.current(target)).isEqualTo(target);
+    }
+
+    /// The shared fixture has no Administrator Role.
+    private InstalledAccess installProductAccess() {
+        AuditContext context = AuditContext.system(
+            "integration-fixture",
+            AuditExecutor.test("web-test"),
+            AuditCause.test("password")
+        );
+        return AuditContexts.call(context, () -> InstalledAccess.install(this.authorization, this.groupProvisioning));
+    }
+
+    private UUID installedRole(String code) {
+        return this.roles.rolesByCodes(AccessScope.INSTANCE, List.of(code)).getFirst().id();
+    }
+
+    private UUID createRole(Set<UUID> children) {
+        return this.api()
+            .roles()
+            .create(new CreateRoleRequest(unique("role"), null, children));
+    }
+
+    private UUID createGroup(Set<UUID> groups, Set<UUID> roleIds) {
+        return this.api()
+            .groups()
+            .create(new CreateGroupRequest(unique("group"), null, groups, roleIds));
+    }
+
+    private UUID createStatement(String effect, String scope, String method, String policy) {
+        return this.api()
+            .statements()
+            .create(
+                new CreateStatementRequest(
+                    unique("statement"),
+                    null,
+                    effect,
+                    scope,
+                    new StatementTarget(new StatementApiTarget(method, "/api/v0/users/[^/]+/password")),
+                    policy
+                )
+            );
+    }
+
+    private List<UUID> passwordAllows() {
+        return List.of(
+            this.createStatement("allow", "request", "GET", "return true;"),
+            this.createStatement("allow", "request", "POST", "return true;"),
+            this.createStatement("allow", "object", "POST", "true")
+        );
+    }
+
+    private static String unique(String prefix) {
+        return prefix + "-" + UUID.randomUUID().toString().replace("-", "");
+    }
+
+    /// Creates a User who has signed in, which needs a password.
+    private AuthenticationInfo signedIn(Set<UUID> roleIds, Set<UUID> groupIds) throws Exception {
+        AuthenticationInfo user = this.createUser(roleIds, groupIds);
+        assertThat(this.setPassword(user.id(), CHOSEN, false).statusCode()).isEqualTo(200);
+        return this.current(user);
+    }
+
     private AuthenticationInfo createUser() {
-        String username = "password-" + UUID.randomUUID().toString().replace("-", "");
+        return this.createUser(Set.of(), Set.of());
+    }
+
+    private AuthenticationInfo createUser(Set<UUID> roleIds, Set<UUID> groupIds) {
+        String username = unique("password");
         UUID id = this.api()
             .users()
-            .create(new CreateUserRequest(username, Set.of(), "Password", "Test", Set.of(), Set.of()));
+            .create(new CreateUserRequest(username, Set.of(), "Password", "Test", roleIds, groupIds));
         return this.users.findForAuthentication(id).orElseThrow();
     }
 
@@ -250,12 +480,25 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
     }
 
     private HttpResponse<String> check(UUID target) throws Exception {
-        return this.request("GET", "/api/v0/users/" + target + "/password", this.managerToken(), null);
+        return this.check(this.managerToken(), target);
+    }
+
+    private HttpResponse<String> check(String token, UUID target) throws Exception {
+        return this.request("GET", "/api/v0/users/" + target + "/password", token, null);
     }
 
     private HttpResponse<String> setPassword(UUID target, String password, boolean temporary) throws Exception {
+        return this.setPassword(this.managerToken(), target, password, temporary);
+    }
+
+    private HttpResponse<String> setPassword(
+        String token,
+        UUID target,
+        String password,
+        boolean temporary
+    ) throws Exception {
         String body = "{\"password\":\"%s\",\"changeRequired\":%s}".formatted(password, temporary);
-        return this.request("POST", "/api/v0/users/" + target + "/password", this.managerToken(), body);
+        return this.request("POST", "/api/v0/users/" + target + "/password", token, body);
     }
 
     private String managerToken() {

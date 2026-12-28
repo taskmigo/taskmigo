@@ -1,0 +1,6 @@
+---
+kind: security
+body: |-
+  Administrators and Users with Basic User can no longer set another User's password unless they are
+  also System Operators, so they cannot take over an account this way.
+time: 2026-12-28T09:30:00+07:00

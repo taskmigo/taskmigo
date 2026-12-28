@@ -462,3 +462,25 @@
     const has = role in rolesOfRoles([request.pathVariables.roleId]);
     return !mayGive && gives && !has;
   absent: false
+
+- code: system_operator_password_deny
+  description: Lets only a System Operator set another User's password.
+  effect: deny
+  scope: request
+  target:
+    api:
+      method: POST
+      path: /api/v0/users/[^/]+/password
+  policy: return !("system-operator" in rolesOfUsers([principal.id]));
+  absent: false
+
+- code: system_operator_password_permission_deny
+  description: Lets only a System Operator check whether they may set another User's password.
+  effect: deny
+  scope: request
+  target:
+    api:
+      method: GET
+      path: /api/v0/users/[^/]+/password
+  policy: return !("system-operator" in rolesOfUsers([principal.id]));
+  absent: false

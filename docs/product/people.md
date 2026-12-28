@@ -70,9 +70,9 @@ Automatic Global membership is an approved pending change tracked in [#453](http
 
 ### USER-FR-0009 — Set a person's password
 
-**Actor:** An authorized manager.
+**Actor:** A System Operator, or a manager whom Statements allow and no installed Deny covers.
 
-**Preconditions:** The target is another ACTIVE human User. The signed-in User, the protected System User and inactive Users cannot be targeted. Request and Object Statements decide eligibility, including other Administrators; no additional Role hierarchy is imposed.
+**Preconditions:** Installed Denies on Basic User and Administrator refuse everyone who has either Role without also having the System Operator Role of the Instance, directly or through a Group or parent Role, whatever other Statements allow them. A User who has neither Role is decided by their other Statements. The target is another ACTIVE human User. The signed-in User, the protected System User and inactive Users cannot be targeted. The actor also needs Request and Object permission for the target, so an applicable Deny still refuses a System Operator. No other Role hierarchy or comparison between the actor and the target is imposed.
 
 **Business rules (USER-FR-0009):** The manager enters only the new password and its confirmation, never the User's current password or their own. The new password follows the [shared policy](workspace.md#authentication-fr-0006--mandatory-password-change). A temporary password must be replaced before normal sign-in; a permanent password clears that requirement. Profile, Roles, Groups and state do not change. The password, the end of all previous interactive sessions and grants, and the audit entry succeed or fail together. Password values and hashes are never returned, audited, logged or available to rules.
 
@@ -124,7 +124,7 @@ Removing an assignment keeps the entry in place, struck through in red, with **U
 
 ### USER-UI-0006 — Set password
 
-**Set password** on a person's page appears only when the viewer may set that person's password. Its dialog names the person and has masked fields for the new password and its confirmation, a **Temporary password** checkbox that is checked initially, and a warning that existing sessions will be revoked. A failure keeps the dialog open, says what to correct and clears the passwords; success closes it and shows a confirmation without the password. Leaving the page while the dialog holds an entry asks first, as in [WORKSPACE-UI-0007](workspace.md#workspace-ui-0007--warn-before-losing-unsaved-changes); closing the dialog itself does not.
+**Set password** on a person's page appears only when the viewer may set that person's password ([USER-FR-0009](#user-fr-0009--set-a-persons-password)). Its dialog names the person and has masked fields for the new password and its confirmation, a **Temporary password** checkbox that is checked initially, and a warning that existing sessions will be revoked. A failure keeps the dialog open, says what to correct and clears the passwords; success closes it and shows a confirmation without the password. Leaving the page while the dialog holds an entry asks first, as in [WORKSPACE-UI-0007](workspace.md#workspace-ui-0007--warn-before-losing-unsaved-changes); closing the dialog itself does not.
 
 ### GROUP-UI-0001 — Groups
 
@@ -190,7 +190,7 @@ USER-AC-0002, USER-AC-0003, USER-AC-0004, USER-AC-0005, USER-AC-0006, USER-AC-00
 
 ### USER-AC-0012 — Set another person's password
 
-**Given** a manager and an ACTIVE person, **when** the manager sets a valid new password, **then** the person's old password, sessions and grants stop working and the new password signs in, after a mandatory change if it was temporary. **Given** an invalid new password, a denied or ineligible target, or a failed audit, **when** the change is requested by any route, **then** the person's credentials stay as they were. No response, history entry or log contains a password.
+**Given** a permitted actor and an ACTIVE person, **when** they set a valid new password, **then** the person's old password, sessions and grants stop working and the new password signs in, after a mandatory change if it was temporary. **Given** an invalid new password, a denied or ineligible target, or a failed audit, **when** the change is requested by any route, **then** the person's credentials stay as they were. No response, history entry or log contains a password.
 
 ### GROUP-AC-0001 — Save a Group's changes
 
