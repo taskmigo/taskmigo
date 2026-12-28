@@ -60,11 +60,11 @@ const discoveries = {
 const specification = { layer: "unit", title: "The fixture keeps its behaviour." };
 const changed = { ...specification, title: "The fixture keeps its changed behaviour." };
 
-/** Judges only the reference that the fixtures declare for TKT-901, against one version of its specification. */
+/** Judges only the reference that the fixtures declare for EXAMPLE-TC-0901, against one version of its specification. */
 function judge(tests, version) {
-  const declaring = tests.find(({ references }) => references.some((value) => value.startsWith("TKT-901:")));
+  const declaring = tests.find(({ references }) => references.some((value) => value.startsWith("EXAMPLE-TC-0901:")));
   const item = {
-    id: "TKT-901",
+    id: "EXAMPLE-TC-0901",
     checked: true,
     layer: declaring.layer,
     fingerprint: fingerprint(canonicalSpecification(version)),
@@ -80,12 +80,12 @@ for (const [runner, discover] of Object.entries(discoveries)) {
   test(`${runner} discovery lists exactly the declared references, which become outdated with the case`, () => {
     const tests = discover();
     assert.deepEqual([...new Set(tests.flatMap(({ references }) => references))].sort(), [
-      "TKT-901:kdy40CB8",
-      "TKT-902:bbbbbbbb",
-      "TKT-903:cccccccc",
-      "TKT-904:dddddddd",
+      "EXAMPLE-TC-0901:kdy40CB8",
+      "EXAMPLE-TC-0902:bbbbbbbb",
+      "EXAMPLE-TC-0903:cccccccc",
+      "EXAMPLE-TC-0904:dddddddd",
       // Only the Vitest and Playwright fixtures have a test that would fail if it ran.
-      ...(runner === "JUnit" ? [] : ["TKT-905:eeeeeeee"]),
+      ...(runner === "JUnit" ? [] : ["EXAMPLE-TC-0905:eeeeeeee"]),
     ]);
 
     assert.deepEqual(judge(tests, specification), []);
@@ -104,5 +104,5 @@ test("JUnit discovery fails on a tag that JUnit rejects, instead of leaving the 
   const result = spawnSync("./gradlew", arguments_, { cwd: join(root, "server"), encoding: "utf8" });
 
   assert.notEqual(result.status, 0);
-  assert.match(result.stdout + result.stderr, /Invalid tag syntax in @Tag\("testcase: TKT-906:ffffffff"\)/);
+  assert.match(result.stdout + result.stderr, /Invalid tag syntax in @Tag\("testcase: EXAMPLE-TC-0906:ffffffff"\)/);
 });

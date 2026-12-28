@@ -83,7 +83,7 @@ class StatementTargetPathMatcherUnitTest {
      * Given: the case-insensitive Unicode literal shape associated with RE2/J compile-time looping.
      * Expect: compilation fails closed inside the same bounded budget used for hot-path regression checks.
      */
-    @Tag("testcase:TKT-143:CM72jkUw")
+    @Tag("testcase:ACCESS-TC-0045:CM72jkUw")
     @Test
     @DisplayName("rejects known compile-time regex hazards within budget")
     void shouldRejectKnownCompileTimeHazardBeforeRegexEngineRuns() {

@@ -82,7 +82,7 @@ class TicketServiceUnitTest {
         Clock.fixed(NOW, ZoneOffset.UTC)
     );
 
-    @Tag("testcase:TKT-033:9aQ1xpJ4")
+    @Tag("testcase:TICKETS-TC-0033:9aQ1xpJ4")
     @Test
     @DisplayName("creates a Ticket pinned to the current published template with actor provenance")
     void shouldCreateTicketPinnedToCurrentTemplate() {
@@ -138,7 +138,7 @@ class TicketServiceUnitTest {
         ).isInstanceOf(IllegalArgumentException.class);
     }
 
-    @Tag("testcase:TKT-036:LnKpg_fn")
+    @Tag("testcase:TICKETS-TC-0036:LnKpg_fn")
     @Test
     @DisplayName("updates against the pinned historical template and applies custom PATCH null semantics")
     void shouldUpdateAgainstPinnedHistoricalTemplate() {
@@ -188,7 +188,7 @@ class TicketServiceUnitTest {
         ).isInstanceOf(IllegalArgumentException.class);
     }
 
-    @Tag("testcase:TKT-182:Aj0XRgjm")
+    @Tag("testcase:AUDIT-TC-0003:Aj0XRgjm")
     @Test
     @Tag("requirement:AUDIT-FR-0011")
     @DisplayName("audits one creation event and one update event with only effective changes")
@@ -250,7 +250,7 @@ class TicketServiceUnitTest {
             );
     }
 
-    @Tag("testcase:TKT-181:Q-tqS8b5")
+    @Tag("testcase:AUDIT-TC-0002:Q-tqS8b5")
     @Test
     @Tag("requirement:AUDIT-AC-0001")
     @DisplayName("a failed audit append fails the Ticket mutation")

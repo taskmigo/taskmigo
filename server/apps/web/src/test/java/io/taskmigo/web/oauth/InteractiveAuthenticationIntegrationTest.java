@@ -73,7 +73,7 @@ class InteractiveAuthenticationIntegrationTest extends ApiIntegrationTestSupport
      * Given: a RETAINED User with a valid persisted password hash.
      * Expect: the security-facing principal is disabled and Identity reports the account inactive.
      */
-    @Tag("testcase:TKT-507:wgxgLNRi")
+    @Tag("testcase:WORKSPACE-TC-0003:wgxgLNRi")
     @Test
     @DisplayName("disables retained users for interactive authentication")
     void shouldDisableRetainedUserForInteractiveAuthentication() {

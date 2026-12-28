@@ -55,7 +55,7 @@ class RoleManagementApplicationServiceUnitTest {
      * Given: a Role with one child and one Statement, and an update that replaces the name and both lists.
      * Expect: the Role and its children are written and exactly one UPDATE is recorded.
      */
-    @Tag("testcase:TKT-149:GwPBqxwD")
+    @Tag("testcase:ACCESS-TC-0051:GwPBqxwD")
     @Test
     @DisplayName("writes profile, statements and children together with one audit entry")
     void shouldWriteEveryPartWhenAllChange() {
@@ -102,7 +102,7 @@ class RoleManagementApplicationServiceUnitTest {
      * Given: a Role and an update with the same name, child and Statement.
      * Expect: nothing is written and nothing is recorded.
      */
-    @Tag("testcase:TKT-149:GwPBqxwD")
+    @Tag("testcase:ACCESS-TC-0051:GwPBqxwD")
     @Test
     @DisplayName("records nothing when the update changes nothing")
     void shouldRecordNothingWhenNothingChanges() {

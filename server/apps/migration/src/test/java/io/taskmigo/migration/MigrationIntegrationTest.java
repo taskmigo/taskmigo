@@ -130,7 +130,7 @@ class MigrationIntegrationTest {
     /// PostgreSQL refuses to store a row whose index entry is larger than 2,704 bytes. A character takes up to four
     /// bytes, a GIN index stores each array element on its own, and JSON input limits a number to 1,000 digits, which
     /// PostgreSQL stores in about 510 bytes. A column without a known largest size, such as TEXT, is reported too.
-    @Tag("testcase:TKT-015:SWUP1A4o")
+    @Tag("testcase:TICKETS-TC-0015:SWUP1A4o")
     @Test
     @DisplayName("[#653] every index accepts the largest value of its columns")
     void shouldFitLargestValuesIntoEveryIndex() {
@@ -168,7 +168,7 @@ class MigrationIntegrationTest {
      * Given: a fresh Testcontainers database and flat YAML resources.
      * Expect: version 1, the encoded system password, and the browser client exists.
      */
-    @Tag("testcase:TKT-531:mF4e9KqW")
+    @Tag("testcase:WORKSPACE-TC-0027:mF4e9KqW")
     @Test
     @Tag("requirement:INSTALLATION-AC-0003")
     @DisplayName("installs the schema, system user, and managed OAuth clients")
@@ -230,7 +230,7 @@ class MigrationIntegrationTest {
      * Expect: migration applies the step once, recreates the deterministic default Organization, creates no Project,
      * and preserves the User and Ticket counts.
      */
-    @Tag("testcase:TKT-531:mF4e9KqW")
+    @Tag("testcase:WORKSPACE-TC-0027:mF4e9KqW")
     @Test
     @Tag("requirement:INSTALLATION-AC-0003")
     @DisplayName("adds the default Organization to an existing installation and preserves work")
@@ -279,7 +279,7 @@ class MigrationIntegrationTest {
     ///
     /// Given: a new installation, and then two more migrations at the same time.
     /// Expect: the managed Role exists once with its Statements, and only the admin account has it.
-    @Tag("testcase:TKT-801:MllCzxfP")
+    @Tag("testcase:WORKSPACE-TC-0098:MllCzxfP")
     @Test
     @Tag("requirement:INSTALLATION-FR-0007")
     @Tag("requirement:AUTHORIZATION-AC-0024")
@@ -315,8 +315,8 @@ class MigrationIntegrationTest {
     /// Given: a default Organization whose managers added a Role, took the administrator Role from the admin account,
     /// and whose managed Role lost a Statement.
     /// Expect: another migration restores the managed Role, keeps the other one, and gives nothing back.
-    @Tag("testcase:TKT-792:1OS8Sqta")
-    @Tag("testcase:TKT-802:7vK-vBDR")
+    @Tag("testcase:ACCESS-TC-0154:1OS8Sqta")
+    @Tag("testcase:WORKSPACE-TC-0099:7vK-vBDR")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0024")
     @Tag("requirement:AUTHORIZATION-FR-0019")
@@ -370,7 +370,7 @@ class MigrationIntegrationTest {
      * Given: the default fresh installation.
      * Expect: rerunning installation preserves the original Ticket and schema identities.
      */
-    @Tag("testcase:TKT-528:BP374Kuo")
+    @Tag("testcase:WORKSPACE-TC-0024:BP374Kuo")
     @Test
     @DisplayName("creates the first Ticket once through normal Ticket services")
     void shouldInitializeFirstTicketOnce() {
@@ -495,7 +495,7 @@ class MigrationIntegrationTest {
      * Given: already-provisioned managed resources with persisted User and OAuth credential hashes.
      * Expect: database identifiers and both persisted credential hashes remain unchanged.
      */
-    @Tag("testcase:TKT-528:BP374Kuo")
+    @Tag("testcase:WORKSPACE-TC-0024:BP374Kuo")
     @Test
     @DisplayName("preserves managed client and user state during reconciliation")
     void shouldPreserveStateWhenReconciliationRunsAgain() {
@@ -519,7 +519,7 @@ class MigrationIntegrationTest {
      * Given: the built-in flat authorization resources.
      * Expect: statement code and role code/display name are persisted and assigned to system.
      */
-    @Tag("testcase:TKT-118:4jecwHIy")
+    @Tag("testcase:ACCESS-TC-0021:4jecwHIy")
     @Test
     @DisplayName("reconciles built-in statements through normal role assignments")
     void shouldAssignBuiltInStatementsWhenMigrationRuns() {
@@ -538,7 +538,7 @@ class MigrationIntegrationTest {
     }
 
     /// Verifies the production migration grants Ticket PATCH to privileged roles only.
-    @Tag("testcase:TKT-118:4jecwHIy")
+    @Tag("testcase:ACCESS-TC-0021:4jecwHIy")
     @Test
     @DisplayName("provisions Ticket update permission for both privileged roles")
     void shouldProvisionTicketUpdateAccess() {
@@ -561,7 +561,7 @@ class MigrationIntegrationTest {
      * Given: the managed Roles after migration.
      * Expect: only Administrator carries the Request Deny that covers every operation of the tool.
      */
-    @Tag("testcase:TKT-123:UIJuN3OF")
+    @Tag("testcase:ACCESS-TC-0026:UIJuN3OF")
     @ParameterizedTest
     @ValueSource(strings = { "/api/v0/statement-playground(/.*)?", "/api/v0/acl-logs(/.*)?" })
     @Tag("requirement:AUTHORIZATION-FR-0010")
@@ -589,7 +589,7 @@ class MigrationIntegrationTest {
      * Given: the managed Roles after migration.
      * Expect: Basic User and Administrator have every Deny of the rule, and System Operator has none.
      */
-    @Tag("testcase:TKT-136:s98jEgns")
+    @Tag("testcase:ACCESS-TC-0038:s98jEgns")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0017")
     @DisplayName("installs the rule about giving the system operator role")

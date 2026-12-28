@@ -77,7 +77,7 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
     /// Given: a User without credentials whose manager sets a temporary password.
     /// Expect: sign-in opens only the change form, invalid changes keep the requirement, a valid change makes the
     /// chosen password the only one that works.
-    @Tag("testcase:TKT-275:lOoYbOAC")
+    @Tag("testcase:PEOPLE-TC-0020:lOoYbOAC")
     @Test
     @Tag("requirement:USER-FR-0009")
     @Tag("requirement:AUTHENTICATION-FR-0006")
@@ -115,7 +115,7 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
     /// Given: one browser that proved nothing, one that returned to sign-in, and one whose temporary password was
     /// replaced by the manager after it was proven.
     /// Expect: none reaches the form, and the late change is refused without touching the newer password.
-    @Tag("testcase:TKT-521:28wjVILR")
+    @Tag("testcase:WORKSPACE-TC-0017:28wjVILR")
     @Test
     @Tag("requirement:AUTHENTICATION-FR-0006")
     @Tag("requirement:AUTHENTICATION-AC-0009")
@@ -151,7 +151,7 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
     /// Verifies a permanent password replaces the earlier one and ends the access it gave.
     /// Given: a User with a password and an access token issued for it.
     /// Expect: the old password and token are refused, and the new password signs in without a mandatory change.
-    @Tag("testcase:TKT-276:FjZdzYX2")
+    @Tag("testcase:PEOPLE-TC-0021:FjZdzYX2")
     @Test
     @Tag("requirement:USER-FR-0009")
     @Tag("requirement:USER-AC-0012")
@@ -177,7 +177,7 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
     /// Verifies refused requests leave the credential unchanged.
     /// Given: an invalid new password, and targets that are not eligible.
     /// Expect: each is refused, the permission check agrees about the targets, and no credential changes.
-    @Tag("testcase:TKT-277:wOvi1vVj")
+    @Tag("testcase:PEOPLE-TC-0022:wOvi1vVj")
     @Test
     @Tag("requirement:USER-FR-0009")
     @Tag("requirement:USER-AC-0012")
@@ -206,7 +206,7 @@ class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
     /// Given: a permission check followed by a password change, with the ACL log recording.
     /// Expect: the check is recorded as a read and the change as a POST, the audit entry marks the password as
     /// sensitive, and neither table holds a password or a hash.
-    @Tag("testcase:TKT-278:1cloMhSm")
+    @Tag("testcase:PEOPLE-TC-0023:1cloMhSm")
     @Test
     @Tag("requirement:USER-AC-0012")
     @Tag("requirement:AUTHORIZATION-FR-0013")

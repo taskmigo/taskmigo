@@ -169,7 +169,7 @@ function Discussions() {
 describe("times of every screen", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] } }, () => {
   test(
     "the Ticket list shows the date of the last update in the account's time zone, in rows and in cards",
-    { meta: { testcase: ["TKT-340:gpzYMtG-", "TKT-341:zIDuR-z_"] } },
+    { meta: { testcase: ["TICKET-SCREENS-TC-0007:gpzYMtG-", "TICKET-SCREENS-TC-0008:zIDuR-z_"] } },
     async () => {
       open(<Tickets userId="u1" />);
 
@@ -180,7 +180,7 @@ describe("times of every screen", { meta: { requirement: ["GENERAL-FR-0004", "GE
 
   test(
     "a Ticket shows its DATETIME values, with seconds only when there are some, and leaves a DATE alone",
-    { meta: { testcase: ["TKT-365:YZ85hTn3"] } },
+    { meta: { testcase: ["TICKET-SCREENS-TC-0032:YZ85hTn3"] } },
     async () => {
       open(<TicketDetail id={ticket.id} />);
 
@@ -193,7 +193,7 @@ describe("times of every screen", { meta: { requirement: ["GENERAL-FR-0004", "GE
 
   test(
     "Ticket discussions show when each was started, last active and commented on",
-    { meta: { testcase: ["TKT-441:cG54sCNi"] } },
+    { meta: { testcase: ["TICKET-SCREENS-TC-0108:cG54sCNi"] } },
     async () => {
       open(<Discussions />);
       const row = page.getByRole("button", { name: /Root cause/ });
@@ -212,7 +212,7 @@ describe("times of every screen", { meta: { requirement: ["GENERAL-FR-0004", "GE
 
   test(
     "the ACL log shows the second of each request, in rows, in cards and on its page",
-    { meta: { testcase: ["TKT-175:r3MKrIuI", "TKT-176:IpX2bi4e"] } },
+    { meta: { testcase: ["ACCESS-TC-0077:r3MKrIuI", "ACCESS-TC-0078:IpX2bi4e"] } },
     async () => {
       open(<AclLogList userId="u1" />);
 
@@ -230,7 +230,7 @@ describe("times of every screen", { meta: { requirement: ["GENERAL-FR-0004", "GE
 
   test(
     "People shows when a person was retained, in the list and on their page",
-    { meta: { testcase: ["TKT-312:-2ZQr6yd"] } },
+    { meta: { testcase: ["PEOPLE-TC-0057:-2ZQr6yd"] } },
     async () => {
       localStorage.setItem("taskmigo:people-columns:v1:u1", JSON.stringify(["Retained at"]));
       open(<PeopleList userId="u1" />);
@@ -244,7 +244,7 @@ describe("times of every screen", { meta: { requirement: ["GENERAL-FR-0004", "GE
 
   test(
     "the User audit history shows when each change happened",
-    { meta: { testcase: ["TKT-197:IzNBn2im"] } },
+    { meta: { testcase: ["AUDIT-TC-0018:IzNBn2im"] } },
     async () => {
       open(<UserAuditLog />);
 
@@ -256,7 +256,7 @@ describe("times of every screen", { meta: { requirement: ["GENERAL-FR-0004", "GE
 describe("times of a Ticket", { meta: { requirement: ["GENERAL-FR-0004"] } }, () => {
   test(
     "history shows each time in the account's time zone and leaves a date alone",
-    { meta: { testcase: ["TKT-415:JRYapkty"] } },
+    { meta: { testcase: ["TICKET-SCREENS-TC-0082:JRYapkty"] } },
     async () => {
       open(<TicketHistory ticketId="ticket" fields={[field("starts", "DATETIME"), field("due", "DATE")]} />);
 
@@ -272,7 +272,7 @@ describe("times of a Ticket", { meta: { requirement: ["GENERAL-FR-0004"] } }, ()
 
   test(
     "the list of Template versions shows the date of each activation",
-    { meta: { testcase: ["TKT-465:y9fyrna4"] } },
+    { meta: { testcase: ["TICKET-SCREENS-TC-0132:y9fyrna4"] } },
     async () => {
       open(<TicketTemplateHistory ticketTypeId="incident" />);
 
@@ -282,7 +282,7 @@ describe("times of a Ticket", { meta: { requirement: ["GENERAL-FR-0004"] } }, ()
 
   test(
     "a Template version shows its times and its DATETIME limits, and keeps DATE limits",
-    { meta: { testcase: ["TKT-464:ZM3zd0nY"] } },
+    { meta: { testcase: ["TICKET-SCREENS-TC-0131:ZM3zd0nY"] } },
     async () => {
       const template = {
         id: "template",
@@ -307,7 +307,7 @@ describe("times of a Ticket", { meta: { requirement: ["GENERAL-FR-0004"] } }, ()
 
   test(
     "the review of a Template shows the DATETIME limits before and after, and an incomplete one as typed",
-    { meta: { testcase: ["TKT-466:3JFNuRpm", "TKT-467:emKfJzeA"] } },
+    { meta: { testcase: ["TICKET-SCREENS-TC-0133:3JFNuRpm", "TICKET-SCREENS-TC-0134:emKfJzeA"] } },
     async () => {
       open(
         <TemplateChangeSummary

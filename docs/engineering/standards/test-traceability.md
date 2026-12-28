@@ -36,13 +36,13 @@ The [catalogue](../../../testing/cases/README.md) is the expected side: ID, fing
 
 ### Reference
 
-A reference is `testcase:<ID>:<fingerprint>`, such as `testcase:TKT-001:k7P2mX9a`.
+A reference is `testcase:<ID>:<fingerprint>`, such as `testcase:TICKETS-TC-0001:k7P2mX9a`.
 
-| Framework  | Declaration                                                           |
-| ---------- | --------------------------------------------------------------------- |
-| JUnit 5    | `@Tag("testcase:TKT-001:k7P2mX9a")`                                   |
-| Vitest     | `meta: { testcase: ["TKT-001:k7P2mX9a"] }`                            |
-| Playwright | `annotation: [{ type: "testcase", description: "TKT-001:k7P2mX9a" }]` |
+| Framework  | Declaration                                                                   |
+| ---------- | ----------------------------------------------------------------------------- |
+| JUnit 5    | `@Tag("testcase:TICKETS-TC-0001:k7P2mX9a")`                                   |
+| Vitest     | `meta: { testcase: ["TICKETS-TC-0001:k7P2mX9a"] }`                            |
+| Playwright | `annotation: [{ type: "testcase", description: "TICKETS-TC-0001:k7P2mX9a" }]` |
 
 `testcase` is the only key; `tc` and `testCase` are rejected. One test can declare several references, each with its own fingerprint, and several tests can reference one case. Declare the reference in the test declaration: Playwright annotations added while a test runs are not listed by discovery. The frameworks' own inheritance applies: a JUnit class tag and a Playwright `describe` annotation reach every test inside, while a Vitest test with its own `testcase` meta replaces that of its `describe`.
 
@@ -62,7 +62,7 @@ The canonical specification is the UTF-8 JSON array `[layer, title, scenario]`, 
 The checkbox, risk, requirements, feature heading, catalogue file, indentation, blank lines and line endings are not part of it, and changing one case never changes another's fingerprint.
 
 ```bash
-node .github/policy/test-cases.mjs --fingerprint TKT-001               # add --mode=agent for JSON
+node .github/policy/test-cases.mjs --fingerprint TICKETS-TC-0001               # add --mode=agent for JSON
 ```
 
 A fingerprint is written by the author of the test, person or Coding Agent, after reviewing the specification against the test. No command writes or refreshes it, and discovery and validation never change a file. Do not copy a new value over an outdated one without that review.

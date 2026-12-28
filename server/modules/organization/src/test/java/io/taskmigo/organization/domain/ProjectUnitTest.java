@@ -16,7 +16,7 @@ class ProjectUnitTest {
      * Given: an active Project created at 2026-01-01T00:00:00Z.
      * Expect: archive records the supplied time, preserves its IDs, key and name, and reports the Project inactive.
      */
-    @Tag("testcase:TKT-535:sYv_HSjU")
+    @Tag("testcase:WORKSPACE-TC-0031:sYv_HSjU")
     @Test
     @Tag("requirement:WORKSPACE-FR-0002")
     @DisplayName("preserves Project identity when it is archived")
@@ -52,7 +52,7 @@ class ProjectUnitTest {
      * Given: an archived Project with a stable Organization, ID, key, name and creation time.
      * Expect: restore clears only archived state and the Project reports active.
      */
-    @Tag("testcase:TKT-535:sYv_HSjU")
+    @Tag("testcase:WORKSPACE-TC-0031:sYv_HSjU")
     @Test
     @Tag("requirement:WORKSPACE-FR-0002")
     @DisplayName("restores an archived Project without changing its identity")

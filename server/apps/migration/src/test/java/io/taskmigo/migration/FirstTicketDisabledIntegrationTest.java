@@ -53,7 +53,7 @@ class FirstTicketDisabledIntegrationTest {
      * Given: a fresh database installed with the first Ticket disabled.
      * Expect: the shared field and Task template exist, but the example Ticket is absent even after enabling the option.
      */
-    @Tag("testcase:TKT-527:sFWkmcxZ")
+    @Tag("testcase:WORKSPACE-TC-0023:sFWkmcxZ")
     @Test
     @DisplayName("installs Ticket configuration without the optional example and never backfills the example")
     void shouldSkipFirstTicketWhenDisabled() {

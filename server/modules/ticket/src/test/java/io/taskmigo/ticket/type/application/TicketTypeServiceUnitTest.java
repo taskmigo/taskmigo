@@ -100,7 +100,7 @@ class TicketTypeServiceUnitTest {
     }
 
     @Test
-    @Tag("testcase:TKT-603:k01EPBVO")
+    @Tag("testcase:TICKETS-TC-0098:k01EPBVO")
     @DisplayName("registration rejects reserved keys")
     void shouldRejectReservedFieldRegistration() {
         for (String reserved : List.of(
@@ -174,7 +174,7 @@ class TicketTypeServiceUnitTest {
             .containsExactly(previous, next.id());
     }
 
-    @Tag("testcase:TKT-009:20TAidK5")
+    @Tag("testcase:TICKETS-TC-0009:20TAidK5")
     @Test
     @Tag("requirement:TICKET-FIELD-FR-0007")
     @DisplayName("a template copies the registry translations once and keeps them when the registry changes")
@@ -206,7 +206,7 @@ class TicketTypeServiceUnitTest {
         );
     }
 
-    @Tag("testcase:TKT-010:MmBU52SS")
+    @Tag("testcase:TICKETS-TC-0010:MmBU52SS")
     @Test
     @Tag("requirement:TICKET-FIELD-FR-0008")
     @DisplayName("a published ENUM option key returns to a template only as an explicit reuse")

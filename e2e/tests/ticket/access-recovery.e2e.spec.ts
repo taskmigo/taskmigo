@@ -75,7 +75,7 @@ test.describe("Access rejection and recovery", () => {
     {
       annotation: [
         { type: "requirement", description: "TICKET-AC-0004" },
-        { type: "testcase", description: "TKT-366:wctwJxL2" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0033:wctwJxL2" },
       ],
     },
     async ({ taskmigo }) => {

@@ -86,8 +86,8 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
      * Expect: for both Allow and Deny, the predicted decision of each Ticket equals its presence in the live Ticket
      * list, including comparisons with absent values and with multiple selections.
      */
-    @Tag("testcase:TKT-058:jHsArZxc")
-    @Tag("testcase:TKT-154:IarTmYNe")
+    @Tag("testcase:TICKETS-TC-0058:jHsArZxc")
+    @Tag("testcase:ACCESS-TC-0056:IarTmYNe")
     @ParameterizedTest
     @ValueSource(
         strings = {
@@ -195,7 +195,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
      * Expect: the Allow decides today, the draft decides afterwards, each is listed once with both paths, and the
      * listed Statements are exactly those of the live resolver.
      */
-    @Tag("testcase:TKT-155:GCXSAgUz")
+    @Tag("testcase:ACCESS-TC-0057:GCXSAgUz")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0010")
     @DisplayName("reports the deciding statements and every path they come from")
@@ -286,7 +286,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
      * Expect: both get the same decisions, Statements and paths, the conditions see the made-up id, a made-up user
      * without grants in the same run gets nothing, and no User is stored.
      */
-    @Tag("testcase:TKT-156:abg3IBFa")
+    @Tag("testcase:ACCESS-TC-0058:abg3IBFa")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0010")
     @DisplayName("treats a made-up user like a stored one with the same access")
@@ -442,7 +442,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
      * users with an unknown Role or Group.
      * Expect: each result has exactly one problem with its code and attribute, and no decision.
      */
-    @Tag("testcase:TKT-157:j2Z2SOxa")
+    @Tag("testcase:ACCESS-TC-0059:j2Z2SOxa")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0010")
     @DisplayName("explains inputs that cannot be decided")
@@ -521,7 +521,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Role that already has a Statement.
      * Expect: the Role has both Statements; when one chosen Role does not exist, nothing is stored.
      */
-    @Tag("testcase:TKT-160:UjnR3vpi")
+    @Tag("testcase:ACCESS-TC-0062:UjnR3vpi")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0011")
     @Tag("requirement:AUTHORIZATION-AC-0014")

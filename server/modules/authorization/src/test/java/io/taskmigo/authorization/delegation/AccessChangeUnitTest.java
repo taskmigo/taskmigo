@@ -135,7 +135,7 @@ class AccessChangeUnitTest {
     /// Given: a broad Allow that comes alone, with an unconditional Deny, with a conditional one, and with one that
     /// covers only one method.
     /// Expect: only the unconditional Deny for every method keeps the operation away.
-    @Tag("testcase:TKT-729:uYGEREpT")
+    @Tag("testcase:ACCESS-TC-0091:uYGEREpT")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0038")
     @DisplayName("counts only a certain deny against a broad allow")
@@ -192,7 +192,7 @@ class AccessChangeUnitTest {
     /// another one.
     /// Expect: the Allow is given with its Role, the Deny goes away with its Role, and another Role changes neither. A
     /// condition that compares the whole list changes with any Role.
-    @Tag("testcase:TKT-732:JoZKxhzE")
+    @Tag("testcase:ACCESS-TC-0094:JoZKxhzE")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0037")
     @DisplayName("counts a condition that a role may switch")
@@ -287,7 +287,7 @@ class AccessChangeUnitTest {
 
     /// Given: Statements of the Instance that count there alone, everywhere, and in every Project.
     /// Expect: giving one that counts elsewhere, or taking such a Deny away, reaches other access scopes.
-    @Tag("testcase:TKT-743:KPihoXZz")
+    @Tag("testcase:ACCESS-TC-0105:KPihoXZz")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0038")
     @DisplayName("tells whether a change reaches other access scopes")
@@ -304,7 +304,7 @@ class AccessChangeUnitTest {
     /// Given: a caller who has one Delegation Allow and one Delegation Deny that limits it.
     /// Expect: passing on both is no more than they have. Another Allow, the Allow without its limit, and removing a
     /// limit are more.
-    @Tag("testcase:TKT-743:KPihoXZz")
+    @Tag("testcase:ACCESS-TC-0105:KPihoXZz")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0038")
     @DisplayName("tells whether a change passes on more delegation than the caller has")

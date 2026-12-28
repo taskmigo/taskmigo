@@ -20,7 +20,7 @@ it.each([
 
 it.each(["A | B\n---|---\na|b|extra", "| <script> |\n| --- |", "| [bad](javascript:alert) |\n| --- |"])(
   "keeps unsupported tables in source mode: %s",
-  { meta: { testcase: ["TKT-356:wOBjoAXq"] } },
+  { meta: { testcase: ["TICKET-SCREENS-TC-0023:wOBjoAXq"] } },
   (source) => expect(canRoundTripMarkdown(source)).toBe(false),
 );
 

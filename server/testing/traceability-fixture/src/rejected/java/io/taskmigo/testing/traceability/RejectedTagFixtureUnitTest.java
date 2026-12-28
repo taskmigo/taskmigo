@@ -12,7 +12,7 @@ class RejectedTagFixtureUnitTest {
     /// Given: a Test Case tag with a space, which JUnit does not allow.
     /// Expect: discovery fails and names the tag.
     @Test
-    @Tag("testcase: TKT-906:ffffffff")
+    @Tag("testcase: EXAMPLE-TC-0906:ffffffff")
     @DisplayName("declares a tag that JUnit rejects")
     void shouldFailDiscovery() {}
 }

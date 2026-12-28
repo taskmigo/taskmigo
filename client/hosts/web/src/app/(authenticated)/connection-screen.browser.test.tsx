@@ -62,7 +62,7 @@ function screen(snapshot: Snapshot) {
 
 test(
   "names a slow second stage and reveals the page when it is ready",
-  { meta: { ...meta, testcase: ["TKT-581:fxknhN0B"] } },
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0076:fxknhN0B"] } },
   async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const view = render(screen({ status: "connecting", stage: "worker" }));
@@ -117,7 +117,7 @@ test("a connection past the minimum time reveals the page at once and keeps its 
 
 test(
   "a failed connection offers a retry and sign-out",
-  { meta: { ...meta, testcase: ["TKT-581:fxknhN0B"] } },
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0076:fxknhN0B"] } },
   async () => {
     render(screen({ status: "failed" }));
 

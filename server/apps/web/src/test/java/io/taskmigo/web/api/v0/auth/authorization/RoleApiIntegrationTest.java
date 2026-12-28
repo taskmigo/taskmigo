@@ -36,7 +36,7 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
         this.jdbc = jdbc;
     }
 
-    @Tag("testcase:TKT-145:eYxRVoKy")
+    @Tag("testcase:ACCESS-TC-0047:eYxRVoKy")
     @Test
     @DisplayName("creates a role with unique child roles")
     void shouldCreateRoleWithUniqueChildRolesWhenChildRolesAreProvided() {
@@ -79,7 +79,7 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Role has already been created through the public API with a generated code.
      * Expect: creating another Role with the same code returns HTTP 409 and a domain conflict message.
      */
-    @Tag("testcase:TKT-145:eYxRVoKy")
+    @Tag("testcase:ACCESS-TC-0047:eYxRVoKy")
     @Test
     @DisplayName("rejects duplicate role codes with a conflict")
     void shouldReturnConflictWhenRoleCodeAlreadyExists() {
@@ -95,7 +95,7 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
         );
     }
 
-    @Tag("testcase:TKT-146:lXEeyMon")
+    @Tag("testcase:ACCESS-TC-0048:lXEeyMon")
     @Test
     @DisplayName("rejects a role with an unknown child without persisting it")
     void shouldRollBackRoleCreationWhenChildRoleIsUnknown() {
@@ -154,7 +154,7 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
         ).containsExactly(second);
     }
 
-    @Tag("testcase:TKT-146:lXEeyMon")
+    @Tag("testcase:ACCESS-TC-0048:lXEeyMon")
     @Test
     @DisplayName("rejects unknown role statements without changing assignments")
     void shouldPreserveRoleStatementsWhenStatementIsUnknown() {
@@ -187,7 +187,7 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
      * Expect: the details keep the code, show the new values and links only, without Statement conditions, and one
      * UPDATE is audited.
      */
-    @Tag("testcase:TKT-147:qd2Q7mVP")
+    @Tag("testcase:ACCESS-TC-0049:qd2Q7mVP")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0017")
     @DisplayName("updates a role and shows its direct and inherited statements")
@@ -233,7 +233,7 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Role and its parent, and an update that renames the Role and makes the parent its child.
      * Expect: HTTP 400, and neither the name nor the hierarchy changed.
      */
-    @Tag("testcase:TKT-147:qd2Q7mVP")
+    @Tag("testcase:ACCESS-TC-0049:qd2Q7mVP")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0017")
     @DisplayName("rolls back an update that would create a cycle")
@@ -259,7 +259,7 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Role with a parent, a child, a Statement and one person who is assigned it.
      * Expect: the Role reads as HTTP 404, the person and parent no longer have it, and child and Statement remain.
      */
-    @Tag("testcase:TKT-150:eUB2MMwh")
+    @Tag("testcase:ACCESS-TC-0052:eUB2MMwh")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0018")
     @DisplayName("deletes a role with its links and keeps what it linked")
@@ -296,7 +296,7 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Role that provisioning installed.
      * Expect: its details say that it is managed, PATCH and DELETE return HTTP 409, and it still exists unchanged.
      */
-    @Tag("testcase:TKT-150:eUB2MMwh")
+    @Tag("testcase:ACCESS-TC-0052:eUB2MMwh")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0018")
     @DisplayName("refuses to change or delete an installed role")
@@ -323,7 +323,7 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
      * the shared Statement, and creating a Statement for both Roles are refused with HTTP 409. No Statement was stored,
      * and both Roles have what they had.
      */
-    @Tag("testcase:TKT-151:NQZZ5b4R")
+    @Tag("testcase:ACCESS-TC-0053:NQZZ5b4R")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0018")
     @DisplayName("[#690] refuses every change of what an installed role allows")
@@ -375,7 +375,7 @@ class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a creation request with one existing and then one unknown Statement.
      * Expect: the first Role has the Statement and a CREATE event; the second is refused with HTTP 400 and not stored.
      */
-    @Tag("testcase:TKT-145:eYxRVoKy")
+    @Tag("testcase:ACCESS-TC-0047:eYxRVoKy")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0009")
     @DisplayName("creates a role with statements as one change")

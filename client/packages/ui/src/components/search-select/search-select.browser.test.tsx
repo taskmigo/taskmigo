@@ -51,7 +51,7 @@ const field = page.getByRole("combobox", { name: "City", exact: true });
 
 test(
   "the keyboard searches beyond the label and chooses one option",
-  { meta: { testcase: ["TKT-562:kpXzH1u2"] } },
+  { meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2"] } },
   async () => {
     open();
     await field.click();
@@ -67,7 +67,7 @@ test(
 
 test(
   "leaving, or choosing the same option again, changes nothing",
-  { meta: { testcase: ["TKT-562:kpXzH1u2"] } },
+  { meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2"] } },
   async () => {
     open();
     await field.click();
@@ -85,7 +85,7 @@ test(
 
 test(
   "Enter after typing on the closed field chooses the first match",
-  { meta: { testcase: ["TKT-564:lpPjEEpl"] } },
+  { meta: { testcase: ["WORKSPACE-TC-0059:lpPjEEpl"] } },
   async () => {
     open();
     (field.element() as HTMLElement).focus();
@@ -98,7 +98,7 @@ test(
 
 test(
   "Enter while the options load keeps the search, and works once they are there",
-  { meta: { testcase: ["TKT-564:lpPjEEpl"] } },
+  { meta: { testcase: ["WORKSPACE-TC-0059:lpPjEEpl"] } },
   async () => {
     const { rerender } = open("Loading cities…", []);
     await field.click();
@@ -113,22 +113,26 @@ test(
   },
 );
 
-test("a long list that loads late opens at the choice", { meta: { testcase: ["TKT-565:K7memGfC"] } }, async () => {
-  const many = [
-    ...Array.from({ length: 60 }, (_, index) => ({ value: `${index}`, label: `Place ${index}`, hint: "" })),
-    ...options,
-  ];
+test(
+  "a long list that loads late opens at the choice",
+  { meta: { testcase: ["WORKSPACE-TC-0060:K7memGfC"] } },
+  async () => {
+    const many = [
+      ...Array.from({ length: 60 }, (_, index) => ({ value: `${index}`, label: `Place ${index}`, hint: "" })),
+      ...options,
+    ];
 
-  const { rerender } = open("Loading cities…", []);
-  await field.click();
-  rerender(<Field cities={many} />);
+    const { rerender } = open("Loading cities…", []);
+    await field.click();
+    rerender(<Field cities={many} />);
 
-  await expect.element(page.getByRole("option", { name: "Tokyo" })).toBeInViewport();
-});
+    await expect.element(page.getByRole("option", { name: "Tokyo" })).toBeInViewport();
+  },
+);
 
 test(
   "typing on the closed field starts the search and chooses nothing by itself",
-  { meta: { testcase: ["TKT-562:kpXzH1u2", "TKT-563:UVwfqBN0"] } },
+  { meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2", "WORKSPACE-TC-0058:UVwfqBN0"] } },
   async () => {
     open();
     (field.element() as HTMLElement).focus();

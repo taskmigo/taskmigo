@@ -8,8 +8,8 @@ test.describe("Historical Template integrity", () => {
         { type: "requirement", description: "TICKET-TEMPLATE-AC-0001" },
         { type: "requirement", description: "TICKET-TEMPLATE-FR-0007" },
         { type: "requirement", description: "TICKET-FIELD-FR-0006" },
-        { type: "testcase", description: "TKT-029:41rnL9W1" },
-        { type: "testcase", description: "TKT-367:RFAaLpPJ" },
+        { type: "testcase", description: "TICKETS-TC-0029:41rnL9W1" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0034:RFAaLpPJ" },
       ],
     },
     async ({ taskmigo }) => {

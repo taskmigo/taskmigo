@@ -18,7 +18,7 @@ class RepeatableBodyRequestUnitTest {
     /// Given: a JSON body with a list.
     /// Expect: the list can be read for a condition, a field that is not there is null, and the controller still reads
     /// every byte.
-    @Tag("testcase:TKT-134:x_mKAQnb")
+    @Tag("testcase:ACCESS-TC-0036:x_mKAQnb")
     @Test
     @DisplayName("lets the controller read a body that a condition has read")
     void shouldRepeatBodyWhenConditionHasReadIt() throws IOException {
@@ -35,7 +35,7 @@ class RepeatableBodyRequestUnitTest {
     /// Verifies that a huge body is not held in memory for a condition, and not cut for the controller.
     /// Given: a body one byte longer than the limit and more behind it.
     /// Expect: a condition cannot read it, and the controller still reads every byte.
-    @Tag("testcase:TKT-134:x_mKAQnb")
+    @Tag("testcase:ACCESS-TC-0036:x_mKAQnb")
     @Test
     @DisplayName("does not read an oversized body for a condition")
     void shouldFailForConditionWhenBodyIsTooLong() throws IOException {

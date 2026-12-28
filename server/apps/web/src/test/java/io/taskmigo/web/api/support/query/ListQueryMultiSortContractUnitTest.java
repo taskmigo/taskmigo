@@ -43,7 +43,7 @@ class ListQueryMultiSortContractUnitTest {
      * Given: a request with sortBy values "name" and "-createdAt", both allow-listed as sortable.
      * Expect: the compiled query preserves priority and maps the prefix to ASC then DESC directions.
      */
-    @Tag("testcase:TKT-324:61AGdVnA")
+    @Tag("testcase:SEARCH-TC-0007:61AGdVnA")
     @Test
     @DisplayName("compiles repeated sortBy values in priority order")
     void shouldCompileMultipleSortFieldsWhenRequestContainsRepeatedSortByValues() {

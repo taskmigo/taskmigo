@@ -88,7 +88,7 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
 
   test(
     "keeps the decision about the API call apart from the one about the object",
-    { meta: { testcase: ["TKT-177:FRlGX2TM"] } },
+    { meta: { testcase: ["ACCESS-TC-0079:FRlGX2TM"] } },
     async () => {
       open(<AclLogDetail id={requestId} />);
 
@@ -123,7 +123,7 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
 
   test(
     "shows the decision about the access that a request gives as its own step",
-    { meta: { testcase: ["TKT-800:6HB_c_6G"] } },
+    { meta: { testcase: ["ACCESS-TC-0162:6HB_c_6G"] } },
     async () => {
       open(<AclLogDetail id={requestId} />, {
         ...found({
@@ -143,7 +143,7 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
 
   test(
     "has no step for the access when the request gives none",
-    { meta: { testcase: ["TKT-800:6HB_c_6G"] } },
+    { meta: { testcase: ["ACCESS-TC-0162:6HB_c_6G"] } },
     async () => {
       open(<AclLogDetail id={requestId} />);
 
@@ -170,7 +170,7 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
 
   test(
     "separates the Statements that did not take part and says why",
-    { meta: { testcase: ["TKT-177:FRlGX2TM"] } },
+    { meta: { testcase: ["ACCESS-TC-0079:FRlGX2TM"] } },
     async () => {
       const { statements } = open(<AclLogDetail id={requestId} />);
 
@@ -203,7 +203,7 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
 
   test(
     "an error carries the Request ID that an administrator needs",
-    { meta: { requirement: ["AUTHORIZATION-UI-0005"], testcase: ["TKT-179:fHZZvIgt"] } },
+    { meta: { requirement: ["AUTHORIZATION-UI-0005"], testcase: ["ACCESS-TC-0081:fHZZvIgt"] } },
     async () => {
       const failed = "0198b1c2-0000-7000-8000-0000000000ff";
       open(<AclLogDetail id={requestId} />, { get: async () => ({ ok: false, status: 403, requestId: failed }) });

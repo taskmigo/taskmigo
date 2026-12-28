@@ -17,7 +17,7 @@ class EavValueValidatorUnitTest {
 
     private final EavValueValidator validator = new EavValueValidator();
 
-    @Tag("testcase:TKT-016:2mMGgRq9")
+    @Tag("testcase:TICKETS-TC-0016:2mMGgRq9")
     @Test
     @DisplayName("treats missing optional values as absent and rejects missing required values")
     void shouldTreatMissingOptionalValueAsAbsentAndRejectMissingRequiredValue() {
@@ -27,7 +27,7 @@ class EavValueValidatorUnitTest {
             .hasMessageContaining("required");
     }
 
-    @Tag("testcase:TKT-012:SAdcF-SZ")
+    @Tag("testcase:TICKETS-TC-0012:SAdcF-SZ")
     @Test
     @Tag("requirement:TICKET-FIELD-BR-0002")
     @DisplayName("validates STRING minimum and maximum length constraints")
@@ -40,8 +40,8 @@ class EavValueValidatorUnitTest {
     }
 
     /// Regression test for taskmigo/taskmigo#560: ten emoji must fit a ten-character limit.
-    @Tag("testcase:TKT-013:Olwrq8o9")
-    @Tag("testcase:TKT-200:x7VBUmku")
+    @Tag("testcase:TICKETS-TC-0013:Olwrq8o9")
+    @Tag("testcase:GENERAL-TC-0002:x7VBUmku")
     @Test
     @Tag("requirement:GENERAL-AC-0001")
     @DisplayName(
@@ -57,7 +57,7 @@ class EavValueValidatorUnitTest {
         );
     }
 
-    @Tag("testcase:TKT-012:SAdcF-SZ")
+    @Tag("testcase:TICKETS-TC-0012:SAdcF-SZ")
     @Test
     @DisplayName("validates NUMBER ranges using numeric rather than lexical semantics")
     void shouldValidateNumberRangeUsingNumericSemantics() {
@@ -71,7 +71,7 @@ class EavValueValidatorUnitTest {
             .hasMessageContaining("NUMBER");
     }
 
-    @Tag("testcase:TKT-012:SAdcF-SZ")
+    @Tag("testcase:TICKETS-TC-0012:SAdcF-SZ")
     @Test
     @DisplayName("validates DATE and DATETIME ranges chronologically")
     void shouldValidateDateAndDateTimeRanges() {

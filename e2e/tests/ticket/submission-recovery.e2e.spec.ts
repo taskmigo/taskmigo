@@ -29,7 +29,7 @@ test.describe("Submission recovery", () => {
       "preserves Ticket creation input and permits explicit retry after " + failure,
       {
         annotation: [
-          { type: "testcase", description: "TKT-344:Xg8BGszl" },
+          { type: "testcase", description: "TICKET-SCREENS-TC-0011:Xg8BGszl" },
           { type: "requirement", description: "TICKET-UI-0002" },
         ],
       },
@@ -104,7 +104,7 @@ test.describe("Submission recovery", () => {
     {
       annotation: [
         { type: "requirement", description: "TICKET-UI-0002" },
-        { type: "testcase", description: "TKT-345:V9MNJ8VI" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0012:V9MNJ8VI" },
       ],
     },
     async ({ taskmigo }) => {
@@ -232,7 +232,7 @@ test.describe("Submission recovery", () => {
     {
       annotation: [
         { type: "requirement", description: "TICKET-UI-0002" },
-        { type: "testcase", description: "TKT-346:tSdy0Ovk" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0013:tSdy0Ovk" },
       ],
     },
     async ({ taskmigo }) => {

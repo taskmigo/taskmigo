@@ -21,7 +21,7 @@ class StatementExecutionArtifactUnitTest {
      * Given: a GET Statement targeting a numeric user path.
      * Expect: the exact path with a query matches, a longer suffix does not, and method comparison is case-sensitive.
      */
-    @Tag("testcase:TKT-103:L3eIHRqn")
+    @Tag("testcase:ACCESS-TC-0006:L3eIHRqn")
     @Test
     @DisplayName("matches complete request path without query string")
     void shouldMatchCompletePathWhenQueryStringIsPresent() {
@@ -69,7 +69,7 @@ class StatementExecutionArtifactUnitTest {
      * Given: a Statement target whose HTTP method is `*`.
      * Expect: both GET and DELETE requests match the same target path.
      */
-    @Tag("testcase:TKT-103:L3eIHRqn")
+    @Tag("testcase:ACCESS-TC-0006:L3eIHRqn")
     @Test
     @DisplayName("matches every method for wildcard statement target")
     void shouldMatchEveryMethodWhenTargetMethodIsWildcard() {

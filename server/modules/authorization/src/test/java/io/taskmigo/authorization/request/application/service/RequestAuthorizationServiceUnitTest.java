@@ -199,7 +199,7 @@ class RequestAuthorizationServiceUnitTest {
      * Given: a matching allow Statement containing malformed Embedded Language source.
      * Expect: authorization returns a denied decision.
      */
-    @Tag("testcase:TKT-101:HputQiD6")
+    @Tag("testcase:ACCESS-TC-0004:HputQiD6")
     @Test
     @DisplayName("fails closed when request policy evaluation fails")
     void shouldDenyRequestWhenPolicyEvaluationFails() {
@@ -227,7 +227,7 @@ class RequestAuthorizationServiceUnitTest {
      * Given: a valid allow Statement and a second allow Statement with code broken_path and target path "[".
      * Expect: the request is denied and the log names broken_path.
      */
-    @Tag("testcase:TKT-102:cZbiQsAs")
+    @Tag("testcase:ACCESS-TC-0005:cZbiQsAs")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0003")
     @DisplayName("[#630] logs which stored statement cannot be evaluated")
@@ -341,7 +341,7 @@ class RequestAuthorizationServiceUnitTest {
      * Given: two independent authorization calls for the same user.
      * Expect: the resolver is queried once per call, so committed authorization changes cannot be hidden by a cross-request cache.
      */
-    @Tag("testcase:TKT-108:UxWRh1gr")
+    @Tag("testcase:ACCESS-TC-0011:UxWRh1gr")
     @Test
     @DisplayName("loads effective statements for every authorization operation")
     void shouldResolveEffectiveStatementsForEveryAuthorizationOperation() {

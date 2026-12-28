@@ -247,7 +247,7 @@ const meta = { requirement: ["TICKET-UI-0006"] };
 
 test(
   "an empty Ticket invites the first discussion, which opens once it is created",
-  { meta: { ...meta, testcase: ["TKT-419:zk_uOs8a", "TKT-432:vIcnyR_8"] } },
+  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0086:zk_uOs8a", "TICKET-SCREENS-TC-0099:vIcnyR_8"] } },
   async () => {
     const server = createServer([]);
     open(server);
@@ -286,7 +286,7 @@ test(
 
 test(
   "a new comment is shown on its page, and a refused one keeps its text",
-  { meta: { ...meta, testcase: ["TKT-421:vSkhGtwE", "TKT-434:UizRY4Uo"] } },
+  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0088:vSkhGtwE", "TICKET-SCREENS-TC-0101:UizRY4Uo"] } },
   async () => {
     const server = createServer(
       [discussion("one", "Rollback")],
@@ -319,7 +319,7 @@ test(
 
 test(
   "an unsent comment survives other views and is dropped only when confirmed",
-  { meta: { ...meta, testcase: ["TKT-422:W8yb3WiE", "TKT-439:oluyyiyl"] } },
+  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0089:W8yb3WiE", "TICKET-SCREENS-TC-0106:oluyyiyl"] } },
   async () => {
     open(createServer([discussion("one", "Rollback")]));
 
@@ -346,7 +346,7 @@ test(
 
 test(
   "a late answer clears only the text that was sent",
-  { meta: { ...meta, testcase: ["TKT-426:tabM5oX-"] } },
+  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0093:tabM5oX-"] } },
   async () => {
     const server = createServer([discussion("one", "Rollback")]);
     const release = server.hold();
@@ -371,7 +371,16 @@ test(
 
 test(
   "a comment is sent once, and its answer is shown after coming back",
-  { meta: { ...meta, testcase: ["TKT-424:AKRbWKeM", "TKT-425:Qi2HfHpe", "TKT-428:xgmBUwyi"] } },
+  {
+    meta: {
+      ...meta,
+      testcase: [
+        "TICKET-SCREENS-TC-0091:AKRbWKeM",
+        "TICKET-SCREENS-TC-0092:Qi2HfHpe",
+        "TICKET-SCREENS-TC-0095:xgmBUwyi",
+      ],
+    },
+  },
   async () => {
     const server = createServer(
       [discussion("one", "Rollback")],
@@ -398,7 +407,7 @@ test(
 
 test(
   "an answer that arrives behind an open question leaves the focus in the question",
-  { meta: { ...meta, testcase: ["TKT-437:wzzXZeSq", "TKT-438:X2M949za"] } },
+  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0104:wzzXZeSq", "TICKET-SCREENS-TC-0105:X2M949za"] } },
   async () => {
     const server = createServer([discussion("one", "Rollback")]);
     let release = server.hold();
@@ -432,7 +441,7 @@ test(
 
 test(
   "a refusal is explained to a user who left while the comment was sent",
-  { meta: { ...meta, testcase: ["TKT-427:9IuZf5aK"] } },
+  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0094:9IuZf5aK"] } },
   async () => {
     const server = createServer([discussion("one", "Rollback")]);
     const release = server.hold();
@@ -458,7 +467,7 @@ test(
 
 test(
   "too long texts name the field and the limit before they are sent",
-  { meta: { ...meta, testcase: ["TKT-432:vIcnyR_8", "TKT-439:oluyyiyl"] } },
+  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0099:vIcnyR_8", "TICKET-SCREENS-TC-0106:oluyyiyl"] } },
   async () => {
     const server = createServer([discussion("one", "Rollback")]);
     open(server);
@@ -493,7 +502,7 @@ test(
 
 test(
   "the next page of discussions is reached without losing focus",
-  { meta: { ...meta, testcase: ["TKT-434:UizRY4Uo"] } },
+  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0101:UizRY4Uo"] } },
   async () => {
     open(createServer(Array.from({ length: 21 }, (_, index) => discussion(`d${index}`, `Topic ${index + 1}.`))));
 
@@ -507,7 +516,7 @@ test(
 
 test(
   "a failed load offers a retry, and a refused one says that there is no access",
-  { meta: { ...meta, testcase: ["TKT-435:EzJzu1rU", "TKT-436:xVGiaJ2z"] } },
+  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0102:EzJzu1rU", "TICKET-SCREENS-TC-0103:xVGiaJ2z"] } },
   async () => {
     const server = createServer([{ ...discussion("one", "Rollback"), author: { id: "erased" } }]);
     server.fail("list", 500);
@@ -543,7 +552,7 @@ async function sortByOption(name: string) {
 
 test(
   "a temporary order reorders all pages, saves nothing and ends with the discussion",
-  { meta: { ...meta, testcase: ["TKT-498:XluTQmlA"] } },
+  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0165:XluTQmlA"] } },
   async () => {
     const server = createServer(
       [discussion("one", "Rollback")],
@@ -566,7 +575,7 @@ test(
 
 test(
   "an edited comment is marked and shows what changed",
-  { meta: { requirement: ["TICKET-UI-0007"], testcase: ["TKT-488:Kr0nzjUb"] } },
+  { meta: { requirement: ["TICKET-UI-0007"], testcase: ["TICKET-SCREENS-TC-0155:Kr0nzjUb"] } },
   async () => {
     const server = createServer([discussion("one", "Rollback")], ["The first text"]);
     open(server);
@@ -593,7 +602,7 @@ test(
 
 test(
   "a comment is deleted once confirmed, and restored",
-  { meta: { requirement: ["TICKET-UI-0007"], testcase: ["TKT-491:1V9njdHC"] } },
+  { meta: { requirement: ["TICKET-UI-0007"], testcase: ["TICKET-SCREENS-TC-0158:1V9njdHC"] } },
   async () => {
     const server = createServer([discussion("one", "Rollback")], ["Secret text"]);
     open(server);
@@ -615,7 +624,7 @@ test(
 
 test(
   "an edit of a comment deleted meanwhile is kept and explained",
-  { meta: { requirement: ["TICKET-UI-0007"], testcase: ["TKT-501:IfE02HT2"] } },
+  { meta: { requirement: ["TICKET-UI-0007"], testcase: ["TICKET-SCREENS-TC-0168:IfE02HT2"] } },
   async () => {
     const server = createServer([discussion("one", "Rollback")], ["The first text"]);
     open(server);

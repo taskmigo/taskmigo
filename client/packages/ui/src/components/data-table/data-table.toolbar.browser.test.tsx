@@ -205,7 +205,7 @@ test("basic filters send trimmed values and expression mode replaces them", asyn
 
 test(
   "a rejected confirmation keeps the applied search and the panel open",
-  { meta: { testcase: ["TKT-336:lERABGil"] } },
+  { meta: { testcase: ["TICKET-SCREENS-TC-0003:lERABGil"] } },
   async () => {
     render(<Table reject />);
 

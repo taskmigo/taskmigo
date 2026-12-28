@@ -61,7 +61,7 @@ class UserDeletionLifecycleIntegrationTest extends ApiIntegrationTestSupport {
      * Given: an active User with direct access plus OAuth authorization/session state.
      * Expect: non-zero retention preserves PII but immediately removes active access/session state.
      */
-    @Tag("testcase:TKT-284:OiAC1iUA")
+    @Tag("testcase:PEOPLE-TC-0029:OiAC1iUA")
     @Test
     @DisplayName("retains PII while immediately revoking access for non-zero retention")
     void shouldRetainUserAndRevokeAccessWhenRetentionIsNonZero() {
@@ -104,9 +104,9 @@ class UserDeletionLifecycleIntegrationTest extends ApiIntegrationTestSupport {
      * Given: zero retention and a User carrying every purgeable identity/access category plus historical audit PII.
      * Expect: DELETE synchronously leaves only the stable tombstone identity/lifecycle data and releases unique values.
      */
-    @Tag("testcase:TKT-190:gLmQVqXo")
-    @Tag("testcase:TKT-285:d2YBYA8B")
-    @Tag("testcase:TKT-291:_-b9y9z4")
+    @Tag("testcase:AUDIT-TC-0011:gLmQVqXo")
+    @Tag("testcase:PEOPLE-TC-0030:d2YBYA8B")
+    @Tag("testcase:PEOPLE-TC-0036:_-b9y9z4")
     @Test
     @DisplayName("tombstones synchronously and scrubs PII when retention is zero")
     void shouldTombstoneSynchronouslyWhenRetentionIsZero() {

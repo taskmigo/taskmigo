@@ -16,7 +16,7 @@ class AuditChangeUnitTest {
      * Given: a sensitive passwordHash change that still contains a previous value.
      * Expect: construction is rejected before the change can reach audit persistence.
      */
-    @Tag("testcase:TKT-188:JU_qFqLo")
+    @Tag("testcase:AUDIT-TC-0009:JU_qFqLo")
     @Test
     @DisplayName("rejects sensitive audit changes that still contain values")
     void shouldRejectValuesWhenChangeIsSensitive() {
@@ -35,7 +35,7 @@ class AuditChangeUnitTest {
      * Given: a password hash, the email addresses of a User and a Ticket Field that holds an API key.
      * Expect: sensitive changes that name the field only.
      */
-    @Tag("testcase:TKT-188:JU_qFqLo")
+    @Tag("testcase:AUDIT-TC-0009:JU_qFqLo")
     @Test
     @Tag("requirement:AUDIT-FR-0006")
     @DisplayName("omits the values of fields that are sensitive by name")
@@ -57,7 +57,7 @@ class AuditChangeUnitTest {
      * Given: a Ticket title that gains a password.
      * Expect: both titles, with a mask in place of the password.
      */
-    @Tag("testcase:TKT-189:U7ih2-l8")
+    @Tag("testcase:AUDIT-TC-0010:U7ih2-l8")
     @Test
     @Tag("requirement:AUDIT-FR-0013")
     @DisplayName("masks credentials inside ordinary values")

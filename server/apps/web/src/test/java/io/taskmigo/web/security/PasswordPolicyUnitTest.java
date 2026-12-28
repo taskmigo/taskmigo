@@ -19,7 +19,7 @@ class PasswordPolicyUnitTest {
         assertThatCode(() -> this.policy.validate("界".repeat(24))).doesNotThrowAnyException();
     }
 
-    @Tag("testcase:TKT-522:jPvaXruW")
+    @Tag("testcase:WORKSPACE-TC-0018:jPvaXruW")
     @Test
     @DisplayName("rejects blank, short and oversized passwords")
     void rejectsBlankShortAndOversizedPasswords() {

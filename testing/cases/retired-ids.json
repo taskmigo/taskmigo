@@ -1,3 +1,4426 @@
 {
-  "retired": []
+  "retired": [
+    {
+      "id": "TKT-001",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0001"]
+    },
+    {
+      "id": "TKT-002",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0002"]
+    },
+    {
+      "id": "TKT-003",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0003"]
+    },
+    {
+      "id": "TKT-004",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0004"]
+    },
+    {
+      "id": "TKT-005",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0005"]
+    },
+    {
+      "id": "TKT-006",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0006"]
+    },
+    {
+      "id": "TKT-007",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0007"]
+    },
+    {
+      "id": "TKT-008",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0008"]
+    },
+    {
+      "id": "TKT-009",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0009"]
+    },
+    {
+      "id": "TKT-010",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0010"]
+    },
+    {
+      "id": "TKT-011",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0011"]
+    },
+    {
+      "id": "TKT-012",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0012"]
+    },
+    {
+      "id": "TKT-013",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0013"]
+    },
+    {
+      "id": "TKT-014",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0014"]
+    },
+    {
+      "id": "TKT-015",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0015"]
+    },
+    {
+      "id": "TKT-016",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0016"]
+    },
+    {
+      "id": "TKT-017",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0017"]
+    },
+    {
+      "id": "TKT-018",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0018"]
+    },
+    {
+      "id": "TKT-019",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0019"]
+    },
+    {
+      "id": "TKT-020",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0020"]
+    },
+    {
+      "id": "TKT-021",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0021"]
+    },
+    {
+      "id": "TKT-022",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0022"]
+    },
+    {
+      "id": "TKT-023",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0023"]
+    },
+    {
+      "id": "TKT-024",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0024"]
+    },
+    {
+      "id": "TKT-025",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0025"]
+    },
+    {
+      "id": "TKT-026",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0026"]
+    },
+    {
+      "id": "TKT-027",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0027"]
+    },
+    {
+      "id": "TKT-028",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0028"]
+    },
+    {
+      "id": "TKT-029",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0029"]
+    },
+    {
+      "id": "TKT-030",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0030"]
+    },
+    {
+      "id": "TKT-031",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0031"]
+    },
+    {
+      "id": "TKT-032",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0032"]
+    },
+    {
+      "id": "TKT-033",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0033"]
+    },
+    {
+      "id": "TKT-034",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0034"]
+    },
+    {
+      "id": "TKT-035",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0035"]
+    },
+    {
+      "id": "TKT-036",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0036"]
+    },
+    {
+      "id": "TKT-037",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0037"]
+    },
+    {
+      "id": "TKT-038",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0038"]
+    },
+    {
+      "id": "TKT-039",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0039"]
+    },
+    {
+      "id": "TKT-040",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0040"]
+    },
+    {
+      "id": "TKT-041",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0041"]
+    },
+    {
+      "id": "TKT-042",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0042"]
+    },
+    {
+      "id": "TKT-043",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0043"]
+    },
+    {
+      "id": "TKT-044",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0044"]
+    },
+    {
+      "id": "TKT-045",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0045"]
+    },
+    {
+      "id": "TKT-046",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0046"]
+    },
+    {
+      "id": "TKT-047",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0047"]
+    },
+    {
+      "id": "TKT-048",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0048"]
+    },
+    {
+      "id": "TKT-049",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0049"]
+    },
+    {
+      "id": "TKT-050",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0050"]
+    },
+    {
+      "id": "TKT-051",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0051"]
+    },
+    {
+      "id": "TKT-052",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0052"]
+    },
+    {
+      "id": "TKT-053",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0053"]
+    },
+    {
+      "id": "TKT-054",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0054"]
+    },
+    {
+      "id": "TKT-055",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0055"]
+    },
+    {
+      "id": "TKT-056",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0056"]
+    },
+    {
+      "id": "TKT-057",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0057"]
+    },
+    {
+      "id": "TKT-058",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0058"]
+    },
+    {
+      "id": "TKT-059",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0059"]
+    },
+    {
+      "id": "TKT-060",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0060"]
+    },
+    {
+      "id": "TKT-061",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0061"]
+    },
+    {
+      "id": "TKT-062",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0062"]
+    },
+    {
+      "id": "TKT-063",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0063"]
+    },
+    {
+      "id": "TKT-064",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0064"]
+    },
+    {
+      "id": "TKT-065",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0065"]
+    },
+    {
+      "id": "TKT-066",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0066"]
+    },
+    {
+      "id": "TKT-067",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0067"]
+    },
+    {
+      "id": "TKT-068",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0068"]
+    },
+    {
+      "id": "TKT-069",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0069"]
+    },
+    {
+      "id": "TKT-070",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0070"]
+    },
+    {
+      "id": "TKT-071",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0071"]
+    },
+    {
+      "id": "TKT-072",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0072"]
+    },
+    {
+      "id": "TKT-073",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0073"]
+    },
+    {
+      "id": "TKT-074",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0074"]
+    },
+    {
+      "id": "TKT-075",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0075"]
+    },
+    {
+      "id": "TKT-076",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0076"]
+    },
+    {
+      "id": "TKT-077",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0077"]
+    },
+    {
+      "id": "TKT-078",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0078"]
+    },
+    {
+      "id": "TKT-079",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0079"]
+    },
+    {
+      "id": "TKT-080",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0080"]
+    },
+    {
+      "id": "TKT-081",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0081"]
+    },
+    {
+      "id": "TKT-082",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0082"]
+    },
+    {
+      "id": "TKT-083",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0083"]
+    },
+    {
+      "id": "TKT-084",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0084"]
+    },
+    {
+      "id": "TKT-085",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0085"]
+    },
+    {
+      "id": "TKT-086",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0086"]
+    },
+    {
+      "id": "TKT-087",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0087"]
+    },
+    {
+      "id": "TKT-088",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0088"]
+    },
+    {
+      "id": "TKT-089",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0089"]
+    },
+    {
+      "id": "TKT-090",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0090"]
+    },
+    {
+      "id": "TKT-091",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0091"]
+    },
+    {
+      "id": "TKT-092",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0092"]
+    },
+    {
+      "id": "TKT-093",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0093"]
+    },
+    {
+      "id": "TKT-094",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0094"]
+    },
+    {
+      "id": "TKT-095",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0095"]
+    },
+    {
+      "id": "TKT-096",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0096"]
+    },
+    {
+      "id": "TKT-097",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0097"]
+    },
+    {
+      "id": "TKT-098",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0001"]
+    },
+    {
+      "id": "TKT-099",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0002"]
+    },
+    {
+      "id": "TKT-100",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0003"]
+    },
+    {
+      "id": "TKT-101",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0004"]
+    },
+    {
+      "id": "TKT-102",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0005"]
+    },
+    {
+      "id": "TKT-103",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0006"]
+    },
+    {
+      "id": "TKT-104",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0007"]
+    },
+    {
+      "id": "TKT-105",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0008"]
+    },
+    {
+      "id": "TKT-106",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0009"]
+    },
+    {
+      "id": "TKT-107",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0010"]
+    },
+    {
+      "id": "TKT-108",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0011"]
+    },
+    {
+      "id": "TKT-109",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0012"]
+    },
+    {
+      "id": "TKT-110",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0013"]
+    },
+    {
+      "id": "TKT-111",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0014"]
+    },
+    {
+      "id": "TKT-112",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0015"]
+    },
+    {
+      "id": "TKT-113",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0016"]
+    },
+    {
+      "id": "TKT-114",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0017"]
+    },
+    {
+      "id": "TKT-115",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0018"]
+    },
+    {
+      "id": "TKT-116",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0019"]
+    },
+    {
+      "id": "TKT-117",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0020"]
+    },
+    {
+      "id": "TKT-118",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0021"]
+    },
+    {
+      "id": "TKT-119",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0022"]
+    },
+    {
+      "id": "TKT-120",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0023"]
+    },
+    {
+      "id": "TKT-121",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0024"]
+    },
+    {
+      "id": "TKT-122",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0025"]
+    },
+    {
+      "id": "TKT-123",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0026"]
+    },
+    {
+      "id": "TKT-124",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0027"]
+    },
+    {
+      "id": "TKT-125",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0028"]
+    },
+    {
+      "id": "TKT-126",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0029"]
+    },
+    {
+      "id": "TKT-127",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0030"]
+    },
+    {
+      "id": "TKT-128",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0031"]
+    },
+    {
+      "id": "TKT-129",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0032"]
+    },
+    {
+      "id": "TKT-130",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0033"]
+    },
+    {
+      "id": "TKT-132",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0034"]
+    },
+    {
+      "id": "TKT-133",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0035"]
+    },
+    {
+      "id": "TKT-134",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0036"]
+    },
+    {
+      "id": "TKT-135",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0037"]
+    },
+    {
+      "id": "TKT-136",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0038"]
+    },
+    {
+      "id": "TKT-137",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0039"]
+    },
+    {
+      "id": "TKT-138",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0040"]
+    },
+    {
+      "id": "TKT-139",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0041"]
+    },
+    {
+      "id": "TKT-140",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0042"]
+    },
+    {
+      "id": "TKT-141",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0043"]
+    },
+    {
+      "id": "TKT-142",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0044"]
+    },
+    {
+      "id": "TKT-143",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0045"]
+    },
+    {
+      "id": "TKT-144",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0046"]
+    },
+    {
+      "id": "TKT-145",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0047"]
+    },
+    {
+      "id": "TKT-146",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0048"]
+    },
+    {
+      "id": "TKT-147",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0049"]
+    },
+    {
+      "id": "TKT-148",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0050"]
+    },
+    {
+      "id": "TKT-149",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0051"]
+    },
+    {
+      "id": "TKT-150",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0052"]
+    },
+    {
+      "id": "TKT-151",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0053"]
+    },
+    {
+      "id": "TKT-152",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0054"]
+    },
+    {
+      "id": "TKT-153",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0055"]
+    },
+    {
+      "id": "TKT-154",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0056"]
+    },
+    {
+      "id": "TKT-155",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0057"]
+    },
+    {
+      "id": "TKT-156",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0058"]
+    },
+    {
+      "id": "TKT-157",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0059"]
+    },
+    {
+      "id": "TKT-158",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0060"]
+    },
+    {
+      "id": "TKT-159",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0061"]
+    },
+    {
+      "id": "TKT-160",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0062"]
+    },
+    {
+      "id": "TKT-161",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0063"]
+    },
+    {
+      "id": "TKT-162",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0064"]
+    },
+    {
+      "id": "TKT-163",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0065"]
+    },
+    {
+      "id": "TKT-164",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0066"]
+    },
+    {
+      "id": "TKT-165",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0067"]
+    },
+    {
+      "id": "TKT-166",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0068"]
+    },
+    {
+      "id": "TKT-167",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0069"]
+    },
+    {
+      "id": "TKT-168",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0070"]
+    },
+    {
+      "id": "TKT-169",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0071"]
+    },
+    {
+      "id": "TKT-170",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0072"]
+    },
+    {
+      "id": "TKT-171",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0073"]
+    },
+    {
+      "id": "TKT-172",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0074"]
+    },
+    {
+      "id": "TKT-173",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0075"]
+    },
+    {
+      "id": "TKT-174",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0076"]
+    },
+    {
+      "id": "TKT-175",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0077"]
+    },
+    {
+      "id": "TKT-176",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0078"]
+    },
+    {
+      "id": "TKT-177",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0079"]
+    },
+    {
+      "id": "TKT-178",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0080"]
+    },
+    {
+      "id": "TKT-179",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0081"]
+    },
+    {
+      "id": "TKT-180",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0001"]
+    },
+    {
+      "id": "TKT-181",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0002"]
+    },
+    {
+      "id": "TKT-182",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0003"]
+    },
+    {
+      "id": "TKT-183",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0004"]
+    },
+    {
+      "id": "TKT-184",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0005"]
+    },
+    {
+      "id": "TKT-185",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0006"]
+    },
+    {
+      "id": "TKT-186",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0007"]
+    },
+    {
+      "id": "TKT-187",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0008"]
+    },
+    {
+      "id": "TKT-188",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0009"]
+    },
+    {
+      "id": "TKT-189",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0010"]
+    },
+    {
+      "id": "TKT-190",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0011"]
+    },
+    {
+      "id": "TKT-191",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0012"]
+    },
+    {
+      "id": "TKT-192",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0013"]
+    },
+    {
+      "id": "TKT-193",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0014"]
+    },
+    {
+      "id": "TKT-194",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0015"]
+    },
+    {
+      "id": "TKT-195",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0016"]
+    },
+    {
+      "id": "TKT-196",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0017"]
+    },
+    {
+      "id": "TKT-197",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0018"]
+    },
+    {
+      "id": "TKT-198",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0019"]
+    },
+    {
+      "id": "TKT-199",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0001"]
+    },
+    {
+      "id": "TKT-200",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0002"]
+    },
+    {
+      "id": "TKT-201",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0003"]
+    },
+    {
+      "id": "TKT-202",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0004"]
+    },
+    {
+      "id": "TKT-203",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0005"]
+    },
+    {
+      "id": "TKT-204",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0006"]
+    },
+    {
+      "id": "TKT-205",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0007"]
+    },
+    {
+      "id": "TKT-206",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0008"]
+    },
+    {
+      "id": "TKT-207",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0009"]
+    },
+    {
+      "id": "TKT-208",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0010"]
+    },
+    {
+      "id": "TKT-209",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0011"]
+    },
+    {
+      "id": "TKT-210",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0012"]
+    },
+    {
+      "id": "TKT-211",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0013"]
+    },
+    {
+      "id": "TKT-212",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0014"]
+    },
+    {
+      "id": "TKT-213",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0015"]
+    },
+    {
+      "id": "TKT-214",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0016"]
+    },
+    {
+      "id": "TKT-215",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0017"]
+    },
+    {
+      "id": "TKT-216",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0018"]
+    },
+    {
+      "id": "TKT-217",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0019"]
+    },
+    {
+      "id": "TKT-218",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0020"]
+    },
+    {
+      "id": "TKT-219",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0021"]
+    },
+    {
+      "id": "TKT-220",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0022"]
+    },
+    {
+      "id": "TKT-221",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0023"]
+    },
+    {
+      "id": "TKT-222",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0024"]
+    },
+    {
+      "id": "TKT-223",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0025"]
+    },
+    {
+      "id": "TKT-224",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0026"]
+    },
+    {
+      "id": "TKT-225",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0027"]
+    },
+    {
+      "id": "TKT-226",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0028"]
+    },
+    {
+      "id": "TKT-227",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0029"]
+    },
+    {
+      "id": "TKT-228",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0030"]
+    },
+    {
+      "id": "TKT-229",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0031"]
+    },
+    {
+      "id": "TKT-230",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0032"]
+    },
+    {
+      "id": "TKT-231",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0033"]
+    },
+    {
+      "id": "TKT-232",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0034"]
+    },
+    {
+      "id": "TKT-233",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0035"]
+    },
+    {
+      "id": "TKT-234",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0036"]
+    },
+    {
+      "id": "TKT-235",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0037"]
+    },
+    {
+      "id": "TKT-236",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0038"]
+    },
+    {
+      "id": "TKT-237",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0039"]
+    },
+    {
+      "id": "TKT-238",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0040"]
+    },
+    {
+      "id": "TKT-239",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0041"]
+    },
+    {
+      "id": "TKT-240",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0042"]
+    },
+    {
+      "id": "TKT-241",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0043"]
+    },
+    {
+      "id": "TKT-242",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0044"]
+    },
+    {
+      "id": "TKT-243",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0045"]
+    },
+    {
+      "id": "TKT-244",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0046"]
+    },
+    {
+      "id": "TKT-245",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0047"]
+    },
+    {
+      "id": "TKT-246",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0048"]
+    },
+    {
+      "id": "TKT-247",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0049"]
+    },
+    {
+      "id": "TKT-248",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0050"]
+    },
+    {
+      "id": "TKT-249",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0051"]
+    },
+    {
+      "id": "TKT-250",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0052"]
+    },
+    {
+      "id": "TKT-251",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0053"]
+    },
+    {
+      "id": "TKT-252",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0054"]
+    },
+    {
+      "id": "TKT-253",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0055"]
+    },
+    {
+      "id": "TKT-254",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0056"]
+    },
+    {
+      "id": "TKT-255",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0057"]
+    },
+    {
+      "id": "TKT-256",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0001"]
+    },
+    {
+      "id": "TKT-257",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0002"]
+    },
+    {
+      "id": "TKT-258",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0003"]
+    },
+    {
+      "id": "TKT-259",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0004"]
+    },
+    {
+      "id": "TKT-260",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0005"]
+    },
+    {
+      "id": "TKT-261",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0006"]
+    },
+    {
+      "id": "TKT-262",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0007"]
+    },
+    {
+      "id": "TKT-263",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0008"]
+    },
+    {
+      "id": "TKT-264",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0009"]
+    },
+    {
+      "id": "TKT-265",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0010"]
+    },
+    {
+      "id": "TKT-266",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0011"]
+    },
+    {
+      "id": "TKT-267",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0012"]
+    },
+    {
+      "id": "TKT-268",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0013"]
+    },
+    {
+      "id": "TKT-269",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0014"]
+    },
+    {
+      "id": "TKT-270",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0015"]
+    },
+    {
+      "id": "TKT-271",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0016"]
+    },
+    {
+      "id": "TKT-272",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0017"]
+    },
+    {
+      "id": "TKT-273",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0018"]
+    },
+    {
+      "id": "TKT-274",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0019"]
+    },
+    {
+      "id": "TKT-275",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0020"]
+    },
+    {
+      "id": "TKT-276",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0021"]
+    },
+    {
+      "id": "TKT-277",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0022"]
+    },
+    {
+      "id": "TKT-278",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0023"]
+    },
+    {
+      "id": "TKT-279",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0024"]
+    },
+    {
+      "id": "TKT-280",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0025"]
+    },
+    {
+      "id": "TKT-281",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0026"]
+    },
+    {
+      "id": "TKT-282",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0027"]
+    },
+    {
+      "id": "TKT-283",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0028"]
+    },
+    {
+      "id": "TKT-284",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0029"]
+    },
+    {
+      "id": "TKT-285",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0030"]
+    },
+    {
+      "id": "TKT-286",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0031"]
+    },
+    {
+      "id": "TKT-287",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0032"]
+    },
+    {
+      "id": "TKT-288",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0033"]
+    },
+    {
+      "id": "TKT-289",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0034"]
+    },
+    {
+      "id": "TKT-290",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0035"]
+    },
+    {
+      "id": "TKT-291",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0036"]
+    },
+    {
+      "id": "TKT-292",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0037"]
+    },
+    {
+      "id": "TKT-293",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0038"]
+    },
+    {
+      "id": "TKT-294",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0039"]
+    },
+    {
+      "id": "TKT-295",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0040"]
+    },
+    {
+      "id": "TKT-296",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0041"]
+    },
+    {
+      "id": "TKT-297",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0042"]
+    },
+    {
+      "id": "TKT-298",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0043"]
+    },
+    {
+      "id": "TKT-299",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0044"]
+    },
+    {
+      "id": "TKT-300",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0045"]
+    },
+    {
+      "id": "TKT-301",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0046"]
+    },
+    {
+      "id": "TKT-302",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0047"]
+    },
+    {
+      "id": "TKT-303",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0048"]
+    },
+    {
+      "id": "TKT-304",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0049"]
+    },
+    {
+      "id": "TKT-305",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0050"]
+    },
+    {
+      "id": "TKT-306",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0051"]
+    },
+    {
+      "id": "TKT-307",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0052"]
+    },
+    {
+      "id": "TKT-308",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0053"]
+    },
+    {
+      "id": "TKT-309",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0054"]
+    },
+    {
+      "id": "TKT-310",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0055"]
+    },
+    {
+      "id": "TKT-311",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0056"]
+    },
+    {
+      "id": "TKT-312",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0057"]
+    },
+    {
+      "id": "TKT-313",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0058"]
+    },
+    {
+      "id": "TKT-314",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0059"]
+    },
+    {
+      "id": "TKT-315",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0060"]
+    },
+    {
+      "id": "TKT-316",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0061"]
+    },
+    {
+      "id": "TKT-317",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0062"]
+    },
+    {
+      "id": "TKT-318",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0001"]
+    },
+    {
+      "id": "TKT-319",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0002"]
+    },
+    {
+      "id": "TKT-320",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0003"]
+    },
+    {
+      "id": "TKT-321",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0004"]
+    },
+    {
+      "id": "TKT-322",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0005"]
+    },
+    {
+      "id": "TKT-323",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0006"]
+    },
+    {
+      "id": "TKT-324",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0007"]
+    },
+    {
+      "id": "TKT-325",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0008"]
+    },
+    {
+      "id": "TKT-326",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0009"]
+    },
+    {
+      "id": "TKT-327",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0010"]
+    },
+    {
+      "id": "TKT-328",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0011"]
+    },
+    {
+      "id": "TKT-329",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0012"]
+    },
+    {
+      "id": "TKT-330",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0013"]
+    },
+    {
+      "id": "TKT-331",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0014"]
+    },
+    {
+      "id": "TKT-332",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0015"]
+    },
+    {
+      "id": "TKT-333",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0016"]
+    },
+    {
+      "id": "TKT-334",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0001"]
+    },
+    {
+      "id": "TKT-335",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0002"]
+    },
+    {
+      "id": "TKT-336",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0003"]
+    },
+    {
+      "id": "TKT-337",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0004"]
+    },
+    {
+      "id": "TKT-338",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0005"]
+    },
+    {
+      "id": "TKT-339",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0006"]
+    },
+    {
+      "id": "TKT-340",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0007"]
+    },
+    {
+      "id": "TKT-341",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0008"]
+    },
+    {
+      "id": "TKT-342",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0009"]
+    },
+    {
+      "id": "TKT-343",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0010"]
+    },
+    {
+      "id": "TKT-344",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0011"]
+    },
+    {
+      "id": "TKT-345",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0012"]
+    },
+    {
+      "id": "TKT-346",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0013"]
+    },
+    {
+      "id": "TKT-347",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0014"]
+    },
+    {
+      "id": "TKT-348",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0015"]
+    },
+    {
+      "id": "TKT-349",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0016"]
+    },
+    {
+      "id": "TKT-350",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0017"]
+    },
+    {
+      "id": "TKT-351",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0018"]
+    },
+    {
+      "id": "TKT-352",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0019"]
+    },
+    {
+      "id": "TKT-353",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0020"]
+    },
+    {
+      "id": "TKT-354",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0021"]
+    },
+    {
+      "id": "TKT-355",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0022"]
+    },
+    {
+      "id": "TKT-356",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0023"]
+    },
+    {
+      "id": "TKT-357",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0024"]
+    },
+    {
+      "id": "TKT-358",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0025"]
+    },
+    {
+      "id": "TKT-359",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0026"]
+    },
+    {
+      "id": "TKT-360",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0027"]
+    },
+    {
+      "id": "TKT-361",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0028"]
+    },
+    {
+      "id": "TKT-362",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0029"]
+    },
+    {
+      "id": "TKT-363",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0030"]
+    },
+    {
+      "id": "TKT-364",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0031"]
+    },
+    {
+      "id": "TKT-365",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0032"]
+    },
+    {
+      "id": "TKT-366",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0033"]
+    },
+    {
+      "id": "TKT-367",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0034"]
+    },
+    {
+      "id": "TKT-368",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0035"]
+    },
+    {
+      "id": "TKT-369",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0036"]
+    },
+    {
+      "id": "TKT-370",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0037"]
+    },
+    {
+      "id": "TKT-371",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0038"]
+    },
+    {
+      "id": "TKT-372",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0039"]
+    },
+    {
+      "id": "TKT-373",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0040"]
+    },
+    {
+      "id": "TKT-374",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0041"]
+    },
+    {
+      "id": "TKT-375",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0042"]
+    },
+    {
+      "id": "TKT-376",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0043"]
+    },
+    {
+      "id": "TKT-377",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0044"]
+    },
+    {
+      "id": "TKT-378",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0045"]
+    },
+    {
+      "id": "TKT-379",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0046"]
+    },
+    {
+      "id": "TKT-380",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0047"]
+    },
+    {
+      "id": "TKT-381",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0048"]
+    },
+    {
+      "id": "TKT-382",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0049"]
+    },
+    {
+      "id": "TKT-383",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0050"]
+    },
+    {
+      "id": "TKT-384",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0051"]
+    },
+    {
+      "id": "TKT-385",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0052"]
+    },
+    {
+      "id": "TKT-386",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0053"]
+    },
+    {
+      "id": "TKT-387",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0054"]
+    },
+    {
+      "id": "TKT-388",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0055"]
+    },
+    {
+      "id": "TKT-389",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0056"]
+    },
+    {
+      "id": "TKT-390",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0057"]
+    },
+    {
+      "id": "TKT-391",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0058"]
+    },
+    {
+      "id": "TKT-392",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0059"]
+    },
+    {
+      "id": "TKT-393",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0060"]
+    },
+    {
+      "id": "TKT-394",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0061"]
+    },
+    {
+      "id": "TKT-395",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0062"]
+    },
+    {
+      "id": "TKT-396",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0063"]
+    },
+    {
+      "id": "TKT-397",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0064"]
+    },
+    {
+      "id": "TKT-398",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0065"]
+    },
+    {
+      "id": "TKT-399",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0066"]
+    },
+    {
+      "id": "TKT-400",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0067"]
+    },
+    {
+      "id": "TKT-401",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0068"]
+    },
+    {
+      "id": "TKT-402",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0069"]
+    },
+    {
+      "id": "TKT-403",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0070"]
+    },
+    {
+      "id": "TKT-404",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0071"]
+    },
+    {
+      "id": "TKT-405",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0072"]
+    },
+    {
+      "id": "TKT-406",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0073"]
+    },
+    {
+      "id": "TKT-407",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0074"]
+    },
+    {
+      "id": "TKT-408",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0075"]
+    },
+    {
+      "id": "TKT-409",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0076"]
+    },
+    {
+      "id": "TKT-410",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0077"]
+    },
+    {
+      "id": "TKT-411",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0078"]
+    },
+    {
+      "id": "TKT-412",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0079"]
+    },
+    {
+      "id": "TKT-413",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0080"]
+    },
+    {
+      "id": "TKT-414",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0081"]
+    },
+    {
+      "id": "TKT-415",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0082"]
+    },
+    {
+      "id": "TKT-416",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0083"]
+    },
+    {
+      "id": "TKT-417",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0084"]
+    },
+    {
+      "id": "TKT-418",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0085"]
+    },
+    {
+      "id": "TKT-419",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0086"]
+    },
+    {
+      "id": "TKT-420",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0087"]
+    },
+    {
+      "id": "TKT-421",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0088"]
+    },
+    {
+      "id": "TKT-422",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0089"]
+    },
+    {
+      "id": "TKT-423",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0090"]
+    },
+    {
+      "id": "TKT-424",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0091"]
+    },
+    {
+      "id": "TKT-425",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0092"]
+    },
+    {
+      "id": "TKT-426",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0093"]
+    },
+    {
+      "id": "TKT-427",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0094"]
+    },
+    {
+      "id": "TKT-428",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0095"]
+    },
+    {
+      "id": "TKT-429",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0096"]
+    },
+    {
+      "id": "TKT-430",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0097"]
+    },
+    {
+      "id": "TKT-431",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0098"]
+    },
+    {
+      "id": "TKT-432",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0099"]
+    },
+    {
+      "id": "TKT-433",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0100"]
+    },
+    {
+      "id": "TKT-434",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0101"]
+    },
+    {
+      "id": "TKT-435",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0102"]
+    },
+    {
+      "id": "TKT-436",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0103"]
+    },
+    {
+      "id": "TKT-437",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0104"]
+    },
+    {
+      "id": "TKT-438",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0105"]
+    },
+    {
+      "id": "TKT-439",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0106"]
+    },
+    {
+      "id": "TKT-440",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0107"]
+    },
+    {
+      "id": "TKT-441",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0108"]
+    },
+    {
+      "id": "TKT-442",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0109"]
+    },
+    {
+      "id": "TKT-443",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0110"]
+    },
+    {
+      "id": "TKT-444",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0111"]
+    },
+    {
+      "id": "TKT-445",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0112"]
+    },
+    {
+      "id": "TKT-446",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0113"]
+    },
+    {
+      "id": "TKT-447",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0114"]
+    },
+    {
+      "id": "TKT-448",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0115"]
+    },
+    {
+      "id": "TKT-449",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0116"]
+    },
+    {
+      "id": "TKT-450",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0117"]
+    },
+    {
+      "id": "TKT-451",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0118"]
+    },
+    {
+      "id": "TKT-452",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0119"]
+    },
+    {
+      "id": "TKT-453",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0120"]
+    },
+    {
+      "id": "TKT-454",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0121"]
+    },
+    {
+      "id": "TKT-455",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0122"]
+    },
+    {
+      "id": "TKT-456",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0123"]
+    },
+    {
+      "id": "TKT-457",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0124"]
+    },
+    {
+      "id": "TKT-458",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0125"]
+    },
+    {
+      "id": "TKT-459",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0126"]
+    },
+    {
+      "id": "TKT-460",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0127"]
+    },
+    {
+      "id": "TKT-461",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0128"]
+    },
+    {
+      "id": "TKT-462",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0129"]
+    },
+    {
+      "id": "TKT-463",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0130"]
+    },
+    {
+      "id": "TKT-464",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0131"]
+    },
+    {
+      "id": "TKT-465",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0132"]
+    },
+    {
+      "id": "TKT-466",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0133"]
+    },
+    {
+      "id": "TKT-467",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0134"]
+    },
+    {
+      "id": "TKT-468",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0135"]
+    },
+    {
+      "id": "TKT-469",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0136"]
+    },
+    {
+      "id": "TKT-470",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0137"]
+    },
+    {
+      "id": "TKT-471",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0138"]
+    },
+    {
+      "id": "TKT-472",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0139"]
+    },
+    {
+      "id": "TKT-473",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0140"]
+    },
+    {
+      "id": "TKT-474",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0141"]
+    },
+    {
+      "id": "TKT-475",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0142"]
+    },
+    {
+      "id": "TKT-476",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0143"]
+    },
+    {
+      "id": "TKT-477",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0144"]
+    },
+    {
+      "id": "TKT-478",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0145"]
+    },
+    {
+      "id": "TKT-479",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0146"]
+    },
+    {
+      "id": "TKT-480",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0147"]
+    },
+    {
+      "id": "TKT-481",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0148"]
+    },
+    {
+      "id": "TKT-482",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0149"]
+    },
+    {
+      "id": "TKT-483",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0150"]
+    },
+    {
+      "id": "TKT-484",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0151"]
+    },
+    {
+      "id": "TKT-485",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0152"]
+    },
+    {
+      "id": "TKT-486",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0153"]
+    },
+    {
+      "id": "TKT-487",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0154"]
+    },
+    {
+      "id": "TKT-488",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0155"]
+    },
+    {
+      "id": "TKT-489",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0156"]
+    },
+    {
+      "id": "TKT-490",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0157"]
+    },
+    {
+      "id": "TKT-491",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0158"]
+    },
+    {
+      "id": "TKT-492",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0159"]
+    },
+    {
+      "id": "TKT-493",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0160"]
+    },
+    {
+      "id": "TKT-494",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0161"]
+    },
+    {
+      "id": "TKT-495",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0162"]
+    },
+    {
+      "id": "TKT-496",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0163"]
+    },
+    {
+      "id": "TKT-497",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0164"]
+    },
+    {
+      "id": "TKT-498",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0165"]
+    },
+    {
+      "id": "TKT-499",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0166"]
+    },
+    {
+      "id": "TKT-500",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0167"]
+    },
+    {
+      "id": "TKT-501",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0168"]
+    },
+    {
+      "id": "TKT-502",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0169"]
+    },
+    {
+      "id": "TKT-503",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0170"]
+    },
+    {
+      "id": "TKT-504",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0171"]
+    },
+    {
+      "id": "TKT-505",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0001"]
+    },
+    {
+      "id": "TKT-506",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0002"]
+    },
+    {
+      "id": "TKT-507",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0003"]
+    },
+    {
+      "id": "TKT-508",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0004"]
+    },
+    {
+      "id": "TKT-509",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0005"]
+    },
+    {
+      "id": "TKT-510",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0006"]
+    },
+    {
+      "id": "TKT-511",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0007"]
+    },
+    {
+      "id": "TKT-512",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0008"]
+    },
+    {
+      "id": "TKT-513",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0009"]
+    },
+    {
+      "id": "TKT-514",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0010"]
+    },
+    {
+      "id": "TKT-515",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0011"]
+    },
+    {
+      "id": "TKT-516",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0012"]
+    },
+    {
+      "id": "TKT-517",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0013"]
+    },
+    {
+      "id": "TKT-518",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0014"]
+    },
+    {
+      "id": "TKT-519",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0015"]
+    },
+    {
+      "id": "TKT-520",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0016"]
+    },
+    {
+      "id": "TKT-521",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0017"]
+    },
+    {
+      "id": "TKT-522",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0018"]
+    },
+    {
+      "id": "TKT-523",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0019"]
+    },
+    {
+      "id": "TKT-524",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0020"]
+    },
+    {
+      "id": "TKT-525",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0021"]
+    },
+    {
+      "id": "TKT-526",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0022"]
+    },
+    {
+      "id": "TKT-527",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0023"]
+    },
+    {
+      "id": "TKT-528",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0024"]
+    },
+    {
+      "id": "TKT-529",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0025"]
+    },
+    {
+      "id": "TKT-530",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0026"]
+    },
+    {
+      "id": "TKT-531",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0027"]
+    },
+    {
+      "id": "TKT-532",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0028"]
+    },
+    {
+      "id": "TKT-533",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0029"]
+    },
+    {
+      "id": "TKT-534",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0030"]
+    },
+    {
+      "id": "TKT-535",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0031"]
+    },
+    {
+      "id": "TKT-536",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0032"]
+    },
+    {
+      "id": "TKT-537",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0033"]
+    },
+    {
+      "id": "TKT-538",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0034"]
+    },
+    {
+      "id": "TKT-539",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0035"]
+    },
+    {
+      "id": "TKT-540",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0036"]
+    },
+    {
+      "id": "TKT-541",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0037"]
+    },
+    {
+      "id": "TKT-542",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0038"]
+    },
+    {
+      "id": "TKT-543",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0039"]
+    },
+    {
+      "id": "TKT-545",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0040"]
+    },
+    {
+      "id": "TKT-546",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0041"]
+    },
+    {
+      "id": "TKT-547",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0042"]
+    },
+    {
+      "id": "TKT-548",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0043"]
+    },
+    {
+      "id": "TKT-549",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0044"]
+    },
+    {
+      "id": "TKT-550",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0045"]
+    },
+    {
+      "id": "TKT-551",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0046"]
+    },
+    {
+      "id": "TKT-552",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0047"]
+    },
+    {
+      "id": "TKT-553",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0048"]
+    },
+    {
+      "id": "TKT-554",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0049"]
+    },
+    {
+      "id": "TKT-555",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0050"]
+    },
+    {
+      "id": "TKT-556",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0051"]
+    },
+    {
+      "id": "TKT-557",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0052"]
+    },
+    {
+      "id": "TKT-558",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0053"]
+    },
+    {
+      "id": "TKT-559",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0054"]
+    },
+    {
+      "id": "TKT-560",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0055"]
+    },
+    {
+      "id": "TKT-561",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0056"]
+    },
+    {
+      "id": "TKT-562",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0057"]
+    },
+    {
+      "id": "TKT-563",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0058"]
+    },
+    {
+      "id": "TKT-564",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0059"]
+    },
+    {
+      "id": "TKT-565",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0060"]
+    },
+    {
+      "id": "TKT-566",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0061"]
+    },
+    {
+      "id": "TKT-567",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0062"]
+    },
+    {
+      "id": "TKT-568",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0063"]
+    },
+    {
+      "id": "TKT-569",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0064"]
+    },
+    {
+      "id": "TKT-570",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0065"]
+    },
+    {
+      "id": "TKT-571",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0066"]
+    },
+    {
+      "id": "TKT-572",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0067"]
+    },
+    {
+      "id": "TKT-573",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0068"]
+    },
+    {
+      "id": "TKT-574",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0069"]
+    },
+    {
+      "id": "TKT-575",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0070"]
+    },
+    {
+      "id": "TKT-576",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0071"]
+    },
+    {
+      "id": "TKT-577",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0072"]
+    },
+    {
+      "id": "TKT-578",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0073"]
+    },
+    {
+      "id": "TKT-579",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0074"]
+    },
+    {
+      "id": "TKT-580",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0075"]
+    },
+    {
+      "id": "TKT-581",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0076"]
+    },
+    {
+      "id": "TKT-582",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0077"]
+    },
+    {
+      "id": "TKT-583",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0078"]
+    },
+    {
+      "id": "TKT-584",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0079"]
+    },
+    {
+      "id": "TKT-585",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0080"]
+    },
+    {
+      "id": "TKT-586",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0081"]
+    },
+    {
+      "id": "TKT-587",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0082"]
+    },
+    {
+      "id": "TKT-588",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0083"]
+    },
+    {
+      "id": "TKT-589",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0084"]
+    },
+    {
+      "id": "TKT-590",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0085"]
+    },
+    {
+      "id": "TKT-591",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0086"]
+    },
+    {
+      "id": "TKT-592",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0087"]
+    },
+    {
+      "id": "TKT-593",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0088"]
+    },
+    {
+      "id": "TKT-594",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0089"]
+    },
+    {
+      "id": "TKT-595",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0090"]
+    },
+    {
+      "id": "TKT-596",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0091"]
+    },
+    {
+      "id": "TKT-597",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0092"]
+    },
+    {
+      "id": "TKT-598",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0093"]
+    },
+    {
+      "id": "TKT-599",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0094"]
+    },
+    {
+      "id": "TKT-600",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0095"]
+    },
+    {
+      "id": "TKT-601",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0096"]
+    },
+    {
+      "id": "TKT-602",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0097"]
+    },
+    {
+      "id": "TKT-603",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKETS-TC-0098"]
+    },
+    {
+      "id": "TKT-701",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0058"]
+    },
+    {
+      "id": "TKT-702",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0059"]
+    },
+    {
+      "id": "TKT-703",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0060"]
+    },
+    {
+      "id": "TKT-704",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0061"]
+    },
+    {
+      "id": "TKT-705",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0062"]
+    },
+    {
+      "id": "TKT-706",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0063"]
+    },
+    {
+      "id": "TKT-707",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0064"]
+    },
+    {
+      "id": "TKT-708",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0065"]
+    },
+    {
+      "id": "TKT-709",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0066"]
+    },
+    {
+      "id": "TKT-710",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0067"]
+    },
+    {
+      "id": "TKT-711",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0068"]
+    },
+    {
+      "id": "TKT-712",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0069"]
+    },
+    {
+      "id": "TKT-713",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0070"]
+    },
+    {
+      "id": "TKT-714",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0071"]
+    },
+    {
+      "id": "TKT-715",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0072"]
+    },
+    {
+      "id": "TKT-716",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0073"]
+    },
+    {
+      "id": "TKT-717",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0074"]
+    },
+    {
+      "id": "TKT-718",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0075"]
+    },
+    {
+      "id": "TKT-719",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0076"]
+    },
+    {
+      "id": "TKT-720",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0082"]
+    },
+    {
+      "id": "TKT-721",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0083"]
+    },
+    {
+      "id": "TKT-722",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0084"]
+    },
+    {
+      "id": "TKT-723",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0085"]
+    },
+    {
+      "id": "TKT-724",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0086"]
+    },
+    {
+      "id": "TKT-725",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0087"]
+    },
+    {
+      "id": "TKT-726",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0088"]
+    },
+    {
+      "id": "TKT-727",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0089"]
+    },
+    {
+      "id": "TKT-728",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0090"]
+    },
+    {
+      "id": "TKT-729",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0091"]
+    },
+    {
+      "id": "TKT-730",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0092"]
+    },
+    {
+      "id": "TKT-731",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0093"]
+    },
+    {
+      "id": "TKT-732",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0094"]
+    },
+    {
+      "id": "TKT-733",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0095"]
+    },
+    {
+      "id": "TKT-734",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0096"]
+    },
+    {
+      "id": "TKT-735",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0097"]
+    },
+    {
+      "id": "TKT-736",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0098"]
+    },
+    {
+      "id": "TKT-737",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0099"]
+    },
+    {
+      "id": "TKT-738",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0100"]
+    },
+    {
+      "id": "TKT-739",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0101"]
+    },
+    {
+      "id": "TKT-740",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0102"]
+    },
+    {
+      "id": "TKT-741",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0103"]
+    },
+    {
+      "id": "TKT-742",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0104"]
+    },
+    {
+      "id": "TKT-743",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0105"]
+    },
+    {
+      "id": "TKT-744",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0106"]
+    },
+    {
+      "id": "TKT-745",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0107"]
+    },
+    {
+      "id": "TKT-746",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0108"]
+    },
+    {
+      "id": "TKT-747",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0109"]
+    },
+    {
+      "id": "TKT-748",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0110"]
+    },
+    {
+      "id": "TKT-749",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0111"]
+    },
+    {
+      "id": "TKT-750",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0112"]
+    },
+    {
+      "id": "TKT-751",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0113"]
+    },
+    {
+      "id": "TKT-752",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0114"]
+    },
+    {
+      "id": "TKT-753",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0115"]
+    },
+    {
+      "id": "TKT-754",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0116"]
+    },
+    {
+      "id": "TKT-755",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0117"]
+    },
+    {
+      "id": "TKT-756",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0118"]
+    },
+    {
+      "id": "TKT-757",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0119"]
+    },
+    {
+      "id": "TKT-758",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0120"]
+    },
+    {
+      "id": "TKT-759",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0121"]
+    },
+    {
+      "id": "TKT-760",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0122"]
+    },
+    {
+      "id": "TKT-761",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0123"]
+    },
+    {
+      "id": "TKT-762",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0124"]
+    },
+    {
+      "id": "TKT-763",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0125"]
+    },
+    {
+      "id": "TKT-764",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0126"]
+    },
+    {
+      "id": "TKT-765",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0127"]
+    },
+    {
+      "id": "TKT-766",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0128"]
+    },
+    {
+      "id": "TKT-767",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0129"]
+    },
+    {
+      "id": "TKT-768",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0130"]
+    },
+    {
+      "id": "TKT-769",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0131"]
+    },
+    {
+      "id": "TKT-770",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0132"]
+    },
+    {
+      "id": "TKT-771",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0133"]
+    },
+    {
+      "id": "TKT-772",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0134"]
+    },
+    {
+      "id": "TKT-773",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0135"]
+    },
+    {
+      "id": "TKT-774",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0136"]
+    },
+    {
+      "id": "TKT-775",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0137"]
+    },
+    {
+      "id": "TKT-776",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0138"]
+    },
+    {
+      "id": "TKT-777",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0139"]
+    },
+    {
+      "id": "TKT-778",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0140"]
+    },
+    {
+      "id": "TKT-779",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0141"]
+    },
+    {
+      "id": "TKT-780",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0142"]
+    },
+    {
+      "id": "TKT-781",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0143"]
+    },
+    {
+      "id": "TKT-782",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0144"]
+    },
+    {
+      "id": "TKT-783",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0145"]
+    },
+    {
+      "id": "TKT-784",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0146"]
+    },
+    {
+      "id": "TKT-785",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0147"]
+    },
+    {
+      "id": "TKT-786",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0148"]
+    },
+    {
+      "id": "TKT-787",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0149"]
+    },
+    {
+      "id": "TKT-788",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0150"]
+    },
+    {
+      "id": "TKT-789",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0151"]
+    },
+    {
+      "id": "TKT-790",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0152"]
+    },
+    {
+      "id": "TKT-791",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0153"]
+    },
+    {
+      "id": "TKT-792",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0154"]
+    },
+    {
+      "id": "TKT-793",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0155"]
+    },
+    {
+      "id": "TKT-794",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0156"]
+    },
+    {
+      "id": "TKT-795",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0157"]
+    },
+    {
+      "id": "TKT-796",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0158"]
+    },
+    {
+      "id": "TKT-797",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0159"]
+    },
+    {
+      "id": "TKT-798",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0160"]
+    },
+    {
+      "id": "TKT-799",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0161"]
+    },
+    {
+      "id": "TKT-800",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["ACCESS-TC-0162"]
+    },
+    {
+      "id": "TKT-801",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0098"]
+    },
+    {
+      "id": "TKT-802",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0099"]
+    },
+    {
+      "id": "TKT-803",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0100"]
+    },
+    {
+      "id": "TKT-804",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0077"]
+    },
+    {
+      "id": "TKT-805",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0078"]
+    },
+    {
+      "id": "TKT-806",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0172"]
+    },
+    {
+      "id": "TKT-807",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["TICKET-SCREENS-TC-0173"]
+    },
+    {
+      "id": "TKT-808",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0017"]
+    },
+    {
+      "id": "TKT-809",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["SEARCH-TC-0018"]
+    },
+    {
+      "id": "TKT-810",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["AUDIT-TC-0020"]
+    },
+    {
+      "id": "TKT-811",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0101"]
+    },
+    {
+      "id": "TKT-812",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0102"]
+    },
+    {
+      "id": "TKT-813",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["GENERAL-TC-0079"]
+    },
+    {
+      "id": "TKT-814",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0063"]
+    },
+    {
+      "id": "TKT-815",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0064"]
+    },
+    {
+      "id": "TKT-816",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0065"]
+    },
+    {
+      "id": "TKT-817",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0066"]
+    },
+    {
+      "id": "TKT-818",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0067"]
+    },
+    {
+      "id": "TKT-819",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0068"]
+    },
+    {
+      "id": "TKT-820",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0069"]
+    },
+    {
+      "id": "TKT-821",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0070"]
+    },
+    {
+      "id": "TKT-822",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0071"]
+    },
+    {
+      "id": "TKT-823",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0072"]
+    },
+    {
+      "id": "TKT-824",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["WORKSPACE-TC-0103"]
+    },
+    {
+      "id": "TKT-825",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0073"]
+    },
+    {
+      "id": "TKT-826",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0074"]
+    },
+    {
+      "id": "TKT-827",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0075"]
+    },
+    {
+      "id": "TKT-828",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0076"]
+    },
+    {
+      "id": "TKT-829",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0077"]
+    },
+    {
+      "id": "TKT-920",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0078"]
+    },
+    {
+      "id": "TKT-921",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0079"]
+    },
+    {
+      "id": "TKT-922",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0080"]
+    },
+    {
+      "id": "TKT-923",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0081"]
+    },
+    {
+      "id": "TKT-924",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0082"]
+    },
+    {
+      "id": "TKT-925",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0083"]
+    },
+    {
+      "id": "TKT-926",
+      "issue": 759,
+      "reason": "Renamed to the prefix of its catalogue file.",
+      "replacedBy": ["PEOPLE-TC-0084"]
+    }
+  ]
 }

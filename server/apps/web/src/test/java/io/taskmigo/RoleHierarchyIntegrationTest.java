@@ -38,7 +38,7 @@ class RoleHierarchyIntegrationTest {
         this.jdbc = jdbc;
     }
 
-    @Tag("testcase:TKT-152:DqAPpxO4")
+    @Tag("testcase:ACCESS-TC-0054:DqAPpxO4")
     @Test
     @DisplayName("persists unique role edges and resolves transitive descendants")
     void shouldResolveTransitiveDescendantsWhenUniqueRoleEdgesArePersisted() {

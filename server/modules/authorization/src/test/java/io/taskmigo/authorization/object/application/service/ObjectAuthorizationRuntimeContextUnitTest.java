@@ -53,7 +53,7 @@ class ObjectAuthorizationRuntimeContextUnitTest {
         assertThat(ObjectAuthorizationPredicateModels.schemaIdentity(predicate)).isNotEqualTo(schema.identity());
     }
 
-    @Tag("testcase:TKT-111:tkOd_V9h")
+    @Tag("testcase:ACCESS-TC-0014:tkOd_V9h")
     @Test
     @DisplayName("runtime validation fails closed when the requested context does not expose the object field")
     void shouldFailClosedWhenRuntimeContextHidesField() {

@@ -21,7 +21,7 @@ class GlobalGroupListIntegrationTest extends AccessScopeTestSupport {
 
     /// Verifies that the installed access lists the Global Group and no other, however the list is asked.
     @Test
-    @Tag("testcase:TKT-920:z75075oB")
+    @Tag("testcase:PEOPLE-TC-0078:z75075oB")
     @Tag("requirement:USER-BR-0005")
     @Tag("requirement:AUTHORIZATION-BR-0004")
     @DisplayName("Should list only the Global Group when the User has only the installed access")
@@ -45,7 +45,7 @@ class GlobalGroupListIntegrationTest extends AccessScopeTestSupport {
 
     /// Verifies that listing the Global Group does not open, change or delete any Group.
     @Test
-    @Tag("testcase:TKT-921:AcWryxZ8")
+    @Tag("testcase:PEOPLE-TC-0079:AcWryxZ8")
     @Tag("requirement:USER-BR-0005")
     @Tag("requirement:AUTHORIZATION-FR-0009")
     @DisplayName("Should refuse direct requests for a Group when the User has only the installed access")
@@ -73,7 +73,7 @@ class GlobalGroupListIntegrationTest extends AccessScopeTestSupport {
 
     /// Verifies that somebody who may only register people gets Global for Add person and its picker.
     @Test
-    @Tag("testcase:TKT-922:nDbJAs1J")
+    @Tag("testcase:PEOPLE-TC-0080:nDbJAs1J")
     @Tag("requirement:USER-BR-0005")
     @Tag("requirement:USER-UI-0001")
     @DisplayName("Should answer both Group lookups of Add person when the manager has no Group grant")
@@ -99,7 +99,7 @@ class GlobalGroupListIntegrationTest extends AccessScopeTestSupport {
 
     /// Verifies that a wider grant adds its Groups to the Global Group and nothing else.
     @Test
-    @Tag("testcase:TKT-923:V706-wom")
+    @Tag("testcase:PEOPLE-TC-0081:V706-wom")
     @Tag("requirement:USER-BR-0005")
     @Tag("requirement:AUTHORIZATION-BR-0004")
     @DisplayName("Should list the granted Groups and Global when a Role shows certain Groups")
@@ -125,7 +125,7 @@ class GlobalGroupListIntegrationTest extends AccessScopeTestSupport {
 
     /// Verifies that the Group list of an Organization or a Project stays refused without a grant there.
     @Test
-    @Tag("testcase:TKT-924:1FSvcolg")
+    @Tag("testcase:PEOPLE-TC-0082:1FSvcolg")
     @Tag("requirement:USER-BR-0005")
     @Tag("requirement:AUTHORIZATION-BR-0033")
     @DisplayName("Should refuse the Group list of another access scope when the User has no grant there")
@@ -144,7 +144,7 @@ class GlobalGroupListIntegrationTest extends AccessScopeTestSupport {
 
     /// Verifies that a matching Deny still hides the Global Group from the list.
     @Test
-    @Tag("testcase:TKT-925:G3ld4obf")
+    @Tag("testcase:PEOPLE-TC-0083:G3ld4obf")
     @Tag("requirement:USER-BR-0005")
     @DisplayName("Should hide the Global Group when a Role denies it")
     void shouldHideGlobalWhenRoleDeniesIt() {

@@ -4,18 +4,18 @@ This catalogue states what users can rely on and where automated proof exists. K
 
 ## Schema
 
-Every case has a unique, immutable `TKT-NNN` ID and a human-readable name. Put all metadata on the next rendered line; end the name line with a Markdown hard break. Write each tag in its own inline code span.
+Every case has a unique, immutable `<FILE>-TC-NNNN` ID and a human-readable name. `<FILE>` is the catalogue file that the case is created in, in capitals, such as `TICKET-SCREENS` for `ticket-screens.md`. Each file numbers its cases on its own, with four digits and then, past `9999`, as many as the number needs. Put all metadata on the next rendered line; end the name line with a Markdown hard break. Write each tag in its own inline code span.
 
 ```markdown
 ## Fields
 
-- [ ] TKT-001: A Field key keeps its case.\
+- [ ] TICKETS-TC-0001: A Field key keeps its case.\
       `@TICKET-FIELD-FR-0004` `@unit` `@medium`
 ```
 
 Each case has one or more active requirement IDs, or the explicit tag `@none`, exactly one layer and exactly one risk. `@none` cannot appear with a requirement. Allowed layers are `unit`, `integration`, `browser`, `visual` and `e2e`; risks are `high`, `medium` and `low`.
 
-IDs are global across catalogue files. Keep them when moving or rewording cases. Retire an ID only when a case is removed intentionally: add its issue and reason to [retired-ids.json](retired-ids.json). The policy compares the registry with the base revision and rejects reuse or removal of retired identities.
+IDs are unique across catalogue files. A new case takes the prefix of its own file; a case keeps its ID when it is reworded or moved. Retire an ID only when a case is removed intentionally: add its issue and reason to [retired-ids.json](retired-ids.json). The policy compares the registry with the base revision and rejects reuse or removal of retired identities.
 
 Bug regression case names begin with `[#123]` after the immutable Test Case ID and colon. Use the bug issue number first, falling back to the fixing PR number only if no issue exists. Preserve multiple distinct bug prefixes and do not prefix ordinary cases. The prefix is part of the title and therefore its fingerprint.
 
@@ -24,14 +24,14 @@ Bug regression case names begin with `[#123]` after the immutable Test Case ID a
 Use Level 1 when the name states the complete observable behavior:
 
 ```markdown
-- [ ] TKT-002: A Field key keeps its case.\
+- [ ] TICKETS-TC-0002: A Field key keeps its case.\
       `@TICKET-FIELD-FR-0004` `@unit` `@medium`
 ```
 
 Use Level 2 when setup, actions or assertions need more detail. Add exactly one fenced `gherkin` block. The block starts with an unnamed `Scenario:` or `Scenario Outline:` and does not repeat the case name.
 
 ````markdown
-- [ ] TKT-003: Two registrations of one key at once create one Field.\
+- [ ] TICKETS-TC-0003: Two registrations of one key at once create one Field.\
       `@TICKET-FIELD-FR-0006` `@integration` `@high`
 
   ```gherkin
@@ -64,7 +64,7 @@ Automated tests declare `testcase:<ID>:<fingerprint>` in framework metadata. The
 
 ```bash
 node .github/policy/test-cases.mjs --gaps                 # catalogue only
-node .github/policy/test-cases.mjs --fingerprint TKT-001  # the current reference of one case
+node .github/policy/test-cases.mjs --fingerprint TICKETS-TC-0001  # the current reference of one case
 node .github/policy/test-cases.mjs --trace                # list every runner's references and validate them
 ```
 

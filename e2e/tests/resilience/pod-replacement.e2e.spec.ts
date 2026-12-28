@@ -4,7 +4,7 @@ import { expect, test } from "#/sdk";
 test.describe("Pod replacement", { lock: "-exclusive-" }, () => {
   test(
     "a rolling restart fails no request and keeps the user signed in",
-    { annotation: [{ type: "testcase", description: "TKT-514:LC2cLiJD" }] },
+    { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0010:LC2cLiJD" }] },
     async ({ taskmigo, cluster }) => {
       test.setTimeout(420_000);
       const { account } = taskmigo.web;

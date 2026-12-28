@@ -85,7 +85,7 @@ class AuthorizationCompilationProfileUnitTest {
         assertThat(actual.fingerprint()).isEqualTo(expected.fingerprint());
     }
 
-    @Tag("testcase:TKT-113:ozP3X6gx")
+    @Tag("testcase:ACCESS-TC-0016:ozP3X6gx")
     @Test
     @DisplayName("request authorization accepts contains, membership and negation, and rejects other operators")
     void shouldLimitRequestAuthorizationToApprovedExpressionOperators() {
@@ -100,7 +100,7 @@ class AuthorizationCompilationProfileUnitTest {
         assertRejected(compiler, profile, "return len(\"alice\") == 5;");
     }
 
-    @Tag("testcase:TKT-114:Fi45gPVr")
+    @Tag("testcase:ACCESS-TC-0017:Fi45gPVr")
     @Test
     @DisplayName("object authorization accepts contains and rejects legacy expression operators")
     void shouldLimitObjectAuthorizationToApprovedExpressionOperators() {
@@ -120,7 +120,7 @@ class AuthorizationCompilationProfileUnitTest {
     /// Verifies that what a request sends and the Roles behind it stay out of conditions about an object.
     /// Given: conditions that read the body or call a Role function, for an object and for a request.
     /// Expect: an object condition is rejected, while the same request condition compiles.
-    @Tag("testcase:TKT-115:09TRTmXd")
+    @Tag("testcase:ACCESS-TC-0018:09TRTmXd")
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0009")
     @DisplayName("only request conditions read the body and ask for roles")

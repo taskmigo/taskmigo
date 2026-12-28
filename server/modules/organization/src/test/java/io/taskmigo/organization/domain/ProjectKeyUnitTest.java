@@ -15,7 +15,7 @@ class ProjectKeyUnitTest {
      * Given: a key with surrounding whitespace and uppercase ASCII letters.
      * Expect: the domain value contains the trimmed lowercase key.
      */
-    @Tag("testcase:TKT-532:xrDnXxeZ")
+    @Tag("testcase:WORKSPACE-TC-0028:xrDnXxeZ")
     @Test
     @Tag("requirement:WORKSPACE-BR-0001")
     @DisplayName("normalizes a Project key to its canonical lowercase form")
@@ -36,7 +36,7 @@ class ProjectKeyUnitTest {
      * Given: a key with repeated separators.
      * Expect: a typed Organization domain rule violation reports INVALID_KEY.
      */
-    @Tag("testcase:TKT-532:xrDnXxeZ")
+    @Tag("testcase:WORKSPACE-TC-0028:xrDnXxeZ")
     @Test
     @Tag("requirement:WORKSPACE-BR-0001")
     @DisplayName("rejects an invalid Project key before persistence")
@@ -58,7 +58,7 @@ class ProjectKeyUnitTest {
      * non-ASCII letter, use an underscore, or have a leading or trailing hyphen.
      * Expect: the boundary values are accepted and every invalid value reports INVALID_KEY.
      */
-    @Tag("testcase:TKT-533:Arw1ZPgu")
+    @Tag("testcase:WORKSPACE-TC-0029:Arw1ZPgu")
     @Test
     @Tag("requirement:WORKSPACE-BR-0001")
     @DisplayName("enforces Project key character and length boundaries")

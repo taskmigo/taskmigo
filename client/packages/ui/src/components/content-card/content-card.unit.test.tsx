@@ -7,7 +7,7 @@ import { ContentCard } from "./index";
 
 test(
   "renders its children on a bordered surface and accepts extra classes",
-  { meta: { requirement: ["WORKSPACE-UI-0006"], testcase: ["TKT-568:8UyTR6T4"] } },
+  { meta: { requirement: ["WORKSPACE-UI-0006"], testcase: ["WORKSPACE-TC-0063:8UyTR6T4"] } },
   () => {
     render(
       <ContentCard aria-label="Content" className="extra">

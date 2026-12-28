@@ -47,7 +47,7 @@ class JpaQuerySpecificationsUnitTest {
      * Given: mandatory Object Authorization and an untrusted client filter equivalent to `condition || true`.
      * Expect: the client OR remains nested below a system-owned top-level authorization AND.
      */
-    @Tag("testcase:TKT-116:wN9iMvB-")
+    @Tag("testcase:ACCESS-TC-0019:wN9iMvB-")
     @Test
     @DisplayName("keeps mandatory authorization outside a client OR tautology")
     void shouldKeepAuthorizationOutsideClientOrWhenComposing() {

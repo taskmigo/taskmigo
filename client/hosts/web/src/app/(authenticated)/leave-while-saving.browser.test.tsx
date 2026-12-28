@@ -125,28 +125,36 @@ describe.for([
   "saving a $name",
   { meta: { requirement: ["USER-UI-0005", "GROUP-UI-0002", "WORKSPACE-UI-0007"] } },
   ({ screen, field }) => {
-    test("keeps the confirmation until the answer is there", { meta: { testcase: ["TKT-273:N60zZebg"] } }, async () => {
-      const answer = await save(screen, field);
-      await userEvent.keyboard("{Escape}");
-      await settle();
-      await expect.element(confirmation).toBeVisible();
+    test(
+      "keeps the confirmation until the answer is there",
+      { meta: { testcase: ["PEOPLE-TC-0018:N60zZebg"] } },
+      async () => {
+        const answer = await save(screen, field);
+        await userEvent.keyboard("{Escape}");
+        await settle();
+        await expect.element(confirmation).toBeVisible();
 
-      answer();
-      await expect.element(confirmation).not.toBeInTheDocument();
-      expect(push).toHaveBeenCalledOnce();
-      // The next page is still opening.
-      await expect.element(page.getByRole("button", { name: "Save changes" })).toBeDisabled();
-    });
+        answer();
+        await expect.element(confirmation).not.toBeInTheDocument();
+        expect(push).toHaveBeenCalledOnce();
+        // The next page is still opening.
+        await expect.element(page.getByRole("button", { name: "Save changes" })).toBeDisabled();
+      },
+    );
 
-    test("does not disturb the page the user left for", { meta: { testcase: ["TKT-579:SlrQ55q5"] } }, async () => {
-      const answer = await save(screen, field);
-      await leave();
+    test(
+      "does not disturb the page the user left for",
+      { meta: { testcase: ["WORKSPACE-TC-0074:SlrQ55q5"] } },
+      async () => {
+        const answer = await save(screen, field);
+        await leave();
 
-      answer();
-      await settle();
-      expect(push).not.toHaveBeenCalled();
-      expect(asksToClose()).toBe(true);
-    });
+        answer();
+        await settle();
+        expect(push).not.toHaveBeenCalled();
+        expect(asksToClose()).toBe(true);
+      },
+    );
   },
 );
 
@@ -257,12 +265,12 @@ describe.for([
     {
       meta: {
         testcase: [
-          "TKT-263:77aAHyXk",
-          "TKT-264:0O5rOkL4",
-          "TKT-304:7Jj7N80f",
-          "TKT-305:XTErVGzN",
-          "TKT-352:2zx-vkeM",
-          "TKT-461:5SvVYUWz",
+          "PEOPLE-TC-0008:77aAHyXk",
+          "PEOPLE-TC-0009:0O5rOkL4",
+          "PEOPLE-TC-0049:7Jj7N80f",
+          "PEOPLE-TC-0050:XTErVGzN",
+          "TICKET-SCREENS-TC-0019:2zx-vkeM",
+          "TICKET-SCREENS-TC-0128:5SvVYUWz",
         ],
       },
     },
@@ -281,13 +289,17 @@ describe.for([
     },
   );
 
-  test("does not disturb the page the user left for", { meta: { testcase: ["TKT-579:SlrQ55q5"] } }, async () => {
-    const { answer } = await send();
-    await leave();
+  test(
+    "does not disturb the page the user left for",
+    { meta: { testcase: ["WORKSPACE-TC-0074:SlrQ55q5"] } },
+    async () => {
+      const { answer } = await send();
+      await leave();
 
-    answer();
-    await settle();
-    expect(push).not.toHaveBeenCalled();
-    expect(asksToClose()).toBe(true);
-  });
+      answer();
+      await settle();
+      expect(push).not.toHaveBeenCalled();
+      expect(asksToClose()).toBe(true);
+    },
+  );
 });

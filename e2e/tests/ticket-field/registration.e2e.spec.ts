@@ -10,8 +10,8 @@ test.describe("Registration and default label", () => {
         { type: "requirement", description: "TICKET-FIELD-FR-0006" },
         { type: "requirement", description: "TICKET-FIELD-FR-0007" },
         { type: "requirement", description: "TICKET-FIELD-UI-0001" },
-        { type: "testcase", description: "TKT-002:ZIbEmL95" },
-        { type: "testcase", description: "TKT-457:v7d7YIrL" },
+        { type: "testcase", description: "TICKETS-TC-0002:ZIbEmL95" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0124:v7d7YIrL" },
       ],
     },
     async ({ taskmigo }) => {

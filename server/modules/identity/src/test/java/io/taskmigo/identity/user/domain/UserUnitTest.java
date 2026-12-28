@@ -138,7 +138,7 @@ class UserUnitTest {
      * Given: an ACTIVE User retained at a fixed timestamp.
      * Expect: status and retainedAt are stored and later profile or credential mutation is rejected.
      */
-    @Tag("testcase:TKT-292:vx8Q84Dg")
+    @Tag("testcase:PEOPLE-TC-0037:vx8Q84Dg")
     @Test
     @DisplayName("makes retained users read-only")
     void shouldMakeUserReadOnlyWhenRetained() {
@@ -199,7 +199,7 @@ class UserUnitTest {
      * Given: a RETAINED User with an existing retention timestamp.
      * Expect: tombstoning preserves retainedAt and records tombstonedAt once.
      */
-    @Tag("testcase:TKT-292:vx8Q84Dg")
+    @Tag("testcase:PEOPLE-TC-0037:vx8Q84Dg")
     @Test
     @DisplayName("preserves retainedAt when a retained user is tombstoned")
     void shouldPreserveRetentionTimestampWhenTombstoned() {

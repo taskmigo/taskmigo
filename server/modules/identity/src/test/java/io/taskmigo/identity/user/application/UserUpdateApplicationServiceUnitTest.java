@@ -117,7 +117,7 @@ class UserUpdateApplicationServiceUnitTest {
      * Given: an update equal to the current state.
      * Expect: nothing is saved or audited.
      */
-    @Tag("testcase:TKT-269:oramJM0A")
+    @Tag("testcase:PEOPLE-TC-0014:oramJM0A")
     @Test
     @DisplayName("records nothing when the update changes nothing")
     void shouldRecordNothingWhenNothingChanges() {

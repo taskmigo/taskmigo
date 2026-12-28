@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Test Case IDs now start with the name of their catalogue file, such as TICKETS-TC-0001, so features no longer share one sequence that ran out at TKT-999. testing/cases/retired-ids.json maps every old ID to its new one.
+time: 2026-12-28T18:45:00Z

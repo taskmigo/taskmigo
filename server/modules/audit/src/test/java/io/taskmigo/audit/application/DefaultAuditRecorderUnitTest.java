@@ -90,7 +90,7 @@ class DefaultAuditRecorderUnitTest {
      * Given: a trusted Worker context with the original User actor and job identifier.
      * Expect: the immutable event retains the User actor rather than substituting the Worker.
      */
-    @Tag("testcase:TKT-184:bcDCb3VX")
+    @Tag("testcase:AUDIT-TC-0005:bcDCb3VX")
     @Test
     @DisplayName("records user attribution independently of worker execution")
     void shouldRecordOriginalActorWhenWorkerExecutesJob() {

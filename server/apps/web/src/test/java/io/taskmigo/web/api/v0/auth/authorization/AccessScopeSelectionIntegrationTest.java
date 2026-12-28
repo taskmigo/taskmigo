@@ -33,8 +33,8 @@ class AccessScopeSelectionIntegrationTest extends AccessScopeTestSupport {
     /// or contradict themselves.
     /// Expect: the Organization Administrator and the Administrator of the Instance get one and the same refusal for a
     /// read and a change, and nothing is stored.
-    @Tag("testcase:TKT-772:eDEOp4Tl")
-    @Tag("testcase:TKT-774:Rp5R50Vv")
+    @Tag("testcase:ACCESS-TC-0134:eDEOp4Tl")
+    @Tag("testcase:ACCESS-TC-0136:Rp5R50Vv")
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0021")
     @DisplayName("answers every wrong selection in the same way")
@@ -71,8 +71,8 @@ class AccessScopeSelectionIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: a System Operator, who may do everything everywhere.
     /// Expect: a wrong selection is refused all the same and never answered from the Instance.
-    @Tag("testcase:TKT-773:QDVakunO")
-    @Tag("testcase:TKT-774:Rp5R50Vv")
+    @Tag("testcase:ACCESS-TC-0135:QDVakunO")
+    @Tag("testcase:ACCESS-TC-0136:Rp5R50Vv")
     @Test
     @DisplayName("refuses a wrong selection of a system operator")
     void shouldRefuseWhenOperatorSelectsWhatDoesNotExist() {
@@ -93,7 +93,7 @@ class AccessScopeSelectionIntegrationTest extends AccessScopeTestSupport {
     /// Given: every operation of the API, and a selection of an Organization that exists.
     /// Expect: those that change or read access rules and grants support it; every other one refuses it, also for a
     /// System Operator.
-    @Tag("testcase:TKT-775:UQAmXrHR")
+    @Tag("testcase:ACCESS-TC-0137:UQAmXrHR")
     @Test
     @DisplayName("refuses a selection wherever an operation does not support it")
     void shouldRefuseSelectionWhenOperationSupportsNone() {
@@ -148,7 +148,7 @@ class AccessScopeSelectionIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: an archived Project.
     /// Expect: its administrator and a System Operator read its rules and change nothing until it is restored.
-    @Tag("testcase:TKT-776:4vk3Pgu9")
+    @Tag("testcase:ACCESS-TC-0138:4vk3Pgu9")
     @Test
     @DisplayName("lets an archived project only be read")
     void shouldRefuseChangesWhenProjectIsArchived() {
