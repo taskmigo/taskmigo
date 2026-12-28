@@ -76,7 +76,7 @@ Native tags remain available for justified execution selection, not scenario cla
 | `test()`                    | Scenario                                                                    |
 | `test.step()`               | Given/When/Then behavior                                                    |
 | `tag`                       | Optional execution selection when path or title filters are insufficient    |
-| `annotation`                | Traceability, such as an active `requirement` ID or a relevant `issue` link |
+| `annotation`                | Traceability, such as an active `requirement` ID or a `testcase` reference |
 
 Never encode a requirement ID as a tag or replace Feature grouping with tags or annotations. The functional guard rejects
 `@business`, `@technical` and requirement-shaped tags. Engineering contract and Definition of Done references should use

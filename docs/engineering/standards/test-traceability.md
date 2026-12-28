@@ -1,7 +1,7 @@
 ---
 type: Engineering Standard
 title: "Test traceability and regression tests"
-description: "Requirement, issue and Test Case metadata, fingerprinted references and duplication rules for tests."
+description: "Requirement and Test Case metadata, bug title prefixes, fingerprinted references and duplication rules for tests."
 tags:
   - testing
   - traceability
@@ -13,16 +13,16 @@ Every test that verifies product intent or was written for a bug declares what i
 
 ## Declare what the test is for
 
-Use the same two keys in every framework:
+Use requirement metadata in every framework:
 
 - **`requirement`:** an active Product Specification ID, such as `TICKET-FIELD-BR-0002`. Prefer the exact AC when the test proves it, otherwise the relevant BR, FR or UI ID. Never use a retired ID, invent one, or name a broader requirement than the assertions support. A test that verifies purely technical behavior declares none.
-- **`issue`:** the GitHub issue of the bug the test was written for. File the issue first and link it from the pull request. A test written for a bug declares `issue`, and also `requirement` when a requirement covers the behavior.
+- **Bug provenance:** QC prefixes each regression case title with `[#123] `, using the GitHub bug issue number when available and the fixing PR number only when no issue exists. Never use both for the same bug. For multiple distinct bugs, retain each prefix. If neither number exists yet, finalize the title and reviewed references before the PR is ready. Automated test names use the same prefixes. Ordinary cases need no prefix. Preserve provenance when refactoring. Do not declare separate issue metadata.
 
 | Framework        | How to declare                                                                                                                                                                                                                                              |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Playwright (E2E) | Native `annotation` entries of type `requirement` (one ID each) and `issue`, as described by the E2E test writer skill. Do not use tags for them.                                                                                                           |
-| Vitest (client)  | `it(name, { meta: { requirement: ["GENERAL-AC-0001"], issue: ["taskmigo/taskmigo#560"] } }, fn)`. The keys are typed in `client/test/vitest-meta.d.ts`, which each client project includes, and appear in the JSON reporter (`vitest run --reporter=json`). |
-| JUnit 5 (server) | `@Tag("requirement:GENERAL-AC-0001")` and `@Tag("issue:560")`, repeated for several values. Select with the Gradle test filter on the tag. JUnit has no native annotation for this, so tags carry it.                                                       |
+| Playwright (E2E) | Native `annotation` entries of type `requirement` (one ID each), as described by the E2E test writer skill. Do not use tags for them.                                                                                                           |
+| Vitest (client)  | `it(name, { meta: { requirement: ["GENERAL-AC-0001"] } }, fn)`. The keys are typed in `client/test/vitest-meta.d.ts`, which each client project includes, and appear in the JSON reporter (`vitest run --reporter=json`). |
+| JUnit 5 (server) | `@Tag("requirement:GENERAL-AC-0001")`, repeated for several values. Select with the Gradle test filter on the tag. JUnit has no native annotation for this, so tags carry it.                                                       |
 
 A test that proves a catalogue case also declares its [Test Case reference](#test-case-traceability).
 
@@ -46,7 +46,7 @@ A reference is `testcase:<ID>:<fingerprint>`, such as `testcase:TKT-001:k7P2mX9a
 
 `testcase` is the only key; `tc` and `testCase` are rejected. One test can declare several references, each with its own fingerprint, and several tests can reference one case. Declare the reference in the test declaration: Playwright annotations added while a test runs are not listed by discovery. The frameworks' own inheritance applies: a JUnit class tag and a Playwright `describe` annotation reach every test inside, while a Vitest test with its own `testcase` meta replaces that of its `describe`.
 
-A test's layer comes from where it lives (see [test layers](test-layers.md)): `*IntegrationTest` classes and `*.redis.test.ts` files are `integration`, `*.browser.test.tsx` files are `component` under `client/packages/ui/` and `feature` elsewhere, `e2e/tests` is `e2e`, `e2e/visual` is `visual`, and other tests are `unit`. A reference counts only toward the case at its own layer. A test at another layer declares requirement and issue metadata, but no Test Case reference.
+A test's layer comes from where it lives (see [test layers](test-layers.md)): `*IntegrationTest` classes and `*.redis.test.ts` files are `integration`, `*.browser.test.tsx` files are `component` under `client/packages/ui/` and `feature` elsewhere, `e2e/tests` is `e2e`, `e2e/visual` is `visual`, and other tests are `unit`. A reference counts only toward the case at its own layer. A test at another layer declares requirement metadata and the applicable bug title prefix, but no Test Case reference.
 
 ### Fingerprint
 

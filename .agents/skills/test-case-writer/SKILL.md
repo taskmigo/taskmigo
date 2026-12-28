@@ -20,7 +20,7 @@ Design before implementation; leave new cases unchecked. In review, derive cases
 - Check authorization through UI and direct requests, failure/retry/lost responses, production builds, browsers and time zones where relevant.
 - Stop when another case would fail for the same reason. Combine noninteracting values; keep independent failure modes separate.
 - Derive expected results from specification. If silent or contradictory, report the question, options and user impact instead of inventing a case.
-- For bugs, add the regression case and inspect analogous failure paths.
+- For bugs, add the regression case and inspect analogous failure paths. Prefix each regression case title with `[#123] ` using the bug issue number, or the fixing PR number only if no issue exists. Never use both for one bug. Finalize missing numbers before readiness; preserve existing prefixes and review affected fingerprints.
 
 Read [examples](references/examples.md) when exploring unfamiliar failure modes or complex scenarios.
 

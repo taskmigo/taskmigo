@@ -17,6 +17,8 @@ Each case has one or more active requirement IDs, or the explicit tag `@none`, e
 
 IDs are global across catalogue files. Keep them when moving or rewording cases. Retire an ID only when a case is removed intentionally: add its issue and reason to [retired-ids.json](retired-ids.json). The policy compares the registry with the base revision and rejects reuse or removal of retired identities.
 
+Bug regression case names begin with `[#123] ` after the immutable Test Case ID and colon. Use the bug issue number first, falling back to the fixing PR number only if no issue exists. Preserve multiple distinct bug prefixes and do not prefix ordinary cases. The prefix is part of the title and therefore its fingerprint.
+
 ## Detail levels
 
 Use Level 1 when the name states the complete observable behavior:
