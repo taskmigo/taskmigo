@@ -1,4 +1,4 @@
-import type { GroupInfo, RoleInfo, UserInfo } from "./generated/models.js";
+import type { GroupInfo, RoleInfo, UserInfo } from "../../../generated/models.js";
 
 const requestId = (value: number) => "019b4f0a-7c31-7a52-8e1d-" + String(value).padStart(12, "0");
 const ticketPath = "/api/v0/tickets/00000000-0000-4000-8000-000000000300";

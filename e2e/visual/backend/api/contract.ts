@@ -1,4 +1,4 @@
-import type { OperationTypes, operations } from "./generated/client.operations.js";
+import type { OperationTypes, operations } from "../../../generated/client.operations.js";
 
 /** Shared types for deterministic scenario fixtures, derived from the committed API contract. */
 type TicketListOperation = {

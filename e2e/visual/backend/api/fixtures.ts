@@ -4,7 +4,7 @@ import type {
   TicketInfo as Ticket,
   TicketTypeInfo as TicketType,
   UserInfo,
-} from "./generated/models.js";
+} from "../../../generated/models.js";
 import type { TicketListResponse } from "./contract.js";
 
 const instant = "2026-12-06T10:00:00Z";
