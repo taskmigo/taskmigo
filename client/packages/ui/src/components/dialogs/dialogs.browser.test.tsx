@@ -3,9 +3,9 @@ import axe from "axe-core";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { Button } from "../../entries/button";
-import { Dialog, DialogContent, DialogTitle } from "../../entries/dialog";
-import { DialogScope, useDialogs, type DialogControl, type Dialogs } from "../../entries/dialogs";
+import { Button } from "../button";
+import { Dialog, DialogContent, DialogTitle } from "../dialog";
+import { DialogScope, useDialogs, type DialogControl, type Dialogs } from "./index";
 
 afterEach(cleanup);
 

@@ -48,7 +48,7 @@ export default defineConfig({
         css: { transformer: "lightningcss", lightningcss: { targets: cssTargets } },
         // Vite does not find these before the suites start, and finding one during a run reloads the tests.
         optimizeDeps: {
-          entries: ["packages/ui/src/entries/*.ts"],
+          entries: ["packages/ui/src/**/index.ts"],
           include: ["@taskmigo/language > antlr4", "ky", "vscode-languageserver/browser"],
         },
         test: {

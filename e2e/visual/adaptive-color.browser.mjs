@@ -10,7 +10,7 @@ const appearance = readFileSync(
 );
 
 const palette = readFileSync(
-  new URL("../../client/packages/ui/src/colors/color-picker-model.ts", import.meta.url),
+  new URL("../../client/packages/ui/src/components/color-picker/color-picker-model.ts", import.meta.url),
   "utf8",
 );
 const presets = [
