@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-@Tag("issue:688")
 @Tag("requirement:AUTHORIZATION-BR-0012")
 class ApiAddressUnitTest {
 
@@ -25,7 +24,7 @@ class ApiAddressUnitTest {
             "/api/v10/groups",
         }
     )
-    @DisplayName("accepts the plain form of an address")
+    @DisplayName("[#688] accepts the plain form of an address")
     void shouldAcceptWhenAddressIsPlain(String path) {
         assertThat(ApiAddress.isPlain(path)).isTrue();
     }
@@ -57,7 +56,7 @@ class ApiAddressUnitTest {
             "/api/v0/users/+a1b2c3d-0-4000-8000-abcd",
         }
     )
-    @DisplayName("recognizes an address with a second spelling")
+    @DisplayName("[#688] recognizes an address with a second spelling")
     void shouldRefuseWhenAddressIsWrittenDifferently(String path) {
         assertThat(ApiAddress.isPlain(path)).isFalse();
     }

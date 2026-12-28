@@ -118,8 +118,8 @@ describe("Ticket form serialization", () => {
   );
 
   it(
-    "counts emoji as single characters against the maximum length",
-    { meta: { requirement: ["GENERAL-AC-0001"], issue: ["taskmigo/taskmigo#560"], testcase: ["TKT-013:-2767Wzp"] } },
+    "[#560] counts emoji as single characters against the maximum length",
+    { meta: { requirement: ["GENERAL-AC-0001"], testcase: ["TKT-013:Olwrq8o9"] } },
     () => {
       const values = entered({ description: "\u{1F923}".repeat(10) });
 
@@ -145,78 +145,71 @@ describe("Ticket form serialization", () => {
     expect(readingProblem(() => readTicketCreation(entered(), fields, english))).toBeUndefined();
   });
 
-  describe(
-    "Multiple ENUM",
-    { meta: { requirement: ["TICKET-FIELD-FR-0009"], issue: ["taskmigo/taskmigo#598"] } },
-    () => {
-      const options = ["web", "api", "mobile"].map((key) => ({ key, labels: { en: key.toUpperCase() } }));
+  describe("Multiple ENUM", { meta: { requirement: ["TICKET-FIELD-FR-0009"] } }, () => {
+    const options = ["web", "api", "mobile"].map((key) => ({ key, labels: { en: key.toUpperCase() } }));
 
-      const components: TemplateField = {
-        key: "components",
-        labels: { en: "Components", vi: "Thành phần" },
-        dataType: "ENUM",
-        required: false,
-        constraints: { multiple: true, options },
-      };
+    const components: TemplateField = {
+      key: "components",
+      labels: { en: "Components", vi: "Thành phần" },
+      dataType: "ENUM",
+      required: false,
+      constraints: { multiple: true, options },
+    };
 
-      const stored: Ticket = { ...original, customFields: { components: ["web", "mobile"] } };
+    const stored: Ticket = { ...original, customFields: { components: ["web", "mobile"] } };
 
-      it("sends distinct keys in the declared order and skips a selection that did not change", () => {
-        expect(
-          readTicketCreation(entered({ components: ["mobile", "web"] }), [components], english).customFields,
-        ).toEqual({
-          components: ["web", "mobile"],
-        });
-
-        expect(readTicketPatch(entered({ components: ["mobile", "web"] }), [components], stored, english)).toEqual({});
-
-        expect(readTicketPatch(entered({ components: ["api"] }), [components], stored, english)).toEqual({
-          customFields: { components: ["api"] },
-        });
+    it("sends distinct keys in the declared order and skips a selection that did not change", () => {
+      expect(
+        readTicketCreation(entered({ components: ["mobile", "web"] }), [components], english).customFields,
+      ).toEqual({
+        components: ["web", "mobile"],
       });
 
-      it("clears an optional selection explicitly and omits it on creation", () => {
-        expect(readTicketPatch(entered({ components: [] }), [components], stored, english)).toEqual({
-          // oxlint-disable-next-line unicorn/no-null
-          customFields: { components: null },
-        });
+      expect(readTicketPatch(entered({ components: ["mobile", "web"] }), [components], stored, english)).toEqual({});
 
-        expect(readTicketCreation(entered({ components: [] }), [components], english).customFields).toEqual({});
+      expect(readTicketPatch(entered({ components: ["api"] }), [components], stored, english)).toEqual({
+        customFields: { components: ["api"] },
+      });
+    });
+
+    it("clears an optional selection explicitly and omits it on creation", () => {
+      expect(readTicketPatch(entered({ components: [] }), [components], stored, english)).toEqual({
+        // oxlint-disable-next-line unicorn/no-null
+        customFields: { components: null },
       });
 
-      it("requires at least one declared key", () => {
-        const required = { ...components, required: true };
+      expect(readTicketCreation(entered({ components: [] }), [components], english).customFields).toEqual({});
+    });
 
-        expect(() => readTicketPatch(entered({ components: [] }), [required], stored, english)).toThrow(
-          "Components is required.",
-        );
+    it("requires at least one declared key", () => {
+      const required = { ...components, required: true };
 
-        expect(() =>
-          readTicketPatch(entered({ components: ["unknown"] }), [components], stored, (labels) => labels["vi"] ?? ""),
-        ).toThrow("Thành phần must be a declared option.");
-      });
-
-      it("starts with the stored keys that its Template version declares", () => {
-        expect(initialFieldValues([components], { components: ["mobile", "retired", "web"] })).toEqual({
-          components: ["web", "mobile"],
-        });
-
-        expect(initialFieldValues([components])).toEqual({ components: [] });
-      });
-
-      it(
-        "shows each stored key with the label of its own Template version",
-        { meta: { testcase: ["TKT-364:sM7vyNRC"] } },
-        () => {
-          expect(selectedKeys(["web", "api"]).map((key) => optionText(components, key, english))).toEqual([
-            "WEB",
-            "API",
-          ]);
-
-          expect(optionText(components, "retired", english)).toBe("retired");
-          expect(selectedKeys("web")).toEqual(["web"]);
-        },
+      expect(() => readTicketPatch(entered({ components: [] }), [required], stored, english)).toThrow(
+        "Components is required.",
       );
-    },
-  );
+
+      expect(() =>
+        readTicketPatch(entered({ components: ["unknown"] }), [components], stored, (labels) => labels["vi"] ?? ""),
+      ).toThrow("Thành phần must be a declared option.");
+    });
+
+    it("starts with the stored keys that its Template version declares", () => {
+      expect(initialFieldValues([components], { components: ["mobile", "retired", "web"] })).toEqual({
+        components: ["web", "mobile"],
+      });
+
+      expect(initialFieldValues([components])).toEqual({ components: [] });
+    });
+
+    it(
+      "shows each stored key with the label of its own Template version",
+      { meta: { testcase: ["TKT-364:sM7vyNRC"] } },
+      () => {
+        expect(selectedKeys(["web", "api"]).map((key) => optionText(components, key, english))).toEqual(["WEB", "API"]);
+
+        expect(optionText(components, "retired", english)).toBe("retired");
+        expect(selectedKeys("web")).toEqual(["web"]);
+      },
+    );
+  });
 });

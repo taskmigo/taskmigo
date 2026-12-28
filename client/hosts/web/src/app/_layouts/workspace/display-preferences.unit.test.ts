@@ -9,7 +9,7 @@ import {
   toggleAppearance,
 } from "./display-preferences";
 
-const meta = { requirement: ["WORKSPACE-UI-0002", "GENERAL-FR-0003"], issue: ["taskmigo/taskmigo#637"] };
+const meta = { requirement: ["WORKSPACE-UI-0002", "GENERAL-FR-0003"] };
 const values = new Map<string, string>();
 
 const transitions: {
@@ -62,7 +62,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-test("the choice is persisted before the deferred snapshot applies the root", { meta }, async () => {
+test("[#637] the choice is persisted before the deferred snapshot applies the root", { meta }, async () => {
   setAppearance("dark");
 
   expect(transitions).toHaveLength(1);
@@ -79,7 +79,7 @@ test("the choice is persisted before the deferred snapshot applies the root", { 
   expect(document.documentElement.dataset["themeTransition"]).toBeUndefined();
 });
 
-test("two header toggles before capture return to light", { meta }, () => {
+test("[#637] two header toggles before capture return to light", { meta }, () => {
   setAppearance("light");
   toggleAppearance();
   toggleAppearance();
@@ -94,7 +94,7 @@ test("two header toggles before capture return to light", { meta }, () => {
 });
 
 test.each(["appearance-first", "color-first"] as const)(
-  "changes in both preferences survive a deferred callback (%s)",
+  "[#637] changes in both preferences survive a deferred callback (%s)",
   { meta },
   async (order) => {
     if (order === "appearance-first") {
@@ -123,7 +123,7 @@ test.each(["appearance-first", "color-first"] as const)(
   },
 );
 
-test("repeat choices and a visually identical System choice do not start another fade", { meta }, () => {
+test("[#637] repeat choices and a visually identical System choice do not start another fade", { meta }, () => {
   setAppearance("light");
   setThemeColor("indigo");
   expect(transitions).toHaveLength(0);
@@ -141,7 +141,7 @@ test("repeat choices and a visually identical System choice do not start another
   expect(values.get("taskmigo-appearance")).toBe("system");
 });
 
-test("restoration is immediate and System follows the device when toggled", { meta }, () => {
+test("[#637] restoration is immediate and System follows the device when toggled", { meta }, () => {
   values.set("taskmigo-appearance", "dark");
   values.set("taskmigo-theme-color", "blue");
 
@@ -158,7 +158,7 @@ test("restoration is immediate and System follows the device when toggled", { me
   expect(document.documentElement.classList.contains("light")).toBe(true);
 });
 
-test("reduced motion supersedes pending work and unsupported browsers update immediately", { meta }, () => {
+test("[#637] reduced motion supersedes pending work and unsupported browsers update immediately", { meta }, () => {
   setThemeColor("blue");
   reducedMotion = true;
 
@@ -178,7 +178,7 @@ test("reduced motion supersedes pending work and unsupported browsers update imm
   expect(values.get("taskmigo-appearance")).toBe("light");
 });
 
-test("failure to start a snapshot falls back without leaving the theme scope active", { meta }, () => {
+test("[#637] failure to start a snapshot falls back without leaving the theme scope active", { meta }, () => {
   Object.defineProperty(document, "startViewTransition", {
     configurable: true,
     value: () => {
@@ -193,7 +193,7 @@ test("failure to start a snapshot falls back without leaving the theme scope act
   expect(document.documentElement.dataset["themeTransition"]).toBeUndefined();
 });
 
-test("the immediate fallback finishes paint transitions without finishing layout animations", { meta }, () => {
+test("[#637] the immediate fallback finishes paint transitions without finishing layout animations", { meta }, () => {
   class MockTransition {
     readonly finish = vi.fn();
 
@@ -232,7 +232,7 @@ test("the immediate fallback finishes paint transitions without finishing layout
   }
 });
 
-test("another tab changing storage does not prevent selecting its appearance in this tab", { meta }, () => {
+test("[#637] another tab changing storage does not prevent selecting its appearance in this tab", { meta }, () => {
   setAppearance("light");
   values.set("taskmigo-appearance", "dark");
   const listener = vi.fn();
@@ -246,7 +246,7 @@ test("another tab changing storage does not prevent selecting its appearance in 
   expect(document.documentElement.classList.contains("dark")).toBe(true);
 });
 
-test("header toggle uses this tab's visible appearance when another tab changes storage", { meta }, () => {
+test("[#637] header toggle uses this tab's visible appearance when another tab changes storage", { meta }, () => {
   setAppearance("light");
   values.set("taskmigo-appearance", "dark");
   toggleAppearance();
@@ -254,7 +254,7 @@ test("header toggle uses this tab's visible appearance when another tab changes 
   expect(document.documentElement.classList.contains("dark")).toBe(true);
 });
 
-test("reselecting the visible appearance restores it to storage after another tab changes it", { meta }, () => {
+test("[#637] reselecting the visible appearance restores it to storage after another tab changes it", { meta }, () => {
   setAppearance("light");
   values.set("taskmigo-appearance", "dark");
   setAppearance("light");

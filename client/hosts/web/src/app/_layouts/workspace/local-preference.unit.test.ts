@@ -20,7 +20,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 test(
   "reads the stored choice, falls back for unknown values and notifies subscribers",
-  { meta: { requirement: ["WORKSPACE-UI-0002"], issue: [] } },
+  { meta: { requirement: ["WORKSPACE-UI-0002"] } },
   () => {
     const preference = localPreference("page-width", "container", ["container", "fluid"]);
     const listener = vi.fn();

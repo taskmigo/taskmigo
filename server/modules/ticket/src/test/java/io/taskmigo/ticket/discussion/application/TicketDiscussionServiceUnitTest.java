@@ -40,7 +40,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-@Tag("issue:570")
 @ExtendWith(MockitoExtension.class)
 class TicketDiscussionServiceUnitTest {
 

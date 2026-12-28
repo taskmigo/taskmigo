@@ -73,8 +73,8 @@ async function choose(name: string) {
 }
 
 test(
-  "a chosen language stays, also when the user chooses again",
-  { meta: { requirement: ["GENERAL-AC-0003"], issue: ["taskmigo/taskmigo#665"], testcase: ["TKT-201:ompBusL9"] } },
+  "[#665] a chosen language stays, also when the user chooses again",
+  { meta: { requirement: ["GENERAL-AC-0003"], testcase: ["TKT-201:VOJLoOKn"] } },
   async () => {
     const { get } = open({ account: "provider" });
     await vi.waitFor(() => expect(get).toHaveBeenCalled());
@@ -92,8 +92,8 @@ test(
 );
 
 test(
-  "a slow first read of the account does not undo the choice",
-  { meta: { requirement: ["GENERAL-AC-0003"], issue: ["taskmigo/taskmigo#665"], testcase: ["TKT-201:ompBusL9"] } },
+  "[#665] a slow first read of the account does not undo the choice",
+  { meta: { requirement: ["GENERAL-AC-0003"], testcase: ["TKT-201:VOJLoOKn"] } },
   async () => {
     const first = Promise.withResolvers<object>();
     open({ account: "provider", firstRead: first.promise });

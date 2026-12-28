@@ -4,14 +4,14 @@ Requirements: [general.md](../../docs/product/general.md).
 
 ## Text
 
-- [x] TKT-199: Client and server count characters by the same Unicode test file.\
+- [x] TKT-199: [#560] Client and server count characters by the same Unicode test file.\
       `@GENERAL-FR-0001` `@unit` `@high`
-- [x] TKT-200: Ten emoji fit a limit of ten, and eleven do not.\
+- [x] TKT-200: [#560] Ten emoji fit a limit of ten, and eleven do not.\
       `@GENERAL-AC-0001` `@unit` `@high`
 
 ## Language
 
-- [x] TKT-201: A chosen language stays, also after a second choice and with a slow first read.\
+- [x] TKT-201: [#665] A chosen language stays, also after a second choice and with a slow first read.\
       `@GENERAL-AC-0003` `@browser` `@high`
 - [x] TKT-202: The language of the account applies on another device.\
       `@GENERAL-FR-0002` `@browser` `@medium`

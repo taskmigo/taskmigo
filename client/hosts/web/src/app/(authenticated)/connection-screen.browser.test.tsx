@@ -19,7 +19,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const meta = { requirement: ["WORKSPACE-UI-0008"], issue: [] };
+const meta = { requirement: ["WORKSPACE-UI-0008"] };
 
 const client = new QueryClient();
 

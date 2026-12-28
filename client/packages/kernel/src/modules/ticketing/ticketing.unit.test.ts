@@ -406,7 +406,7 @@ test("rejects ambiguous sorting before sending HTTP", async () => {
 
 test(
   "Ticket history is read newest-first through the typed channel with its page",
-  { meta: { requirement: ["AUDIT-FR-0012"], issue: ["taskmigo/taskmigo#569"] } },
+  { meta: { requirement: ["AUDIT-FR-0012"] } },
   async () => {
     const event = {
       id: "event-one",

@@ -18,7 +18,6 @@ class ProjectKeyUnitTest {
     @Tag("testcase:TKT-532:xrDnXxeZ")
     @Test
     @Tag("requirement:WORKSPACE-BR-0001")
-    @Tag("issue:701")
     @DisplayName("normalizes a Project key to its canonical lowercase form")
     void shouldNormalizeProjectKeyWhenInputHasWhitespaceAndUppercase() {
         // Arrange
@@ -40,7 +39,6 @@ class ProjectKeyUnitTest {
     @Tag("testcase:TKT-532:xrDnXxeZ")
     @Test
     @Tag("requirement:WORKSPACE-BR-0001")
-    @Tag("issue:701")
     @DisplayName("rejects an invalid Project key before persistence")
     void shouldRejectProjectKeyWhenItHasRepeatedSeparators() {
         // Arrange
@@ -63,7 +61,6 @@ class ProjectKeyUnitTest {
     @Tag("testcase:TKT-533:Arw1ZPgu")
     @Test
     @Tag("requirement:WORKSPACE-BR-0001")
-    @Tag("issue:701")
     @DisplayName("enforces Project key character and length boundaries")
     void shouldEnforceAsciiAndLengthBoundariesWhenKeyIsValidated() {
         // Arrange

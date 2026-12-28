@@ -304,7 +304,6 @@ class TicketQueryPersistenceIntegrationTest {
 
     @Tag("testcase:TKT-060:9hZ2q8rB")
     @Test
-    @Tag("issue:616")
     @DisplayName("lists a page of one or twenty Tickets with the same number of SQL statements")
     void shouldListWithConstantNumberOfStatements() {
         UUID actor = insertUser("query-count-actor");

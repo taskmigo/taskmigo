@@ -35,12 +35,11 @@ test.each([
   ["Ticket Fields", TicketFieldsManagement],
   ["Ticket Types", TicketTypesManagement],
 ])(
-  "the %s list drops its filter and sorting when it is left, and reports no console error",
+  "[#667] [#671] the %s list drops its filter and sorting when it is left, and reports no console error",
   {
     meta: {
       requirement: ["TICKET-TYPE-UI-0001"],
-      issue: ["taskmigo/taskmigo#667", "taskmigo/taskmigo#671"],
-      testcase: ["TKT-442:e1c2c4aO"],
+      testcase: ["TKT-442:xwHgMDOH"],
     },
   },
   async (_, Management) => {

@@ -25,7 +25,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationContext;
 
 /// Keeps the access rules and grants of the Instance, two Organizations and two Projects apart.
-@Tag("issue:702")
 class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     private static final String LIST_ROLES = "/api/v0/roles";

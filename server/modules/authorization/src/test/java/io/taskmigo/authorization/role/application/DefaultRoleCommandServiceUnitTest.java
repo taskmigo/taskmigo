@@ -123,9 +123,8 @@ class DefaultRoleCommandServiceUnitTest {
      * Expect: all are refused as a conflict, and the Role is neither changed nor saved.
      */
     @Test
-    @Tag("issue:690")
     @Tag("requirement:AUTHORIZATION-FR-0016")
-    @DisplayName("refuses to change the statements of an installed role")
+    @DisplayName("[#690] refuses to change the statements of an installed role")
     void shouldRejectStatementChangeWhenRoleIsInstalled() {
         // Arrange
         UUID id = UUID.randomUUID();

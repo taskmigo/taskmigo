@@ -151,9 +151,8 @@ class RequestAuthorizationManagerUnitTest {
     /// Given: a valid user JWT and a HEAD request.
     /// Expect: Request Authorization receives the method GET, so targets and conditions see the same request.
     @Test
-    @Tag("issue:688")
     @Tag("requirement:AUTHORIZATION-BR-0012")
-    @DisplayName("authorizes a request for headers as a request for the content")
+    @DisplayName("[#688] authorizes a request for headers as a request for the content")
     void shouldAuthorizeAsGetWhenRequestAsksForHeaders() {
         // Arrange
         UUID userId = UUID.randomUUID();

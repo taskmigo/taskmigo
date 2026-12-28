@@ -197,14 +197,13 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     ///
     /// The text is random so that PostgreSQL cannot compress it: an index entry is limited to 2,704 bytes after
     /// compression, and repeated characters would stay below that limit.
-    @Tag("testcase:TKT-014:xfCT9Z8G")
+    @Tag("testcase:TKT-014:vdzUtm3s")
     @ParameterizedTest(name = "{0}")
     @CsvSource({ "ASCII,a,z", "Vietnamese,Ạ,ỹ", "CJK,一,鿋", "Emoji,😀,🙏" })
     @Tag("requirement:TICKET-FR-0004")
     @Tag("requirement:TICKET-FR-0006")
     @Tag("requirement:AUDIT-FR-0011")
-    @Tag("issue:653")
-    @DisplayName("a long text value is saved in full with its history, found by search and limited by its Field")
+    @DisplayName("[#653] a long text value is saved in full with its history, found by search and limited by its Field")
     void shouldKeepLongTextValues(String script, String first, String last) {
         // Arrange
         int limit = 6540;
@@ -263,7 +262,6 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     @Test
     @Tag("requirement:AUDIT-FR-0011")
     @Tag("requirement:AUDIT-FR-0012")
-    @Tag("issue:569")
     @DisplayName("Ticket history lists creation and update events newest first with before and after values")
     void shouldListTicketHistoryNewestFirst() {
         UUID typeId = typeWithFields(
@@ -289,7 +287,6 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
     @Tag("testcase:TKT-196:c1pTqvCx")
     @Test
     @Tag("requirement:AUDIT-FR-0012")
-    @Tag("issue:569")
     @DisplayName("Ticket history of an unknown Ticket returns the not-found contract")
     void shouldReturnNotFoundForUnknownTicketHistory() {
         UUID missing = UUID.randomUUID();

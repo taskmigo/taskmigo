@@ -68,15 +68,15 @@ per annotation) when verifying product intent; use an AC only when the scenario 
 Product Specification mapping may verify an engineering contract; do not invent IDs or omit applicable product mappings.
 Native tags remain available for justified execution selection, not scenario classification; prefer file paths and scenario titles. Performance and visual tests retain their specialized conventions.
 
-| Native Playwright mechanism    | Responsibility                                                              |
-| ------------------------------ | --------------------------------------------------------------------------- |
-| `tests/<feature>/`             | Feature organization                                                        |
-| `<scenario-group>.e2e.spec.ts` | Related scenario group                                                      |
-| `test.describe()`              | Behavior grouping and scoped fixtures                                       |
-| `test()`                       | Scenario                                                                    |
-| `test.step()`                  | Given/When/Then behavior                                                    |
-| `tag`                          | Optional execution selection when path or title filters are insufficient    |
-| `annotation`                   | Traceability, such as an active `requirement` ID or a relevant `issue` link |
+| Native Playwright mechanism    | Responsibility                                                             |
+| ------------------------------ | -------------------------------------------------------------------------- |
+| `tests/<feature>/`             | Feature organization                                                       |
+| `<scenario-group>.e2e.spec.ts` | Related scenario group                                                     |
+| `test.describe()`              | Behavior grouping and scoped fixtures                                      |
+| `test()`                       | Scenario                                                                   |
+| `test.step()`                  | Given/When/Then behavior                                                   |
+| `tag`                          | Optional execution selection when path or title filters are insufficient   |
+| `annotation`                   | Traceability, such as an active `requirement` ID or a `testcase` reference |
 
 Never encode a requirement ID as a tag or replace Feature grouping with tags or annotations. The functional guard rejects
 `@business`, `@technical` and requirement-shaped tags. Engineering contract and Definition of Done references should use

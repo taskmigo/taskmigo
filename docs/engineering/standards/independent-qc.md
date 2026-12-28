@@ -20,6 +20,8 @@ The author of a change does not decide alone what to test or whether the tests a
 
 The pull request reports the result in its **QC** section, including what stays open.
 
+For a bug fix, provide the bug issue number to QC, or the fixing PR number when no issue exists. QC prefixes regression case titles accordingly; the author mirrors the prefix in automated test names. If a PR number is not yet available, finalize provenance and reviewed references before readiness.
+
 ## Time limit
 
 One QC run, design or review, takes at most 15 minutes.

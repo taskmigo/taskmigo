@@ -69,7 +69,7 @@ describe("stored values", () => {
   );
 });
 
-describe("resolveText", { meta: { requirement: ["TICKET-FIELD-FR-0007"], issue: ["taskmigo/taskmigo#598"] } }, () => {
+describe("resolveText", { meta: { requirement: ["TICKET-FIELD-FR-0007"] } }, () => {
   it("falls back to the text's own English when the viewer's translation is missing or blank", () => {
     const hours = { en: "Estimated hours", vi: "Số giờ ước tính", ja: " " };
 

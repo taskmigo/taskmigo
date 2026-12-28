@@ -82,9 +82,7 @@ class RuntimeStatementPolicyValidatorUnitTest {
         }
     )
     @Tag("requirement:AUTHORIZATION-BR-0030")
-    @Tag("issue:630")
-    @Tag("issue:635")
-    @DisplayName("rejects statements that authorization cannot evaluate")
+    @DisplayName("[#630] [#635] rejects statements that authorization cannot evaluate")
     void shouldRejectStatementWhenAuthorizationCannotEvaluateIt(
         Scope scope,
         String path,

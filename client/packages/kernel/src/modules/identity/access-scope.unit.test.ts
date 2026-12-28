@@ -53,62 +53,58 @@ function open(data: unknown) {
   return { sdk: client.sdk, requests, bodies };
 }
 
-describe(
-  "Access scope selection",
-  { meta: { requirement: ["AUTHORIZATION-FR-0018"], issue: ["taskmigo/taskmigo#702"] } },
-  () => {
-    const inProject = `organizationId=${accessScope.organizationId}&projectId=${accessScope.projectId}`;
+describe("Access scope selection", { meta: { requirement: ["AUTHORIZATION-FR-0018"] } }, () => {
+  const inProject = `organizationId=${accessScope.organizationId}&projectId=${accessScope.projectId}`;
 
-    it("selects the Project beside the page and the filter of a list", async () => {
-      const { sdk, requests } = open([]);
+  it("selects the Project beside the page and the filter of a list", async () => {
+    const { sdk, requests } = open([]);
 
-      await sdk.roles.list({ ...page, accessScope });
-      await sdk.groups.list({ ...page, search: "a", accessScope });
-      await sdk.statements.list({ ...page, accessScope: { organizationId: accessScope.organizationId } });
+    await sdk.roles.list({ ...page, accessScope });
+    await sdk.groups.list({ ...page, search: "a", accessScope });
+    await sdk.statements.list({ ...page, accessScope: { organizationId: accessScope.organizationId } });
 
-      expect(requests).toEqual([
-        `GET /roles?page=1&pageSize=20&${inProject}`,
-        expect.stringMatching(new RegExp(String.raw`^GET /groups\?page=1&pageSize=20&${inProject}&filterBy=.+$`, "u")),
-        `GET /statements?page=1&pageSize=20&organizationId=${accessScope.organizationId}`,
-      ]);
+    expect(requests).toEqual([
+      `GET /roles?page=1&pageSize=20&${inProject}`,
+      expect.stringMatching(new RegExp(String.raw`^GET /groups\?page=1&pageSize=20&${inProject}&filterBy=.+$`, "u")),
+      `GET /statements?page=1&pageSize=20&organizationId=${accessScope.organizationId}`,
+    ]);
+  });
+
+  it("selects the Project for one Role or Group and never sends the selection as a value", async () => {
+    const { sdk, requests, bodies } = open({ id });
+
+    for (const resource of ["roles", "groups"] as const) {
+      await sdk[resource].create({ code: "reader", displayName: "Reader", accessScope });
+      await sdk[resource].update({ id, displayName: "Renamed", accessScope });
+      await sdk[resource].delete({ id, accessScope });
+      await sdk[resource].delete({ id });
+    }
+
+    expect(requests).toEqual(
+      ["roles", "groups"].flatMap((resource) => [
+        `POST /${resource}?${inProject}`,
+        `PATCH /${resource}/${id}?${inProject}`,
+        `DELETE /${resource}/${id}?${inProject}`,
+        `DELETE /${resource}/${id}`,
+      ]),
+    );
+
+    const sent = [{ code: "reader", displayName: "Reader" }, { displayName: "Renamed" }];
+
+    expect(bodies).toEqual([...sent, ...sent]);
+  });
+
+  it("reads and replaces what a person has in the Project", async () => {
+    const { sdk, requests, bodies } = open(grants);
+
+    await expect(sdk.grants.get({ userId: id, accessScope })).resolves.toMatchObject({
+      ok: true,
+      value: { data: grants },
     });
 
-    it("selects the Project for one Role or Group and never sends the selection as a value", async () => {
-      const { sdk, requests, bodies } = open({ id });
+    await sdk.grants.update({ userId: id, accessScope, roleIds: [id] });
 
-      for (const resource of ["roles", "groups"] as const) {
-        await sdk[resource].create({ code: "reader", displayName: "Reader", accessScope });
-        await sdk[resource].update({ id, displayName: "Renamed", accessScope });
-        await sdk[resource].delete({ id, accessScope });
-        await sdk[resource].delete({ id });
-      }
-
-      expect(requests).toEqual(
-        ["roles", "groups"].flatMap((resource) => [
-          `POST /${resource}?${inProject}`,
-          `PATCH /${resource}/${id}?${inProject}`,
-          `DELETE /${resource}/${id}?${inProject}`,
-          `DELETE /${resource}/${id}`,
-        ]),
-      );
-
-      const sent = [{ code: "reader", displayName: "Reader" }, { displayName: "Renamed" }];
-
-      expect(bodies).toEqual([...sent, ...sent]);
-    });
-
-    it("reads and replaces what a person has in the Project", async () => {
-      const { sdk, requests, bodies } = open(grants);
-
-      await expect(sdk.grants.get({ userId: id, accessScope })).resolves.toMatchObject({
-        ok: true,
-        value: { data: grants },
-      });
-
-      await sdk.grants.update({ userId: id, accessScope, roleIds: [id] });
-
-      expect(requests).toEqual([`GET /grants/users/${id}?${inProject}`, `PATCH /grants/users/${id}?${inProject}`]);
-      expect(bodies).toEqual([{ roleIds: [id] }]);
-    });
-  },
-);
+    expect(requests).toEqual([`GET /grants/users/${id}?${inProject}`, `PATCH /grants/users/${id}?${inProject}`]);
+    expect(bodies).toEqual([{ roleIds: [id] }]);
+  });
+});

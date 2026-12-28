@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.scheduling.annotation.Scheduled;
 
-@Tag("issue:633")
 @Tag("requirement:AUTHORIZATION-FR-0014")
 class AclLogPurgeJobUnitTest {
 

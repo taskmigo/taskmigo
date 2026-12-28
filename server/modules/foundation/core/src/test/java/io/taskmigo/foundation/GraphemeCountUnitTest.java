@@ -63,9 +63,8 @@ class GraphemeCountUnitTest {
     }
 
     @Tag("requirement:GENERAL-FR-0001")
-    @Tag("issue:560")
-    @DisplayName("agrees with the official Unicode 17.0.0 grapheme break test case")
-    @Tag("testcase:TKT-199:ic5hF4mc")
+    @DisplayName("[#560] agrees with the official Unicode 17.0.0 grapheme break test case")
+    @Tag("testcase:TKT-199:2R8V3ZHd")
     @ParameterizedTest(name = "{0}")
     @MethodSource("conformanceCases")
     void shouldAgreeWithUnicodeGraphemeBreakTest(ConformanceCase conformanceCase) {

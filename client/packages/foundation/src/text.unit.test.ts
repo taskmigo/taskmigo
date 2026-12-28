@@ -36,18 +36,14 @@ const conformance = readFileSync(conformanceFile, "utf8")
   });
 
 describe("countCharacters against Unicode GraphemeBreakTest", () => {
-  it("uses the Unicode 17.0.0 data", { meta: { testcase: ["TKT-199:ic5hF4mc"] } }, () => {
+  it("uses the Unicode 17.0.0 data", { meta: { testcase: ["TKT-199:2R8V3ZHd"] } }, () => {
     const header = readFileSync(conformanceFile, "utf8").split("\n")[0];
 
     expect(header).toBe("# GraphemeBreakTest-17.0.0.txt");
     expect(conformance.length).toBeGreaterThan(700);
   });
 
-  it.each(conformance)(
-    "$name",
-    { meta: { requirement: ["GENERAL-FR-0001"], issue: ["taskmigo/taskmigo#560"] } },
-    ({ text, expected }) => {
-      expect(countCharacters(text)).toBe(expected);
-    },
-  );
+  it.each(conformance)("[#560] $name", { meta: { requirement: ["GENERAL-FR-0001"] } }, ({ text, expected }) => {
+    expect(countCharacters(text)).toBe(expected);
+  });
 });

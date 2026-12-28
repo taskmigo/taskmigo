@@ -46,7 +46,6 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-@Tag("issue:633")
 @TestPropertySource(properties = "taskmigo.acl-log.recording=true")
 class AclLogIntegrationTest extends ApiIntegrationTestSupport {
 
@@ -191,7 +190,6 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
     /// Expect: each of the four requests has an entry that found the object.
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0012")
-    @Tag("issue:702")
     @DisplayName("records requests about one role or group")
     void shouldFindObjectWhenRoleOrGroupIsAddressed() {
         String code = "recorded-" + UUID.randomUUID();

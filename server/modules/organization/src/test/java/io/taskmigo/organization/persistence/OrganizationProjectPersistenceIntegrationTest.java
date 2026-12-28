@@ -38,7 +38,6 @@ class OrganizationProjectPersistenceIntegrationTest {
     @Test
     @Tag("requirement:WORKSPACE-BR-0001")
     @Tag("requirement:WORKSPACE-AC-0002")
-    @Tag("issue:701")
     @DisplayName("enforces Organization identity and Project parent and local-key constraints")
     void shouldEnforceProjectParentAndLocalIdentityWhenRowsAreStored() {
         // Arrange

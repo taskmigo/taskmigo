@@ -9,14 +9,11 @@ const DUE_AFTER_MILLISECONDS = 6_000;
 
 test.describe("Session renewal", () => {
   test(
-    "renews a login once however many requests arrive together on any pod",
+    "[#594] renews a login once however many requests arrive together on any pod",
     // The pods' logs do not name the login, so no other login may renew meanwhile.
     {
       lock: "-exclusive-",
-      annotation: [
-        { type: "issue", description: "#594" },
-        { type: "testcase", description: "TKT-511:HWwiyiZp" },
-      ],
+      annotation: [{ type: "testcase", description: "TKT-511:bYRy-cfO" }],
     },
     async ({ taskmigo, cluster }) => {
       test.setTimeout(120_000);

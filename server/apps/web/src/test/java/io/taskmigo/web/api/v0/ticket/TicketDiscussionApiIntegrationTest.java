@@ -33,7 +33,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-@Tag("issue:570")
 class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

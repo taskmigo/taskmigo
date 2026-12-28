@@ -157,11 +157,10 @@ async function writeDraft(policy = 'object.severity == "critical"', source = inp
 const runAll = () => userEvent.click(page.getByRole("button", { name: "Run all" }));
 
 describe(
-  "Statement playground",
+  "[#651] Statement playground",
   {
     meta: {
       requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"],
-      issue: ["taskmigo/taskmigo#633", "taskmigo/taskmigo#651"],
     },
     // #651: these scenarios have many steps, and WebKit needs several times longer for them on a busy machine.
     timeout: 30_000,

@@ -18,7 +18,6 @@ import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /// Explains decisions of an Organization, and decisions about given access, in the ACL log.
-@Tag("issue:702")
 @Tag("requirement:AUTHORIZATION-FR-0012")
 @TestPropertySource(properties = "taskmigo.acl-log.recording=true")
 class AccessScopeAclLogIntegrationTest extends AccessScopeTestSupport {

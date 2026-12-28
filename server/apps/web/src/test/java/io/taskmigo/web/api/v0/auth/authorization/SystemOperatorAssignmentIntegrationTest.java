@@ -192,7 +192,6 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
     /// Given: the installed Administrator and a System Operator.
     /// Expect: the Administrator is refused and the System Operator succeeds.
     @Test
-    @Tag("issue:719")
     @Tag("requirement:TICKET-FR-0015")
     @DisplayName("lets only a system operator change the comment retention")
     void shouldRefuseRetentionWhenManagerIsNoSystemOperator() throws Exception {

@@ -130,10 +130,9 @@ class MigrationIntegrationTest {
     /// PostgreSQL refuses to store a row whose index entry is larger than 2,704 bytes. A character takes up to four
     /// bytes, a GIN index stores each array element on its own, and JSON input limits a number to 1,000 digits, which
     /// PostgreSQL stores in about 510 bytes. A column without a known largest size, such as TEXT, is reported too.
-    @Tag("testcase:TKT-015:Sw-ZmQj6")
+    @Tag("testcase:TKT-015:SWUP1A4o")
     @Test
-    @Tag("issue:653")
-    @DisplayName("every index accepts the largest value of its columns")
+    @DisplayName("[#653] every index accepts the largest value of its columns")
     void shouldFitLargestValuesIntoEveryIndex() {
         List<@Nullable String> oversized = this.jdbc.queryForList(
             """
@@ -172,7 +171,6 @@ class MigrationIntegrationTest {
     @Tag("testcase:TKT-531:mF4e9KqW")
     @Test
     @Tag("requirement:INSTALLATION-AC-0003")
-    @Tag("issue:701")
     @DisplayName("installs the schema, system user, and managed OAuth clients")
     void shouldInstallRequiredStateWhenMigrationRuns() {
         var migrations = this.flyway.info().applied();
@@ -235,7 +233,6 @@ class MigrationIntegrationTest {
     @Tag("testcase:TKT-531:mF4e9KqW")
     @Test
     @Tag("requirement:INSTALLATION-AC-0003")
-    @Tag("issue:701")
     @DisplayName("adds the default Organization to an existing installation and preserves work")
     void shouldUpgradeExistingInstallationWithDefaultOrganization() {
         // Arrange
@@ -287,7 +284,6 @@ class MigrationIntegrationTest {
     @Tag("requirement:INSTALLATION-FR-0007")
     @Tag("requirement:AUTHORIZATION-AC-0024")
     @Tag("requirement:AUTHORIZATION-FR-0019")
-    @Tag("issue:702")
     @DisplayName("sets up the access rules of the default Organization once")
     void shouldGiveOrganizationAdministratorToAdminOnlyWhenInstalled() throws Exception {
         // Arrange
@@ -324,7 +320,6 @@ class MigrationIntegrationTest {
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0024")
     @Tag("requirement:AUTHORIZATION-FR-0019")
-    @Tag("issue:702")
     @DisplayName("keeps the decisions of managers about the default Organization")
     void shouldKeepManagerDecisionsWhenMigrationRunsAgain() {
         // Arrange

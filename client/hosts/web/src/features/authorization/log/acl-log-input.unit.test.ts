@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { refused } from "./acl-log-fixtures.ts";
 import { conditionInput, cookiePairs, placed } from "./acl-log-input.ts";
 
-const meta = { requirement: ["AUTHORIZATION-FR-0015"], issue: ["taskmigo/taskmigo#633"] };
+const meta = { requirement: ["AUTHORIZATION-FR-0015"] };
 
 test("shows what conditions read, and no object when the request had none", { meta }, () => {
   const principal = { id: refused.entry.actorId, username: "linh.tran" };

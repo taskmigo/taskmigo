@@ -90,7 +90,6 @@ class DefaultRoleAuthorizationServiceUnitTest {
     /// Expect: nothing is audited, because nothing changed.
     @Test
     @Tag("requirement:AUDIT-FR-0004")
-    @Tag("issue:702")
     @DisplayName("audits nothing when the statements stay the same")
     void shouldNotAuditWhenStatementsStayTheSame() {
         // Arrange
@@ -120,9 +119,8 @@ class DefaultRoleAuthorizationServiceUnitTest {
      * Expect: the first deletion is refused as a conflict and not carried out, the second one is carried out.
      */
     @Test
-    @Tag("issue:690")
     @Tag("requirement:AUTHORIZATION-FR-0009")
-    @DisplayName("deletes only a statement that no installed role has")
+    @DisplayName("[#690] deletes only a statement that no installed role has")
     void shouldRejectDeletionWhenInstalledRoleHasStatement() {
         // Arrange
         UUID installed = UUID.randomUUID();

@@ -4,7 +4,7 @@ import { coveredOperations, findOperation, sharedAttributes } from "./operations
 import { completePolicy, policyUse } from "./policy-assist.ts";
 import { catalogOf, operations } from "./playground-fixtures.ts";
 
-const meta = { requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"], issue: ["taskmigo/taskmigo#633"] };
+const meta = { requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"] };
 
 const covered = (method: string, path: string) =>
   coveredOperations(operations, { method, path }).map((operation) => `${operation.method} ${operation.path}`);

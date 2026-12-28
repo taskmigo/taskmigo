@@ -8,7 +8,6 @@ test.describe("Statement playground", () => {
         { type: "requirement", description: "AUTHORIZATION-FR-0010" },
         { type: "requirement", description: "AUTHORIZATION-FR-0011" },
         { type: "requirement", description: "AUTHORIZATION-UI-0003" },
-        { type: "issue", description: "https://github.com/taskmigo/taskmigo/issues/633" },
       ],
     },
     async ({ taskmigo }) => {

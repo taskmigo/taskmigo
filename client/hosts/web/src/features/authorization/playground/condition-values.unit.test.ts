@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { conditionValues, runInput } from "./condition-values.ts";
 
-const meta = { requirement: ["AUTHORIZATION-UI-0003"], issue: ["taskmigo/taskmigo#633"] };
+const meta = { requirement: ["AUTHORIZATION-UI-0003"] };
 const admin = { id: "0198b1c2-0000-7000-8000-000000000001", username: "admin" };
 const system = "0198b1c2-0000-7000-8000-000000000002";
 

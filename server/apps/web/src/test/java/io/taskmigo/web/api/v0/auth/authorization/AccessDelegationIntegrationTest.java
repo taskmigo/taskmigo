@@ -24,7 +24,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /// Gives access through every operation that can, with the Delegation Statements that the product installs.
-@Tag("issue:702")
 class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
 
     private static final int REFUSED = 403;

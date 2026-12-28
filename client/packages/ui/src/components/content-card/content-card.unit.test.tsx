@@ -7,7 +7,7 @@ import { ContentCard } from "./index";
 
 test(
   "renders its children on a bordered surface and accepts extra classes",
-  { meta: { requirement: ["WORKSPACE-UI-0006"], issue: [], testcase: ["TKT-568:8UyTR6T4"] } },
+  { meta: { requirement: ["WORKSPACE-UI-0006"], testcase: ["TKT-568:8UyTR6T4"] } },
   () => {
     render(
       <ContentCard aria-label="Content" className="extra">
@@ -22,7 +22,7 @@ test(
   },
 );
 
-test("renders without extra classes", { meta: { requirement: ["WORKSPACE-UI-0006"], issue: [] } }, () => {
+test("renders without extra classes", { meta: { requirement: ["WORKSPACE-UI-0006"] } }, () => {
   render(<ContentCard aria-label="Plain" />);
 
   expect(screen.getByLabelText("Plain").className).not.toContain("undefined");

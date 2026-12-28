@@ -162,8 +162,8 @@ describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, ()
   });
 
   it(
-    "shows the state of each task and keeps its links",
-    { meta: { issue: ["taskmigo/taskmigo#628"], testcase: ["TKT-361:BsZM4pGF"] } },
+    "[#628] shows the state of each task and keeps its links",
+    { meta: { testcase: ["TKT-361:cHUYnDlI"] } },
     async () => {
       read("- [x] Done\n- [ ] See [docs](/work)");
       const pending = page.getByRole("checkbox", { name: "Not completed", exact: true });
