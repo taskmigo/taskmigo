@@ -62,13 +62,15 @@ target "client" {
   tags       = ["taskmigo-client:integration"]
 }
 
-# CI exports only revision-independent stages. Local integration continues
-# to use the original four targets without accessing GitHub Actions cache.
+# Local integration uses the original four targets without accessing GitHub Actions cache.
 group "integration-ci" {
-  targets = [
-    "ci-migration", "ci-web", "ci-worker", "ci-client",
-    "server-compile-cache", "server-runtime-cache", "client-source-cache"
-  ]
+  targets = ["ci-migration", "ci-web", "ci-worker", "ci-client"]
+}
+
+# A run on next also exports its revision-independent stages. A pull request only reads them: its own copies would push
+# the ones of next out of the cache quota, and every other pull request would then build from the start.
+group "integration-cache" {
+  targets = ["server-compile-cache", "server-runtime-cache", "client-source-cache"]
 }
 
 target "_server-ci-cache" {

@@ -65,6 +65,7 @@ export function preparationTasks(env) {
     env: setupEnv,
     ...options,
   });
+  const images = env.GITHUB_EVENT_NAME === "push" ? ["integration-ci", "integration-cache"] : ["integration-ci"];
   const e2e = (name, executable, args, retry = false) => command(name, executable, args, { cwd: "e2e", retry });
 
   return [
@@ -83,6 +84,7 @@ export function preparationTasks(env) {
           "--test",
           "reporting/scenario-validator.test.mjs",
           "reporting/github-summary.test.mjs",
+          "reporting/scenario-parts.test.mjs",
           "diagnostics/diagnostics.test.mjs",
         ]),
         e2e("scenario validation", "pnpm", [
@@ -102,7 +104,7 @@ export function preparationTasks(env) {
         command(
           "build",
           "docker",
-          ["buildx", "bake", "--file", ".github/docker-bake.integration.hcl", "--progress=plain", "integration-ci"],
+          ["buildx", "bake", "--file", ".github/docker-bake.integration.hcl", "--progress=plain", ...images],
           {
             env: buildEnv,
             retry: true,

@@ -31,7 +31,9 @@ test("preserves deployment commands, dependencies, bounded deadlines and token i
     [true, false, false, false, true],
   );
   assert.ok(e2e.commands.every((command) => command.cwd === "e2e"));
-  assert.equal(build.commands[0].args.at(-1), "integration-ci");
+  assert.deepEqual(build.commands[0].args.slice(5), ["integration-ci"]);
+  const [, , onNext] = preparationTasks({ ...env, GITHUB_EVENT_NAME: "push" });
+  assert.deepEqual(onNext.commands[0].args.slice(5), ["integration-ci", "integration-cache"]);
   assert.equal(build.commands[0].env.ACTIONS_RUNTIME_TOKEN, "cache-token");
   assert.equal(build.commands[0].env.ACTIONS_RESULTS_URL, "https://cache.invalid/");
   for (const task of tasks) {
