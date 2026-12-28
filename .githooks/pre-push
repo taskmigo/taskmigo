@@ -1,0 +1,35 @@
+#!/usr/bin/env sh
+# pre-push: run the checks that CI would otherwise fail minutes later. `git push --no-verify` skips them.
+# Git runs this hook from the repository root and lists the pushed refs on stdin.
+set -u
+
+# Workflows push release proposals that they verified themselves.
+[ -n "${CI:-}" ] && exit 0
+
+head=$(git rev-parse HEAD)
+check=
+while read -r _ local_sha remote_ref _; do
+  case "$remote_ref" in
+    refs/heads/release/*) continue ;;
+    refs/heads/*) ;;
+    *) continue ;;
+  esac
+  # The checks read the working tree, so they say nothing about a deletion or another branch.
+  [ "$local_sha" = "$head" ] && check=1
+done
+[ -n "$check" ] || exit 0
+
+if [ ! -d node_modules ]; then
+  echo "pre-push: the root tooling is not installed. Run: mise exec -- pnpm install --frozen-lockfile" >&2
+  exit 1
+fi
+
+# Git points these at this repository, which would mislead the checks that create their own.
+unset $(git rev-parse --local-env-vars)
+
+mise=$(command -v mise 2>/dev/null || true)
+[ -z "$mise" ] && [ -x "$HOME/.local/bin/mise" ] && mise="$HOME/.local/bin/mise"
+if [ -n "$mise" ]; then
+  MISE_ENABLE_TOOLS=node,pnpm,changie exec "$mise" exec -- node scripts/cli.mjs preflight
+fi
+exec node scripts/cli.mjs preflight

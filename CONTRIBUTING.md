@@ -14,7 +14,7 @@ mise install --locked
 mise exec -- pnpm install --frozen-lockfile
 ```
 
-The root install points `core.hooksPath` at `.githooks`, replacing hooks in `.git/hooks` and any global hooks path for this repository. If an up-to-date install skips this, run `git config core.hooksPath .githooks`. The `commit-msg` hook runs Commitlint, except on merge, `fixup!`, `squash!` and `amend!` commits; squash those before review. The CI version gate remains authoritative.
+The root install points `core.hooksPath` at `.githooks`, replacing hooks in `.git/hooks` and any global hooks path for this repository. If an up-to-date install skips this, run `git config core.hooksPath .githooks`. The `commit-msg` hook runs Commitlint, except on merge, `fixup!`, `squash!` and `amend!` commits; squash those before review. The `pre-push` hook runs the [preflight](docs/runbooks/ci/README.md#pre-ci-preflight), which repeats the CI checks that need only the root tooling. The CI version gate remains authoritative.
 
 All workspaces inherit the [root Node.js and pnpm pins](mise.toml). The root tooling, client workspace and E2E package remain separate dependency boundaries with their own committed pnpm-lock.yaml. Use `pnpm install --frozen-lockfile` in each boundary. For a smaller installation, use `mise install --locked node pnpm` for TypeScript work or `mise install --locked java` for server work; install Changie as well for version and changelog operations.
 

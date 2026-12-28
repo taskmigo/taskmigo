@@ -71,6 +71,12 @@ After the implementation works, do one self-review and one direct-consumer scan,
 
 ## Pre-CI preflight
 
+`mise exec -- pnpm run repo preflight` runs the quick CI checks on the current commit: whether every change is committed, whether the branch is up to date, version, commit messages, changelog fragment, formatting, Markdown, YAML, policy and CI contracts. The `pre-push` hook runs it for every push of the current branch and stops a push that CI would reject. Fix everything it reports, then push once.
+
+- For a stacked pull request run `pnpm run repo preflight --base-ref <parent branch>` and push with `--no-verify`, because the hook compares with `next`.
+- Push work in progress that has no pull request yet with `--no-verify` too.
+- The knowledge metadata check and the DESIGN.md lint run only in CI. Spotless and Checkstyle need Gradle, so they are not part of the preflight either. After a Java change also run `./gradlew spotlessCheck checkstyleMain checkstyleTest` in `server/`, or say that CI has to verify it.
+
 Before the PR or final CI cycle, especially without a local runner:
 
 1. Search references to removed, renamed or extended symbols and schema contracts.
