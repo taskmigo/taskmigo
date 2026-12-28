@@ -10,6 +10,7 @@ export function operationCategory(step) {
     if (title === "Authenticate workspace") return "workspace-auth";
     if (title === "Navigate page") return "navigation";
     if (title === "Switch theme") return "theme";
+    if (title === "Capture screenshot") return "screenshot";
   }
   if (category === "expect") return /toHaveScreenshot/i.test(title) ? "screenshot" : "assertion";
   if (category === "pw:api") {

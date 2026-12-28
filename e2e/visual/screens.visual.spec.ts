@@ -1,4 +1,8 @@
-import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
+
+import { expect, test, type Cookie, type Locator, type Page, type TestInfo } from "@playwright/test";
+
 import {
   editableMarkdown,
   expectMarkdownStyling,
@@ -22,6 +26,13 @@ function isInteractionReference(testInfo: TestInfo) {
 
 test.beforeEach(async ({ context }, testInfo) => {
   await context.setExtraHTTPHeaders(scenarioHeaders(testInfo));
+  // The "Connecting" screen stays for at least a second, so that a person does not see it flash. Its component tests own
+  // that, and here every page load would wait for it.
+  await context.addInitScript(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync("[data-slot=status-screen] { animation-duration: 1ms !important }");
+    document.adoptedStyleSheets.push(sheet);
+  });
 });
 
 function typeBadge(page: Page, name: string) {
@@ -43,11 +54,33 @@ async function expectAppearance(badge: Locator, name: string, color: string, ico
 // Record the exact snapshot key alongside its owning native Playwright test.
 async function captureScreenshot(target: Page | Locator, name: string[], soft = false) {
   test.info().annotations.push({ type: "visual-snapshot", description: name.join("/") });
-  if (soft) {
+  if (test.info().config.updateSnapshots === "all") {
+    await test.step("Capture screenshot", () => saveScreenshot(target, test.info().snapshotPath(...name)));
+  } else if (soft) {
     await expect.soft(target).toHaveScreenshot(name);
   } else {
     await expect(target).toHaveScreenshot(name);
   }
+}
+
+/**
+ * Saves the page once two pictures in a row are equal, as `toHaveScreenshot` does. It compares PNG pictures and then
+ * takes one more as lossless WebP, which takes three times as long.
+ */
+async function saveScreenshot(target: Page | Locator, path: string) {
+  const options = { animations: "disabled", caret: "hide", scale: "css" } as const;
+  let previous = await target.screenshot({ ...options, type: "png" });
+  for (const delay of [0, 100, 250, 500, 1000, 1000, 1000]) {
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    const current = await target.screenshot({ ...options, type: "png" });
+    if (current.equals(previous)) {
+      await mkdir(dirname(path), { recursive: true });
+      await writeFile(path, await target.screenshot({ ...options, type: "webp", quality: 100 }));
+      return;
+    }
+    previous = current;
+  }
+  throw new Error("The page does not come to rest: " + path);
 }
 
 // Callers prepare the light state; fail rather than silently masking an incorrect theme.
@@ -191,22 +224,31 @@ async function expectFilterLayout(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
 
-async function signIn(page: Page, destination = "/overview") {
+// The first sign-in of each worker, which its other tests reuse.
+let session: Cookie[] | undefined;
+
+/** Signs in through OAuth, or reuses the session of an earlier test unless the test needs one of its own. */
+async function signIn(page: Page, destination = "/overview", { ownSession = false } = {}) {
   await test.step("Authenticate workspace", async () => {
-    // The protected destination starts real OAuth and preserves its return path.
+    const reused = ownSession ? undefined : session;
+    if (reused) await page.context().addCookies(reused);
     await test.step("Navigate page", () => page.goto(destination));
-    await expect(page).toHaveURL("http://127.0.0.1:4174/login");
-    await page.getByLabel("Username").fill("preview");
-    await page.getByLabel("Password").fill("preview");
-    await page.getByRole("button", { name: "Sign in" }).click();
+    if (!reused) {
+      // The protected destination starts real OAuth and preserves its return path.
+      await expect(page).toHaveURL("http://127.0.0.1:4174/login");
+      await page.getByLabel("Username").fill("preview");
+      await page.getByLabel("Password").fill("preview");
+      await page.getByRole("button", { name: "Sign in" }).click();
+    }
     await expect(page).toHaveURL("http://127.0.0.1:4173" + destination);
     // The page ignores focus and keys until the connecting screen has left. The server sends that screen with the page.
     await page.waitForLoadState("domcontentloaded");
-    await expect(page.locator("[data-slot=status-screen]")).toHaveCount(0);
+    await page.locator("[data-slot=status-screen]").waitFor({ state: "detached" });
     if (destination === "/overview") {
       await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
     }
+    if (!ownSession) session ??= await page.context().cookies();
   });
 }
 
@@ -219,7 +261,8 @@ test("Home", { annotation: [{ type: "testcase", description: "TKT-567:80BZ7mj8" 
 
 test("Account", { annotation: [{ type: "testcase", description: "TKT-567:80BZ7mj8" }] }, async ({ page }, testInfo) => {
   await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
-  await signIn(page);
+  // This test signs out.
+  await signIn(page, "/overview", { ownSession: true });
   if (isProtocolReference(testInfo)) {
     const session = await page.request.get("/api/auth/session");
     expect(await session.json()).toEqual({ authenticated: true, user: { id: "preview-user", name: "Preview User" } });
@@ -1927,7 +1970,7 @@ test("Workspace startup covers the shell through delayed readiness and Worker fa
   release.resolve();
   await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
   expect(await header.evaluate((element) => element.isConnected)).toBe(true);
-  await expect(page.locator("[data-slot=status-screen]")).toHaveCount(0);
+  await page.locator("[data-slot=status-screen]").waitFor({ state: "detached" });
   await expect(page.locator("[inert] header")).toHaveCount(0);
   expect(errors).toEqual([]);
   await context.unroute(workerUrl);
