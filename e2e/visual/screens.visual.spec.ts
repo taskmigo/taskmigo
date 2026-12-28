@@ -252,41 +252,49 @@ async function signIn(page: Page, destination = "/overview", { ownSession = fals
   });
 }
 
-test("Home", { annotation: [{ type: "testcase", description: "TKT-567:80BZ7mj8" }] }, async ({ page }, testInfo) => {
-  await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
-  await test.step("Navigate page", () => page.goto("/"));
-  await expect(page.getByRole("heading", { name: "Work, made clear.", exact: true })).toBeVisible();
-  await captureThemes(page, testInfo, "home");
-});
+test(
+  "Home",
+  { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0062:80BZ7mj8" }] },
+  async ({ page }, testInfo) => {
+    await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
+    await test.step("Navigate page", () => page.goto("/"));
+    await expect(page.getByRole("heading", { name: "Work, made clear.", exact: true })).toBeVisible();
+    await captureThemes(page, testInfo, "home");
+  },
+);
 
-test("Account", { annotation: [{ type: "testcase", description: "TKT-567:80BZ7mj8" }] }, async ({ page }, testInfo) => {
-  await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
-  // This test signs out.
-  await signIn(page, "/overview", { ownSession: true });
-  if (isProtocolReference(testInfo)) {
-    const session = await page.request.get("/api/auth/session");
-    expect(await session.json()).toEqual({ authenticated: true, user: { id: "preview-user", name: "Preview User" } });
-    const cookies = await page.context().cookies();
-    expect(cookies.some((cookie) => cookie.name === "taskmigo_session" && cookie.httpOnly)).toBe(true);
-  }
-  const menu = page.getByRole("button", { name: "Account menu" }).filter({ visible: true });
-  await menu.click();
-  await page.getByRole("button", { name: "My account", exact: true }).click();
-  const account = page.getByRole("dialog", { name: "Account", exact: true });
-  await expect(account.getByText("Signed in as Preview User")).toBeVisible();
-  await expectControl(account.getByRole("combobox", { name: "Language" }));
-  await expect(page.getByRole("button", { name: "My account", exact: true })).toHaveCount(0);
-  await captureThemes(page, testInfo, "account");
-  if (!isInteractionReference(testInfo)) return;
-  await page.keyboard.press("Escape");
-  await expect(account).toHaveCount(0);
-  await menu.click();
-  await page.getByRole("button", { name: "Sign out", exact: true }).click();
-  await expect(page).toHaveURL("http://127.0.0.1:4173/");
-  await expect(page.getByRole("heading", { name: "Work, made clear.", exact: true })).toBeVisible();
-  const signedOut = await page.request.get("/api/auth/session");
-  expect(await signedOut.json()).toEqual({ authenticated: false });
-});
+test(
+  "Account",
+  { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0062:80BZ7mj8" }] },
+  async ({ page }, testInfo) => {
+    await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
+    // This test signs out.
+    await signIn(page, "/overview", { ownSession: true });
+    if (isProtocolReference(testInfo)) {
+      const session = await page.request.get("/api/auth/session");
+      expect(await session.json()).toEqual({ authenticated: true, user: { id: "preview-user", name: "Preview User" } });
+      const cookies = await page.context().cookies();
+      expect(cookies.some((cookie) => cookie.name === "taskmigo_session" && cookie.httpOnly)).toBe(true);
+    }
+    const menu = page.getByRole("button", { name: "Account menu" }).filter({ visible: true });
+    await menu.click();
+    await page.getByRole("button", { name: "My account", exact: true }).click();
+    const account = page.getByRole("dialog", { name: "Account", exact: true });
+    await expect(account.getByText("Signed in as Preview User")).toBeVisible();
+    await expectControl(account.getByRole("combobox", { name: "Language" }));
+    await expect(page.getByRole("button", { name: "My account", exact: true })).toHaveCount(0);
+    await captureThemes(page, testInfo, "account");
+    if (!isInteractionReference(testInfo)) return;
+    await page.keyboard.press("Escape");
+    await expect(account).toHaveCount(0);
+    await menu.click();
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await expect(page).toHaveURL("http://127.0.0.1:4173/");
+    await expect(page.getByRole("heading", { name: "Work, made clear.", exact: true })).toBeVisible();
+    const signedOut = await page.request.get("/api/auth/session");
+    expect(await signedOut.json()).toEqual({ authenticated: false });
+  },
+);
 
 test("Time zone selector", async ({ page }, testInfo) => {
   await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
@@ -390,7 +398,7 @@ test("Login error", async ({ page }, testInfo) => {
 
 test(
   "Workspace overview, settings, navigation and account menu",
-  { annotation: [{ type: "testcase", description: "TKT-550:6zMVS8BI" }] },
+  { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0045:6zMVS8BI" }] },
   async ({ page }, testInfo) => {
     await signIn(page);
     await captureThemes(page, testInfo, "workspace");
@@ -424,7 +432,7 @@ test(
 
 test(
   "Ticket list, empty and error states",
-  { annotation: [{ type: "testcase", description: "TKT-334:JP8FLyLV" }] },
+  { annotation: [{ type: "testcase", description: "TICKET-SCREENS-TC-0001:JP8FLyLV" }] },
   async ({ page }, testInfo) => {
     await signIn(page, "/work/tickets");
     await expect(page.getByRole("heading", { name: "Tickets", exact: true })).toBeVisible();
@@ -1425,7 +1433,7 @@ test("People list, filter, empty state and deletion confirmation", async ({ page
 
 test(
   "People selection, sort, columns and expression filter",
-  { annotation: [{ type: "testcase", description: "TKT-311:qpRwA6fm" }] },
+  { annotation: [{ type: "testcase", description: "PEOPLE-TC-0056:qpRwA6fm" }] },
   async ({ page }, testInfo) => {
     await signIn(page, "/team/people");
     await expect(page.getByText("Showing 1–7 of 7 people")).toBeVisible();

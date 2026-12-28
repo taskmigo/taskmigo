@@ -25,7 +25,7 @@ class ObjectAuthorizationPredicateComposerUnitTest {
      * Given: no target-matching Object Authorization rules.
      * Expect: composition returns a constant-false predicate.
      */
-    @Tag("testcase:TKT-109:fleMS6I1")
+    @Tag("testcase:ACCESS-TC-0012:fleMS6I1")
     @Test
     @DisplayName("defaults to deny when no object authorization rule exists")
     void shouldDenyWhenNoObjectAuthorizationRuleExists() {

@@ -30,7 +30,7 @@ class DefaultUserTimeZoneServiceUnitTest {
     /// Verifies the default of a User who chose nothing.
     /// Given: no stored time zone.
     /// Expect: nothing is reported as chosen, and the rules of UTC apply.
-    @Tag("testcase:TKT-228:M8cUtNsL")
+    @Tag("testcase:GENERAL-TC-0030:M8cUtNsL")
     @Test
     @Tag("requirement:GENERAL-FR-0004")
     @DisplayName("applies UTC until a time zone is chosen")
@@ -49,7 +49,7 @@ class DefaultUserTimeZoneServiceUnitTest {
     /// Verifies that a choice is stored under its current name.
     /// Given: a current or a former name.
     /// Expect: the repository stores the current name.
-    @Tag("testcase:TKT-230:oarD5XuQ")
+    @Tag("testcase:GENERAL-TC-0032:oarD5XuQ")
     @ParameterizedTest
     @CsvSource({ "Asia/Ho_Chi_Minh, Asia/Ho_Chi_Minh", "Asia/Saigon, Asia/Ho_Chi_Minh", "UTC, UTC" })
     @Tag("requirement:GENERAL-AC-0008")
@@ -66,7 +66,7 @@ class DefaultUserTimeZoneServiceUnitTest {
     /// Verifies that unsupported names are rejected.
     /// Given: a technical or an unknown name.
     /// Expect: the choice is rejected and the stored time zone stays.
-    @Tag("testcase:TKT-229:uQH-ZZlQ")
+    @Tag("testcase:GENERAL-TC-0031:uQH-ZZlQ")
     @ParameterizedTest
     @ValueSource(strings = { "Etc/GMT+7", "Mars/Olympus", "asia/ho_chi_minh" })
     @Tag("requirement:GENERAL-AC-0008")
@@ -82,7 +82,7 @@ class DefaultUserTimeZoneServiceUnitTest {
     /// Verifies a stored time zone that was renamed after the choice.
     /// Given: a stored name that is now a former name.
     /// Expect: the place is reported under its current name with its rules, without changing what is stored.
-    @Tag("testcase:TKT-238:bYHteBzv")
+    @Tag("testcase:GENERAL-TC-0040:bYHteBzv")
     @Test
     @Tag("requirement:GENERAL-FR-0004")
     @DisplayName("reports a renamed time zone under its current name")
@@ -101,7 +101,7 @@ class DefaultUserTimeZoneServiceUnitTest {
     /// Verifies a stored time zone that a later release no longer supports.
     /// Given: a stored name that is not in the catalog.
     /// Expect: the name is still reported and the rules of UTC apply, without changing what is stored.
-    @Tag("testcase:TKT-236:d9IM0Wz3")
+    @Tag("testcase:GENERAL-TC-0038:d9IM0Wz3")
     @Test
     @Tag("requirement:GENERAL-FR-0004")
     @DisplayName("keeps a time zone that is no longer supported and applies UTC")

@@ -33,7 +33,7 @@ function complete(source: string, cursor = source.length) {
 
 test(
   "matches the backend completion fixtures for field names, operators and replacement ranges",
-  { meta: { testcase: ["TKT-330:pE7evQty"] } },
+  { meta: { testcase: ["SEARCH-TC-0013:pE7evQty"] } },
   () => {
     expect(complete("object.sc")).toEqual([{ label: "object.score", insertText: "object.score", start: 0, end: 9 }]);
     expect(complete("object.score ").map(({ label }) => label)).toEqual(["==", ">="]);

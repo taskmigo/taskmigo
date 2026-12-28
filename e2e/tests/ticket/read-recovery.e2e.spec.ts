@@ -38,7 +38,7 @@ test.describe("Read recovery", () => {
     {
       annotation: [
         { type: "requirement", description: "TICKET-UI-0001" },
-        { type: "testcase", description: "TKT-337:4YczoQwC" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0004:4YczoQwC" },
       ],
     },
     async ({ taskmigo }) => {
@@ -114,7 +114,7 @@ test.describe("Read recovery", () => {
     {
       annotation: [
         { type: "requirement", description: "TICKET-UI-0003" },
-        { type: "testcase", description: "TKT-358:5DTAchZu" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0025:5DTAchZu" },
       ],
     },
     async ({ taskmigo }) => {
@@ -165,7 +165,7 @@ test.describe("Read recovery", () => {
     {
       annotation: [
         { type: "requirement", description: "TICKET-UI-0003" },
-        { type: "testcase", description: "TKT-359:PoJmVsDB" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0026:PoJmVsDB" },
       ],
     },
     async ({ taskmigo }) => {

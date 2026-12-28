@@ -39,7 +39,7 @@ test.each([
   {
     meta: {
       requirement: ["TICKET-TYPE-UI-0001"],
-      testcase: ["TKT-442:xwHgMDOH"],
+      testcase: ["TICKET-SCREENS-TC-0109:xwHgMDOH"],
     },
   },
   async (_, Management) => {

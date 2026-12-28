@@ -108,7 +108,7 @@ describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () 
 
   test(
     "keeps the edits or follows the link, as the user decides",
-    { meta: { requirement: ["WORKSPACE-AC-0001"], testcase: ["TKT-574:i6QBPogQ"] } },
+    { meta: { requirement: ["WORKSPACE-AC-0001"], testcase: ["WORKSPACE-TC-0069:i6QBPogQ"] } },
     async () => {
       await edit();
       await userEvent.click(page.getByRole("link", { name: "People" }));
@@ -168,7 +168,7 @@ describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () 
     { presses: "Back, then Forward twice", distances: [-1, 1, 1] },
   ])(
     "[#663] stays on the edited page when the user quickly presses $presses",
-    { meta: { testcase: ["TKT-575:sHKHjtPr"] } },
+    { meta: { testcase: ["WORKSPACE-TC-0070:sHKHjtPr"] } },
     async ({ distances }) => {
       await openEditorBetweenPages();
       await edit();
@@ -248,7 +248,7 @@ describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () 
 
   test(
     "keeps the connection until the user agrees to sign out",
-    { meta: { testcase: ["TKT-574:i6QBPogQ"] } },
+    { meta: { testcase: ["WORKSPACE-TC-0069:i6QBPogQ"] } },
     async () => {
       const submit = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => {});
       await edit();

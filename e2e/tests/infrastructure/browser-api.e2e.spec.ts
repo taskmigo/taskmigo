@@ -34,7 +34,7 @@ test.describe("Browser API access", () => {
 
   test(
     "rejects cross-origin mutations with the authenticated browser cookie jar",
-    { annotation: [{ type: "testcase", description: "TKT-519:vIqHssBG" }] },
+    { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0015:vIqHssBG" }] },
     async ({ taskmigo }) => {
       await test.step("Given an authenticated browser session with access to the API", async () => {
         await taskmigo.signIn();

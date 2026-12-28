@@ -129,7 +129,7 @@ describe("AuthNavigation", () => {
 
   test.each([undefined, "", "projects", "https://attacker.example/path", "//attacker.example/path"])(
     "falls back for unsafe return target %s",
-    { meta: { testcase: ["TKT-508:ulGBoSn3"] } },
+    { meta: { testcase: ["WORKSPACE-TC-0004:ulGBoSn3"] } },
     (candidate) => {
       expect(navigation().resolveReturnTo(candidate)).toBe("/overview");
     },
@@ -269,7 +269,7 @@ describe("DefaultAuthManager", () => {
 
   test(
     "[#563] recognizes renewal errors created by another module copy",
-    { meta: { testcase: ["TKT-512:SwBKPqjy"] } },
+    { meta: { testcase: ["WORKSPACE-TC-0008:SwBKPqjy"] } },
     () => {
       const foreign = new Error("refresh token expired");
       Object.defineProperty(foreign, Symbol.for("taskmigo.auth.SessionRenewalError"), { value: true });
@@ -316,7 +316,7 @@ describe("concurrent renewal", () => {
     expect(client.renew).toHaveBeenCalledOnce();
   });
 
-  test("sign-out during a renewal is final", { meta: { testcase: ["TKT-811:A1oiMPct"] } }, async () => {
+  test("sign-out during a renewal is final", { meta: { testcase: ["WORKSPACE-TC-0101:A1oiMPct"] } }, async () => {
     const { client, sessions, outcomes, manager: auth } = manager();
     await sessions.create(reference, expired);
 

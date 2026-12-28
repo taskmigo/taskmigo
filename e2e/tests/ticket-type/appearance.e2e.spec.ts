@@ -7,7 +7,7 @@ test.describe("Appearance", () => {
       annotation: [
         { type: "requirement", description: "TICKET-TYPE-FR-0005" },
         { type: "requirement", description: "TICKET-TYPE-UI-0001" },
-        { type: "testcase", description: "TKT-444:ti5iC_ZC" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0111:ti5iC_ZC" },
       ],
     },
     async ({ taskmigo }) => {

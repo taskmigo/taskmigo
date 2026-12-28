@@ -230,7 +230,7 @@ test.describe("Query and value boundaries", () => {
     {
       annotation: [
         { type: "requirement", description: "QUERY-PAGINATION-BR-0001" },
-        { type: "testcase", description: "TKT-328:EnnXQ7s4" },
+        { type: "testcase", description: "SEARCH-TC-0011:EnnXQ7s4" },
       ],
     },
     async ({ taskmigo }) => {

@@ -70,7 +70,7 @@ class RequestConditionsUnitTest {
     /// Verifies that a condition which cannot be answered never lets a request through.
     /// Given: a body that cannot be read, an id that is none, and a lookup that fails.
     /// Expect: each request is refused although an Allow matches.
-    @Tag("testcase:TKT-133:70pOkNra")
+    @Tag("testcase:ACCESS-TC-0035:70pOkNra")
     @Test
     @DisplayName("refuses a request when the body or the roles cannot be read")
     void shouldRefuseRequestWhenConditionCannotBeAnswered() {
@@ -87,7 +87,7 @@ class RequestConditionsUnitTest {
     /// Verifies that the decision can be explained after the request, from the values it was made with.
     /// Given: a decided request whose body is gone and whose Role has lost the secret Role since.
     /// Expect: the evidence still has the list and the Roles of the decision, found only once.
-    @Tag("testcase:TKT-170:VJEyAXJN")
+    @Tag("testcase:ACCESS-TC-0072:VJEyAXJN")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0012")
     @DisplayName("keeps what the decision was based on")

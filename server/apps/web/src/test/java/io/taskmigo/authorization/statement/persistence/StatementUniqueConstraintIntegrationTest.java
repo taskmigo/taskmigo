@@ -37,8 +37,8 @@ class StatementUniqueConstraintIntegrationTest extends ApiIntegrationTestSupport
      * Given: two distinct runtime Statement aggregates with the same code are released to the JPA adapter concurrently.
      * Expect: exactly one insert succeeds and the losing writer receives a conflict retaining the database exception.
      */
-    @Tag("testcase:TKT-754:z0GYzXuL")
-    @Tag("testcase:TKT-141:11wnL1oc")
+    @Tag("testcase:ACCESS-TC-0116:z0GYzXuL")
+    @Tag("testcase:ACCESS-TC-0043:11wnL1oc")
     @Test
     @DisplayName("translates the losing concurrent statement writer to a conflict")
     void shouldTranslateConflictWhenConcurrentStatementsUseSameCode() throws Exception {

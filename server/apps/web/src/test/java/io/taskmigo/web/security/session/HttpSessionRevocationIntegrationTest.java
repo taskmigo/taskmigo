@@ -154,7 +154,7 @@ class HttpSessionRevocationIntegrationTest extends ApiIntegrationTestSupport {
     /// Verifies a session created by one Web instance is available and revocable on another instance.
     /// Given: two real Web application contexts sharing PostgreSQL and one authenticated browser.
     /// Expect: Web B accepts Web A's cookie, deletes the User, and both instances reject the old session.
-    @Tag("testcase:TKT-518:wg4Hi8JM")
+    @Tag("testcase:WORKSPACE-TC-0014:wg4Hi8JM")
     @Test
     @DisplayName("shares and revokes browser sessions across two Web instances")
     void shouldRevokeSessionAcrossInstancesWhenOtherInstanceDeletesUser() throws Exception {
@@ -192,7 +192,7 @@ class HttpSessionRevocationIntegrationTest extends ApiIntegrationTestSupport {
     /// Verifies failed deletion does not partially revoke browser authentication.
     /// Given: active sessions/OAuth data and an audit trigger rejecting this User's deletion event.
     /// Expect: lifecycle and every authentication row roll back; retry later revokes them successfully.
-    @Tag("testcase:TKT-288:JW9AJc2V")
+    @Tag("testcase:PEOPLE-TC-0033:JW9AJc2V")
     @Test
     @DisplayName("rolls back session and OAuth revocation with a failed deletion audit")
     void shouldRestoreSessionStateWhenDeletionAuditFails() throws Exception {
@@ -407,7 +407,7 @@ class HttpSessionRevocationIntegrationTest extends ApiIntegrationTestSupport {
 
     /// Given: DELETE holds the User lock while a previously prepared authenticated session attempts a save.
     /// Expect: the save resumes after deletion commits and cannot recreate the session or its attributes.
-    @Tag("testcase:TKT-289:VMk5iEtM")
+    @Tag("testcase:PEOPLE-TC-0034:VMk5iEtM")
     @Test
     @DisplayName("a stale authenticated save cannot recreate sessions after deletion wins the lock")
     void shouldRejectStaleSessionWhenDeletionWinsUserLock() throws Exception {

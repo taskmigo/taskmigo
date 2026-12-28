@@ -84,7 +84,7 @@ class GlobalMembershipIntegrationTest extends ApiIntegrationTestSupport {
 
     /// Given: the installed Groups and one that was created.
     /// Expect: the lookup of Add person is answered and names Global as mandatory.
-    @Tag("testcase:TKT-829:dK4ktYYL")
+    @Tag("testcase:PEOPLE-TC-0077:dK4ktYYL")
     @Tag("requirement:USER-UI-0001")
     @Tag("requirement:USER-BR-0005")
     @Test
@@ -103,8 +103,8 @@ class GlobalMembershipIntegrationTest extends ApiIntegrationTestSupport {
 
     /// Given: registrations that select nothing, another Group, or Global itself.
     /// Expect: one membership of Global, Basic User only inherited, and an audit entry that names every Group.
-    @Tag("testcase:TKT-814:kEAi-Giw")
-    @Tag("testcase:TKT-816:QHZjuiOt")
+    @Tag("testcase:PEOPLE-TC-0063:kEAi-Giw")
+    @Tag("testcase:PEOPLE-TC-0065:QHZjuiOt")
     @Tag("requirement:USER-BR-0005")
     @Test
     @DisplayName("adds every new user to global exactly once")
@@ -132,7 +132,7 @@ class GlobalMembershipIntegrationTest extends ApiIntegrationTestSupport {
 
     /// Given: a manager who may register people and has no Delegation Allow.
     /// Expect: the registration succeeds, because Basic User through Global is not given by the manager.
-    @Tag("testcase:TKT-827:JJf45g9O")
+    @Tag("testcase:PEOPLE-TC-0075:JJf45g9O")
     @Tag("requirement:USER-BR-0005")
     @Tag("requirement:AUTHORIZATION-BR-0036")
     @Test
@@ -169,7 +169,7 @@ class GlobalMembershipIntegrationTest extends ApiIntegrationTestSupport {
 
     /// Given: a member of Global and a replacement list without it, asked by a System Operator.
     /// Expect: a conflict, and the memberships and the name stay.
-    @Tag("testcase:TKT-817:j5kOiwD5")
+    @Tag("testcase:PEOPLE-TC-0066:j5kOiwD5")
     @Tag("requirement:USER-BR-0005")
     @Test
     @DisplayName("refuses a group list that leaves out global")
@@ -196,7 +196,7 @@ class GlobalMembershipIntegrationTest extends ApiIntegrationTestSupport {
 
     /// Given: a person with a direct Basic User Role and another Group.
     /// Expect: replacing both keeps Global and the inherited Basic User.
-    @Tag("testcase:TKT-818:neQMTo6F")
+    @Tag("testcase:PEOPLE-TC-0067:neQMTo6F")
     @Tag("requirement:USER-BR-0005")
     @Test
     @DisplayName("keeps global and basic user when other assignments change")
@@ -216,7 +216,7 @@ class GlobalMembershipIntegrationTest extends ApiIntegrationTestSupport {
 
     /// Given: a member of Global.
     /// Expect: deleting the person works and ends every membership, also the one in Global.
-    @Tag("testcase:TKT-821:Bcj_jNc3")
+    @Tag("testcase:PEOPLE-TC-0070:Bcj_jNc3")
     @Tag("requirement:USER-RETENTION-FR-0002")
     @Test
     @DisplayName("still deletes a member of global")
@@ -230,7 +230,7 @@ class GlobalMembershipIntegrationTest extends ApiIntegrationTestSupport {
 
     /// Given: a System Operator.
     /// Expect: every change and the deletion of Global are refused.
-    @Tag("testcase:TKT-822:dS2M2KKY")
+    @Tag("testcase:PEOPLE-TC-0071:dS2M2KKY")
     @Tag("requirement:GROUP-FR-0003")
     @Test
     @DisplayName("refuses every change of global")

@@ -18,7 +18,7 @@ test.describe("Browser session", () => {
   );
   test(
     "signing out in one tab prevents protected registry requests in another tab",
-    { annotation: [{ type: "testcase", description: "TKT-517:SN_O2vLn" }] },
+    { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0013:SN_O2vLn" }] },
     async ({ taskmigo }) => {
       const other = await taskmigo.context.newPage();
       const fieldsUrl = new URL("v0/ticket-fields", taskmigo.api.browserApiBaseUrl).href;

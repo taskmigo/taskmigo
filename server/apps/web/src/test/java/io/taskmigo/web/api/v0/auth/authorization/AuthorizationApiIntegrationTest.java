@@ -39,7 +39,7 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: the authenticated system principal has its normal allow Role plus one direct unconditional GET deny.
      * Expect: GET /api/v0/users is rejected with HTTP 403 by the production security filter chain.
      */
-    @Tag("testcase:TKT-099:HbfTu21c")
+    @Tag("testcase:ACCESS-TC-0002:HbfTu21c")
     @Test
     @DisplayName("matching request deny overrides existing allows through HTTP")
     void shouldDenyRequestWhenMatchingDenyOverridesExistingAllow() {
@@ -66,7 +66,7 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: the authenticated system principal has its normal allow Role plus one GET deny whose policy only denies POST.
      * Expect: GET /api/v0/users remains allowed with HTTP 200.
      */
-    @Tag("testcase:TKT-100:hU7BN4fL")
+    @Tag("testcase:ACCESS-TC-0003:hU7BN4fL")
     @Test
     @DisplayName("non-matching request deny leaves an existing allow effective")
     void shouldAllowRequestWhenDenyPolicyDoesNotMatch() {
@@ -98,8 +98,8 @@ class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: two fixture Users, the normal object-wide ALLOW, and a direct DENY for every User except one visible fixture.
      * Expect: pageSize=1 returns only the visible User with totalItems=1 and totalPages=1.
      */
-    @Tag("testcase:TKT-110:iM5jpTsC")
-    @Tag("testcase:TKT-327:_KprWrRF")
+    @Tag("testcase:ACCESS-TC-0013:iM5jpTsC")
+    @Tag("testcase:SEARCH-TC-0010:_KprWrRF")
     @Test
     @DisplayName("object authorization filters before offset pagination")
     void shouldFilterObjectsBeforePaginationWhenObjectDenyRestrictsVisibility() {

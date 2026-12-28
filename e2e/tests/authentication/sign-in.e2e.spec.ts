@@ -28,7 +28,7 @@ test.describe("Sign-in", () => {
     {
       annotation: [
         { type: "requirement", description: "AUTHENTICATION-FR-0001" },
-        { type: "testcase", description: "TKT-505:PbOC9ZL9" },
+        { type: "testcase", description: "WORKSPACE-TC-0001:PbOC9ZL9" },
       ],
     },
     async ({ taskmigo }) => {
@@ -53,7 +53,7 @@ test.describe("Sign-in", () => {
     {
       annotation: [
         { type: "requirement", description: "AUTHENTICATION-UI-0001" },
-        { type: "testcase", description: "TKT-506:ROH6zskG" },
+        { type: "testcase", description: "WORKSPACE-TC-0002:ROH6zskG" },
       ],
     },
     async ({ taskmigo }, testInfo) => {
@@ -186,7 +186,7 @@ test.describe("Protected documents", () => {
     {
       annotation: [
         { type: "requirement", description: "AUTHENTICATION-FR-0001" },
-        { type: "testcase", description: "TKT-509:ZfleLvrg" },
+        { type: "testcase", description: "WORKSPACE-TC-0005:ZfleLvrg" },
       ],
     },
     async ({ page }) => {

@@ -53,7 +53,7 @@ afterEach(() => {
 
 test(
   "leaving the page asks first and keeps the password dialog with its entry",
-  { meta: { ...meta, testcase: ["TKT-577:8xWCFtyW"] } },
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0072:8xWCFtyW"] } },
   async () => {
     await openDialog();
     expect(asksToClose()).toBe(false);

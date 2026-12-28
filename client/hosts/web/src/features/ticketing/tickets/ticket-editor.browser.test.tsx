@@ -110,7 +110,7 @@ const meta = { requirement: ["WORKSPACE-UI-0007"] };
 
 test(
   "a Ticket edit is unsaved while a value differs from the stored one, valid or not",
-  { meta: { ...meta, testcase: ["TKT-576:fQ_hCsLl"] } },
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0071:fQ_hCsLl"] } },
   async () => {
     const unsaved = open("detail");
     await userEvent.click(page.getByRole("button", { name: "Edit ticket" }));
@@ -134,7 +134,7 @@ test(
 
 test(
   "a date-time is unsaved once it is entered differently, finished or not, but not in another zone",
-  { meta: { ...meta, testcase: ["TKT-402:UXusgG1Q"] } },
+  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0069:UXusgG1Q"] } },
   async () => {
     const unsaved = open("detail");
     await userEvent.click(button("Edit ticket"));
@@ -156,7 +156,7 @@ test(
 
 test(
   "the other offset of a date-time that occurs twice is unsaved",
-  { meta: { ...meta, testcase: ["TKT-402:UXusgG1Q"] } },
+  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0069:UXusgG1Q"] } },
   async () => {
     const unsaved = open("detail", "2026-11-01T06:30:00Z", "America/New_York");
     await userEvent.click(button("Edit ticket"));
@@ -172,7 +172,7 @@ test(
 
 test(
   "a new Ticket is unsaved once something is entered",
-  { meta: { ...meta, testcase: ["TKT-402:UXusgG1Q", "TKT-576:fQ_hCsLl"] } },
+  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0069:UXusgG1Q", "WORKSPACE-TC-0071:fQ_hCsLl"] } },
   async () => {
     const unsaved = open("create");
     const status = page.getByLabelText("Status", { exact: true });
@@ -186,7 +186,16 @@ test(
 
 test(
   "a discussion sent before editing the Ticket is kept, sent once and opened",
-  { meta: { requirement: ["TICKET-UI-0006"], testcase: ["TKT-423:jp6ukX97", "TKT-424:AKRbWKeM", "TKT-431:sXp4g_q4"] } },
+  {
+    meta: {
+      requirement: ["TICKET-UI-0006"],
+      testcase: [
+        "TICKET-SCREENS-TC-0090:jp6ukX97",
+        "TICKET-SCREENS-TC-0091:AKRbWKeM",
+        "TICKET-SCREENS-TC-0098:sXp4g_q4",
+      ],
+    },
+  },
   async () => {
     const unsaved = open("detail");
     const title = page.getByLabelText("Title", { exact: true });

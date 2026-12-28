@@ -14,8 +14,8 @@ test.describe("Creation and editing", () => {
         { type: "requirement", description: "TICKET-UI-0003" },
         { type: "requirement", description: "WORKSPACE-AC-0001" },
         { type: "requirement", description: "WORKSPACE-UI-0007" },
-        { type: "testcase", description: "TKT-343:Rr4LfnrG" },
-        { type: "testcase", description: "TKT-368:0rNwGdNP" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0010:Rr4LfnrG" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0035:0rNwGdNP" },
       ],
     },
     async ({ taskmigo }) => {

@@ -26,7 +26,7 @@ describe("Ticket Field Registry management", () => {
     {
       meta: {
         requirement: ["TICKET-FIELD-FR-0004", "TICKET-FIELD-BR-0003", "TICKET-FIELD-BR-0001"],
-        testcase: ["TKT-001:5sJc9czs"],
+        testcase: ["TICKETS-TC-0001:5sJc9czs"],
       },
     },
     ({ key, result }) => {

@@ -52,17 +52,21 @@ describe("an entered date and time", { meta: { requirement: ["GENERAL-FR-0005"] 
     ["Asia/Ho_Chi_Minh", "2026-12-20T09:30:07.25", "2026-12-20T02:30:07.250Z"],
     ["Asia/Ho_Chi_Minh", "2150-01-01T00:00", "2149-12-31T17:00:00.000Z"],
     ["America/New_York", "1880-01-01T00:00", "1880-01-01T04:56:02.000Z"],
-  ])("in %s, %s means %s", { meta: { testcase: ["TKT-247:Km9diT-U", "TKT-252:lqSTRUI6"] } }, (name, text, at) => {
-    expect(readLocal(zone(name), text)).toEqual({ kind: "instant", at });
-    expect(entryText(zone(name), at)).toBe(text);
-  });
+  ])(
+    "in %s, %s means %s",
+    { meta: { testcase: ["GENERAL-TC-0049:Km9diT-U", "GENERAL-TC-0054:lqSTRUI6"] } },
+    (name, text, at) => {
+      expect(readLocal(zone(name), text)).toEqual({ kind: "instant", at });
+      expect(entryText(zone(name), at)).toBe(text);
+    },
+  );
 
   test.each([
     ["America/New_York", "2026-03-08", ["01:59", "02:00", "02:59", "03:00"]],
     ["Australia/Lord_Howe", "2026-10-04", ["01:59", "02:00", "02:29", "02:30"]],
   ])(
     "in %s, the skipped time of %s does not exist, from the first to the last minute",
-    { meta: { requirement: ["GENERAL-AC-0010"], testcase: ["TKT-248:k7FzTga4"] } },
+    { meta: { requirement: ["GENERAL-AC-0010"], testcase: ["GENERAL-TC-0050:k7FzTga4"] } },
     (name, date, times) => {
       expect(times.map((time) => readLocal(zone(name), `${date}T${time}`).kind)).toEqual([
         "instant",
@@ -73,26 +77,30 @@ describe("an entered date and time", { meta: { requirement: ["GENERAL-FR-0005"] 
     },
   );
 
-  test("a skipped time names the jump, also of a whole day", { meta: { testcase: ["TKT-248:k7FzTga4"] } }, () => {
-    expect(readLocal(newYork, "2026-03-08T02:30")).toEqual({
-      kind: "skipped",
-      from: new Date("2026-03-08T02:00Z"),
-      to: new Date("2026-03-08T03:00Z"),
-    });
+  test(
+    "a skipped time names the jump, also of a whole day",
+    { meta: { testcase: ["GENERAL-TC-0050:k7FzTga4"] } },
+    () => {
+      expect(readLocal(newYork, "2026-03-08T02:30")).toEqual({
+        kind: "skipped",
+        from: new Date("2026-03-08T02:00Z"),
+        to: new Date("2026-03-08T03:00Z"),
+      });
 
-    expect(readLocal(zone("Pacific/Apia"), "2011-12-30T12:00")).toEqual({
-      kind: "skipped",
-      from: new Date("2011-12-30T00:00Z"),
-      to: new Date("2011-12-31T00:00Z"),
-    });
-  });
+      expect(readLocal(zone("Pacific/Apia"), "2011-12-30T12:00")).toEqual({
+        kind: "skipped",
+        from: new Date("2011-12-30T00:00Z"),
+        to: new Date("2011-12-31T00:00Z"),
+      });
+    },
+  );
 
   test.each([
     ["America/New_York", "2026-11-01", ["00:59", "01:00", "01:59", "02:00"]],
     ["Australia/Lord_Howe", "2026-04-05", ["01:29", "01:30", "01:59", "02:00"]],
   ])(
     "in %s, the repeated time of %s has two meanings, from the first to the last minute",
-    { meta: { requirement: ["GENERAL-AC-0011"], testcase: ["TKT-249:GGH6490U"] } },
+    { meta: { requirement: ["GENERAL-AC-0011"], testcase: ["GENERAL-TC-0051:GGH6490U"] } },
     (name, date, times) => {
       expect(times.map((time) => readLocal(zone(name), `${date}T${time}`).kind)).toEqual([
         "instant",
@@ -105,7 +113,7 @@ describe("an entered date and time", { meta: { requirement: ["GENERAL-FR-0005"] 
 
   test(
     "the earlier of two meanings comes first",
-    { meta: { requirement: ["GENERAL-AC-0011"], testcase: ["TKT-249:GGH6490U"] } },
+    { meta: { requirement: ["GENERAL-AC-0011"], testcase: ["GENERAL-TC-0051:GGH6490U"] } },
     () => {
       expect(readLocal(newYork, "2026-11-01T01:30")).toEqual({
         kind: "repeated",
@@ -119,7 +127,7 @@ describe("an entered date and time", { meta: { requirement: ["GENERAL-FR-0005"] 
 
   test(
     "in every time zone, a moment that is shown and entered again is the same moment",
-    { meta: { testcase: ["TKT-249:GGH6490U", "TKT-250:lhf3vY8E"] } },
+    { meta: { testcase: ["GENERAL-TC-0051:GGH6490U", "GENERAL-TC-0052:lhf3vY8E"] } },
     () => {
       expect(zones.size).toBeGreaterThan(400);
       const wrong: string[] = [];
@@ -177,7 +185,7 @@ describe("changing a date and time", { meta: { requirement: ["GENERAL-FR-0005"] 
 
   test(
     "the same moment in another precision or offset is the same entry",
-    { meta: { testcase: ["TKT-483:6bu0zyk4"] } },
+    { meta: { testcase: ["TICKET-SCREENS-TC-0150:6bu0zyk4"] } },
     () => {
       expect(sameEntry("2026-12-20T02:30:00Z", "2026-12-20T09:30:00.000+07:00")).toBe(true);
       expect(sameEntry("2026-12-20T02:30:00.123456Z", "2026-12-20T02:30:00.123Z")).toBe(true);

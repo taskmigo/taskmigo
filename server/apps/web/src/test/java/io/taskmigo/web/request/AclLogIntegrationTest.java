@@ -138,8 +138,8 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
      * Expect: the entry names the Deny as the decision and shows address, header names, cookie names and body keys,
      * while tokens, cookie values and free text are masked.
      */
-    @Tag("testcase:TKT-165:m585ovCm")
-    @Tag("testcase:TKT-178:-ctrAIK7")
+    @Tag("testcase:ACCESS-TC-0067:m585ovCm")
+    @Tag("testcase:ACCESS-TC-0080:-ctrAIK7")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0012")
     @Tag("requirement:AUTHORIZATION-FR-0013")
@@ -224,7 +224,7 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
      * Given: a Ticket titled Before and an Object Allow for updates that requires this title.
      * Expect: after the request renamed the Ticket, the entry shows the old title and the Allow as matching.
      */
-    @Tag("testcase:TKT-167:7Go8ea06")
+    @Tag("testcase:ACCESS-TC-0069:7Go8ea06")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0012")
     @DisplayName("keeps the values from before a change")
@@ -254,8 +254,8 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
      * Expect: the list is allowed without an outcome per Statement, the hidden Ticket is refused by the Deny although
      * its response equals the one for the missing Ticket, and the missing Ticket is recorded as missing.
      */
-    @Tag("testcase:TKT-040:dDDgGj-D")
-    @Tag("testcase:TKT-166:pPvv-0US")
+    @Tag("testcase:TICKETS-TC-0040:dDDgGj-D")
+    @Tag("testcase:ACCESS-TC-0068:pPvv-0US")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0012")
     @DisplayName("tells filtered, hidden and missing objects apart")
@@ -316,7 +316,7 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
      * Given: zero retention, an Object Statement that compares usernames, and a User who was read and is then deleted.
      * Expect: neither the earlier entry nor the entry of the deletion itself contains the username.
      */
-    @Tag("testcase:TKT-173:cyyy3lFU")
+    @Tag("testcase:ACCESS-TC-0075:cyyy3lFU")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0014")
     @DisplayName("forgets a user who is deleted for good")
@@ -350,7 +350,7 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
      * Expect: forgetting the User clears username and name but keeps the identifier, a cutoff before the request keeps
      * the entry, and a cutoff after it deletes the entry.
      */
-    @Tag("testcase:TKT-172:BqJMgfdE")
+    @Tag("testcase:ACCESS-TC-0074:BqJMgfdE")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0014")
     @DisplayName("forgets actors and deletes old entries")
@@ -381,7 +381,7 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
      * Expect: the log lists the request; its detail has the masked input; the Deny comes first
      * among the Statements that took part, with its own content and source; the others say why they did not.
      */
-    @Tag("testcase:TKT-174:dnDpeySw")
+    @Tag("testcase:ACCESS-TC-0076:dnDpeySw")
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0015")
     @Tag("requirement:AUTHORIZATION-AC-0015")

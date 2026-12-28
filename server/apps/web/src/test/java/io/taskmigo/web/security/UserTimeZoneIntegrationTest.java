@@ -53,8 +53,8 @@ class UserTimeZoneIntegrationTest extends ApiIntegrationTestSupport {
     /// Given: two Users who chose nothing.
     /// Expect: UTC applies to both; one User's choice is stored under its current name with its rules, an unsupported
     /// one changes nothing, the other User still has UTC, and no audit event is recorded.
-    @Tag("testcase:TKT-231:FKpTglvZ")
-    @Tag("testcase:TKT-232:1oZxWTR7")
+    @Tag("testcase:GENERAL-TC-0033:FKpTglvZ")
+    @Tag("testcase:GENERAL-TC-0034:1oZxWTR7")
     @Test
     @Tag("requirement:GENERAL-FR-0004")
     @Tag("requirement:GENERAL-AC-0008")
@@ -92,7 +92,7 @@ class UserTimeZoneIntegrationTest extends ApiIntegrationTestSupport {
     /// Verifies that settings saved at the same moment do not overwrite each other.
     /// Given: Users who saved no setting yet, so that each request would create the same row.
     /// Expect: language, theme color and time zone are all stored.
-    @Tag("testcase:TKT-245:_yCebd69")
+    @Tag("testcase:GENERAL-TC-0047:_yCebd69")
     @RepeatedTest(5)
     @Tag("requirement:GENERAL-FR-0002")
     @Tag("requirement:GENERAL-FR-0003")
@@ -138,7 +138,7 @@ class UserTimeZoneIntegrationTest extends ApiIntegrationTestSupport {
     /// Given: a User without any permission, and a request without a token.
     /// Expect: the User gets every place once with its former names and must not store the response; the other request
     /// is refused.
-    @Tag("testcase:TKT-233:3AVp1rY_")
+    @Tag("testcase:GENERAL-TC-0035:3AVp1rY_")
     @Test
     @Tag("requirement:GENERAL-FR-0004")
     @DisplayName("lists the time zones for any signed-in user")

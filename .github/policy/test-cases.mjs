@@ -6,12 +6,19 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { activeRequirementIds, parseRetirements, readRequirements, scanRequirements } from "./requirement-identity.mjs";
-import { layerOf, sources, validateTraceability } from "./test-case-traceability.mjs";
+import { caseIdSource, layerOf, sources, validateTraceability } from "./test-case-traceability.mjs";
 
 export { layerOf };
 export const layers = ["unit", "integration", "browser", "visual", "e2e"];
 export const risks = ["high", "medium", "low"];
-const idPattern = /^TKT-\d{3}$/;
+const idPattern = new RegExp(`^${caseIdSource}$`);
+const caseStart = new RegExp(`^${caseIdSource}`);
+const caseLinePattern = new RegExp(`^- \\[([ x])\\] (${caseIdSource}): (.+?)\\\\$`);
+/** #759: IDs from before the file prefixes. Only the retirement registry and older revisions still hold them. */
+const legacyIdSource = String.raw`TKT-\d{3}`;
+const legacyIdPattern = new RegExp(`^${legacyIdSource}$`);
+const previousCasePattern = new RegExp(`^- \\[[ x]\\] (${caseIdSource}|${legacyIdSource}): `, "gm");
+const prefixOf = (file) => `${basename(file, ".md").toUpperCase()}-TC-`;
 const requirementPattern = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-(?:BR|FR|UI|AC)-\d{4}$/;
 
 const diagnostic = (code, file, line, values = {}) => ({ code, file, line, ...values });
@@ -237,14 +244,14 @@ export function parseCases(file, text) {
     open = undefined;
 
     const itemLine = index + 1;
-    const match = /^- \[([ x])\] (TKT-\d{3}): (.+?)\\$/.exec(line);
+    const match = caseLinePattern.exec(line);
     if (!match) {
       const partial = /^- \[([ x])\] (?:(\S+): )?(.+)$/.exec(line);
       const rawId = partial?.[2];
       diagnostics.push(
         diagnostic(rawId ? "TC_ID_MALFORMED" : "TC_ID_MISSING", file, itemLine, {
           ...(rawId ? { id: rawId } : {}),
-          expected: "- [ ] TKT-001: Name.\\",
+          expected: `- [ ] ${prefixOf(file)}0001: Name.\\`,
         }),
       );
       continue;
@@ -266,7 +273,7 @@ export function parseCases(file, text) {
     cases.push(item);
 
     if (!feature) diagnostics.push(diagnostic("TC_FEATURE_MISSING", file, itemLine, { id }));
-    if (!item.title || item.title.startsWith("TKT-"))
+    if (!item.title || caseStart.test(item.title))
       diagnostics.push(diagnostic("TC_NAME_MISSING", file, itemLine, { id }));
 
     const metadataLine = lines[index + 1];
@@ -349,6 +356,9 @@ export function parseCases(file, text) {
   return { cases, diagnostics, errors: diagnostics.map(message) };
 }
 
+/** A retirement never changes, so one recorded before the file prefixes keeps its old IDs. */
+const isRecordedId = (id) => idPattern.test(id) || legacyIdPattern.test(id);
+
 export function parseCaseRetirements(text) {
   const data = JSON.parse(text);
   if (!data || Object.keys(data).join(",") !== "retired" || !Array.isArray(data.retired)) {
@@ -360,13 +370,13 @@ export function parseCaseRetirements(text) {
       !entry ||
       Object.keys(entry).sort().join(",") !== "id,issue,reason,replacedBy" ||
       typeof entry.id !== "string" ||
-      !idPattern.test(entry.id) ||
+      !isRecordedId(entry.id) ||
       !Number.isSafeInteger(entry.issue) ||
       entry.issue <= 0 ||
       typeof entry.reason !== "string" ||
       !entry.reason.trim() ||
       !Array.isArray(entry.replacedBy) ||
-      entry.replacedBy.some((id) => typeof id !== "string" || !idPattern.test(id) || id === entry.id) ||
+      entry.replacedBy.some((id) => typeof id !== "string" || !isRecordedId(id) || id === entry.id) ||
       new Set(entry.replacedBy).size !== entry.replacedBy.length ||
       entries.has(entry.id)
     ) {
@@ -511,10 +521,15 @@ function readHistory(root, base, data) {
     const previous = paths.includes(registry) ? parseCaseRetirements(git("show", `${base}:${registry}`)) : new Map();
     const previousIds = paths
       .filter((path) => /^testing\/cases\/[^/]+\.md$/.test(path) && basename(path) !== "README.md")
-      .flatMap((path) => [...git("show", `${base}:${path}`).matchAll(/^- \[[ x]\] (TKT-\d{3}): /gm)])
+      .flatMap((path) => [...git("show", `${base}:${path}`).matchAll(previousCasePattern)])
       .map((match) => match[1]);
     const ids = new Set(data.cases.map(({ id }) => id));
-    return validateCaseHistory(new Set(previousIds), ids, previous, data.retiredCases);
+    const known = new Set(previousIds);
+    // A moved case keeps its ID, so only a new one has to carry the name of its file.
+    const misplaced = data.cases
+      .filter(({ id, file }) => !known.has(id) && !id.startsWith(prefixOf(file)))
+      .map(({ id, file, line }) => diagnostic("TC_ID_PREFIX", file, line, { id, expected: prefixOf(file) }));
+    return [...validateCaseHistory(known, ids, previous, data.retiredCases), ...misplaced];
   } catch (error) {
     return [diagnostic("TC_BASE_UNAVAILABLE", registry, 1, { actual: error.message })];
   }

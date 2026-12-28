@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 class JpaQueryExpressionBinderUnitTest {
 
-    @Tag("testcase:TKT-321:LqTJxYJb")
+    @Tag("testcase:SEARCH-TC-0004:LqTJxYJb")
     @Test
     @DisplayName("escapes literal SQL LIKE metacharacters exactly once for contains")
     void shouldEscapeLiteralLikeMetacharactersWhenBuildingContainsPattern() {

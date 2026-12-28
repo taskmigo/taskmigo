@@ -4,7 +4,7 @@ import { expect, test } from "#/sdk";
 test.describe("Redis outage", { lock: "-exclusive-" }, () => {
   test(
     "an outage is reported as temporary and ends by itself",
-    { annotation: [{ type: "testcase", description: "TKT-513:pfwEv3rl" }] },
+    { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0009:pfwEv3rl" }] },
     async ({ taskmigo, cluster }) => {
       test.setTimeout(240_000);
       const { account } = taskmigo.web;

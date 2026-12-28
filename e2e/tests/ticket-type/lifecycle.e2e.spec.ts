@@ -8,8 +8,8 @@ test.describe("Lifecycle", () => {
         { type: "requirement", description: "TICKET-TYPE-FR-0003" },
         { type: "requirement", description: "TICKET-TYPE-FR-0004" },
         { type: "requirement", description: "TICKET-TYPE-UI-0001" },
-        { type: "testcase", description: "TKT-025:A5Ts3Wpn" },
-        { type: "testcase", description: "TKT-443:ogpyHnh8" },
+        { type: "testcase", description: "TICKETS-TC-0025:A5Ts3Wpn" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0110:ogpyHnh8" },
       ],
     },
     async ({ taskmigo }) => {

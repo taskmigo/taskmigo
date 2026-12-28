@@ -180,7 +180,7 @@ class RefreshGrantConcurrencyIntegrationTest extends ApiIntegrationTestSupport {
     /// Verifies that User deletion wins over a refresh that is already in flight.
     /// Given: a refresh waiting at its protected write while the User's lifecycle row is locked, then deleted.
     /// Expect: invalid_grant and no recreated authorization.
-    @Tag("testcase:TKT-289:VMk5iEtM")
+    @Tag("testcase:PEOPLE-TC-0034:VMk5iEtM")
     @Test
     @DisplayName("does not recreate a grant when the User is deleted during a refresh")
     void shouldRejectRotationWhenUserIsDeletedDuringRefresh() throws Exception {

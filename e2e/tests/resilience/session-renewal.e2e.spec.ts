@@ -13,7 +13,7 @@ test.describe("Session renewal", () => {
     // The pods' logs do not name the login, so no other login may renew meanwhile.
     {
       lock: "-exclusive-",
-      annotation: [{ type: "testcase", description: "TKT-511:bYRy-cfO" }],
+      annotation: [{ type: "testcase", description: "WORKSPACE-TC-0007:bYRy-cfO" }],
     },
     async ({ taskmigo, cluster }) => {
       test.setTimeout(120_000);

@@ -65,7 +65,7 @@ class RoleUnitTest {
      * Given: an existing Role with one profile and Statement set.
      * Expect: reconciling new managed state changes profile and direct Statement assignment without changing code.
      */
-    @Tag("testcase:TKT-119:huHfjdKX")
+    @Tag("testcase:ACCESS-TC-0022:huHfjdKX")
     @Test
     @DisplayName("reconciles mutable profile and direct statements")
     void shouldReconcileProfileAndStatementsWhenManagedStateChanges() {

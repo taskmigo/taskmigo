@@ -14,8 +14,8 @@ test.describe("Date-times of a Ticket", () => {
           type: "requirement",
           description,
         })),
-        { type: "testcase", description: "TKT-390:dVefoUtF" },
-        { type: "testcase", description: "TKT-414:FS1-Pam9" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0057:dVefoUtF" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0081:FS1-Pam9" },
       ],
     },
     async ({ taskmigo, browser }) => {

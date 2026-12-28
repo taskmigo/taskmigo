@@ -19,7 +19,7 @@ const placeholders = (text: string) => [...text.matchAll(/\{(\w+)/g)].map((match
 describe("message catalogs", () => {
   it(
     "ship every supported language",
-    { meta: { requirement: ["GENERAL-FR-0002"], testcase: ["TKT-205:d4DiUvJs"] } },
+    { meta: { requirement: ["GENERAL-FR-0002"], testcase: ["GENERAL-TC-0007:d4DiUvJs"] } },
     () => {
       expect(Object.keys(catalogs).toSorted()).toEqual([...supportedLocales].toSorted());
     },
@@ -35,7 +35,7 @@ describe("message catalogs", () => {
 
     it(
       `${locale} has no empty text and keeps every placeholder`,
-      { meta: { requirement: ["GENERAL-FR-0002"], testcase: ["TKT-205:d4DiUvJs"] } },
+      { meta: { requirement: ["GENERAL-FR-0002"], testcase: ["GENERAL-TC-0007:d4DiUvJs"] } },
       () => {
         for (const [key, text] of translated) {
           expect(text.trim(), key).not.toBe("");

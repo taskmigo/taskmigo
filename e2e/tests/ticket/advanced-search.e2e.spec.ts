@@ -12,7 +12,7 @@ test.describe("Advanced search", () => {
         { type: "requirement", description: "QUERY-FR-0001" },
         { type: "requirement", description: "QUERY-SORT-FR-0001" },
         { type: "requirement", description: "QUERY-AC-0001" },
-        { type: "testcase", description: "TKT-335:0HCmcpzy" },
+        { type: "testcase", description: "TICKET-SCREENS-TC-0002:0HCmcpzy" },
       ],
     },
     async ({ taskmigo }) => {

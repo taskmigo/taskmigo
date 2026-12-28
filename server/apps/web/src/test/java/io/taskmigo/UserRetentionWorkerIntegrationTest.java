@@ -81,7 +81,7 @@ class UserRetentionWorkerIntegrationTest {
         this.removeAuditFailure();
     }
 
-    @Tag("testcase:TKT-290:HVK94CiI")
+    @Tag("testcase:PEOPLE-TC-0035:HVK94CiI")
     @Test
     @DisplayName("tombstones expired retained users but not unexpired users")
     void shouldTombstoneOnlyExpiredRetainedUsers() {
@@ -100,7 +100,7 @@ class UserRetentionWorkerIntegrationTest {
     /// Verifies that the account settings of an erased User do not stay behind.
     /// Given: an expired and an unexpired retained User with settings, and a change that arrives after the erasure.
     /// Expect: only the expired User's settings are gone, and the late change is refused and stores nothing.
-    @Tag("testcase:TKT-291:_-b9y9z4")
+    @Tag("testcase:PEOPLE-TC-0036:_-b9y9z4")
     @Test
     @Tag("requirement:USER-RETENTION-FR-0010")
     @DisplayName("erases the account settings with the user and refuses a late change")
@@ -120,7 +120,7 @@ class UserRetentionWorkerIntegrationTest {
         assertThat(this.settingsCount(unexpired)).isOne();
     }
 
-    @Tag("testcase:TKT-290:HVK94CiI")
+    @Tag("testcase:PEOPLE-TC-0035:HVK94CiI")
     @Test
     @DisplayName("uses current retention configuration without rewriting retainedAt")
     void shouldUseCurrentRetentionWithoutChangingOriginalTimestamp() {
@@ -135,7 +135,7 @@ class UserRetentionWorkerIntegrationTest {
         assertThat(this.retainedAt(userId)).isEqualTo(originalRetainedAt);
     }
 
-    @Tag("testcase:TKT-293:wNrXM3r-")
+    @Tag("testcase:PEOPLE-TC-0038:wNrXM3r-")
     @Test
     @DisplayName("multiple workers tombstone one retained user exactly once")
     void shouldClaimExpiredUserOnceAcrossConcurrentWorkers() throws Exception {
@@ -182,7 +182,7 @@ class UserRetentionWorkerIntegrationTest {
         ).isEqualTo("retention-purge");
     }
 
-    @Tag("testcase:TKT-293:wNrXM3r-")
+    @Tag("testcase:PEOPLE-TC-0038:wNrXM3r-")
     @Test
     @DisplayName("continues after one tombstone fails and retries it on a later run")
     void shouldContinueAndRetryWhenOneTombstoneFails() {

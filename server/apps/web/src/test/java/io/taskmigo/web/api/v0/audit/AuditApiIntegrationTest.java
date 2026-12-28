@@ -29,7 +29,7 @@ class AuditApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: three User audit rows where the newest two share the same operation timestamp.
      * Expect: page one with pageSize two uses id DESC as a deterministic tie-breaker and omits the oldest row.
      */
-    @Tag("testcase:TKT-191:UdcNAmVu")
+    @Tag("testcase:AUDIT-TC-0012:UdcNAmVu")
     @Test
     @DisplayName("returns user audit logs newest first before offset pagination")
     void shouldReturnNewestUserAuditLogsWhenPageIsRequested() {
@@ -56,7 +56,7 @@ class AuditApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: an authenticated request for the unsupported entity type "group".
      * Expect: the API rejects the request with HTTP 400 and the standard DOMAIN_BAD_REQUEST error code.
      */
-    @Tag("testcase:TKT-192:IwEoTj_0")
+    @Tag("testcase:AUDIT-TC-0013:IwEoTj_0")
     @Test
     @DisplayName("rejects unsupported audit entity types through the domain error contract")
     void shouldReturnBadRequestWhenAuditEntityTypeIsUnsupported() {
@@ -76,7 +76,7 @@ class AuditApiIntegrationTest extends ApiIntegrationTestSupport {
      * Given: an unauthenticated request to the public audit route.
      * Expect: the security filter chain rejects the request before audit data is returned.
      */
-    @Tag("testcase:TKT-192:IwEoTj_0")
+    @Tag("testcase:AUDIT-TC-0013:IwEoTj_0")
     @Test
     @DisplayName("rejects unauthenticated audit requests")
     void shouldRejectAuditLogsWhenCallerIsUnauthenticated() {

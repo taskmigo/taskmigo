@@ -44,7 +44,7 @@ const id = "6f1b3c36-3b43-4d6e-9c64-8f6c1a2f7b10";
 
 test(
   "basic filters become one escaped AND expression and sorts keep priority",
-  { meta: { testcase: ["TKT-322:9cz4YN0d"] } },
+  { meta: { testcase: ["SEARCH-TC-0005:9cz4YN0d"] } },
   async () => {
     const { sdk, requests } = open(list);
 

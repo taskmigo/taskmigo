@@ -139,7 +139,7 @@ describe(
   () => {
     test(
       "are entered, reviewed and stored in the time zone of the account",
-      { meta: { testcase: ["TKT-472:M0_dUJTJ", "TKT-474:q8qRqZjZ"] } },
+      { meta: { testcase: ["TICKET-SCREENS-TC-0139:M0_dUJTJ", "TICKET-SCREENS-TC-0141:q8qRqZjZ"] } },
       async () => {
         open("Asia/Ho_Chi_Minh");
         await edit("due");
@@ -165,7 +165,7 @@ describe(
 
     test(
       "keep a stored limit exactly when the same moment is entered again",
-      { meta: { testcase: ["TKT-474:q8qRqZjZ"] } },
+      { meta: { testcase: ["TICKET-SCREENS-TC-0141:q8qRqZjZ"] } },
       async () => {
         open("Asia/Ho_Chi_Minh");
         await edit("due");
@@ -184,7 +184,7 @@ describe(
 
     test(
       "keep one time zone when the account changes, also in the review",
-      { meta: { testcase: ["TKT-475:4BILpgxI"] } },
+      { meta: { testcase: ["TICKET-SCREENS-TC-0142:4BILpgxI"] } },
       async () => {
         open("Asia/Ho_Chi_Minh");
         await userEvent.click(page.getByRole("combobox", { name: "Time zone" }));
@@ -200,7 +200,15 @@ describe(
 
     test(
       "block the review while one is unfinished, and keep it while another Field is edited",
-      { meta: { testcase: ["TKT-477:oBzX-oSX", "TKT-480:PNTWZ54A", "TKT-484:DpysX07I"] } },
+      {
+        meta: {
+          testcase: [
+            "TICKET-SCREENS-TC-0144:oBzX-oSX",
+            "TICKET-SCREENS-TC-0147:PNTWZ54A",
+            "TICKET-SCREENS-TC-0151:DpysX07I",
+          ],
+        },
+      },
       async () => {
         open("America/New_York");
         await edit("due");
@@ -224,7 +232,7 @@ describe(
 
     test.each(["{Escape}", "{Tab}"])(
       "block the review while only a part of one is typed, then %s",
-      { meta: { testcase: ["TKT-478:RRCR6F6p", "TKT-479:fB6Ov4o3"] } },
+      { meta: { testcase: ["TICKET-SCREENS-TC-0145:RRCR6F6p", "TICKET-SCREENS-TC-0146:fB6Ov4o3"] } },
       async (key) => {
         const { halfTyped } = await typePlainly("date", "", "12/31");
         open("America/New_York");
@@ -245,7 +253,7 @@ describe(
 
     test(
       "refuse a minimum after the maximum, but not the same moment",
-      { meta: { testcase: ["TKT-482:Fqp2xLtw"] } },
+      { meta: { testcase: ["TICKET-SCREENS-TC-0149:Fqp2xLtw"] } },
       async () => {
         open("America/New_York");
         await edit("due");
@@ -261,7 +269,7 @@ describe(
 
     test(
       "stay as they are while the time zone cannot be read",
-      { meta: { testcase: ["TKT-481:9MowzBCR"] } },
+      { meta: { testcase: ["TICKET-SCREENS-TC-0148:9MowzBCR"] } },
       async () => {
         open();
         await edit("due");
@@ -277,7 +285,7 @@ describe(
 
     test(
       "work the same in the first Template of a new Type, and an emptied one is removed",
-      { meta: { testcase: ["TKT-473:CuBk4pYo", "TKT-484:DpysX07I"] } },
+      { meta: { testcase: ["TICKET-SCREENS-TC-0140:CuBk4pYo", "TICKET-SCREENS-TC-0151:DpysX07I"] } },
       async () => {
         open("Asia/Ho_Chi_Minh", "type");
         await userEvent.click(button("Create ticket type"));

@@ -30,7 +30,7 @@ class FilterByCompilerUnitTest {
      * Given: a Query Schema and a null filterBy value.
      * Expect: compilation returns a predicate that is always true.
      */
-    @Tag("testcase:TKT-318:cEKkxNMR")
+    @Tag("testcase:SEARCH-TC-0001:cEKkxNMR")
     @Test
     @DisplayName("should return an always-true predicate when filterBy is absent")
     void shouldReturnAlwaysTrueWhenFilterByIsAbsent() {
@@ -70,7 +70,7 @@ class FilterByCompilerUnitTest {
      * Given: a filter referencing `object.email` while only `name` is registered.
      * Expect: the compiler reports invalid filter input.
      */
-    @Tag("testcase:TKT-808:OSja9w-1")
+    @Tag("testcase:SEARCH-TC-0017:OSja9w-1")
     @Test
     @DisplayName("should reject an unregistered path when filterBy references persistence data")
     void shouldRejectUnregisteredPathWhenFilterByReferencesPersistenceData() {
@@ -89,7 +89,7 @@ class FilterByCompilerUnitTest {
      * Given: two registered scalar fields joined by `&&`.
      * Expect: compilation succeeds as a non-constant Boolean Query Predicate.
      */
-    @Tag("testcase:TKT-318:cEKkxNMR")
+    @Tag("testcase:SEARCH-TC-0001:cEKkxNMR")
     @Test
     @DisplayName("should compile a compound filter when scalar fields are combined")
     void shouldCompileCompoundFilterWhenScalarFieldsAreCombined() {

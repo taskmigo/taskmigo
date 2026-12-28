@@ -77,7 +77,7 @@ describe("Ticket form serialization", () => {
     });
   });
 
-  it("preserves zero and false as typed creation values", { meta: { testcase: ["TKT-016:2mMGgRq9"] } }, () => {
+  it("preserves zero and false as typed creation values", { meta: { testcase: ["TICKETS-TC-0016:2mMGgRq9"] } }, () => {
     const created = readTicketCreation(entered({ description: "" }), fields, english);
     expect(created.customFields).toMatchObject({ effort: 0, approved: false, severity: "low" });
     expect(created.customFields).not.toHaveProperty("description");
@@ -119,7 +119,7 @@ describe("Ticket form serialization", () => {
 
   it(
     "[#560] counts emoji as single characters against the maximum length",
-    { meta: { requirement: ["GENERAL-AC-0001"], testcase: ["TKT-013:Olwrq8o9"] } },
+    { meta: { requirement: ["GENERAL-AC-0001"], testcase: ["TICKETS-TC-0013:Olwrq8o9"] } },
     () => {
       const values = entered({ description: "\u{1F923}".repeat(10) });
 
@@ -203,7 +203,7 @@ describe("Ticket form serialization", () => {
 
     it(
       "shows each stored key with the label of its own Template version",
-      { meta: { testcase: ["TKT-364:sM7vyNRC"] } },
+      { meta: { testcase: ["TICKET-SCREENS-TC-0031:sM7vyNRC"] } },
       () => {
         expect(selectedKeys(["web", "api"]).map((key) => optionText(components, key, english))).toEqual(["WEB", "API"]);
 

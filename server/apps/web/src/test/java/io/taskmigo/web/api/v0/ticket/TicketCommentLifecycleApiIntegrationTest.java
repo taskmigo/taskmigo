@@ -88,7 +88,7 @@ class TicketCommentLifecycleApiIntegrationTest extends ApiIntegrationTestSupport
      * Given: an edited comment that is deleted, restored, and deleted again after the retention setting changed.
      * Expect: no content while deleted, everything back after the restoration, and a deadline taken at each deletion.
      */
-    @Tag("testcase:TKT-075:Wr7A9H85")
+    @Tag("testcase:TICKETS-TC-0075:Wr7A9H85")
     @Test
     @DisplayName("hides a deleted comment and restores it with its history")
     void shouldRestoreContentAndHistoryWhenDeletedCommentIsRestored() {
@@ -239,7 +239,7 @@ class TicketCommentLifecycleApiIntegrationTest extends ApiIntegrationTestSupport
      * purged.
      * Expect: one edit wins and the other conflicts; the restoration fails and the content is gone.
      */
-    @Tag("testcase:TKT-066:RxFhFXMk")
+    @Tag("testcase:TICKETS-TC-0066:RxFhFXMk")
     @Test
     @DisplayName("does not lose a change or resurrect content when requests run at the same time")
     void shouldKeepOneOutcomeWhenChangesAreConcurrent() throws Exception {

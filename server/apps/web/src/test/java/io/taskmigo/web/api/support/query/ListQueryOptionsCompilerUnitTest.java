@@ -132,7 +132,7 @@ class ListQueryOptionsCompilerUnitTest {
      * Given: the same sortable field appears twice in one ordered sort request.
      * Expect: compilation rejects the request instead of producing ambiguous ordering.
      */
-    @Tag("testcase:TKT-324:61AGdVnA")
+    @Tag("testcase:SEARCH-TC-0007:61AGdVnA")
     @Test
     @DisplayName("rejects duplicate sort fields")
     void shouldRejectSortingWhenFieldIsDuplicated() {

@@ -22,8 +22,14 @@ export function layerOf(path) {
 /** A key, annotation type or tag prefix that was meant to be `testcase`, which discovery must not pass over. */
 export const isAlias = (key) => key !== "testcase" && /^(tc|test[-_ ]?cases?)$/i.test(key);
 
+/**
+ * #759: the name of the catalogue file, then a number of that file, so that features do not share one sequence. Each
+ * number keeps one spelling.
+ */
+export const caseIdSource = String.raw`[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-TC-(?:\d{4}|[1-9]\d{4,})`;
+
 /** A tag that starts with a case ID was meant to be a reference, but lost its prefix. */
-export const isBareReference = (tag) => /^TKT-\d{3}(:|$)/.test(tag);
+export const isBareReference = (tag) => new RegExp(`^${caseIdSource}(:|$)`).test(tag);
 
 const hints = {
   TC_CATALOGUE_OUTDATED: "Ask QC to review this test and check the case, or remove the reference.",
@@ -33,18 +39,19 @@ const hints = {
   TC_LAYER_MISMATCH: "Prove the case at its own layer, or ask QC to change the layer.",
   TC_OUTDATED: "Review the current specification and this test before updating the fingerprint.",
   TC_REF_ALIAS: "Use testcase as the only Test Case key, annotation type or tag prefix, spelled like that.",
-  TC_REF_MALFORMED: "Declare <ID>:<fingerprint> with the framework's testcase metadata, for example TKT-001:k7P2mX9a.",
+  TC_REF_MALFORMED:
+    "Declare <ID>:<fingerprint> with the framework's testcase metadata, for example TICKETS-TC-0001:k7P2mX9a.",
   TC_REF_RETIRED: "Move the reference to an active case, or remove it.",
   TC_REF_UNKNOWN: "Use the ID of an active case in testing/cases.",
 };
 
-const referencePattern = /^(TKT-\d{3}):([A-Za-z0-9_-]{8})$/;
+const referencePattern = new RegExp(`^(${caseIdSource}):([A-Za-z0-9_-]{8})$`);
 
 export function parseReference(value) {
   if (typeof value !== "string") return { problem: "TC_REF_MALFORMED" };
   const reference = referencePattern.exec(value);
   if (reference) return { id: reference[1], fingerprint: reference[2] };
-  const bare = /^(TKT-\d{3}):?$/.exec(value);
+  const bare = new RegExp(`^(${caseIdSource}):?$`).exec(value);
   return bare ? { id: bare[1], problem: "TC_FINGERPRINT_MISSING" } : { problem: "TC_REF_MALFORMED" };
 }
 

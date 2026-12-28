@@ -22,7 +22,7 @@ class RequestAuthorizationDeciderUnitTest {
      * Given: an authorization operation with no target-matching rules.
      * Expect: finalizing the initial state produces a denied decision.
      */
-    @Tag("testcase:TKT-098:J-paQooL")
+    @Tag("testcase:ACCESS-TC-0001:J-paQooL")
     @Test
     @DisplayName("defaults to deny when no request rule matches")
     void shouldDenyWhenNoRequestRuleMatches() {

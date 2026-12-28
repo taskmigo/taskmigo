@@ -35,7 +35,7 @@ const get = async () => ({ ok: true, value: { success: true, data: person } });
 
 test(
   "saving after every change was undone returns to the details without a question",
-  { meta: { requirement: ["USER-UI-0005"], testcase: ["TKT-272:uYr5JWAJ"] } },
+  { meta: { requirement: ["USER-UI-0005"], testcase: ["PEOPLE-TC-0017:uYr5JWAJ"] } },
   async () => {
     const update = vi.fn();
 
@@ -64,7 +64,7 @@ test(
 
 test(
   "a change that is not allowed says so and keeps what was entered",
-  { meta: { requirement: ["AUTHORIZATION-FR-0017", "USER-UI-0005"], testcase: ["TKT-138:4LFKme9D"] } },
+  { meta: { requirement: ["AUTHORIZATION-FR-0017", "USER-UI-0005"], testcase: ["ACCESS-TC-0040:4LFKme9D"] } },
   async () => {
     render(
       <IntlTestProvider>
@@ -93,7 +93,7 @@ test(
 
 test(
   "the Group everyone belongs to cannot be removed, also while other Groups are chosen",
-  { meta: { requirement: ["USER-UI-0005", "GROUP-FR-0003"], testcase: ["TKT-820:lqDi1Sye"] } },
+  { meta: { requirement: ["USER-UI-0005", "GROUP-FR-0003"], testcase: ["PEOPLE-TC-0069:lqDi1Sye"] } },
   async () => {
     const global = { id: "g1", code: "global", displayName: "Global", mandatory: true };
     const other = { id: "g2", code: "engineering", displayName: "Engineering" };

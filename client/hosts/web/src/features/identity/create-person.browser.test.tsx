@@ -19,7 +19,7 @@ afterEach(cleanup);
 
 test(
   "a person that may not be added keeps what was entered and says why",
-  { meta: { requirement: ["AUTHORIZATION-FR-0017"], testcase: ["TKT-138:4LFKme9D"] } },
+  { meta: { requirement: ["AUTHORIZATION-FR-0017"], testcase: ["ACCESS-TC-0040:4LFKme9D"] } },
   async () => {
     render(
       <IntlTestProvider>
@@ -48,7 +48,7 @@ test(
 
 test(
   "a new person is shown in the Group everyone belongs to, which is neither removable nor sent",
-  { meta: { requirement: ["USER-UI-0001", "USER-FR-0004"], testcase: ["TKT-825:S9PgAwsL"] } },
+  { meta: { requirement: ["USER-UI-0001", "USER-FR-0004"], testcase: ["PEOPLE-TC-0073:S9PgAwsL"] } },
   async () => {
     const global = { id: "g1", code: "global", displayName: "Global", mandatory: true };
     const create = vi.fn(async (_input: unknown) => ({ ok: true, value: { success: true, data: { id: "p1" } } }));
@@ -85,7 +85,7 @@ test(
 
 test(
   "the Group picker shows the Group everyone belongs to as chosen and not to be unchecked",
-  { meta: { requirement: ["USER-UI-0001", "USER-BR-0005"], testcase: ["TKT-826:SvFXVvAr"] } },
+  { meta: { requirement: ["USER-UI-0001", "USER-BR-0005"], testcase: ["PEOPLE-TC-0074:SvFXVvAr"] } },
   async () => {
     const global = { id: "g1", code: "global", displayName: "Global", mandatory: true };
 

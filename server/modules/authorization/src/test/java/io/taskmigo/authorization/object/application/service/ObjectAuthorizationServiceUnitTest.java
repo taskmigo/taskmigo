@@ -49,7 +49,7 @@ class ObjectAuthorizationServiceUnitTest {
         this.targets
     );
 
-    @Tag("testcase:TKT-109:fleMS6I1")
+    @Tag("testcase:ACCESS-TC-0012:fleMS6I1")
     @Test
     @DisplayName("defaults to deny without a matching object statement")
     void shouldDefaultDenyWithoutMatchingObjectStatement() {
@@ -88,7 +88,7 @@ class ObjectAuthorizationServiceUnitTest {
         ).doesNotThrowAnyException();
     }
 
-    @Tag("testcase:TKT-111:tkOd_V9h")
+    @Tag("testcase:ACCESS-TC-0014:tkOd_V9h")
     @Test
     @DisplayName("rejects unknown object paths")
     void shouldRejectUnknownObjectPath() {

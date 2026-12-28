@@ -24,7 +24,7 @@ beforeEach(() => {
 
 test.each(["missing", "expired", "revoked"])(
   "redirects %s credentials before rendering",
-  { meta: { testcase: ["TKT-812:QK6NX3dC"] } },
+  { meta: { testcase: ["WORKSPACE-TC-0102:QK6NX3dC"] } },
   async (state) => {
     if (state === "missing") {
       auth.sessions.read.mockImplementation(() => {});

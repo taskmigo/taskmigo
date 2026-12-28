@@ -21,7 +21,7 @@ const makeEntry = ({ checked = false, requirement = "TICKET-FR-0001", scenario =
   const fence = "```";
   const tags = `\`@${requirement}\` \`@unit\` \`@high\`${extra}`;
   const block = scenario ? `\n\n  ${fence}gherkin\n${scenario}\n  ${fence}` : "";
-  return `- [${checked ? "x" : " "}] TKT-001: A field keeps its case.\\\n  ${tags}${block}`;
+  return `- [${checked ? "x" : " "}] EXAMPLE-TC-0001: A field keeps its case.\\\n  ${tags}${block}`;
 };
 const parse = (text) => parseCases("testing/cases/example.md", `# Example\n\n## Saving\n\n${text}\n`);
 
@@ -55,28 +55,30 @@ test("parses parameterized Gherkin with its tables", () => {
 });
 
 test("rejects malformed catalogue identity, metadata and retirement records", () => {
-  const broken = parse("- [x] TKT-00X: broken\\\n  `@unit` `@high`\n");
+  const broken = parse("- [x] EXAMPLE-TC-000X: broken\\\n  `@unit` `@high`\n");
   assert.ok(broken.diagnostics.some(({ code }) => code === "TC_ID_MALFORMED"));
-  assert.throws(() => parseCaseRetirements('{"retired":[{"id":"TKT-001"}]}'), /Invalid or duplicate/);
+  assert.throws(() => parseCaseRetirements('{"retired":[{"id":"EXAMPLE-TC-0001"}]}'), /Invalid or duplicate/);
   const retired = parse(makeEntry({ requirement: "TICKET-FR-0003" })).cases;
   const found = validateCases(retired, active, new Map([["TICKET-FR-0003", {}]]));
   assert.ok(found.some(({ code }) => code === "TC_REQUIREMENT_RETIRED"));
 });
 
 test("keeps retired Test Case IDs immutable and rejects silent removal", () => {
-  const previous = new Map([["TKT-001", { id: "TKT-001", issue: 10, reason: "merged", replacedBy: [] }]]);
-  assert.deepEqual(validateCaseHistory(new Set(["TKT-002"]), new Set(), new Map(), new Map()), [
-    { code: "TC_ID_REMOVED", file: "testing/cases/retired-ids.json", line: 1, id: "TKT-002" },
+  const previous = new Map([
+    ["EXAMPLE-TC-0001", { id: "EXAMPLE-TC-0001", issue: 10, reason: "merged", replacedBy: [] }],
+  ]);
+  assert.deepEqual(validateCaseHistory(new Set(["EXAMPLE-TC-0002"]), new Set(), new Map(), new Map()), [
+    { code: "TC_ID_REMOVED", file: "testing/cases/retired-ids.json", line: 1, id: "EXAMPLE-TC-0002" },
   ]);
   const changed = validateCaseHistory(new Set(), new Set(), previous, new Map());
   assert.ok(changed.some(({ code }) => code === "TC_RETIREMENT_CHANGED"));
-  assert.deepEqual(validateCaseHistory(new Set(["TKT-001"]), new Set(), previous, new Map(previous)), []);
+  assert.deepEqual(validateCaseHistory(new Set(["EXAMPLE-TC-0001"]), new Set(), previous, new Map(previous)), []);
 });
 
 test("describes an outdated implementation with both fingerprints and what to do", () => {
   const described = describeDiagnostic({
     code: "TC_OUTDATED",
-    id: "TKT-001",
+    id: "EXAMPLE-TC-0001",
     test: "TicketServiceUnitTest#shouldRejectInvalidTitle",
     file: "junit",
     line: 1,
@@ -88,7 +90,7 @@ test("describes an outdated implementation with both fingerprints and what to do
     described,
     [
       "TC_OUTDATED",
-      "  Test Case: TKT-001",
+      "  Test Case: EXAMPLE-TC-0001",
       "  Implementation: TicketServiceUnitTest#shouldRejectInvalidTitle",
       "  Location: junit:1",
       "  Expected fingerprint: k7P2mX9a",
@@ -106,7 +108,7 @@ test("reads JUnit references once for each method, with its layer", () => {
       `</tags></metadata><sources><java:methodSource className="${className}" methodName="keeps"/></sources>`,
       "</e:started>",
     ].join("");
-  const tags = ["testcase:TKT-001:abc_-123", "requirement:TICKET-FR-0001", "tc:TKT-001"];
+  const tags = ["testcase:EXAMPLE-TC-0001:abc_-123", "requirement:TICKET-FR-0001", "tc:EXAMPLE-TC-0001"];
   const nested = started("io.example.FieldIntegrationTest$Nested", tags);
   const xml = `<e:events>${nested}${nested}${started("io.example.FieldTest", ["issue:1"])}</e:events>`;
 
@@ -114,7 +116,7 @@ test("reads JUnit references once for each method, with its layer", () => {
     {
       name: "io.example.FieldIntegrationTest$Nested#keeps",
       layer: "integration",
-      references: ["TKT-001:abc_-123"],
+      references: ["EXAMPLE-TC-0001:abc_-123"],
       aliases: ["tc"],
     },
   ]);
@@ -123,7 +125,7 @@ test("reads JUnit references once for each method, with its layer", () => {
 
 test("reads Playwright annotations once for all projects", () => {
   const root = "/repository";
-  const declared = { annotations: [{ type: "testcase", description: "TKT-001:abcdefgh" }] };
+  const declared = { annotations: [{ type: "testcase", description: "EXAMPLE-TC-0001:abcdefgh" }] };
   const scenario = { title: "keeps its case", file: "field.e2e.spec.ts", line: 3, tests: [declared, declared] };
   const group = { title: "Field", file: "field.e2e.spec.ts", specs: [scenario] };
   const file = { title: "field.e2e.spec.ts", file: "field.e2e.spec.ts", specs: [], suites: [group] };
@@ -135,7 +137,7 @@ test("reads Playwright annotations once for all projects", () => {
       file: "e2e/tests/field.e2e.spec.ts",
       line: 3,
       layer: "e2e",
-      references: ["TKT-001:abcdefgh"],
+      references: ["EXAMPLE-TC-0001:abcdefgh"],
     },
   ]);
 });
@@ -168,7 +170,7 @@ test("reports text under a case that would be left out of its fingerprint", () =
     const { diagnostics } = parse(`${makeEntry()}\n\n${block}`);
     assert.deepEqual(
       diagnostics.map(({ code, id }) => [code, id]),
-      [["TC_CONTENT_UNEXPECTED", "TKT-001"]],
+      [["TC_CONTENT_UNEXPECTED", "EXAMPLE-TC-0001"]],
     );
   }
   assert.deepEqual(parse(`${makeEntry()}\n\n### Next part\n\nWhat the next cases are about.`).diagnostics, []);
@@ -189,12 +191,12 @@ test("reports another spelling of the testcase key instead of passing over it", 
     title: "keeps",
     file: "a.e2e.spec.ts",
     line: 1,
-    tags: ["testcase:TKT-001:abcdefgh"],
+    tags: ["testcase:EXAMPLE-TC-0001:abcdefgh"],
     tests: [tagged],
   };
   const suite = { title: "a.e2e.spec.ts", file: "a.e2e.spec.ts", specs: [scenario] };
   const [found] = playwrightTests({ config: { rootDir: join(root, "e2e/tests") }, suites: [suite] }, root);
-  assert.deepEqual(found.aliases, ["@testcase:TKT-001:abcdefgh"]);
+  assert.deepEqual(found.aliases, ["@testcase:EXAMPLE-TC-0001:abcdefgh"]);
 });
 
 test("takes the errors that a runner reports in its output as missing evidence", () => {
@@ -214,10 +216,10 @@ test("takes the errors that a runner reports in its output as missing evidence",
 
 test("reports a tag that names a case without the testcase prefix", () => {
   const xml =
-    '<e:events><e:started id="1" name="t"><metadata><tags><tag>TKT-001:abcdefgh</tag></tags></metadata>' +
+    '<e:events><e:started id="1" name="t"><metadata><tags><tag>EXAMPLE-TC-0001:abcdefgh</tag></tags></metadata>' +
     '<sources><java:methodSource className="io.example.FieldTest" methodName="keeps"/></sources></e:started></e:events>';
 
-  assert.deepEqual(junitTests(xml)[0].aliases, ["TKT-001:abcdefgh"]);
+  assert.deepEqual(junitTests(xml)[0].aliases, ["EXAMPLE-TC-0001:abcdefgh"]);
 });
 
 test("keeps a backslash in a table cell that is not a Gherkin escape", () => {

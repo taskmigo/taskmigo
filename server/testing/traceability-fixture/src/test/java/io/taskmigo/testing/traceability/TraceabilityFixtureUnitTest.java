@@ -10,7 +10,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 /// References that the discovery check expects from JUnit. The tests prove no product behavior, and the fingerprints
 /// and IDs are not catalogue entries, so the traceability gate leaves this module out of its evidence.
 ///
-/// A reference in a comment is not a declaration: `@Tag("testcase:TKT-900:comment0")`.
+/// A reference in a comment is not a declaration: `@Tag("testcase:EXAMPLE-TC-0900:comment0")`.
 class TraceabilityFixtureUnitTest {
 
     /// Verifies that one method can declare two references.
@@ -18,11 +18,11 @@ class TraceabilityFixtureUnitTest {
     /// Given: a method with two Test Case tags and a string that looks like a third one.
     /// Expect: discovery lists the two tags.
     @Test
-    @Tag("testcase:TKT-901:kdy40CB8")
-    @Tag("testcase:TKT-902:bbbbbbbb")
+    @Tag("testcase:EXAMPLE-TC-0901:kdy40CB8")
+    @Tag("testcase:EXAMPLE-TC-0902:bbbbbbbb")
     @DisplayName("declares two references")
     void shouldListBothWhenTwoAreDeclared() {
-        String lookalike = "testcase:TKT-900:string00";
+        String lookalike = "testcase:EXAMPLE-TC-0900:string00";
         lookalike.length();
     }
 
@@ -32,7 +32,7 @@ class TraceabilityFixtureUnitTest {
     /// Expect: discovery lists its reference once.
     @ParameterizedTest
     @ValueSource(ints = { 1, 2 })
-    @Tag("testcase:TKT-903:cccccccc")
+    @Tag("testcase:EXAMPLE-TC-0903:cccccccc")
     @DisplayName("declares one reference for every value")
     void shouldListOnceWhenParameterized(int value) {
         Integer.toString(value);
@@ -44,7 +44,7 @@ class TraceabilityFixtureUnitTest {
     /// Expect: discovery lists its reference.
     @Test
     @Disabled("Shows that a skipped test is still an implementation.")
-    @Tag("testcase:TKT-904:dddddddd")
+    @Tag("testcase:EXAMPLE-TC-0904:dddddddd")
     @DisplayName("declares a reference while disabled")
     void shouldListWhenDisabled() {}
 

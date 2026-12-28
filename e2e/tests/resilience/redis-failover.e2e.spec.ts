@@ -4,7 +4,7 @@ import { expect, test } from "#/sdk";
 test.describe("Redis failover", { lock: "-exclusive-" }, () => {
   test(
     "losing the primary keeps the user signed in",
-    { annotation: [{ type: "testcase", description: "TKT-513:pfwEv3rl" }] },
+    { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0009:pfwEv3rl" }] },
     async ({ taskmigo, cluster }) => {
       test.skip(!(await cluster.hasRedisSentinel()), "Standalone Redis has no replica to promote.");
       test.setTimeout(240_000);

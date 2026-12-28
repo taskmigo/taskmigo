@@ -50,7 +50,7 @@ class ObjectAuthorizationResolverUnitTest {
      * Given: client-controlled authorization query/body values and a server-owned AuthorizationContext attribute.
      * Expect: only the server context and current handler Query operation determine the resolved predicate.
      */
-    @Tag("testcase:TKT-112:mj-uQqUO")
+    @Tag("testcase:ACCESS-TC-0015:mj-uQqUO")
     @Test
     @DisplayName("ignores client authorization data and resolves predicate from server request context")
     void shouldIgnoreClientAuthorizationWhenResolvingCurrentHandlerPredicate() throws NoSuchMethodException {

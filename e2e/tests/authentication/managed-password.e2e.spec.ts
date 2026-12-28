@@ -13,7 +13,7 @@ test.describe("Administrator-managed passwords", () => {
           type: "requirement",
           description,
         })),
-        { type: "testcase", description: "TKT-525:flLgfw1I" },
+        { type: "testcase", description: "WORKSPACE-TC-0021:flLgfw1I" },
       ],
     },
     async ({ taskmigo, browser }) => {

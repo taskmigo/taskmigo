@@ -17,7 +17,7 @@ describe("Application query client", () => {
     next.clear();
   });
 
-  it("clears all cached queries at sign-out", { meta: { testcase: ["TKT-520:jyzOAym6"] } }, () => {
+  it("clears all cached queries at sign-out", { meta: { testcase: ["WORKSPACE-TC-0016:jyzOAym6"] } }, () => {
     const client = createAppQueryClient();
     client.setQueryData(["ticket-fields"], [{ id: "private-field" }]);
     client.setQueryData(["account"], { name: "Previous user" });
