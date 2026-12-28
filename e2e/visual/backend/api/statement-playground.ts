@@ -20,8 +20,8 @@ const ticketAttributes = [
 /** The actions that the visual scenario needs, not the whole API. */
 export const playgroundOperations = {
   operations: [
-    { method: "GET", path: "/api/v0/tickets", attributes: ticketAttributes },
-    { method: "PATCH", path: "/api/v0/tickets/{ticketId}", attributes: ticketAttributes },
+    { method: "GET", path: "/api/v0/tickets", organization: "DEFAULT", attributes: ticketAttributes },
+    { method: "PATCH", path: "/api/v0/tickets/{ticketId}", organization: "DEFAULT", attributes: ticketAttributes },
   ],
 };
 

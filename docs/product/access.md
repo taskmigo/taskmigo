@@ -183,6 +183,8 @@ Settings groups the pages about the access of the selected Organization under **
 
 In an archived Organization all of this can be read, and no action that changes it is offered.
 
+Settings: [Desktop](../design/screens/organization-settings/desktop-light.webp), [mobile](../design/screens/organization-settings/mobile-light.webp). People with access: [Desktop](../design/screens/organization-people/desktop-light.webp), [mobile](../design/screens/organization-people/mobile-light.webp). One person: [Desktop](../design/screens/organization-person-access/desktop-light.webp), [mobile](../design/screens/organization-person-access/mobile-light.webp). Roles: [Desktop](../design/screens/organization-roles/desktop-light.webp), [mobile](../design/screens/organization-roles/mobile-light.webp). Add access rule: [Desktop](../design/screens/organization-rule-create/desktop-light.webp), [mobile](../design/screens/organization-rule-create/mobile-light.webp).
+
 Use [shared design](../../DESIGN.md). Navigation visibility is not a permission grant.
 
 ## Acceptance Criteria

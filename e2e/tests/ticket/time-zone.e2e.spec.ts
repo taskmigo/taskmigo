@@ -27,6 +27,7 @@ test.describe("Date-times of a Ticket", () => {
       const headers = { Origin: config.appUrl.origin, "Content-Type": "application/json" };
       const url = (path: string) => new URL("v0/" + path, api.browserApiBaseUrl).href;
 
+      const organizationId = "00000000-0000-5000-8000-000000000001";
       const post = async (path: string, data: object) => {
         const response = await api.request.post(url(path), { headers, data });
         expect(response.ok(), path).toBe(true);
@@ -39,12 +40,19 @@ test.describe("Date-times of a Ticket", () => {
         const field = await post("ticket-fields", { key, labels: { en: "Release" }, dataType: "DATETIME" });
         const fields = [{ fieldId: field.id, required: false, constraints: {} }];
         await post("ticket-types", { key, name: key, fields });
+        // Access to Tickets comes from the Organization that they belong to.
         const roles = await api.request.get(url("roles"), {
-          params: { filterBy: 'object.code == "administrator"' },
+          params: { organizationId, filterBy: 'object.code == "organization-administrator"' },
         });
         const roleIds = (await roles.json()).data.map((role: { id: string }) => role.id);
         expect(roleIds).toHaveLength(1);
-        const user = await api.v0.users.create({ username: key, firstName: "Time", lastName: "Zone", roleIds });
+        const user = await api.v0.users.create({ username: key, firstName: "Time", lastName: "Zone" });
+        const granted = await api.request.patch(url("grants/users/" + user.data.id), {
+          headers,
+          params: { organizationId },
+          data: { roleIds },
+        });
+        expect(granted.ok()).toBe(true);
         await post("users/" + user.data.id + "/password", { password, changeRequired: false });
 
         return user.data.id;

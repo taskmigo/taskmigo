@@ -38,6 +38,10 @@
     "screens": ["statement-playground", "statement-playground-*", "acl-log", "acl-log-*"]
   },
   {
+    "title": "Organizations",
+    "screens": ["organizations", "organization-*"]
+  },
+  {
     "title": "Workspace shell and account",
     "screens": [
       "workspace",

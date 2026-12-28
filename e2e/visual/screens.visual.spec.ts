@@ -272,7 +272,10 @@ test(
     await signIn(page, "/overview", { ownSession: true });
     if (isProtocolReference(testInfo)) {
       const session = await page.request.get("/api/auth/session");
-      expect(await session.json()).toEqual({ authenticated: true, user: { id: "preview-user", name: "Preview User" } });
+      expect(await session.json()).toEqual({
+        authenticated: true,
+        user: { id: "preview-user", userId: "00000000-0000-4000-8000-000000000001", name: "Preview User" },
+      });
       const cookies = await page.context().cookies();
       expect(cookies.some((cookie) => cookie.name === "taskmigo_session" && cookie.httpOnly)).toBe(true);
     }
@@ -1565,6 +1568,7 @@ test("Statement playground", async ({ page }, testInfo) => {
   await page.getByRole("link", { name: "Statement playground" }).click();
   await expect(page.getByRole("heading", { name: "Statement playground", level: 1 })).toBeVisible();
 
+  await expect(page.getByRole("combobox", { name: "Applies to" })).toContainText("Only Default Organization");
   await page.getByRole("combobox", { name: "Method" }).click();
   await page.getByRole("option", { name: "PATCH", exact: true }).click();
   await page.getByRole("textbox", { name: "API path" }).fill("/api/v0/tickets/.*");
@@ -1991,4 +1995,142 @@ test("Workspace startup covers the shell through delayed readiness and Worker fa
   await context.unroute(workerUrl);
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
+});
+
+test(
+  "Organizations",
+  { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0174:TfeJI4Ix" }] },
+  async ({ page, context }, testInfo) => {
+    await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "organizations:" + testInfo.testId });
+    const expectFits = async () =>
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const useLight = () => test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+
+    await signIn(page, "/system/organizations");
+    await expect(page.getByRole("heading", { name: "Organizations", level: 1 })).toBeVisible();
+    await expect(page.getByText("Warehouse and Cold Storage", { exact: true })).toBeVisible();
+    await expectFits();
+    await captureThemes(page, testInfo, "organizations");
+    await useLight();
+
+    await page.getByRole("button", { name: "New organization" }).click();
+    const create = page.getByRole("dialog", { name: "New organization" });
+    await create.getByLabel("Name").fill("Đà Nẵng Office");
+    await expect(create.getByLabel("Key", { exact: true })).toHaveValue("da-nang-office");
+    await create.getByLabel("Parent organization").click();
+    await page.getByRole("option", { name: "Nam Phong Group", exact: true }).click();
+    await expect(create.getByRole("button", { name: "Remove Preview User" })).toBeVisible();
+    // The dialog can put a button below the pointer that chose the parent, which would draw it as hovered.
+    await page.mouse.move(0, 0);
+    await captureThemes(page, testInfo, "organization-create");
+    await useLight();
+    await create.getByRole("button", { name: "Cancel" }).click();
+
+    await page.getByRole("button", { name: "Actions for Nam Phong Retail" }).click();
+    await page.getByRole("button", { name: "View history" }).click();
+    const history = page.getByRole("dialog", { name: "History of Nam Phong Retail" });
+    await expect(history.getByText("Phong Phú Retail", { exact: true }).first()).toBeVisible();
+    await scrollToTop(page);
+    await captureThemes(page, testInfo, "organization-history");
+    await useLight();
+
+    await page.goto("/work/tickets?organization=00000000-0000-4000-8000-000000000907");
+    await expect(page.getByText("This organization is archived. Its work is read-only.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Create ticket" })).toHaveCount(0);
+    await expectFits();
+    await captureThemes(page, testInfo, "organization-archived");
+    await useLight();
+
+    const navigation = page.getByRole("button", { name: "Open navigation" });
+    if (await navigation.isVisible()) {
+      await navigation.click();
+    }
+    await page.getByRole("button", { name: "Organization: Nam Phong Retail" }).locator("visible=true").click();
+    await expect(page.getByRole("link", { name: /^Warehouse and Cold Storage/ })).toBeVisible();
+    await captureThemes(page, testInfo, "organization-switcher");
+  },
+);
+
+// A test of its own, so that the screens above and these each stay within the time of one test.
+test(
+  "Organization dialogs",
+  { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0174:TfeJI4Ix" }] },
+  async ({ page, context }, testInfo) => {
+    await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "organizations:" + testInfo.testId });
+    await signIn(page, "/system/organizations");
+    await expect(page.getByText("Warehouse and Cold Storage", { exact: true })).toBeVisible();
+
+    // Rename, Move and Archive are shown for the longest name, and Restore for the archived company.
+    const longest = /^Actions for Nam Phong Research/;
+    for (const [organization, action, role, screen] of [
+      [longest, "Rename", "dialog", "organization-rename"],
+      [longest, "Move", "dialog", "organization-move"],
+      [longest, "Archive", "alertdialog", "organization-archive"],
+      ["Actions for Nam Phong Retail", "Restore", "alertdialog", "organization-restore"],
+    ] as const) {
+      await page.getByRole("button", { name: organization }).click();
+      await page.getByRole("button", { name: action, exact: true }).click();
+      const dialog = page.getByRole(role);
+      await expect(dialog).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      // Opening the row actions can leave the page scrolled, which would move the list behind the dialog.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForFunction(() => window.scrollY === 0);
+      await page.mouse.move(0, 0);
+      await captureThemes(page, testInfo, screen);
+      await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+      await expect(dialog).toHaveCount(0);
+    }
+  },
+);
+
+test("Access of an Organization", async ({ page, context }, testInfo) => {
+  await context.setExtraHTTPHeaders({ "x-taskmigo-visual-scenario": "organizations:" + testInfo.testId });
+  const selection = "?organization=00000000-0000-4000-8000-000000000902";
+  const useLight = () => test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
+  const expectFits = async () =>
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await signIn(page, "/work/access/people" + selection);
+  await expect(page.getByRole("heading", { name: "People with access", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Alan Turing" }).locator("visible=true")).toBeVisible();
+  await expectFits();
+  await captureThemes(page, testInfo, "organization-people");
+  await useLight();
+
+  await page.getByRole("link", { name: "Alan Turing" }).locator("visible=true").click();
+  await expect(page.getByRole("heading", { name: "Access of Alan Turing" })).toBeVisible();
+  await expect(page.getByText("via group Support team", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Remove Route planners" }).click();
+  await expectFits();
+  await captureThemes(page, testInfo, "organization-person-access");
+  await useLight();
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.goto("/work/access/rules/new" + selection);
+  await page.getByRole("textbox", { name: "Code" }).fill("ticket_read_request");
+  await page.getByRole("textbox", { name: "API path" }).fill("/api/v0/tickets(/[^/]+)?");
+  await page.getByRole("textbox", { name: "Condition" }).fill("return true;");
+  await expect(page.getByRole("button", { name: "Add access rule" })).toBeEnabled();
+  await expectFits();
+  await captureThemes(page, testInfo, "organization-rule-create");
+  await useLight();
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.goto("/work/access/roles" + selection);
+  await expect(page.getByRole("heading", { name: "Organization roles", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ticket agent" }).locator("visible=true")).toBeVisible();
+  await expectFits();
+  await captureThemes(page, testInfo, "organization-roles");
+  await useLight();
+
+  const navigation = page.getByRole("button", { name: "Open navigation" });
+  if (await navigation.isVisible()) {
+    await navigation.click();
+  }
+  await page.getByRole("link", { name: "Settings", exact: true }).locator("visible=true").click();
+  await expect(page.getByRole("heading", { name: "Access in Nam Phong Logistics" })).toBeVisible();
+  await expectFits();
+  await captureThemes(page, testInfo, "organization-settings");
 });
