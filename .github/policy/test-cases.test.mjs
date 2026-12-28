@@ -77,7 +77,7 @@ test("describes an outdated implementation with both fingerprints and what to do
   const described = describeDiagnostic({
     code: "TC_OUTDATED",
     id: "TKT-001",
-    test: "TicketServiceTest#shouldRejectInvalidTitle",
+    test: "TicketServiceUnitTest#shouldRejectInvalidTitle",
     file: "junit",
     line: 1,
     expected: "k7P2mX9a",
@@ -89,7 +89,7 @@ test("describes an outdated implementation with both fingerprints and what to do
     [
       "TC_OUTDATED",
       "  Test Case: TKT-001",
-      "  Implementation: TicketServiceTest#shouldRejectInvalidTitle",
+      "  Implementation: TicketServiceUnitTest#shouldRejectInvalidTitle",
       "  Location: junit:1",
       "  Expected fingerprint: k7P2mX9a",
       "  Declared fingerprint: b4N8qR2x",
@@ -124,15 +124,15 @@ test("reads JUnit references once for each method, with its layer", () => {
 test("reads Playwright annotations once for all projects", () => {
   const root = "/repository";
   const declared = { annotations: [{ type: "testcase", description: "TKT-001:abcdefgh" }] };
-  const scenario = { title: "keeps its case", file: "field.spec.ts", line: 3, tests: [declared, declared] };
-  const group = { title: "Field", file: "field.spec.ts", specs: [scenario] };
-  const file = { title: "field.spec.ts", file: "field.spec.ts", specs: [], suites: [group] };
+  const scenario = { title: "keeps its case", file: "field.e2e.spec.ts", line: 3, tests: [declared, declared] };
+  const group = { title: "Field", file: "field.e2e.spec.ts", specs: [scenario] };
+  const file = { title: "field.e2e.spec.ts", file: "field.e2e.spec.ts", specs: [], suites: [group] };
   const report = { config: { rootDir: join(root, "e2e/tests") }, suites: [file] };
 
   assert.deepEqual(playwrightTests(report, root), [
     {
-      name: "e2e/tests/field.spec.ts › Field › keeps its case",
-      file: "e2e/tests/field.spec.ts",
+      name: "e2e/tests/field.e2e.spec.ts › Field › keeps its case",
+      file: "e2e/tests/field.e2e.spec.ts",
       line: 3,
       layer: "e2e",
       references: ["TKT-001:abcdefgh"],
@@ -141,12 +141,13 @@ test("reads Playwright annotations once for all projects", () => {
 });
 
 test("maps test paths to layers and summarizes catalogue gaps", () => {
-  assert.equal(layerOf("e2e/tests/field.spec.ts"), "e2e");
-  assert.equal(layerOf("e2e/visual/screens.spec.ts"), "visual");
-  assert.equal(layerOf("client/packages/redis/src/store.redis.test.ts"), "integration");
-  assert.equal(layerOf("client/packages/ui/src/theme.browser.test.tsx"), "component");
-  assert.equal(layerOf("client/hosts/web/src/field.browser.test.tsx"), "feature");
-  assert.equal(layerOf("client/hosts/web/src/field.test.ts"), "unit");
+  assert.equal(layerOf("e2e/tests/field.e2e.spec.ts"), "e2e");
+  assert.equal(layerOf("e2e/visual/screens.visual.spec.ts"), "visual");
+  assert.equal(layerOf("client/packages/redis/src/store.integration.test.ts"), "integration");
+  assert.equal(layerOf("client/packages/ui/src/theme.browser.test.tsx"), "browser");
+  assert.equal(layerOf("client/hosts/web/src/field.browser.test.tsx"), "browser");
+  assert.equal(layerOf("client/hosts/web/src/field.unit.test.ts"), "unit");
+  assert.equal(layerOf("client/hosts/web/src/field.test.ts"), undefined);
   const item = (change) => ({ checked: false, risk: "high", layer: "unit", feature: "Saving", title: "A", ...change });
   const catalogues = [{ name: "example", cases: [item({}), item({ risk: "low", layer: "e2e" })] }];
   assert.match(summary(catalogues), /\*\*Total\*\*/);
@@ -184,8 +185,14 @@ test("reports another spelling of the testcase key instead of passing over it", 
 
   const root = "/repository";
   const tagged = { annotations: [] };
-  const scenario = { title: "keeps", file: "a.spec.ts", line: 1, tags: ["testcase:TKT-001:abcdefgh"], tests: [tagged] };
-  const suite = { title: "a.spec.ts", file: "a.spec.ts", specs: [scenario] };
+  const scenario = {
+    title: "keeps",
+    file: "a.e2e.spec.ts",
+    line: 1,
+    tags: ["testcase:TKT-001:abcdefgh"],
+    tests: [tagged],
+  };
+  const suite = { title: "a.e2e.spec.ts", file: "a.e2e.spec.ts", specs: [scenario] };
   const [found] = playwrightTests({ config: { rootDir: join(root, "e2e/tests") }, suites: [suite] }, root);
   assert.deepEqual(found.aliases, ["@testcase:TKT-001:abcdefgh"]);
 });
@@ -194,7 +201,7 @@ test("takes the errors that a runner reports in its output as missing evidence",
   const written = (report) => (command, args, options) => {
     writeFileSync(options.env?.PLAYWRIGHT_JSON_OUTPUT_FILE ?? args.at(-1), JSON.stringify(report));
   };
-  const listed = { config: { rootDir: "/repository/e2e/tests" }, suites: [{ title: "a.spec.ts", specs: [] }] };
+  const listed = { config: { rootDir: "/repository/e2e/tests" }, suites: [{ title: "a.e2e.spec.ts", specs: [] }] };
   const problem = (report) => discoverPlaywright("/repository", "playwright-e2e", "c.ts", written(report)).problem;
 
   assert.equal(problem(listed), undefined);

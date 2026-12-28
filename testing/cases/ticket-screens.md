@@ -9,19 +9,19 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 - [x] TKT-335: Basic and Expression do not mix, and Apply needs a valid expression.\
       `@TICKET-UI-0001` `@e2e` `@high`
 - [x] TKT-336: A search that the server refuses keeps the applied results and the draft.\
-      `@TICKET-UI-0001` `@component` `@high`
+      `@TICKET-UI-0001` `@browser` `@high`
 - [x] TKT-337: A late answer to an earlier filter does not replace the newer result.\
       `@TICKET-UI-0001` `@e2e` `@high`
 - [ ] TKT-338: A later page that became empty offers Previous and First page, and keeps the filter.\
-      `@TICKET-UI-0001` `@feature` `@medium`
+      `@TICKET-UI-0001` `@browser` `@medium`
 - [ ] TKT-339: When Ticket Types cannot be loaded, the list says so and stays readable.\
-      `@TICKET-UI-0001` `@feature` `@medium`
+      `@TICKET-UI-0001` `@browser` `@medium`
 - [x] TKT-340: Updated shows the day of the account's time zone.\
-      `@TICKET-UI-0001` `@GENERAL-FR-0004` `@feature` `@medium`
+      `@TICKET-UI-0001` `@GENERAL-FR-0004` `@browser` `@medium`
 - [x] TKT-341: On a compact screen, Updated shows the same day.\
-      `@TICKET-UI-0001` `@GENERAL-FR-0004` `@feature` `@medium`
+      `@TICKET-UI-0001` `@GENERAL-FR-0004` `@browser` `@medium`
 - [ ] TKT-342: Column choices of one User do not appear for the next User of the same browser.\
-      `@TICKET-UI-0001` `@feature` `@low`
+      `@TICKET-UI-0001` `@browser` `@low`
 
 ## Create a Ticket
 
@@ -36,28 +36,28 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 - [x] TKT-347: A form whose Template was replaced fails and keeps its input.\
       `@TICKET-AC-0002` `@e2e` `@high`
 - [x] TKT-348: Changing the Type clears the values of the earlier Type, and none of them is sent.\
-      `@TICKET-UI-0002` `@feature` `@high`
+      `@TICKET-UI-0002` `@browser` `@high`
 - [x] TKT-349: Choosing the Type that is already chosen keeps every entered value.\
-      `@TICKET-UI-0002` `@feature` `@high`
+      `@TICKET-UI-0002` `@browser` `@high`
 - [x] TKT-350: Zero, No and several options are sent as entered, and empty fields are left out.\
-      `@TICKET-UI-0002` `@TICKET-FIELD-FR-0009` `@feature` `@high`
+      `@TICKET-UI-0002` `@TICKET-FIELD-FR-0009` `@browser` `@high`
 - [x] TKT-351: A value that the Template refuses is explained before anything is sent, and the message goes when the value changes.\
-      `@TICKET-FIELD-BR-0002` `@TICKET-UI-0002` `@feature` `@medium`
+      `@TICKET-FIELD-BR-0002` `@TICKET-UI-0002` `@browser` `@medium`
 - [x] TKT-352: After a Ticket is created, another click before the list opens sends nothing.\
-      `@TICKET-UI-0002` `@feature` `@high`
+      `@TICKET-UI-0002` `@browser` `@high`
 - [ ] TKT-353: Failed Types offer a retry, and no eligible Type is said to be none.\
-      `@TICKET-UI-0002` `@feature` `@medium`
+      `@TICKET-UI-0002` `@browser` `@medium`
 
 ## Description editor
 
 - [x] TKT-354: Switching modes keeps the source byte for byte.\
-      `@TICKET-UI-0002` `@component` `@high`
+      `@TICKET-UI-0002` `@browser` `@high`
 - [x] TKT-355: Tables are created, pasted and edited with the keyboard.\
-      `@TICKET-UI-0002` `@component` `@medium`
+      `@TICKET-UI-0002` `@browser` `@medium`
 - [x] TKT-356: Unsupported Markdown stays in source mode.\
       `@TICKET-UI-0002` `@unit` `@high`
 - [ ] TKT-357: Typing Vietnamese or Japanese with an input method keeps every character and does not open a command menu.\
-      `@TICKET-UI-0002` `@component` `@high`
+      `@TICKET-UI-0002` `@browser` `@high`
 
 ## Ticket detail
 
@@ -66,17 +66,17 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 - [x] TKT-359: A failed read offers a retry.\
       `@TICKET-UI-0003` `@e2e` `@medium`
 - [x] TKT-360: Raw HTML, unsafe links and images do nothing by themselves.\
-      `@TICKET-UI-0003` `@component` `@high`
+      `@TICKET-UI-0003` `@browser` `@high`
 - [x] TKT-361: Task checkboxes have a name for screen readers.\
-      `@TICKET-UI-0003` `@component` `@medium`
+      `@TICKET-UI-0003` `@browser` `@medium`
 - [x] TKT-362: A code block colors the keywords of its language, also when they are in capitals such as SQL `SELECT`, in the oldest supported Firefox.\
-      `@TICKET-UI-0003` `@component` `@medium`
+      `@TICKET-UI-0003` `@browser` `@medium`
 - [ ] TKT-363: Keywords of other languages that ignore case, such as PHP, PowerShell and HTML, have the same colors in capitals and in small letters.\
-      `@TICKET-UI-0003` `@component` `@low`
+      `@TICKET-UI-0003` `@browser` `@low`
 - [x] TKT-364: An older Ticket shows its own fields, labels and values.\
       `@TICKET-TEMPLATE-AC-0003` `@unit` `@high`
 - [x] TKT-365: A date-time shows in the account's time zone with its offset, with seconds only when it has some, and a date never changes.\
-      `@TICKET-UI-0003` `@GENERAL-FR-0004` `@feature` `@high`
+      `@TICKET-UI-0003` `@GENERAL-FR-0004` `@browser` `@high`
 
 ## Edit a Ticket
 
@@ -87,94 +87,94 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 - [x] TKT-368: After a save, title and breadcrumb show the new values.\
       `@TICKET-UI-0004` `@e2e` `@high`
 - [x] TKT-369: An edit sends each kind of field with its type, only where it changed, and clears what was emptied.\
-      `@TICKET-UI-0004` `@TICKET-FIELD-FR-0009` `@feature` `@high`
+      `@TICKET-UI-0004` `@TICKET-FIELD-FR-0009` `@browser` `@high`
 - [x] TKT-370: Saving an unchanged Ticket returns to the detail and sends nothing.\
-      `@TICKET-UI-0004` `@feature` `@medium`
+      `@TICKET-UI-0004` `@browser` `@medium`
 - [x] TKT-371: A refused edit can be sent again without another change.\
-      `@TICKET-UI-0004` `@feature` `@medium`
+      `@TICKET-UI-0004` `@browser` `@medium`
 - [x] TKT-372: A double click on Save changes saves a Ticket once.\
-      `@TICKET-UI-0004` `@feature` `@medium`
+      `@TICKET-UI-0004` `@browser` `@medium`
 - [x] TKT-373: An edit that follows a save at once sends no value that the user left alone, so the first save stays.\
-      `@TICKET-UI-0004` `@feature` `@high`
+      `@TICKET-UI-0004` `@browser` `@high`
 - [x] TKT-374: Edit ticket waits until the saved Ticket is loaded, and the form then shows the values just saved, so that adding to a text again keeps the first addition.\
-      `@TICKET-UI-0004` `@feature` `@high`
+      `@TICKET-UI-0004` `@browser` `@high`
 - [x] TKT-375: The same holds when the browser reports no connection between the save and the reload of the Ticket: a second edit does not undo the first one.\
-      `@TICKET-UI-0004` `@feature` `@high`
+      `@TICKET-UI-0004` `@browser` `@high`
 - [x] TKT-376: When the saved Ticket cannot be loaded again, the page says so with a retry, and no form opens with the values from before the save.\
-      `@TICKET-UI-0004` `@TICKET-UI-0003` `@feature` `@medium`
+      `@TICKET-UI-0004` `@TICKET-UI-0003` `@browser` `@medium`
 - [x] TKT-377: A stored text with line breaks in a one-line field is no change, so saving does not rewrite it.\
-      `@TICKET-UI-0004` `@feature` `@medium`
+      `@TICKET-UI-0004` `@browser` `@medium`
 - [ ] TKT-378: After a save, the history shows the new event without a reload.\
-      `@TICKET-UI-0005` `@feature` `@medium`
+      `@TICKET-UI-0005` `@browser` `@medium`
 
 ## Date and time in the Ticket form
 
 - [x] TKT-379: A date and time in a new Ticket is read in the account's time zone, whatever the device says.\
-      `@TICKET-UI-0002` `@GENERAL-FR-0005` `@feature` `@high`
+      `@TICKET-UI-0002` `@GENERAL-FR-0005` `@browser` `@high`
 - [x] TKT-380: In an account without a time zone, or with UTC, it is read in UTC.\
-      `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@high`
+      `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@high`
 - [x] TKT-381: The field names the time zone and shows the offset of the entered value, which follows when the date moves across a clock change.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-382: A DATE field shows neither a time zone nor an offset.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@low`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@low`
 - [x] TKT-383: A time that does not exist is explained at the field and not saved, and can be corrected.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@GENERAL-AC-0010` `@feature` `@high`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@GENERAL-AC-0010` `@browser` `@high`
 - [x] TKT-384: A repeated time is not submitted until one offset is chosen, and each offset saves its own moment.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@GENERAL-AC-0011` `@feature` `@high`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@GENERAL-AC-0011` `@browser` `@high`
 - [x] TKT-385: An offset chosen for a repeated time is not used for another date or time that occurs once.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@high`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@high`
 - [x] TKT-386: A chosen offset stays for another time of that day that occurs twice, also after a time in between that occurs once.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-387: Editing a stored repeated time shows its own offset as chosen, and choosing the other one saves it although the date and time read the same.\
-      `@TICKET-UI-0004` `@TICKET-FR-0006` `@GENERAL-FR-0005` `@feature` `@high`
+      `@TICKET-UI-0004` `@TICKET-FR-0006` `@GENERAL-FR-0005` `@browser` `@high`
 - [x] TKT-388: Opening and saving a Ticket unchanged sends no date-time, also for (UTC+05:45), a repeated time, seconds and fractions of a second, and after a value was changed and typed back.\
-      `@TICKET-UI-0004` `@TICKET-FR-0006` `@GENERAL-FR-0005` `@feature` `@high`
+      `@TICKET-UI-0004` `@TICKET-FR-0006` `@GENERAL-FR-0005` `@browser` `@high`
 - [x] TKT-389: A date-time that is the same moment in another spelling does not change the update time.\
       `@TICKET-FR-0006` `@integration` `@medium`
 - [x] TKT-390: Such a date-time adds nothing to the history of the Ticket.\
       `@TICKET-FR-0006` `@e2e` `@medium`
 - [x] TKT-391: An open form keeps its time zone, its label and the meaning of what was typed when the time zone changes in Account.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@GENERAL-AC-0012` `@feature` `@high`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@GENERAL-AC-0012` `@browser` `@high`
 - [x] TKT-392: After such a form is saved, the Ticket shows the same moment in the new time zone, and the next form uses the new one.\
-      `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-393: While the time zone loads, no date-time can be entered in UTC by mistake, and what was typed in other fields stays when it arrives.\
-      `@TICKET-UI-0002` `@GENERAL-FR-0005` `@feature` `@high`
+      `@TICKET-UI-0002` `@GENERAL-FR-0005` `@browser` `@high`
 - [x] TKT-394: When the time zone cannot be read, date-time fields are locked with the reason, a changed title or DATE is saved, and no date-time changes.\
-      `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@high`
+      `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@high`
 - [x] TKT-395: A retry that reads the time zone unlocks the date-time fields in that time zone, not in UTC, and keeps everything that was typed.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@high`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@high`
 - [x] TKT-396: While the time zone cannot be read, a new Ticket that needs a date-time is refused with the reason, and one that does not need it is created.\
-      `@TICKET-UI-0002` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-UI-0002` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-397: The minimum and maximum of a date-time can be read in the form in the reader's own time zone, each with the offset of its own date.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-398: A date-time outside its limits is refused with the limit in the time zone of the form, and the limit itself is accepted.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@TICKET-FIELD-BR-0002` `@feature` `@medium`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@TICKET-FIELD-BR-0002` `@browser` `@medium`
 - [x] TKT-399: In a repeated hour, limits compare moments and not clock times: the valid one of the two times is accepted and the other is refused.\
-      `@TICKET-UI-0002` `@TICKET-FIELD-BR-0002` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-UI-0002` `@TICKET-FIELD-BR-0002` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-400: A date without a time is refused and never saved as empty, and only clearing the whole value removes it from the Ticket.\
-      `@TICKET-UI-0004` `@TICKET-FR-0006` `@GENERAL-FR-0005` `@feature` `@high`
+      `@TICKET-UI-0004` `@TICKET-FR-0006` `@GENERAL-FR-0005` `@browser` `@high`
 - [x] TKT-401: After a failed save, the date-time and the chosen offset are still there, and saving again sends the same moment.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-402: An empty form or a changed time zone does not count as unsaved, and an unfinished date-time or another offset does.\
-      `@WORKSPACE-UI-0007` `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@WORKSPACE-UI-0007` `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-403: Typing a date and a time that occurs twice key by key keeps every key in each supported browser.\
-      `@TICKET-UI-0002` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-UI-0002` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-404: Typing or stepping the seconds of a stored time changes only the seconds, also when they pass through zero.\
-      `@TICKET-UI-0004` `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-UI-0004` `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@browser` `@medium`
 - [ ] TKT-405: Clearing one part of a stored date or time, such as the month, and typing it again changes only that part in each supported browser.\
-      `@TICKET-UI-0004` `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-UI-0004` `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-406: A date of which only a part is typed is refused and not taken for no value.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-407: A stored date-time that is cleared part by part with the keyboard counts as removed at the last part, before the input is left.\
-      `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@low`
+      `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@low`
 - [ ] TKT-408: Enter pressed in the input whose last part was just cleared saves the form with the date-time removed, in each supported browser.\
-      `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@low`
+      `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@low`
 - [x] TKT-409: A date-time after the end of the year 9999 in UTC is explained and not sent; the last minute before it is.\
-      `@TICKET-UI-0002` `@GENERAL-FR-0005` `@feature` `@low`
+      `@TICKET-UI-0002` `@GENERAL-FR-0005` `@browser` `@low`
 - [x] TKT-410: The time zone, limits and explanation are read out with their field.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-411: The offset of a repeated time can be chosen with the keyboard alone, and the choice is read out with its field.\
-      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@feature` `@low`
+      `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@browser` `@low`
 - [ ] TKT-412: The forms with a date-time, an explanation, a choice of offset and locked fields look as approved, also on a phone.\
       `@TICKET-UI-0002` `@TICKET-UI-0004` `@GENERAL-FR-0005` `@visual` `@medium`
 - [ ] TKT-413: The longest time zone name fits beside a date-time on a phone.\
@@ -185,161 +185,161 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 ## Ticket history
 
 - [x] TKT-415: Event times and date-time values are in the account's time zone, and a date stays.\
-      `@TICKET-UI-0005` `@GENERAL-FR-0004` `@feature` `@medium`
+      `@TICKET-UI-0005` `@GENERAL-FR-0004` `@browser` `@medium`
 - [x] TKT-416: Missing, empty, zero and false read differently.\
       `@TICKET-UI-0005` `@unit` `@medium`
 - [x] TKT-417: Long text shows a diff, and text that is too large shows both values.\
       `@TICKET-UI-0005` `@unit` `@low`
 - [ ] TKT-418: Changing the page closes the open event, and empty, denied and failed read differently.\
-      `@TICKET-UI-0005` `@feature` `@medium`
+      `@TICKET-UI-0005` `@browser` `@medium`
 
 ## Ticket discussions
 
 - [x] TKT-419: A new discussion opens after it is created, and a refused one keeps its text and says why.\
-      `@TICKET-UI-0006` `@feature` `@high`
+      `@TICKET-UI-0006` `@browser` `@high`
 - [x] TKT-420: A discussion and its comment are there after a reload.\
       `@TICKET-FR-0008` `@TICKET-FR-0009` `@e2e` `@high`
 - [x] TKT-421: A new comment is shown on its page, and a refused one keeps its text.\
-      `@TICKET-UI-0006` `@feature` `@high`
+      `@TICKET-UI-0006` `@browser` `@high`
 - [x] TKT-422: An unsent comment survives tabs and views and is dropped only when confirmed.\
-      `@TICKET-UI-0006` `@feature` `@high`
+      `@TICKET-UI-0006` `@browser` `@high`
 - [x] TKT-423: An unsent discussion survives editing the Ticket, and leaving the page asks.\
-      `@TICKET-UI-0006` `@feature` `@high`
+      `@TICKET-UI-0006` `@browser` `@high`
 - [x] TKT-424: A text that is being sent cannot be sent again after leaving and coming back.\
-      `@TICKET-UI-0006` `@feature` `@high`
+      `@TICKET-UI-0006` `@browser` `@high`
 - [x] TKT-425: A double click on the button that sends a text sends it once.\
-      `@TICKET-UI-0006` `@feature` `@high`
+      `@TICKET-UI-0006` `@browser` `@high`
 - [x] TKT-426: A late answer leaves a text alone that was entered meanwhile.\
-      `@TICKET-UI-0006` `@feature` `@high`
+      `@TICKET-UI-0006` `@browser` `@high`
 - [x] TKT-427: A comment refused after the user left and came back says why.\
-      `@TICKET-UI-0006` `@feature` `@high`
+      `@TICKET-UI-0006` `@browser` `@high`
 - [x] TKT-428: A comment confirmed after the user left and came back is shown on its page.\
-      `@TICKET-UI-0006` `@feature` `@medium`
+      `@TICKET-UI-0006` `@browser` `@medium`
 - [ ] TKT-429: A confirmed comment is shown when somebody else comments right after it, and when the discussion cannot be loaded again.\
-      `@TICKET-UI-0006` `@feature` `@medium`
+      `@TICKET-UI-0006` `@browser` `@medium`
 - [ ] TKT-430: A comment confirmed while the list is shown updates its count and order there.\
-      `@TICKET-UI-0006` `@feature` `@low`
+      `@TICKET-UI-0006` `@browser` `@low`
 - [x] TKT-431: A discussion confirmed after the user edited the Ticket opens, and no sent text stays in the form.\
-      `@TICKET-UI-0006` `@feature` `@high`
+      `@TICKET-UI-0006` `@browser` `@high`
 - [x] TKT-432: A blank description and a too long title or comment name the field, or the limit, before anything is sent.\
-      `@TICKET-UI-0006` `@feature` `@medium`
+      `@TICKET-UI-0006` `@browser` `@medium`
 - [ ] TKT-433: A blank title, a blank comment and a too long description do the same.\
-      `@TICKET-UI-0006` `@feature` `@low`
+      `@TICKET-UI-0006` `@browser` `@low`
 - [x] TKT-434: The list and the comments show 20 per page, and the next page can be reached.\
-      `@TICKET-UI-0006` `@feature` `@medium`
+      `@TICKET-UI-0006` `@browser` `@medium`
 - [x] TKT-435: The list tells failed from denied, and a retry loads it.\
-      `@TICKET-UI-0006` `@feature` `@medium`
+      `@TICKET-UI-0006` `@browser` `@medium`
 - [x] TKT-436: Comments that may not be read say so.\
-      `@TICKET-UI-0006` `@feature` `@medium`
+      `@TICKET-UI-0006` `@browser` `@medium`
 - [x] TKT-437: When a comment is confirmed while the question about unsaved changes is open, the focus stays in the question.\
-      `@TICKET-UI-0006` `@WORKSPACE-UI-0007` `@feature` `@medium`
+      `@TICKET-UI-0006` `@WORKSPACE-UI-0007` `@browser` `@medium`
 - [x] TKT-438: When a discussion is confirmed while the question about unsaved changes is open, the focus stays in the question.\
-      `@TICKET-UI-0006` `@WORKSPACE-UI-0007` `@feature` `@medium`
+      `@TICKET-UI-0006` `@WORKSPACE-UI-0007` `@browser` `@medium`
 - [x] TKT-439: After a discarded draft, the focus is on the heading of the list or on Write a comment.\
-      `@TICKET-UI-0006` `@feature` `@medium`
+      `@TICKET-UI-0006` `@browser` `@medium`
 - [ ] TKT-440: An open discussion tells failed from denied, and comments that failed to load offer a retry.\
-      `@TICKET-UI-0006` `@feature` `@medium`
+      `@TICKET-UI-0006` `@browser` `@medium`
 - [x] TKT-441: The last activity in the list, the start of a discussion and each comment show their time in the account's time zone with its offset.\
-      `@TICKET-UI-0006` `@GENERAL-FR-0004` `@feature` `@medium`
+      `@TICKET-UI-0006` `@GENERAL-FR-0004` `@browser` `@medium`
 
 ## Ticket Types
 
 - [x] TKT-442: Both administration lists start from their defaults on every visit and log no error.\
-      `@TICKET-TYPE-UI-0001` `@feature` `@medium`
+      `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [x] TKT-443: Retiring asks first, and Cancel changes nothing.\
       `@TICKET-TYPE-UI-0001` `@e2e` `@high`
 - [x] TKT-444: A wide-gamut color is kept until the manager chooses another.\
       `@TICKET-TYPE-UI-0001` `@e2e` `@low`
 - [x] TKT-445: Creating needs a key and a name, a refusal keeps both, and the next attempt opens the new Type.\
-      `@TICKET-TYPE-UI-0001` `@feature` `@medium`
+      `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [x] TKT-446: A chosen Field that is not usable blocks creation.\
-      `@TICKET-TYPE-UI-0001` `@feature` `@medium`
+      `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [x] TKT-447: Saving sends only what changed, and Cancel then returns to the values saved last.\
-      `@TICKET-TYPE-UI-0001` `@feature` `@medium`
+      `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [x] TKT-448: Clicking Confirm retirement twice sends one change, and the page then shows the result of that change.\
-      `@TICKET-TYPE-UI-0001` `@feature` `@medium`
+      `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [x] TKT-449: Leaving without saving asks first and keeps the stored appearance.\
-      `@TICKET-TYPE-AC-0001` `@feature` `@medium`
+      `@TICKET-TYPE-AC-0001` `@browser` `@medium`
 - [x] TKT-450: After the icon is saved, the form still shows that icon.\
-      `@TICKET-TYPE-UI-0001` `@feature` `@medium`
+      `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [x] TKT-451: Reset appearance removes the previous save success message.\
-      `@TICKET-TYPE-UI-0001` `@feature` `@low`
+      `@TICKET-TYPE-UI-0001` `@browser` `@low`
 - [ ] TKT-806: After the color is saved, the form still shows that color.\
-      `@TICKET-TYPE-UI-0001` `@feature` `@medium`
+      `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [ ] TKT-807: Choosing another color or icon removes the previous save success message.\
-      `@TICKET-TYPE-UI-0001` `@feature` `@low`
+      `@TICKET-TYPE-UI-0001` `@browser` `@low`
 - [x] TKT-452: A refused change of name or appearance keeps the input and claims no success.\
-      `@TICKET-TYPE-AC-0002` `@feature` `@high`
+      `@TICKET-TYPE-AC-0002` `@browser` `@high`
 - [x] TKT-453: A refused retirement keeps Retired chosen, claims no success and asks again on the next attempt.\
-      `@TICKET-TYPE-AC-0002` `@feature` `@medium`
+      `@TICKET-TYPE-AC-0002` `@browser` `@medium`
 - [x] TKT-454: Without a network connection, creating or saving a Type says that it failed, keeps the input and lets the user cancel. Nothing is sent later.\
-      `@TICKET-TYPE-AC-0002` `@WORKSPACE-UI-0007` `@feature` `@high`
+      `@TICKET-TYPE-AC-0002` `@WORKSPACE-UI-0007` `@browser` `@high`
 - [ ] TKT-455: Switching between General and Templates keeps unsaved changes.\
-      `@TICKET-TYPE-UI-0001` `@feature` `@medium`
+      `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [ ] TKT-456: After a rename, retirement or new color, the list and the Create ticket form show the new state.\
-      `@TICKET-TYPE-AC-0005` `@feature` `@medium`
+      `@TICKET-TYPE-AC-0005` `@browser` `@medium`
 
 ## Fields and Templates
 
 - [x] TKT-457: Registering, relabeling and archiving work, and a taken key keeps the input.\
       `@TICKET-FIELD-UI-0001` `@e2e` `@medium`
 - [x] TKT-458: Creating needs a key, a label and a data type, and a refusal keeps them for the next attempt.\
-      `@TICKET-FIELD-UI-0001` `@feature` `@medium`
+      `@TICKET-FIELD-UI-0001` `@browser` `@medium`
 - [x] TKT-459: A refused label keeps the input, and after a save Cancel returns to the label saved last.\
-      `@TICKET-FIELD-UI-0001` `@feature` `@medium`
+      `@TICKET-FIELD-UI-0001` `@browser` `@medium`
 - [x] TKT-460: An empty English label cannot be saved.\
-      `@TICKET-FIELD-UI-0001` `@feature` `@low`
+      `@TICKET-FIELD-UI-0001` `@browser` `@low`
 - [x] TKT-461: After a Field is created, another click before its page opens sends nothing.\
-      `@TICKET-FIELD-UI-0001` `@feature` `@low`
+      `@TICKET-FIELD-UI-0001` `@browser` `@low`
 - [x] TKT-462: A stale draft is kept, reviewed against the new version and activated only after a confirmation.\
       `@TICKET-FIELD-UI-0001` `@e2e` `@high`
 - [x] TKT-463: An archived member blocks activation until it is removed.\
       `@TICKET-FIELD-UI-0001` `@e2e` `@medium`
 - [x] TKT-464: A version shows its times and date-time limits in the account's time zone, and a date limit stays.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0004` `@feature` `@medium`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0004` `@browser` `@medium`
 - [x] TKT-465: The list of versions shows the day of the account's time zone.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0004` `@feature` `@low`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0004` `@browser` `@low`
 - [x] TKT-466: The review before an activation shows date-time limits in the account's time zone, before and after.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0004` `@feature` `@medium`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0004` `@browser` `@medium`
 - [x] TKT-467: The comparison with a newer version stays readable while a date-time limit is typed.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0004` `@feature` `@medium`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0004` `@browser` `@medium`
 - [x] TKT-468: The review lists each changed language, rule and option.\
       `@TICKET-FIELD-UI-0001` `@unit` `@medium`
 - [ ] TKT-469: An activation whose answer is lost shows the version that is active now and does not activate twice.\
-      `@TICKET-FIELD-UI-0001` `@feature` `@high`
+      `@TICKET-FIELD-UI-0001` `@browser` `@high`
 - [ ] TKT-470: Archiving with unsaved labels archives only, and a second click sends nothing.\
-      `@TICKET-FIELD-UI-0001` `@feature` `@medium`
+      `@TICKET-FIELD-UI-0001` `@browser` `@medium`
 - [ ] TKT-471: In Translations, Cancel, Escape and Close drop only the edits of the panel, Done keeps them, and focus returns.\
-      `@TICKET-FIELD-UI-0002` `@feature` `@medium`
+      `@TICKET-FIELD-UI-0002` `@browser` `@medium`
 
 ## Date and time limits in a Template
 
 - [x] TKT-472: A manager enters the minimum and maximum of a date-time in the account's time zone, and the new version holds these moments, while a DATE limit stays the date that was entered.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@feature` `@high`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@browser` `@high`
 - [x] TKT-473: The first Template of a new Type takes its date-time limits the same way.\
-      `@TICKET-TYPE-UI-0001` `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-TYPE-UI-0001` `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-474: A new version keeps every date-time limit that was not touched exactly, also with seconds and fractions of a second.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@TICKET-FIELD-BR-0002` `@feature` `@high`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@TICKET-FIELD-BR-0002` `@browser` `@high`
 - [x] TKT-475: The editor and its review keep one time zone for every limit when the account's time zone changes.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@feature` `@high`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@browser` `@high`
 - [ ] TKT-476: The comparison with a newer version keeps that time zone as well.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@feature` `@low`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@browser` `@low`
 - [x] TKT-477: A limit without a time, that does not exist or lacks its offset marks the Field and blocks the review, and is still there after another Field was opened.\
-      `@TICKET-TYPE-UI-0001` `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-TYPE-UI-0001` `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-478: A limit of which only a part is typed, such as a date without its year, blocks the review after another Field was opened, and does not count as no limit.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-479: Such a limit also blocks the review when the sheet was closed with Escape.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@browser` `@medium`
 - [x] TKT-480: An unfinished limit says what is missing when its Field is opened again.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@feature` `@low`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@browser` `@low`
 - [x] TKT-481: When the time zone cannot be read, date-time limits are locked, and a version with other changes keeps them.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@feature` `@high`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@browser` `@high`
 - [x] TKT-482: A minimum may equal the maximum but not be later, compared as moments, also inside a repeated hour.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@TICKET-FIELD-BR-0002` `@feature` `@medium`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@TICKET-FIELD-BR-0002` `@browser` `@medium`
 - [x] TKT-483: A date-time limit entered again as the same moment is no change, and its other offset is one.\
       `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@unit` `@medium`
 - [x] TKT-484: Clearing a date-time limit removes it from the new version, and a date without a time does not.\
-      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@feature` `@medium`
+      `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@browser` `@medium`
 - [ ] TKT-485: The editor with date-time limits looks as approved beside the list and in the sheet on a phone.\
       `@TICKET-FIELD-UI-0001` `@GENERAL-FR-0005` `@visual` `@medium`
 
@@ -348,38 +348,38 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 - [ ] TKT-486: A User edits a comment, sees it marked as edited, reads the difference, deletes it, sees the tombstone and restores it, and all of it is there after a reload.\
       `@TICKET-FR-0013` `@TICKET-FR-0014` `@e2e` `@high`
 - [ ] TKT-487: Edit, Delete, Restore and revision history are offered only to those who may use them on that comment.\
-      `@TICKET-UI-0007` `@feature` `@high`
+      `@TICKET-UI-0007` `@browser` `@high`
 - [x] TKT-488: A refused save of an edit keeps the entered text and says that it was not saved.\
-      `@TICKET-UI-0007` `@feature` `@high`
+      `@TICKET-UI-0007` `@browser` `@high`
 - [ ] TKT-489: A failed or out-of-date edit keeps the entered text and says why, and an edit is sent once, also after leaving and coming back.\
-      `@TICKET-UI-0006` `@feature` `@high`
+      `@TICKET-UI-0006` `@browser` `@high`
 - [ ] TKT-490: An unsent edit survives tabs, views and editing the Ticket, and cancelling or leaving the page asks before it is lost.\
-      `@TICKET-UI-0006` `@feature` `@high`
+      `@TICKET-UI-0006` `@browser` `@high`
 - [x] TKT-491: Delete asks for confirmation, a cancelled delete sends nothing, and a confirmed one shows the tombstone without the text until it is restored.\
-      `@TICKET-UI-0007` `@feature` `@high`
+      `@TICKET-UI-0007` `@browser` `@high`
 - [ ] TKT-492: A refused or failed delete or restore leaves the comment as it was and says so.\
-      `@TICKET-UI-0007` `@feature` `@high`
+      `@TICKET-UI-0007` `@browser` `@high`
 - [ ] TKT-493: After a delete the text and its revisions are gone from the screen, also from an open history, after changing order or page and after coming back.\
-      `@TICKET-FR-0014` `@feature` `@high`
+      `@TICKET-FR-0014` `@browser` `@high`
 - [ ] TKT-494: A tombstone past its deadline offers no Restore, and a Restore pressed on a page opened earlier is explained and leaves the tombstone.\
-      `@TICKET-FR-0015` `@feature` `@high`
+      `@TICKET-FR-0015` `@browser` `@high`
 - [ ] TKT-495: The edited mark has a name for assistive technology, works with the keyboard, shows the last edit time in the account's time zone, and history returns the focus to it.\
-      `@TICKET-UI-0007` `@GENERAL-FR-0004` `@feature` `@medium`
+      `@TICKET-UI-0007` `@GENERAL-FR-0004` `@browser` `@medium`
 - [ ] TKT-496: Tombstone, edit and history texts appear in every interface language.\
       `@GENERAL-FR-0002` `@unit` `@low`
 - [ ] TKT-497: Revision history shows Markdown and HTML in a comment safely, without running or loading anything from it.\
-      `@TICKET-UI-0007` `@feature` `@high`
+      `@TICKET-UI-0007` `@browser` `@high`
 - [x] TKT-498: A temporary comment order reorders across all pages, saves nothing to the account and is gone when the discussion is opened again.\
-      `@TICKET-FR-0012` `@feature` `@high`
+      `@TICKET-FR-0012` `@browser` `@high`
 - [ ] TKT-499: The order controls of the list and of a discussion start from a saved oldest first, the list reorders across all pages at once, and neither writes to the address or the browser.\
-      `@TICKET-FR-0012` `@feature` `@high`
+      `@TICKET-FR-0012` `@browser` `@high`
 - [ ] TKT-500: A temporary order is gone after a reload, after leaving the Ticket and, for comments, after switching discussions, and the two controls never affect each other.\
-      `@TICKET-FR-0012` `@component` `@medium`
+      `@TICKET-FR-0012` `@browser` `@medium`
 - [x] TKT-501: A save refused because somebody deleted the comment meanwhile keeps the entered text readable and says why.\
-      `@TICKET-UI-0007` `@feature` `@high`
+      `@TICKET-UI-0007` `@browser` `@high`
 - [ ] TKT-502: When the comment changed after editing began, its current text is shown before a save can replace it.\
-      `@TICKET-UI-0007` `@feature` `@high`
+      `@TICKET-UI-0007` `@browser` `@high`
 - [x] TKT-503: The retention field in Settings does not send an invalid number, saves a valid one, and is absent for whoever may not read it.\
-      `@TICKET-FR-0015` `@feature` `@medium`
+      `@TICKET-FR-0015` `@browser` `@medium`
 - [ ] TKT-504: With newest first, a confirmed comment is shown on the page that holds it, and an unsent text survives a change of order.\
-      `@TICKET-UI-0006` `@feature` `@high`
+      `@TICKET-UI-0006` `@browser` `@high`

@@ -87,7 +87,7 @@ test("inserts the server replacement with native CodeMirror keyboard completion"
 
 test(
   "discards late completion results after the draft changes",
-  { meta: { testcase: ["TKT-331:K6XlomHA"] } },
+  { meta: { testcase: ["TKT-331:64jJ2noU"] } },
   async () => {
     const pending =
       Promise.withResolvers<
@@ -205,7 +205,7 @@ test("renders and clears source-located diagnostics", async () => {
 
 test(
   "rejects a visible completion when its authorization is revoked before selection",
-  { meta: { testcase: ["TKT-331:K6XlomHA"] } },
+  { meta: { testcase: ["TKT-331:64jJ2noU"] } },
   async () => {
     const changed = vi.fn();
     const source = "object.est";

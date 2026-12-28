@@ -86,11 +86,11 @@ Requirements: [tickets.md](../../docs/product/tickets.md).
 - [ ] TKT-019: A new Template version never rounds a longer number limit that was set through the API.\
       `@TICKET-FIELD-BR-0002` `@unit` `@high`
 - [ ] TKT-020: The Ticket form says why it refuses a long number and keeps the input.\
-      `@TICKET-FIELD-BR-0002` `@TICKET-UI-0002` `@feature` `@medium`
+      `@TICKET-FIELD-BR-0002` `@TICKET-UI-0002` `@browser` `@medium`
 - [ ] TKT-021: The Template editor says that a number limit has too many digits.\
-      `@TICKET-FIELD-BR-0002` `@TICKET-FIELD-UI-0001` `@feature` `@medium`
+      `@TICKET-FIELD-BR-0002` `@TICKET-FIELD-UI-0001` `@browser` `@medium`
 - [ ] TKT-022: A refused Ticket value is explained in the interface language.\
-      `@GENERAL-FR-0002` `@TICKET-UI-0002` `@feature` `@medium`
+      `@GENERAL-FR-0002` `@TICKET-UI-0002` `@browser` `@medium`
 
 ## Types
 

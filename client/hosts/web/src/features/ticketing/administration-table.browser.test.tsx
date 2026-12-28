@@ -40,7 +40,7 @@ test.each([
     meta: {
       requirement: ["TICKET-TYPE-UI-0001"],
       issue: ["taskmigo/taskmigo#667", "taskmigo/taskmigo#671"],
-      testcase: ["TKT-442:IqVV9-TO"],
+      testcase: ["TKT-442:e1c2c4aO"],
     },
   },
   async (_, Management) => {

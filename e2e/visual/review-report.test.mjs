@@ -209,7 +209,7 @@ test("capture failure diagnostics group projects and distinguish partial candida
             {
               message:
                 "\u001b[31mError: expect(locator).toHaveText(expected) failed\u001b[0m\nReceived: SECRET <script>",
-              location: { file: "/runner/e2e/visual/screens.spec.ts", line: 366 },
+              location: { file: "/runner/e2e/visual/screens.visual.spec.ts", line: 366 },
             },
           ],
         },
@@ -220,7 +220,7 @@ test("capture failure diagnostics group projects and distinguish partial candida
       JSON.stringify({
         stats: { expected: 40, unexpected: 2, skipped: 0, flaky: 0 },
         errors: [],
-        suites: [{ specs: [{ title: "Ticket detail", file: "screens.spec.ts", tests }] }],
+        suites: [{ specs: [{ title: "Ticket detail", file: "screens.visual.spec.ts", tests }] }],
       }),
     );
     const metadata = prepare(evidence, output, {
@@ -234,7 +234,7 @@ test("capture failure diagnostics group projects and distinguish partial candida
     const summary = renderSummary(metadata, { ...environment, comparison: "skipped" });
     assert.match(summary, /Capture failed/);
     assert.match(summary, /40 passed · 2 failed/);
-    assert.match(summary, /Assertion failed: toHaveText \(screens\.spec\.ts:366\)/);
+    assert.match(summary, /Assertion failed: toHaveText \(screens\.visual\.spec\.ts:366\)/);
     assert.match(summary, /Comparison did not run/);
     assert.doesNotMatch(summary, /SECRET|<script>|\u001b/);
     const page = readFileSync(join(output, "reviews/screens/ticket-type-appearance/default.md"), "utf8");

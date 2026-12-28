@@ -229,7 +229,7 @@ jobs:
         run: pnpm test:sdk-dx
 
       - name: Test with coverage
-        run: pnpm test --coverage --project unit --project redis --maxWorkers=2
+        run: pnpm test --coverage --project unit --project integration --maxWorkers=2
 
       # Exhaustive color conversion is outside the coverage gate's scope.
       - name: Test without coverage

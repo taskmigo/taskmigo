@@ -13,7 +13,7 @@ Every case has a unique, immutable `TKT-NNN` ID and a human-readable name. Put a
       `@TICKET-FIELD-FR-0004` `@unit` `@medium`
 ```
 
-Each case has one or more active requirement IDs, or the explicit tag `@none`, exactly one layer and exactly one risk. `@none` cannot appear with a requirement. Allowed layers are `unit`, `integration`, `component`, `feature`, `visual` and `e2e`; risks are `high`, `medium` and `low`.
+Each case has one or more active requirement IDs, or the explicit tag `@none`, exactly one layer and exactly one risk. `@none` cannot appear with a requirement. Allowed layers are `unit`, `integration`, `browser`, `visual` and `e2e`; risks are `high`, `medium` and `low`.
 
 IDs are global across catalogue files. Keep them when moving or rewording cases. Retire an ID only when a case is removed intentionally: add its issue and reason to [retired-ids.json](retired-ids.json). The policy compares the registry with the base revision and rejects reuse or removal of retired identities.
 

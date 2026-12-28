@@ -175,9 +175,9 @@ try {
   const reproduction = reproduceChanged(capture, offline.report, (selection) => {
     assert.ok(selection, "Real mismatch must select exact native owners without falling back");
     assert.deepEqual(selection.lines, [
-      "[desktop-light] › screens.spec.ts › Home",
-      "[large-desktop-light] › screens.spec.ts › Home",
-      "[tablet-landscape-light] › screens.spec.ts › Home",
+      "[desktop-light] › screens.visual.spec.ts › Home",
+      "[large-desktop-light] › screens.visual.spec.ts › Home",
+      "[tablet-landscape-light] › screens.visual.spec.ts › Home",
     ]);
     const list = join(root, "selection.txt");
     writeFileSync(list, selection.lines.join("\n") + "\n");

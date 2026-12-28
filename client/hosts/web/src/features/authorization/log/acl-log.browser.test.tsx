@@ -93,7 +93,7 @@ describe(
 
     test(
       "keeps the decision about the API call apart from the one about the object",
-      { meta: { testcase: ["TKT-177:TRdvcXo5"] } },
+      { meta: { testcase: ["TKT-177:FRlGX2TM"] } },
       async () => {
         open(<AclLogDetail id={requestId} />);
 
@@ -128,7 +128,7 @@ describe(
 
     test(
       "shows the decision about the access that a request gives as its own step",
-      { meta: { issue: ["taskmigo/taskmigo#702"], testcase: ["TKT-800:bFWlE4X1"] } },
+      { meta: { issue: ["taskmigo/taskmigo#702"], testcase: ["TKT-800:6HB_c_6G"] } },
       async () => {
         open(<AclLogDetail id={requestId} />, {
           ...found({
@@ -148,7 +148,7 @@ describe(
 
     test(
       "has no step for the access when the request gives none",
-      { meta: { testcase: ["TKT-800:bFWlE4X1"] } },
+      { meta: { testcase: ["TKT-800:6HB_c_6G"] } },
       async () => {
         open(<AclLogDetail id={requestId} />);
 
@@ -175,7 +175,7 @@ describe(
 
     test(
       "separates the Statements that did not take part and says why",
-      { meta: { testcase: ["TKT-177:TRdvcXo5"] } },
+      { meta: { testcase: ["TKT-177:FRlGX2TM"] } },
       async () => {
         const { statements } = open(<AclLogDetail id={requestId} />);
 
@@ -208,7 +208,7 @@ describe(
 
     test(
       "an error carries the Request ID that an administrator needs",
-      { meta: { requirement: ["AUTHORIZATION-UI-0005"], testcase: ["TKT-179:N_pJHFfa"] } },
+      { meta: { requirement: ["AUTHORIZATION-UI-0005"], testcase: ["TKT-179:fHZZvIgt"] } },
       async () => {
         const failed = "0198b1c2-0000-7000-8000-0000000000ff";
         open(<AclLogDetail id={requestId} />, { get: async () => ({ ok: false, status: 403, requestId: failed }) });

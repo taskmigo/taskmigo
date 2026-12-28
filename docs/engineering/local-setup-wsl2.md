@@ -381,7 +381,7 @@ These commands come from [CONTRIBUTING.md](../../CONTRIBUTING.md#verification). 
 pnpm run format:check                       # repository root
 (cd server && ./gradlew --no-daemon build)  # needs Docker for Testcontainers
 (cd client && pnpm lint && pnpm typecheck)
-(cd client && pnpm test --coverage --project unit --project redis)  # needs Docker for Redis
+(cd client && pnpm test --coverage --project unit --project integration)  # needs Docker for Redis
 (cd client && pnpm test --project browser --project color)  # needs the Playwright browsers
 ```
 

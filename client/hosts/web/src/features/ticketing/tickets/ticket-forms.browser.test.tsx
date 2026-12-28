@@ -153,7 +153,7 @@ test(
     timeout: 30_000,
     meta: {
       requirement: ["TICKET-UI-0002", "TICKET-FIELD-FR-0009"],
-      testcase: ["TKT-369:X9BUz5zm", "TKT-372:M0A2P3KY", "TKT-380:m8Gfv-V3"],
+      testcase: ["TKT-369:KHkeTYGs", "TKT-372:OfXME2P_", "TKT-380:-Wk1B3JG"],
     },
   },
   async () => {
@@ -194,7 +194,7 @@ test(
 
 test(
   "saving an unchanged Ticket closes the editor without a request",
-  { meta: { testcase: ["TKT-370:QPLh4byU", "TKT-377:7cK7Gu3k", "TKT-388:1Yi9WcSn"] } },
+  { meta: { testcase: ["TKT-370:5WF64Alg", "TKT-377:zjF2jnXv", "TKT-388:KELO-NEw"] } },
   async () => {
     // A one-line input shows no line break, which must not count as a change.
     read.mockResolvedValue(ticketWith({ customFields: { ...stored, team: "Network\nand mail" } }));
@@ -210,7 +210,7 @@ test(
 
 test(
   "a saved Ticket can be edited again once its saved values are read back",
-  { meta: { requirement: ["TICKET-UI-0004"], testcase: ["TKT-373:wtpGUmHs", "TKT-374:BY-gjQgL"] } },
+  { meta: { requirement: ["TICKET-UI-0004"], testcase: ["TKT-373:CYnTwBZU", "TKT-374:cqx52r0U"] } },
   async () => {
     const reading = Promise.withResolvers<unknown>();
     await edit();
@@ -231,7 +231,7 @@ test(
 
 test(
   "a Ticket saved while the connection drops can be edited again once it is read back online",
-  { meta: { requirement: ["TICKET-UI-0004"], testcase: ["TKT-375:CDxX5lr_"] } },
+  { meta: { requirement: ["TICKET-UI-0004"], testcase: ["TKT-375:MSCCsU0p"] } },
   async () => {
     const saving = Promise.withResolvers<unknown>();
     onTestFinished(() => onlineManager.setOnline(true));
@@ -253,7 +253,7 @@ test(
 
 test(
   "a saved Ticket that cannot be read back offers a retry and no form with the old values",
-  { meta: { requirement: ["TICKET-UI-0004"], testcase: ["TKT-376:aFOQHntU"] } },
+  { meta: { requirement: ["TICKET-UI-0004"], testcase: ["TKT-376:yJUinUfq"] } },
   async () => {
     await edit();
     await userEvent.fill(input("team"), "Support");
@@ -271,7 +271,7 @@ test(
 
 test(
   "a refused edit keeps every value and can be sent again unchanged",
-  { meta: { requirement: ["TICKET-UI-0002"], testcase: ["TKT-371:bnyRMSzC"] } },
+  { meta: { requirement: ["TICKET-UI-0002"], testcase: ["TKT-371:hjonhauO"] } },
   async () => {
     update.mockResolvedValueOnce({ ok: false, status: 403 });
     await edit();
@@ -292,7 +292,7 @@ test(
 
 test(
   "a new Ticket sends the entered values once and leaves out the empty ones",
-  { meta: { requirement: ["TICKET-UI-0002"], testcase: ["TKT-350:l3cOlowJ"] } },
+  { meta: { requirement: ["TICKET-UI-0002"], testcase: ["TKT-350:kg0bXLVN"] } },
   async () => {
     const { promise, resolve } = Promise.withResolvers<unknown>();
     create.mockReturnValueOnce(promise);
@@ -330,7 +330,7 @@ test(
 
 test(
   "another Ticket type starts with empty fields and keeps the title and status",
-  { meta: { testcase: ["TKT-348:s0mB8bgm", "TKT-349:RhLkIZXE"] } },
+  { meta: { testcase: ["TKT-348:9kb43wA_", "TKT-349:Lqr-1C0g"] } },
   async () => {
     show(<CreateTicket />);
     await choose("Ticket type", "Incident");
@@ -361,7 +361,7 @@ test(
 
 test(
   "a value that the browser accepts but the Template does not is explained before it is sent",
-  { meta: { requirement: ["TICKET-FIELD-BR-0002", "TICKET-UI-0002"], testcase: ["TKT-351:F4p9ykE2"] } },
+  { meta: { requirement: ["TICKET-FIELD-BR-0002", "TICKET-UI-0002"], testcase: ["TKT-351:k7myFv83"] } },
   async () => {
     show(<CreateTicket />);
     await choose("Ticket type", "Incident");
@@ -461,7 +461,7 @@ const patches = () => update.mock.calls.map(([{ patch }]) => patch);
 describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-UI-0002", "TICKET-UI-0004"] } }, () => {
   test(
     "of a new Ticket is in the time zone of the account; a date has none",
-    { meta: { testcase: ["TKT-379:zrTxiKWt", "TKT-382:eMAcb3Ob"] } },
+    { meta: { testcase: ["TKT-379:tj2MSD8T", "TKT-382:qRmo5hke"] } },
     async () => {
       await createIn(settingsIn("America/New_York"), "Incident");
       await userEvent.fill(input("day"), "2026-07-01");
@@ -480,7 +480,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
 
   test.each(["America/New_York", "Asia/Nowhere"])(
     "follows the rules of the server in %s, not the browser's",
-    { meta: { testcase: ["TKT-251:hf6DdexE", "TKT-379:zrTxiKWt"] } },
+    { meta: { testcase: ["TKT-251:qBbhtE3Y", "TKT-379:tj2MSD8T"] } },
     async (name) => {
       await createIn({ timeZone: name, timeZoneRules: { name, initialOffset: 7.5 * 3600, changes: [] } }, "Incident");
       await enterDue("2026-07-01", "21:30");
@@ -498,7 +498,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
       timeout: 30_000,
       meta: {
         requirement: ["GENERAL-AC-0010", "GENERAL-AC-0011"],
-        testcase: ["TKT-383:G6wa3sd4", "TKT-384:4SbcyzsN", "TKT-401:IRUqXvZr"],
+        testcase: ["TKT-383:K9SRF3f1", "TKT-384:Th3TMwGB", "TKT-401:JRK7xQf6"],
       },
     },
     async () => {
@@ -546,7 +546,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
 
   test(
     "outside its limits is refused, and the limits read in the time zone of the account",
-    { meta: { testcase: ["TKT-397:R9Lrnk2l", "TKT-398:MQdxFG9n"] } },
+    { meta: { testcase: ["TKT-397:QV7kKqxY", "TKT-398:TUAHUz1y"] } },
     async () => {
       await createIn(settingsIn("Asia/Tokyo"), "Deployment");
 
@@ -567,7 +567,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
 
   test(
     "after the last moment that the server can read is not sent",
-    { meta: { testcase: ["TKT-409:c8c0Lr18"] } },
+    { meta: { testcase: ["TKT-409:7ekGwhvE"] } },
     async () => {
       await createIn(settingsIn("America/New_York"), "Incident");
       await enterDue("9999-12-31", "19:00");
@@ -585,7 +585,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
 
   test(
     "that occurs twice is within its limits only with the offset that is",
-    { meta: { testcase: ["TKT-399:RJYQU4lG"] } },
+    { meta: { testcase: ["TKT-399:Kw1OIe5x"] } },
     async () => {
       await createIn(settingsIn("America/New_York"), "Cutover");
       await enterDue("2026-11-01", "01:30");
@@ -606,7 +606,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
     ["America/New_York", "2026-11-01T06:30:00Z", "(UTC-05:00)", "01:30"],
   ] as const)(
     "in %s that is entered again as it was is not sent",
-    { meta: { testcase: ["TKT-388:1Yi9WcSn"] } },
+    { meta: { testcase: ["TKT-388:KELO-NEw"] } },
     async (zone, dueAt, offset, time) => {
       await editIn(zone, dueAt);
       await expect.element(due).toHaveTextContent(`${zone} ${offset}`);
@@ -623,7 +623,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
     },
   );
 
-  test("that occurs twice can move to its other offset", { meta: { testcase: ["TKT-387:SaAAT7zV"] } }, async () => {
+  test("that occurs twice can move to its other offset", { meta: { testcase: ["TKT-387:YlGyyQQT"] } }, async () => {
     await editIn("America/New_York", "2026-11-01T06:30:00Z");
     await expect.element(button("UTC-05:00")).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(button("UTC-04:00"));
@@ -635,7 +635,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
 
   test(
     "without its time is refused, and an emptied one is removed",
-    { meta: { testcase: ["TKT-400:TPXR3u29"] } },
+    { meta: { testcase: ["TKT-400:2DYFMBnN"] } },
     async () => {
       await editIn("Asia/Ho_Chi_Minh", "2026-12-24T09:30:00Z");
       await userEvent.fill(input("due, time"), "");
@@ -653,7 +653,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
 
   test(
     "keeps the time zone of its form, and shows in the new one after the save",
-    { meta: { requirement: ["GENERAL-AC-0012"], testcase: ["TKT-391:2VbIewh5", "TKT-392:eMx1L5kh"] } },
+    { meta: { requirement: ["GENERAL-AC-0012"], testcase: ["TKT-391:tT6e9vN2", "TKT-392:ngEqSDf-"] } },
     async () => {
       await editIn("Asia/Ho_Chi_Minh", "2026-12-24T09:30:00Z");
       await userEvent.fill(input("due, time"), "10:00");
@@ -673,7 +673,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
 
   test(
     "of a new Ticket keeps the time zone that applied when the first one appeared",
-    { meta: { testcase: ["TKT-391:2VbIewh5"] } },
+    { meta: { testcase: ["TKT-391:tT6e9vN2"] } },
     async () => {
       show(
         <>
@@ -695,7 +695,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
 
   test(
     "stays as it is while the time zone cannot be read, and other values are saved",
-    { meta: { testcase: ["TKT-394:F2DzoQlp"] } },
+    { meta: { testcase: ["TKT-394:koChOqU8"] } },
     async () => {
       account.mockResolvedValue({ ok: false, status: 503 });
       show(<TicketDetail id={id} />);
@@ -714,7 +714,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
 
   test(
     "can be entered once the time zone is there, and other values stay",
-    { meta: { testcase: ["TKT-393:bIi49jqN", "TKT-395:xwVeLo6F"] } },
+    { meta: { testcase: ["TKT-393:pbQ265zN", "TKT-395:BcB6xEcI"] } },
     async () => {
       const first = Promise.withResolvers<unknown>();
       account.mockReturnValueOnce(first.promise).mockResolvedValue(ok(settingsIn("Asia/Ho_Chi_Minh")));
@@ -751,7 +751,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
 
   test(
     "that is optional does not stop a new Ticket while the time zone cannot be read",
-    { meta: { testcase: ["TKT-396:7A1taBUV"] } },
+    { meta: { testcase: ["TKT-396:QNi_53oD"] } },
     async () => {
       account.mockResolvedValue({ ok: false, status: 503 });
       show(<CreateTicket />);
@@ -768,7 +768,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
 
   test(
     "that is required stops a new Ticket while the time zone cannot be read",
-    { meta: { testcase: ["TKT-396:7A1taBUV"] } },
+    { meta: { testcase: ["TKT-396:QNi_53oD"] } },
     async () => {
       account.mockResolvedValue({ ok: false, status: 503 });
       show(<CreateTicket />, [type("release", "Release", [field("due", "DATETIME", {}, true)])]);

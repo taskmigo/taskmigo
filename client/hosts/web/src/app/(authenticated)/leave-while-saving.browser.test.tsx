@@ -125,7 +125,7 @@ describe.for([
   "saving a $name",
   { meta: { requirement: ["USER-UI-0005", "GROUP-UI-0002", "WORKSPACE-UI-0007"] } },
   ({ screen, field }) => {
-    test("keeps the confirmation until the answer is there", { meta: { testcase: ["TKT-273:nd2wJZ7g"] } }, async () => {
+    test("keeps the confirmation until the answer is there", { meta: { testcase: ["TKT-273:N60zZebg"] } }, async () => {
       const answer = await save(screen, field);
       await userEvent.keyboard("{Escape}");
       await settle();
@@ -138,7 +138,7 @@ describe.for([
       await expect.element(page.getByRole("button", { name: "Save changes" })).toBeDisabled();
     });
 
-    test("does not disturb the page the user left for", { meta: { testcase: ["TKT-579:zwisNz9I"] } }, async () => {
+    test("does not disturb the page the user left for", { meta: { testcase: ["TKT-579:SlrQ55q5"] } }, async () => {
       const answer = await save(screen, field);
       await leave();
 
@@ -257,12 +257,12 @@ describe.for([
     {
       meta: {
         testcase: [
-          "TKT-263:DpqfPFe1",
-          "TKT-264:Jg1UytDT",
-          "TKT-304:9KqxVyLJ",
-          "TKT-305:Yy2E8qb6",
-          "TKT-352:gy3ATJZh",
-          "TKT-461:zf3BUSg5",
+          "TKT-263:77aAHyXk",
+          "TKT-264:0O5rOkL4",
+          "TKT-304:7Jj7N80f",
+          "TKT-305:XTErVGzN",
+          "TKT-352:2zx-vkeM",
+          "TKT-461:5SvVYUWz",
         ],
       },
     },
@@ -281,7 +281,7 @@ describe.for([
     },
   );
 
-  test("does not disturb the page the user left for", { meta: { testcase: ["TKT-579:zwisNz9I"] } }, async () => {
+  test("does not disturb the page the user left for", { meta: { testcase: ["TKT-579:SlrQ55q5"] } }, async () => {
     const { answer } = await send();
     await leave();
 

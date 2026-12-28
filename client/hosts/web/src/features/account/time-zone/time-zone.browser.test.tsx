@@ -98,7 +98,7 @@ const suggestion = page.getByRole("region", { name: "Time zone suggestion" });
 describe("times", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] } }, () => {
   test(
     "show in the account's time zone, whatever the device says",
-    { meta: { testcase: ["TKT-225:EM7Z6TAd"] } },
+    { meta: { testcase: ["TKT-225:jDfbl7qU"] } },
     async () => {
       deviceIn("Asia/Tokyo");
       open("Asia/Ho_Chi_Minh");
@@ -111,7 +111,7 @@ describe("times", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] 
 
   test.each(["vi", "ja"] as const)(
     "follow the format of the language %s with the same time and offset",
-    { meta: { testcase: ["TKT-246:Sx4HE-iW"] } },
+    { meta: { testcase: ["TKT-246:rX9moYic"] } },
     async (locale) => {
       open("Asia/Ho_Chi_Minh", {}, locale);
 
@@ -125,7 +125,7 @@ describe("times", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] 
 
   test(
     "wait for the time zone instead of showing another one",
-    { meta: { testcase: ["TKT-234:1Jm8gRp7"] } },
+    { meta: { testcase: ["TKT-234:cSQqXkxP"] } },
     async () => {
       const answer = Promise.withResolvers<unknown>();
       open("UTC", { get: () => answer.promise });
@@ -144,7 +144,7 @@ describe("times", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] 
 
   test(
     "show in UTC with one notice when the time zone cannot be read",
-    { meta: { testcase: ["TKT-235:eXRkqRny"] } },
+    { meta: { testcase: ["TKT-235:wku4jL7x"] } },
     async () => {
       const get = vi.fn(async (): Promise<unknown> => ok(settings("Asia/Ho_Chi_Minh"))).mockResolvedValueOnce(failed);
       const { change } = open("Asia/Ho_Chi_Minh", { get });
@@ -161,7 +161,7 @@ describe("times", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] 
 
   test(
     "show in UTC with a warning when the chosen time zone is no longer supported",
-    { meta: { testcase: ["TKT-237:JlU6UMzt"] } },
+    { meta: { testcase: ["TKT-237:MeXWwdBG"] } },
     async () => {
       open("Europe/Atlantis");
 
@@ -177,7 +177,7 @@ describe("suggestion", { meta: { requirement: ["WORKSPACE-UI-0009", "GENERAL-AC-
     ["Keep UTC", "UTC", "(UTC+00:00)"],
   ])(
     "%s saves the answer and ends the question",
-    { meta: { testcase: ["TKT-569:6Z5SxnOH"] } },
+    { meta: { testcase: ["TKT-569:3XOf5Fgn"] } },
     async (answer, saved, offset) => {
       deviceIn("Asia/Saigon");
       const { change } = open(unset);
@@ -194,7 +194,7 @@ describe("suggestion", { meta: { requirement: ["WORKSPACE-UI-0009", "GENERAL-AC-
 
   test.each(["UTC", "Etc/GMT-7"])(
     "a device in %s gets no question",
-    { meta: { testcase: ["TKT-571:boGYqHhi"] } },
+    { meta: { testcase: ["TKT-571:4uP-jKXL"] } },
     async (device) => {
       deviceIn(device);
       open(unset);
@@ -204,7 +204,7 @@ describe("suggestion", { meta: { requirement: ["WORKSPACE-UI-0009", "GENERAL-AC-
     },
   );
 
-  test("a failed save keeps the question and says so", { meta: { testcase: ["TKT-572:iD_xzI8n"] } }, async () => {
+  test("a failed save keeps the question and says so", { meta: { testcase: ["TKT-572:QIvjo1xe"] } }, async () => {
     deviceIn("Asia/Ho_Chi_Minh");
     open(unset, { change: async () => failed });
 
@@ -217,7 +217,7 @@ describe("suggestion", { meta: { requirement: ["WORKSPACE-UI-0009", "GENERAL-AC-
 describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-0008"] } }, () => {
   test(
     "an old name finds the current one, and choosing it applies to every time at once",
-    { meta: { testcase: ["TKT-557:5AgxNaxt"] } },
+    { meta: { testcase: ["TKT-557:k3MwTGdw"] } },
     async () => {
       const { timeZones } = open("UTC");
       await expect.element(setting).toHaveTextContent("UTC (UTC+00:00)");
@@ -241,7 +241,7 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
 
   test(
     "UTC can be chosen while nothing is chosen, which ends the question",
-    { meta: { testcase: ["TKT-570:TJ5BsZKk"] } },
+    { meta: { testcase: ["TKT-570:IDPeAJ1M"] } },
     async () => {
       deviceIn("Asia/Ho_Chi_Minh");
       const { change } = open(unset);
@@ -256,7 +256,7 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
 
   test(
     "UTC can be chosen in place of a time zone that is no longer supported",
-    { meta: { testcase: ["TKT-570:TJ5BsZKk"] } },
+    { meta: { testcase: ["TKT-570:IDPeAJ1M"] } },
     async () => {
       open("Europe/Atlantis");
       await expect.element(page.getByRole("alert")).toBeVisible();
@@ -269,7 +269,7 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
 
   test(
     "a choice by keyboard keeps the focus on the field while it is saved",
-    { meta: { testcase: ["TKT-561:UBtWL_Zc"] } },
+    { meta: { testcase: ["TKT-561:5pJQonuC"] } },
     async () => {
       const answer = Promise.withResolvers<unknown>();
       open("UTC", { change: () => answer.promise });
@@ -289,7 +289,7 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
 
   test(
     "the last of two quick choices wins, however late the first answer comes",
-    { meta: { testcase: ["TKT-240:jqL3brQw"] } },
+    { meta: { testcase: ["TKT-240:YYbqFNdu"] } },
     async () => {
       const first = Promise.withResolvers<unknown>();
 
@@ -311,7 +311,7 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
     },
   );
 
-  test("a choice can be taken back while it is being saved", { meta: { testcase: ["TKT-241:XVK_TlCM"] } }, async () => {
+  test("a choice can be taken back while it is being saved", { meta: { testcase: ["TKT-241:9CSxoSxp"] } }, async () => {
     const first = Promise.withResolvers<unknown>();
 
     const change = vi
@@ -333,7 +333,7 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
 
   test(
     "a language and a time zone chosen right after each other are both kept",
-    { meta: { testcase: ["TKT-239:UK2rQXJb"] } },
+    { meta: { testcase: ["TKT-239:j4mbnUbu"] } },
     async () => {
       const answer = Promise.withResolvers<unknown>();
       let saved = settings("UTC");
@@ -362,7 +362,7 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
     },
   );
 
-  test("the current time keeps up with the clock", { meta: { testcase: ["TKT-560:8-BBxKsk"] } }, async () => {
+  test("the current time keeps up with the clock", { meta: { testcase: ["TKT-560:wZNDKHE3"] } }, async () => {
     vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"], now: new Date("2026-12-20T17:59:30Z") });
     open("Asia/Ho_Chi_Minh");
     await expect.element(page.getByText(/It is now/)).toHaveTextContent("Dec 21, 2026, 00:59 (UTC+07:00)");
@@ -376,7 +376,7 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
 
   test(
     "a list that cannot be loaded leaves the time zone alone and can be retried",
-    { meta: { testcase: ["TKT-558:BwurFIEi"] } },
+    { meta: { testcase: ["TKT-558:Iju5LdmF"] } },
     async () => {
       const timeZones = vi.fn(async (): Promise<unknown> => ok(zones)).mockResolvedValueOnce(failed);
       open("Asia/Ho_Chi_Minh", { timeZones });
@@ -392,7 +392,7 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
 
   test(
     "a change whose answer was lost shows as saved when the account has it",
-    { meta: { testcase: ["TKT-243:S9sdzBwD"] } },
+    { meta: { testcase: ["TKT-243:PZy6tRrl"] } },
     async () => {
       let saved = "UTC";
 
@@ -414,7 +414,7 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
     },
   );
 
-  test("a failed change keeps the time zone and says so", { meta: { testcase: ["TKT-559:6OpefmNu"] } }, async () => {
+  test("a failed change keeps the time zone and says so", { meta: { testcase: ["TKT-559:8TQDAt5v"] } }, async () => {
     open("Asia/Ho_Chi_Minh", { change: async () => failed });
     await userEvent.click(setting);
     await userEvent.click(page.getByRole("option", { name: "UTC (UTC+00:00)" }));

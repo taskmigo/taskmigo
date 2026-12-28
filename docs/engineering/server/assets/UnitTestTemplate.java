@@ -27,7 +27,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
  * methods being tested.
  */
 @ExtendWith(MockitoExtension.class)
-class ExampleServiceTest {
+class ExampleServiceUnitTest {
 
     @Mock
     private ExampleRepository exampleRepository;

@@ -98,7 +98,7 @@ const stateLabels = new Map([
 ]);
 
 // The review inventory includes planned screens even if a test stops before its first screenshot.
-// Keep this list aligned with screens.spec.ts; actual candidate and canonical paths are also included.
+// Keep this list aligned with screens.visual.spec.ts; actual candidate and canonical paths are also included.
 export function plannedScreens() {
   const result = [];
   const add = (screen, variants) => {

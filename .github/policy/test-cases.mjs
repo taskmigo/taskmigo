@@ -9,7 +9,7 @@ import { activeRequirementIds, parseRetirements, readRequirements, scanRequireme
 import { layerOf, sources, validateTraceability } from "./test-case-traceability.mjs";
 
 export { layerOf };
-export const layers = ["unit", "integration", "component", "feature", "visual", "e2e"];
+export const layers = ["unit", "integration", "browser", "visual", "e2e"];
 export const risks = ["high", "medium", "low"];
 const idPattern = /^TKT-\d{3}$/;
 const requirementPattern = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-(?:BR|FR|UI|AC)-\d{4}$/;

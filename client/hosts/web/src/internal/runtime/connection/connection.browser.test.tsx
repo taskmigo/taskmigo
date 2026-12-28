@@ -157,7 +157,7 @@ test("host closes before worker readiness without publishing a stale SDK", async
 
 test(
   "worker failure closes pending requests and reports termination",
-  { meta: { testcase: ["TKT-582:2nson3dJ"] } },
+  { meta: { testcase: ["TKT-582:eR90cYzA"] } },
   async () => {
     const worker = createKernelWorker();
     const ready = Promise.withResolvers<SdkClient>();
@@ -289,7 +289,7 @@ test("disconnect and reconnect retain the same document Worker", async () => {
 
 test(
   "a document Worker failure permits a later connection to create a replacement",
-  { timeout: 10_000, meta: { testcase: ["TKT-582:2nson3dJ"] } },
+  { timeout: 10_000, meta: { testcase: ["TKT-582:eR90cYzA"] } },
   async () => {
     const worker = getDocumentWorker();
     const terminate = vi.spyOn(worker, "terminate");

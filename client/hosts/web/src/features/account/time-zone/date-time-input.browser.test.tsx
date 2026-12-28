@@ -87,7 +87,7 @@ const type = async (input: Locator, keys: string) => {
 describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }, () => {
   test(
     "reads the entry in the account's time zone and names it with the offset of that date",
-    { meta: { testcase: ["TKT-381:p3EP0HDz"] } },
+    { meta: { testcase: ["TKT-381:BAV6yn5Q"] } },
     async () => {
       openIn("America/New_York");
       await userEvent.fill(date, "2026-07-01");
@@ -111,7 +111,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
 
   test(
     "explains a time that does not exist",
-    { meta: { requirement: ["GENERAL-AC-0010"], testcase: ["TKT-383:G6wa3sd4", "TKT-410:ze-8GI5X"] } },
+    { meta: { requirement: ["GENERAL-AC-0010"], testcase: ["TKT-383:K9SRF3f1", "TKT-410:veiEKnEu"] } },
     async () => {
       openIn("America/New_York");
       await userEvent.fill(date, "2026-03-08");
@@ -128,7 +128,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
 
   test(
     "asks which of two moments is meant",
-    { meta: { requirement: ["GENERAL-AC-0011"], testcase: ["TKT-384:4SbcyzsN", "TKT-385:dJZLwVRt"] } },
+    { meta: { requirement: ["GENERAL-AC-0011"], testcase: ["TKT-384:Th3TMwGB", "TKT-385:3bdSZQGY"] } },
     async () => {
       openIn("America/New_York");
       await userEvent.fill(date, "2026-11-01");
@@ -159,7 +159,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
 
   test(
     "refuses a date without a time and allows no value at all",
-    { meta: { testcase: ["TKT-410:ze-8GI5X"] } },
+    { meta: { testcase: ["TKT-410:veiEKnEu"] } },
     async () => {
       saved.mockClear();
       openIn("Asia/Ho_Chi_Minh");
@@ -178,7 +178,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
 
   test(
     "states its limits, each with the offset of its own date",
-    { meta: { testcase: ["TKT-397:R9Lrnk2l", "TKT-410:ze-8GI5X"] } },
+    { meta: { testcase: ["TKT-397:QV7kKqxY", "TKT-410:veiEKnEu"] } },
     async () => {
       openIn("America/New_York", { minimum: "2026-07-01T13:00:00Z", maximum: "2026-12-31T17:00:07Z" });
 
@@ -193,7 +193,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
     ["2026-12-22", "This is after the last accepted time."],
   ])(
     "refuses %s outside its limits, but not the limits themselves",
-    { meta: { testcase: ["TKT-398:MQdxFG9n"] } },
+    { meta: { testcase: ["TKT-398:TUAHUz1y"] } },
     async (outside, reason) => {
       openIn("Asia/Tokyo", { minimum: "2026-12-20T02:00:00Z", maximum: "2026-12-21T02:00:00Z" });
       await userEvent.fill(date, outside);
@@ -212,7 +212,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
     await expect.element(due).toHaveTextContent("2026年7月1日 09:00 (UTC-04:00) or later");
   });
 
-  test("keeps every key while a date and a time are typed", { meta: { testcase: ["TKT-403:6XCREz59"] } }, async () => {
+  test("keeps every key while a date and a time are typed", { meta: { testcase: ["TKT-403:LJFZauYw"] } }, async () => {
     // WebKit moves on to AM and PM only when it is told to.
     const [dateKeys, timeKeys] = ["11/01/2026", "01:30{ArrowRight}AM"];
     const plainDate = await typePlainly("date", "", dateKeys);
@@ -227,7 +227,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
 
   test.each(["05", "00", "{ArrowUp}{ArrowUp}"])(
     "keeps the hour and minute while %s is typed as seconds",
-    { meta: { testcase: ["TKT-404:bcSgsLE0"] } },
+    { meta: { testcase: ["TKT-404:W67AZ105"] } },
     async (keys) => {
       const toSeconds = "{ArrowRight}{ArrowRight}" + keys;
       const plain = await typePlainly("time", "09:30:59", toSeconds);
@@ -244,7 +244,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
 
   test(
     "keeps the chosen offset while another time that occurs twice is entered",
-    { meta: { testcase: ["TKT-386:AzdukOvV"] } },
+    { meta: { testcase: ["TKT-386:tel2sLY3"] } },
     async () => {
       openIn("America/New_York", { stored: "2026-11-01T06:30:00Z" });
       await userEvent.fill(time, "00:30");
@@ -258,7 +258,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
 
   test(
     "does not take a date of which only a part is typed for no value",
-    { meta: { testcase: ["TKT-406:pOwqBUTO"] } },
+    { meta: { testcase: ["TKT-406:3gvUxKmJ"] } },
     async () => {
       const { halfTyped } = await typePlainly("date", "", "12/31");
       openIn("America/New_York");
@@ -272,7 +272,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
 
   test(
     "removes a stored value as soon as its last part is cleared, before the input is left",
-    { meta: { testcase: ["TKT-407:WDbDuy9g"] } },
+    { meta: { testcase: ["TKT-407:WAmQCPyO"] } },
     async () => {
       const keys = "{Backspace}{ArrowRight}".repeat(3);
       const plain = await typePlainly("time", "09:30", keys);
@@ -287,7 +287,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
 
   test(
     "lets the keyboard choose which of two moments is meant",
-    { meta: { testcase: ["TKT-411:yXJs34Se"] } },
+    { meta: { testcase: ["TKT-411:qefOTPYP"] } },
     async () => {
       openIn("America/New_York");
       await userEvent.fill(date, "2026-11-01");
@@ -304,7 +304,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
 describe("the time zone of an open form", { meta: { requirement: ["GENERAL-FR-0005"] } }, () => {
   test(
     "stays when the account changes",
-    { meta: { requirement: ["GENERAL-AC-0012"], testcase: ["TKT-391:2VbIewh5"] } },
+    { meta: { requirement: ["GENERAL-AC-0012"], testcase: ["TKT-391:tT6e9vN2"] } },
     async () => {
       openIn("Asia/Ho_Chi_Minh");
       await userEvent.fill(date, "2026-12-20");
@@ -320,7 +320,7 @@ describe("the time zone of an open form", { meta: { requirement: ["GENERAL-FR-00
     },
   );
 
-  test("locks the value until the time zone can be read", { meta: { testcase: ["TKT-393:bIi49jqN"] } }, async () => {
+  test("locks the value until the time zone can be read", { meta: { testcase: ["TKT-393:pbQ265zN"] } }, async () => {
     const answer = Promise.withResolvers<unknown>();
     const get = vi.fn(async () => settings("Asia/Ho_Chi_Minh") as unknown).mockReturnValueOnce(answer.promise);
     const client = open(get, { stored: "2026-12-20T18:00:00Z" });

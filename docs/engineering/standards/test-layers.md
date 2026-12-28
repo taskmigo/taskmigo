@@ -12,25 +12,59 @@ Put a test at the lowest layer that still proves the behavior. A failure then po
 
 ## Responsibilities
 
-| Layer              | Tool                                                      | Owns                                                                                                      | Does not own                                                       |
-| ------------------ | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Unit               | Vitest Node, JUnit                                        | Pure logic, data transformations and business rules                                                       | Anything that needs a browser, a Spring context or a database      |
-| Server integration | JUnit with Testcontainers                                 | Database constraints, transactions, authorization, and HTTP status, error code and body                   | Every combination that a unit test already proves                  |
-| Component          | Vitest Browser Mode in `client/packages/ui`               | States, keyboard, pointer, touch, focus and accessibility of `@taskmigo/ui`                               | API calls and business data                                        |
-| Feature            | Vitest Browser Mode with a fake SDK in `client/hosts/web` | Forms, lists and dialogs of one feature: loading, failure, retry and preserved input                      | Behavior inside a shared component                                 |
-| Visual             | Playwright on the production build with mock HTTP         | Approved screenshots, responsive layout and themes                                                        | Business flows, keyboard behavior, form values and request content |
-| End-to-end         | Playwright on Kubernetes                                  | Critical journeys and real boundaries: sign-in, sessions, the BFF, persistence, several pods and recovery | Faked responses and every invalid input                            |
+A layer is what a test needs in order to run.
 
-Accessibility is checked with axe-core at the component and feature layers, and supplemented by manual review.
+| Layer       | Needs                                                      | Owns                                                                                                                  | Does not own                                                       |
+| ----------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Unit        | Node.js or a JVM (Vitest, JUnit), with jsdom where useful  | Pure logic, data transformations, business rules and architecture rules                                               | Anything that needs a real browser or database                     |
+| Browser     | A real browser and a fake backend (Vitest Browser Mode)    | States, keyboard, pointer, touch, focus and accessibility of components; forms, lists and dialogs; the client runtime | A real backend and its business rules                              |
+| Integration | A real database or Redis, or the whole application context | Constraints, transactions, authorization, and HTTP status, error code and body                                        | Every combination that a unit test already proves                  |
+| Visual      | Playwright on the production build with mock HTTP          | Approved screenshots, responsive layout and themes                                                                    | Business flows, keyboard behavior, form values and request content |
+| End-to-end  | Playwright on a deployed system on Kubernetes              | Critical journeys and real boundaries: sign-in, sessions, the BFF, persistence, several pods and recovery             | Faked responses and every invalid input                            |
 
-Storybook belongs to the component layer. A story shows one state of a `@taskmigo/ui` component, and every story also runs as a test: it renders without an error and passes axe-core in Chromium. Keep behavior in a browser test beside the component, which runs in every supported engine. Use a `play` function only to reach the state that the story shows.
+A unit test may start a small in-memory Spring context for the class under test.
+
+Accessibility is checked with axe-core at the browser layer, and supplemented by manual review.
+
+Storybook belongs to the browser layer. A story shows one state of a `@taskmigo/ui` component, and every story also runs as a test: it renders without an error and passes axe-core in Chromium. Keep behavior in a browser test beside the component, which runs in every supported engine. Use a `play` function only to reach the state that the story shows.
+
+## Name the file
+
+Every test file names its layer. The policy check rejects a `.test`, `.spec`, `Test`, `Tests` or `IT` file that names none.
+
+| Layer       | TypeScript              | Java               |
+| ----------- | ----------------------- | ------------------ |
+| Unit        | `*.unit.test.ts(x)`     | `*UnitTest`        |
+| Browser     | `*.browser.test.tsx`    |                    |
+| Integration | `*.integration.test.ts` | `*IntegrationTest` |
+| Visual      | `*.visual.spec.ts`      |                    |
+| End-to-end  | `*.e2e.spec.ts`         |                    |
+
+Tests of the repository tooling (`*.test.mjs` and `*.spec.mjs`) are outside these layers. To run one layer:
+
+```bash
+(cd client && pnpm test --project unit)
+(cd client && pnpm test --project browser)
+(cd client && pnpm test --project integration)
+(cd server && ./gradlew test --tests '*UnitTest')
+(cd server && ./gradlew test --tests '*IntegrationTest')
+(cd e2e && pnpm test)            # end-to-end
+(cd e2e && pnpm visual:verify)   # visual
+```
+
+Some runs differ from the file name:
+
+- The `color` project, not `unit`, runs the exhaustive color tests.
+- `communication.unit.test.ts` also runs in the `browser` project, to check the kernel in real browsers.
+- The Gradle `test` task leaves out the OpenAPI generation and PostgreSQL benchmark tests, which have their own tasks.
+- A Gradle `test` filter that matches nothing succeeds, so check the spelling.
 
 ## Choose the layer
 
-- **The test replaces the server response** to show what the screen does: it is a feature test. Keep it end-to-end only when it needs what the real server did, such as a Ticket that was saved although its response was lost.
-- **The test only calls the API:** it is a server integration test. Keep it end-to-end only when it needs the deployed system, such as concurrent requests to several pods, or the BFF itself.
-- **The test operates one shared component:** it is a component test, even if only one screen uses that component.
-- **A visual test needs an interaction** to reach the state it captures: perform the interaction and wait for that state. Assert the outcome of the interaction in a component or feature test.
+- **The test replaces the server response** to show what the screen does: it is a browser test. Keep it end-to-end only when it needs what the real server did, such as a Ticket that was saved although its response was lost.
+- **The test only calls the API:** it is an integration test. Keep it end-to-end only when it needs the deployed system, such as concurrent requests to several pods, or the BFF itself.
+- **The test operates one shared component:** write it beside that component, even if only one screen uses it.
+- **A visual test needs an interaction** to reach the state it captures: perform the interaction and wait for that state. Assert the outcome of the interaction in a browser test.
 
 [Test traceability](test-traceability.md) owns requirement and issue metadata and the rules against duplicates. The [UI testing standard](../../design/README.md) owns screenshots and their approval, [server tests](../server/testing.md) the server conventions, and the [E2E guide](../../../e2e/README.md) the deployed suite.
 

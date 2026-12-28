@@ -78,7 +78,7 @@ Every test method MUST have:
 4. **Arrange / Act / Assert structure**, marked with `// Arrange`, `// Act`, `// Assert` comments (or `// Act + Assert` when they're one fluent call, e.g. `assertThatThrownBy`). These stay short — the _why_ now lives in the Javadoc above; these just mark the three phases.
 5. **AssertJ assertions** (`assertThat(...)`), not raw JUnit `assertEquals`/`assertTrue`. Use fluent chains: `assertThat(result.name()).isEqualTo(...)`.
 
-Class naming: `XxxTest` for unit tests, `XxxIntegrationTest` for integration tests, both in `src/test/java` mirroring the main package structure (test for `com.workastra.example.ExampleService` lives at `com.workastra.example.ExampleServiceTest`).
+Class naming: `XxxUnitTest` for unit tests (architecture and contract tests without a database or a full Spring context included), `XxxIntegrationTest` for integration tests, both in `src/test/java` mirroring the main package structure (test for `com.workastra.example.ExampleService` lives at `com.workastra.example.ExampleServiceUnitTest`).
 
 ## Step 3: Best practices
 
@@ -113,6 +113,6 @@ After writing the test, check:
 
 - [ ] Every test method has `@DisplayName` and a `should...When...` name
 - [ ] Every test has an Arrange comment explaining _why_, not just _what_
-- [ ] Unit test has no Spring context (`@ExtendWith(MockitoExtension.class)` only); integration test boots one on purpose
+- [ ] Unit test boots no application context (`@ExtendWith(MockitoExtension.class)`, or a small in-memory context for the class under test); integration test boots one on purpose
 - [ ] Assertions use AssertJ
 - [ ] The test actually fails if you break the behavior it claims to verify (mentally trace this, or run it against a deliberately broken version if unsure)

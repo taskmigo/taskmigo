@@ -94,6 +94,12 @@ subprojects {
             }
         }
 
+        // A layer filter such as --tests '*IntegrationTest' meets modules that have no test of that layer. Other test
+        // tasks select one class by name and must keep failing when it is gone.
+        tasks.named<Test>("test") {
+            filter.isFailOnNoMatchingTests = false
+        }
+
         // Lists the declared Test Case references of this module without running a test.
         // See docs/engineering/standards/test-traceability.md.
         val testSources = the<SourceSetContainer>()["test"]

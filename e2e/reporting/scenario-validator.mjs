@@ -16,7 +16,7 @@ function filesUnder(directory) {
 }
 
 export function specIdentity(path) {
-  const match = /^([a-z]+(?:-[a-z]+)*)\/([a-z]+(?:-[a-z]+)*)\.spec\.ts$/.exec(path);
+  const match = /^([a-z]+(?:-[a-z]+)*)\/([a-z]+(?:-[a-z]+)*)\.e2e\.spec\.ts$/.exec(path);
   if (!match || /^(auth|bff|business|technical)$/.test(match[1])) return undefined;
 
   return { feature: match[1], group: match[2] };
@@ -33,7 +33,7 @@ export function scenarioGroups(test) {
 }
 
 export function validateSpecLayout(path) {
-  return specIdentity(path) ? [] : ["Use tests/<feature>/<scenario-group>.spec.ts."];
+  return specIdentity(path) ? [] : ["Use tests/<feature>/<scenario-group>.e2e.spec.ts."];
 }
 
 export function validateTags(tags) {

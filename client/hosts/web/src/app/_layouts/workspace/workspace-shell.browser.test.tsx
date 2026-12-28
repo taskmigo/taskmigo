@@ -96,7 +96,7 @@ test("collapsing the sidebar does not re-render navigation or access consumers",
 
 test(
   "retrying after an incomplete discovery asks again and clears the failure",
-  { meta: { testcase: ["TKT-551:jGYTJu30"] } },
+  { meta: { testcase: ["TKT-551:iP93bSOB"] } },
   async () => {
     sdk.workspace.canRead.mockResolvedValueOnce({ ok: false, status: 500 });
     renderShell();
@@ -110,7 +110,7 @@ test(
 
 test(
   "My account opens over the page and gives focus back to the account menu",
-  { meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["TKT-554:tMGQEwUO"] } },
+  { meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["TKT-554:LAWmzN5k"] } },
   async () => {
     renderShell();
     // Without the host's responsive utilities only the menu in the top bar is visible.
@@ -136,7 +136,7 @@ test(
 
 test(
   "My account in the navigation drawer replaces the drawer",
-  { meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["TKT-554:tMGQEwUO"] } },
+  { meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["TKT-554:LAWmzN5k"] } },
   async () => {
     renderShell();
     const navigation = page.getByRole("button", { name: "Open navigation" });

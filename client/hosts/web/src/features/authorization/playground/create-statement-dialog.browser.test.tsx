@@ -14,7 +14,7 @@ const draft: PlaygroundDraft = { effect: "deny", scope: "object", method: "GET",
 
 test(
   "a refused built-in Role keeps the entries, the trimmed values are sent, and the dialog waits for the answer",
-  { meta: { testcase: ["TKT-161:qQZEhfyz"] } },
+  { meta: { testcase: ["TKT-161:Nh4A1hDY"] } },
   async () => {
     const created = Promise.withResolvers<unknown>();
 

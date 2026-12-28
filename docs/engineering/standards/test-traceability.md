@@ -46,7 +46,7 @@ A reference is `testcase:<ID>:<fingerprint>`, such as `testcase:TKT-001:k7P2mX9a
 
 `testcase` is the only key; `tc` and `testCase` are rejected. One test can declare several references, each with its own fingerprint, and several tests can reference one case. Declare the reference in the test declaration: Playwright annotations added while a test runs are not listed by discovery. The frameworks' own inheritance applies: a JUnit class tag and a Playwright `describe` annotation reach every test inside, while a Vitest test with its own `testcase` meta replaces that of its `describe`.
 
-A test's layer comes from where it lives (see [test layers](test-layers.md)): `*IntegrationTest` classes and `*.redis.test.ts` files are `integration`, `*.browser.test.tsx` files are `component` under `client/packages/ui/` and `feature` elsewhere, `e2e/tests` is `e2e`, `e2e/visual` is `visual`, and other tests are `unit`. A reference counts only toward the case at its own layer. A test at another layer declares requirement and issue metadata, but no Test Case reference.
+A test's layer comes from the name of its file (see [test layers](test-layers.md#name-the-file)). A reference counts only toward the case at its own layer. A test at another layer declares requirement and issue metadata, but no Test Case reference.
 
 ### Fingerprint
 

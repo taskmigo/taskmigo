@@ -5,21 +5,18 @@
 
 /** The layers that the tests of each discovery source can have. */
 export const sources = {
-  vitest: ["unit", "integration", "component", "feature"],
+  vitest: ["unit", "integration", "browser"],
   junit: ["unit", "integration"],
   "playwright-e2e": ["e2e"],
   "playwright-visual": ["visual"],
 };
 
-/** The layer that owns a test, by where the test lives. */
+/** The layer that owns a test, by the name of its file. */
 export function layerOf(path) {
-  if (/^e2e\/tests\/.+\.spec\.ts$/.test(path)) return "e2e";
-  if (/^e2e\/visual\/.+\.spec\.ts$/.test(path)) return "visual";
+  if (/^e2e\/tests\/.+\.e2e\.spec\.ts$/.test(path)) return "e2e";
+  if (/^e2e\/visual\/.+\.visual\.spec\.ts$/.test(path)) return "visual";
   if (!/^client\/.+\.test\.tsx?$/.test(path)) return undefined;
-  // Tests against a real Redis server need more than Node, like the server's integration tests.
-  if (/\.redis\.test\.ts$/.test(path)) return "integration";
-  if (/\.browser\.test\.tsx$/.test(path)) return path.startsWith("client/packages/ui/") ? "component" : "feature";
-  return "unit";
+  return /\.(unit|integration|browser)\.test\.tsx?$/.exec(path)?.[1];
 }
 
 /** A key, annotation type or tag prefix that was meant to be `testcase`, which discovery must not pass over. */

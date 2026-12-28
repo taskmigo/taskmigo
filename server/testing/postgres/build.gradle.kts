@@ -22,7 +22,7 @@ dependencies {
 
 tasks.named<Test>("test") {
     filter {
-        excludeTestsMatching("io.taskmigo.testing.postgres.PostgresResetBenchmarkTest")
+        excludeTestsMatching("io.taskmigo.testing.postgres.PostgresResetBenchmarkIntegrationTest")
         isFailOnNoMatchingTests = false
     }
 }
@@ -34,7 +34,7 @@ tasks.register<Test>("postgresResetBenchmark") {
     testClassesDirs = sourceSets["test"].output.classesDirs
     classpath = sourceSets["test"].runtimeClasspath
     filter {
-        includeTestsMatching("io.taskmigo.testing.postgres.PostgresResetBenchmarkTest")
+        includeTestsMatching("io.taskmigo.testing.postgres.PostgresResetBenchmarkIntegrationTest")
     }
     outputs.upToDateWhen { false }
     outputs.doNotCacheIf("Performance measurements must be collected afresh") { true }

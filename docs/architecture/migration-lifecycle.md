@@ -90,6 +90,6 @@ Never disable Flyway validation, repair checksums automatically, or automaticall
 ## Verification and source references
 
 - [Migration integration tests](../../server/apps/migration/src/test/java/io/taskmigo/migration/MigrationIntegrationTest.java): first installation, reconciliation, upgrade history, repeated execution, rollback and data preservation.
-- [Definition loader tests](../../server/apps/migration/src/test/java/io/taskmigo/migration/MigrationDefinitionLoaderTest.java): managed definition validation.
-- [Migration package architecture tests](../../server/apps/migration/src/test/java/io/taskmigo/migration/MigrationPackageArchitectureTest.java): ownership and package constraints.
+- [Definition loader tests](../../server/apps/migration/src/test/java/io/taskmigo/migration/MigrationDefinitionLoaderUnitTest.java): managed definition validation.
+- [Migration package architecture tests](../../server/apps/migration/src/test/java/io/taskmigo/migration/MigrationPackageArchitectureUnitTest.java): ownership and package constraints.
 - [Server architecture](../../server/ARCHITECTURE.md) and [audit attribution](audit-attribution.md): runtime and transaction boundaries.

@@ -54,9 +54,9 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 - [x] TKT-522: A short, blank or oversized password is refused.\
       `@AUTHENTICATION-FR-0006` `@unit` `@medium`
 - [x] TKT-523: The browser asks before an entered new password is lost.\
-      `@AUTHENTICATION-UI-0002` `@feature` `@low`
+      `@AUTHENTICATION-UI-0002` `@browser` `@low`
 - [ ] TKT-524: A refused change clears the fields and names no cause that reveals the account.\
-      `@AUTHENTICATION-UI-0002` `@feature` `@medium`
+      `@AUTHENTICATION-UI-0002` `@browser` `@medium`
 - [x] TKT-525: A mismatch keeps the requirement.\
       `@AUTHENTICATION-AC-0009` `@e2e` `@high`
 
@@ -112,9 +112,9 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 - [ ] TKT-545: An Organization administrator can create, archive, restore and provision initial Project administrators, but that authority alone does not grant access to Project work.\
       `@WORKSPACE-BR-0002` `@WORKSPACE-FR-0002` `@WORKSPACE-AC-0003` `@integration` `@high`
 - [ ] TKT-546: An existing unscoped workspace operation continues to use the default Organization.\
-      `@WORKSPACE-FR-0001` `@WORKSPACE-AC-0004` `@feature` `@high`
+      `@WORKSPACE-FR-0001` `@WORKSPACE-AC-0004` `@browser` `@high`
 - [ ] TKT-547: A direct link or in-workspace navigation stays in the selected Organization or Project and does not show data from another or previously selected scope.\
-      `@WORKSPACE-FR-0001` `@feature` `@high`
+      `@WORKSPACE-FR-0001` `@browser` `@high`
 - [ ] TKT-548: Authorized Organization administrators see an archived Project's state; Users with read permission can read its retained resources and history, while mutations are refused.\
       `@WORKSPACE-FR-0002` `@WORKSPACE-AC-0005` `@integration` `@high`
 - [ ] TKT-549: An Organization administrator can restore an archived Project, after which its retained resources, access and history remain available.\
@@ -125,35 +125,35 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 - [x] TKT-550: Overview, Settings, navigation and account menu look as approved.\
       `@WORKSPACE-UI-0002` `@WORKSPACE-UI-0003` `@WORKSPACE-UI-0005` `@visual` `@medium`
 - [x] TKT-551: A failed discovery says so and offers a retry.\
-      `@WORKSPACE-UI-0002` `@feature` `@medium`
+      `@WORKSPACE-UI-0002` `@browser` `@medium`
 - [ ] TKT-552: A User without a permission sees no link to that destination, and its address shows no data.\
-      `@WORKSPACE-UI-0002` `@feature` `@high`
+      `@WORKSPACE-UI-0002` `@browser` `@high`
 - [ ] TKT-553: Overview and Settings tell a User without any access apart from a failed discovery.\
-      `@WORKSPACE-UI-0003` `@feature` `@medium`
+      `@WORKSPACE-UI-0003` `@browser` `@medium`
 - [x] TKT-554: My account opens over the page, on a phone in place of the drawer, and gives focus back when it closes.\
-      `@WORKSPACE-UI-0004` `@feature` `@medium`
+      `@WORKSPACE-UI-0004` `@browser` `@medium`
 - [ ] TKT-555: Text that is entered but not saved is still there after Account was opened and closed.\
-      `@WORKSPACE-UI-0004` `@feature` `@medium`
+      `@WORKSPACE-UI-0004` `@browser` `@medium`
 - [x] TKT-556: Searching the time zones by city, region, current or old name, or offset finds the place.\
       `@WORKSPACE-UI-0004` `@unit` `@medium`
 - [x] TKT-557: A time zone chosen in Account applies to every time at once and says saved, and the list loads again at each opening but not for a search.\
-      `@WORKSPACE-UI-0004` `@feature` `@high`
+      `@WORKSPACE-UI-0004` `@browser` `@high`
 - [x] TKT-558: A list of time zones that cannot be loaded says so, offers a retry and leaves the time zone alone.\
-      `@WORKSPACE-UI-0004` `@feature` `@medium`
+      `@WORKSPACE-UI-0004` `@browser` `@medium`
 - [x] TKT-559: A time zone that could not be saved is explained, and the earlier one stays.\
-      `@WORKSPACE-UI-0004` `@GENERAL-AC-0008` `@feature` `@medium`
+      `@WORKSPACE-UI-0004` `@GENERAL-AC-0008` `@browser` `@medium`
 - [x] TKT-560: The time shown beside the time zone stays the current time while Account is open.\
-      `@WORKSPACE-UI-0004` `@feature` `@low`
+      `@WORKSPACE-UI-0004` `@browser` `@low`
 - [x] TKT-561: After a time zone was chosen with the keyboard, the focus is on the field again, also while it is saved.\
-      `@WORKSPACE-UI-0004` `@feature` `@medium`
+      `@WORKSPACE-UI-0004` `@browser` `@medium`
 - [x] TKT-562: A long list is searched and chosen from with the keyboard, and leaving it or typing on the closed field changes nothing.\
-      `@WORKSPACE-UI-0004` `@component` `@medium`
+      `@WORKSPACE-UI-0004` `@browser` `@medium`
 - [x] TKT-563: What is typed on the closed field or right after opening a long list reaches the search, in every supported browser.\
-      `@WORKSPACE-UI-0004` `@component` `@low`
+      `@WORKSPACE-UI-0004` `@browser` `@low`
 - [x] TKT-564: Enter chooses the first match of a long list, also when the search was typed before the search box or the options were ready.\
-      `@WORKSPACE-UI-0004` `@component` `@medium`
+      `@WORKSPACE-UI-0004` `@browser` `@medium`
 - [x] TKT-565: A long list opens at the current choice.\
-      `@WORKSPACE-UI-0004` `@component` `@low`
+      `@WORKSPACE-UI-0004` `@browser` `@low`
 - [x] TKT-566: A city is found when its name is typed with spaces or hyphens, such as port au prince.\
       `@WORKSPACE-UI-0004` `@unit` `@low`
 - [x] TKT-567: Home and Account look as approved.\
@@ -164,64 +164,64 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 ## Time zone suggestion
 
 - [x] TKT-569: The device's time zone is offered under its current name, and either answer is saved and ends the question.\
-      `@WORKSPACE-UI-0009` `@GENERAL-AC-0007` `@feature` `@medium`
+      `@WORKSPACE-UI-0009` `@GENERAL-AC-0007` `@browser` `@medium`
 - [x] TKT-570: Choosing UTC in Account also ends the question, and ends the warning about a time zone that is no longer supported.\
-      `@WORKSPACE-UI-0009` `@GENERAL-FR-0004` `@feature` `@medium`
+      `@WORKSPACE-UI-0009` `@GENERAL-FR-0004` `@browser` `@medium`
 - [x] TKT-571: A device in UTC or with a technical name gets no question.\
-      `@WORKSPACE-UI-0009` `@feature` `@low`
+      `@WORKSPACE-UI-0009` `@browser` `@low`
 - [x] TKT-572: An answer that could not be saved keeps the question and says so.\
-      `@WORKSPACE-UI-0009` `@feature` `@medium`
+      `@WORKSPACE-UI-0009` `@browser` `@medium`
 - [ ] TKT-573: The question shows above the content of workspace pages, looks as approved, and goes away once answered.\
       `@WORKSPACE-UI-0009` `@visual` `@medium`
 
 ## Unsaved changes
 
 - [x] TKT-574: A link, Back, Forward and sign-out ask first, and Keep editing keeps every value.\
-      `@WORKSPACE-AC-0001` `@feature` `@high`
+      `@WORKSPACE-AC-0001` `@browser` `@high`
 - [x] TKT-575: Pressing Back several times quickly keeps address and page together.\
-      `@WORKSPACE-UI-0007` `@feature` `@high`
+      `@WORKSPACE-UI-0007` `@browser` `@high`
 - [x] TKT-576: Creating and editing a Ticket ask only while a value differs.\
-      `@WORKSPACE-UI-0007` `@feature` `@high`
+      `@WORKSPACE-UI-0007` `@browser` `@high`
 - [x] TKT-577: The Set password dialog asks before its entry is lost.\
-      `@WORKSPACE-UI-0007` `@feature` `@medium`
+      `@WORKSPACE-UI-0007` `@browser` `@medium`
 - [x] TKT-578: Creating and editing a Type or a Field ask only while something is not saved, and not after a save.\
-      `@WORKSPACE-UI-0007` `@feature` `@high`
+      `@WORKSPACE-UI-0007` `@browser` `@high`
 - [x] TKT-579: Leaving while a new person, Group, Ticket Field or Ticket is sent does not pull the user back or drop what they enter on the next page.\
-      `@WORKSPACE-UI-0007` `@feature` `@high`
+      `@WORKSPACE-UI-0007` `@browser` `@high`
 - [ ] TKT-580: The forms for people and Templates and the playground ask before their entries are lost, and not after a save.\
-      `@WORKSPACE-UI-0007` `@feature` `@high`
+      `@WORKSPACE-UI-0007` `@browser` `@high`
 
 ## Connecting
 
 - [x] TKT-581: The page is covered until it is ready, and a failure offers a retry and sign-out.\
-      `@WORKSPACE-UI-0008` `@feature` `@high`
+      `@WORKSPACE-UI-0008` `@browser` `@high`
 - [x] TKT-582: A Worker that dies reports it and can be replaced.\
-      `@WORKSPACE-UI-0008` `@feature` `@high`
+      `@WORKSPACE-UI-0008` `@browser` `@high`
 
 ## Appearance
 
 - [ ] TKT-583: On desktop and compact screens, either available appearance control changes Light to Dark and Dark to Light together across the workspace, including the Statement playground's table and editors, sidebar, content cards and open account popup, without flicker or inconsistent intermediate colors.\
-      `@WORKSPACE-UI-0002` `@feature` `@medium`
+      `@WORKSPACE-UI-0002` `@browser` `@medium`
 - [ ] TKT-584: Rapid repeated header toggles and direct account-menu choices, including switching from one control to the other before the preceding change finishes, follow the last choice in both the menu and the whole page.\
-      `@WORKSPACE-UI-0002` `@feature` `@medium`
+      `@WORKSPACE-UI-0002` `@browser` `@medium`
 - [ ] TKT-585: An appearance change does not discard a theme-color choice that is still being applied, and a theme-color update does not discard an appearance choice.\
-      `@WORKSPACE-UI-0002` `@GENERAL-FR-0003` `@feature` `@medium`
+      `@WORKSPACE-UI-0002` `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] TKT-586: The latest appearance remains selected and applies on the first visible page after reload or workspace re-entry; restoring it does not cause a flash or an unnecessary transition.\
-      `@WORKSPACE-UI-0002` `@feature` `@medium`
+      `@WORKSPACE-UI-0002` `@browser` `@medium`
 - [ ] TKT-587: System appearance follows the device's light or dark setting, including changes while the workspace is open, while explicit Light or Dark overrides it.\
-      `@WORKSPACE-UI-0002` `@feature` `@medium`
+      `@WORKSPACE-UI-0002` `@browser` `@medium`
 - [ ] TKT-588: With reduced motion, changing appearance through either control changes the visible interface immediately and coherently, and browsers without an appearance animation still switch coherently.\
-      `@WORKSPACE-UI-0002` `@feature` `@medium`
+      `@WORKSPACE-UI-0002` `@browser` `@medium`
 - [ ] TKT-589: Changing appearance repeatedly leaves unsaved playground editor contents, selection, and typed input intact.\
-      `@WORKSPACE-UI-0002` `@WORKSPACE-UI-0007` `@feature` `@high`
+      `@WORKSPACE-UI-0002` `@WORKSPACE-UI-0007` `@browser` `@high`
 - [ ] TKT-590: During appearance switching the page layout and focus remain stable apart from ordinary interaction with the chosen control, and menus and other controls keep responding.\
-      `@WORKSPACE-UI-0002` `@feature` `@medium`
+      `@WORKSPACE-UI-0002` `@browser` `@medium`
 - [ ] TKT-591: Choosing the already-selected appearance leaves it unchanged without an unnecessary flash, animation, or disruption to the page.\
-      `@WORKSPACE-UI-0002` `@feature` `@low`
+      `@WORKSPACE-UI-0002` `@browser` `@low`
 - [ ] TKT-592: A click, key press or typed text during an appearance or theme color change, also while it is being prepared, takes effect once, on the control the user aimed at.\
       `@WORKSPACE-UI-0002` `@GENERAL-FR-0003` `@e2e` `@medium`
 - [ ] TKT-593: After an appearance or theme color change ends, is replaced by another one or cannot animate, hover effects, menus, loading indicators and other motion on the page work as before it, and nothing stays frozen or hidden.\
-      `@WORKSPACE-UI-0002` `@GENERAL-FR-0003` `@feature` `@medium`
+      `@WORKSPACE-UI-0002` `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] TKT-594: A change made just before leaving for another page or hiding the tab ends with the last choice everywhere, on a page that can be used.\
       `@WORKSPACE-UI-0002` `@GENERAL-FR-0003` `@e2e` `@medium`
 - [ ] TKT-595: On a verified 60 Hz display, the crossfade in both directions, with either appearance control, misses at most 1% of frames over all repeated runs, with 95% of frame intervals at most 18 ms and 99% at most 20 ms, on the Statement playground and on workspace pages full of long content.\
@@ -231,15 +231,15 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 - [ ] TKT-597: An appearance change, in either direction and with either control, never holds the page still for more than 50 ms, on the Statement playground and on workspace pages full of long content.\
       `@WORKSPACE-UI-0002` `@e2e` `@medium`
 - [x] TKT-598: Midway through an appearance or theme color crossfade, every part of the page shows a color between its old and its new one, without a bright flash and without jumping to the new page at once.\
-      `@WORKSPACE-UI-0002` `@GENERAL-FR-0003` `@component` `@medium`
+      `@WORKSPACE-UI-0002` `@GENERAL-FR-0003` `@browser` `@medium`
 - [x] TKT-599: While an appearance or theme color change fades, elements take their new colors at once, and their own color transitions work again afterwards.\
-      `@WORKSPACE-UI-0002` `@GENERAL-FR-0003` `@component` `@medium`
+      `@WORKSPACE-UI-0002` `@GENERAL-FR-0003` `@browser` `@medium`
 
 ## Saved order of discussions and comments
 
 - [ ] TKT-600: Account saves each order, which applies after a reload and on another device, and the next User of the browser gets their own.\
       `@none` `@e2e` `@medium`
 - [ ] TKT-601: A saved order applies at once to an open page without a temporary order, and a failed save keeps the earlier one and says so.\
-      `@WORKSPACE-UI-0004` `@feature` `@medium`
+      `@WORKSPACE-UI-0004` `@browser` `@medium`
 - [ ] TKT-602: A System Operator changes the comment retention in Settings, and it is still there after a restart.\
       `@none` `@e2e` `@medium`

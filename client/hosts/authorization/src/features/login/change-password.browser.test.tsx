@@ -30,7 +30,7 @@ function open(passwordChange: boolean) {
 
 test(
   "the browser asks before an entered new password is lost",
-  { meta: { ...meta, testcase: ["TKT-523:rrXQ9Mil"] } },
+  { meta: { ...meta, testcase: ["TKT-523:WXcxz0vR"] } },
   async () => {
     open(true);
     expect(asksToLeave()).toBe(false);
