@@ -229,3 +229,21 @@ test("keeps a backslash in a table cell that is not a Gherkin escape", () => {
   };
   assert.deepEqual(cells('\\d+ | \\"a | a\\|b | c\\\\d | e\\nf'), ["\\d+", '\\"a', "a|b", "c\\d", "e\nf"]);
 });
+
+test("reads a retirement group as one retirement per ID and rejects a repeated ID", () => {
+  const group = (ids) => `{"issue":759,"reason":"Removed.","ids":{${ids}}}`;
+  const registry = (...groups) => `{"retired":[${groups.join(",")}]}`;
+  const first = '"EXAMPLE-TC-0001":["EXAMPLE-TC-0002"]';
+  const entries = parseCaseRetirements(registry(group(`${first},"TKT-002":[]`)));
+  assert.deepEqual(
+    [...entries.values()],
+    [
+      { id: "EXAMPLE-TC-0001", issue: 759, reason: "Removed.", replacedBy: ["EXAMPLE-TC-0002"] },
+      { id: "TKT-002", issue: 759, reason: "Removed.", replacedBy: [] },
+    ],
+  );
+  for (const text of [registry(group(`${first},${first}`)), registry(group(first), group(first))]) {
+    assert.throws(() => parseCaseRetirements(text), /Invalid or duplicate/);
+  }
+  assert.throws(() => parseCaseRetirements(registry(group(""))), /Invalid Test Case retirement group/);
+});
