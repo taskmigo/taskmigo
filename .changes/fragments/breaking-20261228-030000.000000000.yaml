@@ -1,0 +1,4 @@
+---
+kind: breaking
+body: Every person now joins the Global group when registered and gets the Basic User role from it. Global cannot be removed from anyone, and everyone can see it in the Group list.
+time: 2026-12-28T03:00:00Z

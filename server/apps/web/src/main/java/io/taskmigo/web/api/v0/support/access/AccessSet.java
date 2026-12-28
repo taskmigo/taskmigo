@@ -9,7 +9,12 @@ import java.util.UUID;
 public record AccessSet(List<Reference> assigned, List<Inherited> inherited) {
     /// One directly assigned entry.
     @Schema(name = "AccessReference", description = "A Group or Role that is assigned directly.")
-    public record Reference(UUID id, String code, String displayName) {}
+    public record Reference(
+        UUID id,
+        String code,
+        String displayName,
+        @Schema(description = "Whether the assignment can never be removed.") boolean mandatory
+    ) {}
 
     /// One source of an inherited entry.
     @Schema(name = "AccessVia", description = "A directly assigned Group or Role that leads to this inherited entry.")

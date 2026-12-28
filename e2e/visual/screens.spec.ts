@@ -1465,6 +1465,7 @@ test("People details with Effective Statements and an unavailable person", async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(page.getByRole("button", { name: "Effective Statements", expanded: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "Set password" })).toBeVisible();
+  await expect(page.getByText(everyone).locator("visible=true")).toBeVisible();
   await captureThemes(page, testInfo, "person-details");
   await page.emulateMedia({ colorScheme: "light" });
   await page.getByRole("button", { name: "Set password" }).click();
@@ -1636,12 +1637,16 @@ test("ACL log", async ({ page }, testInfo) => {
   await captureScreenshot(statements, [...statementsName, testInfo.project.name + "-list.webp"], true);
 });
 
+const everyone = "Everyone belongs to this group, which gives the Basic User role.";
+
 test("Edit person", async ({ page }, testInfo) => {
   await page.context().setExtraHTTPHeaders(scenarioHeaders(testInfo));
   await signIn(page, "/team/people/00000000-0000-4000-8000-000000000601/edit");
   await expect(page.getByRole("heading", { name: "Edit Ada Lovelace", level: 1 })).toBeVisible();
   await expect(page.getByLabel("First name")).toHaveValue("Ada");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect(page.getByText(everyone).locator("visible=true")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove Global" })).toHaveCount(0);
   await captureThemes(page, testInfo, "person-edit");
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
 
@@ -1707,6 +1712,7 @@ test("Add person form, assignment picker and duplicate username", async ({ page 
   await expect(page).toHaveURL("http://127.0.0.1:4173/team/people/new");
   await expect(page.getByRole("heading", { name: "Add person", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect(page.getByText(everyone).locator("visible=true")).toBeVisible();
   await captureThemes(page, testInfo, "person-create");
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
 

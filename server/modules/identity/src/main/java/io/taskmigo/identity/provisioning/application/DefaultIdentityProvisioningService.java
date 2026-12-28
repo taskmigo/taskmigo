@@ -8,6 +8,7 @@ import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import io.taskmigo.identity.authorization.IdentitySubjects;
+import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.membership.application.api.MembershipService;
 import io.taskmigo.identity.provisioning.IdentityProvisioningException;
 import io.taskmigo.identity.provisioning.IdentityProvisioningResult;
@@ -22,6 +23,7 @@ import io.taskmigo.identity.user.domain.UserRuleViolation;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -38,6 +40,7 @@ public class DefaultIdentityProvisioningService implements IdentityProvisioningS
     private final SubjectGrantAssignmentService grantAssignments;
     private final SubjectGrantQueryService grantQueries;
     private final MembershipService memberships;
+    private final GroupService groups;
     private final UserDeletionLifecycleService deletion;
     private final AuditRecorder audits;
     private final Clock clock;
@@ -47,6 +50,7 @@ public class DefaultIdentityProvisioningService implements IdentityProvisioningS
         SubjectGrantAssignmentService grantAssignments,
         SubjectGrantQueryService grantQueries,
         MembershipService memberships,
+        GroupService groups,
         UserDeletionLifecycleService deletion,
         AuditRecorder audits,
         Clock clock
@@ -55,6 +59,7 @@ public class DefaultIdentityProvisioningService implements IdentityProvisioningS
         this.grantAssignments = grantAssignments;
         this.grantQueries = grantQueries;
         this.memberships = memberships;
+        this.groups = groups;
         this.deletion = deletion;
         this.audits = audits;
         this.clock = clock;
@@ -96,7 +101,7 @@ public class DefaultIdentityProvisioningService implements IdentityProvisioningS
         Collection<UUID> groupIds
     ) {
         Set<UUID> requestedRoleIds = Set.copyOf(roleIds);
-        Set<UUID> requestedGroupIds = Set.copyOf(groupIds);
+        Set<UUID> requestedGroupIds = this.withGlobal(groupIds);
 
         UserMutationResult mutation;
         try {
@@ -155,6 +160,16 @@ public class DefaultIdentityProvisioningService implements IdentityProvisioningS
 
         this.audits.record(ENTITY_TYPE, id, AuditOperation.UPDATE, () -> List.copyOf(changes));
         return new IdentityProvisioningResult<>(id, IdentityProvisioningResult.Change.UPDATED);
+    }
+
+    private Set<UUID> withGlobal(Collection<UUID> groupIds) {
+        Set<UUID> all = new HashSet<>(groupIds);
+        all.add(
+            this.groups
+                .globalGroupId()
+                .orElseThrow(() -> new IdentityProvisioningException("The Global Group is not installed"))
+        );
+        return Set.copyOf(all);
     }
 
     private boolean deleteUserInTransaction(String username) {

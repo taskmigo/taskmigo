@@ -67,8 +67,9 @@ type GroupContract = typeof groupsContract;
 
 /** Group operations: search, details, creation, update and deletion. */
 export class Groups implements ContractHandler<GroupContract> {
-  list({ search, ...page }: HandlerInput<GroupContract["list"]>, { signal }: HandlerContext) {
-    const query = listQuery({ ...page, filterBy: assignableFilter(search) });
+  list({ search, managed, ...page }: HandlerInput<GroupContract["list"]>, { signal }: HandlerContext) {
+    const filterBy = managed ? "object.managed == true" : assignableFilter(search);
+    const query = listQuery({ ...page, filterBy });
 
     return http.get(`/groups?${query}`, { signal, schema: groupListEnvelope });
   }

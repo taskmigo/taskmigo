@@ -83,6 +83,7 @@ export function AssignmentPicker({
   selected,
   description,
   excludeId,
+  fixed = [],
   dialog,
 }: {
   kind: AssignmentKind;
@@ -91,6 +92,8 @@ export function AssignmentPicker({
   description?: string | undefined;
   /** The Group or Role being edited. It is not offered, and neither is one that contains it, as that would be a loop. */
   excludeId?: string | undefined;
+  /** Assigned whatever is chosen, so shown as chosen and not to be unchecked. */
+  fixed?: readonly Choice[] | undefined;
   dialog: DialogControl<Choice[]>;
 }) {
   const t = useTranslations("people.picker");
@@ -99,6 +102,7 @@ export function AssignmentPicker({
   const [draft, setDraft] = useState<Choice[]>([...selected]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const chosen = [...fixed.filter((choice) => !draft.some((item) => item.id === choice.id)), ...draft];
 
   const query = useQuery({
     queryKey: ["assignable", kind, search, page],
@@ -131,7 +135,7 @@ export function AssignmentPicker({
           <DialogDescription>{description ?? t(`${kind}.description`)}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-wrap gap-1" aria-label={t(`${kind}.selected`)}>
-          {draft.map((choice) => (
+          {chosen.map((choice) => (
             <Badge key={choice.id} variant="secondary">
               {choice.displayName}
             </Badge>
@@ -163,8 +167,8 @@ export function AssignmentPicker({
             <li key={choice.id}>
               <Label className="min-h-8 cursor-pointer gap-2 rounded-md px-2 py-1 hover:bg-accent pointer-coarse:min-h-11">
                 <Checkbox
-                  checked={draft.some((item) => item.id === choice.id)}
-                  disabled={loops}
+                  checked={chosen.some((item) => item.id === choice.id)}
+                  disabled={loops || fixed.some((item) => item.id === choice.id)}
                   onCheckedChange={(on) => toggle(choice, on)}
                 />
                 <ChoiceText choice={loops ? { ...choice, code: t("loop") } : choice} />
@@ -209,7 +213,7 @@ export function AssignmentPicker({
         </div>
         <DialogFooter className="items-center sm:justify-between">
           <p className="text-sm" aria-live="polite">
-            {t("count", { count: draft.length })}
+            {t("count", { count: chosen.length })}
           </p>
           <div className="flex gap-2">
             <Button type="button" variant="outline" onClick={() => dialog.close()}>

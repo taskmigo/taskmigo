@@ -7,6 +7,7 @@ import io.taskmigo.identity.group.GroupInfo;
 import io.taskmigo.query.ListQuerySpec;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -41,6 +42,9 @@ public interface GroupService {
 
     /// Returns the named Groups only, without their children, ordered by display name.
     List<GroupInfo> groupsByIds(Collection<UUID> ids);
+
+    /// Returns the installed Global Group, which every User belongs to, or nothing while it is not installed.
+    Optional<UUID> globalGroupId();
 
     /// Returns the Groups of the access scope among the ids.
     Set<UUID> ownedGroups(AccessScope accessScope, Collection<UUID> ids);

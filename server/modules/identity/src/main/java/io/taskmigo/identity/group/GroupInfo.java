@@ -17,6 +17,9 @@ public record GroupInfo(
     List<GroupInfo> children,
     AccessScope accessScope
 ) {
+    /// The code of the installed Group that every User belongs to.
+    public static final String GLOBAL_CODE = "global";
+
     /// Describes a Group of the Instance.
     public GroupInfo(
         UUID id,
@@ -27,5 +30,10 @@ public record GroupInfo(
         List<GroupInfo> children
     ) {
         this(id, code, displayName, description, managed, children, AccessScope.INSTANCE);
+    }
+
+    /// Returns whether every User belongs to this Group, so that nobody can be taken out of it.
+    public boolean mandatory() {
+        return this.managed && GLOBAL_CODE.equals(this.code) && AccessScope.INSTANCE.equals(this.accessScope);
     }
 }

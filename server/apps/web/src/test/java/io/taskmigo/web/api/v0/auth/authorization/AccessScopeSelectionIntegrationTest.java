@@ -42,6 +42,7 @@ class AccessScopeSelectionIntegrationTest extends AccessScopeTestSupport {
     void shouldGiveOneAnswerWhenSelectionIsRefused() {
         // Arrange
         Map<String, String> role = Map.of("code", "never-stored", "displayName", "Never");
+        UUID outsider = this.person();
         List<@Nullable String> before = this.stored();
 
         for (UUID person : List.of(this.organization.administrator(), this.administrator)) {
@@ -56,7 +57,7 @@ class AccessScopeSelectionIntegrationTest extends AccessScopeTestSupport {
                     assertThat(answer.json().path("error").path("code").asString()).as(query).isEqualTo("FORBIDDEN");
                     assertThat(answer.json().path("error"))
                         .as(query)
-                        .isEqualTo(this.get(this.person(), "/api/v0/roles").json().path("error"));
+                        .isEqualTo(this.get(outsider, "/api/v0/roles").json().path("error"));
                 }
             }
             String foreign = this.otherOrganization.at("roles");

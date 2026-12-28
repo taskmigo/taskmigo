@@ -56,8 +56,8 @@ Requirements: [access.md](../../docs/product/access.md).
       `@AUTHORIZATION-FR-0009` `@unit` `@high`
 - [ ] TKT-120: Signed in as Administrator, every operation answers as the installed rules say.\
       `@AUTHORIZATION-FR-0009` `@integration` `@high`
-- [ ] TKT-121: Signed in as Basic User, every operation is refused except the history of a Ticket they created.\
-      `@AUTHORIZATION-FR-0009` `@integration` `@high`
+- [ ] TKT-121: Signed in as Basic User, every operation is refused except listing Groups and the history of a Ticket they created.\
+      `@AUTHORIZATION-FR-0009` `@USER-BR-0005` `@integration` `@high`
 - [ ] TKT-122: An Administrator never finds the System User in People, by list, filter, address or total.\
       `@AUTHORIZATION-BR-0004` `@integration` `@high`
 - [x] TKT-123: Administrator carries the Deny for the playground and the ACL log.\

@@ -12,7 +12,14 @@ import type {
 
 const id = (number: number) => "00000000-0000-4000-8000-" + String(number).padStart(12, "0");
 
-type Resource = { id: string; code: string; displayName: string; description?: string; managed: boolean };
+type Resource = {
+  id: string;
+  code: string;
+  displayName: string;
+  description?: string;
+  managed: boolean;
+  mandatory?: boolean;
+};
 type Group = Resource & { groupIds: string[]; roleIds: string[] };
 type Role = Resource & { roleIds: string[]; statementIds: string[] };
 type Statement = Required<Pick<StatementInfo, "id" | "code" | "description" | "effect" | "scope">>;
@@ -64,7 +71,7 @@ const resource = ({
   managed,
 });
 
-const installedGroup: Group = {
+export const installedGroup: Group = {
   ...resource({
     id: id(407),
     code: "GLOBAL",
@@ -72,10 +79,11 @@ const installedGroup: Group = {
     description: "Everyone in the workspace",
     managed: true,
   }),
+  mandatory: true,
   groupIds: [],
   roleIds: [id(408)],
 };
-const installedRole: Role = {
+export const installedRole: Role = {
   ...resource({
     id: id(408),
     code: "BASIC_USER",

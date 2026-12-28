@@ -17,6 +17,7 @@ import io.taskmigo.query.ListQuerySpec;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -122,6 +123,17 @@ public class DefaultGroupService implements GroupService {
             .stream()
             .sorted(Comparator.comparing(GroupInfo::displayName).thenComparing(GroupInfo::id))
             .toList();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<UUID> globalGroupId() {
+        return this.groups
+            .findByCodes(AccessScope.INSTANCE, Set.of(GroupInfo.GLOBAL_CODE))
+            .stream()
+            .filter(GroupInfo::mandatory)
+            .map(GroupInfo::id)
+            .findFirst();
     }
 
     @Transactional(readOnly = true)

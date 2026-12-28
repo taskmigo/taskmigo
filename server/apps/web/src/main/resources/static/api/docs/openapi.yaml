@@ -1875,6 +1875,9 @@ paths:
           id:
           - EQ
           - NE
+          managed:
+          - EQ
+          - NE
       - name: sortBy
         in: query
         description: Sort fields in priority order. Prefix a field with '-' for descending
@@ -6396,6 +6399,9 @@ components:
           type: string
         displayName:
           type: string
+        mandatory:
+          type: boolean
+          description: Whether the assignment can never be removed.
     AccessSet:
       type: object
       description: "Direct assignments, kept apart from what is only inherited."
@@ -7432,6 +7438,9 @@ components:
           type: string
         managed:
           type: boolean
+        mandatory:
+          type: boolean
+          description: Whether every User belongs to this Group.
         children:
           type: array
           items:

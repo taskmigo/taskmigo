@@ -169,7 +169,7 @@ public abstract class AccessScopeTestSupport extends ApiIntegrationTestSupport {
         return id;
     }
 
-    /// Creates an ACTIVE person with the Roles of the Instance and without the Global Group.
+    /// Creates an ACTIVE person with the Roles of the Instance. Registration also adds them to the Global Group.
     protected final UUID person(UUID... roleIds) {
         return this.api()
             .users()

@@ -37,6 +37,7 @@ public class DefaultMembershipService implements MembershipService {
         this.groups.requireGroups(accessScope, requested);
         this.requireLocked(userId);
         Set<UUID> current = this.groupsForUser(accessScope, userId);
+        this.requireKeepsGlobal(current, requested);
         requested
             .stream()
             .filter(groupId -> !current.contains(groupId))
@@ -51,6 +52,23 @@ public class DefaultMembershipService implements MembershipService {
     @Override
     public Set<UUID> groupsForUser(AccessScope accessScope, UUID userId) {
         return this.groups.ownedGroups(accessScope, this.memberships.groupsForUser(userId));
+    }
+
+    /// Every User stays in the Global Group. This is an invariant of membership, whoever asks for the change.
+    private void requireKeepsGlobal(Set<UUID> current, Set<UUID> requested) {
+        if (requested.containsAll(current)) {
+            return;
+        }
+        boolean removesGlobal = this.groups
+            .globalGroupId()
+            .filter(global -> current.contains(global) && !requested.contains(global))
+            .isPresent();
+        if (removesGlobal) {
+            throw new UserException(
+                UserException.Type.CONFLICT,
+                "Every User belongs to the Global Group, which cannot be removed"
+            );
+        }
     }
 
     private void requireLocked(UUID userId) {

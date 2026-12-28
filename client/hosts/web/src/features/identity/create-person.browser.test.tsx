@@ -45,3 +45,68 @@ test(
     await expect.element(page.getByRole("textbox", { name: /^Username/ })).toHaveValue("ada");
   },
 );
+
+test(
+  "a new person is shown in the Group everyone belongs to, which is neither removable nor sent",
+  { meta: { requirement: ["USER-UI-0001", "USER-FR-0004"], testcase: ["TKT-825:pcLcbCnD"] } },
+  async () => {
+    const global = { id: "g1", code: "global", displayName: "Global", mandatory: true };
+    const create = vi.fn(async (_input: unknown) => ({ ok: true, value: { success: true, data: { id: "p1" } } }));
+
+    render(
+      <IntlTestProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <SDKProvider
+            sdk={
+              { users: { create }, groups: { list: async () => ({ ok: true, value: { data: [global] } }) } } as never
+            }
+          >
+            <DialogScope>
+              <CreatePerson />
+            </DialogScope>
+          </SDKProvider>
+        </QueryClientProvider>
+      </IntlTestProvider>,
+    );
+
+    await expect.element(page.getByText("Global")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Remove Global" })).not.toBeInTheDocument();
+
+    await userEvent.fill(page.getByRole("textbox", { name: /^First name/ }), "Ada");
+    await userEvent.fill(page.getByRole("textbox", { name: /^Last name/ }), "Lovelace");
+    await userEvent.fill(page.getByRole("textbox", { name: /^Username/ }), "ada");
+    await userEvent.click(page.getByRole("button", { name: "Add person", exact: true }));
+
+    await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+
+    expect(create).toHaveBeenCalledWith({ firstName: "Ada", lastName: "Lovelace", username: "ada" });
+  },
+);
+
+test(
+  "the Group picker shows the Group everyone belongs to as chosen and not to be unchecked",
+  { meta: { requirement: ["USER-UI-0001", "USER-BR-0005"], testcase: ["TKT-826:xPYVX4LG"] } },
+  async () => {
+    const global = { id: "g1", code: "global", displayName: "Global", mandatory: true };
+
+    render(
+      <IntlTestProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <SDKProvider
+            sdk={{ groups: { list: async () => ({ ok: true, value: { data: [global], meta: {} } }) } } as never}
+          >
+            <DialogScope>
+              <CreatePerson />
+            </DialogScope>
+          </SDKProvider>
+        </QueryClientProvider>
+      </IntlTestProvider>,
+    );
+
+    await expect.element(page.getByText("Global")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Add groups" }));
+
+    await expect.element(page.getByRole("checkbox", { name: /Global/ })).toBeChecked();
+    await expect.element(page.getByRole("checkbox", { name: /Global/ })).toBeDisabled();
+  },
+);

@@ -15,7 +15,13 @@ export const user = z.object({
 
 export const userListEnvelope = resourceEnvelope(z.array(user));
 /** A Group or Role the person is assigned directly. */
-export const accessReference = z.object({ id: z.string(), code: z.string(), displayName: z.string() });
+export const accessReference = z.object({
+  id: z.string(),
+  code: z.string(),
+  displayName: z.string(),
+  /** The assignment can never be removed, as with the Group every person belongs to. */
+  mandatory: z.boolean().nullish(),
+});
 export type AccessReference = z.infer<typeof accessReference>;
 
 /** A Group or Role the person only has through every directly assigned Group or Role listed in `via`. */
@@ -130,6 +136,8 @@ export const group = z.object({
   description: z.string().nullish(),
   /** Installed with the product: it can be read and assigned, but not changed or deleted. */
   managed: z.boolean().nullish(),
+  /** Every person belongs to this Group. */
+  mandatory: z.boolean().nullish(),
   get children() {
     return z.array(group).nullish();
   },
@@ -163,7 +171,10 @@ const groupUpdate = scopedResource.extend({
 });
 
 export const groupsContract = defineService({
-  list: { input: assignablePage, output: httpResult(groupListEnvelope) },
+  list: {
+    input: assignablePage.extend({ managed: z.boolean().optional() }),
+    output: httpResult(groupListEnvelope),
+  },
   get: { input: scopedResource, output: httpResult(groupDetailEnvelope) },
   create: { input: groupCreation, output: httpResult(accessCreationEnvelope) },
   update: { input: groupUpdate, output: httpResult(accessMutationEnvelope) },

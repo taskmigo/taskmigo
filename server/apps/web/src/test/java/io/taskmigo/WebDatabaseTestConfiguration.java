@@ -10,6 +10,7 @@ import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementDefinition;
+import io.taskmigo.identity.provisioning.application.api.GroupProvisioningService;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
 import java.util.List;
 import java.util.UUID;
@@ -29,6 +30,7 @@ public class WebDatabaseTestConfiguration {
     ApplicationRunner persistedRuntimeStateFixture(
         IdentityProvisioningService identity,
         AuthorizationProvisioningService authorization,
+        GroupProvisioningService groups,
         JdbcRegisteredClientRepository clients
     ) {
         AuditContext context = AuditContext.system(
@@ -36,15 +38,19 @@ public class WebDatabaseTestConfiguration {
             AuditExecutor.test("web-test"),
             AuditCause.test("bootstrap")
         );
-        return arguments -> AuditContexts.run(context, () -> populateFixtures(identity, authorization, clients));
+        return arguments ->
+            AuditContexts.run(context, () -> populateFixtures(identity, authorization, groups, clients));
     }
 
     /// Initializes the entire test fixture under the caller's trusted audit context.
     private static void populateFixtures(
         IdentityProvisioningService identity,
         AuthorizationProvisioningService authorization,
+        GroupProvisioningService groups,
         JdbcRegisteredClientRepository clients
     ) {
+        // Every User joins the installed Global Group, so it must exist before the first one.
+        groups.reconcileGroup("global", "Global", "Default group assigned to all new users automatically.", List.of());
         UUID fullAccess = authorization
             .reconcileStatement(
                 AccessScope.INSTANCE,

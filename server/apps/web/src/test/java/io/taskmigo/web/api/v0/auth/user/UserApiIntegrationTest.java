@@ -177,7 +177,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
         ).isEqualTo(1);
         assertThat(
             this.jdbc.queryForObject("select count(*) from group_members where user_id = ?", Integer.class, withGroups)
-        ).isEqualTo(1);
+        ).isEqualTo(2);
     }
 
     @Tag("testcase:TKT-258:B2BS06RB")
@@ -527,6 +527,8 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
                 "@Example.com\"],\"roleIds\":[\"" +
                 newRole +
                 "\"],\"groupIds\":[\"" +
+                this.groups.globalGroupId().orElseThrow() +
+                "\",\"" +
                 newGroup +
                 "\"]}"
         );
@@ -540,7 +542,7 @@ class UserApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(this.users.roleIds(id)).containsExactly(newRole);
         String details = this.api().get("/api/v0/users/" + id);
         assertThat(details)
-            .contains("\"assigned\":[{\"id\":\"" + newGroup + "\"")
+            .contains(newGroup.toString())
             .contains("\"assigned\":[{\"id\":\"" + newRole + "\"")
             .doesNotContain(oldGroup.toString())
             .doesNotContain(oldRole.toString());

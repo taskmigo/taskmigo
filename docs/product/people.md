@@ -32,6 +32,10 @@ Users retain stable identity through their lifecycle. Groups can contain child G
 
 **USER-BR-0004:** A User cannot change the profile or access of the account they are signed in with. This applies to every route to updating, not only the screen.
 
+### Global membership
+
+**USER-BR-0005:** Every User, including installed and privileged Users, is a member of the installed Global Group and has the Basic User Role through it. Nobody, on any route, can take a User out of Global: a change of Groups that leaves it out is refused and changes nothing. Membership is added to what is selected and is never duplicated. Retention and tombstone are the exception: they revoke all memberships as USER-RETENTION-FR-0002 and USER-RETENTION-FR-0010 say. Audit records the Groups a User actually joined. The Basic User that comes from Global is the baseline of every User, so it needs no delegation from whoever registers one (AUTHORIZATION-BR-0036). Basic User lets a User list Groups and see Global there; on its own it shows no other Group and does not open a Group's page. A matching Deny still wins, as for any Statement.
+
 **USER-RETENTION-FR-0002, USER-RETENTION-FR-0003, USER-RETENTION-FR-0004, USER-RETENTION-FR-0005, USER-RETENTION-FR-0006, USER-RETENTION-FR-0007, USER-RETENTION-BR-0001, USER-RETENTION-BR-0002, USER-RETENTION-BR-0003, USER-RETENTION-BR-0004, USER-RETENTION-BR-0005, USER-RETENTION-BR-0006, USER-RETENTION-BR-0007:** The protected System User cannot be deleted regardless of permission. Ordinary deletion, access revocation and required audit succeed or fail together. Zero-day retention immediately produces TOMBSTONE, without synthetic RETAINED state or retention date. Positive duration sets RETAINED, records initial retention time, revokes existing direct grants, memberships and sessions, and retains identifying profile data during retention. RETAINED and TOMBSTONE are not editable; repeated deletion of a retained User fails.
 
 **USER-RETENTION-FR-0010, USER-RETENTION-BR-0009, USER-RETENTION-BR-0010, USER-RETENTION-BR-0011, USER-RETENTION-BR-0012:** At expiration, terminal TOMBSTONE erases username, names, emails, credentials and [account settings](general.md) and removes remaining access, while retaining stable identity and lifecycle dates and preserving Ticket/Audit relationships. Scrub identifying historical values under [Audit](audit.md). Revoked access cannot be recreated by stale or concurrent sign-in/session changes, and erased settings cannot be restored by a late change (USER-RETENTION-FR-0010, USER-RETENTION-BR-0009, USER-RETENTION-BR-0010, USER-RETENTION-BR-0011, USER-RETENTION-BR-0012).
@@ -52,11 +56,9 @@ Users retain stable identity through their lifecycle. Groups can contain child G
 
 **Preconditions:** A nonblank username, first and last name; valid emails if supplied; existing referenced Roles and Groups.
 
-**Business rules (USER-FR-0004, USER-FR-0005, USER-FR-0006, USER-FR-0001, USER-FR-0002):** Reject the reserved username system. Trim names and username, normalize email addresses by trimming and lowercasing, remove duplicates and derive display name from the profile names. Validate all initial associations; failure leaves no User, partial assignment or successful creation audit. Registration does not provide sign-in credentials. Current registration assigns only the selected associations; omitted selections are empty.
+**Business rules (USER-FR-0004, USER-FR-0005, USER-FR-0006, USER-FR-0001, USER-FR-0002):** Reject the reserved username system. Trim names and username, normalize email addresses by trimming and lowercasing, remove duplicates and derive display name from the profile names. Validate all initial associations; failure leaves no User, partial assignment or successful creation audit. Registration does not provide sign-in credentials. Every registered User also joins the Global Group, whether or not it was selected, and inherits the Basic User Role through it (USER-BR-0005). Omitted Role and Group selections are otherwise empty. When the Global Group is not installed, registration is refused.
 
 **Expected outcome:** One ACTIVE User with stable identity and the requested valid initial assignments.
-
-Automatic Global membership is an approved pending change tracked in [#453](https://github.com/taskmigo/taskmigo/issues/453); it is not yet part of the integrated registration behavior.
 
 ### USER-FR-0008 — Update a User
 
@@ -92,7 +94,7 @@ An authorized manager views one Group with its child Groups and Roles, changes i
 
 Team > People displays display name, username and state in a paginated list of 20 entries with the displayed range and total beside Previous/Next below the list. Filter, Sort and Columns start at the left above the list. Use aligned desktop columns, compact stacked rows, readable state labels and clear loading/empty/error/denied states with retry.
 
-Authorized managers add a person from **Add person**: first name, last name and username are required, one email is optional, and Groups and Roles are chosen explicitly from searchable pickers whose selection survives searching and paging. The form states that registration creates no sign-in credentials. Server validation is authoritative: a failure keeps everything entered and shows the reason, and success returns to the list.
+Authorized managers add a person from **Add person**: first name, last name and username are required, one email is optional, and Groups and Roles are chosen explicitly from searchable pickers whose selection survives searching and paging. Global is shown as assigned with a note that everyone belongs to it; it cannot be removed or unchecked. The form states that registration creates no sign-in credentials. Server validation is authoritative: a failure keeps everything entered and shows the reason, and success returns to the list.
 
 Rows have checkboxes and a select-page checkbox. Retained People cannot be selected. The signed-in person is never listed, so the account in use cannot be chosen for deletion. Selection covers the visible page and clears when the page changes. See USER-UI-0002 for where the selection count, **Clear** and **Delete** appear. Confirmation lists the names and states that access is lost immediately, that there is no restore and that identifying data is erased after the retention period. Deletion is not atomic: each failure is reported by name while the rest continue, and failed people stay selected.
 
@@ -106,7 +108,7 @@ Selecting People never moves the table. **Delete**, the only delete action, sits
 
 Selecting a person's name in Team > People opens that person's page at a stable, bookmarkable address; the row checkbox stays independent and never navigates. The page shows a breadcrumb **Workspace / People / {display name}**, a header with the display name, username and a readable status, and an **Edit** action (absent for retained people). Below it sit a read-only **Profile** (first and last name, display name, username, email addresses, and, for retained people, the retention time in the [time zone of the account](general.md#general-fr-0004--show-times-in-the-accounts-time-zone)) and an **Access** section.
 
-Access lists the person's Groups and Roles in one list that can be searched and narrowed to Groups or Roles, so a long list stays usable. The list has two parts: what is **assigned** to the person directly, and what is only **inherited** through Group or Role hierarchy or through a Group's Roles. A switch shows or hides the inherited part, and each inherited entry names the Group or Role it comes from, or the first of them with a count when several lead to it, so a deep hierarchy never nests. Only labels are shown, never codes. Missing values read as empty rather than invented. There is no restore or delete action on this page; deletion stays in the list. See [USER-UI-0006](#user-ui-0006--set-password) for **Set password**.
+Access lists the person's Groups and Roles in one list that can be searched and narrowed to Groups or Roles, so a long list stays usable. The list has two parts: what is **assigned** to the person directly, and what is only **inherited** through Group or Role hierarchy or through a Group's Roles. A switch shows or hides the inherited part, and each inherited entry names the Group or Role it comes from, or the first of them with a count when several lead to it, so a deep hierarchy never nests. Only labels are shown, never codes. Missing values read as empty rather than invented. Global is assigned to every active person and says that everyone belongs to it; Basic User is inherited through it ([USER-BR-0005](#global-membership)). There is no restore or delete action on this page; deletion stays in the list. See [USER-UI-0006](#user-ui-0006--set-password) for **Set password**.
 
 A person the viewer may not see, an unknown or deleted person, and a viewer without permission all get the same non-disclosing unavailable or denied state, with no identity attributes. Loading, error with retry, and narrow layouts are covered, and the page is operable by keyboard.
 
@@ -116,7 +118,7 @@ Only a viewer holding the System Operator Role sees **Effective Statements** on 
 
 ### USER-UI-0005 — Edit person
 
-**Edit** on a person's page opens that person's edit page, which shows a breadcrumb **Workspace / People / {person} / Edit person**. The header shows the person and, at its top right and in the same place as on other screens, **Cancel** and **Save changes**. **Profile** edits first name, last name and email addresses; the username is shown but not editable. **Access** is the same searchable list as on the details page, now with **Add groups** and **Add roles** and a remove control on every assigned entry.
+**Edit** on a person's page opens that person's edit page, which shows a breadcrumb **Workspace / People / {person} / Edit person**. The header shows the person and, at its top right and in the same place as on other screens, **Cancel** and **Save changes**. **Profile** edits first name, last name and email addresses; the username is shown but not editable. **Access** is the same searchable list as on the details page, now with **Add groups** and **Add roles** and a remove control on every assigned entry except Global, which carries the same note as when adding a person.
 
 Removing an assignment keeps the entry in place, struck through in red, with **Undo**, so the person sees what will be unassigned before saving. An inherited entry is struck through only when every assignment leading to it is removed; while any other source remains it stays as it is. The page shows no running summary of changes.
 
@@ -155,6 +157,10 @@ USER-AC-0002, USER-AC-0003, USER-AC-0004, USER-AC-0005, USER-AC-0006, USER-AC-00
 **When** an authorized manager deletes the User,
 
 **Then** the User immediately becomes TOMBSTONE, loses access and identifying information, and retains stable historical identity without an intermediate retention timestamp.
+
+### USER-AC-0013 — Keep every User in Global
+
+**Given** a manager and the installed Global Group, **when** they register a User without selecting it, **then** the User belongs to Global once, has Basic User through it and the registration history lists it. **When** any route asks to take a User out of Global, also for a System Operator, **then** it is refused and nothing changes.
 
 ### USER-AC-0001 — Reject invalid initial assignments
 

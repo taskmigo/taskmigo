@@ -30,7 +30,8 @@ final class ListGroupsQuerySchema extends QuerySchema<GroupEntity> {
             field(GroupEntity_.id).operators(EQ, NE).sortable(),
             field(GroupEntity_.code).operators(EQ, NE, CONTAINS).sortable(),
             field(GroupEntity_.displayName).operators(EQ, NE, CONTAINS).sortable(),
-            field(GroupEntity_.description).operators(EQ, NE, CONTAINS).sortable()
+            field(GroupEntity_.description).operators(EQ, NE, CONTAINS).sortable(),
+            field(GroupEntity_.managed).operators(EQ, NE)
         );
     }
 
