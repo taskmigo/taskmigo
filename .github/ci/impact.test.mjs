@@ -1,118 +1,271 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import test from "node:test";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import test, { after } from "node:test";
 
-import { allowedSkips, changeEvidence, checks, planFromFilters, requireSuccessfulVerification } from "./impact.mjs";
+import {
+  allowedSkips,
+  checks,
+  inputFiles,
+  inputIdentities,
+  planRun,
+  planVerification,
+  requireSuccessfulVerification,
+  verifiedInputs,
+} from "./impact.mjs";
+import { inputs } from "./inputs.mjs";
 
-const base = "a".repeat(40);
-const head = "b".repeat(40);
-const event = { before: base, after: head };
+const root = mkdtempSync(join(tmpdir(), "impact-"));
+after(() => rmSync(root, { recursive: true }));
 
-function evidence(paths) {
-  return changeEvidence("push", event, (command) => {
-    if (command === "rev-parse") return head;
-    if (command === "merge-base") return base;
-    return paths.length ? paths.join("\0") + "\0" : "";
+const git = (...args) => execFileSync("git", ["-C", root, ...args], { encoding: "utf8" }).trim();
+const write = (path, content) => {
+  mkdirSync(dirname(join(root, path)), { recursive: true });
+  writeFileSync(join(root, path), content);
+};
+function commit(files) {
+  for (const [path, content] of Object.entries(files)) write(path, content);
+  git("add", "--", ".");
+  const identity = ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"];
+  git(...identity, "commit", "--quiet", "--no-verify", "--no-gpg-sign", "--allow-empty", "--message", "Fixture");
+  return git("rev-parse", "HEAD");
+}
+git("init", "--quiet");
+const start = commit({ "README.md": "" });
+const base = inputIdentities(start, root);
+
+/** The checks that adding some files to one commit selects, without Formatting and Version, which always run. */
+function selectedFor(paths, input = {}) {
+  git("reset", "--quiet", "--hard", start);
+  const head = commit(Object.fromEntries(paths.map((path) => [path, "content"])));
+  const plan = planVerification({
+    pullRequest: true,
+    base,
+    head: inputIdentities(head, root),
+    ...input,
   });
+  assert.ok(plan.selected.includes("formatting") && plan.selected.includes("version"));
+  return plan.selected.filter((check) => check !== "formatting" && check !== "version").sort();
 }
+const every = checks.filter((check) => check !== "formatting" && check !== "version").sort();
 
-function outputs(all, matched = {}) {
-  return Object.fromEntries(
-    ["all", "shared", ...checks.filter((name) => !["formatting", "version"].includes(name))].map((name) => [
-      name,
-      JSON.stringify(name === "all" ? all : (matched[name] ?? [])),
-    ]),
-  );
-}
+const cases = {
+  ".github/dependabot.yml": ["yaml"],
+  ".changes/fragments/maintenance-fixture.yaml": ["yaml"],
+  ".github/pull_request_template.md": ["markdown", "policy"],
+  ".github/policy/knowledge_metadata.py": ["policy", "yaml"],
+  ".github/docker-bake.integration.hcl": ["kubernetes_integration", "kubernetes_sandbox"],
+  ".github/ci/integration/task-runner.mjs": ["kubernetes_integration", "kubernetes_sandbox"],
+  ".github/ci/integration/prepare.test.mjs": ["kubernetes_integration", "kubernetes_sandbox"],
+  // Architecture and canonical artifact owners must reach their existing verification jobs.
+  "server/testing/architecture/src/main/java/io/taskmigo/architecture/OnionArchitectureRules.java": [
+    "kubernetes_integration",
+    "qodana",
+    "server",
+    "traceability",
+  ],
+  "server/apps/web/src/test/java/io/taskmigo/ModulithArchitectureUnitTest.java": [
+    "policy",
+    "qodana",
+    "server",
+    "traceability",
+  ],
+  "client/.oxlintrc.json": ["client", "kubernetes_integration", "traceability", "ui_visual"],
+  "client/packages/kernel/src/communication.unit.test.ts": ["client", "policy", "traceability"],
+  "testing/cases/tickets.md": ["markdown", "policy", "traceability"],
+  "server/apps/openapi-generator/src/main/java/io/taskmigo/openapi/OpenApiGenerationConfiguration.java": [
+    "kubernetes_integration",
+    "qodana",
+    "server",
+    "traceability",
+  ],
+  "server/apps/web/src/main/resources/static/api/docs/openapi.yaml": [
+    "kubernetes_integration",
+    "qodana",
+    "server",
+    "traceability",
+    "ui_visual",
+    "yaml",
+  ],
+  "client/hosts/web/src/page.tsx": ["client", "kubernetes_integration", "traceability", "ui_visual"],
+  "client/packages/ui/src/field.browser.test.tsx": ["client", "policy", "traceability"],
+  "client/packages/ui/src/field.stories.tsx": ["client", "traceability"],
+  "client/packages/shadcn/src/components/button.tsx": [
+    "client",
+    "kubernetes_integration",
+    "server",
+    "shadcn_provenance",
+    "traceability",
+    "ui_visual",
+  ],
+  "client/scripts/check-shadcn.mjs": [
+    "client",
+    "kubernetes_integration",
+    "shadcn_provenance",
+    "traceability",
+    "ui_visual",
+  ],
+  "client/packages/foundation/src/locale.ts": [
+    "client",
+    "kubernetes_integration",
+    "server",
+    "traceability",
+    "ui_visual",
+  ],
+  "server/modules/identity/src/main/resources/io/taskmigo/identity/user/time-zones.txt": [
+    "client",
+    "kubernetes_integration",
+    "qodana",
+    "server",
+    "traceability",
+  ],
+  "client/packages/redis/src/connection.ts": [
+    "client",
+    "kubernetes_integration",
+    "kubernetes_sandbox",
+    "traceability",
+    "ui_visual",
+  ],
+  "helm/taskmigo/templates/web.yaml": ["kubernetes_integration", "kubernetes_sandbox", "yaml"],
+  "deploy/redis/start.sh": null,
+  "e2e/tests/ticket/comments.spec.ts": ["kubernetes_integration", "policy", "traceability"],
+  "docs/product/tickets.md": ["client", "kubernetes_integration", "markdown", "policy", "traceability", "yaml"],
+  "docs/design/screens/login.webp": ["ui_visual"],
+  ".github/workflows/policy.yaml": ["policy", "yaml"],
+  ".github/workflows/client.yaml": ["client", "yaml"],
+  ".github/workflows/dockerfiles.yaml": ["dockerfiles", "yaml"],
+  ".github/workflows/kubernetes-integration.yaml": ["kubernetes_integration", "kubernetes_sandbox", "yaml"],
+  ".github/workflows/markdown.yaml": ["markdown", "yaml"],
+  ".github/workflows/mise.yaml": ["mise", "yaml"],
+  ".github/workflows/qodana.yaml": ["policy", "qodana", "yaml"],
+  ".github/workflows/server.yaml": ["policy", "server", "yaml"],
+  ".github/workflows/yaml.yaml": ["yaml"],
+  ".github/workflows/ui-visual.yaml": ["ui_visual", "yaml"],
+  ".github/workflows/traceability.yaml": ["traceability", "yaml"],
+  ".github/policy/test-cases.mjs": ["client", "policy", "traceability"],
+  ".github/workflows/ci.yaml": null,
+  ".github/workflows/ci-verification.yaml": null,
+  ".github/workflows/ci-retarget.yaml": null,
+  ".github/workflows/version.yaml": null,
+  ".github/workflows/formatting.yaml": null,
+  ".github/workflows/prepare-release.yaml": null,
+  ".github/workflows/release.yaml": null,
+  ".github/workflows/shadcn-provenance.yaml": null,
+  ".github/workflows/shadcn-generate.yaml": null,
+  ".github/CODEOWNERS": null,
+  ".github/ci/inputs.mjs": null,
+  ".github/unknown-config.yml": null,
+  "scripts/cli.mjs": null,
+  VERSION: null,
+  "mise.lock": null,
+  "unknown.bin": null,
+};
 
-test("routes action results and always selects version and formatting", () => {
-  const path = "client/hosts/web/src/page.tsx";
-  const result = planFromFilters(
-    evidence([path]),
-    "success",
-    outputs([path], { client: [path], kubernetes_integration: [path], ui_visual: [path] }),
-  );
-  assert.deepEqual(result.selected, ["client", "formatting", "kubernetes_integration", "version", "ui_visual"]);
-  assert.deepEqual(planFromFilters(evidence([]), "success", outputs([])).selected, ["formatting", "version"]);
-});
-
-test("selects Shadcn provenance only for upstream inputs and preserves ordinary change routing", () => {
-  for (const path of [
-    "client/hosts/web/src/page.tsx",
-    "client/hosts/authorization/src/main.tsx",
-    "client/packages/ui/src/forms/FormInput.tsx",
-  ]) {
-    const selected = planFromFilters(evidence([path]), "success", outputs([path], { client: [path] })).selected;
-    assert.ok(selected.includes("client"));
-    assert.ok(!selected.includes("shadcn_provenance"));
+test("each file is an input of the checks that depend on it, and an unknown or shared one of all", () => {
+  git("reset", "--quiet", "--hard", start);
+  const files = inputFiles(commit(Object.fromEntries(Object.keys(cases).map((path) => [path, path]))), root);
+  for (const [path, expected] of Object.entries(cases)) {
+    const dependent = every.filter((check) => files[check].some((file) => file.endsWith("\t" + path)));
+    assert.deepEqual(dependent, expected?.toSorted() ?? every, path);
   }
-
-  const serverPath = "server/apps/web/src/main/java/Example.java";
-  const serverPlan = planFromFilters(
-    evidence([serverPath]),
-    "success",
-    outputs([serverPath], { server: [serverPath] }),
-  );
-  assert.ok(!serverPlan.selected.includes("client"));
-  assert.ok(!serverPlan.selected.includes("shadcn_provenance"));
-
-  for (const path of [
-    "client/packages/shadcn/src/components/button.tsx",
-    "client/packages/shadcn/upstream.json",
-    "client/packages/shadcn/components.json",
-    "client/packages/shadcn/src/hooks/custom.ts",
-    "client/packages/shadcn/custom.css",
-    "client/packages/shadcn/package.json",
-    "client/packages/shadcn/.npmrc",
-    "client/scripts/check-shadcn.mjs",
-  ]) {
-    const matched = outputs([path], { client: [path], shadcn_provenance: [path] });
-    assert.deepEqual(planFromFilters(evidence([path]), "success", matched).selected, [
-      "client",
-      "formatting",
-      "shadcn_provenance",
-      "version",
-    ]);
-    assert.deepEqual(
-      planFromFilters(evidence([path]), "success", { ...matched, shadcn_provenance: "" }).selected,
-      checks,
-    );
-  }
-
-  const sharedPath = ".github/workflows/shadcn-provenance.yaml";
-  assert.deepEqual(
-    planFromFilters(evidence([sharedPath]), "success", outputs([sharedPath], { shared: [sharedPath] })).selected,
-    checks,
-  );
 });
 
-test("full verification on unknown paths, incomplete results, shared changes and failed actions", () => {
-  const path = "README.md";
-  const known = outputs([path], { markdown: [path] });
-  assert.deepEqual(planFromFilters(evidence([path]), "failure", known).selected, checks);
-  assert.deepEqual(planFromFilters(evidence([path]), "skipped", {}).selected, checks);
-  assert.deepEqual(planFromFilters(evidence([path]), "success", outputs([path])).selected, checks);
-  assert.deepEqual(planFromFilters(evidence([path, "unknown.bin"]), "success", known).selected, checks);
-  assert.deepEqual(planFromFilters(evidence([path]), "success", { ...known, markdown: "" }).selected, checks);
-  assert.deepEqual(
-    planFromFilters(evidence(["VERSION"]), "success", outputs(["VERSION"], { shared: ["VERSION"] })).selected,
-    checks,
-  );
-  assert.deepEqual(planFromFilters({ reason: "release pull request" }, "skipped", {}).selected, checks);
+test("a change selects the checks of its files, and an unknown file selects all", () => {
+  const dependabot = [".github/dependabot.yml", ".changes/fragments/maintenance-fixture.yaml"];
+  assert.deepEqual(selectedFor([]), []);
+  assert.deepEqual(selectedFor(dependabot), ["yaml"]);
+  assert.deepEqual(selectedFor([...dependabot, ".github/workflows/client.yaml"]), ["client", "yaml"]);
+  assert.deepEqual(selectedFor([...dependabot, "unknown.bin"]), every);
 });
 
-test("validates immutable revision range and refuses oversized or unavailable evidence", () => {
-  assert.equal(evidence(["README.md"]).base, base);
-  assert.ok(evidence(["x".repeat(33 * 1024)]).reason);
-  assert.ok(changeEvidence("push", event, () => head).reason);
-  assert.ok(changeEvidence("push", { before: "0".repeat(40), after: head }).reason);
-  const pr = { pull_request: { base: { sha: base }, head: { sha: head, ref: "release/v1.0.0" } } };
-  assert.ok(changeEvidence("pull_request", pr).reason);
-  assert.ok(
-    changeEvidence("push", event, () => {
-      throw new Error("missing object");
-    }).reason,
+test("removing or renaming a file counts as a change of its checks", () => {
+  git("reset", "--quiet", "--hard", start);
+  const before = commit({ "server/Example.java": "class Example {}" });
+  git("mv", "server/Example.java", "server/Renamed.java");
+  const plan = planVerification({
+    base: inputIdentities(before, root),
+    head: inputIdentities(commit({}), root),
+  });
+  assert.ok(plan.selected.includes("server"));
+  assert.ok(!plan.selected.includes("client"));
+});
+
+test("every pattern matches a file of this repository, so that no moved file loses its check", () => {
+  const repository = new URL("../..", import.meta.url).pathname;
+  // The policy also names test files that nobody has written yet.
+  const names = /^!|\*\.(test|spec)\.tsx?$|\*(Tests|IT)\.java$/;
+  const patterns = Object.values(inputs)
+    .flat()
+    .filter((pattern) => !names.test(pattern));
+  execFileSync("git", [
+    ...["-C", repository, "ls-files", "--error-unmatch", "--"],
+    ...patterns.map((pattern) => ":(top,glob)" + pattern),
+  ]);
+  assert.deepEqual(Object.keys(inputs).sort(), [...every, "shared"].sort());
+});
+
+test("a pull request repeats only the checks whose inputs changed since they passed", () => {
+  git("reset", "--quiet", "--hard", start);
+  const planned = (files, verified) =>
+    planVerification({ pullRequest: true, base, head: inputIdentities(commit(files), root), verified });
+  const first = planned({ "client/page.tsx": "1", "server/Example.java": "1", "docs/guide.md": "1" });
+  assert.ok(["client", "kubernetes_integration", "server", "markdown"].every((name) => first.selected.includes(name)));
+
+  // A cancelled run: the server had passed, the rest had not. The screenshots were captured, but not compared.
+  const success = { result: "success" };
+  const needs = { server: success, client: { result: "cancelled" }, qodana: success, ui_visual: success };
+  const verified = verifiedInputs(first, needs);
+  assert.deepEqual(verified, [first.identities.server]);
+  const compared = { ui_visual: { ...success, outputs: { comparison: "success" } } };
+  assert.deepEqual(verifiedInputs(first, compared), [first.identities.ui_visual]);
+
+  const second = planned({ "client/page.tsx": "2" }, verified);
+  assert.deepEqual(second.reused, ["server"]);
+  assert.ok(!second.selected.includes("server"));
+  assert.ok(second.selected.includes("client") && second.selected.includes("markdown"));
+  assert.deepEqual(verifiedInputs(second, {}), verified);
+  assert.ok(planned({ "server/Example.java": "2" }, verified).selected.includes("server"));
+  assert.ok(planned({ "server/Example.java": "1", "mise.lock": "2" }, verified).selected.includes("server"));
+
+  // The same merge commit, but another target branch.
+  const input = { pullRequest: true, head: { server: "b" } };
+  const { identities } = planVerification({ ...input, base: { server: "a" } });
+  const again = { ...input, verified: [identities.server] };
+  assert.deepEqual(planVerification({ ...again, base: { server: "a" } }).reused, ["server"]);
+  assert.deepEqual(planVerification({ ...again, base: { server: "c" } }).reused, []);
+});
+
+test("a run on next trusts nothing that a pull request verified, and runs the scenarios in both environments", () => {
+  const head = { client: "a", kubernetes_integration: "b" };
+  const plan = planVerification({ pullRequest: false, base: {}, head, verified: ["a", "b"] });
+  assert.deepEqual(
+    plan.selected,
+    checks.filter((check) => check in { ...head, formatting: "", kubernetes_sandbox: "", version: "" }),
   );
+  assert.deepEqual(plan.reused, []);
+  assert.deepEqual(verifiedInputs(plan, { client: { result: "success" } }), []);
+  assert.deepEqual(selectedFor(["docs/guide.md"], { pullRequest: false }), ["markdown", "policy", "yaml"]);
+});
+
+test("a run compares its commit with the target branch or with the previous push", () => {
+  git("reset", "--quiet", "--hard", start);
+  const before = commit({ "server/Example.java": "1" });
+  const sha = commit({ "client/page.tsx": "1" });
+  const core = { info() {}, warning() {} };
+  const plan = (eventName, payload) => planRun({ core, context: { eventName, payload, sha } }, root).selected;
+  assert.ok(plan("pull_request", {}).includes("client"));
+  assert.ok(!plan("pull_request", {}).includes("server"));
+  assert.ok(!plan("push", { before }).includes("server"));
+  assert.ok(plan("push", { before: start }).includes("server"));
+
+  // A retarget starts a run before GitHub has merged into the new target branch.
+  const retarget = (target) => ({ changes: { base: {} }, pull_request: { base: { sha: target } } });
+  assert.ok(!plan("pull_request", retarget(before)).includes("server"));
+  assert.deepEqual(plan("pull_request", retarget(start)), checks);
+  // A revision that is not available.
+  assert.deepEqual(plan("push", { before: "0".repeat(40) }), checks);
 });
 
 test("only unselected jobs can be skipped and every needs entry must be present", () => {

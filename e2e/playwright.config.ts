@@ -1,7 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { scenarioPart } from "./scenario-parts.js";
+
 export default defineConfig({
   testDir: "./tests",
+  ...scenarioPart(process.env["E2E_PART"]),
   fullyParallel: true,
   forbidOnly: Boolean(process.env["CI"]),
   retries: process.env["CI"] ? 1 : 0,
@@ -12,8 +15,8 @@ export default defineConfig({
     ? [
         ["list"],
         ["github"],
-        ["html", { open: "never", outputFolder: "playwright-report" }],
-        ["json", { outputFile: "playwright-results.json" }],
+        // Each part of the suite leaves a blob, and the job of its environment merges them into one report.
+        ["blob"],
         ["./reporting/scenario-validator.mjs"],
         ...(process.env["E2E_DIAGNOSTICS"] === "1" ? [["./diagnostics/reporter.mjs"] as [string]] : []),
       ]

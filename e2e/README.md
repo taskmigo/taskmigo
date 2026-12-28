@@ -139,6 +139,7 @@ After login, SDK API calls reuse the authenticated BrowserContext and traverse t
 - `E2E_AUTH_ORIGIN`: browser-visible authorization-server origin.
 - `E2E_USERNAME`: interactive username.
 - `E2E_PASSWORD`: interactive password.
+- `E2E_PART`: `scenarios` or `isolated`, to run one part of the suite as CI does. Without it the whole suite runs.
 - `E2E_KUBE_CONTEXT` and `E2E_KUBE_NAMESPACE`: the cluster that the resilience scenarios may disturb. Without them those scenarios are skipped locally and fail in CI. `E2E_KUBE_RELEASE` names the Helm release, `taskmigo` by default.
 
 GitHub Actions deploys the Kubernetes environment first, resolves the Kind Gateway hostnames and migration credential, and then invokes this suite from `e2e/`.
@@ -156,7 +157,7 @@ A lock prevents overlap but does not define an order. A scenario must therefore 
 
 ## Reports and test stability
 
-CI runs the suite against one pod and against two pods of each application. For each it updates one E2E pull request comment with a compact Feature table from native Playwright JSON results and publishes an E2E commit status with counts and a workflow link. No E2E job summary is generated. Download the native HTML report artifact for BDD steps, requirement annotations, retry attempts, screenshots and traces. The Markdown adapter consumes native outcomes without reclassifying test results. Deployment or convention validation failures prevent a successful E2E status even when browser scenarios pass.
+CI runs the suite against two pods of each application, and also against one pod when [the deployment or the Redis connection changes](../docs/runbooks/ci/README.md#what-a-run-verifies) and on `next`. The first environment divides the suite into parts with their own deployment: a new folder under `tests/` belongs to `scenarios`, and only `tests/performance` and `tests/resilience` to `isolated` (see [scenario-parts.ts](scenario-parts.ts)). For each environment it merges the parts into one report, updates one E2E pull request comment with a compact Feature table from native Playwright JSON results and publishes an E2E commit status with counts and a workflow link. No E2E job summary is generated. Download the native HTML report artifact for BDD steps, requirement annotations, retry attempts, screenshots and traces. The Markdown adapter consumes native outcomes without reclassifying test results. Deployment or convention validation failures prevent a successful E2E status even when browser scenarios pass.
 
 CI allows one retry to diagnose instability and enables native `failOnFlakyTests`. A failed first attempt followed by a successful retry remains flaky and fails CI. Local runs default to zero retries. Preserve independent fixtures and unique test data across attempts; never add retries to hide defects.
 

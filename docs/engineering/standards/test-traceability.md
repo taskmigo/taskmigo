@@ -129,4 +129,4 @@ Before adding a test, look for its case in the [test cases](../../../testing/cas
 
 - Add one test per layer whose behavior the fix changed, for example the form validation and the server validator. Do not repeat the same cases at both layers.
 - When an official conformance suite exists, run it as the test and do not add hand-written cases on top. Make each case its own test so a failure names the case. The grapheme counters run Unicode's `GraphemeBreakTest.txt` from `testing/unicode/` on both client and server.
-- Keep data shared by client and server tests in one repository-level directory under `testing/`, and add that path to the affected filters in `.github/ci/filters.yaml`. Never copy it between `client/` and `server/`.
+- Keep data shared by client and server tests in one repository-level directory under `testing/`, and add that path to the affected lists in `.github/ci/inputs.mjs`. Never copy it between `client/` and `server/`.

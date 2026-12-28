@@ -41,13 +41,13 @@ The integration client image is built with `next build --profile --no-mangling`,
 
 ## Artifact
 
-Each job uploads `e2e-diagnostics-<run id>-<attempt>-<environment>` (7 days), where the environment is `sandbox` or `production`, even when tests fail:
+Each job uploads `e2e-diagnostics-<run id>-<attempt>-<part>` (7 days), even when tests fail. The part names the environment, the [scenario part](README.md#parts-of-a-slow-job) and its shard, for example `production-scenarios-2` or `sandbox-all`, and is the suffix of the failed job's other artifacts too:
 
 - `manifest.json`: schema version, SHA, run, attempt, job, shard, `capture.status` (`complete`, `incomplete` or `missing`), reasons and dropped counts.
 - `summary.json`: failed executions (including ones that passed on retry), error fingerprints and evidence pointers, never a guessed cause.
 - `test-index.json`: execution to trace mapping.
 - `telemetry/`: raw OTLP/JSON. `traces.jsonl`, `logs.jsonl` and `metrics.jsonl` come from the services, `*.playwright.jsonl` from the reporter and `*.browser.jsonl` from the fixture.
-- `kubernetes/events.json`, `kubernetes/pod-status.json`. Screenshots and Playwright traces stay in the existing `playwright-report-<environment>` artifact, with a video of the retry when a test failed.
+- `kubernetes/events.json`, `kubernetes/pod-status.json`. Screenshots, Playwright traces and a video of the retry are in `playwright-logs-<part>`, and `playwright-report-<environment>` holds the report of all parts, where the environment is `sandbox` or `production`.
 
 The offline reader includes the active Collector files and timestamped rotated chunks (for example, `traces-2026-12-23T15-53-04.279.jsonl`), as well as reporter and browser files. Spans are counted once per trace and span ID. Truncation of any chunk makes the capture incomplete.
 
@@ -58,7 +58,7 @@ Collector or copy failures never change the test result. They appear as `incompl
 A read-only token is enough, including for other runs of the repository. Use the REST API (GraphQL and `gh run download` porcelain are refused in agent sandboxes):
 
 ```bash
-gh api "repos/taskmigo/taskmigo/actions/artifacts?name=e2e-diagnostics-<run>-<attempt>-<environment>" --jq '.artifacts[0].id'
+gh api "repos/taskmigo/taskmigo/actions/artifacts?name=e2e-diagnostics-<run>-<attempt>-<part>" --jq '.artifacts[0].id'
 gh api "repos/taskmigo/taskmigo/actions/artifacts/<id>/zip" > diagnostics.zip && unzip diagnostics.zip -d diagnostics
 ```
 

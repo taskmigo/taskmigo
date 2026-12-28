@@ -1,0 +1,13 @@
+---
+kind: performance
+body: |-
+  Shortened the wait for CI on a pull request. No test is dropped.
+
+  - A push repeats only the checks whose files changed since they last passed in the same pull request.
+  - Screenshots share one sign-in, no longer wait for the minimum time of the `Connecting` screen on every page load, and are encoded once.
+  - The slow jobs (end-to-end tests, screenshots, server build and component tests in modern browsers) run in parts at the same time.
+  - A pull request runs the end-to-end tests in Sandbox only when the deployment or the Redis connection changes. `next` always runs them in both environments.
+  - `pnpm run repo preflight` runs the quick CI checks locally, and a `pre-push` hook stops a push that CI would reject.
+  - Only `next` saves the container image stages and the Gradle dependencies in the cache, so that copies of pull requests do not push them out of the quota.
+  - New changelog fragments start with the document marker that the YAML check requires.
+time: 2026-12-28T12:39:21.75842474Z
