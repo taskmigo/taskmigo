@@ -9,6 +9,8 @@
     - system_operator_role_deny_user_update
     - system_operator_role_deny_group_update
     - system_operator_role_deny_role_update
+    - system_operator_password_deny
+    - system_operator_password_permission_deny
 
 - code: system-operator
   displayName: System Operator
@@ -74,3 +76,5 @@
     - system_operator_role_deny_user_update
     - system_operator_role_deny_group_update
     - system_operator_role_deny_role_update
+    - system_operator_password_deny
+    - system_operator_password_permission_deny

@@ -66,6 +66,132 @@ Requirements: [people.md](../../docs/product/people.md).
       `@USER-UI-0006` `@feature` `@medium`
 - [x] TKT-283: After a refusal, the choice for Temporary password stays as the manager left it.\
       `@USER-UI-0006` `@feature` `@medium`
+- [ ] TKT-814: Nobody without the System Operator Role sets another person's password, whatever Statements allow them.\
+      `@USER-FR-0009` `@USER-AC-0012` `@integration` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given <actor> has Request and Object Allows for setting a password, and no Deny
+    When they set a temporary and then a permanent password by direct request for a System Operator, an Administrator and an ordinary User, each once without and once with a password
+    Then every request is refused
+    And each target keeps their password or lack of one, their forced-change state, sessions and grants
+    And no password change is in the history
+
+  Examples:
+    | actor                                                                   |
+    | an Administrator                                                        |
+    | a User with a custom Role, in the Global Group                          |
+    | a User with a custom Role and no Group or other Role                    |
+    | a User whose custom Role is named "System Operator" under another code  |
+    | a User who has a Role with the code system-operator only in an Organization |
+  ```
+
+- [ ] TKT-815: A System Operator, direct or inherited, sets an initial or a replacement password for another System Operator, an Administrator and an ordinary User.\
+      `@USER-FR-0009` `@USER-AC-0012` `@integration` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given the actor has the System Operator Role only <way>
+    When they set a temporary and then a permanent password for each such target, starting once without and once with a password
+    Then only the newest password works, and a temporary one must be replaced before normal sign-in
+    And the target's earlier sessions, access tokens and refresh tokens no longer work
+    And each change is in the history without the password
+
+  Examples:
+    | way                    |
+    | directly               |
+    | through a Group        |
+    | through a child Group  |
+    | through a parent Role  |
+  ```
+
+- [ ] TKT-816: A System Operator whom a matching Request or Object Deny covers sets no password, and nothing changes.\
+      `@USER-FR-0009` `@USER-AC-0012` `@AUTHORIZATION-BR-0014` `@integration` `@high`
+- [ ] TKT-817: A System Operator cannot set the password of the System User, of themselves, or of a suspended, disabled, retained or unknown User.\
+      `@USER-FR-0009` `@USER-AC-0012` `@integration` `@high`
+
+  ```gherkin
+  Scenario:
+    Given a System Operator who is not the System User
+    When they request a password change for each of these targets
+    Then each request is refused
+    And no credential, session or history changes
+  ```
+
+- [ ] TKT-818: The permission check for setting a password allows exactly the actors and targets that the change itself accepts.\
+      `@USER-FR-0009` `@USER-UI-0006` `@integration` `@medium`
+
+  ```gherkin
+  Scenario:
+    Given a System Operator, a System Operator with a matching Deny, and an Administrator and a custom manager who both have the password Allows
+    When each asks whether they may set the password of an eligible and of an ineligible target, and then sends the change
+    Then the check allows only where the change succeeds
+  ```
+
+- [ ] TKT-819: A person who lost the System Operator Role cannot set a password with the sign-in they still have.\
+      `@USER-FR-0009` `@USER-AC-0012` `@AUTHORIZATION-BR-0014` `@integration` `@high`
+
+  ```gherkin
+  Scenario:
+    Given a System Operator who is also an Administrator is signed in and has passed the permission check for a target
+    When the System Operator Role is taken from them and they then send the password change with the same token
+    Then it is refused
+    And the target's credential and sessions stay as they were
+  ```
+
+- [ ] TKT-820: A password change that overlaps the removal of the actor's System Operator Role never takes effect after that removal.\
+      `@USER-FR-0009` `@USER-AC-0012` `@AUTHORIZATION-BR-0014` `@integration` `@high`
+
+  ```gherkin
+  Scenario:
+    Given a password change that was accepted as a System Operator's and is not yet stored
+    When the removal of the Role from that actor commits first
+    Then the password change is refused
+    And the target's credential, forced-change state and sessions stay as they were
+  ```
+
+- [ ] TKT-821: The same holds when the actor loses the Role through a change of a Group or Role while the password change is running.\
+      `@USER-FR-0009` `@USER-AC-0012` `@AUTHORIZATION-BR-0014` `@integration` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given an actor who is a System Operator only through a Group or Role, and whose password change is accepted and not yet stored
+    When <change> commits first
+    Then the password change is refused and the target is unchanged
+
+  Examples:
+    | change                                                  |
+    | removing the actor from the Group                       |
+    | taking the System Operator Role from their Group        |
+    | removing the child Group that brings them the Role      |
+    | removing the child Role that brings them the Role       |
+    | deleting the Group or custom Role that brings the Role  |
+  ```
+
+- [ ] TKT-822: A password change that is refused for a missing System Operator Role is never in the ACL log as allowed.\
+      `@USER-FR-0009` `@AUTHORIZATION-FR-0012` `@integration` `@medium`
+
+  ```gherkin
+  Scenario:
+    Given ACL log recording is on and an Administrator with the password Allows
+    When they send the permission check and the password change for an eligible target
+    Then each has one ACL log entry with the result refused, without the password
+  ```
+
+- [ ] TKT-823: The playground predicts that a person without the System Operator Role is refused setting a password, also with a draft that allows it.\
+      `@USER-FR-0009` `@AUTHORIZATION-FR-0010` `@integration` `@medium`
+
+  ```gherkin
+  Scenario:
+    Given a stored Administrator, a made-up User with a custom Role that has the password Allows, and a System Operator
+    When the password change for an eligible target is tested with and without a draft Allow for it
+    Then each decision equals that of the real request: not allowed for the first two, allowed for the System Operator
+  ```
+
+- [ ] TKT-824: When the history of a password change cannot be written, the password, forced-change state and sessions stay as they were.\
+      `@USER-FR-0009` `@USER-AC-0012` `@integration` `@high`
+- [ ] TKT-825: Set password is absent from a person's page when the viewer is refused permission to set that password.\
+      `@USER-UI-0006` `@feature` `@medium`
 
 ## Delete and retain
 
