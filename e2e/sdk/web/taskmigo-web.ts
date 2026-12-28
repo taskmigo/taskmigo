@@ -1,13 +1,13 @@
 import { test, type BrowserContext, type Page } from "@playwright/test";
 
-import type { Answer, BrowserApi } from "../browser-api.js";
-import type { TaskmigoConfig } from "../config.js";
-import { Account } from "./account.js";
-import { AuthorizationPage } from "./authorization-page.js";
-import { ListPage } from "./pages/list-page.js";
-import { NewTicketPage } from "./pages/new-ticket-page.js";
-import { TicketPage } from "./pages/ticket-page.js";
-import { TicketTypePage } from "./pages/ticket-type-page.js";
+import type { Answer, BrowserApi } from "#/sdk/browser-api.ts";
+import type { TaskmigoConfig } from "#/sdk/config.ts";
+import { Account } from "./account.ts";
+import { AuthorizationPage } from "./authorization-page.ts";
+import { ListPage } from "./pages/list-page.ts";
+import { NewTicketPage } from "./pages/new-ticket-page.ts";
+import { TicketPage } from "./pages/ticket-page.ts";
+import { TicketTypePage } from "./pages/ticket-type-page.ts";
 
 export class TaskmigoWeb {
   readonly account: Account;

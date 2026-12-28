@@ -1,9 +1,9 @@
 import { expect, test as base } from "@playwright/test";
 
-import { traceExecution } from "../diagnostics/fixture.mjs";
-import { Cluster, clusterConfigFromEnvironment } from "./cluster.js";
-import { taskmigoConfigFromEnvironment } from "./config.js";
-import { Taskmigo } from "./taskmigo.js";
+import { traceExecution } from "#/diagnostics/fixture.mjs";
+import { Cluster, clusterConfigFromEnvironment } from "./cluster.ts";
+import { taskmigoConfigFromEnvironment } from "./config.ts";
+import { Taskmigo } from "./taskmigo.ts";
 
 interface TaskmigoFixtures {
   cluster: Cluster;

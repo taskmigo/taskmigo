@@ -1,7 +1,7 @@
 import { expect, test, uniqueKey } from "#/sdk";
 
 const params = { page: 1, pageSize: 1 };
-const accepted = { success: true, message: { code: expect.any(String), text: expect.any(String) }, error: null };
+const success = { success: true, message: { code: expect.any(String), text: expect.any(String) }, error: null };
 const execution = {
   startedAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/),
   duration: expect.any(Number),
@@ -30,7 +30,7 @@ test.describe("Browser API access", () => {
       const created = await taskmigo.api.send<{ id: string }>("POST", "users", { data: user });
       expect(created.status).toBe(201);
       expect(created.body).toEqual({
-        ...accepted,
+        ...success,
         statusCode: 201,
         meta: { execution },
         data: { id: expect.stringMatching(/^[0-9a-f-]{36}$/) },
@@ -48,7 +48,7 @@ test.describe("Browser API access", () => {
       expect(response.status).toBe(200);
       // The BFF adds, drops and renames nothing.
       expect(response.body).toEqual({
-        ...accepted,
+        ...success,
         statusCode: 200,
         meta: {
           execution,

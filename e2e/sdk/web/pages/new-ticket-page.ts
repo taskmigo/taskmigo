@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
-import { TicketForm } from "./ticket-form.js";
+import { TicketForm } from "./ticket-form.ts";
 
 /** The page that creates a Ticket. */
 export class NewTicketPage extends TicketForm {

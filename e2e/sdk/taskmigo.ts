@@ -1,10 +1,10 @@
 import { test, type BrowserContext, type Page } from "@playwright/test";
 
-import { BrowserApi } from "./browser-api.js";
-import type { TaskmigoConfig } from "./config.js";
-import { Seed } from "./seed.js";
-import { SessionTraffic } from "./session-traffic.js";
-import { TaskmigoWeb } from "./web/taskmigo-web.js";
+import { BrowserApi } from "./browser-api.ts";
+import type { TaskmigoConfig } from "./config.ts";
+import { Seed } from "./seed.ts";
+import { SessionTraffic } from "./session-traffic.ts";
+import { TaskmigoWeb } from "./web/taskmigo-web.ts";
 
 /** The login that the scenarios of this worker process share. */
 let login: Awaited<ReturnType<BrowserContext["cookies"]>> = [];

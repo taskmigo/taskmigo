@@ -124,6 +124,7 @@ Write every spec the same way:
 - Name API paths relative to `/api/bff/v0/`, such as `tickets/${id}`. Do not build addresses, headers or response envelopes in a spec.
 - Take types such as `Ticket` from `#/sdk`. Orval generates them from the committed `openapi.yaml` into `generated/`, which Git ignores. `pnpm run typecheck` refreshes them.
 - Put the locators and actions of a page in a page object under `sdk/web/pages/` when several specs use that page. Keep a page that one spec uses in that spec.
+- Import files of this package with `#/` instead of `../`, and with their real extension, for example `#/sdk/config.ts`. Keep `./` for files in the same folder or below it. A spec imports only `#/sdk`.
 - Keep assertions about the product in the spec, so that a reader sees what a scenario proves. The SDK asserts only what every scenario takes for granted, such as a successful call.
 - A scenario may take 90 seconds. Set a longer limit only where the scenario waits for something slow, such as a restart.
 

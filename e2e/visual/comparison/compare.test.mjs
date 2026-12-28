@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
 
-import { prepare } from "../review-report.mjs";
+import { prepare } from "#/visual/review-report.mjs";
 
 async function image(width = 8, height = 8, changed = false) {
   const pixels = Buffer.alloc(width * height * 3, 255);

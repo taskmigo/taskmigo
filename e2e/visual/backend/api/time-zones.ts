@@ -1,4 +1,4 @@
-import type { TimeZoneOption, UserSettings } from "../../../generated/models.js";
+import type { TimeZoneOption, UserSettings } from "#/generated/models.ts";
 
 const hour = 3600;
 

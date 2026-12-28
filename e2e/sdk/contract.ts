@@ -1,4 +1,4 @@
-import type * as models from "../generated/models.js";
+import type * as models from "#/generated/models.ts";
 
 /** The contract marks the fields of an answer as optional, although the server sends them. */
 type Complete<Value> = Value extends (infer Item)[]
@@ -17,4 +17,4 @@ export type {
   CreateTicketTypeRequest,
   CreateUserRequest,
   OffsetMeta,
-} from "../generated/models.js";
+} from "#/generated/models.ts";

@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import type { BrowserApi } from "./browser-api.js";
+import type { BrowserApi } from "./browser-api.ts";
 import type {
   CreateTicketRequest,
   CreateTicketTypeRequest,
@@ -8,7 +8,7 @@ import type {
   Ticket,
   TicketField,
   TicketType,
-} from "./contract.js";
+} from "./contract.ts";
 
 /** Returns a key that no other scenario uses. */
 export function uniqueKey(prefix: string): string {

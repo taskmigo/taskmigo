@@ -6,7 +6,7 @@ import type {
   ScopedGrantHolder,
   ScopedUserGrants,
   StatementInfo,
-} from "../../../generated/models.js";
+} from "#/generated/models.ts";
 
 const id = (value: number) => "00000000-0000-4000-8000-" + String(value).padStart(12, "0");
 

@@ -8,8 +8,8 @@ import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
 
-import { reproduceChanged } from "../reproduce-changed.mjs";
-import { prepare } from "../review-report.mjs";
+import { reproduceChanged } from "#/visual/reproduce-changed.mjs";
+import { prepare } from "#/visual/review-report.mjs";
 
 const e2e = fileURLToPath(new URL("../../", import.meta.url));
 const canonical = fileURLToPath(new URL("../../../docs/design/", import.meta.url));

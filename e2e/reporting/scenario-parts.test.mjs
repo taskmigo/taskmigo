@@ -4,7 +4,7 @@ import { join, matchesGlob } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { scenarioPart, scenarioParts } from "../scenario-parts.ts";
+import { scenarioPart, scenarioParts } from "#/scenario-parts.ts";
 
 const tests = fileURLToPath(new URL("../tests/", import.meta.url));
 const workflow = readFileSync(new URL("../../.github/workflows/ci-verification.yaml", import.meta.url), "utf8");

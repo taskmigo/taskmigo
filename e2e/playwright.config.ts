@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { scenarioPart } from "./scenario-parts.js";
+import { scenarioPart } from "./scenario-parts.ts";
 
 export default defineConfig({
   testDir: "./tests",
