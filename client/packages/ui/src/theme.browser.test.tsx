@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, server } from "vitest/browser";
 
 const root = document.documentElement;
 const meta = { requirement: ["WORKSPACE-UI-0002"] };
@@ -55,6 +55,12 @@ test.skipIf(typeof document.startViewTransition !== "function")(
     expect(new Set(faded)).toEqual(new Set(["::view-transition-old(root)"]));
   },
 );
+
+/**
+ * Chromium sometimes draws either fade without its old picture while another page of the same browser is busy (about 1 in
+ * 200 comparisons, none with one page), so the colors of one attempt can be wrong. A wrong style fails every attempt.
+ */
+const brokenCaptures = server.browser === "chromium" ? 3 : 0;
 
 /** Color of the middle of a full-viewport box, as the browser composites it. */
 async function paintedGray(box: Element) {
@@ -113,7 +119,7 @@ function layer(name: "old" | "new") {
 
 test.skipIf(typeof document.startViewTransition !== "function")(
   "halfway through a theme change the old picture is half faded over the whole new one",
-  { meta: { ...meta, testcase: ["TKT-598:WGwRbTgW"] } },
+  { retry: brokenCaptures, meta: { ...meta, testcase: ["TKT-598:WGwRbTgW"] } },
   async () => {
     const own = await holdHalfway(false);
     const ownGray = await paintedGray(own.box);
@@ -146,7 +152,7 @@ test.skipIf(typeof document.startViewTransition !== "function")(
 // Firefox leaves the transition out of screenshots, so only the other engines compare real colors here.
 test.skipIf(typeof document.startViewTransition !== "function")(
   "a theme change paints the colors of the browser's own cross-fade",
-  { meta: { ...meta, testcase: ["TKT-598:WGwRbTgW"] } },
+  { retry: brokenCaptures, meta: { ...meta, testcase: ["TKT-598:WGwRbTgW"] } },
   async () => {
     const own = await holdHalfway(false);
     const expected = await paintedGray(own.box);
