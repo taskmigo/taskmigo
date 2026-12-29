@@ -22,6 +22,12 @@ Do not impose generic architecture patterns, SOLID interpretations, multi-tenanc
 
 Include a Knowledge consulted section in every report, listing paths, relevant sections, reviewed revision and any missing sources. Do not claim PASS before completing this knowledge discovery.
 
+## Authorization analysis
+
+Independently apply `docs/engineering/standards/authorization-analysis.md` at the reviewed base/head whenever a change triggers it, even if authorization files did not change. Trace real installed definitions, grant paths, target and condition semantics, access scopes and actual enforcement through affected consumers. Inspect unchanged dependencies as needed. Check whether a fixed identity or a predicate in feature code replaces, narrows or bypasses a Statement or guesses a domain eligibility result. A passing functional test or a list of documents read is not this evidence.
+
+Include the standard's Authorization Analysis evidence in the report; explain why it is not applicable when no trigger matches. Missing necessary evidence means INCOMPLETE, not PASS; report a proven parallel policy or bypass as a blocking or major finding according to impact. Do not request the author's analysis as a substitute for independent discovery.
+
 ## Review priorities
 
 - Architecture and domain boundaries, dependency direction, ownership and consistency with existing contracts.

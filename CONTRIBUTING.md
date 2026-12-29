@@ -33,6 +33,7 @@ Use the [engineering knowledge index](docs/index.md) to find relevant developer 
 
 - For implementation changes and refactorings, start a fresh independent SA before the PR is ready. Supply only the requirement or issue, scope and exact base/head revisions, not the author's solution or conclusions. Resolve blocking and major findings and repeat on the updated head; escalate disagreements to the maintainer. Report the reviewed revision, verdict, findings and unchecked areas in the PR Verification section. If independent SA is unavailable, disclose that limitation; self-review is not a substitute. SA does not replace QC or CI.
 
+- For authorization-sensitive changes, follow [authorization analysis](docs/engineering/standards/authorization-analysis.md) before coding and include the analysis and independent SA evidence in PR Verification. A missing required trace is not a passing review.
 - Keep each change focused and exclude unrelated edits.
 - Add tests for new behavior and important failure cases.
 - Document public behavior, operational configuration, and significant decisions when applicable.
