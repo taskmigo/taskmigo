@@ -6,6 +6,9 @@ import { cleanup, render } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import en from "../../../../messages/en.json";
+import ja from "../../../../messages/ja.json";
+import vi_ from "../../../../messages/vi.json";
 import { HostShutdownContext } from "#/internal/runtime/connection/connection-context.ts";
 import { WorkspaceSettings } from "#/app/(authenticated)/(workspace)/settings/WorkspaceSettings.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
@@ -14,6 +17,8 @@ import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.ge
 import { destinations } from "./navigation.ts";
 import { useDestinations } from "./use-destinations.ts";
 import { WorkspaceShell } from "./WorkspaceShell.tsx";
+
+const languages = { en, ja, vi: vi_ };
 
 const address = vi.hoisted(() => ({ pathname: "/org/default/tickets" }));
 
@@ -221,6 +226,31 @@ test(
     await expect
       .element(page.getByText("No workspace resources are available to your account."))
       .not.toBeInTheDocument();
+  },
+);
+
+test(
+  "every page that Overview offers is described in words in each language",
+  { meta: { requirement: ["WORKSPACE-UI-0003"] } },
+  async () => {
+    offerOrganizations();
+
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(organizationId ? [] : pagesOf(organizationId)),
+    );
+
+    address.pathname = "/overview";
+    renderShell(<WorkspaceOverview />);
+
+    await expect
+      .element(page.getByRole("main").getByRole("link", { name: "Users" }))
+      .toHaveAttribute("href", "/instance/users");
+
+    expect(document.querySelector("main")!.textContent).not.toContain("settings.descriptions");
+    const labels = [...destinations.instance, ...destinations.organization].map(({ label }) => label);
+    for (const messages of Object.values(languages)) {
+      expect(labels.filter((label) => !(label in messages.settings.descriptions))).toEqual([]);
+    }
   },
 );
 

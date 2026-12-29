@@ -106,6 +106,12 @@ interface Scoped {
   accessScope?: { organizationId: string };
 }
 
+const roleOf = (organizationId: string | undefined) => {
+  const name = organizationId ? "Acme role" : "Instance role";
+
+  return { id: name, code: name, displayName: name, managed: false };
+};
+
 const listGroups = vi.fn<(input: Scoped) => Promise<unknown>>();
 const createGroup = vi.fn<(input: Scoped) => Promise<unknown>>();
 const deleteGroup = vi.fn<(input: Scoped) => Promise<unknown>>();
@@ -113,7 +119,7 @@ const decide = vi.fn<(input: { organizationId?: string }) => Promise<unknown>>()
 
 const sdk = {
   groups: { list: listGroups, create: createGroup, delete: deleteGroup },
-  roles: { list: async () => ok([]) },
+  roles: { list: async ({ accessScope }: Scoped) => ok([roleOf(accessScope?.organizationId)]) },
   statements: {},
   grants: {},
   language: {},
@@ -362,6 +368,19 @@ describe("nothing of one scope appears in the other", { meta: { requirement: ["W
     act(() => next.answer(ok([groupOf(to.startsWith("/org/") ? acme.id : undefined)])));
     await expect.element(row(after)).toBeVisible();
     await expect.element(text("0 selected")).toBeVisible();
+    await expect.element(row(before)).not.toBeInTheDocument();
+  });
+
+  test.each([
+    ["/instance/roles", "Instance role", "/org/acme/roles", "Acme role"],
+    ["/org/acme/roles", "Acme role", "/instance/roles", "Instance role"],
+  ])("from %s: no Role of the other scope", async (from, before, to, after) => {
+    open(from);
+    await expect.element(row(before)).toBeVisible();
+
+    go(to);
+
+    await expect.element(row(after)).toBeVisible();
     await expect.element(row(before)).not.toBeInTheDocument();
   });
 

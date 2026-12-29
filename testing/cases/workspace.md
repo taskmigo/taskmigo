@@ -749,7 +749,7 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@WORKSPACE-UI-0010` `@browser` `@high`
 - [x] WORKSPACE-TC-0219: An Administrator who can open no Organization reaches Instance Administration, and no Organization or its data is shown to them.\
       `@WORKSPACE-UI-0010` `@AUTHORIZATION-BR-0039` `@browser` `@high`
-- [ ] WORKSPACE-TC-0220: While UI decisions are being read or cannot be read, no Instance page is offered, and a successful retry offers the permitted ones.\
+- [x] WORKSPACE-TC-0220: While UI decisions are being read or cannot be read, no Instance page is offered, and a successful retry offers the permitted ones.\
       `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-UI-0007` `@browser` `@high`
 - [ ] WORKSPACE-TC-0221: Reload, a copied link, Back and Forward between Instance and Organization pages restore the scope of the address in the switcher, navigation, breadcrumb and data.\
       `@WORKSPACE-UI-0010` `@WORKSPACE-FR-0001` `@e2e` `@high`
@@ -759,11 +759,11 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@WORKSPACE-UI-0010` `@AUTHORIZATION-UI-0006` `@browser` `@high`
 - [ ] WORKSPACE-TC-0224: A dialog that is open when Back or Forward changes between Instance and Organization never changes anything in the other scope.\
       `@WORKSPACE-UI-0010` `@WORKSPACE-FR-0001` `@browser` `@high`
-- [ ] WORKSPACE-TC-0225: A change that was sent before switching between Instance and Organization is stored where it was entered, and its late answer does not move the User back.\
+- [x] WORKSPACE-TC-0225: A change that was sent before switching between Instance and Organization is stored where it was entered, and its late answer does not move the User back.\
       `@WORKSPACE-UI-0010` `@browser` `@high`
 - [ ] WORKSPACE-TC-0226: With one tab in Instance Administration and one in an Organization, a Group saved in each is stored in its own scope.\
       `@WORKSPACE-UI-0010` `@WORKSPACE-FR-0001` `@e2e` `@high`
-- [ ] WORKSPACE-TC-0227: Switching between Instance Administration and an Organization with unsaved changes asks first, and Keep editing keeps the scope and the entered values.\
+- [x] WORKSPACE-TC-0227: Switching between Instance Administration and an Organization with unsaved changes asks first, and Keep editing keeps the scope and the entered values.\
       `@WORKSPACE-UI-0007` `@browser` `@high`
 - [ ] WORKSPACE-TC-0228: When a User loses their access to the Instance while in Instance Administration, its pages close with the next reading and later changes are refused.\
       `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-BR-0040` `@e2e` `@high`
@@ -785,7 +785,9 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@WORKSPACE-UI-0003` `@browser` `@medium`
 - [x] WORKSPACE-TC-0238: When the list of Organizations cannot be read, a User who is shown Instance pages can still reach Instance Administration, and the navigation does not stay loading.\
       `@WORKSPACE-UI-0010` `@browser` `@medium`
-- [ ] WORKSPACE-TC-0239: After signing in, a User who is shown Instance pages and can open an Organization that shows them none of its pages is not told on Overview that no workspace resources are available.\
+- [x] WORKSPACE-TC-0239: After signing in, a User who is shown Instance pages and can open an Organization that shows them none of its pages is not told on Overview that no workspace resources are available.\
+      `@WORKSPACE-UI-0003` `@browser` `@medium`
+- [ ] WORKSPACE-TC-0240: Every page that Overview offers, also the Users and Global groups of the Instance to a User whose Organization shows them none, has a title and a description in words in each language.\
       `@WORKSPACE-UI-0003` `@browser` `@medium`
 
 ## Shell and navigation

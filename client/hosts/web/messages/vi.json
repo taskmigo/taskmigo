@@ -160,6 +160,9 @@
       "organizationAccess": "Quyền truy cập Organization"
     },
     "descriptions": {
+      "tickets": "Tạo và theo dõi công việc của nhóm.",
+      "people": "Quản lý những người có thể đăng nhập.",
+      "groups": "Cấp cùng vai trò trong Instance cho nhiều người.",
       "ticketTypes": "Định nghĩa các loại Ticket mà nhóm theo dõi. Quản lý mẫu trong từng loại.",
       "ticketFields": "Cấu hình các trường dùng lại cho mẫu Ticket.",
       "roles": "Quản lý quyền truy cập được cấp qua vai trò.",

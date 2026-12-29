@@ -160,6 +160,9 @@
       "organizationAccess": "Organization access"
     },
     "descriptions": {
+      "tickets": "Create and follow the work of your team.",
+      "people": "Manage the people who can sign in.",
+      "groups": "Give several people the same roles in the Instance.",
       "ticketTypes": "Define the kinds of tickets your team tracks. Manage templates within each type.",
       "ticketFields": "Configure reusable fields for ticket templates.",
       "roles": "Manage access granted through roles.",
