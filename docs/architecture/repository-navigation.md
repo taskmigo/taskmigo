@@ -45,6 +45,10 @@ The [checked-in OpenAPI snapshot](../../server/apps/web/src/main/resources/stati
 
 If code, generated documentation and specification disagree, report the discrepancy. The generated artifact describes implementation; it does not by itself approve a requirement change.
 
+### Changing access or visibility
+
+Follow [authorization ownership](integration-contracts.md#authorization-ownership) to the actual installed definitions and [authorization analysis](../engineering/standards/authorization-analysis.md) to trace the relevant operations, grants, access scope and enforcement. This also applies to pickers, defaults, lists, counts, UI actions and refactors that appear to be presentation-only.
+
 ### Changing persistence
 
 The [database module](../../server/modules/database/) owns Flyway schema migration. The current [major-version schema](../../server/modules/database/src/main/resources/db/migration/V1__schema.sql) is the place to inspect tables, constraints and indexes. Follow the contribution guide and repository rules for schema evolution and persistence APIs. Check application ownership and integration tests; do not infer a valid migration from entity classes alone.

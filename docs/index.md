@@ -8,16 +8,17 @@ description: Product and engineering knowledge for Taskmigo.
 
 ## Find guidance by task or symptom
 
-| Task or symptom                   | Start here                                            |
-| --------------------------------- | ----------------------------------------------------- |
-| Formatter changed unrelated lines | [Guide](runbooks/ci/formatting.md)                    |
-| Server build failed               | [Guide](runbooks/ci/gradle.md)                        |
-| REST schema drift                 | [Guide](runbooks/ci/openapi.md)                       |
-| Qodana fails after cache restore  | [Guide](runbooks/ci/qodana.md)                        |
-| PR head changed                   | [Guide](runbooks/ci/evidence.md)                      |
-| Change a Flyway schema            | [Guide](architecture/migration-lifecycle.md)          |
-| Version or Changie failure        | [Guide](engineering/standards/versioning.md)          |
-| Change CI selection               | [Guide](runbooks/ci/evidence.md#central-verification) |
+| Task or symptom                          | Start here                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------------- |
+| Formatter changed unrelated lines        | [Guide](runbooks/ci/formatting.md)                                        |
+| Server build failed                      | [Guide](runbooks/ci/gradle.md)                                            |
+| REST schema drift                        | [Guide](runbooks/ci/openapi.md)                                           |
+| Qodana fails after cache restore         | [Guide](runbooks/ci/qodana.md)                                            |
+| PR head changed                          | [Guide](runbooks/ci/evidence.md)                                          |
+| Change a Flyway schema                   | [Guide](architecture/migration-lifecycle.md)                              |
+| Version or Changie failure               | [Guide](engineering/standards/versioning.md)                              |
+| Change access, visibility or eligibility | [Authorization analysis](engineering/standards/authorization-analysis.md) |
+| Change CI selection                      | [Guide](runbooks/ci/evidence.md#central-verification)                     |
 
 ## Get started
 
@@ -68,6 +69,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [Redaction](architecture/redaction.md): the shared rules that mask sensitive data before it is stored or sent.
 - [Native TypeScript](engineering/client/native-typescript.md) covers compiler policy, workspace boundaries, editor support and benchmarks.
 - [Test layers](engineering/standards/test-layers.md): which layer owns which behavior, and how to move a test.
+- [Authorization analysis](engineering/standards/authorization-analysis.md): required evidence for coding and independently reviewing changes that affect permissions, visibility or eligibility.
 - [Independent QC](engineering/standards/independent-qc.md): how an author and a separate QC agent work together on every change.
 - [Test case writer](../.agents/skills/test-case-writer/SKILL.md): how QC finds test cases, ranks what is missing and reviews a change.
 - [Test cases](../testing/cases/README.md): what must be true for each capability and which test proves it.

@@ -14,6 +14,7 @@ Read [server architecture](ARCHITECTURE.md) and relevant [integration contracts]
 
 - Identify the affected feature specification before changing behavior.
 - Start at the product index, then read the affected capability document and linked requirements.
+- For resource selection, protected operations or grants, follow [authorization ownership](../docs/architecture/integration-contracts.md#authorization-ownership) and the root authorization analysis requirement before changing guards, predicates or provisioning.
 - Preserve requirement IDs and the meaning of normative terms such as `SHALL`, `SHOULD`, and `MAY`.
 
 ## Server map
