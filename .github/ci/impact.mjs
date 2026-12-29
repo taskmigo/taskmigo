@@ -26,9 +26,11 @@ export const checks = [
 
 // These read every file or the commits, so their inputs always change.
 const always = ["formatting", "version"];
+// Production deploys more pods than Sandbox for the same scenarios, so it verifies only what is on `next`.
+const nextOnly = ["kubernetes_integration"];
 // Worth reusing. The result of these depends on their inputs alone, in the merge commit and in the target branch.
 // Qodana is not one of them, because it scans the head commit.
-const reusable = ["client", "kubernetes_integration", "kubernetes_sandbox", "server", "traceability", "ui_visual"];
+const reusable = ["client", "kubernetes_sandbox", "server", "traceability", "ui_visual"];
 
 const git = (root, args, env = {}) =>
   execFileSync("git", ["-C", root, ...args], {
@@ -80,15 +82,16 @@ export function inputIdentities(commit, root) {
  * Selects the checks of a run: every check whose inputs differ from the base.
  *
  * A pull request leaves out a check that already passed in it with the same inputs, compared with the same ones in the
- * target branch: React Doctor judges only what a pull request adds. A run on `next` runs the scenarios in both
- * environments whenever it runs them, because a release needs both.
+ * target branch: React Doctor judges only what a pull request adds. It runs the scenarios in Sandbox alone, and `next`
+ * runs them in both environments, because a release needs both.
  */
 export function planVerification({ pullRequest, base, head, verified = [] }) {
   const identities =
     pullRequest && base && head ? Object.fromEntries(reusable.map((name) => [name, base[name] + head[name]])) : {};
+  const possible = checks.filter((check) => !pullRequest || !nextOnly.includes(check));
   const plan = (reason, selected, reused = []) => ({
     reason,
-    selected: checks.filter((check) => always.includes(check) || selected.has(check)),
+    selected: possible.filter((check) => always.includes(check) || selected.has(check)),
     reused,
     verified: pullRequest ? verified : [],
     identities,
@@ -96,10 +99,7 @@ export function planVerification({ pullRequest, base, head, verified = [] }) {
   if (!base || !head) return plan("Unknown inputs", new Set(checks));
 
   const changed = new Set(checks.filter((check) => head[check] !== base[check]));
-  if (!pullRequest) {
-    if (changed.has("kubernetes_integration")) changed.add("kubernetes_sandbox");
-    return plan("Changed inputs", changed);
-  }
+  if (!pullRequest) return plan("Changed inputs", changed);
   const passed = new Set(verified);
   const reused = [...changed].filter((check) => identities[check] && passed.has(identities[check]));
   for (const check of reused) changed.delete(check);

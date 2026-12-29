@@ -50,6 +50,7 @@ function selectedFor(paths, input = {}) {
   return plan.selected.filter((check) => check !== "formatting" && check !== "version").sort();
 }
 const every = checks.filter((check) => check !== "formatting" && check !== "version").sort();
+const pullRequestChecks = checks.filter((check) => check !== "kubernetes_integration");
 
 const cases = {
   ".github/dependabot.yml": ["yaml"],
@@ -62,6 +63,7 @@ const cases = {
   // Architecture and canonical artifact owners must reach their existing verification jobs.
   "server/testing/architecture/src/main/java/io/taskmigo/architecture/OnionArchitectureRules.java": [
     "kubernetes_integration",
+    "kubernetes_sandbox",
     "qodana",
     "server",
     "traceability",
@@ -72,29 +74,38 @@ const cases = {
     "server",
     "traceability",
   ],
-  "client/.oxlintrc.json": ["client", "kubernetes_integration", "traceability", "ui_visual"],
+  "client/.oxlintrc.json": ["client", "kubernetes_integration", "kubernetes_sandbox", "traceability", "ui_visual"],
   "client/packages/kernel/src/communication.unit.test.ts": ["client", "policy", "traceability"],
   "testing/cases/tickets.md": ["markdown", "policy", "traceability"],
   "server/apps/openapi-generator/src/main/java/io/taskmigo/openapi/OpenApiGenerationConfiguration.java": [
     "kubernetes_integration",
+    "kubernetes_sandbox",
     "qodana",
     "server",
     "traceability",
   ],
   "server/apps/web/src/main/resources/static/api/docs/openapi.yaml": [
     "kubernetes_integration",
+    "kubernetes_sandbox",
     "qodana",
     "server",
     "traceability",
     "ui_visual",
     "yaml",
   ],
-  "client/hosts/web/src/page.tsx": ["client", "kubernetes_integration", "traceability", "ui_visual"],
+  "client/hosts/web/src/page.tsx": [
+    "client",
+    "kubernetes_integration",
+    "kubernetes_sandbox",
+    "traceability",
+    "ui_visual",
+  ],
   "client/packages/ui/src/field.browser.test.tsx": ["client", "policy", "traceability"],
   "client/packages/ui/src/field.stories.tsx": ["client", "traceability"],
   "client/packages/shadcn/src/components/button.tsx": [
     "client",
     "kubernetes_integration",
+    "kubernetes_sandbox",
     "server",
     "shadcn_provenance",
     "traceability",
@@ -103,6 +114,7 @@ const cases = {
   "client/scripts/check-shadcn.mjs": [
     "client",
     "kubernetes_integration",
+    "kubernetes_sandbox",
     "shadcn_provenance",
     "traceability",
     "ui_visual",
@@ -110,6 +122,7 @@ const cases = {
   "client/packages/foundation/src/locale.ts": [
     "client",
     "kubernetes_integration",
+    "kubernetes_sandbox",
     "server",
     "traceability",
     "ui_visual",
@@ -117,6 +130,7 @@ const cases = {
   "server/modules/identity/src/main/resources/io/taskmigo/identity/user/time-zones.txt": [
     "client",
     "kubernetes_integration",
+    "kubernetes_sandbox",
     "qodana",
     "server",
     "traceability",
@@ -130,8 +144,16 @@ const cases = {
   ],
   "helm/taskmigo/templates/web.yaml": ["kubernetes_integration", "kubernetes_sandbox", "yaml"],
   "deploy/redis/start.sh": null,
-  "e2e/tests/ticket/comments.spec.ts": ["kubernetes_integration", "policy", "traceability"],
-  "docs/product/tickets.md": ["client", "kubernetes_integration", "markdown", "policy", "traceability", "yaml"],
+  "e2e/tests/ticket/comments.spec.ts": ["kubernetes_integration", "kubernetes_sandbox", "policy", "traceability"],
+  "docs/product/tickets.md": [
+    "client",
+    "kubernetes_integration",
+    "kubernetes_sandbox",
+    "markdown",
+    "policy",
+    "traceability",
+    "yaml",
+  ],
   "docs/design/screens/login.webp": ["ui_visual"],
   ".github/workflows/policy.yaml": ["policy", "yaml"],
   ".github/workflows/client.yaml": ["client", "yaml"],
@@ -177,7 +199,7 @@ test("a change selects the checks of its files, and an unknown file selects all"
   assert.deepEqual(selectedFor([]), []);
   assert.deepEqual(selectedFor(dependabot), ["yaml"]);
   assert.deepEqual(selectedFor([...dependabot, ".github/workflows/client.yaml"]), ["client", "yaml"]);
-  assert.deepEqual(selectedFor([...dependabot, "unknown.bin"]), every);
+  assert.deepEqual(selectedFor([...dependabot, "unknown.bin"], { pullRequest: false }), every);
 });
 
 test("removing or renaming a file counts as a change of its checks", () => {
@@ -211,7 +233,7 @@ test("a pull request repeats only the checks whose inputs changed since they pas
   const planned = (files, verified) =>
     planVerification({ pullRequest: true, base, head: inputIdentities(commit(files), root), verified });
   const first = planned({ "client/page.tsx": "1", "server/Example.java": "1", "docs/guide.md": "1" });
-  assert.ok(["client", "kubernetes_integration", "server", "markdown"].every((name) => first.selected.includes(name)));
+  assert.ok(["client", "kubernetes_sandbox", "server", "markdown"].every((name) => first.selected.includes(name)));
 
   // A cancelled run: the server had passed, the rest had not. The screenshots were captured, but not compared.
   const success = { result: "success" };
@@ -237,12 +259,22 @@ test("a pull request repeats only the checks whose inputs changed since they pas
   assert.deepEqual(planVerification({ ...again, base: { server: "c" } }).reused, []);
 });
 
-test("a run on next trusts nothing that a pull request verified, and runs the scenarios in both environments", () => {
+test("the scenarios run in Sandbox for a pull request, and in both environments on next", () => {
+  const scenarios = (paths, pullRequest) =>
+    selectedFor(paths, { pullRequest }).filter((check) => check.startsWith("kubernetes_"));
+  for (const path of ["client/page.tsx", "server/Example.java", "helm/values.yaml", "e2e/a.spec.ts", "unknown.bin"]) {
+    assert.deepEqual(scenarios([path], true), ["kubernetes_sandbox"], path);
+    assert.deepEqual(scenarios([path], false), ["kubernetes_integration", "kubernetes_sandbox"], path);
+  }
+  assert.deepEqual(scenarios(["docs/guide.md"], false), []);
+});
+
+test("a run on next trusts nothing that a pull request verified", () => {
   const head = { client: "a", kubernetes_integration: "b" };
   const plan = planVerification({ pullRequest: false, base: {}, head, verified: ["a", "b"] });
   assert.deepEqual(
     plan.selected,
-    checks.filter((check) => check in { ...head, formatting: "", kubernetes_sandbox: "", version: "" }),
+    checks.filter((check) => check in { ...head, formatting: "", version: "" }),
   );
   assert.deepEqual(plan.reused, []);
   assert.deepEqual(verifiedInputs(plan, { client: { result: "success" } }), []);
@@ -263,7 +295,7 @@ test("a run compares its commit with the target branch or with the previous push
   // A retarget starts a run before GitHub has merged into the new target branch.
   const retarget = (target) => ({ changes: { base: {} }, pull_request: { base: { sha: target } } });
   assert.ok(!plan("pull_request", retarget(before)).includes("server"));
-  assert.deepEqual(plan("pull_request", retarget(start)), checks);
+  assert.deepEqual(plan("pull_request", retarget(start)), pullRequestChecks);
   // A revision that is not available.
   assert.deepEqual(plan("push", { before: "0".repeat(40) }), checks);
 });
