@@ -341,6 +341,19 @@ test("the UX role inspects the application with the repository command", () => {
   assert.equal(JSON.parse(read("visual/package.json")).scripts.inspect, "node inspect/run.ts");
 });
 
+// The UX role browses the served application with Playwright MCP, so it needs the tools and the command that serves it.
+test("the UX role can browse the served application", () => {
+  const role = read(".claude/agents/ux.md");
+  const tools = role.match(/^tools: (.+)$/m)[1].split(", ");
+  assert.ok(tools.includes("mcp__playwright__browser_navigate"));
+  assert.ok(tools.includes("mcp__playwright__browser_snapshot"));
+  // The reviewer does not edit, so it gets no tool that runs arbitrary code in the browser process.
+  assert.ok(!tools.includes("mcp__playwright__browser_run_code_unsafe"));
+  assert.match(role, /`pnpm --dir visual run inspect --serve`/);
+  // With a saved browser profile, clicks on the served application do nothing and still report success.
+  assert.ok(JSON.parse(read(".mcp.json")).mcpServers.playwright.args.includes("--isolated"));
+});
+
 // The independent UX role must remain discoverable from the contribution policy and knowledge index.
 test("independent UX review is routed through the repository guidance", () => {
   assert.match(read(".claude/agents/ux.md"), /name: ux/);

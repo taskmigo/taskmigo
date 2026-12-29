@@ -64,3 +64,13 @@ The mock backend has these records, with IDs that end in the number shown after 
 | `/access/roles/…` | `402` onwards; `408` is the built-in Basic User Role         |
 
 The signed-in User (`001`) has no details page in the mock backend.
+
+## Browsing the application
+
+`pnpm --dir visual run inspect --serve` builds the client and keeps the same application and mock backend running on `http://127.0.0.1:4173`, for Playwright MCP or any local browser. It prints `Ready at …` when all servers answer, and the command that stops it. Sign in as `preview` with the password `preview`. `--no-build` reuses the last build.
+
+- Run it in the background, and stop it before a scenario run: both use the same ports.
+- One review at a time can use it, as the ports and the MCP browser are shared.
+- The browser gets the default data. Organization screens, changes to Tickets, Types and Fields, and other data sets need a scenario: add a route for `**/*` with only the header `x-taskmigo-visual-scenario: <name>:mcp`, and no status or body. The names are the ones that `selectScenario` takes in [the screen specs](screens/), such as `organizations`.
+- The mock backend makes up an answer for a write that it has no scenario for. Judge the feedback of a write in a scenario file with `answer`: a route in the browser cannot select a method, so it also replaces the reads of that URL.
+- Save pictures under `visual/results/`, which Git ignores.

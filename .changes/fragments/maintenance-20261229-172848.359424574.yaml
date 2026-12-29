@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: The independent UX review can browse the application with Playwright MCP, served by `pnpm --dir visual run inspect --serve`. The Playwright MCP server now starts with an isolated profile, so that its clicks reach the application.
+time: 2026-12-29T17:28:48.359424574Z
