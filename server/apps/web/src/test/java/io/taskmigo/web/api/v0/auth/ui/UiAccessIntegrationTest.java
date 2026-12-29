@@ -101,6 +101,21 @@ class UiAccessIntegrationTest extends AccessScopeTestSupport {
         assertThat(unknown.status()).isEqualTo(403);
         assertThat(unopened.json().path("message")).isEqualTo(unknown.json().path("message"));
         assertThat(unopened.json().path("error")).isEqualTo(unknown.json().path("error"));
+
+        // A grant in another Organization or in a Project gives nothing here either.
+        for (Place elsewhere : List.of(this.otherOrganization, this.project)) {
+            UUID edit = this.statement(elsewhere, ui("see-edit", "allow", EDIT));
+            UUID editor = this.role(elsewhere, unique("editor"), edit);
+            assertThat(this.grant(elsewhere.administrator(), elsewhere, ann, editor).status()).isEqualTo(200);
+        }
+        assertThat(this.allowed(ann, this.organization)).containsExactly(PAGE);
+
+        // A Statement of the Instance counts in the Organization once it says so.
+        UUID everywhere = this.statement(this.instance(), applying(ui("see-edit-all", "allow", EDIT), "everywhere"));
+        assertThat(
+            this.setStatements(this.operator, this.instance(), instanceRole, instanceWide, everywhere).status()
+        ).isEqualTo(200);
+        assertThat(this.allowed(ann, this.organization)).containsExactly(EDIT, PAGE);
     }
 
     /// Given: a UI Allow of everything that counts everywhere, and two people who can open an Organization with a
@@ -153,8 +168,14 @@ class UiAccessIntegrationTest extends AccessScopeTestSupport {
     void shouldNeverChangeAnOperationWithAUiStatement() {
         // Arrange
         UUID list = this.statement(this.instance(), request("list-people", "allow", "GET", "/api/v0/users"));
-        UUID role = this.instanceRole("lister", list);
+        UUID filter = this.statement(
+            this.instance(),
+            object("see-some", "allow", "GET", "/api/v0/users", "object.username == principal.username")
+        );
+        UUID role = this.instanceRole("lister", list, filter);
         UUID ann = this.person(role);
+        String rows = this.get(ann, "/api/v0/users?pageSize=100").data().toString();
+        assertThat(rows).contains(this.username(ann)).doesNotContain(this.username(this.operator));
         Map<String, Object> allow = ui("ui-allow-all", "allow", "*");
         Map<String, Object> deny = ui("ui-deny-all", "deny", "*");
         Map<String, Object> failing = new LinkedHashMap<>(ui("ui-failing", "deny", "*"));
@@ -162,11 +183,13 @@ class UiAccessIntegrationTest extends AccessScopeTestSupport {
 
         for (Map<String, Object> rule : List.of(allow, deny, failing)) {
             UUID id = this.statement(this.instance(), rule);
-            assertThat(this.setStatements(this.operator, this.instance(), role, list, id).status()).isEqualTo(200);
+            assertThat(this.setStatements(this.operator, this.instance(), role, list, filter, id).status()).isEqualTo(
+                200
+            );
             List<@Nullable String> before = this.stored();
 
             // Act
-            Answer listed = this.get(ann, "/api/v0/users");
+            Answer listed = this.get(ann, "/api/v0/users?pageSize=100");
             Answer created = this.call(
                 ann,
                 "POST",
@@ -176,14 +199,15 @@ class UiAccessIntegrationTest extends AccessScopeTestSupport {
 
             // Assert
             assertThat(listed.status()).isEqualTo(200);
+            assertThat(listed.data().toString()).isEqualTo(rows);
             assertThat(created.status()).isEqualTo(403);
             assertThat(this.stored()).isEqualTo(before);
         }
     }
 
     /// Given: a manager whose Request Allows reach everything and who has no Delegation Allow.
-    /// Expect: giving a UI Statement and taking away a UI Deny that hides something from a holder are refused on every
-    /// way of giving access, and nothing is stored.
+    /// Expect: giving a UI Allow or Deny and taking away a UI Deny that hides something from a holder are refused on
+    /// every way of giving access and nothing is stored.
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0036")
     @Tag("requirement:AUTHORIZATION-BR-0037")
@@ -191,30 +215,125 @@ class UiAccessIntegrationTest extends AccessScopeTestSupport {
     @DisplayName("needs delegation to give or reveal UI access")
     void shouldNeedDelegationToGiveUiAccess() {
         // Arrange
-        UUID everyCall = this.statement(this.instance(), request("every-call", "allow", "*", "/api/v0/.*"));
-        UUID manager = this.person(this.instanceRole("manages-without-delegation", everyCall));
+        UUID everyCall = this.statement(
+            this.instance(),
+            applying(request("every-call", "allow", "*", "/api/v0/.*"), "everywhere")
+        );
+        UUID everyRecord = this.statement(
+            this.instance(),
+            applying(object("every-record", "allow", "*", "/api/v0/.*", "true"), "everywhere")
+        );
+        UUID manager = this.person(this.instanceRole("manages-without-delegation", everyCall, everyRecord));
+        // A grant in the Organization lets the manager open it; what they may call there comes from the Instance.
+        UUID local = this.statement(this.organization, request("groups", "allow", "GET", "/api/v0/groups"));
+        this.grant(
+            this.organization.administrator(),
+            this.organization,
+            manager,
+            this.role(this.organization, "manages-here", local)
+        );
         UUID allow = this.statement(this.instance(), ui("see-people", "allow", "people.page"));
         UUID deny = this.statement(this.instance(), ui("hide-people", "deny", "people.page"));
+        UUID seeing = this.instanceRole("seeing", allow);
+        UUID hiding = this.instanceRole("hiding", deny);
         UUID hidden = this.instanceRole("hidden", allow, deny);
         UUID empty = this.instanceRole("empty");
-        this.person(hidden);
+        UUID spare = this.instanceRole("spare");
+        UUID holder = this.person(seeing, hiding);
+
+        UUID user = this.person();
+        UUID plainGroup = this.create(this.operator, this.instance(), "groups", groupBody(List.of()));
+        UUID shownGroup = this.create(this.operator, this.instance(), "groups", groupBody(List.of(seeing)));
+        UUID localAllow = this.statement(this.organization, ui("see-page", "allow", PAGE));
+        UUID localSeeing = this.role(this.organization, "local-seeing", localAllow);
+        UUID localEmpty = this.role(this.organization, "local-empty");
+        UUID global = Objects.requireNonNull(
+            this.jdbc.queryForObject("select id from groups where code = 'global'", UUID.class)
+        );
+        // The manager is let through where no access changes, so the refusals below are not about the operation.
+        assertThat(this.setStatements(manager, this.instance(), spare).status()).isEqualTo(200);
         List<@Nullable String> before = this.stored();
 
         // Act + Assert
-        assertThat(
-            this.call(manager, "POST", "/api/v0/statements", ui("made", "allow", "people.page")).status()
-        ).isEqualTo(403);
-        assertThat(this.setStatements(manager, this.instance(), empty, allow).status()).isEqualTo(403);
-        assertThat(this.setStatements(manager, this.instance(), hidden, allow).status()).isEqualTo(403);
-        assertThat(
-            this.call(
+        for (String effect : List.of("allow", "deny")) {
+            assertThat(
+                this.call(manager, "POST", "/api/v0/statements", ui("made", effect, "people.page")).status()
+            ).isEqualTo(403);
+            Map<String, Object> draft = Map.of(
+                "effect",
+                effect,
+                "scope",
+                "ui",
+                "resource",
+                "people.page",
+                "policy",
+                "return true;",
+                "appliesTo",
+                Map.of("kind", "instance"),
+                "roleIds",
+                List.of(empty)
+            );
+            Answer tested = this.call(
                 manager,
                 "POST",
-                "/api/v0/users",
-                Map.of("username", unique("made"), "firstName", "A", "lastName", "B", "roleIds", List.of(hidden))
+                "/api/v0/statement-playground/statements",
+                Map.of("code", unique("tested"), "statement", draft)
+            );
+            assertThat(tested.status()).as(tested.json().toString()).isEqualTo(403);
+        }
+        assertThat(this.setStatements(manager, this.instance(), spare, allow).status()).isEqualTo(403);
+        assertThat(this.setStatements(manager, this.instance(), spare, deny).status()).isEqualTo(403);
+        assertThat(this.setStatements(manager, this.instance(), hidden, allow).status()).isEqualTo(403);
+        for (UUID given : List.of(seeing, hiding)) {
+            assertThat(
+                this.call(manager, "POST", "/api/v0/users", userBody(List.of(given), List.of())).status()
+            ).isEqualTo(403);
+            assertThat(
+                this.call(manager, "PATCH", "/api/v0/users/" + user, Map.of("roleIds", List.of(given))).status()
+            ).isEqualTo(403);
+            assertThat(this.call(manager, "POST", "/api/v0/groups", groupBody(List.of(given))).status()).isEqualTo(403);
+            assertThat(
+                this.call(manager, "PATCH", "/api/v0/groups/" + plainGroup, Map.of("roleIds", List.of(given))).status()
+            ).isEqualTo(403);
+        }
+        assertThat(
+            // Every User stays a member of the Global Group.
+            this.call(
+                manager,
+                "PATCH",
+                "/api/v0/users/" + user,
+                Map.of("groupIds", List.of(global, shownGroup))
             ).status()
         ).isEqualTo(403);
+        assertThat(
+            this.call(manager, "PATCH", "/api/v0/users/" + holder, Map.of("roleIds", List.of(seeing))).status()
+        ).isEqualTo(403);
+        assertThat(
+            this.call(manager, "POST", this.organization.at("statements"), ui("made-here", "allow", PAGE)).status()
+        ).isEqualTo(403);
+        assertThat(this.setStatements(manager, this.organization, localEmpty, localAllow).status()).isEqualTo(403);
+        assertThat(this.grant(manager, this.organization, user, localSeeing).status()).isEqualTo(403);
         assertThat(this.stored()).isEqualTo(before);
+    }
+
+    private static Map<String, Object> groupBody(List<UUID> roleIds) {
+        String code = unique("group");
+        return Map.of("code", code, "displayName", code, "roleIds", roleIds);
+    }
+
+    private static Map<String, Object> userBody(List<UUID> roleIds, List<UUID> groupIds) {
+        return Map.of(
+            "username",
+            unique("made"),
+            "firstName",
+            "A",
+            "lastName",
+            "B",
+            "roleIds",
+            roleIds,
+            "groupIds",
+            groupIds
+        );
     }
 
     /// Given: an Organization administrator and a person who may only call groups there.
@@ -342,15 +461,21 @@ class UiAccessIntegrationTest extends AccessScopeTestSupport {
         // Arrange
         Map<String, Object> rule = ui("see-people", "allow", "people.page");
         UUID ui = this.statement(this.instance(), rule);
-        UUID api = this.statement(this.instance(), request("list-people", "allow", "GET", "/api/v0/users"));
+        Map<String, Object> call = request("list-people", "allow", "GET", "/api/v0/users");
+        UUID api = this.statement(this.instance(), call);
         UUID role = this.instanceRole("reader", ui, api);
         UUID ann = this.person(role);
+        String both = "object.code == \"" + rule.get("code") + "\" || object.code == \"" + call.get("code") + "\"";
 
         // Act
         Answer listed = this.get(
             this.operator,
             "/api/v0/statements?pageSize=100&sortBy=uiResource&filterBy=" +
                 URLEncoder.encode("object.uiResource == \"people.page\"", StandardCharsets.UTF_8)
+        );
+        Answer together = this.get(
+            this.operator,
+            "/api/v0/statements?sortBy=code&filterBy=" + URLEncoder.encode(both, StandardCharsets.UTF_8)
         );
         Answer detail = this.get(this.operator, "/api/v0/roles/" + role);
         Answer effective = this.get(this.operator, "/api/v0/users/" + ann + "/effective-statements");
@@ -361,8 +486,16 @@ class UiAccessIntegrationTest extends AccessScopeTestSupport {
         JsonNode target = listed.data().get(0).path("target");
         assertThat(target.path("ui").path("resource").asString()).isEqualTo("people.page");
         assertThat(target.path("ui").path("matches").asBoolean()).isTrue();
-        assertThat(detail.json().toString()).contains((String) rule.get("code"));
-        assertThat(effective.json().toString()).contains((String) rule.get("code"));
+        assertThat(together.codes()).containsExactly((String) call.get("code"), (String) rule.get("code"));
+        assertThat(together.data().get(0).path("target").path("api").path("path").asString()).isEqualTo(
+            "/api/v0/users"
+        );
+        assertThat(together.data().get(1).path("target").path("ui").path("resource").asString()).isEqualTo(
+            "people.page"
+        );
+        // A Role and the effective rules of a User name each rule by its code, whatever it targets.
+        assertThat(detail.json().toString()).contains((String) rule.get("code"), (String) call.get("code"));
+        assertThat(effective.json().toString()).contains((String) rule.get("code"), (String) call.get("code"));
         // The history of Statements has no API, so it is read where it is kept.
         assertThat(
             this.jdbc.queryForList(
@@ -382,25 +515,79 @@ class UiAccessIntegrationTest extends AccessScopeTestSupport {
     void shouldMarkAUiStatementThatMatchesNothing() {
         // Arrange
         UUID page = this.statement(this.instance(), ui("see-people", "allow", "people.page"));
+        UUID hide = this.statement(this.instance(), ui("hide-people", "deny", "people.page"));
         UUID list = this.statement(this.instance(), request("list-people", "allow", "GET", "/api/v0/users"));
-        UUID ann = this.person(this.instanceRole("reader", page, list));
+        UUID ann = this.person(this.instanceRole("reader", page, hide, list));
+        assertThat(this.allowed(ann, this.instance())).isEmpty();
+
+        // Act + Assert
+        this.jdbc.update("update statements set ui_resource = 'gone.page' where id = ?", hide);
+        assertThat(this.target(hide)).isEqualTo("{\"resource\":\"gone.page\",\"matches\":false}");
         assertThat(this.allowed(ann, this.instance())).containsExactly("people.page");
-
-        // Act
         this.jdbc.update("update statements set ui_resource = 'gone.page' where id = ?", page);
-
-        // Assert
-        Answer listed = this.get(this.operator, "/api/v0/statements?pageSize=100");
-        assertThat(
-            listed
-                .data()
-                .valueStream()
-                .filter(item -> item.path("id").asString().equals(page.toString()))
-                .map(item -> item.path("target").path("ui").toString())
-                .toList()
-        ).containsExactly("{\"resource\":\"gone.page\",\"matches\":false}");
+        assertThat(this.target(page)).isEqualTo("{\"resource\":\"gone.page\",\"matches\":false}");
         assertThat(this.allowed(ann, this.instance())).isEmpty();
         assertThat(this.get(ann, "/api/v0/users").status()).isEqualTo(200);
+    }
+
+    /// Given: two people who may list Ticket Fields, of whom only one has a UI Allow of the custom Fields.
+    /// Expect: a Field registered later is in that person's decisions only, stays there once it is archived, and a
+    /// Deny of its name on every screen hides it.
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0022")
+    @Tag("testcase:ACCESS-TC-0214:6dJAUgU4")
+    @DisplayName("covers a later custom field, also once it is archived")
+    void shouldCoverALaterFieldAlsoOnceArchived() {
+        // Arrange
+        UUID fields = this.statement(this.organization, request("fields", "allow", "GET", "/api/v0/ticket-fields"));
+        UUID every = this.statement(this.organization, ui("see-fields", "allow", "tickets.detail.custom-fields.*"));
+        UUID page = this.statement(this.organization, ui("see-page", "allow", PAGE));
+        UUID ann = this.person();
+        UUID bob = this.person();
+        UUID administrator = this.organization.administrator();
+        this.grant(administrator, this.organization, ann, this.role(this.organization, "all-fields", fields, every));
+        this.grant(administrator, this.organization, bob, this.role(this.organization, "no-fields", fields, page));
+        assertThat(this.allowed(ann, this.organization)).isEmpty();
+
+        // Act + Assert
+        UUID field = this.create(
+            administrator,
+            this.organization,
+            "ticket-fields",
+            Map.of("key", "priority", "labels", Map.of("en", "Priority"), "dataType", "STRING")
+        );
+        assertThat(this.allowed(ann, this.organization)).containsExactly("tickets.detail.custom-fields.priority");
+        assertThat(this.allowed(bob, this.organization)).containsExactly(PAGE);
+
+        Answer archived = this.call(
+            administrator,
+            "PATCH",
+            this.organization.at("ticket-fields/" + field),
+            Map.of("status", "ARCHIVED")
+        );
+        assertThat(archived.status()).as(archived.json().toString()).isEqualTo(200);
+        assertThat(this.allowed(ann, this.organization)).containsExactly("tickets.detail.custom-fields.priority");
+        assertThat(this.allowed(bob, this.organization)).containsExactly(PAGE);
+
+        UUID hide = this.statement(this.organization, ui("hide-priority", "deny", "tickets.*.custom-fields.priority"));
+        this.grant(
+            administrator,
+            this.organization,
+            ann,
+            this.role(this.organization, "all-but-priority", fields, every, hide)
+        );
+        assertThat(this.allowed(ann, this.organization)).isEmpty();
+    }
+
+    /// Returns how the rule list shows the UI target of a Statement.
+    private String target(UUID statementId) {
+        return this.get(this.operator, "/api/v0/statements?pageSize=100")
+            .data()
+            .valueStream()
+            .filter(item -> item.path("id").asString().equals(statementId.toString()))
+            .map(item -> item.path("target").path("ui").toString())
+            .findFirst()
+            .orElseThrow();
     }
 
     private Place instance() {
