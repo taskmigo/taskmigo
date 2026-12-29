@@ -1,0 +1,190 @@
+---
+name: Bug report
+description: "Report a reproducible defect."
+title: "[BUG] "
+type: Bug
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Bug report
+        Fill in every required field. A coding agent uses this issue as its only specification to reproduce and fix the bug.
+
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: "One sentence that states the incorrect behavior."
+      placeholder: "Saving a ticket with an empty required field returns HTTP 500"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: "How soon this should be fixed: Low, Medium, High or Urgent."
+      options:
+        - Low
+        - Medium
+        - High
+        - Urgent
+      default: 1
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: "Technical impact. Critical: data loss, system outage or security vulnerability. Major: a core function does not work. Minor: a workaround exists. Cosmetic: visual defect only."
+      options:
+        - Critical
+        - Major
+        - Minor
+        - Cosmetic
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      description: "The part of the system that is affected."
+      options:
+        - Client (Next.js)
+        - Server (Spring Boot)
+        - E2E tests
+        - Deployment (Helm, Compose, Kubernetes)
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Reproducibility
+      description: "How often the bug occurs."
+      options:
+        - Always
+        - Intermittent
+        - Once
+    validations:
+      required: true
+
+  - type: dropdown
+    id: regression
+    attributes:
+      label: Regression
+      description: "Did this feature work in an earlier version?"
+      options:
+        - "Yes: it worked in an earlier version"
+        - "No: it has never worked"
+        - Unknown
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: "Taskmigo version, deployment type, Redis mode, browser and operating system."
+      placeholder: |
+        Taskmigo version (VERSION file or About page):
+        Deployment: sandbox / production / local (Kind or Compose):
+        Redis: standalone / Sentinel / not applicable:
+        Browser and OS (for UI bugs):
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: "Numbered steps from a clean start. Include the input data and the user role."
+      placeholder: |
+        1. Sign in as a user with the Member role
+        2. Open Tickets and click New
+        3. Leave the Title field empty and click Save
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: "The correct behavior. If the Product Specification defines it, cite the requirement ID."
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: "What happens now."
+    validations:
+      required: true
+
+  - type: input
+    id: spec
+    attributes:
+      label: Product Specification references
+      description: "Related requirement IDs (BR, FR, UI, AC) with links pinned to a commit. Leave empty if none."
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, stack traces and screenshots
+      description: "Logs, stack traces, screenshots or video. Drag and drop files here if needed."
+      render: shell
+    validations:
+      required: false
+
+  - type: input
+    id: suspected
+    attributes:
+      label: Suspected files or components
+      description: "If known, list the suspected files or modules. Optional."
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: "Verifiable outcomes that prove the bug is fixed, including the regression test to add."
+      placeholder: |
+        - [ ] Saving with an empty required field shows a validation message and returns HTTP 400
+        - [ ] A regression test covers the empty-field case
+    validations:
+      required: true
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Workaround
+      description: "A temporary way for users to complete their task. Leave empty if none."
+    validations:
+      required: false
+
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: "Work that is not part of this bug fix, to prevent scope creep."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: "I searched existing issues for duplicates."
+          required: true
+        - label: "I included enough detail for someone else to reproduce the bug."
+          required: true
