@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Update server dependencies and enable detection of classpath type shadowing.
+time: 2026-12-29T17:48:47.558260255Z
