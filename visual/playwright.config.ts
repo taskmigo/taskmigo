@@ -30,7 +30,7 @@ export default defineConfig({
   outputDir: outputDirectory,
   snapshotPathTemplate: `${snapshotDirectory}/{arg}{ext}`,
   updateSnapshots: "none",
-  // Allow the growing single-spec viewport suites to share the three CI worker slots.
+  // The three workers of CI share the tests of one spec.
   fullyParallel: Boolean(process.env["CI"]),
   forbidOnly: Boolean(process.env["CI"]),
   retries: 0,

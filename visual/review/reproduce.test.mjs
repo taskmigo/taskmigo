@@ -10,7 +10,7 @@ import { reproduceChanged, reproducedSelection, selectReproduction } from "./rep
 
 function entry(title, project, snapshots = [], failed = false) {
   return {
-    file: "screens.visual.spec.ts",
+    file: "workspace.visual.spec.ts",
     title,
     tests: [
       {
@@ -53,7 +53,7 @@ test("selects each exact owner once, including both themes, without unrelated pr
       entry("screens/home/mobile-light.webp", ""),
     ]),
   );
-  assert.deepEqual(selected.lines, ["[desktop-light] › screens.visual.spec.ts › Home"]);
+  assert.deepEqual(selected.lines, ["[desktop-light] › workspace.visual.spec.ts › Home"]);
   assert.equal(reproducedSelection(report([home]), selected), true);
   assert.equal(reproducedSelection(report([mobile]), selected), false);
   assert.equal(reproducedSelection(report([home, account]), selected), false);
@@ -65,8 +65,8 @@ test("retains all distinct owning scenarios and projects", () => {
     report([mismatch("screens/home/mobile-light.webp"), mismatch("screens/account/desktop-light.webp")]),
   );
   assert.deepEqual(selected.lines, [
-    "[desktop-light] › screens.visual.spec.ts › Account",
-    "[mobile-light] › screens.visual.spec.ts › Home",
+    "[desktop-light] › workspace.visual.spec.ts › Account",
+    "[mobile-light] › workspace.visual.spec.ts › Home",
   ]);
   assert.equal(reproducedSelection(report([mobile, account]), selected), true);
 });
