@@ -23,6 +23,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationContext;
+import tools.jackson.databind.JsonNode;
 
 /// Keeps the access rules and grants of the Instance, two Organizations and two Projects apart.
 class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
@@ -384,6 +385,44 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
                 .path("lastName")
                 .asString()
         ).isEqualTo("Changed");
+    }
+
+    /// Given: a person with a Role in the Instance, in two Organizations and in a Project.
+    /// Expect: changing and then removing what they have in one Organization leaves their account, its status and its
+    /// Roles in the Instance, the other Organization and the Project as they were.
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0018")
+    @DisplayName("keeps the account and other access when access to one Organization changes")
+    void shouldKeepAccountAndOtherAccessWhenOrganizationGrantsChange() {
+        // Arrange
+        UUID person = this.person();
+        for (Place place : List.of(this.instance, this.organization, this.otherOrganization, this.project)) {
+            this.give(place, person, this.role(place, "kept"));
+        }
+        UUID replacement = this.role(this.organization, "replacement");
+        JsonNode account = this.get(this.operator, "/api/v0/users/" + person).data();
+        JsonNode elsewhere = this.get(this.operator, this.otherOrganization.at("grants/users/" + person)).data();
+        JsonNode inProject = this.get(this.operator, this.project.at("grants/users/" + person)).data();
+        UUID administrator = this.organization.administrator();
+
+        for (UUID[] roles : List.of(new UUID[] { replacement }, new UUID[0])) {
+            // Act
+            assertThat(this.grant(administrator, this.organization, person, roles).status()).isEqualTo(200);
+
+            // Assert
+            assertThat(
+                this.get(this.operator, this.organization.at("grants/users/" + person))
+                    .data()
+                    .path("roles")
+                    .path("assigned")
+                    .size()
+            ).isEqualTo(roles.length);
+            assertThat(this.get(this.operator, "/api/v0/users/" + person).data()).isEqualTo(account);
+            assertThat(this.get(this.operator, this.otherOrganization.at("grants/users/" + person)).data()).isEqualTo(
+                elsewhere
+            );
+            assertThat(this.get(this.operator, this.project.at("grants/users/" + person)).data()).isEqualTo(inProject);
+        }
     }
 
     /// Given: people who manage grants, the System User, a suspended, a disabled and a deleted person.
