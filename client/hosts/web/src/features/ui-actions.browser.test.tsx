@@ -240,7 +240,7 @@ const screens: Screen[] = [
   },
   {
     name: "person detail",
-    content: <PersonDetail id="ada" />,
+    content: <PersonDetail id="ada" userId="grace" />,
     answers: {
       "users.get": ok(person),
       "users.passwordPermission": ok({ allowed: true }),

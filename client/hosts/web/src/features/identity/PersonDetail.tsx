@@ -15,7 +15,10 @@ import { useTranslations } from "next-intl";
 import { formLinkVariants } from "@taskmigo/ui/Form";
 import type { z } from "zod";
 import type { ReactNode } from "react";
-import { editPersonPath } from "#/routes.ts";
+import { editPersonPath, routes } from "#/routes.ts";
+import { DeleteFromPage } from "#/features/shared/list/DeleteFromPage.tsx";
+import { useDeletePeople } from "./people-queries.ts";
+import { selectableIds } from "./people-selection.ts";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { AccessList } from "./AccessList.tsx";
 import { OptionalInstant } from "#/features/account/time-zone/Instant.tsx";
@@ -95,9 +98,12 @@ function Access({ person }: { person: PersonDetails }) {
 
 export function PersonDetail({
   id,
+  userId,
   renderTitle,
 }: {
   id: string;
+  /** Who is signed in. Nobody deletes their own account. */
+  userId: string;
   renderTitle?: (state: { title?: string | undefined; loading: boolean }) => ReactNode;
 }) {
   const t = useTranslations("people.detail");
@@ -108,6 +114,8 @@ export function PersonDetail({
   const showUsername = useShown(personFields.username);
   const showStatus = useShown(personFields.status);
   const canEdit = useShown(pageActions.editPerson);
+  const canDelete = useShown(changeActions.deletePeople);
+  const deletion = useDeletePeople(id);
   const canSetPassword = useShown(changeActions.setPassword);
 
   // Never reuse a cached person: access can change between visits.
@@ -181,6 +189,14 @@ export function PersonDetail({
             {t("edit")}
           </Link>
         )}
+        <DeleteFromPage
+          offered={canDelete && selectableIds([person], userId).length > 0}
+          copy="people.delete"
+          item={{ id, displayName: name }}
+          listPath={routes.people}
+          remove={deletion.mutateAsync}
+          onRefused={() => void resource.refetch()}
+        />
       </header>
       <UIResource id="people.detail.profile" label="Profile of a person" context="instance">
         <Profile person={person} />

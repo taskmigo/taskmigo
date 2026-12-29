@@ -56,8 +56,11 @@ export function useUpdateAccessResource(kind: AccessResourceKind, id: string, or
   });
 }
 
-/** Deletion is not atomic: the mutation resolves with a report of what was and was not deleted. */
-export function useDeleteAccessResources(kind: AccessResourceKind) {
+/**
+ * Deletion is not atomic: the mutation resolves with a report of what was and was not deleted.
+ * `openId` names the Group or Role whose page deletes: reading it again would replace the page before the result is read.
+ */
+export function useDeleteAccessResources(kind: AccessResourceKind, openId?: string) {
   const client = useQueryClient();
   const sdk = useSDK();
 
@@ -76,6 +79,7 @@ export function useDeleteAccessResources(kind: AccessResourceKind) {
         return deletion;
       });
     },
-    onSettled: () => client.invalidateQueries({ queryKey: [kind] }),
+    onSettled: () =>
+      client.invalidateQueries({ queryKey: [kind], predicate: ({ queryKey }) => queryKey[1] !== openId }),
   });
 }

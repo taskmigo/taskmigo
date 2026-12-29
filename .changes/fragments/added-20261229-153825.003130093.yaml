@@ -1,0 +1,4 @@
+---
+kind: added
+body: Delete a User, Group or Role from its own page, with the same confirmation and rules as on its list (#789).
+time: 2026-12-29T15:38:25.003130093Z

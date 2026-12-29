@@ -239,7 +239,7 @@ test(
 
     shown(
       <>
-        <PersonDetail id="ann" />
+        <PersonDetail id="ann" userId="grace" />
         <ConfigurationView />
       </>,
     );

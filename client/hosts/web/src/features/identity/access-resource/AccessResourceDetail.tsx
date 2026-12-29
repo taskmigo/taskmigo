@@ -9,18 +9,31 @@ import { AccessList } from "../AccessList.tsx";
 import { DetailField } from "../DetailField.tsx";
 import { PersonSection } from "../PersonSection.tsx";
 import { useAccessPlace, useAccessResourceParts, useAccessResourcePaths } from "./access-place.ts";
-import { useAccessResource } from "./access-resource-queries.ts";
+import { DeleteFromPage } from "#/features/shared/list/DeleteFromPage.tsx";
+import { useAccessResource, useDeleteAccessResources } from "./access-resource-queries.ts";
 import { accessAssignments, accessKinds, type AccessResource, type AccessResourceKind } from "./access-resource.ts";
 import { AccessResourceBoundary, AccessResourceIcon, ManagedBadge, type RenderTitle } from "./AccessResourceParts.tsx";
 import { useAssignmentLabels } from "./use-assignment-labels.ts";
 
-function Details({ kind, id, data }: { kind: AccessResourceKind; id: string; data: AccessResource }) {
+function Details({
+  kind,
+  id,
+  data,
+  onRefused,
+}: {
+  kind: AccessResourceKind;
+  id: string;
+  data: AccessResource;
+  onRefused: () => void;
+}) {
   const t = useTranslations("accessResources");
   const labels = useAssignmentLabels(kind);
   const paths = useAccessResourcePaths(kind);
   const { readOnly } = useAccessPlace();
   const parts = useAccessResourceParts(kind);
   const canEdit = useShown(parts.edit);
+  const canDelete = useShown(parts.delete);
+  const deletion = useDeleteAccessResources(kind, id);
   const showDetails = useShown(parts.details);
   const showAccess = useShown(parts.access);
 
@@ -41,6 +54,14 @@ function Details({ kind, id, data }: { kind: AccessResourceKind; id: string; dat
             {t("edit")}
           </Link>
         )}
+        <DeleteFromPage
+          offered={canDelete && !data.managed && !readOnly}
+          copy={`accessResources.${kind}.delete`}
+          item={{ id, displayName: data.displayName }}
+          listPath={paths.list}
+          remove={deletion.mutateAsync}
+          onRefused={onRefused}
+        />
       </header>
       {showDetails && (
         <PersonSection id="resource-details" title={t("details")}>
@@ -86,7 +107,7 @@ export function AccessResourceDetail({
 
   return (
     <AccessResourceBoundary kind={kind} resource={resource} renderTitle={renderTitle}>
-      {(data) => <Details kind={kind} id={id} data={data} />}
+      {(data) => <Details kind={kind} id={id} data={data} onRefused={() => void resource.refetch()} />}
     </AccessResourceBoundary>
   );
 }
