@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { Organization } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
@@ -48,7 +49,9 @@ const sdk = vi.hoisted(() => ({
       value: { success: true, data: { language: "provider", themeColor: "indigo" } },
     })),
   },
-  organizations: { available: vi.fn(async () => ({ ok: true, value: { success: true, data: [] } })) },
+  organizations: {
+    available: vi.fn(async () => ({ ok: true, value: { success: true, data: [] as Organization[] } })),
+  },
 }));
 
 // The notice has its own tests; here it would only add requests.
@@ -68,7 +71,24 @@ const decisions = (allowed: string[]) => ({
 const pagesOf = (organizationId: string | undefined) =>
   (organizationId ? destinations.organization : destinations.instance).map(({ resource }) => resource.id as string);
 
+/** Two Organizations, so that there is a choice to make. */
+const twoOrganizations: Organization[] = [
+  { id: "00000000-0000-5000-8000-000000000001", key: "Default", name: "Default", status: "ACTIVE" },
+  { id: "11111111-1111-4111-8111-111111111111", key: "Acme", name: "Acme", status: "ACTIVE" },
+];
+
+const offerOrganizations = () =>
+  sdk.organizations.available.mockResolvedValue({ ok: true, value: { success: true, data: twoOrganizations } });
+
+/** The sidebar is hidden without the responsive styles of the host, so read its parts from the document. */
+const sidebarLinks = () =>
+  [...document.querySelectorAll("aside nav a")].map((link) => link.getAttribute("aria-label"));
+
+const organizationChoice = () =>
+  document.querySelector<HTMLButtonElement>('button[aria-label^="Organization:"]');
+
 beforeEach(() => {
+  sdk.organizations.available.mockResolvedValue({ ok: true, value: { success: true, data: [] } });
   sdk.uiAccess.get.mockImplementation(async ({ organizationId }) => decisions(pagesOf(organizationId)));
 });
 
@@ -148,7 +168,7 @@ test(
 );
 
 test(
-  "with everything hidden, the overview, the account and signing out stay and no page is offered",
+  "with everything hidden, the overview, the account, the Organization choice and signing out stay",
   {
     meta: {
       requirement: ["AUTHORIZATION-BR-0039"],
@@ -156,18 +176,74 @@ test(
     },
   },
   async () => {
+    offerOrganizations();
     sdk.uiAccess.get.mockImplementation(async () => decisions([]));
     renderShell(<WorkspaceOverview />);
 
     await expect.element(page.getByText("No workspace resources are available to your account.")).toBeVisible();
+    expect(sidebarLinks()).toEqual(["Overview"]);
+    await expect.poll(organizationChoice).not.toBeNull();
+    organizationChoice()?.click();
+    await expect.element(page.getByRole("dialog").getByText("Acme")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
 
-    // The sidebar is hidden without the responsive styles of the host, so read it from the document.
-    const links = [...document.querySelectorAll("aside nav a")].map((link) => link.getAttribute("aria-label"));
-
-    expect(links).toEqual(["Overview"]);
-    await userEvent.click(page.getByRole("banner").getByRole("button", { name: "Account menu" }));
-    await expect.element(page.getByRole("button", { name: "My account" })).toBeVisible();
+    const menu = page.getByRole("banner").getByRole("button", { name: "Account menu" });
+    await userEvent.click(menu);
     await expect.element(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "My account" }));
+    const language = page.getByRole("dialog", { name: "Account" }).getByRole("combobox", { name: "Language" });
+    await userEvent.click(language);
+    await expect.element(page.getByRole("option", { name: "Tiếng Việt" })).toBeVisible();
+  },
+);
+
+test(
+  "the overview offers only the pages that are shown",
+  { meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0207:U-6CUX0c"] } },
+  async () => {
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(pagesOf(organizationId).filter((id) => id === "groups.page")),
+    );
+
+    renderShell(<WorkspaceOverview />);
+
+    await expect.element(page.getByRole("link", { name: "Explore team" })).toHaveAttribute("href", "/team/groups");
+    expect([...document.querySelectorAll("main a")].map((link) => link.getAttribute("href"))).toEqual(["/team/groups"]);
+    expect(sidebarLinks()).toEqual(["Overview", "Groups"]);
+  },
+);
+
+test(
+  "with the decisions unreadable, the account, the Organization choice and signing out stay until they are read",
+  {
+    meta: {
+      requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"],
+      testcase: ["ACCESS-TC-0200:EGrj1MkU"],
+    },
+  },
+  async () => {
+    offerOrganizations();
+    sdk.uiAccess.get.mockResolvedValue({ ok: false, status: 500 });
+    renderShell(<WorkspaceOverview />);
+
+    await expect.element(page.getByRole("alert")).toBeVisible();
+    await expect.element(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(document.querySelectorAll("main a")).toHaveLength(0);
+    expect(sidebarLinks()).toEqual(["Overview"]);
+    await expect.poll(organizationChoice).not.toBeNull();
+
+    const menu = page.getByRole("banner").getByRole("button", { name: "Account menu" });
+    await userEvent.click(menu);
+    await expect.element(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "My account" }));
+    await expect.element(page.getByRole("dialog", { name: "Account" })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) => decisions(pagesOf(organizationId)));
+    await userEvent.click(page.getByRole("button", { name: "Try again" }));
+
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await expect.poll(() => document.querySelectorAll("main a").length).toBeGreaterThan(0);
   },
 );
 

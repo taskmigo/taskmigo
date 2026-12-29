@@ -2,6 +2,7 @@ import { focusManager, QueryClient, QueryClientProvider, useMutation } from "@ta
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { DialogScope, useDialogs } from "@taskmigo/ui/Dialogs";
 import { createAppQueryClient } from "#/internal/runtime/query/query-client.ts";
 import { recoverExpiredSession } from "#/internal/runtime/session/session-recovery.ts";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
@@ -244,8 +245,40 @@ test(
 
     await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
     release(first);
+    await rendered();
     await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
     release(second);
+    await rendered();
+    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
+  },
+);
+
+test(
+  "shows the next User nothing of the one before, also while their decisions are read",
+  { meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0197:rpOFaiZV"] } },
+  async () => {
+    server.allowed.set(first, ["tickets.page"]);
+    server.allowed.set("instance", ["people.page"]);
+    // Even the same query cache keeps no decision once the workspace of the first User is gone.
+    const client = new QueryClient();
+    render(tree(client, first));
+    await expect.element(page.getByText("Tickets here")).toBeVisible();
+    await expect.element(page.getByText("People here")).toBeVisible();
+
+    cleanup();
+    await rendered();
+    server.allowed = new Map();
+    hold(first);
+    hold("instance");
+    render(tree(client, first));
+    await rendered();
+
+    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
+    await expect.element(page.getByText("People here")).not.toBeInTheDocument();
+
+    release("instance");
+    release(first);
+    await expect.element(denied()).toBeVisible();
     await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
   },
 );
@@ -311,8 +344,32 @@ test(
   },
 );
 
+/** A list with a typed filter, a selected row, a half-filled form and a dialog, all on a protected page. */
+function Work() {
+  const { confirm } = useDialogs();
+
+  return (
+    <UIResource id="tickets.page" label="Tickets" context="organization">
+      <input aria-label="Filter" />
+      <label>
+        <input type="checkbox" />
+        First ticket
+      </label>
+      <input aria-label="Title" />
+      <button
+        type="button"
+        onClick={() =>
+          void confirm({ title: "Delete ticket?", description: "", confirmLabel: "Delete", cancelLabel: "Keep" })
+        }
+      >
+        Delete
+      </button>
+    </UIResource>
+  );
+}
+
 test(
-  "keeps a typed value while the unchanged access is read again",
+  "keeps a typed filter, a selection, a half-filled form and an open dialog while unchanged access is read again",
   {
     meta: {
       requirement: ["AUTHORIZATION-FR-0021", "AUTHORIZATION-UI-0007"],
@@ -321,16 +378,41 @@ test(
   },
   async () => {
     server.allowed.set(first, ["tickets.page"]);
-    render(tree(new QueryClient(), first));
-    const title = page.getByRole("textbox", { name: "Title" });
-    await userEvent.fill(title, "Half written");
 
+    render(
+      tree(
+        new QueryClient(),
+        first,
+        <DialogScope>
+          <Work />
+        </DialogScope>,
+      ),
+    );
+
+    await userEvent.fill(page.getByRole("textbox", { name: "Filter" }), "salary");
+    await userEvent.click(page.getByRole("checkbox", { name: "First ticket" }));
+    await userEvent.fill(page.getByRole("textbox", { name: "Title" }), "Half written");
+    await userEvent.click(page.getByRole("button", { name: "Delete", exact: true }));
+    const dialog = page.getByRole("alertdialog", { name: "Delete ticket?" });
+    await expect.element(dialog).toBeVisible();
+
+    const kept = async () => {
+      await expect.element(dialog).toBeVisible();
+      expect(document.querySelector<HTMLInputElement>('[aria-label="Filter"]')?.value).toBe("salary");
+      expect(document.querySelector<HTMLInputElement>('[type="checkbox"]')?.checked).toBe(true);
+      expect(document.querySelector<HTMLInputElement>('[aria-label="Title"]')?.value).toBe("Half written");
+    };
+
+    const reads = sdk.uiAccess.get.mock.calls.length;
     hold(first);
     returnToWindow();
-    await expect.element(title).toHaveValue("Half written");
-    release(first);
+    await expect.poll(() => sdk.uiAccess.get.mock.calls.length).toBeGreaterThan(reads);
+    await rendered();
+    await kept();
 
-    await expect.element(title).toHaveValue("Half written");
+    release(first);
+    await rendered();
+    await kept();
   },
 );
 
