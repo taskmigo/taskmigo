@@ -407,3 +407,26 @@ test(
     }
   },
 );
+
+test("the settings of the Instance are refused to somebody without a page of it", async () => {
+  sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+    decisions(organizationId ? pagesOf(organizationId) : []),
+  );
+
+  address.pathname = "/instance/settings";
+  renderShell(<WorkspaceSettings />);
+
+  await expect.element(page.getByText("You do not have access to this page.")).toBeVisible();
+  expect(document.querySelectorAll("main a")).toHaveLength(0);
+});
+
+test("a user shown only the Organizations of the Instance finds them on the overview", async () => {
+  sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+    decisions(organizationId ? [] : ["organizations.page"]),
+  );
+
+  address.pathname = "/instance/organizations";
+  renderShell(<WorkspaceOverview />);
+
+  await expect.element(page.getByRole("main").getByRole("link", { name: "Organizations" })).toBeVisible();
+});

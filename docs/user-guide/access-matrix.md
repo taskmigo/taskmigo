@@ -88,10 +88,10 @@ Tickets, Ticket Types and Ticket Fields are always decided in an Organization; w
 |                     | Edit, delete, restore somebody else's           | ❌  | ✅ ⁹  | ❌    |
 | Ticket Types        | List, view, create, edit, add Template versions | ❌  | ✅    | ✅    |
 | Ticket Fields       | List, view, create, edit, archive               | ❌  | ✅    | ✅    |
-| People with access  | List, view                                      | ❌  | ✅    | ✅    |
+| Members             | List, view                                      | ❌  | ✅    | ✅    |
 |                     | Change somebody's Roles and Groups              | ❌  | ✅ ¹⁰ | ✅ ¹⁰ |
-| Organization groups | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
-| Organization roles  | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
+| Organization Groups | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
+| Organization Roles  | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
 | Access rules        | List, create, delete Statements                 | ❌  | ✅    | ✅ ³  |
 
 - ⁸ BU allows the history of a Ticket you created, but it also needs read access to that Ticket, which BU alone does not give.

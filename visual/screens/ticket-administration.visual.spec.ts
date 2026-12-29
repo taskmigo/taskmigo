@@ -84,7 +84,7 @@ test("Ticket Type creation and retirement confirmation", async ({ page }, testIn
   await captureThemes(page, testInfo, "ticket-type-create");
   await useLightTheme(page);
   await create.click();
-  await expect(page).toHaveURL(/\/work\/ticket-types\/[^/]+$/);
+  await expect(page).toHaveURL(/\/org\/default\/ticket-types\/[^/]+$/);
   const name = page.getByLabel("Name", { exact: true });
   const save = page.getByRole("button", { name: "Save changes", exact: true });
   await expect(name).toHaveValue("Incident");
@@ -125,7 +125,7 @@ test("Ticket Field registration, translation and archiving", async ({ page }, te
   await captureThemes(page, testInfo, "ticket-field-create");
   await useLightTheme(page);
   await create.click();
-  await expect(page).toHaveURL(/\/work\/ticket-fields\/[^/]+$/);
+  await expect(page).toHaveURL(/\/org\/default\/ticket-fields\/[^/]+$/);
   const save = page.getByRole("button", { name: "Save changes" });
   await expect(page.getByRole("heading", { name: "Estimated hours", level: 1 })).toBeVisible();
 

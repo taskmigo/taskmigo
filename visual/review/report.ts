@@ -64,7 +64,7 @@ const screenUrls = new Map([
   ["ticket-query-analysis", "/org/[organizationKey]/tickets"],
   ["ticket-query-invalid", "/org/[organizationKey]/tickets"],
   ["create-work-item", "/org/[organizationKey]/tickets/new"],
-  ["settings", "/settings"],
+  ["settings", "/instance/settings"],
   ["ticket-filter-basic", "/org/[organizationKey]/tickets"],
   ["ticket-sort", "/org/[organizationKey]/tickets"],
   ["ticket-columns", "/org/[organizationKey]/tickets"],

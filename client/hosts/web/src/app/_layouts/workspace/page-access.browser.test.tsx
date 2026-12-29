@@ -124,10 +124,8 @@ const workspacePages = new Map(
       ?.replace("(access)/", "")
       .replace("[organizationKey]/", "");
 
-    // Overview, the Settings of each scope and the former addresses of work pages hold nothing to protect.
-    return route && route !== "overview" && !/(^|\/)settings$/u.test(route) && !route.startsWith("work/")
-      ? [[route, load] as const]
-      : [];
+    // Overview and the Settings of each scope hold nothing to protect.
+    return route && route !== "overview" && !/(^|\/)settings$/u.test(route) ? [[route, load] as const] : [];
   }),
 );
 

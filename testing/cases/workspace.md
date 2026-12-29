@@ -666,14 +666,14 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@WORKSPACE-FR-0006` `@integration` `@high`
 - [x] WORKSPACE-TC-0145: Expression suggestions describe only lists that the User may open, with the Fields of the selected Organization.\
       `@WORKSPACE-FR-0005` `@integration` `@medium`
-- [x] WORKSPACE-TC-0146: The navigation and Settings show the pages of the selected Organization that the User can open, beside those of the Instance, and links of the first kind name the Organization.\
+- [ ] WORKSPACE-TC-0146: The navigation and Settings show only the pages of the current scope that the User can open, and links to the pages of an Organization name it by its key.\
       `@WORKSPACE-FR-0006` `@WORKSPACE-UI-0002` `@WORKSPACE-UI-0005` `@browser` `@high`
 - [x] WORKSPACE-TC-0147: A User without access to the default Organization starts in one that they can open.\
       `@WORKSPACE-FR-0006` `@WORKSPACE-UI-0010` `@browser` `@high`
 
 ## Organization switcher
 
-- [x] WORKSPACE-TC-0148: With only one active Organization that the User can open, also beside archived ones, there is no switcher, and it appears without a reload once there is a second active one.\
+- [x] WORKSPACE-TC-0148: For a User without any Instance page who can open only one active Organization, also beside archived ones, there is no switcher, and it appears without a reload once there is a second active one.\
       `@WORKSPACE-FR-0006` `@WORKSPACE-UI-0010` `@browser` `@high`
 - [x] WORKSPACE-TC-0149: In an archived or unknown Organization the switcher leads back to the default one, even if that is the only choice.\
       `@WORKSPACE-UI-0010` `@browser` `@medium`
@@ -685,7 +685,7 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@WORKSPACE-UI-0010` `@browser` `@medium`
 - [x] WORKSPACE-TC-0153: A change that was sent before switching is stored in the Organization in which it was entered, and its late answer does not move the user back.\
       `@WORKSPACE-UI-0010` `@WORKSPACE-FR-0005` `@browser` `@high`
-- [x] WORKSPACE-TC-0154: The addresses of Ticket pages name every Organization except the default one, and links, breadcrumbs, creating a Ticket, Back and a reload stay in it.\
+- [ ] WORKSPACE-TC-0154: The addresses of Ticket pages name their Organization by its key, also the default one, and links, breadcrumbs, creating a Ticket, Back and a reload stay in it.\
       `@WORKSPACE-UI-0010` `@e2e` `@high`
 - [x] WORKSPACE-TC-0155: Links, breadcrumbs, Back and a reload on Ticket type pages, and Ticket fields opened from Settings, stay in the Organization.\
       `@WORKSPACE-UI-0010` `@e2e` `@high`
@@ -739,15 +739,15 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 
 ## Instance Administration
 
-- [ ] WORKSPACE-TC-0215: An Instance administrator finds Instance Administration above the Organizations and set apart from them, and choosing it shows only the Instance pages, none of an Organization.\
+- [x] WORKSPACE-TC-0215: An Instance administrator finds Instance Administration above the Organizations and set apart from them, and choosing it shows only the Instance pages, none of an Organization.\
       `@WORKSPACE-UI-0010` `@WORKSPACE-UI-0002` `@browser` `@high`
 - [ ] WORKSPACE-TC-0216: With an Organization selected, the navigation and Settings offer no page of the Instance, such as Users, Global Groups, Global Roles or Organizations.\
       `@WORKSPACE-UI-0002` `@WORKSPACE-UI-0005` `@browser` `@medium`
 - [ ] WORKSPACE-TC-0217: A User who is shown only some Instance pages finds exactly those in Instance Administration, also when they may call the operations of the others.\
       `@AUTHORIZATION-BR-0039` `@WORKSPACE-UI-0002` `@browser` `@high`
-- [ ] WORKSPACE-TC-0218: With only one Organization to open, an Instance administrator can still switch to Instance Administration and back.\
+- [x] WORKSPACE-TC-0218: With only one Organization to open, an Instance administrator can still switch to Instance Administration and back.\
       `@WORKSPACE-UI-0010` `@browser` `@high`
-- [ ] WORKSPACE-TC-0219: An Administrator who can open no Organization reaches Instance Administration, and no Organization or its data is shown to them.\
+- [x] WORKSPACE-TC-0219: An Administrator who can open no Organization reaches Instance Administration, and no Organization or its data is shown to them.\
       `@WORKSPACE-UI-0010` `@AUTHORIZATION-BR-0039` `@browser` `@high`
 - [ ] WORKSPACE-TC-0220: While UI decisions are being read or cannot be read, no Instance page is offered, and a successful retry offers the permitted ones.\
       `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-UI-0007` `@browser` `@high`
@@ -779,6 +779,12 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@WORKSPACE-UI-0002` `@WORKSPACE-UI-0010` `@visual` `@medium`
 - [ ] WORKSPACE-TC-0234: When the UI decisions of the selected Organization cannot be read, the permitted Instance pages stay available and no Organization page is offered.\
       `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-UI-0007` `@browser` `@medium`
+- [ ] WORKSPACE-TC-0235: A User without any Instance page who opens the address of Instance settings or of another Instance page is refused there and is shown no settings or data of an Organization under that address.\
+      `@AUTHORIZATION-BR-0039` `@WORKSPACE-UI-0005` `@browser` `@medium`
+- [ ] WORKSPACE-TC-0236: After an upgrade of an existing installation, a User with only Basic User is no longer shown the Groups page and can still read the list of Groups.\
+      `@AUTHORIZATION-FR-0023` `@integration` `@high`
+- [ ] WORKSPACE-TC-0237: A User who is shown only one page of a scope, such as Roles of an Organization or Organizations of the Instance, finds a way to it on Overview and is not shown a blank page.\
+      `@WORKSPACE-UI-0003` `@browser` `@medium`
 
 ## Shell and navigation
 

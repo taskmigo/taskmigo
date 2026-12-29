@@ -39,7 +39,7 @@ export function OrganizationSwitcher({ close }: { close?: (() => void) | undefin
 
   // In an archived Organization, or one that the User cannot open, it is the way back.
   const another = available?.some(({ id, status }) => id !== selected?.id && status === "ACTIVE");
-  if (!available?.length || !(another || hasInstance)) {
+  if (!available || !(another || hasInstance)) {
     return;
   }
 

@@ -51,7 +51,6 @@
     "people": "ユーザー",
     "accessRules": "アクセスルール",
     "addPerson": "ユーザーを追加",
-    "settings": "設定",
     "roles": "グローバルロール",
     "ticketType": "チケットタイプ",
     "ticketField": "チケットフィールド",
@@ -146,7 +145,6 @@
       "action": "チームを見る"
     },
     "settings": {
-      "title": "ワークスペース設定",
       "description": "チケットタイプ、フィールド、アクセス、アプリケーション設定を構成します。",
       "action": "設定を開く"
     }

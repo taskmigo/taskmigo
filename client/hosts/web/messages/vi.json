@@ -51,7 +51,6 @@
     "people": "Người dùng",
     "accessRules": "Quy tắc truy cập",
     "addPerson": "Thêm người dùng",
-    "settings": "Cài đặt",
     "roles": "Vai trò toàn cục",
     "ticketType": "Loại Ticket",
     "ticketField": "Trường Ticket",
@@ -146,7 +145,6 @@
       "action": "Khám phá nhóm"
     },
     "settings": {
-      "title": "Cài đặt không gian làm việc",
       "description": "Cấu hình loại Ticket, trường, quyền truy cập và cài đặt ứng dụng.",
       "action": "Mở cài đặt"
     }

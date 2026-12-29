@@ -38,7 +38,7 @@ To capture one screen, pass its test title: `pnpm capture --grep "Ticket detail"
 import { answer, look, signIn, test } from "#/inspect/page.ts";
 
 test("a refused deletion stays on the page", async ({ page }) => {
-  await signIn(page, "/team/people/00000000-0000-4000-8000-000000000601");
+  await signIn(page, "/instance/users/00000000-0000-4000-8000-000000000601");
   await answer(page, "DELETE", /\/api\/bff\//, 403);
   await page.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
@@ -57,11 +57,11 @@ test("a refused deletion stays on the page", async ({ page }) => {
 
 The mock backend has these records, with IDs that end in the number shown after `00000000-0000-4000-8000-000000000`:
 
-| Route             | Records                                                      |
-| ----------------- | ------------------------------------------------------------ |
-| `/team/people/…`  | `601` Ada Lovelace (active), `604` Dennis Ritchie (retained) |
-| `/team/groups/…`  | `401` onwards; `407` is the built-in Global Group            |
-| `/access/roles/…` | `402` onwards; `408` is the built-in Basic User Role         |
+| Route                | Records                                                      |
+| -------------------- | ------------------------------------------------------------ |
+| `/instance/users/…`  | `601` Ada Lovelace (active), `604` Dennis Ritchie (retained) |
+| `/instance/groups/…` | `401` onwards; `407` is the built-in Global Group            |
+| `/instance/roles/…`  | `402` onwards; `408` is the built-in Basic User Role         |
 
 The signed-in User (`001`) has no details page in the mock backend.
 

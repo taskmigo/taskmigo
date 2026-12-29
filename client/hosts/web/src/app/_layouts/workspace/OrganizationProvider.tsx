@@ -37,7 +37,7 @@ export function useOrganizationSelection() {
 }
 
 /** No Organization has this identity, so the server answers as for any other unknown one. */
-const unknownId = "00000000-0000-0000-0000-000000000000";
+export const unknownOrganizationId = "00000000-0000-0000-0000-000000000000";
 
 /** An Organization to start in when the User cannot open the default one. */
 function firstChoice(available: readonly Organization[] = []) {
@@ -80,7 +80,7 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
   // A new Organization is missing from the list until it has been read again.
   const pending = !isDefault && !found && (isPending || isFetching);
   const failed = !isDefault && !available && isError;
-  const id = isDefault ? undefined : (found?.id ?? (pending || failed ? undefined : unknownId));
+  const id = isDefault ? undefined : (found?.id ?? (pending || failed ? undefined : unknownOrganizationId));
   const selected = isDefault ? available?.find((organization) => organization.id === defaultOrganizationId) : found;
   const scope = scopeInAddress ?? lastScope;
   const readOnly = selected?.status === "ARCHIVED";

@@ -25,7 +25,6 @@ export type PageName =
   | "statementPlayground"
   | "addPerson"
   | "person"
-  | "settings"
   | "roles"
   | "role"
   | "addRole"

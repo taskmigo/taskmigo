@@ -188,7 +188,6 @@ export function isSettingsRoute(pathname: string) {
   const route = routeOf(pathname);
 
   return (
-    route === routes.settings ||
     route === settings.instance.href ||
     route === settings.organization.href ||
     [...instanceDestinations, ...organizationDestinations].some(

@@ -27,7 +27,10 @@ export function useWorkspaceScope() {
   const instanceItems = items?.filter(({ href }) => ofInstance.has(href));
   const wanted: WorkspaceScope = current ?? (available?.length === 0 ? "instance" : "organization");
   // Somebody without any page of the Instance is not in Instance administration, whatever the address says.
-  const scope: WorkspaceScope = wanted === "instance" && instanceItems?.length === 0 ? "organization" : wanted;
+
+  const scope: WorkspaceScope =
+    // Decisions that could not be read say nothing about that, so the address keeps its scope.
+    wanted === "instance" && !incomplete && instanceItems?.length === 0 ? "organization" : wanted;
 
   return {
     scope,

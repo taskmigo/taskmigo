@@ -162,7 +162,7 @@ The same information on two screens is decided separately. In particular every c
 
 ### AUTHORIZATION-FR-0023 — Give the installed Roles their screens
 
-System Operator sees everything. Administrator, Organization Administrator and Project Administrator see everything that they may also use, and nothing that is kept from them, such as the ACL log and the Statement playground. Basic User sees what a person with no other Role can use, which is the list of Groups. A Role that a manager creates shows nothing until it has UI Allows of its own.
+System Operator sees everything. Administrator, Organization Administrator and Project Administrator see everything that they may also use, and nothing that is kept from them, such as the ACL log and the Statement playground. Basic User sees no screen of its own: a person with no other Role keeps the workspace and Overview, without any page to manage. A Role that a manager creates shows nothing until it has UI Allows of its own.
 
 ## User Experience
 
@@ -172,7 +172,7 @@ Settings lists Rule (code), Description, Effect, Scope, Target and Applies to, w
 
 ### AUTHORIZATION-UI-0002 — Roles
 
-Settings lists Name, Code and Description. The list, its deletion, the details, **Add role** and **Edit** work as for Groups ([GROUP-UI-0001](people.md#group-ui-0001--groups), [GROUP-UI-0002](people.md#group-ui-0002--group-details-creation-and-editing)), with the breadcrumb **Workspace / Roles / {display name}**. **Access** lists the child Roles and the Statements of the Role. A Statement shows its code, description and effect; its condition and target are not shown. Confirming a deletion says that people and Groups lose the access that these Roles give them.
+Global roles in Instance administration, and Roles in an Organization, list Name, Code and Description. The list, its deletion, the details, **Add role** and **Edit** work as for Groups ([GROUP-UI-0001](people.md#group-ui-0001--groups), [GROUP-UI-0002](people.md#group-ui-0002--group-details-creation-and-editing)), with the breadcrumb **{scope} / {Global roles or Roles} / {display name}**. **Access** lists the child Roles and the Statements of the Role. A Statement shows its code, description and effect; its condition and target are not shown. Confirming a deletion says that people and Groups lose the access that these Roles give them.
 
 ### AUTHORIZATION-UI-0003 — Statement playground
 

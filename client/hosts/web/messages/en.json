@@ -51,7 +51,6 @@
     "people": "Users",
     "accessRules": "Access rules",
     "addPerson": "Add user",
-    "settings": "Settings",
     "roles": "Global roles",
     "ticketType": "Ticket type",
     "ticketField": "Ticket field",
@@ -146,7 +145,6 @@
       "action": "Explore team"
     },
     "settings": {
-      "title": "Workspace settings",
       "description": "Configure ticket types, fields, access and application settings.",
       "action": "Open settings"
     }

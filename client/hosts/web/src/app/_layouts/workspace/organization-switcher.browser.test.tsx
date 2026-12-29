@@ -352,7 +352,7 @@ test("pages of the whole installation keep the last selection", { meta }, async 
   open();
   await expect.element(switcher("Acme")).toBeVisible();
 
-  act(() => address.go("/settings"));
+  act(() => address.go("/overview"));
   await expect.element(switcher("Acme")).toBeVisible();
 
   act(() => address.go("/org/default/ticket-fields"));
@@ -441,7 +441,7 @@ test(
 
 test(
   "the switcher is hidden while there is only one organization, and appears with a second one",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0148:orYQBdCG"] } },
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0148:XnGazHdn"] } },
   async () => {
     withoutInstancePages();
     sdk.organizations.available.mockImplementation(async () => ok([standard, old]));
