@@ -92,10 +92,10 @@ export function validBound(type: FieldDataType, value: string): boolean {
     return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value) && Number.isFinite(Number(value));
   }
   if (type === "DATE") {
-    return z.iso.date().safeParse(value).success;
+    return z.iso.date().validate(value);
   }
   if (type === "DATETIME") {
-    return z.iso.datetime({ offset: true }).safeParse(value).success && Number.isFinite(Date.parse(value));
+    return z.iso.datetime({ offset: true }).validate(value) && Number.isFinite(Date.parse(value));
   }
 
   return false;

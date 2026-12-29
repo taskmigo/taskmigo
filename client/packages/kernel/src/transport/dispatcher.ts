@@ -225,7 +225,7 @@ class KernelDispatcher {
     }
     if (id === undefined) {
       complete();
-      if (disconnectSchema.safeParse(data).success) {
+      if (disconnectSchema.validate(data)) {
         this.#shutdown();
 
         return;

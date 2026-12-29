@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Update Vite, oxfmt and Zod, and use Zod validation for boolean-only checks.
+time: 2026-12-29T17:47:29.881988645Z
