@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: The independent UX review now inspects a change with one command, `pnpm --dir visual run inspect`, and works within five minutes instead of fifteen.
+time: 2026-12-29T17:07:06.097670002Z

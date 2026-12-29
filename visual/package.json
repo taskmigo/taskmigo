@@ -16,6 +16,7 @@
     "verify": "playwright test --update-snapshots=none",
     "reproduce": "VISUAL_CANDIDATE_DIR=\"$PWD/results/candidates\" VISUAL_OUTPUT_DIR=\"$PWD/results/reproducibility\" playwright test --update-snapshots=none",
     "compare": "playwright test --config=review/playwright.config.ts --update-snapshots=none",
+    "inspect": "node inspect/run.ts",
     "check": "node review/check-baselines.ts",
     "colors": "node colors/adaptive-color.ts",
     "test": "node --test \"{backend,capture,review}/**/*.test.ts\"",
