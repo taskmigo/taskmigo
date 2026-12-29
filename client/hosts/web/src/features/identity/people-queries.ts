@@ -19,8 +19,11 @@ export function useCreatePerson() {
   });
 }
 
-/** Deletion is not atomic: the mutation resolves with a report of what was and was not deleted. */
-export function useDeletePeople() {
+/**
+ * Deletion is not atomic: the mutation resolves with a report of what was and was not deleted.
+ * `openId` names the person whose page deletes: reading them again would replace the page before the result is read.
+ */
+export function useDeletePeople(openId?: string) {
   const client = useQueryClient();
   const sdk = useSDK();
 
@@ -29,7 +32,8 @@ export function useDeletePeople() {
       deleteEach(ids, async (id) => {
         unwrapSdkResult(await sdk.users.delete({ id }));
       }),
-    onSettled: () => client.invalidateQueries({ queryKey: usersKey }),
+    onSettled: () =>
+      client.invalidateQueries({ queryKey: usersKey, predicate: ({ queryKey }) => queryKey[1] !== openId }),
   });
 }
 

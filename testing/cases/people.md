@@ -165,6 +165,65 @@ Requirements: [people.md](../../docs/product/people.md).
 - [x] PEOPLE-TC-0071: Nobody, including a System Operator, can rename, edit or delete Global or change its Roles or child Groups by a direct request.\
       `@GROUP-FR-0003` `@GROUP-AC-0002` `@integration` `@high`
 
+## Delete from a details page
+
+- [x] PEOPLE-TC-0085: A person's page offers Delete for an active, suspended or disabled person, and a Group's page offers it for a Group that is not Built-in.\
+      `@USER-UI-0003` `@GROUP-UI-0002` `@browser` `@medium`
+- [x] PEOPLE-TC-0086: A person's page offers no Delete for a retained person or the signed-in User, also to a System Operator and when UI Statements hide the username and status.\
+      `@USER-BR-0003` `@USER-RETENTION-FR-0002` `@USER-UI-0003` `@browser` `@high`
+- [x] PEOPLE-TC-0087: A Built-in Group's page offers no Delete, also to a System Operator.\
+      `@GROUP-FR-0003` `@GROUP-UI-0002` `@browser` `@medium`
+- [x] PEOPLE-TC-0088: Delete on a person's or Group's page first shows the confirmation of the list, naming only that item, and Cancel or Escape sends nothing and leaves the User on the page.\
+      `@USER-UI-0001` `@GROUP-UI-0001` `@browser` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a manager on the page of <item> "<name>"
+    When they choose Delete
+    Then the confirmation names "<name>" alone and says <consequence>
+    When they choose Cancel or press Escape
+    Then no deletion is requested and the page of "<name>" stays open
+
+    Examples:
+      | item    | name        | consequence                                                                                             |
+      | a User  | Nguyễn Ánh  | access is lost immediately, there is no restore and identifying data is erased after the retention period |
+      | a Group | Engineering | people stay but lose the Roles they only have through it, and it cannot be undone                       |
+  ```
+
+- [x] PEOPLE-TC-0089: Confirming a deletion again while it is sent requests it once, only for the item of the page, and it cannot be cancelled meanwhile.\
+      `@USER-UI-0001` `@GROUP-UI-0001` `@browser` `@high`
+- [ ] PEOPLE-TC-0090: After a person is deleted from their page, the User is on the People list, is told that the deletion succeeded and sees no error or unavailable message about the deleted person, both when they are retained and when they are erased at once.\
+      `@USER-UI-0003` `@USER-RETENTION-FR-0002` `@e2e` `@medium`
+- [ ] PEOPLE-TC-0091: After a Group is deleted from its page, the User is on the Groups list, is told that the deletion succeeded, and the list no longer has the Group.\
+      `@GROUP-UI-0001` `@GROUP-AC-0002` `@e2e` `@medium`
+- [x] PEOPLE-TC-0092: A deletion from a person's or Group's page that is refused, fails on the server or gets no answer keeps the User on the page, names the item with the reason, and can be tried again without reloading.\
+      `@USER-UI-0001` `@GROUP-UI-0001` `@browser` `@high`
+- [x] PEOPLE-TC-0093: Deleting from a page that is out of date, because the person or Group was deleted in another tab meanwhile, reports that it was not deleted, with the reason, and never reports success.\
+      `@USER-RETENTION-FR-0002` `@GROUP-FR-0003` `@browser` `@medium`
+- [x] PEOPLE-TC-0094: The delete confirmation and result on a person's page show no name, username or other value of the person that UI Statements hide there.\
+      `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-UI-0007` `@browser` `@medium`
+- [x] PEOPLE-TC-0095: A User whom UI Statements do not let delete people or Groups is offered no Delete on their pages, also when they may edit them.\
+      `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-UI-0007` `@browser` `@high`
+- [x] PEOPLE-TC-0096: The result of a deletion from a person's, Group's or Role's page stays until the User closes it, also when the permission to delete was taken away or lost through the deletion itself.\
+      `@USER-UI-0007` `@browser` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given a manager on the page of <item>
+    And <change>
+    When they confirm Delete
+    Then the result <result> stays shown until they close it
+    And closing it <after>
+
+    Examples:
+      | item    | change                                                  | result                    | after                  |
+      | a User  | their permission to delete people was just taken away   | with the reason it failed | keeps them on the page |
+      | a Group | the Group is what gives them permission to delete Groups | of the success            | opens the Groups list  |
+  ```
+
+- [ ] PEOPLE-TC-0097: A System Operator who deletes the protected System User from their page is told why it was refused, stays on the page, and the System User stays.\
+      `@USER-UI-0007` `@USER-BR-0003` `@e2e` `@high`
+
 ## People list
 
 - [x] PEOPLE-TC-0051: Filter, sorting and columns work, and columns are remembered.\

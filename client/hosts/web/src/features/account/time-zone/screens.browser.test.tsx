@@ -244,7 +244,7 @@ describe("times of every screen", { meta: { requirement: ["GENERAL-FR-0004", "GE
       await expect.element(page.getByRole("row", { name: /Ada Lovelace/ })).toHaveTextContent(nextMorning);
       cleanup();
 
-      open(<PersonDetail id="ada" />);
+      open(<PersonDetail id="ada" userId="grace" />);
       await expect.element(page.getByText(nextMorning, { exact: true })).toBeVisible();
     },
   );

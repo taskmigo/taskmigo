@@ -2,29 +2,35 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { AllowedUi } from "#/test/AllowedUi.tsx";
+import { AllowedUi, DecidedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
+import { AccessPlaceContext } from "./access-place.ts";
 import { AccessResourceDetail } from "./AccessResourceDetail.tsx";
 import { AccessResourceList } from "./AccessResourceList.tsx";
 import { CreateAccessResource } from "./CreateAccessResource.tsx";
 import { EditAccessResource } from "./EditAccessResource.tsx";
 
-const push = vi.hoisted(() => {
+const { push, replace } = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
   Object.assign(globalThis, { process: { env: {} } });
 
-  return vi.fn();
+  return { push: vi.fn(), replace: vi.fn() };
 });
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace }) }));
 vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ useSessionRecovery: () => () => false }));
 
-beforeEach(() => push.mockClear());
+beforeEach(() => {
+  push.mockClear();
+  replace.mockClear();
+});
+
 afterEach(cleanup);
 
+const deleteMeta = { requirement: ["USER-UI-0007"] };
 const groupMeta = { requirement: ["GROUP-UI-0001"] };
 const detailMeta = { requirement: ["GROUP-UI-0002", "AUTHORIZATION-UI-0002"] };
 const entry = (id: string, displayName: string) => ({ id, code: id.toUpperCase(), displayName });
@@ -62,6 +68,8 @@ const administrator = {
     inherited: [],
   },
 };
+
+const administratorOwn = { ...administrator, managed: false };
 
 function open(children: ReactNode, groups: Record<string, unknown>, others: Record<string, unknown> = {}) {
   render(
@@ -229,5 +237,286 @@ test(
 
     await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/access/roles"));
     expect(create).toHaveBeenLastCalledWith({ code: "tester", displayName: "Tester" });
+  },
+);
+
+test.each(["groups", "roles"] as const)(
+  "%s are deleted from their own page, which then returns to the list",
+  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0085:63R2iLaL"] } },
+  async (kind) => {
+    let deleted = false;
+
+    const service = {
+      get: async () => (deleted ? refused(404) : ok(kind === "groups" ? engineering : administratorOwn)),
+      delete: async () => {
+        deleted = true;
+
+        return ok({});
+      },
+    };
+
+    open(<AccessResourceDetail kind={kind} id="engineering" />, service, { roles: service });
+    await userEvent.click(page.getByRole("button", { name: "Delete", exact: true }));
+    const dialog = page.getByRole("alertdialog");
+    await expect.element(dialog.getByRole("heading", { name: `Delete 1 ${kind.slice(0, -1)}?` })).toBeVisible();
+    await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+    await expect.element(dialog.getByText("1 deleted, 0 failed.")).toBeVisible();
+    await userEvent.click(dialog.getByRole("button", { name: "Close" }));
+
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith(`/${kind === "groups" ? "team" : "access"}/${kind}`));
+  },
+);
+
+test("a refused deletion keeps the Group's page and shows the reason", { meta: deleteMeta }, async () => {
+  open(<AccessResourceDetail kind="groups" id="engineering" />, {
+    get: async () => ok(engineering),
+    delete: async () => refused(403),
+  });
+
+  await userEvent.click(page.getByRole("button", { name: "Delete", exact: true }));
+  const dialog = page.getByRole("alertdialog");
+  await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+  await expect.element(dialog.getByText("0 deleted, 1 failed.")).toBeVisible();
+  await userEvent.click(dialog.getByRole("button", { name: "Close" }));
+
+  await expect.element(page.getByRole("heading", { level: 1, name: "Engineering" })).toBeVisible();
+  expect(replace).not.toHaveBeenCalled();
+});
+
+test("an installed Role offers no Delete", { meta: deleteMeta }, async () => {
+  open(<AccessResourceDetail kind="roles" id="administrator" />, {}, { roles: { get: async () => ok(administrator) } });
+  await expect.element(page.getByText("ticket_delete_deny")).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Delete", exact: true })).not.toBeInTheDocument();
+});
+
+test(
+  "a viewer who may not delete Groups is offered no Delete",
+  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0095:hjrIbJ-r"] } },
+  async () => {
+    open(
+      <DecidedUi denied={["groups.actions.delete"]}>
+        <AccessResourceDetail kind="groups" id="engineering" />
+      </DecidedUi>,
+      { get: async () => ok(engineering) },
+    );
+
+    await expect.element(page.getByRole("link", { name: "Edit" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Delete", exact: true })).not.toBeInTheDocument();
+  },
+);
+
+test("an archived Organization offers no Delete", { meta: deleteMeta }, async () => {
+  open(
+    <AccessPlaceContext value={{ organizationId: "acme", readOnly: true }}>
+      <AccessResourceDetail kind="groups" id="engineering" />
+    </AccessPlaceContext>,
+    { get: async () => ok(engineering) },
+  );
+
+  await expect.element(page.getByRole("heading", { level: 1, name: "Engineering" })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Delete", exact: true })).not.toBeInTheDocument();
+});
+
+test(
+  "an installed Group offers no Delete",
+  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0087:7FgEunYf"] } },
+  async () => {
+    open(<AccessResourceDetail kind="groups" id="global" />, {
+      get: async () => ok({ ...engineering, managed: true }),
+    });
+
+    await expect.element(page.getByRole("heading", { level: 1, name: "Engineering" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Delete", exact: true })).not.toBeInTheDocument();
+  },
+);
+
+const deleteButton = () => page.getByRole("button", { name: "Delete", exact: true });
+const groupHeading = () => page.getByRole("heading", { level: 1, name: "Engineering" });
+
+/** A service whose page shows one deletable record. A `failure` also stops it from being read again. */
+function deletable(kind: "groups" | "roles", failure?: number | "unanswered") {
+  let down = false;
+
+  const remove = vi.fn(async () => {
+    down = failure !== undefined && failure !== 403;
+    if (failure === "unanswered") {
+      throw new TypeError("Failed to fetch");
+    }
+
+    return failure === undefined ? ok({}) : refused(failure);
+  });
+
+  const get = async () => (down ? refused(503) : ok(kind === "groups" ? engineering : administratorOwn));
+
+  return { get, delete: remove };
+}
+
+test.each([
+  ["groups", 403],
+  ["groups", 500],
+  ["groups", "unanswered"],
+  ["roles", 403],
+  ["roles", 500],
+  ["roles", "unanswered"],
+] as const)(
+  "a failed deletion (%s, %s) keeps the page and can be tried again",
+  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0092:6HQxwxKA", "ACCESS-TC-0228:_9pRlVCC"] } },
+  async (kind, failure) => {
+    const service = deletable(kind, failure);
+    open(<AccessResourceDetail kind={kind} id="engineering" />, service, { roles: service });
+    const dialog = page.getByRole("alertdialog");
+
+    for (const attempt of [1, 2]) {
+      await userEvent.click(deleteButton());
+      await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+      await expect.element(dialog.getByText("0 deleted, 1 failed.")).toBeVisible();
+      const name = kind === "groups" ? "Engineering" : "Administrator";
+      await expect.element(dialog.getByRole("list", { name: "Failed deletions" })).toHaveTextContent(`${name}: `);
+      await userEvent.click(dialog.getByRole("button", { name: "Close" }));
+      await expect.element(deleteButton()).toBeEnabled();
+      expect(service.delete).toHaveBeenCalledTimes(attempt);
+    }
+
+    expect(replace).not.toHaveBeenCalled();
+  },
+);
+
+test(
+  "Cancel and Escape send nothing and keep the Group's page",
+  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0088:ppsXcCia"] } },
+  async () => {
+    const service = deletable("groups");
+    open(<AccessResourceDetail kind="groups" id="engineering" />, service);
+    const dialog = page.getByRole("alertdialog");
+    await userEvent.click(deleteButton());
+    await expect.element(dialog.getByRole("list", { name: "Groups to delete" })).toHaveTextContent(/^Engineering$/);
+    await expect.element(dialog).toHaveTextContent("People stay, but lose the roles");
+    await expect.element(dialog).toHaveTextContent("This cannot be undone.");
+    await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    await expect.element(dialog).not.toBeInTheDocument();
+    await userEvent.click(deleteButton());
+    await userEvent.keyboard("{Escape}");
+    await expect.element(dialog).not.toBeInTheDocument();
+    await expect.element(groupHeading()).toBeVisible();
+    expect(service.delete).not.toHaveBeenCalled();
+  },
+);
+
+test.each(["groups", "roles"] as const)(
+  "the pages of an Organization's %s offer Delete only where it is allowed",
+  { meta: { ...deleteMeta, testcase: ["ACCESS-TC-0230:PhxN074t"] } },
+  async (kind) => {
+    const record = kind === "groups" ? engineering : administratorOwn;
+
+    const cases = [
+      { readOnly: false, managed: false, denied: [] as string[], offered: true },
+      { readOnly: false, managed: true, denied: [], offered: false },
+      { readOnly: true, managed: false, denied: [], offered: false },
+      { readOnly: false, managed: false, denied: [`organization-${kind}.actions.delete`], offered: false },
+    ];
+
+    for (const { readOnly, managed, denied, offered } of cases) {
+      const service = { get: async () => ok({ ...record, managed }) };
+
+      open(
+        <DecidedUi denied={denied}>
+          <AccessPlaceContext value={{ organizationId: "acme", readOnly }}>
+            <AccessResourceDetail kind={kind} id="engineering" />
+          </AccessPlaceContext>
+        </DecidedUi>,
+        service,
+        { roles: service },
+      );
+
+      await expect.element(page.getByText(record.code, { exact: true }).first()).toBeVisible();
+      expect(deleteButton().query() !== null).toBe(offered);
+      cleanup();
+    }
+  },
+);
+
+test(
+  "a Role's page offers Delete only for a Role that may be deleted",
+  { meta: { ...deleteMeta, testcase: ["ACCESS-TC-0226:cixuAIh9"] } },
+  async () => {
+    const cases = [
+      { managed: false, denied: [] as string[], offered: true },
+      { managed: true, denied: [], offered: false },
+      { managed: false, denied: ["roles.actions.delete"], offered: false },
+    ];
+
+    for (const { managed, denied, offered } of cases) {
+      open(
+        <DecidedUi denied={denied}>
+          <AccessResourceDetail kind="roles" id="administrator" />
+        </DecidedUi>,
+        {},
+        { roles: { get: async () => ok({ ...administratorOwn, managed }) } },
+      );
+
+      await expect.element(page.getByText("ticket_delete_deny")).toBeVisible();
+      expect(deleteButton().query() !== null).toBe(offered);
+      cleanup();
+    }
+  },
+);
+
+let revoke: () => void;
+
+/** Decides the protected parts, and takes the permission to delete Groups and Roles away when `revoke` is called. */
+function RevocableUi({ children }: { children: ReactNode }) {
+  const [revoked, setRevoked] = useState(false);
+
+  useEffect(() => {
+    revoke = () => setRevoked(true);
+  }, []);
+
+  return <DecidedUi denied={revoked ? ["groups.actions.delete", "roles.actions.delete"] : []}>{children}</DecidedUi>;
+}
+
+test.each(["groups", "roles"] as const)(
+  "the result of deleting %s stays when the deletion takes the permission away",
+  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0096:TGadPN9x"] } },
+  async (kind) => {
+    const service = deletable(kind);
+
+    service.delete.mockImplementation(async () => {
+      revoke();
+
+      return ok({});
+    });
+
+    open(
+      <RevocableUi>
+        <AccessResourceDetail kind={kind} id="engineering" />
+      </RevocableUi>,
+      service,
+      { roles: service },
+    );
+
+    await userEvent.click(deleteButton());
+    const dialog = page.getByRole("alertdialog");
+    await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+    await expect.element(dialog.getByText("1 deleted, 0 failed.")).toBeVisible();
+    await userEvent.click(dialog.getByRole("button", { name: "Close" }));
+
+    await vi.waitFor(() => expect(replace).toHaveBeenCalled());
+  },
+);
+
+test(
+  "deleting a Group that was deleted meanwhile reports the failure",
+  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0093:RepSlaeJ"] } },
+  async () => {
+    open(<AccessResourceDetail kind="groups" id="engineering" />, {
+      get: async () => ok(engineering),
+      delete: async () => refused(404),
+    });
+
+    await userEvent.click(deleteButton());
+    const dialog = page.getByRole("alertdialog");
+    await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+    await expect.element(dialog.getByText("0 deleted, 1 failed.")).toBeVisible();
+    await expect.element(dialog.getByRole("list", { name: "Failed deletions" })).toHaveTextContent("Engineering: ");
   },
 );

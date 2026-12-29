@@ -78,7 +78,7 @@ Every operation of these screens that changes data has a row. Pages are listed b
 | Screen                        | Control or section                | ID                                                |
 | ----------------------------- | --------------------------------- | ------------------------------------------------- |
 | People                        | Add person                        | `people.actions.create`                           |
-| People                        | Delete and the selection boxes    | `people.actions.delete`                           |
+| People, Person                | Delete and the selection boxes    | `people.actions.delete`                           |
 | Person                        | Edit                              | `people.actions.edit`                             |
 | Person                        | Set password                      | `people.actions.set-password`                     |
 | Person                        | Profile card                      | `people.detail.profile`                           |
@@ -92,7 +92,7 @@ Every operation of these screens that changes data has a row. Pages are listed b
 | Person                        | Access card                       | `people.detail.access`                            |
 | Person                        | Effective Statements              | `people.detail.effective-statements`              |
 | Groups, Roles                 | Add                               | `groups.actions.create`, `roles.actions.create`   |
-| Groups, Roles                 | Delete and the selection boxes    | `groups.actions.delete`, `roles.actions.delete`   |
+| Groups, Group, Roles, Role    | Delete and the selection boxes    | `groups.actions.delete`, `roles.actions.delete`   |
 | Group, Role                   | Edit                              | `groups.actions.edit`, `roles.actions.edit`       |
 | Group, Role                   | Details card                      | `groups.detail.details`, `roles.detail.details`   |
 | Group, Role                   | Access card                       | `groups.detail.access`, `roles.detail.access`     |

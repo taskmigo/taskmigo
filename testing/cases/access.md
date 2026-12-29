@@ -338,6 +338,16 @@ Requirements: [access.md](../../docs/product/access.md).
       `@AUTHORIZATION-BR-0023` `@integration` `@high`
 - [x] ACCESS-TC-0055: The details show Statements with their effect, and an installed Role has no edit action.\
       `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+- [x] ACCESS-TC-0226: A Role's page offers Delete for a Role that is not Built-in and none for a Built-in Role, also to a System Operator, and none to a User whom UI Statements do not let delete Roles.\
+      `@AUTHORIZATION-FR-0016` `@AUTHORIZATION-BR-0039` `@browser` `@high`
+- [ ] ACCESS-TC-0227: Delete on a Role's page shows the confirmation of the Roles list, naming only that Role, and nothing is deleted before it is confirmed. After success the User is on the Roles list, is told the result and no longer finds the Role.\
+      `@AUTHORIZATION-UI-0002` `@AUTHORIZATION-AC-0018` `@e2e` `@medium`
+- [x] ACCESS-TC-0228: A refused or failed deletion from a Role's page keeps the User on the page, names the Role with the reason and can be tried again, also when a Delegation rule refuses it.\
+      `@AUTHORIZATION-UI-0002` `@AUTHORIZATION-BR-0037` `@browser` `@high`
+- [ ] ACCESS-TC-0229: Deleting from the page of an Organization's Group or Role deletes it in that Organization and returns to the list of the same Organization, not the Instance's or the default one.\
+      `@AUTHORIZATION-FR-0018` `@e2e` `@high`
+- [x] ACCESS-TC-0230: The pages of an Organization's Groups and Roles offer no Delete for the managed Role, in an archived Organization, or to a User whom UI Statements do not let delete them there, whatever they may delete in the Instance.\
+      `@AUTHORIZATION-FR-0018` `@AUTHORIZATION-BR-0039` `@browser` `@high`
 
 ## Statement playground
 
