@@ -1,0 +1,110 @@
+---
+name: Task
+description: "Specify one implementation step with commands to verify it."
+title: "[TASK] "
+type: Task
+labels: ["task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Task
+        Fill in enough detail for an implementer to complete and verify the work on its own. State constraints so that changes stay within scope.
+
+  - type: dropdown
+    id: task_type
+    attributes:
+      label: Task type
+      description: "The kind of work."
+      options:
+        - Implementation
+        - Refactor
+        - Test
+        - Documentation
+        - CI or tooling
+        - Chore
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: "How soon this should be worked on: Low, Medium, High or Urgent."
+      options:
+        - Low
+        - Medium
+        - High
+        - Urgent
+      default: 1
+    validations:
+      required: true
+
+  - type: input
+    id: parent
+    attributes:
+      label: Parent story or epic
+      description: "Parent story or epic, for example #123."
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: "The work to do and why. State the result; do not repeat the whole parent story."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Implementation steps
+      description: "Implementation steps in order, as a checklist."
+      placeholder: |
+        - [ ] Step 1
+        - [ ] Step 2
+    validations:
+      required: true
+
+  - type: textarea
+    id: files
+    attributes:
+      label: Files or modules likely affected
+      description: "Files or modules that are likely to change. Optional, but it helps the implementer find the right place."
+    validations:
+      required: false
+
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification commands
+      description: "Commands and tests that prove the task is complete. Example: mise exec -- pnpm run format:check."
+      placeholder: |
+        mise exec -- pnpm run format:check
+    validations:
+      required: true
+
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of done
+      description: "Verifiable criteria that mark the task as complete."
+    validations:
+      required: true
+
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints
+      description: "Constraints, for example: no API change, no migration, no UI change."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: "I searched existing issues for duplicates."
+          required: true

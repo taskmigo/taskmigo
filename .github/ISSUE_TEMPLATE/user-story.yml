@@ -1,0 +1,120 @@
+---
+name: User story
+description: "Describe one user-facing capability with testable acceptance criteria."
+title: "[STORY] "
+type: User Story
+labels: ["user-story"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### User story
+        Fill in enough detail for an implementer to deliver the story without asking follow-up questions. Behavior that is not written here is not approved.
+
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      description: "Format: As a <role>, I want <goal>, so that <benefit>."
+      placeholder: "As a <role>, I want <goal>, so that <benefit>."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: "How soon this should be worked on: Low, Medium, High or Urgent."
+      options:
+        - Low
+        - Medium
+        - High
+        - Urgent
+      default: 1
+    validations:
+      required: true
+
+  - type: input
+    id: epic
+    attributes:
+      label: Parent epic
+      description: "Parent epic, for example #123. Leave empty if the story does not belong to an epic."
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: "Write each criterion as Given / When / Then, and make it verifiable."
+      placeholder: |
+        - [ ] Given a signed-in Member, when they open Tickets, then they see only tickets they can access
+        - [ ] Given no tickets exist, when the list loads, then an empty state is shown
+    validations:
+      required: true
+
+  - type: textarea
+    id: rules
+    attributes:
+      label: Business rules and edge cases
+      description: "Business rules, edge cases, role-based access, and data limits."
+    validations:
+      required: false
+
+  - type: textarea
+    id: ui
+    attributes:
+      label: UI states and layout
+      description: "Loading, empty, error and permission-denied states. Mobile screens inherit the desktop design and are not redesigned."
+    validations:
+      required: false
+
+  - type: textarea
+    id: spec
+    attributes:
+      label: Product Specification references
+      description: "Related requirement IDs (BR, FR, UI, AC) with links pinned to a commit. Write N/A with a reason if product behavior does not change."
+    validations:
+      required: false
+
+  - type: textarea
+    id: technical
+    attributes:
+      label: Technical notes
+      description: "Related modules, APIs and data. State clearly if a migration or contract change is needed."
+    validations:
+      required: false
+
+  - type: textarea
+    id: tests
+    attributes:
+      label: Test expectations
+      description: "Tests required at each layer: unit, integration or E2E. See docs/engineering/standards/test-layers.md."
+    validations:
+      required: false
+
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: "Work that is not part of this story."
+    validations:
+      required: false
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: "Issues, decisions, or infrastructure that must be in place first."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: "I searched existing issues for duplicates."
+          required: true
+        - label: "Every acceptance criterion can be verified by a test or a manual check."
+          required: true
