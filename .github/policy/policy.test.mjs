@@ -335,6 +335,12 @@ test("every test file names its layer", () => {
   assert.deepEqual(misnamed, []);
 });
 
+// The UX role relies on one command for the running application, so the command must exist.
+test("the UX role inspects the application with the repository command", () => {
+  assert.match(read(".claude/agents/ux.md"), /`pnpm --dir visual run inspect`/);
+  assert.equal(JSON.parse(read("visual/package.json")).scripts.inspect, "node inspect/run.ts");
+});
+
 // The independent UX role must remain discoverable from the contribution policy and knowledge index.
 test("independent UX review is routed through the repository guidance", () => {
   assert.match(read(".claude/agents/ux.md"), /name: ux/);
