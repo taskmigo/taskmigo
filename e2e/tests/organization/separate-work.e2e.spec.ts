@@ -62,7 +62,8 @@ test.describe("Separate work", () => {
       });
 
       await test.step("Then it starts without any work", async () => {
-        await page.getByRole("button", { name: "Organization: Default Organization" }).click();
+        // Organizations are managed in Instance administration, so the switcher shows that scope.
+        await page.getByRole("button", { name: "Instance administration", exact: true }).click();
         await page.getByRole("link", { name: new RegExp("^" + name) }).click();
         await expect(page).toHaveURL(new RegExp("/org/separate-" + unique + "/tickets$"));
         await expect(page.getByRole("button", { name: "Organization: " + name })).toBeVisible();

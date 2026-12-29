@@ -26,7 +26,7 @@ test.describe("Manage Groups and Roles", () => {
         await picker.getByRole("checkbox", { name: /ticket_update_object_allow/ }).check();
         await picker.getByRole("button", { name: "Done", exact: true }).click();
         await page.getByRole("button", { name: "Add role", exact: true }).click();
-        await expect(page).toHaveURL(/\/access\/roles$/);
+        await expect(page).toHaveURL(/\/instance\/roles$/);
 
         const roles = await api.get<{ id: string }[]>("roles", {
           filterBy: `object.code == "${role.code}"`,
