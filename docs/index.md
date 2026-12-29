@@ -48,6 +48,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 
 - [Architecture Documentation writer](../.agents/skills/architecture-documentation-writer/SKILL.md): system boundaries, runtime semantics, design rationale and source-first documentation.
 - [GitHub issue auditor](../.agents/skills/github-issue-auditor/SKILL.md): audit open issues against a pinned source branch and close only with complete evidence.
+- [Server dependency upgrader](../.agents/skills/server-dependency-upgrader/SKILL.md): upgrade server libraries and move off the APIs that the new versions deprecate.
 
 - [Kernel-based modular architecture](architecture/kernel-based-modular-architecture.md): unified application, native MessageChannel and SDK/Kernel ownership.
 

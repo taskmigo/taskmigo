@@ -1,0 +1,8 @@
+// Lists every deprecated JDK and library API that the server still compiles against, without changing the build.
+// Use: ./gradlew --no-daemon testClasses jmhClasses --rerun-tasks --warning-mode all -I <this file>
+allprojects {
+    tasks.withType(JavaCompile).configureEach {
+        options.deprecation = true
+        options.compilerArgs.addAll(['-Xlint:deprecation,removal', '-Xmaxwarns', '10000'])
+    }
+}
