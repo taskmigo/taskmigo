@@ -1,5 +1,6 @@
 package io.taskmigo.web.api.v0.ticket;
 
+import static io.taskmigo.web.api.v0.testing.ApiFailures.assertFailure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -897,6 +898,9 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(this.api().get(path))
             .contains("Appearance", "\"color\":\"oklch(0.623 0.214 259.815)\"", "\"icon\":\"BUG\"")
             .doesNotContain("Invalid rename");
+        // No HEX value exists for this color.
+        this.api().patchJson(path, "{\"color\":\"oklch(0.7 0.4 30)\"}");
+        assertThat(this.api().get(path)).contains("\"color\":\"oklch(0.7 0.4 30)\"");
         this.api().patchJson(path, "{\"color\":\"oklch(0.55 0 0)\",\"icon\":\"TICKET\"}");
         assertThat(this.api().get(path)).contains("\"color\":\"oklch(0.55 0 0)\"", "\"icon\":\"TICKET\"");
     }
@@ -1255,15 +1259,6 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         return Objects.requireNonNull(
             this.jdbc.queryForObject("select count(*) from eav_schema_definitions", Long.class)
         );
-    }
-
-    private static void assertFailure(HttpClientErrorException exception, HttpStatus status, String code) {
-        JsonNode response = parse(exception.getResponseBodyAsString());
-        assertThat(exception.getStatusCode()).isEqualTo(status);
-        assertThat(response.path("success").asBoolean()).isFalse();
-        assertThat(response.path("statusCode").asInt()).isEqualTo(status.value());
-        assertThat(response.path("error").path("code").asString()).isEqualTo(code);
-        assertThat(response.path("data").isNull()).isTrue();
     }
 
     /// Returns words of random characters between two characters, one code point per user-perceived character.

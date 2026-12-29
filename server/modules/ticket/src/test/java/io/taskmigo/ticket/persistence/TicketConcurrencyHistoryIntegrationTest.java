@@ -502,7 +502,9 @@ class TicketConcurrencyHistoryIntegrationTest {
         ).isZero();
     }
 
-    /// Verifies equivalent numbers and date-times and missing optional fields do not rewrite Ticket or EAV rows.
+    /// Verifies a saved zero and No, equivalent numbers and date-times, and missing optional fields rewrite neither
+    /// Ticket nor EAV rows, and that the answer is the stored Ticket.
+    @Tag("requirement:TICKET-AC-0007")
     @Tag("testcase:TICKETS-TC-0037:yMx6jFXt")
     @Tag("testcase:TICKET-SCREENS-TC-0056:Ou8tjkDO")
     @Test
@@ -515,6 +517,7 @@ class TicketConcurrencyHistoryIntegrationTest {
             List.of(
                 field("noopScore", "Score", TicketFieldType.NUMBER, false),
                 field("noopDue", "Due", TicketFieldType.DATETIME, false),
+                field("noopFlag", "Flag", TicketFieldType.BOOLEAN, false),
                 field("noopNote", "Note", TicketFieldType.STRING, false)
             )
         );
@@ -523,7 +526,7 @@ class TicketConcurrencyHistoryIntegrationTest {
             type.id(),
             "Same title",
             "OPEN",
-            Map.of("noopScore", 2, "noopDue", "2026-11-01T06:30:00Z"),
+            Map.of("noopScore", 0, "noopDue", "2026-11-01T06:30:00Z", "noopFlag", false),
             insertUser("noop"),
             null
         );
@@ -534,18 +537,21 @@ class TicketConcurrencyHistoryIntegrationTest {
         order by v.field_id
         """;
         var before = this.jdbc.queryForList(sql, id);
-        assertThat(before).hasSize(2);
+        assertThat(before).hasSize(3);
+        TicketInfo stored = this.tickets.read(OWNER, id, ALLOW_ALL, QueryFieldContext.empty());
         Map<String, @Nullable Object> values = new LinkedHashMap<>();
-        values.put("noopScore", new BigDecimal("2.00"));
+        values.put("noopScore", new BigDecimal("0.00"));
         values.put("noopDue", "2026-11-01T01:30:00.000-05:00");
+        values.put("noopFlag", false);
         values.put("noopNote", null);
-        this.tickets.update(
+        TicketInfo saved = this.tickets.update(
             OWNER,
             id,
             new TicketPatch("Same title", "OPEN", values),
             ALLOW_ALL,
             QueryFieldContext.empty()
         );
+        assertThat(saved).isEqualTo(stored);
         assertThat(this.jdbc.queryForList(sql, id)).isEqualTo(before);
 
         this.tickets.update(
