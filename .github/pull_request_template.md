@@ -54,6 +54,12 @@ The result of the independent QC (docs/engineering/standards/independent-qc.md):
 Report what QC returned, including findings you disagree with. `N/A` with a reason when users cannot notice the change.
 -->
 
+## UX
+
+<!--
+For material user experience changes, report independent UX verdict, exact base/head, evidence, findings and unchecked areas. State INCOMPLETE when review or required evidence is unavailable. Otherwise write N/A with the impact-based reason. Human visual baseline approval remains separate.
+-->
+
 ## Breaking Changes & Risk Assessment
 
 <!--
