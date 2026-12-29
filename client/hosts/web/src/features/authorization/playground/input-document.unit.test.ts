@@ -32,6 +32,7 @@ const words: CompletionContext["words"] = {
   keys: {
     user: "who",
     request: "action",
+    resource: "part",
     body: "content",
     template: "version",
     object: "resource",
@@ -236,6 +237,29 @@ describe("Playground input", { meta }, () => {
     const { from, to } = locateProblem(typo, { code: "ROLE_NOT_FOUND", attribute: "typo" });
 
     expect(typo.source.slice(from, to)).toBe('"typo"');
+  });
+});
+
+describe("Playground input about a part of the interface", { meta: { requirement: ["AUTHORIZATION-FR-0021"] } }, () => {
+  const asks = '{"user": "ann", "resource": "tickets.page"}';
+
+  it("asks about the part instead of an API", () => {
+    expect(readInput(asks).input).toEqual({ user: "ann", resource: "tickets.page" });
+    expect(issues(asks)).toEqual([]);
+  });
+
+  it("refuses the parts of an API input beside it", () => {
+    const both = '{"user": "ann", "resource": "tickets.page", "request": "GET /api/v0/users"}';
+
+    expect(readInput(both).input).toBeUndefined();
+    expect(issues(both)).toEqual([{ text: '"request"', code: "notWithResource", name: "request" }]);
+  });
+
+  it("places a part that the server does not know", () => {
+    const document = readInput(asks);
+    const { from, to, code } = locateProblem(document, { code: "RESOURCE_NOT_FOUND" });
+
+    expect([document.source.slice(from, to), code]).toEqual(['"tickets.page"', "resourceNotFound"]);
   });
 });
 

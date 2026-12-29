@@ -11,6 +11,7 @@ import io.taskmigo.authorization.log.RecordedRequest;
 import io.taskmigo.authorization.log.application.api.AclLogService;
 import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.ui.application.api.UiResourceCatalog;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryFieldContext;
@@ -61,6 +62,7 @@ class AclLogController {
     private final ObjectAuthorizationResolver objectAuthorization;
     private final StatementApplicability applicability;
     private final ApiResponseFactory responses;
+    private final UiResourceCatalog parts;
 
     AclLogController(
         AclLogService log,
@@ -68,7 +70,8 @@ class AclLogController {
         ListQueryOptionsCompiler queryCompiler,
         ObjectAuthorizationResolver objectAuthorization,
         StatementApplicability applicability,
-        ApiResponseFactory responses
+        ApiResponseFactory responses,
+        UiResourceCatalog parts
     ) {
         this.log = log;
         this.queryResolver = queryResolver;
@@ -76,6 +79,7 @@ class AclLogController {
         this.objectAuthorization = objectAuthorization;
         this.applicability = applicability;
         this.responses = responses;
+        this.parts = parts;
     }
 
     @GetMapping
@@ -157,7 +161,7 @@ class AclLogController {
             page
                 .items()
                 .stream()
-                .map(statement -> Statement.from(statement, organizationIds))
+                .map(statement -> Statement.from(statement, organizationIds, this.parts))
                 .toList(),
             new ApiResponse.OffsetPagination(pagination, page),
             "resource.acl-log.statement.listed",
@@ -279,10 +283,10 @@ class AclLogController {
         @Nullable String error,
         List<StatementPlaygroundController.Source> sources
     ) {
-        static Statement from(AclLogStatement statement, Map<UUID, UUID> organizationIds) {
+        static Statement from(AclLogStatement statement, Map<UUID, UUID> organizationIds, UiResourceCatalog parts) {
             return new Statement(
                 statement.version(),
-                StatementController.Response.from(statement.statement(), organizationIds),
+                StatementController.Response.from(statement.statement(), organizationIds, parts),
                 AccessScopeReference.from(statement.statement().accessScope()),
                 statement.result(),
                 statement.decides(),

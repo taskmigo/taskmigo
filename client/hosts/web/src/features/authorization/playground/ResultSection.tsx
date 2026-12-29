@@ -44,16 +44,16 @@ function useExplanations({ result, draft }: InputRun) {
   const decision = result.withDraft ?? result.current;
   const deciding = result.statements.filter((row) => (result.withDraft ? row.decidesWithDraft : row.decidesCurrent));
 
+  const aboutPart = decision?.decidedIn === "UI";
+  const noAllow = { REQUEST: "noRequestAllow", OBJECT: "noObjectAllow", UI: "noUiAllow" } as const;
+
   return [
-    decision &&
-      !decision.allowed &&
-      deciding.length === 0 &&
-      t(decision.decidedIn === "OBJECT" ? "noObjectAllow" : "noRequestAllow"),
+    decision && !decision.allowed && deciding.length === 0 && t(noAllow[decision.decidedIn]),
     deciding.some(({ comparesAbsent }) => comparesAbsent) && note("comparesAbsent"),
     draft && result.draftReach === "ROLE_NOT_HELD" && t("roleNotHeld"),
     draft && result.draftReach === "OTHER_ACCESS_SCOPE" && t("otherAccessScope"),
-    draft && result.draftReach === "TARGET_MISMATCH" && t("targetMismatch"),
-    decision?.allowed && !result.objectEvaluated && t("actionOnly"),
+    draft && result.draftReach === "TARGET_MISMATCH" && t(aboutPart ? "partMismatch" : "targetMismatch"),
+    decision?.allowed && !aboutPart && !result.objectEvaluated && t("actionOnly"),
   ].filter((text) => typeof text === "string");
 }
 

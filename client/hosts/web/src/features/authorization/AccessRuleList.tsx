@@ -37,6 +37,21 @@ export function AccessRuleList() {
           cell: ({ getValue }) => <Badge variant="secondary">{getValue() ?? "—"}</Badge>,
         }),
         columnHelper.accessor("scope", { header: t("scope"), cell: ({ getValue }) => getValue() ?? "—" }),
+        columnHelper.accessor("target", {
+          header: t("target"),
+          cell: ({ getValue }) => {
+            const { api, ui } = getValue() ?? {};
+
+            return ui ? (
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-sm break-all">{ui.resource}</span>
+                {!ui.matches && <Badge variant="outline">{t("matchesNothing")}</Badge>}
+              </span>
+            ) : (
+              <span className="font-mono text-sm break-all">{api ? `${api.method} ${api.path}` : "—"}</span>
+            );
+          },
+        }),
         columnHelper.accessor((rule) => rule.appliesTo?.kind, {
           id: "appliesTo",
           header: t("appliesTo.label"),

@@ -16,6 +16,8 @@ import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.UiInfo;
 import io.taskmigo.authorization.statement.application.api.StatementService;
+import io.taskmigo.authorization.ui.UiResourcePattern;
+import io.taskmigo.authorization.ui.application.api.UiResourceCatalog;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryOperation;
@@ -68,6 +70,7 @@ class StatementController {
     private final ListQueryResolver queryResolver;
     private final ObjectAuthorizationResolver objectAuthorization;
     private final StatementApplicability applicability;
+    private final UiResourceCatalog parts;
     private final ApiResponseFactory responses;
 
     StatementController(
@@ -76,6 +79,7 @@ class StatementController {
         ListQueryResolver queryResolver,
         ObjectAuthorizationResolver objectAuthorization,
         StatementApplicability applicability,
+        UiResourceCatalog parts,
         ApiResponseFactory responses
     ) {
         this.statements = statements;
@@ -83,6 +87,7 @@ class StatementController {
         this.queryResolver = queryResolver;
         this.objectAuthorization = objectAuthorization;
         this.applicability = applicability;
+        this.parts = parts;
         this.responses = responses;
     }
 
@@ -168,7 +173,7 @@ class StatementController {
             page
                 .items()
                 .stream()
-                .map(statement -> Response.from(statement, organizationIds))
+                .map(statement -> Response.from(statement, organizationIds, this.parts))
                 .toList(),
             new ApiResponse.OffsetPagination(pagination, page),
             "resource.statement.listed",
@@ -188,7 +193,7 @@ class StatementController {
         AppliesTo appliesTo
     ) {
         /// @param organizationIds the Organizations of the Projects in which Statements count
-        static Response from(StatementInfo statement, Map<UUID, UUID> organizationIds) {
+        static Response from(StatementInfo statement, Map<UUID, UUID> organizationIds, UiResourceCatalog parts) {
             ApiInfo api = statement.target().api();
             UiInfo ui = statement.target().ui();
             return new Response(
@@ -199,7 +204,7 @@ class StatementController {
                 statement.scope(),
                 new TargetResponse(
                     api == null ? null : new ApiResponseData(api.method(), api.path()),
-                    ui == null ? null : new UiResponseData(ui.resource())
+                    ui == null ? null : new UiResponseData(ui.resource(), matches(parts, ui.resource(), statement))
                 ),
                 statement.policy(),
                 AppliesTo.from(statement.applicability(), organizationIds)
@@ -207,11 +212,24 @@ class StatementController {
         }
     }
 
+    /// Returns whether the target still names a part where the Statement applies.
+    private static boolean matches(UiResourceCatalog parts, String resource, StatementInfo statement) {
+        try {
+            return parts.matchesAny(UiResourcePattern.parse(resource), statement.applicability());
+        } catch (IllegalArgumentException _) {
+            return false;
+        }
+    }
+
     /// Exactly one of the two is present.
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record TargetResponse(@Nullable ApiResponseData api, @Nullable UiResponseData ui) {}
 
-    record UiResponseData(String resource) {}
+    record UiResponseData(
+        String resource,
+        @Schema(description = "False when the target names no part anymore, so the Statement has no effect")
+        boolean matches
+    ) {}
 
     record ApiResponseData(String method, String path) {}
 

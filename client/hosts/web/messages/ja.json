@@ -518,7 +518,9 @@
     "playground": "Statement playground",
     "organizationTitle": "組織のアクセスルール",
     "organizationSubtitle": "この組織内だけで有効なステートメントです。",
-    "add": "アクセスルールを追加"
+    "add": "アクセスルールを追加",
+    "target": "対象",
+    "matchesNothing": "一致なし"
   },
   "statementPlayground": {
     "title": "Statement playground",
@@ -600,7 +602,9 @@
       "roleNotHeld": "このユーザーは選択したロールを持たないため、下書きは適用されません。",
       "otherAccessScope": "このリクエストが判定される場所には下書きが適用されません。",
       "targetMismatch": "下書きはこの API を対象としていません。",
-      "actionOnly": "input に object がないため、API の呼び出しのみを確認しました。"
+      "actionOnly": "input に object がないため、API の呼び出しのみを確認しました。",
+      "noUiAllow": "この要素に一致する Allow ステートメントはありません。",
+      "partMismatch": "下書きはこの要素を対象にしていません。"
     },
     "source": {
       "title": "付与元 ({count})",
@@ -620,7 +624,8 @@
       "username": "仮のユーザーの名前",
       "roles": "ロールのコード",
       "groups": "グループのコード",
-      "id": "省略可。principal.id の値"
+      "id": "省略可。principal.id の値",
+      "resource": "表示を確認する画面要素"
     },
     "suggest": {
       "usedByDraft": "下書きで使用中",
@@ -682,7 +687,9 @@
       "notNullable": "\"{name}\" には必ず値があります。",
       "templateNotFound": "Ticket テンプレート {name} はありません。",
       "notInTemplate": "{template} にこのフィールドはありません。実際の Ticket では null です。",
-      "unknownOption": "{template} にありません。選択肢: {options}"
+      "unknownOption": "{template} にありません。選択肢: {options}",
+      "resourceNotFound": "この名前の画面要素は、ここでは判定されません。",
+      "notWithResource": "{name} を削除してください。要素についての入力にはユーザーとリソースだけを指定します。"
     },
     "ticket": {
       "title": "Ticket から取得",
@@ -717,7 +724,11 @@
       "every_project": "すべての Project",
       "everywhere": "すべての場所"
     },
-    "testedIn": "リクエストは {name} でテストされます。"
+    "testedIn": "リクエストは {name} でテストされます。",
+    "resource": "リソース",
+    "part": "画面の要素",
+    "pickPart": "要素を選ぶ",
+    "searchParts": "要素を検索"
   },
   "aclLog": {
     "title": "ACL ログ",
@@ -1713,7 +1724,7 @@
     "adding": "追加中…",
     "cancel": "キャンセル",
     "failed": "アクセスルールは追加されませんでした",
-    "rejected": "コード、API パス、条件を確認してください。",
+    "rejected": "コード、対象、条件を確認してください。",
     "forbidden": "ここにアクセスルールを追加する権限がありません。",
     "codeTaken": "そのコードは別のアクセスルールで使用されています。",
     "unconfirmed": "結果を確認できませんでした。再試行する前に一覧を確認してください。"

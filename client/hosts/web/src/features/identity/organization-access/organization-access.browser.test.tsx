@@ -291,6 +291,92 @@ test(
   },
 );
 
+const rule = (code: string, scope: string, target: object) => ({ id: code, code, effect: "ALLOW", scope, target });
+
+const ruleRow = (name: string) => page.getByRole("row", { name: new RegExp(name) });
+
+const parts = {
+  resources: async () =>
+    ok({
+      manifestVersion: "v1",
+      resources: [{ id: "tickets.page", label: "Tickets page", context: "organization" }],
+      families: [{ id: "tickets.detail.custom-fields", label: "Fields of a Ticket", context: "organization" }],
+    }),
+};
+
+test(
+  "a UI rule is added with a picked part or a typed pattern, and a refused one keeps every value",
+  { meta: { testcase: ["ACCESS-TC-0184:OIqDDWE_"], requirement: ["AUTHORIZATION-FR-0021", "AUTHORIZATION-UI-0006"] } },
+  async () => {
+    const create = vi
+      .fn()
+      .mockResolvedValueOnce(refused(422))
+      .mockResolvedValue(ok({ id: "rule" }));
+
+    open(<CreateAccessRule />, { statements: { create }, uiAccess: parts });
+    await userEvent.fill(page.getByRole("textbox", { name: "Code" }), "hide_tickets");
+    await userEvent.click(page.getByRole("combobox", { name: "Scope" }));
+    await userEvent.click(page.getByRole("option", { name: "UI", exact: true }));
+    await expect.element(page.getByRole("textbox", { name: "API path" })).not.toBeInTheDocument();
+    await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), "return true;");
+    const add = page.getByRole("button", { name: "Add access rule" });
+    await expect.element(add).toBeDisabled();
+
+    await userEvent.click(page.getByRole("combobox", { name: "Part" }));
+    await userEvent.fill(page.getByRole("combobox", { name: "Search parts" }), "fields of");
+
+    await expect
+      .element(page.getByRole("option", { name: "Fields of a Ticket · tickets.detail.custom-fields.*" }))
+      .toBeVisible();
+
+    await userEvent.fill(page.getByRole("combobox", { name: "Search parts" }), "tickets.pa");
+    await userEvent.click(page.getByRole("option", { name: "Tickets page · tickets.page" }));
+    const resource = page.getByRole("textbox", { name: "Resource" });
+    await expect.element(resource).toHaveValue("tickets.page");
+    await userEvent.click(add);
+
+    await expect.element(page.getByRole("alert")).toBeVisible();
+    await expect.element(page.getByRole("textbox", { name: "Code" })).toHaveValue("hide_tickets");
+    await expect.element(resource).toHaveValue("tickets.page");
+    await userEvent.fill(resource, "tickets.*");
+    await userEvent.click(add);
+
+    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/work/access/rules")]]);
+
+    expect(create.mock.lastCall?.[0]).toEqual({
+      code: "hide_tickets",
+      effect: "allow",
+      scope: "ui",
+      target: { ui: { resource: "tickets.*" } },
+      policy: "return true;",
+    });
+  },
+);
+
+test(
+  "the rules list shows what each rule targets and marks a UI target that matches nothing",
+  { meta: { requirement: ["AUTHORIZATION-FR-0021"] } },
+  async () => {
+    const sdk = {
+      statements: {
+        list: async () =>
+          ok([
+            rule("read_tickets", "REQUEST", { api: { method: "GET", path: "/api/v0/tickets" } }),
+            rule("show_tickets", "UI", { ui: { resource: "tickets.page", matches: true } }),
+            rule("show_gone", "UI", { ui: { resource: "gone.page", matches: false } }),
+          ]),
+      },
+      statementPlayground: { operations: async () => refused(403) },
+    };
+
+    open(<AccessRuleList />, sdk);
+    await expect.element(ruleRow("read_tickets")).toHaveTextContent("GET /api/v0/tickets");
+    await expect.element(ruleRow("show_tickets")).toHaveTextContent("tickets.page");
+    await expect.element(ruleRow("show_tickets")).not.toHaveTextContent("Matches nothing");
+    await expect.element(ruleRow("show_gone")).toHaveTextContent("gone.pageMatches nothing");
+  },
+);
+
 test(
   "a refused access rule keeps what was entered when the organization turns out to be archived",
   { meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] } },

@@ -73,7 +73,7 @@ class UiResourceController {
         if (!accessScope.isInstance() && !this.opens(principal, accessScope, true)) {
             allowed = allowed
                 .stream()
-                .filter(id -> !this.named(id))
+                .filter(id -> !this.catalog.isFamilyMember(id))
                 .toList();
         }
         return this.responses.ok(
@@ -127,14 +127,6 @@ class UiResourceController {
         return !this.accessible
             .among(List.of(accessScope), principal, withFields ? OrganizationPages.WITH_FIELDS : OrganizationPages.ANY)
             .isEmpty();
-    }
-
-    /// Returns whether the name carries the key of a custom Field.
-    private boolean named(String id) {
-        return this.catalog
-            .families()
-            .stream()
-            .anyMatch(family -> id.startsWith(family.id() + "."));
     }
 
     private static AuthorizationPrincipal principal(JwtAuthenticationToken authentication) {

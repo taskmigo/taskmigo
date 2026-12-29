@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.taskmigo.organization.application.api.OrganizationService;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.web.api.v0.testing.AccessScopeTestSupport;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -241,6 +242,165 @@ class UiAccessIntegrationTest extends AccessScopeTestSupport {
         assertThat(ids(listed.data().path("resources"))).containsExactly(EDIT, PAGE);
         assertThat(ids(listed.data().path("families"))).containsExactly("tickets.detail.custom-fields");
         assertThat(this.get(ann, this.organization.at("ui-resources")).status()).isEqualTo(403);
+    }
+
+    /// Given: a UI draft for a part of an Organization, tested for a stored person and a made-up one.
+    /// Expect: the run predicts what the decisions answer after the draft is stored, and names an unknown part.
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0021")
+    @Tag("requirement:AUTHORIZATION-AC-0013")
+    @Tag("testcase:ACCESS-TC-0183:V-iorQVG")
+    @DisplayName("predicts in the playground what the decisions answer later")
+    void shouldPredictDecisionsInThePlayground() {
+        // Arrange
+        UUID page = this.statement(this.instance(), applying(ui("see-page", "allow", PAGE), "everywhere"));
+        UUID viewer = this.instanceRole("viewer", page);
+        UUID ann = this.person(viewer);
+        UUID groups = this.statement(this.organization, request("groups", "allow", "GET", "/api/v0/groups"));
+        this.grant(
+            this.organization.administrator(),
+            this.organization,
+            ann,
+            this.role(this.organization, "groups-only", groups)
+        );
+        String organizationId = this.organization.id().toString();
+        Map<String, Object> stored = Map.of(
+            "user",
+            this.username(ann),
+            "resource",
+            EDIT,
+            "organizationId",
+            organizationId
+        );
+        Map<String, Object> madeUp = Map.of(
+            "user",
+            "nobody-stored",
+            "assumed",
+            Map.of("id", UUID.randomUUID(), "roles", List.of(), "groups", List.of()),
+            "resource",
+            EDIT,
+            "organizationId",
+            organizationId
+        );
+        Map<String, Object> unknown = Map.of("user", this.username(ann), "resource", "tickets.gone");
+        Map<String, Object> draft = new LinkedHashMap<>(
+            Map.of(
+                "effect",
+                "allow",
+                "scope",
+                "ui",
+                "resource",
+                EDIT,
+                "policy",
+                "return true;",
+                "appliesTo",
+                Map.of("kind", "organization", "organizationId", organizationId)
+            )
+        );
+        assertThat(this.allowed(ann, this.organization)).containsExactly(PAGE);
+
+        // Act
+        Answer run = this.call(
+            this.operator,
+            "POST",
+            "/api/v0/statement-playground/runs",
+            Map.of("draft", draft, "inputs", List.of(stored, madeUp, unknown))
+        );
+
+        // Assert
+        assertThat(run.status()).as(run.json().toString()).isEqualTo(200);
+        JsonNode results = run.data().path("results");
+        for (int tested = 0; tested < 2; tested++) {
+            JsonNode result = results.get(tested);
+            assertThat(result.path("current").path("allowed").asBoolean()).isFalse();
+            assertThat(result.path("withDraft").path("allowed").asBoolean()).isTrue();
+            assertThat(result.path("withDraft").path("decidedIn").asString()).isEqualTo("UI");
+            assertThat(result.path("draftReach").asString()).isEqualTo("EVALUATED");
+        }
+        assertThat(results.get(2).path("problems").get(0).path("code").asString()).isEqualTo("RESOURCE_NOT_FOUND");
+        assertThat(this.allowed(ann, this.organization)).containsExactly(PAGE);
+
+        draft.put("roleIds", List.of(viewer));
+        Answer created = this.call(
+            this.operator,
+            "POST",
+            "/api/v0/statement-playground/statements",
+            Map.of("code", unique("tested"), "statement", draft)
+        );
+        assertThat(created.status()).as(created.json().toString()).isEqualTo(201);
+        assertThat(this.allowed(ann, this.organization)).containsExactly(EDIT, PAGE);
+    }
+
+    /// Given: a UI Statement beside one for an operation, granted to a person.
+    /// Expect: the rule list, the Role, the person's effective Statements and the audit history show it, and the list
+    /// filters and sorts by its target.
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0021")
+    @Tag("testcase:ACCESS-TC-0182:Yec99Dle")
+    @DisplayName("shows a UI statement wherever access rules are read")
+    void shouldShowAUiStatementWhereverRulesAreRead() {
+        // Arrange
+        Map<String, Object> rule = ui("see-people", "allow", "people.page");
+        UUID ui = this.statement(this.instance(), rule);
+        UUID api = this.statement(this.instance(), request("list-people", "allow", "GET", "/api/v0/users"));
+        UUID role = this.instanceRole("reader", ui, api);
+        UUID ann = this.person(role);
+
+        // Act
+        Answer listed = this.get(
+            this.operator,
+            "/api/v0/statements?pageSize=100&sortBy=uiResource&filterBy=" +
+                URLEncoder.encode("object.uiResource == \"people.page\"", StandardCharsets.UTF_8)
+        );
+        Answer detail = this.get(this.operator, "/api/v0/roles/" + role);
+        Answer effective = this.get(this.operator, "/api/v0/users/" + ann + "/effective-statements");
+
+        // Assert
+        assertThat(listed.status()).as(listed.json().toString()).isEqualTo(200);
+        assertThat(listed.codes()).containsExactly((String) rule.get("code"));
+        JsonNode target = listed.data().get(0).path("target");
+        assertThat(target.path("ui").path("resource").asString()).isEqualTo("people.page");
+        assertThat(target.path("ui").path("matches").asBoolean()).isTrue();
+        assertThat(detail.json().toString()).contains((String) rule.get("code"));
+        assertThat(effective.json().toString()).contains((String) rule.get("code"));
+        // The history of Statements has no API, so it is read where it is kept.
+        assertThat(
+            this.jdbc.queryForList(
+                "select changes_json from audit_logs where entity_type = 'statement' and entity_id = ?",
+                String.class,
+                ui.toString()
+            )
+        ).anySatisfy(changes -> assertThat(changes).contains("people.page"));
+    }
+
+    /// Given: a stored UI Statement whose target stopped matching anything.
+    /// Expect: the rule list marks it, the decisions and operations answer as without it.
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0021")
+    @Tag("testcase:ACCESS-TC-0185:maTjzI9e")
+    @DisplayName("marks a UI statement that matches nothing anymore")
+    void shouldMarkAUiStatementThatMatchesNothing() {
+        // Arrange
+        UUID page = this.statement(this.instance(), ui("see-people", "allow", "people.page"));
+        UUID list = this.statement(this.instance(), request("list-people", "allow", "GET", "/api/v0/users"));
+        UUID ann = this.person(this.instanceRole("reader", page, list));
+        assertThat(this.allowed(ann, this.instance())).containsExactly("people.page");
+
+        // Act
+        this.jdbc.update("update statements set ui_resource = 'gone.page' where id = ?", page);
+
+        // Assert
+        Answer listed = this.get(this.operator, "/api/v0/statements?pageSize=100");
+        assertThat(
+            listed
+                .data()
+                .valueStream()
+                .filter(item -> item.path("id").asString().equals(page.toString()))
+                .map(item -> item.path("target").path("ui").toString())
+                .toList()
+        ).containsExactly("{\"resource\":\"gone.page\",\"matches\":false}");
+        assertThat(this.allowed(ann, this.instance())).isEmpty();
+        assertThat(this.get(ann, "/api/v0/users").status()).isEqualTo(200);
     }
 
     private Place instance() {

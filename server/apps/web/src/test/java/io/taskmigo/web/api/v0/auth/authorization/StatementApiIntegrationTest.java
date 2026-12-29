@@ -90,7 +90,7 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
             null,
             "allow",
             "ui",
-            StatementTarget.ofUi("tickets.*"),
+            StatementTarget.ofUi("people.*"),
             "return true;"
         );
 
@@ -101,7 +101,7 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
         // Assert
         assertThat(listed.toString())
             .contains("\"scope\":\"UI\"")
-            .contains("\"ui\":{\"resource\":\"tickets.*\"}")
+            .contains("\"ui\":{\"resource\":\"people.*\",\"matches\":true}")
             .doesNotContain("\"method\"");
     }
 

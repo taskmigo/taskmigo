@@ -1,6 +1,6 @@
 "use client";
 
-import type { PlaygroundOperation } from "@taskmigo/protocol";
+import type { PlaygroundOperation, UIResourceItem } from "@taskmigo/protocol";
 import { Button } from "@taskmigo/ui/Button";
 import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { Plus, X } from "lucide-react";
@@ -24,6 +24,7 @@ export const DraftSection = memo(function DraftSection({
   places,
   testedIn,
   operations,
+  parts,
   catalog,
   onChange,
 }: {
@@ -34,6 +35,7 @@ export const DraftSection = memo(function DraftSection({
   /** The Organization in which requests about its work and access are tested. */
   testedIn: string | undefined;
   operations: readonly PlaygroundOperation[];
+  parts: readonly UIResourceItem[];
   catalog: AttributeCatalog;
   onChange: (patch: Partial<DraftModel>) => void;
 }) {
@@ -87,7 +89,14 @@ export const DraftSection = memo(function DraftSection({
           />
           {testedIn && <p className="text-sm text-muted-foreground">{t("testedIn", { name: testedIn })}</p>}
         </div>
-        <StatementFields draft={draft} error={error} operations={operations} catalog={catalog} onChange={onChange} />
+        <StatementFields
+          draft={draft}
+          error={error}
+          operations={operations}
+          parts={parts}
+          catalog={catalog}
+          onChange={onChange}
+        />
       </div>
     </PlaygroundSection>
   );

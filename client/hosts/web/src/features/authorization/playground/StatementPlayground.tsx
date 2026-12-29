@@ -21,7 +21,15 @@ import { InputEditor } from "./InputEditor.tsx";
 import { InputsSection, type InputState } from "./InputsSection.tsx";
 import { inspectInput, locateProblem, readInput } from "./input-document.ts";
 import { coveredOperations, findOperation, sampleRequest } from "./operations.ts";
-import { isStale, starterSource, ticketSource, type DraftInput, type InputRun } from "./playground-inputs.ts";
+import { useUIResourceOptions } from "../ui-resource-options.ts";
+import {
+  isStale,
+  partSource,
+  starterSource,
+  ticketSource,
+  type DraftInput,
+  type InputRun,
+} from "./playground-inputs.ts";
 import { usePlaygroundOperations, usePlaygroundReferences, useRunPlayground } from "./playground-queries.ts";
 import { policyUse } from "./policy-assist.ts";
 import { ResultSection } from "./ResultSection.tsx";
@@ -41,6 +49,7 @@ const emptyDraft: DraftModel = {
   scope: "object",
   method: "GET",
   path: "",
+  resource: "",
   policy: "",
   roles: [],
   place: defaultOrganizationId,
@@ -53,9 +62,16 @@ function appliesTo(place: string): NonNullable<PlaygroundDraft["appliesTo"]> {
 }
 
 /** What the server gets. A draft without a target and a condition is not there yet. */
-function draftOf({ roles, place, ...draft }: DraftModel): PlaygroundDraft | undefined {
-  return draft.path && draft.policy.trim()
-    ? { ...draft, appliesTo: appliesTo(place), ...(roles.length > 0 && { roleIds: roles.map(({ id }) => id) }) }
+function draftOf({ roles, place, method, path, resource, ...draft }: DraftModel): PlaygroundDraft | undefined {
+  const target = draft.scope === "ui" ? resource && { resource } : path && { method, path };
+
+  return target && draft.policy.trim()
+    ? {
+        ...draft,
+        ...target,
+        appliesTo: appliesTo(place),
+        ...(roles.length > 0 && { roleIds: roles.map(({ id }) => id) }),
+      }
     : undefined;
 }
 
@@ -98,6 +114,18 @@ export function StatementPlayground() {
   const workIn = organizationId ?? defaultOrganizationId;
   const { query: operationsQuery, load: loadOperations } = usePlaygroundOperations(workIn);
   const operations = useMemo(() => operationsQuery.data ?? [], [operationsQuery.data]);
+  const parts = useUIResourceOptions([undefined, workIn]);
+
+  /** Where a part is decided: one of an Organization in the Organization of the draft, or the default one. */
+  const decidesPart = (resource: string) => {
+    const part = parts.find(({ id }) => id === resource);
+
+    if (part) {
+      return part.context === "organization" ? workIn : undefined;
+    }
+
+    return organizationId;
+  };
 
   const [inputs, setInputs] = useState<readonly DraftInput[]>(() => [
     { id: nextId(), name: t("inputNumber", { number: 1 }), source: starterSource(""), expected: undefined },
@@ -125,12 +153,16 @@ export function StatementPlayground() {
   const selected = inputs.find(({ id }) => id === selectedId) ?? inputs[0];
   const document = useMemo(() => readInput(selected?.source ?? ""), [selected?.source]);
 
-  const selection =
-    document.input && findOperation(operations, document.input.method, document.input.path)?.organization;
+  const { method, path, resource } = document.input ?? {};
+
+  const selection = method && path ? findOperation(operations, method, path)?.organization : undefined;
+
+  const operationPlace =
+    selection && selection !== "NONE" ? (selection === "DEFAULT" ? workIn : organizationId) : undefined;
 
   const { catalog, lookups, template, nameTemplate } = usePlaygroundReferences(document.template, {
     organizationId: workIn,
-    decidedIn: selection && selection !== "NONE" ? (selection === "DEFAULT" ? workIn : organizationId) : undefined,
+    decidedIn: resource ? decidesPart(resource) : operationPlace,
   });
 
   if (!selected) {
@@ -139,7 +171,7 @@ export function StatementPlayground() {
 
   const run = runs.get(selected.id);
   const stale = run !== undefined && isStale(run, selected.source, draft);
-  const knowledge = { operations, catalog, template };
+  const knowledge = { operations, catalog, template, resources: parts };
 
   const found = inspectInput(document, knowledge).filter(
     ({ code }) => attempted.has(selected.id) || code !== "missingKey",
@@ -182,10 +214,17 @@ export function StatementPlayground() {
 
     const runnable = inputs.flatMap(({ id, source }) => {
       const { input } = readInput(source);
-      const operation = input && findOperation(operations, input.method, input.path);
-      const selects = organizationId && operation && operation.organization !== "NONE";
 
-      return input ? [{ id, source, input: { ...input, ...(selects && { organizationId }) } }] : [];
+      if (!input) {
+        return [];
+      }
+
+      const { method, path, resource } = input;
+      const operation = method && path ? findOperation(operations, method, path) : undefined;
+      const governed = operation && operation.organization !== "NONE" ? organizationId : undefined;
+      const decided = resource ? decidesPart(resource) : governed;
+
+      return [{ id, source, input: { ...input, ...(decided && { organizationId: decided }) } }];
     });
 
     if (runnable.length === 0) {
@@ -223,7 +262,10 @@ export function StatementPlayground() {
     const covered = coveredOperations(actions, model);
 
     const operation =
-      (current && isTicketAction(current.path) && findOperation(actions, current.method, current.path)) ||
+      (current?.method &&
+        current.path &&
+        isTicketAction(current.path) &&
+        findOperation(actions, current.method, current.path)) ||
       covered.find(({ path, attributes }) => isTicketAction(path) && attributes.length > 0) ||
       actions.find(({ path, attributes }) => isTicketAction(path) && attributes.length > 0);
 
@@ -290,6 +332,7 @@ export function StatementPlayground() {
         places={places}
         testedIn={organizationId && names.get(organizationId)}
         operations={operations}
+        parts={parts}
         catalog={catalog}
         onChange={changeDraft}
       />
@@ -310,6 +353,12 @@ export function StatementPlayground() {
         }
         onSelect={setSelectedId}
         onAdd={() => {
+          if (model.scope === "ui") {
+            add(partSource(parts.some(({ id }) => id === model.resource) ? model.resource : ""));
+
+            return;
+          }
+
           const [first] = coveredOperations(operations, model);
           add(starterSource(first ? sampleRequest(first) : ""));
         }}

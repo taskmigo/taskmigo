@@ -1512,6 +1512,10 @@ paths:
           - EQ
           - NE
           - CONTAINS
+          uiResource:
+          - EQ
+          - NE
+          - CONTAINS
       - name: sortBy
         in: query
         description: Sort fields in priority order. Prefix a field with '-' for descending
@@ -1533,6 +1537,7 @@ paths:
         - id
         - method
         - path
+        - uiResource
       - name: organizationId
         in: query
         description: "Decides the request in this Organization, or in one of its Projects,\
@@ -4427,6 +4432,128 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/ui-resources:
+    get:
+      tags:
+      - User interface
+      summary: List the parts of the user interface that Statements can target
+      operationId: listUiResources
+      parameters:
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseUiResourcesBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+          content: {}
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/ui-access:
+    get:
+      tags:
+      - User interface
+      summary: List the parts of the user interface that the signed-in user may see
+      operationId: getUiAccess
+      parameters:
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseUiAccessBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+          content: {}
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/tickets/{ticketId}/history:
     get:
       tags:
@@ -6324,7 +6451,7 @@ components:
         scope:
           type: string
           minLength: 1
-          pattern: request|object|delegation
+          pattern: request|object|delegation|ui
         target:
           $ref: "#/components/schemas/Target"
         policy:
@@ -6357,8 +6484,13 @@ components:
       properties:
         api:
           $ref: "#/components/schemas/ApiInfo"
-      required:
-      - api
+        ui:
+          $ref: "#/components/schemas/UiInfo"
+    UiInfo:
+      type: object
+      properties:
+        resource:
+          type: string
     CreateStatementFromPlaygroundRequest:
       type: object
       properties:
@@ -6380,7 +6512,7 @@ components:
           pattern: allow|deny
         scope:
           type: string
-          pattern: request|object
+          pattern: request|object|ui
         method:
           type: string
           maxLength: 20
@@ -6388,6 +6520,10 @@ components:
         path:
           type: string
           maxLength: 2000
+          minLength: 0
+        resource:
+          type: string
+          maxLength: 255
           minLength: 0
         policy:
           type: string
@@ -6405,8 +6541,6 @@ components:
           $ref: "#/components/schemas/StatementAppliesToRequest"
       required:
       - effect
-      - method
-      - path
       - policy
       - scope
     PlaygroundAssumedUser:
@@ -6444,13 +6578,16 @@ components:
           $ref: "#/components/schemas/PlaygroundAssumedUser"
         method:
           type: string
-          minLength: 1
           pattern: GET|POST|PUT|PATCH|DELETE
         path:
           type: string
           maxLength: 2000
           minLength: 0
           pattern: "/[^?#\\s]*"
+        resource:
+          type: string
+          maxLength: 255
+          minLength: 1
         body:
           type: object
           additionalProperties: {}
@@ -6464,8 +6601,6 @@ components:
           type: string
           format: uuid
       required:
-      - method
-      - path
       - user
     RunStatementPlaygroundRequest:
       type: object
@@ -6529,6 +6664,7 @@ components:
           - OBJECT
           - REQUEST
           - DELEGATION
+          - UI
     PlaygroundPrincipal:
       type: object
       properties:
@@ -6548,6 +6684,7 @@ components:
           - ROLE_NOT_FOUND
           - GROUP_NOT_FOUND
           - OPERATION_NOT_FOUND
+          - RESOURCE_NOT_FOUND
           - OPERATION_NOT_GOVERNED
           - ACCESS_SCOPE_REFUSED
           - OBJECT_NOT_SUPPORTED
@@ -6656,6 +6793,7 @@ components:
           - OBJECT
           - REQUEST
           - DELEGATION
+          - UI
         target:
           $ref: "#/components/schemas/TargetResponse"
         policy:
@@ -6691,6 +6829,17 @@ components:
       properties:
         api:
           $ref: "#/components/schemas/ApiResponseData"
+        ui:
+          $ref: "#/components/schemas/UiResponseData"
+    UiResponseData:
+      type: object
+      properties:
+        resource:
+          type: string
+        matches:
+          type: boolean
+          description: "False when the target names no part anymore, so the Statement\
+            \ has no effect"
     CreateRoleRequest:
       type: object
       properties:
@@ -7614,6 +7763,105 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/EffectiveStatementItem"
+    ApiResponseUiResourcesBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/UiResources"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    UiResource:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        context:
+          type: string
+          enum:
+          - instance
+          - organization
+    UiResources:
+      type: object
+      properties:
+        manifestVersion:
+          type: string
+        resources:
+          type: array
+          items:
+            $ref: "#/components/schemas/UiResource"
+        families:
+          type: array
+          items:
+            $ref: "#/components/schemas/UiResource"
+    ApiResponseUiAccessBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/UiAccess"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    UiAccess:
+      type: object
+      properties:
+        manifestVersion:
+          type: string
+          description: Changes when the parts that the server knows change
+        allowed:
+          type: array
+          description: The names of the parts that the user may see; anything else
+            is hidden
+          items:
+            type: string
     ApiResponseListTicketInfoOffsetMeta:
       type: object
       properties:
@@ -8894,6 +9142,7 @@ components:
           - OBJECT
           - REQUEST
           - DELEGATION
+          - UI
     ApiResponseListAclLogEntryOffsetMeta:
       type: object
       properties:

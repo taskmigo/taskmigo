@@ -46,6 +46,13 @@ public interface UiResourceCatalog {
 
     List<UiResourceFamily> families();
 
+    /// Returns whether the name belongs to a family, so it carries the key of a custom Field.
+    default boolean isFamilyMember(String id) {
+        return this.families()
+            .stream()
+            .anyMatch(family -> id.startsWith(family.id() + "."));
+    }
+
     /// Returns whether the pattern can name a part where a Statement with this applicability counts.
     boolean matchesAny(UiResourcePattern pattern, Applicability applicability);
 

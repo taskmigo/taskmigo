@@ -84,7 +84,7 @@ Changing, deleting and restoring a [comment](tickets.md#ticket-fr-0013--edit-a-c
 
 ### AUTHORIZATION-FR-0010 — Test a draft Statement
 
-An authorized manager tests a draft Statement without storing it or changing anyone's access. A draft has an effect, scope, action target and condition, and optionally the Roles that would receive it; without Roles it applies to every tested User. A test runs one or more inputs. Each input names a User or describes a made-up one, an action, what the request sends when a condition reads it and, when resources matter, the attributes of one resource, which does not have to exist.
+An authorized manager tests a draft Statement without storing it or changing anyone's access. A draft has an effect, scope, action target and condition, and optionally the Roles that would receive it; without Roles it applies to every tested User. A test runs one or more inputs. Each input names a User or describes a made-up one, an action, what the request sends when a condition reads it and, when resources matter, the attributes of one resource, which does not have to exist. An input about the user interface names a part of the workspace in place of the action ([AUTHORIZATION-FR-0021](#authorization-fr-0021--decide-what-a-user-sees)).
 
 For each input, the result is the decision under the current effective Statements and the decision with the draft added. Both equal the decision that the same request would receive. The result lists every Statement that covers the action, whether it allows, denies, does not match or fails, which of them decided, and every Role and Group through which the User receives it. An input without a resource is judged on the action only, and the result says so. A User, action or attribute that does not exist, or a value that does not fit its attribute, is reported on that input and does not stop the other inputs. An invalid draft is reported with its reason, and the current decision is still given.
 
@@ -168,7 +168,7 @@ System Operator sees everything. Administrator, Organization Administrator and P
 
 ### AUTHORIZATION-UI-0001 — Access rules
 
-Settings lists Rule (code), Description, Effect, Scope and Applies to, with readable labels rather than color-only meanings. The page of the Instance is read-only; rules are created in the playground, and other ways to create one and the delete confirmation are tracked in [#449](https://github.com/taskmigo/taskmigo/issues/449).
+Settings lists Rule (code), Description, Effect, Scope, Target and Applies to, with readable labels rather than color-only meanings. The target is the action, or for a UI Statement the name of the part. A UI target that matches nothing is marked **Matches nothing** ([AUTHORIZATION-FR-0021](#authorization-fr-0021--decide-what-a-user-sees)). The page of the Instance is read-only; rules are created in the playground, and other ways to create one and the delete confirmation are tracked in [#449](https://github.com/taskmigo/taskmigo/issues/449).
 
 ### AUTHORIZATION-UI-0002 — Roles
 
@@ -177,6 +177,8 @@ Settings lists Name, Code and Description. The list, its deletion, the details, 
 ### AUTHORIZATION-UI-0003 — Statement playground
 
 Settings opens the playground from Access rules. The page has a draft with the choice where it applies, a list of named inputs beside the JSON of the selected one, and the result of the selected input. The input list shows the current decision, the decision with the draft, and whether it matches the expected decision when one is set. One action runs every input. Decisions read "Allowed" and "Not allowed", never raw condition values.
+
+A draft of UI scope has a target in place of the action, typed or picked like in **Add access rule**, and its inputs name the user and a part of the workspace.
 
 JSON input and the draft condition offer suggestions while typing: Users by name, a made-up User with Role and Group codes, actions the draft covers, resource attributes, the custom Fields of a chosen Ticket Template version including archived ones, and the Options of a Field by label. The chosen Template only guides suggestions and checks; it is not part of the decision. Errors appear at their position. An input may be duplicated or filled from an existing Ticket.
 
@@ -198,7 +200,7 @@ Settings groups the pages about the access of the selected Organization under **
 
 - **People with access** lists the people who have something there, with their Groups and Roles, and searches them. A person opens their direct and inherited Groups and Roles; changes are confirmed like those of a person in [People](people.md). Nobody can edit their own access. **Add person** appears for Users who may list People: it picks one active person and opens the same page.
 - **Organization groups** and **Organization roles** work like Groups and [Roles](#authorization-ui-0002--roles). The managed Role is marked **Built-in**.
-- **Organization access rules** lists the Statements of the Organization. **Add access rule** asks for a code, a description, the effect, the scope, the action and the condition. Its administrators cannot use the playground, so the server checks the rule when it is added and the form keeps every entered value when it is refused.
+- **Organization access rules** lists the Statements of the Organization. **Add access rule** asks for a code, a description, the effect, the scope, the target and the condition. For the UI scope, the target is a typed name or pattern, or a part picked by its label or name. Its administrators cannot use the playground, so the server checks the rule when it is added and the form keeps every entered value when it is refused.
 
 In an archived Organization all of this can be read, and no action that changes it is offered.
 
