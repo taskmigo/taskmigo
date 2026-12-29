@@ -5,13 +5,8 @@ import { http, HttpResponse } from "msw/http";
 import type {
   AccessInherited,
   AccessReference,
-  ChangeUserSettingsRequest,
-  CreateGroupRequest,
-  CreateRoleRequest,
   CreateTicketFieldRequest,
-  CreateTicketTemplateRequest,
   CreateTicketTypeRequest,
-  CreateUserRequest,
   HistoryEvent,
   LanguageAnalysisRequest,
   Node as QueryNode,
@@ -21,20 +16,14 @@ import type {
   TicketTemplateField,
   TicketTemplateFieldRequest,
   TicketTemplateVersion,
-  UpdateGroupRequest,
-  UpdateRoleRequest,
   UpdateTicketFieldRequest,
   UpdateTicketRequest,
   UpdateTicketTypeRequest,
-  UpdateUserRequest,
   UserDetail,
 } from "#/generated/models.ts";
 
 import {
   type AccessResources,
-  change,
-  createGroup,
-  createRole,
   groupDetail,
   initialAccess,
   installedGroup,
@@ -483,34 +472,14 @@ function listAssignable(request: Request, source: Partial<Named>[]) {
 
 const scopeOf = (request: Request) => request.headers.get("x-taskmigo-visual-scenario");
 
-type AccessBody = CreateGroupRequest & CreateRoleRequest;
+const access = initialAccess(groups, roles);
 
-interface AccessKind<Item> {
-  kind: keyof AccessResources;
-  items: (access: AccessResources) => Item[];
-  replace: (access: AccessResources, items: Item[]) => AccessResources;
-  detail: (access: AccessResources, item: Item) => object;
-  create: (body: AccessBody, number: number) => Item;
-}
-
-// Groups and Roles answer alike; each scenario changes its own copy of both.
+// Groups and Roles answer alike.
 function accessHandlers<Item extends Resource>(
-  scopedAccess: Map<string, AccessResources>,
-  { kind, items, replace, detail, create }: AccessKind<Item>,
+  kind: keyof AccessResources,
+  items: Item[],
+  detail: (item: Item) => object,
 ) {
-  const accessFor = (request: Request) => scopedAccess.get(scopeOf(request) ?? "") ?? initialAccess(groups, roles);
-  const itemsFor = (request: Request) => items(accessFor(request));
-  const find = (request: Request, id: unknown) => itemsFor(request).find((item) => item.id === id);
-  const save = (request: Request, changed: Item[]) =>
-    scopedAccess.set(scopeOf(request) ?? "", replace(accessFor(request), changed));
-  const done = () => json({ ...success(null), data: undefined });
-  const refusal = (request: Request, id: unknown) => {
-    if (!scopeOf(request)) return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
-    if (!find(request, id)) return json({ error: "Not found" }, { status: 404 });
-    if (find(request, id)?.managed) return json({ error: "Installed with the product" }, { status: 409 });
-    return undefined;
-  };
-
   return [
     // The installed entry shows only where a scenario manages Groups and Roles.
     // Add person asks for the installed entries alone, to show the Group that everyone joins.
@@ -521,40 +490,14 @@ function accessHandlers<Item extends Resource>(
 
       return listAssignable(
         request,
-        itemsFor(request).filter((item) => (item.managed ? showsManaged : !onlyManaged)),
+        items.filter((item) => (item.managed ? showsManaged : !onlyManaged)),
       );
     }),
-    http.post("/api/v0/" + kind, async ({ request }) => {
-      if (!scopeOf(request)) return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
-      const body = (await request.json()) as AccessBody;
-      const current = itemsFor(request);
-      if (current.some((item) => item.code === body.code)) return json({ error: "Code in use" }, { status: 409 });
-      const created = create(body, current.length);
-      save(request, [...current, created]);
-      return json(success({ id: created.id }), { status: 201 });
-    }),
-    http.get("/api/v0/" + kind + "/:id", ({ params, request }) => {
-      const item = find(request, params["id"]);
-      return item ? json(success(detail(accessFor(request), item))) : json({ error: "Not found" }, { status: 404 });
-    }),
-    http.patch("/api/v0/" + kind + "/:id", async ({ params, request }) => {
-      const refused = refusal(request, params["id"]);
-      if (refused) return refused;
-      const body = (await request.json()) as UpdateGroupRequest | UpdateRoleRequest;
-      save(
-        request,
-        itemsFor(request).map((item) => (item.id === params["id"] ? change(item, body) : item)),
-      );
-      return done();
-    }),
-    http.delete("/api/v0/" + kind + "/:id", ({ params, request }) => {
-      const refused = refusal(request, params["id"]);
-      if (refused) return refused;
-      save(
-        request,
-        itemsFor(request).filter((item) => item.id !== params["id"]),
-      );
-      return done();
+    // The screens only show a code that is taken.
+    http.post("/api/v0/" + kind, () => json({ error: "Code in use" }, { status: 409 })),
+    http.get("/api/v0/" + kind + "/:id", ({ params }) => {
+      const item = items.find(({ id }) => id === params["id"]);
+      return item ? json(success(detail(item))) : json({ error: "Not found" }, { status: 404 });
     }),
   ];
 }
@@ -570,21 +513,12 @@ export function createWorkspaceHandlers() {
   const scopedTypes = new Map<string, TicketType[]>();
   const scopedTickets = new Map<string, Ticket[]>();
   const scopedFields = new Map<string, Field[]>();
-  const scopedPeople = new Map<string, Person[]>();
-  const scopedAccess = new Map<string, AccessResources>();
-  const scopedTemplates = new Map<string, TicketTemplateVersion[]>();
-  const scopedTimeZones = new Map<string, string>();
-  const pick = <Source extends object, Key extends keyof Source>(source: Source, keys: Key[]) =>
-    Object.fromEntries(keys.filter((key) => key in source).map((key) => [key, source[key]])) as Partial<
-      Pick<Source, Key>
-    >;
   const fieldScenario = (request: Request) => scopeOf(request)?.startsWith("ticket-field-management:");
   const dateTimes = (request: Request) => scopeOf(request)?.startsWith("ticket-date-time");
   const fieldsFor = (request: Request) =>
     scopedFields.get(scopeOf(request) ?? "") ?? (dateTimes(request) ? dateTimeRegistry : registry);
   const historical = (request: Request) => scopeOf(request)?.startsWith("ticket-edit:");
-  const peopleFor = (request: Request) =>
-    scopedPeople.get(scopeOf(request) ?? "") ?? people.filter((item) => item.id !== signedInUserId);
+  const listed = people.filter((item) => item.id !== signedInUserId);
   const typeScenario = (request: Request) => scopeOf(request)?.startsWith("ticket-type-management:");
   const managed = (request: Request) => typeScenario(request) || scopeOf(request)?.startsWith("ticket-enum:");
   const initialTypes = (request: Request) => {
@@ -600,7 +534,7 @@ export function createWorkspaceHandlers() {
   const templatesFor = (request: Request, typeId: unknown): TicketTemplateVersion[] => {
     const type = typesFor(request).find((item) => item.id === typeId);
     if (dateTimes(request) && type?.key === "bug") return dateTimeTemplates;
-    if (managed(request) && type?.key === "bug") return scopedTemplates.get(scopeOf(request) ?? "") ?? bugTemplates;
+    if (managed(request) && type?.key === "bug") return bugTemplates;
     return type?.currentTemplate ? [type.currentTemplate] : [];
   };
   const resolvedFields = (fields: TicketTemplateFieldRequest[]): TicketTemplateField[] =>
@@ -623,8 +557,7 @@ export function createWorkspaceHandlers() {
     if (dateTimes(request)) return "America/New_York";
     return scopeOf(request)?.startsWith("time-zone-unset:") ? null : "UTC";
   };
-  const settingsFor = (request: Request) =>
-    settingsWith(scopedTimeZones.get(scopeOf(request) ?? "") ?? initialTimeZone(request));
+  const settingsFor = (request: Request) => settingsWith(initialTimeZone(request));
 
   // Elsewhere the account only works in the default Organization, and neither manages Organizations nor access there.
   const managesOrganizations = (request: Request) => scopeOf(request)?.startsWith("organizations:") === true;
@@ -672,15 +605,6 @@ export function createWorkspaceHandlers() {
         ? json({ error: "Settings unavailable" }, { status: 503 })
         : json(success(settingsFor(request))),
     ),
-    http.patch("/api/v0/me/settings", async ({ request }) => {
-      const scope = scopeOf(request);
-      const { timeZone } = (await request.json()) as ChangeUserSettingsRequest;
-      if (timeZone) {
-        if (!scope) return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
-        scopedTimeZones.set(scope, timeZone);
-      }
-      return json(success(settingsFor(request)));
-    }),
     http.get("/api/v0/me/settings/time-zones", () => json(success(timeZones))),
     http.get("/api/v0/tickets", ({ request }) => filterTickets(new URL(request.url).searchParams, ticketsFor(request))),
     http.get("/api/v0/language/schema", ({ request }) => {
@@ -749,9 +673,6 @@ export function createWorkspaceHandlers() {
         return json({ error: "Not found" }, { status: 404 });
       }
       const patch = (await request.json()) as UpdateTicketTypeRequest;
-      if (patch.name === "fixture-access-denied") {
-        return json({ error: "Access denied" }, { status: 403 });
-      }
       const updated = {
         ...type,
         name: patch.name ?? type.name,
@@ -773,7 +694,6 @@ export function createWorkspaceHandlers() {
         return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
       const input = (await request.json()) as CreateTicketFieldRequest;
       const current = fieldsFor(request);
-      if (current.some((field) => field.key === input.key)) return json({ error: "Duplicate key" }, { status: 409 });
       const created: Field = {
         id: "00000000-0000-4000-8000-" + String(820 + current.length).padStart(12, "0"),
         key: input.key,
@@ -803,7 +723,6 @@ export function createWorkspaceHandlers() {
       const field = current.find((item) => item.id === params["id"]);
       if (!field) return json({ error: "Not found" }, { status: 404 });
       const patch = (await request.json()) as UpdateTicketFieldRequest;
-      if (patch.labels?.["en"] === "fixture-access-denied") return json({ error: "Access denied" }, { status: 403 });
       const labels = Object.fromEntries(
         Object.entries({ ...field.labels, ...patch.labels }).filter(([, text]) => text !== null),
       );
@@ -814,40 +733,22 @@ export function createWorkspaceHandlers() {
       );
       return json(success(updated));
     }),
-    http.get("/api/v0/users", ({ request }) => listPeople(request, peopleFor(request))),
-    http.post("/api/v0/users", async ({ request }) => {
-      const scope = scopeOf(request);
-      if (!scope) return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
-      const current = peopleFor(request);
-      const body = (await request.json()) as CreateUserRequest;
-      if (current.some((item) => item.username === body.username)) {
-        return json({ error: "Username already in use" }, { status: 409 });
-      }
-      const created: Person = {
-        id: "00000000-0000-4000-8000-" + String(700 + current.length).padStart(12, "0"),
-        username: body.username,
-        firstName: body.firstName,
-        lastName: body.lastName,
-        displayName: body.firstName + " " + body.lastName,
-        status: "ACTIVE",
-      };
-      scopedPeople.set(scope, [...current, created]);
-      return json(success({ id: created.id }), { status: 201 });
-    }),
+    http.get("/api/v0/users", ({ request }) => listPeople(request, listed)),
+    // The screens only show a username that is taken.
+    http.post("/api/v0/users", () => json({ error: "Username already in use" }, { status: 409 })),
     http.get("/api/v0/users/:id/password", ({ params, request }) => {
-      const person = peopleFor(request).find((item) => item.id === params["id"]);
+      const person = listed.find((item) => item.id === params["id"]);
       if (!person || person.status !== "ACTIVE" || person.username === "system") {
         return json({ error: "Not found" }, { status: 404 });
       }
       return json({ ...success(null), data: undefined });
     }),
     http.get("/api/v0/users/:id/effective-statements", ({ params, request }) => {
-      if (!peopleFor(request).some((item) => item.id === params["id"]))
-        return json({ error: "Not found" }, { status: 404 });
+      if (!listed.some((item) => item.id === params["id"])) return json({ error: "Not found" }, { status: 404 });
       return json(success({ statements: effectiveStatements }));
     }),
     http.get("/api/v0/users/:id", ({ params, request }) => {
-      const person = peopleFor(request).find((item) => item.id === params["id"]);
+      const person = listed.find((item) => item.id === params["id"]);
       if (!person) return json({ error: "Not found" }, { status: 404 });
       return json(
         success({
@@ -874,49 +775,8 @@ export function createWorkspaceHandlers() {
         }),
       );
     }),
-    http.patch("/api/v0/users/:id", async ({ params, request }) => {
-      const scope = scopeOf(request);
-      if (!scope) return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
-      const current = peopleFor(request);
-      const target = current.find((item) => item.id === params["id"]);
-      if (!target || target.status === "RETAINED") return json({ error: "Not found" }, { status: 404 });
-      const changes = (await request.json()) as UpdateUserRequest;
-      const updated = { ...target, ...pick(changes, ["firstName", "lastName", "emails"]) };
-      updated.displayName = updated.firstName + " " + updated.lastName;
-      scopedPeople.set(
-        scope,
-        current.map((item) => (item === target ? updated : item)),
-      );
-      return json({ ...success(null), data: undefined });
-    }),
-    http.delete("/api/v0/users/:id", ({ params, request }) => {
-      const scope = scopeOf(request);
-      if (!scope) return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
-      const current = peopleFor(request);
-      const target = current.find((item) => item.id === params["id"]);
-      if (!target) return json({ error: "Not found" }, { status: 404 });
-      scopedPeople.set(
-        scope,
-        current.map((item) =>
-          item === target ? { ...item, status: "RETAINED", retainedAt: "2026-12-18T09:00:00Z" } : item,
-        ),
-      );
-      return json({ ...success(null), data: undefined });
-    }),
-    ...accessHandlers(scopedAccess, {
-      kind: "groups",
-      items: (access) => access.groups,
-      replace: (access, changed) => ({ ...access, groups: changed }),
-      detail: groupDetail,
-      create: createGroup,
-    }),
-    ...accessHandlers(scopedAccess, {
-      kind: "roles",
-      items: (access) => access.roles,
-      replace: (access, changed) => ({ ...access, roles: changed }),
-      detail: roleDetail,
-      create: createRole,
-    }),
+    ...accessHandlers("groups", access.groups, (group) => groupDetail(access, group)),
+    ...accessHandlers("roles", access.roles, (role) => roleDetail(access, role)),
     http.get("/api/v0/statements", ({ request }) => listAssignable(request, statements)),
     http.get("/api/v0/acl-logs", ({ request }) => {
       const query = new URL(request.url).searchParams;
@@ -947,32 +807,6 @@ export function createWorkspaceHandlers() {
     http.get("/api/v0/ticket-types/:id/templates", ({ params, request }) =>
       json(success(templatesFor(request, params["id"]))),
     ),
-    http.post("/api/v0/ticket-types/:id/templates", async ({ params, request }) => {
-      if (!typeScenario(request))
-        return json({ error: "Visual scenario scope required for mutation" }, { status: 400 });
-      const input = (await request.json()) as CreateTicketTemplateRequest;
-      const previous = templatesFor(request, params["id"]);
-      const active = previous.find((version) => version.status === "ACTIVE");
-      if (active?.id !== input.expectedTemplateVersionId) return json({ error: "Stale version" }, { status: 409 });
-      const activated: TicketTemplateVersion & { activatedAt: string } = {
-        id: "00000000-0000-4000-8000-" + String(220 + previous.length).padStart(12, "0"),
-        version: (active.version ?? 0) + 1,
-        status: "ACTIVE",
-        activatedAt: "2026-12-23T09:30:00Z",
-        fields: resolvedFields(input.fields),
-      };
-      scopedTemplates.set(scopeOf(request) ?? "", [
-        ...previous.map((version): TicketTemplateVersion =>
-          version === active ? { ...version, status: "SUPERSEDED", supersededAt: activated.activatedAt } : version,
-        ),
-        activated,
-      ]);
-      scopedTypes.set(
-        scopeOf(request) ?? "",
-        typesFor(request).map((type) => (type.id === params["id"] ? { ...type, currentTemplate: activated } : type)),
-      );
-      return json(success(activated), { status: 201 });
-    }),
     http.get("/api/v0/ticket-types/:id/templates/:versionId", ({ params, request }) => {
       const template = templatesFor(request, params["id"]).find((version) => version.id === params["versionId"]);
       return template ? json(success(template)) : json({ error: "Not found" }, { status: 404 });
@@ -1087,9 +921,6 @@ export function createWorkspaceHandlers() {
         return json({ error: "Not found" }, { status: 404 });
       }
       const patch = (await request.json()) as UpdateTicketRequest;
-      if (patch.title === "fixture-access-denied") {
-        return json({ error: "Access denied" }, { status: 403 });
-      }
       const updated = {
         ...ticket,
         title: patch.title ?? ticket.title,

@@ -114,12 +114,11 @@ test("actual OpenAPI source and deterministic workspace fixtures coexist", async
   }
 });
 
-test("People fixtures filter, sort, scope mutations and never list the signed-in User", async () => {
+test("People fixtures filter, sort and never list the signed-in User", async () => {
   const server = createServer(...(await createApiHandlers()));
   const origin = await listen(server);
-  const scope = { "x-taskmigo-visual-scenario": "people-a" };
-  const users = async (query = "", headers = {}): Promise<Person[]> =>
-    (await (await fetch(origin + "/api/v0/users" + query, { headers })).json()).data;
+  const users = async (query = ""): Promise<Person[]> =>
+    (await (await fetch(origin + "/api/v0/users" + query)).json()).data;
   try {
     const all = await users();
     assert.equal(all.length, 7);
@@ -143,39 +142,7 @@ test("People fixtures filter, sort, scope mutations and never list the signed-in
     );
     assert.equal(invalid.status, 400);
 
-    const create = (headers: Record<string, string>) =>
-      fetch(origin + "/api/v0/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...headers },
-        body: JSON.stringify({ username: "new.person", firstName: "New", lastName: "Person" }),
-      });
-    assert.equal((await create({})).status, 400);
-    assert.equal((await create(scope)).status, 201);
-    assert.equal((await create(scope)).status, 409);
-    assert.equal((await users("", scope)).length, 8);
-    assert.equal((await users()).length, 7);
-
     const ada = all.find((item) => item.username === "ada.lovelace")!;
-    const removed = await fetch(origin + "/api/v0/users/" + ada.id, { method: "DELETE", headers: scope });
-    assert.equal(removed.status, 200);
-    assert.equal((await removed.json()).success, true);
-    assert.equal((await users("", scope)).find((item) => item.id === ada.id)?.status, "RETAINED");
-    assert.equal((await users()).find((item) => item.id === ada.id)?.status, "ACTIVE");
-
-    const bob = all.find((item) => item.username !== "ada.lovelace")!;
-    const patched = await fetch(origin + "/api/v0/users/" + bob.id, {
-      method: "PATCH",
-      headers: { ...scope, "content-type": "application/json" },
-      body: JSON.stringify({ lastName: "King" }),
-    });
-    assert.equal(patched.status, 200);
-    assert.equal((await users("", scope)).find((item) => item.id === bob.id)?.displayName, bob.firstName + " King");
-    assert.equal((await users()).find((item) => item.id === bob.id)?.lastName, bob.lastName);
-    assert.equal(
-      (await fetch(origin + "/api/v0/users/" + ada.id, { method: "PATCH", headers: scope, body: "{}" })).status,
-      404,
-    );
-
     const detail = await (await fetch(origin + "/api/v0/users/" + ada.id)).json();
     assert.deepEqual(detail.data.emails, ["ada.lovelace@example.com"]);
     const statements = await (await fetch(origin + "/api/v0/users/" + ada.id + "/effective-statements")).json();

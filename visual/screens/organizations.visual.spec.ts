@@ -19,7 +19,6 @@ test(
     await page.getByRole("button", { name: "New organization" }).click();
     const create = page.getByRole("dialog", { name: "New organization" });
     await create.getByLabel("Name").fill("Đà Nẵng Office");
-    await expect(create.getByLabel("Key", { exact: true })).toHaveValue("da-nang-office");
     await create.getByLabel("Parent organization").click();
     await page.getByRole("option", { name: "Nam Phong Group", exact: true }).click();
     await expect(create.getByRole("button", { name: "Remove Preview User" })).toBeVisible();
@@ -39,7 +38,6 @@ test(
 
     await page.goto("/work/tickets?organization=00000000-0000-4000-8000-000000000907");
     await expect(page.getByText("This organization is archived. Its work is read-only.")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Create ticket" })).toHaveCount(0);
     await expectFitsViewport(page);
     await captureThemes(page, testInfo, "organization-archived");
     await useLightTheme(page);

@@ -1,4 +1,4 @@
-import { test as base, type Page, type TestInfo } from "@playwright/test";
+import { test as base, type Page } from "@playwright/test";
 
 export { expect } from "@playwright/test";
 
@@ -25,13 +25,4 @@ export const test = base.extend<{ preparedContext: void }>({
 /** Chooses the data that the mock backend answers with, instead of its default data. */
 export async function selectScenario(page: Page, name: string) {
   await page.context().setExtraHTTPHeaders({ [scopeHeader]: name + ":" + test.info().testId });
-}
-
-// Protocol checks are independent of viewport; UI-only continuations cover both interaction layouts.
-export function isProtocolReference(testInfo: TestInfo) {
-  return testInfo.project.name === "desktop-light";
-}
-
-export function isInteractionReference(testInfo: TestInfo) {
-  return isProtocolReference(testInfo) || testInfo.project.name === "mobile-light";
 }

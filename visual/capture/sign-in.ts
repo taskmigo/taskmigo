@@ -5,13 +5,12 @@ import { expect, test } from "#/capture/test.ts";
 // The first sign-in of each worker, which its other tests reuse.
 let session: Cookie[] | undefined;
 
-/** Signs in through OAuth, or reuses the session of an earlier test unless the test needs one of its own. */
-export async function signIn(page: Page, destination = "/overview", { ownSession = false } = {}) {
+/** Signs in through OAuth, or reuses the session of an earlier test. */
+export async function signIn(page: Page, destination = "/overview") {
   await test.step("Authenticate workspace", async () => {
-    const reused = ownSession ? undefined : session;
-    if (reused) await page.context().addCookies(reused);
+    if (session) await page.context().addCookies(session);
     await test.step("Navigate page", () => page.goto(destination));
-    if (!reused) {
+    if (!session) {
       // The protected destination starts real OAuth and preserves its return path.
       await expect(page).toHaveURL("http://127.0.0.1:4174/login");
       await page.getByLabel("Username").fill("preview");
@@ -26,6 +25,6 @@ export async function signIn(page: Page, destination = "/overview", { ownSession
       await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Browse tickets" })).toBeVisible();
     }
-    if (!ownSession) session ??= await page.context().cookies();
+    session ??= await page.context().cookies();
   });
 }

@@ -1,14 +1,4 @@
-import type {
-  CreateGroupRequest,
-  CreateRoleRequest,
-  GroupDetail,
-  GroupInfo,
-  RoleDetail,
-  RoleInfo,
-  StatementInfo,
-  UpdateGroupRequest,
-  UpdateRoleRequest,
-} from "#/generated/models.ts";
+import type { GroupDetail, GroupInfo, RoleDetail, RoleInfo, StatementInfo } from "#/generated/models.ts";
 
 const id = (number: number) => "00000000-0000-4000-8000-" + String(number).padStart(12, "0");
 
@@ -26,7 +16,7 @@ type Statement = Required<Pick<StatementInfo, "id" | "code" | "description" | "e
 type Source = { kind: "GROUP" | "ROLE"; id: string; displayName: string };
 type Named = { id: string; displayName: string };
 
-/** One set of Groups, Roles and Statements; every scenario that changes them works on its own copy. */
+/** One set of Groups and Roles. */
 export type AccessResources = { groups: Group[]; roles: Role[] };
 
 export const statements = [
@@ -209,20 +199,3 @@ export function roleDetail(access: AccessResources, role: Role): RoleDetail {
     ),
   };
 }
-
-export const createGroup = (body: CreateGroupRequest, number: number): Group => ({
-  ...resource({ ...body, id: id(1200 + number) }),
-  groupIds: body.groupIds ?? [],
-  roleIds: body.roleIds ?? [],
-});
-
-export const createRole = (body: CreateRoleRequest, number: number): Role => ({
-  ...resource({ ...body, id: id(1300 + number) }),
-  roleIds: body.roleIds ?? [],
-  statementIds: body.statementIds ?? [],
-});
-
-export const change = <T extends Resource>(item: T, body: UpdateGroupRequest | UpdateRoleRequest): T => ({
-  ...item,
-  ...body,
-});

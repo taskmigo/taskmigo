@@ -166,6 +166,23 @@ test(
 );
 
 test(
+  "Escape closes the navigation drawer and gives focus back to its button",
+  { meta: { requirement: ["WORKSPACE-UI-0002"] } },
+  async () => {
+    renderShell();
+    const navigation = page.getByRole("button", { name: "Open navigation" });
+    const drawer = page.getByRole("dialog", { name: "Taskmigo" });
+    await userEvent.click(navigation);
+    await expect.element(drawer).toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(drawer).not.toBeInTheDocument();
+    await expect.element(navigation).toHaveFocus();
+  },
+);
+
+test(
   "My account in the navigation drawer replaces the drawer",
   { meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["WORKSPACE-TC-0049:LAWmzN5k"] } },
   async () => {

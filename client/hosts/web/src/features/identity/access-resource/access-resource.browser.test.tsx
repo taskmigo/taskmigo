@@ -103,6 +103,29 @@ test(
   },
 );
 
+test.each(["groups", "roles"] as const)("deleted %s leave the list", { meta: groupMeta }, async (kind) => {
+  let stored = rows;
+
+  const service = {
+    list: async () => ok(stored),
+    delete: async ({ id }: { id: string }) => {
+      stored = stored.filter((item) => item.id !== id);
+
+      return ok({});
+    },
+  };
+
+  open(<AccessResourceList kind={kind} />, service, { roles: service });
+  await userEvent.click(page.getByRole("checkbox", { name: "Select Engineering" }));
+  await userEvent.click(page.getByRole("button", { name: "Delete" }));
+  await userEvent.click(page.getByRole("alertdialog").getByRole("button", { name: "Delete" }));
+  await expect.element(page.getByText("1 deleted, 0 failed.")).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Close" }));
+
+  await expect.element(page.getByRole("link", { name: "Engineering" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("link", { name: "Customer support" })).toBeVisible();
+});
+
 test(
   "a Role shows its Statements with their effect, and an installed one cannot be edited",
   { meta: { ...detailMeta, testcase: ["ACCESS-TC-0055:8m3zVlva"] } },

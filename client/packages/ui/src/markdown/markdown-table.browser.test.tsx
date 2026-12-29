@@ -1,20 +1,9 @@
 import { cleanup, render } from "@testing-library/react";
-import { useState } from "react";
 import { afterEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { MarkdownEditor } from "./MarkdownEditor";
+import { button, DocumentEditor } from "./test/DocumentEditor";
 
 afterEach(cleanup);
-function DocumentEditor({ source = "" }: { source?: string }) {
-  const [value, setValue] = useState(source);
-
-  return (
-    <div className="pt-16">
-      <MarkdownEditor value={value} onChange={setValue} label="Description" />
-    </div>
-  );
-}
-const button = (name: string) => page.getByRole("button", { name, exact: true });
 
 test(
   "creates, navigates and edits a table through localized controls",

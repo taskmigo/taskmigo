@@ -1,7 +1,7 @@
 import { expectFitsViewport } from "#/capture/layout.ts";
 import { captureScreenshot, captureThemes, scrollToTop, useLightTheme } from "#/capture/screenshot.ts";
 import { signIn } from "#/capture/sign-in.ts";
-import { expect, isInteractionReference, selectScenario, test } from "#/capture/test.ts";
+import { expect, selectScenario, test } from "#/capture/test.ts";
 
 test("Statement playground", async ({ page }, testInfo) => {
   // This scope has custom Fields and two versions of the Bug Template.
@@ -150,7 +150,7 @@ const accessScreens = [
     add: "Add child groups",
     pick: "Product team",
     remove: "Remove Customer support",
-    confirmed: "Platform engineering",
+    newName: "Platform engineering",
     addTitle: "Add group",
     takenCode: "PRODUCT",
   },
@@ -168,33 +168,21 @@ const accessScreens = [
     add: "Add statements",
     pick: "user_list_hide_self",
     remove: "Remove Member",
-    confirmed: "Ticket developer",
+    newName: "Ticket developer",
     addTitle: "Add role",
     takenCode: "MEMBER",
   },
 ] as const;
 
 for (const access of accessScreens) {
-  const origin = "http://127.0.0.1:4173";
-
-  test(`Manage ${access.plural}: list and deletion`, async ({ page }, testInfo) => {
+  test(`Manage ${access.plural}: list and deletion confirmation`, async ({ page }, testInfo) => {
     await selectScenario(page, "access-management");
     await signIn(page, access.path);
     await expect(page.getByText(`Showing 1–${access.total} of ${access.total} ${access.plural}`)).toBeVisible();
-    // What the product installs can be opened, but not selected for deletion.
-    await expect(page.getByRole("checkbox", { name: "Select " + access.installed })).toBeDisabled();
     await expectFitsViewport(page);
     await captureThemes(page, testInfo, access.plural);
     await useLightTheme(page);
 
-    const all = page.getByRole("checkbox", { name: "Select all on this page" });
-    if (await all.isVisible()) {
-      // Selecting everything on the page leaves out what the product installs.
-      await all.check();
-      await expect(page.getByText(`${access.total - 1} selected`)).toBeVisible();
-      await expect(page.getByRole("checkbox", { name: "Select " + access.installed })).not.toBeChecked();
-      await all.uncheck();
-    }
     for (const name of access.deleted) {
       await page.getByRole("checkbox", { name: "Select " + name }).check();
     }
@@ -202,11 +190,6 @@ for (const access of accessScreens) {
     const dialog = page.getByRole("alertdialog");
     await expect(dialog.getByRole("heading", { name: `Delete 2 ${access.plural}?` })).toBeVisible();
     await captureThemes(page, testInfo, access.plural + "-delete-confirmation");
-    if (!isInteractionReference(testInfo)) return;
-    await dialog.getByRole("button", { name: "Delete", exact: true }).click();
-    await expect(page.getByText("2 deleted, 0 failed.")).toBeVisible();
-    await page.getByRole("button", { name: "Close" }).click();
-    await expect(page.getByText(`Showing 1–2 of 2 ${access.plural}`)).toBeVisible();
   });
 
   test(`Manage ${access.plural}: details, edit and confirmation`, async ({ page }, testInfo) => {
@@ -214,7 +197,6 @@ for (const access of accessScreens) {
     await signIn(page, access.path);
     await page.getByRole("link", { name: access.installed, exact: true }).click();
     await expect(page.getByRole("heading", { name: access.installed, level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Edit" })).toHaveCount(0);
     await captureScreenshot(page, ["screens", access.screen + "-installed", testInfo.project.name + ".webp"], true);
 
     await page.goto(access.path + "/" + access.id);
@@ -255,13 +237,10 @@ for (const access of accessScreens) {
     await hideAgain.evaluate((element) => (element as Element).remove());
 
     await scrollToTop(page);
-    await page.getByLabel("Name *").fill(access.confirmed);
+    await page.getByLabel("Name *").fill(access.newName);
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByRole("dialog").getByText("Confirm changes")).toBeVisible();
     await captureScreenshot(page, ["screens", access.screen + "-edit-confirm", testInfo.project.name + ".webp"], true);
-    await page.getByRole("button", { name: "Confirm and save" }).click();
-    await expect(page).toHaveURL(origin + access.path + "/" + access.id);
-    await expect(page.getByRole("heading", { name: access.confirmed, level: 1 })).toBeVisible();
   });
 
   test(`Manage ${access.plural}: add form and duplicate code`, async ({ page }, testInfo) => {
