@@ -6,13 +6,16 @@ import { ArrowRight, ClipboardList, Settings, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import { routes } from "#/routes.ts";
-import { useWorkspaceScope } from "#/app/_layouts/workspace/use-destinations.ts";
+import { useDestinations, useWorkspaceScope } from "#/app/_layouts/workspace/use-destinations.ts";
 
 export function WorkspaceOverview() {
   const t = useTranslations("overview");
   const nav = useTranslations("shell.nav");
   const about = useTranslations("settings.descriptions");
   const { scope, items: access, incomplete } = useWorkspaceScope();
+  const { items: everywhere } = useDestinations();
+  // An Organization without a page for somebody can leave them the pages of the Instance, which are then offered here.
+  const reachable = access?.length === 0 ? everywhere : access;
 
   const [people, groups] =
     scope === "instance" ? [routes.people, routes.groups] : [routes.organizationPeople, routes.organizationGroups];
@@ -50,7 +53,7 @@ export function WorkspaceOverview() {
   const shown =
     offered.length > 0
       ? offered
-      : (access ?? []).map(({ href, label, icon }) => ({
+      : (reachable ?? []).map(({ href, label, icon }) => ({
           title: nav(label),
           description: about(label as Parameters<typeof about>[0]),
           href,
@@ -88,7 +91,7 @@ export function WorkspaceOverview() {
           {t("loading")}
         </p>
       )}
-      {!incomplete && access?.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
+      {!incomplete && reachable?.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
     </section>
   );
 }

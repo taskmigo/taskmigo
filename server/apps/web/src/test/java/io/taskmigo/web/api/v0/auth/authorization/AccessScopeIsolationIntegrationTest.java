@@ -391,13 +391,14 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
     /// Expect: changing and then removing what they have in one Organization leaves their account, its status and its
     /// Roles in the Instance, the other Organization and the Project as they were.
     @Test
+    @Tag("testcase:WORKSPACE-TC-0231:XLvvhOb0")
     @Tag("requirement:AUTHORIZATION-FR-0018")
     @DisplayName("keeps the account and other access when access to one Organization changes")
     void shouldKeepAccountAndOtherAccessWhenOrganizationGrantsChange() {
         // Arrange
         UUID person = this.person();
         for (Place place : List.of(this.instance, this.organization, this.otherOrganization, this.project)) {
-            this.give(place, person, this.role(place, "kept"));
+            this.give(place, person, this.role(place, "kept-access"));
         }
         UUID replacement = this.role(this.organization, "replacement");
         JsonNode account = this.get(this.operator, "/api/v0/users/" + person).data();

@@ -6,6 +6,8 @@ test.describe("Instance administration", () => {
     "An address of the Instance or an Organization restores that scope, and each tab saves in its own",
     {
       annotation: [
+        { type: "testcase", description: "WORKSPACE-TC-0221:L-6993LH" },
+        { type: "testcase", description: "WORKSPACE-TC-0226:J8YX-lIy" },
         { type: "requirement", description: "WORKSPACE-UI-0010" },
         { type: "requirement", description: "WORKSPACE-FR-0001" },
       ],
@@ -111,6 +113,7 @@ test.describe("Instance administration", () => {
     "Somebody who loses access to the Instance finds its pages closed and their changes refused",
     {
       annotation: [
+        { type: "testcase", description: "WORKSPACE-TC-0228:rsHjw6-c" },
         { type: "requirement", description: "AUTHORIZATION-BR-0039" },
         { type: "requirement", description: "AUTHORIZATION-BR-0040" },
       ],

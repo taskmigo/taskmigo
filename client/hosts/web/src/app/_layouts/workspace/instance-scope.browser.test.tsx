@@ -7,18 +7,21 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { UnsavedChangesProvider } from "#/app/(authenticated)/UnsavedChangesProvider.tsx";
+import InstanceGroupsPage from "#/app/(authenticated)/(workspace)/instance/groups/page.tsx";
+import NewInstanceGroupPage from "#/app/(authenticated)/(workspace)/instance/groups/new/page.tsx";
+import InstanceRolesPage from "#/app/(authenticated)/(workspace)/instance/roles/page.tsx";
+import OrganizationGroupsPage from "#/app/(authenticated)/(workspace)/org/[organizationKey]/(access)/groups/page.tsx";
+import NewOrganizationGroupPage from "#/app/(authenticated)/(workspace)/org/[organizationKey]/(access)/groups/new/page.tsx";
+import OrganizationAccessLayout from "#/app/(authenticated)/(workspace)/org/[organizationKey]/(access)/layout.tsx";
+import OrganizationRolesPage from "#/app/(authenticated)/(workspace)/org/[organizationKey]/(access)/roles/page.tsx";
+import WorkLayout from "#/app/(authenticated)/(workspace)/org/[organizationKey]/layout.tsx";
 import { WorkspaceSettings } from "#/app/(authenticated)/(workspace)/settings/WorkspaceSettings.tsx";
-import { AccessResourceList } from "#/features/identity/access-resource/AccessResourceList.tsx";
-import { CreateAccessResource } from "#/features/identity/access-resource/CreateAccessResource.tsx";
 import { UIAccessNotice } from "#/features/shared/ui-access/UiAccessNotice.tsx";
-import { UIPageGuard } from "#/features/shared/ui-access/UiPageGuard.tsx";
 import { HostShutdownContext } from "#/internal/runtime/connection/connection-context.ts";
 import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.generated.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
-import { pageResources } from "./navigation.ts";
 import { OrganizationProvider } from "./OrganizationProvider.tsx";
-import { OrganizationAccessScope, OrganizationScope } from "./OrganizationScope.tsx";
 import { OrganizationSwitcher } from "./OrganizationSwitcher.tsx";
 import { useWorkspaceScope } from "./use-destinations.ts";
 import { WorkspaceUIAccess } from "./WorkspaceUiAccess.tsx";
@@ -176,35 +179,36 @@ function Menu() {
   );
 }
 
-/** The page of the address, put together as the route files do it. */
+const pages: Record<string, () => ReactNode> = {
+  "/instance/groups": InstanceGroupsPage,
+  "/instance/groups/new": NewInstanceGroupPage,
+  "/instance/roles": InstanceRolesPage,
+  "/instance/settings": WorkspaceSettings,
+  "/org/acme/groups": OrganizationGroupsPage,
+  "/org/acme/groups/new": NewOrganizationGroupPage,
+  "/org/acme/roles": OrganizationRolesPage,
+  "/org/acme/settings": WorkspaceSettings,
+};
+
+/** The route file of the address, inside the layouts that the router puts around it. */
 function Place() {
   const path = useAddress();
+  const Content = pages[path]!;
 
-  if (path.endsWith("/settings")) {
-    return <WorkspaceSettings />;
+  if (path.startsWith("/instance/")) {
+    return <Content />;
   }
-  const create = path.endsWith("/new");
-  const roles = path.includes("/roles");
-  const ofInstance = path.startsWith("/instance/");
 
-  const resource = roles
-    ? pageResources[ofInstance ? "roles" : "organizationRoles"]
-    : pageResources[ofInstance ? "groups" : "organizationGroups"];
-
-  const kind = roles ? "roles" : "groups";
-
-  const content = (
-    <UIPageGuard id={resource.id}>
-      {create ? <CreateAccessResource kind={kind} /> : <AccessResourceList kind={kind} />}
-    </UIPageGuard>
-  );
-
-  return ofInstance ? (
-    <div key={path}>{content}</div>
-  ) : (
-    <OrganizationScope key={path}>
-      <OrganizationAccessScope>{content}</OrganizationAccessScope>
-    </OrganizationScope>
+  return (
+    <WorkLayout>
+      {path.endsWith("/settings") ? (
+        <Content />
+      ) : (
+        <OrganizationAccessLayout>
+          <Content />
+        </OrganizationAccessLayout>
+      )}
+    </WorkLayout>
   );
 }
 
@@ -277,7 +281,7 @@ test(
     open("/org/acme/settings");
     await expect.poll(() => hrefsOfMain().length).toBeGreaterThan(0);
 
-    expect(pagesOfMenu().length).toBeGreaterThan(0);
+    await expect.poll(() => pagesOfMenu().length).toBeGreaterThan(0);
     for (const href of [...pagesOfMenu(), ...hrefsOfMain()]) {
       expect(href).toMatch(/^\/org\/acme\//);
     }
@@ -295,11 +299,11 @@ test(
     open();
     await expect.element(row("Instance group")).toBeVisible();
 
-    expect(pagesOfMenu()).toEqual(["/instance/users", "/instance/groups"]);
+    await expect.poll(pagesOfMenu).toEqual(["/instance/users", "/instance/groups"]);
     // The operation of Roles answers this person, which shows nothing by itself.
     go("/instance/roles");
     await expect.element(main().getByRole("alert")).toBeVisible();
-    expect(pagesOfMenu()).toEqual(["/instance/users", "/instance/groups"]);
+    await expect.poll(pagesOfMenu).toEqual(["/instance/users", "/instance/groups"]);
     go("/instance/settings");
     await expect.poll(hrefsOfMain).toEqual([]);
   },
@@ -307,7 +311,9 @@ test(
 
 test(
   "no page of the Instance is offered while decisions are read or cannot be read, and a retry offers them",
-  { meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"] } },
+  {
+    meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"], testcase: ["WORKSPACE-TC-0220:O637QUCi"] },
+  },
   async () => {
     const first = later();
 
@@ -334,7 +340,7 @@ test(
     await userEvent.click(button("Try again").first());
 
     await expect.element(row("Instance group")).toBeVisible();
-    expect(pagesOfMenu()).toContain("/instance/groups");
+    await expect.poll(pagesOfMenu).toContain("/instance/groups");
   },
 );
 
@@ -394,23 +400,29 @@ describe("nothing of one scope appears in the other", { meta: { requirement: ["W
     expect(deleteGroup).not.toHaveBeenCalled();
   });
 
-  test("a change that was sent before switching is stored where it was entered and moves nobody back", async () => {
-    const saved = later();
-    createGroup.mockImplementation(() => saved.promise);
-    open("/org/acme/groups/new");
-    await userEvent.fill(page.getByRole("textbox", { name: /^Name/ }), "Support");
-    await userEvent.fill(page.getByRole("textbox", { name: /^Code/ }), "support");
-    await userEvent.click(button("Add group"));
-    await expect.poll(() => createGroup.mock.calls.length).toBe(1);
+  const late = { meta: { testcase: ["WORKSPACE-TC-0225:XdFaQfiU"] } };
 
-    go("/instance/groups");
-    await expect.element(row("Instance group")).toBeVisible();
-    await act(async () => saved.answer(ok({ id: "support" })));
+  test(
+    "a change that was sent before switching is stored where it was entered and moves nobody back",
+    late,
+    async () => {
+      const saved = later();
+      createGroup.mockImplementation(() => saved.promise);
+      open("/org/acme/groups/new");
+      await userEvent.fill(page.getByRole("textbox", { name: /^Name/ }), "Support");
+      await userEvent.fill(page.getByRole("textbox", { name: /^Code/ }), "support");
+      await userEvent.click(button("Add group"));
+      await expect.poll(() => createGroup.mock.calls.length).toBe(1);
 
-    expect(createGroup.mock.lastCall![0].accessScope).toEqual({ organizationId: acme.id });
-    expect(address.current).toBe("/instance/groups");
-    expect(push).not.toHaveBeenCalled();
-  });
+      go("/instance/groups");
+      await expect.element(row("Instance group")).toBeVisible();
+      await act(async () => saved.answer(ok({ id: "support" })));
+
+      expect(createGroup.mock.lastCall![0].accessScope).toEqual({ organizationId: acme.id });
+      expect(address.current).toBe("/instance/groups");
+      expect(push).not.toHaveBeenCalled();
+    },
+  );
 });
 
 test.each([
@@ -418,7 +430,7 @@ test.each([
   ["/instance/groups/new", "Instance administration", "Acme", "/org/acme/groups"],
 ])(
   "switching away from unsaved changes on %s asks first, and Keep editing keeps them",
-  { meta: { requirement: ["WORKSPACE-UI-0007"] } },
+  { meta: { requirement: ["WORKSPACE-UI-0007"], testcase: ["WORKSPACE-TC-0227:3taLytEI"] } },
   async (from, switcher, choice) => {
     open(from, (children) => <UnsavedChangesProvider>{children}</UnsavedChangesProvider>);
     const name = page.getByRole("textbox", { name: /^Name/ });

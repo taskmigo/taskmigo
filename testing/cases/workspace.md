@@ -785,6 +785,8 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@WORKSPACE-UI-0003` `@browser` `@medium`
 - [x] WORKSPACE-TC-0238: When the list of Organizations cannot be read, a User who is shown Instance pages can still reach Instance Administration, and the navigation does not stay loading.\
       `@WORKSPACE-UI-0010` `@browser` `@medium`
+- [ ] WORKSPACE-TC-0239: After signing in, a User who is shown Instance pages and can open an Organization that shows them none of its pages is not told on Overview that no workspace resources are available.\
+      `@WORKSPACE-UI-0003` `@browser` `@medium`
 
 ## Shell and navigation
 

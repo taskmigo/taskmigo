@@ -202,6 +202,29 @@ test(
 );
 
 test(
+  "Overview offers the pages of the Instance to somebody whose Organization shows them none",
+  { meta: { requirement: ["WORKSPACE-UI-0003"], testcase: ["WORKSPACE-TC-0239:uGZwkw3M"] } },
+  async () => {
+    offerOrganizations();
+
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(organizationId ? [] : ["organizations.page"]),
+    );
+
+    address.pathname = "/overview";
+    renderShell(<WorkspaceOverview />);
+
+    await expect
+      .element(page.getByRole("main").getByRole("link", { name: "Organizations" }))
+      .toHaveAttribute("href", "/instance/organizations");
+
+    await expect
+      .element(page.getByText("No workspace resources are available to your account."))
+      .not.toBeInTheDocument();
+  },
+);
+
+test(
   "a group of settings with no page to show leaves no heading",
   {
     meta: {
