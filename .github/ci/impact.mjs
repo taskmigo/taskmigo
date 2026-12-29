@@ -16,6 +16,7 @@ export const checks = [
   "mise",
   "policy",
   "qodana",
+  "react_doctor",
   "server",
   "shadcn_provenance",
   "traceability",
@@ -30,7 +31,7 @@ const always = ["formatting", "version"];
 const nextOnly = ["kubernetes_integration"];
 // Worth reusing. The result of these depends on their inputs alone, in the merge commit and in the target branch.
 // Qodana is not one of them, because it scans the head commit.
-const reusable = ["client", "kubernetes_sandbox", "server", "traceability", "ui_visual"];
+const reusable = ["client", "kubernetes_sandbox", "react_doctor", "server", "traceability", "ui_visual"];
 
 const git = (root, args, env = {}) =>
   execFileSync("git", ["-C", root, ...args], {

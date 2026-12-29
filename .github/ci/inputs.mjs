@@ -55,6 +55,7 @@ export const inputs = {
     "!.github/workflows/markdown.yaml",
     "!.github/workflows/mise.yaml",
     "!.github/workflows/qodana.yaml",
+    "!.github/workflows/react-doctor.yaml",
     "!.github/workflows/server.yaml",
     "!.github/workflows/traceability.yaml",
     "!.github/workflows/yaml.yaml",
@@ -115,6 +116,8 @@ export const inputs = {
     "server/modules/identity/src/main/resources/io/taskmigo/identity/user/time-zones.txt",
     ".github/workflows/client.yaml",
   ],
+  // React Doctor reads only client code. Product documents and the other Client gate inputs do not change its result.
+  react_doctor: ["client/**", "!client/**/*.md", ".github/workflows/react-doctor.yaml"],
   dockerfiles: ["**/Dockerfile", ".github/workflows/dockerfiles.yaml"],
   kubernetes_integration: deployment,
   kubernetes_sandbox: deployment,

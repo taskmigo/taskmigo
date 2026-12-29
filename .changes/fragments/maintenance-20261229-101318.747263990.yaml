@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Run React Doctor only when client code changes, so a pull request that changes only product documents no longer starts it.
+time: 2026-12-29T10:13:18.74726399Z

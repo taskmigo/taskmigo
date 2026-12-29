@@ -55,10 +55,18 @@ jobs:
     if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'client') }}
     permissions:
       contents: read
+    uses: ./.github/workflows/client.yaml
+
+  react_doctor:
+    name: React Doctor
+    needs: plan
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'react_doctor') }}
+    permissions:
+      contents: read
       pull-requests: write
       issues: write
       statuses: write
-    uses: ./.github/workflows/client.yaml
+    uses: ./.github/workflows/react-doctor.yaml
 
   dockerfiles:
     name: Dockerfiles
@@ -198,6 +206,7 @@ jobs:
       - plan
       - policy
       - client
+      - react_doctor
       - dockerfiles
       - formatting
       - kubernetes_integration

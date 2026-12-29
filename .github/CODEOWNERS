@@ -15,6 +15,7 @@
 /client/packages/ui/ @fengzjin
 /client/scripts/check-shadcn.mjs @fengzjin
 /.github/workflows/client.yaml @fengzjin
+/.github/workflows/react-doctor.yaml @fengzjin
 /server/apps/web/build.gradle.kts @fengzjin
 /server/Dockerfile @fengzjin
 /.github/docker-bake.integration.hcl @fengzjin
