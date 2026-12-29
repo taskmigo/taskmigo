@@ -1447,6 +1447,12 @@
     "starting": "Đang khởi động Taskmigo…",
     "connecting": "Đang kết nối không gian làm việc…"
   },
+  "uiAccess": {
+    "failed": "Không tải được một số phần của trang này.",
+    "outdated": "Taskmigo đã được cập nhật. Tải lại để dùng phiên bản mới nhất.",
+    "reload": "Tải lại",
+    "denied": "Bạn không có quyền truy cập trang này."
+  },
   "ui": {
     "close": "Đóng",
     "pagination": {

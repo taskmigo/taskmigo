@@ -36,6 +36,7 @@ test("public SDK signatures are inferred without widening", () => {
     | "audit"
     | "configuration"
     | "workspace"
+    | "uiAccess"
   >();
 
   expectTypeOf<keyof SdkClient["language"]>().toEqualTypeOf<

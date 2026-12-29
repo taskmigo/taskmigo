@@ -1447,6 +1447,12 @@
     "starting": "Starting Taskmigo…",
     "connecting": "Connecting workspace…"
   },
+  "uiAccess": {
+    "failed": "Some parts of this page could not be loaded.",
+    "outdated": "Taskmigo was updated. Reload to see the latest version.",
+    "reload": "Reload",
+    "denied": "You do not have access to this page."
+  },
   "ui": {
     "close": "Close",
     "pagination": {

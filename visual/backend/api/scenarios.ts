@@ -21,7 +21,7 @@ import type {
   UpdateTicketTypeRequest,
   UserDetail,
 } from "#/generated/models.ts";
-
+import uiManifest from "../../../server/apps/web/src/main/resources/ui/ui-resources.json" with { type: "json" };
 import {
   type AccessResources,
   groupDetail,
@@ -569,6 +569,17 @@ export function createWorkspaceHandlers() {
       : undefined;
 
   return [
+    // Everything of the asked access scope is shown, as the installed rules allow the signed-in administrator.
+    http.get("/api/v0/ui-access", ({ request }) => {
+      const context = new URL(request.url).searchParams.has("organizationId") ? "organization" : "instance";
+
+      return json(
+        success({
+          manifestVersion: uiManifest.version,
+          allowed: uiManifest.resources.filter((part) => part.context === context).map((part) => part.id),
+        }),
+      );
+    }),
     http.get("/api/v0/me/organizations", ({ request }) =>
       json(success(managesOrganizations(request) ? organizations : organizations.slice(0, 1))),
     ),

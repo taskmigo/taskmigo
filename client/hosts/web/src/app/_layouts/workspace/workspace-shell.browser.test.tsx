@@ -38,6 +38,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 const sdk = vi.hoisted(() => ({
+  // A version of its own would ask for a reload; these tests are not about the decisions.
+  uiAccess: { get: vi.fn(async () => ({ ok: false, status: 403 })) },
   accountSettings: {
     get: vi.fn(async () => ({
       ok: true,

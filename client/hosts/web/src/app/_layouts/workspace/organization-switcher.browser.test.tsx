@@ -105,6 +105,8 @@ const sdk = {
   },
   organizations: { available: vi.fn(async () => ok([vietnam, old, standard, acme])) },
   workspace: { canRead: vi.fn<(input: Probe) => Promise<{ ok: boolean; status: number }>>() },
+  // The decisions have tests of their own.
+  uiAccess: { get: vi.fn(async () => ({ ok: false, status: 403 })) },
 };
 
 vi.mock("#/internal/runtime/connection/SdkConnectionProvider.tsx", () => ({

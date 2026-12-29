@@ -1,6 +1,7 @@
 "use client";
 
 import type { LocalePreference } from "@taskmigo/foundation/locale";
+import { defaultOrganizationId } from "@taskmigo/protocol";
 import { Breadcrumb, BreadcrumbList } from "@taskmigo/ui/Breadcrumb";
 import { Button, linkButtonVariants } from "@taskmigo/ui/Button";
 import { ContentCard } from "@taskmigo/ui/ContentCard";
@@ -19,13 +20,15 @@ import { TimeZoneNotice } from "#/features/account/time-zone/TimeZoneNotice.tsx"
 import { matchesRoute, routes } from "#/routes.ts";
 import { DisplayPreferences } from "./DisplayPreferences";
 import { restoreDisplayPreferences, toggleAppearance } from "./display-preferences";
-import { OrganizationProvider } from "./OrganizationProvider.tsx";
+import { OrganizationProvider, useOrganizationSelection } from "./OrganizationProvider.tsx";
 import { OrganizationSwitcher } from "./OrganizationSwitcher.tsx";
 import { BreadcrumbSlot } from "./PageTitle";
 import { isSettingsRoute, overview, settings, type Destination } from "./navigation";
 import { DiscoveryFailure, useWorkspaceAccess, WorkspaceAccessProvider } from "./WorkspaceAccess.tsx";
 import { SdkReady } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import { Skeleton } from "@taskmigo/ui/Skeleton";
+import { UIAccessNotice } from "#/features/shared/ui-access/UiAccessNotice.tsx";
+import { UIAccessProvider } from "#/internal/shared/ui-access/UiAccessProvider.tsx";
 
 // The shell frame renders on every sidebar, drawer, theme and breadcrumb change; keep the menu out of those commits.
 const AccountMenu = memo(function AccountMenu({
@@ -194,6 +197,17 @@ function NavigationDrawer({ name }: { name: string }) {
   );
 }
 
+/** Reads which protected parts may be shown in the Organization of the workspace. */
+function WorkspaceUIAccess({ children }: { children: ReactNode }) {
+  const { id = defaultOrganizationId, settled } = useOrganizationSelection();
+
+  return (
+    <UIAccessProvider organizationId={id} settled={settled}>
+      {children}
+    </UIAccessProvider>
+  );
+}
+
 // Holds no state, so these elements keep their identity and React skips them when the frame's state changes.
 export function WorkspaceShell({
   name,
@@ -206,13 +220,15 @@ export function WorkspaceShell({
 }) {
   return (
     <OrganizationProvider>
-      <WorkspaceAccessProvider>
-        <AccountDialogProvider name={name} languagePreference={languagePreference}>
-          <ShellFrame name={name} navigation={<Navigation />} drawer={<NavigationDrawer name={name} />}>
-            {children}
-          </ShellFrame>
-        </AccountDialogProvider>
-      </WorkspaceAccessProvider>
+      <WorkspaceUIAccess>
+        <WorkspaceAccessProvider>
+          <AccountDialogProvider name={name} languagePreference={languagePreference}>
+            <ShellFrame name={name} navigation={<Navigation />} drawer={<NavigationDrawer name={name} />}>
+              {children}
+            </ShellFrame>
+          </AccountDialogProvider>
+        </WorkspaceAccessProvider>
+      </WorkspaceUIAccess>
     </OrganizationProvider>
   );
 }
@@ -290,6 +306,7 @@ function ShellFrame({
           <BreadcrumbSlot value={titleSlot}>
             <SdkReady fallback={<PagePlaceholder />}>
               <DiscoveryFailure />
+              <UIAccessNotice />
               <TimeZoneNotice />
               {matchesRoute(pathname, routes.overview) ? children : <ContentCard>{children}</ContentCard>}
             </SdkReady>

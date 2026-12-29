@@ -16,6 +16,7 @@ import { ticketDiscussionsContract } from "#/contracts/ticket-discussions.ts";
 import { ticketsContract, ticketTypesContract } from "#/contracts/ticketing.ts";
 
 import { workspaceContract } from "#/contracts/workspace.ts";
+import { uiAccessContract } from "#/contracts/ui-access.ts";
 
 export const contracts = Object.freeze({
   runtime: runtimeContract,
@@ -36,4 +37,5 @@ export const contracts = Object.freeze({
   audit: auditContract,
   configuration: configurationContract,
   workspace: workspaceContract,
+  uiAccess: uiAccessContract,
 });

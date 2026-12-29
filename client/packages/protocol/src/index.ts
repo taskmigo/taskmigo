@@ -148,6 +148,12 @@ export {
   type DiscussionSummary,
 } from "#/contracts/ticket-discussions.ts";
 export {
+  uiAccessContract,
+  uiAccessEnvelope,
+  uiResourceListEnvelope,
+  type UIResourceItem,
+} from "#/contracts/ui-access.ts";
+export {
   workspaceContract,
   workspaceProbeEnvelope,
   workspaceDestination,

@@ -1447,6 +1447,12 @@
     "starting": "Taskmigoを起動中…",
     "connecting": "ワークスペースに接続中…"
   },
+  "uiAccess": {
+    "failed": "このページの一部を読み込めませんでした。",
+    "outdated": "Taskmigo が更新されました。最新版を表示するには再読み込みしてください。",
+    "reload": "再読み込み",
+    "denied": "このページへのアクセス権がありません。"
+  },
   "ui": {
     "close": "閉じる",
     "pagination": {
