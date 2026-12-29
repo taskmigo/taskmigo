@@ -1,6 +1,6 @@
 import type { Route } from "@playwright/test";
 
-import { accepted, expect, test, type Created, type Taskmigo } from "#/sdk";
+import { expect, test, type Taskmigo } from "#/sdk";
 import { repairs, repairType } from "#/fixtures/tickets.ts";
 
 async function prepareCreation(taskmigo: Taskmigo) {
@@ -33,62 +33,6 @@ async function commit(route: Route): Promise<string> {
 }
 
 test.describe("Submission recovery", () => {
-  for (const failure of ["connection loss", "HTTP 503"] as const) {
-    test(
-      "preserves Ticket creation input and permits explicit retry after " + failure,
-      {
-        annotation: [
-          { type: "testcase", description: "TICKET-SCREENS-TC-0011:Xg8BGszl" },
-          { type: "requirement", description: "TICKET-UI-0002" },
-        ],
-      },
-      async ({ taskmigo }) => {
-        const { page, web } = taskmigo;
-        const { newTicket } = web;
-        const creation = await test.step("Given an editor has entered a valid new Ticket", async () =>
-          prepareCreation(taskmigo));
-
-        let rejectedRequests = 0;
-        await test.step("When the creation request fails before reaching the server", async () => {
-          await creation.intercept(async (route) => {
-            rejectedRequests++;
-            if (failure === "connection loss") {
-              await route.abort("internetdisconnected");
-            } else {
-              await route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
-            }
-          });
-          try {
-            await newTicket.create.click();
-            await expect(page.getByText("Unable to create ticket", { exact: true })).toBeVisible();
-            await expect(newTicket.create).toBeEnabled();
-          } finally {
-            await creation.stopIntercepting();
-          }
-        });
-
-        await test.step("Then the failed submission preserves the form and creates no Ticket", async () => {
-          expect(rejectedRequests).toBe(1);
-          await expect(page).toHaveURL(/\/work\/tickets\/new$/);
-          await expect(newTicket.title).toHaveValue(creation.title);
-          await expect(newTicket.status).toHaveValue("Open");
-          expect(await creation.created()).toEqual([]);
-        });
-
-        const retried = await test.step("When the editor explicitly retries after the failure is removed", async () =>
-          web.answerTo<Created>("POST", "tickets", () => newTicket.create.click()));
-
-        await test.step("Then exactly one Ticket is created with the original input", async () => {
-          const { id } = accepted(retried, 201);
-          await expect(page).toHaveURL(/\/work\/tickets$/);
-          expect(await creation.created()).toEqual([
-            expect.objectContaining({ id, title: creation.title, status: "Open" }),
-          ]);
-        });
-      },
-    );
-  }
-
   test(
     "recovers the committed Ticket after its creation response is lost",
     {
@@ -186,53 +130,6 @@ test.describe("Submission recovery", () => {
       } finally {
         release();
         await context.unrouteAll({ behavior: "wait" });
-      }
-    },
-  );
-
-  test(
-    "does not submit a second Ticket while the first creation is pending",
-    {
-      annotation: [
-        { type: "requirement", description: "TICKET-UI-0002" },
-        { type: "testcase", description: "TICKET-SCREENS-TC-0013:tSdy0Ovk" },
-      ],
-    },
-    async ({ taskmigo }) => {
-      const { page, web } = taskmigo;
-      const { newTicket } = web;
-      const creating = page.getByRole("button", { name: "Creating…", exact: true });
-      const creation = await test.step("Given an editor has entered a valid new Ticket", async () =>
-        prepareCreation(taskmigo));
-
-      const { promise: held, resolve: release } = Promise.withResolvers<void>();
-      let submissions = 0;
-
-      try {
-        await test.step("When the editor double-clicks Create while the request is held", async () => {
-          await creation.intercept(async (route) => {
-            submissions++;
-            await held;
-            await route.continue();
-          });
-          await newTicket.create.dblclick();
-          await expect(creating).toBeDisabled();
-          await expect.poll(() => submissions).toBe(1);
-        });
-
-        await test.step("Then the form cannot be submitted again until creation is confirmed", async () => {
-          await expect(newTicket.title).toBeDisabled();
-          await expect(newTicket.status).toBeDisabled();
-          await expect(creating).toBeDisabled();
-          const answer = await web.answerTo<Created>("POST", "tickets", async () => release());
-          const { id } = accepted(answer, 201);
-          await expect(page).toHaveURL(/\/work\/tickets$/);
-          expect(await creation.created()).toEqual([expect.objectContaining({ id, title: creation.title })]);
-          expect(submissions).toBe(1);
-        });
-      } finally {
-        release();
-        await creation.stopIntercepting();
       }
     },
   );

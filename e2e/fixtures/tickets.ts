@@ -20,21 +20,6 @@ export const tasks = defineFixture({
 /** A Ticket to talk about. */
 export const outage = defineFixture({ tickets: { gateway: { title: "Find out why the gateway failed" } } });
 
-export const remoteImage = "https://e2e-image.invalid/picture.png";
-
-export const untrustedMarkdown = [
-  "**Safe content**",
-  '<span data-e2e-raw-html="true">Raw HTML marker</span>',
-  "<script>document.title = 'Unexpected script execution'</script>",
-  "[Unsafe link](javascript:void%280%29)",
-  "[Safe local link](/work/tickets)",
-  `![Remote image reference](${remoteImage})`,
-].join("\n\n");
-
-export const untrustedReport = defineFixture({
-  tickets: { report: { title: "Report from a stranger", customFields: { description: untrustedMarkdown } } },
-});
-
 // Types, some of them with Tickets.
 
 /** The simplest Type: it has no Fields. */
@@ -111,86 +96,6 @@ export const release = defineFixture({
 export const archive = defineFixture({
   fields: { candidate: { label: "Archive candidate", dataType: "STRING" } },
   type: { name: "Archive", fields: { candidate: {} } },
-});
-
-export const remarkType = defineFixture({
-  fields: { remark: { label: "Remark", dataType: "STRING" } },
-  type: { name: "Remark", fields: { remark: {} } },
-});
-
-/** One Field of each data type. All but the Boolean and the UUID have limits. */
-export const everyDataType = defineFixture({
-  fields: {
-    text: { label: "Text", dataType: "STRING" },
-    number: { label: "Number", dataType: "NUMBER" },
-    flag: { label: "Flag", dataType: "BOOLEAN" },
-    date: { label: "Date", dataType: "DATE" },
-    time: { label: "Time", dataType: "DATETIME" },
-    uuid: { label: "UUID", dataType: "UUID" },
-    level: { label: "Level", dataType: "ENUM" },
-  },
-  type: {
-    name: "Measurement",
-    fields: {
-      text: { constraints: { minLength: 0, maxLength: 3 } },
-      number: { constraints: { minimum: 0, maximum: 10 } },
-      flag: {},
-      date: { constraints: { minimum: "2026-10-10", maximum: "2026-10-20" } },
-      time: { constraints: { minimum: "2026-10-10T00:00:00Z", maximum: "2026-10-20T00:00:00Z" } },
-      uuid: {},
-      level: {
-        constraints: {
-          options: [
-            { key: "LOW", labels: { en: "LOW" } },
-            { key: "HIGH", labels: { en: "HIGH" } },
-          ],
-        },
-      },
-    },
-  },
-});
-
-/** A saved zero and a saved No, and a note that nobody wrote. */
-export const inspection = defineFixture({
-  fields: {
-    finding: { label: "Finding", dataType: "STRING" },
-    score: { label: "Score", dataType: "NUMBER" },
-    passed: { label: "Passed", dataType: "BOOLEAN" },
-    note: { label: "Note", dataType: "STRING" },
-  },
-  type: { name: "Inspection", fields: { finding: { required: true }, score: {}, passed: {}, note: {} } },
-  tickets: {
-    kitchen: { title: "Inspect the kitchen", customFields: { finding: "Loose cable", score: 0, passed: false } },
-  },
-});
-
-/** Scores from zero through ten, which a survey may leave out. */
-const scores = {
-  fields: { score: { label: "Score", dataType: "NUMBER" } },
-  rules: { score: { constraints: { minimum: 0, maximum: 10 } } },
-} as const;
-
-export const surveyType = defineFixture({
-  fields: scores.fields,
-  type: { name: "Survey", fields: scores.rules },
-});
-
-/** The only Ticket of its Type. */
-export const survey = defineFixture({
-  fields: scores.fields,
-  type: { name: "Kitchen survey", fields: scores.rules },
-  tickets: { kitchen: { title: "Survey of the kitchen", customFields: { score: 5 } } },
-});
-
-/** The only Tickets of their Type. */
-export const surveys = defineFixture({
-  fields: scores.fields,
-  type: { name: "Outdoor survey", fields: scores.rules },
-  tickets: {
-    lowest: { title: "Survey of the canteen", customFields: { score: 0 } },
-    highest: { title: "Survey of the garden", customFields: { score: 10 } },
-    unanswered: { title: "Survey of the garage", customFields: { score: null } },
-  },
 });
 
 export const riskAssessment = defineFixture({

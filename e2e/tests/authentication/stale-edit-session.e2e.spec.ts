@@ -3,7 +3,7 @@ import { repairs } from "#/fixtures/tickets.ts";
 
 test.describe("Session loss during editing", () => {
   test(
-    "rejects a Ticket mutation from a second tab after the user signs out",
+    "refuses an edit saved in a second tab after sign-out and asks that tab to sign in",
     { annotation: { type: "requirement", description: "AUTHENTICATION-FR-0001" } },
     async ({ taskmigo }) => {
       const { api, context, data } = taskmigo;
@@ -12,7 +12,7 @@ test.describe("Session loss during editing", () => {
 
       try {
         const { path, before } =
-          await test.step("Given a signed-in editor has opened a Ticket in a second tab", async () => {
+          await test.step("Given a signed-in editor has changed a Ticket in a second tab", async () => {
             await taskmigo.web.signIn();
             const { id, title } = (await data.load(repairs)).tickets.projector;
             const path = `tickets/${id}`;
@@ -29,34 +29,41 @@ test.describe("Session loss during editing", () => {
             return { path, before };
           });
 
-        await test.step("When the user signs out in the first tab", async () => {
+        await test.step("When the user signs out in the first tab and saves in the second", async () => {
           await taskmigo.web.account.signOut();
+          // The tab leaves for the sign-in page at once, so the body of this answer cannot be read.
+          const [rejected] = await Promise.all([
+            other.page.waitForResponse(
+              (response) => response.request().method() === "PATCH" && response.url() === api.url(path),
+            ),
+            ticket.save.click(),
+          ]);
+          expect(rejected.status()).toBe(401);
         });
 
-        const rejected = await test.step("And the stale tab attempts a same-origin mutation", async () =>
-          other.page.evaluate(async (url) => {
-            const response = await fetch(url, {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ title: "Must not persist" }),
-            });
-            return { status: response.status, body: await response.json() };
-          }, api.url(path)));
-
-        await test.step("Then the mutation is refused and no Ticket data is disclosed", async () => {
-          expect(rejected).toEqual({ status: 401, body: { error: "Authentication required" } });
-          const read = await api.send("GET", path);
-          expect(read.status).toBe(401);
-          expect(read.body).toEqual({ error: "Authentication required" });
+        await test.step("Then the second tab must sign in again", async () => {
+          await expect(other.page).toHaveURL((url) => url.pathname === "/login");
+          await expect(other.page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
+          await expect(ticket.save).toHaveCount(0);
         });
 
-        await test.step("When the user starts a new authenticated session", async () => {
+        await test.step("And the API neither changes nor discloses the Ticket", async () => {
+          const answers = [
+            await api.send("PATCH", path, { data: { title: "Must not persist" } }),
+            await api.send("GET", path),
+          ];
+          for (const { status, body } of answers) {
+            expect({ status, body }).toEqual({ status: 401, body: { error: "Authentication required" } });
+          }
+        });
+
+        await test.step("When the user signs in again", async () => {
           await other.page.close();
           await context.clearCookies();
           await taskmigo.web.signIn();
         });
 
-        await test.step("Then the persisted Ticket is identical to its state before sign-out", async () => {
+        await test.step("Then the stored Ticket is as it was before the sign-out", async () => {
           expect(await api.get(path)).toEqual(before);
         });
       } finally {

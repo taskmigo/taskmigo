@@ -308,8 +308,43 @@ test(
 );
 
 test(
+  "Cancel returns to the stored Ticket, before anything is sent and after a refusal that kept the input",
+  { meta: { requirement: ["TICKET-AC-0004"], testcase: ["TICKET-SCREENS-TC-0033:H7XhnUNl"] } },
+  async () => {
+    update.mockResolvedValueOnce({ ok: false, status: 403 });
+    await edit();
+    await userEvent.fill(input("Title"), "Cancelled change");
+    await userEvent.click(button("Cancel"));
+    await expect.element(page.getByRole("heading", { name: "VPN is down", exact: true })).toBeVisible();
+    expect(update).not.toHaveBeenCalled();
+
+    await userEvent.click(button("Edit ticket"));
+    await expect.element(input("Title")).toHaveValue("VPN is down");
+    await userEvent.fill(input("Title"), "Denied change");
+    await userEvent.fill(input("Status"), "Closed");
+    await userEvent.click(button("Save changes"));
+
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to update ticket");
+    await expect.element(input("Title")).toHaveValue("Denied change");
+    await expect.element(input("Status")).toHaveValue("Closed");
+    await expect.element(button("Save changes")).toBeEnabled();
+    await userEvent.click(button("Cancel"));
+
+    await expect.element(page.getByRole("heading", { name: "VPN is down", exact: true })).toBeVisible();
+    await expect.element(page.getByText("Open", { exact: true })).toBeVisible();
+    await expect.element(input("Title")).not.toBeInTheDocument();
+    expect(update).toHaveBeenCalledOnce();
+  },
+);
+
+test(
   "a new Ticket sends the entered values once and leaves out the empty ones",
-  { meta: { requirement: ["TICKET-UI-0002"], testcase: ["TICKET-SCREENS-TC-0017:kg0bXLVN"] } },
+  {
+    meta: {
+      requirement: ["TICKET-UI-0002"],
+      testcase: ["TICKET-SCREENS-TC-0013:8cMOkxlK", "TICKET-SCREENS-TC-0017:kg0bXLVN"],
+    },
+  },
   async () => {
     const { promise, resolve } = Promise.withResolvers<unknown>();
     create.mockReturnValueOnce(promise);
@@ -330,6 +365,7 @@ test(
     await expect.element(button("Creating…")).toBeDisabled();
     await expect.element(input("Title")).toBeDisabled();
     await expect.element(input("Title")).toHaveValue("Printer jam");
+    await expect.element(input("Status")).toBeDisabled();
     expect(push).not.toHaveBeenCalled();
 
     resolve(ok({ id }));
@@ -413,20 +449,33 @@ test("a new reason replaces the refusal of the previous submission", async () =>
   await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
 });
 
-test("a refused creation keeps the values and can be sent again", async () => {
-  create.mockResolvedValueOnce({ ok: false, status: 409 });
-  show(<CreateTicket />);
-  await choose("Ticket type", "Request");
-  await userEvent.fill(input("Title"), "Printer jam");
-  await userEvent.fill(input("Status"), "Open");
-  await userEvent.click(button("Create ticket"));
+test.each([
+  { failure: "the server refuses it", fail: async () => ({ ok: false, status: 409 }) },
+  { failure: "the server is unavailable", fail: async () => ({ ok: false, status: 503 }) },
+  { failure: "the connection is lost", fail: () => Promise.reject(new Error("Failed to fetch")) },
+])(
+  "a new Ticket keeps its values when $failure, and a retry creates it once",
+  { meta: { requirement: ["TICKET-AC-0001", "TICKET-UI-0002"], testcase: ["TICKET-SCREENS-TC-0011:az2b377L"] } },
+  async ({ fail }) => {
+    create.mockImplementationOnce(fail);
+    show(<CreateTicket />);
+    await choose("Ticket type", "Request");
+    await userEvent.fill(input("Title"), "Printer jam");
+    await userEvent.fill(input("Status"), "Open");
+    await userEvent.click(button("Create ticket"));
 
-  await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to create ticket");
-  await expect.element(input("Title")).toHaveValue("Printer jam");
-  await userEvent.click(button("Create ticket"));
-  await expect.poll(() => push.mock.calls).toEqual([["/work/tickets"]]);
-  expect(create).toHaveBeenCalledTimes(2);
-});
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to create ticket");
+    await expect.element(input("Title")).toHaveValue("Printer jam");
+    await expect.element(input("Status")).toHaveValue("Open");
+    expect(create).toHaveBeenCalledOnce();
+    expect(push).not.toHaveBeenCalled();
+
+    await userEvent.click(button("Create ticket"));
+    await expect.poll(() => push.mock.calls).toEqual([["/work/tickets"]]);
+    const entered = expect.objectContaining({ ticketTypeId: "request", title: "Printer jam", status: "Open" });
+    expect(create.mock.calls).toEqual([[entered], [entered]]);
+  },
+);
 
 const due = page.getByRole("group", { name: "due", exact: true });
 
